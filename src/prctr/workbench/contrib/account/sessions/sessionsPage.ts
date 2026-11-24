@@ -267,7 +267,8 @@ export class SessionsPage extends Disposable implements PageView {
 						}
 					}
 				: {}),
-			actions
+			// The session you are using offers only Sign out, as the boards draw it.
+			actions: session.current ? [] : actions
 		};
 	}
 

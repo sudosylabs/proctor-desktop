@@ -556,8 +556,8 @@ export async function runAccountTests(document: Document): Promise<void> {
 		check(section('Extra protection'), 'Two-step sits under Extra protection');
 		check(!root.querySelector('input'), 'Security credentials stay on the hosted page');
 		check(
-			root.textContent!.includes('never asks for your password'),
-			'The footnote explains the hosted page'
+			!root.querySelector('.prctr-account-footnote'),
+			'Security has no footnote panel, as the boards draw it'
 		);
 		check(!root.querySelector('.prctr-page-row__more'), 'Security rows have no actions');
 		buttonIn(root, 'Open security page')!.click();
@@ -637,8 +637,8 @@ export async function runAccountTests(document: Document): Promise<void> {
 		);
 		check(
 			row('Amara’s MacBook Pro').querySelector('[data-tone="neutral"]')?.textContent ===
-				'Current',
-			'The session you are using says Current in grey'
+				'This computer',
+			'The session you are using says This computer in grey'
 		);
 		check(
 			row('Unknown device').querySelector('[data-tone="attention"]')?.textContent ===
@@ -653,18 +653,15 @@ export async function runAccountTests(document: Document): Promise<void> {
 				row('Library PC 2').textContent!.includes('Proctor Desktop · Windows · Registered'),
 			'Only computers without a session are listed as not signed in'
 		);
-		let menu = openMenu('Amara’s MacBook Pro');
 		check(
-			[...menu.querySelectorAll('button')].map((item) => item.textContent).join() ===
-				'Session details,Rename…',
-			'This computer can be described and renamed, not ended or removed'
+			!row('Amara’s MacBook Pro').querySelector('.prctr-page-row__more'),
+			'This computer offers only Sign out, with no menu'
 		);
-		menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 		buttonIn(row('Amara’s MacBook Pro'), 'Sign out')!.click();
 		await wait(() => signOuts.length === 1, 'current session signs out');
 		check(account.count('revokeSession') === 0, 'Signing out is not a remote revocation here');
 
-		menu = openMenu('Lab PC 14');
+		let menu = openMenu('Lab PC 14');
 		check(
 			[...menu.querySelectorAll('button')].map((item) => item.textContent).join() ===
 				'Session details,Rename…,End session…,Remove registration…',

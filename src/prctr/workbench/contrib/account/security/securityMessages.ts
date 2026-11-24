@@ -166,17 +166,5 @@ export const securityMessages = Object.freeze({
 		id: 'account.security.recovery.codes.left',
 		defaultMessage: '{count} left',
 		description: 'How many recovery codes remain.'
-	}),
-	securityFootnote: defineMessage({
-		id: 'account.security.footnote',
-		defaultMessage:
-			'Passwords, two-step verification and recovery codes are changed on {institution}’s security page in your browser. Proctor never asks for your password.',
-		description: 'Where security changes happen.'
-	}),
-	securityFootnoteGeneric: defineMessage({
-		id: 'account.security.footnote.generic',
-		defaultMessage:
-			'Passwords, two-step verification and recovery codes are changed on your institution’s security page in your browser. Proctor never asks for your password.',
-		description: 'Where security changes happen when the institution name is unknown.'
 	})
 });

@@ -45,8 +45,8 @@ export const sessionsMessages = Object.freeze({
 	}),
 	currentBadge: defineMessage({
 		id: 'account.sessions.current.badge',
-		defaultMessage: 'Current',
-		description: 'Grey badge after the title of the session and computer you are using.'
+		defaultMessage: 'This computer',
+		description: 'Quiet word after the title of the session and computer you are using.'
 	}),
 	unidentifiedBadge: defineMessage({
 		id: 'account.sessions.unidentified.badge',

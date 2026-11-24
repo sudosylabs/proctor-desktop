@@ -834,20 +834,6 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/account/security/securityMessages.ts"
     },
-    "account.security.footnote": {
-      "message": "Passwords, two-step verification and recovery codes are changed on {institution}’s security page in your browser. Proctor never asks for your password.",
-      "description": "Where security changes happen.",
-      "placeholders": [
-        "institution"
-      ],
-      "source": "src/prctr/workbench/contrib/account/security/securityMessages.ts"
-    },
-    "account.security.footnote.generic": {
-      "message": "Passwords, two-step verification and recovery codes are changed on your institution’s security page in your browser. Proctor never asks for your password.",
-      "description": "Where security changes happen when the institution name is unknown.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/account/security/securityMessages.ts"
-    },
     "account.security.open": {
       "message": "Open security page",
       "description": "Open the server-hosted security page in the browser.",
@@ -1028,8 +1014,8 @@
       "source": "src/prctr/workbench/contrib/account/sessions/sessionsMessages.ts"
     },
     "account.sessions.current.badge": {
-      "message": "Current",
-      "description": "Grey badge after the title of the session and computer you are using.",
+      "message": "This computer",
+      "description": "Quiet word after the title of the session and computer you are using.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/account/sessions/sessionsMessages.ts"
     },

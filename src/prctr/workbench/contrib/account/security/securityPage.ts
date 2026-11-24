@@ -5,14 +5,10 @@
 import { IAccountService } from '../../../services/account/common/account.js';
 import { IAccountFormatService } from '../accountFormat.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { createElementFactory } from '../../../../base/browser/documentElements.js';
 import { ButtonControl } from '../../../../base/browser/ui/button/buttonControl.js';
 import { Disposable } from '../../../../base/common/lifecycle.js';
 import type { AccountSecurity } from '../../../../platform/account/common/accountProtocol.js';
-import {
-	createProctorIcon,
-	proctorIconFactory
-} from '../../../../platform/theme/browser/proctorIcon.js';
+import { proctorIconFactory } from '../../../../platform/theme/browser/proctorIcon.js';
 import {
 	providerKind,
 	twoStepPresentation,
@@ -58,8 +54,6 @@ export class SecurityPage extends Disposable implements PageView {
 		@IPagePaneContext private readonly pane: IPagePaneContext
 	) {
 		super();
-		const document = body.ownerDocument;
-		const $ = createElementFactory(document);
 		this.security = this._register(
 			this.instantiationService.createInstance(AccountRead<'security'>, 'security')
 		);
@@ -79,20 +73,6 @@ export class SecurityPage extends Disposable implements PageView {
 			this.instantiationService.createInstance(PageSection, body, {
 				title: this.format.text('extraProtection')
 			})
-		);
-		const lock = this._register(createProctorIcon(document, { id: 'status.locked', size: 16 }));
-		body.append(
-			$(
-				'div.prctr-account-footnote',
-				{},
-				lock.element,
-				$('p.prctr-account-footnote__text', {
-					textContent: this.format.institutionText(
-						'securityFootnote',
-						'securityFootnoteGeneric'
-					)
-				})
-			)
 		);
 		this.profile = this._register(
 			this.instantiationService.createInstance(AccountRead<'profile'>, 'profile')

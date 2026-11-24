@@ -263,7 +263,7 @@ export class ProfilePage extends Disposable implements PageView {
 		renderDetails(this.details.content, [
 			{ label: this.format.text('firstName'), ...value(profile.firstName) },
 			{ label: this.format.text('lastName'), ...value(profile.lastName) },
-			{ label: this.format.text('username'), value: profile.username },
+			{ label: this.format.text('username'), value: profile.username, mono: true },
 			{
 				label: this.format.text('email'),
 				...value(profile.email),

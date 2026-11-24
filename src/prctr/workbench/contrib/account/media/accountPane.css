@@ -1,4 +1,4 @@
-/* Account's own page content: the profile's file input and feedback, notices and footnotes. The pane,
+/* Account's own page content: the profile's file input and feedback, and notices. The pane,
  * sections and rows are the shell's page parts. */
 @layer contributions {
 	/* #region Profile */
@@ -33,30 +33,22 @@
 	}
 	/* #endregion */
 
-	/* #region Security */
-	.prctr-account .prctr-account-footnote {
-		align-items: flex-start;
-		background: var(--prctr-color-background-raised);
-		border-radius: 10px;
-		color: var(--prctr-color-text-secondary);
-		display: flex;
-		font-size: 13px;
-		gap: 10px;
-		line-height: 19px;
-		padding: 12px 14px;
+	/* #region Details */
+	/* Account's boards set labels at 148 pixels and rows at 46, a little tighter than Administration. */
+	.prctr-account .prctr-page-details .prctr-page-details__row {
+		align-items: center;
+		box-sizing: border-box;
+		gap: 12px;
+		min-block-size: 46px;
+		padding: 0;
 	}
-	.prctr-account .prctr-account-footnote > .prctr-icon {
-		margin-block-start: 1px;
-	}
-	.prctr-account .prctr-account-footnote__text {
-		margin: 0;
-		min-inline-size: 0;
+	.prctr-account .prctr-page-details .prctr-page-details__label {
+		inline-size: 148px;
 	}
 	/* #endregion */
 
 	@media (forced-colors: active) {
-		.prctr-account .prctr-account-notice,
-		.prctr-account .prctr-account-footnote {
+		.prctr-account .prctr-account-notice {
 			border: 1px solid CanvasText;
 		}
 	}
