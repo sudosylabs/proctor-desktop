@@ -128,6 +128,12 @@ const sharedMessages = Object.freeze({
 		defaultMessage: 'Structure',
 		description: 'Heading of the Administration Structure page.'
 	}),
+	structureDescriptionNamed: defineMessage({
+		id: 'administration.page.structure.description.named',
+		defaultMessage:
+			'Faculties, departments, programmes and classes, as {institution} is organised.',
+		description: 'One-line description under the Structure heading; institution is its name.'
+	}),
 	structureDescription: defineMessage({
 		id: 'administration.page.structure.description',
 		defaultMessage:

@@ -93,8 +93,30 @@ export const overviewMessages = Object.freeze({
 	}),
 	overviewAllClear: defineMessage({
 		id: 'administration.overview.all.clear',
-		defaultMessage: 'Nothing needs your attention right now.',
-		description: 'Shown when nothing needs attention.'
+		defaultMessage:
+			'Imports, failed jobs, bounced mail and paused cleanup show here when they need a decision.',
+		description:
+			'Under “Nothing needs you right now”: what this section lists when it has something.'
+	}),
+	overviewAllClearTitle: defineMessage({
+		id: 'administration.overview.all.clear.title',
+		defaultMessage: 'Nothing needs you right now',
+		description: 'Title of the Needs attention section when nothing needs a decision.'
+	}),
+	overviewLastWeek: defineMessage({
+		id: 'administration.overview.last.week',
+		defaultMessage: 'Last 7 days',
+		description: 'Note under Failed jobs when none failed: the period counted.'
+	}),
+	overviewChangeColumn: defineMessage({
+		id: 'administration.overview.column.change',
+		defaultMessage: 'Change',
+		description: 'Heading over the recent changes.'
+	}),
+	overviewWhenColumn: defineMessage({
+		id: 'administration.overview.column.when',
+		defaultMessage: 'When',
+		description: 'Heading over the times of the recent changes.'
 	}),
 	overviewJobsFailedOne: defineMessage({
 		id: 'administration.overview.jobs.failed.one',

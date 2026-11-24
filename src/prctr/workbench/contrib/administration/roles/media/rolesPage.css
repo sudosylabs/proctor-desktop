@@ -102,10 +102,23 @@
 		inline-size: 100%;
 		line-height: 20px;
 	}
+	/* The area takes what the actions leave, on one line; each action column is as narrow as its
+	 * heading, so every action the server names fits beside it. */
 	.prctr-admin-roles .prctr-admin-roles__grid th,
 	.prctr-admin-roles .prctr-admin-roles__grid td {
-		padding: 10px 16px;
+		padding: 10px 4px;
 		text-align: start;
+	}
+	.prctr-admin-roles .prctr-admin-roles__grid tr > :first-child {
+		inline-size: 100%;
+		padding-inline: 14px 8px;
+		white-space: nowrap;
+	}
+	.prctr-admin-roles .prctr-admin-roles__grid tr > :last-child {
+		padding-inline-end: 14px;
+	}
+	.prctr-admin-roles .prctr-admin-roles__grid thead th[data-align='center'] {
+		white-space: nowrap;
 	}
 	.prctr-admin-roles .prctr-admin-roles__grid thead th {
 		border-block-end: 1px solid var(--prctr-color-border-default);

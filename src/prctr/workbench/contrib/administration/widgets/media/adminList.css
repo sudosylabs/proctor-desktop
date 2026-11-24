@@ -72,7 +72,7 @@
 		padding-block: 10px;
 	}
 	.prctr-admin-list tbody tr:hover td,
-	.prctr-admin-list tbody tr:focus-within td {
+	.prctr-admin-list tbody tr:has(:focus-visible) td {
 		background: var(--prctr-color-interaction-hover);
 	}
 	.prctr-admin-list tbody tr[data-selected='true'] td {
@@ -83,12 +83,17 @@
 		width: 44px;
 	}
 	/*
-	 * A row's checkbox takes no column: it sits over the person's picture, and shows on hover, on
-	 * keyboard focus, and on every row once anything is chosen. At rest the table is the board's.
+	 * At rest a row's checkbox takes no column: it sits over the person's picture and shows on
+	 * hover or keyboard focus. Once anything is chosen the checkboxes take a column of their own
+	 * before the pictures, which stay, as the boards draw it.
 	 */
 	.prctr-admin-list col[data-kind='select'] {
 		inline-size: 0;
 		width: 0;
+	}
+	.prctr-admin-list table[data-choosing='true'] col[data-kind='select'] {
+		inline-size: 40px;
+		width: 40px;
 	}
 	.prctr-admin-list [data-kind='select'] {
 		overflow: visible;
@@ -103,27 +108,41 @@
 		transform: translateY(-50%);
 		z-index: 2;
 	}
-	.prctr-admin-list tr:hover [data-kind='select'] .prctr-admin-list__select,
-	.prctr-admin-list tr:focus-within [data-kind='select'] .prctr-admin-list__select,
 	.prctr-admin-list table[data-choosing='true'] [data-kind='select'] .prctr-admin-list__select {
+		inset-inline-start: 12px;
 		opacity: 1;
 	}
-	.prctr-admin-list tbody tr:hover .prctr-admin-list__avatar,
-	.prctr-admin-list tbody tr:focus-within .prctr-admin-list__avatar,
-	.prctr-admin-list table[data-choosing='true'] tbody .prctr-admin-list__avatar {
-		visibility: hidden;
+	.prctr-admin-list table[data-choosing='true'] tr > [data-kind='select'] + * {
+		padding-inline-start: 0;
 	}
-	/* The page checkbox appears with the row checkboxes, and the first heading steps aside. */
-	.prctr-admin-list thead:hover [data-kind='select'] .prctr-admin-list__select,
+	/* Keyboard focus, not a click, keeps a row's checkbox showing after the pointer leaves. */
 	.prctr-admin-list
-		table[data-choosing='true']
-		thead
+		table:not([data-choosing='true'])
+		tr:is(:hover, :has(:focus-visible))
 		[data-kind='select']
 		.prctr-admin-list__select {
 		opacity: 1;
 	}
-	.prctr-admin-list table[data-choosing='true'] thead [data-kind='select'] + th,
-	.prctr-admin-list thead:hover [data-kind='select'] + th {
+	.prctr-admin-list
+		table:not([data-choosing='true'])
+		tbody
+		tr:is(:hover, :has(:focus-visible))
+		.prctr-admin-list__avatar {
+		visibility: hidden;
+	}
+	/* At rest the page checkbox appears over the first heading, which steps aside. */
+	.prctr-admin-list
+		table:not([data-choosing='true'])
+		thead:is(:hover, :has(:focus-visible))
+		[data-kind='select']
+		.prctr-admin-list__select {
+		opacity: 1;
+	}
+	.prctr-admin-list
+		table:not([data-choosing='true'])
+		thead:is(:hover, :has(:focus-visible))
+		[data-kind='select']
+		+ th {
 		padding-inline-start: 46px;
 	}
 	.prctr-admin-list td[data-kind='more'],
@@ -152,7 +171,7 @@
 	.prctr-admin-list
 		.prctr-admin-list__wrap[data-overflow='true']
 		tbody
-		tr:focus-within
+		tr:has(:focus-visible)
 		> :first-child {
 		background:
 			linear-gradient(
@@ -220,9 +239,6 @@
 	.prctr-admin-list .prctr-admin-list__sort:focus-visible {
 		outline: 2px solid var(--prctr-color-border-focus);
 		outline-offset: 0;
-	}
-	.prctr-admin-list th[data-align='end'] .prctr-admin-list__sort {
-		flex-direction: row-reverse;
 	}
 
 	.prctr-admin-list .prctr-admin-list__person {

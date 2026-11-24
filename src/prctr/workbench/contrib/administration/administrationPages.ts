@@ -127,7 +127,7 @@ export const administrationPageRegistry: Readonly<
 	),
 	structure: list(
 		'structureTitle',
-		(f) => f.text('structureDescription'),
+		(f) => f.institutionText('structureDescriptionNamed', 'structureDescription'),
 		'wide',
 		(i, body, actions) => i.createInstance(StructurePage, body, actions)
 	),

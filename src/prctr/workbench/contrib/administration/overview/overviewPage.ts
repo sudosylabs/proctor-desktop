@@ -50,7 +50,11 @@ export class OverviewPage extends Disposable implements PageView {
 		this.recent = this._register(
 			instantiationService.createInstance(PageSection, body, {
 				title: format.text('overviewRecentChanges'),
-				action: { label: format.text('overviewOpenAudits'), icon: 'action.continue' }
+				action: { label: format.text('overviewOpenAudits'), icon: 'action.continue' },
+				columns: {
+					start: format.text('overviewChangeColumn'),
+					end: format.text('overviewWhenColumn')
+				}
 			})
 		);
 		this.recent.setAction(true);
@@ -151,7 +155,7 @@ export class OverviewPage extends Disposable implements PageView {
 				label: this.format.text('overviewFailedJobsStat'),
 				value: this.format.count(failedCount.count) + (failedCount.atLeast ? '+' : ''),
 				...(first === undefined || failedCount.count === 0
-					? {}
+					? { note: this.format.text('overviewLastWeek') }
 					: { note: this.since(first, now), tone: 'failure' as const })
 			});
 		}
@@ -314,7 +318,13 @@ export class OverviewPage extends Disposable implements PageView {
 					run: () => this.open('retention')
 				}
 			});
-		this.attention.setState({ kind: 'ready' }, { text: this.format.text('overviewAllClear') });
+		this.attention.setState(
+			{ kind: 'ready' },
+			{
+				title: this.format.text('overviewAllClearTitle'),
+				text: this.format.text('overviewAllClear')
+			}
+		);
 		this.attention.setRows(rows);
 		if (rows.length > 0) this.attention.setState({ kind: 'ready' }, false);
 	}

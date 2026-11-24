@@ -121,6 +121,7 @@ export class PageSection extends Disposable {
 	private emptyRun: (() => void) | undefined;
 	private readonly card: HTMLElement;
 	private readonly list: HTMLUListElement;
+	private readonly columns: HTMLElement | undefined;
 	private readonly skeleton: HTMLElement;
 	private readonly state: HTMLElement;
 	private readonly stateText: HTMLElement;
@@ -162,6 +163,8 @@ export class PageSection extends Disposable {
 			 * a reason it leaves to the page reads "This couldn’t be loaded" with the reason.
 			 */
 			readonly failure?: (reason: string) => PageEmpty | undefined;
+			/** Headings over the rows, as "Change" over the titles and "When" over the times. */
+			readonly columns?: { readonly start: string; readonly end?: string };
 		},
 		@IPageFormatService private readonly format: IPageFormatService,
 		@IPagePaneContext private readonly pane: IPagePaneContext
@@ -289,11 +292,22 @@ export class PageSection extends Disposable {
 		this.emptySecondary.element.hidden = true;
 		this._register(this.emptySecondary.onDidRequest(() => this.emptySecondaryRun?.()));
 		this.list = $('ul.prctr-page-section__rows', { attrs: { 'aria-labelledby': id } });
+		// Visual headings only: each row already reads as its title, then its time.
+		this.columns =
+			options.columns === undefined
+				? undefined
+				: $(
+						'div.prctr-page-section__columns',
+						{ hidden: true, attrs: { 'aria-hidden': 'true' } },
+						$('span', { textContent: options.columns.start }),
+						$('span', { textContent: options.columns.end ?? '' })
+					);
 		this.content = $('div.prctr-page-section__content');
 		this.card = $(
 			'div.prctr-page-section__card',
 			{ data: { plain: String(options.plain === true) } },
 			this.content,
+			this.columns ?? '',
 			this.list,
 			this.skeleton,
 			this.state
@@ -434,6 +448,7 @@ export class PageSection extends Disposable {
 
 	setRows(rows: readonly PageRowModel[]): void {
 		this.allRows = rows;
+		if (this.columns) this.columns.hidden = rows.length === 0;
 		this.page = Math.min(this.page, Math.max(1, Math.ceil(rows.length / PAGE_SECTION_SIZE)));
 		this.renderRows();
 	}
