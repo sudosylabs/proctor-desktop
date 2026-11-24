@@ -2,6 +2,7 @@ import type { AccountClient } from '../../../src/prctr/platform/account/common/a
 import type { ExamActivityClient } from '../../../src/prctr/platform/examActivity/common/examActivityProtocol.ts';
 import type { UserSettingsProjection } from '../../../src/prctr/platform/settings/common/settingsRendererProtocol.ts';
 import { BoardAccount } from './boardAccount.ts';
+import { BoardActivity } from './boardActivity.ts';
 import { BoardAdministration, BOARD_NOW } from './boardData.ts';
 
 /*
@@ -21,9 +22,8 @@ const realNow = Date.now;
 const offset = BOARD_NOW - realNow();
 Date.now = () => realNow() + offset;
 
-const unavailable = { kind: 'error' as const, reason: 'unavailable' as const };
 const account: AccountClient = new BoardAccount();
-const examActivity: ExamActivityClient = { request: async () => unavailable as never };
+const examActivity: ExamActivityClient = new BoardActivity();
 const projection: UserSettingsProjection = {
 	source: '{}',
 	revision: 'revision:preview',
@@ -55,7 +55,10 @@ const refuse = async (): Promise<never> => {
 				institutionOrigin: 'https://northbridge.example',
 				institutionName: 'Northbridge University',
 				displayName: 'Amara Okafor',
-				availableProductAreas: ['account', 'settings', 'exam_management', 'administration'],
+				availableProductAreas:
+					area === 'activity'
+						? ['account', 'settings', 'student_activity']
+						: ['account', 'settings', 'exam_management', 'administration'],
 				noCurrentAffiliation: false,
 				noAssignedAccess: false
 			}
