@@ -24,6 +24,7 @@ import {
 	examManagementRequest,
 	readExamDetailWire,
 	readExamManagementWire,
+	readReviewDetailWire,
 	readSittingDetailWire
 } from './examManagementWire.js';
 
@@ -134,6 +135,54 @@ export class ExamActivityService {
 						return;
 				}
 			}
+			if (intent.kind === 'reviewChange') {
+				const path = { submission_id: intent.submissionId };
+				const review =
+					intent.reviewId === undefined ? {} : { submission_review_id: intent.reviewId };
+				switch (intent.action) {
+					case 'decide':
+						await api.request('saveExamIntegrityDecision', {
+							path: { ...path, integrity_flag_id: intent.flagId },
+							header,
+							body: {
+								...review,
+								expected_review_revision: intent.expectedReviewRevision,
+								expected_revision: intent.expectedRevision,
+								outcome: intent.outcome,
+								private_rationale: intent.rationale
+							}
+						});
+						return;
+					case 'notes':
+						await api.request('updateExamIntegrityReview', {
+							path,
+							header,
+							body: {
+								...review,
+								expected_revision: intent.expectedReviewRevision,
+								manager_notes: intent.notes,
+								student_remarks_markdown: intent.remarks
+							}
+						});
+						return;
+					case 'finalize':
+					case 'release':
+						await api.request(
+							intent.action === 'finalize'
+								? 'finalizeExamIntegrityReview'
+								: 'releaseStudentExamResult',
+							{
+								path,
+								header,
+								body: {
+									submission_review_id: intent.reviewId!,
+									expected_revision: intent.expectedReviewRevision
+								}
+							}
+						);
+						return;
+				}
+			}
 			const path = {
 				exam_id: intent.examId,
 				exam_sitting_id: intent.sittingId,
@@ -184,6 +233,38 @@ export class ExamActivityService {
 		signal: AbortSignal
 	): Promise<ExamActivityResponse> {
 		const api = this.session.apiForSession(binding);
+		if (intent.kind === 'review') {
+			const path = { submission_id: intent.submissionId };
+			const options = { signal };
+			const [review, flags] = await Promise.all([
+				api.request('getExamIntegrityReview', { path }, options),
+				api.request('listExamIntegrityFlags', { path, query: { limit: 200 } }, options)
+			]);
+			const ids = review.value as {
+				exam_id: string;
+				exam_sitting_id: string;
+				exam_attempt_id: string;
+			};
+			// The sealed submission names its receipt and size; the review carries its ids.
+			const submission = await api
+				.request(
+					'getExamSubmission',
+					{
+						path: {
+							exam_id: ids.exam_id,
+							exam_sitting_id: ids.exam_sitting_id,
+							exam_attempt_id: ids.exam_attempt_id,
+							submission_id: intent.submissionId
+						}
+					},
+					options
+				)
+				.then(
+					(result) => result.value,
+					() => null
+				);
+			return readReviewDetailWire(review.value, flags.value, submission);
+		}
 		if (intent.kind === 'sitting') {
 			const path = { exam_id: intent.examId, exam_sitting_id: intent.sittingId };
 			const options = { signal };

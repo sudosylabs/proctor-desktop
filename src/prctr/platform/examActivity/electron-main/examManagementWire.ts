@@ -23,7 +23,7 @@ const sum = (...values: unknown[]): number =>
 
 /** The server's operation and query for one Exams read. */
 export function examManagementRequest(
-	intent: Exclude<ExamManagementIntent, { kind: 'exam' | 'sitting' }>,
+	intent: Exclude<ExamManagementIntent, { kind: 'exam' | 'sitting' | 'review' }>,
 	limit: number
 ):
 	| { readonly operation: 'listExams'; readonly query: Record<string, unknown> }
@@ -58,7 +58,7 @@ export function examManagementRequest(
 
 /** Select only what the Exams pages show; never forward raw server objects to the renderer. */
 export function readExamManagementWire(
-	intent: Exclude<ExamManagementIntent, { kind: 'exam' | 'sitting' }>,
+	intent: Exclude<ExamManagementIntent, { kind: 'exam' | 'sitting' | 'review' }>,
 	value: unknown
 ): ExamManagementResponse {
 	const v = object(value);
@@ -349,5 +349,68 @@ export function readSittingDetailWire(wire: SittingDetailWire): ExamManagementRe
 			};
 		}),
 		partial: statuses.next_cursor !== undefined && statuses.next_cursor !== null
+	});
+}
+
+/** One submission's review from its server reads; private rationales stay with their flags. */
+export function readReviewDetailWire(
+	review: unknown,
+	flags: unknown,
+	submission: unknown
+): ExamManagementResponse {
+	const r = object(review);
+	const current = r.review === undefined || r.review === null ? null : object(r.review);
+	const decisions = new Map(
+		items(r.decisions)
+			.map(object)
+			.map((decision) => [decision.integrity_flag_id, decision])
+	);
+	const sealed = submission === null ? null : object(submission);
+	const evidence = r.attempt_evidence === undefined ? {} : object(r.attempt_evidence);
+	return validateExamManagementResponse({
+		kind: 'review',
+		submissionId: r.submission_id,
+		examId: r.exam_id,
+		sittingId: r.exam_sitting_id,
+		attemptId: r.exam_attempt_id,
+		receiptCode: sealed?.receipt_code ?? null,
+		submittedAt: sealed?.submitted_at ?? null,
+		files:
+			sealed === null
+				? null
+				: { count: sealed.manifest_entry_count, bytes: sealed.manifest_total_file_bytes },
+		gaps: typeof evidence.gaps === 'number' ? evidence.gaps : 0,
+		review:
+			current === null
+				? null
+				: {
+						id: current.id,
+						revision: current.revision,
+						state: current.state,
+						release: current.release_state,
+						notes: current.manager_notes,
+						remarks: current.student_remarks_markdown,
+						finalizedAt: current.finalized_at ?? null,
+						releasedAt: current.released_at ?? null
+					},
+		flags: items(object(flags).items).map((entry) => {
+			const flag = object(entry);
+			const decision = decisions.get(flag.id);
+			return {
+				id: flag.id,
+				summary: flag.summary,
+				source: flag.policy_kind,
+				at: flag.created_at,
+				evidence: flag.evidence_count,
+				decision:
+					decision === undefined
+						? null
+						: {
+								outcome: decision.outcome,
+								revision: decision.revision,
+								rationale: decision.private_rationale
+							}
+			};
+		})
 	});
 }

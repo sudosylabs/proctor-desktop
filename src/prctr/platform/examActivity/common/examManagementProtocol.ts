@@ -28,7 +28,45 @@ export type ExamManagementIntent =
 	| { readonly kind: 'sittings'; readonly window: SittingWindow; readonly cursor?: string }
 	| { readonly kind: 'submissions'; readonly cursor?: string }
 	| { readonly kind: 'exam'; readonly examId: string }
-	| { readonly kind: 'sitting'; readonly examId: string; readonly sittingId: string };
+	| { readonly kind: 'sitting'; readonly examId: string; readonly sittingId: string }
+	| { readonly kind: 'review'; readonly submissionId: string };
+
+export const flagOutcomes = ['confirmed', 'dismissed', 'inconclusive'] as const;
+
+/** One submission's review as its page shows it: the flags and decisions, notes and remarks. */
+export interface SubmissionReviewDetail {
+	readonly submissionId: string;
+	readonly examId: string;
+	readonly sittingId: string;
+	readonly attemptId: string;
+	readonly receiptCode: string | null;
+	readonly submittedAt: string | null;
+	readonly files: { readonly count: number; readonly bytes: number } | null;
+	/** Times Proctor couldn't record; a gap is not a flag. */
+	readonly gaps: number;
+	readonly review: {
+		readonly id: string;
+		readonly revision: number;
+		readonly state: 'draft' | 'finalized';
+		readonly release: (typeof releaseStates)[number];
+		readonly notes: string;
+		readonly remarks: string;
+		readonly finalizedAt: string | null;
+		readonly releasedAt: string | null;
+	} | null;
+	readonly flags: readonly {
+		readonly id: string;
+		readonly summary: string;
+		readonly source: string;
+		readonly at: string;
+		readonly evidence: number;
+		readonly decision: {
+			readonly outcome: (typeof flagOutcomes)[number];
+			readonly revision: number;
+			readonly rationale: string;
+		} | null;
+	}[];
+}
 
 export const sittingActions = ['pause', 'resume', 'close', 'extend'] as const;
 export const attemptActions = ['suspend', 'reallow', 'end'] as const;
@@ -55,10 +93,31 @@ export type ExamChangeIntent =
 			readonly reason: string;
 			/** The suspension to close, for reallow. */
 			readonly suspensionId?: string;
-	  };
+	  }
+	| ({
+			readonly kind: 'reviewChange';
+			readonly submissionId: string;
+			/** The review, once it exists; 0 revisions create it. */
+			readonly reviewId?: string;
+			readonly expectedReviewRevision: number;
+	  } & (
+			| {
+					readonly action: 'decide';
+					readonly flagId: string;
+					readonly expectedRevision: number;
+					readonly outcome: (typeof flagOutcomes)[number];
+					readonly rationale: string;
+			  }
+			| { readonly action: 'notes'; readonly notes: string; readonly remarks: string }
+			| { readonly action: 'finalize' | 'release' }
+	  ));
 
 export function isExamChangeIntent(intent: { readonly kind: string }): intent is ExamChangeIntent {
-	return intent.kind === 'sittingChange' || intent.kind === 'attemptChange';
+	return (
+		intent.kind === 'sittingChange' ||
+		intent.kind === 'attemptChange' ||
+		intent.kind === 'reviewChange'
+	);
 }
 
 function reason(value: unknown): string {
@@ -128,6 +187,57 @@ export function validateExamChangeIntent(value: unknown): ExamChangeIntent {
 			reason: reason(v.reason),
 			...(v.suspensionId === undefined ? {} : { suspensionId: id(v.suspensionId) })
 		};
+	}
+	if (v.kind === 'reviewChange') {
+		const action = member(v.action, ['decide', 'notes', 'finalize', 'release'] as const);
+		const allowed = {
+			decide: ['flagId', 'expectedRevision', 'outcome', 'rationale'],
+			notes: ['notes', 'remarks'],
+			finalize: [],
+			release: []
+		}[action];
+		if (
+			Object.keys(v).some(
+				(key) =>
+					![
+						'kind',
+						'submissionId',
+						'reviewId',
+						'expectedReviewRevision',
+						'action',
+						...allowed
+					].includes(key)
+			)
+		)
+			throw new TypeError('Unexpected intent field');
+		const base = {
+			kind: 'reviewChange' as const,
+			submissionId: id(v.submissionId),
+			...(v.reviewId === undefined ? {} : { reviewId: id(v.reviewId) }),
+			expectedReviewRevision: count(v.expectedReviewRevision)
+		};
+		if ((action === 'finalize' || action === 'release') && base.reviewId === undefined)
+			throw new TypeError('Finalizing names the review');
+		switch (action) {
+			case 'decide':
+				return {
+					...base,
+					action,
+					flagId: id(v.flagId),
+					expectedRevision: count(v.expectedRevision),
+					outcome: member(v.outcome, flagOutcomes),
+					rationale: reason(v.rationale)
+				};
+			case 'notes':
+				return {
+					...base,
+					action,
+					notes: text(v.notes, 3000).trim(),
+					remarks: text(v.remarks, 8192).trim()
+				};
+			default:
+				return { ...base, action };
+		}
 	}
 	throw new TypeError('Unexpected change');
 }
@@ -312,6 +422,7 @@ export interface ManagedSittingDetail {
 }
 
 export type ExamManagementResponse =
+	| ({ readonly kind: 'review' } & SubmissionReviewDetail)
 	| ({ readonly kind: 'sitting' } & ManagedSittingDetail)
 	| ({ readonly kind: 'exam' } & ManagedExamDetail)
 	| {
@@ -391,7 +502,8 @@ export function isExamManagementKind(kind: unknown): kind is ExamManagementInten
 		kind === 'sittings' ||
 		kind === 'submissions' ||
 		kind === 'exam' ||
-		kind === 'sitting'
+		kind === 'sitting' ||
+		kind === 'review'
 	);
 }
 
@@ -404,7 +516,12 @@ export function isExamManagementIntent(intent: {
 
 export function validateExamManagementIntent(value: unknown): ExamManagementIntent {
 	const v = object(value);
-	const kind = member(v.kind, ['exams', 'sittings', 'submissions', 'exam', 'sitting']);
+	const kind = member(v.kind, ['exams', 'sittings', 'submissions', 'exam', 'sitting', 'review']);
+	if (kind === 'review') {
+		if (Object.keys(v).some((key) => key !== 'kind' && key !== 'submissionId'))
+			throw new TypeError('Unexpected intent field');
+		return { kind, submissionId: id(v.submissionId) };
+	}
 	if (kind === 'sitting') {
 		if (Object.keys(v).some((key) => !['kind', 'examId', 'sittingId'].includes(key)))
 			throw new TypeError('Unexpected intent field');
@@ -520,6 +637,54 @@ export function validateExamManagementResponse(value: unknown): ExamManagementRe
 			};
 		case 'exam':
 			return validateExamDetail(v);
+		case 'review': {
+			const files = optional(v.files, (value) => {
+				const f = object(value);
+				return Object.freeze({ count: count(f.count), bytes: count(f.bytes) });
+			});
+			return Object.freeze({
+				kind: 'review',
+				submissionId: id(v.submissionId),
+				examId: id(v.examId),
+				sittingId: id(v.sittingId),
+				attemptId: id(v.attemptId),
+				receiptCode: optional(v.receiptCode, (value) => text(value, 64)),
+				submittedAt: optional(v.submittedAt, date),
+				files,
+				gaps: count(v.gaps),
+				review: optional(v.review, (value) => {
+					const r = object(value);
+					return Object.freeze({
+						id: id(r.id),
+						revision: count(r.revision),
+						state: member(r.state, ['draft', 'finalized'] as const),
+						release: member(r.release, releaseStates),
+						notes: text(r.notes, 3000),
+						remarks: text(r.remarks, 8192),
+						finalizedAt: optional(r.finalizedAt, date),
+						releasedAt: optional(r.releasedAt, date)
+					});
+				}),
+				flags: list(v.flags, 200, (entry) => {
+					const f = object(entry);
+					return Object.freeze({
+						id: id(f.id),
+						summary: text(f.summary, 1000),
+						source: text(f.source, 128),
+						at: date(f.at),
+						evidence: count(f.evidence),
+						decision: optional(f.decision, (value) => {
+							const d = object(value);
+							return Object.freeze({
+								outcome: member(d.outcome, flagOutcomes),
+								revision: count(d.revision),
+								rationale: text(d.rationale, 1000)
+							});
+						})
+					});
+				})
+			});
+		}
 		case 'sitting':
 			return Object.freeze({
 				kind: 'sitting',

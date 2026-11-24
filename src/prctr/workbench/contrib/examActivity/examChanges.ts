@@ -10,9 +10,24 @@ import {
 import type { ExamChangeIntent } from '../../../platform/examActivity/common/examManagementProtocol.js';
 import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
 import { PageChanges } from '../../browser/authenticated/pages/pageChanges.js';
+import type { PageChangeWording } from '../../browser/authenticated/pages/pageConfirmation.js';
 import { IPagePaneContext } from '../../browser/authenticated/pages/pagePaneContext.js';
 
 const cancelled: ExamActivityResponse = { kind: 'error', reason: 'cancelled' };
+
+/** How an exam change's failure reads, in the area's own failure sentences. */
+export function examChangeWording(pane: IPagePaneContext): PageChangeWording<ExamActivityResponse> {
+	return {
+		describe: (result) =>
+			result === 'busy' || result.kind !== 'error' || result.reason === 'cancelled'
+				? undefined
+				: pane.describeFailure(result.reason),
+		sentence: (result) =>
+			pane.describeFailure(
+				result !== 'busy' && result.kind === 'error' ? result.reason : 'unavailable'
+			)
+	};
+}
 
 /**
  * Sends the Exams area's changes through the shared change runner. Running a sitting needs no
@@ -39,20 +54,7 @@ export class ExamChanges extends PageChanges<ExamChangeIntent, ExamActivityRespo
 				cancelReauthentication: () => undefined,
 				standing: async () => undefined,
 				openSecurity: async () => undefined,
-				wording: {
-					describe: (result) =>
-						result === 'busy' ||
-						result.kind !== 'error' ||
-						result.reason === 'cancelled'
-							? undefined
-							: pane.describeFailure(result.reason),
-					sentence: (result) =>
-						pane.describeFailure(
-							result !== 'busy' && result.kind === 'error'
-								? result.reason
-								: 'unavailable'
-						)
-				}
+				wording: examChangeWording(pane)
 			},
 			instantiationService
 		);

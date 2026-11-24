@@ -29,6 +29,7 @@ import { ExamsListPage } from './management/examsListPage.js';
 import { LivePage } from './management/livePage.js';
 import { ManagedExamPage } from './management/examPage.js';
 import { SittingPage } from './management/sittingPage.js';
+import { ReviewDetailPage } from './management/reviewDetailPage.js';
 import { ReviewPage } from './management/reviewPage.js';
 import { SchedulePage } from './management/schedulePage.js';
 import { ResultsPage } from './results/resultsPage.js';
@@ -106,7 +107,13 @@ const managementPages: Readonly<Record<ManagementView, ManagementPageDescriptor>
 		width: 'record',
 		create: ManagedExamPage
 	},
-	sitting: { title: 'liveTitle', description: 'liveDescription', create: SittingPage }
+	sitting: { title: 'liveTitle', description: 'liveDescription', create: SittingPage },
+	submission: {
+		title: 'reviewTitle',
+		description: 'reviewDescription',
+		width: 'record',
+		create: ReviewDetailPage
+	}
 });
 
 /**

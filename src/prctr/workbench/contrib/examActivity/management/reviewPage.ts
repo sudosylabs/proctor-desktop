@@ -13,6 +13,7 @@ import type { PageView } from '../../../browser/authenticated/pages/pagePane.js'
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
 import { PageSection } from '../../../browser/authenticated/pages/pageSection.js';
 import { PageTable } from '../../../browser/authenticated/pages/pageTable.js';
+import { IAuthenticatedNavigationService } from '../../../services/authenticatedNavigation/common/authenticatedNavigation.js';
 import type { ActivityFormat } from '../activityFormat.js';
 import { submissionsByExam } from '../common/managementModel.js';
 import { showExamListState } from '../examListSection.js';
@@ -34,7 +35,9 @@ export class ReviewPage extends Disposable implements PageView {
 		private readonly format: ActivityFormat,
 		_subject: string | undefined,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IPagePaneContext private readonly pane: IPagePaneContext
+		@IPagePaneContext pane: IPagePaneContext,
+		@IAuthenticatedNavigationService
+		private readonly navigation: IAuthenticatedNavigationService
 	) {
 		super();
 		this.status = this._register(
@@ -118,10 +121,14 @@ export class ReviewPage extends Disposable implements PageView {
 							label: '',
 							width: '96px',
 							align: 'end',
-							cell: () => ({
+							cell: (submission) => ({
 								kind: 'button',
 								label: f.m('review'),
-								run: () => this.pane.toast(f.m('notYet'))
+								run: () =>
+									this.navigation.selectManagementView(
+										'submission',
+										submission.id
+									)
 							})
 						}
 					]

@@ -143,8 +143,53 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 					serverTime: '2026-09-21T08:10:00Z',
 					items: intent.window === 'live' ? [liveSitting] : []
 				};
-			if (intent.kind === 'submissions') return { kind: 'submissions', items: [], total: 0 };
-			if (intent.kind === 'sittingChange' || intent.kind === 'attemptChange') {
+			if (intent.kind === 'submissions')
+				return {
+					kind: 'submissions',
+					items: [
+						{
+							id: 'n'.repeat(26),
+							examId: 'e'.repeat(26),
+							examTitle: 'Databases midterm',
+							sittingId: 'f'.repeat(26),
+							attemptId: 'j'.repeat(26),
+							candidate: { name: 'Hiro Tanaka', username: 'htanaka' },
+							submittedAt: '2026-09-21T09:58:00Z',
+							flagCount: 1,
+							review: 'none',
+							release: 'withheld'
+						}
+					],
+					total: 1
+				};
+			if (intent.kind === 'review')
+				return {
+					kind: 'review',
+					submissionId: intent.submissionId,
+					examId: 'e'.repeat(26),
+					sittingId: 'f'.repeat(26),
+					attemptId: 'j'.repeat(26),
+					receiptCode: '7K2P-9QXR-M4TA-61BD',
+					submittedAt: '2026-09-21T09:58:00Z',
+					files: { count: 6, bytes: 11_000 },
+					gaps: 0,
+					review: null,
+					flags: [
+						{
+							id: 'm'.repeat(26),
+							summary: 'A second display was connected',
+							source: 'Computer checks',
+							at: '2026-09-21T09:05:00Z',
+							evidence: 2,
+							decision: null
+						}
+					]
+				};
+			if (
+				intent.kind === 'sittingChange' ||
+				intent.kind === 'attemptChange' ||
+				intent.kind === 'reviewChange'
+			) {
 				changes.push(intent);
 				return { kind: 'changed' };
 			}
@@ -314,7 +359,36 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 			)
 		);
 		result.navigation.selectManagementView('review');
-		await eventually(() => !!root.textContent?.includes('Nothing to review'));
+		await eventually(() => rowText().some((text) => text.includes('Hiro Tanaka')));
+		button('Review')!.click();
+		await eventually(() => root.querySelector('h1')?.textContent === 'Hiro Tanaka');
+		check(
+			!!root.textContent?.includes('1 flag has no decision yet'),
+			'A review with an undecided flag says it cannot be finalized yet'
+		);
+		button('Decide')!.click();
+		await eventually(() => !!document.querySelector('dialog[open] textarea'));
+		const rationale = document.querySelector<HTMLTextAreaElement>('dialog[open] textarea')!;
+		rationale.value = 'Only the built-in display was in use; the second was a projector cable.';
+		rationale.dispatchEvent(new Event('input', { bubbles: true }));
+		button('Save decision')!.click();
+		await eventually(() => changes.some((change) => change.kind === 'reviewChange'));
+		const decision = changes.find((change) => change.kind === 'reviewChange')!;
+		check(
+			JSON.stringify(decision) ===
+				JSON.stringify({
+					kind: 'reviewChange',
+					submissionId: 'n'.repeat(26),
+					expectedReviewRevision: 0,
+					action: 'decide',
+					flagId: 'm'.repeat(26),
+					expectedRevision: 0,
+					outcome: 'dismissed',
+					rationale:
+						'Only the built-in display was in use; the second was a projector cable.'
+				}),
+			'The first decision creates the review and names the flag with its private reason'
+		);
 		result.navigation.selectManagementView('exam', 'e'.repeat(26));
 		await eventually(() => root.querySelector('h1')?.textContent === 'Databases midterm');
 		check(
@@ -365,9 +439,9 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		reason.value = 'Checked with the candidate in the room.';
 		reason.dispatchEvent(new Event('input', { bubbles: true }));
 		button('Let back in')!.click();
-		await eventually(() => changes.length === 1);
+		await eventually(() => changes.some((change) => change.kind === 'attemptChange'));
 		check(
-			JSON.stringify(changes[0]) ===
+			JSON.stringify(changes.find((change) => change.kind === 'attemptChange')) ===
 				JSON.stringify({
 					kind: 'attemptChange',
 					examId: 'e'.repeat(26),

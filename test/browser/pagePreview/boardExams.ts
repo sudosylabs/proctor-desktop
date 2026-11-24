@@ -1,4 +1,5 @@
 import type {
+	SubmissionReviewDetail,
 	ManagedSittingDetail,
 	ManagedExamDetail,
 	ExamManagementIntent,
@@ -421,6 +422,49 @@ const SITTING: ManagedSittingDetail = {
 	partial: false
 };
 
+const REVIEW: SubmissionReviewDetail = {
+	submissionId: boardId(5002),
+	examId: boardId(3008),
+	sittingId: boardId(4008),
+	attemptId: boardId(6002),
+	receiptCode: 'R7K2-Q94M-3XPA-61BD',
+	submittedAt: iso(at(-14, 10, 58)),
+	files: { count: 6, bytes: 11_000 },
+	gaps: 1,
+	review: {
+		id: boardId(8000),
+		revision: 3,
+		state: 'draft',
+		release: 'withheld',
+		notes: '',
+		remarks: 'Well-structured queries. See question 3 on joins.',
+		finalizedAt: null,
+		releasedAt: null
+	},
+	flags: [
+		['Left the exam window 4 times in 10 minutes', 'Leaving the exam', 4, null],
+		['A blocked app was running: TeamViewer', 'Computer checks', 2, null],
+		['An app you haven’t allowed was running', 'Computer checks', 2, null],
+		['Opened a page that isn’t allowed', 'Exam browser', 1, null],
+		['A second display was connected', 'Computer checks', 2, 'dismissed'],
+		['The clipboard changed 3 times', 'Computer checks', 3, 'inconclusive']
+	].map(([summary, source, evidence, outcome], index) => ({
+		id: boardId(8100 + index),
+		summary: summary as string,
+		source: source as string,
+		at: iso(at(-14, 9, 22 + index * 7)),
+		evidence: evidence as number,
+		decision:
+			outcome === null
+				? null
+				: {
+						outcome: outcome as 'dismissed' | 'inconclusive',
+						revision: 1,
+						rationale: 'Checked against the recording.'
+					}
+	}))
+};
+
 /** The Exams area's reads answered with the boards' data. */
 export function boardExams(intent: ExamManagementIntent): ExamManagementResponse {
 	switch (intent.kind) {
@@ -450,5 +494,7 @@ export function boardExams(intent: ExamManagementIntent): ExamManagementResponse
 			return { kind: 'exam', ...DETAIL, id: intent.examId };
 		case 'sitting':
 			return { kind: 'sitting', ...SITTING };
+		case 'review':
+			return { kind: 'review', ...REVIEW, submissionId: intent.submissionId };
 	}
 }

@@ -119,6 +119,7 @@ export class BoardActivity implements ExamActivityClient {
 				};
 			case 'sittingChange':
 			case 'attemptChange':
+			case 'reviewChange':
 				return { kind: 'changed' };
 			default:
 				return boardExams(intent);

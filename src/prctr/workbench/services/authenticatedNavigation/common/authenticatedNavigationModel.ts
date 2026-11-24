@@ -20,13 +20,21 @@ export const activityParents: Readonly<Partial<Record<ActivityView, ActivitySide
 	Object.freeze({ exam: 'exams' });
 
 /** The Exams area's pages; an exam's and a sitting's are opened from the sidebar's lists. */
-export const managementViews = ['exams', 'live', 'review', 'schedule', 'exam', 'sitting'] as const;
+export const managementViews = [
+	'exams',
+	'live',
+	'review',
+	'schedule',
+	'exam',
+	'sitting',
+	'submission'
+] as const;
 export type ManagementView = (typeof managementViews)[number];
 export const managementSidebarViews = ['exams', 'live', 'review', 'schedule'] as const;
 export type ManagementSidebarView = (typeof managementSidebarViews)[number];
 /** The sidebar page marked while one exam's or sitting's page is shown. */
 export const managementParents: Readonly<Partial<Record<ManagementView, ManagementSidebarView>>> =
-	Object.freeze({ exam: 'exams', sitting: 'live' });
+	Object.freeze({ exam: 'exams', sitting: 'live', submission: 'review' });
 
 export const accountPages = [
 	'profile',

@@ -1232,6 +1232,277 @@ export const managementMessages = Object.freeze({
 		defaultMessage: '{name}’s exam has ended',
 		description: 'Toast: a candidate’s exam was ended.'
 	}),
+	reviewHeading: defineMessage({
+		id: 'management.review.heading',
+		defaultMessage: 'Submission',
+		description: 'Heading of a review whose candidate is not named.'
+	}),
+	notFinalized: defineMessage({
+		id: 'management.review.not.finalized',
+		defaultMessage: 'Not finalized',
+		description: 'Status: the review is still a draft.'
+	}),
+	finalized: defineMessage({
+		id: 'management.review.finalized',
+		defaultMessage: 'Finalized',
+		description: 'Status: the review is final.'
+	}),
+	released: defineMessage({
+		id: 'management.review.released',
+		defaultMessage: 'Released',
+		description: 'Status: the result was released.'
+	}),
+	submittedAt: defineMessage({
+		id: 'management.review.submitted',
+		defaultMessage: 'Submitted {time}',
+		description: 'When the work was handed in.'
+	}),
+	finalize: defineMessage({
+		id: 'management.action.finalize',
+		defaultMessage: 'Finalize review',
+		description: 'Makes the review final.'
+	}),
+	releaseResult: defineMessage({
+		id: 'management.action.release',
+		defaultMessage: 'Release result',
+		description: 'Shows the remarks to the candidate.'
+	}),
+	undecidedBanner: defineMessage({
+		id: 'management.review.undecided',
+		defaultMessage:
+			'{count} flags have no decision yet. A review can be finalized only when every flag is decided.',
+		description: 'Banner: flags without decisions.'
+	}),
+	undecidedBannerOne: defineMessage({
+		id: 'management.review.undecided.one',
+		defaultMessage:
+			'1 flag has no decision yet. A review can be finalized only when every flag is decided.',
+		description: 'Banner: one flag without a decision.'
+	}),
+	releasedBanner: defineMessage({
+		id: 'management.review.released.banner',
+		defaultMessage:
+			'Released {when}. The candidate can see the remarks below, and nothing else from this review.',
+		description: 'Banner: the result was released.'
+	}),
+	flags: defineMessage({
+		id: 'management.review.flags',
+		defaultMessage: 'Flags',
+		description: 'Heading over the flags.'
+	}),
+	flagsDescription: defineMessage({
+		id: 'management.review.flags.description',
+		defaultMessage:
+			'A flag is evidence to weigh, never a verdict. Your decisions and reasons stay private.',
+		description: 'Under the flags heading.'
+	}),
+	noFlags: defineMessage({
+		id: 'management.review.flags.empty',
+		defaultMessage: 'Nothing was flagged.',
+		description: 'A submission without flags.'
+	}),
+	columnFlagged: defineMessage({
+		id: 'management.column.flagged',
+		defaultMessage: 'What was flagged',
+		description: 'Column heading: the flag.'
+	}),
+	columnEvidence: defineMessage({
+		id: 'management.column.evidence',
+		defaultMessage: 'Evidence',
+		description: 'Column heading: how many pieces of evidence.'
+	}),
+	columnDecision: defineMessage({
+		id: 'management.column.decision',
+		defaultMessage: 'Decision',
+		description: 'Column heading: the decision on a flag.'
+	}),
+	undecided: defineMessage({
+		id: 'management.decision.undecided',
+		defaultMessage: 'Undecided',
+		description: 'Decision word: none yet.'
+	}),
+	confirmed: defineMessage({
+		id: 'management.decision.confirmed',
+		defaultMessage: 'Confirmed',
+		description: 'Decision word: confirmed.'
+	}),
+	dismissed: defineMessage({
+		id: 'management.decision.dismissed',
+		defaultMessage: 'Dismissed',
+		description: 'Decision word: dismissed.'
+	}),
+	inconclusive: defineMessage({
+		id: 'management.decision.inconclusive',
+		defaultMessage: 'Inconclusive',
+		description: 'Decision word: inconclusive.'
+	}),
+	decide: defineMessage({
+		id: 'management.action.decide',
+		defaultMessage: 'Decide',
+		description: 'Opens the decision on a flag.'
+	}),
+	change: defineMessage({
+		id: 'management.action.change',
+		defaultMessage: 'Change',
+		description: 'Changes a decision.'
+	}),
+	decideTitle: defineMessage({
+		id: 'management.decide.title',
+		defaultMessage: 'Decide this flag',
+		description: 'Title of the decision dialog.'
+	}),
+	outcome: defineMessage({
+		id: 'management.field.outcome',
+		defaultMessage: 'Decision',
+		description: 'Label: the decision.'
+	}),
+	rationale: defineMessage({
+		id: 'management.field.rationale',
+		defaultMessage: 'Why',
+		description: 'Label: the private reason for a decision.'
+	}),
+	rationaleHint: defineMessage({
+		id: 'management.field.rationale.hint',
+		defaultMessage: 'Only managers of this exam see this.',
+		description: 'Under the reason field.'
+	}),
+	saveDecision: defineMessage({
+		id: 'management.action.save.decision',
+		defaultMessage: 'Save decision',
+		description: 'Saves a decision.'
+	}),
+	decisionSaved: defineMessage({
+		id: 'management.done.decision',
+		defaultMessage: 'Decision saved',
+		description: 'Toast: a decision was saved.'
+	}),
+	gaps: defineMessage({
+		id: 'management.review.gaps',
+		defaultMessage: 'Gaps in the record',
+		description: 'Heading over recording gaps.'
+	}),
+	gapsDescription: defineMessage({
+		id: 'management.review.gaps.description',
+		defaultMessage: 'Times Proctor couldn’t record. A gap isn’t a flag.',
+		description: 'Under the gaps heading.'
+	}),
+	gapCount: defineMessage({
+		id: 'management.review.gap.count',
+		defaultMessage: '{count} gaps in the record',
+		description: 'How many recording gaps.'
+	}),
+	gapCountOne: defineMessage({
+		id: 'management.review.gap.count.one',
+		defaultMessage: '1 gap in the record',
+		description: 'One recording gap.'
+	}),
+	gapDetail: defineMessage({
+		id: 'management.review.gap.detail',
+		defaultMessage: 'Nothing to decide: weigh it with the flags above.',
+		description: 'A gap needs no decision.'
+	}),
+	work: defineMessage({
+		id: 'management.review.work',
+		defaultMessage: 'Submitted work',
+		description: 'Heading over the sealed work.'
+	}),
+	workSummary: defineMessage({
+		id: 'management.review.work.summary',
+		defaultMessage: '{count} files · {size}',
+		description: 'How many files and how big.'
+	}),
+	workDetail: defineMessage({
+		id: 'management.review.work.detail',
+		defaultMessage: 'Exactly what was sealed · Receipt {receipt}',
+		description: 'The sealed work and its receipt.'
+	}),
+	openWork: defineMessage({
+		id: 'management.action.open.work',
+		defaultMessage: 'Open submitted work',
+		description: 'Opens the sealed work read-only.'
+	}),
+	notes: defineMessage({
+		id: 'management.review.notes',
+		defaultMessage: 'Notes',
+		description: 'Heading over notes and remarks.'
+	}),
+	privateNotes: defineMessage({
+		id: 'management.review.private.notes',
+		defaultMessage: 'Private notes',
+		description: 'Label: notes only managers see.'
+	}),
+	privateNotesHint: defineMessage({
+		id: 'management.review.private.notes.hint',
+		defaultMessage: 'Only managers of this exam see these.',
+		description: 'Under private notes.'
+	}),
+	remarksFor: defineMessage({
+		id: 'management.review.remarks',
+		defaultMessage: 'Remarks for {name}',
+		description: 'Label: remarks the candidate sees.'
+	}),
+	remarksForCandidate: defineMessage({
+		id: 'management.review.remarks.candidate',
+		defaultMessage: 'Remarks for the candidate',
+		description: 'Label: remarks the candidate sees, unnamed.'
+	}),
+	remarksHint: defineMessage({
+		id: 'management.review.remarks.hint',
+		defaultMessage: 'Shown to the candidate when you release the result.',
+		description: 'Under remarks.'
+	}),
+	saveNotes: defineMessage({
+		id: 'management.action.save.notes',
+		defaultMessage: 'Save notes',
+		description: 'Saves notes and remarks.'
+	}),
+	notesSaved: defineMessage({
+		id: 'management.done.notes',
+		defaultMessage: 'Notes saved',
+		description: 'Toast: notes saved.'
+	}),
+	finalizedToast: defineMessage({
+		id: 'management.done.finalized',
+		defaultMessage: 'Review finalized',
+		description: 'Toast: the review was finalized.'
+	}),
+	releasedToast: defineMessage({
+		id: 'management.done.released',
+		defaultMessage: 'Result released',
+		description: 'Toast: the result was released.'
+	}),
+	finalizeTitle: defineMessage({
+		id: 'management.finalize.title',
+		defaultMessage: 'Finalize this review?',
+		description: 'Title: finalizing a review.'
+	}),
+	finalizeDescription: defineMessage({
+		id: 'management.finalize.description',
+		defaultMessage:
+			'Every decision and note is fixed. You can still release the result afterwards.',
+		description: 'What finalizing does.'
+	}),
+	releaseTitle: defineMessage({
+		id: 'management.release.title',
+		defaultMessage: 'Release this result?',
+		description: 'Title: releasing a result.'
+	}),
+	releaseDescription: defineMessage({
+		id: 'management.release.description',
+		defaultMessage:
+			'The candidate sees your remarks, and nothing else from this review. This can’t be undone.',
+		description: 'What releasing does.'
+	}),
+	noNotes: defineMessage({
+		id: 'management.review.notes.none',
+		defaultMessage: '—',
+		description: 'No notes.'
+	}),
+	reviewFirst: defineMessage({
+		id: 'management.review.first',
+		defaultMessage: 'Save notes or decide a flag first, so there is a review to finalize.',
+		description: 'Finalize pressed before any review exists.'
+	}),
 	liveCountLabel: defineMessage({
 		id: 'management.count.live',
 		defaultMessage: '{count} sittings running',

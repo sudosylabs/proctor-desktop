@@ -13355,6 +13355,12 @@
       ],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
+    "management.action.change": {
+      "message": "Change",
+      "description": "Changes a decision.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
     "management.action.close": {
       "message": "Close",
       "description": "Closes a dialog.",
@@ -13367,6 +13373,12 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
+    "management.action.decide": {
+      "message": "Decide",
+      "description": "Opens the decision on a flag.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
     "management.action.end": {
       "message": "End their exam",
       "description": "Ends one candidate’s exam and hands in their saved work.",
@@ -13376,6 +13388,12 @@
     "management.action.extend": {
       "message": "Extend",
       "description": "Gives a sitting more time.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.action.finalize": {
+      "message": "Finalize review",
+      "description": "Makes the review final.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
@@ -13405,6 +13423,12 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
+    "management.action.open.work": {
+      "message": "Open submitted work",
+      "description": "Opens the sealed work read-only.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
     "management.action.pause": {
       "message": "Pause",
       "description": "Pauses a sitting for everyone.",
@@ -13417,6 +13441,12 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
+    "management.action.release": {
+      "message": "Release result",
+      "description": "Shows the remarks to the candidate.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
     "management.action.resume": {
       "message": "Resume",
       "description": "Resumes a paused sitting.",
@@ -13426,6 +13456,18 @@
     "management.action.review": {
       "message": "Review",
       "description": "Opens a submission’s review.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.action.save.decision": {
+      "message": "Save decision",
+      "description": "Saves a decision.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.action.save.notes": {
+      "message": "Save notes",
+      "description": "Saves notes and remarks.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
@@ -13775,6 +13817,12 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
+    "management.column.decision": {
+      "message": "Decision",
+      "description": "Column heading: the decision on a flag.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
     "management.column.desktop": {
       "message": "Proctor Desktop",
       "description": "Column heading: whether the candidate set up Proctor Desktop.",
@@ -13784,6 +13832,12 @@
     "management.column.edited": {
       "message": "Last edited",
       "description": "Column heading: when the exam was last changed.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.column.evidence": {
+      "message": "Evidence",
+      "description": "Column heading: how many pieces of evidence.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
@@ -13802,6 +13856,12 @@
     "management.column.file": {
       "message": "File",
       "description": "Column heading: a file.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.column.flagged": {
+      "message": "What was flagged",
+      "description": "Column heading: the flag.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
@@ -13938,9 +13998,45 @@
       ],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
+    "management.decide.title": {
+      "message": "Decide this flag",
+      "description": "Title of the decision dialog.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.decision.confirmed": {
+      "message": "Confirmed",
+      "description": "Decision word: confirmed.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.decision.dismissed": {
+      "message": "Dismissed",
+      "description": "Decision word: dismissed.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.decision.inconclusive": {
+      "message": "Inconclusive",
+      "description": "Decision word: inconclusive.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.decision.undecided": {
+      "message": "Undecided",
+      "description": "Decision word: none yet.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
     "management.done.closed": {
       "message": "Sitting closed",
       "description": "Toast: the sitting was closed.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.done.decision": {
+      "message": "Decision saved",
+      "description": "Toast: a decision was saved.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
@@ -13958,6 +14054,18 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
+    "management.done.finalized": {
+      "message": "Review finalized",
+      "description": "Toast: the review was finalized.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.done.notes": {
+      "message": "Notes saved",
+      "description": "Toast: notes saved.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
     "management.done.paused": {
       "message": "Sitting paused",
       "description": "Toast: the sitting was paused.",
@@ -13970,6 +14078,12 @@
       "placeholders": [
         "name"
       ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.done.released": {
+      "message": "Result released",
+      "description": "Toast: the result was released.",
+      "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
     "management.done.resumed": {
@@ -14271,6 +14385,24 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
+    "management.field.outcome": {
+      "message": "Decision",
+      "description": "Label: the decision.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.field.rationale": {
+      "message": "Why",
+      "description": "Label: the private reason for a decision.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.field.rationale.hint": {
+      "message": "Only managers of this exam see this.",
+      "description": "Under the reason field.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
     "management.field.reason": {
       "message": "Reason",
       "description": "Label: why the change is made.",
@@ -14286,6 +14418,18 @@
     "management.field.reason.required": {
       "message": "Say why, for the audit record.",
       "description": "The reason field is empty.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.finalize.description": {
+      "message": "Every decision and note is fixed. You can still release the result afterwards.",
+      "description": "What finalizing does.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.finalize.title": {
+      "message": "Finalize this review?",
+      "description": "Title: finalizing a review.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
@@ -14490,6 +14634,18 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
+    "management.release.description": {
+      "message": "The candidate sees your remarks, and nothing else from this review. This can’t be undone.",
+      "description": "What releasing does.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.release.title": {
+      "message": "Release this result?",
+      "description": "Title: releasing a result.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
     "management.resume.description": {
       "message": "Every candidate carries on from where they were, and the clock starts again.",
       "description": "What resuming does.",
@@ -14514,16 +14670,193 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
+    "management.review.finalized": {
+      "message": "Finalized",
+      "description": "Status: the review is final.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.first": {
+      "message": "Save notes or decide a flag first, so there is a review to finalize.",
+      "description": "Finalize pressed before any review exists.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.flags": {
+      "message": "Flags",
+      "description": "Heading over the flags.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.flags.description": {
+      "message": "A flag is evidence to weigh, never a verdict. Your decisions and reasons stay private.",
+      "description": "Under the flags heading.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.flags.empty": {
+      "message": "Nothing was flagged.",
+      "description": "A submission without flags.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.gap.count": {
+      "message": "{count} gaps in the record",
+      "description": "How many recording gaps.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.gap.count.one": {
+      "message": "1 gap in the record",
+      "description": "One recording gap.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.gap.detail": {
+      "message": "Nothing to decide: weigh it with the flags above.",
+      "description": "A gap needs no decision.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.gaps": {
+      "message": "Gaps in the record",
+      "description": "Heading over recording gaps.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.gaps.description": {
+      "message": "Times Proctor couldn’t record. A gap isn’t a flag.",
+      "description": "Under the gaps heading.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.heading": {
+      "message": "Submission",
+      "description": "Heading of a review whose candidate is not named.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.not.finalized": {
+      "message": "Not finalized",
+      "description": "Status: the review is still a draft.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
     "management.review.not.started": {
       "message": "Not started",
       "description": "Status word: nobody has reviewed the submission yet.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
+    "management.review.notes": {
+      "message": "Notes",
+      "description": "Heading over notes and remarks.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.notes.none": {
+      "message": "—",
+      "description": "No notes.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.private.notes": {
+      "message": "Private notes",
+      "description": "Label: notes only managers see.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.private.notes.hint": {
+      "message": "Only managers of this exam see these.",
+      "description": "Under private notes.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.released": {
+      "message": "Released",
+      "description": "Status: the result was released.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.released.banner": {
+      "message": "Released {when}. The candidate can see the remarks below, and nothing else from this review.",
+      "description": "Banner: the result was released.",
+      "placeholders": [
+        "when"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.remarks": {
+      "message": "Remarks for {name}",
+      "description": "Label: remarks the candidate sees.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.remarks.candidate": {
+      "message": "Remarks for the candidate",
+      "description": "Label: remarks the candidate sees, unnamed.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.remarks.hint": {
+      "message": "Shown to the candidate when you release the result.",
+      "description": "Under remarks.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.submitted": {
+      "message": "Submitted {time}",
+      "description": "When the work was handed in.",
+      "placeholders": [
+        "time"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
     "management.review.title": {
       "message": "To review",
       "description": "Heading of the submissions waiting for review.",
       "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.undecided": {
+      "message": "{count} flags have no decision yet. A review can be finalized only when every flag is decided.",
+      "description": "Banner: flags without decisions.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.undecided.one": {
+      "message": "1 flag has no decision yet. A review can be finalized only when every flag is decided.",
+      "description": "Banner: one flag without a decision.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.work": {
+      "message": "Submitted work",
+      "description": "Heading over the sealed work.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.work.detail": {
+      "message": "Exactly what was sealed · Receipt {receipt}",
+      "description": "The sealed work and its receipt.",
+      "placeholders": [
+        "receipt"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.work.summary": {
+      "message": "{count} files · {size}",
+      "description": "How many files and how big.",
+      "placeholders": [
+        "count",
+        "size"
+      ],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
     "management.rules.assistant": {
