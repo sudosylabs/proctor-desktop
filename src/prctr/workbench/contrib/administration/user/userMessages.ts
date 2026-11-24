@@ -126,6 +126,12 @@ export const userMessages = Object.freeze({
 		defaultMessage: 'Add an affiliation to place them in a unit or class.',
 		description: 'A user with no affiliations.'
 	}),
+	userAffiliationsEmptyDisabled: defineMessage({
+		id: 'administration.user.affiliations.empty.disabled',
+		defaultMessage: 'Enable the account before you place them in a unit or class.',
+		description:
+			'A disabled user with no affiliations; nothing new is given until it is enabled.'
+	}),
 	userAddAffiliation: defineMessage({
 		id: 'administration.user.affiliation.add',
 		defaultMessage: 'Add affiliation',
@@ -257,6 +263,11 @@ export const userMessages = Object.freeze({
 		defaultMessage:
 			'They can take exams or teach where they belong, but manage nothing. Grant a role for more.',
 		description: 'A user with no roles.'
+	}),
+	userRolesEmptyDisabled: defineMessage({
+		id: 'administration.user.roles.empty.disabled',
+		defaultMessage: 'They manage nothing. Enable the account before you grant a role.',
+		description: 'A disabled user with no roles; nothing new is given until it is enabled.'
 	}),
 	userGrantRole: defineMessage({
 		id: 'administration.user.role.grant',

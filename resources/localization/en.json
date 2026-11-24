@@ -11321,6 +11321,12 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
+    "administration.user.affiliations.empty.disabled": {
+      "message": "Enable the account before you place them in a unit or class.",
+      "description": "A disabled user with no affiliations; nothing new is given until it is enabled.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
+    },
     "administration.user.affiliations.empty.title": {
       "message": "Not a student or staff member",
       "description": "Title of an empty section: A user with no affiliations.",
@@ -11675,6 +11681,12 @@
     "administration.user.roles.empty": {
       "message": "They can take exams or teach where they belong, but manage nothing. Grant a role for more.",
       "description": "A user with no roles.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
+    },
+    "administration.user.roles.empty.disabled": {
+      "message": "They manage nothing. Enable the account before you grant a role.",
+      "description": "A disabled user with no roles; nothing new is given until it is enabled.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },

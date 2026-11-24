@@ -170,7 +170,14 @@ export class UserPage extends Disposable implements PageView {
 			})
 		);
 
-		this._register(this.user.onDidChange(() => this.renderUser()));
+		this._register(
+			this.user.onDidChange(() => {
+				this.renderUser();
+				// A disabled account is given nothing new, so the offers follow its state.
+				this.renderAffiliations();
+				this.renderRoles();
+			})
+		);
 		this._register(this.photo.onDidChange(() => this.renderUser()));
 		this._register(
 			this.affiliations.onDidChange(() => {
@@ -271,14 +278,21 @@ export class UserPage extends Disposable implements PageView {
 		return this.twoStepLocked ? this.format.text('twoStepLockLabel', { label }) : undefined;
 	}
 
+	/** Affiliations and roles are offered only to an account that can sign in. */
+	private get canGiveAccess(): boolean {
+		const user = this.user.data;
+		return user !== undefined && user.disabledAt === undefined;
+	}
+
 	private renderUser(): void {
 		const user = this.user.data;
 		const state = this.user.state;
 		this.profileSection.setState(state, false, () => void this.user.refresh());
 		const ready = user !== undefined;
 		this.renderResetButton(ready);
-		for (const section of [this.profileSection, this.affiliationSection, this.roleSection])
-			section.setAction(ready);
+		this.profileSection.setAction(ready);
+		this.affiliationSection.setAction(this.canGiveAccess);
+		this.roleSection.setAction(this.canGiveAccess);
 		this.sessionSection.setAction(ready && user.disabledAt === undefined);
 		this.enableButton.element.hidden = user?.disabledAt === undefined;
 		if (user === undefined) {
@@ -378,8 +392,12 @@ export class UserPage extends Disposable implements PageView {
 				? false
 				: {
 						title: this.format.text('userAffiliationsEmptyTitle'),
-						text: this.format.text('userAffiliationsEmpty'),
-						...(this.user.data === undefined
+						text: this.format.text(
+							this.user.data?.disabledAt === undefined
+								? 'userAffiliationsEmpty'
+								: 'userAffiliationsEmptyDisabled'
+						),
+						...(!this.canGiveAccess
 							? {}
 							: {
 									secondary: {
@@ -447,8 +465,12 @@ export class UserPage extends Disposable implements PageView {
 				? false
 				: {
 						title: this.format.text('userRolesEmptyTitle'),
-						text: this.format.text('userRolesEmpty'),
-						...(this.user.data === undefined
+						text: this.format.text(
+							this.user.data?.disabledAt === undefined
+								? 'userRolesEmpty'
+								: 'userRolesEmptyDisabled'
+						),
+						...(!this.canGiveAccess
 							? {}
 							: {
 									secondary: {
