@@ -55,20 +55,25 @@ import { WindowTitle } from './windowTitle.js';
 const DOCKED_SIDEBAR_MIN_WINDOW_WIDTH = 1000;
 
 const activityIcons: Readonly<Record<ActivityView, ProctorIconId>> = Object.freeze({
-	overview: 'area.overview',
-	upcoming: 'activity.upcoming',
-	available: 'activity.available',
-	in_progress: 'activity.inProgress',
-	submitted: 'activity.submitted',
-	results_available: 'activity.results',
-	past: 'activity.past'
+	home: 'area.overview',
+	exams: 'activity.exams',
+	results: 'activity.results'
+});
+const activityLabels: Readonly<Record<ActivityView, AuthenticatedMessage>> = Object.freeze({
+	home: 'activityHome',
+	exams: 'activityExams',
+	results: 'activityResults'
 });
 
 const sidebarAreas: readonly SidebarArea[] = Object.freeze([
 	{
 		destination: 'activity',
 		title: 'activityTitle',
-		entries: activityViews.map((view) => ({ id: view, label: view, icon: activityIcons[view] }))
+		entries: activityViews.map((view) => ({
+			id: view,
+			label: activityLabels[view],
+			icon: activityIcons[view]
+		}))
 	},
 	{
 		destination: 'management',

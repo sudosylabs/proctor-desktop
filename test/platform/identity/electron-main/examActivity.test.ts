@@ -97,11 +97,13 @@ void test('activity exposes no withheld review information and bounds collection
 		class: { id, display_name: 'Year 2' },
 		scheduled_start_at: date,
 		scheduled_end_at: date,
+		sitting_state: 'closed',
 		activity_state: 'submitted',
 		access_state: 'submitted',
 		allowed_actions: [],
-		attempt: { id },
+		attempt: { id, state: 'submitted', suspension_reason_code: null },
 		submission: { submitted_at: date },
+		result: null,
 		private_review: 'secret'
 	};
 	const response = readExamActivityWire(
@@ -112,6 +114,34 @@ void test('activity exposes no withheld review information and bounds collection
 	);
 	assert.equal(response.kind, 'activity');
 	assert.ok(!JSON.stringify(response).includes('secret'));
+	assert.deepEqual(response.kind === 'activity' && response.items[0]!.attempt, {
+		state: 'submitted',
+		savedAt: null,
+		suspendedAt: null,
+		reallowedAt: null
+	});
+	const waiting = readExamActivityWire(
+		{ kind: 'activity' },
+		{
+			server_time: date,
+			items: [
+				{
+					...entry,
+					sitting_state: 'scheduled',
+					activity_state: 'available',
+					access_state: 'waiting',
+					attempt: null,
+					submission: null,
+					join_window: { opens_at: date }
+				}
+			]
+		},
+		id,
+		id
+	);
+	assert.equal(waiting.kind === 'activity' && waiting.items[0]!.joinOpensAt, date);
+	assert.equal(waiting.kind === 'activity' && waiting.items[0]!.joinClosesAt, null);
+	assert.equal(waiting.kind === 'activity' && waiting.items[0]!.access, 'waiting');
 	assert.throws(() =>
 		readExamActivityWire(
 			{ kind: 'activity' },

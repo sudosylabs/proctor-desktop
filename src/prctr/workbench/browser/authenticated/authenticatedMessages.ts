@@ -152,35 +152,20 @@ export const authenticatedMessages = Object.freeze({
 		defaultMessage: 'Operations',
 		description: 'Administration sidebar heading over Jobs and Mail.'
 	}),
-	upcoming: defineMessage({
-		id: 'authenticated.nav.upcoming',
-		defaultMessage: 'Upcoming',
-		description: 'Upcoming exams navigation.'
+	activityHome: defineMessage({
+		id: 'authenticated.nav.activity.home',
+		defaultMessage: 'Your exams',
+		description: 'Activity sidebar page: the next exam and what was handed in recently.'
 	}),
-	available: defineMessage({
-		id: 'authenticated.nav.available',
-		defaultMessage: 'Ready to join',
-		description: 'Available exams navigation, subject to admission checks.'
+	activityExams: defineMessage({
+		id: 'authenticated.nav.activity.exams',
+		defaultMessage: 'All exams',
+		description: 'Activity sidebar page: every sitting the student is part of.'
 	}),
-	in_progress: defineMessage({
-		id: 'authenticated.nav.progress',
-		defaultMessage: 'In progress',
-		description: 'Unfinished attempts navigation.'
-	}),
-	submitted: defineMessage({
-		id: 'authenticated.nav.submitted',
-		defaultMessage: 'Submitted',
-		description: 'Submitted exams navigation.'
-	}),
-	results_available: defineMessage({
-		id: 'authenticated.nav.results',
+	activityResults: defineMessage({
+		id: 'authenticated.nav.activity.results',
 		defaultMessage: 'Results',
-		description: 'Released results navigation.'
-	}),
-	past: defineMessage({
-		id: 'authenticated.nav.history',
-		defaultMessage: 'History',
-		description: 'Past exam activity navigation.'
+		description: 'Activity sidebar page: released results.'
 	}),
 	profile: defineMessage({
 		id: 'authenticated.account.nav.profile',

@@ -12,7 +12,9 @@ export const activityStates = [
 ] as const;
 export const accessStates = [
 	'not_open',
+	'waiting',
 	'joinable',
+	'join_closed',
 	'resumable',
 	'sitting_paused',
 	'await_reallow',
@@ -22,6 +24,15 @@ export const accessStates = [
 	'result_available',
 	'ended'
 ] as const;
+export const sittingStates = [
+	'scheduled',
+	'open',
+	'paused',
+	'closing',
+	'closed',
+	'canceled'
+] as const;
+export const attemptStates = ['ready', 'active', 'suspended', 'submitted'] as const;
 export interface ProductContext {
 	readonly areas: readonly ProductArea[];
 	readonly noAffiliation: boolean;
@@ -39,11 +50,22 @@ export interface ExamActivity {
 	readonly className: string;
 	readonly startsAt: string;
 	readonly endsAt: string;
+	readonly sitting: (typeof sittingStates)[number];
+	/** When candidates may join early, and when first entry closes; null for no bound. */
+	readonly joinOpensAt: string | null;
+	readonly joinClosesAt: string | null;
 	readonly activity: (typeof activityStates)[number];
 	readonly access: (typeof accessStates)[number];
 	readonly actions: readonly ('enter' | 'resume' | 'view_result')[];
 	readonly attemptId: string | null;
+	readonly attempt: {
+		readonly state: (typeof attemptStates)[number];
+		readonly savedAt: string | null;
+		readonly suspendedAt: string | null;
+		readonly reallowedAt: string | null;
+	} | null;
 	readonly submittedAt: string | null;
+	readonly resultReleasedAt: string | null;
 }
 export type ExamActivityIntent =
 	| { readonly kind: 'context' }
@@ -163,6 +185,11 @@ export function validateExamActivityResponse(value: unknown): ExamActivityRespon
 					const attemptId = e.attemptId === null ? null : id(e.attemptId);
 					if (actions.some((action) => action !== 'enter') && !attemptId)
 						throw new TypeError('Missing attempt');
+					const optionalDate = (value: unknown): string | null =>
+						value === null ? null : date(value);
+					const attempt = e.attempt === null ? null : object(e.attempt);
+					if ((attempt === null) !== (attemptId === null))
+						throw new TypeError('Attempt mismatch');
 					return Object.freeze({
 						sittingId: id(e.sittingId),
 						title: text(e.title, 200),
@@ -170,11 +197,24 @@ export function validateExamActivityResponse(value: unknown): ExamActivityRespon
 						className: text(e.className),
 						startsAt: date(e.startsAt),
 						endsAt: date(e.endsAt),
+						sitting: member(e.sitting, sittingStates),
+						joinOpensAt: optionalDate(e.joinOpensAt),
+						joinClosesAt: optionalDate(e.joinClosesAt),
 						activity: member(e.activity, activityStates),
 						access: member(e.access, accessStates),
 						actions,
 						attemptId,
-						submittedAt: e.submittedAt === null ? null : date(e.submittedAt)
+						attempt:
+							attempt === null
+								? null
+								: Object.freeze({
+										state: member(attempt.state, attemptStates),
+										savedAt: optionalDate(attempt.savedAt),
+										suspendedAt: optionalDate(attempt.suspendedAt),
+										reallowedAt: optionalDate(attempt.reallowedAt)
+									}),
+						submittedAt: optionalDate(e.submittedAt),
+						resultReleasedAt: optionalDate(e.resultReleasedAt)
 					});
 				}),
 				...(v.nextCursor === undefined ? {} : { nextCursor: text(v.nextCursor) })

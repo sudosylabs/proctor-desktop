@@ -10,15 +10,7 @@ export const productDestinations = ['activity', 'management', 'administration'] 
 export type ProductDestination = (typeof productDestinations)[number];
 export type AuthenticatedDestination = ProductDestination | 'account';
 
-export const activityViews = [
-	'overview',
-	'upcoming',
-	'available',
-	'in_progress',
-	'submitted',
-	'results_available',
-	'past'
-] as const;
+export const activityViews = ['home', 'exams', 'results'] as const;
 export type ActivityView = (typeof activityViews)[number];
 
 export const accountPages = [
@@ -128,7 +120,7 @@ export class AuthenticatedNavigationModel extends Disposable {
 		this.available = destinationsOf(areas);
 		this.current = Object.freeze({
 			destination: this.resolve(initialDestination),
-			activityView: 'overview',
+			activityView: 'home',
 			// Settings is an Account page; a window opened at Settings starts there.
 			accountPage: initialDestination === 'settings' ? 'settings' : 'profile',
 			administrationPage: 'overview',

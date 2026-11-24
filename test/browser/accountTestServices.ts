@@ -167,7 +167,7 @@ function navigation(
 	return Object.freeze({
 		_serviceBrand: undefined,
 		current: 'account' as const,
-		activityView: 'overview' as const,
+		activityView: 'home' as const,
 		accountPage: 'profile' as const,
 		administration: Object.freeze({ page: 'overview' as const, subject: undefined }),
 		onDidChange: none,

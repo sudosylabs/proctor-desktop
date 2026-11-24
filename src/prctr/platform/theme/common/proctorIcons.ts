@@ -17,12 +17,10 @@ const icons = {
 	'area.administration': 'buildings',
 	'area.overview': 'squares-four',
 
-	'activity.upcoming': 'calendar-blank',
-	'activity.available': 'play-circle',
-	'activity.inProgress': 'hourglass',
-	'activity.submitted': 'check-circle',
-	'activity.results': 'seal-check',
-	'activity.past': 'clock-counter-clockwise',
+	'activity.exam': 'calendar-blank',
+	'activity.exams': 'list',
+	'activity.results': 'exam',
+	'activity.check': 'monitor',
 
 	'account.profile': 'user-circle',
 	'account.security': 'shield-check',

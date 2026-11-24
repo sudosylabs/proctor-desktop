@@ -30,11 +30,16 @@ export const sampleExams: readonly ExamActivity[] = [
 		className: 'Computer Science · Year 2',
 		startsAt: '2026-09-21T08:00:00Z',
 		endsAt: '2026-09-21T10:00:00Z',
+		sitting: 'open',
+		joinOpensAt: null,
+		joinClosesAt: null,
 		activity: 'available',
 		access: 'joinable',
 		actions: ['enter'],
 		attemptId: null,
-		submittedAt: null
+		attempt: null,
+		submittedAt: null,
+		resultReleasedAt: null
 	},
 	{
 		sittingId: 'b'.repeat(26),
@@ -43,11 +48,16 @@ export const sampleExams: readonly ExamActivity[] = [
 		className: 'Computer Science · Year 2',
 		startsAt: '2026-09-24T12:00:00Z',
 		endsAt: '2026-09-24T14:00:00Z',
+		sitting: 'scheduled',
+		joinOpensAt: null,
+		joinClosesAt: null,
 		activity: 'upcoming',
 		access: 'not_open',
 		actions: [],
 		attemptId: null,
-		submittedAt: null
+		attempt: null,
+		submittedAt: null,
+		resultReleasedAt: null
 	},
 	{
 		sittingId: 'n'.repeat(26),
@@ -56,11 +66,16 @@ export const sampleExams: readonly ExamActivity[] = [
 		className: 'Computer Science · Year 1',
 		startsAt: '2026-09-02T08:00:00Z',
 		endsAt: '2026-09-02T10:00:00Z',
+		sitting: 'closed',
+		joinOpensAt: null,
+		joinClosesAt: null,
 		activity: 'results_available',
 		access: 'result_available',
 		actions: ['view_result'],
 		attemptId: 'r'.repeat(26),
-		submittedAt: '2026-09-02T09:46:00Z'
+		attempt: { state: 'submitted', savedAt: null, suspendedAt: null, reallowedAt: null },
+		submittedAt: '2026-09-02T09:46:00Z',
+		resultReleasedAt: '2026-09-05T09:00:00Z'
 	}
 ];
 export async function mountExamActivityFixture(

@@ -26,7 +26,9 @@ export type PageTableCell =
 			/** Long text wraps instead of ending in "…". */
 			readonly wrap?: boolean;
 	  }
-	| { readonly kind: 'word'; readonly text: string; readonly tone: StatusBadgeTone };
+	| { readonly kind: 'word'; readonly text: string; readonly tone: StatusBadgeTone }
+	/** A small button for the row's one action, such as View result; empty when undefined. */
+	| { readonly kind: 'button'; readonly label?: string; readonly run?: () => void };
 
 export interface PageTableColumn<T> {
 	readonly label: string;
@@ -218,6 +220,21 @@ export class PageTable<T> extends Disposable {
 
 	private cell(cell: PageTableCell): HTMLElement {
 		const $ = createElementFactory(this.element.ownerDocument);
+		if (cell.kind === 'button') {
+			const host = $('div.prctr-page-table__action');
+			const run = cell.run;
+			if (cell.label !== undefined && run !== undefined) {
+				const button = this.rowStore.add(
+					new ButtonControl(host, {
+						variant: 'secondary',
+						size: 'small',
+						label: cell.label
+					})
+				);
+				this.rowStore.add(button.onDidRequest(() => run()));
+			}
+			return host;
+		}
 		if (cell.kind === 'word')
 			return $('span.prctr-page-table__word', {
 				textContent: cell.text,

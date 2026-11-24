@@ -229,8 +229,8 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			'Sidebar title follows the area'
 		);
 		check(
-			entry('overview')?.getAttribute('aria-current') === 'page',
-			'Overview is the current Activity page'
+			entry('home')?.getAttribute('aria-current') === 'page',
+			'Your exams is the current Activity page'
 		);
 		check(!!root.querySelector('.prctr-window-title'), 'Windows title bar names the product');
 		check(
@@ -276,8 +276,8 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 		);
 
 		step('Navigation and history.');
-		entry('upcoming')!.click();
-		check(nav().activityView === 'upcoming', 'Sidebar page selects the Activity view');
+		entry('exams')!.click();
+		check(nav().activityView === 'exams', 'Sidebar page selects the Activity view');
 		photo.click();
 		check(
 			nav().current === 'account' && photo.getAttribute('aria-current') === 'page',
@@ -304,7 +304,7 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 		await commands.executeCommand('prctr.authenticated.navigateBack');
 		await commands.executeCommand('prctr.authenticated.navigateBack');
 		check(
-			nav().current === 'activity' && nav().activityView === 'upcoming',
+			nav().current === 'activity' && nav().activityView === 'exams',
 			'Back command crosses areas'
 		);
 

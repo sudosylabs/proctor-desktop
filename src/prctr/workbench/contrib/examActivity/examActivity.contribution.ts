@@ -15,7 +15,8 @@ import { IExamActivityService } from '../../services/examActivity/common/examAct
 import { ILocalizationService } from '../../services/localization/common/localization.js';
 import { IAuthenticatedNavigationService } from '../../services/authenticatedNavigation/common/authenticatedNavigation.js';
 import { ProductAccess } from './common/productAccess.js';
-import { ExamActivityPane } from './examActivityPane.js';
+import { ActivityPane } from './activityPane.js';
+import { activityMessages } from './activityMessages.js';
 import { examActivityMessages as m } from './examActivityMessages.js';
 
 /**
@@ -60,7 +61,7 @@ class ExamActivityContribution extends Disposable {
 				},
 				createPane() {
 					return instantiationService.createInstance(
-						ExamActivityPane,
+						ActivityPane,
 						windowService.document,
 						access
 					);
@@ -148,6 +149,9 @@ export const examActivityContribution: WorkbenchContributionRegistration = Objec
 	id: 'prctr.authenticated.exams' as const,
 	phase: 'ready' as const,
 	dependencies: Object.freeze(['prctr.authenticated.navigation' as const]),
-	messages: Object.freeze(Object.values(m) as MessageDescriptor[]),
+	messages: Object.freeze([
+		...(Object.values(m) as MessageDescriptor[]),
+		...(Object.values(activityMessages) as MessageDescriptor[])
+	]),
 	descriptor: new SyncDescriptor(ExamActivityContribution)
 });

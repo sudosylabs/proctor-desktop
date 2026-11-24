@@ -52,6 +52,11 @@ export function readExamActivityWire(
 		items: Array.isArray(v.items)
 			? v.items.map((value) => {
 					const e = object(value);
+					const attempt = e.attempt === null ? null : object(e.attempt);
+					const joinWindow =
+						e.join_window === undefined || e.join_window === null
+							? undefined
+							: object(e.join_window);
 					return {
 						sittingId: e.exam_sitting_id,
 						title: e.title,
@@ -59,12 +64,25 @@ export function readExamActivityWire(
 						className: object(e.class).display_name,
 						startsAt: e.scheduled_start_at,
 						endsAt: e.scheduled_end_at,
+						sitting: e.sitting_state,
+						joinOpensAt: joinWindow?.opens_at ?? null,
+						joinClosesAt: joinWindow?.closes_at ?? null,
 						activity: e.activity_state,
 						access: e.access_state,
 						actions: e.allowed_actions,
-						attemptId: e.attempt === null ? null : object(e.attempt).id,
+						attemptId: attempt === null ? null : attempt.id,
+						attempt:
+							attempt === null
+								? null
+								: {
+										state: attempt.state,
+										savedAt: attempt.last_saved_at ?? null,
+										suspendedAt: attempt.suspended_at ?? null,
+										reallowedAt: attempt.reallowed_at ?? null
+									},
 						submittedAt:
-							e.submission === null ? null : object(e.submission).submitted_at
+							e.submission === null ? null : object(e.submission).submitted_at,
+						resultReleasedAt: e.result === null ? null : object(e.result).released_at
 					};
 				})
 			: undefined

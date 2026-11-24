@@ -150,7 +150,10 @@ const PAGE_LABELS: Readonly<Record<string, string>> = {
 	sessions: 'Sessions and devices',
 	tokens: 'Access tokens',
 	history: 'Account history',
-	settings: 'Settings'
+	settings: 'Settings',
+	home: 'Your exams',
+	exams: 'All exams',
+	results: 'Results'
 };
 await settle(400);
 byText('button, a', AREA_LABELS[area] ?? area)?.click();

@@ -61,90 +61,77 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		}
 	});
 	const root = result.shell.element;
-	const rows = () => [...root.querySelectorAll<HTMLButtonElement>('.prctr-exam-activity__row')];
-	const detailsOpen = () =>
-		root.querySelector<HTMLElement>('.prctr-exam-activity__details')?.hidden === false;
-	const sidebarDocked = () => root.dataset.sidebarPresentation === 'docked';
+	const rows = () => [...root.querySelectorAll<HTMLElement>('.prctr-page-table tbody tr')];
+	const rowText = () => rows().map((row) => row.textContent ?? '');
+	const hero = () => root.querySelector<HTMLElement>('.prctr-next-exam:not([hidden])');
+	// Dialogs open over the window, outside the shell's root.
 	const button = (label: string) =>
-		[...root.querySelectorAll<HTMLButtonElement>('button')].find(
+		[...document.querySelectorAll<HTMLButtonElement>('button')].find(
 			(button) => button.querySelector('.prctr-button__label')?.textContent === label
-		)!;
+		);
+	const settled = () =>
+		!!hero()?.querySelector('.prctr-next-exam__title') &&
+		rowText().some((text) => text.includes('Introduction to programming'));
 	try {
-		await eventually(() => rows().length === 2);
+		await eventually(settled);
 		check(
 			root.querySelectorAll('.prctr-area-rail__area:not([hidden])').length === 3,
 			'Mixed access must show three product areas'
 		);
-		check(!detailsOpen(), 'Details start closed');
-		rows()[0]!.click();
-		check(detailsOpen(), 'Selection opens the page detail panel');
-		const frame = document.defaultView!.frameElement as HTMLIFrameElement;
-		frame.style.width = '640px';
-		await eventually(() => !sidebarDocked());
-		check(
-			result.shell.part('content').getBoundingClientRect().width >= 300,
-			'Open details must not squeeze the main page at narrow width'
-		);
-		frame.style.width = '1100px';
-		await eventually(() => sidebarDocked());
-
-		check(button('Enter exam')?.disabled, 'Incomplete admission must remain disabled');
-		check(
-			root.textContent?.includes('Taking exams is not available'),
-			'Admission limitation needs visible explanation'
-		);
-		result.navigation.selectActivityView?.('results_available');
-		check(
-			rows().length === 0 && root.textContent?.includes('No matching exams loaded yet'),
-			'Partial results cannot imply there are no results'
-		);
-		check(!!button('Load more'), 'An empty filtered page retains pagination');
-		result.navigation.selectActivityView?.('overview');
-		button('Load more').click();
-		await eventually(() => rows().length === 3);
 		check(
 			requests.some((r) => r.kind === 'activity' && r.cursor === 'page2'),
-			'Pagination must use opaque cursor'
+			'Following pages are read through the opaque cursor'
 		);
-		result.navigation.selectActivityView?.('upcoming');
 		check(
-			rows().length === 1 && rows()[0]!.textContent?.includes('Database systems'),
-			'Upcoming filters the loaded collection'
+			hero()!.textContent?.includes('Algorithms and data structures') &&
+				hero()!.dataset.state === 'open',
+			'Home leads with the open exam'
+		);
+		check(
+			/^01:(49|50):\d\d$/u.test(hero()!.querySelector('[role="timer"]')?.textContent ?? ''),
+			'The clock counts down to the end of the open exam from the server’s time'
+		);
+		check(
+			rowText().some(
+				(text) => text.includes('Database systems') && text.includes('Scheduled')
+			),
+			'Coming up lists the scheduled exam with its word'
+		);
+		button('Start')!.click();
+		await eventually(() => !!root.textContent?.includes('Taking exams isn’t available'));
+
+		result.navigation.selectActivityView('exams');
+		await eventually(() => !!root.querySelector('[role="tablist"]:not([hidden])'));
+		const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+		check(
+			tabs.map((tab) => tab.textContent).join('|') === 'Coming up2|Done1',
+			'All exams counts what is coming up and what is done'
 		);
 		check(
 			root
-				.querySelector('.prctr-area-sidebar__entry[data-entry="upcoming"]')
+				.querySelector('.prctr-area-sidebar__entry[data-entry="exams"]')
 				?.getAttribute('aria-current') === 'page',
-			'Sidebar selection follows the active category'
+			'Sidebar selection follows the page'
 		);
-		check(!detailsOpen(), 'Changing category closes the previous inspector');
-		result.navigation.selectActivityView?.('submitted');
-		check(
-			rows().length === 0 && root.textContent?.includes('No exams in this section'),
-			'Empty category has an explicit state'
+		tabs[1]!.click();
+		await eventually(() =>
+			rowText().some((text) => text.includes('Introduction to programming'))
 		);
-		result.navigation.selectActivityView?.('results_available');
-		check(rows().length === 1, 'Results category includes the later loaded page');
-		rows()[0]!.click();
-		const close = root.querySelector<HTMLButtonElement>('[aria-label="Close exam details"]')!;
-		close.click();
+		check(rows().length === 1, 'Done shows only what is over');
+
+		result.navigation.selectActivityView('results');
+		await eventually(() => !!button('View'));
+		button('View')!.click();
+		await eventually(() => !!document.querySelector('.prctr-activity-result__remarks strong'));
 		check(
-			!detailsOpen() && document.activeElement === rows()[0],
-			'Inspector closes and restores focus'
-		);
-		rows()[0]!.click();
-		button('View result').click();
-		await eventually(() => !!root.querySelector('.prctr-exam-activity__result strong'));
-		check(
-			!root.querySelector(
-				'.prctr-exam-activity__result img, .prctr-exam-activity__result script'
+			!document.querySelector(
+				'.prctr-activity-result__remarks img, .prctr-activity-result__remarks script'
 			),
 			'Remarks cannot inject scripts or fetch remote images'
 		);
-		result.navigation.selectActivityView?.('overview');
-		result.navigation.select('account');
-		await eventually(() => !!root.querySelector('.prctr-page-pane__header'));
-		check(!detailsOpen(), 'Account navigation clears exam details');
+		button('Close')!.click();
+		await eventually(() => !document.querySelector('.prctr-activity-result__remarks'));
+
 		result.navigation.select('management');
 		await eventually(() => !!root.textContent?.includes('Your management access'));
 		check(
@@ -152,36 +139,30 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 			'Management must not pretend to exist'
 		);
 		result.navigation.select('activity');
-		await eventually(() => rows().length === 2);
+		result.navigation.selectActivityView('home');
+		await eventually(settled);
 		fail = true;
-		document.defaultView?.dispatchEvent(new Event('focus'));
+		result.navigation.select('account');
+		await eventually(() => !!root.querySelector('[data-page="profile"]'));
+		result.navigation.select('activity');
 		await eventually(() => !!delayed);
-		check(rows().length === 0, 'Refresh removes stale actionable rows');
+		check(!hero()?.querySelector('.prctr-next-exam__title'), 'A new read shows no stale exam');
 		result.navigation.select('account');
 		delayed!({ kind: 'activity', serverTime: '2026-09-21T08:10:00Z', items: sampleExams });
-		await eventually(() => !!root.querySelector('.prctr-page-pane__header'));
-		check(rows().length === 0, 'Late activity response cannot revive previous page');
-		fail = false;
+		await eventually(() => !!root.querySelector('[data-page="profile"]'));
+		check(rows().length === 0, 'A late response cannot revive a page that was left');
 		result.navigation.select('activity');
-		await eventually(() => rows().length === 2);
-		fail = true;
-		document.defaultView?.dispatchEvent(new Event('focus'));
 		const priorDelayed = delayed;
 		await eventually(() => delayed !== priorDelayed);
 		delayed!({ kind: 'error', reason: 'restricted' });
 		await eventually(() => !!root.textContent?.includes('You no longer have access'));
-		result.navigation.selectActivityView?.('upcoming');
-		check(
-			root.textContent?.includes('You no longer have access'),
-			'Changing category preserves the endpoint denial'
-		);
-		result.navigation.selectActivityView?.('overview');
 		const priorReads = requests.length;
 		await new Promise((resolve) => setTimeout(resolve, 30));
 		check(
 			requests.length === priorReads && rows().length === 0,
-			'Endpoint denial must not start a context/refetch loop'
+			'Endpoint denial must not start a refetch loop'
 		);
+		fail = false;
 		areas = ['account', 'settings'];
 		document.defaultView!.dispatchEvent(new FocusEvent('focus'));
 		await eventually(
@@ -243,29 +224,23 @@ async function exerciseObservedExamActivity(document: Document): Promise<void> {
 		}
 	});
 	const root = result.shell.element;
-	const rows = () => root.querySelectorAll('.prctr-exam-activity__row');
-	try {
-		await eventually(() => rows().length === 2);
-		check(
-			![...root.querySelectorAll('button')].some(
-				(button) => !button.hidden && button.textContent === 'Refresh'
-			),
-			'Live pages do not require a Refresh action'
+	const recent = () =>
+		[...root.querySelectorAll('.prctr-page-table tbody tr')].some((row) =>
+			row.textContent?.includes('Introduction to programming')
 		);
-		const more = [...root.querySelectorAll<HTMLButtonElement>('button')].find((button) =>
-			button.textContent?.includes('Load more')
-		)!;
-		more.click();
-		await eventually(() => rows().length === 3);
-		first = { kind: 'activity', serverTime: '2026-09-21T08:11:00Z', items: [sampleExams[0]!] };
+	const title = () => root.querySelector('.prctr-next-exam__title')?.textContent;
+	try {
+		await eventually(recent);
+		check(listeners.has('page2'), 'Live pages follow the next page by itself');
+		first = { kind: 'activity', serverTime: '2026-09-21T08:11:00Z', items: [sampleExams[1]!] };
 		listeners.get('')!(first);
-		await eventually(() => rows().length === 1);
+		await eventually(() => !recent() && title() === 'Database systems');
 		check(!listeners.has('page2'), 'Changed pagination boundaries dispose stale later pages');
 		result.navigation.select('account');
-		await eventually(() => !!root.querySelector('.prctr-page-pane__header'));
+		await eventually(() => !!root.querySelector('[data-page="profile"]'));
 		check(!listeners.has(''), 'Hidden pages release their data observation');
 		result.navigation.select('activity');
-		await eventually(() => rows().length === 1);
+		await eventually(() => title() === 'Database systems');
 		check(listeners.has(''), 'Returning to a page restores its observation');
 	} finally {
 		result.disposables.dispose();

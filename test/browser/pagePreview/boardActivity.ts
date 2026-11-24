@@ -64,11 +64,25 @@ const EXAMS: readonly ExamActivity[] = [
 	className: className as string,
 	startsAt: iso(start as number),
 	endsAt: iso(end as number),
+	sitting: activity === 'upcoming' ? 'scheduled' : 'closed',
+	// Candidates may join ten minutes early to check their computer.
+	joinOpensAt: iso((start as number) - 10 * 60_000),
+	joinClosesAt: iso((start as number) + 30 * 60_000),
 	activity: activity as ExamActivity['activity'],
 	access: access as ExamActivity['access'],
 	actions: activity === 'results_available' ? ['view_result'] : [],
 	attemptId: activity === 'upcoming' ? null : boardId(2100 + index),
-	submittedAt: activity === 'upcoming' ? null : iso(end as number)
+	attempt:
+		activity === 'upcoming'
+			? null
+			: {
+					state: 'submitted',
+					savedAt: iso(end as number),
+					suspendedAt: null,
+					reallowedAt: null
+				},
+	submittedAt: activity === 'upcoming' ? null : iso(end as number),
+	resultReleasedAt: activity === 'results_available' ? iso(BOARD_NOW - 86_400_000) : null
 }));
 
 /** Activity answering the boards' reads. */

@@ -33,7 +33,7 @@ void test('an unavailable initial destination falls back to the first area, then
 void test('a window opened at Settings starts on the Account Settings page', () => {
 	assert.deepStrictEqual(model(['exam_management'], 'settings').location, {
 		destination: 'account',
-		activityView: 'overview',
+		activityView: 'home',
 		accountPage: 'settings',
 		administrationPage: 'overview',
 		administrationSubject: undefined
@@ -45,13 +45,13 @@ void test('navigation records history and back and forward retrace it', () => {
 	const changes: AuthenticatedLocation[] = [];
 	store.add(navigation.onDidChange(({ current }) => changes.push(current)));
 	assert.ok(!navigation.canGoBack && !navigation.canGoForward);
-	assert.ok(navigation.navigate({ activityView: 'upcoming' }));
+	assert.ok(navigation.navigate({ activityView: 'exams' }));
 	assert.ok(navigation.navigate({ destination: 'account', accountPage: 'sessions' }));
 	assert.ok(!navigation.navigate({ destination: 'account', accountPage: 'sessions' }));
 	assert.ok(navigation.back());
 	assert.deepStrictEqual(navigation.location, {
 		destination: 'activity',
-		activityView: 'upcoming',
+		activityView: 'exams',
 		accountPage: 'profile',
 		administrationPage: 'overview',
 		administrationSubject: undefined

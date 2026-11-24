@@ -2669,6 +2669,620 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/account/profile/profileMessages.ts"
     },
+    "activity.action.all.exams": {
+      "message": "All exams",
+      "description": "Opens the list of every exam from Home.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.action.check": {
+      "message": "Check your computer",
+      "description": "Runs the checks before an exam.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.action.close": {
+      "message": "Close",
+      "description": "Closes the result dialog.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.action.continue": {
+      "message": "Continue",
+      "description": "Continues an unfinished exam.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.action.get.ready": {
+      "message": "Get ready",
+      "description": "Opens the checks before an open exam.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.action.go.back.in": {
+      "message": "Go back in",
+      "description": "Re-enters an exam after an invigilator let the student back in.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.action.menu": {
+      "message": "Actions for {title}",
+      "description": "Accessible name of an exam row’s menu.",
+      "placeholders": [
+        "title"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.action.open": {
+      "message": "Open",
+      "description": "Opens an exam from its row menu.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.action.open.other": {
+      "message": "Open {title}",
+      "description": "Opens the unfinished exam that keeps the student out of another.",
+      "placeholders": [
+        "title"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.action.start": {
+      "message": "Start",
+      "description": "Starts an open exam.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.action.view": {
+      "message": "View",
+      "description": "Opens a released result.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.action.view.result": {
+      "message": "View result",
+      "description": "Opens an exam’s released result.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.clock.days": {
+      "message": "{count} days",
+      "description": "The countdown when the exam opens more than a day from now.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.clock.days.one": {
+      "message": "{count} day",
+      "description": "The countdown when the exam opens more than a day from now. One.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.clock.label": {
+      "message": "{time} {state}",
+      "description": "Accessible name of the exam clock, as in \"08:12:40 until it opens\".",
+      "placeholders": [
+        "time",
+        "state"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.clock.left": {
+      "message": "left",
+      "description": "After the time remaining in the exam.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.clock.left.paused": {
+      "message": "left · paused",
+      "description": "After the time remaining while the exam is paused for everyone.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.clock.left.running": {
+      "message": "left · still running",
+      "description": "After the time remaining while the student’s exam is stopped.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.clock.until.opens": {
+      "message": "until it opens",
+      "description": "After the countdown to when the student can start.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.clock.until.starts": {
+      "message": "until it starts",
+      "description": "After the countdown while the student may check their computer.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.column.exam": {
+      "message": "Exam",
+      "description": "Column heading: the exam and its class.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.column.handed.in": {
+      "message": "Handed in",
+      "description": "Column heading: when the student handed the exam in.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.column.released": {
+      "message": "Released",
+      "description": "Column heading: when the result was released.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.column.status": {
+      "message": "Status",
+      "description": "Column heading: the exam’s status word.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.column.when": {
+      "message": "When",
+      "description": "Column heading: when the exam runs.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.day.today": {
+      "message": "Today",
+      "description": "An exam’s day when it is today.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.day.tomorrow": {
+      "message": "Tomorrow",
+      "description": "An exam’s day when it is tomorrow.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.day.yesterday": {
+      "message": "Yesterday",
+      "description": "An exam’s day when it was yesterday.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.duration.hours": {
+      "message": "{count} hours",
+      "description": "Whole hours of an exam’s length.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.duration.hours.one": {
+      "message": "{count} hour",
+      "description": "Whole hours of an exam’s length. One.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.duration.minutes": {
+      "message": "{count} minutes",
+      "description": "Minutes of an exam’s length.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.duration.minutes.one": {
+      "message": "{count} minute",
+      "description": "Minutes of an exam’s length. One.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.duration.mixed": {
+      "message": "{hours} {minutes}",
+      "description": "An exam’s length in hours and minutes, as in \"1 hour 30 minutes\".",
+      "placeholders": [
+        "hours",
+        "minutes"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.empty.coming.up": {
+      "message": "Nothing coming up",
+      "description": "Home when no exam is scheduled.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.empty.coming.up.detail": {
+      "message": "When a teacher schedules an exam for one of your classes, it appears here with a countdown.",
+      "description": "Explains where scheduled exams come from.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.empty.done": {
+      "message": "Exams you’ve handed in, and those that are over, appear here.",
+      "description": "The Done tab before any exam is over.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.empty.exams": {
+      "message": "No exams yet",
+      "description": "All exams when the student is part of no sitting.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.empty.exams.detail": {
+      "message": "Exams for your classes appear here as soon as a teacher schedules them, with everything you need to get ready.",
+      "description": "Explains where exams come from.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.empty.recently": {
+      "message": "Exams you hand in appear here.",
+      "description": "Recently, before the student has handed anything in.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.empty.results": {
+      "message": "No results yet",
+      "description": "Results before any is released.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.empty.results.detail": {
+      "message": "Teachers release results after reviewing. When one is released, it appears here.",
+      "description": "Explains when results appear.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exams.description": {
+      "message": "Every sitting you’re part of.",
+      "description": "Description under the All exams heading.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exams.title": {
+      "message": "All exams",
+      "description": "Heading of the page listing every sitting the student is part of.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.failed.exams": {
+      "message": "Couldn’t load your exams",
+      "description": "The student’s exams could not be read.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.home.description": {
+      "message": "What’s next, and what you’ve handed in.",
+      "description": "Description under the Activity home heading.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.home.title": {
+      "message": "Your exams",
+      "description": "Heading of the student’s Activity home page.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.message.blocked": {
+      "message": "{title} is still in progress. You can be in one exam at a time: hand it in, or ask your invigilator to end it.",
+      "description": "Another unfinished exam keeps the student from starting this one.",
+      "placeholders": [
+        "title"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.message.blocked.unnamed": {
+      "message": "Another exam is still in progress. You can be in one exam at a time: hand it in, or ask your invigilator to end it.",
+      "description": "Another unfinished exam, not in the loaded list, keeps the student out.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.message.check.later": {
+      "message": "Check your computer the evening before, so there are no surprises at {time}.",
+      "description": "Advice under an exam that opens on a later day.",
+      "placeholders": [
+        "time"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.message.check.today": {
+      "message": "Check your computer now, so there are no surprises at {time}. It takes about a minute.",
+      "description": "Advice under an exam that opens later today.",
+      "placeholders": [
+        "time"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.message.in.progress": {
+      "message": "Proctor closed before you handed in. Nothing is lost: continue where you left off.",
+      "description": "An unfinished exam the student can continue.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.message.open": {
+      "message": "Proctor checks your computer first; then the exam opens full-screen.",
+      "description": "What happens when the student starts an open exam.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.message.paused": {
+      "message": "Your invigilator paused the exam for everyone, and your time stops with it. Stay where you are: it carries on from here.",
+      "description": "The exam is paused for every student.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.message.reallowed": {
+      "message": "Proctor checks your computer again, then you continue from your saved work.",
+      "description": "The student may go back into a stopped exam.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.message.stopped": {
+      "message": "Your exam stopped, and your work is saved. Tell your invigilator: when they let you back in, Go back in appears here.",
+      "description": "The student’s exam stopped and waits for an invigilator.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.message.waiting": {
+      "message": "Check your computer and read the instructions now. The exam starts at {time}.",
+      "description": "Advice while the join window is open before the exam starts.",
+      "placeholders": [
+        "time"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.meta.check.now": {
+      "message": "You can check your computer now",
+      "description": "While the join window is open before the exam starts.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.meta.paused": {
+      "message": "Paused for everyone",
+      "description": "The exam is paused for every student.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.meta.reallowed": {
+      "message": "Let back in at {time}",
+      "description": "When an invigilator let the student back in.",
+      "placeholders": [
+        "time"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.meta.saved": {
+      "message": "Your work was saved at {time}",
+      "description": "When the student’s work in an unfinished exam was last saved.",
+      "placeholders": [
+        "time"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.meta.start.from": {
+      "message": "You can start from {time}",
+      "description": "When a scheduled exam opens.",
+      "placeholders": [
+        "time"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.meta.start.from.day": {
+      "message": "You can start from {day}, {time}",
+      "description": "When a scheduled exam opens on another day.",
+      "placeholders": [
+        "day",
+        "time"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.meta.start.until": {
+      "message": "You can start until {time}",
+      "description": "When first entry to an open exam closes.",
+      "placeholders": [
+        "time"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.meta.stopped": {
+      "message": "Stopped at {time}",
+      "description": "When the student’s exam stopped.",
+      "placeholders": [
+        "time"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.next.kicker.next": {
+      "message": "Next",
+      "description": "Small capitals over the exam that comes next.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.next.kicker.now": {
+      "message": "Now",
+      "description": "Small capitals over the exam that is open or under way.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.next.label": {
+      "message": "{kicker}: {title}",
+      "description": "Accessible name of the next-exam block, as in \"Next: Databases midterm\".",
+      "placeholders": [
+        "kicker",
+        "title"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.next.loading": {
+      "message": "Loading your next exam",
+      "description": "Accessible name of the next-exam block while it loads.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.result.loading": {
+      "message": "Loading the result…",
+      "description": "While a released result is read.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.result.no.remarks": {
+      "message": "Your teacher released this result without remarks.",
+      "description": "A released result with no remarks.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.result.released": {
+      "message": "Released {when}",
+      "description": "When the result was released, as in \"Released Today, 14:02\".",
+      "placeholders": [
+        "when"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.results.description": {
+      "message": "What your teachers shared after reviewing your work.",
+      "description": "Description under the Results heading.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.results.title": {
+      "message": "Results",
+      "description": "Heading of the page listing released results.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.section.coming.up": {
+      "message": "Coming up",
+      "description": "Heading over the scheduled exams after the next one.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.section.recently": {
+      "message": "Recently",
+      "description": "Heading over the exams the student handed in lately.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.tab.done": {
+      "message": "Done",
+      "description": "All exams tab: exams handed in, over or cancelled.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.taking.unavailable": {
+      "message": "Taking exams isn’t available in this version of Proctor Desktop yet",
+      "description": "Shown when the student starts an exam before secure entry is built.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.when.moment": {
+      "message": "{day}, {time}",
+      "description": "One moment, as in \"Today, 19:52\".",
+      "placeholders": [
+        "day",
+        "time"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.when.range": {
+      "message": "{day}, {times}",
+      "description": "When an exam runs, as in \"Today, 18:00–20:00\".",
+      "placeholders": [
+        "day",
+        "times"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.word.blocked": {
+      "message": "Can’t start yet",
+      "description": "Status word: another unfinished exam is in the way.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.word.canceled": {
+      "message": "Cancelled",
+      "description": "Status word: the exam was canceled.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.word.ended": {
+      "message": "Ended",
+      "description": "Status word: the exam is over.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.word.in.progress": {
+      "message": "In progress",
+      "description": "Status word: the student’s exam is under way.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.word.missed": {
+      "message": "Missed",
+      "description": "Status word: the exam ended without the student handing in.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.word.not.eligible": {
+      "message": "Can’t take part",
+      "description": "Status word: the student cannot take part.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.word.open": {
+      "message": "Open",
+      "description": "Status word: the exam can be started.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.word.opens.at": {
+      "message": "Opens at {time}",
+      "description": "Status word: the exam opens later today, as in \"Opens at 17:50\".",
+      "placeholders": [
+        "time"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.word.paused": {
+      "message": "Paused",
+      "description": "Status word: the exam is paused for everyone.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.word.reallowed": {
+      "message": "You can go back in",
+      "description": "Status word: an invigilator let the student back in.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.word.result.ready": {
+      "message": "Result ready",
+      "description": "Status word: the result was released.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.word.scheduled": {
+      "message": "Scheduled",
+      "description": "Status word: the exam is not open yet.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.word.stopped": {
+      "message": "Stopped",
+      "description": "Status word: the student’s exam stopped until an invigilator lets them back in.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.word.waiting.result": {
+      "message": "Waiting for result",
+      "description": "Status word: handed in, result not released.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
     "administration.access.after.apply": {
       "message": "When you apply",
       "description": "Section with what applying also does.",
@@ -11003,6 +11617,24 @@
       "placeholders": [],
       "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
     },
+    "authenticated.nav.activity.exams": {
+      "message": "All exams",
+      "description": "Activity sidebar page: every sitting the student is part of.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
+    },
+    "authenticated.nav.activity.home": {
+      "message": "Your exams",
+      "description": "Activity sidebar page: the next exam and what was handed in recently.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
+    },
+    "authenticated.nav.activity.results": {
+      "message": "Results",
+      "description": "Activity sidebar page: released results.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
+    },
     "authenticated.nav.administration.audits": {
       "message": "Audits",
       "description": "Administration sidebar page for the institution’s audit events.",
@@ -11117,45 +11749,9 @@
       "placeholders": [],
       "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
     },
-    "authenticated.nav.available": {
-      "message": "Ready to join",
-      "description": "Available exams navigation, subject to admission checks.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
-    },
-    "authenticated.nav.history": {
-      "message": "History",
-      "description": "Past exam activity navigation.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
-    },
     "authenticated.nav.overview": {
       "message": "Overview",
       "description": "Sidebar page that summarizes an area.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
-    },
-    "authenticated.nav.progress": {
-      "message": "In progress",
-      "description": "Unfinished attempts navigation.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
-    },
-    "authenticated.nav.results": {
-      "message": "Results",
-      "description": "Released results navigation.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
-    },
-    "authenticated.nav.submitted": {
-      "message": "Submitted",
-      "description": "Submitted exams navigation.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
-    },
-    "authenticated.nav.upcoming": {
-      "message": "Upcoming",
-      "description": "Upcoming exams navigation.",
       "placeholders": [],
       "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
     },
@@ -11586,24 +12182,6 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/attemptWorkspace/attemptWorkspace.contribution.ts"
     },
-    "exams.access.ended": {
-      "message": "This exam has ended.",
-      "description": "Sitting no longer admits candidates.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.access.ineligible": {
-      "message": "You are not currently eligible to enter this exam.",
-      "description": "Server eligibility restriction.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.access.joinable": {
-      "message": "This exam is open for entry.",
-      "description": "Server currently permits an entry request.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
     "exams.access.no.affiliation": {
       "message": "Your institution doesn’t list you as a student, teacher or staff member right now, so Exams has nothing to show. An administrator adds this; Proctor updates on its own when they do.",
       "description": "Server context has no current affiliation.",
@@ -11628,165 +12206,9 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
     },
-    "exams.access.not.open": {
-      "message": "This exam is not open yet.",
-      "description": "Exam cannot currently be entered.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.access.other.attempt": {
-      "message": "You have an unfinished attempt in another exam.",
-      "description": "Different unresolved attempt blocks admission.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.access.paused": {
-      "message": "This exam is paused. Wait for it to resume.",
-      "description": "Sitting paused by authorized manager.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
     "exams.access.problem": {
       "message": "Proctor couldn’t check your access",
       "description": "Title of the rail note when the server could not be read.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.access.reallow": {
-      "message": "A manager needs to allow you to re-enter.",
-      "description": "Suspended attempt requires reallow.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.access.result": {
-      "message": "Your result has been released.",
-      "description": "Explicit result release.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.access.resumable": {
-      "message": "Your attempt can be resumed.",
-      "description": "Server currently permits a resume request.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.action.enter": {
-      "message": "Enter exam",
-      "description": "Admission action, unavailable until secure participation is composed.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.action.more": {
-      "message": "Load more",
-      "description": "Read the next page of exam activity.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.action.refresh": {
-      "message": "Refresh",
-      "description": "Read current access and restart exam activity pagination.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.action.result": {
-      "message": "View result",
-      "description": "Read released candidate remarks.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.action.resume": {
-      "message": "Resume attempt",
-      "description": "Resume action, unavailable until secure participation is composed.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.action.retry": {
-      "message": "Retry",
-      "description": "Retry a failed automatic data request.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.admission.unavailable": {
-      "message": "Taking exams is not available in this desktop build yet.",
-      "description": "Production secure participation is not yet connected; never fake entry.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.collection.partial": {
-      "message": "More exams are available. Load more to include them in these sections.",
-      "description": "Loaded subset is not the entire exam collection.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.description.available": {
-      "message": "Exams currently open for entry.",
-      "description": "Available activity description.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.description.history": {
-      "message": "Find your earlier exam activity.",
-      "description": "Past activity description.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.description.progress": {
-      "message": "Your unfinished attempts and their current status.",
-      "description": "In progress activity description.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.description.results": {
-      "message": "Read the results released to you.",
-      "description": "Released results description.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.description.submitted": {
-      "message": "Exams with a recorded submission.",
-      "description": "Submitted activity description.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.description.upcoming": {
-      "message": "Plan ahead for your scheduled exams.",
-      "description": "Upcoming activity description.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.details.class": {
-      "message": "Class",
-      "description": "Exam class.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.details.close": {
-      "message": "Close exam details",
-      "description": "Close the exam inspector and return to selection.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.details.empty": {
-      "message": "Select an exam to see its details.",
-      "description": "Empty secondary side bar.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.details.schedule": {
-      "message": "Schedule",
-      "description": "Scheduled start and end in the local time zone.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.details.submission": {
-      "message": "Submitted",
-      "description": "Server-recorded submission timestamp.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.details.unit": {
-      "message": "Academic unit",
-      "description": "Exam academic unit.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
     },
@@ -11820,42 +12242,10 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
     },
-    "exams.filter.empty": {
-      "message": "No exams in this section.",
-      "description": "Empty loaded activity filter.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.filter.partial.empty": {
-      "message": "No matching exams loaded yet.",
-      "description": "An incomplete collection cannot establish an empty category.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.open.details": {
-      "message": "View exam",
-      "description": "Inspect exam details before admission.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.overview": {
-      "message": "Your exams, at a glance",
-      "description": "Student overview introduction.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
     "exams.page.activity": {
       "message": "My exams",
       "description": "Own examination activity page.",
       "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.page.count": {
-      "message": "{count} exams loaded",
-      "description": "Count of loaded exams, not a total.",
-      "placeholders": [
-        "count"
-      ],
       "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
     },
     "exams.page.future": {
@@ -11879,118 +12269,6 @@
     "exams.page.scopes.more": {
       "message": "You also have access to other areas.",
       "description": "Bounded summary has more scopes.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.page.subtitle": {
-      "message": "Your scheduled exams, attempts and released results.",
-      "description": "Purpose of student activity.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.result.empty": {
-      "message": "No remarks were included with this result.",
-      "description": "Released result with empty candidate remarks.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.result.released": {
-      "message": "Released {date}",
-      "description": "Explicit release date.",
-      "placeholders": [
-        "date"
-      ],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.result.title": {
-      "message": "Released result",
-      "description": "Candidate-facing released remarks.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.schedule.timezone": {
-      "message": "Times shown in {zone}",
-      "description": "Time zone used for exam schedules.",
-      "placeholders": [
-        "zone"
-      ],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.section.action": {
-      "message": "Available now",
-      "description": "Currently available exams heading.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.section.history": {
-      "message": "Earlier exams",
-      "description": "Past activity heading.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.section.progress": {
-      "message": "Continue your exam",
-      "description": "Unfinished attempts heading.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.section.recent": {
-      "message": "Submissions & results",
-      "description": "Completed activity heading.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.section.upcoming": {
-      "message": "Coming up",
-      "description": "Scheduled exams heading.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.state.empty": {
-      "message": "No exams to show yet.",
-      "description": "Successful empty exam activity response.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.state.loading": {
-      "message": "Loading…",
-      "description": "Pending server request.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.status.available": {
-      "message": "Available",
-      "description": "Available examination activity.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.status.in.progress": {
-      "message": "In progress",
-      "description": "Unresolved attempt.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.status.past": {
-      "message": "Past",
-      "description": "Past examination activity.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.status.results.available": {
-      "message": "Result available",
-      "description": "Explicitly released candidate result.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.status.submitted": {
-      "message": "Submitted",
-      "description": "Submission recorded.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.status.upcoming": {
-      "message": "Upcoming",
-      "description": "Upcoming exam.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
     },
