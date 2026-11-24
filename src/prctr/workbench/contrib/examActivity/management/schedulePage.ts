@@ -15,6 +15,7 @@ import type { PageView } from '../../../browser/authenticated/pages/pagePane.js'
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
 import { PageSection } from '../../../browser/authenticated/pages/pageSection.js';
 import { PageTable } from '../../../browser/authenticated/pages/pageTable.js';
+import { IAuthenticatedNavigationService } from '../../../services/authenticatedNavigation/common/authenticatedNavigation.js';
 import type { ActivityFormat } from '../activityFormat.js';
 import { dayOf } from '../common/activityModel.js';
 import { sittingsByDay } from '../common/managementModel.js';
@@ -36,8 +37,11 @@ export class SchedulePage extends Disposable implements PageView {
 		headerActions: HTMLElement,
 		private readonly lists: ManagementLists,
 		private readonly format: ActivityFormat,
+		_subject: string | undefined,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IPagePaneContext private readonly pane: IPagePaneContext
+		@IPagePaneContext private readonly pane: IPagePaneContext,
+		@IAuthenticatedNavigationService
+		private readonly navigation: IAuthenticatedNavigationService
 	) {
 		super();
 		const f = format;
@@ -205,11 +209,15 @@ export class SchedulePage extends Disposable implements PageView {
 				actions: {
 					menu: this.pane.menu,
 					label: (sitting) => f.m('rowActions', { title: sitting.examTitle }),
-					actions: () => [
+					actions: (sitting) => [
 						{
 							label: f.m('open'),
 							icon: 'action.continue',
-							run: () => this.pane.toast(f.m('notYet'))
+							run: () =>
+								this.navigation.selectManagementView(
+									'sitting',
+									`${sitting.examId}/${sitting.id}`
+								)
 						}
 					]
 				}

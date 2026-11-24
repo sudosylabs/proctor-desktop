@@ -27,6 +27,8 @@ import { ManagementLists } from './managementLists.js';
 import type { ManagementMessage } from './managementMessages.js';
 import { ExamsListPage } from './management/examsListPage.js';
 import { LivePage } from './management/livePage.js';
+import { ManagedExamPage } from './management/examPage.js';
+import { SittingPage } from './management/sittingPage.js';
 import { ReviewPage } from './management/reviewPage.js';
 import { SchedulePage } from './management/schedulePage.js';
 import { ResultsPage } from './results/resultsPage.js';
@@ -80,11 +82,13 @@ const activityPages: Readonly<Record<ActivityView, ActivityPageDescriptor>> = Ob
 interface ManagementPageDescriptor {
 	readonly title: ManagementMessage;
 	readonly description: ManagementMessage;
+	readonly width?: 'record';
 	readonly create: new (
 		body: HTMLElement,
 		headerActions: HTMLElement,
 		lists: ManagementLists,
 		format: ActivityFormat,
+		subject: string | undefined,
 		...services: never[]
 	) => PageView;
 }
@@ -94,7 +98,15 @@ const managementPages: Readonly<Record<ManagementView, ManagementPageDescriptor>
 	exams: { title: 'examsTitle', description: 'examsDescription', create: ExamsListPage },
 	live: { title: 'liveTitle', description: 'liveDescription', create: LivePage },
 	review: { title: 'reviewTitle', description: 'reviewDescription', create: ReviewPage },
-	schedule: { title: 'scheduleTitle', description: 'scheduleDescription', create: SchedulePage }
+	schedule: { title: 'scheduleTitle', description: 'scheduleDescription', create: SchedulePage },
+	// Record pages name themselves once their record is read.
+	exam: {
+		title: 'examsTitle',
+		description: 'examsDescription',
+		width: 'record',
+		create: ManagedExamPage
+	},
+	sitting: { title: 'liveTitle', description: 'liveDescription', create: SittingPage }
 });
 
 /**
@@ -201,6 +213,7 @@ export class ActivityPane extends Disposable implements WorkbenchPane {
 	/** One page of the Exams area, from the sidebar's view. */
 	private showManagement(): void {
 		const view = this.navigation.managementView;
+		const subject = this.navigation.managementSubject;
 		const descriptor = managementPages[view];
 		const lists = this.lists;
 		const format = this.format;
@@ -208,19 +221,21 @@ export class ActivityPane extends Disposable implements WorkbenchPane {
 			id: `management-${view}`,
 			title: format.m(descriptor.title),
 			description: format.m(descriptor.description),
-			width: 'wide',
+			width: descriptor.width ?? 'wide',
 			create: (instantiationService, body, headerActions) =>
 				instantiationService.createInstance(
 					descriptor.create as new (
 						body: HTMLElement,
 						headerActions: HTMLElement,
 						lists: ManagementLists,
-						format: ActivityFormat
+						format: ActivityFormat,
+						subject: string | undefined
 					) => PageView,
 					body,
 					headerActions,
 					lists,
-					format
+					format,
+					subject
 				)
 		});
 	}

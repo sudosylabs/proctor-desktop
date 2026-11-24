@@ -61,13 +61,15 @@ export interface IAuthenticatedNavigationService {
 	/** The sitting an exam's page shows. */
 	readonly activitySubject: string | undefined;
 	readonly managementView: ManagementView;
+	/** The exam, or "exam/sitting", an Exams record page shows. */
+	readonly managementSubject: string | undefined;
 	readonly accountPage: AccountPage;
 	readonly administration: AdministrationLocation;
 	/** The destination changed. */
 	readonly onDidChange: Event<AuthenticatedDestination>;
 	/** The Activity page or its exam changed while Activity stayed current. */
 	readonly onDidChangeActivityView: Event<ActivityView>;
-	/** The Exams page changed while Exams stayed current. */
+	/** The Exams page or its record changed while Exams stayed current. */
 	readonly onDidChangeManagementView: Event<ManagementView>;
 	/** The account page changed while Account stayed current. */
 	readonly onDidChangeAccountPage: Event<AccountPage>;
@@ -77,7 +79,8 @@ export interface IAuthenticatedNavigationService {
 	select(destination: string): void;
 	/** Opens an Activity page; an exam's page names the sitting. */
 	selectActivityView(view: ActivityView, subject?: string): void;
-	selectManagementView(view: ManagementView): void;
+	/** Opens an Exams page; an exam's or sitting's page names its record. */
+	selectManagementView(view: ManagementView, subject?: string): void;
 	selectAccountPage(page: AccountPage): void;
 	/** Opens an Administration page; a record's page, such as one user, names the record. */
 	selectAdministrationPage(page: AdministrationPage, subject?: string): void;

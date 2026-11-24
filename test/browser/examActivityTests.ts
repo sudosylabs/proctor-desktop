@@ -5,6 +5,7 @@ import type {
 } from '../../src/prctr/platform/examActivity/common/examActivityProtocol.js';
 import type {
 	ManagedExam,
+	ManagedExamDetail,
 	ManagedSitting
 } from '../../src/prctr/platform/examActivity/common/examManagementProtocol.js';
 import type { ProductArea } from '../../src/prctr/platform/identity/common/authenticatedIdentity.js';
@@ -46,6 +47,54 @@ const liveSitting: ManagedSitting = {
 	endsAt: '2026-09-21T10:00:00Z',
 	needsAttention: 2,
 	candidates: { total: 60, working: 40, notStarted: 2, submitted: 18, stopped: 0 }
+};
+
+const examDetail: ManagedExamDetail = {
+	id: 'e'.repeat(26),
+	title: 'Databases midterm',
+	version: 3,
+	changedSinceVersion: true,
+	updatedAt: '2026-09-20T08:00:00Z',
+	instructions:
+		'# Databases midterm\n\n<script>window.leaked = true</script>Answer all four questions.',
+	files: [{ id: 'g'.repeat(26), name: 'Schema diagram', mediaType: 'image/png', size: 184_000 }],
+	starterFiles: [{ path: 'src/schema.sql', directory: false, size: 2_048 }],
+	rules: {
+		browser: { enabled: false, sites: [] },
+		focus: { enabled: true, minimumSeconds: 3, count: 3, windowMinutes: 10, outcome: 'flag' },
+		checks: [],
+		screenRecording: false,
+		execution: { enabled: false, terminals: 1 },
+		assistant: { level: 'off' }
+	},
+	sittings: [
+		{
+			id: 'f'.repeat(26),
+			className: 'Databases (CS204)',
+			state: 'open',
+			startsAt: '2026-09-21T08:00:00Z',
+			endsAt: '2026-09-21T10:00:00Z',
+			candidates: 60,
+			version: 3
+		}
+	],
+	versions: [
+		{
+			number: 3,
+			publishedAt: '2026-09-01T08:00:00Z',
+			publishedBy: 'Priya Raman',
+			correction: false
+		}
+	],
+	managers: [
+		{
+			name: 'Priya Raman',
+			owner: true,
+			creator: true,
+			addedBy: null,
+			addedAt: '2026-08-01T08:00:00Z'
+		}
+	]
 };
 
 export async function exerciseExamActivity(document: Document): Promise<void> {
@@ -94,6 +143,46 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 					items: intent.window === 'live' ? [liveSitting] : []
 				};
 			if (intent.kind === 'submissions') return { kind: 'submissions', items: [], total: 0 };
+			if (intent.kind === 'exam') return { kind: 'exam', ...examDetail, id: intent.examId };
+			if (intent.kind === 'sitting')
+				return {
+					kind: 'sitting',
+					id: intent.sittingId,
+					examId: intent.examId,
+					examTitle: 'Databases midterm',
+					className: 'Databases (CS204)',
+					state: 'open',
+					startsAt: '2026-09-21T08:00:00Z',
+					endsAt: '2026-09-21T10:00:00Z',
+					joinOpensAt: null,
+					joinClosesAt: '2026-09-21T08:30:00Z',
+					pausedAt: null,
+					version: 3,
+					serverTime: '2026-09-21T08:10:00Z',
+					candidates: [
+						{
+							name: 'Ravi Patel',
+							username: 'rpatel',
+							presence: 'connected',
+							seenAt: '2026-09-21T08:09:58Z',
+							lookAt: 0,
+							blocked: true,
+							suspension: null,
+							setup: 'ready'
+						},
+						{
+							name: 'Aisha Bello',
+							username: 'abello',
+							presence: 'suspended',
+							seenAt: '2026-09-21T08:01:00Z',
+							lookAt: 0,
+							blocked: false,
+							suspension: 'focus_policy_review_required',
+							setup: 'ready'
+						}
+					],
+					partial: false
+				};
 			if (fail)
 				return new Promise((resolve) => {
 					delayed = resolve;
@@ -208,10 +297,46 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		await eventually(() => !!root.textContent?.includes('isn’t available in this version'));
 		result.navigation.selectManagementView('live');
 		await eventually(() =>
-			rowText().some((text) => /01:(49|50):\d\d left/u.test(text) && text.includes('40 working'))
+			rowText().some(
+				(text) => /01:(49|50):\d\d left/u.test(text) && text.includes('40 working')
+			)
 		);
 		result.navigation.selectManagementView('review');
 		await eventually(() => !!root.textContent?.includes('Nothing to review'));
+		result.navigation.selectManagementView('exam', 'e'.repeat(26));
+		await eventually(() => root.querySelector('h1')?.textContent === 'Databases midterm');
+		check(
+			!!root.querySelector('.prctr-management-exam__prose h1') &&
+				!root.querySelector('.prctr-management-exam__prose script'),
+			'An exam page shows its instructions as sanitised prose'
+		);
+		check(
+			root.textContent?.includes('Changed since version 3') === true,
+			'An exam changed after its newest version says so'
+		);
+		[...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
+			.find((tab) => tab.textContent?.startsWith('Sittings'))!
+			.click();
+		await eventually(() => rowText().some((text) => text.includes('Databases (CS204)')));
+		result.navigation.selectManagementView('sitting', `${'e'.repeat(26)}/${'f'.repeat(26)}`);
+		await eventually(() => rowText().some((text) => text.includes('Ravi Patel')));
+		check(
+			rowText()[0]!.includes('Blocked') &&
+				rowText()[1]!.includes('Left the window too often'),
+			'The sitting monitor puts blocked and suspended candidates first, saying why'
+		);
+		check(
+			/^01:(49|50):\d\d$/u.test(
+				root.querySelector('.prctr-management-clock__time')?.textContent ?? ''
+			),
+			'The sitting clock follows the server’s time'
+		);
+		check(
+			root
+				.querySelector('.prctr-area-sidebar__entry[data-entry="live"]')
+				?.getAttribute('aria-current') === 'page',
+			'A sitting’s page marks Live now in the sidebar'
+		);
 		result.navigation.selectManagementView('exams');
 		result.navigation.select('activity');
 		result.navigation.selectActivityView('home');

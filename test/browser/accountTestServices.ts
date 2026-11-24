@@ -170,6 +170,7 @@ function navigation(
 		activityView: 'home' as const,
 		activitySubject: undefined,
 		managementView: 'exams' as const,
+		managementSubject: undefined,
 		onDidChangeManagementView: none,
 		selectManagementView: unexpected,
 		setManagementCount: unexpected,

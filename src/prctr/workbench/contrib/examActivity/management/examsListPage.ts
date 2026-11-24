@@ -19,6 +19,7 @@ import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneC
 import { PageSection } from '../../../browser/authenticated/pages/pageSection.js';
 import { PageTable, type PageTableColumn } from '../../../browser/authenticated/pages/pageTable.js';
 import { PageTabs } from '../../../browser/authenticated/pages/pageTabs.js';
+import { IAuthenticatedNavigationService } from '../../../services/authenticatedNavigation/common/authenticatedNavigation.js';
 import type { ActivityFormat } from '../activityFormat.js';
 import { showExamListState } from '../examListSection.js';
 import type { ManagementLists } from '../managementLists.js';
@@ -40,8 +41,10 @@ export class ExamsListPage extends Disposable implements PageView {
 		headerActions: HTMLElement,
 		private readonly lists: ManagementLists,
 		private readonly format: ActivityFormat,
+		_subject: string | undefined,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IPagePaneContext pane: IPagePaneContext
+		@IPagePaneContext pane: IPagePaneContext,
+		@IAuthenticatedNavigationService navigation: IAuthenticatedNavigationService
 	) {
 		super();
 		const f = format;
@@ -93,11 +96,11 @@ export class ExamsListPage extends Disposable implements PageView {
 		const actions = {
 			menu: pane.menu,
 			label: (exam: ManagedExam) => f.m('rowActions', { title: exam.title }),
-			actions: () => [
+			actions: (exam: ManagedExam) => [
 				{
 					label: f.m('open'),
 					icon: 'action.continue' as const,
-					run: () => pane.toast(f.m('notYet'))
+					run: () => navigation.selectManagementView('exam', exam.id)
 				}
 			]
 		};

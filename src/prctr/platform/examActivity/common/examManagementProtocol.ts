@@ -26,7 +26,9 @@ export const releaseStates = ['withheld', 'released'] as const;
 export type ExamManagementIntent =
 	| { readonly kind: 'exams'; readonly tab: ExamTab; readonly cursor?: string }
 	| { readonly kind: 'sittings'; readonly window: SittingWindow; readonly cursor?: string }
-	| { readonly kind: 'submissions'; readonly cursor?: string };
+	| { readonly kind: 'submissions'; readonly cursor?: string }
+	| { readonly kind: 'exam'; readonly examId: string }
+	| { readonly kind: 'sitting'; readonly examId: string; readonly sittingId: string };
 
 /** A count the server may only bound from below, as in "31+". */
 export interface BoundedCount {
@@ -86,7 +88,124 @@ export interface SubmissionToReview {
 	readonly release: (typeof releaseStates)[number];
 }
 
+export const checkModes = ['disabled', 'observe', 'enforce'] as const;
+export const focusOutcomes = ['flag', 'flag_and_warn', 'flag_and_suspend'] as const;
+export const assistantLevels = ['off', 'tutor', 'reviewer', 'pair', 'agent'] as const;
+
+/** One exam as its page shows it: its draft's content and rules, sittings, versions and people. */
+export interface ManagedExamDetail {
+	readonly id: string;
+	readonly title: string;
+	/** The newest published version's number, or null before the first. */
+	readonly version: number | null;
+	/** The draft changed after the newest version was published. */
+	readonly changedSinceVersion: boolean;
+	readonly updatedAt: string;
+	readonly instructions: string;
+	readonly files: readonly {
+		readonly id: string;
+		readonly name: string;
+		readonly mediaType: string;
+		readonly size: number;
+	}[];
+	readonly starterFiles: readonly {
+		readonly path: string;
+		readonly directory: boolean;
+		readonly size: number | null;
+	}[];
+	readonly rules: {
+		readonly browser: {
+			readonly enabled: boolean;
+			readonly sites: readonly {
+				readonly label: string | null;
+				readonly address: string;
+				readonly followRedirects: boolean;
+				readonly flagWhenBlocked: boolean;
+			}[];
+		};
+		readonly focus: {
+			readonly enabled: boolean;
+			readonly minimumSeconds: number;
+			readonly count: number;
+			readonly windowMinutes: number;
+			readonly outcome: (typeof focusOutcomes)[number];
+		};
+		readonly checks: readonly {
+			readonly id: string;
+			readonly mode: (typeof checkModes)[number];
+			readonly outcome: string | null;
+		}[];
+		readonly screenRecording: boolean;
+		readonly execution: { readonly enabled: boolean; readonly terminals: number };
+		readonly assistant: { readonly level: (typeof assistantLevels)[number] };
+	};
+	readonly sittings: readonly {
+		readonly id: string;
+		readonly className: string | null;
+		readonly state: (typeof managedSittingStates)[number];
+		readonly startsAt: string;
+		readonly endsAt: string;
+		readonly candidates: number | null;
+		readonly version: number | null;
+	}[];
+	readonly versions: readonly {
+		readonly number: number;
+		readonly publishedAt: string;
+		readonly publishedBy: string | null;
+		readonly correction: boolean;
+	}[];
+	readonly managers: readonly {
+		readonly name: string;
+		readonly owner: boolean;
+		readonly creator: boolean;
+		readonly addedBy: string | null;
+		readonly addedAt: string;
+	}[];
+}
+
+export const presenceStates = [
+	'not_started',
+	'ready',
+	'connected',
+	'reconnecting',
+	'lease_expired',
+	'suspended',
+	'submitted'
+] as const;
+export const desktopSetups = ['ready', 'not_set_up', 'blocked_release'] as const;
+
+/** One sitting as its monitor shows it: its clock, and every candidate's state. */
+export interface ManagedSittingDetail {
+	readonly id: string;
+	readonly examId: string;
+	readonly examTitle: string;
+	readonly className: string | null;
+	readonly state: (typeof managedSittingStates)[number];
+	readonly startsAt: string;
+	readonly endsAt: string;
+	readonly joinOpensAt: string | null;
+	readonly joinClosesAt: string | null;
+	readonly pausedAt: string | null;
+	readonly version: number | null;
+	readonly serverTime: string;
+	readonly candidates: readonly {
+		readonly name: string;
+		readonly username: string | null;
+		readonly presence: (typeof presenceStates)[number];
+		readonly seenAt: string | null;
+		readonly lookAt: number;
+		/** A computer check is holding the exam until it is met again. */
+		readonly blocked: boolean;
+		readonly suspension: string | null;
+		readonly setup: (typeof desktopSetups)[number] | null;
+	}[];
+	/** More candidates exist than were read. */
+	readonly partial: boolean;
+}
+
 export type ExamManagementResponse =
+	| ({ readonly kind: 'sitting' } & ManagedSittingDetail)
+	| ({ readonly kind: 'exam' } & ManagedExamDetail)
 	| {
 			readonly kind: 'exams';
 			readonly items: readonly ManagedExam[];
@@ -159,7 +278,13 @@ function cursorOf(value: unknown): { readonly nextCursor?: string } {
 }
 
 export function isExamManagementKind(kind: unknown): kind is ExamManagementIntent['kind'] {
-	return kind === 'exams' || kind === 'sittings' || kind === 'submissions';
+	return (
+		kind === 'exams' ||
+		kind === 'sittings' ||
+		kind === 'submissions' ||
+		kind === 'exam' ||
+		kind === 'sitting'
+	);
 }
 
 /** Whether an exam capability intent is one of the Exams area's reads. */
@@ -171,7 +296,17 @@ export function isExamManagementIntent(intent: {
 
 export function validateExamManagementIntent(value: unknown): ExamManagementIntent {
 	const v = object(value);
-	const kind = member(v.kind, ['exams', 'sittings', 'submissions']);
+	const kind = member(v.kind, ['exams', 'sittings', 'submissions', 'exam', 'sitting']);
+	if (kind === 'sitting') {
+		if (Object.keys(v).some((key) => !['kind', 'examId', 'sittingId'].includes(key)))
+			throw new TypeError('Unexpected intent field');
+		return { kind, examId: id(v.examId), sittingId: id(v.sittingId) };
+	}
+	if (kind === 'exam') {
+		if (Object.keys(v).some((key) => key !== 'kind' && key !== 'examId'))
+			throw new TypeError('Unexpected intent field');
+		return { kind, examId: id(v.examId) };
+	}
 	const keys =
 		kind === 'exams'
 			? ['kind', 'tab', 'cursor']
@@ -275,7 +410,144 @@ export function validateExamManagementResponse(value: unknown): ExamManagementRe
 				total: optional(v.total, count),
 				...cursorOf(v.nextCursor)
 			};
+		case 'exam':
+			return validateExamDetail(v);
+		case 'sitting':
+			return Object.freeze({
+				kind: 'sitting',
+				id: id(v.id),
+				examId: id(v.examId),
+				examTitle: text(v.examTitle, 200),
+				className: optional(v.className, (value) => text(value)),
+				state: member(v.state, managedSittingStates),
+				startsAt: date(v.startsAt),
+				endsAt: date(v.endsAt),
+				joinOpensAt: optional(v.joinOpensAt, date),
+				joinClosesAt: optional(v.joinClosesAt, date),
+				pausedAt: optional(v.pausedAt, date),
+				version: optional(v.version, count),
+				serverTime: date(v.serverTime),
+				candidates: list(v.candidates, 200, (entry) => {
+					const c = object(entry);
+					return Object.freeze({
+						name: text(c.name),
+						username: optional(c.username, (value) => text(value, 256)),
+						presence: member(c.presence, presenceStates),
+						seenAt: optional(c.seenAt, date),
+						lookAt: count(c.lookAt),
+						blocked: bool(c.blocked),
+						suspension: optional(c.suspension, (value) => text(value, 64)),
+						setup: optional(c.setup, (value) => member(value, desktopSetups))
+					});
+				}),
+				partial: bool(v.partial)
+			});
 		default:
 			throw new TypeError('Unexpected response');
 	}
+}
+
+function bool(value: unknown): boolean {
+	if (typeof value !== 'boolean') throw new TypeError('Invalid boolean');
+	return value;
+}
+
+function validateExamDetail(v: Record<string, unknown>): ExamManagementResponse {
+	const rules = object(v.rules);
+	const browser = object(rules.browser);
+	const focus = object(rules.focus);
+	const execution = object(rules.execution);
+	const assistant = object(rules.assistant);
+	return Object.freeze({
+		kind: 'exam',
+		id: id(v.id),
+		title: text(v.title, 200),
+		version: optional(v.version, count),
+		changedSinceVersion: bool(v.changedSinceVersion),
+		updatedAt: date(v.updatedAt),
+		instructions: text(v.instructions, 262_144),
+		files: list(v.files, 200, (entry) => {
+			const f = object(entry);
+			return Object.freeze({
+				id: id(f.id),
+				name: text(f.name, 256),
+				mediaType: text(f.mediaType, 128),
+				size: count(f.size)
+			});
+		}),
+		starterFiles: list(v.starterFiles, 200, (entry) => {
+			const f = object(entry);
+			return Object.freeze({
+				path: text(f.path, 1024),
+				directory: bool(f.directory),
+				size: optional(f.size, count)
+			});
+		}),
+		rules: Object.freeze({
+			browser: Object.freeze({
+				enabled: bool(browser.enabled),
+				sites: list(browser.sites, 200, (entry) => {
+					const site = object(entry);
+					return Object.freeze({
+						label: optional(site.label, (value) => text(value, 256)),
+						address: text(site.address, 2048),
+						followRedirects: bool(site.followRedirects),
+						flagWhenBlocked: bool(site.flagWhenBlocked)
+					});
+				})
+			}),
+			focus: Object.freeze({
+				enabled: bool(focus.enabled),
+				minimumSeconds: count(focus.minimumSeconds),
+				count: count(focus.count),
+				windowMinutes: count(focus.windowMinutes),
+				outcome: member(focus.outcome, focusOutcomes)
+			}),
+			checks: list(rules.checks, 64, (entry) => {
+				const check = object(entry);
+				return Object.freeze({
+					id: text(check.id, 64),
+					mode: member(check.mode, checkModes),
+					outcome: optional(check.outcome, (value) => text(value, 64))
+				});
+			}),
+			screenRecording: bool(rules.screenRecording),
+			execution: Object.freeze({
+				enabled: bool(execution.enabled),
+				terminals: count(execution.terminals)
+			}),
+			assistant: Object.freeze({ level: member(assistant.level, assistantLevels) })
+		}),
+		sittings: list(v.sittings, 200, (entry) => {
+			const sitting = object(entry);
+			return Object.freeze({
+				id: id(sitting.id),
+				className: optional(sitting.className, (value) => text(value)),
+				state: member(sitting.state, managedSittingStates),
+				startsAt: date(sitting.startsAt),
+				endsAt: date(sitting.endsAt),
+				candidates: optional(sitting.candidates, count),
+				version: optional(sitting.version, count)
+			});
+		}),
+		versions: list(v.versions, 200, (entry) => {
+			const version = object(entry);
+			return Object.freeze({
+				number: count(version.number),
+				publishedAt: date(version.publishedAt),
+				publishedBy: optional(version.publishedBy, (value) => text(value)),
+				correction: bool(version.correction)
+			});
+		}),
+		managers: list(v.managers, 200, (entry) => {
+			const manager = object(entry);
+			return Object.freeze({
+				name: text(manager.name),
+				owner: bool(manager.owner),
+				creator: bool(manager.creator),
+				addedBy: optional(manager.addedBy, (value) => text(value)),
+				addedAt: date(manager.addedAt)
+			});
+		})
+	});
 }

@@ -33,6 +33,7 @@ import {
 	administrationPages,
 	administrationParents,
 	AuthenticatedNavigationModel,
+	managementParents,
 	managementViews,
 	type ManagementView,
 	type AccountPage,
@@ -273,6 +274,10 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		return this.model.location.managementView;
 	}
 
+	get managementSubject(): string | undefined {
+		return this.model.location.managementSubject;
+	}
+
 	get accountPage(): AccountPage {
 		return this.model.location.accountPage;
 	}
@@ -299,9 +304,13 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		});
 	}
 
-	selectManagementView(view: ManagementView): void {
+	selectManagementView(view: ManagementView, subject?: string): void {
 		if (!managementViews.includes(view) || !this.model.isAvailable('management')) return;
-		this.model.navigate({ destination: 'management', managementView: view });
+		this.model.navigate({
+			destination: 'management',
+			managementView: view,
+			managementSubject: subject
+		});
 	}
 
 	selectAccountPage(page: AccountPage): void {
@@ -367,13 +376,7 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 				: new Intl.NumberFormat(
 						this.localization.locale === 'pseudo' ? 'en' : this.localization.locale
 					).format(count.count) + (count.atLeast ? '+' : '');
-		this.sidebar.setBadge(
-			destination,
-			entry,
-			text,
-			count?.attention === true,
-			count?.label
-		);
+		this.sidebar.setBadge(destination, entry, text, count?.attention === true, count?.label);
 	}
 
 	// #endregion
@@ -548,7 +551,8 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 			this.accountPageEmitter.fire(current.accountPage);
 		else if (
 			current.destination === 'management' &&
-			previous.managementView !== current.managementView
+			(previous.managementView !== current.managementView ||
+				previous.managementSubject !== current.managementSubject)
 		)
 			this.managementViewEmitter.fire(current.managementView);
 		else if (current.destination === 'administration')
@@ -718,7 +722,8 @@ function entryOf(location: AuthenticatedLocation): string {
 	if (location.destination === 'activity')
 		return activityParents[location.activityView] ?? location.activityView;
 	if (location.destination === 'account') return location.accountPage;
-	if (location.destination === 'management') return location.managementView;
+	if (location.destination === 'management')
+		return managementParents[location.managementView] ?? location.managementView;
 	if (location.destination === 'administration')
 		return administrationParents[location.administrationPage] ?? location.administrationPage;
 	return 'overview';

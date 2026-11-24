@@ -1,4 +1,6 @@
 import type {
+	ManagedSittingDetail,
+	ManagedExamDetail,
 	ExamManagementIntent,
 	ExamManagementResponse,
 	ManagedExam,
@@ -229,6 +231,192 @@ const TO_REVIEW: readonly SubmissionToReview[] = [
 	submission(4, 8, 'Databases midterm · mock', 'Lena Fischer', 'lfischer', 1, 'none', at(-14, 10))
 ];
 
+const DETAIL: ManagedExamDetail = {
+	id: boardId(3000),
+	title: 'Databases midterm',
+	version: 3,
+	changedSinceVersion: false,
+	updatedAt: iso(BOARD_NOW - 2 * HOUR),
+	instructions:
+		'# Databases midterm\n\nYou have two hours. Answer all four questions in the files under `src/`. Save as you go: your work is kept on the server, even if your computer restarts.\n\n## What you may use\n\n- The PostgreSQL documentation, in the exam browser\n- The schema diagram under Files for this exam\n\n```sql\nSELECT name FROM students WHERE year = 2;\n```',
+	files: [
+		{ id: boardId(7000), name: 'Schema diagram', mediaType: 'image/png', size: 184_000 },
+		{ id: boardId(7001), name: 'Sample data', mediaType: 'text/csv', size: 42_000 }
+	],
+	starterFiles: [
+		{ path: 'src', directory: true, size: null },
+		{ path: 'src/schema.sql', directory: false, size: 2_048 },
+		{ path: 'src/queries.sql', directory: false, size: 1_024 },
+		{ path: 'README.md', directory: false, size: 1_024 },
+		{ path: 'tests', directory: true, size: null },
+		{ path: 'tests/test_queries.py', directory: false, size: 3_072 }
+	],
+	rules: {
+		browser: {
+			enabled: true,
+			sites: [
+				{
+					label: 'PostgreSQL documentation',
+					address: 'https://www.postgresql.org/docs/16/',
+					followRedirects: true,
+					flagWhenBlocked: false
+				},
+				{
+					label: 'Course notes',
+					address: 'https://notes.northbridge.example/cs204/',
+					followRedirects: true,
+					flagWhenBlocked: false
+				},
+				{
+					label: 'Python documentation',
+					address: 'https://docs.python.org/',
+					followRedirects: false,
+					flagWhenBlocked: true
+				}
+			]
+		},
+		focus: {
+			enabled: true,
+			minimumSeconds: 3,
+			count: 3,
+			windowMinutes: 10,
+			outcome: 'flag_and_warn'
+		},
+		checks: [
+			{ id: 'process_application', mode: 'enforce', outcome: 'flag_and_suspend' },
+			{ id: 'interactive_session', mode: 'enforce', outcome: 'flag_and_suspend' },
+			{ id: 'virtualization', mode: 'enforce', outcome: 'flag' },
+			{ id: 'printing', mode: 'enforce', outcome: 'flag' },
+			{ id: 'clipboard', mode: 'observe', outcome: null },
+			{ id: 'removable_storage', mode: 'disabled', outcome: null }
+		],
+		screenRecording: true,
+		execution: { enabled: false, terminals: 2 },
+		assistant: { level: 'off' }
+	},
+	sittings: [
+		{
+			id: boardId(4000),
+			className: 'Databases (CS204)',
+			state: 'open',
+			startsAt: LIVE[0]!.startsAt,
+			endsAt: LIVE[0]!.endsAt,
+			candidates: 64,
+			version: 3
+		},
+		{
+			id: boardId(4020),
+			className: 'Databases evening (CS204E)',
+			state: 'scheduled',
+			startsAt: iso(at(0, 18)),
+			endsAt: iso(at(0, 20)),
+			candidates: 18,
+			version: 3
+		},
+		{
+			id: boardId(4030),
+			className: 'Databases (CS204) · mock',
+			state: 'closed',
+			startsAt: iso(at(-14, 9)),
+			endsAt: iso(at(-14, 10)),
+			candidates: 64,
+			version: 2
+		}
+	],
+	versions: [
+		{
+			number: 3,
+			publishedAt: iso(BOARD_NOW - 3 * DAY),
+			publishedBy: 'Priya Raman',
+			correction: false
+		},
+		{
+			number: 2,
+			publishedAt: iso(BOARD_NOW - 20 * DAY),
+			publishedBy: 'Priya Raman',
+			correction: false
+		},
+		{
+			number: 1,
+			publishedAt: iso(BOARD_NOW - 40 * DAY),
+			publishedBy: 'Priya Raman',
+			correction: false
+		}
+	],
+	managers: [
+		{
+			name: 'Priya Raman',
+			owner: true,
+			creator: true,
+			addedBy: null,
+			addedAt: iso(BOARD_NOW - 40 * DAY)
+		},
+		{
+			name: 'Amara Okafor',
+			owner: false,
+			creator: false,
+			addedBy: 'Priya Raman',
+			addedAt: iso(BOARD_NOW - 37 * DAY)
+		},
+		{
+			name: 'Wei Zhang',
+			owner: false,
+			creator: false,
+			addedBy: 'Priya Raman',
+			addedAt: iso(BOARD_NOW - 37 * DAY)
+		}
+	]
+};
+
+const seen = (seconds: number): string => iso(BOARD_NOW - seconds * 1000);
+const candidate = (
+	name: string,
+	username: string,
+	presence: ManagedSittingDetail['candidates'][number]['presence'],
+	seenAt: string | null,
+	extra: Partial<ManagedSittingDetail['candidates'][number]> = {}
+): ManagedSittingDetail['candidates'][number] => ({
+	name,
+	username,
+	presence,
+	seenAt,
+	lookAt: 0,
+	blocked: false,
+	suspension: null,
+	setup: 'ready',
+	...extra
+});
+
+const SITTING: ManagedSittingDetail = {
+	id: boardId(4000),
+	examId: boardId(3000),
+	examTitle: 'Databases midterm',
+	className: 'Databases (CS204)',
+	state: 'open',
+	startsAt: LIVE[0]!.startsAt,
+	endsAt: LIVE[0]!.endsAt,
+	joinOpensAt: iso(at(0, 10, 50)),
+	joinClosesAt: iso(at(0, 11, 30)),
+	pausedAt: null,
+	version: 3,
+	serverTime: iso(BOARD_NOW),
+	candidates: [
+		candidate('Omar Saleh', 'osaleh', 'connected', seen(2)),
+		candidate('Daniel Mensah', 'dmensah', 'connected', seen(3), { lookAt: 1 }),
+		candidate('Lena Fischer', 'lfischer', 'reconnecting', seen(40)),
+		candidate('Aisha Bello', 'abello', 'suspended', iso(at(0, 11, 31)), {
+			suspension: 'focus_policy_review_required'
+		}),
+		candidate('Marco Rossi', 'mrossi', 'submitted', iso(at(0, 11, 41))),
+		candidate('Yuki Sato', 'ysato', 'connected', seen(1)),
+		candidate('Chloé Martin', 'cmartin', 'not_started', null),
+		candidate('Ravi Patel', 'rpatel', 'connected', seen(4), { blocked: true }),
+		candidate('Sara Lindqvist', 'slindqvist', 'connected', seen(6)),
+		candidate('Tariq Hassan', 'thassan', 'connected', seen(5))
+	],
+	partial: false
+};
+
 /** The Exams area's reads answered with the boards' data. */
 export function boardExams(intent: ExamManagementIntent): ExamManagementResponse {
 	switch (intent.kind) {
@@ -254,5 +442,9 @@ export function boardExams(intent: ExamManagementIntent): ExamManagementResponse
 			};
 		case 'submissions':
 			return { kind: 'submissions', items: TO_REVIEW, total: TO_REVIEW.length };
+		case 'exam':
+			return { kind: 'exam', ...DETAIL, id: intent.examId };
+		case 'sitting':
+			return { kind: 'sitting', ...SITTING };
 	}
 }

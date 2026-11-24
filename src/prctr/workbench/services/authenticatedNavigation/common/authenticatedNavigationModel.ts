@@ -19,9 +19,14 @@ export type ActivitySidebarView = (typeof activitySidebarViews)[number];
 export const activityParents: Readonly<Partial<Record<ActivityView, ActivitySidebarView>>> =
 	Object.freeze({ exam: 'exams' });
 
-/** The Exams area's pages, as its sidebar lists them. */
-export const managementViews = ['exams', 'live', 'review', 'schedule'] as const;
+/** The Exams area's pages; an exam's and a sitting's are opened from the sidebar's lists. */
+export const managementViews = ['exams', 'live', 'review', 'schedule', 'exam', 'sitting'] as const;
 export type ManagementView = (typeof managementViews)[number];
+export const managementSidebarViews = ['exams', 'live', 'review', 'schedule'] as const;
+export type ManagementSidebarView = (typeof managementSidebarViews)[number];
+/** The sidebar page marked while one exam's or sitting's page is shown. */
+export const managementParents: Readonly<Partial<Record<ManagementView, ManagementSidebarView>>> =
+	Object.freeze({ exam: 'exams', sitting: 'live' });
 
 export const accountPages = [
 	'profile',
@@ -94,6 +99,8 @@ export interface AuthenticatedLocation {
 	/** The sitting an exam's page shows. */
 	readonly activitySubject: string | undefined;
 	readonly managementView: ManagementView;
+	/** The exam, or "exam/sitting", a record page of the Exams area shows. */
+	readonly managementSubject: string | undefined;
 	readonly accountPage: AccountPage;
 	readonly administrationPage: AdministrationPage;
 	/** The record an Administration record page shows, such as a user's id. */
@@ -136,6 +143,7 @@ export class AuthenticatedNavigationModel extends Disposable {
 			activityView: 'home',
 			activitySubject: undefined,
 			managementView: 'exams',
+			managementSubject: undefined,
 			// Settings is an Account page; a window opened at Settings starts there.
 			accountPage: initialDestination === 'settings' ? 'settings' : 'profile',
 			administrationPage: 'overview',
@@ -243,10 +251,23 @@ export class AuthenticatedNavigationModel extends Disposable {
 						activityView: view,
 						activitySubject: view === 'exam' ? activitySubject : undefined
 					};
+		const managementView = next.managementView ?? this.current.managementView;
+		const managementSubject =
+			next.managementView === undefined
+				? this.current.managementSubject
+				: next.managementSubject;
+		const record = managementParents[managementView] !== undefined;
+		const management =
+			record && managementSubject === undefined
+				? {
+						managementView: managementParents[managementView]!,
+						managementSubject: undefined
+					}
+				: { managementView, managementSubject: record ? managementSubject : undefined };
 		return Object.freeze({
 			destination: this.resolve(next.destination ?? this.current.destination),
 			...activity,
-			managementView: next.managementView ?? this.current.managementView,
+			...management,
 			accountPage: next.accountPage ?? this.current.accountPage,
 			...administration
 		});
@@ -278,7 +299,8 @@ function sameLocation(a: AuthenticatedLocation, b: AuthenticatedLocation): boole
 	if (a.destination === 'activity')
 		return a.activityView === b.activityView && a.activitySubject === b.activitySubject;
 	if (a.destination === 'account') return a.accountPage === b.accountPage;
-	if (a.destination === 'management') return a.managementView === b.managementView;
+	if (a.destination === 'management')
+		return a.managementView === b.managementView && a.managementSubject === b.managementSubject;
 	if (a.destination === 'administration')
 		return (
 			a.administrationPage === b.administrationPage &&

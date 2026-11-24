@@ -329,6 +329,743 @@ export const managementMessages = Object.freeze({
 		defaultMessage: 'Sittings you schedule appear here by day, with their clock.',
 		description: 'What Schedule shows.'
 	}),
+	versions: defineMessage({
+		id: 'management.exam.versions',
+		defaultMessage: 'Versions',
+		description: 'Opens the list of an exam’s published versions.'
+	}),
+	version: defineMessage({
+		id: 'management.exam.version',
+		defaultMessage: 'Version {number}',
+		description: 'A published version of an exam, as in "Version 3".'
+	}),
+	notPublished: defineMessage({
+		id: 'management.exam.not.published',
+		defaultMessage: 'Not published yet',
+		description: 'An exam with no published version.'
+	}),
+	saved: defineMessage({
+		id: 'management.exam.saved',
+		defaultMessage: 'Saved',
+		description: 'Record word: the exam has no unpublished change.'
+	}),
+	changedSince: defineMessage({
+		id: 'management.exam.changed',
+		defaultMessage: 'Changed since version {number}',
+		description: 'Record word: the draft changed after the newest version.'
+	}),
+	changedBanner: defineMessage({
+		id: 'management.exam.changed.banner',
+		defaultMessage:
+			'You’ve changed this exam since version {number}. Sittings keep the version they were scheduled with until you update them.',
+		description: 'Banner on an exam whose draft changed after its newest version.'
+	}),
+	tabContent: defineMessage({
+		id: 'management.exam.tab.content',
+		defaultMessage: 'Content',
+		description: 'Exam tab: instructions, files and starter files.'
+	}),
+	tabRules: defineMessage({
+		id: 'management.exam.tab.rules',
+		defaultMessage: 'Rules',
+		description: 'Exam tab: what candidates may do.'
+	}),
+	tabSittings: defineMessage({
+		id: 'management.exam.tab.sittings',
+		defaultMessage: 'Sittings',
+		description: 'Exam tab: when classes sit the exam.'
+	}),
+	tabPeople: defineMessage({
+		id: 'management.exam.tab.people',
+		defaultMessage: 'People',
+		description: 'Exam tab: who manages the exam.'
+	}),
+	instructions: defineMessage({
+		id: 'management.exam.instructions',
+		defaultMessage: 'Instructions',
+		description: 'Heading over the exam’s instructions.'
+	}),
+	instructionsDescription: defineMessage({
+		id: 'management.exam.instructions.description',
+		defaultMessage:
+			'Candidates read these before they start, and keep them open while they work.',
+		description: 'Under the Instructions heading.'
+	}),
+	noInstructions: defineMessage({
+		id: 'management.exam.instructions.empty',
+		defaultMessage: 'No instructions yet.',
+		description: 'An exam without instructions.'
+	}),
+	files: defineMessage({
+		id: 'management.exam.files',
+		defaultMessage: 'Files for candidates',
+		description: 'Heading over the read-only files candidates get.'
+	}),
+	filesDescription: defineMessage({
+		id: 'management.exam.files.description',
+		defaultMessage: 'Read-only: PDF, image, text or data files.',
+		description: 'Under the files heading.'
+	}),
+	noFiles: defineMessage({
+		id: 'management.exam.files.empty',
+		defaultMessage: 'No files for candidates.',
+		description: 'An exam with no files.'
+	}),
+	starterFiles: defineMessage({
+		id: 'management.exam.starter',
+		defaultMessage: 'Starter files',
+		description: 'Heading over the files every candidate starts with.'
+	}),
+	starterDescription: defineMessage({
+		id: 'management.exam.starter.description',
+		defaultMessage: 'Every candidate starts with a copy of these in their workspace.',
+		description: 'Under the starter files heading.'
+	}),
+	noStarterFiles: defineMessage({
+		id: 'management.exam.starter.empty',
+		defaultMessage: 'Candidates start with an empty workspace.',
+		description: 'An exam with no starter files.'
+	}),
+	columnFile: defineMessage({
+		id: 'management.column.file',
+		defaultMessage: 'File',
+		description: 'Column heading: a file.'
+	}),
+	columnType: defineMessage({
+		id: 'management.column.type',
+		defaultMessage: 'Type',
+		description: 'Column heading: a file’s type.'
+	}),
+	columnSize: defineMessage({
+		id: 'management.column.size',
+		defaultMessage: 'Size',
+		description: 'Column heading: a file’s size.'
+	}),
+	columnClass: defineMessage({
+		id: 'management.column.class',
+		defaultMessage: 'Class',
+		description: 'Column heading: the class sitting the exam.'
+	}),
+	columnVersion: defineMessage({
+		id: 'management.column.version',
+		defaultMessage: 'Version',
+		description: 'Column heading: the exam version a sitting uses.'
+	}),
+	columnNow: defineMessage({
+		id: 'management.column.now',
+		defaultMessage: 'Now',
+		description: 'Column heading: where the sitting stands now.'
+	}),
+	candidatesCount: defineMessage({
+		id: 'management.candidates.total',
+		defaultMessage: '{count} candidates',
+		description: 'How many candidates a sitting has.'
+	}),
+	sittingsDescription: defineMessage({
+		id: 'management.exam.sittings.description',
+		defaultMessage:
+			'Each sitting uses the version of the exam that was current when it was scheduled, or when you last updated it.',
+		description: 'Above an exam’s sittings.'
+	}),
+	noSittings: defineMessage({
+		id: 'management.exam.sittings.empty',
+		defaultMessage: 'Not scheduled yet. Nobody sees this exam until you schedule a sitting.',
+		description: 'An exam with no sittings.'
+	}),
+	managers: defineMessage({
+		id: 'management.exam.managers',
+		defaultMessage: 'Managers',
+		description: 'Heading over who manages the exam.'
+	}),
+	managersDescription: defineMessage({
+		id: 'management.exam.managers.description',
+		defaultMessage:
+			'Managers can change, schedule, run and review this exam. The owner can also add and remove managers.',
+		description: 'Under the Managers heading.'
+	}),
+	owner: defineMessage({
+		id: 'management.exam.owner',
+		defaultMessage: 'Owner',
+		description: 'Word beside the exam’s owner.'
+	}),
+	createdExam: defineMessage({
+		id: 'management.exam.created',
+		defaultMessage: 'Created this exam',
+		description: 'A manager who created the exam.'
+	}),
+	addedBy: defineMessage({
+		id: 'management.exam.added.by',
+		defaultMessage: 'Added by {name} on {date}',
+		description: 'Who added a manager, and when.'
+	}),
+	addedOn: defineMessage({
+		id: 'management.exam.added.on',
+		defaultMessage: 'Added on {date}',
+		description: 'When a manager was added, by someone no longer named.'
+	}),
+	ruleBrowser: defineMessage({
+		id: 'management.rules.browser',
+		defaultMessage: 'Exam browser',
+		description: 'Rules section: the exam browser.'
+	}),
+	ruleBrowserOn: defineMessage({
+		id: 'management.rules.browser.on',
+		defaultMessage:
+			'Candidates may browse only the sites below, inside the exam. Everything they open is recorded.',
+		description: 'The exam browser is on.'
+	}),
+	ruleBrowserOff: defineMessage({
+		id: 'management.rules.browser.off',
+		defaultMessage: 'Off: candidates have no browser in the exam.',
+		description: 'The exam browser is off.'
+	}),
+	columnSite: defineMessage({
+		id: 'management.column.site',
+		defaultMessage: 'Site',
+		description: 'Column heading: an allowed site.'
+	}),
+	columnRedirects: defineMessage({
+		id: 'management.column.redirects',
+		defaultMessage: 'Redirects',
+		description: 'Column heading: whether redirects are followed.'
+	}),
+	columnIfBlocked: defineMessage({
+		id: 'management.column.blocked',
+		defaultMessage: 'If blocked',
+		description: 'Column heading: what a blocked page leads to.'
+	}),
+	follow: defineMessage({
+		id: 'management.rules.follow',
+		defaultMessage: 'Follow',
+		description: 'Redirects are followed.'
+	}),
+	dontFollow: defineMessage({
+		id: 'management.rules.dont.follow',
+		defaultMessage: 'Don’t follow',
+		description: 'Redirects are not followed.'
+	}),
+	recordOnly: defineMessage({
+		id: 'management.rules.record',
+		defaultMessage: 'Record only',
+		description: 'A blocked page is only recorded.'
+	}),
+	flagForReview: defineMessage({
+		id: 'management.rules.flag',
+		defaultMessage: 'Flag for review',
+		description: 'A blocked page is flagged for review.'
+	}),
+	ruleLeaving: defineMessage({
+		id: 'management.rules.leaving',
+		defaultMessage: 'Leaving the exam',
+		description: 'Rules section: leaving the exam window.'
+	}),
+	leavingOn: defineMessage({
+		id: 'management.rules.leaving.on',
+		defaultMessage: 'Watched',
+		description: 'Leaving the exam window is watched.'
+	}),
+	leavingOff: defineMessage({
+		id: 'management.rules.leaving.off',
+		defaultMessage: 'Not watched',
+		description: 'Leaving the exam window is not watched.'
+	}),
+	leavingCounts: defineMessage({
+		id: 'management.rules.leaving.counts',
+		defaultMessage: 'Counts when it lasts at least',
+		description: 'Label: the shortest time away that counts.'
+	}),
+	seconds: defineMessage({
+		id: 'management.rules.seconds',
+		defaultMessage: '{count} seconds',
+		description: 'A number of seconds.'
+	}),
+	leavingActs: defineMessage({
+		id: 'management.rules.leaving.acts',
+		defaultMessage: 'Acts after',
+		description: 'Label: how many times before it acts.'
+	}),
+	timesWithin: defineMessage({
+		id: 'management.rules.times',
+		defaultMessage: '{count} times within {minutes} minutes',
+		description: 'How many times within how long.'
+	}),
+	then: defineMessage({
+		id: 'management.rules.then',
+		defaultMessage: 'Then',
+		description: 'Label: what happens next.'
+	}),
+	outcomeFlag: defineMessage({
+		id: 'management.rules.outcome.flag',
+		defaultMessage: 'Flag',
+		description: 'A flag for review.'
+	}),
+	outcomeFlagWarn: defineMessage({
+		id: 'management.rules.outcome.warn',
+		defaultMessage: 'Flag and warn',
+		description: 'A flag, and a warning to the candidate.'
+	}),
+	outcomeFlagSuspend: defineMessage({
+		id: 'management.rules.outcome.suspend',
+		defaultMessage: 'Flag and suspend',
+		description: 'A flag, and the exam stops until an invigilator lets the candidate back in.'
+	}),
+	ruleChecks: defineMessage({
+		id: 'management.rules.checks',
+		defaultMessage: 'Computer checks',
+		description: 'Rules section: checks on the candidate’s computer.'
+	}),
+	checksDescription: defineMessage({
+		id: 'management.rules.checks.description',
+		defaultMessage:
+			'Watch records what happens. Enforce also stops the exam until the check is met again; nothing is closed on the candidate’s computer.',
+		description: 'What the check modes mean.'
+	}),
+	columnCheck: defineMessage({
+		id: 'management.column.check',
+		defaultMessage: 'Check',
+		description: 'Column heading: a computer check.'
+	}),
+	columnMode: defineMessage({
+		id: 'management.column.mode',
+		defaultMessage: 'Mode',
+		description: 'Column heading: how a check runs.'
+	}),
+	columnIfNotMet: defineMessage({
+		id: 'management.column.not.met',
+		defaultMessage: 'If not met',
+		description: 'Column heading: what an unmet check leads to.'
+	}),
+	modeOff: defineMessage({
+		id: 'management.rules.mode.off',
+		defaultMessage: 'Off',
+		description: 'A check that is off.'
+	}),
+	modeWatch: defineMessage({
+		id: 'management.rules.mode.watch',
+		defaultMessage: 'Watch',
+		description: 'A check that records only.'
+	}),
+	modeEnforce: defineMessage({
+		id: 'management.rules.mode.enforce',
+		defaultMessage: 'Enforce',
+		description: 'A check that stops the exam until met.'
+	}),
+	screenRecording: defineMessage({
+		id: 'management.rules.screen',
+		defaultMessage: 'Screen recording',
+		description: 'Label: short clips around a flag.'
+	}),
+	on: defineMessage({
+		id: 'management.rules.on',
+		defaultMessage: 'On',
+		description: 'A rule that is on.'
+	}),
+	off: defineMessage({
+		id: 'management.rules.off',
+		defaultMessage: 'Off',
+		description: 'A rule that is off.'
+	}),
+	ruleCode: defineMessage({
+		id: 'management.rules.code',
+		defaultMessage: 'Running code',
+		description: 'Rules section: running code on Proctor’s servers.'
+	}),
+	codeOn: defineMessage({
+		id: 'management.rules.code.on',
+		defaultMessage: 'On · up to {count} terminals',
+		description: 'Candidates may run code, with how many terminals.'
+	}),
+	ruleAssistant: defineMessage({
+		id: 'management.rules.assistant',
+		defaultMessage: 'Assistant',
+		description: 'Rules section: the AI assistant.'
+	}),
+	helpLevel: defineMessage({
+		id: 'management.rules.assistant.level',
+		defaultMessage: 'Help level',
+		description: 'Label: what the assistant may do.'
+	}),
+	levelOff: defineMessage({
+		id: 'management.level.off',
+		defaultMessage: 'Off',
+		description: 'Assistant level: off.'
+	}),
+	levelTutor: defineMessage({
+		id: 'management.level.tutor',
+		defaultMessage: 'Tutor',
+		description: 'Assistant level: tutor.'
+	}),
+	levelReviewer: defineMessage({
+		id: 'management.level.reviewer',
+		defaultMessage: 'Reviewer',
+		description: 'Assistant level: reviewer.'
+	}),
+	levelPair: defineMessage({
+		id: 'management.level.pair',
+		defaultMessage: 'Pair',
+		description: 'Assistant level: pair.'
+	}),
+	levelAgent: defineMessage({
+		id: 'management.level.agent',
+		defaultMessage: 'Agent',
+		description: 'Assistant level: agent.'
+	}),
+	rulesNote: defineMessage({
+		id: 'management.rules.note',
+		defaultMessage: 'These rules apply to every sitting of this exam.',
+		description: 'Above an exam’s rules.'
+	}),
+	versionsDescription: defineMessage({
+		id: 'management.versions.description',
+		defaultMessage:
+			'Each version is fixed once published. Sittings keep the version they were scheduled with.',
+		description: 'In the versions dialog.'
+	}),
+	publishedBy: defineMessage({
+		id: 'management.versions.by',
+		defaultMessage: 'Published by {name} · {date}',
+		description: 'Who published a version, and when.'
+	}),
+	publishedOn: defineMessage({
+		id: 'management.versions.on',
+		defaultMessage: 'Published {date}',
+		description: 'When a version was published.'
+	}),
+	correction: defineMessage({
+		id: 'management.versions.correction',
+		defaultMessage: 'Correction',
+		description: 'A version published as a correction to a running sitting.'
+	}),
+	close: defineMessage({
+		id: 'management.action.close',
+		defaultMessage: 'Close',
+		description: 'Closes a dialog.'
+	}),
+	examNotFound: defineMessage({
+		id: 'management.exam.not.found',
+		defaultMessage: 'This exam couldn’t be opened',
+		description: 'An exam page whose exam could not be read.'
+	}),
+	checkProcessApplication: defineMessage({
+		id: 'management.check.process.application',
+		defaultMessage: 'Other apps',
+		description: 'Computer check: anything but the apps you allow.'
+	}),
+	checkProcessApplicationDetail: defineMessage({
+		id: 'management.check.process.application.detail',
+		defaultMessage: 'Anything but the apps you allow',
+		description: 'What the other apps check watches.'
+	}),
+	checkInteractiveSession: defineMessage({
+		id: 'management.check.interactive.session',
+		defaultMessage: 'Remote sessions',
+		description: 'Computer check: someone viewing or controlling the computer.'
+	}),
+	checkInteractiveSessionDetail: defineMessage({
+		id: 'management.check.interactive.session.detail',
+		defaultMessage: 'Someone viewing or controlling the computer',
+		description: 'What the remote sessions check watches.'
+	}),
+	checkVirtualization: defineMessage({
+		id: 'management.check.virtualization',
+		defaultMessage: 'Virtual machines',
+		description: 'Computer check: running inside a virtual machine.'
+	}),
+	checkVirtualizationDetail: defineMessage({
+		id: 'management.check.virtualization.detail',
+		defaultMessage: 'Running inside a virtual machine',
+		description: 'What the virtual machines check watches.'
+	}),
+	checkPrinting: defineMessage({
+		id: 'management.check.printing',
+		defaultMessage: 'Printing',
+		description: 'Computer check: sending something to a printer.'
+	}),
+	checkPrintingDetail: defineMessage({
+		id: 'management.check.printing.detail',
+		defaultMessage: 'Sending something to a printer',
+		description: 'What the printing check watches.'
+	}),
+	checkClipboard: defineMessage({
+		id: 'management.check.clipboard',
+		defaultMessage: 'Clipboard',
+		description: 'Computer check: changes to the clipboard.'
+	}),
+	checkClipboardDetail: defineMessage({
+		id: 'management.check.clipboard.detail',
+		defaultMessage: 'Changes to the clipboard',
+		description: 'What the clipboard check watches.'
+	}),
+	checkRemovableStorage: defineMessage({
+		id: 'management.check.removable.storage',
+		defaultMessage: 'Removable storage',
+		description: 'Computer check: usb drives and memory cards.'
+	}),
+	checkRemovableStorageDetail: defineMessage({
+		id: 'management.check.removable.storage.detail',
+		defaultMessage: 'USB drives and memory cards',
+		description: 'What the removable storage check watches.'
+	}),
+	checkNetworkConfiguration: defineMessage({
+		id: 'management.check.network.configuration',
+		defaultMessage: 'Network',
+		description: 'Computer check: vpns and proxies.'
+	}),
+	checkNetworkConfigurationDetail: defineMessage({
+		id: 'management.check.network.configuration.detail',
+		defaultMessage: 'VPNs and proxies',
+		description: 'What the network check watches.'
+	}),
+	checkCamera: defineMessage({
+		id: 'management.check.camera',
+		defaultMessage: 'Camera',
+		description: 'Computer check: the camera turning on.'
+	}),
+	checkCameraDetail: defineMessage({
+		id: 'management.check.camera.detail',
+		defaultMessage: 'The camera turning on',
+		description: 'What the camera check watches.'
+	}),
+	checkMicrophone: defineMessage({
+		id: 'management.check.microphone',
+		defaultMessage: 'Microphone',
+		description: 'Computer check: the microphone turning on.'
+	}),
+	checkMicrophoneDetail: defineMessage({
+		id: 'management.check.microphone.detail',
+		defaultMessage: 'The microphone turning on',
+		description: 'What the microphone check watches.'
+	}),
+	checkExternalCapture: defineMessage({
+		id: 'management.check.external.capture',
+		defaultMessage: 'Screen capture',
+		description: 'Computer check: other apps capturing the screen.'
+	}),
+	checkExternalCaptureDetail: defineMessage({
+		id: 'management.check.external.capture.detail',
+		defaultMessage: 'Other apps capturing the screen',
+		description: 'What the screen capture check watches.'
+	}),
+	stateOpen: defineMessage({
+		id: 'management.sitting.state.open',
+		defaultMessage: 'Open',
+		description: 'Sitting status: open.'
+	}),
+	stateScheduled: defineMessage({
+		id: 'management.sitting.state.scheduled',
+		defaultMessage: 'Scheduled',
+		description: 'Sitting status: scheduled.'
+	}),
+	statePaused: defineMessage({
+		id: 'management.sitting.state.paused',
+		defaultMessage: 'Paused',
+		description: 'Sitting status: paused.'
+	}),
+	stateClosing: defineMessage({
+		id: 'management.sitting.state.closing',
+		defaultMessage: 'Closing',
+		description: 'Sitting status: closing.'
+	}),
+	stateClosed: defineMessage({
+		id: 'management.sitting.state.closed',
+		defaultMessage: 'Closed',
+		description: 'Sitting status: closed.'
+	}),
+	stateCanceled: defineMessage({
+		id: 'management.sitting.state.canceled',
+		defaultMessage: 'Cancelled',
+		description: 'Sitting status: cancelled.'
+	}),
+	sittingNotFound: defineMessage({
+		id: 'management.sitting.not.found',
+		defaultMessage: 'This sitting couldn’t be opened',
+		description: 'A sitting page whose sitting could not be read.'
+	}),
+	clockUntilOpens: defineMessage({
+		id: 'management.clock.until',
+		defaultMessage: 'until it opens',
+		description: 'After the countdown to a sitting opening.'
+	}),
+	clockLeftWord: defineMessage({
+		id: 'management.clock.left.word',
+		defaultMessage: 'left',
+		description: 'After the time left in a sitting.'
+	}),
+	clockLeftPaused: defineMessage({
+		id: 'management.clock.left.paused',
+		defaultMessage: 'left · paused',
+		description: 'After the time left while paused.'
+	}),
+	clockCollecting: defineMessage({
+		id: 'management.clock.collecting',
+		defaultMessage: 'collecting work',
+		description: 'While a closing sitting seals unfinished work.'
+	}),
+	clockEnded: defineMessage({
+		id: 'management.clock.ended',
+		defaultMessage: 'ended',
+		description: 'After a closed sitting’s clock.'
+	}),
+	metaJoinFrom: defineMessage({
+		id: 'management.meta.join.from',
+		defaultMessage: 'Candidates can join from {time}',
+		description: 'When joining opens.'
+	}),
+	metaEnds: defineMessage({
+		id: 'management.meta.ends',
+		defaultMessage: 'Ends at {time}',
+		description: 'When the sitting ends.'
+	}),
+	metaEndsJoin: defineMessage({
+		id: 'management.meta.ends.join',
+		defaultMessage: 'Ends at {time} · Nobody can join after {join}',
+		description: 'When it ends, and when joining closes.'
+	}),
+	metaPaused: defineMessage({
+		id: 'management.meta.paused',
+		defaultMessage: 'Paused at {time} · Clock stopped for everyone',
+		description: 'When the sitting was paused.'
+	}),
+	presenceNotStarted: defineMessage({
+		id: 'management.presence.not.started',
+		defaultMessage: 'Not started',
+		description: 'Candidate status: has not started.'
+	}),
+	presenceReady: defineMessage({
+		id: 'management.presence.ready',
+		defaultMessage: 'Ready',
+		description: 'Candidate status: joined, waiting for the start.'
+	}),
+	presenceWorking: defineMessage({
+		id: 'management.presence.working',
+		defaultMessage: 'Working',
+		description: 'Candidate status: working.'
+	}),
+	presenceReconnecting: defineMessage({
+		id: 'management.presence.reconnecting',
+		defaultMessage: 'Reconnecting',
+		description: 'Candidate status: reconnecting.'
+	}),
+	presenceLost: defineMessage({
+		id: 'management.presence.lost',
+		defaultMessage: 'Connection lost',
+		description: 'Candidate status: the connection lapsed.'
+	}),
+	presenceSuspended: defineMessage({
+		id: 'management.presence.suspended',
+		defaultMessage: 'Suspended',
+		description: 'Candidate status: stopped until let back in.'
+	}),
+	presenceSubmitted: defineMessage({
+		id: 'management.presence.submitted',
+		defaultMessage: 'Submitted',
+		description: 'Candidate status: handed in.'
+	}),
+	presenceBlocked: defineMessage({
+		id: 'management.presence.blocked',
+		defaultMessage: 'Blocked',
+		description: 'Candidate status: a computer check holds the exam.'
+	}),
+	columnStatus: defineMessage({
+		id: 'management.column.status',
+		defaultMessage: 'Status',
+		description: 'Column heading: a candidate’s status.'
+	}),
+	columnSeen: defineMessage({
+		id: 'management.column.seen',
+		defaultMessage: 'Seen',
+		description: 'Column heading: when the candidate’s computer last checked in.'
+	}),
+	columnChecks: defineMessage({
+		id: 'management.column.checks',
+		defaultMessage: 'Checks',
+		description: 'Column heading: what the checks found.'
+	}),
+	columnDesktop: defineMessage({
+		id: 'management.column.desktop',
+		defaultMessage: 'Proctor Desktop',
+		description: 'Column heading: whether the candidate set up Proctor Desktop.'
+	}),
+	justNow: defineMessage({
+		id: 'management.seen.now',
+		defaultMessage: 'Just now',
+		description: 'Seen within the last few seconds.'
+	}),
+	secondsAgo: defineMessage({
+		id: 'management.seen.seconds',
+		defaultMessage: '{count} s ago',
+		description: 'Seen seconds ago.'
+	}),
+	blockedByCheck: defineMessage({
+		id: 'management.checks.blocked',
+		defaultMessage: 'Blocked by a check',
+		description: 'A computer check holds the candidate’s exam.'
+	}),
+	reasonConnection: defineMessage({
+		id: 'management.reason.connection',
+		defaultMessage: 'Lost the secure connection',
+		description: 'Suspended: the connection was lost.'
+	}),
+	reasonFocus: defineMessage({
+		id: 'management.reason.focus',
+		defaultMessage: 'Left the window too often',
+		description: 'Suspended: left the exam window too often.'
+	}),
+	reasonNative: defineMessage({
+		id: 'management.reason.native',
+		defaultMessage: 'A computer check',
+		description: 'Suspended: a computer rule.'
+	}),
+	reasonManager: defineMessage({
+		id: 'management.reason.manager',
+		defaultMessage: 'Suspended by an invigilator',
+		description: 'Suspended by an invigilator.'
+	}),
+	setupReady: defineMessage({
+		id: 'management.setup.ready',
+		defaultMessage: 'Ready',
+		description: 'Proctor Desktop is set up.'
+	}),
+	setupNone: defineMessage({
+		id: 'management.setup.none',
+		defaultMessage: 'Not set up yet',
+		description: 'Proctor Desktop is not set up.'
+	}),
+	setupBlocked: defineMessage({
+		id: 'management.setup.blocked',
+		defaultMessage: 'Needs an update',
+		description: 'The installed Proctor Desktop is blocked.'
+	}),
+	candidates: defineMessage({
+		id: 'management.candidates',
+		defaultMessage: 'Candidates',
+		description: 'Heading over a sitting’s candidates.'
+	}),
+	candidatesPartial: defineMessage({
+		id: 'management.candidates.partial',
+		defaultMessage: 'Showing the first 200 candidates.',
+		description: 'More candidates than were read.'
+	}),
+	noCandidates: defineMessage({
+		id: 'management.candidates.empty',
+		defaultMessage: 'Nobody is in this sitting’s class yet.',
+		description: 'A sitting with no candidates.'
+	}),
+	pause: defineMessage({
+		id: 'management.action.pause',
+		defaultMessage: 'Pause',
+		description: 'Pauses a sitting for everyone.'
+	}),
+	resume: defineMessage({
+		id: 'management.action.resume',
+		defaultMessage: 'Resume',
+		description: 'Resumes a paused sitting.'
+	}),
+	extend: defineMessage({
+		id: 'management.action.extend',
+		defaultMessage: 'Extend',
+		description: 'Gives a sitting more time.'
+	}),
 	liveCountLabel: defineMessage({
 		id: 'management.count.live',
 		defaultMessage: '{count} sittings running',

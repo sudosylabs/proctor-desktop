@@ -32,6 +32,7 @@ export class ReviewPage extends Disposable implements PageView {
 		_headerActions: HTMLElement,
 		private readonly lists: ManagementLists,
 		private readonly format: ActivityFormat,
+		_subject: string | undefined,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IPagePaneContext private readonly pane: IPagePaneContext
 	) {

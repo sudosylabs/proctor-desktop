@@ -14,7 +14,12 @@ import {
 } from '../common/examActivityProtocol.js';
 import { isExamManagementIntent, MANAGEMENT_PAGE_SIZE } from '../common/examManagementProtocol.js';
 import { readExamActivityWire } from './examActivityWire.js';
-import { examManagementRequest, readExamManagementWire } from './examManagementWire.js';
+import {
+	examManagementRequest,
+	readExamDetailWire,
+	readExamManagementWire,
+	readSittingDetailWire
+} from './examManagementWire.js';
 
 export type ExamActivityApi = Pick<SessionApi, 'request' | 'reads' | 'events' | 'setFocused'>;
 
@@ -93,6 +98,95 @@ export class ExamActivityService {
 		signal: AbortSignal
 	): Promise<ExamActivityResponse> {
 		const api = this.session.apiForSession(binding);
+		if (intent.kind === 'sitting') {
+			const path = { exam_id: intent.examId, exam_sitting_id: intent.sittingId };
+			const options = { signal };
+			const [sitting, statuses, exam, revisions] = await Promise.all([
+				api.request('getExamSitting', { path }, options),
+				api.request(
+					'listExamSittingCandidateStatuses',
+					{ path, query: { limit: 200 } },
+					options
+				),
+				api.request('getExam', { path: { exam_id: intent.examId } }, options),
+				api.request(
+					'listExamRevisions',
+					{ path: { exam_id: intent.examId }, query: { limit: 200 } },
+					options
+				)
+			]);
+			const own = sitting.value as { scheduled_start_at: string; scheduled_end_at: string };
+			const classes = (
+				await api.request(
+					'listExamSittingsAcrossExams',
+					{
+						query: {
+							limit: 200,
+							ends_after: own.scheduled_end_at,
+							starts_before: new Date(
+								Date.parse(own.scheduled_start_at) + 1000
+							).toISOString()
+						}
+					},
+					options
+				)
+			).value;
+			return readSittingDetailWire({
+				sitting: sitting.value,
+				statuses: statuses.value,
+				exam: exam.value,
+				classes,
+				revisions: revisions.value
+			});
+		}
+		if (intent.kind === 'exam') {
+			const path = { exam_id: intent.examId };
+			const query = { limit: 200 };
+			const options = { signal };
+			const [exam, sittings, revisions, managers, resources, starter] = await Promise.all([
+				api.request('getExam', { path }, options),
+				api.request('listExamSittings', { path, query }, options),
+				api.request('listExamRevisions', { path, query }, options),
+				api.request('listExamManagers', { path, query }, options),
+				api.request('listExamDraftResources', { path, query }, options),
+				api.request('listExamDraftStarterWorkspace', { path, query }, options)
+			]);
+			const own = 'items' in sittings.value ? sittings.value.items : [];
+			// The exam's own sittings name only a class id; the cross-exam list over the same
+			// span of time names the class.
+			const classes =
+				own.length === 0
+					? { items: [] }
+					: (
+							await api.request(
+								'listExamSittingsAcrossExams',
+								{
+									query: {
+										limit: 200,
+										ends_after: own.map((s) => s.scheduled_end_at).sort()[0]!,
+										starts_before: new Date(
+											Date.parse(
+												own
+													.map((s) => s.scheduled_start_at)
+													.sort()
+													.at(-1)!
+											) + 1000
+										).toISOString()
+									}
+								},
+								options
+							)
+						).value;
+			return readExamDetailWire({
+				exam: exam.value,
+				sittings: sittings.value,
+				classes,
+				revisions: revisions.value,
+				managers: managers.value,
+				resources: resources.value,
+				starter: starter.value
+			});
+		}
 		if (isExamManagementIntent(intent)) {
 			const request = examManagementRequest(intent, MANAGEMENT_PAGE_SIZE);
 			// The query is built per operation above; the contract's runtime check validates it.
@@ -139,7 +233,8 @@ function policy(intent: ExamActivityIntent): ReadPolicy {
 
 /** Live sittings change by the minute; other lists rarely while one looks at them. */
 function pollInterval(intent: ExamActivityIntent): number {
-	if (intent.kind === 'sittings' && intent.window === 'live') return 15_000;
+	if ((intent.kind === 'sittings' && intent.window === 'live') || intent.kind === 'sitting')
+		return 15_000;
 	return isExamManagementIntent(intent) ? 60_000 : 300_000;
 }
 

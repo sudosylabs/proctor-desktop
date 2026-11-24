@@ -23,7 +23,7 @@ const sum = (...values: unknown[]): number =>
 
 /** The server's operation and query for one Exams read. */
 export function examManagementRequest(
-	intent: ExamManagementIntent,
+	intent: Exclude<ExamManagementIntent, { kind: 'exam' | 'sitting' }>,
 	limit: number
 ):
 	| { readonly operation: 'listExams'; readonly query: Record<string, unknown> }
@@ -58,7 +58,7 @@ export function examManagementRequest(
 
 /** Select only what the Exams pages show; never forward raw server objects to the renderer. */
 export function readExamManagementWire(
-	intent: ExamManagementIntent,
+	intent: Exclude<ExamManagementIntent, { kind: 'exam' | 'sitting' }>,
 	value: unknown
 ): ExamManagementResponse {
 	const v = object(value);
@@ -162,4 +162,185 @@ export function readExamManagementWire(
 				nextCursor: v.next_cursor ?? undefined
 			});
 	}
+}
+
+/** What the server returns for one exam's page, read in parallel. */
+export interface ExamDetailWire {
+	readonly exam: unknown;
+	readonly sittings: unknown;
+	readonly classes: unknown;
+	readonly revisions: unknown;
+	readonly managers: unknown;
+	readonly resources: unknown;
+	readonly starter: unknown;
+}
+
+/** One exam's page from its server reads; only the fields the page shows. */
+export function readExamDetailWire(wire: ExamDetailWire): ExamManagementResponse {
+	const exam = object(object(wire.exam).exam);
+	const draft = object(object(wire.exam).draft);
+	const policy = object(draft.policy);
+	const browser = object(draft.browser_policy);
+	const focus = object(policy.focus_loss);
+	const native = object(policy.native);
+	const execution = object(policy.execution);
+	const assistant = object(policy.assistant);
+	const revisions = items(object(wire.revisions).items).map(object);
+	const numberOf = new Map(revisions.map((revision) => [revision.id, revision.number]));
+	const newest = revisions.reduce<Record<string, unknown> | undefined>(
+		(best, revision) =>
+			best === undefined || Number(revision.number) > Number(best.number) ? revision : best,
+		undefined
+	);
+	// The exam's own sittings carry only a class id; the cross-exam list names the class.
+	const classNames = new Map(
+		items(object(wire.classes).items)
+			.map(object)
+			.map((sitting) => [sitting.id, object(sitting.class).display_name])
+	);
+	return validateExamManagementResponse({
+		kind: 'exam',
+		id: exam.id,
+		title: draft.title,
+		version: newest?.number ?? null,
+		changedSinceVersion:
+			newest !== undefined && Number(draft.revision) > Number(newest.source_draft_revision),
+		updatedAt: draft.updated_at,
+		instructions: draft.instructions_markdown,
+		files: items(object(wire.resources).items).map((entry) => {
+			const resource = object(entry);
+			return {
+				id: resource.id,
+				name: resource.display_name,
+				mediaType: resource.media_type,
+				size: resource.size
+			};
+		}),
+		starterFiles: items(object(wire.starter).items).map((entry) => {
+			const file = object(entry);
+			return {
+				path: file.path,
+				directory: file.kind === 'directory',
+				size: file.kind === 'directory' ? null : (file.size ?? null)
+			};
+		}),
+		rules: {
+			browser: {
+				enabled: browser.enabled,
+				sites: items(browser.rules).map((entry) => {
+					const rule = object(entry);
+					return {
+						label: rule.label ?? null,
+						address: `${String(rule.origin)}${String(rule.path_prefix ?? '')}`,
+						followRedirects: rule.allow_redirects,
+						flagWhenBlocked: rule.blocked_navigation_outcome === 'integrity_evidence'
+					};
+				})
+			},
+			focus: {
+				enabled: focus.enabled,
+				minimumSeconds: Math.round(Number(focus.minimum_duration_milliseconds) / 1000),
+				count: focus.incident_count,
+				windowMinutes: Math.round(Number(focus.window_milliseconds) / 60_000),
+				outcome: focus.outcome
+			},
+			checks: items(native.families).map((entry) => {
+				const family = object(entry);
+				return { id: family.id, mode: family.mode, outcome: family.outcome ?? null };
+			}),
+			screenRecording: object(native.screen_recording).enabled,
+			execution: { enabled: execution.enabled, terminals: execution.terminals },
+			assistant: { level: assistant.enabled === true ? assistant.level : 'off' }
+		},
+		sittings: items(object(wire.sittings).items).map((entry) => {
+			const sitting = object(entry);
+			return {
+				id: sitting.id,
+				className: classNames.get(sitting.id) ?? null,
+				state: sitting.state,
+				startsAt: sitting.scheduled_start_at,
+				endsAt: sitting.scheduled_end_at,
+				candidates: sitting.candidate_count ?? null,
+				version: numberOf.get(sitting.exam_revision_id) ?? null
+			};
+		}),
+		versions: revisions.map((revision) => ({
+			number: revision.number,
+			publishedAt: revision.published_at,
+			publishedBy: name(revision.published_by),
+			correction: revision.publication_kind === 'live_correction'
+		})),
+		managers: items(object(wire.managers).items).map((entry) => {
+			const manager = object(entry);
+			const user = manager.user === undefined ? {} : object(manager.user);
+			return {
+				name: user.display_name ?? user.username ?? '',
+				owner: manager.is_owner,
+				creator: manager.is_creator,
+				addedBy: name(manager.granted_by),
+				addedAt: manager.granted_at
+			};
+		})
+	});
+}
+
+/** What the server returns for one sitting's monitor, read in parallel. */
+export interface SittingDetailWire {
+	readonly sitting: unknown;
+	readonly statuses: unknown;
+	readonly exam: unknown;
+	readonly classes: unknown;
+	readonly revisions: unknown;
+}
+
+/** One sitting's monitor from its server reads; only what the page shows. */
+export function readSittingDetailWire(wire: SittingDetailWire): ExamManagementResponse {
+	const sitting = object(wire.sitting);
+	const statuses = object(wire.statuses);
+	const draft = object(object(wire.exam).draft);
+	const join =
+		sitting.join_window === undefined || sitting.join_window === null
+			? {}
+			: object(sitting.join_window);
+	const className = items(object(wire.classes).items)
+		.map(object)
+		.find((entry) => entry.id === sitting.id);
+	const revision = items(object(wire.revisions).items)
+		.map(object)
+		.find((entry) => entry.id === sitting.exam_revision_id);
+	return validateExamManagementResponse({
+		kind: 'sitting',
+		id: sitting.id,
+		examId: sitting.exam_id,
+		examTitle: draft.title,
+		className: className === undefined ? null : object(className.class).display_name,
+		state: statuses.sitting_state ?? sitting.state,
+		startsAt: sitting.scheduled_start_at,
+		endsAt: sitting.scheduled_end_at,
+		joinOpensAt: join.opens_at ?? null,
+		joinClosesAt: join.closes_at ?? null,
+		pausedAt: sitting.paused_at ?? null,
+		version: revision?.number ?? null,
+		serverTime: statuses.server_time,
+		candidates: items(statuses.items).map((entry) => {
+			const c = object(entry);
+			const person = object(c.candidate);
+			const presence = object(c.presence);
+			const native = c.native_security === undefined ? {} : object(c.native_security);
+			const suspension =
+				c.suspension === null || c.suspension === undefined ? null : object(c.suspension);
+			const setup = c.desktop_setup === undefined ? null : object(c.desktop_setup);
+			return {
+				name: person.display_name ?? person.username ?? '',
+				username: person.username ?? null,
+				presence: presence.state,
+				seenAt: presence.last_lease_renewed_at ?? null,
+				lookAt: c.integrity_attention_count,
+				blocked: native.contained === true,
+				suspension: suspension?.candidate_reason ?? null,
+				setup: setup?.state ?? null
+			};
+		}),
+		partial: statuses.next_cursor !== undefined && statuses.next_cursor !== null
+	});
 }

@@ -123,7 +123,12 @@ const byText = (selector: string, text: string): HTMLElement | undefined => {
 			const control = node.parentElement?.closest<HTMLElement>(selector);
 			if (control !== null && control !== undefined) return control;
 		}
-	return undefined;
+	// A control with no visible words, such as a row's ⋯ menu, by its accessible name.
+	return (
+		[...document.querySelectorAll<HTMLElement>(selector)].find(
+			(element) => element.getAttribute('aria-label') === text
+		) ?? undefined
+	);
 };
 const AREA_LABELS: Readonly<Record<string, string>> = {
 	administration: 'Admin',
@@ -163,7 +168,10 @@ await settle(300);
 byText('button, a, [role="treeitem"]', PAGE_LABELS[page] ?? page)?.click();
 await settle(1200);
 for (const row of rows) {
-	byText('button, a, [role="link"], [role="treeitem"], [tabindex]', row)?.click();
+	byText(
+		'button, a, [role="link"], [role="treeitem"], [role="menuitem"], [role="tab"], [tabindex]',
+		row
+	)?.click();
 	await settle(1200);
 }
 (document.activeElement as HTMLElement | null)?.blur();

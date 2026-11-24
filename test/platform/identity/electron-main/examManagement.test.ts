@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { validateExamActivityIntent } from '../../../../src/prctr/platform/examActivity/common/examActivityProtocol.js';
 import {
 	examManagementRequest,
+	readExamDetailWire,
 	readExamManagementWire
 } from '../../../../src/prctr/platform/examActivity/electron-main/examManagementWire.js';
 import { encodeRequest } from '../../../../src/prctr/platform/serverApi/node/requestEncoding.js';
@@ -168,4 +169,94 @@ void test('Exams reads project only what the pages show', () => {
 			{ server_time: date, items: [{ id: '../x' }] }
 		)
 	);
+});
+
+void test('an exam page projects its draft, versions, sittings with class names and managers', () => {
+	const revision = (number: number, revisionId: string) => ({
+		id: revisionId,
+		number,
+		source_draft_revision: number * 2,
+		published_at: date,
+		published_by: { id: other, display_name: 'Priya Raman' },
+		publication_kind: 'standard',
+		policy_digest: 'secret-digest'
+	});
+	const detail = readExamDetailWire({
+		exam: {
+			exam: { id, academic_unit_id: other },
+			draft: {
+				title: 'Databases midterm',
+				revision: 7,
+				updated_at: date,
+				instructions_markdown: '# Hello',
+				policy: {
+					focus_loss: {
+						enabled: true,
+						minimum_duration_milliseconds: 3000,
+						incident_count: 3,
+						window_milliseconds: 600000,
+						outcome: 'flag_and_warn'
+					},
+					native: {
+						registry_digest: 'secret-digest',
+						families: [{ id: 'printing', mode: 'enforce', outcome: 'flag' }],
+						screen_recording: { enabled: true }
+					},
+					execution: { enabled: false, terminals: 2 },
+					assistant: { enabled: false, level: 'tutor' }
+				},
+				browser_policy: {
+					enabled: true,
+					rules: [
+						{
+							rule_id: 'r1',
+							label: 'Docs',
+							origin: 'https://docs.example',
+							path_prefix: '/v1/',
+							allow_redirects: false,
+							blocked_navigation_outcome: 'integrity_evidence'
+						}
+					]
+				}
+			}
+		},
+		sittings: {
+			items: [
+				{
+					id: other,
+					exam_revision_id: 'n'.repeat(26),
+					scheduled_start_at: date,
+					scheduled_end_at: date,
+					state: 'scheduled',
+					candidate_count: 18
+				}
+			]
+		},
+		classes: { items: [{ id: other, class: { id, display_name: 'Databases (CS204)' } }] },
+		revisions: { items: [revision(2, 'm'.repeat(26)), revision(3, 'n'.repeat(26))] },
+		managers: {
+			items: [
+				{
+					user: { id: other, display_name: 'Priya Raman' },
+					is_owner: true,
+					is_creator: true,
+					granted_at: date
+				}
+			]
+		},
+		resources: { items: [{ id, display_name: 'Schema', media_type: 'image/png', size: 10 }] },
+		starter: { items: [{ id, kind: 'directory', path: 'src' }] }
+	});
+	assert.equal(detail.kind, 'exam');
+	if (detail.kind !== 'exam') return;
+	assert.equal(detail.version, 3);
+	assert.equal(detail.changedSinceVersion, true, 'draft 7 is after version 3’s draft 6');
+	assert.equal(detail.sittings[0]!.className, 'Databases (CS204)');
+	assert.equal(detail.sittings[0]!.version, 3);
+	assert.equal(detail.rules.assistant.level, 'off', 'a disabled assistant reads as off');
+	assert.equal(detail.rules.focus.windowMinutes, 10);
+	assert.equal(detail.rules.browser.sites[0]!.address, 'https://docs.example/v1/');
+	assert.equal(detail.rules.browser.sites[0]!.flagWhenBlocked, true);
+	assert.equal(detail.starterFiles[0]!.size, null);
+	assert.ok(!JSON.stringify(detail).includes('secret-digest'));
 });

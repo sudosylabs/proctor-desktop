@@ -31,6 +31,7 @@ export class LivePage extends Disposable implements PageView {
 		_headerActions: HTMLElement,
 		private readonly lists: ManagementLists,
 		private readonly format: ActivityFormat,
+		_subject: string | undefined,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IPagePaneContext pane: IPagePaneContext,
 		@IAuthenticatedNavigationService
@@ -115,11 +116,15 @@ export class LivePage extends Disposable implements PageView {
 				actions: {
 					menu: pane.menu,
 					label: (sitting) => f.m('rowActions', { title: sitting.examTitle }),
-					actions: () => [
+					actions: (sitting) => [
 						{
 							label: f.m('open'),
 							icon: 'action.continue',
-							run: () => pane.toast(f.m('notYet'))
+							run: () =>
+								this.navigation.selectManagementView(
+									'sitting',
+									`${sitting.examId}/${sitting.id}`
+								)
 						}
 					]
 				}
