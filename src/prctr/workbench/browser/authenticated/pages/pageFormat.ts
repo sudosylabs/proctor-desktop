@@ -19,6 +19,8 @@ export interface PageFormat {
 	/** The current time, against which relative dates and expiries are shown. */
 	now(): number;
 	join(first: string, second: string): string;
+	/** Names in a sentence: "Firefox, Lab PC 14 and Proctor CLI". */
+	list(items: readonly string[]): string;
 	/** A whole number with the locale's grouping, as in "10,000". */
 	count(value: number): string;
 	/** The locale's plural category for a count, as in "one" for 1 in English. */
@@ -86,6 +88,10 @@ export class PageFormatService implements IPageFormatService {
 	/** "A · B", where B starts with a capital, as every part of a detail line does. */
 	join(first: string, second: string): string {
 		return this.text('detailSeparator', { first, second: capitalize(second, this.locale) });
+	}
+
+	list(items: readonly string[]): string {
+		return new Intl.ListFormat(this.locale, { type: 'conjunction' }).format(items);
 	}
 
 	count(value: number): string {

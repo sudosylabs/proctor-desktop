@@ -4,7 +4,7 @@
 
 import { addDisposableListener } from '../../../base/browser/dom.js';
 import { alert } from '../../../base/browser/ui/aria/aria.js';
-import { Emitter, type Event } from '../../../base/common/event.js';
+import { Emitter, Event } from '../../../base/common/event.js';
 import { KeyCode, KeyMod } from '../../../base/common/keyCodes.js';
 import { Disposable, type IDisposable } from '../../../base/common/lifecycle.js';
 import type { LocalizationValue } from '../../../base/common/localization.js';
@@ -660,6 +660,11 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 	/** Asks first; signing out ends this computer's session and returns to LaunchWindow. */
 	signOut(): void {
 		if (this.signingOut || this.shell.overlayHost.visible) return;
+		this.sidebar.setSignOutOpen(true);
+		const closed = Event.once(
+			Event.filter(this.shell.overlayHost.onDidChangeVisibility, (visible) => !visible)
+		)(() => this.sidebar.setSignOutOpen(false));
+		this._register(closed);
 		this.shell.overlayHost.show({
 			kind: 'dialog',
 			title: this.text('signOutConfirmTitle'),
@@ -669,6 +674,10 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 					: this.text('signOutConfirmBody', { institution: this.institutionName }),
 			accessibleLabel: this.text('signOutConfirmTitle'),
 			dismissOnEscape: true,
+			close: {
+				label: this.text('closeDialog'),
+				icon: proctorIconFactory('action.close', 16)
+			},
 			actions: [
 				{
 					id: 'cancel',

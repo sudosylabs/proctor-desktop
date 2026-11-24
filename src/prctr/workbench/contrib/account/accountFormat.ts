@@ -58,6 +58,10 @@ export class AccountFormatService implements IAccountFormatService {
 		return this.page.join(first, second);
 	}
 
+	list(items: readonly string[]): string {
+		return this.page.list(items);
+	}
+
 	count(value: number): string {
 		return this.page.count(value);
 	}

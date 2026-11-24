@@ -272,9 +272,8 @@ export class PageSection extends Disposable {
 		this.emptyAction = this._register(
 			new ButtonControl(this.stateActions, {
 				variant: 'brand',
-				size: 'small',
 				label: '',
-				icon: proctorIconFactory('action.add', 14)
+				icon: proctorIconFactory('action.add', 16)
 			})
 		);
 		this.emptyAction.element.hidden = true;
@@ -532,7 +531,7 @@ export class PageSection extends Disposable {
 		if (content.action !== undefined)
 			this.emptyAction.setState({
 				label: content.action.label,
-				icon: proctorIconFactory(content.action.icon, 14)
+				icon: proctorIconFactory(content.action.icon, 16)
 			});
 		this.emptySecondaryRun = content.secondary?.run;
 		this.emptySecondary.element.hidden = content.secondary === undefined;

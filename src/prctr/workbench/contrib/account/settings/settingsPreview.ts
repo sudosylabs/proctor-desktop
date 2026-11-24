@@ -31,17 +31,17 @@ const fixed = (kind: TokenKind, text: string): PreviewToken => ({ kind, text: ()
 /** A short Python function; the cursor sits on its third line. */
 const PREVIEW_LINES: readonly (readonly PreviewToken[])[] = [
 	[fixed('keyword', 'def'), fixed('', ' '), fixed('function', 'mean'), fixed('', '(values):')],
+	[
+		{ kind: '', text: (indent) => `${indent}total = ` },
+		fixed('function', 'sum'),
+		fixed('', '(values)')
+	],
 	[{ kind: '', text: (indent) => indent }, fixed('keyword', 'if not'), fixed('', ' values:')],
 	[
 		{ kind: '', text: (indent) => indent + indent },
 		fixed('keyword', 'return'),
 		fixed('', ' '),
 		fixed('number', '0')
-	],
-	[
-		{ kind: '', text: (indent) => `${indent}total = ` },
-		fixed('function', 'sum'),
-		fixed('', '(values)')
 	],
 	[
 		{ kind: '', text: (indent) => indent },

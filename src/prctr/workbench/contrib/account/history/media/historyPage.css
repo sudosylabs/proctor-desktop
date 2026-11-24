@@ -7,6 +7,8 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 8px;
+		/* The filters belong to the table under them: 12 px apart, not the page's 24. */
+		margin-block-end: -12px;
 	}
 	/* A button-like field: icon, name, choice, caret, with the native select laid over it. */
 	.prctr-account .prctr-account-history__picker {

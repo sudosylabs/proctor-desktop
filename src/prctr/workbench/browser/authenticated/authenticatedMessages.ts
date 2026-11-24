@@ -317,6 +317,11 @@ export const authenticatedMessages = Object.freeze({
 			'You’ll need to sign in again to use Proctor on this computer. Nothing you submitted is affected.',
 		description: 'What signing out does, when the institution’s name is unknown.'
 	}),
+	closeDialog: defineMessage({
+		id: 'authenticated.dialog.close',
+		defaultMessage: 'Close',
+		description: 'Accessible name of the × that closes a dialog without doing anything.'
+	}),
 	cancel: defineMessage({
 		id: 'authenticated.cancel',
 		defaultMessage: 'Cancel',

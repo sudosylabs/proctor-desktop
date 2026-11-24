@@ -115,7 +115,8 @@ export class AreaSidebar extends Disposable {
 		);
 		this.signOut = $('button.prctr-area-sidebar__entry', {
 			type: 'button',
-			data: { action: 'signOut' }
+			data: { action: 'signOut' },
+			attrs: { 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }
 		});
 		this.signOut.append(
 			this._register(createProctorIcon(document, { id: 'action.signOut', size: 18 })).element,
@@ -260,6 +261,11 @@ export class AreaSidebar extends Disposable {
 
 	focus(): void {
 		this.roving.focus();
+	}
+
+	/** Sign out stays marked while its confirmation is open. */
+	setSignOutOpen(open: boolean): void {
+		this.signOut.setAttribute('aria-expanded', String(open));
 	}
 
 	override dispose(): void {

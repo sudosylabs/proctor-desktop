@@ -160,6 +160,8 @@ export class PageDialog extends Disposable {
 			const scrolls = this.body.scrollHeight > this.body.clientHeight + 1;
 			if (scrolls) this.body.tabIndex = 0;
 			else this.body.removeAttribute('tabindex');
+			// The footer is ruled off only while content passes behind it.
+			this.element.dataset.scrolls = String(scrolls);
 		});
 		observer.observe(this.body);
 		this._register({ dispose: () => observer.disconnect() });

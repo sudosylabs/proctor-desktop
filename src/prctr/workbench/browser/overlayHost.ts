@@ -29,6 +29,8 @@ export interface ModalOverlayOptions {
 	readonly accessibleLabel: string;
 	readonly actions: readonly OverlayAction[];
 	readonly dismissOnEscape?: boolean;
+	/** A dialog's × in its header, which closes it as Escape does. */
+	readonly close?: { readonly label: string; readonly icon: ControlIconFactory };
 }
 
 export class WorkbenchOverlayHost extends Disposable {
@@ -113,7 +115,28 @@ export class WorkbenchOverlayHost extends Disposable {
 				})
 			);
 		}
-		surface.append(title, message, actions);
+		surface.dataset.kind = options.kind;
+		if (options.kind === 'dialog') {
+			// A dialog reads as a page dialog: a header with ×, then its actions.
+			const heading = document.createElement('div');
+			heading.className = 'prctr-overlay-host__heading';
+			heading.append(title, message);
+			const header = document.createElement('div');
+			header.className = 'prctr-overlay-host__header';
+			header.append(heading);
+			if (options.close !== undefined) {
+				const closeButton = document.createElement('button');
+				closeButton.type = 'button';
+				closeButton.className = 'prctr-overlay-host__close';
+				closeButton.setAttribute('aria-label', options.close.label);
+				closeButton.title = options.close.label;
+				const icon = store.add(options.close.icon(document));
+				closeButton.append(icon.element);
+				store.add(addDisposableListener(closeButton, 'click', () => close()));
+				header.append(closeButton);
+			}
+			surface.append(header, actions);
+		} else surface.append(title, message, actions);
 		this.element.replaceChildren(surface);
 		this.element.hidden = false;
 		this.#inertRoot.inert = true;
@@ -167,7 +190,11 @@ export class WorkbenchOverlayHost extends Disposable {
 		};
 		this.#active = disposable;
 		queueMicrotask(() => {
-			(surface.querySelector<HTMLElement>('button:not(:disabled)') ?? surface).focus();
+			(
+				actions.querySelector<HTMLElement>('button:not(:disabled)') ??
+				surface.querySelector<HTMLElement>('button:not(:disabled)') ??
+				surface
+			).focus();
 		});
 		return disposable;
 	}

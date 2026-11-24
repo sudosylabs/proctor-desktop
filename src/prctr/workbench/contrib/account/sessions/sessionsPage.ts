@@ -54,6 +54,8 @@ export class SessionsPage extends Disposable implements PageView {
 	private readonly dialog = this._register(new MutableDisposable());
 	/** Items whose last change has an unknown outcome; they wait for a fresh read. */
 	private readonly unconfirmed = new Set<string>();
+	/** The other signed-in sessions by name, as the confirmation to end them lists them. */
+	private otherSessionNames: readonly string[] = [];
 
 	private readonly changes: AccountChanges;
 
@@ -132,7 +134,10 @@ export class SessionsPage extends Disposable implements PageView {
 			ready && groups.signedIn.length === 0 ? this.format.text('noCurrentSession') : false,
 			() => void this.sessions.refresh()
 		);
-		const others = groups.signedIn.filter((entry) => !entry.session.current).length;
+		this.otherSessionNames = groups.signedIn
+			.filter((entry) => !entry.session.current)
+			.map((entry) => this.sessionName(entry));
+		const others = this.otherSessionNames.length;
 		this.signedIn.setAction(others > 0, !this.unconfirmed.has(OTHERS));
 		this.signedIn.setRows(groups.signedIn.map((entry) => this.sessionRow(entry)));
 		// Only computers that are registered and not signed in; with none the section is left out.
@@ -145,10 +150,20 @@ export class SessionsPage extends Disposable implements PageView {
 	}
 
 	private confirmEndOthers(): void {
+		const names = this.otherSessionNames;
+		const one = names.length === 1;
+		const count = this.format.count(names.length);
+		const listed = this.format.list(names);
 		this.confirm({
-			title: this.format.text('confirmEndOtherSessionsTitle'),
-			message: this.format.text('confirmEndOtherSessionsBody'),
-			confirmLabel: this.format.text('endOtherSessions'),
+			title: one
+				? this.format.text('confirmEndOtherSessionTitle')
+				: this.format.text('confirmEndOtherSessionsTitle', { count }),
+			message: one
+				? this.format.text('confirmEndOtherSessionBody', { names: listed })
+				: this.format.text('confirmEndOtherSessionsBody', { names: listed }),
+			confirmLabel: one
+				? this.format.text('endOtherSessionConfirm')
+				: this.format.text('endOtherSessionsConfirm', { count }),
 			intent: { kind: 'revokeOtherSessions' },
 			key: OTHERS,
 			id: undefined,
@@ -225,9 +240,10 @@ export class SessionsPage extends Disposable implements PageView {
 		];
 		if (!session.current)
 			actions.push({
+				// Ending one session signs that device out and loses nothing, so it is not red;
+				// only removing a registration is.
 				label: this.format.text('endSessionMenu'),
-				icon: 'action.end',
-				destructive: true,
+				icon: 'action.signOut',
 				enabled: !locked,
 				run: () =>
 					this.confirm({

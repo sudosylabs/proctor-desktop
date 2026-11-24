@@ -113,11 +113,14 @@ export class SettingRowView extends Disposable {
 			new ButtonControl(this.element, {
 				variant: 'ghost',
 				size: 'small',
-				label: text.reset,
+				// The boards draw Reset as an icon; its name and hint still say what it resets to.
+				label: '',
 				accessibleLabel: text.resetAccessible,
-				icon: proctorIconFactory('action.reset', 14)
+				icon: proctorIconFactory('action.reset', 16)
 			})
 		);
+		this.reset.element.classList.add('prctr-settings-page__reset');
+		this.reset.element.title = text.reset;
 		this.reset.element.hidden = true;
 		this.control = this.createControl(text, value);
 		this.control.focusTarget.setAttribute('aria-describedby', descriptionId);

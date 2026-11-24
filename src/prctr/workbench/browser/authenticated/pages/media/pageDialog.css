@@ -14,7 +14,7 @@
 		font-size: 13.5px;
 		inline-size: min(480px, calc(100vw - 48px));
 		line-height: 20px;
-		margin-block-start: min(96px, 12vh);
+		margin-block-start: min(112px, 13vh);
 		max-block-size: calc(100vh - 96px);
 		overflow: hidden;
 		padding: 0;
@@ -26,8 +26,16 @@
 		inline-size: min(560px, calc(100vw - 48px));
 		margin-block-start: min(72px, 10vh);
 	}
+	/* A form is tall, so it starts near the top and may reach the bottom. */
 	.prctr-page-dialog[data-size='form'] {
 		inline-size: min(640px, calc(100vw - 48px));
+		margin-block-start: 24px;
+		max-block-size: calc(100vh - 48px);
+	}
+	/* A dialog's text field is 34 px tall, as its selects and buttons are. */
+	.prctr-page-dialog .prctr-text-field__input {
+		block-size: 34px;
+		box-sizing: border-box;
 	}
 	.prctr-page-dialog[data-size='large'] {
 		inline-size: min(720px, calc(100vw - 48px));
@@ -108,14 +116,12 @@
 	.prctr-page-dialog .prctr-page-dialog__body::-webkit-scrollbar {
 		display: none;
 	}
-	.prctr-page-dialog .prctr-page-dialog__body:empty {
+	/* A body with nothing shown, as a confirmation's before it reports a failure, takes no room. */
+	.prctr-page-dialog .prctr-page-dialog__body:not(:has(> :not([hidden]))) {
 		display: none;
 	}
 	.prctr-page-dialog .prctr-page-dialog__footer {
 		align-items: center;
-		box-shadow:
-			0 -1px 0 var(--prctr-color-border-default),
-			0 -8px 16px -12px rgb(0 0 0 / 0.18);
 		box-sizing: border-box;
 		display: flex;
 		flex: none;
@@ -123,6 +129,11 @@
 		min-block-size: 64px;
 		padding: 12px 24px;
 		position: relative;
+	}
+	.prctr-page-dialog[data-scrolls='true'] .prctr-page-dialog__footer {
+		box-shadow:
+			0 -1px 0 var(--prctr-color-border-default),
+			0 -8px 16px -12px rgb(0 0 0 / 0.18);
 	}
 	.prctr-page-dialog .prctr-page-dialog__footnote {
 		color: var(--prctr-color-text-tertiary);

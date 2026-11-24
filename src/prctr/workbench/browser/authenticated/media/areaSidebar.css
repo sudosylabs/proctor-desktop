@@ -203,6 +203,10 @@
 		display: none;
 	}
 
+	.prctr-area-sidebar .prctr-area-sidebar__entry[data-action='signOut'][aria-expanded='true'] {
+		background: var(--prctr-color-navigation-selected);
+	}
+
 	@media (forced-colors: active) {
 		.prctr-area-sidebar .prctr-area-sidebar__entry[aria-current='page'] {
 			outline: var(--prctr-shape-stroke-default) solid Highlight;

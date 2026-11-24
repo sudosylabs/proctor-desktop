@@ -332,7 +332,7 @@ export const tokensMessages = Object.freeze({
 	noActiveTokensBody: defineMessage({
 		id: 'account.tokens.active.empty.body',
 		defaultMessage:
-			'No script can use your account right now. Enable a disabled token below, or create a new one.',
+			'No script can use your account right now. Turn a disabled token back on below, or create a new one.',
 		description: 'Body of the empty Active section while disabled or expired tokens exist.'
 	}),
 	noTokensTitle: defineMessage({
@@ -446,7 +446,7 @@ export const tokensMessages = Object.freeze({
 	newTokenDescription: defineMessage({
 		id: 'account.tokens.dialog.description',
 		defaultMessage:
-			'A script using this token can do only what you tick, and never more than you can do yourself.',
+			'A script with this token can do only what you tick, never more than you can.',
 		description: 'Explains token limits.'
 	}),
 	tokenName: defineMessage({

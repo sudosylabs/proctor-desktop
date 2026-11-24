@@ -323,10 +323,14 @@ export async function runAccountTests(document: Document): Promise<void> {
 		}
 		throw new Error(`Account page did not settle: ${what}\n${root.textContent ?? ''}`);
 	};
-	const buttonIn = (scope: ParentNode, text: string): HTMLButtonElement | undefined =>
-		[...scope.querySelectorAll<HTMLButtonElement>('button')].find(
-			(button) => button.textContent?.trim() === text
+	const buttonIn = (scope: ParentNode, text: string): HTMLButtonElement | undefined => {
+		const buttons = [...scope.querySelectorAll<HTMLButtonElement>('button')];
+		// A labelled button first; an icon button, as Reset, is found by its tooltip.
+		return (
+			buttons.find((button) => button.textContent?.trim() === text) ??
+			buttons.find((button) => button.title === text)
 		);
+	};
 	const dialog = (): HTMLDialogElement | null => host.querySelector('dialog[open]');
 	const section = (title: string): HTMLElement => {
 		const found = [...root.querySelectorAll<HTMLElement>('.prctr-page-section')].find(
@@ -665,10 +669,14 @@ export async function runAccountTests(document: Document): Promise<void> {
 		check(
 			[...menu.querySelectorAll('button')].map((item) => item.textContent).join() ===
 				'Session details,Rename…,End session…,Remove registration…',
-			'Another computer’s menu has every action, the destructive ones last'
+			'Another computer’s menu has every action, removing the registration last'
 		);
 		const end = menuItem(menu, 'End session…');
-		check(end.dataset.destructive === 'true', 'Ending a session is destructive');
+		check(
+			end.dataset.destructive !== 'true' &&
+				menuItem(menu, 'Remove registration…').dataset.destructive === 'true',
+			'Only removing a registration is destructive; ending a session only signs it out'
+		);
 		end.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 		check(!root.querySelector('.prctr-menu'), 'Escape closes the menu');
 		const more = row('Lab PC 14').querySelector<HTMLButtonElement>('.prctr-page-row__more')!;
@@ -826,11 +834,13 @@ export async function runAccountTests(document: Document): Promise<void> {
 		account.changes.set('revokeOtherSessions', () => ({ kind: 'sessionsEnded', count: 1 }));
 		endOthers.click();
 		await wait(() => dialog() !== null, 'end others confirmation');
+		const others = [...section('Signed in').querySelectorAll('.prctr-page-row')].length - 1;
 		check(
-			dialog()!.textContent!.includes('This computer stays signed in'),
-			'Ending other sessions keeps this one'
+			dialog()!.textContent!.includes('You stay signed in on this computer') &&
+				dialog()!.textContent!.includes('Lab PC 14'),
+			'Ending other sessions keeps this one and names the others'
 		);
-		buttonIn(dialog()!, 'End all other sessions')!.click();
+		buttonIn(dialog()!, others === 1 ? 'End session' : `End ${others} sessions`)!.click();
 		await wait(
 			() => root.textContent!.includes('Every other session was ended'),
 			'others ended'
@@ -1249,8 +1259,10 @@ export async function runAccountTests(document: Document): Promise<void> {
 			'Settings opens on Appearance, which labels the panel'
 		);
 		check(
-			saveStatus().getAttribute('role') === 'status' && saveStatus().textContent === '',
-			'The save status is present but silent before any change'
+			saveStatus().getAttribute('role') === 'status' &&
+				saveStatus().textContent === 'Saved' &&
+				saveStatus().getAttribute('aria-hidden') === 'true',
+			'At rest the page shows Saved, without announcing it before any change'
 		);
 		check(
 			!!settingRow('browser.presentation.zoom') &&
@@ -1417,7 +1429,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 		check(
 			shownRows().length === 0 &&
 				root.textContent!.includes('No setting matches “qqq”') &&
-				root.textContent!.includes('Every tab is searched.'),
+				root.textContent!.includes('such as zoom, theme or font'),
 			'A search that finds nothing says so, with a hint'
 		);
 		buttonIn(root, 'Clear search')!.click();

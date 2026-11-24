@@ -2,10 +2,18 @@
  * sections and rows are the shell's page parts. */
 @layer contributions {
 	/* #region Profile */
-	.prctr-account .prctr-account-profile {
-		display: flex;
-		flex-direction: column;
-		gap: 10px;
+	.prctr-account .prctr-account-profile[hidden] {
+		display: none;
+	}
+	/* Account's rows are a little tighter than a record's: 10 px above and below, 60 px with two lines. */
+	.prctr-account .prctr-page-section .prctr-page-row {
+		padding-block: 10px;
+	}
+	/* Your own photo is drawn larger than a record's. */
+	.prctr-account .prctr-page-pane__header .prctr-page-pane__initials {
+		block-size: 64px;
+		font-size: 22px;
+		inline-size: 64px;
 	}
 	/* A lasting condition of the page, such as an unverified email. */
 	.prctr-account .prctr-account-notice {

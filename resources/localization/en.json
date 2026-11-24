@@ -1139,6 +1139,26 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/account/sessions/sessionsMessages.ts"
     },
+    "account.sessions.end.other.body": {
+      "message": "You stay signed in on this computer. {names} is signed out straight away.",
+      "description": "Body of the confirmation to end the one other session; names is its name.",
+      "placeholders": [
+        "names"
+      ],
+      "source": "src/prctr/workbench/contrib/account/sessions/sessionsMessages.ts"
+    },
+    "account.sessions.end.other.confirm": {
+      "message": "End session",
+      "description": "Confirms ending the one other session.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/account/sessions/sessionsMessages.ts"
+    },
+    "account.sessions.end.other.title": {
+      "message": "End the other session?",
+      "description": "Title of the confirmation to end the one session besides this one.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/account/sessions/sessionsMessages.ts"
+    },
     "account.sessions.end.others": {
       "message": "End all other sessions",
       "description": "Section action that ends every session except this one.",
@@ -1146,9 +1166,19 @@
       "source": "src/prctr/workbench/contrib/account/sessions/sessionsMessages.ts"
     },
     "account.sessions.end.others.body": {
-      "message": "Everywhere else you are signed in is signed out straight away, and anything unsaved there is lost. This computer stays signed in.",
-      "description": "Body of the confirmation to end every other session.",
-      "placeholders": [],
+      "message": "You stay signed in on this computer. {names} are signed out straight away.",
+      "description": "Body of the confirmation to end other sessions; names lists them, as \"Firefox on Windows and Lab PC 14\".",
+      "placeholders": [
+        "names"
+      ],
+      "source": "src/prctr/workbench/contrib/account/sessions/sessionsMessages.ts"
+    },
+    "account.sessions.end.others.confirm": {
+      "message": "End {count} sessions",
+      "description": "Confirms ending every session but this one; count is 2 or more.",
+      "placeholders": [
+        "count"
+      ],
       "source": "src/prctr/workbench/contrib/account/sessions/sessionsMessages.ts"
     },
     "account.sessions.end.others.done": {
@@ -1164,9 +1194,11 @@
       "source": "src/prctr/workbench/contrib/account/sessions/sessionsMessages.ts"
     },
     "account.sessions.end.others.title": {
-      "message": "End all other sessions?",
-      "description": "Title of the confirmation to end every other session.",
-      "placeholders": [],
+      "message": "End {count} other sessions?",
+      "description": "Title of the confirmation to end every session but this one; count is 2 or more.",
+      "placeholders": [
+        "count"
+      ],
       "source": "src/prctr/workbench/contrib/account/sessions/sessionsMessages.ts"
     },
     "account.sessions.end.title": {
@@ -1699,7 +1731,7 @@
       "source": "src/prctr/workbench/contrib/account/settings/settingsMessages.ts"
     },
     "account.settings.no.match.hint": {
-      "message": "Try another word, such as “dark”, “text” or “zoom”. Every tab is searched.",
+      "message": "Try another word, such as zoom, theme or font.",
       "description": "Hint under a search that found nothing.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/account/settings/settingsMessages.ts"
@@ -1907,7 +1939,7 @@
       "source": "src/prctr/workbench/contrib/account/tokens/tokensMessages.ts"
     },
     "account.tokens.active.empty.body": {
-      "message": "No script can use your account right now. Enable a disabled token below, or create a new one.",
+      "message": "No script can use your account right now. Turn a disabled token back on below, or create a new one.",
       "description": "Body of the empty Active section while disabled or expired tokens exist.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/account/tokens/tokensMessages.ts"
@@ -2295,7 +2327,7 @@
       "source": "src/prctr/workbench/contrib/account/tokens/tokensMessages.ts"
     },
     "account.tokens.dialog.description": {
-      "message": "A script using this token can do only what you tick, and never more than you can do yourself.",
+      "message": "A script with this token can do only what you tick, never more than you can.",
       "description": "Explains token limits.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/account/tokens/tokensMessages.ts"
@@ -11770,6 +11802,12 @@
     "authenticated.cancel": {
       "message": "Cancel",
       "description": "Closes a confirmation without doing anything.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
+    },
+    "authenticated.dialog.close": {
+      "message": "Close",
+      "description": "Accessible name of the × that closes a dialog without doing anything.",
       "placeholders": [],
       "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
     },

@@ -306,6 +306,26 @@
 		text-wrap: pretty;
 	}
 
+	/* A row's select is one width down the page, and Reset is a 32 px icon beside the control. */
+	.prctr-account .prctr-settings-page__row > .prctr-select {
+		inline-size: 220px;
+	}
+	.prctr-account .prctr-settings-page__row > .prctr-settings-page__reset {
+		block-size: 32px;
+		color: var(--prctr-color-text-secondary);
+		inline-size: 32px;
+		justify-content: center;
+		min-block-size: 32px;
+		padding: 0;
+	}
+	.prctr-account .prctr-settings-page__reset .prctr-button__label {
+		display: none;
+	}
+
+	.prctr-account .prctr-settings-page__status--quiet {
+		display: none;
+	}
+
 	@media (forced-colors: active) {
 		.prctr-account .prctr-settings-page__tab[aria-selected='true']::after {
 			border-color: Highlight;

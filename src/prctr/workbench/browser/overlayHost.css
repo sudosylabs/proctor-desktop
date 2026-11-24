@@ -45,6 +45,68 @@
 		justify-content: end;
 		margin-block-start: 12px;
 	}
+	/* A dialog, as page dialogs are drawn: 480 px, a header with ×, actions in a 64 px footer. */
+	.prctr-overlay-host:has(> .prctr-overlay-host__surface[data-kind='dialog']) {
+		padding-block-start: min(112px, 13vh);
+	}
+	.prctr-overlay-host .prctr-overlay-host__surface[data-kind='dialog'] {
+		display: flex;
+		flex-direction: column;
+		gap: 0;
+		inline-size: min(480px, 100%);
+		padding: 0;
+	}
+	.prctr-overlay-host .prctr-overlay-host__header {
+		align-items: flex-start;
+		display: flex;
+		gap: 16px;
+		padding: 20px 16px 0 24px;
+	}
+	.prctr-overlay-host .prctr-overlay-host__heading {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		gap: 6px;
+		min-inline-size: 0;
+		padding-block-start: 4px;
+	}
+	.prctr-overlay-host [data-kind='dialog'] .prctr-overlay-host__title {
+		font-size: 17px;
+		line-height: 24px;
+	}
+	.prctr-overlay-host [data-kind='dialog'] .prctr-overlay-host__message {
+		text-wrap: pretty;
+	}
+	.prctr-overlay-host .prctr-overlay-host__close {
+		align-items: center;
+		background: transparent;
+		block-size: 30px;
+		border: 0;
+		border-radius: 8px;
+		color: var(--prctr-color-text-secondary);
+		cursor: pointer;
+		display: inline-flex;
+		flex: none;
+		inline-size: 30px;
+		justify-content: center;
+		padding: 0;
+	}
+	.prctr-overlay-host .prctr-overlay-host__close:hover {
+		background: var(--prctr-color-interaction-hover);
+		color: var(--prctr-color-text-primary);
+	}
+	.prctr-overlay-host .prctr-overlay-host__close:focus-visible {
+		outline: 2px solid var(--prctr-color-border-focus);
+		outline-offset: 1px;
+	}
+	.prctr-overlay-host [data-kind='dialog'] .prctr-overlay-host__actions {
+		align-items: center;
+		box-sizing: border-box;
+		gap: 12px;
+		margin: 0;
+		min-block-size: 64px;
+		padding: 12px 24px;
+	}
 	@media (forced-colors: active) {
 		.prctr-overlay-host .prctr-overlay-host__surface {
 			border-color: CanvasText;

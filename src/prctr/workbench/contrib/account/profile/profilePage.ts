@@ -118,7 +118,8 @@ export class ProfilePage extends Disposable implements PageView {
 			accept: '.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp',
 			hidden: true
 		});
-		const identityBlock = $('div.prctr-account-profile', {}, this.fileInput);
+		// Only holds the file input, so it takes no place in the page.
+		const identityBlock = $('div.prctr-account-profile', { hidden: true }, this.fileInput);
 		body.append(identityBlock);
 
 		// An administrator isn't told to ask one: they can change the details themselves.

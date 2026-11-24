@@ -63,8 +63,7 @@ export const settingsMessages = Object.freeze({
 	}),
 	settingsNoMatchHint: defineMessage({
 		id: 'account.settings.no.match.hint',
-		defaultMessage:
-			'Try another word, such as “dark”, “text” or “zoom”. Every tab is searched.',
+		defaultMessage: 'Try another word, such as zoom, theme or font.',
 		description: 'Hint under a search that found nothing.'
 	}),
 	clearSearch: defineMessage({

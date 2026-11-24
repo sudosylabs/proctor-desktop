@@ -519,6 +519,9 @@ export class SettingsPage extends Disposable implements PageView {
 		this.saveStatus = status;
 		const entry = statusPresentation[status];
 		this.status.dataset.status = status;
+		// At rest it is a fact on the page, not news: only a change this visit is announced.
+		if (status === 'idle') this.status.setAttribute('aria-hidden', 'true');
+		else this.status.removeAttribute('aria-hidden');
 		this.statusIcon.element.hidden = entry === undefined;
 		if (entry !== undefined) this.statusIcon.setState({ id: entry.icon, size: 16 });
 		this.statusText.textContent = entry === undefined ? '' : this.format.text(entry.text);
@@ -590,6 +593,11 @@ export class SettingsPage extends Disposable implements PageView {
 	/** Shows the selected tab, or the rows Find a setting matches across every tab. */
 	private showView(): void {
 		const searching = isSearching(this.query);
+		// While finding, the bar holds only the find field; a save in progress still shows.
+		this.status.classList.toggle(
+			'prctr-settings-page__status--quiet',
+			searching && (this.saveStatus === 'idle' || this.saveStatus === 'saved')
+		);
 		for (const { tab, button, groups } of this.tabs) {
 			button.setAttribute('aria-selected', String(!searching && tab === this.tab));
 			// While finding, the selected tab keeps the tab bar's one tab stop.
@@ -736,7 +744,8 @@ const statusPresentation: Readonly<
 		| undefined
 	>
 > = Object.freeze({
-	idle: undefined,
+	// Settings at rest are saved to the account, and the page says so, as the boards draw it.
+	idle: { text: 'settingsSaved', icon: 'status.saved' },
 	saved: { text: 'settingsSaved', icon: 'status.saved' },
 	saving: { text: 'settingsSaving', icon: 'status.saving' },
 	failed: { text: 'settingsNotSavedShort', icon: 'status.attention' },

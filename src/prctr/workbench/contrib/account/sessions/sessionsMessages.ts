@@ -194,14 +194,36 @@ export const sessionsMessages = Object.freeze({
 	}),
 	confirmEndOtherSessionsTitle: defineMessage({
 		id: 'account.sessions.end.others.title',
-		defaultMessage: 'End all other sessions?',
-		description: 'Title of the confirmation to end every other session.'
+		defaultMessage: 'End {count} other sessions?',
+		description:
+			'Title of the confirmation to end every session but this one; count is 2 or more.'
+	}),
+	confirmEndOtherSessionTitle: defineMessage({
+		id: 'account.sessions.end.other.title',
+		defaultMessage: 'End the other session?',
+		description: 'Title of the confirmation to end the one session besides this one.'
 	}),
 	confirmEndOtherSessionsBody: defineMessage({
 		id: 'account.sessions.end.others.body',
 		defaultMessage:
-			'Everywhere else you are signed in is signed out straight away, and anything unsaved there is lost. This computer stays signed in.',
-		description: 'Body of the confirmation to end every other session.'
+			'You stay signed in on this computer. {names} are signed out straight away.',
+		description:
+			'Body of the confirmation to end other sessions; names lists them, as "Firefox on Windows and Lab PC 14".'
+	}),
+	confirmEndOtherSessionBody: defineMessage({
+		id: 'account.sessions.end.other.body',
+		defaultMessage: 'You stay signed in on this computer. {names} is signed out straight away.',
+		description: 'Body of the confirmation to end the one other session; names is its name.'
+	}),
+	endOtherSessionsConfirm: defineMessage({
+		id: 'account.sessions.end.others.confirm',
+		defaultMessage: 'End {count} sessions',
+		description: 'Confirms ending every session but this one; count is 2 or more.'
+	}),
+	endOtherSessionConfirm: defineMessage({
+		id: 'account.sessions.end.other.confirm',
+		defaultMessage: 'End session',
+		description: 'Confirms ending the one other session.'
 	}),
 	otherSessionsEnded: defineMessage({
 		id: 'account.sessions.end.others.done',
