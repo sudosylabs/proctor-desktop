@@ -36,6 +36,7 @@
 	.prctr-page-dialog .prctr-text-field__input {
 		block-size: 34px;
 		box-sizing: border-box;
+		border-radius: 6px;
 	}
 	.prctr-page-dialog[data-size='large'] {
 		inline-size: min(720px, calc(100vw - 48px));

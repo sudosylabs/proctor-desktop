@@ -10,6 +10,14 @@
 		display: flex;
 		gap: 12px;
 	}
+	.prctr-page-section .prctr-page-section__actions {
+		display: flex;
+		flex: none;
+		gap: 4px;
+	}
+	.prctr-page-section .prctr-page-section__actions[hidden] {
+		display: none;
+	}
 	.prctr-page-section .prctr-page-section__heading {
 		display: flex;
 		flex: 1;

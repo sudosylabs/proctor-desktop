@@ -1,0 +1,90 @@
+/* Settings edited in place: hairline rows, the control on the right, a changed row marked. */
+@layer contributions {
+	.prctr-page-settings {
+		display: flex;
+		flex-direction: column;
+	}
+	.prctr-page-settings .prctr-page-settings__row {
+		align-items: center;
+		box-sizing: border-box;
+		display: flex;
+		gap: 24px;
+		min-block-size: 64px;
+		padding-block: 12px;
+	}
+	.prctr-page-settings .prctr-page-settings__row + .prctr-page-settings__row {
+		border-block-start: var(--prctr-shape-stroke-default) solid
+			var(--prctr-color-border-default);
+	}
+	/* A changed setting: an accent edge, and its text stepped in beside it. */
+	.prctr-page-settings .prctr-page-settings__row[data-changed='true'] {
+		box-shadow: inset 2px 0 0 var(--prctr-color-brand-accent);
+		padding-inline-start: 12px;
+	}
+	.prctr-page-settings .prctr-page-settings__text {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 2px;
+		min-inline-size: 0;
+	}
+	.prctr-page-settings .prctr-page-settings__title-line {
+		align-items: baseline;
+		display: flex;
+		gap: 8px;
+	}
+	.prctr-page-settings .prctr-page-settings__title {
+		color: var(--prctr-color-text-primary);
+		font-size: 13.5px;
+		font-weight: var(--prctr-typography-weight-semibold);
+		line-height: 20px;
+	}
+	.prctr-page-settings .prctr-page-settings__changed {
+		color: var(--prctr-color-text-link);
+		font-size: 12px;
+		font-weight: var(--prctr-typography-weight-medium);
+		line-height: 16px;
+	}
+	.prctr-page-settings .prctr-page-settings__description {
+		color: var(--prctr-color-text-secondary);
+		font-size: 12.5px;
+		line-height: 18px;
+	}
+	.prctr-page-settings .prctr-page-settings__control {
+		display: flex;
+		flex: none;
+		justify-content: flex-end;
+	}
+	/* Text a person types is 280 pixels wide, a choice 200, as the boards draw them. */
+	.prctr-page-settings .prctr-page-settings__control > .prctr-text-field {
+		inline-size: 280px;
+	}
+	.prctr-page-settings .prctr-page-settings__control .prctr-text-field__input {
+		block-size: 32px;
+		box-sizing: border-box;
+		border-radius: 6px;
+	}
+	/* The row names the field; its own label stays for screen readers only. */
+	.prctr-page-settings .prctr-page-settings__control .prctr-text-field__label,
+	.prctr-page-settings .prctr-page-settings__control .prctr-text-field__description:empty {
+		block-size: 1px;
+		clip-path: inset(50%);
+		inline-size: 1px;
+		overflow: hidden;
+		position: absolute;
+		white-space: nowrap;
+	}
+	.prctr-page-settings .prctr-page-settings__control > .prctr-select {
+		inline-size: 200px;
+	}
+	.prctr-page-settings .prctr-page-settings__value {
+		color: var(--prctr-color-text-primary);
+		font-size: 13.5px;
+		line-height: 20px;
+	}
+	@media (forced-colors: active) {
+		.prctr-page-settings .prctr-page-settings__row[data-changed='true'] {
+			border-inline-start: 2px solid Highlight;
+		}
+	}
+}

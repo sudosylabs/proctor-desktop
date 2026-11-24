@@ -93,6 +93,19 @@ export class PageFilters extends Disposable {
 		this.linkRun = run;
 	}
 
+	/**
+	 * A date field at the end of the bar, as "Go to a date": the list jumps to that day. Returns
+	 * the input, whose owner listens for its change.
+	 */
+	addDate(label: string): HTMLInputElement {
+		const $ = createElementFactory(this.element.ownerDocument);
+		const input = $('input.prctr-page-filters__date-input', { type: 'date' });
+		this.element.append(
+			$('label.prctr-page-filters__date', {}, $('span', { textContent: label }), input)
+		);
+		return input;
+	}
+
 	/** A place in the bar for a filter another control draws, such as a person picker. */
 	addSlot(): HTMLElement {
 		const holder = createElementFactory(this.element.ownerDocument)(
@@ -256,6 +269,14 @@ export class PageFilters extends Disposable {
 				)
 			)
 		);
+		this.updateMore();
+	}
+
+	/** Shows a filter from More filters as its own pill, as when the page opens already narrowed by it. */
+	showFilter(select: SelectControl<string>): void {
+		const filter = this.more.find((candidate) => candidate.select === select);
+		if (filter === undefined) return;
+		filter.holder.hidden = false;
 		this.updateMore();
 	}
 

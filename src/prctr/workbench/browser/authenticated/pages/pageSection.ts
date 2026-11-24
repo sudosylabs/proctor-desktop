@@ -141,6 +141,9 @@ export class PageSection extends Disposable {
 	private page = 1;
 	private retryHandler: (() => void) | undefined;
 	private readonly action: ButtonControl | undefined;
+	private readonly header: HTMLElement;
+	private readonly headerActions: HTMLElement;
+	private readonly headerActionStore = this._register(new DisposableStore());
 	private readonly actionEmitter = this._register(new Emitter<void>());
 	/** The section's own action, beside its heading, was chosen. */
 	readonly onDidRequestAction: Event<void> = this.actionEmitter.event;
@@ -186,7 +189,9 @@ export class PageSection extends Disposable {
 		});
 		this.heading.hidden = !options.title;
 		const heading = $('div.prctr-page-section__heading', {}, this.heading, this.description);
-		const header = $('div.prctr-page-section__header', {}, heading);
+		this.headerActions = $('span.prctr-page-section__actions', { hidden: true });
+		const header = $('div.prctr-page-section__header', {}, heading, this.headerActions);
+		this.header = header;
 		if (options.action !== undefined) {
 			this.action = this._register(
 				new ButtonControl(header, {
@@ -365,6 +370,28 @@ export class PageSection extends Disposable {
 		if (this.action === undefined) return;
 		this.action.element.hidden = !visible;
 		this.action.element.disabled = !enabled;
+	}
+
+	/**
+	 * The section's actions for what it shows, such as Edit and Duplicate beside a chosen
+	 * record's name, replacing those set before; none hides them.
+	 */
+	setActions(actions: readonly (PageSectionAction & { run(): void })[]): void {
+		this.headerActionStore.clear();
+		this.headerActions.replaceChildren();
+		for (const action of actions) {
+			const button = this.headerActionStore.add(
+				new ButtonControl(this.headerActions, {
+					variant: action.destructive ? 'dangerGhost' : 'ghost',
+					size: 'small',
+					label: action.label,
+					icon: proctorIconFactory(action.icon, 16)
+				})
+			);
+			this.headerActionStore.add(button.onDidRequest(() => action.run()));
+		}
+		this.headerActions.hidden = actions.length === 0;
+		if (actions.length > 0) this.header.hidden = false;
 	}
 
 	focusAction(): boolean {
