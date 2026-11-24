@@ -35,6 +35,7 @@ type ClassTab = 'students' | 'teachers' | 'invitations';
 import { adminRead, readOnce, readPages } from '../widgets/adminReads.js';
 
 type Member = AdminListItem<'classMembers'>;
+type Teacher = AdminListItem<'roleBindings'>;
 type Klass = AdministrationValue<'class'>;
 
 /**
@@ -49,7 +50,8 @@ export class ClassPage extends Disposable implements PageView {
 	private readonly tabs: PageTabs<ClassTab>;
 	private readonly hosts: Readonly<Record<ClassTab, HTMLElement>>;
 	private readonly roleNames = new Map<string, string>();
-	private rolesLoaded = false;
+	private rolesLoad: Promise<void> | undefined;
+	private roleChoices: readonly { readonly value: string; readonly label: string }[] = [];
 	private visible = false;
 	private readonly changes: AdminChanges;
 	private readonly dialog = this._register(new MutableDisposable<IDisposable>());
@@ -257,9 +259,15 @@ export class ClassPage extends Disposable implements PageView {
 					rowId: (binding) => binding.id,
 					rowName: (binding) => this.names.get(binding.userId) ?? '',
 					open: (binding) => navigation.selectAdministrationPage('user', binding.userId),
+					actions: (binding) => this.teacherActions(binding),
 					empty: {
 						title: format.text('classTeachersEmptyTitle'),
-						text: format.text('classTeachersEmpty')
+						text: format.text('classTeachersEmpty'),
+						action: {
+							label: format.text('classAddTeacher'),
+							icon: 'action.add',
+							run: () => void this.addTeacher()
+						}
 					}
 				}
 			)
@@ -345,12 +353,24 @@ export class ClassPage extends Disposable implements PageView {
 		);
 	}
 
-	private async loadRoles(): Promise<void> {
-		if (this.rolesLoaded) return;
-		this.rolesLoaded = true;
+	/** Role names for the Teachers tab and the add-teacher dialog, read once. */
+	private loadRoles(): Promise<void> {
+		this.rolesLoad ??= this.readRoles();
+		return this.rolesLoad;
+	}
+
+	private async readRoles(): Promise<void> {
 		const roles = await readPages(this.administration, 'roles', {});
 		if (this._store.isDisposed || roles.kind !== 'data') return;
 		for (const role of roles.value.items) this.roleNames.set(role.id, role.displayName);
+		// The usual choice first: the role that is most about running exams.
+		const examShare = (permissions: readonly string[]) =>
+			permissions.filter((action) => action.startsWith('exam')).length /
+			Math.max(permissions.length, 1);
+		this.roleChoices = roles.value.items
+			.filter((role) => role.archivedAt === undefined)
+			.sort((a, b) => examShare(b.permissions) - examShare(a.permissions))
+			.map((role) => ({ value: role.id, label: role.displayName }));
 		this.teachers.redraw();
 	}
 
@@ -427,6 +447,11 @@ export class ClassPage extends Disposable implements PageView {
 		if (klass === undefined) return [];
 		return [
 			{
+				label: this.format.text('classAddTeacher'),
+				icon: 'action.add',
+				run: () => void this.addTeacher()
+			},
+			{
 				label: this.format.text('classEdit'),
 				icon: 'action.edit',
 				run: () => this.edit(klass)
@@ -500,21 +525,7 @@ export class ClassPage extends Disposable implements PageView {
 			],
 			// The person is looked up when Enroll is chosen, so the dialog can say no one matched.
 			submit: async (values) => {
-				const text = String(values.person);
-				const users = await readOnce(this.administration, {
-					kind: 'users',
-					q: text,
-					limit: 10
-				});
-				const key = text.toLowerCase();
-				const match =
-					users.kind === 'data'
-						? users.value.items.find(
-								(user) =>
-									user.username.toLowerCase() === key ||
-									user.email?.toLowerCase() === key
-							)
-						: undefined;
+				const match = await this.findPerson(String(values.person));
 				if (match === undefined)
 					return { field: 'person', error: this.format.text('classPersonNotFound') };
 				this.lastFound = match.displayName;
@@ -532,8 +543,116 @@ export class ClassPage extends Disposable implements PageView {
 		});
 	}
 
-	/** The person the enrol dialog last found, named in its result. */
+	/** The person the enrol and teacher dialogs last found, named in their result. */
 	private lastFound = '';
+
+	/** One account by its exact username or email, or nothing. */
+	private async findPerson(
+		text: string
+	): Promise<{ readonly id: string; readonly displayName: string } | undefined> {
+		const users = await readOnce(this.administration, { kind: 'users', q: text, limit: 10 });
+		const key = text.toLowerCase();
+		return users.kind === 'data'
+			? users.value.items.find(
+					(user) =>
+						user.username.toLowerCase() === key || user.email?.toLowerCase() === key
+				)
+			: undefined;
+	}
+
+	/** A teacher is someone given a role in this class. */
+	private async addTeacher(): Promise<void> {
+		await this.loadRoles();
+		if (!(await this.changes.beforeTwoStep()) || this._store.isDisposed) return;
+		const name = this.klass.data?.displayName ?? '';
+		const choices = this.roleChoices;
+		this.dialog.value = this.instantiationService.createInstance(AdminFormDialog, {
+			title: this.format.text('classAddTeacherTitle', { name }),
+			description: this.format.text('classAddTeacherBody'),
+			confirmLabel: this.format.text('classAddTeacherConfirm'),
+			confirmIcon: 'action.add',
+			fields: [
+				{
+					kind: 'text',
+					id: 'person',
+					label: this.format.text('classPerson'),
+					required: true
+				},
+				{
+					kind: 'select',
+					id: 'roleId',
+					label: this.format.text('classTeacherRole'),
+					value: choices[0]?.value ?? '',
+					choices
+				}
+			],
+			submit: async (values) => {
+				if (values.roleId === undefined || values.roleId === '')
+					return { field: 'roleId', error: this.format.text('fieldRequired') };
+				const match = await this.findPerson(String(values.person));
+				if (match === undefined)
+					return { field: 'person', error: this.format.text('classPersonNotFound') };
+				this.lastFound = match.displayName;
+				return {
+					kind: 'createRoleBinding',
+					userId: match.id,
+					roleId: String(values.roleId),
+					scopeType: 'class',
+					scopeId: this.classId
+				};
+			},
+			summary: (values) => [
+				String(values.person),
+				this.roleNames.get(String(values.roleId)) ?? '',
+				name
+			],
+			onDidComplete: (result) => {
+				this.pane.toast(
+					result.kind === 'error'
+						? this.format.failure(result.reason)
+						: this.format.text('classTeacherAddedToast', { name: this.lastFound })
+				);
+				void this.teachers.refresh();
+			}
+		});
+	}
+
+	private teacherActions(binding: Teacher): readonly PageRowAction[] {
+		const now = this.format.now();
+		if (binding.endAt !== undefined && binding.endAt <= now) return [];
+		return [
+			{
+				label: this.format.text('classRemoveTeacher'),
+				icon: 'action.end',
+				destructive: true,
+				run: () => this.removeTeacher(binding)
+			}
+		];
+	}
+
+	private removeTeacher(binding: Teacher): void {
+		const name = this.names.get(binding.userId) ?? '';
+		this.dialog.value = this.instantiationService.createInstance(
+			AdminConfirmation,
+			{
+				title: this.format.text('classRemoveTeacherTitle', { name }),
+				message: this.format.text('classRemoveTeacherBody'),
+				confirmLabel: this.format.text('classRemoveTeacherConfirm'),
+				confirmIcon: 'action.end',
+				destructive: true,
+				run: () => this.changes.send({ kind: 'endRoleBinding', id: binding.id }, [name]),
+				onDidComplete: (result) => {
+					this.pane.toast(
+						result.kind === 'error'
+							? this.format.failure(result.reason)
+							: this.format.text('classTeacherRemovedToast', { name })
+					);
+					void this.teachers.refresh();
+				}
+			},
+			() => this.teachers.focusRow(binding.id)
+		);
+	}
 
 	private end(member: Member): void {
 		const name = this.names.get(member.userId) ?? '';

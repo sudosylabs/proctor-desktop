@@ -587,6 +587,62 @@ export const structureMessages = Object.freeze({
 		defaultMessage: '{name} is enrolled',
 		description: 'Toast after enrolling.'
 	}),
+	classAddTeacher: defineMessage({
+		id: 'administration.structure.class.teacher.add',
+		defaultMessage: 'Add a teacher',
+		description: 'Action: give someone a role in this class.'
+	}),
+	classAddTeacherTitle: defineMessage({
+		id: 'administration.structure.class.teacher.add.title',
+		defaultMessage: 'Add a teacher to {name}',
+		description: 'Title of the dialog that adds a teacher; name is the class.'
+	}),
+	classAddTeacherBody: defineMessage({
+		id: 'administration.structure.class.teacher.add.body',
+		defaultMessage:
+			'They can run this class’s sittings and review its work, as far as their role allows.',
+		description: 'Explains what adding a teacher does.'
+	}),
+	classTeacherRole: defineMessage({
+		id: 'administration.structure.class.teacher.role',
+		defaultMessage: 'Role',
+		description: 'Field: which role they hold in this class.'
+	}),
+	classAddTeacherConfirm: defineMessage({
+		id: 'administration.structure.class.teacher.add.confirm',
+		defaultMessage: 'Add teacher',
+		description: 'Confirms adding a teacher.'
+	}),
+	classTeacherAddedToast: defineMessage({
+		id: 'administration.structure.class.teacher.added.toast',
+		defaultMessage: '{name} now teaches this class',
+		description: 'Toast after adding a teacher.'
+	}),
+	classRemoveTeacher: defineMessage({
+		id: 'administration.structure.class.teacher.remove',
+		defaultMessage: 'Remove from class',
+		description: 'Row action: end a teacher’s role in this class.'
+	}),
+	classRemoveTeacherTitle: defineMessage({
+		id: 'administration.structure.class.teacher.remove.title',
+		defaultMessage: 'Remove {name} from this class?',
+		description: 'Title of the confirmation to remove a teacher.'
+	}),
+	classRemoveTeacherBody: defineMessage({
+		id: 'administration.structure.class.teacher.remove.body',
+		defaultMessage: 'Their role in this class ends now. Roles they hold elsewhere stay.',
+		description: 'Explains removing a teacher.'
+	}),
+	classRemoveTeacherConfirm: defineMessage({
+		id: 'administration.structure.class.teacher.remove.confirm',
+		defaultMessage: 'Remove',
+		description: 'Confirms removing a teacher.'
+	}),
+	classTeacherRemovedToast: defineMessage({
+		id: 'administration.structure.class.teacher.removed.toast',
+		defaultMessage: '{name} no longer teaches this class',
+		description: 'Toast after removing a teacher.'
+	}),
 	classInvite: defineMessage({
 		id: 'administration.structure.class.invite',
 		defaultMessage: 'Invite students',

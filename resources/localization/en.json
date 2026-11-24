@@ -10433,6 +10433,80 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
+    "administration.structure.class.teacher.add": {
+      "message": "Add a teacher",
+      "description": "Action: give someone a role in this class.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.class.teacher.add.body": {
+      "message": "They can run this class’s sittings and review its work, as far as their role allows.",
+      "description": "Explains what adding a teacher does.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.class.teacher.add.confirm": {
+      "message": "Add teacher",
+      "description": "Confirms adding a teacher.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.class.teacher.add.title": {
+      "message": "Add a teacher to {name}",
+      "description": "Title of the dialog that adds a teacher; name is the class.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.class.teacher.added.toast": {
+      "message": "{name} now teaches this class",
+      "description": "Toast after adding a teacher.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.class.teacher.remove": {
+      "message": "Remove from class",
+      "description": "Row action: end a teacher’s role in this class.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.class.teacher.remove.body": {
+      "message": "Their role in this class ends now. Roles they hold elsewhere stay.",
+      "description": "Explains removing a teacher.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.class.teacher.remove.confirm": {
+      "message": "Remove",
+      "description": "Confirms removing a teacher.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.class.teacher.remove.title": {
+      "message": "Remove {name} from this class?",
+      "description": "Title of the confirmation to remove a teacher.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.class.teacher.removed.toast": {
+      "message": "{name} no longer teaches this class",
+      "description": "Toast after removing a teacher.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.class.teacher.role": {
+      "message": "Role",
+      "description": "Field: which role they hold in this class.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
     "administration.structure.class.trail": {
       "message": "Structure",
       "description": "The trail step back to Structure.",

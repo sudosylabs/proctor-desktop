@@ -497,16 +497,22 @@ export class UsersPage extends Disposable implements PageView {
 			limit: ADMINISTRATION_PAGE_SIZE,
 			neverSignedIn: true
 		});
-		if (this._store.isDisposed || probe.kind !== 'data') return;
-		this.status.setChoices(this.statusChoices(true), this.status.value);
-		this.filters.setMoreFiltersAvailable(true);
-		this.list.enableSort('last_active');
+		if (this._store.isDisposed) return;
+		const wide = probe.kind === 'data';
+		if (wide) {
+			this.status.setChoices(this.statusChoices(true), this.status.value);
+			this.filters.setMoreFiltersAvailable(true);
+			this.list.enableSort('last_active');
+		} else if (this.openedRole === undefined) return;
 		const roles = await readPages(this.administration, 'roles', {});
 		if (this._store.isDisposed || roles.kind !== 'data') return;
+		// A scoped administrator has no More filters, but opened from a role still sees the
+		// pill that narrows the list, offering only that role and the way back to everyone.
+		const offered = roles.value.items.filter((role) => wide || role.id === this.openedRole);
 		this.role.setChoices(
 			[
 				{ value: ANY, label: this.format.text('usersRoleAny') },
-				...roles.value.items.map((role) => ({ value: role.id, label: role.displayName }))
+				...offered.map((role) => ({ value: role.id, label: role.displayName }))
 			],
 			this.openedRole ?? this.role.value
 		);
