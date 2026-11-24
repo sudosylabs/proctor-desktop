@@ -21,6 +21,8 @@ const icons = {
 	'activity.exams': 'list',
 	'activity.results': 'exam',
 	'activity.check': 'monitor',
+	'exams.live': 'play-circle',
+	'exams.review': 'list-checks',
 
 	'account.profile': 'user-circle',
 	'account.security': 'shield-check',

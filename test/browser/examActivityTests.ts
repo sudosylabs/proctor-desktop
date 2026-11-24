@@ -3,6 +3,10 @@ import type {
 	ExamActivityIntent,
 	ExamActivityResponse
 } from '../../src/prctr/platform/examActivity/common/examActivityProtocol.js';
+import type {
+	ManagedExam,
+	ManagedSitting
+} from '../../src/prctr/platform/examActivity/common/examManagementProtocol.js';
 import type { ProductArea } from '../../src/prctr/platform/identity/common/authenticatedIdentity.js';
 
 function check(value: unknown, message: string): asserts value {
@@ -15,6 +19,35 @@ async function eventually(predicate: () => boolean): Promise<void> {
 		await new Promise((resolve) => setTimeout(resolve, 10));
 	}
 }
+const managedExam: ManagedExam = {
+	id: 'e'.repeat(26),
+	title: 'Databases midterm',
+	unit: 'Computer Science',
+	sittingCount: 3,
+	sitting: {
+		id: 'f'.repeat(26),
+		className: 'Databases (CS204)',
+		state: 'open',
+		startsAt: '2026-09-21T08:00:00Z',
+		endsAt: '2026-09-21T10:00:00Z'
+	},
+	needsAttention: { count: 2, atLeast: false },
+	toReview: null,
+	updatedAt: '2026-09-20T08:00:00Z',
+	owner: 'Amara Okafor'
+};
+const liveSitting: ManagedSitting = {
+	id: 'f'.repeat(26),
+	examId: 'e'.repeat(26),
+	examTitle: 'Databases midterm',
+	className: 'Databases (CS204)',
+	state: 'open',
+	startsAt: '2026-09-21T08:00:00Z',
+	endsAt: '2026-09-21T10:00:00Z',
+	needsAttention: 2,
+	candidates: { total: 60, working: 40, notStarted: 2, submitted: 18, stopped: 0 }
+};
+
 export async function exerciseExamActivity(document: Document): Promise<void> {
 	let areas: readonly ProductArea[] = [
 		'account',
@@ -48,6 +81,19 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 					remarks:
 						'**Released remarks**\n\n<script>window.leaked = true</script>\n\n![remote](https://example.test/private.png)'
 				};
+			if (intent.kind === 'exams')
+				return {
+					kind: 'exams',
+					items: intent.tab === 'active' ? [managedExam] : [],
+					total: { count: intent.tab === 'active' ? 1 : 0, atLeast: false }
+				};
+			if (intent.kind === 'sittings')
+				return {
+					kind: 'sittings',
+					serverTime: '2026-09-21T08:10:00Z',
+					items: intent.window === 'live' ? [liveSitting] : []
+				};
+			if (intent.kind === 'submissions') return { kind: 'submissions', items: [], total: 0 };
 			if (fail)
 				return new Promise((resolve) => {
 					delayed = resolve;
@@ -147,11 +193,26 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		);
 
 		result.navigation.select('management');
-		await eventually(() => !!root.textContent?.includes('Your management access'));
-		check(
-			root.textContent?.includes('not available in Proctor Desktop yet'),
-			'Management must not pretend to exist'
+		await eventually(() =>
+			rowText().some(
+				(text) => text.includes('Databases midterm') && text.includes('2 to look at')
+			)
 		);
+		check(
+			root.querySelector(
+				'.prctr-area-sidebar__entry[data-entry="live"] .prctr-area-sidebar__badge'
+			)?.textContent === '1',
+			'The Exams sidebar counts the sittings running now'
+		);
+		button('New exam')!.click();
+		await eventually(() => !!root.textContent?.includes('isn’t available in this version'));
+		result.navigation.selectManagementView('live');
+		await eventually(() =>
+			rowText().some((text) => /01:(49|50):\d\d left/u.test(text) && text.includes('40 working'))
+		);
+		result.navigation.selectManagementView('review');
+		await eventually(() => !!root.textContent?.includes('Nothing to review'));
+		result.navigation.selectManagementView('exams');
 		result.navigation.select('activity');
 		result.navigation.selectActivityView('home');
 		await eventually(settled);

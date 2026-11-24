@@ -11,21 +11,6 @@ export const examActivityMessages = {
 		defaultMessage: 'Exam management',
 		description: 'Authorized management area.'
 	}),
-	future: defineMessage({
-		id: 'exams.page.future',
-		defaultMessage: 'This area is not available in Proctor Desktop yet.',
-		description: 'Honest state for management pages not implemented in this release.'
-	}),
-	scopes: defineMessage({
-		id: 'exams.page.scopes',
-		defaultMessage: 'Your management access',
-		description: 'Server-projected management scope summary.'
-	}),
-	moreScopes: defineMessage({
-		id: 'exams.page.scopes.more',
-		defaultMessage: 'You also have access to other areas.',
-		description: 'Bounded summary has more scopes.'
-	}),
 	unavailable: defineMessage({
 		id: 'exams.error.unavailable',
 		defaultMessage: 'Could not load the latest information. Try refreshing.',

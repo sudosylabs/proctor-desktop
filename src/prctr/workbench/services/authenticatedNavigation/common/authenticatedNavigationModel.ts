@@ -19,6 +19,10 @@ export type ActivitySidebarView = (typeof activitySidebarViews)[number];
 export const activityParents: Readonly<Partial<Record<ActivityView, ActivitySidebarView>>> =
 	Object.freeze({ exam: 'exams' });
 
+/** The Exams area's pages, as its sidebar lists them. */
+export const managementViews = ['exams', 'live', 'review', 'schedule'] as const;
+export type ManagementView = (typeof managementViews)[number];
+
 export const accountPages = [
 	'profile',
 	'security',
@@ -89,6 +93,7 @@ export interface AuthenticatedLocation {
 	readonly activityView: ActivityView;
 	/** The sitting an exam's page shows. */
 	readonly activitySubject: string | undefined;
+	readonly managementView: ManagementView;
 	readonly accountPage: AccountPage;
 	readonly administrationPage: AdministrationPage;
 	/** The record an Administration record page shows, such as a user's id. */
@@ -130,6 +135,7 @@ export class AuthenticatedNavigationModel extends Disposable {
 			destination: this.resolve(initialDestination),
 			activityView: 'home',
 			activitySubject: undefined,
+			managementView: 'exams',
 			// Settings is an Account page; a window opened at Settings starts there.
 			accountPage: initialDestination === 'settings' ? 'settings' : 'profile',
 			administrationPage: 'overview',
@@ -240,6 +246,7 @@ export class AuthenticatedNavigationModel extends Disposable {
 		return Object.freeze({
 			destination: this.resolve(next.destination ?? this.current.destination),
 			...activity,
+			managementView: next.managementView ?? this.current.managementView,
 			accountPage: next.accountPage ?? this.current.accountPage,
 			...administration
 		});
@@ -271,6 +278,7 @@ function sameLocation(a: AuthenticatedLocation, b: AuthenticatedLocation): boole
 	if (a.destination === 'activity')
 		return a.activityView === b.activityView && a.activitySubject === b.activitySubject;
 	if (a.destination === 'account') return a.accountPage === b.accountPage;
+	if (a.destination === 'management') return a.managementView === b.managementView;
 	if (a.destination === 'administration')
 		return (
 			a.administrationPage === b.administrationPage &&

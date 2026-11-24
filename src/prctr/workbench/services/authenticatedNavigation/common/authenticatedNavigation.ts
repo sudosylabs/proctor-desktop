@@ -7,6 +7,7 @@ import { createDecorator } from '../../../../platform/instantiation/common/insta
 import type {
 	AccountPage,
 	ActivityView,
+	ManagementView,
 	AdministrationPage,
 	AuthenticatedDestination
 } from './authenticatedNavigationModel.js';
@@ -17,6 +18,7 @@ export {
 	administrationPages,
 	type AccountPage,
 	type ActivityView,
+	type ManagementView,
 	type AdministrationPage,
 	type AuthenticatedDestination
 } from './authenticatedNavigationModel.js';
@@ -58,12 +60,15 @@ export interface IAuthenticatedNavigationService {
 	readonly activityView: ActivityView;
 	/** The sitting an exam's page shows. */
 	readonly activitySubject: string | undefined;
+	readonly managementView: ManagementView;
 	readonly accountPage: AccountPage;
 	readonly administration: AdministrationLocation;
 	/** The destination changed. */
 	readonly onDidChange: Event<AuthenticatedDestination>;
 	/** The Activity page or its exam changed while Activity stayed current. */
 	readonly onDidChangeActivityView: Event<ActivityView>;
+	/** The Exams page changed while Exams stayed current. */
+	readonly onDidChangeManagementView: Event<ManagementView>;
 	/** The account page changed while Account stayed current. */
 	readonly onDidChangeAccountPage: Event<AccountPage>;
 	/** The Administration page or its record changed while Administration stayed current. */
@@ -72,6 +77,7 @@ export interface IAuthenticatedNavigationService {
 	select(destination: string): void;
 	/** Opens an Activity page; an exam's page names the sitting. */
 	selectActivityView(view: ActivityView, subject?: string): void;
+	selectManagementView(view: ManagementView): void;
 	selectAccountPage(page: AccountPage): void;
 	/** Opens an Administration page; a record's page, such as one user, names the record. */
 	selectAdministrationPage(page: AdministrationPage, subject?: string): void;
@@ -89,6 +95,8 @@ export interface IAuthenticatedNavigationService {
 	 * adds "+" and `attention` marks failures. Nothing, or zero, hides it.
 	 */
 	setAdministrationCount(page: AdministrationPage, count: AdministrationCount | undefined): void;
+	/** Show how many items wait on an Exams page, such as sittings running now; zero hides it. */
+	setManagementCount(view: ManagementView, count: AdministrationCount | undefined): void;
 	/** Sign out of this window, as the sidebar's Sign out does, reporting a failure beside it. */
 	signOut(): void;
 }

@@ -33,6 +33,8 @@ import {
 	administrationPages,
 	administrationParents,
 	AuthenticatedNavigationModel,
+	managementViews,
+	type ManagementView,
 	type AccountPage,
 	type ActivitySidebarView,
 	type ActivityView,
@@ -81,7 +83,12 @@ const sidebarAreas: readonly SidebarArea[] = Object.freeze([
 	{
 		destination: 'management',
 		title: 'managementTitle',
-		entries: [{ id: 'overview', label: 'overview', icon: 'area.overview' }]
+		entries: [
+			{ id: 'exams', label: 'managementExams', icon: 'area.exams' },
+			{ id: 'live', label: 'managementLive', icon: 'exams.live' },
+			{ id: 'review', label: 'managementReview', icon: 'exams.review' },
+			{ id: 'schedule', label: 'managementSchedule', icon: 'area.activity' }
+		]
 	},
 	{
 		destination: 'administration',
@@ -146,6 +153,8 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 
 	private readonly destinationEmitter = this._register(new Emitter<AuthenticatedDestination>());
 	readonly onDidChange: Event<AuthenticatedDestination> = this.destinationEmitter.event;
+	private readonly managementViewEmitter = this._register(new Emitter<ManagementView>());
+	readonly onDidChangeManagementView: Event<ManagementView> = this.managementViewEmitter.event;
 	private readonly activityViewEmitter = this._register(new Emitter<ActivityView>());
 	readonly onDidChangeActivityView: Event<ActivityView> = this.activityViewEmitter.event;
 	private readonly accountPageEmitter = this._register(new Emitter<AccountPage>());
@@ -260,6 +269,10 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		return this.model.location.activitySubject;
 	}
 
+	get managementView(): ManagementView {
+		return this.model.location.managementView;
+	}
+
 	get accountPage(): AccountPage {
 		return this.model.location.accountPage;
 	}
@@ -284,6 +297,11 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 			activityView: view,
 			activitySubject: subject
 		});
+	}
+
+	selectManagementView(view: ManagementView): void {
+		if (!managementViews.includes(view) || !this.model.isAvailable('management')) return;
+		this.model.navigate({ destination: 'management', managementView: view });
 	}
 
 	selectAccountPage(page: AccountPage): void {
@@ -330,7 +348,19 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		this.sidebar.setBadge('account', page, text);
 	}
 
+	setManagementCount(view: ManagementView, count: AdministrationCount | undefined): void {
+		this.setCount('management', view, count);
+	}
+
 	setAdministrationCount(page: AdministrationPage, count: AdministrationCount | undefined): void {
+		this.setCount('administration', page, count);
+	}
+
+	private setCount(
+		destination: 'management' | 'administration',
+		entry: string,
+		count: AdministrationCount | undefined
+	): void {
 		const text =
 			count === undefined || count.count <= 0
 				? undefined
@@ -338,8 +368,8 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 						this.localization.locale === 'pseudo' ? 'en' : this.localization.locale
 					).format(count.count) + (count.atLeast ? '+' : '');
 		this.sidebar.setBadge(
-			'administration',
-			page,
+			destination,
+			entry,
 			text,
 			count?.attention === true,
 			count?.label
@@ -516,6 +546,11 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 			this.activityViewEmitter.fire(current.activityView);
 		else if (current.destination === 'account' && previous.accountPage !== current.accountPage)
 			this.accountPageEmitter.fire(current.accountPage);
+		else if (
+			current.destination === 'management' &&
+			previous.managementView !== current.managementView
+		)
+			this.managementViewEmitter.fire(current.managementView);
 		else if (current.destination === 'administration')
 			this.administrationEmitter.fire(this.administration);
 	}
@@ -523,6 +558,7 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 	private onSidebarSelect({ destination, entry }: SidebarSelection): void {
 		if (destination === 'activity') this.selectActivityView(entry as ActivityView);
 		else if (destination === 'account') this.selectAccountPage(entry as AccountPage);
+		else if (destination === 'management') this.selectManagementView(entry as ManagementView);
 		else if (destination === 'administration')
 			this.selectAdministrationPage(entry as AdministrationPage);
 		else this.select(destination);
@@ -682,6 +718,7 @@ function entryOf(location: AuthenticatedLocation): string {
 	if (location.destination === 'activity')
 		return activityParents[location.activityView] ?? location.activityView;
 	if (location.destination === 'account') return location.accountPage;
+	if (location.destination === 'management') return location.managementView;
 	if (location.destination === 'administration')
 		return administrationParents[location.administrationPage] ?? location.administrationPage;
 	return 'overview';

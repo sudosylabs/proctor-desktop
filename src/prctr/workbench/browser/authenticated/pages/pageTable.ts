@@ -22,6 +22,10 @@ export type PageTableCell =
 			readonly strong?: boolean;
 			/** Identifiers, counts and times. */
 			readonly mono?: boolean;
+			/** A live clock or code, set in the monospace face. */
+			readonly code?: boolean;
+			/** Colours the first line, as a running clock in the accent. */
+			readonly tone?: StatusBadgeTone;
 			readonly quiet?: boolean;
 			/** Long text wraps instead of ending in "…". */
 			readonly wrap?: boolean;
@@ -246,6 +250,8 @@ export class PageTable<T> extends Disposable {
 				data: {
 					strong: String(cell.strong === true),
 					mono: String(cell.mono === true),
+					code: String(cell.code === true),
+					tone: cell.tone ?? 'neutral',
 					quiet: String(cell.quiet === true),
 					wrap: String(cell.wrap === true)
 				}

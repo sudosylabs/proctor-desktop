@@ -6,8 +6,20 @@ import type { LocalizationValue } from '../../../base/common/localization.js';
 import type { ExamActivity } from '../../../platform/examActivity/common/examActivityProtocol.js';
 import { IPageFormatService } from '../../browser/authenticated/pages/pageFormat.js';
 import { ILocalizationService } from '../../services/localization/common/localization.js';
+import type {
+	ManagedExam,
+	ManagedSitting
+} from '../../../platform/examActivity/common/examManagementProtocol.js';
 import { activityMessages, type ActivityMessage } from './activityMessages.js';
-import { dayOf, examWord, type ExamWord, type ExamWordTone } from './common/activityModel.js';
+import { examNeed, sittingClock } from './common/managementModel.js';
+import { managementMessages, type ManagementMessage } from './managementMessages.js';
+import {
+	clockFigures,
+	dayOf,
+	examWord,
+	type ExamWord,
+	type ExamWordTone
+} from './common/activityModel.js';
 
 const wordText: Readonly<Record<ExamWord, ActivityMessage>> = Object.freeze({
 	scheduled: 'wordScheduled',
@@ -23,7 +35,10 @@ const wordText: Readonly<Record<ExamWord, ActivityMessage>> = Object.freeze({
 	notEligible: 'wordNotEligible'
 });
 
-/** How Activity writes days, times, lengths and status words, from the shared page format. */
+/**
+ * How the exam areas write days, times, lengths, clocks and status words, from the shared page
+ * format: Activity's words through `text`, the Exams area's through `m`.
+ */
 export class ActivityFormat {
 	constructor(
 		@IPageFormatService readonly page: IPageFormatService,
@@ -32,6 +47,116 @@ export class ActivityFormat {
 
 	text(key: ActivityMessage, values?: Readonly<Record<string, LocalizationValue>>): string {
 		return this.localization.format(activityMessages[key], values);
+	}
+
+	m(key: ManagementMessage, values?: Readonly<Record<string, LocalizationValue>>): string {
+		return this.localization.format(managementMessages[key], values);
+	}
+
+	/** A sitting's clock: "01:12:40 left", "Opens in 8 h 12 min", "Opens tomorrow", "In 8 days". */
+	clock(sitting: Pick<ManagedSitting, 'state' | 'startsAt' | 'endsAt'>, now: number): string {
+		const clock = sittingClock(sitting, now);
+		switch (clock.kind) {
+			case 'left': {
+				const figures = clockFigures(clock.remaining);
+				return this.m('clockLeft', {
+					time:
+						figures.kind === 'clock' ? figures.text : this.counted('days', figures.days)
+				});
+			}
+			case 'paused':
+				return this.m('clockPaused');
+			case 'closing':
+				return this.m('clockClosing');
+			case 'opensIn':
+				return clock.hours === 0
+					? this.m('clockOpensInMinutes', { minutes: this.page.count(clock.minutes) })
+					: this.m('clockOpensIn', {
+							hours: this.page.count(clock.hours),
+							minutes: this.page.count(clock.minutes)
+						});
+			case 'opensTomorrow':
+				return this.m('clockTomorrow');
+			case 'inDays':
+				return this.m(
+					this.page.plural(clock.days) === 'one' ? 'clockInDaysOne' : 'clockInDays',
+					{
+						count: this.page.count(clock.days)
+					}
+				);
+			case 'ended':
+				return '—';
+		}
+	}
+
+	/** The sitting an exam's row names: its clock or when, and its class. */
+	examSitting(
+		exam: ManagedExam,
+		now: number
+	): { readonly when: string; readonly className: string; readonly live: boolean } {
+		const sitting = exam.sitting;
+		if (sitting === null) return { when: '—', className: '', live: false };
+		const start = Date.parse(sitting.startsAt);
+		const end = Date.parse(sitting.endsAt);
+		switch (sitting.state) {
+			case 'open':
+			case 'paused':
+			case 'closing':
+				return {
+					when: this.clock(sitting, now),
+					className: this.m('sittingLiveClass', { className: sitting.className }),
+					live: true
+				};
+			case 'scheduled':
+				return {
+					// "Tomorrow 09:00", but "2 Dec, 14:00" after a date.
+					when:
+						dayOf(start, this.now()) === 'other'
+							? this.text('dayAndTime', {
+									day: this.day(start),
+									time: this.time(start)
+								})
+							: this.m('sittingWhen', {
+									day: this.day(start),
+									time: this.time(start)
+								}),
+					className: sitting.className,
+					live: false
+				};
+			case 'closed':
+				return {
+					when: this.m('sittingClosed', { date: this.page.shortDate(end) }),
+					className: sitting.className,
+					live: false
+				};
+			case 'canceled':
+				return {
+					when: this.m('sittingCanceled', { date: this.page.shortDate(start) }),
+					className: sitting.className,
+					live: false
+				};
+		}
+	}
+
+	/** What an exam needs from its manager, as a status word. */
+	need(exam: ManagedExam): { readonly text: string; readonly tone: ExamWordTone } {
+		const need = examNeed(exam);
+		const count = (value: number, atLeast: boolean): string =>
+			this.page.count(value) + (atLeast ? '+' : '');
+		switch (need.kind) {
+			case 'lookAt':
+				return {
+					text: this.m('needsLookAt', { count: count(need.count, need.atLeast) }),
+					tone: 'attention'
+				};
+			case 'review':
+				return {
+					text: this.m('needsReview', { count: count(need.count, need.atLeast) }),
+					tone: 'attention'
+				};
+			case 'nothing':
+				return { text: '—', tone: 'neutral' };
+		}
 	}
 
 	/** The `…One` form when the count is one in the person's language. */
@@ -78,6 +203,11 @@ export class ActivityFormat {
 			exam.sitting === 'scheduled' &&
 			dayOf(this.opens(exam), this.now()) === 'today'
 		);
+	}
+
+	/** "Tuesday 24 November". */
+	longDay(time: number): string {
+		return this.page.longDay(time);
 	}
 
 	/** "Today, 19:52". */

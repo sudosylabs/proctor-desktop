@@ -152,6 +152,26 @@ export const authenticatedMessages = Object.freeze({
 		defaultMessage: 'Operations',
 		description: 'Administration sidebar heading over Jobs and Mail.'
 	}),
+	managementExams: defineMessage({
+		id: 'authenticated.nav.management.exams',
+		defaultMessage: 'Exams',
+		description: 'Exams sidebar page: every exam the person runs.'
+	}),
+	managementLive: defineMessage({
+		id: 'authenticated.nav.management.live',
+		defaultMessage: 'Live now',
+		description: 'Exams sidebar page: sittings running now.'
+	}),
+	managementReview: defineMessage({
+		id: 'authenticated.nav.management.review',
+		defaultMessage: 'To review',
+		description: 'Exams sidebar page: submissions waiting for review.'
+	}),
+	managementSchedule: defineMessage({
+		id: 'authenticated.nav.management.schedule',
+		defaultMessage: 'Schedule',
+		description: 'Exams sidebar page: sittings coming up, by day.'
+	}),
 	activityHome: defineMessage({
 		id: 'authenticated.nav.activity.home',
 		defaultMessage: 'Your exams',

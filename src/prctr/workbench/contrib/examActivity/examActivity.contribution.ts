@@ -17,6 +17,7 @@ import { IAuthenticatedNavigationService } from '../../services/authenticatedNav
 import { ProductAccess } from './common/productAccess.js';
 import { ActivityPane } from './activityPane.js';
 import { activityMessages } from './activityMessages.js';
+import { managementMessages } from './managementMessages.js';
 import { examActivityMessages as m } from './examActivityMessages.js';
 
 /**
@@ -151,7 +152,8 @@ export const examActivityContribution: WorkbenchContributionRegistration = Objec
 	dependencies: Object.freeze(['prctr.authenticated.navigation' as const]),
 	messages: Object.freeze([
 		...(Object.values(m) as MessageDescriptor[]),
-		...(Object.values(activityMessages) as MessageDescriptor[])
+		...(Object.values(activityMessages) as MessageDescriptor[]),
+		...(Object.values(managementMessages) as MessageDescriptor[])
 	]),
 	descriptor: new SyncDescriptor(ExamActivityContribution)
 });

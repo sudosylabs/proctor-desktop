@@ -1,0 +1,233 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Proctor contributors. All rights reserved.
+ *--------------------------------------------------------------------------------------------*/
+
+import { ButtonControl } from '../../../../base/browser/ui/button/buttonControl.js';
+import {
+	Disposable,
+	DisposableStore,
+	MutableDisposable
+} from '../../../../base/common/lifecycle.js';
+import type {
+	ExamTab,
+	ManagedExam
+} from '../../../../platform/examActivity/common/examManagementProtocol.js';
+import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { proctorIconFactory } from '../../../../platform/theme/browser/proctorIcon.js';
+import type { PageView } from '../../../browser/authenticated/pages/pagePane.js';
+import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
+import { PageSection } from '../../../browser/authenticated/pages/pageSection.js';
+import { PageTable, type PageTableColumn } from '../../../browser/authenticated/pages/pageTable.js';
+import { PageTabs } from '../../../browser/authenticated/pages/pageTabs.js';
+import type { ActivityFormat } from '../activityFormat.js';
+import { showExamListState } from '../examListSection.js';
+import type { ManagementLists } from '../managementLists.js';
+
+const PAGE = 25;
+
+/**
+ * Every exam the person runs, in three tabs: those with sittings, those written but never
+ * scheduled, and the archived. Each row names the sitting that matters most and what waits.
+ */
+export class ExamsListPage extends Disposable implements PageView {
+	private readonly tabs: PageTabs<ExamTab>;
+	private readonly section: PageSection;
+	private readonly tables: Readonly<Record<'scheduled' | 'notScheduled', PageTable<ManagedExam>>>;
+	private readonly reading = this._register(new MutableDisposable<DisposableStore>());
+
+	constructor(
+		body: HTMLElement,
+		headerActions: HTMLElement,
+		private readonly lists: ManagementLists,
+		private readonly format: ActivityFormat,
+		@IInstantiationService instantiationService: IInstantiationService,
+		@IPagePaneContext pane: IPagePaneContext
+	) {
+		super();
+		const f = format;
+		const create = this._register(
+			new ButtonControl(headerActions, {
+				variant: 'primary',
+				label: f.m('newExam'),
+				icon: proctorIconFactory('action.add', 16)
+			})
+		);
+		// Writing exams is not built yet: say so rather than open nothing.
+		this._register(create.onDidRequest(() => pane.toast(f.m('notYet'))));
+		this.tabs = this._register(
+			new PageTabs<ExamTab>(
+				body,
+				f.m('examsTitle'),
+				[
+					{ id: 'active', label: f.m('tabActive') },
+					{ id: 'notScheduled', label: f.m('tabNotScheduled') },
+					{ id: 'archived', label: f.m('tabArchived') }
+				],
+				'active'
+			)
+		);
+		body.append(this.tabs.element);
+		this.section = this._register(
+			instantiationService.createInstance(PageSection, body, {
+				title: '',
+				plain: true,
+				skeleton: { kind: 'rows', count: 6 }
+			})
+		);
+		const pager = f.page.pagerLabels(f.m('examsTitle'));
+		const labels = {
+			previous: pager.previous,
+			next: pager.next,
+			showing: (first: number, last: number, total: number) =>
+				pager.range(first, last, total, false)
+		};
+		const title: PageTableColumn<ManagedExam> = {
+			label: f.m('columnExam'),
+			cell: (exam) => ({
+				kind: 'text',
+				primary: exam.title,
+				secondary: exam.unit,
+				strong: true
+			})
+		};
+		const actions = {
+			menu: pane.menu,
+			label: (exam: ManagedExam) => f.m('rowActions', { title: exam.title }),
+			actions: () => [
+				{
+					label: f.m('open'),
+					icon: 'action.continue' as const,
+					run: () => pane.toast(f.m('notYet'))
+				}
+			]
+		};
+		this.tables = {
+			scheduled: this._register(
+				new PageTable<ManagedExam>(this.section.content, {
+					label: f.m('examsTitle'),
+					rowId: (exam) => exam.id,
+					pageSize: PAGE,
+					labels,
+					actions,
+					columns: [
+						title,
+						{
+							label: f.m('columnSitting'),
+							width: '260px',
+							cell: (exam) => {
+								const sitting = f.examSitting(exam, this.now());
+								return {
+									kind: 'text',
+									primary: sitting.when,
+									secondary: sitting.className,
+									...(sitting.live
+										? { code: true, tone: 'progress' as const }
+										: { mono: true, quiet: true })
+								};
+							}
+						},
+						{
+							label: f.m('columnSittings'),
+							width: '96px',
+							align: 'end',
+							cell: (exam) => ({
+								kind: 'text',
+								primary: f.page.count(exam.sittingCount),
+								mono: true
+							})
+						},
+						{
+							label: f.m('columnNeeds'),
+							width: '140px',
+							cell: (exam) => ({ kind: 'word', ...f.need(exam) })
+						}
+					]
+				})
+			),
+			notScheduled: this._register(
+				new PageTable<ManagedExam>(this.section.content, {
+					label: f.m('tabNotScheduled'),
+					rowId: (exam) => exam.id,
+					pageSize: PAGE,
+					labels,
+					actions,
+					columns: [
+						title,
+						{
+							label: f.m('columnEdited'),
+							width: '150px',
+							align: 'end',
+							cell: (exam) => ({
+								kind: 'text',
+								primary: f.page.relativeStandalone(Date.parse(exam.updatedAt)),
+								mono: true,
+								quiet: true
+							})
+						},
+						{
+							label: f.m('columnOwner'),
+							width: '170px',
+							cell: (exam) => ({
+								kind: 'text',
+								primary: exam.owner ?? '—',
+								quiet: true
+							})
+						}
+					]
+				})
+			)
+		};
+		this._register(this.tabs.onDidChange(() => this.render()));
+		for (const list of Object.values(lists.exams))
+			this._register(list.onDidChange(() => this.render()));
+		this.render();
+	}
+
+	private now(): number {
+		const state = this.lists.exams.active.state;
+		return this.format.now() + (state.kind === 'ready' ? state.skew : 0);
+	}
+
+	setVisible(visible: boolean): void {
+		if (!visible) {
+			this.reading.clear();
+			return;
+		}
+		// All three tabs are read, so each shows its count.
+		const store = new DisposableStore();
+		for (const list of Object.values(this.lists.exams)) store.add(list.use());
+		this.reading.value = store;
+	}
+
+	private render(): void {
+		const f = this.format;
+		for (const [tab, list] of Object.entries(this.lists.exams) as [
+			ExamTab,
+			typeof this.lists.exams.active
+		][]) {
+			const state = list.state;
+			this.tabs.setCount(
+				tab,
+				state.kind === 'ready' ? f.page.count(state.total ?? state.items.length) : undefined
+			);
+		}
+		const tab = this.tabs.value;
+		this.tabs.setPanel(tab, this.section.element);
+		const all = Object.values(this.lists.exams).map((list) => list.state);
+		const none = all.every((state) => state.kind === 'ready' && state.items.length === 0);
+		this.tabs.element.hidden = none;
+		this.section.setDescription(tab === 'notScheduled' ? f.m('notScheduledNote') : '');
+		const items = showExamListState(
+			this.section,
+			this.lists.exams[tab],
+			none
+				? { icon: 'area.exams', title: f.m('noExams'), text: f.m('noExamsDetail') }
+				: f.m('noExamsInTab')
+		);
+		const table = tab === 'notScheduled' ? this.tables.notScheduled : this.tables.scheduled;
+		const other = tab === 'notScheduled' ? this.tables.scheduled : this.tables.notScheduled;
+		other.element.hidden = true;
+		table.element.hidden = items === undefined || items.length === 0;
+		table.setItems(items ?? []);
+	}
+}

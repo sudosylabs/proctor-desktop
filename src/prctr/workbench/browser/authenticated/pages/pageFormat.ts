@@ -30,6 +30,8 @@ export interface PageFormat {
 	dateRange(start: number, end: number): string;
 	/** The time of day, as "09:12". */
 	time(time: number): string;
+	/** "Tuesday 24 November", as a schedule heads a day. */
+	longDay(time: number): string;
 	dateTime(time: number): string;
 	/** "today, 08:41", "yesterday, 17:20", or a date, for use inside a sentence. */
 	relative(time: number): string;
@@ -144,6 +146,14 @@ export class PageFormatService implements IPageFormatService {
 
 	time(time: number): string {
 		return new Intl.DateTimeFormat(this.locale, { timeStyle: 'short' }).format(time);
+	}
+
+	longDay(time: number): string {
+		return new Intl.DateTimeFormat(this.locale, {
+			weekday: 'long',
+			day: 'numeric',
+			month: 'long'
+		}).format(time);
 	}
 
 	dateRange(start: number, end: number): string {

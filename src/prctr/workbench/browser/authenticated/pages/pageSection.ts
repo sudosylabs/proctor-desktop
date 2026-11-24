@@ -335,6 +335,12 @@ export class PageSection extends Disposable {
 	}
 
 	/** Shows the section action only when it applies, and disables it while it cannot run. */
+	/** Changes the words under the heading, as when one section shows a list's tabs in turn. */
+	setDescription(text: string): void {
+		this.description.textContent = text;
+		this.description.hidden = text.length === 0;
+	}
+
 	setAction(visible: boolean, enabled = true): void {
 		if (this.action === undefined) return;
 		this.action.element.hidden = !visible;

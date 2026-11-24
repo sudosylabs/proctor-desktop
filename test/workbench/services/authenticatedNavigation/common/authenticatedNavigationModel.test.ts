@@ -35,6 +35,7 @@ void test('a window opened at Settings starts on the Account Settings page', () 
 		destination: 'account',
 		activityView: 'home',
 		activitySubject: undefined,
+		managementView: 'exams',
 		accountPage: 'settings',
 		administrationPage: 'overview',
 		administrationSubject: undefined
@@ -54,6 +55,7 @@ void test('navigation records history and back and forward retrace it', () => {
 		destination: 'activity',
 		activityView: 'exams',
 		activitySubject: undefined,
+		managementView: 'exams',
 		accountPage: 'profile',
 		administrationPage: 'overview',
 		administrationSubject: undefined

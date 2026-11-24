@@ -3,19 +3,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { CancellationToken } from '../../../base/common/cancellation.js';
-import { Disposable, DisposableStore, type IDisposable } from '../../../base/common/lifecycle.js';
+import { Disposable, DisposableStore, MutableDisposable } from '../../../base/common/lifecycle.js';
 import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
 import type { PageView } from '../../browser/authenticated/pages/pagePane.js';
 import { PagePane } from '../../browser/authenticated/pages/pagePane.js';
-import { PageSection } from '../../browser/authenticated/pages/pageSection.js';
 import type { WorkbenchPane } from '../../browser/workbenchPane.js';
 import type { ResolvedWorkbenchItem } from '../../common/workbenchItem.js';
 import {
 	IAuthenticatedNavigationService,
-	type ActivityView
+	type ActivityView,
+	type ManagementView
 } from '../../services/authenticatedNavigation/common/authenticatedNavigation.js';
 import { ILocalizationService } from '../../services/localization/common/localization.js';
-import { ActivityExams } from './activityExams.js';
+import { createActivityExams, type ActivityExams } from './activityExams.js';
 import { ActivityFormat } from './activityFormat.js';
 import type { ActivityMessage } from './activityMessages.js';
 import type { ProductAccess } from './common/productAccess.js';
@@ -23,6 +23,12 @@ import { examActivityMessages as m } from './examActivityMessages.js';
 import { ExamPage } from './exam/examPage.js';
 import { ExamsPage } from './exams/examsPage.js';
 import { HomePage } from './home/homePage.js';
+import { ManagementLists } from './managementLists.js';
+import type { ManagementMessage } from './managementMessages.js';
+import { ExamsListPage } from './management/examsListPage.js';
+import { LivePage } from './management/livePage.js';
+import { ReviewPage } from './management/reviewPage.js';
+import { SchedulePage } from './management/schedulePage.js';
 import { ResultsPage } from './results/resultsPage.js';
 
 const failures = [
@@ -71,6 +77,26 @@ const activityPages: Readonly<Record<ActivityView, ActivityPageDescriptor>> = Ob
 	}
 });
 
+interface ManagementPageDescriptor {
+	readonly title: ManagementMessage;
+	readonly description: ManagementMessage;
+	readonly create: new (
+		body: HTMLElement,
+		headerActions: HTMLElement,
+		lists: ManagementLists,
+		format: ActivityFormat,
+		...services: never[]
+	) => PageView;
+}
+
+/** The Exams area's pages, by sidebar view. */
+const managementPages: Readonly<Record<ManagementView, ManagementPageDescriptor>> = Object.freeze({
+	exams: { title: 'examsTitle', description: 'examsDescription', create: ExamsListPage },
+	live: { title: 'liveTitle', description: 'liveDescription', create: LivePage },
+	review: { title: 'reviewTitle', description: 'reviewDescription', create: ReviewPage },
+	schedule: { title: 'scheduleTitle', description: 'scheduleDescription', create: SchedulePage }
+});
+
 /**
  * The pane of the Activity and Exams areas. Activity shows the student's pages from the
  * sidebar's view; Exams shows the management area's placeholder until it is built.
@@ -80,19 +106,24 @@ export class ActivityPane extends Disposable implements WorkbenchPane {
 	private readonly format: ActivityFormat;
 	private readonly exams: ActivityExams;
 	private readonly listeners = this._register(new DisposableStore());
+	private readonly lists: ManagementLists;
+	private readonly counting = this._register(new MutableDisposable<DisposableStore>());
 	private destination: 'activity' | 'management' | undefined;
+	private visible = false;
 
 	constructor(
 		document: Document,
-		private readonly access: ProductAccess,
+		access: ProductAccess,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@ILocalizationService private readonly localization: ILocalizationService,
+		@ILocalizationService localization: ILocalizationService,
 		@IAuthenticatedNavigationService
 		private readonly navigation: IAuthenticatedNavigationService
 	) {
 		super();
 		this.format = instantiationService.createInstance(ActivityFormat);
-		this.exams = this._register(new ActivityExams(access.client, () => this.format.now()));
+		this.exams = this._register(createActivityExams(access.client, () => this.format.now()));
+		this.lists = new ManagementLists(access.client, () => this.format.now());
+		this._register({ dispose: () => this.lists.dispose() });
 		this.pane = this._register(
 			instantiationService.createInstance(PagePane, document, {
 				className: 'prctr-activity',
@@ -111,6 +142,11 @@ export class ActivityPane extends Disposable implements WorkbenchPane {
 				if (this.destination === 'activity') this.show();
 			})
 		);
+		this._register(
+			navigation.onDidChangeManagementView(() => {
+				if (this.destination === 'management') this.show();
+			})
+		);
 	}
 
 	get element(): HTMLElement {
@@ -124,6 +160,7 @@ export class ActivityPane extends Disposable implements WorkbenchPane {
 		if (destination !== 'activity' && destination !== 'management')
 			throw new Error('Unknown product page');
 		this.destination = destination;
+		this.updateCounts();
 		this.show();
 	}
 
@@ -161,59 +198,89 @@ export class ActivityPane extends Disposable implements WorkbenchPane {
 		});
 	}
 
-	/** Exam management: what the person may manage, until its pages are built. */
+	/** One page of the Exams area, from the sidebar's view. */
 	private showManagement(): void {
-		const text = (key: keyof typeof m): string => this.localization.format(m[key]);
-		const access = this.access;
+		const view = this.navigation.managementView;
+		const descriptor = managementPages[view];
+		const lists = this.lists;
+		const format = this.format;
 		this.pane.show({
-			id: 'management',
-			title: text('management'),
-			description: text('future'),
-			width: 'record',
-			create: (instantiationService, body): PageView => {
-				const store = new DisposableStore();
-				const scopes = store.add(
-					instantiationService.createInstance(PageSection, body, {
-						title: text('scopes')
-					})
-				);
-				const render = (): void => {
-					const state = access.state;
-					if (state?.kind !== 'context') {
-						scopes.setState({ kind: 'loading' }, false);
-						return;
-					}
-					scopes.setState(
-						{ kind: 'ready' },
-						state.context.scopes.length === 0 ? text('noAccess') : false
-					);
-					scopes.setRows([
-						...state.context.scopes.map((scope, index) => ({
-							id: `scope-${index}`,
-							title: scope.name
-						})),
-						...(state.context.moreScopes
-							? [{ id: 'more', title: text('moreScopes') }]
-							: [])
-					]);
-				};
-				store.add(access.onDidChange(render));
-				render();
-				return {
-					setVisible: () => undefined,
-					dispose: () => store.dispose()
-				} satisfies PageView & IDisposable;
-			}
+			id: `management-${view}`,
+			title: format.m(descriptor.title),
+			description: format.m(descriptor.description),
+			width: 'wide',
+			create: (instantiationService, body, headerActions) =>
+				instantiationService.createInstance(
+					descriptor.create as new (
+						body: HTMLElement,
+						headerActions: HTMLElement,
+						lists: ManagementLists,
+						format: ActivityFormat
+					) => PageView,
+					body,
+					headerActions,
+					lists,
+					format
+				)
 		});
+	}
+
+	/**
+	 * While the Exams area is shown, its sidebar counts what runs now and what waits for review.
+	 */
+	private updateCounts(): void {
+		const reading = this.visible && this.destination === 'management';
+		if (!reading) {
+			this.counting.clear();
+			return;
+		}
+		if (this.counting.value !== undefined) return;
+		const store = new DisposableStore();
+		const f = this.format;
+		const update = (): void => {
+			const live = this.lists.live.state;
+			const review = this.lists.review.state;
+			const liveCount = live.kind === 'ready' ? live.items.length : 0;
+			const reviewCount = review.kind === 'ready' ? (review.total ?? review.items.length) : 0;
+			this.navigation.setManagementCount(
+				'live',
+				liveCount === 0
+					? undefined
+					: {
+							count: liveCount,
+							atLeast: live.kind === 'ready' && live.partial,
+							label: f.m('liveCountLabel', { count: f.page.count(liveCount) })
+						}
+			);
+			this.navigation.setManagementCount(
+				'review',
+				reviewCount === 0
+					? undefined
+					: {
+							count: reviewCount,
+							atLeast: false,
+							label: f.m('reviewCountLabel', { count: f.page.count(reviewCount) })
+						}
+			);
+		};
+		store.add(this.lists.live.use());
+		store.add(this.lists.review.use());
+		store.add(this.lists.live.onDidChange(update));
+		store.add(this.lists.review.onDidChange(update));
+		update();
+		this.counting.value = store;
 	}
 
 	clear(): void {
 		this.listeners.clear();
 		this.destination = undefined;
+		this.updateCounts();
 		this.pane.clear();
 	}
 
 	setVisible(visible: boolean): void {
+		this.visible = visible;
+		this.updateCounts();
 		this.pane.setVisible(visible);
 	}
 

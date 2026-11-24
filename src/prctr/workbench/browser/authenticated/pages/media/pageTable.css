@@ -84,6 +84,16 @@
 	.prctr-page-table .prctr-page-table__text[data-mono='true'] .prctr-page-table__primary {
 		font-variant-numeric: tabular-nums;
 	}
+	.prctr-page-table .prctr-page-table__text[data-code='true'] .prctr-page-table__primary {
+		font-family: var(--prctr-typography-font-monospace);
+		font-size: 13px;
+	}
+	.prctr-page-table .prctr-page-table__text[data-tone='progress'] .prctr-page-table__primary {
+		color: var(--prctr-color-text-link);
+	}
+	.prctr-page-table .prctr-page-table__text[data-tone='attention'] .prctr-page-table__primary {
+		color: var(--prctr-color-status-attention);
+	}
 	.prctr-page-table .prctr-page-table__text[data-quiet='true'] .prctr-page-table__primary,
 	.prctr-page-table .prctr-page-table__secondary {
 		color: var(--prctr-color-text-secondary);

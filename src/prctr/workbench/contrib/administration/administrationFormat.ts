@@ -155,6 +155,10 @@ export class AdministrationFormatService implements IAdministrationFormatService
 		return this.page.time(time);
 	}
 
+	longDay(time: number): string {
+		return this.page.longDay(time);
+	}
+
 	dateTime(time: number): string {
 		return this.page.dateTime(time);
 	}

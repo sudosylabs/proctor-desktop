@@ -11951,6 +11951,30 @@
       "placeholders": [],
       "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
     },
+    "authenticated.nav.management.exams": {
+      "message": "Exams",
+      "description": "Exams sidebar page: every exam the person runs.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
+    },
+    "authenticated.nav.management.live": {
+      "message": "Live now",
+      "description": "Exams sidebar page: sittings running now.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
+    },
+    "authenticated.nav.management.review": {
+      "message": "To review",
+      "description": "Exams sidebar page: submissions waiting for review.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
+    },
+    "authenticated.nav.management.schedule": {
+      "message": "Schedule",
+      "description": "Exams sidebar page: sittings coming up, by day.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
+    },
     "authenticated.nav.overview": {
       "message": "Overview",
       "description": "Sidebar page that summarizes an area.",
@@ -12450,27 +12474,9 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
     },
-    "exams.page.future": {
-      "message": "This area is not available in Proctor Desktop yet.",
-      "description": "Honest state for management pages not implemented in this release.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
     "exams.page.management": {
       "message": "Exam management",
       "description": "Authorized management area.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.page.scopes": {
-      "message": "Your management access",
-      "description": "Server-projected management scope summary.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
-    },
-    "exams.page.scopes.more": {
-      "message": "You also have access to other areas.",
-      "description": "Bounded summary has more scopes.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
     },
@@ -13316,6 +13322,444 @@
       "description": "Next step when an update is required.",
       "placeholders": [],
       "source": "src/prctr/workbench/browser/launch/launchMessages.ts"
+    },
+    "management.action.menu": {
+      "message": "Actions for {title}",
+      "description": "Accessible name of a row’s menu.",
+      "placeholders": [
+        "title"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.action.new.exam": {
+      "message": "New exam",
+      "description": "Starts writing a new exam.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.action.open": {
+      "message": "Open",
+      "description": "Opens an exam or sitting from its row menu.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.action.open.schedule": {
+      "message": "Open Schedule",
+      "description": "Goes to the Schedule from an empty Live now.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.action.review": {
+      "message": "Review",
+      "description": "Opens a submission’s review.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.action.schedule": {
+      "message": "Schedule a sitting",
+      "description": "Schedules a sitting of an exam.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.candidates.count": {
+      "message": "{count}",
+      "description": "How many candidates a sitting has.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.candidates.detail": {
+      "message": "{submitted} submitted · {notStarted} not started",
+      "description": "Candidates who handed in and who have not started.",
+      "placeholders": [
+        "submitted",
+        "notStarted"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.candidates.submitted": {
+      "message": "{submitted} submitted",
+      "description": "Candidates who handed in.",
+      "placeholders": [
+        "submitted"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.candidates.working": {
+      "message": "{count} working",
+      "description": "Candidates working in a sitting.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.clock.closing": {
+      "message": "Closing",
+      "description": "A sitting sealing unfinished work.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.clock.days": {
+      "message": "In {count} days",
+      "description": "A sitting several days away.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.clock.days.one": {
+      "message": "In {count} day",
+      "description": "A sitting one day away.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.clock.left": {
+      "message": "{time} left",
+      "description": "Time left in a running sitting, as in \"01:12:40 left\".",
+      "placeholders": [
+        "time"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.clock.opens.in": {
+      "message": "Opens in {hours} h {minutes} min",
+      "description": "A sitting that opens later today.",
+      "placeholders": [
+        "hours",
+        "minutes"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.clock.opens.in.minutes": {
+      "message": "Opens in {minutes} min",
+      "description": "A sitting that opens within the hour.",
+      "placeholders": [
+        "minutes"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.clock.paused": {
+      "message": "Paused",
+      "description": "A sitting paused for everyone.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.clock.tomorrow": {
+      "message": "Opens tomorrow",
+      "description": "A sitting that opens tomorrow.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.column.candidate": {
+      "message": "Candidate",
+      "description": "Column heading: who handed the work in.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.column.candidates": {
+      "message": "Candidates",
+      "description": "Column heading: the sitting’s candidates.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.column.clock": {
+      "message": "Clock",
+      "description": "Column heading: time left, or until it opens.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.column.edited": {
+      "message": "Last edited",
+      "description": "Column heading: when the exam was last changed.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.column.exam": {
+      "message": "Exam",
+      "description": "Column heading: the exam and its unit.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.column.exam.class": {
+      "message": "Exam and class",
+      "description": "Column heading: the exam and the class sitting it.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.column.flags": {
+      "message": "Flags",
+      "description": "Column heading: how many things were flagged.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.column.needs": {
+      "message": "Needs you",
+      "description": "Column heading: what waits for the manager.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.column.owner": {
+      "message": "Owner",
+      "description": "Column heading: who owns the exam.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.column.review": {
+      "message": "Review",
+      "description": "Column heading: where the review stands.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.column.sitting": {
+      "message": "Sitting",
+      "description": "Column heading: the exam and class of a sitting.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.column.sitting.next": {
+      "message": "Next or last sitting",
+      "description": "Column heading: the sitting that matters most now.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.column.sittings": {
+      "message": "Sittings",
+      "description": "Column heading: how many sittings the exam has.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.column.time": {
+      "message": "Time",
+      "description": "Column heading: when the sitting runs.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.count.live": {
+      "message": "{count} sittings running",
+      "description": "Screen-reader name of the Live now count.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.count.review": {
+      "message": "{count} submissions to review",
+      "description": "Screen-reader name of the To review count.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.day.heading": {
+      "message": "{relative} · {date}",
+      "description": "A schedule day, as in \"Today · Tuesday 24 November\".",
+      "placeholders": [
+        "relative",
+        "date"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.empty.exams": {
+      "message": "No exams yet",
+      "description": "Exams when the manager has none.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.empty.exams.detail": {
+      "message": "An exam is written once and can be sat many times: by different classes, at different times. Start with its instructions; files, starter code and rules come next.",
+      "description": "What an exam is, when there are none.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.empty.live": {
+      "message": "Nothing is running",
+      "description": "Live now with no sitting open.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.empty.live.detail": {
+      "message": "Sittings show here while they’re open, with their clock and anything that needs you.",
+      "description": "What Live now shows.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.empty.review": {
+      "message": "Nothing to review",
+      "description": "To review with no submission waiting.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.empty.review.detail": {
+      "message": "Submissions appear here when a sitting closes, oldest first.",
+      "description": "What To review shows.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.empty.schedule": {
+      "message": "Nothing scheduled",
+      "description": "Schedule with no sitting coming up.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.empty.schedule.detail": {
+      "message": "Sittings you schedule appear here by day, with their clock.",
+      "description": "What Schedule shows.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.empty.tab": {
+      "message": "Nothing here.",
+      "description": "An Exams tab with no exams.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.exams.description": {
+      "message": "Everything you can run or review, in the units you manage.",
+      "description": "Description under the Exams heading.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.exams.title": {
+      "message": "Exams",
+      "description": "Heading of the list of exams a manager runs.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.live.description": {
+      "message": "Sittings running at this moment, across every exam you manage.",
+      "description": "Description under the Live now heading.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.live.title": {
+      "message": "Live now",
+      "description": "Heading of the sittings running now.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.needs.look": {
+      "message": "{count} to look at",
+      "description": "Candidates needing a look in a running sitting.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.needs.review": {
+      "message": "{count} to review",
+      "description": "Submissions waiting for review.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.not.scheduled.note": {
+      "message": "Written but not yet scheduled for a class. Nobody sees them until you schedule a sitting.",
+      "description": "Above the exams that have never been scheduled.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.not.yet": {
+      "message": "This isn’t available in this version of Proctor Desktop yet",
+      "description": "Shown when a manager chooses something Desktop cannot do yet.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.description": {
+      "message": "Submissions waiting for a decision, by exam.",
+      "description": "Description under the To review heading.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.draft": {
+      "message": "Draft",
+      "description": "Status word: a review was started and not finalised.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.not.started": {
+      "message": "Not started",
+      "description": "Status word: nobody has reviewed the submission yet.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.title": {
+      "message": "To review",
+      "description": "Heading of the submissions waiting for review.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.schedule.description": {
+      "message": "Every sitting coming up, by day.",
+      "description": "Description under the Schedule heading.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.schedule.title": {
+      "message": "Schedule",
+      "description": "Heading of the sittings coming up.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.sitting.canceled": {
+      "message": "Cancelled {date}",
+      "description": "When an exam’s last sitting was cancelled.",
+      "placeholders": [
+        "date"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.sitting.closed": {
+      "message": "Closed {date}",
+      "description": "When an exam’s last sitting closed, as in \"Closed 20 Nov\".",
+      "placeholders": [
+        "date"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.sitting.live.class": {
+      "message": "Live · {className}",
+      "description": "The class of a running sitting, as in \"Live · Databases (CS204)\".",
+      "placeholders": [
+        "className"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.sitting.when": {
+      "message": "{day} {time}",
+      "description": "When the next sitting starts, as in \"Tomorrow 09:00\".",
+      "placeholders": [
+        "day",
+        "time"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.tab.active": {
+      "message": "Active",
+      "description": "Exams tab: exams with sittings.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.tab.archived": {
+      "message": "Archived",
+      "description": "Exams tab: archived exams.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.tab.not.scheduled": {
+      "message": "Not scheduled",
+      "description": "Exams tab: exams written but never scheduled.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.you": {
+      "message": "You",
+      "description": "The signed-in person, where a name would be.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
     "page.action.cancel": {
       "message": "Cancel",
