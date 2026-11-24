@@ -58,6 +58,9 @@ export const AFFILIATION_TEXT: Readonly<Record<AffiliationKind, AdministrationTe
 	external: 'affiliationExternal'
 };
 
+/** The Users subject a role's page opens with: its role, as "role:⟨id⟩". */
+export const ROLE_SUBJECT = 'role:';
+
 /** Everyone with an account, found by name, email or username, ten at a time. */
 export class UsersPage extends Disposable implements PageView {
 	private readonly list: AdminList<'users'>;
@@ -65,6 +68,8 @@ export class UsersPage extends Disposable implements PageView {
 	private readonly unit: SelectControl<string>;
 	private readonly status: SelectControl<Status>;
 	private readonly role: SelectControl<string>;
+	/** The role a role's page opened this list for, until the role choices load. */
+	private openedRole: string | undefined;
 	private readonly search: HTMLInputElement;
 	private readonly affiliation: SelectControl<AffiliationKind | typeof ANY>;
 	private readonly lastActive: SelectControl<LastActive>;
@@ -314,6 +319,12 @@ export class UsersPage extends Disposable implements PageView {
 		void this.loadReach();
 		this._register(this.list.onDidLoad(() => this.updateViewTools()));
 		void this.lists.ready.then(() => this.renderViews());
+		// Opened from a role's "See who has it": the list starts narrowed to that role.
+		const subject = navigation.administration.subject;
+		if (navigation.administration.page === 'users' && subject?.startsWith(ROLE_SUBJECT)) {
+			this.openedRole = subject.slice(ROLE_SUBJECT.length);
+			this.setQuery({ roleIds: [this.openedRole] });
+		}
 	}
 
 	// #region Saved views
@@ -497,8 +508,10 @@ export class UsersPage extends Disposable implements PageView {
 				{ value: ANY, label: this.format.text('usersRoleAny') },
 				...roles.value.items.map((role) => ({ value: role.id, label: role.displayName }))
 			],
-			this.role.value
+			this.openedRole ?? this.role.value
 		);
+		if (this.openedRole !== undefined) this.filters.showFilter(this.role);
+		this.openedRole = undefined;
 	}
 
 	private setLastActive(choice: LastActive): void {

@@ -64,6 +64,7 @@ const regular = [
 	'list',
 	'list-checks',
 	'lock-key',
+	'lock-key-open',
 	'lock-simple',
 	'magnifying-glass',
 	'magnifying-glass-plus',

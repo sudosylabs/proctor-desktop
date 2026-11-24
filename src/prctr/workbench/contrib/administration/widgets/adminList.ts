@@ -3,6 +3,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { createElementFactory } from '../../../../base/browser/documentElements.js';
+import type { PageFilters } from '../../../browser/authenticated/pages/pageFilters.js';
 import { addDisposableListener } from '../../../../base/browser/dom.js';
 import { ButtonControl } from '../../../../base/browser/ui/button/buttonControl.js';
 import { Emitter, type Event } from '../../../../base/common/event.js';
@@ -162,7 +163,7 @@ export interface AdminListOptions<K extends AdminListKind> {
 		params(sort: AdminSort): Partial<AdminListQuery<K>>;
 	};
 	/** The filters above the list; a refusal hides them, since nothing can be narrowed. */
-	readonly filters?: { readonly element: HTMLElement };
+	readonly filters?: Pick<PageFilters, 'element' | 'addDate'>;
 	/** The list can start from a day: the query fields for "up to the end of this day". */
 	readonly dateJump?: (endOfDay: number) => Partial<AdminListQuery<K>>;
 	/** A short list kept by the server for a while has no page size to choose. */
@@ -322,7 +323,11 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 		);
 		this._register(this.pageSizeButton.onDidRequest(() => this.choosePageSize()));
 		if (options.dateJump !== undefined) {
-			const input = $('input.prctr-admin-list__jump-input', { type: 'date' });
+			// With a filter bar, the date ends it; otherwise it sits by the pager.
+			const input =
+				options.filters !== undefined
+					? options.filters.addDate(format.text('listGoToDate'))
+					: $('input.prctr-admin-list__jump-input', { type: 'date' });
 			this.jump = input;
 			this._register(
 				addDisposableListener(input, 'change', () => {
@@ -342,7 +347,7 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 		this._register(this.previous.onDidRequest(() => this.showPage(this.page - 1, true)));
 		this._register(this.next.onDidRequest(() => this.showPage(this.page + 1, true)));
 		const tools = $('div.prctr-admin-list__tools');
-		if (this.jump !== undefined)
+		if (this.jump !== undefined && options.filters === undefined)
 			tools.append(
 				$(
 					'label.prctr-admin-list__jump',

@@ -3575,6 +3575,18 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
+    "administration.access.changes": {
+      "message": "Changes",
+      "description": "Role detail of a built-in role: who may change it.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
+    "administration.access.changes.built.in": {
+      "message": "Only Proctor changes built-in roles",
+      "description": "Who may change a built-in role.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
     "administration.access.checking": {
       "message": "Checking the change…",
       "description": "Shown while the server checks the policy.",
@@ -3584,12 +3596,6 @@
     "administration.access.choose": {
       "message": "Choose a role to see what it allows.",
       "description": "Shown before a role is chosen.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
-    },
-    "administration.access.custom": {
-      "message": "Custom role",
-      "description": "A role the institution made.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
@@ -3634,7 +3640,7 @@
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
     "administration.access.desktop.description": {
-      "message": "People can sign in to this app. Turning it off signs no one out of a sitting in progress.",
+      "message": "Lets Proctor Desktop sign in through the browser. Needed for exams on Desktop.",
       "description": "Description of the Desktop sign-in setting.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
@@ -3669,6 +3675,20 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
+    "administration.access.duplicate": {
+      "message": "Duplicate",
+      "description": "Starts a new custom role from the permissions of the chosen one.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
+    "administration.access.duplicate.name": {
+      "message": "{name} copy",
+      "description": "The suggested name of a role duplicated from another.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
     "administration.access.edit": {
       "message": "Edit",
       "description": "Edits a custom role.",
@@ -3681,6 +3701,12 @@
       "placeholders": [
         "name"
       ],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
+    "administration.access.former.user": {
+      "message": "a former user",
+      "description": "Who changed a role, when their account was removed or has no name you may see.",
+      "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
     "administration.access.given.to": {
@@ -3734,13 +3760,13 @@
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
     "administration.access.invitation.password": {
-      "message": "Passwords for invited people",
+      "message": "Invited people may set a password",
       "description": "Setting: invited people may set a password.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
     "administration.access.invitation.password.description": {
-      "message": "Someone who accepts an invitation can choose a password.",
+      "message": "Otherwise they must use single sign-on to accept.",
       "description": "Description of the setting.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
@@ -3758,7 +3784,7 @@
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
     "administration.access.invitations.description": {
-      "message": "People can join by accepting an invitation.",
+      "message": "People join only when invited by email or imported.",
       "description": "Description of the invitation setting.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
@@ -3767,6 +3793,33 @@
       "message": "Type",
       "description": "Role detail.",
       "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
+    "administration.access.kind.built.in": {
+      "message": "Built-in",
+      "description": "Role type: it comes with Proctor.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
+    "administration.access.kind.custom": {
+      "message": "Custom",
+      "description": "Role type: the institution made it.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
+    "administration.access.last.changed": {
+      "message": "Last changed",
+      "description": "Role detail of a custom role: when it last changed, and by whom.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
+    "administration.access.last.changed.by": {
+      "message": "{when} by {name}",
+      "description": "When and by whom a role last changed, as in \"3 Oct by Priya Raman\".",
+      "placeholders": [
+        "when",
+        "name"
+      ],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
     "administration.access.linked.only": {
@@ -3782,13 +3835,13 @@
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
     "administration.access.local.login": {
-      "message": "Passwords",
+      "message": "Proctor password",
       "description": "Setting: people may sign in with a password.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
     "administration.access.local.login.description": {
-      "message": "People with a password can sign in with it.",
+      "message": "For people without single sign-on, such as external examiners.",
       "description": "Description of the password setting.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
@@ -3858,20 +3911,6 @@
     "administration.access.people.one": {
       "message": "{count} person",
       "description": "How many people hold a role, for one.",
-      "placeholders": [
-        "count"
-      ],
-      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
-    },
-    "administration.access.permission.count": {
-      "message": "Allows",
-      "description": "Role detail: how many permissions it has.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
-    },
-    "administration.access.permission.total": {
-      "message": "{count} permissions",
-      "description": "How many permissions a role has.",
       "placeholders": [
         "count"
       ],
@@ -3948,7 +3987,7 @@
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
     "administration.access.registration": {
-      "message": "Open registration",
+      "message": "Anyone may register",
       "description": "Setting: anyone may create an account.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
@@ -4003,8 +4042,14 @@
       ],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
+    "administration.access.see.who": {
+      "message": "See who has it",
+      "description": "Opens Users narrowed to the people who hold the chosen role.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
     "administration.access.sign.in": {
-      "message": "Sign-in",
+      "message": "Signing in",
       "description": "Section with how people sign in.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
@@ -5500,9 +5545,69 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },
+    "administration.desktop.back.at": {
+      "message": "Back at",
+      "description": "When Desktop tries again after maintenance.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.back.at.description": {
+      "message": "Desktop tries again by itself then.",
+      "description": "Under Back at.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.back.at.none": {
+      "message": "No set time",
+      "description": "Back at choice: no time given.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.block.build": {
+      "message": "Block a build",
+      "description": "Opens the dialog to block one Desktop build.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.block.confirm": {
+      "message": "Block build",
+      "description": "Confirms blocking a build.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.block.description": {
+      "message": "A blocked build can’t sign in until you unblock it.",
+      "description": "Under the block dialog title.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.block.reason": {
+      "message": "Why",
+      "description": "Field: why the build is blocked.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.block.title": {
+      "message": "Block a build",
+      "description": "Title of the dialog that blocks a build.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.block.which": {
+      "message": "Build",
+      "description": "Field: which build to block.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
     "administration.desktop.blocked": {
       "message": "Blocked builds",
       "description": "Section of builds that cannot sign in.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.blocked.column": {
+      "message": "Blocked",
+      "description": "Column: when a build was blocked.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },
@@ -5512,9 +5617,52 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },
+    "administration.desktop.blocked.toast": {
+      "message": "Build blocked",
+      "description": "Toast after a build is blocked.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
     "administration.desktop.build": {
       "message": "Build",
       "description": "Column of a blocked build.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.build.for": {
+      "message": "{release} for {platform}",
+      "description": "A release on a platform, as “1.5.1 for Windows”.",
+      "placeholders": [
+        "release",
+        "platform"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.build.id": {
+      "message": "Build {id}",
+      "description": "A build identifier under its release.",
+      "placeholders": [
+        "id"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.changed.from": {
+      "message": "Changed from “{value}”.",
+      "description": "Under a changed setting: what it was.",
+      "placeholders": [
+        "value"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.copied": {
+      "message": "Build ID copied",
+      "description": "Toast after copying a build identifier.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.copy.build": {
+      "message": "Copy build ID",
+      "description": "Row menu: copies the build identifier.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },
@@ -5524,9 +5672,45 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },
+    "administration.desktop.exams.description": {
+      "message": "Maintenance stops new exams from starting on Desktop.",
+      "description": "Under Exams on Proctor Desktop.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.maintenance": {
+      "message": "Maintenance",
+      "description": "The segment that stops new exams on Desktop.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.maintenance.body": {
+      "message": "Nobody can start or join an exam on Proctor Desktop until you end it. Candidates in open sittings keep working until they submit.",
+      "description": "Body of the maintenance confirmation.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.maintenance.title": {
+      "message": "Start maintenance now?",
+      "description": "Confirmation before stopping new exams on Desktop.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
     "administration.desktop.message": {
       "message": "Message for candidates",
       "description": "Shown in Proctor Desktop during maintenance.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.message.description": {
+      "message": "Shown in Proctor Desktop instead of the sign-in button.",
+      "description": "Under Message for candidates.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.newest": {
+      "message": "Newest release",
+      "description": "The newest release this server verifies.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },
@@ -5536,9 +5720,27 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },
+    "administration.desktop.no.releases": {
+      "message": "No signed releases yet",
+      "description": "Newest release when the server verifies none.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
     "administration.desktop.none.blocked": {
       "message": "No builds are blocked.",
       "description": "Shown when no build is blocked.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.none.blocked.text": {
+      "message": "Block a build if it has a problem. It can’t sign in until you unblock it.",
+      "description": "Under No builds are blocked.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.none.blocked.title": {
+      "message": "No builds are blocked",
+      "description": "Title of the empty Blocked builds section.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },
@@ -5548,15 +5750,94 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },
+    "administration.desktop.oldest.description": {
+      "message": "Older releases are asked to update before they sign in.",
+      "description": "Under Oldest release allowed.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
     "administration.desktop.open": {
       "message": "Open",
       "description": "Exams can start on Desktop.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },
+    "administration.desktop.platform.linux": {
+      "message": "Linux",
+      "description": "Platform name.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.platform.mac": {
+      "message": "macOS",
+      "description": "Platform name.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.platform.windows": {
+      "message": "Windows",
+      "description": "Platform name.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.release.on": {
+      "message": "{release} · {date}",
+      "description": "A release and the day it came out, as “1.4.0 · 2 Oct 2026”.",
+      "placeholders": [
+        "release",
+        "date"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.released.on": {
+      "message": "Released {date}",
+      "description": "Under Newest release.",
+      "placeholders": [
+        "date"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
     "administration.desktop.releases": {
       "message": "Releases",
       "description": "Section of which releases may connect.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.start.maintenance": {
+      "message": "Start maintenance",
+      "description": "Saves the change that stops new exams on Desktop.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.unblock": {
+      "message": "Unblock build…",
+      "description": "Row menu: lets a blocked build sign in again.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.unblock.body": {
+      "message": "It can sign in again, so it only needs to meet the oldest release allowed.",
+      "description": "Body of the unblock confirmation.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.unblock.confirm": {
+      "message": "Unblock build",
+      "description": "Confirms unblocking a build.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.unblock.title": {
+      "message": "Unblock {build}?",
+      "description": "Confirmation before unblocking a build.",
+      "placeholders": [
+        "build"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.desktop.unblocked": {
+      "message": "Build unblocked",
+      "description": "Toast after a build is unblocked.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },
@@ -6362,10 +6643,24 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/imports/importsMessages.ts"
     },
+    "administration.institution.description.description": {
+      "message": "Shown on the sign-in page under the name.",
+      "description": "Under the institution’s Description.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
     "administration.institution.description.label": {
       "message": "Description",
       "description": "The institution’s description.",
       "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.institution.files": {
+      "message": "{count} files",
+      "description": "A number of files, as “20 files”.",
+      "placeholders": [
+        "count"
+      ],
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },
     "administration.institution.identity": {
@@ -6374,15 +6669,133 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },
+    "administration.institution.limits": {
+      "message": "Exam limits",
+      "description": "Section of how large any exam may be.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.institution.limits.description": {
+      "message": "The most any exam at {institution} may hold. An exam can set lower limits of its own.",
+      "description": "Under Exam limits; institution is its name.",
+      "placeholders": [
+        "institution"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.institution.limits.description.generic": {
+      "message": "The most any exam may hold. An exam can set lower limits of its own.",
+      "description": "Under Exam limits when the institution’s name is unknown.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.institution.megabytes": {
+      "message": "{count} MB",
+      "description": "A size in megabytes, as “25 MB”.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
     "administration.institution.name": {
       "message": "Name",
       "description": "The institution’s name.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },
+    "administration.institution.name.description": {
+      "message": "Used in sign-in pages, email and exports.",
+      "description": "Under the institution’s Name.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.institution.resource.bytes": {
+      "message": "Largest file for candidates",
+      "description": "Largest file an exam may give candidates.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.institution.resource.bytes.description": {
+      "message": "Each file an exam gives candidates.",
+      "description": "Under Largest file for candidates.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.institution.resource.count": {
+      "message": "Files for candidates",
+      "description": "Most read-only files one exam may give candidates.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.institution.resource.count.description": {
+      "message": "How many read-only files one exam may give candidates.",
+      "description": "Under Files for candidates.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.institution.saved": {
+      "message": "Institution saved",
+      "description": "Toast after the institution’s changes are saved.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
     "administration.institution.server": {
       "message": "Server",
       "description": "Where Proctor Desktop connects for this institution.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.institution.server.description": {
+      "message": "Where Proctor Desktop connects for this institution.",
+      "description": "Under the institution’s Server.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.institution.short.name": {
+      "message": "Short name",
+      "description": "The institution’s short name.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.institution.short.name.description": {
+      "message": "Shown where space is tight, such as the exam window.",
+      "description": "Under the institution’s Short name.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.institution.workspace.entries": {
+      "message": "Files in a workspace",
+      "description": "Most files and folders in one candidate’s workspace.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.institution.workspace.entries.description": {
+      "message": "Files and folders in one candidate’s workspace.",
+      "description": "Under Files in a workspace.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.institution.workspace.file.bytes": {
+      "message": "Largest file in a workspace",
+      "description": "Largest file a candidate writes.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.institution.workspace.file.bytes.description": {
+      "message": "Each file a candidate writes.",
+      "description": "Under Largest file in a workspace.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.institution.workspace.total.bytes": {
+      "message": "Workspace size",
+      "description": "Largest total size of one candidate’s workspace.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.institution.workspace.total.bytes.description": {
+      "message": "Everything in one candidate’s workspace together.",
+      "description": "Under Workspace size.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },
@@ -7816,8 +8229,14 @@
       "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
     },
     "administration.overview.all.clear": {
-      "message": "Nothing needs your attention right now.",
-      "description": "Shown when nothing needs attention.",
+      "message": "Imports, failed jobs, bounced mail and paused cleanup show here when they need a decision.",
+      "description": "Under “Nothing needs you right now”: what this section lists when it has something.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/overview/overviewMessages.ts"
+    },
+    "administration.overview.all.clear.title": {
+      "message": "Nothing needs you right now",
+      "description": "Title of the Needs attention section when nothing needs a decision.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/overview/overviewMessages.ts"
     },
@@ -7848,6 +8267,18 @@
     "administration.overview.cleanup.paused": {
       "message": "Record cleanup is paused",
       "description": "Attention item: automatic deletion is paused.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/overview/overviewMessages.ts"
+    },
+    "administration.overview.column.change": {
+      "message": "Change",
+      "description": "Heading over the recent changes.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/overview/overviewMessages.ts"
+    },
+    "administration.overview.column.when": {
+      "message": "When",
+      "description": "Heading over the times of the recent changes.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/overview/overviewMessages.ts"
     },
@@ -7956,6 +8387,12 @@
     "administration.overview.last.day": {
       "message": "Last 24 hours",
       "description": "Note under Mail bounced: the period counted.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/overview/overviewMessages.ts"
+    },
+    "administration.overview.last.week": {
+      "message": "Last 7 days",
+      "description": "Note under Failed jobs when none failed: the period counted.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/overview/overviewMessages.ts"
     },
@@ -8138,7 +8575,7 @@
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },
     "administration.page.institution.description": {
-      "message": "How {institution} appears in Proctor.",
+      "message": "How {institution} appears in Proctor, and how large an exam may be.",
       "description": "One-line description under the Institution heading.",
       "placeholders": [
         "institution"
@@ -8146,7 +8583,7 @@
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },
     "administration.page.institution.description.generic": {
-      "message": "How your institution appears in Proctor.",
+      "message": "How your institution appears in Proctor, and how large an exam may be.",
       "description": "Institution description when the name is unknown.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
@@ -8295,6 +8732,14 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },
+    "administration.page.structure.description.named": {
+      "message": "Faculties, departments, programmes and classes, as {institution} is organised.",
+      "description": "One-line description under the Structure heading; institution is its name.",
+      "placeholders": [
+        "institution"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
     "administration.page.structure.title": {
       "message": "Structure",
       "description": "Heading of the Administration Structure page.",
@@ -8330,6 +8775,30 @@
     "administration.page.users.title": {
       "message": "Users",
       "description": "Heading of the Administration Users page.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.periods.classes": {
+      "message": "Classes",
+      "description": "Column: how many classes run in the period.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.periods.owner": {
+      "message": "Owner",
+      "description": "Filter: who owns the period.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.periods.owner.any": {
+      "message": "Any",
+      "description": "Owner filter: any owner.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.periods.owner.units": {
+      "message": "A unit",
+      "description": "Owner filter: periods a unit owns.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },
@@ -8465,12 +8934,42 @@
       ],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
+    "administration.policy.joining": {
+      "message": "Joining",
+      "description": "Section of how people join: invitations and registration.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
     "administration.policy.minutes": {
       "message": "{count} minutes",
       "description": "A session length in minutes.",
       "placeholders": [
         "count"
       ],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
+    "administration.policy.no.providers": {
+      "message": "Single sign-on",
+      "description": "Row shown when no single sign-on provider is set up.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
+    "administration.policy.no.providers.description": {
+      "message": "Providers are set up on the server. Until then, people sign in with a Proctor password.",
+      "description": "Under Single sign-on when none is set up.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
+    "administration.policy.not.set.up": {
+      "message": "Not set up",
+      "description": "Value of Single sign-on when none is set up.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
+    "administration.policy.protection": {
+      "message": "Extra protection",
+      "description": "Section of two-step verification and session lengths.",
+      "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
     "administration.policy.session.absolute": {
@@ -8480,7 +8979,7 @@
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
     "administration.policy.session.absolute.description": {
-      "message": "After this, everyone signs in again, however active they are.",
+      "message": "Every sign-in ends after this, active or not.",
       "description": "Explains the overall session length.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
@@ -8500,19 +8999,19 @@
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
     "administration.policy.session.idle.description": {
-      "message": "How long someone can be away before signing in again.",
+      "message": "A sign-in with no activity for this long ends.",
       "description": "Explains the idle session length.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
     "administration.policy.staff.mfa": {
-      "message": "Two-step required for staff",
+      "message": "Two-step verification",
       "description": "Access policy switch: everyone who holds a role must use two-step verification.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
     "administration.policy.staff.mfa.description": {
-      "message": "Anyone who holds a role, anywhere, signs in with a second step.",
+      "message": "Ask for a second step at sign-in.",
       "description": "Explains the staff two-step switch.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
@@ -8520,6 +9019,18 @@
     "administration.policy.staff.mfa.waiting": {
       "message": "Two-step verification is off on this server, so this waits until it’s turned on.",
       "description": "Shown when the rule is on but the server can’t enforce it yet.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
+    "administration.policy.two.step.optional": {
+      "message": "Optional",
+      "description": "Two-step verification is up to each person.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
+    "administration.policy.two.step.roles": {
+      "message": "Required for roles",
+      "description": "Anyone who holds a role must use two-step verification.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
@@ -8877,7 +9388,7 @@
       "source": "src/prctr/workbench/contrib/administration/progression/progressionMessages.ts"
     },
     "administration.records.audits.changes": {
-      "message": "Changes only",
+      "message": "Changes",
       "description": "Filter choice: only events that changed something.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
@@ -8961,7 +9472,7 @@
       "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
     },
     "administration.records.audits.filter.event.any": {
-      "message": "Any event",
+      "message": "Any",
       "description": "Audits filter choice: every kind of change.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
@@ -9436,6 +9947,86 @@
       ],
       "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
     },
+    "administration.retention.audit.description": {
+      "message": "What happened, and who did it.",
+      "description": "Under Audits.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.retention.automatic": {
+      "message": "Delete automatically",
+      "description": "Whether cleanup deletes due records by itself.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.retention.automatic.off": {
+      "message": "Off: cleanup waits until an administrator approves what it would delete.",
+      "description": "Under Delete automatically, while it is off.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.retention.automatic.on": {
+      "message": "On: due records are deleted after the grace period.",
+      "description": "Under Delete automatically, while it is on.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.retention.before": {
+      "message": "Before anything is deleted",
+      "description": "Section of what happens before records are deleted.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.retention.browser.description": {
+      "message": "Counted from when the sitting closes.",
+      "description": "Under Browser activity.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.retention.changed.from.short": {
+      "message": "Changed from “{value}”.",
+      "description": "Under a changed period: what it was.",
+      "placeholders": [
+        "value"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.retention.exports.description": {
+      "message": "Files people downloaded from Proctor.",
+      "description": "Under Exports.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.retention.grace.description": {
+      "message": "Records stay this long after they become due.",
+      "description": "Under Grace period.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.retention.integrity.description": {
+      "message": "Counted from when its review is final.",
+      "description": "Under Integrity evidence.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.retention.notices.description": {
+      "message": "Candidates hear before their work is deleted.",
+      "description": "Under Tell candidates first.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.retention.security.description": {
+      "message": "What the computer checks recorded during each sitting.",
+      "description": "Under Security records.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.retention.submissions.description": {
+      "message": "Counted from when the sitting closes.",
+      "description": "Under Submissions and results.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
     "administration.roles.grid.browser": {
       "message": "Browser activity",
       "description": "A row of the permission grid.",
@@ -9507,6 +10098,24 @@
       "description": "A column of the permission grid.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
+    "administration.settings.changed": {
+      "message": "Changed",
+      "description": "Beside a setting the person changed and hasn’t saved yet.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.settings.discard": {
+      "message": "Discard",
+      "description": "Throws away unsaved changes on the page.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.settings.save": {
+      "message": "Save changes",
+      "description": "Saves the page’s changes.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },
     "administration.sidebar.count.imports.many": {
       "message": "{count} open imports",
@@ -10151,6 +10760,27 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
+    "administration.structure.unit.administrators": {
+      "message": "Administrators",
+      "description": "Unit detail: who administers it.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.unit.administrators.more": {
+      "message": "{names} and {count} more",
+      "description": "The first administrators of a unit and how many more.",
+      "placeholders": [
+        "names",
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.unit.administrators.none": {
+      "message": "None yet",
+      "description": "A unit nobody administers on its own; the institution’s administrators still can.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
     "administration.structure.unit.archive": {
       "message": "Archive unit",
       "description": "Archives the chosen unit after confirming.",
@@ -10161,6 +10791,22 @@
       "message": "Choose a unit to see its programmes and classes.",
       "description": "Shown before a unit is chosen.",
       "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.unit.classes": {
+      "message": "{count} classes",
+      "description": "Classes in a unit.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.unit.classes.one": {
+      "message": "{count} class",
+      "description": "Classes in a unit, for one.",
+      "placeholders": [
+        "count"
+      ],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
     "administration.structure.unit.description": {
@@ -10183,6 +10829,42 @@
       ],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
+    "administration.structure.unit.kind": {
+      "message": "Type",
+      "description": "Unit detail: what kind of unit it is.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.unit.kind.department": {
+      "message": "Department",
+      "description": "A kind of unit.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.unit.kind.faculty": {
+      "message": "Faculty",
+      "description": "A kind of unit.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.unit.kind.office": {
+      "message": "Office",
+      "description": "A kind of unit.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.unit.kind.other": {
+      "message": "Other",
+      "description": "A unit of no listed kind.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.unit.kind.school": {
+      "message": "School",
+      "description": "A kind of unit.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
     "administration.structure.unit.new": {
       "message": "New unit",
       "description": "Creates a top-level academic unit.",
@@ -10195,10 +10877,80 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
+    "administration.structure.unit.owns": {
+      "message": "Owns",
+      "description": "Unit detail: the programmes and classes it holds.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.unit.owns.value": {
+      "message": "{programmes} · {classes}",
+      "description": "What a unit holds, as in \"2 programmes · 14 classes\".",
+      "placeholders": [
+        "programmes",
+        "classes"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
     "administration.structure.unit.part.of": {
       "message": "Part of",
       "description": "Unit detail: its parent unit.",
       "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.unit.people": {
+      "message": "People",
+      "description": "Unit detail: who belongs to it now.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.unit.people.value": {
+      "message": "{count} · {groups}",
+      "description": "How many people belong to a unit and in which groups, as in \"412 · 376 students, 36 staff\". Some people are in more than one group.",
+      "placeholders": [
+        "count",
+        "groups"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.unit.programmes": {
+      "message": "{count} programmes",
+      "description": "Programmes in a unit.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.unit.programmes.one": {
+      "message": "{count} programme",
+      "description": "Programmes in a unit, for one.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.unit.staff": {
+      "message": "{count} staff",
+      "description": "Staff in a unit.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.unit.students": {
+      "message": "{count} students",
+      "description": "Students in a unit.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.unit.students.one": {
+      "message": "{count} student",
+      "description": "Students in a unit, for one.",
+      "placeholders": [
+        "count"
+      ],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
     "administration.structure.unit.sub.title": {
@@ -10206,6 +10958,22 @@
       "description": "Title of the dialog that creates a sub-unit.",
       "placeholders": [
         "name"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.unit.teachers": {
+      "message": "{count} teachers",
+      "description": "Teachers in a unit.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.unit.teachers.one": {
+      "message": "{count} teacher",
+      "description": "Teachers in a unit, for one.",
+      "placeholders": [
+        "count"
       ],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },

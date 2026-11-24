@@ -60,6 +60,17 @@ const STATE: Readonly<
 };
 const ANY = 'any';
 
+const DAY = 24 * 60 * 60 * 1000;
+
+/** The deliveries since a day, a week or a month ago; any period reads them all. */
+function mailSince(
+	period: 'day' | 'week' | 'month' | 'any',
+	now: number
+): AdminListQuery<'mailDeliveries'> {
+	if (period === 'any') return {};
+	return { createdAfter: now - (period === 'day' ? 1 : period === 'week' ? 7 : 30) * DAY };
+}
+
 /**
  * Whether the institution's mail is delivered: its health, the deliveries with retry and
  * cancel, a test message to oneself, and the keys protecting stored mail and two-step secrets.
@@ -73,7 +84,7 @@ export class MailPage extends Disposable implements PageView {
 	private readonly tabs: PageTabs<'deliveries' | 'keys'>;
 	private readonly filters: PageFilters;
 	private readonly list: AdminList<'mailDeliveries'>;
-	private query: AdminListQuery<'mailDeliveries'> = {};
+	private query: AdminListQuery<'mailDeliveries'>;
 	private readonly keys: PageSection;
 	private readonly changes: AdminChanges;
 	private readonly dialog = this._register(new MutableDisposable<IDisposable>());
@@ -110,17 +121,23 @@ export class MailPage extends Disposable implements PageView {
 			)
 		);
 		this._register(this.tabs.onDidChange(() => this.showTab()));
-		this.banner = this._register(new BannerControl(body));
-		this.health = this._register(
-			instantiationService.createInstance(PageSection, body, {
-				title: format.text('mailHealth'),
-				plain: true
-			})
-		);
-		this.health.setState({ kind: 'ready' }, false);
-		this.stats = this._register(new PageStats(this.health.content));
+		this.query = mailSince('week', format.now());
 		const filters = this._register(new PageFilters(body));
 		this.filters = filters;
+		// Recipient is a person, never a typed address.
+		this._register(
+			instantiationService.createInstance(AdminPersonFilter, filters.addSlot(), {
+				label: format.text('mailRecipientFilter'),
+				anyone: format.text('mailAnyone'),
+				icon: 'admin.users',
+				onChange: (person) => {
+					const { recipientUserId: _recipient, ...rest } = this.query;
+					this.query =
+						person === undefined ? rest : { ...rest, recipientUserId: person.id };
+					this.list.setQuery(this.query);
+				}
+			})
+		);
 		filters.addSelect<State | typeof ANY>(
 			format.text('mailState'),
 			'status.success',
@@ -138,27 +155,39 @@ export class MailPage extends Disposable implements PageView {
 				this.list.setQuery(this.query);
 			}
 		);
-		// Recipient is a person, never a typed address.
-		this._register(
-			instantiationService.createInstance(AdminPersonFilter, filters.addSlot(), {
-				label: format.text('mailRecipientFilter'),
-				anyone: format.text('mailAnyone'),
-				icon: 'admin.users',
-				onChange: (person) => {
-					const { recipientUserId: _recipient, ...rest } = this.query;
-					this.query =
-						person === undefined ? rest : { ...rest, recipientUserId: person.id };
-					this.list.setQuery(this.query);
-				}
+		filters.addSelect<'day' | 'week' | 'month' | 'any'>(
+			format.text('auditsPeriod'),
+			'object.calendar',
+			[
+				{ value: 'week', label: format.text('auditsPeriodWeek') },
+				{ value: 'day', label: format.text('auditsPeriodDay') },
+				{ value: 'month', label: format.text('auditsPeriodMonth') },
+				{ value: 'any', label: format.text('auditsPeriodAny') }
+			],
+			'week',
+			(period) => {
+				const { createdAfter: _after, ...rest } = this.query;
+				this.query = { ...rest, ...mailSince(period, format.now()) };
+				this.list.setQuery(this.query);
+			}
+		);
+		this.banner = this._register(new BannerControl(body));
+		this.health = this._register(
+			instantiationService.createInstance(PageSection, body, {
+				title: format.text('mailHealth'),
+				plain: true
 			})
 		);
+		this.health.setState({ kind: 'ready' }, false);
+		this.stats = this._register(new PageStats(this.health.content));
 		this.list = this._register(
 			instantiationService.createInstance(
 				AdminList<'mailDeliveries'>,
 				body,
 				'mailDeliveries',
-				{},
+				this.query,
 				{
+					title: format.text('mailTabDeliveries'),
 					label: format.text('mailDeliveries'),
 					filters,
 					columns: [

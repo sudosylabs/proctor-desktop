@@ -27,7 +27,7 @@ import {
 } from '../../../browser/authenticated/pages/pageSection.js';
 import { IAdministrationService } from '../../../services/administration/common/administration.js';
 import { IAuthenticatedNavigationService } from '../../../services/authenticatedNavigation/common/authenticatedNavigation.js';
-import { IAdministrationFormatService } from '../administrationFormat.js';
+import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
 import { renderDetails } from '../../../browser/authenticated/pages/pageDetails.js';
 import {
@@ -41,6 +41,15 @@ import { PageMenuButton } from '../../../browser/authenticated/pages/rowMenuButt
 import { readOnce, readPages } from '../widgets/adminReads.js';
 import { UnitTree, type AdminUnit } from './unitTree.js';
 import './media/structurePage.css';
+
+/** How each kind of unit is named. */
+const KIND_TEXT: Readonly<Record<AdminUnit['kind'], AdministrationText>> = {
+	faculty: 'structureKindFaculty',
+	school: 'structureKindSchool',
+	department: 'structureKindDepartment',
+	office: 'structureKindOffice',
+	other: 'structureKindOther'
+};
 
 type Programme = AdministrationValue<'unitProgrammes'>['items'][number];
 type Level = AdministrationValue<'programmeLevels'>['items'][number];
@@ -153,16 +162,10 @@ export class StructurePage extends Disposable implements PageView {
 
 		this.details = this._register(
 			instantiationService.createInstance(PageSection, main, {
-				title: format.text('structureChooseUnit'),
-				action: { label: format.text('structureAddSubUnit'), icon: 'action.add' }
+				title: format.text('structureChooseUnit')
 			})
 		);
 		this.details.setState({ kind: 'ready' }, false);
-		this._register(
-			this.details.onDidRequestAction(
-				() => this.unit !== undefined && this.createUnit(this.unit)
-			)
-		);
 		this.programmes = this._register(
 			instantiationService.createInstance(PageSection, main, {
 				title: format.text('structureProgrammes'),
@@ -316,6 +319,8 @@ export class StructurePage extends Disposable implements PageView {
 				? undefined
 				: this.format.count(count.count) + (count.atLeast ? '+' : '');
 		this.views.setCount('members', text(members));
+		if (classes !== undefined && programmes !== undefined)
+			this.renderUnitDetails(unit, { classes, programmes });
 		this.views.setCount(
 			'contents',
 			classes === undefined || programmes === undefined
@@ -334,9 +339,9 @@ export class StructurePage extends Disposable implements PageView {
 		const chosen = unit !== undefined;
 		this.views.element.hidden = !chosen;
 		this.levels.hidden = true;
-		this.details.setAction(chosen);
 		this.menu.element.hidden = !chosen;
 		if (unit === undefined) {
+			this.details.setActions([]);
 			this.details.setHeading(this.format.text('structureChooseUnit'));
 			this.details.content.replaceChildren();
 			this.classes.clear();
@@ -349,17 +354,19 @@ export class StructurePage extends Disposable implements PageView {
 		this.showMembers(unit);
 		void this.loadCounts(unit, serial);
 		this.details.setHeading(unit.displayName, unit.description || undefined);
-		renderDetails(this.details.content, [
+		this.details.setActions([
 			{
-				label: this.format.text('structurePartOf'),
-				value:
-					unit.parentId === undefined
-						? this.format.text('structureTopLevel')
-						: (this.tree.element.querySelector<HTMLElement>(
-								`[data-unit-id="${CSS.escape(unit.parentId)}"]`
-							)?.textContent ?? this.format.text('userScopeUnit'))
+				label: this.format.text('structureEdit'),
+				icon: 'action.edit',
+				run: () => this.editUnit(unit)
+			},
+			{
+				label: this.format.text('structureAddSubUnit'),
+				icon: 'action.add',
+				run: () => this.createUnit(unit)
 			}
 		]);
+		this.renderUnitDetails(unit, undefined);
 		this.classes.value = this.instantiationService.createInstance(
 			AdminList<'unitClasses'>,
 			this.classesHost,
@@ -624,16 +631,118 @@ export class StructurePage extends Disposable implements PageView {
 		);
 	}
 
+	/**
+	 * The unit's facts as the board lists them: its type, where it sits, who belongs, what it
+	 * holds once counted, and who administers it. A fact the viewer may not see is left out.
+	 */
+	private renderUnitDetails(
+		unit: AdminUnit,
+		owns:
+			| {
+					readonly classes: { readonly count: number; readonly atLeast: boolean };
+					readonly programmes: { readonly count: number; readonly atLeast: boolean };
+			  }
+			| undefined
+	): void {
+		const counted = (
+			key: AdministrationText,
+			value: { readonly count: number; readonly atLeast: boolean }
+		) =>
+			value.atLeast
+				? this.format.text(key, { count: `${this.format.count(value.count)}+` })
+				: this.format.counted(key, value.count);
+		const people = unit.people;
+		const administrators = unit.administrators;
+		const names = administrators?.first.map(
+			(person) => person.displayName ?? this.format.text('unitMemberFormer')
+		);
+		renderDetails(this.details.content, [
+			{
+				label: this.format.text('structureKind'),
+				value: this.format.text(KIND_TEXT[unit.kind])
+			},
+			{
+				label: this.format.text('structurePartOf'),
+				value:
+					unit.parentId === undefined
+						? this.format.text('structureTopLevel')
+						: (this.tree.element.querySelector<HTMLElement>(
+								`[data-unit-id="${CSS.escape(unit.parentId)}"]`
+							)?.textContent ?? this.format.text('userScopeUnit'))
+			},
+			...(people === undefined
+				? []
+				: [
+						{
+							label: this.format.text('structurePeople'),
+							value: this.format.text('structurePeopleValue', {
+								count:
+									this.format.count(people.members) +
+									(people.membersAtLeast ? '+' : ''),
+								// Each group that has anyone, as people say it; some are in several.
+								groups: this.format.list(
+									(
+										[
+											[
+												'structureStudents',
+												people.students,
+												people.studentsAtLeast
+											],
+											[
+												'structureTeachers',
+												people.teachers,
+												people.teachersAtLeast
+											],
+											[
+												'structureStaffCount',
+												people.staff,
+												people.staffAtLeast
+											]
+										] as const
+									)
+										.filter(([, count]) => count > 0)
+										.map(([key, count, atLeast]) =>
+											counted(key, { count, atLeast })
+										)
+								)
+							})
+						}
+					]),
+			...(owns === undefined
+				? []
+				: [
+						{
+							label: this.format.text('structureOwns'),
+							value: this.format.text('structureOwnsValue', {
+								programmes: counted('structureProgrammeCount', owns.programmes),
+								classes: counted('structureClassCount', owns.classes)
+							})
+						}
+					]),
+			...(administrators === undefined || names === undefined
+				? []
+				: [
+						{
+							label: this.format.text('structureAdministrators'),
+							value:
+								names.length === 0
+									? this.format.text('structureAdministratorsNone')
+									: administrators.more > 0
+										? this.format.text('structureAdministratorsMore', {
+												names: this.format.list(names),
+												count: this.format.count(administrators.more)
+											})
+										: this.format.list(names)
+						}
+					])
+		]);
+	}
+
 	/** The chosen unit's less common actions, in the page header's menu. */
 	private unitActions(): readonly PageRowAction[] {
 		const unit = this.unit;
 		if (unit === undefined) return [];
 		return [
-			{
-				label: this.format.text('structureEdit'),
-				icon: 'action.edit',
-				run: () => this.editUnit(unit)
-			},
 			{
 				label: this.format.text('structureArchiveUnit'),
 				icon: 'action.delete',

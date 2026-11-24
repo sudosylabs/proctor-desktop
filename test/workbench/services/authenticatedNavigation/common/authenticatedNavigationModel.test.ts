@@ -115,10 +115,13 @@ void test('a record page without its record opens the list it belongs to', () =>
 		[navigation.location.administrationPage, navigation.location.administrationSubject],
 		['structure', undefined]
 	);
-	navigation.navigate({ administrationPage: 'users', administrationSubject: 'x'.repeat(26) });
+	navigation.navigate({ administrationPage: 'roles', administrationSubject: 'x'.repeat(26) });
 	assert.strictEqual(
 		navigation.location.administrationSubject,
 		undefined,
 		'a list page carries no record'
 	);
+	// Users alone keeps one, the role "See who has it" opens it narrowed to.
+	navigation.navigate({ administrationPage: 'users', administrationSubject: 'role:abc' });
+	assert.strictEqual(navigation.location.administrationSubject, 'role:abc');
 });

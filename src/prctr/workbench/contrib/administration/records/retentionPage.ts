@@ -28,10 +28,14 @@ import { IAdministrationFormatService, type AdministrationText } from '../admini
 import { readableCode } from '../common/administrationPresentation.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
 import { renderDetails } from '../../../browser/authenticated/pages/pageDetails.js';
-import { AdminFormDialog, type AdminFormValues } from '../widgets/adminFormDialog.js';
 import { AdminList } from '../widgets/adminList.js';
 import { adminRead, readOnce } from '../widgets/adminReads.js';
-import { BannerControl } from '../../../../base/browser/ui/banner/bannerControl.js';
+import { SelectControl } from '../../../../base/browser/ui/select/selectControl.js';
+import { SwitchControl } from '../../../../base/browser/ui/switch/switchControl.js';
+import {
+	PageSettings,
+	type PageSettingRow
+} from '../../../browser/authenticated/pages/pageSettings.js';
 import type { AdministrationIntentOf } from '../../../../platform/administration/common/administrationProtocol.js';
 import './media/retentionPage.css';
 
@@ -49,15 +53,43 @@ type DaysField =
 	| 'exportDays'
 	| 'deletionGraceDays';
 
-const PERIODS: readonly { readonly field: DaysField; readonly label: AdministrationText }[] = [
-	{ field: 'submissionDays', label: 'retentionSubmissions' },
-	{ field: 'integrityDays', label: 'retentionIntegrity' },
-	{ field: 'browserActivityDays', label: 'retentionBrowser' },
-	{ field: 'securityOperationalDays', label: 'retentionSecurity' },
-	{ field: 'auditDays', label: 'retentionAudit' },
-	{ field: 'exportDays', label: 'retentionExports' },
-	{ field: 'deletionGraceDays', label: 'retentionGrace' }
+const PERIODS: readonly {
+	readonly field: DaysField;
+	readonly label: AdministrationText;
+	readonly description: AdministrationText;
+}[] = [
+	{
+		field: 'submissionDays',
+		label: 'retentionSubmissions',
+		description: 'retentionSubmissionsDescription'
+	},
+	{
+		field: 'integrityDays',
+		label: 'retentionIntegrity',
+		description: 'retentionIntegrityDescription'
+	},
+	{
+		field: 'browserActivityDays',
+		label: 'retentionBrowser',
+		description: 'retentionBrowserDescription'
+	},
+	{
+		field: 'securityOperationalDays',
+		label: 'retentionSecurity',
+		description: 'retentionSecurityDescription'
+	},
+	{ field: 'exportDays', label: 'retentionExports', description: 'retentionExportsDescription' },
+	{ field: 'auditDays', label: 'retentionAudit', description: 'retentionAuditDescription' },
+	{
+		field: 'deletionGraceDays',
+		label: 'retentionGrace',
+		description: 'retentionGraceDescription'
+	}
 ];
+
+/** The periods offered, in days; 0 keeps records until someone deletes them. */
+const PERIOD_CHOICES = [30, 90, 180, 365, 730, 1095, 1826, 2191, 2557, 0] as const;
+const GRACE_CHOICES = [0, 7, 14, 30, 60, 90] as const;
 
 const PREVIEW_CATEGORIES: readonly {
 	readonly key:
@@ -95,17 +127,19 @@ export class RetentionPage extends Disposable implements PageView {
 	private readonly changes: AdminChanges;
 	private readonly dialog = this._register(new MutableDisposable<IDisposable>());
 	private preview: Preview | undefined;
-	private readonly banner: BannerControl;
 	private readonly discard: ButtonControl;
 	private readonly apply: ButtonControl;
 	private readonly effectSection: PageSection;
+	private readonly beforeSection: PageSection;
+	private readonly periodRows: PageSettings;
+	private readonly beforeRows: PageSettings;
 	/** A policy change being previewed, not saved yet. */
 	private draft: Replace | undefined;
 	private applying = false;
 
 	constructor(
 		body: HTMLElement,
-		_headerActions: HTMLElement,
+		headerActions: HTMLElement,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IAdministrationService private readonly administration: IAdministrationService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
@@ -114,32 +148,43 @@ export class RetentionPage extends Disposable implements PageView {
 		super();
 		this.changes = this._register(instantiationService.createInstance(AdminChanges));
 		// A changed policy is previewed first: nothing is saved until Apply.
-		this.banner = this._register(new BannerControl(body));
+		// A changed period is edited in place and saved from the header, as other settings are.
 		this.discard = this._register(
-			new ButtonControl(this.banner.actions, {
+			new ButtonControl(headerActions, {
 				variant: 'secondary',
-				size: 'small',
-				label: format.text('retentionDiscard'),
-				icon: proctorIconFactory('action.reset', 14)
+				label: format.text('settingsDiscard')
 			})
 		);
 		this.apply = this._register(
-			new ButtonControl(this.banner.actions, {
+			new ButtonControl(headerActions, {
 				variant: 'brand',
-				size: 'small',
-				label: format.text('retentionApply'),
-				icon: proctorIconFactory('action.confirm', 14)
+				label: format.text('settingsSave'),
+				icon: proctorIconFactory('action.confirm')
 			})
 		);
+		this.discard.element.hidden = true;
+		this.apply.element.hidden = true;
 		this._register(this.discard.onDidRequest(() => this.setDraft(undefined)));
 		this._register(this.apply.onDidRequest(() => void this.applyDraft()));
 		this.policySection = this._register(
 			instantiationService.createInstance(PageSection, body, {
 				title: format.text('retentionPolicy'),
-				action: { label: format.text('retentionEdit'), icon: 'action.edit' }
+				plain: true
 			})
 		);
-		this._register(this.policySection.onDidRequestAction(() => this.edit()));
+		this.beforeSection = this._register(
+			instantiationService.createInstance(PageSection, body, {
+				title: format.text('retentionBefore'),
+				plain: true
+			})
+		);
+		const changedLabel = format.text('settingsChanged');
+		this.periodRows = this._register(
+			new PageSettings(this.policySection.content, changedLabel)
+		);
+		this.beforeRows = this._register(
+			new PageSettings(this.beforeSection.content, changedLabel)
+		);
 		this.effectSection = this._register(
 			instantiationService.createInstance(PageSection, body, {
 				title: format.text('retentionEffect')
@@ -290,38 +335,128 @@ export class RetentionPage extends Disposable implements PageView {
 
 	private renderPolicy(): void {
 		const policy = this.policy.data;
-		this.policySection.setState(this.policy.state, false, () => void this.policy.refresh());
-		this.policySection.setAction(policy !== undefined);
+		const retry = () => void this.policy.refresh();
+		this.policySection.setState(this.policy.state, false, retry);
+		this.beforeSection.setState(this.policy.state, false, retry);
+		this.discard.element.hidden = this.draft === undefined;
+		this.apply.element.hidden = this.draft === undefined;
 		if (policy === undefined) return;
-		const draft = this.draft;
-		const changedFrom = (text: string) => ({
-			note: {
-				text: this.format.text('retentionChangedFrom', { value: text }),
-				tone: 'attention' as const
-			}
-		});
-		renderDetails(this.policySection.content, [
-			...PERIODS.map(({ field, label }) => {
-				const value = draft?.[field] ?? policy[field];
-				return {
-					label: this.format.text(label),
-					value: this.days(value),
-					...(value === policy[field] ? {} : changedFrom(this.days(policy[field])))
-				};
-			}),
+		const value = (field: DaysField): number => this.draft?.[field] ?? policy[field];
+		const periodRow = (
+			{ field, label, description }: (typeof PERIODS)[number],
+			choices: readonly number[]
+		): PageSettingRow => {
+			const changed = value(field) !== policy[field];
+			return {
+				id: field,
+				title: this.format.text(label),
+				description: changed
+					? this.format.text('retentionChangedFromShort', {
+							value: this.days(policy[field])
+						})
+					: this.format.text(description),
+				changed,
+				control: (host, store) => {
+					const options = [...choices];
+					if (!options.includes(value(field))) options.push(value(field));
+					const select = store.add(
+						new SelectControl<string>(host, {
+							label: this.format.text(label),
+							value: String(value(field)),
+							caret: proctorIconFactory('action.expand', 14),
+							disabled: this.applying,
+							choices: options.map((days) => ({
+								value: String(days),
+								label: this.days(days)
+							}))
+						})
+					);
+					store.add(
+						select.onDidChange((next) => this.change(policy, { [field]: Number(next) }))
+					);
+				}
+			};
+		};
+		this.periodRows.render(
+			PERIODS.filter(({ field }) => field !== 'deletionGraceDays').map((period) =>
+				periodRow(period, PERIOD_CHOICES)
+			)
+		);
+		const control = this.control.data;
+		const automatic = control?.state === 'enabled';
+		const notices = this.draft?.candidateNotices ?? policy.candidateNotices;
+		this.beforeRows.render([
 			{
-				label: this.format.text('retentionNotices'),
-				value: this.notices(draft?.candidateNotices ?? policy.candidateNotices),
-				...((draft?.candidateNotices ?? policy.candidateNotices) === policy.candidateNotices
-					? {}
-					: changedFrom(this.notices(policy.candidateNotices)))
+				id: 'automatic',
+				title: this.format.text('retentionAutomatic'),
+				description: this.format.text(
+					automatic ? 'retentionAutomaticOn' : 'retentionAutomaticOff'
+				),
+				control: (host, store) => {
+					const toggle = store.add(
+						new SwitchControl(host, {
+							label: this.format.text('retentionAutomatic'),
+							on: automatic,
+							disabled: control === undefined || this.applying
+						})
+					);
+					// Turning it on always goes through a fresh preview, which the server requires.
+					store.add(
+						toggle.onDidChange((on) => {
+							// It moves only once the server confirms the change.
+							toggle.setOn(automatic);
+							if (on) void this.createPreview();
+							else void this.setCleanup('paused');
+						})
+					);
+				}
+			},
+			periodRow(
+				PERIODS.find(({ field }) => field === 'deletionGraceDays')!,
+				GRACE_CHOICES
+			),
+			{
+				id: 'notices',
+				title: this.format.text('retentionNotices'),
+				description: this.format.text('retentionNoticesDescription'),
+				changed: notices !== policy.candidateNotices,
+				control: (host, store) => {
+					const toggle = store.add(
+						new SwitchControl(host, {
+							label: this.format.text('retentionNotices'),
+							on: notices,
+							disabled: this.applying
+						})
+					);
+					store.add(
+						toggle.onDidChange((on) => this.change(policy, { candidateNotices: on }))
+					);
+				}
 			}
 		]);
 		this.renderEffect(policy);
 	}
 
-	private notices(on: boolean): string {
-		return this.format.text(on ? 'retentionOn' : 'retentionOff');
+	/** Applies one edit to the draft; a draft back to the server's values is dropped. */
+	private change(policy: Policy, edit: Partial<Replace>): void {
+		const next: Replace = {
+			kind: 'replaceRetentionPolicy',
+			expectedRevision: policy.revision,
+			submissionDays: policy.submissionDays,
+			integrityDays: policy.integrityDays,
+			browserActivityDays: policy.browserActivityDays,
+			securityOperationalDays: policy.securityOperationalDays,
+			auditDays: policy.auditDays,
+			exportDays: policy.exportDays,
+			deletionGraceDays: policy.deletionGraceDays,
+			candidateNotices: policy.candidateNotices,
+			...this.draft,
+			...edit
+		};
+		const same =
+			PERIODS.every(({ field }) => next[field] === policy[field]) &&
+			next.candidateNotices === policy.candidateNotices;
+		this.setDraft(same ? undefined : next);
 	}
 
 	/** What the previewed change would do, one line for each setting it changes. */
@@ -373,16 +508,10 @@ export class RetentionPage extends Disposable implements PageView {
 	}
 
 	private setDraft(draft: Replace | undefined): void {
+		const hadDraft = this.draft !== undefined;
 		this.draft = draft;
-		if (draft === undefined) this.banner.hide();
-		else
-			this.banner.show({
-				tone: 'info',
-				icon: proctorIconFactory('status.info', 18),
-				text: this.format.text('retentionPreviewing')
-			});
 		this.renderPolicy();
-		if (draft === undefined) this.policySection.focusHeading();
+		if (draft === undefined && hadDraft) this.policySection.focusHeading();
 	}
 
 	private async applyDraft(): Promise<void> {
@@ -390,16 +519,16 @@ export class RetentionPage extends Disposable implements PageView {
 		if (draft === undefined || this.applying) return;
 		this.applying = true;
 		this.apply.setState({
-			label: this.format.text('retentionApply'),
-			icon: proctorIconFactory('action.confirm', 14),
+			label: this.format.text('settingsSave'),
+			icon: proctorIconFactory('action.confirm'),
 			busy: true
 		});
 		const result = await this.changes.send(draft, [this.format.text('retentionEditTitle')]);
 		if (this._store.isDisposed) return;
 		this.applying = false;
 		this.apply.setState({
-			label: this.format.text('retentionApply'),
-			icon: proctorIconFactory('action.confirm', 14)
+			label: this.format.text('settingsSave'),
+			icon: proctorIconFactory('action.confirm')
 		});
 		if (result !== 'busy' && result.kind !== 'error') {
 			this.pane.toast(this.format.text('retentionSaved'));
@@ -418,6 +547,9 @@ export class RetentionPage extends Disposable implements PageView {
 
 	private renderControl(): void {
 		const control = this.control.data;
+		// The Delete automatically switch shows and changes cleanup; this section is not drawn.
+		this.cleanupSection.hidden = true;
+		this.renderPolicy();
 		this.cleanupSection.setState(this.control.state, false, () => void this.control.refresh());
 		this.previewButton.element.hidden = control === undefined;
 		this.pauseButton.element.hidden = control?.state !== 'enabled';
@@ -432,70 +564,6 @@ export class RetentionPage extends Disposable implements PageView {
 				value: this.format.text(STATE_TEXT[control.state])
 			}
 		]);
-	}
-
-	private edit(): void {
-		const policy = this.policy.data;
-		if (policy === undefined) return;
-		const parse = (values: AdminFormValues, field: DaysField): number | undefined => {
-			const text = String(values[field] ?? '');
-			const value = Number(text);
-			return /^\d{1,5}$/u.test(text) && value <= 36500 ? value : undefined;
-		};
-		this.dialog.value = this.instantiationService.createInstance(AdminFormDialog, {
-			title: this.format.text('retentionEditTitle'),
-			confirmLabel: this.format.text('structureSave'),
-			confirmIcon: 'action.confirm',
-			fields: [
-				...PERIODS.map(({ field, label }) => ({
-					kind: 'text' as const,
-					id: field,
-					label: this.format.text(label),
-					value: String(this.draft?.[field] ?? policy[field]),
-					hint: this.format.text('retentionDaysHint'),
-					inputMode: 'numeric' as const,
-					required: true
-				})),
-				{
-					kind: 'check',
-					id: 'candidateNotices',
-					label: this.format.text('retentionNotices'),
-					value: this.draft?.candidateNotices ?? policy.candidateNotices
-				}
-			],
-			submit: (values) => {
-				const parsed: Partial<Record<DaysField, number>> = {};
-				for (const { field } of PERIODS) {
-					const value = parse(values, field);
-					if (value === undefined)
-						return { field, error: this.format.text('retentionDaysInvalid') };
-					parsed[field] = value;
-				}
-				return {
-					kind: 'replaceRetentionPolicy',
-					expectedRevision: policy.revision,
-					submissionDays: parsed.submissionDays!,
-					integrityDays: parsed.integrityDays!,
-					browserActivityDays: parsed.browserActivityDays!,
-					securityOperationalDays: parsed.securityOperationalDays!,
-					auditDays: parsed.auditDays!,
-					exportDays: parsed.exportDays!,
-					deletionGraceDays: parsed.deletionGraceDays!,
-					candidateNotices: values.candidateNotices === true
-				};
-			},
-			summary: () => [this.format.text('retentionEditTitle')],
-			preview: (intent) => this.setDraft(intent as Replace),
-			onDidComplete: (result) => {
-				this.pane.toast(
-					result.kind === 'error'
-						? this.format.failure(result.reason)
-						: this.format.text('retentionSaved')
-				);
-				void this.policy.refresh();
-				void this.control.refresh();
-			}
-		});
 	}
 
 	private async createPreview(): Promise<void> {

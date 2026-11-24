@@ -77,6 +77,7 @@ const icons = {
 	'action.goToDate': 'calendar-blank',
 	'action.signOut': 'sign-out',
 	'action.toggleSidebar': 'sidebar-simple',
+	'action.unlock': 'lock-key-open',
 	'action.upload': 'upload-simple',
 
 	'status.attention': 'warning-circle',

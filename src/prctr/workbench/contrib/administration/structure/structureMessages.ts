@@ -46,6 +46,118 @@ export const structureMessages = Object.freeze({
 		defaultMessage: 'Part of',
 		description: 'Unit detail: its parent unit.'
 	}),
+	structureKind: defineMessage({
+		id: 'administration.structure.unit.kind',
+		defaultMessage: 'Type',
+		description: 'Unit detail: what kind of unit it is.'
+	}),
+	structureKindFaculty: defineMessage({
+		id: 'administration.structure.unit.kind.faculty',
+		defaultMessage: 'Faculty',
+		description: 'A kind of unit.'
+	}),
+	structureKindSchool: defineMessage({
+		id: 'administration.structure.unit.kind.school',
+		defaultMessage: 'School',
+		description: 'A kind of unit.'
+	}),
+	structureKindDepartment: defineMessage({
+		id: 'administration.structure.unit.kind.department',
+		defaultMessage: 'Department',
+		description: 'A kind of unit.'
+	}),
+	structureKindOffice: defineMessage({
+		id: 'administration.structure.unit.kind.office',
+		defaultMessage: 'Office',
+		description: 'A kind of unit.'
+	}),
+	structureKindOther: defineMessage({
+		id: 'administration.structure.unit.kind.other',
+		defaultMessage: 'Other',
+		description: 'A unit of no listed kind.'
+	}),
+	structurePeople: defineMessage({
+		id: 'administration.structure.unit.people',
+		defaultMessage: 'People',
+		description: 'Unit detail: who belongs to it now.'
+	}),
+	structurePeopleValue: defineMessage({
+		id: 'administration.structure.unit.people.value',
+		defaultMessage: '{count} · {groups}',
+		description:
+			'How many people belong to a unit and in which groups, as in "412 · 376 students, 36 staff". Some people are in more than one group.'
+	}),
+	structureStudentsOne: defineMessage({
+		id: 'administration.structure.unit.students.one',
+		defaultMessage: '{count} student',
+		description: 'Students in a unit, for one.'
+	}),
+	structureStudents: defineMessage({
+		id: 'administration.structure.unit.students',
+		defaultMessage: '{count} students',
+		description: 'Students in a unit.'
+	}),
+	structureTeachersOne: defineMessage({
+		id: 'administration.structure.unit.teachers.one',
+		defaultMessage: '{count} teacher',
+		description: 'Teachers in a unit, for one.'
+	}),
+	structureTeachers: defineMessage({
+		id: 'administration.structure.unit.teachers',
+		defaultMessage: '{count} teachers',
+		description: 'Teachers in a unit.'
+	}),
+	structureStaffCount: defineMessage({
+		id: 'administration.structure.unit.staff',
+		defaultMessage: '{count} staff',
+		description: 'Staff in a unit.'
+	}),
+	structureOwns: defineMessage({
+		id: 'administration.structure.unit.owns',
+		defaultMessage: 'Owns',
+		description: 'Unit detail: the programmes and classes it holds.'
+	}),
+	structureOwnsValue: defineMessage({
+		id: 'administration.structure.unit.owns.value',
+		defaultMessage: '{programmes} · {classes}',
+		description: 'What a unit holds, as in "2 programmes · 14 classes".'
+	}),
+	structureProgrammeCountOne: defineMessage({
+		id: 'administration.structure.unit.programmes.one',
+		defaultMessage: '{count} programme',
+		description: 'Programmes in a unit, for one.'
+	}),
+	structureProgrammeCount: defineMessage({
+		id: 'administration.structure.unit.programmes',
+		defaultMessage: '{count} programmes',
+		description: 'Programmes in a unit.'
+	}),
+	structureClassCountOne: defineMessage({
+		id: 'administration.structure.unit.classes.one',
+		defaultMessage: '{count} class',
+		description: 'Classes in a unit, for one.'
+	}),
+	structureClassCount: defineMessage({
+		id: 'administration.structure.unit.classes',
+		defaultMessage: '{count} classes',
+		description: 'Classes in a unit.'
+	}),
+	structureAdministrators: defineMessage({
+		id: 'administration.structure.unit.administrators',
+		defaultMessage: 'Administrators',
+		description: 'Unit detail: who administers it.'
+	}),
+	structureAdministratorsMore: defineMessage({
+		id: 'administration.structure.unit.administrators.more',
+		defaultMessage: '{names} and {count} more',
+		description: 'The first administrators of a unit and how many more.'
+	}),
+	structureAdministratorsNone: defineMessage({
+		id: 'administration.structure.unit.administrators.none',
+		defaultMessage: 'None yet',
+		description:
+			'A unit nobody administers on its own; the institution’s administrators still can.'
+	}),
 	structureTopLevel: defineMessage({
 		id: 'administration.structure.unit.top',
 		defaultMessage: 'The institution',

@@ -7,6 +7,11 @@ import { BannerControl } from '../../../../base/browser/ui/banner/bannerControl.
 import { ButtonControl } from '../../../../base/browser/ui/button/buttonControl.js';
 import { SelectControl } from '../../../../base/browser/ui/select/selectControl.js';
 import { SwitchControl } from '../../../../base/browser/ui/switch/switchControl.js';
+import { SegmentedControl } from '../../../../base/browser/ui/segmented/segmentedControl.js';
+import {
+	PageSettings,
+	type PageSettingRow
+} from '../../../browser/authenticated/pages/pageSettings.js';
 import {
 	Disposable,
 	DisposableStore,
@@ -102,7 +107,11 @@ export class PolicyPage extends Disposable implements PageView {
 	private readonly policy: PageRead<Policy, AdministrationFailure, AdministrationResponse>;
 	private readonly banner: BannerControl;
 	private readonly signIn: PageSection;
-	private readonly providers: PageSection;
+	private readonly protection: PageSection;
+	private readonly joining: PageSection;
+	private readonly signInRows: PageSettings;
+	private readonly protectionRows: PageSettings;
+	private readonly joiningRows: PageSettings;
 	private readonly after: PageSection;
 	private readonly history: PageSection;
 	private readonly apply: ButtonControl;
@@ -142,18 +151,20 @@ export class PolicyPage extends Disposable implements PageView {
 		this._register(this.discard.onDidRequest(() => this.reset()));
 		this._register(this.apply.onDidRequest(() => void this.applyDraft()));
 		this.banner = this._register(new BannerControl(body));
-		const section = (
-			title: AdministrationText,
-			action?: { label: string; icon: 'action.edit' }
-		) =>
+		const section = (title: AdministrationText, plain = false) =>
 			this._register(
 				instantiationService.createInstance(PageSection, body, {
 					title: format.text(title),
-					...(action === undefined ? {} : { action })
+					plain
 				})
 			);
-		this.signIn = section('policySignIn');
-		this.providers = section('policyProviders');
+		this.signIn = section('policySignIn', true);
+		this.protection = section('policyProtection', true);
+		this.joining = section('policyJoining', true);
+		const changed = format.text('settingsChanged');
+		this.signInRows = this._register(new PageSettings(this.signIn.content, changed));
+		this.protectionRows = this._register(new PageSettings(this.protection.content, changed));
+		this.joiningRows = this._register(new PageSettings(this.joining.content, changed));
 		this.after = section('policyAfterApply');
 		this.history = section('policyHistory');
 		this.policy = this._register(adminRead(administration, { kind: 'accessPolicy' }));
@@ -208,7 +219,13 @@ export class PolicyPage extends Disposable implements PageView {
 	private renderPolicy(): void {
 		const policy = this.policy.data;
 		const state = this.policy.state;
-		for (const section of [this.signIn, this.providers, this.after, this.history])
+		for (const section of [
+			this.signIn,
+			this.protection,
+			this.joining,
+			this.after,
+			this.history
+		])
 			section.setState(state, false, () => void this.policy.refresh());
 		this.controls.clear();
 		if (policy === undefined) {
@@ -239,102 +256,141 @@ export class PolicyPage extends Disposable implements PageView {
 			control(host);
 			return element;
 		};
-		this.signIn.content.replaceChildren(
-			$(
-				'div.prctr-admin-policy',
-				{},
-				...FLAGS.map(({ flag, title, description }) =>
-					row(this.format.text(title), this.format.text(description), (host) => {
-						const toggle = this.controls.add(
-							new SwitchControl(host, {
-								label: this.format.text(title),
-								on: draft[flag],
-								disabled: this.working
-							})
-						);
-						this.controls.add(
-							toggle.onDidChange((on) => {
-								draft[flag] = on;
-								this.updateButtons();
-							})
-						);
-					})
-				),
-				row(
-					this.format.text('policyStaffMfa'),
+		const flagRow = (flag: Flag): PageSettingRow => {
+			const { title, description } = FLAGS.find((entry) => entry.flag === flag)!;
+			return {
+				id: flag,
+				title: this.format.text(title),
+				description: this.format.text(description),
+				changed: draft[flag] !== policy[flag],
+				control: (host, store) => {
+					const toggle = store.add(
+						new SwitchControl(host, {
+							label: this.format.text(title),
+							on: draft[flag],
+							disabled: this.working
+						})
+					);
+					store.add(
+						toggle.onDidChange((on) => {
+							draft[flag] = on;
+							this.renderPolicy();
+						})
+					);
+				}
+			};
+		};
+		const admitted = new Map(
+			policy.providerAdmissions.map((admission) => [admission.providerId, admission.mode])
+		);
+		const providerRows: PageSettingRow[] =
+			policy.providers.length === 0
+				? [
+						{
+							id: 'providers',
+							title: this.format.text('policyNoProviders'),
+							description: this.format.text('policyNoProvidersDescription'),
+							control: (host) =>
+								host.append(
+									$('span.prctr-page-settings__value', {
+										textContent: this.format.text('policyNotSetUp')
+									})
+								)
+						}
+					]
+				: policy.providers.map((provider) => ({
+						id: `provider-${provider.id}`,
+						title: provider.displayName,
+						description: readableCode(provider.type),
+						changed:
+							(draft.admissions.get(provider.id) ?? 'linked_only') !==
+							(admitted.get(provider.id) ?? 'linked_only'),
+						control: (host: HTMLElement, store: DisposableStore) => {
+							const select = store.add(
+								new SelectControl<Mode>(host, {
+									label: provider.displayName,
+									value: draft.admissions.get(provider.id) ?? 'linked_only',
+									caret: proctorIconFactory('action.expand', 14),
+									choices: providerAdmissionModes.map((mode) => ({
+										value: mode,
+										label: this.format.text(MODE_TEXT[mode])
+									})),
+									disabled: this.working
+								})
+							);
+							store.add(
+								select.onDidChange((mode) => {
+									draft.admissions.set(provider.id, mode);
+									this.renderPolicy();
+								})
+							);
+						}
+					}));
+		this.signInRows.render([
+			...providerRows,
+			flagRow('localLogin'),
+			flagRow('desktopAuthorization')
+		]);
+		this.protectionRows.render([
+			{
+				id: 'twoStep',
+				title: this.format.text('policyStaffMfa'),
+				description:
 					policy.roleHolderMfaRequired && !policy.roleHolderMfaEnforced
 						? this.format.text('policyStaffMfaWaiting')
 						: this.format.text('policyStaffMfaDescription'),
-					(host) => {
-						const toggle = this.controls.add(
-							new SwitchControl(host, {
-								label: this.format.text('policyStaffMfa'),
-								on: draft.roleHolderMfaRequired,
-								disabled: this.working
-							})
-						);
-						this.controls.add(
-							toggle.onDidChange((on) => {
-								draft.roleHolderMfaRequired = on;
-								this.updateButtons();
-							})
-						);
-					}
-				),
-				this.lengthRow(
-					row,
-					'policySessionIdle',
-					'policySessionIdleDescription',
-					IDLE_MINUTES,
-					policy.sessionIdleDefault,
-					policy.sessionIdleMaximum,
-					() => draft.sessionIdleMinutes,
-					(minutes) => (draft.sessionIdleMinutes = minutes)
-				),
-				this.lengthRow(
-					row,
-					'policySessionAbsolute',
-					'policySessionAbsoluteDescription',
-					ABSOLUTE_MINUTES,
-					policy.sessionAbsoluteDefault,
-					policy.sessionAbsoluteMaximum,
-					() => draft.sessionAbsoluteMinutes,
-					(minutes) => (draft.sessionAbsoluteMinutes = minutes)
-				)
+				changed: draft.roleHolderMfaRequired !== policy.roleHolderMfaRequired,
+				control: (host, store) => {
+					const choice = store.add(
+						new SegmentedControl<'optional' | 'roles'>(host, {
+							label: this.format.text('policyStaffMfa'),
+							value: draft.roleHolderMfaRequired ? 'roles' : 'optional',
+							disabled: this.working,
+							options: [
+								{
+									value: 'optional',
+									label: this.format.text('policyTwoStepOptional')
+								},
+								{ value: 'roles', label: this.format.text('policyTwoStepRoles') }
+							]
+						})
+					);
+					store.add(
+						choice.onDidChange((value) => {
+							draft.roleHolderMfaRequired = value === 'roles';
+							this.renderPolicy();
+						})
+					);
+				}
+			},
+			this.lengthRow(
+				'sessionIdle',
+				'policySessionIdle',
+				'policySessionIdleDescription',
+				IDLE_MINUTES,
+				policy.sessionIdleDefault,
+				policy.sessionIdleMaximum,
+				draft.sessionIdleMinutes !== policy.sessionIdleMinutes,
+				() => draft.sessionIdleMinutes,
+				(minutes) => (draft.sessionIdleMinutes = minutes)
+			),
+			this.lengthRow(
+				'sessionAbsolute',
+				'policySessionAbsolute',
+				'policySessionAbsoluteDescription',
+				ABSOLUTE_MINUTES,
+				policy.sessionAbsoluteDefault,
+				policy.sessionAbsoluteMaximum,
+				draft.sessionAbsoluteMinutes !== policy.sessionAbsoluteMinutes,
+				() => draft.sessionAbsoluteMinutes,
+				(minutes) => (draft.sessionAbsoluteMinutes = minutes)
 			)
-		);
-		this.providers.setState(
-			state,
-			policy.providers.length === 0 ? this.format.text('policyProvidersEmpty') : false
-		);
-		this.providers.content.replaceChildren(
-			$(
-				'div.prctr-admin-policy',
-				{},
-				...policy.providers.map((provider) =>
-					row(provider.displayName, readableCode(provider.type), (host) => {
-						const select = this.controls.add(
-							new SelectControl<Mode>(host, {
-								label: provider.displayName,
-								value: draft.admissions.get(provider.id) ?? 'linked_only',
-								caret: proctorIconFactory('action.expand', 14),
-								choices: providerAdmissionModes.map((mode) => ({
-									value: mode,
-									label: this.format.text(MODE_TEXT[mode])
-								})),
-								disabled: this.working
-							})
-						);
-						this.controls.add(
-							select.onDidChange((mode) => {
-								draft.admissions.set(provider.id, mode);
-								this.updateButtons();
-							})
-						);
-					})
-				)
-			)
-		);
+		]);
+		this.joiningRows.render([
+			flagRow('invitationAdmission'),
+			flagRow('invitationLocalCredential'),
+			flagRow('publicRegistration')
+		]);
 		this.after.content.replaceChildren(
 			$(
 				'div.prctr-admin-policy',
@@ -376,19 +432,16 @@ export class PolicyPage extends Disposable implements PageView {
 
 	/** A session length chosen from presets up to the server's maximum, or its default. */
 	private lengthRow(
-		row: (
-			title: string,
-			description: string,
-			control: (host: HTMLElement) => void
-		) => HTMLElement,
+		id: string,
 		title: AdministrationText,
 		description: AdministrationText,
 		presets: readonly number[],
 		fallback: number,
 		maximum: number,
+		changed: boolean,
 		value: () => number | undefined,
 		set: (minutes: number | undefined) => void
-	): HTMLElement {
+	): PageSettingRow {
 		const current = value();
 		const lengths = [
 			...new Set([
@@ -396,34 +449,40 @@ export class PolicyPage extends Disposable implements PageView {
 				...(current ? [current] : [])
 			])
 		].sort((a, b) => a - b);
-		return row(this.format.text(title), this.format.text(description), (host) => {
-			const select = this.controls.add(
-				new SelectControl<string>(host, {
-					label: this.format.text(title),
-					value: current === undefined ? DEFAULT : String(current),
-					caret: proctorIconFactory('action.expand', 14),
-					choices: [
-						{
-							value: DEFAULT,
-							label: this.format.text('policySessionDefault', {
-								length: this.length(fallback)
-							})
-						},
-						...lengths.map((minutes) => ({
-							value: String(minutes),
-							label: this.length(minutes)
-						}))
-					],
-					disabled: this.working
-				})
-			);
-			this.controls.add(
-				select.onDidChange((choice) => {
-					set(choice === DEFAULT ? undefined : Number(choice));
-					this.updateButtons();
-				})
-			);
-		});
+		return {
+			id,
+			title: this.format.text(title),
+			description: this.format.text(description),
+			changed,
+			control: (host, store) => {
+				const select = store.add(
+					new SelectControl<string>(host, {
+						label: this.format.text(title),
+						value: current === undefined ? DEFAULT : String(current),
+						caret: proctorIconFactory('action.expand', 14),
+						choices: [
+							{
+								value: DEFAULT,
+								label: this.format.text('policySessionDefault', {
+									length: this.length(fallback)
+								})
+							},
+							...lengths.map((minutes) => ({
+								value: String(minutes),
+								label: this.length(minutes)
+							}))
+						],
+						disabled: this.working
+					})
+				);
+				store.add(
+					select.onDidChange((choice) => {
+						set(choice === DEFAULT ? undefined : Number(choice));
+						this.renderPolicy();
+					})
+				);
+			}
+		};
 	}
 
 	/** "30 minutes", "12 hours", "7 days". */

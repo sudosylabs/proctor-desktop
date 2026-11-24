@@ -18,7 +18,7 @@ export const recordsMessages = Object.freeze({
 	}),
 	auditsChanges: defineMessage({
 		id: 'administration.records.audits.changes',
-		defaultMessage: 'Changes only',
+		defaultMessage: 'Changes',
 		description: 'Filter choice: only events that changed something.'
 	}),
 	auditsEverything: defineMessage({
@@ -48,7 +48,7 @@ export const recordsMessages = Object.freeze({
 	}),
 	auditsEventAny: defineMessage({
 		id: 'administration.records.audits.filter.event.any',
-		defaultMessage: 'Any event',
+		defaultMessage: 'Any',
 		description: 'Audits filter choice: every kind of change.'
 	}),
 	auditsEventSignIn: defineMessage({
@@ -135,6 +135,71 @@ export const recordsMessages = Object.freeze({
 		id: 'administration.records.audits.empty.filtered.text',
 		defaultMessage: 'Choose a longer period to see older events.',
 		description: 'Explains how to see older audit events.'
+	}),
+	retentionSubmissionsDescription: defineMessage({
+		id: 'administration.retention.submissions.description',
+		defaultMessage: 'Counted from when the sitting closes.',
+		description: 'Under Submissions and results.'
+	}),
+	retentionIntegrityDescription: defineMessage({
+		id: 'administration.retention.integrity.description',
+		defaultMessage: 'Counted from when its review is final.',
+		description: 'Under Integrity evidence.'
+	}),
+	retentionBrowserDescription: defineMessage({
+		id: 'administration.retention.browser.description',
+		defaultMessage: 'Counted from when the sitting closes.',
+		description: 'Under Browser activity.'
+	}),
+	retentionSecurityDescription: defineMessage({
+		id: 'administration.retention.security.description',
+		defaultMessage: 'What the computer checks recorded during each sitting.',
+		description: 'Under Security records.'
+	}),
+	retentionExportsDescription: defineMessage({
+		id: 'administration.retention.exports.description',
+		defaultMessage: 'Files people downloaded from Proctor.',
+		description: 'Under Exports.'
+	}),
+	retentionAuditDescription: defineMessage({
+		id: 'administration.retention.audit.description',
+		defaultMessage: 'What happened, and who did it.',
+		description: 'Under Audits.'
+	}),
+	retentionBefore: defineMessage({
+		id: 'administration.retention.before',
+		defaultMessage: 'Before anything is deleted',
+		description: 'Section of what happens before records are deleted.'
+	}),
+	retentionAutomatic: defineMessage({
+		id: 'administration.retention.automatic',
+		defaultMessage: 'Delete automatically',
+		description: 'Whether cleanup deletes due records by itself.'
+	}),
+	retentionAutomaticOff: defineMessage({
+		id: 'administration.retention.automatic.off',
+		defaultMessage: 'Off: cleanup waits until an administrator approves what it would delete.',
+		description: 'Under Delete automatically, while it is off.'
+	}),
+	retentionAutomaticOn: defineMessage({
+		id: 'administration.retention.automatic.on',
+		defaultMessage: 'On: due records are deleted after the grace period.',
+		description: 'Under Delete automatically, while it is on.'
+	}),
+	retentionGraceDescription: defineMessage({
+		id: 'administration.retention.grace.description',
+		defaultMessage: 'Records stay this long after they become due.',
+		description: 'Under Grace period.'
+	}),
+	retentionNoticesDescription: defineMessage({
+		id: 'administration.retention.notices.description',
+		defaultMessage: 'Candidates hear before their work is deleted.',
+		description: 'Under Tell candidates first.'
+	}),
+	retentionChangedFromShort: defineMessage({
+		id: 'administration.retention.changed.from.short',
+		defaultMessage: 'Changed from “{value}”.',
+		description: 'Under a changed period: what it was.'
 	}),
 	retentionPolicy: defineMessage({
 		id: 'administration.records.retention.policy',

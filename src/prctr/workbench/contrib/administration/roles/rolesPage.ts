@@ -24,6 +24,8 @@ import {
 	type PageRowAction
 } from '../../../browser/authenticated/pages/pageSection.js';
 import { IAdministrationService } from '../../../services/administration/common/administration.js';
+import { IAuthenticatedNavigationService } from '../../../services/authenticatedNavigation/common/authenticatedNavigation.js';
+import { ROLE_SUBJECT } from '../users/usersPage.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
 import { permissionMatrix, readableCode } from '../common/administrationPresentation.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
@@ -82,7 +84,9 @@ export class RolesPage extends Disposable implements PageView {
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IAdministrationService private readonly administration: IAdministrationService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
-		@IPagePaneContext private readonly pane: IPagePaneContext
+		@IPagePaneContext private readonly pane: IPagePaneContext,
+		@IAuthenticatedNavigationService
+		private readonly navigation: IAuthenticatedNavigationService
 	) {
 		super();
 		this.changes = this._register(instantiationService.createInstance(AdminChanges));
@@ -262,6 +266,7 @@ export class RolesPage extends Disposable implements PageView {
 		this.menu.element.hidden = role === undefined || role.builtIn;
 		this.permissions.hidden = role === undefined;
 		if (role === undefined) {
+			this.details.setActions([]);
 			this.details.setHeading(this.format.text('rolesChoose'));
 			this.details.content.replaceChildren();
 			return;
@@ -270,12 +275,40 @@ export class RolesPage extends Disposable implements PageView {
 			role.displayName,
 			role.description || (role.builtIn ? this.format.text('rolesBuiltInNote') : undefined)
 		);
+		this.details.setActions([
+			...(role.builtIn
+				? []
+				: [
+						{
+							label: this.format.text('rolesEdit'),
+							icon: 'action.edit' as const,
+							run: () => this.edit(role)
+						}
+					]),
+			{
+				label: this.format.text('rolesDuplicate'),
+				icon: 'action.copy',
+				run: () => this.edit(undefined, role)
+			},
+			...(role.holders === undefined
+				? []
+				: [
+						{
+							label: this.format.text('rolesSeeWho'),
+							icon: 'admin.users' as const,
+							run: () =>
+								this.navigation.selectAdministrationPage(
+									'users',
+									`${ROLE_SUBJECT}${role.id}`
+								)
+						}
+					])
+		]);
 		renderDetails(this.details.content, [
 			{
 				label: this.format.text('rolesKind'),
-				value: this.format.text(role.builtIn ? 'rolesBuiltIn' : 'rolesCustom')
+				value: this.format.text(role.builtIn ? 'rolesKindBuiltIn' : 'rolesKindCustom')
 			},
-			{ label: this.format.text('rolesName'), value: role.name },
 			...(role.holders === undefined
 				? []
 				: [
@@ -296,12 +329,18 @@ export class RolesPage extends Disposable implements PageView {
 										})
 						}
 					]),
-			{
-				label: this.format.text('rolesPermissionCount'),
-				value: this.format.text('rolesPermissionTotal', {
-					count: this.format.count(role.permissions.length)
-				})
-			}
+			role.builtIn
+				? {
+						label: this.format.text('rolesChanges'),
+						value: this.format.text('rolesChangesBuiltIn')
+					}
+				: {
+						label: this.format.text('rolesLastChanged'),
+						value: this.format.text('rolesLastChangedBy', {
+							when: this.format.date(role.updatedAt),
+							name: role.updatedBy?.displayName ?? this.format.text('rolesFormerUser')
+						})
+					}
 		]);
 		this.renderGrid(role);
 	}
@@ -432,11 +471,6 @@ export class RolesPage extends Disposable implements PageView {
 		if (role === undefined || role.builtIn) return [];
 		return [
 			{
-				label: this.format.text('rolesEdit'),
-				icon: 'action.edit',
-				run: () => this.edit(role)
-			},
-			{
 				label: this.format.text('rolesDelete'),
 				icon: 'action.delete',
 				destructive: true,
@@ -445,8 +479,10 @@ export class RolesPage extends Disposable implements PageView {
 		];
 	}
 
-	private edit(role: Role | undefined): void {
-		const matrix = permissionMatrix(this.catalogue(), role?.permissions ?? []);
+	/** Edits `role`, or starts a new one, empty or from the permissions of `from`. */
+	private edit(role: Role | undefined, from?: Role): void {
+		const start = role ?? from;
+		const matrix = permissionMatrix(this.catalogue(), start?.permissions ?? []);
 		const groups = matrix.areas.map((area) => ({
 			label: readableCode(area.area),
 			choices: matrix.verbs
@@ -454,6 +490,10 @@ export class RolesPage extends Disposable implements PageView {
 				.map((verb) => ({ value: `${area.area}.${verb}`, label: readableCode(verb) }))
 		}));
 		const name = role?.displayName ?? '';
+		const startName =
+			from === undefined
+				? name
+				: this.format.text('rolesDuplicateName', { name: from.displayName });
 		this.dialog.value = this.instantiationService.createInstance(AdminFormDialog, {
 			title:
 				role === undefined
@@ -468,7 +508,7 @@ export class RolesPage extends Disposable implements PageView {
 					kind: 'text',
 					id: 'displayName',
 					label: this.format.text('structureDisplayName'),
-					value: name,
+					value: startName,
 					required: true
 				},
 				...(role === undefined
@@ -486,7 +526,7 @@ export class RolesPage extends Disposable implements PageView {
 					kind: 'longText',
 					id: 'description',
 					label: this.format.text('structureDescriptionField'),
-					value: role?.description ?? ''
+					value: start?.description ?? ''
 				},
 				{
 					kind: 'checklist',
@@ -494,7 +534,7 @@ export class RolesPage extends Disposable implements PageView {
 					label: this.format.text('rolesPermissionsField'),
 					hint: this.format.text('rolesPermissionsHint'),
 					groups,
-					value: role?.permissions ?? []
+					value: start?.permissions ?? []
 				}
 			],
 			submit: (values) => {

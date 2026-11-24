@@ -49,8 +49,19 @@ export class PeriodsPage extends Disposable implements PageView {
 		);
 		this._register(create.onDidRequest(() => void this.edit(undefined)));
 		const filters = this._register(new PageFilters(body));
-		filters.addSearch(format.text('periodsFind'), (q) =>
-			this.list.setQuery(q === undefined ? {} : { q })
+		filters.addSelect<'any' | 'institution' | 'academic_unit'>(
+			format.text('periodsOwner'),
+			'object.institution',
+			[
+				{ value: 'any', label: format.text('periodsOwnerAny') },
+				{
+					value: 'institution',
+					label: format.institution ?? format.text('periodsInstitution')
+				},
+				{ value: 'academic_unit', label: format.text('periodsOwnerUnits') }
+			],
+			'any',
+			(owner) => this.list.setQuery(owner === 'any' ? {} : { ownerType: owner })
 		);
 		this.list = this._register(
 			instantiationService.createInstance(
@@ -61,6 +72,11 @@ export class PeriodsPage extends Disposable implements PageView {
 				{
 					label: format.text('periodsTable'),
 					description: format.text('periodsOwnedNote'),
+					filters,
+					sorting: {
+						initial: { key: 'start', dir: 'asc' },
+						params: (sort) => ({ sort: 'start', dir: sort.dir })
+					},
 					fixedPageSize: true,
 					columns: [
 						{
@@ -81,10 +97,25 @@ export class PeriodsPage extends Disposable implements PageView {
 							label: format.text('periodsDates'),
 							width: '220px',
 							priority: 2,
+							sort: { key: 'start', first: 'asc' },
 							cell: (period) => ({
 								kind: 'text',
 								mono: true,
 								primary: format.dateRange(period.startAt, period.endAt)
+							})
+						},
+						{
+							label: format.text('periodsClasses'),
+							width: '80px',
+							align: 'end',
+							priority: 3,
+							cell: (period) => ({
+								kind: 'text',
+								primary:
+									period.classCount === undefined
+										? '—'
+										: format.count(period.classCount) +
+											(period.classCountAtLeast === true ? '+' : '')
 							})
 						},
 						{

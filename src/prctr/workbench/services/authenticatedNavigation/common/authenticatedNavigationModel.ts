@@ -244,9 +244,11 @@ export class AuthenticatedNavigationModel extends Disposable {
 					}
 				: {
 						administrationPage: page,
-						administrationSubject: administrationPageNeedsSubject(page)
-							? subject
-							: undefined
+						// Users may open narrowed to a role, as "role:⟨id⟩"; other lists take none.
+						administrationSubject:
+							administrationPageNeedsSubject(page) || page === 'users'
+								? subject
+								: undefined
 					};
 		const view = next.activityView ?? this.current.activityView;
 		const activitySubject =

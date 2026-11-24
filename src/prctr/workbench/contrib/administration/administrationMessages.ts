@@ -225,12 +225,12 @@ const sharedMessages = Object.freeze({
 	}),
 	institutionDescription: defineMessage({
 		id: 'administration.page.institution.description',
-		defaultMessage: 'How {institution} appears in Proctor.',
+		defaultMessage: 'How {institution} appears in Proctor, and how large an exam may be.',
 		description: 'One-line description under the Institution heading.'
 	}),
 	institutionDescriptionGeneric: defineMessage({
 		id: 'administration.page.institution.description.generic',
-		defaultMessage: 'How your institution appears in Proctor.',
+		defaultMessage: 'How your institution appears in Proctor, and how large an exam may be.',
 		description: 'Institution description when the name is unknown.'
 	}),
 	institutionIdentity: defineMessage({
@@ -252,6 +252,127 @@ const sharedMessages = Object.freeze({
 		id: 'administration.institution.server',
 		defaultMessage: 'Server',
 		description: 'Where Proctor Desktop connects for this institution.'
+	}),
+	institutionNameDescription: defineMessage({
+		id: 'administration.institution.name.description',
+		defaultMessage: 'Used in sign-in pages, email and exports.',
+		description: 'Under the institution’s Name.'
+	}),
+	institutionShortName: defineMessage({
+		id: 'administration.institution.short.name',
+		defaultMessage: 'Short name',
+		description: 'The institution’s short name.'
+	}),
+	institutionShortNameDescription: defineMessage({
+		id: 'administration.institution.short.name.description',
+		defaultMessage: 'Shown where space is tight, such as the exam window.',
+		description: 'Under the institution’s Short name.'
+	}),
+	institutionDescriptionDescription: defineMessage({
+		id: 'administration.institution.description.description',
+		defaultMessage: 'Shown on the sign-in page under the name.',
+		description: 'Under the institution’s Description.'
+	}),
+	institutionServerDescription: defineMessage({
+		id: 'administration.institution.server.description',
+		defaultMessage: 'Where Proctor Desktop connects for this institution.',
+		description: 'Under the institution’s Server.'
+	}),
+	institutionLimits: defineMessage({
+		id: 'administration.institution.limits',
+		defaultMessage: 'Exam limits',
+		description: 'Section of how large any exam may be.'
+	}),
+	institutionLimitsDescription: defineMessage({
+		id: 'administration.institution.limits.description',
+		defaultMessage:
+			'The most any exam at {institution} may hold. An exam can set lower limits of its own.',
+		description: 'Under Exam limits; institution is its name.'
+	}),
+	institutionLimitsDescriptionGeneric: defineMessage({
+		id: 'administration.institution.limits.description.generic',
+		defaultMessage: 'The most any exam may hold. An exam can set lower limits of its own.',
+		description: 'Under Exam limits when the institution’s name is unknown.'
+	}),
+	institutionResourceCount: defineMessage({
+		id: 'administration.institution.resource.count',
+		defaultMessage: 'Files for candidates',
+		description: 'Most read-only files one exam may give candidates.'
+	}),
+	institutionResourceCountDescription: defineMessage({
+		id: 'administration.institution.resource.count.description',
+		defaultMessage: 'How many read-only files one exam may give candidates.',
+		description: 'Under Files for candidates.'
+	}),
+	institutionResourceBytes: defineMessage({
+		id: 'administration.institution.resource.bytes',
+		defaultMessage: 'Largest file for candidates',
+		description: 'Largest file an exam may give candidates.'
+	}),
+	institutionResourceBytesDescription: defineMessage({
+		id: 'administration.institution.resource.bytes.description',
+		defaultMessage: 'Each file an exam gives candidates.',
+		description: 'Under Largest file for candidates.'
+	}),
+	institutionWorkspaceEntries: defineMessage({
+		id: 'administration.institution.workspace.entries',
+		defaultMessage: 'Files in a workspace',
+		description: 'Most files and folders in one candidate’s workspace.'
+	}),
+	institutionWorkspaceEntriesDescription: defineMessage({
+		id: 'administration.institution.workspace.entries.description',
+		defaultMessage: 'Files and folders in one candidate’s workspace.',
+		description: 'Under Files in a workspace.'
+	}),
+	institutionWorkspaceFileBytes: defineMessage({
+		id: 'administration.institution.workspace.file.bytes',
+		defaultMessage: 'Largest file in a workspace',
+		description: 'Largest file a candidate writes.'
+	}),
+	institutionWorkspaceFileBytesDescription: defineMessage({
+		id: 'administration.institution.workspace.file.bytes.description',
+		defaultMessage: 'Each file a candidate writes.',
+		description: 'Under Largest file in a workspace.'
+	}),
+	institutionWorkspaceTotalBytes: defineMessage({
+		id: 'administration.institution.workspace.total.bytes',
+		defaultMessage: 'Workspace size',
+		description: 'Largest total size of one candidate’s workspace.'
+	}),
+	institutionWorkspaceTotalBytesDescription: defineMessage({
+		id: 'administration.institution.workspace.total.bytes.description',
+		defaultMessage: 'Everything in one candidate’s workspace together.',
+		description: 'Under Workspace size.'
+	}),
+	institutionFiles: defineMessage({
+		id: 'administration.institution.files',
+		defaultMessage: '{count} files',
+		description: 'A number of files, as “20 files”.'
+	}),
+	institutionMegabytes: defineMessage({
+		id: 'administration.institution.megabytes',
+		defaultMessage: '{count} MB',
+		description: 'A size in megabytes, as “25 MB”.'
+	}),
+	institutionSaved: defineMessage({
+		id: 'administration.institution.saved',
+		defaultMessage: 'Institution saved',
+		description: 'Toast after the institution’s changes are saved.'
+	}),
+	settingsChanged: defineMessage({
+		id: 'administration.settings.changed',
+		defaultMessage: 'Changed',
+		description: 'Beside a setting the person changed and hasn’t saved yet.'
+	}),
+	settingsDiscard: defineMessage({
+		id: 'administration.settings.discard',
+		defaultMessage: 'Discard',
+		description: 'Throws away unsaved changes on the page.'
+	}),
+	settingsSave: defineMessage({
+		id: 'administration.settings.save',
+		defaultMessage: 'Save changes',
+		description: 'Saves the page’s changes.'
 	}),
 	desktopTitle: defineMessage({
 		id: 'administration.page.desktop.title',
@@ -328,6 +449,213 @@ const sharedMessages = Object.freeze({
 		id: 'administration.desktop.why',
 		defaultMessage: 'Why',
 		description: 'Column of why a build is blocked.'
+	}),
+	desktopExamsDescription: defineMessage({
+		id: 'administration.desktop.exams.description',
+		defaultMessage: 'Maintenance stops new exams from starting on Desktop.',
+		description: 'Under Exams on Proctor Desktop.'
+	}),
+	desktopMaintenance: defineMessage({
+		id: 'administration.desktop.maintenance',
+		defaultMessage: 'Maintenance',
+		description: 'The segment that stops new exams on Desktop.'
+	}),
+	desktopMessageDescription: defineMessage({
+		id: 'administration.desktop.message.description',
+		defaultMessage: 'Shown in Proctor Desktop instead of the sign-in button.',
+		description: 'Under Message for candidates.'
+	}),
+	desktopBackAt: defineMessage({
+		id: 'administration.desktop.back.at',
+		defaultMessage: 'Back at',
+		description: 'When Desktop tries again after maintenance.'
+	}),
+	desktopBackAtDescription: defineMessage({
+		id: 'administration.desktop.back.at.description',
+		defaultMessage: 'Desktop tries again by itself then.',
+		description: 'Under Back at.'
+	}),
+	desktopBackAtNone: defineMessage({
+		id: 'administration.desktop.back.at.none',
+		defaultMessage: 'No set time',
+		description: 'Back at choice: no time given.'
+	}),
+	desktopOldestDescription: defineMessage({
+		id: 'administration.desktop.oldest.description',
+		defaultMessage: 'Older releases are asked to update before they sign in.',
+		description: 'Under Oldest release allowed.'
+	}),
+	desktopReleaseOn: defineMessage({
+		id: 'administration.desktop.release.on',
+		defaultMessage: '{release} · {date}',
+		description: 'A release and the day it came out, as “1.4.0 · 2 Oct 2026”.'
+	}),
+	desktopNewest: defineMessage({
+		id: 'administration.desktop.newest',
+		defaultMessage: 'Newest release',
+		description: 'The newest release this server verifies.'
+	}),
+	desktopReleasedOn: defineMessage({
+		id: 'administration.desktop.released.on',
+		defaultMessage: 'Released {date}',
+		description: 'Under Newest release.'
+	}),
+	desktopNoReleases: defineMessage({
+		id: 'administration.desktop.no.releases',
+		defaultMessage: 'No signed releases yet',
+		description: 'Newest release when the server verifies none.'
+	}),
+	desktopBlockBuild: defineMessage({
+		id: 'administration.desktop.block.build',
+		defaultMessage: 'Block a build',
+		description: 'Opens the dialog to block one Desktop build.'
+	}),
+	desktopBlockedColumn: defineMessage({
+		id: 'administration.desktop.blocked.column',
+		defaultMessage: 'Blocked',
+		description: 'Column: when a build was blocked.'
+	}),
+	desktopBuildFor: defineMessage({
+		id: 'administration.desktop.build.for',
+		defaultMessage: '{release} for {platform}',
+		description: 'A release on a platform, as “1.5.1 for Windows”.'
+	}),
+	desktopBuildId: defineMessage({
+		id: 'administration.desktop.build.id',
+		defaultMessage: 'Build {id}',
+		description: 'A build identifier under its release.'
+	}),
+	desktopMac: defineMessage({
+		id: 'administration.desktop.platform.mac',
+		defaultMessage: 'macOS',
+		description: 'Platform name.'
+	}),
+	desktopWindows: defineMessage({
+		id: 'administration.desktop.platform.windows',
+		defaultMessage: 'Windows',
+		description: 'Platform name.'
+	}),
+	desktopLinux: defineMessage({
+		id: 'administration.desktop.platform.linux',
+		defaultMessage: 'Linux',
+		description: 'Platform name.'
+	}),
+	desktopStartMaintenance: defineMessage({
+		id: 'administration.desktop.start.maintenance',
+		defaultMessage: 'Start maintenance',
+		description: 'Saves the change that stops new exams on Desktop.'
+	}),
+	desktopMaintenanceTitle: defineMessage({
+		id: 'administration.desktop.maintenance.title',
+		defaultMessage: 'Start maintenance now?',
+		description: 'Confirmation before stopping new exams on Desktop.'
+	}),
+	desktopMaintenanceBody: defineMessage({
+		id: 'administration.desktop.maintenance.body',
+		defaultMessage:
+			'Nobody can start or join an exam on Proctor Desktop until you end it. Candidates in open sittings keep working until they submit.',
+		description: 'Body of the maintenance confirmation.'
+	}),
+	desktopChangedFrom: defineMessage({
+		id: 'administration.desktop.changed.from',
+		defaultMessage: 'Changed from “{value}”.',
+		description: 'Under a changed setting: what it was.'
+	}),
+	desktopCopyBuild: defineMessage({
+		id: 'administration.desktop.copy.build',
+		defaultMessage: 'Copy build ID',
+		description: 'Row menu: copies the build identifier.'
+	}),
+	desktopUnblock: defineMessage({
+		id: 'administration.desktop.unblock',
+		defaultMessage: 'Unblock build…',
+		description: 'Row menu: lets a blocked build sign in again.'
+	}),
+	desktopUnblockTitle: defineMessage({
+		id: 'administration.desktop.unblock.title',
+		defaultMessage: 'Unblock {build}?',
+		description: 'Confirmation before unblocking a build.'
+	}),
+	desktopUnblockBody: defineMessage({
+		id: 'administration.desktop.unblock.body',
+		defaultMessage:
+			'It can sign in again, so it only needs to meet the oldest release allowed.',
+		description: 'Body of the unblock confirmation.'
+	}),
+	desktopUnblockConfirm: defineMessage({
+		id: 'administration.desktop.unblock.confirm',
+		defaultMessage: 'Unblock build',
+		description: 'Confirms unblocking a build.'
+	}),
+	desktopUnblocked: defineMessage({
+		id: 'administration.desktop.unblocked',
+		defaultMessage: 'Build unblocked',
+		description: 'Toast after a build is unblocked.'
+	}),
+	desktopBlockedToast: defineMessage({
+		id: 'administration.desktop.blocked.toast',
+		defaultMessage: 'Build blocked',
+		description: 'Toast after a build is blocked.'
+	}),
+	desktopBlockTitle: defineMessage({
+		id: 'administration.desktop.block.title',
+		defaultMessage: 'Block a build',
+		description: 'Title of the dialog that blocks a build.'
+	}),
+	desktopBlockDescription: defineMessage({
+		id: 'administration.desktop.block.description',
+		defaultMessage: 'A blocked build can’t sign in until you unblock it.',
+		description: 'Under the block dialog title.'
+	}),
+	desktopBlockWhich: defineMessage({
+		id: 'administration.desktop.block.which',
+		defaultMessage: 'Build',
+		description: 'Field: which build to block.'
+	}),
+	desktopBlockReason: defineMessage({
+		id: 'administration.desktop.block.reason',
+		defaultMessage: 'Why',
+		description: 'Field: why the build is blocked.'
+	}),
+	desktopBlockConfirm: defineMessage({
+		id: 'administration.desktop.block.confirm',
+		defaultMessage: 'Block build',
+		description: 'Confirms blocking a build.'
+	}),
+	desktopCopied: defineMessage({
+		id: 'administration.desktop.copied',
+		defaultMessage: 'Build ID copied',
+		description: 'Toast after copying a build identifier.'
+	}),
+	desktopNoneBlockedTitle: defineMessage({
+		id: 'administration.desktop.none.blocked.title',
+		defaultMessage: 'No builds are blocked',
+		description: 'Title of the empty Blocked builds section.'
+	}),
+	desktopNoneBlockedText: defineMessage({
+		id: 'administration.desktop.none.blocked.text',
+		defaultMessage: 'Block a build if it has a problem. It can’t sign in until you unblock it.',
+		description: 'Under No builds are blocked.'
+	}),
+	periodsOwner: defineMessage({
+		id: 'administration.periods.owner',
+		defaultMessage: 'Owner',
+		description: 'Filter: who owns the period.'
+	}),
+	periodsOwnerAny: defineMessage({
+		id: 'administration.periods.owner.any',
+		defaultMessage: 'Any',
+		description: 'Owner filter: any owner.'
+	}),
+	periodsOwnerUnits: defineMessage({
+		id: 'administration.periods.owner.units',
+		defaultMessage: 'A unit',
+		description: 'Owner filter: periods a unit owns.'
+	}),
+	periodsClasses: defineMessage({
+		id: 'administration.periods.classes',
+		defaultMessage: 'Classes',
+		description: 'Column: how many classes run in the period.'
 	}),
 	mailTitle: defineMessage({
 		id: 'administration.page.mail.title',

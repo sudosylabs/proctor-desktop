@@ -137,25 +137,10 @@ export const rolesMessages = Object.freeze({
 		defaultMessage: 'Built-in role',
 		description: 'A role that comes with Proctor and cannot be changed.'
 	}),
-	rolesCustom: defineMessage({
-		id: 'administration.access.custom',
-		defaultMessage: 'Custom role',
-		description: 'A role the institution made.'
-	}),
 	rolesName: defineMessage({
 		id: 'administration.access.name',
 		defaultMessage: 'Name',
 		description: 'Role detail: its identifier.'
-	}),
-	rolesPermissionCount: defineMessage({
-		id: 'administration.access.permission.count',
-		defaultMessage: 'Allows',
-		description: 'Role detail: how many permissions it has.'
-	}),
-	rolesPermissionTotal: defineMessage({
-		id: 'administration.access.permission.total',
-		defaultMessage: '{count} permissions',
-		description: 'How many permissions a role has.'
 	}),
 	rolesPermissions: defineMessage({
 		id: 'administration.access.permissions',
@@ -196,6 +181,57 @@ export const rolesMessages = Object.freeze({
 		id: 'administration.access.delete',
 		defaultMessage: 'Delete role',
 		description: 'Deletes a custom role after confirming.'
+	}),
+	rolesKindBuiltIn: defineMessage({
+		id: 'administration.access.kind.built.in',
+		defaultMessage: 'Built-in',
+		description: 'Role type: it comes with Proctor.'
+	}),
+	rolesKindCustom: defineMessage({
+		id: 'administration.access.kind.custom',
+		defaultMessage: 'Custom',
+		description: 'Role type: the institution made it.'
+	}),
+	rolesChanges: defineMessage({
+		id: 'administration.access.changes',
+		defaultMessage: 'Changes',
+		description: 'Role detail of a built-in role: who may change it.'
+	}),
+	rolesChangesBuiltIn: defineMessage({
+		id: 'administration.access.changes.built.in',
+		defaultMessage: 'Only Proctor changes built-in roles',
+		description: 'Who may change a built-in role.'
+	}),
+	rolesLastChanged: defineMessage({
+		id: 'administration.access.last.changed',
+		defaultMessage: 'Last changed',
+		description: 'Role detail of a custom role: when it last changed, and by whom.'
+	}),
+	rolesLastChangedBy: defineMessage({
+		id: 'administration.access.last.changed.by',
+		defaultMessage: '{when} by {name}',
+		description: 'When and by whom a role last changed, as in "3 Oct by Priya Raman".'
+	}),
+	rolesFormerUser: defineMessage({
+		id: 'administration.access.former.user',
+		defaultMessage: 'a former user',
+		description:
+			'Who changed a role, when their account was removed or has no name you may see.'
+	}),
+	rolesDuplicate: defineMessage({
+		id: 'administration.access.duplicate',
+		defaultMessage: 'Duplicate',
+		description: 'Starts a new custom role from the permissions of the chosen one.'
+	}),
+	rolesDuplicateName: defineMessage({
+		id: 'administration.access.duplicate.name',
+		defaultMessage: '{name} copy',
+		description: 'The suggested name of a role duplicated from another.'
+	}),
+	rolesSeeWho: defineMessage({
+		id: 'administration.access.see.who',
+		defaultMessage: 'See who has it',
+		description: 'Opens Users narrowed to the people who hold the chosen role.'
 	}),
 	rolesDeleteTitle: defineMessage({
 		id: 'administration.access.delete.title',
@@ -266,22 +302,22 @@ export const rolesMessages = Object.freeze({
 	}),
 	policySignIn: defineMessage({
 		id: 'administration.access.sign.in',
-		defaultMessage: 'Sign-in',
+		defaultMessage: 'Signing in',
 		description: 'Section with how people sign in.'
 	}),
 	policyLocalLogin: defineMessage({
 		id: 'administration.access.local.login',
-		defaultMessage: 'Passwords',
+		defaultMessage: 'Proctor password',
 		description: 'Setting: people may sign in with a password.'
 	}),
 	policyLocalLoginDescription: defineMessage({
 		id: 'administration.access.local.login.description',
-		defaultMessage: 'People with a password can sign in with it.',
+		defaultMessage: 'For people without single sign-on, such as external examiners.',
 		description: 'Description of the password setting.'
 	}),
 	policyRegistration: defineMessage({
 		id: 'administration.access.registration',
-		defaultMessage: 'Open registration',
+		defaultMessage: 'Anyone may register',
 		description: 'Setting: anyone may create an account.'
 	}),
 	policyRegistrationDescription: defineMessage({
@@ -296,17 +332,17 @@ export const rolesMessages = Object.freeze({
 	}),
 	policyInvitationsDescription: defineMessage({
 		id: 'administration.access.invitations.description',
-		defaultMessage: 'People can join by accepting an invitation.',
+		defaultMessage: 'People join only when invited by email or imported.',
 		description: 'Description of the invitation setting.'
 	}),
 	policyInvitationPassword: defineMessage({
 		id: 'administration.access.invitation.password',
-		defaultMessage: 'Passwords for invited people',
+		defaultMessage: 'Invited people may set a password',
 		description: 'Setting: invited people may set a password.'
 	}),
 	policyInvitationPasswordDescription: defineMessage({
 		id: 'administration.access.invitation.password.description',
-		defaultMessage: 'Someone who accepts an invitation can choose a password.',
+		defaultMessage: 'Otherwise they must use single sign-on to accept.',
 		description: 'Description of the setting.'
 	}),
 	policyDesktop: defineMessage({
@@ -317,8 +353,44 @@ export const rolesMessages = Object.freeze({
 	policyDesktopDescription: defineMessage({
 		id: 'administration.access.desktop.description',
 		defaultMessage:
-			'People can sign in to this app. Turning it off signs no one out of a sitting in progress.',
+			'Lets Proctor Desktop sign in through the browser. Needed for exams on Desktop.',
 		description: 'Description of the Desktop sign-in setting.'
+	}),
+	policyProtection: defineMessage({
+		id: 'administration.policy.protection',
+		defaultMessage: 'Extra protection',
+		description: 'Section of two-step verification and session lengths.'
+	}),
+	policyJoining: defineMessage({
+		id: 'administration.policy.joining',
+		defaultMessage: 'Joining',
+		description: 'Section of how people join: invitations and registration.'
+	}),
+	policyTwoStepOptional: defineMessage({
+		id: 'administration.policy.two.step.optional',
+		defaultMessage: 'Optional',
+		description: 'Two-step verification is up to each person.'
+	}),
+	policyTwoStepRoles: defineMessage({
+		id: 'administration.policy.two.step.roles',
+		defaultMessage: 'Required for roles',
+		description: 'Anyone who holds a role must use two-step verification.'
+	}),
+	policyNoProviders: defineMessage({
+		id: 'administration.policy.no.providers',
+		defaultMessage: 'Single sign-on',
+		description: 'Row shown when no single sign-on provider is set up.'
+	}),
+	policyNoProvidersDescription: defineMessage({
+		id: 'administration.policy.no.providers.description',
+		defaultMessage:
+			'Providers are set up on the server. Until then, people sign in with a Proctor password.',
+		description: 'Under Single sign-on when none is set up.'
+	}),
+	policyNotSetUp: defineMessage({
+		id: 'administration.policy.not.set.up',
+		defaultMessage: 'Not set up',
+		description: 'Value of Single sign-on when none is set up.'
 	}),
 	policyProviders: defineMessage({
 		id: 'administration.access.providers',
@@ -492,13 +564,13 @@ export const rolesMessages = Object.freeze({
 	}),
 	policyStaffMfa: defineMessage({
 		id: 'administration.policy.staff.mfa',
-		defaultMessage: 'Two-step required for staff',
+		defaultMessage: 'Two-step verification',
 		description:
 			'Access policy switch: everyone who holds a role must use two-step verification.'
 	}),
 	policyStaffMfaDescription: defineMessage({
 		id: 'administration.policy.staff.mfa.description',
-		defaultMessage: 'Anyone who holds a role, anywhere, signs in with a second step.',
+		defaultMessage: 'Ask for a second step at sign-in.',
 		description: 'Explains the staff two-step switch.'
 	}),
 	policyStaffMfaWaiting: defineMessage({
@@ -514,7 +586,7 @@ export const rolesMessages = Object.freeze({
 	}),
 	policySessionIdleDescription: defineMessage({
 		id: 'administration.policy.session.idle.description',
-		defaultMessage: 'How long someone can be away before signing in again.',
+		defaultMessage: 'A sign-in with no activity for this long ends.',
 		description: 'Explains the idle session length.'
 	}),
 	policySessionAbsolute: defineMessage({
@@ -524,7 +596,7 @@ export const rolesMessages = Object.freeze({
 	}),
 	policySessionAbsoluteDescription: defineMessage({
 		id: 'administration.policy.session.absolute.description',
-		defaultMessage: 'After this, everyone signs in again, however active they are.',
+		defaultMessage: 'Every sign-in ends after this, active or not.',
 		description: 'Explains the overall session length.'
 	}),
 	policySessionDefault: defineMessage({

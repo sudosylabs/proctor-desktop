@@ -127,21 +127,6 @@ export class AuditsPage extends Disposable implements PageView {
 				}
 			})
 		);
-		this.filters.addSelect<'any' | 'success' | 'fail'>(
-			format.text('auditsOutcome'),
-			'status.success',
-			[
-				{ value: 'any', label: format.text('auditsOutcomeAny') },
-				{ value: 'success', label: format.text('overviewSucceeded') },
-				{ value: 'fail', label: format.text('overviewRefused') }
-			],
-			'any',
-			(outcome) => {
-				const { status: _status, ...rest } = this.query;
-				this.query = outcome === 'any' ? rest : { ...rest, status: outcome };
-				this.list.setQuery(this.query);
-			}
-		);
 		this.list = this._register(
 			instantiationService.createInstance(AdminList<'audits'>, body, 'audits', this.query, {
 				label: format.text('auditsTable'),
@@ -196,17 +181,6 @@ export class AuditsPage extends Disposable implements PageView {
 					params: (sort) => ({ order: sort.dir })
 				},
 				dateJump: (endOfDay) => ({ createdBefore: endOfDay }),
-				actions: (audit) =>
-					audit.actorId === undefined
-						? []
-						: [
-								{
-									label: format.text('userOpen'),
-									icon: 'action.openExternal',
-									run: () =>
-										navigation.selectAdministrationPage('user', audit.actorId!)
-								}
-							],
 				icon: 'admin.audits',
 				empty: {
 					title: format.text('auditsEmpty'),
