@@ -1,0 +1,171 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { validateExamActivityIntent } from '../../../../src/prctr/platform/examActivity/common/examActivityProtocol.js';
+import {
+	examManagementRequest,
+	readExamManagementWire
+} from '../../../../src/prctr/platform/examActivity/electron-main/examManagementWire.js';
+import { encodeRequest } from '../../../../src/prctr/platform/serverApi/node/requestEncoding.js';
+
+const id = 'y'.repeat(26);
+const other = 'b'.repeat(26);
+const date = '2026-11-24T09:00:00Z';
+const origin = 'https://northbridge.example';
+
+void test('Exams reads accept only their closed intents', () => {
+	assert.deepEqual(validateExamActivityIntent({ kind: 'exams', tab: 'archived' }), {
+		kind: 'exams',
+		tab: 'archived'
+	});
+	for (const value of [
+		{ kind: 'exams', tab: 'everything' },
+		{ kind: 'exams', tab: 'active', academicUnitId: id },
+		{ kind: 'sittings', window: 'past' },
+		{ kind: 'submissions', cursor: '' },
+		{ kind: 'submissions', sort: 'name' }
+	])
+		assert.throws(() => validateExamActivityIntent(value));
+});
+
+void test('Exams reads ask the server for exactly their list', () => {
+	const url = (intent: Parameters<typeof examManagementRequest>[0]): string => {
+		const request = examManagementRequest(intent, 50);
+		return encodeRequest(origin, request.operation, { query: request.query } as never).url;
+	};
+	assert.equal(
+		url({ kind: 'exams', tab: 'notScheduled' }),
+		`${origin}/api/v1/exams?archive_state=active&has_sittings=false&limit=50`
+	);
+	assert.equal(
+		url({ kind: 'exams', tab: 'archived', cursor: 'c/1' }),
+		`${origin}/api/v1/exams?archive_state=archived&limit=50&cursor=c%2F1`
+	);
+	assert.equal(
+		url({ kind: 'sittings', window: 'live' }),
+		`${origin}/api/v1/exam-sittings?state=open&state=paused&state=closing&limit=50`
+	);
+	assert.equal(
+		url({ kind: 'submissions' }),
+		`${origin}/api/v1/submissions?review_state=none&review_state=draft&sort=submitted&limit=50`
+	);
+});
+
+void test('Exams reads project only what the pages show', () => {
+	const exams = readExamManagementWire(
+		{ kind: 'exams', tab: 'active' },
+		{
+			items: [
+				{
+					id,
+					title: 'Databases midterm',
+					academic_unit_id: other,
+					academic_unit_display_name: 'Computer Science',
+					creator_user_id: other,
+					owner_user_id: other,
+					owner: { id: other, display_name: 'Amara Okafor', username: 'aokafor' },
+					updated_at: date,
+					revision: 3,
+					manager_count: 2,
+					sitting_count: 3,
+					matching_sitting_count: 3,
+					needs_attention_count: 2,
+					pending_review_count: 50,
+					pending_review_count_is_lower_bound: true,
+					sitting_summary: {
+						id: other,
+						exam_revision_id: other,
+						class_id: other,
+						class_display_name: 'Databases (CS204)',
+						scheduled_start_at: date,
+						scheduled_end_at: date,
+						state: 'open',
+						revision: 1
+					},
+					private_notes: 'secret'
+				}
+			],
+			total: 1,
+			next_cursor: 'n1'
+		}
+	);
+	assert.ok(!JSON.stringify(exams).includes('secret'));
+	assert.ok(!JSON.stringify(exams).includes('aokafor'), 'usernames are not needed here');
+	assert.deepEqual(exams.kind === 'exams' && exams.items[0]!.toReview, {
+		count: 50,
+		atLeast: true
+	});
+	assert.equal(exams.kind === 'exams' && exams.items[0]!.sitting?.className, 'Databases (CS204)');
+	assert.equal(exams.kind === 'exams' && exams.nextCursor, 'n1');
+
+	const sittings = readExamManagementWire(
+		{ kind: 'sittings', window: 'live' },
+		{
+			server_time: date,
+			items: [
+				{
+					id,
+					exam: { id: other, display_name: 'Databases midterm' },
+					academic_unit_id: other,
+					class: { id: other, display_name: 'Databases (CS204)' },
+					state: 'open',
+					revision: 1,
+					scheduled_start_at: date,
+					scheduled_end_at: date,
+					needs_attention_count: 2,
+					counts: {
+						total: 62,
+						with_failed_checks: 0,
+						with_attention: 2,
+						by_presence_state: {
+							not_started: 2,
+							ready: 1,
+							connected: 55,
+							reconnecting: 2,
+							lease_expired: 0,
+							suspended: 0,
+							submitted: 2
+						}
+					}
+				}
+			]
+		}
+	);
+	assert.deepEqual(sittings.kind === 'sittings' && sittings.items[0]!.candidates, {
+		total: 62,
+		working: 57,
+		notStarted: 3,
+		submitted: 2,
+		stopped: 0
+	});
+
+	const submissions = readExamManagementWire(
+		{ kind: 'submissions' },
+		{
+			items: [
+				{
+					submission_id: id,
+					exam_id: other,
+					exam: { id: other, display_name: 'Programming 1 quiz 4' },
+					exam_sitting_id: other,
+					exam_attempt_id: other,
+					candidate: { id: other, display_name: 'Hiro Tanaka', username: 'htanaka' },
+					submitted_at: date,
+					receipt_code: '7K2P-9QXR-M4TA-61BD',
+					flag_count: 2,
+					unresolved_integrity_count: 0,
+					integrity_state: 'settled'
+				}
+			],
+			counts: { total: 31, flagged_submissions: 12, flags: 20 }
+		}
+	);
+	assert.equal(submissions.kind === 'submissions' && submissions.items[0]!.review, 'none');
+	assert.equal(submissions.kind === 'submissions' && submissions.total, 31);
+	assert.ok(!JSON.stringify(submissions).includes('7K2P'), 'receipts stay on the review page');
+	assert.throws(() =>
+		readExamManagementWire(
+			{ kind: 'sittings', window: 'live' },
+			{ server_time: date, items: [{ id: '../x' }] }
+		)
+	);
+});

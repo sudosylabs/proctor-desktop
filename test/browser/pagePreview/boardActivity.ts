@@ -4,7 +4,9 @@ import type {
 	ExamActivityIntent,
 	ExamActivityResponse
 } from '../../../src/prctr/platform/examActivity/common/examActivityProtocol.ts';
+import type { ProductArea } from '../../../src/prctr/platform/identity/common/authenticatedIdentity.ts';
 import { BOARD_NOW } from './boardData.ts';
+import { boardExams } from './boardExams.ts';
 
 /** A z-base-32 id, as Activity's server ids are. */
 const ALPHABET = 'ybndrfg8ejkmcpqxot1uwisza345h769';
@@ -91,13 +93,15 @@ const EXAMS: readonly ExamActivity[] = [
 
 /** Activity answering the boards' reads. */
 export class BoardActivity implements ExamActivityClient {
+	constructor(private readonly areas: readonly ProductArea[]) {}
+
 	async request(intent: ExamActivityIntent): Promise<ExamActivityResponse> {
 		switch (intent.kind) {
 			case 'context':
 				return {
 					kind: 'context',
 					context: {
-						areas: ['account', 'settings', 'student_activity'],
+						areas: this.areas,
 						scopes: [{ kind: 'institution', name: 'Northbridge University' }],
 						moreScopes: false,
 						noAccess: false,
@@ -113,6 +117,8 @@ export class BoardActivity implements ExamActivityClient {
 					releasedAt: iso(BOARD_NOW - 86_400_000),
 					remarks: 'Well structured answers. Revisit question 3 on recursion.'
 				};
+			default:
+				return boardExams(intent);
 		}
 	}
 }

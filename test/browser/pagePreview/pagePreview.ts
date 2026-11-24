@@ -1,5 +1,6 @@
 import type { AccountClient } from '../../../src/prctr/platform/account/common/accountProtocol.ts';
 import type { ExamActivityClient } from '../../../src/prctr/platform/examActivity/common/examActivityProtocol.ts';
+import type { ProductArea } from '../../../src/prctr/platform/identity/common/authenticatedIdentity.ts';
 import type { UserSettingsProjection } from '../../../src/prctr/platform/settings/common/settingsRendererProtocol.ts';
 import { BoardAccount } from './boardAccount.ts';
 import { BoardActivity } from './boardActivity.ts';
@@ -23,7 +24,11 @@ const offset = BOARD_NOW - realNow();
 Date.now = () => realNow() + offset;
 
 const account: AccountClient = new BoardAccount();
-const examActivity: ExamActivityClient = new BoardActivity();
+const areas: readonly ProductArea[] =
+	area === 'activity'
+		? ['account', 'settings', 'student_activity']
+		: ['account', 'settings', 'exam_management', 'administration'];
+const examActivity: ExamActivityClient = new BoardActivity(areas);
 const projection: UserSettingsProjection = {
 	source: '{}',
 	revision: 'revision:preview',
@@ -55,10 +60,7 @@ const refuse = async (): Promise<never> => {
 				institutionOrigin: 'https://northbridge.example',
 				institutionName: 'Northbridge University',
 				displayName: 'Amara Okafor',
-				availableProductAreas:
-					area === 'activity'
-						? ['account', 'settings', 'student_activity']
-						: ['account', 'settings', 'exam_management', 'administration'],
+				availableProductAreas: areas,
 				noCurrentAffiliation: false,
 				noAssignedAccess: false
 			}

@@ -12,7 +12,9 @@ import {
 	type ExamActivityIntent,
 	type ExamActivityResponse
 } from '../common/examActivityProtocol.js';
+import { isExamManagementIntent, MANAGEMENT_PAGE_SIZE } from '../common/examManagementProtocol.js';
 import { readExamActivityWire } from './examActivityWire.js';
+import { examManagementRequest, readExamManagementWire } from './examManagementWire.js';
 
 export type ExamActivityApi = Pick<SessionApi, 'request' | 'reads' | 'events' | 'setFocused'>;
 
@@ -67,8 +69,10 @@ export class ExamActivityService {
 				else if (state.value) listener(state.value);
 			},
 			// Events are best-effort after commit, so a live read is still re-read now and then.
-			{ ...policy(intent), pollIntervalMs: 300_000 }
+			{ ...policy(intent), pollIntervalMs: pollInterval(intent) }
 		);
+		// The Exams area's lists have no change event: they are read again on a timer.
+		if (isExamManagementIntent(intent)) return observation;
 		const changes = api.events.on(
 			intent.kind === 'context'
 				? 'current_user.context.changed'
@@ -89,6 +93,18 @@ export class ExamActivityService {
 		signal: AbortSignal
 	): Promise<ExamActivityResponse> {
 		const api = this.session.apiForSession(binding);
+		if (isExamManagementIntent(intent)) {
+			const request = examManagementRequest(intent, MANAGEMENT_PAGE_SIZE);
+			// The query is built per operation above; the contract's runtime check validates it.
+			const response = await api.request(
+				request.operation,
+				{ query: request.query } as never,
+				{
+					signal
+				}
+			);
+			return readExamManagementWire(intent, response.value);
+		}
 		const result =
 			intent.kind === 'context'
 				? await api.request('getCurrentUserContext', {}, { signal })
@@ -121,6 +137,12 @@ function policy(intent: ExamActivityIntent): ReadPolicy {
 	return { staleTime: intent.kind === 'context' ? 0 : 30_000 };
 }
 
+/** Live sittings change by the minute; other lists rarely while one looks at them. */
+function pollInterval(intent: ExamActivityIntent): number {
+	if (intent.kind === 'sittings' && intent.window === 'live') return 15_000;
+	return isExamManagementIntent(intent) ? 60_000 : 300_000;
+}
+
 /** The closed reason for a failure. The Session signer already ended a refused Session. */
 function failure(error: unknown, intent: ExamActivityIntent): ExamActivityResponse {
 	const reason = (): Extract<ExamActivityResponse, { kind: 'error' }>['reason'] => {
@@ -130,7 +152,7 @@ function failure(error: unknown, intent: ExamActivityIntent): ExamActivityRespon
 		if (error.status === 401) return 'sessionEnded';
 		if (error.status === 403) return 'restricted';
 		if (error.status === 404 && intent.kind === 'result') return 'notFound';
-		if (error.status === 400 && intent.kind === 'activity' && intent.cursor)
+		if (error.status === 400 && 'cursor' in intent && intent.cursor !== undefined)
 			return 'invalidCursor';
 		return 'unavailable';
 	};

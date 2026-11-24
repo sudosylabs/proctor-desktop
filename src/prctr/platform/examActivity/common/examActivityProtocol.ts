@@ -1,5 +1,12 @@
 import type { ObservableCapability } from '../../capabilityObservation/common/capabilityObservation.js';
 import { productAreas, type ProductArea } from '../../identity/common/authenticatedIdentity.js';
+import {
+	isExamManagementKind,
+	validateExamManagementIntent,
+	validateExamManagementResponse,
+	type ExamManagementIntent,
+	type ExamManagementResponse
+} from './examManagementProtocol.js';
 /** Session-bound read capability. Routing context is never action authorization. */
 export const EXAM_ACTIVITY_CHANNEL = 'prctr:authenticated:exam-activity';
 export const activityStates = [
@@ -85,8 +92,10 @@ export interface ExamActivity {
 export type ExamActivityIntent =
 	| { readonly kind: 'context' }
 	| { readonly kind: 'activity'; readonly cursor?: string }
-	| { readonly kind: 'result'; readonly attemptId: string };
+	| { readonly kind: 'result'; readonly attemptId: string }
+	| ExamManagementIntent;
 export type ExamActivityResponse =
+	| ExamManagementResponse
 	| { readonly kind: 'context'; readonly context: ProductContext }
 	| {
 			readonly kind: 'activity';
@@ -159,6 +168,7 @@ function bool(value: unknown): boolean {
 }
 export function validateExamActivityIntent(value: unknown): ExamActivityIntent {
 	const v = object(value);
+	if (isExamManagementKind(v.kind)) return validateExamManagementIntent(v);
 	const kind = member(v.kind, ['context', 'activity', 'result']);
 	const keys =
 		kind === 'context'
@@ -176,6 +186,7 @@ export function validateExamActivityIntent(value: unknown): ExamActivityIntent {
 }
 export function validateExamActivityResponse(value: unknown): ExamActivityResponse {
 	const v = object(value);
+	if (isExamManagementKind(v.kind)) return validateExamManagementResponse(v);
 	switch (v.kind) {
 		case 'context': {
 			const c = object(v.context);
