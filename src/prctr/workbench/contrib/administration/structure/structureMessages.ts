@@ -87,6 +87,11 @@ export const structureMessages = Object.freeze({
 		description:
 			'How many people belong to a unit and in which groups, as in "412 · 376 students, 36 staff". Some people are in more than one group.'
 	}),
+	structurePeopleNone: defineMessage({
+		id: 'administration.structure.unit.people.none',
+		defaultMessage: 'Nobody yet',
+		description: 'A unit nobody belongs to now.'
+	}),
 	structureStudentsOne: defineMessage({
 		id: 'administration.structure.unit.students.one',
 		defaultMessage: '{count} student',
@@ -121,6 +126,11 @@ export const structureMessages = Object.freeze({
 		id: 'administration.structure.unit.owns.value',
 		defaultMessage: '{programmes} · {classes}',
 		description: 'What a unit holds, as in "2 programmes · 14 classes".'
+	}),
+	structureOwnsNone: defineMessage({
+		id: 'administration.structure.unit.owns.none',
+		defaultMessage: 'Nothing yet',
+		description: 'A unit with no programmes or classes.'
 	}),
 	structureProgrammeCountOne: defineMessage({
 		id: 'administration.structure.unit.programmes.one',
@@ -188,9 +198,14 @@ export const structureMessages = Object.freeze({
 		defaultMessage: 'Programmes',
 		description: 'Section with a unit’s programmes.'
 	}),
+	structureProgrammesEmptyTitle: defineMessage({
+		id: 'administration.structure.programmes.empty.title',
+		defaultMessage: 'No programmes in {unit}',
+		description: 'Title of an empty section: A unit with no programmes.'
+	}),
 	structureProgrammesEmpty: defineMessage({
 		id: 'administration.structure.programmes.empty',
-		defaultMessage: 'No programmes in this unit.',
+		defaultMessage: 'A programme groups classes by year, such as BSc Computing, Year 1 to 3.',
 		description: 'A unit with no programmes.'
 	}),
 	structureNewProgramme: defineMessage({
@@ -233,9 +248,14 @@ export const structureMessages = Object.freeze({
 		defaultMessage: 'Levels in {programme}',
 		description: 'Section with one programme’s levels.'
 	}),
+	structureLevelsEmptyTitle: defineMessage({
+		id: 'administration.structure.levels.empty.title',
+		defaultMessage: 'No years yet',
+		description: 'Title of an empty section: A programme with no levels.'
+	}),
 	structureLevelsEmpty: defineMessage({
 		id: 'administration.structure.levels.empty',
-		defaultMessage: 'No levels yet. Add the first year or stage.',
+		defaultMessage: 'Add the years students move through, such as Year 1 to Year 3.',
 		description: 'A programme with no levels.'
 	}),
 	structureNewLevel: defineMessage({
@@ -248,9 +268,15 @@ export const structureMessages = Object.freeze({
 		defaultMessage: 'Classes',
 		description: 'Section with a unit’s classes.'
 	}),
+	structureClassesEmptyTitle: defineMessage({
+		id: 'administration.structure.classes.empty.title',
+		defaultMessage: 'No classes in {unit}',
+		description: 'Title of an empty section: A unit with no classes.'
+	}),
 	structureClassesEmpty: defineMessage({
 		id: 'administration.structure.classes.empty',
-		defaultMessage: 'No classes in this unit.',
+		defaultMessage:
+			'Classes belong to one period. Add one, or move students on from last period.',
 		description: 'A unit with no classes.'
 	}),
 	structureNewClass: defineMessage({
@@ -399,9 +425,14 @@ export const structureMessages = Object.freeze({
 		defaultMessage: 'Students',
 		description: 'Section with a class’s members.'
 	}),
+	classStudentsEmptyTitle: defineMessage({
+		id: 'administration.structure.class.students.empty.title',
+		defaultMessage: 'No students yet',
+		description: 'Title of an empty section: A class with no members.'
+	}),
 	classStudentsEmpty: defineMessage({
 		id: 'administration.structure.class.students.empty',
-		defaultMessage: 'No one is enrolled yet.',
+		defaultMessage: 'Enrol people who already have an account, or invite them by email.',
 		description: 'A class with no members.'
 	}),
 	classEnrollment: defineMessage({
@@ -464,9 +495,15 @@ export const structureMessages = Object.freeze({
 		defaultMessage: 'Since',
 		description: 'Column of when a role in the class started.'
 	}),
+	classTeachersEmptyTitle: defineMessage({
+		id: 'administration.class.page.teachers.empty.title',
+		defaultMessage: 'No teachers yet',
+		description: 'Title of an empty section: Empty teachers tab.'
+	}),
 	classTeachersEmpty: defineMessage({
 		id: 'administration.class.page.teachers.empty',
-		defaultMessage: 'No one has a role in this class yet.',
+		defaultMessage:
+			'Add someone who teaches this class. They can then run its sittings and review its work.',
 		description: 'Empty teachers tab.'
 	}),
 	classInvitations: defineMessage({
@@ -484,9 +521,14 @@ export const structureMessages = Object.freeze({
 		defaultMessage: 'Expires',
 		description: 'Column of when an invitation expires.'
 	}),
+	classInvitationsEmptyTitle: defineMessage({
+		id: 'administration.class.page.invitations.empty.title',
+		defaultMessage: 'No pending invitations',
+		description: 'Title of an empty section: Empty invitations tab.'
+	}),
 	classInvitationsEmpty: defineMessage({
 		id: 'administration.class.page.invitations.empty',
-		defaultMessage: 'No invitations to this class are waiting.',
+		defaultMessage: 'People you invite to this class show here until they accept.',
 		description: 'Empty invitations tab.'
 	}),
 	classEnrolledColumn: defineMessage({
@@ -677,7 +719,7 @@ export const structureMessages = Object.freeze({
 	}),
 	periodsNoMatch: defineMessage({
 		id: 'administration.structure.periods.empty.filtered',
-		defaultMessage: 'No periods match.',
+		defaultMessage: 'No periods match',
 		description: 'Shown when the search finds nothing.'
 	}),
 	periodsNewTitle: defineMessage({
@@ -761,9 +803,15 @@ export const structureMessages = Object.freeze({
 		defaultMessage: 'No role here',
 		description: 'A member who holds no role in the unit.'
 	}),
+	unitMembersEmptyTitle: defineMessage({
+		id: 'administration.unit.members.empty.title',
+		defaultMessage: 'No members yet',
+		description: 'Title of an empty section: A unit without members.'
+	}),
 	unitMembersEmpty: defineMessage({
 		id: 'administration.unit.members.empty',
-		defaultMessage: 'No one belongs to this unit yet.',
+		defaultMessage:
+			'Staff who belong to this unit show here. Students join through their classes.',
 		description: 'A unit without members.'
 	}),
 	unitAddMember: defineMessage({

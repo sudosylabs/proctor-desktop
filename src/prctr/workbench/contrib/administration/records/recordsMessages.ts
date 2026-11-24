@@ -474,9 +474,15 @@ export const recordsMessages = Object.freeze({
 		defaultMessage: 'Records',
 		description: 'Section with each submission’s retention.'
 	}),
+	retentionRecordsEmptyTitle: defineMessage({
+		id: 'administration.records.retention.records.empty.title',
+		defaultMessage: 'No records are due',
+		description: 'Title of an empty section: Shown when there are no records.'
+	}),
 	retentionRecordsEmpty: defineMessage({
 		id: 'administration.records.retention.records.empty',
-		defaultMessage: 'No records yet.',
+		defaultMessage:
+			'Records show here once their retention period ends. Nothing is deleted until you review it.',
 		description: 'Shown when there are no records.'
 	}),
 	retentionSubmission: defineMessage({

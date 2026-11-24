@@ -191,7 +191,23 @@ export class ClassPage extends Disposable implements PageView {
 					},
 					open: (member) => navigation.selectAdministrationPage('user', member.userId),
 					actions: (member) => this.memberActions(member),
-					empty: format.text('classStudentsEmpty')
+					empty: {
+						title: format.text('classStudentsEmptyTitle'),
+						text: format.text('classStudentsEmpty'),
+						action: {
+							label: format.text('classEnroll'),
+							icon: 'object.student',
+							run: () => this.enroll()
+						},
+						secondary: {
+							label: format.text('classInvite'),
+							icon: 'admin.invitations',
+							run: () => {
+								this.dialog.value =
+									instantiationService.createInstance(InviteDialog);
+							}
+						}
+					}
 				}
 			)
 		);
@@ -241,7 +257,10 @@ export class ClassPage extends Disposable implements PageView {
 					rowId: (binding) => binding.id,
 					rowName: (binding) => this.names.get(binding.userId) ?? '',
 					open: (binding) => navigation.selectAdministrationPage('user', binding.userId),
-					empty: format.text('classTeachersEmpty')
+					empty: {
+						title: format.text('classTeachersEmptyTitle'),
+						text: format.text('classTeachersEmpty')
+					}
 				}
 			)
 		);
@@ -283,7 +302,10 @@ export class ClassPage extends Disposable implements PageView {
 					],
 					rowId: (invitation) => invitation.id,
 					rowName: (invitation) => invitation.email,
-					empty: format.text('classInvitationsEmpty')
+					empty: {
+						title: format.text('classInvitationsEmptyTitle'),
+						text: format.text('classInvitationsEmpty')
+					}
 				}
 			)
 		);

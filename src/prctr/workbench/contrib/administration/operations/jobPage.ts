@@ -168,7 +168,10 @@ export class JobPage extends Disposable implements PageView {
 					],
 					rowId: (attempt) => attempt.id,
 					rowName: (attempt) => format.count(attempt.number),
-					empty: format.text('jobAttemptsEmpty')
+					empty: {
+						title: format.text('jobAttemptsEmptyTitle'),
+						text: format.text('jobAttemptsEmpty')
+					}
 				}
 			)
 		);

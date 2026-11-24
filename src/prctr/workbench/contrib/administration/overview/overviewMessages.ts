@@ -203,9 +203,14 @@ export const overviewMessages = Object.freeze({
 		defaultMessage: 'Recent administrative changes',
 		description: 'Section with the latest audit events.'
 	}),
+	overviewRecentEmptyTitle: defineMessage({
+		id: 'administration.overview.recent.empty.title',
+		defaultMessage: 'No changes yet',
+		description: 'Title of an empty section: Shown when there are no audit events.'
+	}),
 	overviewRecentEmpty: defineMessage({
 		id: 'administration.overview.recent.empty',
-		defaultMessage: 'No changes yet.',
+		defaultMessage: 'Changes to people, structure and settings show here as they happen.',
 		description: 'Shown when there are no audit events.'
 	}),
 	overviewOpenAudits: defineMessage({

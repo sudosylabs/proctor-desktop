@@ -98,6 +98,13 @@ export interface PageEmpty {
 }
 
 const SKELETON_ROWS = 3;
+/** Failures that trying again cannot fix: the server refused, or the sign-in no longer holds. */
+const REFUSALS: ReadonlySet<string> = new Set([
+	'noAccess',
+	'denied',
+	'sessionEnded',
+	'strongRequired'
+]);
 
 /**
  * One titled part of a page: its heading and description, a grouped list of rows,
@@ -435,12 +442,17 @@ export class PageSection extends Disposable {
 		}
 		if (state.kind === 'failed') {
 			this.clearRows();
+			// A refusal won't change by trying again, so it offers no retry.
+			if (REFUSALS.has(state.reason)) this.retryHandler = undefined;
 			const content = this.failure?.(state.reason) ?? {
 				text: this.format.text('loadFailed', {
 					reason: this.pane.describeFailure(state.reason)
 				})
 			};
-			this.showState(state.reason === 'denied' ? 'denied' : 'failure', content);
+			this.showState(
+				state.reason === 'denied' || state.reason === 'noAccess' ? 'denied' : 'failure',
+				content
+			);
 			// A section that has just failed says so once, for those who can't see it.
 			if (!wasFailed) this.pane.announce(content.title ?? content.text);
 			return;

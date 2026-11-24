@@ -91,6 +91,11 @@ export class SelectControl<T extends string> extends Disposable {
 		return this.select.value as T;
 	}
 
+	/** The chosen choice's label, as the person reads it. */
+	get valueLabel(): string {
+		return this.select.selectedOptions[0]?.textContent ?? '';
+	}
+
 	setValue(value: T): void {
 		this.select.value = value;
 		this.markSet();

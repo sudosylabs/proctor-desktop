@@ -57,6 +57,22 @@ const sharedMessages = Object.freeze({
 		defaultMessage: 'Scroll sideways for more columns',
 		description: 'Under a table that is wider than the window and scrolls sideways.'
 	}),
+	listNoMatchText: defineMessage({
+		id: 'administration.list.nomatch.text',
+		defaultMessage: 'Nothing matches {filters}. Remove a filter, or clear them all.',
+		description:
+			'Under a filtered list that came back empty: what the filters looked for, as “okoro” and Status: Failed.'
+	}),
+	listNoMatchPlain: defineMessage({
+		id: 'administration.list.nomatch.plain',
+		defaultMessage: 'Nothing matches these filters. Remove a filter, or clear them all.',
+		description: 'Under a filtered list that came back empty, when its filters can’t be named.'
+	}),
+	listClearFilters: defineMessage({
+		id: 'administration.list.clear.filters',
+		defaultMessage: 'Clear filters',
+		description: 'Sets every filter on a list back to showing everything.'
+	}),
 	listSelectRow: defineMessage({
 		id: 'administration.list.select.row',
 		defaultMessage: 'Select {name}',

@@ -4466,8 +4466,14 @@
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
     "administration.class.page.invitations.empty": {
-      "message": "No invitations to this class are waiting.",
+      "message": "People you invite to this class show here until they accept.",
       "description": "Empty invitations tab.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.class.page.invitations.empty.title": {
+      "message": "No pending invitations",
+      "description": "Title of an empty section: Empty invitations tab.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
@@ -4496,8 +4502,14 @@
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
     "administration.class.page.teachers.empty": {
-      "message": "No one has a role in this class yet.",
+      "message": "Add someone who teaches this class. They can then run its sittings and review its work.",
       "description": "Empty teachers tab.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.class.page.teachers.empty.title": {
+      "message": "No teachers yet",
+      "description": "Title of an empty section: Empty teachers tab.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
@@ -6518,7 +6530,7 @@
       "source": "src/prctr/workbench/contrib/administration/imports/importsMessages.ts"
     },
     "administration.imports.no.match": {
-      "message": "No imports with this status",
+      "message": "No imports match",
       "description": "The Imports list when the status filter matches nothing.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/imports/importsMessages.ts"
@@ -6860,7 +6872,7 @@
       "source": "src/prctr/workbench/contrib/administration/invitations/invitationsMessages.ts"
     },
     "administration.invitations.empty.filtered": {
-      "message": "No invitations match these filters.",
+      "message": "No invitations match",
       "description": "Invitations list with no matches.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/invitations/invitationsMessages.ts"
@@ -7267,10 +7279,30 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/invitations/invitationsMessages.ts"
     },
+    "administration.list.clear.filters": {
+      "message": "Clear filters",
+      "description": "Sets every filter on a list back to showing everything.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
     "administration.list.jump": {
       "message": "Go to a date",
       "description": "Under a dated table: starts the list at the end of the chosen day.",
       "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.list.nomatch.plain": {
+      "message": "Nothing matches these filters. Remove a filter, or clear them all.",
+      "description": "Under a filtered list that came back empty, when its filters can’t be named.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.list.nomatch.text": {
+      "message": "Nothing matches {filters}. Remove a filter, or clear them all.",
+      "description": "Under a filtered list that came back empty: what the filters looked for, as “okoro” and Status: Failed.",
+      "placeholders": [
+        "filters"
+      ],
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },
     "administration.list.page.choice": {
@@ -7463,6 +7495,18 @@
       ],
       "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
     },
+    "administration.mail.keys.empty": {
+      "message": "Proctor creates one when it first sends mail, and replaces it on schedule.",
+      "description": "Under No signing keys yet.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
+    },
+    "administration.mail.keys.empty.title": {
+      "message": "No signing keys yet",
+      "description": "Title when no mail or sign-in signing key exists yet.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
+    },
     "administration.mail.open": {
       "message": "Details",
       "description": "Opens one delivery’s details.",
@@ -7554,8 +7598,14 @@
       "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
     },
     "administration.operations.job.attempts.empty": {
-      "message": "The job hasn’t run yet.",
+      "message": "Proctor runs this job when it reaches the front of the queue.",
       "description": "A job without attempts.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
+    },
+    "administration.operations.job.attempts.empty.title": {
+      "message": "No attempts yet",
+      "description": "Title of an empty section: A job without attempts.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
     },
@@ -7798,7 +7848,7 @@
       "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
     },
     "administration.operations.jobs.empty.filtered": {
-      "message": "No jobs with this status.",
+      "message": "No jobs match",
       "description": "Shown when the filter finds nothing.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
@@ -7948,7 +7998,7 @@
       "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
     },
     "administration.operations.mail.empty.filtered": {
-      "message": "No deliveries with this status.",
+      "message": "No deliveries match",
       "description": "Shown when the filter finds nothing.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
@@ -8473,8 +8523,14 @@
       "source": "src/prctr/workbench/contrib/administration/overview/overviewMessages.ts"
     },
     "administration.overview.recent.empty": {
-      "message": "No changes yet.",
+      "message": "Changes to people, structure and settings show here as they happen.",
       "description": "Shown when there are no audit events.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/overview/overviewMessages.ts"
+    },
+    "administration.overview.recent.empty.title": {
+      "message": "No changes yet",
+      "description": "Title of an empty section: Shown when there are no audit events.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/overview/overviewMessages.ts"
     },
@@ -9870,8 +9926,14 @@
       "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
     },
     "administration.records.retention.records.empty": {
-      "message": "No records yet.",
+      "message": "Records show here once their retention period ends. Nothing is deleted until you review it.",
       "description": "Shown when there are no records.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.records.retention.records.empty.title": {
+      "message": "No records are due",
+      "description": "Title of an empty section: Shown when there are no records.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
     },
@@ -10360,8 +10422,14 @@
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
     "administration.structure.class.students.empty": {
-      "message": "No one is enrolled yet.",
+      "message": "Enrol people who already have an account, or invite them by email.",
       "description": "A class with no members.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.class.students.empty.title": {
+      "message": "No students yet",
+      "description": "Title of an empty section: A class with no members.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
@@ -10384,9 +10452,17 @@
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
     "administration.structure.classes.empty": {
-      "message": "No classes in this unit.",
+      "message": "Classes belong to one period. Add one, or move students on from last period.",
       "description": "A unit with no classes.",
       "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.classes.empty.title": {
+      "message": "No classes in {unit}",
+      "description": "Title of an empty section: A unit with no classes.",
+      "placeholders": [
+        "unit"
+      ],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
     "administration.structure.collapse": {
@@ -10498,8 +10574,14 @@
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
     "administration.structure.levels.empty": {
-      "message": "No levels yet. Add the first year or stage.",
+      "message": "Add the years students move through, such as Year 1 to Year 3.",
       "description": "A programme with no levels.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.levels.empty.title": {
+      "message": "No years yet",
+      "description": "Title of an empty section: A programme with no levels.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
@@ -10588,7 +10670,7 @@
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
     "administration.structure.periods.empty.filtered": {
-      "message": "No periods match.",
+      "message": "No periods match",
       "description": "Shown when the search finds nothing.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
@@ -10709,9 +10791,17 @@
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
     "administration.structure.programmes.empty": {
-      "message": "No programmes in this unit.",
+      "message": "A programme groups classes by year, such as BSc Computing, Year 1 to 3.",
       "description": "A unit with no programmes.",
       "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.programmes.empty.title": {
+      "message": "No programmes in {unit}",
+      "description": "Title of an empty section: A unit with no programmes.",
+      "placeholders": [
+        "unit"
+      ],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
     "administration.structure.rename": {
@@ -10883,6 +10973,12 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
+    "administration.structure.unit.owns.none": {
+      "message": "Nothing yet",
+      "description": "A unit with no programmes or classes.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
     "administration.structure.unit.owns.value": {
       "message": "{programmes} · {classes}",
       "description": "What a unit holds, as in \"2 programmes · 14 classes\".",
@@ -10901,6 +10997,12 @@
     "administration.structure.unit.people": {
       "message": "People",
       "description": "Unit detail: who belongs to it now.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.unit.people.none": {
+      "message": "Nobody yet",
+      "description": "A unit nobody belongs to now.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
@@ -11100,8 +11202,14 @@
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
     "administration.unit.members.empty": {
-      "message": "No one belongs to this unit yet.",
+      "message": "Staff who belong to this unit show here. Students join through their classes.",
       "description": "A unit without members.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.unit.members.empty.title": {
+      "message": "No members yet",
+      "description": "Title of an empty section: A unit without members.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
@@ -11208,8 +11316,14 @@
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
     "administration.user.affiliations.empty": {
-      "message": "No affiliations yet.",
+      "message": "Add an affiliation to place them in a unit or class.",
       "description": "A user with no affiliations.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
+    },
+    "administration.user.affiliations.empty.title": {
+      "message": "Not a student or staff member",
+      "description": "Title of an empty section: A user with no affiliations.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
@@ -11559,8 +11673,14 @@
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
     "administration.user.roles.empty": {
-      "message": "No roles. They can only use what their affiliations allow.",
+      "message": "They can take exams or teach where they belong, but manage nothing. Grant a role for more.",
       "description": "A user with no roles.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
+    },
+    "administration.user.roles.empty.title": {
+      "message": "No roles",
+      "description": "Title of an empty section: A user with no roles.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
@@ -11642,8 +11762,14 @@
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
     "administration.user.sessions.empty": {
-      "message": "No open sessions",
+      "message": "Their sessions show here while they’re signed in.",
       "description": "A user with no open sessions.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
+    },
+    "administration.user.sessions.empty.title": {
+      "message": "Not signed in anywhere",
+      "description": "Title of an empty section: A user with no open sessions.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
@@ -11930,7 +12056,7 @@
       "source": "src/prctr/workbench/contrib/administration/users/usersMessages.ts"
     },
     "administration.users.empty.filtered": {
-      "message": "No one matches. Try another name or include disabled accounts.",
+      "message": "No one matches these filters",
       "description": "Users list with no matches for the filters.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/users/usersMessages.ts"

@@ -40,6 +40,11 @@ export class PageFilters extends Disposable {
 		readonly holder: HTMLElement;
 		readonly select: SelectControl<string>;
 	}[] = [];
+	/** Each search and filter: what it narrows by now, and how to set it back. */
+	private readonly narrowing: {
+		describe(): string | undefined;
+		clear(): void;
+	}[] = [];
 	private moreButton: ButtonControl | undefined;
 	private moreAvailable = true;
 
@@ -180,6 +185,14 @@ export class PageFilters extends Disposable {
 			})
 		);
 		this._register(toDisposable(() => clearTimeout(timer)));
+		this.narrowing.push({
+			describe: () => (last === undefined ? undefined : `“${last}”`),
+			clear: () => {
+				clearTimeout(timer);
+				input.value = '';
+				settle();
+			}
+		});
 		return input;
 	}
 
@@ -228,6 +241,16 @@ export class PageFilters extends Disposable {
 		);
 		if (more)
 			this.more.push({ label, holder, select: select as unknown as SelectControl<string> });
+		this.narrowing.push({
+			describe: () => (select.value === value ? undefined : `${label}: ${select.valueLabel}`),
+			clear: () => {
+				if (select.value === value) return;
+				select.setValue(value);
+				if (more) holder.hidden = true;
+				this.updateMore();
+				onChange(value);
+			}
+		});
 		return select;
 	}
 
@@ -270,6 +293,19 @@ export class PageFilters extends Disposable {
 			)
 		);
 		this.updateMore();
+	}
+
+	/**
+	 * What the search and filters narrow by now, as "“okoro”" and "Status: Failed", for a list
+	 * that says what it looked for; empty while nothing is set.
+	 */
+	describe(): readonly string[] {
+		return this.narrowing.flatMap((filter) => filter.describe() ?? []);
+	}
+
+	/** Sets every search and filter back to showing everything, each telling its owner. */
+	clear(): void {
+		for (const filter of this.narrowing) filter.clear();
 	}
 
 	/** Shows a filter from More filters as its own pill, as when the page opens already narrowed by it. */

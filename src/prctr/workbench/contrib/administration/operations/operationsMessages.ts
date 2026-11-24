@@ -108,7 +108,7 @@ export const operationsMessages = Object.freeze({
 	}),
 	jobsNoMatch: defineMessage({
 		id: 'administration.operations.jobs.empty.filtered',
-		defaultMessage: 'No jobs with this status.',
+		defaultMessage: 'No jobs match',
 		description: 'Shown when the filter finds nothing.'
 	}),
 	jobRetry: defineMessage({
@@ -335,7 +335,7 @@ export const operationsMessages = Object.freeze({
 	}),
 	mailNoMatch: defineMessage({
 		id: 'administration.operations.mail.empty.filtered',
-		defaultMessage: 'No deliveries with this status.',
+		defaultMessage: 'No deliveries match',
 		description: 'Shown when the filter finds nothing.'
 	}),
 	mailRetry: defineMessage({
@@ -368,6 +368,17 @@ export const operationsMessages = Object.freeze({
 		defaultMessage:
 			'Retiring a key re-encrypts what it protects with the primary key, then removes it.',
 		description: 'Description of the keys section.'
+	}),
+	mailKeysEmptyTitle: defineMessage({
+		id: 'administration.mail.keys.empty.title',
+		defaultMessage: 'No signing keys yet',
+		description: 'Title when no mail or sign-in signing key exists yet.'
+	}),
+	mailKeysEmpty: defineMessage({
+		id: 'administration.mail.keys.empty',
+		defaultMessage:
+			'Proctor creates one when it first sends mail, and replaces it on schedule.',
+		description: 'Under No signing keys yet.'
 	}),
 	mailKeyMail: defineMessage({
 		id: 'administration.operations.mail.key.mail',
@@ -603,9 +614,14 @@ export const operationsMessages = Object.freeze({
 		defaultMessage: 'Error',
 		description: 'Column of why an attempt failed.'
 	}),
+	jobAttemptsEmptyTitle: defineMessage({
+		id: 'administration.operations.job.attempts.empty.title',
+		defaultMessage: 'No attempts yet',
+		description: 'Title of an empty section: A job without attempts.'
+	}),
 	jobAttemptsEmpty: defineMessage({
 		id: 'administration.operations.job.attempts.empty',
-		defaultMessage: 'The job hasn’t run yet.',
+		defaultMessage: 'Proctor runs this job when it reaches the front of the queue.',
 		description: 'A job without attempts.'
 	}),
 	attemptRunning: defineMessage({

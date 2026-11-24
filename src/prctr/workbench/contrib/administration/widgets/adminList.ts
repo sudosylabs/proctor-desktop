@@ -148,7 +148,10 @@ export interface AdminListOptions<K extends AdminListKind> {
 	readonly empty: string | PageEmpty;
 	/** Drawn above the empty and filtered-empty states. */
 	readonly icon?: ProctorIconId;
-	/** Rows other filters would show; replaces `empty` while any filter is set. */
+	/**
+	 * Rows other filters would show; replaces `empty` while any filter is set. A title alone
+	 * gains a sentence naming what the filters looked for and Clear filters, from `filters`.
+	 */
 	readonly filteredEmpty?: string | PageEmpty;
 	/**
 	 * Whether the query narrows what the person would see by default. Without it, any set
@@ -163,7 +166,7 @@ export interface AdminListOptions<K extends AdminListKind> {
 		params(sort: AdminSort): Partial<AdminListQuery<K>>;
 	};
 	/** The filters above the list; a refusal hides them, since nothing can be narrowed. */
-	readonly filters?: Pick<PageFilters, 'element' | 'addDate'>;
+	readonly filters?: Pick<PageFilters, 'element' | 'addDate' | 'describe' | 'clear'>;
 	/** The list can start from a day: the query fields for "up to the end of this day". */
 	readonly dateJump?: (endOfDay: number) => Partial<AdminListQuery<K>>;
 	/** A short list kept by the server for a while has no page size to choose. */
@@ -412,6 +415,32 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 	}
 
 	/** A new order, page size, filter or start day: a cursor belongs to the old one. */
+	/**
+	 * A filtered list that came back empty says what it looked for and offers Clear filters,
+	 * as "No invitations match · Nothing matches “okoro” and Purpose: Teacher".
+	 */
+	private noMatch(shown: string | PageEmpty): string | PageEmpty {
+		const filters = this.options.filters;
+		if (typeof shown !== 'string' || filters === undefined) return shown;
+		const looked = filters.describe();
+		return {
+			title: shown,
+			text:
+				looked.length === 0
+					? this.format.text('listNoMatchPlain')
+					: this.format.text('listNoMatchText', { filters: this.format.list(looked) }),
+			secondary: {
+				label: this.format.text('listClearFilters'),
+				icon: 'action.close',
+				run: () => {
+					filters.clear();
+					// The button goes with the empty state, so focus stays in the filters.
+					filters.element.querySelector<HTMLElement>('input, select')?.focus();
+				}
+			}
+		};
+	}
+
 	private restart(): void {
 		this.cursors = [undefined];
 		this.total = undefined;
@@ -560,7 +589,7 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 			this.options.filteredEmpty !== undefined &&
 			(this.options.filtered?.(this.query) ?? hasFilter(this.query));
 		// The section's empty state applies only when the table has no rows of its own.
-		const shown = filtered ? this.options.filteredEmpty! : this.options.empty;
+		const shown = filtered ? this.noMatch(this.options.filteredEmpty!) : this.options.empty;
 		const empty =
 			data !== undefined && data.items.length > 0
 				? false

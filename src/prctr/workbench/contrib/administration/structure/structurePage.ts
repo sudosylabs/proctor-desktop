@@ -449,7 +449,17 @@ export class StructurePage extends Disposable implements PageView {
 							)
 					}
 				],
-				empty: this.format.text('structureClassesEmpty')
+				empty: {
+					title: this.format.text('structureClassesEmptyTitle', {
+						unit: unit.displayName
+					}),
+					text: this.format.text('structureClassesEmpty'),
+					secondary: {
+						label: this.format.text('structureNewClass'),
+						icon: 'action.add',
+						run: () => this.createClass()
+					}
+				}
 			}
 		);
 		this.classAction.value = this.classes.value.onDidRequestAction(() => this.createClass());
@@ -545,7 +555,15 @@ export class StructurePage extends Disposable implements PageView {
 						run: () => this.endMember(member)
 					}
 				],
-				empty: this.format.text('unitMembersEmpty')
+				empty: {
+					title: this.format.text('unitMembersEmptyTitle'),
+					text: this.format.text('unitMembersEmpty'),
+					secondary: {
+						label: this.format.text('unitAddMember'),
+						icon: 'action.invite',
+						run: () => this.addMember(unit)
+					}
+				}
 			}
 		);
 		this.memberAction.value = this.members.value.onDidRequestAction(() => this.addMember(unit));
@@ -675,37 +693,40 @@ export class StructurePage extends Disposable implements PageView {
 				: [
 						{
 							label: this.format.text('structurePeople'),
-							value: this.format.text('structurePeopleValue', {
-								count:
-									this.format.count(people.members) +
-									(people.membersAtLeast ? '+' : ''),
-								// Each group that has anyone, as people say it; some are in several.
-								groups: this.format.list(
-									(
-										[
-											[
-												'structureStudents',
-												people.students,
-												people.studentsAtLeast
-											],
-											[
-												'structureTeachers',
-												people.teachers,
-												people.teachersAtLeast
-											],
-											[
-												'structureStaffCount',
-												people.staff,
-												people.staffAtLeast
-											]
-										] as const
-									)
-										.filter(([, count]) => count > 0)
-										.map(([key, count, atLeast]) =>
-											counted(key, { count, atLeast })
-										)
-								)
-							})
+							value:
+								people.members === 0
+									? this.format.text('structurePeopleNone')
+									: this.format.text('structurePeopleValue', {
+											count:
+												this.format.count(people.members) +
+												(people.membersAtLeast ? '+' : ''),
+											// Each group that has anyone, as people say it; some are in several.
+											groups: this.format.list(
+												(
+													[
+														[
+															'structureStudents',
+															people.students,
+															people.studentsAtLeast
+														],
+														[
+															'structureTeachers',
+															people.teachers,
+															people.teachersAtLeast
+														],
+														[
+															'structureStaffCount',
+															people.staff,
+															people.staffAtLeast
+														]
+													] as const
+												)
+													.filter(([, count]) => count > 0)
+													.map(([key, count, atLeast]) =>
+														counted(key, { count, atLeast })
+													)
+											)
+										})
 						}
 					]),
 			...(owns === undefined
@@ -713,10 +734,16 @@ export class StructurePage extends Disposable implements PageView {
 				: [
 						{
 							label: this.format.text('structureOwns'),
-							value: this.format.text('structureOwnsValue', {
-								programmes: counted('structureProgrammeCount', owns.programmes),
-								classes: counted('structureClassCount', owns.classes)
-							})
+							value:
+								owns.programmes.count === 0 && owns.classes.count === 0
+									? this.format.text('structureOwnsNone')
+									: this.format.text('structureOwnsValue', {
+											programmes: counted(
+												'structureProgrammeCount',
+												owns.programmes
+											),
+											classes: counted('structureClassCount', owns.classes)
+										})
 						}
 					]),
 			...(administrators === undefined || names === undefined
@@ -812,7 +839,19 @@ export class StructurePage extends Disposable implements PageView {
 	private renderProgrammes(): void {
 		this.programmes.setState(
 			{ kind: 'ready' },
-			this.programmeList.length === 0 ? this.format.text('structureProgrammesEmpty') : false
+			this.programmeList.length === 0
+				? {
+						title: this.format.text('structureProgrammesEmptyTitle', {
+							unit: this.unit?.displayName ?? ''
+						}),
+						text: this.format.text('structureProgrammesEmpty'),
+						secondary: {
+							label: this.format.text('structureNewProgramme'),
+							icon: 'action.add',
+							run: () => this.createProgramme()
+						}
+					}
+				: false
 		);
 		this.programmeTable.setItems(this.programmeList);
 		this.programmeTable.element.hidden = this.programmeList.length === 0;
@@ -861,7 +900,17 @@ export class StructurePage extends Disposable implements PageView {
 		this.levels.setAction(true);
 		this.levels.setState(
 			{ kind: 'ready' },
-			levels.length === 0 ? this.format.text('structureLevelsEmpty') : false
+			levels.length === 0
+				? {
+						title: this.format.text('structureLevelsEmptyTitle'),
+						text: this.format.text('structureLevelsEmpty'),
+						secondary: {
+							label: this.format.text('structureNewLevel'),
+							icon: 'action.add',
+							run: () => this.createLevel()
+						}
+					}
+				: false
 		);
 		this.levels.setRows(
 			levels.map((level): PageRowModel => ({

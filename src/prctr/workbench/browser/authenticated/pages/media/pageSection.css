@@ -189,6 +189,50 @@
 		padding-block: 16px;
 	}
 	/*
+	 * A list that is the whole page draws its titled empty state as the boards' panel too: on
+	 * its own tint, left-aligned, with no icon. Failures and no access stay centred.
+	 */
+	.prctr-page-section
+		.prctr-page-section__card[data-plain='true']
+		.prctr-page-section__state[data-kind='empty'][data-titled='true'] {
+		align-items: flex-start;
+		background: var(--prctr-color-background-raised);
+		border-radius: var(--prctr-shape-radius-card);
+		gap: 8px;
+		padding: 24px;
+		text-align: start;
+	}
+	.prctr-page-section
+		.prctr-page-section__card[data-plain='true']
+		.prctr-page-section__state[data-kind='empty'][data-titled='true']
+		.prctr-page-section__state-glyph {
+		display: none;
+	}
+	.prctr-page-section
+		.prctr-page-section__card[data-plain='true']
+		.prctr-page-section__state[data-kind='empty'][data-titled='true']
+		.prctr-page-section__state-body {
+		align-items: flex-start;
+		gap: 2px;
+	}
+	.prctr-page-section
+		.prctr-page-section__card[data-plain='true']
+		.prctr-page-section__state[data-kind='empty'][data-titled='true']
+		.prctr-page-section__state-text {
+		font-size: 13.5px;
+		line-height: 20px;
+		margin-block-end: 8px;
+		max-inline-size: 60ch;
+		text-wrap: pretty;
+	}
+	.prctr-page-section
+		.prctr-page-section__card[data-plain='true']
+		.prctr-page-section__state[data-kind='empty'][data-titled='true']
+		.prctr-page-section__state-actions {
+		justify-content: flex-start;
+		margin-block-start: 0;
+	}
+	/*
 	 * A titled empty state inside a page is its own panel, as the boards draw it: the title, a
 	 * sentence, then the action that answers it, stacked and left-aligned.
 	 */

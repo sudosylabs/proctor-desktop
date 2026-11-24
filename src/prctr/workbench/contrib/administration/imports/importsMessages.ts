@@ -541,7 +541,7 @@ export const importsMessages = Object.freeze({
 	}),
 	importsNoMatch: defineMessage({
 		id: 'administration.imports.no.match',
-		defaultMessage: 'No imports with this status',
+		defaultMessage: 'No imports match',
 		description: 'The Imports list when the status filter matches nothing.'
 	}),
 	importsRecentEmpty: defineMessage({

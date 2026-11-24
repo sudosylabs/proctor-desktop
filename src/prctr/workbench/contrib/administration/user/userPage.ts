@@ -21,6 +21,7 @@ import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneC
 import type { PageRead } from '../../../browser/authenticated/pages/pageRead.js';
 import {
 	PageSection,
+	type PageEmpty,
 	type PageRowAction,
 	type PageRowModel
 } from '../../../browser/authenticated/pages/pageSection.js';
@@ -375,7 +376,19 @@ export class UserPage extends Disposable implements PageView {
 			this.affiliations.state,
 			data !== undefined && data.items.length > 0
 				? false
-				: this.format.text('userAffiliationsEmpty'),
+				: {
+						title: this.format.text('userAffiliationsEmptyTitle'),
+						text: this.format.text('userAffiliationsEmpty'),
+						...(this.user.data === undefined
+							? {}
+							: {
+									secondary: {
+										label: this.format.text('userAddAffiliation'),
+										icon: 'action.add' as const,
+										run: () => this.addAffiliation()
+									}
+								})
+					},
 			() => void this.affiliations.refresh()
 		);
 		if (data === undefined) return;
@@ -432,7 +445,19 @@ export class UserPage extends Disposable implements PageView {
 			this.bindings.state,
 			data !== undefined && data.items.length > 0
 				? false
-				: this.format.text('userRolesEmpty'),
+				: {
+						title: this.format.text('userRolesEmptyTitle'),
+						text: this.format.text('userRolesEmpty'),
+						...(this.user.data === undefined
+							? {}
+							: {
+									secondary: {
+										label: this.format.text('userGrantRole'),
+										icon: 'admin.roles' as const,
+										run: () => this.grantRole()
+									}
+								})
+					},
 			() => void this.bindings.refresh()
 		);
 		if (data === undefined) return;
@@ -489,7 +514,7 @@ export class UserPage extends Disposable implements PageView {
 			this.sessions.state,
 			data !== undefined && data.items.some((session) => session.revokedAt === undefined)
 				? false
-				: this.format.text('userSessionsEmpty'),
+				: this.sessionsEmpty(),
 			() => void this.sessions.refresh()
 		);
 		if (data === undefined) return;
@@ -529,10 +554,14 @@ export class UserPage extends Disposable implements PageView {
 			})
 		);
 		if (open.length === 0 && this.sessions.state.kind === 'ready')
-			this.sessionSection.setState(
-				this.sessions.state,
-				this.format.text('userSessionsEmpty')
-			);
+			this.sessionSection.setState(this.sessions.state, this.sessionsEmpty());
+	}
+
+	private sessionsEmpty(): PageEmpty {
+		return {
+			title: this.format.text('userSessionsEmptyTitle'),
+			text: this.format.text('userSessionsEmpty')
+		};
 	}
 
 	private period(start: number, end: number | undefined): string {

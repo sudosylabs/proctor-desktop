@@ -490,7 +490,15 @@ export class MailPage extends Disposable implements PageView {
 						'startMfaRekey'
 					)
 				);
-		this.keys.setState({ kind: 'ready' }, false);
+		this.keys.setState(
+			{ kind: 'ready' },
+			rows.length === 0
+				? {
+						title: this.format.text('mailKeysEmptyTitle'),
+						text: this.format.text('mailKeysEmpty')
+					}
+				: false
+		);
 		this.keys.setRows(rows);
 	}
 

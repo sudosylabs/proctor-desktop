@@ -216,7 +216,12 @@ export class OverviewPage extends Disposable implements PageView {
 		const changes = audits.value.items.slice(0, RECENT_CHANGES);
 		this.recent.setState(
 			{ kind: 'ready' },
-			changes.length === 0 ? this.format.text('overviewRecentEmpty') : false
+			changes.length === 0
+				? {
+						title: this.format.text('overviewRecentEmptyTitle'),
+						text: this.format.text('overviewRecentEmpty')
+					}
+				: false
 		);
 		this.recent.setRows(
 			changes.map((audit): PageRowModel => ({

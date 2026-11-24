@@ -128,7 +128,7 @@ export const usersMessages = Object.freeze({
 	}),
 	usersNoMatch: defineMessage({
 		id: 'administration.users.empty.filtered',
-		defaultMessage: 'No one matches. Try another name or include disabled accounts.',
+		defaultMessage: 'No one matches these filters',
 		description: 'Users list with no matches for the filters.'
 	}),
 	userOpen: defineMessage({

@@ -273,7 +273,7 @@ export const invitationsMessages = Object.freeze({
 	}),
 	invitationsNoMatch: defineMessage({
 		id: 'administration.invitations.empty.filtered',
-		defaultMessage: 'No invitations match these filters.',
+		defaultMessage: 'No invitations match',
 		description: 'Invitations list with no matches.'
 	}),
 	invitationResend: defineMessage({

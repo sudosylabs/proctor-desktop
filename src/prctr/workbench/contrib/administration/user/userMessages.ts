@@ -116,9 +116,14 @@ export const userMessages = Object.freeze({
 		defaultMessage: 'Affiliations',
 		description: 'Section with how a user belongs to the institution.'
 	}),
+	userAffiliationsEmptyTitle: defineMessage({
+		id: 'administration.user.affiliations.empty.title',
+		defaultMessage: 'Not a student or staff member',
+		description: 'Title of an empty section: A user with no affiliations.'
+	}),
 	userAffiliationsEmpty: defineMessage({
 		id: 'administration.user.affiliations.empty',
-		defaultMessage: 'No affiliations yet.',
+		defaultMessage: 'Add an affiliation to place them in a unit or class.',
 		description: 'A user with no affiliations.'
 	}),
 	userAddAffiliation: defineMessage({
@@ -242,9 +247,15 @@ export const userMessages = Object.freeze({
 		defaultMessage: 'Roles',
 		description: 'Section with the roles a user holds and where.'
 	}),
+	userRolesEmptyTitle: defineMessage({
+		id: 'administration.user.roles.empty.title',
+		defaultMessage: 'No roles',
+		description: 'Title of an empty section: A user with no roles.'
+	}),
 	userRolesEmpty: defineMessage({
 		id: 'administration.user.roles.empty',
-		defaultMessage: 'No roles. They can only use what their affiliations allow.',
+		defaultMessage:
+			'They can take exams or teach where they belong, but manage nothing. Grant a role for more.',
 		description: 'A user with no roles.'
 	}),
 	userGrantRole: defineMessage({
@@ -327,9 +338,14 @@ export const userMessages = Object.freeze({
 		defaultMessage: 'Sessions',
 		description: 'Section with where a user is signed in.'
 	}),
+	userSessionsEmptyTitle: defineMessage({
+		id: 'administration.user.sessions.empty.title',
+		defaultMessage: 'Not signed in anywhere',
+		description: 'Title of an empty section: A user with no open sessions.'
+	}),
 	userSessionsEmpty: defineMessage({
 		id: 'administration.user.sessions.empty',
-		defaultMessage: 'No open sessions',
+		defaultMessage: 'Their sessions show here while they’re signed in.',
 		description: 'A user with no open sessions.'
 	}),
 	userSessionDetail: defineMessage({
