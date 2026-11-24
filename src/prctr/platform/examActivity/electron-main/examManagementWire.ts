@@ -321,6 +321,7 @@ export function readSittingDetailWire(wire: SittingDetailWire): ExamManagementRe
 		joinClosesAt: join.closes_at ?? null,
 		pausedAt: sitting.paused_at ?? null,
 		version: revision?.number ?? null,
+		revision: statuses.sitting_revision ?? sitting.revision,
 		serverTime: statuses.server_time,
 		candidates: items(statuses.items).map((entry) => {
 			const c = object(entry);
@@ -338,7 +339,13 @@ export function readSittingDetailWire(wire: SittingDetailWire): ExamManagementRe
 				lookAt: c.integrity_attention_count,
 				blocked: native.contained === true,
 				suspension: suspension?.candidate_reason ?? null,
-				setup: setup?.state ?? null
+				setup: setup?.state ?? null,
+				attempt:
+					c.attempt === null || c.attempt === undefined
+						? null
+						: { id: object(c.attempt).id, revision: object(c.attempt).revision },
+				suspensionId: suspension?.id ?? null,
+				reallowAvailable: suspension?.reallow_available === true
 			};
 		}),
 		partial: statuses.next_cursor !== undefined && statuses.next_cursor !== null

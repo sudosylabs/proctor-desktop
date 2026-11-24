@@ -2,7 +2,9 @@ import type { ObservableCapability } from '../../capabilityObservation/common/ca
 import { productAreas, type ProductArea } from '../../identity/common/authenticatedIdentity.js';
 import {
 	isExamManagementKind,
+	validateExamChangeIntent,
 	validateExamManagementIntent,
+	type ExamChangeIntent,
 	validateExamManagementResponse,
 	type ExamManagementIntent,
 	type ExamManagementResponse
@@ -93,9 +95,11 @@ export type ExamActivityIntent =
 	| { readonly kind: 'context' }
 	| { readonly kind: 'activity'; readonly cursor?: string }
 	| { readonly kind: 'result'; readonly attemptId: string }
-	| ExamManagementIntent;
+	| ExamManagementIntent
+	| ExamChangeIntent;
 export type ExamActivityResponse =
 	| ExamManagementResponse
+	| { readonly kind: 'changed' }
 	| { readonly kind: 'context'; readonly context: ProductContext }
 	| {
 			readonly kind: 'activity';
@@ -112,7 +116,17 @@ export type ExamActivityResponse =
 	| {
 			readonly kind: 'error';
 			readonly reason:
-				'unavailable' | 'restricted' | 'sessionEnded' | 'notFound' | 'invalidCursor';
+				| 'unavailable'
+				| 'restricted'
+				| 'sessionEnded'
+				| 'notFound'
+				| 'invalidCursor'
+				/** A change met a newer revision, or a state that no longer allows it. */
+				| 'conflict'
+				| 'invalid'
+				/** A change's reply was lost; whether it happened is not known. */
+				| 'unconfirmed'
+				| 'cancelled';
 	  };
 export interface ExamActivityClient extends ObservableCapability<
 	ExamActivityIntent,
@@ -169,6 +183,8 @@ function bool(value: unknown): boolean {
 export function validateExamActivityIntent(value: unknown): ExamActivityIntent {
 	const v = object(value);
 	if (isExamManagementKind(v.kind)) return validateExamManagementIntent(v);
+	if (v.kind === 'sittingChange' || v.kind === 'attemptChange')
+		return validateExamChangeIntent(v);
 	const kind = member(v.kind, ['context', 'activity', 'result']);
 	const keys =
 		kind === 'context'
@@ -187,6 +203,10 @@ export function validateExamActivityIntent(value: unknown): ExamActivityIntent {
 export function validateExamActivityResponse(value: unknown): ExamActivityResponse {
 	const v = object(value);
 	if (isExamManagementKind(v.kind)) return validateExamManagementResponse(v);
+	if (v.kind === 'changed') {
+		if (Object.keys(v).length !== 1) throw new TypeError('Unexpected response field');
+		return { kind: 'changed' };
+	}
 	switch (v.kind) {
 		case 'context': {
 			const c = object(v.context);
@@ -278,7 +298,11 @@ export function validateExamActivityResponse(value: unknown): ExamActivityRespon
 					'restricted',
 					'sessionEnded',
 					'notFound',
-					'invalidCursor'
+					'invalidCursor',
+					'conflict',
+					'invalid',
+					'unconfirmed',
+					'cancelled'
 				])
 			};
 		default:

@@ -12438,9 +12438,27 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
     },
+    "exams.error.cancelled": {
+      "message": "Nothing was changed.",
+      "description": "The person stopped a change.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
+    },
+    "exams.error.conflict": {
+      "message": "This changed while you were looking at it. Check it again, then try again.",
+      "description": "A change met a newer version of the record.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
+    },
     "exams.error.cursor": {
       "message": "The list has changed. Refresh to load it again.",
       "description": "Server rejected stale pagination.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
+    },
+    "exams.error.invalid": {
+      "message": "That can’t be done in the state it’s in now.",
+      "description": "The server refused a change as not allowed now.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
     },
@@ -12465,6 +12483,12 @@
     "exams.error.unavailable": {
       "message": "Could not load the latest information. Try refreshing.",
       "description": "Recoverable read failure.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
+    },
+    "exams.error.unconfirmed": {
+      "message": "Proctor couldn’t confirm the change. Check whether it happened before trying again.",
+      "description": "A change whose reply was lost.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
     },
@@ -13323,9 +13347,29 @@
       "placeholders": [],
       "source": "src/prctr/workbench/browser/launch/launchMessages.ts"
     },
+    "management.action.candidate.menu": {
+      "message": "Actions for {name}",
+      "description": "Accessible name of a candidate’s row menu.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
     "management.action.close": {
       "message": "Close",
       "description": "Closes a dialog.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.action.close.early": {
+      "message": "Close early",
+      "description": "Closes a running sitting before its end.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.action.end": {
+      "message": "End their exam",
+      "description": "Ends one candidate’s exam and hands in their saved work.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
@@ -13367,6 +13411,12 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
+    "management.action.reallow": {
+      "message": "Let back in",
+      "description": "Lets a suspended candidate back into the exam.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
     "management.action.resume": {
       "message": "Resume",
       "description": "Resumes a paused sitting.",
@@ -13382,6 +13432,18 @@
     "management.action.schedule": {
       "message": "Schedule a sitting",
       "description": "Schedules a sitting of an exam.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.action.sitting.menu": {
+      "message": "More actions for this sitting",
+      "description": "Accessible name of the sitting’s menu.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.action.suspend": {
+      "message": "Suspend",
+      "description": "Stops one candidate’s exam until they are let back in.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
@@ -13659,6 +13721,18 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
+    "management.close.description": {
+      "message": "Every candidate’s saved work is handed in now, and nobody can join or continue. This can’t be undone.",
+      "description": "What closing early does.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.close.title": {
+      "message": "Close this sitting early?",
+      "description": "Title: closing a sitting early.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
     "management.column.blocked": {
       "message": "If blocked",
       "description": "Column heading: what a blocked page leads to.",
@@ -13864,6 +13938,54 @@
       ],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
+    "management.done.closed": {
+      "message": "Sitting closed",
+      "description": "Toast: the sitting was closed.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.done.ended": {
+      "message": "{name}’s exam has ended",
+      "description": "Toast: a candidate’s exam was ended.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.done.extended": {
+      "message": "Sitting extended",
+      "description": "Toast: the sitting was extended.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.done.paused": {
+      "message": "Sitting paused",
+      "description": "Toast: the sitting was paused.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.done.reallowed": {
+      "message": "{name} can go back in",
+      "description": "Toast: a candidate was let back in.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.done.resumed": {
+      "message": "Sitting resumed",
+      "description": "Toast: the sitting was resumed.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.done.suspended": {
+      "message": "{name}’s exam is suspended",
+      "description": "Toast: a candidate was suspended.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
     "management.empty.exams": {
       "message": "No exams yet",
       "description": "Exams when the manager has none.",
@@ -13916,6 +14038,20 @@
       "message": "Nothing here.",
       "description": "An Exams tab with no exams.",
       "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.end.description": {
+      "message": "Their saved work is handed in now and they can’t continue. This can’t be undone.",
+      "description": "What ending an exam does.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.end.title": {
+      "message": "End {name}’s exam?",
+      "description": "Title: ending one candidate’s exam.",
+      "placeholders": [
+        "name"
+      ],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
     "management.exam.added.by": {
@@ -14109,6 +14245,50 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
+    "management.extend.by": {
+      "message": "More time",
+      "description": "Label: how much more time.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.extend.description": {
+      "message": "The sitting ends later for every candidate.",
+      "description": "What extending does.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.extend.minutes": {
+      "message": "{count} minutes",
+      "description": "A number of extra minutes.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.extend.title": {
+      "message": "Give this sitting more time?",
+      "description": "Title: extending a sitting.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.field.reason": {
+      "message": "Reason",
+      "description": "Label: why the change is made.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.field.reason.hint": {
+      "message": "Kept for the audit record. Candidates never see it.",
+      "description": "Under the reason field.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.field.reason.required": {
+      "message": "Say why, for the audit record.",
+      "description": "The reason field is empty.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
     "management.level.agent": {
       "message": "Agent",
       "description": "Assistant level: agent.",
@@ -14212,6 +14392,18 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
+    "management.pause.description": {
+      "message": "Every candidate’s exam and clock stop until you resume it. Their work is saved.",
+      "description": "What pausing does.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.pause.title": {
+      "message": "Pause this sitting?",
+      "description": "Title: pausing a sitting.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
     "management.presence.blocked": {
       "message": "Blocked",
       "description": "Candidate status: a computer check holds the exam.",
@@ -14260,6 +14452,20 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
+    "management.reallow.description": {
+      "message": "Proctor checks their computer again, then they continue from their saved work.",
+      "description": "What letting back in does.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.reallow.title": {
+      "message": "Let {name} back in?",
+      "description": "Title: letting a candidate back in.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
     "management.reason.connection": {
       "message": "Lost the secure connection",
       "description": "Suspended: the connection was lost.",
@@ -14281,6 +14487,18 @@
     "management.reason.native": {
       "message": "A computer check",
       "description": "Suspended: a computer rule.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.resume.description": {
+      "message": "Every candidate carries on from where they were, and the clock starts again.",
+      "description": "What resuming does.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.resume.title": {
+      "message": "Resume this sitting?",
+      "description": "Title: resuming a sitting.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
@@ -14617,6 +14835,20 @@
       "placeholders": [
         "day",
         "time"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.suspend.description": {
+      "message": "Their exam stops and their work is saved until you let them back in. The sitting’s clock keeps running.",
+      "description": "What suspending does.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.suspend.title": {
+      "message": "Suspend {name}’s exam?",
+      "description": "Title: suspending one candidate.",
+      "placeholders": [
+        "name"
       ],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },

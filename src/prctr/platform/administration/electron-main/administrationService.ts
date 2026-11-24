@@ -5,6 +5,7 @@
 import { randomBytes } from 'node:crypto';
 import type { AccountFailure } from '../../account/common/accountProtocol.js';
 import {
+	isLostReply,
 	ServerApiError,
 	type ApiInput,
 	type ApiOperationId,
@@ -1417,7 +1418,7 @@ export class AdministrationService {
 			try {
 				return await route.call(api, typed, idempotencyKey, undefined, tags.writes);
 			} catch (error) {
-				if (!idempotent || !lostReply(error)) throw error;
+				if (!idempotent || !isLostReply(error)) throw error;
 				return await route.call(
 					guardAdministrationApi(this.#api(binding)),
 					typed,
@@ -1465,14 +1466,4 @@ export class AdministrationService {
 		}
 		return fail(change && status >= 500 ? 'unconfirmed' : 'unavailable');
 	}
-}
-
-/** A failure after which the server may have applied the change. */
-function lostReply(error: unknown): boolean {
-	return (
-		error instanceof ServerApiError &&
-		(error.kind === 'network' ||
-			error.kind === 'timeout' ||
-			(error.kind === 'server' && [502, 503, 504].includes(error.status ?? 0)))
-	);
 }

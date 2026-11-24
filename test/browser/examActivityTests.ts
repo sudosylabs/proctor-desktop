@@ -108,6 +108,7 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 	let fail = false;
 	let delayed: ((response: ExamActivityResponse) => void) | undefined;
 	const requests: ExamActivityIntent[] = [];
+	const changes: ExamActivityIntent[] = [];
 	const result = await mountExamActivityFixture(document, {
 		async request(intent) {
 			requests.push(intent);
@@ -143,6 +144,10 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 					items: intent.window === 'live' ? [liveSitting] : []
 				};
 			if (intent.kind === 'submissions') return { kind: 'submissions', items: [], total: 0 };
+			if (intent.kind === 'sittingChange' || intent.kind === 'attemptChange') {
+				changes.push(intent);
+				return { kind: 'changed' };
+			}
 			if (intent.kind === 'exam') return { kind: 'exam', ...examDetail, id: intent.examId };
 			if (intent.kind === 'sitting')
 				return {
@@ -158,6 +163,7 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 					joinClosesAt: '2026-09-21T08:30:00Z',
 					pausedAt: null,
 					version: 3,
+					revision: 5,
 					serverTime: '2026-09-21T08:10:00Z',
 					candidates: [
 						{
@@ -168,7 +174,10 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 							lookAt: 0,
 							blocked: true,
 							suspension: null,
-							setup: 'ready'
+							setup: 'ready',
+							attempt: { id: 'h'.repeat(26), revision: 2 },
+							suspensionId: null,
+							reallowAvailable: false
 						},
 						{
 							name: 'Aisha Bello',
@@ -178,7 +187,10 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 							lookAt: 0,
 							blocked: false,
 							suspension: 'focus_policy_review_required',
-							setup: 'ready'
+							setup: 'ready',
+							attempt: { id: 'j'.repeat(26), revision: 3 },
+							suspensionId: 'k'.repeat(26),
+							reallowAvailable: true
 						}
 					],
 					partial: false
@@ -337,6 +349,38 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 				?.getAttribute('aria-current') === 'page',
 			'A sitting’s page marks Live now in the sidebar'
 		);
+		document
+			.querySelector<HTMLButtonElement>('[aria-label="Actions for Aisha Bello"]')!
+			.click();
+		await eventually(() =>
+			[...document.querySelectorAll('[role="menuitem"]')].some((item) =>
+				item.textContent?.includes('Let back in')
+			)
+		);
+		[...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+			.find((item) => item.textContent?.includes('Let back in'))!
+			.click();
+		await eventually(() => !!document.querySelector('dialog[open] textarea'));
+		const reason = document.querySelector<HTMLTextAreaElement>('dialog[open] textarea')!;
+		reason.value = 'Checked with the candidate in the room.';
+		reason.dispatchEvent(new Event('input', { bubbles: true }));
+		button('Let back in')!.click();
+		await eventually(() => changes.length === 1);
+		check(
+			JSON.stringify(changes[0]) ===
+				JSON.stringify({
+					kind: 'attemptChange',
+					examId: 'e'.repeat(26),
+					sittingId: 'f'.repeat(26),
+					attemptId: 'j'.repeat(26),
+					action: 'reallow',
+					expectedRevision: 3,
+					reason: 'Checked with the candidate in the room.',
+					suspensionId: 'k'.repeat(26)
+				}),
+			'Letting a candidate back in names the attempt, its revision, the suspension and the reason'
+		);
+		await eventually(() => !!root.textContent?.includes('Aisha Bello can go back in'));
 		result.navigation.selectManagementView('exams');
 		result.navigation.select('activity');
 		result.navigation.selectActivityView('home');

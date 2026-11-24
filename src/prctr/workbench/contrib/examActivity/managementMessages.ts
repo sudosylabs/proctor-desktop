@@ -1066,6 +1066,172 @@ export const managementMessages = Object.freeze({
 		defaultMessage: 'Extend',
 		description: 'Gives a sitting more time.'
 	}),
+	closeEarly: defineMessage({
+		id: 'management.action.close.early',
+		defaultMessage: 'Close early',
+		description: 'Closes a running sitting before its end.'
+	}),
+	letBackIn: defineMessage({
+		id: 'management.action.reallow',
+		defaultMessage: 'Let back in',
+		description: 'Lets a suspended candidate back into the exam.'
+	}),
+	suspend: defineMessage({
+		id: 'management.action.suspend',
+		defaultMessage: 'Suspend',
+		description: 'Stops one candidate’s exam until they are let back in.'
+	}),
+	endAttempt: defineMessage({
+		id: 'management.action.end',
+		defaultMessage: 'End their exam',
+		description: 'Ends one candidate’s exam and hands in their saved work.'
+	}),
+	candidateActions: defineMessage({
+		id: 'management.action.candidate.menu',
+		defaultMessage: 'Actions for {name}',
+		description: 'Accessible name of a candidate’s row menu.'
+	}),
+	sittingActions: defineMessage({
+		id: 'management.action.sitting.menu',
+		defaultMessage: 'More actions for this sitting',
+		description: 'Accessible name of the sitting’s menu.'
+	}),
+	reason: defineMessage({
+		id: 'management.field.reason',
+		defaultMessage: 'Reason',
+		description: 'Label: why the change is made.'
+	}),
+	reasonHint: defineMessage({
+		id: 'management.field.reason.hint',
+		defaultMessage: 'Kept for the audit record. Candidates never see it.',
+		description: 'Under the reason field.'
+	}),
+	reasonRequired: defineMessage({
+		id: 'management.field.reason.required',
+		defaultMessage: 'Say why, for the audit record.',
+		description: 'The reason field is empty.'
+	}),
+	pauseTitle: defineMessage({
+		id: 'management.pause.title',
+		defaultMessage: 'Pause this sitting?',
+		description: 'Title: pausing a sitting.'
+	}),
+	pauseDescription: defineMessage({
+		id: 'management.pause.description',
+		defaultMessage:
+			'Every candidate’s exam and clock stop until you resume it. Their work is saved.',
+		description: 'What pausing does.'
+	}),
+	resumeTitle: defineMessage({
+		id: 'management.resume.title',
+		defaultMessage: 'Resume this sitting?',
+		description: 'Title: resuming a sitting.'
+	}),
+	resumeDescription: defineMessage({
+		id: 'management.resume.description',
+		defaultMessage:
+			'Every candidate carries on from where they were, and the clock starts again.',
+		description: 'What resuming does.'
+	}),
+	closeTitle: defineMessage({
+		id: 'management.close.title',
+		defaultMessage: 'Close this sitting early?',
+		description: 'Title: closing a sitting early.'
+	}),
+	closeDescription: defineMessage({
+		id: 'management.close.description',
+		defaultMessage:
+			'Every candidate’s saved work is handed in now, and nobody can join or continue. This can’t be undone.',
+		description: 'What closing early does.'
+	}),
+	extendTitle: defineMessage({
+		id: 'management.extend.title',
+		defaultMessage: 'Give this sitting more time?',
+		description: 'Title: extending a sitting.'
+	}),
+	extendDescription: defineMessage({
+		id: 'management.extend.description',
+		defaultMessage: 'The sitting ends later for every candidate.',
+		description: 'What extending does.'
+	}),
+	extendBy: defineMessage({
+		id: 'management.extend.by',
+		defaultMessage: 'More time',
+		description: 'Label: how much more time.'
+	}),
+	minutesChoice: defineMessage({
+		id: 'management.extend.minutes',
+		defaultMessage: '{count} minutes',
+		description: 'A number of extra minutes.'
+	}),
+	letBackInTitle: defineMessage({
+		id: 'management.reallow.title',
+		defaultMessage: 'Let {name} back in?',
+		description: 'Title: letting a candidate back in.'
+	}),
+	letBackInDescription: defineMessage({
+		id: 'management.reallow.description',
+		defaultMessage:
+			'Proctor checks their computer again, then they continue from their saved work.',
+		description: 'What letting back in does.'
+	}),
+	suspendTitle: defineMessage({
+		id: 'management.suspend.title',
+		defaultMessage: 'Suspend {name}’s exam?',
+		description: 'Title: suspending one candidate.'
+	}),
+	suspendDescription: defineMessage({
+		id: 'management.suspend.description',
+		defaultMessage:
+			'Their exam stops and their work is saved until you let them back in. The sitting’s clock keeps running.',
+		description: 'What suspending does.'
+	}),
+	endTitle: defineMessage({
+		id: 'management.end.title',
+		defaultMessage: 'End {name}’s exam?',
+		description: 'Title: ending one candidate’s exam.'
+	}),
+	endDescription: defineMessage({
+		id: 'management.end.description',
+		defaultMessage:
+			'Their saved work is handed in now and they can’t continue. This can’t be undone.',
+		description: 'What ending an exam does.'
+	}),
+	paused: defineMessage({
+		id: 'management.done.paused',
+		defaultMessage: 'Sitting paused',
+		description: 'Toast: the sitting was paused.'
+	}),
+	resumed: defineMessage({
+		id: 'management.done.resumed',
+		defaultMessage: 'Sitting resumed',
+		description: 'Toast: the sitting was resumed.'
+	}),
+	closed: defineMessage({
+		id: 'management.done.closed',
+		defaultMessage: 'Sitting closed',
+		description: 'Toast: the sitting was closed.'
+	}),
+	extended: defineMessage({
+		id: 'management.done.extended',
+		defaultMessage: 'Sitting extended',
+		description: 'Toast: the sitting was extended.'
+	}),
+	reallowed: defineMessage({
+		id: 'management.done.reallowed',
+		defaultMessage: '{name} can go back in',
+		description: 'Toast: a candidate was let back in.'
+	}),
+	suspended: defineMessage({
+		id: 'management.done.suspended',
+		defaultMessage: '{name}’s exam is suspended',
+		description: 'Toast: a candidate was suspended.'
+	}),
+	ended: defineMessage({
+		id: 'management.done.ended',
+		defaultMessage: '{name}’s exam has ended',
+		description: 'Toast: a candidate’s exam was ended.'
+	}),
 	liveCountLabel: defineMessage({
 		id: 'management.count.live',
 		defaultMessage: '{count} sittings running',

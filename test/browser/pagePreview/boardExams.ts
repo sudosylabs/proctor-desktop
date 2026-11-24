@@ -384,6 +384,9 @@ const candidate = (
 	blocked: false,
 	suspension: null,
 	setup: 'ready',
+	attempt: presence === 'not_started' ? null : { id: boardId(6100 + name.length), revision: 4 },
+	suspensionId: presence === 'suspended' ? boardId(6200) : null,
+	reallowAvailable: presence === 'suspended',
 	...extra
 });
 
@@ -399,6 +402,7 @@ const SITTING: ManagedSittingDetail = {
 	joinClosesAt: iso(at(0, 11, 30)),
 	pausedAt: null,
 	version: 3,
+	revision: 5,
 	serverTime: iso(BOARD_NOW),
 	candidates: [
 		candidate('Omar Saleh', 'osaleh', 'connected', seen(2)),

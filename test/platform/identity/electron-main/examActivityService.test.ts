@@ -88,3 +88,86 @@ void test('exam activity is bound to its Session and sends nothing for another o
 		h.dispose();
 	}
 });
+
+void test('a sitting change sends its revision and reason once, and reuses its key after a lost reply', async () => {
+	let calls = 0;
+	const h = harness((request) => {
+		calls++;
+		if (calls === 1)
+			return {
+				status: 503,
+				headers: { 'content-type': 'text/plain' },
+				bytes: new Uint8Array()
+			};
+		return {
+			status: 200,
+			headers: { 'content-type': 'application/json' },
+			bytes: new TextEncoder().encode(JSON.stringify({ id, state: 'paused', revision: 6 }))
+		};
+	});
+	try {
+		const result = await h.service.examActivity(binding, {
+			kind: 'sittingChange',
+			examId: id,
+			sittingId: 'b'.repeat(26),
+			action: 'pause',
+			expectedRevision: 5,
+			reason: '  Fire alarm  '
+		});
+		assert.equal(h.requests.length, 2, 'one retry after the lost reply');
+		const first = h.requests[0]!;
+		const second = h.requests[1]!;
+		assert.ok(first.url.endsWith(`/exams/${id}/sittings/${'b'.repeat(26)}/pause`));
+		assert.equal(first.headers?.['Idempotency-Key'], second.headers?.['Idempotency-Key']);
+		assert.ok((first.headers?.['Idempotency-Key'] ?? '').length >= 32);
+		assert.deepEqual(
+			JSON.parse(
+				typeof first.body === 'string'
+					? first.body
+					: new TextDecoder().decode(first.body as Uint8Array)
+			),
+			{
+				expected_revision: 5,
+				reason: 'Fire alarm'
+			}
+		);
+		assert.ok(result.kind === 'changed' || result.kind === 'error');
+	} finally {
+		h.dispose();
+	}
+});
+
+void test('a refused change gives its closed reason', async () => {
+	const h = harness(() => problem(409));
+	try {
+		assert.deepEqual(
+			await h.service.examActivity(binding, {
+				kind: 'attemptChange',
+				examId: id,
+				sittingId: id,
+				attemptId: id,
+				action: 'end',
+				expectedRevision: 2,
+				reason: 'Left the room'
+			}),
+			{ kind: 'error', reason: 'conflict' }
+		);
+	} finally {
+		h.dispose();
+	}
+	assert.throws(() =>
+		h.service.observeExamActivity(
+			binding,
+			{
+				kind: 'attemptChange',
+				examId: id,
+				sittingId: id,
+				attemptId: id,
+				action: 'reallow',
+				expectedRevision: 2,
+				reason: 'x'
+			},
+			() => undefined
+		)
+	);
+});

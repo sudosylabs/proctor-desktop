@@ -30,6 +30,108 @@ export type ExamManagementIntent =
 	| { readonly kind: 'exam'; readonly examId: string }
 	| { readonly kind: 'sitting'; readonly examId: string; readonly sittingId: string };
 
+export const sittingActions = ['pause', 'resume', 'close', 'extend'] as const;
+export const attemptActions = ['suspend', 'reallow', 'end'] as const;
+
+/** A change to a running sitting or one candidate's attempt; every one carries a private reason. */
+export type ExamChangeIntent =
+	| {
+			readonly kind: 'sittingChange';
+			readonly examId: string;
+			readonly sittingId: string;
+			readonly action: (typeof sittingActions)[number];
+			readonly expectedRevision: number;
+			readonly reason: string;
+			/** The new end, for extend. */
+			readonly endsAt?: string;
+	  }
+	| {
+			readonly kind: 'attemptChange';
+			readonly examId: string;
+			readonly sittingId: string;
+			readonly attemptId: string;
+			readonly action: (typeof attemptActions)[number];
+			readonly expectedRevision: number;
+			readonly reason: string;
+			/** The suspension to close, for reallow. */
+			readonly suspensionId?: string;
+	  };
+
+export function isExamChangeIntent(intent: { readonly kind: string }): intent is ExamChangeIntent {
+	return intent.kind === 'sittingChange' || intent.kind === 'attemptChange';
+}
+
+function reason(value: unknown): string {
+	const result = text(value, 1000).trim();
+	if (result.length === 0) throw new TypeError('Empty reason');
+	return result;
+}
+
+export function validateExamChangeIntent(value: unknown): ExamChangeIntent {
+	const v = object(value);
+	if (v.kind === 'sittingChange') {
+		if (
+			Object.keys(v).some(
+				(key) =>
+					![
+						'kind',
+						'examId',
+						'sittingId',
+						'action',
+						'expectedRevision',
+						'reason',
+						'endsAt'
+					].includes(key)
+			)
+		)
+			throw new TypeError('Unexpected intent field');
+		const action = member(v.action, sittingActions);
+		if ((action === 'extend') !== (v.endsAt !== undefined))
+			throw new TypeError('An extension names its new end');
+		return {
+			kind: 'sittingChange',
+			examId: id(v.examId),
+			sittingId: id(v.sittingId),
+			action,
+			expectedRevision: count(v.expectedRevision),
+			reason: reason(v.reason),
+			...(v.endsAt === undefined ? {} : { endsAt: date(v.endsAt) })
+		};
+	}
+	if (v.kind === 'attemptChange') {
+		if (
+			Object.keys(v).some(
+				(key) =>
+					![
+						'kind',
+						'examId',
+						'sittingId',
+						'attemptId',
+						'action',
+						'expectedRevision',
+						'reason',
+						'suspensionId'
+					].includes(key)
+			)
+		)
+			throw new TypeError('Unexpected intent field');
+		const action = member(v.action, attemptActions);
+		if ((action === 'reallow') !== (v.suspensionId !== undefined))
+			throw new TypeError('Letting back in names the suspension');
+		return {
+			kind: 'attemptChange',
+			examId: id(v.examId),
+			sittingId: id(v.sittingId),
+			attemptId: id(v.attemptId),
+			action,
+			expectedRevision: count(v.expectedRevision),
+			reason: reason(v.reason),
+			...(v.suspensionId === undefined ? {} : { suspensionId: id(v.suspensionId) })
+		};
+	}
+	throw new TypeError('Unexpected change');
+}
+
 /** A count the server may only bound from below, as in "31+". */
 export interface BoundedCount {
 	readonly count: number;
@@ -187,6 +289,8 @@ export interface ManagedSittingDetail {
 	readonly joinClosesAt: string | null;
 	readonly pausedAt: string | null;
 	readonly version: number | null;
+	/** The sitting's revision, which a change names so it never acts on a stale read. */
+	readonly revision: number;
 	readonly serverTime: string;
 	readonly candidates: readonly {
 		readonly name: string;
@@ -198,6 +302,10 @@ export interface ManagedSittingDetail {
 		readonly blocked: boolean;
 		readonly suspension: string | null;
 		readonly setup: (typeof desktopSetups)[number] | null;
+		readonly attempt: { readonly id: string; readonly revision: number } | null;
+		/** The open suspension, and whether the person may let the candidate back in now. */
+		readonly suspensionId: string | null;
+		readonly reallowAvailable: boolean;
 	}[];
 	/** More candidates exist than were read. */
 	readonly partial: boolean;
@@ -426,6 +534,7 @@ export function validateExamManagementResponse(value: unknown): ExamManagementRe
 				joinClosesAt: optional(v.joinClosesAt, date),
 				pausedAt: optional(v.pausedAt, date),
 				version: optional(v.version, count),
+				revision: count(v.revision),
 				serverTime: date(v.serverTime),
 				candidates: list(v.candidates, 200, (entry) => {
 					const c = object(entry);
@@ -437,7 +546,13 @@ export function validateExamManagementResponse(value: unknown): ExamManagementRe
 						lookAt: count(c.lookAt),
 						blocked: bool(c.blocked),
 						suspension: optional(c.suspension, (value) => text(value, 64)),
-						setup: optional(c.setup, (value) => member(value, desktopSetups))
+						setup: optional(c.setup, (value) => member(value, desktopSetups)),
+						attempt: optional(c.attempt, (value) => {
+							const a = object(value);
+							return Object.freeze({ id: id(a.id), revision: count(a.revision) });
+						}),
+						suspensionId: optional(c.suspensionId, id),
+						reallowAvailable: bool(c.reallowAvailable)
 					});
 				}),
 				partial: bool(v.partial)

@@ -81,3 +81,13 @@ export interface ApiQueryState<T> {
 	readonly loading: boolean;
 	readonly fetching: boolean;
 }
+
+/** A failure after which the server may have applied a change: the reply was lost on the way. */
+export function isLostReply(error: unknown): boolean {
+	return (
+		error instanceof ServerApiError &&
+		(error.kind === 'network' ||
+			error.kind === 'timeout' ||
+			(error.kind === 'server' && [502, 503, 504].includes(error.status ?? 0)))
+	);
+}

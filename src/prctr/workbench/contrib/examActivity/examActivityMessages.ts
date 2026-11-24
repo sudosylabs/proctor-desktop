@@ -36,6 +36,28 @@ export const examActivityMessages = {
 		defaultMessage: 'The list has changed. Refresh to load it again.',
 		description: 'Server rejected stale pagination.'
 	}),
+	conflict: defineMessage({
+		id: 'exams.error.conflict',
+		defaultMessage:
+			'This changed while you were looking at it. Check it again, then try again.',
+		description: 'A change met a newer version of the record.'
+	}),
+	invalid: defineMessage({
+		id: 'exams.error.invalid',
+		defaultMessage: 'That can’t be done in the state it’s in now.',
+		description: 'The server refused a change as not allowed now.'
+	}),
+	unconfirmed: defineMessage({
+		id: 'exams.error.unconfirmed',
+		defaultMessage:
+			'Proctor couldn’t confirm the change. Check whether it happened before trying again.',
+		description: 'A change whose reply was lost.'
+	}),
+	cancelled: defineMessage({
+		id: 'exams.error.cancelled',
+		defaultMessage: 'Nothing was changed.',
+		description: 'The person stopped a change.'
+	}),
 	noAffiliationTitle: defineMessage({
 		id: 'exams.access.no.affiliation.title',
 		defaultMessage: 'No current affiliation',

@@ -3,7 +3,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { combinedDisposable, type IDisposable } from '../../../base/common/lifecycle.js';
-import { ServerApiError } from '../../serverApi/common/serverApi.js';
+import { randomBytes } from 'node:crypto';
+import { isLostReply, ServerApiError } from '../../serverApi/common/serverApi.js';
 import type { SessionBinding } from '../../serverApi/common/projection.js';
 import type { SessionApi } from '../../serverApi/node/sessionApi.js';
 import type { ReadPolicy } from '../../serverApi/node/sessionReads.js';
@@ -12,7 +13,12 @@ import {
 	type ExamActivityIntent,
 	type ExamActivityResponse
 } from '../common/examActivityProtocol.js';
-import { isExamManagementIntent, MANAGEMENT_PAGE_SIZE } from '../common/examManagementProtocol.js';
+import {
+	isExamChangeIntent,
+	isExamManagementIntent,
+	MANAGEMENT_PAGE_SIZE,
+	type ExamChangeIntent
+} from '../common/examManagementProtocol.js';
 import { readExamActivityWire } from './examActivityWire.js';
 import {
 	examManagementRequest,
@@ -20,6 +26,9 @@ import {
 	readExamManagementWire,
 	readSittingDetailWire
 } from './examManagementWire.js';
+
+/** Every intent that reads; changes go through their own routine. */
+type ReadIntent = Exclude<ExamActivityIntent, ExamChangeIntent>;
 
 export type ExamActivityApi = Pick<SessionApi, 'request' | 'reads' | 'events' | 'setFocused'>;
 
@@ -45,6 +54,7 @@ export class ExamActivityService {
 		raw: ExamActivityIntent
 	): Promise<ExamActivityResponse> {
 		const intent = validateExamActivityIntent(raw);
+		if (isExamChangeIntent(intent)) return this.#change(binding, intent);
 		try {
 			return await this.session
 				.apiForSession(binding)
@@ -64,6 +74,7 @@ export class ExamActivityService {
 		listener: (response: ExamActivityResponse) => void
 	): IDisposable {
 		const intent = validateExamActivityIntent(raw);
+		if (isExamChangeIntent(intent)) throw new TypeError('A change is sent, not observed');
 		const api = this.session.apiForSession(binding);
 		const key = ['examActivity', intent] as const;
 		const observation = api.reads.observe(
@@ -88,13 +99,88 @@ export class ExamActivityService {
 		return combinedDisposable(observation, changes);
 	}
 
+	/**
+	 * Sends one change to a sitting or an attempt. Each carries a fresh idempotency key, reused
+	 * by the single retry after a lost reply, and the revision it was decided on; every exam
+	 * read is then refreshed.
+	 */
+	async #change(
+		binding: SessionBinding,
+		intent: ExamChangeIntent
+	): Promise<ExamActivityResponse> {
+		const key = randomBytes(32).toString('base64url');
+		const send = async (): Promise<void> => {
+			const api = this.session.apiForSession(binding);
+			const header = { 'Idempotency-Key': key };
+			if (intent.kind === 'sittingChange') {
+				const path = { exam_id: intent.examId, exam_sitting_id: intent.sittingId };
+				const base = { expected_revision: intent.expectedRevision, reason: intent.reason };
+				switch (intent.action) {
+					case 'pause':
+						await api.request('pauseExamSitting', { path, header, body: base });
+						return;
+					case 'resume':
+						await api.request('resumeExamSitting', { path, header, body: base });
+						return;
+					case 'close':
+						await api.request('closeExamSitting', { path, header, body: base });
+						return;
+					case 'extend':
+						await api.request('extendExamSitting', {
+							path,
+							header,
+							body: { ...base, scheduled_end_at: intent.endsAt! }
+						});
+						return;
+				}
+			}
+			const path = {
+				exam_id: intent.examId,
+				exam_sitting_id: intent.sittingId,
+				exam_attempt_id: intent.attemptId
+			};
+			const base = { expected_revision: intent.expectedRevision, reason: intent.reason };
+			switch (intent.action) {
+				case 'suspend':
+					await api.request('suspendExamAttempt', { path, header, body: base });
+					return;
+				case 'end':
+					await api.request('endExamAttemptByManager', { path, header, body: base });
+					return;
+				case 'reallow':
+					await api.request('reallowExamAttempt', {
+						path,
+						header,
+						body: { ...base, suspension_id: intent.suspensionId! }
+					});
+					return;
+			}
+		};
+		try {
+			try {
+				await send();
+			} catch (error) {
+				if (!isLostReply(error)) throw error;
+				await send();
+			}
+		} catch (error) {
+			return changeFailure(error);
+		}
+		try {
+			this.session.apiForSession(binding).reads.refresh(['examActivity']);
+		} catch {
+			// The Session ended after the change landed; nothing is left to refresh.
+		}
+		return { kind: 'changed' };
+	}
+
 	setApiFocused(binding: SessionBinding, focused: boolean): void {
 		this.session.apiForSession(binding).setFocused(focused);
 	}
 
 	async #read(
 		binding: SessionBinding,
-		intent: ExamActivityIntent,
+		intent: ReadIntent,
 		signal: AbortSignal
 	): Promise<ExamActivityResponse> {
 		const api = this.session.apiForSession(binding);
@@ -250,6 +336,24 @@ function failure(error: unknown, intent: ExamActivityIntent): ExamActivityRespon
 		if (error.status === 400 && 'cursor' in intent && intent.cursor !== undefined)
 			return 'invalidCursor';
 		return 'unavailable';
+	};
+	return { kind: 'error', reason: reason() };
+}
+
+/** The closed reason for a change that did not go through. */
+function changeFailure(error: unknown): ExamActivityResponse {
+	const reason = (): Extract<ExamActivityResponse, { kind: 'error' }>['reason'] => {
+		if (!(error instanceof ServerApiError)) return 'unconfirmed';
+		if (error.kind === 'sessionEnded') return 'sessionEnded';
+		if (error.kind === 'invalidRequest') return 'invalid';
+		if (error.kind !== 'server') return 'unconfirmed';
+		const status = error.status ?? 0;
+		if (status === 401) return 'sessionEnded';
+		if (status === 403) return 'restricted';
+		if (status === 404) return 'notFound';
+		if (status === 409 || status === 412) return 'conflict';
+		if (status === 400 || status === 422) return 'invalid';
+		return isLostReply(error) ? 'unconfirmed' : 'unavailable';
 	};
 	return { kind: 'error', reason: reason() };
 }

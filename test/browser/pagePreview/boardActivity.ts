@@ -117,6 +117,9 @@ export class BoardActivity implements ExamActivityClient {
 					releasedAt: iso(BOARD_NOW - 86_400_000),
 					remarks: 'Well structured answers. Revisit question 3 on recursion.'
 				};
+			case 'sittingChange':
+			case 'attemptChange':
+				return { kind: 'changed' };
 			default:
 				return boardExams(intent);
 		}

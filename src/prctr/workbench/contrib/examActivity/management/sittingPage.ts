@@ -7,18 +7,32 @@ import { ButtonControl } from '../../../../base/browser/ui/button/buttonControl.
 import {
 	Disposable,
 	DisposableStore,
-	MutableDisposable
+	MutableDisposable,
+	type IDisposable
 } from '../../../../base/common/lifecycle.js';
-import type { ManagedSittingDetail } from '../../../../platform/examActivity/common/examManagementProtocol.js';
+import type { ExamActivityResponse } from '../../../../platform/examActivity/common/examActivityProtocol.js';
+import type {
+	ExamChangeIntent,
+	ManagedSittingDetail
+} from '../../../../platform/examActivity/common/examManagementProtocol.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { proctorIconFactory } from '../../../../platform/theme/browser/proctorIcon.js';
 import type { PageView } from '../../../browser/authenticated/pages/pagePane.js';
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
-import { PageSection } from '../../../browser/authenticated/pages/pageSection.js';
+import {
+	PageFormDialog,
+	type PageFormField
+} from '../../../browser/authenticated/pages/pageFormDialog.js';
+import {
+	PageSection,
+	type PageRowAction
+} from '../../../browser/authenticated/pages/pageSection.js';
+import { createRowMenuButton } from '../../../browser/authenticated/pages/rowMenuButton.js';
 import { PageTable, type PageTableCell } from '../../../browser/authenticated/pages/pageTable.js';
 import { IAuthenticatedNavigationService } from '../../../services/authenticatedNavigation/common/authenticatedNavigation.js';
 import type { ActivityFormat } from '../activityFormat.js';
 import { clockFigures } from '../common/activityModel.js';
+import { ExamChanges } from '../examChanges.js';
 import { ExamRecord } from '../examRecord.js';
 import type { ManagementLists } from '../managementLists.js';
 import type { ManagementMessage } from '../managementMessages.js';
@@ -61,6 +75,12 @@ export class SittingPage extends Disposable implements PageView {
 	private readonly section: PageSection;
 	private readonly table: PageTable<Candidate>;
 	private readonly reading = this._register(new MutableDisposable<DisposableStore>());
+	private readonly changes: ExamChanges;
+	private readonly dialog = this._register(new MutableDisposable<IDisposable>());
+	private readonly menuStore = this._register(new DisposableStore());
+	private readonly extendButton: ButtonControl;
+	private readonly pauseButton: ButtonControl;
+	private readonly menuHost: HTMLElement;
 
 	constructor(
 		body: HTMLElement,
@@ -68,7 +88,7 @@ export class SittingPage extends Disposable implements PageView {
 		lists: ManagementLists,
 		private readonly format: ActivityFormat,
 		subject: string | undefined,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IPagePaneContext private readonly pane: IPagePaneContext,
 		@IAuthenticatedNavigationService
 		private readonly navigation: IAuthenticatedNavigationService
@@ -83,19 +103,36 @@ export class SittingPage extends Disposable implements PageView {
 				(r) => (r.kind === 'sitting' ? r : undefined)
 			)
 		);
-		for (const label of ['extend', 'pause'] as const) {
-			const button = this._register(
-				new ButtonControl(headerActions, {
-					variant: 'secondary',
-					label: f.m(label),
-					icon: proctorIconFactory(
-						label === 'pause' ? 'action.disable' : 'account.history',
-						16
-					)
-				})
-			);
-			this._register(button.onDidRequest(() => pane.toast(f.m('notYet'))));
-		}
+		this.changes = this._register(
+			instantiationService.createInstance(ExamChanges, lists.live.client)
+		);
+		this.extendButton = this._register(
+			new ButtonControl(headerActions, {
+				variant: 'secondary',
+				label: f.m('extend'),
+				icon: proctorIconFactory('account.history', 16)
+			})
+		);
+		this._register(this.extendButton.onDidRequest(() => this.sittingChange('extend')));
+		this.pauseButton = this._register(
+			new ButtonControl(headerActions, {
+				variant: 'secondary',
+				label: f.m('pause'),
+				icon: proctorIconFactory('action.disable', 16)
+			})
+		);
+		this._register(
+			this.pauseButton.onDidRequest(() => {
+				const state = this.record.state;
+				this.sittingChange(
+					state.kind === 'ready' && state.value.state === 'paused' ? 'resume' : 'pause'
+				);
+			})
+		);
+		this.menuHost = createElementFactory(body.ownerDocument)(
+			'span.prctr-management-clock__menu'
+		);
+		headerActions.append(this.menuHost);
 		const $ = createElementFactory(body.ownerDocument);
 		this.time = $('span.prctr-management-clock__time', { attrs: { role: 'timer' } });
 		this.clockState = $('span.prctr-management-clock__state');
@@ -158,7 +195,12 @@ export class SittingPage extends Disposable implements PageView {
 						width: '210px',
 						cell: (candidate) => this.checks(candidate)
 					}
-				]
+				],
+				actions: {
+					menu: pane.menu,
+					label: (candidate) => f.m('candidateActions', { name: candidate.name }),
+					actions: (candidate) => this.candidateActions(candidate)
+				}
 			})
 		);
 		this._register(this.record.onDidChange(() => this.render()));
@@ -307,6 +349,7 @@ export class SittingPage extends Disposable implements PageView {
 			]
 		});
 		this.clock.hidden = sitting.state === 'canceled';
+		this.updateActions(sitting);
 		this.tick();
 		this.section.setState(
 			{ kind: 'ready' },
@@ -315,6 +358,203 @@ export class SittingPage extends Disposable implements PageView {
 		this.section.setDescription(sitting.partial ? f.m('candidatesPartial') : '');
 		this.table.element.hidden = sitting.candidates.length === 0;
 		this.table.setItems(this.sorted(sitting.candidates));
+	}
+
+	/** The header's actions follow the sitting's state: only a running sitting can change. */
+	private updateActions(sitting: Detail): void {
+		const f = this.format;
+		const running = sitting.state === 'open' || sitting.state === 'paused';
+		this.extendButton.element.hidden = !running;
+		this.pauseButton.element.hidden = !running;
+		this.pauseButton.setState({
+			label: f.m(sitting.state === 'paused' ? 'resume' : 'pause'),
+			icon: proctorIconFactory(
+				sitting.state === 'paused' ? 'action.enable' : 'action.disable',
+				16
+			)
+		});
+		this.menuStore.clear();
+		this.menuHost.replaceChildren();
+		if (running)
+			this.menuHost.append(
+				createRowMenuButton(this.menuStore, this.pane.menu, this.pane.document, {
+					label: f.m('sittingActions'),
+					className: 'prctr-management-clock__more',
+					actions: [
+						{
+							label: f.m('closeEarly'),
+							icon: 'action.close',
+							destructive: true,
+							run: () => this.sittingChange('close')
+						}
+					]
+				})
+			);
+	}
+
+	private candidateActions(candidate: Candidate): PageRowAction[] {
+		const f = this.format;
+		const state = this.record.state;
+		const running =
+			state.kind === 'ready' &&
+			(state.value.state === 'open' || state.value.state === 'paused');
+		if (!running || candidate.attempt === null) return [];
+		const actions: PageRowAction[] = [];
+		if (
+			candidate.presence === 'suspended' &&
+			candidate.reallowAvailable &&
+			candidate.suspensionId !== null
+		)
+			actions.push({
+				label: f.m('letBackIn'),
+				icon: 'action.enable',
+				run: () => this.attemptChange(candidate, 'reallow')
+			});
+		if (['connected', 'reconnecting', 'lease_expired'].includes(candidate.presence))
+			actions.push({
+				label: f.m('suspend'),
+				icon: 'action.disable',
+				run: () => this.attemptChange(candidate, 'suspend')
+			});
+		if (candidate.presence !== 'submitted')
+			actions.push({
+				label: f.m('endAttempt'),
+				icon: 'action.close',
+				destructive: true,
+				run: () => this.attemptChange(candidate, 'end')
+			});
+		return actions;
+	}
+
+	private reasonField(): PageFormField {
+		return {
+			kind: 'longText',
+			id: 'reason',
+			label: this.format.m('reason'),
+			hint: this.format.m('reasonHint'),
+			required: true
+		};
+	}
+
+	private sittingChange(action: 'pause' | 'resume' | 'close' | 'extend'): void {
+		const state = this.record.state;
+		if (state.kind !== 'ready') return;
+		const f = this.format;
+		const sitting = state.value;
+		const words = {
+			pause: ['pauseTitle', 'pauseDescription', 'pause', 'paused'],
+			resume: ['resumeTitle', 'resumeDescription', 'resume', 'resumed'],
+			close: ['closeTitle', 'closeDescription', 'closeEarly', 'closed'],
+			extend: ['extendTitle', 'extendDescription', 'extend', 'extended']
+		} as const;
+		const [title, description, confirm, done] = words[action];
+		const minutes = ['10', '15', '30', '60'];
+		this.dialog.value = this.instantiationService.createInstance(
+			PageFormDialog<ExamChangeIntent, ExamActivityResponse>,
+			{
+				title: f.m(title),
+				description: f.m(description),
+				confirmLabel: f.m(confirm),
+				confirmIcon: action === 'close' ? 'action.close' : 'action.confirm',
+				destructive: action === 'close',
+				size: 'small',
+				fields: [
+					...(action === 'extend'
+						? [
+								{
+									kind: 'select' as const,
+									id: 'minutes',
+									label: f.m('extendBy'),
+									value: '15',
+									choices: minutes.map((value) => ({
+										value,
+										label: f.m('minutesChoice', {
+											count: f.page.count(Number(value))
+										})
+									}))
+								}
+							]
+						: []),
+					this.reasonField()
+				],
+				submit: (values) => {
+					const reason = values.reason as string | undefined;
+					if (reason === undefined)
+						return { field: 'reason', error: f.m('reasonRequired') };
+					return {
+						kind: 'sittingChange',
+						examId: sitting.examId,
+						sittingId: sitting.id,
+						action,
+						expectedRevision: sitting.revision,
+						reason,
+						...(action === 'extend'
+							? {
+									endsAt: new Date(
+										Date.parse(sitting.endsAt) + Number(values.minutes) * 60_000
+									).toISOString()
+								}
+							: {})
+					};
+				},
+				summary: () => [f.m(title)],
+				onDidComplete: (result) => this.completed(result, f.m(done))
+			},
+			this.changes
+		);
+	}
+
+	private attemptChange(candidate: Candidate, action: 'suspend' | 'reallow' | 'end'): void {
+		const state = this.record.state;
+		if (state.kind !== 'ready' || candidate.attempt === null) return;
+		const f = this.format;
+		const sitting = state.value;
+		const attempt = candidate.attempt;
+		const name = { name: candidate.name };
+		const words = {
+			reallow: ['letBackInTitle', 'letBackInDescription', 'letBackIn', 'reallowed'],
+			suspend: ['suspendTitle', 'suspendDescription', 'suspend', 'suspended'],
+			end: ['endTitle', 'endDescription', 'endAttempt', 'ended']
+		} as const;
+		const [title, description, confirm, done] = words[action];
+		this.dialog.value = this.instantiationService.createInstance(
+			PageFormDialog<ExamChangeIntent, ExamActivityResponse>,
+			{
+				title: f.m(title, name),
+				description: f.m(description),
+				confirmLabel: f.m(confirm),
+				confirmIcon: action === 'end' ? 'action.close' : 'action.confirm',
+				destructive: action === 'end',
+				size: 'small',
+				fields: [this.reasonField()],
+				submit: (values) => {
+					const reason = values.reason as string | undefined;
+					if (reason === undefined)
+						return { field: 'reason', error: f.m('reasonRequired') };
+					return {
+						kind: 'attemptChange',
+						examId: sitting.examId,
+						sittingId: sitting.id,
+						attemptId: attempt.id,
+						action,
+						expectedRevision: attempt.revision,
+						reason,
+						...(action === 'reallow' ? { suspensionId: candidate.suspensionId! } : {})
+					};
+				},
+				summary: () => [f.m(title, name)],
+				onDidComplete: (result) => this.completed(result, f.m(done, name))
+			},
+			this.changes
+		);
+	}
+
+	/** Says how a change went, and reads the sitting again either way. */
+	private completed(result: ExamActivityResponse, done: string): void {
+		this.dialog.clear();
+		if (result.kind === 'error') this.pane.toast(this.pane.describeFailure(result.reason), {});
+		else this.pane.toast(done);
+		this.record.retry();
 	}
 
 	/** Who needs a look first: blocked, then stopped or reconnecting, then the rest by name. */
