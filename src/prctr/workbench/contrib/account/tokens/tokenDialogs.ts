@@ -117,13 +117,12 @@ export class NewTokenDialog extends Disposable {
 			new PageDialog(this.pane, {
 				title: this.format.text('newTokenTitle'),
 				description: this.format.text('newTokenDescription'),
-				size: 'medium'
+				size: 'form'
 			})
 		);
 		this.name = this._register(
 			new TextFieldControl(this.dialog.body, {
 				label: this.format.text('tokenName'),
-				description: this.format.text('tokenNameHint'),
 				value: '',
 				required: true
 			})
@@ -165,6 +164,7 @@ export class NewTokenDialog extends Disposable {
 				id: `${scopeId}-limit`,
 				choices: [],
 				value: '',
+				icon: proctorIconFactory('area.administration', 16),
 				caret: SELECT_CARET
 			})
 		).select;
@@ -193,6 +193,7 @@ export class NewTokenDialog extends Disposable {
 					})
 				})),
 				value: String(DEFAULT_TOKEN_EXPIRY),
+				icon: proctorIconFactory('object.calendar', 16),
 				caret: SELECT_CARET
 			})
 		).select;
@@ -301,7 +302,12 @@ export class NewTokenDialog extends Disposable {
 				return $(
 					'span.prctr-account-token-form__cell',
 					{},
-					...(scope === undefined ? [] : [checkbox(scope, index)])
+					scope === undefined
+						? $('span.prctr-account-token-form__none', {
+								textContent: '—',
+								attrs: { 'aria-label': this.format.text('tokenNotOffered') }
+							})
+						: checkbox(scope, index)
 				);
 			});
 			const row = $(

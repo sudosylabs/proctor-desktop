@@ -99,7 +99,7 @@
 		border: 0;
 		border-radius: 8px;
 		box-sizing: border-box;
-		color: var(--prctr-color-frame-item);
+		color: var(--prctr-color-text-primary);
 		cursor: pointer;
 		display: flex;
 		font: inherit;
@@ -107,7 +107,7 @@
 		gap: 10px;
 		inline-size: 100%;
 		line-height: 20px;
-		min-block-size: 32px;
+		min-block-size: 34px;
 		padding: 0 10px;
 		text-align: start;
 	}
@@ -159,6 +159,14 @@
 		background: var(--prctr-color-navigation-selected);
 		color: var(--prctr-color-navigation-selectedForeground);
 		font-weight: var(--prctr-typography-weight-medium);
+	}
+	/* Icons are quiet; the current page's icon, filled, carries the accent. */
+	.prctr-area-sidebar .prctr-area-sidebar__entry > .prctr-icon {
+		color: var(--prctr-color-text-secondary);
+		flex: none;
+	}
+	.prctr-area-sidebar .prctr-area-sidebar__entry[aria-current='page'] > .prctr-icon {
+		color: var(--prctr-color-text-link);
 	}
 
 	.prctr-area-sidebar .prctr-area-sidebar__entry:disabled {

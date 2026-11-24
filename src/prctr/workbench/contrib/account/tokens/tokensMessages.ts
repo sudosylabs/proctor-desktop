@@ -564,5 +564,10 @@ export const tokensMessages = Object.freeze({
 		id: 'account.tokens.scope.count',
 		defaultMessage: '{count} permissions',
 		description: 'Beside the new-token buttons: how many permissions are ticked. Two or more.'
+	}),
+	tokenNotOffered: defineMessage({
+		id: 'account.tokens.not.offered',
+		defaultMessage: 'Not offered',
+		description: 'Accessible name of the dash where an area does not offer an action.'
 	})
 });

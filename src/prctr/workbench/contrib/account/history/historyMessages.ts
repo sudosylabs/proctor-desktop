@@ -113,7 +113,7 @@ export const historyMessages = Object.freeze({
 	}),
 	historyWhere: defineMessage({
 		id: 'account.history.column.where',
-		defaultMessage: 'Where',
+		defaultMessage: 'From',
 		description: 'Header of the Account history column: what it was done from.'
 	}),
 	historyWhen: defineMessage({
@@ -190,37 +190,6 @@ export const historyMessages = Object.freeze({
 	historyGoToDate: defineMessage({
 		id: 'account.history.go.to.date',
 		defaultMessage: 'Go to a date',
-		description: 'Opens a dialog to show the history up to a chosen day.'
-	}),
-	historyGoToDateUntil: defineMessage({
-		id: 'account.history.go.to.date.until',
-		defaultMessage: 'Up to {date}',
-		description: 'The Go to a date button once a date is chosen.'
-	}),
-	historyGoToDateTitle: defineMessage({
-		id: 'account.history.go.to.date.title',
-		defaultMessage: 'Go to a date',
-		description: 'Title of the Go to a date dialog.'
-	}),
-	historyGoToDateDescription: defineMessage({
-		id: 'account.history.go.to.date.description',
-		defaultMessage:
-			'Shows what happened on that day and before it, with the filters you chose.',
-		description: 'One line under the Go to a date title.'
-	}),
-	historyGoToDateField: defineMessage({
-		id: 'account.history.go.to.date.field',
-		defaultMessage: 'Day',
-		description: 'Label of the date field in Go to a date.'
-	}),
-	historyGoToDateAction: defineMessage({
-		id: 'account.history.go.to.date.action',
-		defaultMessage: 'Go to date',
-		description: 'Shows the history up to the chosen day.'
-	}),
-	historyGoToLatest: defineMessage({
-		id: 'account.history.go.to.latest',
-		defaultMessage: 'Show the latest',
-		description: 'Leaves the chosen day and shows the newest changes again.'
+		description: 'Label of the date field that shows the history up to a chosen day.'
 	})
 });

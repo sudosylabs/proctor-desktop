@@ -43,14 +43,12 @@ import {
 } from '../common/accountPresentation.js';
 import type { AccountMessage } from '../accountMessages.js';
 import type { PageView } from '../../../browser/authenticated/pages/pagePane.js';
-import { PageDialog } from '../../../browser/authenticated/pages/pageDialog.js';
 import { PageSection } from '../../../browser/authenticated/pages/pageSection.js';
 import { IAdministrationListsService } from '../../../services/administration/common/administrationLists.js';
 import './media/historyPage.css';
 
 /** The name its page size is remembered by, beside Administration's lists. */
 const HISTORY_LIST = 'accountHistory';
-import './media/goToDateDialog.css';
 
 const groupMessages: Readonly<Record<HistoryEventGroup, AccountMessage>> = Object.freeze({
 	signIn: 'historyGroupSignIn',
@@ -93,11 +91,10 @@ export class HistoryPage extends Disposable implements PageView {
 	private readonly sort: HTMLButtonElement;
 	private readonly sortIcon;
 	private readonly pager: PagerControl;
-	private readonly goToDate: ButtonControl;
+	private readonly dateInput: HTMLInputElement;
 	private readonly pageSizeButton: ButtonControl;
 	private pageSize: AccountHistoryPageSize = ACCOUNT_HISTORY_PAGE_SIZE;
 	private readonly rowStore = this._register(new DisposableStore());
-	private readonly dialog = this._register(new MutableDisposable());
 	private readonly slow = this._register(new MutableDisposable());
 
 	private filters: HistoryFilters = defaultHistoryFilters;
@@ -167,11 +164,29 @@ export class HistoryPage extends Disposable implements PageView {
 			this.picker(this.kind, 'action.filter', 'historyKindLabel'),
 			this.picker(this.about, 'account.profile', 'historyAboutLabel')
 		);
+		// Go to a date sits at the end of the filter row: a date field, cleared to see the latest.
+		this.dateInput = $('input.prctr-account-history__date-input', {
+			type: 'date',
+			id: `prctr-account-history-date-${this.sequence}`,
+			max: localDay(this.format.now())
+		});
+		filters.append(
+			$(
+				'label.prctr-account-history__date-jump',
+				{ htmlFor: this.dateInput.id },
+				$('span.prctr-account-history__label', {
+					textContent: this.format.text('historyGoToDate')
+				}),
+				this.dateInput
+			)
+		);
 		body.append(filters);
 
 		this.section = this._register(
 			instantiationService.createInstance(PageSection, body, {
 				title: '',
+				// The table draws its own hairlines, as the boards do: no card around it.
+				plain: true,
 				skeleton: { kind: 'rows', count: 4 }
 			})
 		);
@@ -206,9 +221,9 @@ export class HistoryPage extends Disposable implements PageView {
 				$(
 					'tr',
 					{},
+					this.whenHeading,
 					heading('historyWhat', 'event'),
-					heading('historyWhere', 'where'),
-					this.whenHeading
+					heading('historyWhere', 'where')
 				)
 			),
 			this.rows
@@ -216,14 +231,6 @@ export class HistoryPage extends Disposable implements PageView {
 		this.section.content.append(this.table);
 
 		const tools = $('span.prctr-account-history__tools');
-		this.goToDate = this._register(
-			new ButtonControl(tools, {
-				variant: 'ghost',
-				size: 'small',
-				label: this.format.text('historyGoToDate'),
-				icon: proctorIconFactory('action.goToDate', 14)
-			})
-		);
 		this.pageSize = lists.pageSize(HISTORY_LIST) ?? ACCOUNT_HISTORY_PAGE_SIZE;
 		this.pageSizeButton = this._register(
 			new ButtonControl(tools, {
@@ -257,7 +264,7 @@ export class HistoryPage extends Disposable implements PageView {
 		for (const control of [this.period, this.kind, this.about])
 			this._register(addDisposableListener(control, 'change', () => this.onFilterChange()));
 		this._register(addDisposableListener(this.sort, 'click', () => this.toggleOrder()));
-		this._register(this.goToDate.onDidRequest(() => this.openGoToDate()));
+		this._register(addDisposableListener(this.dateInput, 'change', () => this.onDateChange()));
 		this._register(this.pageSizeButton.onDidRequest(() => this.choosePageSize()));
 		// A size chosen on another computer, or read after the page opened, applies here too.
 		this._register(
@@ -483,15 +490,8 @@ export class HistoryPage extends Disposable implements PageView {
 			busy: this.loadingPage
 		});
 		const before = this.filters.before;
-		this.goToDate.setState({
-			label:
-				before === undefined
-					? this.format.text('historyGoToDate')
-					: this.format.text('historyGoToDateUntil', {
-							date: this.format.date(before - 1)
-						}),
-			icon: proctorIconFactory('action.goToDate', 14)
-		});
+		const value = before === undefined ? '' : localDay(before - 1);
+		if (this.dateInput.value !== value) this.dateInput.value = value;
 	}
 
 	private renderRows(): void {
@@ -581,94 +581,26 @@ export class HistoryPage extends Disposable implements PageView {
 		return $(
 			'tr.prctr-account-history__row',
 			{ data: { failed: String(entry.failed) } },
-			$('td', {}, what),
-			$('td.prctr-account-history__muted', { data: { column: 'where' } }, where),
 			$('td.prctr-account-history__when', {
 				textContent: this.format.relativeStandalone(entry.createdAt),
 				title: this.format.dateTime(entry.createdAt)
-			})
+			}),
+			$('td', {}, what),
+			$('td', { data: { column: 'where' } }, where)
 		);
 	}
 
 	// #region Go to a date
 
-	private openGoToDate(): void {
-		const dialog = new PageDialog(this.pane, {
-			title: this.format.text('historyGoToDateTitle'),
-			description: this.format.text('historyGoToDateDescription')
-		});
-		const store = new DisposableStore();
-		store.add(dialog);
-		this.dialog.value = store;
-		const $ = createElementFactory(this.pane.document);
-		const input = $('input.prctr-account-history__date', {
-			type: 'date',
-			id: `prctr-account-history-date-${this.sequence}`,
-			max: localDay(this.format.now()),
-			value: localDay((this.filters.before ?? this.format.now() + 1) - 1)
-		});
-		dialog.body.append(
-			$(
-				'div.prctr-account-history__date-field',
-				{},
-				$('label', {
-					htmlFor: input.id,
-					textContent: this.format.text('historyGoToDateField')
-				}),
-				input
-			)
-		);
-		const close = (): void => this.dialog.clear();
-		if (this.filters.before !== undefined) {
-			const latest = store.add(
-				new ButtonControl(dialog.actions, {
-					variant: 'ghost',
-					label: this.format.text('historyGoToLatest')
-				})
-			);
-			store.add(
-				latest.onDidRequest(() => {
-					close();
-					const { before: _before, ...rest } = this.filters;
-					this.filters = rest;
-					this.restart();
-				})
-			);
-		}
-		const cancel = store.add(
-			new ButtonControl(dialog.actions, {
-				variant: 'secondary',
-				label: this.format.text('cancel')
-			})
-		);
-		const go = store.add(
-			new ButtonControl(dialog.actions, {
-				variant: 'brand',
-				label: this.format.text('historyGoToDateAction'),
-				icon: proctorIconFactory('action.goToDate')
-			})
-		);
-		const submit = (): void => {
-			const before = endOfLocalDay(input.value);
-			if (before === undefined) {
-				input.focus();
-				return;
-			}
-			close();
-			this.filters = { ...this.filters, before };
-			this.restart();
-		};
-		store.add(cancel.onDidRequest(close));
-		store.add(dialog.onDidRequestCancel(close));
-		store.add(go.onDidRequest(submit));
-		store.add(
-			addDisposableListener(input, 'keydown', (event) => {
-				if (event.key !== 'Enter') return;
-				event.preventDefault();
-				submit();
-			})
-		);
-		dialog.show(input);
+	/** A chosen day shows the changes up to its end; clearing the field shows the latest. */
+	private onDateChange(): void {
+		const before = endOfLocalDay(this.dateInput.value);
+		if (before === undefined) {
+			if (this.filters.before === undefined) return;
+			const { before: _before, ...rest } = this.filters;
+			this.filters = rest;
+		} else this.filters = { ...this.filters, before };
+		this.restart();
 	}
 
 	// #endregion

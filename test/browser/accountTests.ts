@@ -1151,7 +1151,13 @@ export async function runAccountTests(document: Document): Promise<void> {
 				!pager.querySelector('[aria-current="page"]:not([hidden] *)')?.checkVisibility(),
 			'The pager counts without page numbers'
 		);
-		check(buttonIn(pager, 'Go to a date'), 'The pager offers Go to a date');
+		const dateField = root.querySelector<HTMLInputElement>(
+			'.prctr-account-history__filters input[type="date"]'
+		);
+		check(
+			dateField !== null && dateField.labels?.[0]?.textContent === 'Go to a date',
+			'Go to a date is a labelled date field at the end of the filter row'
+		);
 		pager.querySelector<HTMLButtonElement>('[aria-label="Next"]')!.click();
 		await wait(() => table.textContent!.includes('You signed out'), 'next history page');
 		check(table.querySelectorAll('tbody tr').length === 1, 'A page replaces the rows');
@@ -1190,6 +1196,18 @@ export async function runAccountTests(document: Document): Promise<void> {
 			root.querySelector('th[aria-sort]')?.getAttribute('aria-sort') === 'ascending',
 			'The When header says how it is sorted'
 		);
+		dateField!.value = '2026-11-03';
+		dateField!.dispatchEvent(new Event('change'));
+		await wait(() => {
+			const last = account.requests.findLast((intent) => intent.kind === 'readHistory');
+			return last?.kind === 'readHistory' && last.createdBefore !== undefined;
+		}, 'history up to a date');
+		dateField!.value = '';
+		dateField!.dispatchEvent(new Event('change'));
+		await wait(() => {
+			const last = account.requests.findLast((intent) => intent.kind === 'readHistory');
+			return last?.kind === 'readHistory' && last.createdBefore === undefined;
+		}, 'history back to the latest');
 		account.changes.set('readHistory', () => failure('unavailable'));
 		kind.value = 'all';
 		kind.dispatchEvent(new Event('change'));

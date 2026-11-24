@@ -3,7 +3,7 @@
 		border: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
+		gap: 0;
 		margin: 0;
 		min-inline-size: 0;
 		padding: 0;
@@ -12,31 +12,48 @@
 	.prctr-page-dialog .prctr-account-token-form__label {
 		font-size: 13px;
 		font-weight: var(--prctr-typography-weight-medium);
+		line-height: 18px;
 		padding: 0 0 6px;
 	}
-	/* One row per area, one fixed column per action; the dialog body scrolls, not the grid. */
+	/*
+	 * One row per area, one fixed column per action, in an outlined card with a shaded header;
+	 * the dialog body scrolls, not the grid.
+	 */
 	.prctr-page-dialog .prctr-account-token-form__grid {
+		border-radius: 8px;
+		box-shadow: 0 0 0 1px var(--prctr-color-border-default);
 		display: flex;
 		flex-direction: column;
+		margin-block-start: 6px;
+		overflow: hidden;
+	}
+	.prctr-page-dialog .prctr-account-token-form__grid[hidden] {
+		display: none;
 	}
 	.prctr-page-dialog .prctr-account-token-form__grid-row {
 		align-items: center;
-		box-shadow: inset 0 -1px 0 var(--prctr-color-border-default);
+		box-shadow: inset 0 1px 0 var(--prctr-color-border-default);
 		box-sizing: border-box;
 		display: grid;
 		font-size: 13px;
-		gap: 0 4px;
 		grid-template-columns: minmax(0, 1fr) repeat(5, 64px);
-		min-block-size: 52px;
-		padding: 8px 4px;
+		min-block-size: 48px;
+		padding: 6px 0 6px 14px;
 	}
 	.prctr-page-dialog .prctr-account-token-form__grid-head {
-		align-items: end;
+		background: var(--prctr-color-background-raised);
+		block-size: 34px;
+		box-shadow: none;
 		color: var(--prctr-color-text-secondary);
 		font-size: 12px;
 		font-weight: var(--prctr-typography-weight-medium);
 		min-block-size: 0;
-		padding-block: 0 8px;
+		padding-block: 0;
+	}
+	/* An action an area doesn't offer reads as a dash, so the grid never has holes. */
+	.prctr-page-dialog .prctr-account-token-form__none {
+		color: var(--prctr-color-text-tertiary);
+		font-size: 13px;
 	}
 	.prctr-page-dialog .prctr-account-token-form__column,
 	.prctr-page-dialog .prctr-account-token-form__cell {
@@ -50,12 +67,15 @@
 		min-inline-size: 0;
 	}
 	.prctr-page-dialog .prctr-account-token-form__area-name {
+		font-size: 13.5px;
 		font-weight: var(--prctr-typography-weight-medium);
+		line-height: 18px;
 	}
 	.prctr-page-dialog .prctr-account-token-form__area-description,
 	.prctr-page-dialog .prctr-account-token-form__reason {
 		color: var(--prctr-color-text-secondary);
 		font-size: 12.5px;
+		line-height: 17px;
 	}
 	.prctr-page-dialog .prctr-account-token-form__other {
 		align-items: center;
@@ -97,7 +117,7 @@
 	}
 	.prctr-page-dialog .prctr-account-token-form__row {
 		display: flex;
-		gap: 12px;
+		gap: 16px;
 	}
 	.prctr-page-dialog .prctr-account-token-form__row > .prctr-account-token-form__field {
 		flex: 1;

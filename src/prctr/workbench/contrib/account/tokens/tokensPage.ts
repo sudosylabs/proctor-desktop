@@ -127,6 +127,8 @@ export class TokensPage extends Disposable implements PageView {
 		const none = data !== undefined && groups.active.length + groups.inactive.length === 0;
 		// When the empty Active section offers the first or next token, the header does not repeat it.
 		this.create.element.hidden = none || (data !== undefined && groups.active.length === 0);
+		// With no tokens at all the empty panel is the whole page, so it has no "Active" heading.
+		this.active.setTitle(none ? '' : this.format.text('activeTokens'));
 		this.active.setState(
 			state,
 			none

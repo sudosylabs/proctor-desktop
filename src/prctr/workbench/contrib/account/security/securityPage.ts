@@ -18,9 +18,9 @@ import {
 	twoStepPresentation,
 	type TwoStepStatus
 } from '../common/accountPresentation.js';
-import { PageFeedback } from '../../../browser/authenticated/pages/pageFeedback.js';
 import type { AccountMessage } from '../accountMessages.js';
 import type { PageView } from '../../../browser/authenticated/pages/pagePane.js';
+import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
 import { AccountRead } from '../widgets/accountRead.js';
 import {
 	PageSection,
@@ -48,14 +48,14 @@ export class SecurityPage extends Disposable implements PageView {
 	private readonly ways: PageSection;
 	private readonly twoStep: PageSection;
 	private readonly open: ButtonControl;
-	private readonly openFeedback: PageFeedback;
 
 	constructor(
 		body: HTMLElement,
 		headerActions: HTMLElement,
 		@IAccountService private readonly account: IAccountService,
 		@IAccountFormatService private readonly format: IAccountFormatService,
-		@IInstantiationService private readonly instantiationService: IInstantiationService
+		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IPagePaneContext private readonly pane: IPagePaneContext
 	) {
 		super();
 		const document = body.ownerDocument;
@@ -70,7 +70,6 @@ export class SecurityPage extends Disposable implements PageView {
 				icon: proctorIconFactory('action.openExternal')
 			})
 		);
-		this.openFeedback = this._register(new PageFeedback(body));
 		this.ways = this._register(
 			this.instantiationService.createInstance(PageSection, body, {
 				title: this.format.text('waysToSignIn')
@@ -249,7 +248,9 @@ export class SecurityPage extends Disposable implements PageView {
 		if (this._store.isDisposed) return;
 		this.open.setState({ label: this.format.text('openSecurity'), icon });
 		if (result.kind === 'error')
-			this.openFeedback.set(this.format.failure(result.reason), 'error');
-		else this.openFeedback.set(this.format.text('securityOpened'), 'success');
+			this.pane.toast(this.format.failure(result.reason), {
+				retry: () => void this.openSecurityPage()
+			});
+		else this.pane.toast(this.format.text('securityOpened'));
 	}
 }

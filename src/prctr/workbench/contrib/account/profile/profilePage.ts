@@ -30,7 +30,6 @@ import {
 	noticePresentation
 } from '../common/accountPresentation.js';
 import { AccountConfirmation } from '../widgets/accountConfirmation.js';
-import { PageFeedback } from '../../../browser/authenticated/pages/pageFeedback.js';
 import type { PageView } from '../../../browser/authenticated/pages/pagePane.js';
 import { AccountPhotoDialog } from './photoDialog.js';
 import { AccountRead } from '../widgets/accountRead.js';
@@ -57,11 +56,9 @@ export class ProfilePage extends Disposable implements PageView {
 	private readonly changePhoto: ButtonControl;
 	private readonly removePhoto: ButtonControl;
 	private readonly fileInput: HTMLInputElement;
-	private readonly photoFeedback: PageFeedback;
 	private readonly details: PageSection;
 	private readonly unverified: HTMLElement;
 	private readonly sendVerification: ButtonControl;
-	private readonly verificationFeedback: PageFeedback;
 	private readonly noticeSection: PageSection;
 	private readonly noticesMore: HTMLElement;
 	private readonly dialog = this._register(new MutableDisposable());
@@ -123,7 +120,6 @@ export class ProfilePage extends Disposable implements PageView {
 		});
 		const identityBlock = $('div.prctr-account-profile', {}, this.fileInput);
 		body.append(identityBlock);
-		this.photoFeedback = this._register(new PageFeedback(identityBlock));
 
 		// An administrator isn't told to ask one: they can change the details themselves.
 		const administrator =
@@ -181,8 +177,6 @@ export class ProfilePage extends Disposable implements PageView {
 		);
 		// A lasting condition of the account, shown as a banner at the top of the page.
 		identityBlock.before(this.unverified);
-		this.verificationFeedback = this._register(new PageFeedback(body));
-		this.unverified.after(this.verificationFeedback.element);
 
 		const identityContext = this.identity;
 		// Having no current affiliation is told once, by the rail's notice.
@@ -370,7 +364,10 @@ export class ProfilePage extends Disposable implements PageView {
 			icon: CHANGE_PHOTO_ICON,
 			disabled: true
 		});
-		this.photoFeedback.set(this.format.text('photoUnavailable'), 'error');
+		// Results and failures are toasts, so the page never shifts under the person.
+		this.pane.toast(this.format.text('photoUnavailable'), {
+			retry: () => void this.loadPhoto()
+		});
 	}
 
 	private applyPhoto(photo: Photo): void {
@@ -404,7 +401,6 @@ export class ProfilePage extends Disposable implements PageView {
 		const file = this.fileInput.files?.[0];
 		this.fileInput.value = '';
 		if (!file || !this.photo) return;
-		this.photoFeedback.set();
 		this.dialog.value = this.instantiationService.createInstance(
 			AccountPhotoDialog,
 			this.photo.etag,
@@ -414,7 +410,7 @@ export class ProfilePage extends Disposable implements PageView {
 				this.applyPhoto(photo);
 				// The account now reports the upload as the person's own.
 				void this.profile.refresh();
-				this.photoFeedback.set(this.format.text('photoUpdated'), 'success');
+				this.pane.toast(this.format.text('photoUpdated'));
 			},
 			(needsRefresh) => {
 				if (this._store.isDisposed) return;
@@ -440,9 +436,9 @@ export class ProfilePage extends Disposable implements PageView {
 				onDidComplete: (result) => {
 					if (result.kind === 'success') {
 						void this.profile.refresh();
-						this.photoFeedback.set(this.format.text('photoRemoved'), 'success');
+						this.pane.toast(this.format.text('photoRemoved'));
 					} else if (result.kind === 'error') {
-						this.photoFeedback.set(this.format.failure(result.reason), 'error');
+						this.pane.toast(this.format.failure(result.reason), {});
 					}
 					this.photo = undefined;
 					void this.loadPhoto();
@@ -467,9 +463,11 @@ export class ProfilePage extends Disposable implements PageView {
 			label: this.format.text('sendVerification'),
 			icon: SEND_EMAIL_ICON
 		});
-		if (result === 'busy') this.verificationFeedback.set(this.format.text('busy'), 'error');
+		if (result === 'busy') this.pane.toast(this.format.text('busy'), {});
 		else if (result.kind === 'error')
-			this.verificationFeedback.set(this.format.failure(result.reason), 'error');
-		else this.verificationFeedback.set(this.format.text('verificationSent'), 'success');
+			this.pane.toast(this.format.failure(result.reason), {
+				retry: () => void this.requestVerification()
+			});
+		else this.pane.toast(this.format.text('verificationSent'));
 	}
 }

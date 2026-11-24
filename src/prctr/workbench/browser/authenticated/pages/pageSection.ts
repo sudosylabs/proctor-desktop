@@ -268,9 +268,10 @@ export class PageSection extends Disposable {
 				icon: proctorIconFactory('action.retry', 14)
 			})
 		);
+		// An empty state's action is the one thing to do next, so it is the primary button.
 		this.emptyAction = this._register(
 			new ButtonControl(this.stateActions, {
-				variant: options.plain === true ? 'brand' : 'secondary',
+				variant: 'brand',
 				size: 'small',
 				label: '',
 				icon: proctorIconFactory('action.add', 14)
@@ -335,6 +336,12 @@ export class PageSection extends Disposable {
 	}
 
 	/** Shows the section action only when it applies, and disables it while it cannot run. */
+	/** Renames the section; an empty title hides the heading, as when the section is the page. */
+	setTitle(text: string): void {
+		this.heading.textContent = text;
+		this.heading.hidden = text.length === 0;
+	}
+
 	/** Changes the words under the heading, as when one section shows a list's tabs in turn. */
 	setDescription(text: string): void {
 		this.description.textContent = text;
@@ -506,6 +513,7 @@ export class PageSection extends Disposable {
 	private showState(kind: 'failure' | 'denied' | 'empty', content: PageEmpty): void {
 		this.state.hidden = false;
 		this.state.dataset.kind = kind;
+		this.state.dataset.titled = String(content.title !== undefined);
 		this.stateTitle.textContent = content.title ?? '';
 		this.stateTitle.hidden = content.title === undefined;
 		this.stateText.textContent = content.text;

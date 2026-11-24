@@ -176,7 +176,8 @@ export class SettingsPage extends Disposable implements PageView {
 			new ButtonControl(this.accessibilityNote.actions, {
 				variant: 'secondary',
 				size: 'small',
-				label: this.format.text('openAppearance')
+				label: this.format.text('openAppearance'),
+				icon: proctorIconFactory('settings.appearance', 14)
 			})
 		);
 		this._register(openAppearance.onDidRequest(() => this.openTab('appearance')));
@@ -207,7 +208,8 @@ export class SettingsPage extends Disposable implements PageView {
 			new ButtonControl(this.empty, {
 				variant: 'secondary',
 				size: 'small',
-				label: this.format.text('clearSearch')
+				label: this.format.text('clearSearch'),
+				icon: proctorIconFactory('action.close', 14)
 			})
 		);
 		this._register(clear.onDidRequest(() => this.clearSearch()));

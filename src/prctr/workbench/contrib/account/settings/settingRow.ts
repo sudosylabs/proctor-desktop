@@ -95,7 +95,6 @@ export class SettingRowView extends Disposable {
 			$(
 				'div.prctr-settings-page__text',
 				{},
-				$('span.prctr-settings-page__place', { textContent: text.place }),
 				$(
 					'span.prctr-settings-page__title-line',
 					{},
@@ -105,7 +104,9 @@ export class SettingRowView extends Disposable {
 				$('span.prctr-settings-page__description', {
 					id: descriptionId,
 					textContent: text.description
-				})
+				}),
+				// Where a search result lives, under its description, as the boards draw it.
+				$('span.prctr-settings-page__place', { textContent: text.place })
 			)
 		);
 		this.reset = this._register(

@@ -71,7 +71,7 @@ const sharedMessages = Object.freeze({
 	}),
 	settingsDescription: defineMessage({
 		id: 'account.page.settings.description',
-		defaultMessage: 'Saved to your account, so they follow you to any computer you sign in on.',
+		defaultMessage: 'Saved to your account, so they follow you to any computer.',
 		description: 'Description under the Settings heading.'
 	}),
 	pixels: defineMessage({

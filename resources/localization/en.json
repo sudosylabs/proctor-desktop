@@ -119,7 +119,7 @@
       "source": "src/prctr/workbench/contrib/account/history/historyMessages.ts"
     },
     "account.history.column.where": {
-      "message": "Where",
+      "message": "From",
       "description": "Header of the Account history column: what it was done from.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/account/history/historyMessages.ts"
@@ -258,45 +258,7 @@
     },
     "account.history.go.to.date": {
       "message": "Go to a date",
-      "description": "Opens a dialog to show the history up to a chosen day.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/account/history/historyMessages.ts"
-    },
-    "account.history.go.to.date.action": {
-      "message": "Go to date",
-      "description": "Shows the history up to the chosen day.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/account/history/historyMessages.ts"
-    },
-    "account.history.go.to.date.description": {
-      "message": "Shows what happened on that day and before it, with the filters you chose.",
-      "description": "One line under the Go to a date title.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/account/history/historyMessages.ts"
-    },
-    "account.history.go.to.date.field": {
-      "message": "Day",
-      "description": "Label of the date field in Go to a date.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/account/history/historyMessages.ts"
-    },
-    "account.history.go.to.date.title": {
-      "message": "Go to a date",
-      "description": "Title of the Go to a date dialog.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/account/history/historyMessages.ts"
-    },
-    "account.history.go.to.date.until": {
-      "message": "Up to {date}",
-      "description": "The Go to a date button once a date is chosen.",
-      "placeholders": [
-        "date"
-      ],
-      "source": "src/prctr/workbench/contrib/account/history/historyMessages.ts"
-    },
-    "account.history.go.to.latest": {
-      "message": "Show the latest",
-      "description": "Leaves the chosen day and shows the newest changes again.",
+      "description": "Label of the date field that shows the history up to a chosen day.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/account/history/historyMessages.ts"
     },
@@ -502,7 +464,7 @@
       "source": "src/prctr/workbench/contrib/account/accountMessages.ts"
     },
     "account.page.settings.description": {
-      "message": "Saved to your account, so they follow you to any computer you sign in on.",
+      "message": "Saved to your account, so they follow you to any computer.",
       "description": "Description under the Settings heading.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/account/accountMessages.ts"
@@ -2522,6 +2484,12 @@
     "account.tokens.none.title": {
       "message": "No access tokens yet",
       "description": "Empty state title on the Access tokens page.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/account/tokens/tokensMessages.ts"
+    },
+    "account.tokens.not.offered": {
+      "message": "Not offered",
+      "description": "Accessible name of the dash where an area does not offer an action.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/account/tokens/tokensMessages.ts"
     },

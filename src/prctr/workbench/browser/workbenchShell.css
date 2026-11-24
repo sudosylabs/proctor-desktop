@@ -149,7 +149,16 @@
 	.prctr-workbench[data-window-kind='authenticated'] {
 		--prctr-workbench-rail-size: 76px;
 		--prctr-workbench-control-radius: 4px;
-		background: var(--prctr-color-frame-background);
+		/*
+		 * The rail's edge runs the window's full height and belongs to the rail, so it stays when
+		 * the sidebar is closed.
+		 */
+		--prctr-workbench-rail-edge: linear-gradient(
+				var(--prctr-color-frame-divider),
+				var(--prctr-color-frame-divider)
+			)
+			calc(var(--prctr-workbench-rail-size) - 1px) 0 / 1px 100% no-repeat;
+		background: var(--prctr-workbench-rail-edge), var(--prctr-color-frame-background);
 		grid-template-columns:
 			var(--prctr-workbench-rail-size) var(--prctr-workbench-sidebar-size)
 			minmax(0, 1fr);
@@ -169,7 +178,9 @@
 		 * frames stay opaque: the dark material turns grey with the wallpaper behind it, and the
 		 * frame would no longer be the plum the boards draw.
 		 */
-		background: color-mix(in srgb, var(--prctr-color-frame-background) 80%, transparent);
+		background:
+			var(--prctr-workbench-rail-edge),
+			color-mix(in srgb, var(--prctr-color-frame-background) 80%, transparent);
 	}
 	.prctr-workbench[data-window-kind='authenticated'] .prctr-workbench__titlebar {
 		background: transparent;
@@ -193,11 +204,9 @@
 		padding-block-start: 12px;
 	}
 	.prctr-workbench[data-window-kind='authenticated'] .prctr-workbench__sidebar {
-		/* The rail and sidebar share the frame's one tint; a hairline keeps them apart. */
+		/* The rail and sidebar share the frame's one tint; the rail's edge keeps them apart. */
 		background: transparent;
-		box-shadow:
-			inset 1px 0 0 var(--prctr-color-frame-divider),
-			inset -1px 0 0 var(--prctr-color-frame-divider);
+		box-shadow: inset -1px 0 0 var(--prctr-color-frame-divider);
 		grid-column: 2;
 		grid-row: 2 / 4;
 		overflow: visible;

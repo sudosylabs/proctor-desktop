@@ -26,6 +26,9 @@
 		inline-size: min(560px, calc(100vw - 48px));
 		margin-block-start: min(72px, 10vh);
 	}
+	.prctr-page-dialog[data-size='form'] {
+		inline-size: min(640px, calc(100vw - 48px));
+	}
 	.prctr-page-dialog[data-size='large'] {
 		inline-size: min(720px, calc(100vw - 48px));
 		margin-block-start: min(48px, 8vh);

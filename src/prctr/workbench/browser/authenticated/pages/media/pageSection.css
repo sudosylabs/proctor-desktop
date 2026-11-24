@@ -180,6 +180,48 @@
 		color: var(--prctr-color-text-secondary);
 		padding-block: 16px;
 	}
+	/*
+	 * A titled empty state inside a page is its own panel, as the boards draw it: the title, a
+	 * sentence, then the action that answers it, stacked and left-aligned.
+	 */
+	.prctr-page-section
+		.prctr-page-section__card:not([data-plain='true'])
+		.prctr-page-section__state[data-kind='empty'][data-titled='true'] {
+		align-items: flex-start;
+		flex-direction: column;
+		flex-wrap: nowrap;
+		gap: 8px;
+		padding: 24px;
+	}
+	.prctr-page-section
+		.prctr-page-section__card:not([data-plain='true'])
+		.prctr-page-section__state[data-kind='empty'][data-titled='true']
+		.prctr-page-section__state-glyph {
+		display: none;
+	}
+	.prctr-page-section
+		.prctr-page-section__card:not([data-plain='true'])
+		.prctr-page-section__state[data-kind='empty'][data-titled='true']
+		.prctr-page-section__state-body {
+		flex: none;
+		gap: 2px;
+	}
+	.prctr-page-section
+		.prctr-page-section__card:not([data-plain='true'])
+		.prctr-page-section__state[data-kind='empty'][data-titled='true']
+		.prctr-page-section__state-title {
+		font-size: 15px;
+		line-height: 22px;
+	}
+	.prctr-page-section
+		.prctr-page-section__card:not([data-plain='true'])
+		.prctr-page-section__state[data-kind='empty'][data-titled='true']
+		.prctr-page-section__state-text {
+		font-size: 13.5px;
+		line-height: 20px;
+		margin-block-end: 8px;
+		text-wrap: pretty;
+	}
 	.prctr-page-section .prctr-page-section__state-body {
 		display: flex;
 		flex: 1 1 240px;
