@@ -66,6 +66,7 @@ const reads: { readonly [K in ReadKind]: ReadTags<K> } = {
 	roleBindings: { tags: fixed('role') },
 	accessPolicy: { tags: fixed('policy/access') },
 	desktopCompatibility: { tags: fixed('policy/desktop') },
+	desktopReleases: { tags: fixed('policy/desktop') },
 	audits: { tags: fixed('audit') },
 	retentionPolicy: { tags: fixed('retention') },
 	retentionControl: { tags: fixed('retention') },

@@ -319,6 +319,7 @@ export const importRowStates = [
 export const importCommitPolicies = ['require_all_valid', 'valid_rows_only'] as const;
 export const desktopPlatforms = ['darwin', 'win32', 'linux'] as const;
 export const periodOwnerTypes = ['institution', 'academic_unit'] as const;
+export const periodSorts = ['start', 'name'] as const;
 export const providerAdmissionModes = [
 	'linked_only',
 	'invitation_required',
@@ -344,6 +345,7 @@ export const accessPolicyBlockers = [
 	'mfa_unavailable'
 ] as const;
 export const desktopAvailabilities = ['ready', 'maintenance'] as const;
+export const desktopArchitectures = ['arm64', 'x64'] as const;
 export const retentionControlStates = ['disabled', 'enabled', 'paused'] as const;
 export const retentionCategories = [
 	'work',
@@ -477,6 +479,14 @@ const naming = {
 	displayName: 'label',
 	description: { optional: 'description' }
 } as const;
+/** How large one exam may be at the institution: its resources and each candidate's workspace. */
+const examCapacityShape = {
+	resourceMaximumBytes: 'count',
+	resourceMaximumCount: 'count',
+	workspaceMaximumEntries: 'count',
+	workspaceMaximumFileBytes: 'count',
+	workspaceMaximumTotalBytes: 'count'
+} as const;
 const renaming = {
 	name: { optional: 'label' },
 	displayName: { optional: 'label' },
@@ -557,7 +567,13 @@ export const administrationReads = {
 		sort: { optional: classMemberSorts },
 		...dir
 	},
-	academicPeriods: { ...page, q: { optional: 'search' } },
+	academicPeriods: {
+		...page,
+		q: { optional: 'search' },
+		ownerType: { optional: periodOwnerTypes },
+		sort: { optional: periodSorts },
+		...dir
+	},
 	roles: page,
 	roleBindings: {
 		...page,
@@ -569,6 +585,7 @@ export const administrationReads = {
 	},
 	accessPolicy: {},
 	desktopCompatibility: {},
+	desktopReleases: page,
 	audits: {
 		...page,
 		actorId: { optional: 'id' },
@@ -750,7 +767,7 @@ export const administrationChanges = {
 	cancelProgression: byId,
 	commitProgression: { ...revised, previewDigest: 'digest' },
 	// Academic structure
-	updateInstitution: renaming,
+	updateInstitution: { ...renaming, examCapacity: { optional: { shape: examCapacityShape } } },
 	createRootUnit: naming,
 	createChildUnit: { parentId: 'id', ...naming },
 	updateUnit: { ...revised, ...renaming, parentId: { optional: 'id' } },
@@ -1069,7 +1086,39 @@ const structured = {
 	revision: 'count',
 	archivedAt: { optional: 'instant' }
 } as const;
-const unitShape = { ...structured, parentId: { optional: 'id' } } as const;
+export const unitKinds = ['faculty', 'school', 'department', 'office', 'other'] as const;
+const unitShape = {
+	...structured,
+	parentId: { optional: 'id' },
+	kind: unitKinds,
+	/** Current members, for a viewer who may see them; stopped at 10,000. */
+	people: {
+		optional: {
+			shape: {
+				members: 'count',
+				membersAtLeast: 'flag',
+				students: 'count',
+				studentsAtLeast: 'flag',
+				teachers: 'count',
+				teachersAtLeast: 'flag',
+				staff: 'count',
+				staffAtLeast: 'flag'
+			}
+		}
+	},
+	/** Up to three administrators, earliest first, for a viewer who may see role bindings. */
+	administrators: {
+		optional: {
+			shape: {
+				first: {
+					list: { shape: { id: 'id', displayName: { optional: 'text' } } },
+					max: 3
+				},
+				more: 'count'
+			}
+		}
+	}
+} as const;
 const programmeShape = { ...structured, unitId: 'id' } as const;
 const levelShape = { ...structured, programmeId: 'id' } as const;
 const classShape = {
@@ -1114,7 +1163,10 @@ const periodShape = {
 	ownerType: periodOwnerTypes,
 	ownerId: 'id',
 	startAt: 'instant',
-	endAt: 'instant'
+	endAt: 'instant',
+	/** Its active classes you can see, counted up to 10,000; absent when you see no classes. */
+	classCount: { optional: 'count' },
+	classCountAtLeast: { optional: 'flag' }
 } as const;
 const roleShape = {
 	id: 'id',
@@ -1124,6 +1176,9 @@ const roleShape = {
 	builtIn: 'flag',
 	permissions: { list: 'code', max: 256 },
 	archivedAt: { optional: 'instant' },
+	updatedAt: 'instant',
+	/** Who last changed a custom role, by the name the viewer may see; absent for a built-in one. */
+	updatedBy: { optional: { shape: { id: 'id', displayName: { optional: 'text' } } } },
 	/** Who holds it now among the bindings the viewer may see; absent when they may see none. */
 	holders: {
 		optional: {
@@ -1315,7 +1370,11 @@ export const administrationResources = {
 	onboardingImport: importShape,
 	studentProgressions: pageOf(importSummaryShape),
 	studentProgression: importShape,
-	institution: { ...named, archivedAt: { optional: 'instant' } },
+	institution: {
+		...named,
+		examCapacity: { shape: examCapacityShape },
+		archivedAt: { optional: 'instant' }
+	},
 	academicUnits: pageOf(unitShape),
 	unitChildren: pageOf(unitShape),
 	unitMembers: pageOf(unitMemberShape),
@@ -1382,9 +1441,31 @@ export const administrationResources = {
 		minimumRelease: 'text',
 		message: 'text',
 		retryAt: { optional: 'instant' },
-		revokedBuilds: { list: { shape: { buildId: 'text', reason: 'text' } }, max: 256 },
+		revokedBuilds: {
+			list: {
+				shape: {
+					buildId: 'text',
+					reason: 'text',
+					/** Known only for a build this server's catalogue lists. */
+					release: { optional: 'text' },
+					platform: { optional: desktopPlatforms },
+					architecture: { optional: desktopArchitectures },
+					revokedAt: 'instant'
+				}
+			},
+			max: 256
+		},
 		updatedAt: 'instant'
 	},
+	/** The builds this server verifies, newest release first, the newest per platform marked. */
+	desktopReleases: pageOf({
+		buildId: 'text',
+		release: 'text',
+		platform: desktopPlatforms,
+		architecture: desktopArchitectures,
+		newest: 'flag',
+		releasedAt: 'instant'
+	}),
 	audits: pageOf(auditShape),
 	retentionPolicy: {
 		revision: 'count',

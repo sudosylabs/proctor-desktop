@@ -149,6 +149,7 @@ export const administrationOperations: ReadonlySet<ApiOperationId> = new Set<Api
 	'replaceAccessPolicy',
 	'getDesktopCompatibilityPolicy',
 	'replaceDesktopCompatibilityPolicy',
+	'listDesktopReleases',
 	'listAuditEvents',
 	'getRetentionPolicy',
 	'replaceRetentionPolicy',
@@ -672,7 +673,27 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 		() => ({}),
 		(v) => wire.projectData('institution', wire.institution(v))
 	),
-	updateInstitution: route('updateInstitution', (i) => ({ body: body(naming(i)) }), success),
+	updateInstitution: route(
+		'updateInstitution',
+		(i) => ({
+			body: body({
+				...naming(i),
+				exam_capacity:
+					i.examCapacity === undefined
+						? undefined
+						: {
+								resource_maximum_bytes: i.examCapacity.resourceMaximumBytes,
+								resource_maximum_count: i.examCapacity.resourceMaximumCount,
+								workspace_maximum_entries: i.examCapacity.workspaceMaximumEntries,
+								workspace_maximum_file_bytes:
+									i.examCapacity.workspaceMaximumFileBytes,
+								workspace_maximum_total_bytes:
+									i.examCapacity.workspaceMaximumTotalBytes
+							}
+			})
+		}),
+		success
+	),
 	academicUnits: route(
 		'listAcademicUnits',
 		(i) => ({ query: { ...page(i), q: i.q } }),
@@ -863,7 +884,9 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 	endClassMember: route('endClassMember', (i) => ({ path: { class_member_id: i.id } }), success),
 	academicPeriods: route(
 		'listAcademicPeriods',
-		(i) => ({ query: { ...page(i), q: i.q } }),
+		(i) => ({
+			query: { ...page(i), q: i.q, owner_type: i.ownerType, sort: i.sort, dir: i.dir }
+		}),
 		(v) => wire.projectPage('academicPeriods', v, wire.academicPeriod)
 	),
 	createAcademicPeriod: route(
@@ -975,6 +998,11 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 		'getDesktopCompatibilityPolicy',
 		() => ({}),
 		(v) => wire.projectData('desktopCompatibility', wire.desktopCompatibility(v))
+	),
+	desktopReleases: route(
+		'listDesktopReleases',
+		(i) => ({ query: page(i) }),
+		(v) => wire.projectPage('desktopReleases', v, wire.desktopRelease)
 	),
 	replaceDesktopCompatibility: route(
 		'replaceDesktopCompatibilityPolicy',

@@ -220,6 +220,13 @@ export function institution(i: Schema<'InstitutionResponse'>): AdministrationVal
 		name: i.name,
 		displayName: i.display_name,
 		description: i.description,
+		examCapacity: {
+			resourceMaximumBytes: i.exam_capacity.resource_maximum_bytes,
+			resourceMaximumCount: i.exam_capacity.resource_maximum_count,
+			workspaceMaximumEntries: i.exam_capacity.workspace_maximum_entries,
+			workspaceMaximumFileBytes: i.exam_capacity.workspace_maximum_file_bytes,
+			workspaceMaximumTotalBytes: i.exam_capacity.workspace_maximum_total_bytes
+		},
 		archivedAt: optionalAt(i.archived_at)
 	};
 }
@@ -241,7 +248,37 @@ function structured(s: {
 	};
 }
 export function academicUnit(u: Schema<'AcademicUnitResponse'>): Item<'academicUnits'> {
-	return { ...structured(u), parentId: u.parent_id };
+	const byAffiliation = u.member_counts_by_affiliation;
+	return {
+		...structured(u),
+		parentId: u.parent_id,
+		kind: u.kind,
+		people:
+			u.member_count === undefined
+				? undefined
+				: {
+						members: u.member_count,
+						membersAtLeast: u.member_count_is_lower_bound === true,
+						students: byAffiliation?.student ?? 0,
+						studentsAtLeast: byAffiliation?.student_is_lower_bound === true,
+						teachers: byAffiliation?.teacher ?? 0,
+						teachersAtLeast: byAffiliation?.teacher_is_lower_bound === true,
+						staff: byAffiliation?.staff ?? 0,
+						staffAtLeast: byAffiliation?.staff_is_lower_bound === true
+					},
+		administrators:
+			u.administrators === undefined
+				? undefined
+				: {
+						first: u.administrators.map((person) => ({
+							id: person.id,
+							...(person.display_name === undefined
+								? {}
+								: { displayName: person.display_name })
+						})),
+						more: u.administrators_more ?? 0
+					}
+	};
 }
 export function programme(p: Schema<'ProgrammeResponse'>): Item<'unitProgrammes'> {
 	return { ...structured(p), unitId: p.academic_unit_id };
@@ -302,7 +339,11 @@ export function academicPeriod(p: Schema<'AcademicPeriodResponse'>): Item<'acade
 		ownerType: p.owner_type,
 		ownerId: p.owner_id,
 		startAt: at(p.start_at),
-		endAt: at(p.end_at)
+		endAt: at(p.end_at),
+		...(p.class_count === undefined ? {} : { classCount: p.class_count }),
+		...(p.class_count_is_lower_bound === undefined
+			? {}
+			: { classCountAtLeast: p.class_count_is_lower_bound })
 	};
 }
 export function role(r: Schema<'RoleResponse'>): Item<'roles'> {
@@ -314,6 +355,13 @@ export function role(r: Schema<'RoleResponse'>): Item<'roles'> {
 		builtIn: r.built_in,
 		permissions: r.permissions,
 		archivedAt: optionalAt(r.archived_at),
+		updatedAt: at(r.updated_at),
+		updatedBy: r.updated_by && {
+			id: r.updated_by.id,
+			...(r.updated_by.display_name === undefined
+				? {}
+				: { displayName: r.updated_by.display_name })
+		},
 		holders: r.holders && {
 			bindings: r.holders.bindings,
 			bindingsIsLowerBound: r.holders.bindings_is_lower_bound,
@@ -396,9 +444,23 @@ export function desktopCompatibility(
 		retryAt: optionalAt(p.retry_at),
 		revokedBuilds: p.revoked_desktop_builds.map((b) => ({
 			buildId: b.build_id,
-			reason: b.reason
+			reason: b.reason,
+			...(b.release === undefined ? {} : { release: b.release }),
+			...(b.platform === undefined ? {} : { platform: b.platform }),
+			...(b.architecture === undefined ? {} : { architecture: b.architecture }),
+			revokedAt: at(b.revoked_at)
 		})),
 		updatedAt: at(p.updated_at)
+	};
+}
+export function desktopRelease(r: Schema<'DesktopRelease'>): Item<'desktopReleases'> {
+	return {
+		buildId: r.build_id,
+		release: r.release,
+		platform: r.platform,
+		architecture: r.architecture,
+		newest: r.newest,
+		releasedAt: at(r.released_at)
 	};
 }
 export function audit(a: Schema<'AuditEventResponse'>): Item<'audits'> {

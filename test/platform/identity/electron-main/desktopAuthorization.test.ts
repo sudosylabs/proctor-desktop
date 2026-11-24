@@ -1823,7 +1823,14 @@ void test('administration runs on the bound Session: DPoP signed, cached, invali
 					id: registration,
 					name: 'example',
 					displayName: 'Example University',
-					description: ''
+					description: '',
+					examCapacity: {
+						resourceMaximumBytes: 1,
+						resourceMaximumCount: 1,
+						workspaceMaximumEntries: 1,
+						workspaceMaximumFileBytes: 1,
+						workspaceMaximumTotalBytes: 1
+					}
 				}
 			}
 		};
