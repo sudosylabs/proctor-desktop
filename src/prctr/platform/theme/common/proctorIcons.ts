@@ -16,6 +16,7 @@ const icons = {
 	'area.exams': 'exam',
 	'area.administration': 'buildings',
 	'area.overview': 'squares-four',
+	'area.notifications': 'bell',
 
 	'activity.exam': 'calendar-blank',
 	'activity.exams': 'list',

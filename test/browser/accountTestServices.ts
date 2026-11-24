@@ -50,6 +50,10 @@ import {
 	UserSettingsService,
 	type SettingsRendererClient
 } from '../../src/prctr/workbench/services/settings/common/settingsRendererClient.ts';
+import {
+	INotificationCenterService,
+	NotificationCenter
+} from '../../src/prctr/workbench/services/notificationCenter/common/notificationCenter.ts';
 
 export interface AccountTestServicesOptions {
 	readonly document: Document;
@@ -84,12 +88,14 @@ export function createAccountTestServices(options: AccountTestServicesOptions): 
 		options.administration ?? unavailableAdministration
 	);
 	const pageFormat = new PageFormatService(options.now, localization, windowService);
+	const notifications = new NotificationCenter(undefined, 'test', options.now);
 	const services = new ServiceCollection(
 		[IWorkbenchWindowService, windowService],
 		[IWorkbenchOverlayService, options.overlays],
 		[ILocalizationService, localization],
 		[IAccountService, account],
 		[IPageFormatService, pageFormat],
+		[INotificationCenterService, notifications],
 		[IAccountFormatService, new AccountFormatService(localization, pageFormat)],
 		[IUserSettingsService, new UserSettingsService(options.settings ?? unavailableSettings)],
 		[IClipboardService, new NativeClipboardService(clipboard(options.writeClipboard))],
@@ -108,6 +114,7 @@ export function createAccountTestServices(options: AccountTestServicesOptions): 
 		dispose: () => {
 			instantiationService.dispose();
 			account.dispose();
+			notifications.dispose();
 			administration.dispose();
 		}
 	};

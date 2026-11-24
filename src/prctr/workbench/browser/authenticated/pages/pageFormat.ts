@@ -48,6 +48,10 @@ export interface IPageFormatService extends PageFormat {
 	text(key: PageMessage, values?: Readonly<Record<string, LocalizationValue>>): string;
 	/** Uses the institution-named message when the institution is known, else its generic form. */
 	institutionText(named: PageMessage, generic: PageMessage): string;
+	/** When something happened, compactly: "10:42" today, "Mon" within the week, else "3 Nov". */
+	stamp(time: number): string;
+	/** Whether a time falls on today's date. */
+	isToday(time: number): boolean;
 }
 
 export class PageFormatService implements IPageFormatService {
@@ -146,6 +150,20 @@ export class PageFormatService implements IPageFormatService {
 
 	time(time: number): string {
 		return new Intl.DateTimeFormat(this.locale, { timeStyle: 'short' }).format(time);
+	}
+
+	stamp(time: number): string {
+		if (this.isToday(time)) return this.time(time);
+		const today = new Date(this.now());
+		today.setHours(0, 0, 0, 0);
+		const days = (today.getTime() - time) / 86_400_000;
+		if (days >= 0 && days < 6)
+			return new Intl.DateTimeFormat(this.locale, { weekday: 'short' }).format(time);
+		return this.shortDate(time);
+	}
+
+	isToday(time: number): boolean {
+		return new Date(time).toDateString() === new Date(this.now()).toDateString();
 	}
 
 	longDay(time: number): string {

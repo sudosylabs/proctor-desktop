@@ -23,6 +23,7 @@ import {
 } from '../../../../platform/theme/browser/proctorIcon.js';
 import { IWorkbenchOverlayService } from '../../workbenchServices.js';
 import { IPageFormatService } from './pageFormat.js';
+import { INotificationCenterService } from '../../../services/notificationCenter/common/notificationCenter.js';
 import {
 	IPagePaneContext,
 	PagePaneContext,
@@ -93,7 +94,8 @@ export class PagePane extends Disposable {
 		options: PagePaneOptions,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IWorkbenchOverlayService overlays: IWorkbenchOverlayService,
-		@IPageFormatService format: IPageFormatService
+		@IPageFormatService format: IPageFormatService,
+		@INotificationCenterService notifications: INotificationCenterService
 	) {
 		super();
 		const $ = createElementFactory(document);
@@ -164,7 +166,8 @@ export class PagePane extends Disposable {
 			format.text('closeDialog'),
 			() => this.focus(),
 			(reason) => options.describeFailure(reason),
-			(heading) => this.setHeading(heading)
+			(heading) => this.setHeading(heading),
+			(notification) => notifications.post(notification)
 		);
 		this.scopedInstantiationService = this._register(
 			instantiationService.createChild(new ServiceCollection([IPagePaneContext, context]))

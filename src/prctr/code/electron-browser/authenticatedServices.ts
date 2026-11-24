@@ -66,6 +66,9 @@ import {
 	type SettingsRendererClient
 } from '../../workbench/services/settings/common/settingsRendererClient.js';
 
+import { INotificationCenterService } from '../../workbench/services/notificationCenter/common/notificationCenter.js';
+import { NotificationCenterService } from '../../workbench/services/notificationCenter/browser/notificationCenterService.js';
+
 /** The AuthenticatedWindow preload's capabilities. */
 export interface AuthenticatedPreloadCapabilities {
 	signOut(): Promise<void>;
@@ -110,6 +113,7 @@ export function authenticatedWindowServices(
 			])
 		);
 		services.set(IPageFormatService, new SyncDescriptor(PageFormatService, [Date.now]));
+		services.set(INotificationCenterService, new SyncDescriptor(NotificationCenterService));
 		services.set(IAccountFormatService, new SyncDescriptor(AccountFormatService));
 		services.set(IAdministrationFormatService, new SyncDescriptor(AdministrationFormatService));
 		if (preload.examActivity !== undefined) {

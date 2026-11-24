@@ -97,6 +97,7 @@ const examDetail: ManagedExamDetail = {
 	]
 };
 
+import { INotificationCenterService } from '../../src/prctr/workbench/services/notificationCenter/common/notificationCenter.js';
 export async function exerciseExamActivity(document: Document): Promise<void> {
 	let areas: readonly ProductArea[] = [
 		'account',
@@ -270,6 +271,36 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 			root.querySelectorAll('.prctr-area-rail__area:not([hidden])').length === 3,
 			'Mixed access must show three product areas'
 		);
+		const center = result.instantiationService.invokeFunction((accessor) =>
+			accessor.get(INotificationCenterService)
+		);
+		await eventually(
+			() =>
+				root.querySelector('.prctr-area-rail__bell-count:not([hidden])')?.textContent ===
+				'1'
+		);
+		root.querySelector<HTMLButtonElement>('.prctr-area-rail__bell')!.click();
+		const news = [...root.querySelectorAll('.prctr-notification-center__row')].map(
+			(row) => row.textContent ?? ''
+		);
+		check(
+			news.length === 1 &&
+				news[0]!.includes('2 candidates need a look') &&
+				news[0]!.includes('Databases midterm'),
+			'A live sitting with candidates to look at is news; an old result and a later exam are not'
+		);
+		check(
+			JSON.stringify(center.entries[0]?.target) ===
+				JSON.stringify({
+					area: 'management',
+					view: 'sitting',
+					subject: `${'e'.repeat(26)}/${'f'.repeat(26)}`
+				}),
+			'The news opens the sitting'
+		);
+		root.querySelector('.prctr-notification-center')!.dispatchEvent(
+			new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+		);
 		check(
 			requests.some((r) => r.kind === 'activity' && r.cursor === 'page2'),
 			'Following pages are read through the opaque cursor'
@@ -294,7 +325,11 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 
 		result.navigation.selectActivityView('exams');
 		await eventually(() => !!root.querySelector('[role="tablist"]:not([hidden])'));
-		const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+		const tabs = [
+			...root.querySelectorAll<HTMLButtonElement>(
+				'[role="tab"]:not(.prctr-notification-center__tab)'
+			)
+		];
 		check(
 			tabs.map((tab) => tab.textContent).join('|') === 'Coming up2|Done1',
 			'All exams counts what is coming up and what is done'

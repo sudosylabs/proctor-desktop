@@ -10,6 +10,7 @@ import { settingsContribution } from '../../src/prctr/workbench/contrib/settings
 import type { UserSettingsProjection } from '../../src/prctr/platform/settings/common/settingsRendererProtocol.js';
 import { IBrowserThemeService } from '../../src/prctr/platform/theme/browser/themeService.js';
 import { authenticatedWindowServices } from '../../src/prctr/code/electron-browser/authenticatedServices.js';
+import { INotificationCenterService } from '../../src/prctr/workbench/services/notificationCenter/common/notificationCenter.js';
 import {
 	inertContribution,
 	unavailableAccount,
@@ -458,6 +459,122 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 		check(note.hidden && document.activeElement === notice, 'Escape closes the note');
 		navigation.setProductStatus(undefined);
 		check(notice.hidden, 'The notice leaves with the fact');
+
+		step('The bell counts unread notifications and opens them beside the rail.');
+		const center = result.instantiationService.invokeFunction((accessor) =>
+			accessor.get(INotificationCenterService)
+		);
+		const bell = rail.querySelector<HTMLButtonElement>('.prctr-area-rail__bell')!;
+		const count = bell.querySelector<HTMLElement>('.prctr-area-rail__bell-count')!;
+		const countText = (): string | null => count.textContent;
+		const run = Date.now();
+		const now = Date.now();
+		center.post({
+			id: `test.result:${run}`,
+			icon: 'activity.results',
+			title: 'Your quiz 4 result is out',
+			detail: 'Programming 1',
+			at: now,
+			target: { area: 'account', page: 'history' }
+		});
+		center.post({
+			id: `test.opens:${run}`,
+			icon: 'status.time',
+			title: 'Databases midterm opens at 17:50',
+			at: now - 1000
+		});
+		center.post({
+			id: `test.toast:${run}`,
+			icon: 'status.success',
+			title: 'Photo updated',
+			read: true,
+			at: now - 3 * 86_400_000
+		});
+		check(
+			!count.hidden &&
+				countText() === '2' &&
+				bell.getAttribute('aria-label') === 'Notifications, 2 unread',
+			'The bell shows and names the unread count'
+		);
+		check(bell.nextElementSibling === photo, 'The bell sits just above the account photo');
+		bell.click();
+		const panel = document.querySelector<HTMLElement>('.prctr-notification-center')!;
+		check(
+			!panel.hidden && bell.getAttribute('aria-expanded') === 'true',
+			'The bell opens the panel'
+		);
+		check(
+			document.activeElement?.getAttribute('role') === 'tab' &&
+				document.activeElement.getAttribute('aria-selected') === 'true',
+			'Focus starts on the chosen tab'
+		);
+		const rowTitles = () =>
+			[...panel.querySelectorAll('.prctr-notification-center__row-title')].map(
+				(element) => element.textContent
+			);
+		const labels = () =>
+			[...panel.querySelectorAll('.prctr-notification-center__group-label')].map(
+				(element) => element.textContent
+			);
+		check(
+			rowTitles().join('|') ===
+				'Your quiz 4 result is out|Databases midterm opens at 17:50|Photo updated' &&
+				labels().join() === 'Today,Earlier',
+			'Notifications are listed newest first under Today and Earlier'
+		);
+		const list = panel.querySelector<HTMLElement>('.prctr-notification-center__list')!;
+		check(
+			getComputedStyle(list).scrollbarWidth === 'none',
+			'The list scrolls without a visible scrollbar'
+		);
+		panel.querySelectorAll<HTMLButtonElement>('[role="tab"]')[1]!.click();
+		check(
+			rowTitles().join('|') === 'Your quiz 4 result is out|Databases midterm opens at 17:50',
+			'Unread lists only unread notifications'
+		);
+		const row = (title: string) =>
+			[...panel.querySelectorAll<HTMLElement>('.prctr-notification-center__row')].find(
+				(element) => element.textContent?.includes(title)
+			)!;
+		row('Databases midterm')
+			.querySelector<HTMLButtonElement>('[aria-label="Mark as read"]')!
+			.click();
+		check(
+			countText() === '1' && rowTitles().join() === 'Your quiz 4 result is out',
+			'Mark as read lowers the count and leaves Unread'
+		);
+		panel.querySelectorAll<HTMLButtonElement>('[role="tab"]')[0]!.click();
+		row('Photo updated').querySelector<HTMLButtonElement>('[aria-label="Dismiss"]')!.click();
+		check(!rowTitles().includes('Photo updated'), 'Dismiss removes a notification');
+		row('Your quiz 4')
+			.querySelector<HTMLButtonElement>('.prctr-notification-center__open')!
+			.click();
+		check(
+			panel.hidden && nav().current === 'account' && nav().accountPage === 'history',
+			'A row opens what it is about and closes the panel'
+		);
+		check(count.hidden, 'Opening the last unread notification clears the count');
+		bell.click();
+		check(
+			!panel
+				.querySelector<HTMLElement>('.prctr-notification-center__mark-all')!
+				.checkVisibility(),
+			'Mark all as read is offered only while something is unread'
+		);
+		key(document.activeElement as HTMLElement, 'Escape', { code: 'Escape' });
+		check(
+			panel.hidden && document.activeElement === bell,
+			'Escape closes the panel and returns focus to the bell'
+		);
+		center.post({ id: `test.more:${run}`, icon: 'status.time', title: 'Another', at: now });
+		bell.click();
+		panel.querySelector<HTMLButtonElement>('.prctr-notification-center__mark-all')!.click();
+		check(center.unreadCount === 0 && count.hidden, 'Mark all as read clears the count');
+		content.dispatchEvent(
+			new PointerEvent('pointerdown', { button: 0, pointerId: 1, bubbles: true })
+		);
+		check(panel.hidden, 'A click outside closes the panel');
+		for (const id of ['result', 'opens', 'toast', 'more']) center.dismiss(`test.${id}:${run}`);
 
 		step('Cmd/Ctrl+K focuses search; a modal blocks frame shortcuts.');
 		key(document.body, 'k', { code: 'KeyK', metaKey: isMacintosh, ctrlKey: !isMacintosh });

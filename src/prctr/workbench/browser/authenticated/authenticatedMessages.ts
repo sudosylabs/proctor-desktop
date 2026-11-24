@@ -32,6 +32,83 @@ export const authenticatedMessages = Object.freeze({
 		description:
 			'Accessible name of the rail photo that opens Account; name is the signed-in user.'
 	}),
+	notifications: defineMessage({
+		id: 'authenticated.notifications.title',
+		defaultMessage: 'Notifications',
+		description: 'Title of the notification panel, and the name of the rail bell that opens it.'
+	}),
+	notificationsUnreadLabel: defineMessage({
+		id: 'authenticated.notifications.bell.unread',
+		defaultMessage: 'Notifications, {count} unread',
+		description: 'Accessible name of the rail bell while some notifications are unread.'
+	}),
+	notificationsShow: defineMessage({
+		id: 'authenticated.notifications.show',
+		defaultMessage: 'Show',
+		description: 'Accessible name of the tabs that choose which notifications are listed.'
+	}),
+	notificationsAll: defineMessage({
+		id: 'authenticated.notifications.all',
+		defaultMessage: 'All',
+		description: 'Tab listing every notification.'
+	}),
+	notificationsUnread: defineMessage({
+		id: 'authenticated.notifications.unread',
+		defaultMessage: 'Unread',
+		description:
+			'Tab listing only unread notifications, and what a screen reader says of an unread one.'
+	}),
+	notificationsMarkAllRead: defineMessage({
+		id: 'authenticated.notifications.mark.all.read',
+		defaultMessage: 'Mark all as read',
+		description: 'Marks every notification as read.'
+	}),
+	notificationsMarkRead: defineMessage({
+		id: 'authenticated.notifications.mark.read',
+		defaultMessage: 'Mark as read',
+		description: 'Marks one notification as read.'
+	}),
+	notificationsDismiss: defineMessage({
+		id: 'authenticated.notifications.dismiss',
+		defaultMessage: 'Dismiss',
+		description: 'Removes one notification from the list.'
+	}),
+	notificationsToday: defineMessage({
+		id: 'authenticated.notifications.today',
+		defaultMessage: 'Today',
+		description: 'Heads the notifications from today.'
+	}),
+	notificationsEarlier: defineMessage({
+		id: 'authenticated.notifications.earlier',
+		defaultMessage: 'Earlier',
+		description: 'Heads the notifications from before today.'
+	}),
+	notificationsEmptyTitle: defineMessage({
+		id: 'authenticated.notifications.empty.title',
+		defaultMessage: 'Nothing new',
+		description: 'Shown in the notification panel when there are no notifications.'
+	}),
+	notificationsEmptyBody: defineMessage({
+		id: 'authenticated.notifications.empty.body',
+		defaultMessage:
+			'Results, exams about to open and anything that needs you will show up here.',
+		description: 'Explains what the empty notification panel will list.'
+	}),
+	notificationsNoneUnreadTitle: defineMessage({
+		id: 'authenticated.notifications.none.unread.title',
+		defaultMessage: 'Nothing unread',
+		description: 'Shown under the Unread tab when every notification has been read.'
+	}),
+	notificationsNoneUnreadBody: defineMessage({
+		id: 'authenticated.notifications.none.unread.body',
+		defaultMessage: 'You’ve read everything here. All keeps the earlier ones.',
+		description: 'Explains the empty Unread tab; All is the other tab.'
+	}),
+	notificationsMarkedAllRead: defineMessage({
+		id: 'authenticated.notifications.marked.all.read',
+		defaultMessage: 'All notifications marked as read',
+		description: 'Announced after Mark all as read.'
+	}),
 	activityTitle: defineMessage({
 		id: 'authenticated.sidebar.activity',
 		defaultMessage: 'Activity',

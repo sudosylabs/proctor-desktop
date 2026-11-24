@@ -9,6 +9,9 @@ import type { ToastHost } from '../../../../base/browser/ui/toast/toastHost.js';
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
 import { proctorIconFactory } from '../../../../platform/theme/browser/proctorIcon.js';
 import type { WorkbenchOverlayHost } from '../../overlayHost.js';
+import type { NotificationPost } from '../../../services/notificationCenter/common/notificationCenter.js';
+
+let toastSequence = 0;
 
 export const IPagePaneContext = createDecorator<IPagePaneContext>('pagePaneContext');
 
@@ -83,7 +86,9 @@ export class PagePaneContext implements IPagePaneContext {
 		readonly closeLabel: string,
 		private readonly focus: () => void,
 		private readonly failureText: (reason: string) => string,
-		private readonly heading: (heading: PageHeading) => void
+		private readonly heading: (heading: PageHeading) => void,
+		/** Keeps each toast in the notification center once it has gone. */
+		private readonly record: (notification: NotificationPost) => void = () => undefined
 	) {}
 
 	focusPage(): void {
@@ -103,6 +108,12 @@ export class PagePaneContext implements IPagePaneContext {
 	}
 
 	toastUndo(title: string, undo: () => void): void {
+		this.record({
+			id: `toast:${Date.now()}:${++toastSequence}`,
+			icon: 'status.success',
+			title,
+			read: true
+		});
 		this.toasts.show({
 			tone: 'success',
 			icon: proctorIconFactory('status.success', 18),
@@ -117,6 +128,14 @@ export class PagePaneContext implements IPagePaneContext {
 	}
 
 	toast(title: string, failure?: PageToastFailure): void {
+		this.record({
+			id: `toast:${Date.now()}:${++toastSequence}`,
+			icon: failure === undefined ? 'status.success' : 'status.attention',
+			title,
+			...(failure?.body === undefined ? {} : { detail: failure.body }),
+			failure: failure !== undefined,
+			read: failure === undefined
+		});
 		if (failure === undefined) {
 			this.toasts.show({
 				tone: 'success',

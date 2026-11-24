@@ -58,6 +58,13 @@ export class AreaRail extends Disposable {
 
 	private readonly selectEmitter = this._register(new Emitter<AuthenticatedDestination>());
 	readonly onDidSelect: Event<AuthenticatedDestination> = this.selectEmitter.event;
+	private readonly bellEmitter = this._register(new Emitter<void>());
+	/** The bell was pressed: the notification panel opens or closes. */
+	readonly onDidPressBell: Event<void> = this.bellEmitter.event;
+
+	/** Opens the notification panel; the panel is placed beside it. */
+	readonly bell: HTMLButtonElement;
+	private readonly bellCount: HTMLElement;
 
 	private readonly areas = new Map<ProductDestination, HTMLButtonElement>();
 	private readonly icons = new Map<ProductDestination, ProctorIconControl>();
@@ -153,9 +160,37 @@ export class AreaRail extends Disposable {
 			),
 			$('div.prctr-area-rail__note-text', {}, this.noteTitle, this.noteDetail, this.noteRetry)
 		);
-		this.element = $('div.prctr-area-rail', {}, list, this.notice, this.account, this.note);
+		const notificationsLabel = this.text('notifications');
+		this.bellCount = $('span.prctr-area-rail__bell-count', {
+			hidden: true,
+			attrs: { 'aria-hidden': 'true' }
+		});
+		this.bell = $(
+			'button.prctr-area-rail__bell',
+			{
+				type: 'button',
+				attrs: {
+					'aria-label': notificationsLabel,
+					'aria-haspopup': 'dialog',
+					'aria-expanded': 'false'
+				}
+			},
+			this._register(createProctorIcon(document, { id: 'area.notifications', size: 20 }))
+				.element,
+			this.bellCount
+		);
+		this.element = $(
+			'div.prctr-area-rail',
+			{},
+			list,
+			this.notice,
+			this.bell,
+			this.account,
+			this.note
+		);
 		host.append(this.element);
 		this._register(hover(this.account, accountLabel));
+		this._register(hover(this.bell, notificationsLabel));
 		this.noticeHover = hover;
 		this.roving = this._register(new RovingFocus(this.element));
 		this.registerListeners();
@@ -178,6 +213,7 @@ export class AreaRail extends Disposable {
 				this.selectEmitter.fire('account');
 			})
 		);
+		this._register(addDisposableListener(this.bell, 'click', () => this.bellEmitter.fire()));
 		this._register(
 			addDisposableListener(this.notice, 'click', () =>
 				this.setNoteOpen(this.note.hidden === true)
@@ -260,6 +296,22 @@ export class AreaRail extends Disposable {
 		}
 		setCurrent(this.account, current === 'account');
 		this.roving.update(this.currentButton(current));
+	}
+
+	/** Shows how many notifications are unread on the bell; none hides the count. */
+	setUnreadNotifications(count: number): void {
+		this.bellCount.hidden = count <= 0;
+		this.bellCount.textContent = count > 99 ? '99+' : String(count);
+		this.bell.setAttribute(
+			'aria-label',
+			count > 0
+				? this.localization.format(m.notificationsUnreadLabel, { count })
+				: this.text('notifications')
+		);
+	}
+
+	setNotificationsOpen(open: boolean): void {
+		this.bell.setAttribute('aria-expanded', String(open));
 	}
 
 	setPhoto(dataUrl: string): void {

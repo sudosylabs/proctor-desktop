@@ -11935,6 +11935,98 @@
       "placeholders": [],
       "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
     },
+    "authenticated.notifications.all": {
+      "message": "All",
+      "description": "Tab listing every notification.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
+    },
+    "authenticated.notifications.bell.unread": {
+      "message": "Notifications, {count} unread",
+      "description": "Accessible name of the rail bell while some notifications are unread.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
+    },
+    "authenticated.notifications.dismiss": {
+      "message": "Dismiss",
+      "description": "Removes one notification from the list.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
+    },
+    "authenticated.notifications.earlier": {
+      "message": "Earlier",
+      "description": "Heads the notifications from before today.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
+    },
+    "authenticated.notifications.empty.body": {
+      "message": "Results, exams about to open and anything that needs you will show up here.",
+      "description": "Explains what the empty notification panel will list.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
+    },
+    "authenticated.notifications.empty.title": {
+      "message": "Nothing new",
+      "description": "Shown in the notification panel when there are no notifications.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
+    },
+    "authenticated.notifications.mark.all.read": {
+      "message": "Mark all as read",
+      "description": "Marks every notification as read.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
+    },
+    "authenticated.notifications.mark.read": {
+      "message": "Mark as read",
+      "description": "Marks one notification as read.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
+    },
+    "authenticated.notifications.marked.all.read": {
+      "message": "All notifications marked as read",
+      "description": "Announced after Mark all as read.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
+    },
+    "authenticated.notifications.none.unread.body": {
+      "message": "You’ve read everything here. All keeps the earlier ones.",
+      "description": "Explains the empty Unread tab; All is the other tab.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
+    },
+    "authenticated.notifications.none.unread.title": {
+      "message": "Nothing unread",
+      "description": "Shown under the Unread tab when every notification has been read.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
+    },
+    "authenticated.notifications.show": {
+      "message": "Show",
+      "description": "Accessible name of the tabs that choose which notifications are listed.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
+    },
+    "authenticated.notifications.title": {
+      "message": "Notifications",
+      "description": "Title of the notification panel, and the name of the rail bell that opens it.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
+    },
+    "authenticated.notifications.today": {
+      "message": "Today",
+      "description": "Heads the notifications from today.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
+    },
+    "authenticated.notifications.unread": {
+      "message": "Unread",
+      "description": "Tab listing only unread notifications, and what a screen reader says of an unread one.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
+    },
     "authenticated.rail.account": {
       "message": "Account: {name}",
       "description": "Accessible name of the rail photo that opens Account; name is the signed-in user.",
@@ -12444,6 +12536,39 @@
       "message": "Proctor couldn’t confirm the change. Check whether it happened before trying again.",
       "description": "A change whose reply was lost.",
       "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
+    },
+    "exams.news.attention": {
+      "message": "{count} candidates need a look",
+      "description": "Notification when candidates in a live sitting the person manages need a look.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
+    },
+    "exams.news.attention.one": {
+      "message": "{count} candidate needs a look",
+      "description": "Notification when one candidate in a live sitting needs a look.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
+    },
+    "exams.news.opens.at": {
+      "message": "{exam} opens at {time}",
+      "description": "Notification shortly before an exam the person sits opens; time is \"17:50\".",
+      "placeholders": [
+        "exam",
+        "time"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
+    },
+    "exams.news.result": {
+      "message": "Your {exam} result is out",
+      "description": "Notification when the result of an exam the person sat is released.",
+      "placeholders": [
+        "exam"
+      ],
       "source": "src/prctr/workbench/contrib/examActivity/examActivityMessages.ts"
     },
     "exams.page.activity": {

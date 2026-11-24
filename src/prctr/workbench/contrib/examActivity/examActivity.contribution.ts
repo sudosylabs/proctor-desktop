@@ -15,6 +15,7 @@ import { IExamActivityService } from '../../services/examActivity/common/examAct
 import { ILocalizationService } from '../../services/localization/common/localization.js';
 import { IAuthenticatedNavigationService } from '../../services/authenticatedNavigation/common/authenticatedNavigation.js';
 import { ProductAccess } from './common/productAccess.js';
+import { ExamNews } from './examNews.js';
 import { ActivityPane } from './activityPane.js';
 import { activityMessages } from './activityMessages.js';
 import { managementMessages } from './managementMessages.js';
@@ -36,6 +37,7 @@ class ExamActivityContribution extends Disposable {
 	) {
 		super();
 		const access = this._register(new ProductAccess(client));
+		const news = this._register(instantiationService.createInstance(ExamNews, client));
 		const typeId = 'prctr.authenticated.exams';
 		const items = new Map<string, WorkbenchItem>();
 		for (const destination of ['activity', 'management'] as const) {
@@ -97,6 +99,7 @@ class ExamActivityContribution extends Disposable {
 				if (access.state?.kind === 'context') {
 					const c = access.state.context;
 					navigation.setProductAreas?.(c.areas);
+					news.setAreas(c.areas);
 					// A fact about the person: the context is followed, so nothing needs pressing.
 					navigation.setProductStatus?.(
 						c.noAffiliation
@@ -117,8 +120,10 @@ class ExamActivityContribution extends Disposable {
 					if (
 						access.state.reason === 'restricted' ||
 						access.state.reason === 'sessionEnded'
-					)
+					) {
 						navigation.setProductAreas?.([]);
+						news.setAreas([]);
+					}
 					navigation.setProductStatus?.({
 						tone: 'problem',
 						title: localization.format(m.accessProblem),

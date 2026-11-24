@@ -46,7 +46,13 @@ import {
 } from '../../services/authenticatedNavigation/common/authenticatedNavigationModel.js';
 import { proctorIconFactory } from '../../../platform/theme/browser/proctorIcon.js';
 import type { ProctorIconId } from '../../../platform/theme/common/proctorIcons.js';
+import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
+import {
+	INotificationCenterService,
+	type NotificationTarget
+} from '../../services/notificationCenter/common/notificationCenter.js';
 import { AreaRail } from './areaRail.js';
+import { NotificationPanel } from './notificationPanel.js';
 import { AreaSidebar, type SidebarArea, type SidebarSelection } from './areaSidebar.js';
 import { authenticatedMessages as m, type AuthenticatedMessage } from './authenticatedMessages.js';
 import { AuthenticatedLayoutState } from './authenticatedLayoutState.js';
@@ -170,6 +176,7 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 	private readonly model: AuthenticatedNavigationModel;
 	private readonly preferences: AuthenticatedLayoutState;
 	private readonly rail: AreaRail;
+	private readonly notifications: NotificationPanel;
 	private readonly sidebar: AreaSidebar;
 	private readonly sash: SidebarSash;
 	private readonly topBar: ContentTopBar;
@@ -191,7 +198,9 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		@ILocalizationService private readonly localization: ILocalizationService,
 		@IAuthenticatedHostService private readonly host: IAuthenticatedHostService,
 		@IAccountService private readonly accountService: IAccountService,
-		@IAuthenticatedHoverService hoverService: IAuthenticatedHoverService
+		@IAuthenticatedHoverService hoverService: IAuthenticatedHoverService,
+		@INotificationCenterService private readonly notificationCenter: INotificationCenterService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
 		const binding = window.binding;
@@ -218,6 +227,16 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 			new AreaRail(this.shell.part('navigation'), this.localization, accountName, hover)
 		);
 		this.shell.part('navigation').setAttribute('aria-label', this.text('areas'));
+		this.notifications = this._register(
+			instantiationService.createInstance(
+				NotificationPanel,
+				this.shell.part('navigation'),
+				this.rail.bell,
+				(target: NotificationTarget) => this.openNotification(target),
+				(open: boolean) => this.rail.setNotificationsOpen(open)
+			)
+		);
+		this.rail.setUnreadNotifications(this.notificationCenter.unreadCount);
 		this.sidebar = this._register(
 			new AreaSidebar(sidebarPart, this.localization, sidebarAreas, hover)
 		);
@@ -325,6 +344,19 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 			administrationPage: page,
 			administrationSubject: subject
 		});
+	}
+
+	private openNotification(target: NotificationTarget): void {
+		switch (target.area) {
+			case 'activity':
+				return this.selectActivityView(target.view, target.subject);
+			case 'management':
+				return this.selectManagementView(target.view, target.subject);
+			case 'account':
+				return this.selectAccountPage(target.page);
+			case 'administration':
+				return this.selectAdministrationPage(target.page, target.subject);
+		}
 	}
 
 	setProductAreas(areas: readonly string[]): void {
@@ -471,6 +503,12 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		this._register(this.model.onDidChangeHistory(() => this.renderTopBar()));
 		this._register(this.model.onDidChangeAreas(() => this.render()));
 		this._register(this.rail.onDidSelect((destination) => this.select(destination)));
+		this._register(this.rail.onDidPressBell(() => this.notifications.toggle()));
+		this._register(
+			this.notificationCenter.onDidChange(() =>
+				this.rail.setUnreadNotifications(this.notificationCenter.unreadCount)
+			)
+		);
 		this._register(this.sidebar.onDidSelect((selection) => this.onSidebarSelect(selection)));
 		this._register(this.sidebar.onDidRequestHide(() => this.hideSidebar()));
 		this._register(this.sidebar.onDidRequestSignOut(() => this.signOut()));

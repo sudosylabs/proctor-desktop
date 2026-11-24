@@ -84,5 +84,26 @@ export const examActivityMessages = {
 		id: 'exams.access.problem',
 		defaultMessage: 'Proctor couldn’t check your access',
 		description: 'Title of the rail note when the server could not be read.'
+	}),
+	newsResult: defineMessage({
+		id: 'exams.news.result',
+		defaultMessage: 'Your {exam} result is out',
+		description: 'Notification when the result of an exam the person sat is released.'
+	}),
+	newsOpensAt: defineMessage({
+		id: 'exams.news.opens.at',
+		defaultMessage: '{exam} opens at {time}',
+		description: 'Notification shortly before an exam the person sits opens; time is "17:50".'
+	}),
+	newsAttention: defineMessage({
+		id: 'exams.news.attention',
+		defaultMessage: '{count} candidates need a look',
+		description:
+			'Notification when candidates in a live sitting the person manages need a look.'
+	}),
+	newsAttentionOne: defineMessage({
+		id: 'exams.news.attention.one',
+		defaultMessage: '{count} candidate needs a look',
+		description: 'Notification when one candidate in a live sitting needs a look.'
 	})
 };

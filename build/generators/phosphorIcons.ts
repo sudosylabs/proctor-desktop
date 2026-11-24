@@ -20,6 +20,7 @@ const regular = [
 	'arrow-up',
 	'arrows-left-right',
 	'bookmark-simple',
+	'bell',
 	'browser',
 	'buildings',
 	'calendar-blank',
