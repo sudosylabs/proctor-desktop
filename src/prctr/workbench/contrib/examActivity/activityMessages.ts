@@ -413,6 +413,173 @@ export const activityMessages = Object.freeze({
 		defaultMessage: 'Your teacher released this result without remarks.',
 		description: 'A released result with no remarks.'
 	}),
+	fromTeacher: defineMessage({
+		id: 'activity.exam.teacher',
+		defaultMessage: 'From your teacher',
+		description: 'Heading over the remarks a teacher released with a result.'
+	}),
+	fromTeacherDescription: defineMessage({
+		id: 'activity.exam.teacher.description',
+		defaultMessage: 'Released {when}. This is everything your teacher chose to share.',
+		description: 'Under the result heading, as in "Released 23 Nov, 14:02. …".'
+	}),
+	yourWork: defineMessage({
+		id: 'activity.exam.work',
+		defaultMessage: 'Your work',
+		description: 'Heading over when and how the student’s work was handed in.'
+	}),
+	yourWorkDescription: defineMessage({
+		id: 'activity.exam.work.description',
+		defaultMessage: 'Keep the receipt: it identifies exactly what was sealed.',
+		description: 'Why the receipt matters.'
+	}),
+	handedIn: defineMessage({
+		id: 'activity.exam.handed.in',
+		defaultMessage: 'Handed in',
+		description: 'Label: when the work was handed in.'
+	}),
+	how: defineMessage({
+		id: 'activity.exam.how',
+		defaultMessage: 'How',
+		description: 'Label: how the work was handed in.'
+	}),
+	receipt: defineMessage({
+		id: 'activity.exam.receipt',
+		defaultMessage: 'Receipt',
+		description: 'Label: the submission’s receipt code.'
+	}),
+	howYou: defineMessage({
+		id: 'activity.exam.how.you',
+		defaultMessage: 'You handed it in',
+		description: 'The student handed the work in.'
+	}),
+	howInvigilator: defineMessage({
+		id: 'activity.exam.how.invigilator',
+		defaultMessage: 'Ended by your invigilator',
+		description: 'An invigilator ended the exam and handed in the saved work.'
+	}),
+	howClosed: defineMessage({
+		id: 'activity.exam.how.closed',
+		defaultMessage: 'Handed in when the exam ended',
+		description: 'The sitting closed and handed in the saved work.'
+	}),
+	endedBanner: defineMessage({
+		id: 'activity.exam.ended.banner',
+		defaultMessage:
+			'Your invigilator ended your exam at {time} and handed in your work as it was last saved.',
+		description: 'Banner on an exam an invigilator ended.'
+	}),
+	resultPending: defineMessage({
+		id: 'activity.exam.result.pending',
+		defaultMessage: 'Result not released yet',
+		description: 'An exam handed in, waiting for its result.'
+	}),
+	resultPendingDetail: defineMessage({
+		id: 'activity.exam.result.pending.detail',
+		defaultMessage:
+			'Your teacher releases results after reviewing. It appears here when they do.',
+		description: 'When a result appears.'
+	}),
+	missedTitle: defineMessage({
+		id: 'activity.exam.missed',
+		defaultMessage: 'You didn’t join this sitting',
+		description: 'An exam the student never joined.'
+	}),
+	missedDetail: defineMessage({
+		id: 'activity.exam.missed.detail',
+		defaultMessage:
+			'It ran {when}, and nothing was handed in. If you think that’s wrong, talk to your teacher.',
+		description: 'An exam the student never joined, as in "It ran 6 Nov, 09:00–11:00, …".'
+	}),
+	canceledTitle: defineMessage({
+		id: 'activity.exam.canceled',
+		defaultMessage: 'This sitting was cancelled',
+		description: 'A cancelled sitting.'
+	}),
+	canceledDetail: defineMessage({
+		id: 'activity.exam.canceled.detail',
+		defaultMessage:
+			'Nothing was handed in and nothing is needed from you. If it’s rescheduled, the new sitting appears in Your exams.',
+		description: 'What a cancelled sitting means for the student.'
+	}),
+	notEligibleTitle: defineMessage({
+		id: 'activity.exam.not.eligible',
+		defaultMessage: 'You’re not on this sitting’s list',
+		description: 'The student cannot take part.'
+	}),
+	notEligibleDetail: defineMessage({
+		id: 'activity.exam.not.eligible.detail',
+		defaultMessage:
+			'You can’t take part in this sitting, for example because you’re no longer in its class. If that’s wrong, ask your teacher or the department office.',
+		description: 'Why a student may not take part.'
+	}),
+	stoppedBanner: defineMessage({
+		id: 'activity.exam.stopped.banner',
+		defaultMessage:
+			'Your exam stopped at {time}. Tell your invigilator: when they let you back in, Go back in appears here and on Your exams.',
+		description: 'Banner on a stopped exam.'
+	}),
+	whatHappened: defineMessage({
+		id: 'activity.exam.what.happened',
+		defaultMessage: 'What happened',
+		description: 'Heading over why an exam stopped.'
+	}),
+	whyStopped: defineMessage({
+		id: 'activity.exam.why',
+		defaultMessage: 'Why it stopped',
+		description: 'Label: why the exam stopped.'
+	}),
+	workSaved: defineMessage({
+		id: 'activity.exam.work.saved',
+		defaultMessage: 'Saved at {time}. Nothing is lost.',
+		description: 'When the stopped exam’s work was last saved.'
+	}),
+	workSavedUnknown: defineMessage({
+		id: 'activity.exam.work.saved.unknown',
+		defaultMessage: 'Saved as you worked. Nothing is lost.',
+		description: 'A stopped exam whose last save time is unknown.'
+	}),
+	whatNext: defineMessage({
+		id: 'activity.exam.what.next',
+		defaultMessage: 'What happens next',
+		description: 'Label: what happens after an exam stopped.'
+	}),
+	whatNextDetail: defineMessage({
+		id: 'activity.exam.what.next.detail',
+		defaultMessage:
+			'Your invigilator decides. If they let you back in, Proctor checks your computer again and you continue.',
+		description: 'What happens after an exam stopped.'
+	}),
+	reasonConnection: defineMessage({
+		id: 'activity.exam.reason.connection',
+		defaultMessage: 'Proctor lost its secure connection to your institution.',
+		description: 'Why an exam stopped: the connection was lost.'
+	}),
+	reasonFocus: defineMessage({
+		id: 'activity.exam.reason.focus',
+		defaultMessage: 'You left the exam window more often than this exam allows.',
+		description: 'Why an exam stopped: the exam window lost focus too often.'
+	}),
+	reasonComputer: defineMessage({
+		id: 'activity.exam.reason.computer',
+		defaultMessage: 'Something on your computer broke one of this exam’s rules.',
+		description: 'Why an exam stopped: a computer rule.'
+	}),
+	reasonManager: defineMessage({
+		id: 'activity.exam.reason.manager',
+		defaultMessage: 'Your invigilator stopped it.',
+		description: 'Why an exam stopped: an invigilator stopped it.'
+	}),
+	reasonUnknown: defineMessage({
+		id: 'activity.exam.reason.unknown',
+		defaultMessage: 'Your institution hasn’t said why.',
+		description: 'Why an exam stopped, when no reason is given.'
+	}),
+	examNotFound: defineMessage({
+		id: 'activity.exam.not.found',
+		defaultMessage: 'This exam is no longer in your list',
+		description: 'An exam page whose sitting is not in the student’s list.'
+	}),
 	wordScheduled: defineMessage({
 		id: 'activity.word.scheduled',
 		defaultMessage: 'Scheduled',

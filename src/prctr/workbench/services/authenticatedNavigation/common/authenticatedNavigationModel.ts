@@ -10,8 +10,14 @@ export const productDestinations = ['activity', 'management', 'administration'] 
 export type ProductDestination = (typeof productDestinations)[number];
 export type AuthenticatedDestination = ProductDestination | 'account';
 
-export const activityViews = ['home', 'exams', 'results'] as const;
+export const activityViews = ['home', 'exams', 'results', 'exam'] as const;
 export type ActivityView = (typeof activityViews)[number];
+/** The Activity pages the sidebar lists; an exam's own page is opened from them. */
+export const activitySidebarViews = ['home', 'exams', 'results'] as const;
+export type ActivitySidebarView = (typeof activitySidebarViews)[number];
+/** The sidebar page marked while one exam's page is shown. */
+export const activityParents: Readonly<Partial<Record<ActivityView, ActivitySidebarView>>> =
+	Object.freeze({ exam: 'exams' });
 
 export const accountPages = [
 	'profile',
@@ -81,6 +87,8 @@ const areaDestinations: Readonly<Partial<Record<ProductArea, ProductDestination>
 export interface AuthenticatedLocation {
 	readonly destination: AuthenticatedDestination;
 	readonly activityView: ActivityView;
+	/** The sitting an exam's page shows. */
+	readonly activitySubject: string | undefined;
 	readonly accountPage: AccountPage;
 	readonly administrationPage: AdministrationPage;
 	/** The record an Administration record page shows, such as a user's id. */
@@ -121,6 +129,7 @@ export class AuthenticatedNavigationModel extends Disposable {
 		this.current = Object.freeze({
 			destination: this.resolve(initialDestination),
 			activityView: 'home',
+			activitySubject: undefined,
 			// Settings is an Account page; a window opened at Settings starts there.
 			accountPage: initialDestination === 'settings' ? 'settings' : 'profile',
 			administrationPage: 'overview',
@@ -217,9 +226,20 @@ export class AuthenticatedNavigationModel extends Disposable {
 							? subject
 							: undefined
 					};
+		const view = next.activityView ?? this.current.activityView;
+		const activitySubject =
+			next.activityView === undefined ? this.current.activitySubject : next.activitySubject;
+		// An exam's page without its sitting shows the list it belongs to.
+		const activity =
+			view === 'exam' && activitySubject === undefined
+				? { activityView: activityParents[view] ?? 'home', activitySubject: undefined }
+				: {
+						activityView: view,
+						activitySubject: view === 'exam' ? activitySubject : undefined
+					};
 		return Object.freeze({
 			destination: this.resolve(next.destination ?? this.current.destination),
-			activityView: next.activityView ?? this.current.activityView,
+			...activity,
 			accountPage: next.accountPage ?? this.current.accountPage,
 			...administration
 		});
@@ -248,7 +268,8 @@ function destinationsOf(areas: readonly string[]): readonly ProductDestination[]
 
 function sameLocation(a: AuthenticatedLocation, b: AuthenticatedLocation): boolean {
 	if (a.destination !== b.destination) return false;
-	if (a.destination === 'activity') return a.activityView === b.activityView;
+	if (a.destination === 'activity')
+		return a.activityView === b.activityView && a.activitySubject === b.activitySubject;
 	if (a.destination === 'account') return a.accountPage === b.accountPage;
 	if (a.destination === 'administration')
 		return (

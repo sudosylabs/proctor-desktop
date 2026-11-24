@@ -20,6 +20,7 @@ import { ActivityFormat } from './activityFormat.js';
 import type { ActivityMessage } from './activityMessages.js';
 import type { ProductAccess } from './common/productAccess.js';
 import { examActivityMessages as m } from './examActivityMessages.js';
+import { ExamPage } from './exam/examPage.js';
 import { ExamsPage } from './exams/examsPage.js';
 import { HomePage } from './home/homePage.js';
 import { ResultsPage } from './results/resultsPage.js';
@@ -41,6 +42,7 @@ interface ActivityPageDescriptor {
 		headerActions: HTMLElement,
 		exams: ActivityExams,
 		format: ActivityFormat,
+		subject: string | undefined,
 		...services: never[]
 	) => PageView;
 }
@@ -59,6 +61,13 @@ const activityPages: Readonly<Record<ActivityView, ActivityPageDescriptor>> = Ob
 		description: 'resultsDescription',
 		width: 'wide',
 		create: ResultsPage
+	},
+	// The exam's own page names itself once the exam is read.
+	exam: {
+		title: 'examsTitle',
+		description: 'examsDescription',
+		width: 'record',
+		create: ExamPage
 	}
 });
 
@@ -125,11 +134,12 @@ export class ActivityPane extends Disposable implements WorkbenchPane {
 			return;
 		}
 		const view = this.navigation.activityView;
+		const subject = this.navigation.activitySubject;
 		const descriptor = activityPages[view];
 		const exams = this.exams;
 		const format = this.format;
 		this.pane.show({
-			id: `activity-${view}`,
+			id: view === 'exam' ? 'activity-exam' : `activity-${view}`,
 			title: format.text(descriptor.title),
 			description: format.text(descriptor.description),
 			width: descriptor.width,
@@ -139,12 +149,14 @@ export class ActivityPane extends Disposable implements WorkbenchPane {
 						body: HTMLElement,
 						headerActions: HTMLElement,
 						exams: ActivityExams,
-						format: ActivityFormat
+						format: ActivityFormat,
+						subject: string | undefined
 					) => PageView,
 					body,
 					headerActions,
 					exams,
-					format
+					format,
+					subject
 				)
 		});
 	}

@@ -79,9 +79,13 @@ const EXAMS: readonly ExamActivity[] = [
 					state: 'submitted',
 					savedAt: iso(end as number),
 					suspendedAt: null,
-					reallowedAt: null
+					reallowedAt: null,
+					suspensionReason: null
 				},
 	submittedAt: activity === 'upcoming' ? null : iso(end as number),
+	// Receipts as the boards print them, in the server's groups of four.
+	receiptCode: activity === 'upcoming' ? null : `R3MP-A61${index}-9C4T-27QX`,
+	handedIn: activity === 'upcoming' ? null : 'candidate_submitted',
 	resultReleasedAt: activity === 'results_available' ? iso(BOARD_NOW - 86_400_000) : null
 }));
 

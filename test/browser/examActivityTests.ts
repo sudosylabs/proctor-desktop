@@ -122,15 +122,29 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		result.navigation.selectActivityView('results');
 		await eventually(() => !!button('View'));
 		button('View')!.click();
-		await eventually(() => !!document.querySelector('.prctr-activity-result__remarks strong'));
+		await eventually(() => !!root.querySelector('.prctr-activity-exam__remarks strong'));
 		check(
-			!document.querySelector(
-				'.prctr-activity-result__remarks img, .prctr-activity-result__remarks script'
+			result.navigation.activityView === 'exam' &&
+				root.querySelector('h1')?.textContent === 'Introduction to programming',
+			'View opens the exam’s own page, named by the exam'
+		);
+		check(
+			!root.querySelector(
+				'.prctr-activity-exam__remarks img, .prctr-activity-exam__remarks script'
 			),
 			'Remarks cannot inject scripts or fetch remote images'
 		);
-		button('Close')!.click();
-		await eventually(() => !document.querySelector('.prctr-activity-result__remarks'));
+		check(
+			root.textContent?.includes('7K2P-9QXR-M4TA-61BD') &&
+				root.textContent.includes('You handed it in'),
+			'The exam page shows the receipt and how the work was handed in'
+		);
+		check(
+			root
+				.querySelector('.prctr-area-sidebar__entry[data-entry="exams"]')
+				?.getAttribute('aria-current') === 'page',
+			'An exam’s page marks All exams in the sidebar'
+		);
 
 		result.navigation.select('management');
 		await eventually(() => !!root.textContent?.includes('Your management access'));

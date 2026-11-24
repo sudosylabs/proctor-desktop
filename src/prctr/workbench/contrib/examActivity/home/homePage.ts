@@ -35,6 +35,7 @@ export class HomePage extends Disposable implements PageView {
 		_headerActions: HTMLElement,
 		private readonly exams: ActivityExams,
 		private readonly format: ActivityFormat,
+		_subject: string | undefined,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IPagePaneContext private readonly pane: IPagePaneContext,
 		@IAuthenticatedNavigationService
@@ -148,7 +149,8 @@ export class HomePage extends Disposable implements PageView {
 								? {
 										kind: 'button',
 										label: f.text('viewResult'),
-										run: () => navigation.selectActivityView('results')
+										run: () =>
+											navigation.selectActivityView('exam', exam.sittingId)
 									}
 								: { kind: 'button' }
 					}
@@ -236,7 +238,7 @@ export class HomePage extends Disposable implements PageView {
 		this.pane.toast(this.format.text('takingUnavailable'));
 	}
 
-	private open(_exam: ExamActivity): void {
-		this.navigation.selectActivityView('exams');
+	private open(exam: ExamActivity): void {
+		this.navigation.selectActivityView('exam', exam.sittingId);
 	}
 }

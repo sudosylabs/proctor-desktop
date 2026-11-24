@@ -102,7 +102,11 @@ void test('activity exposes no withheld review information and bounds collection
 		access_state: 'submitted',
 		allowed_actions: [],
 		attempt: { id, state: 'submitted', suspension_reason_code: null },
-		submission: { submitted_at: date },
+		submission: {
+			submitted_at: date,
+			receipt_code: '7K2P-9QXR-M4TA-61BD',
+			provenance: 'candidate_submitted'
+		},
 		result: null,
 		private_review: 'secret'
 	};
@@ -118,8 +122,17 @@ void test('activity exposes no withheld review information and bounds collection
 		state: 'submitted',
 		savedAt: null,
 		suspendedAt: null,
-		reallowedAt: null
+		reallowedAt: null,
+		suspensionReason: null
 	});
+	assert.equal(
+		response.kind === 'activity' && response.items[0]!.receiptCode,
+		'7K2P-9QXR-M4TA-61BD'
+	);
+	assert.equal(
+		response.kind === 'activity' && response.items[0]!.handedIn,
+		'candidate_submitted'
+	);
 	const waiting = readExamActivityWire(
 		{ kind: 'activity' },
 		{

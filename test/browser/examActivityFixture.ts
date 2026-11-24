@@ -39,6 +39,8 @@ export const sampleExams: readonly ExamActivity[] = [
 		attemptId: null,
 		attempt: null,
 		submittedAt: null,
+		receiptCode: null,
+		handedIn: null,
 		resultReleasedAt: null
 	},
 	{
@@ -57,6 +59,8 @@ export const sampleExams: readonly ExamActivity[] = [
 		attemptId: null,
 		attempt: null,
 		submittedAt: null,
+		receiptCode: null,
+		handedIn: null,
 		resultReleasedAt: null
 	},
 	{
@@ -73,8 +77,16 @@ export const sampleExams: readonly ExamActivity[] = [
 		access: 'result_available',
 		actions: ['view_result'],
 		attemptId: 'r'.repeat(26),
-		attempt: { state: 'submitted', savedAt: null, suspendedAt: null, reallowedAt: null },
+		attempt: {
+			state: 'submitted',
+			savedAt: null,
+			suspendedAt: null,
+			reallowedAt: null,
+			suspensionReason: null
+		},
 		submittedAt: '2026-09-02T09:46:00Z',
+		receiptCode: '7K2P-9QXR-M4TA-61BD',
+		handedIn: 'candidate_submitted',
 		resultReleasedAt: '2026-09-05T09:00:00Z'
 	}
 ];

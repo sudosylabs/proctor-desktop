@@ -27,11 +27,14 @@ import type {
 	ProductStatus
 } from '../../services/authenticatedNavigation/common/authenticatedNavigation.js';
 import {
+	activityParents,
+	activitySidebarViews,
 	activityViews,
 	administrationPages,
 	administrationParents,
 	AuthenticatedNavigationModel,
 	type AccountPage,
+	type ActivitySidebarView,
 	type ActivityView,
 	type AdministrationPage,
 	type AuthenticatedDestination,
@@ -54,12 +57,12 @@ import { WindowTitle } from './windowTitle.js';
 /** Below this window width the sidebar stops docking and opens over the content instead. */
 const DOCKED_SIDEBAR_MIN_WINDOW_WIDTH = 1000;
 
-const activityIcons: Readonly<Record<ActivityView, ProctorIconId>> = Object.freeze({
+const activityIcons: Readonly<Record<ActivitySidebarView, ProctorIconId>> = Object.freeze({
 	home: 'area.overview',
 	exams: 'activity.exams',
 	results: 'activity.results'
 });
-const activityLabels: Readonly<Record<ActivityView, AuthenticatedMessage>> = Object.freeze({
+const activityLabels: Readonly<Record<ActivitySidebarView, AuthenticatedMessage>> = Object.freeze({
 	home: 'activityHome',
 	exams: 'activityExams',
 	results: 'activityResults'
@@ -69,7 +72,7 @@ const sidebarAreas: readonly SidebarArea[] = Object.freeze([
 	{
 		destination: 'activity',
 		title: 'activityTitle',
-		entries: activityViews.map((view) => ({
+		entries: activitySidebarViews.map((view) => ({
 			id: view,
 			label: activityLabels[view],
 			icon: activityIcons[view]
@@ -253,6 +256,10 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		return this.model.location.activityView;
 	}
 
+	get activitySubject(): string | undefined {
+		return this.model.location.activitySubject;
+	}
+
 	get accountPage(): AccountPage {
 		return this.model.location.accountPage;
 	}
@@ -270,9 +277,13 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		this.model.navigate({ destination: destination as AuthenticatedDestination });
 	}
 
-	selectActivityView(view: ActivityView): void {
+	selectActivityView(view: ActivityView, subject?: string): void {
 		if (!activityViews.includes(view) || !this.model.isAvailable('activity')) return;
-		this.model.navigate({ destination: 'activity', activityView: view });
+		this.model.navigate({
+			destination: 'activity',
+			activityView: view,
+			activitySubject: subject
+		});
 	}
 
 	selectAccountPage(page: AccountPage): void {
@@ -499,7 +510,8 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 			this.destinationEmitter.fire(current.destination);
 		else if (
 			current.destination === 'activity' &&
-			previous.activityView !== current.activityView
+			(previous.activityView !== current.activityView ||
+				previous.activitySubject !== current.activitySubject)
 		)
 			this.activityViewEmitter.fire(current.activityView);
 		else if (current.destination === 'account' && previous.accountPage !== current.accountPage)
@@ -667,7 +679,8 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 }
 
 function entryOf(location: AuthenticatedLocation): string {
-	if (location.destination === 'activity') return location.activityView;
+	if (location.destination === 'activity')
+		return activityParents[location.activityView] ?? location.activityView;
 	if (location.destination === 'account') return location.accountPage;
 	if (location.destination === 'administration')
 		return administrationParents[location.administrationPage] ?? location.administrationPage;

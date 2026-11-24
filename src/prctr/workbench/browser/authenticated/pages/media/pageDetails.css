@@ -24,6 +24,10 @@
 		min-inline-size: 0;
 		overflow-wrap: anywhere;
 	}
+	.prctr-page-details .prctr-page-details__value[data-mono='true'] {
+		font-family: var(--prctr-typography-font-monospace);
+		font-size: 13px;
+	}
 	.prctr-page-details .prctr-page-details__value[data-empty='true'] {
 		color: var(--prctr-color-text-tertiary);
 	}

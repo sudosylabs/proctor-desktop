@@ -11,6 +11,8 @@ export interface PageDetail {
 	readonly value: string;
 	/** The value is missing, shown in the quiet colour. */
 	readonly empty?: boolean;
+	/** An identifier, such as a receipt, in mono. */
+	readonly mono?: boolean;
 	/** A badge after the value, such as Verified. */
 	readonly note?: { readonly text: string; readonly tone: StatusBadgeTone };
 }
@@ -29,7 +31,12 @@ export function renderDetails(host: HTMLElement, details: readonly PageDetail[])
 					$('dt.prctr-page-details__label', { textContent: detail.label }),
 					$(
 						'dd.prctr-page-details__value',
-						{ data: { empty: String(detail.empty === true) } },
+						{
+							data: {
+								empty: String(detail.empty === true),
+								mono: String(detail.mono === true)
+							}
+						},
 						detail.value,
 						// A note reads after the value as one more fact: "… · Verified".
 						...(detail.note === undefined

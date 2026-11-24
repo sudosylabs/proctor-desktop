@@ -30,6 +30,8 @@ function exam(overrides: Partial<ExamActivity> & Pick<ExamActivity, 'sittingId'>
 		attemptId: null,
 		attempt: null,
 		submittedAt: null,
+		receiptCode: null,
+		handedIn: null,
 		resultReleasedAt: null,
 		...overrides
 	};
@@ -65,7 +67,13 @@ void test('Home leads with work under way, then what is open, then the soonest e
 		activity: 'in_progress',
 		access: 'await_reallow',
 		attemptId: 'a',
-		attempt: { state: 'suspended', savedAt: null, suspendedAt: at(-0.5), reallowedAt: null }
+		attempt: {
+			state: 'suspended',
+			savedAt: null,
+			suspendedAt: at(-0.5),
+			reallowedAt: null,
+			suspensionReason: null
+		}
 	});
 	assert.equal(nextExam([open, stopped], NOW)?.state, 'stopped');
 	assert.equal(
@@ -78,7 +86,8 @@ void test('Home leads with work under way, then what is open, then the soonest e
 						state: 'ready',
 						savedAt: null,
 						suspendedAt: null,
-						reallowedAt: at(-0.2)
+						reallowedAt: at(-0.2),
+						suspensionReason: null
 					}
 				}
 			],

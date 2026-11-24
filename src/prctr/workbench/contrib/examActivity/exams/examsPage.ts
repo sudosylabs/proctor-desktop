@@ -34,6 +34,7 @@ export class ExamsPage extends Disposable implements PageView {
 		_headerActions: HTMLElement,
 		private readonly exams: ActivityExams,
 		private readonly format: ActivityFormat,
+		_subject: string | undefined,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IPagePaneContext pane: IPagePaneContext,
 		@IAuthenticatedNavigationService navigation: IAuthenticatedNavigationService
@@ -105,7 +106,8 @@ export class ExamsPage extends Disposable implements PageView {
 								? {
 										kind: 'button',
 										label: f.text('viewResult'),
-										run: () => navigation.selectActivityView('results')
+										run: () =>
+											navigation.selectActivityView('exam', exam.sittingId)
 									}
 								: exam.actions.includes('enter') ||
 									  exam.actions.includes('resume') ||

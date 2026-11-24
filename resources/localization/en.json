@@ -2937,6 +2937,208 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
     },
+    "activity.exam.canceled": {
+      "message": "This sitting was cancelled",
+      "description": "A cancelled sitting.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.canceled.detail": {
+      "message": "Nothing was handed in and nothing is needed from you. If it’s rescheduled, the new sitting appears in Your exams.",
+      "description": "What a cancelled sitting means for the student.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.ended.banner": {
+      "message": "Your invigilator ended your exam at {time} and handed in your work as it was last saved.",
+      "description": "Banner on an exam an invigilator ended.",
+      "placeholders": [
+        "time"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.handed.in": {
+      "message": "Handed in",
+      "description": "Label: when the work was handed in.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.how": {
+      "message": "How",
+      "description": "Label: how the work was handed in.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.how.closed": {
+      "message": "Handed in when the exam ended",
+      "description": "The sitting closed and handed in the saved work.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.how.invigilator": {
+      "message": "Ended by your invigilator",
+      "description": "An invigilator ended the exam and handed in the saved work.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.how.you": {
+      "message": "You handed it in",
+      "description": "The student handed the work in.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.missed": {
+      "message": "You didn’t join this sitting",
+      "description": "An exam the student never joined.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.missed.detail": {
+      "message": "It ran {when}, and nothing was handed in. If you think that’s wrong, talk to your teacher.",
+      "description": "An exam the student never joined, as in \"It ran 6 Nov, 09:00–11:00, …\".",
+      "placeholders": [
+        "when"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.not.eligible": {
+      "message": "You’re not on this sitting’s list",
+      "description": "The student cannot take part.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.not.eligible.detail": {
+      "message": "You can’t take part in this sitting, for example because you’re no longer in its class. If that’s wrong, ask your teacher or the department office.",
+      "description": "Why a student may not take part.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.not.found": {
+      "message": "This exam is no longer in your list",
+      "description": "An exam page whose sitting is not in the student’s list.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.reason.computer": {
+      "message": "Something on your computer broke one of this exam’s rules.",
+      "description": "Why an exam stopped: a computer rule.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.reason.connection": {
+      "message": "Proctor lost its secure connection to your institution.",
+      "description": "Why an exam stopped: the connection was lost.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.reason.focus": {
+      "message": "You left the exam window more often than this exam allows.",
+      "description": "Why an exam stopped: the exam window lost focus too often.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.reason.manager": {
+      "message": "Your invigilator stopped it.",
+      "description": "Why an exam stopped: an invigilator stopped it.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.reason.unknown": {
+      "message": "Your institution hasn’t said why.",
+      "description": "Why an exam stopped, when no reason is given.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.receipt": {
+      "message": "Receipt",
+      "description": "Label: the submission’s receipt code.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.result.pending": {
+      "message": "Result not released yet",
+      "description": "An exam handed in, waiting for its result.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.result.pending.detail": {
+      "message": "Your teacher releases results after reviewing. It appears here when they do.",
+      "description": "When a result appears.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.stopped.banner": {
+      "message": "Your exam stopped at {time}. Tell your invigilator: when they let you back in, Go back in appears here and on Your exams.",
+      "description": "Banner on a stopped exam.",
+      "placeholders": [
+        "time"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.teacher": {
+      "message": "From your teacher",
+      "description": "Heading over the remarks a teacher released with a result.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.teacher.description": {
+      "message": "Released {when}. This is everything your teacher chose to share.",
+      "description": "Under the result heading, as in \"Released 23 Nov, 14:02. …\".",
+      "placeholders": [
+        "when"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.what.happened": {
+      "message": "What happened",
+      "description": "Heading over why an exam stopped.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.what.next": {
+      "message": "What happens next",
+      "description": "Label: what happens after an exam stopped.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.what.next.detail": {
+      "message": "Your invigilator decides. If they let you back in, Proctor checks your computer again and you continue.",
+      "description": "What happens after an exam stopped.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.why": {
+      "message": "Why it stopped",
+      "description": "Label: why the exam stopped.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.work": {
+      "message": "Your work",
+      "description": "Heading over when and how the student’s work was handed in.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.work.description": {
+      "message": "Keep the receipt: it identifies exactly what was sealed.",
+      "description": "Why the receipt matters.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.work.saved": {
+      "message": "Saved at {time}. Nothing is lost.",
+      "description": "When the stopped exam’s work was last saved.",
+      "placeholders": [
+        "time"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
+    "activity.exam.work.saved.unknown": {
+      "message": "Saved as you worked. Nothing is lost.",
+      "description": "A stopped exam whose last save time is unknown.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/activityMessages.ts"
+    },
     "activity.exams.description": {
       "message": "Every sitting you’re part of.",
       "description": "Description under the All exams heading.",

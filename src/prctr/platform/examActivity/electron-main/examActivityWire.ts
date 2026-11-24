@@ -53,6 +53,7 @@ export function readExamActivityWire(
 			? v.items.map((value) => {
 					const e = object(value);
 					const attempt = e.attempt === null ? null : object(e.attempt);
+					const submission = e.submission === null ? null : object(e.submission);
 					const joinWindow =
 						e.join_window === undefined || e.join_window === null
 							? undefined
@@ -78,10 +79,12 @@ export function readExamActivityWire(
 										state: attempt.state,
 										savedAt: attempt.last_saved_at ?? null,
 										suspendedAt: attempt.suspended_at ?? null,
-										reallowedAt: attempt.reallowed_at ?? null
+										reallowedAt: attempt.reallowed_at ?? null,
+										suspensionReason: attempt.suspension_reason_code ?? null
 									},
-						submittedAt:
-							e.submission === null ? null : object(e.submission).submitted_at,
+						submittedAt: submission === null ? null : submission.submitted_at,
+						receiptCode: submission === null ? null : submission.receipt_code,
+						handedIn: submission === null ? null : submission.provenance,
 						resultReleasedAt: e.result === null ? null : object(e.result).released_at
 					};
 				})

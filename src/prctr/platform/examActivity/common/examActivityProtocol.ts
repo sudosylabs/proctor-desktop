@@ -33,6 +33,17 @@ export const sittingStates = [
 	'canceled'
 ] as const;
 export const attemptStates = ['ready', 'active', 'suspended', 'submitted'] as const;
+export const suspensionReasons = [
+	'secure_connectivity_lost',
+	'focus_policy_review_required',
+	'native_policy_review_required',
+	'manager_suspended'
+] as const;
+export const submissionProvenances = [
+	'candidate_submitted',
+	'manager_ended_attempt',
+	'sitting_closed'
+] as const;
 export interface ProductContext {
 	readonly areas: readonly ProductArea[];
 	readonly noAffiliation: boolean;
@@ -63,8 +74,12 @@ export interface ExamActivity {
 		readonly savedAt: string | null;
 		readonly suspendedAt: string | null;
 		readonly reallowedAt: string | null;
+		readonly suspensionReason: (typeof suspensionReasons)[number] | null;
 	} | null;
 	readonly submittedAt: string | null;
+	/** The submission's receipt, as "7K2P-…", which identifies exactly what was sealed. */
+	readonly receiptCode: string | null;
+	readonly handedIn: (typeof submissionProvenances)[number] | null;
 	readonly resultReleasedAt: string | null;
 }
 export type ExamActivityIntent =
@@ -129,6 +144,14 @@ export function member<const T extends string>(value: unknown, values: readonly 
 export function list<T>(value: unknown, max: number, parse: (entry: unknown) => T): readonly T[] {
 	if (!Array.isArray(value) || value.length > max) throw new TypeError('Invalid collection');
 	return Object.freeze(value.map(parse));
+}
+function receipt(value: unknown): string {
+	if (
+		typeof value !== 'string' ||
+		!/^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){3}$/u.test(value)
+	)
+		throw new TypeError('Invalid receipt');
+	return value;
 }
 function bool(value: unknown): boolean {
 	if (typeof value !== 'boolean') throw new TypeError('Invalid boolean');
@@ -211,9 +234,19 @@ export function validateExamActivityResponse(value: unknown): ExamActivityRespon
 										state: member(attempt.state, attemptStates),
 										savedAt: optionalDate(attempt.savedAt),
 										suspendedAt: optionalDate(attempt.suspendedAt),
-										reallowedAt: optionalDate(attempt.reallowedAt)
+										reallowedAt: optionalDate(attempt.reallowedAt),
+										suspensionReason:
+											attempt.suspensionReason === null
+												? null
+												: member(
+														attempt.suspensionReason,
+														suspensionReasons
+													)
 									}),
 						submittedAt: optionalDate(e.submittedAt),
+						receiptCode: e.receiptCode === null ? null : receipt(e.receiptCode),
+						handedIn:
+							e.handedIn === null ? null : member(e.handedIn, submissionProvenances),
 						resultReleasedAt: optionalDate(e.resultReleasedAt)
 					});
 				}),

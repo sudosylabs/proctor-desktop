@@ -56,11 +56,13 @@ export interface IAuthenticatedNavigationService {
 	readonly _serviceBrand: undefined;
 	readonly current: AuthenticatedDestination;
 	readonly activityView: ActivityView;
+	/** The sitting an exam's page shows. */
+	readonly activitySubject: string | undefined;
 	readonly accountPage: AccountPage;
 	readonly administration: AdministrationLocation;
 	/** The destination changed. */
 	readonly onDidChange: Event<AuthenticatedDestination>;
-	/** The Activity page changed while Activity stayed current. */
+	/** The Activity page or its exam changed while Activity stayed current. */
 	readonly onDidChangeActivityView: Event<ActivityView>;
 	/** The account page changed while Account stayed current. */
 	readonly onDidChangeAccountPage: Event<AccountPage>;
@@ -68,7 +70,8 @@ export interface IAuthenticatedNavigationService {
 	readonly onDidChangeAdministration: Event<AdministrationLocation>;
 	/** Go to an area, Account or Settings; an unavailable area falls back to an available one. */
 	select(destination: string): void;
-	selectActivityView(view: ActivityView): void;
+	/** Opens an Activity page; an exam's page names the sitting. */
+	selectActivityView(view: ActivityView, subject?: string): void;
 	selectAccountPage(page: AccountPage): void;
 	/** Opens an Administration page; a record's page, such as one user, names the record. */
 	selectAdministrationPage(page: AdministrationPage, subject?: string): void;

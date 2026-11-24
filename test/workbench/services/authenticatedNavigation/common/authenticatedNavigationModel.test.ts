@@ -34,6 +34,7 @@ void test('a window opened at Settings starts on the Account Settings page', () 
 	assert.deepStrictEqual(model(['exam_management'], 'settings').location, {
 		destination: 'account',
 		activityView: 'home',
+		activitySubject: undefined,
 		accountPage: 'settings',
 		administrationPage: 'overview',
 		administrationSubject: undefined
@@ -52,6 +53,7 @@ void test('navigation records history and back and forward retrace it', () => {
 	assert.deepStrictEqual(navigation.location, {
 		destination: 'activity',
 		activityView: 'exams',
+		activitySubject: undefined,
 		accountPage: 'profile',
 		administrationPage: 'overview',
 		administrationSubject: undefined
