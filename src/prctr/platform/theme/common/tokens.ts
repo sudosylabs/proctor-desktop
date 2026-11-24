@@ -68,6 +68,11 @@ const tokenDefinitions = [
 		description: 'Edge of a field you type or choose in: input, select, text area, chip box.'
 	},
 	{
+		id: 'color.border.divider',
+		kind: 'color',
+		description: 'Line between rows and bands that stays visible on raised surfaces.'
+	},
+	{
 		id: 'color.border.outline',
 		kind: 'color',
 		description:

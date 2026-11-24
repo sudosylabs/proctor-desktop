@@ -133,6 +133,7 @@ const semanticColorRoles = {
 	'color.border.control': 'input.border',
 	'color.border.focus': 'focusBorder',
 	'color.border.field': 'proctor.fieldBorder',
+	'color.border.divider': 'proctor.divider',
 	'color.border.outline': 'proctor.controlOutline',
 	'color.border.accentLine': 'proctor.accentLine',
 	'color.interaction.accent': 'button.background',

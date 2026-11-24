@@ -62,6 +62,7 @@ import { ContentTopBar, type TopBarAction } from './contentTopBar.js';
 import { SidebarSash } from './sidebarSash.js';
 import { UnavailablePage } from './unavailablePage.js';
 import { WindowTitle } from './windowTitle.js';
+import './media/authenticatedWindow.css';
 
 /** Below this window width the sidebar stops docking and opens over the content instead. */
 const DOCKED_SIDEBAR_MIN_WINDOW_WIDTH = 1000;
@@ -499,6 +500,33 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 	}
 
 	private registerListeners(document: Document): void {
+		// How the person is moving: a container focused from code after a click draws no ring,
+		// while the keyboard always shows where focus is.
+		const body = document.body;
+		body.classList.add('prctr-authenticated-window');
+		body.dataset.input = 'pointer';
+		this._register({
+			dispose: () => {
+				body.classList.remove('prctr-authenticated-window');
+				delete body.dataset.input;
+			}
+		});
+		this._register(
+			addDisposableListener(
+				document,
+				'pointerdown',
+				() => (body.dataset.input = 'pointer'),
+				true
+			)
+		);
+		this._register(
+			addDisposableListener(
+				document,
+				'keydown',
+				() => (body.dataset.input = 'keyboard'),
+				true
+			)
+		);
 		this._register(this.model.onDidChange((change) => this.onLocationChange(change)));
 		this._register(this.model.onDidChangeHistory(() => this.renderTopBar()));
 		this._register(this.model.onDidChangeAreas(() => this.render()));

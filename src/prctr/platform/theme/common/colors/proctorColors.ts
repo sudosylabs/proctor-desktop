@@ -112,6 +112,18 @@ export const frameDivider = registerColor(
 	localize('proctor.frameDivider', 'Hairline between the frame regions.')
 );
 
+/** A divider between rows and bands on any surface, raised ones included: one step past them. */
+export const divider = registerColor(
+	'proctor.divider',
+	{
+		light: Color.fromHex(L.neutral[4] as string),
+		dark: Color.fromHex(D.neutral[5] as string),
+		hcLight: Color.fromHex('#0F4A85'),
+		hcDark: Color.fromHex('#6FC3DF')
+	},
+	localize('proctor.divider', 'Line between rows and bands, visible on raised surfaces.')
+);
+
 export const navigationSelectedBackground = registerColor(
 	'proctor.navigationSelectedBackground',
 	{

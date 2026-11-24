@@ -1,0 +1,20 @@
+/* The signed-in window as a whole, set on its document body: over every layer and the theme's
+ * values on the root, and reaching dialogs, which open in body. */
+@layer overrides {
+	/* Dividers sit on raised panels and dialogs too, so they take the step that stays visible
+	 * there; sign-in keeps its own. */
+	.prctr-authenticated-window {
+		--prctr-color-border-default: var(--prctr-color-border-divider);
+	}
+	/* The ported editor styles outline anything with a tabindex on plain focus, so a click on a
+	 * tab, rail entry or list drew a ring. Focus from a click draws none; the keyboard's does. */
+	.prctr-authenticated-window :focus:not(:focus-visible) {
+		outline: none;
+	}
+	/* A container focused from code while the mouse is in use, such as a page heading after a
+	 * click or a dialog's own box, draws no ring either. */
+	.prctr-authenticated-window[data-input='pointer']
+		:is([tabindex='-1'], dialog, [role='dialog']):focus-visible {
+		outline: none;
+	}
+}
