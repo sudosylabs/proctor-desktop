@@ -1,3 +1,7 @@
+import {
+	IServerDataService,
+	ServerDataService
+} from '../../src/prctr/workbench/services/serverData/common/serverData.ts';
 import { SyncDescriptor } from '../../src/prctr/platform/instantiation/common/descriptors.ts';
 import {
 	AdministrationListsService,
@@ -87,6 +91,11 @@ export function createAccountTestServices(options: AccountTestServicesOptions): 
 	const administration = new AdministrationService(
 		options.administration ?? unavailableAdministration
 	);
+	// The one data path, over the same test clients the window's preload would give.
+	const serverData = new ServerDataService({
+		administration: options.administration ?? unavailableAdministration,
+		account: options.account
+	});
 	const pageFormat = new PageFormatService(options.now, localization, windowService);
 	const notifications = new NotificationCenter(undefined, 'test', options.now);
 	const services = new ServiceCollection(
@@ -106,7 +115,8 @@ export function createAccountTestServices(options: AccountTestServicesOptions): 
 		],
 		[IAdministrationFormatService, new AdministrationFormatService(localization, pageFormat)],
 		[IAdministrationService, administration],
-		[IAdministrationListsService, new SyncDescriptor(AdministrationListsService)]
+		[IAdministrationListsService, new SyncDescriptor(AdministrationListsService)],
+		[IServerDataService, serverData]
 	);
 	const instantiationService = new InstantiationService(services, true);
 	return {
@@ -116,6 +126,7 @@ export function createAccountTestServices(options: AccountTestServicesOptions): 
 			account.dispose();
 			notifications.dispose();
 			administration.dispose();
+			serverData.dispose();
 		}
 	};
 }
