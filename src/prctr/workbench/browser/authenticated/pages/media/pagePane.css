@@ -102,6 +102,15 @@
 		flex-direction: column;
 		gap: 24px;
 	}
+	/* A tab's panel lays out its blocks as the body does, so filters sit above their list. */
+	.prctr-page-pane .prctr-page-pane__panel {
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+	}
+	.prctr-page-pane .prctr-page-pane__panel[hidden] {
+		display: none;
+	}
 	.prctr-page-pane .prctr-page-pane__title-row {
 		align-items: baseline;
 		display: flex;

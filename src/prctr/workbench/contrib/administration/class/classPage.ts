@@ -118,9 +118,9 @@ export class ClassPage extends Disposable implements PageView {
 				'students'
 			)
 		);
-		const studentsHost = $('div');
-		const teachersHost = $('div');
-		const invitationsHost = $('div');
+		const studentsHost = $('div.prctr-page-pane__panel');
+		const teachersHost = $('div.prctr-page-pane__panel');
+		const invitationsHost = $('div.prctr-page-pane__panel');
 		body.append(studentsHost, teachersHost, invitationsHost);
 		this.hosts = {
 			students: studentsHost,
