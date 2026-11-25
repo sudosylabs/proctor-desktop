@@ -86,6 +86,7 @@ export class ImportsPage extends Disposable implements PageView {
 				{},
 				{
 					description: format.text('importsKept'),
+					bareWhenEmpty: true,
 					label: format.text('importsRecentTable'),
 					filters,
 					fixedPageSize: true,

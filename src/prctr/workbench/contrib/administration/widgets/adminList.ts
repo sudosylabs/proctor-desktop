@@ -76,6 +76,7 @@ export type AdminCell =
 			readonly kind: 'person';
 			readonly name: string;
 			readonly detail?: string;
+			readonly detailTone?: 'fail' | 'attention';
 			/** The person's picture as a data URL, once read. */
 			readonly photo?: string;
 	  }
@@ -133,6 +134,11 @@ export interface AdminListOptions<K extends AdminListKind> {
 	/** The section heading; a page's only table has none and is named by `label`. */
 	readonly title?: string;
 	readonly description?: string;
+	/**
+	 * When nothing exists yet, the empty state stands alone: the filters and the description,
+	 * which speak of rows, are hidden until there are some.
+	 */
+	readonly bareWhenEmpty?: boolean;
 	/** The table's accessible name, used by its pager too. */
 	readonly label: string;
 	readonly columns: readonly AdminColumn<AdminListItem<K>>[];
@@ -598,10 +604,18 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 						...(typeof shown === 'string' ? { text: shown } : shown)
 					};
 		this.section.setState(state, empty, retry);
+		const bare =
+			this.options.bareWhenEmpty === true &&
+			!filtered &&
+			data !== undefined &&
+			data.items.length === 0;
 		if (this.options.filters !== undefined)
 			this.options.filters.element.hidden =
-				state.kind === 'failed' &&
-				(state.reason === 'noAccess' || state.reason === 'denied');
+				bare ||
+				(state.kind === 'failed' &&
+					(state.reason === 'noAccess' || state.reason === 'denied'));
+		if (this.options.description !== undefined)
+			this.section.setDescription(bare ? '' : this.options.description);
 		if (data === undefined) {
 			this.items = [];
 			this.wrap.hidden = true;
@@ -924,7 +938,8 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 							: [
 									$('span.prctr-admin-list__secondary', {
 										textContent: cell.detail,
-										title: cell.detail
+										title: cell.detail,
+										data: { tone: cell.detailTone ?? '' }
 									})
 								])
 					)

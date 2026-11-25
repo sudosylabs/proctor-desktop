@@ -156,7 +156,7 @@ export class ProgressionPage extends Disposable implements PageView {
 						text: format.text('progressionEmptyText'),
 						action: {
 							label: format.text('progressionNew'),
-							icon: 'action.continue',
+							icon: 'action.add',
 							run: () => this.openNew()
 						}
 					}

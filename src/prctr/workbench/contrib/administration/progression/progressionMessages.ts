@@ -75,7 +75,7 @@ export const progressionMessages = Object.freeze({
 	progressionEmptyText: defineMessage({
 		id: 'administration.progression.empty.text',
 		defaultMessage:
-			'Move a class’s students on to their next class. Nothing changes until you review who moves.',
+			'Move a class’s students on to their next class at the end of a period. Nothing changes until you’ve reviewed who moves.',
 		description: 'Explains the empty Progression list.'
 	}),
 	stateChecking: defineMessage({

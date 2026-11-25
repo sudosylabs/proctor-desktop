@@ -38,6 +38,7 @@ import {
 	type SavedUserFilter
 } from '../../../../platform/settings/common/administrationLists.js';
 import { IAdministrationListsService } from '../../../services/administration/common/administrationLists.js';
+import { AdminPhotos } from '../widgets/adminPhotos.js';
 import './media/usersPage.css';
 
 type Status = 'active' | 'disabled' | 'any';
@@ -47,8 +48,6 @@ type AffiliationKind = (typeof affiliationKinds)[number];
 
 const ANY = 'any';
 const EVERYONE = 'everyone';
-/** Pictures kept for people already shown. */
-const PHOTO_CACHE = 200;
 /** Below this width the selection bar keeps only its count, one menu and Clear selection. */
 const COMPACT_BAR = 560;
 export const AFFILIATION_TEXT: Readonly<Record<AffiliationKind, AdministrationText>> = {
@@ -92,7 +91,7 @@ export class UsersPage extends Disposable implements PageView {
 	private readonly invite = this._register(new MutableDisposable<InviteDialog>());
 	private query: AdminListQuery<'users'> = { includeDisabled: true };
 	/** Each person's picture, read once: their own or the default the server draws. Bounded. */
-	private readonly photos = new Map<string, string>();
+	private readonly photos: AdminPhotos;
 
 	constructor(
 		body: HTMLElement,
@@ -224,6 +223,7 @@ export class UsersPage extends Disposable implements PageView {
 			})
 		);
 		this.createSelectionBar(format);
+		this.photos = this._register(instantiationService.createInstance(AdminPhotos));
 		this.list = this._register(
 			instantiationService.createInstance(AdminList<'users'>, body, 'users', this.query, {
 				label: format.text('usersTable'),
@@ -314,7 +314,10 @@ export class UsersPage extends Disposable implements PageView {
 			})
 		);
 		this._register(this.list.onDidChangeSelection((users) => this.showSelection(users)));
-		this._register(this.list.onDidLoad((users) => void this.loadPhotos(users)));
+		this._register(
+			this.list.onDidLoad((users) => this.photos.load(users.map((user) => user.id)))
+		);
+		this._register(this.photos.onDidChange(() => this.list.redraw()));
 		void this.loadUnits();
 		void this.loadReach();
 		this._register(this.list.onDidLoad(() => this.updateViewTools()));
@@ -794,30 +797,6 @@ export class UsersPage extends Disposable implements PageView {
 	private more(items: readonly string[], more: number): string {
 		const list = items.join(', ');
 		return more > 0 ? this.format.text('usersMore', { list, count: more }) : list;
-	}
-
-	private async loadPhotos(users: readonly AdminListItem<'users'>[]): Promise<void> {
-		const missing = users.filter((user) => !this.photos.has(user.id));
-		if (missing.length === 0) return;
-		const photos = await Promise.all(
-			missing.map((user) =>
-				readOnce(this.administration, { kind: 'userPhoto', userId: user.id })
-			)
-		);
-		if (this._store.isDisposed) return;
-		let changed = false;
-		missing.forEach((user, index) => {
-			const photo = photos[index]!;
-			if (photo.kind !== 'data') return;
-			this.photos.set(user.id, photo.value.dataUrl);
-			changed = true;
-		});
-		// Keep the pictures of the last few pages only; each is a decoded image.
-		for (const id of this.photos.keys()) {
-			if (this.photos.size <= PHOTO_CACHE) break;
-			this.photos.delete(id);
-		}
-		if (changed) this.list.redraw();
 	}
 
 	private async loadUnits(): Promise<void> {

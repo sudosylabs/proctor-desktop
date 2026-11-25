@@ -26,7 +26,8 @@ import { InviteDialog } from '../invitations/inviteDialog.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
 import { PageFilters } from '../../../browser/authenticated/pages/pageFilters.js';
 import { AdminFormDialog } from '../widgets/adminFormDialog.js';
-import { AdminList, type AdminListItem } from '../widgets/adminList.js';
+import { AdminList, type AdminCell, type AdminListItem } from '../widgets/adminList.js';
+import { AdminPhotos } from '../widgets/adminPhotos.js';
 import { PageMenuButton } from '../../../browser/authenticated/pages/rowMenuButton.js';
 import { PageTabs } from '../../../browser/authenticated/pages/pageTabs.js';
 import { createElementFactory } from '../../../../base/browser/documentElements.js';
@@ -50,6 +51,7 @@ export class ClassPage extends Disposable implements PageView {
 	private readonly tabs: PageTabs<ClassTab>;
 	private readonly hosts: Readonly<Record<ClassTab, HTMLElement>>;
 	private readonly roleNames = new Map<string, string>();
+	private readonly photos: AdminPhotos;
 	private rolesLoad: Promise<void> | undefined;
 	private roleChoices: readonly { readonly value: string; readonly label: string }[] = [];
 	private visible = false;
@@ -71,6 +73,13 @@ export class ClassPage extends Disposable implements PageView {
 	) {
 		super();
 		this.changes = this._register(instantiationService.createInstance(AdminChanges));
+		this.photos = this._register(instantiationService.createInstance(AdminPhotos));
+		this._register(
+			this.photos.onDidChange(() => {
+				this.members.redraw();
+				this.teachers.redraw();
+			})
+		);
 		const enroll = this._register(
 			new ButtonControl(headerActions, {
 				variant: 'secondary',
@@ -151,10 +160,7 @@ export class ClassPage extends Disposable implements PageView {
 							label: format.text('classStudentColumn'),
 							width: '46%',
 							sort: { key: 'name', first: 'asc' },
-							cell: (member) => ({
-								kind: 'person',
-								name: this.names.get(member.userId) ?? format.text('inviteLoading')
-							})
+							cell: (member) => this.person(member.userId)
 						},
 						{
 							label: format.text('classEnrolledColumn'),
@@ -231,10 +237,7 @@ export class ClassPage extends Disposable implements PageView {
 						{
 							label: format.text('classTeacherColumn'),
 							width: '46%',
-							cell: (binding) => ({
-								kind: 'person',
-								name: this.names.get(binding.userId) ?? format.text('inviteLoading')
-							})
+							cell: (binding) => this.person(binding.userId)
 						},
 						{
 							label: format.text('classRoleColumn'),
@@ -402,7 +405,17 @@ export class ClassPage extends Disposable implements PageView {
 		if (this.periodName !== '') this.renderHeading();
 	}
 
+	private person(userId: string): AdminCell {
+		const photo = this.photos.get(userId);
+		return {
+			kind: 'person',
+			name: this.names.get(userId) ?? this.format.text('inviteLoading'),
+			...(photo === undefined ? {} : { photo })
+		};
+	}
+
 	private async loadNames(members: readonly { readonly userId: string }[]): Promise<void> {
+		this.photos.load(members.map((member) => member.userId));
 		const missing = [...new Set(members.map((member) => member.userId))].filter(
 			(id) => !this.names.has(id)
 		);

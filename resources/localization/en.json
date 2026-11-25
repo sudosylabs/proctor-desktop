@@ -7279,6 +7279,12 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/invitations/invitationsMessages.ts"
     },
+    "administration.jobs.started.by.proctor": {
+      "message": "Started by Proctor",
+      "description": "Under a job no person started: Proctor runs it by itself.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
+    },
     "administration.list.clear.filters": {
       "message": "Clear filters",
       "description": "Sets every filter on a list back to showing everything.",
@@ -9171,7 +9177,7 @@
       "source": "src/prctr/workbench/contrib/administration/progression/progressionMessages.ts"
     },
     "administration.progression.empty.text": {
-      "message": "Move a class’s students on to their next class. Nothing changes until you review who moves.",
+      "message": "Move a class’s students on to their next class at the end of a period. Nothing changes until you’ve reviewed who moves.",
       "description": "Explains the empty Progression list.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/progression/progressionMessages.ts"

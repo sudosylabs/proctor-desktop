@@ -483,6 +483,11 @@ export const operationsMessages = Object.freeze({
 		defaultMessage: 'Started by {name}',
 		description: 'Under a job: who started it.'
 	}),
+	jobsStartedByProctor: defineMessage({
+		id: 'administration.jobs.started.by.proctor',
+		defaultMessage: 'Started by Proctor',
+		description: 'Under a job no person started: Proctor runs it by itself.'
+	}),
 	jobsStillRunning: defineMessage({
 		id: 'administration.operations.jobs.still.running',
 		defaultMessage: 'Running',

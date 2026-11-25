@@ -108,11 +108,13 @@ export class JobsPage extends Disposable implements PageView {
 								primary: format.code('jobType', job.type),
 								secondary:
 									job.subject ??
-									(job.createdByName === undefined
-										? ''
-										: format.text('jobsStartedBy', {
-												name: job.createdByName
-											})),
+									(job.createdById === undefined
+										? format.text('jobsStartedByProctor')
+										: job.createdByName === undefined
+											? ''
+											: format.text('jobsStartedBy', {
+													name: job.createdByName
+												})),
 								strong: true
 							})
 						},

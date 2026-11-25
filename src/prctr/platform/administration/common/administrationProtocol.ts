@@ -320,6 +320,7 @@ export const importCommitPolicies = ['require_all_valid', 'valid_rows_only'] as 
 export const desktopPlatforms = ['darwin', 'win32', 'linux'] as const;
 export const periodOwnerTypes = ['institution', 'academic_unit'] as const;
 export const periodSorts = ['start', 'name'] as const;
+export const invitationSorts = ['created', 'expires'] as const;
 export const providerAdmissionModes = [
 	'linked_only',
 	'invitation_required',
@@ -529,7 +530,9 @@ export const administrationReads = {
 		purpose: { optional: invitationPurposes },
 		state: { optional: invitationStates },
 		email: { optional: 'email' },
-		targetId: { optional: 'id' }
+		targetId: { optional: 'id' },
+		sort: { optional: invitationSorts },
+		...dir
 	},
 	invitation: byId,
 	onboardingImports: {

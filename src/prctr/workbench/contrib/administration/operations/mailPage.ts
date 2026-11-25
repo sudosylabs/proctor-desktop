@@ -42,6 +42,7 @@ import {
 	type AdminTone
 } from '../widgets/adminList.js';
 import { AdminPersonFilter } from '../widgets/adminPersonFilter.js';
+import { AdminPhotos } from '../widgets/adminPhotos.js';
 import { adminRead, readOnce } from '../widgets/adminReads.js';
 
 type Delivery = AdminListItem<'mailDeliveries'>;
@@ -84,6 +85,7 @@ export class MailPage extends Disposable implements PageView {
 	private readonly tabs: PageTabs<'deliveries' | 'keys'>;
 	private readonly filters: PageFilters;
 	private readonly list: AdminList<'mailDeliveries'>;
+	private readonly photos: AdminPhotos;
 	private query: AdminListQuery<'mailDeliveries'>;
 	private readonly keys: PageSection;
 	private readonly changes: AdminChanges;
@@ -180,6 +182,7 @@ export class MailPage extends Disposable implements PageView {
 		);
 		this.health.setState({ kind: 'ready' }, false);
 		this.stats = this._register(new PageStats(this.health.content));
+		this.photos = this._register(instantiationService.createInstance(AdminPhotos));
 		this.list = this._register(
 			instantiationService.createInstance(
 				AdminList<'mailDeliveries'>,
@@ -194,21 +197,28 @@ export class MailPage extends Disposable implements PageView {
 						{
 							label: format.text('mailColumnTo'),
 							min: 220,
-							cell: (delivery) => ({
-								kind: 'text',
-								// The person's name above the masked address; an invitee has only the address.
-								primary: delivery.recipientName ?? delivery.recipient,
-								secondary:
-									delivery.failureCode === undefined
-										? delivery.recipientName === undefined
-											? ''
-											: delivery.recipient
-										: format.code('problem', delivery.failureCode),
-								...(delivery.failureCode === undefined
-									? {}
-									: { secondaryTone: 'fail' as const }),
-								strong: true
-							})
+							cell: (delivery) => {
+								// The person's name and picture above the masked address; an invitee
+								// has only the address.
+								const photo =
+									delivery.targetUserId === undefined
+										? undefined
+										: this.photos.get(delivery.targetUserId);
+								return {
+									kind: 'person',
+									name: delivery.recipientName ?? delivery.recipient,
+									detail:
+										delivery.failureCode === undefined
+											? delivery.recipientName === undefined
+												? ''
+												: delivery.recipient
+											: format.code('problem', delivery.failureCode),
+									...(delivery.failureCode === undefined
+										? {}
+										: { detailTone: 'fail' as const }),
+									...(photo === undefined ? {} : { photo })
+								};
+							}
 						},
 						{
 							label: format.text('mailColumnKind'),
@@ -265,6 +275,18 @@ export class MailPage extends Disposable implements PageView {
 				}
 			)
 		);
+		this._register(
+			this.list.onDidLoad((deliveries) =>
+				this.photos.load(
+					deliveries.flatMap((delivery) =>
+						delivery.targetUserId === undefined || delivery.recipientName === undefined
+							? []
+							: [delivery.targetUserId]
+					)
+				)
+			)
+		);
+		this._register(this.photos.onDidChange(() => this.list.redraw()));
 		this.keys = this._register(
 			instantiationService.createInstance(PageSection, body, {
 				title: format.text('mailKeys'),

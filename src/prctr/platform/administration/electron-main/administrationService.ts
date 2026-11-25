@@ -481,7 +481,9 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 				purpose: i.purpose,
 				state: i.state,
 				email: i.email,
-				target_id: i.targetId
+				target_id: i.targetId,
+				sort: i.sort,
+				dir: i.dir
 			}
 		}),
 		(v) => wire.projectPage('invitations', v, wire.invitation)

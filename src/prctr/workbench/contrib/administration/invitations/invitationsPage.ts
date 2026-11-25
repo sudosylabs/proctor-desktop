@@ -180,6 +180,7 @@ export class InvitationsPage extends Disposable implements PageView {
 							width: '110px',
 							align: 'end',
 							priority: 2,
+							sort: { key: 'expires', first: 'asc' },
 							// A pending invitation that lapses within a week says so in amber.
 							cell: (invitation) => {
 								const left = Math.ceil((invitation.expiresAt - format.now()) / DAY);
@@ -213,6 +214,11 @@ export class InvitationsPage extends Disposable implements PageView {
 							cell: (invitation) => this.status(invitation)
 						}
 					],
+					// The soonest to lapse first, as they need attention before the rest.
+					sorting: {
+						initial: { key: 'expires', dir: 'asc' },
+						params: (sort) => ({ sort: 'expires', dir: sort.dir })
+					},
 					rowId: (invitation) => invitation.id,
 					rowName: (invitation) => invitation.email,
 					actions: (invitation) => this.actions(invitation),
