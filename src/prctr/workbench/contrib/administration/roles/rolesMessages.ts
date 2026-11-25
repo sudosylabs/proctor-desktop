@@ -91,6 +91,36 @@ export const rolesMessages = Object.freeze({
 		defaultMessage: 'Type',
 		description: 'Role detail.'
 	}),
+	rolesGrantedIn: defineMessage({
+		id: 'administration.access.granted.in',
+		defaultMessage: 'Can be granted in',
+		description: 'Label of where a role may be granted.'
+	}),
+	rolesGrantedAnywhere: defineMessage({
+		id: 'administration.access.granted.anywhere',
+		defaultMessage: 'The institution, a unit or a class',
+		description: 'A role that may be granted at any level.'
+	}),
+	rolesGrantedInstitution: defineMessage({
+		id: 'administration.access.granted.institution',
+		defaultMessage: 'The institution only',
+		description: 'A role that may be granted only for the whole institution.'
+	}),
+	rolesScopeInstitution: defineMessage({
+		id: 'administration.access.scope.institution',
+		defaultMessage: 'The institution',
+		description: 'One place a role may be granted, in a list of choices.'
+	}),
+	rolesScopeUnit: defineMessage({
+		id: 'administration.access.scope.unit',
+		defaultMessage: 'A unit',
+		description: 'One place a role may be granted, in a list of choices.'
+	}),
+	rolesScopeClass: defineMessage({
+		id: 'administration.access.scope.class',
+		defaultMessage: 'A class',
+		description: 'One place a role may be granted, in a list of choices.'
+	}),
 	rolesGivenTo: defineMessage({
 		id: 'administration.access.given.to',
 		defaultMessage: 'Given to',

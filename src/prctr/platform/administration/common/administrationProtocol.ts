@@ -562,6 +562,8 @@ export const administrationReads = {
 	unitProgrammes: { ...page, unitId: 'id', q: { optional: 'search' } },
 	programmeLevels: { ...page, programmeId: 'id', q: { optional: 'search' } },
 	levelClasses: { ...page, levelId: 'id', ...dir },
+	programme: byId,
+	level: byId,
 	class: byId,
 	classMembers: {
 		...page,
@@ -611,6 +613,8 @@ export const administrationReads = {
 	jobs: {
 		...page,
 		status: { optional: { list: jobStates, max: jobStates.length } },
+		/** The kinds of job to keep; the server's catalogue may grow, so each is a code. */
+		type: { optional: { list: 'code', max: 64 } },
 		...order
 	},
 	job: byId,
@@ -618,6 +622,8 @@ export const administrationReads = {
 	mailDeliveries: {
 		...page,
 		state: { optional: { list: mailDeliveryStates, max: mailDeliveryStates.length } },
+		/** The kinds of email to keep, by the server's template key. */
+		templateKey: { optional: { list: 'code', max: 64 } },
 		recipientUserId: { optional: 'id' },
 		createdAfter: { optional: 'instant' },
 		createdBefore: { optional: 'instant' },
@@ -1178,6 +1184,8 @@ const roleShape = {
 	description: 'longText',
 	builtIn: 'flag',
 	permissions: { list: 'code', max: 256 },
+	/** Where a binding of it may be granted, in the server's stable order. */
+	grantableScopeTypes: { list: invitationScopeTypes, max: invitationScopeTypes.length },
 	archivedAt: { optional: 'instant' },
 	updatedAt: 'instant',
 	/** Who last changed a custom role, by the name the viewer may see; absent for a built-in one. */
@@ -1385,6 +1393,8 @@ export const administrationResources = {
 	unitProgrammes: pageOf(programmeShape),
 	programmeLevels: pageOf(levelShape),
 	levelClasses: pageOf(classShape),
+	programme: programmeShape,
+	level: levelShape,
 	class: classShape,
 	classMembers: pageOf(classMemberShape),
 	academicPeriods: pageOf(periodShape),
@@ -1621,7 +1631,9 @@ export const administrationFailures = [
 	/** The person can no longer see what the preview's filter selects, so it can't be used. */
 	'accessChanged',
 	/** Too many changes to the same data are already waiting; nothing was sent. */
-	'busy'
+	'busy',
+	/** A role in a class goes only to a current member of the class's unit. */
+	'notUnitMember'
 ] as const;
 export type AdministrationFailure = (typeof administrationFailures)[number];
 

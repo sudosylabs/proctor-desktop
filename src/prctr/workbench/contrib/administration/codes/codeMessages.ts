@@ -534,6 +534,26 @@ export const problemCodeMessages = Object.freeze({
 });
 
 export const jobTypeMessages = Object.freeze({
+	jobTypeAcademicAdministrationPreviewResolve: defineMessage({
+		id: 'administration.code.job.academic.administration.preview.resolve',
+		defaultMessage: 'Change check',
+		description: 'A kind of background job, for `academic_administration_preview.resolve`.'
+	}),
+	jobTypeAuditExportBuild: defineMessage({
+		id: 'administration.code.job.audit.export.build',
+		defaultMessage: 'Audit export',
+		description: 'A kind of background job, for `audit_export.build`.'
+	}),
+	jobTypeAuditExportCleanup: defineMessage({
+		id: 'administration.code.job.audit.export.cleanup',
+		defaultMessage: 'Audit export cleanup',
+		description: 'A kind of background job, for `audit_export.cleanup`.'
+	}),
+	jobTypeDomainEventDispatch: defineMessage({
+		id: 'administration.code.job.domain.event.dispatch',
+		defaultMessage: 'Event delivery',
+		description: 'A kind of background job, for `domain_event.dispatch`.'
+	}),
 	jobTypeAuditAttemptSweep: defineMessage({
 		id: 'administration.code.job.audit.attempt.sweep',
 		defaultMessage: 'Audit sweep',
@@ -551,7 +571,7 @@ export const jobTypeMessages = Object.freeze({
 	}),
 	jobTypeExamExportCleanup: defineMessage({
 		id: 'administration.code.job.exam.export.cleanup',
-		defaultMessage: 'Export cleanup',
+		defaultMessage: 'Exam export cleanup',
 		description: 'A kind of background job, for `exam_export.cleanup`.'
 	}),
 	jobTypeExamSittingLifecycle: defineMessage({
@@ -1043,8 +1063,12 @@ export const problemCodes = lookup<typeof problemCodeMessages>([
 
 /** The message for each code. */
 export const jobTypes = lookup<typeof jobTypeMessages>([
+	['academic_administration_preview.resolve', 'jobTypeAcademicAdministrationPreviewResolve'],
 	['audit.attempt_sweep', 'jobTypeAuditAttemptSweep'],
+	['audit_export.build', 'jobTypeAuditExportBuild'],
+	['audit_export.cleanup', 'jobTypeAuditExportCleanup'],
 	['command_outcome.cleanup', 'jobTypeCommandOutcomeCleanup'],
+	['domain_event.dispatch', 'jobTypeDomainEventDispatch'],
 	['exam_export.build', 'jobTypeExamExportBuild'],
 	['exam_export.cleanup', 'jobTypeExamExportCleanup'],
 	['exam_sitting.lifecycle', 'jobTypeExamSittingLifecycle'],

@@ -16,9 +16,11 @@ import { IAdministrationFormatService, type AdministrationText } from '../admini
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
 import { PageFilters } from '../../../browser/authenticated/pages/pageFilters.js';
 import { AdminList, type AdminListItem, type AdminTone } from '../widgets/adminList.js';
+import { jobTypes } from '../codes/codeMessages.js';
 
 type Job = AdminListItem<'jobs'>;
 type State = (typeof jobStates)[number];
+type JobsQuery = { readonly status?: readonly State[]; readonly type?: readonly string[] };
 
 export const JOB_STATE: Readonly<
 	Record<State, { readonly text: AdministrationText; readonly tone: AdminTone }>
@@ -49,6 +51,7 @@ export function duration(format: IAdministrationFormatService, ms: number): stri
 /** Background work such as imports, previews and key rotation: following it, retrying, cancelling. */
 export class JobsPage extends Disposable implements PageView {
 	private readonly list: AdminList<'jobs'>;
+	private query: JobsQuery = { status: [...NOT_DONE_STATES] };
 	private readonly changes: AdminChanges;
 	private readonly dialog = this._register(new MutableDisposable<IDisposable>());
 
@@ -77,121 +80,132 @@ export class JobsPage extends Disposable implements PageView {
 				}))
 			],
 			NOT_DONE,
-			(state) =>
-				this.list.setQuery(
+			(state) => {
+				const { status: _status, ...rest } = this.query;
+				this.query =
 					state === ANY
-						? {}
+						? rest
 						: state === NOT_DONE
-							? { status: [...NOT_DONE_STATES] }
+							? { ...rest, status: [...NOT_DONE_STATES] }
 							: state === DONE
-								? { status: [...DONE_STATES] }
-								: { status: [state] }
-				)
+								? { ...rest, status: [...DONE_STATES] }
+								: { ...rest, status: [state] };
+				this.list.setQuery(this.query);
+			}
+		);
+		// Every kind the desktop has words for, by those words.
+		const kinds = Object.keys(jobTypes)
+			.map((type) => ({ value: type, label: format.code('jobType', type) }))
+			.sort((a, b) => a.label.localeCompare(b.label));
+		filters.addSelect<string>(
+			format.text('jobsKind'),
+			'action.filter',
+			[{ value: ANY, label: format.text('jobsKindAny') }, ...kinds],
+			ANY,
+			(type) => {
+				const { type: _type, ...rest } = this.query;
+				this.query = type === ANY ? rest : { ...rest, type: [type] };
+				this.list.setQuery(this.query);
+			}
 		);
 		this.list = this._register(
-			instantiationService.createInstance(
-				AdminList<'jobs'>,
-				body,
-				'jobs',
-				{ status: [...NOT_DONE_STATES] },
-				{
-					label: format.text('jobsTable'),
-					description: format.text('jobsDoneNote'),
-					fixedPageSize: true,
-					filters,
-					columns: [
-						{
-							label: format.text('jobsJob'),
-							min: 220,
-							cell: (job) => ({
-								kind: 'text',
-								primary: format.code('jobType', job.type),
-								secondary:
-									job.subject ??
-									(job.createdById === undefined
-										? format.text('jobsStartedByProctor')
-										: job.createdByName === undefined
-											? ''
-											: format.text('jobsStartedBy', {
-													name: job.createdByName
-												})),
-								strong: true
-							})
-						},
-						{
-							label: format.text('jobsStarted'),
-							width: '120px',
-							align: 'end',
-							priority: 2,
-							sort: { key: 'started', first: 'desc' },
-							cell: (job) => ({
-								kind: 'text',
-								primary:
-									job.startedAt === undefined
-										? format.text('jobsNotStarted')
-										: format.relativeStandalone(job.startedAt),
-								mono: true
-							})
-						},
-						{
-							label: format.text('jobsAttemptsColumn'),
-							width: '80px',
-							align: 'end',
-							priority: 3,
-							cell: (job) => ({
-								kind: 'text',
-								primary: format.text('jobsAttemptsOf', {
-									attempt: job.attempts,
-									maximum: job.maximumAttempts
-								}),
-								mono: true
-							})
-						},
-						{
-							label: format.text('jobsStatusColumn'),
-							width: '130px',
-							cell: (job) => ({
-								kind: 'status',
-								text: format.text(JOB_STATE[job.status].text),
-								tone: JOB_STATE[job.status].tone
-							})
-						},
-						{
-							label: '',
-							width: '96px',
-							align: 'end',
-							cell: (job) =>
-								job.status === 'failed' || job.status === 'canceled'
+			instantiationService.createInstance(AdminList<'jobs'>, body, 'jobs', this.query, {
+				label: format.text('jobsTable'),
+				description: format.text('jobsDoneNote'),
+				fixedPageSize: true,
+				filters,
+				columns: [
+					{
+						label: format.text('jobsJob'),
+						min: 220,
+						cell: (job) => ({
+							kind: 'text',
+							primary: format.code('jobType', job.type),
+							secondary:
+								job.subject ??
+								(job.createdById === undefined
+									? format.text('jobsStartedByProctor')
+									: job.createdByName === undefined
+										? ''
+										: format.text('jobsStartedBy', {
+												name: job.createdByName
+											})),
+							strong: true
+						})
+					},
+					{
+						label: format.text('jobsStarted'),
+						width: '120px',
+						align: 'end',
+						priority: 2,
+						sort: { key: 'started', first: 'desc' },
+						cell: (job) => ({
+							kind: 'text',
+							primary:
+								job.startedAt === undefined
+									? format.text('jobsNotStarted')
+									: format.relativeStandalone(job.startedAt),
+							mono: true
+						})
+					},
+					{
+						label: format.text('jobsAttemptsColumn'),
+						width: '80px',
+						align: 'end',
+						priority: 3,
+						cell: (job) => ({
+							kind: 'text',
+							primary: format.text('jobsAttemptsOf', {
+								attempt: job.attempts,
+								maximum: job.maximumAttempts
+							}),
+							mono: true
+						})
+					},
+					{
+						label: format.text('jobsStatusColumn'),
+						width: '130px',
+						cell: (job) => ({
+							kind: 'status',
+							text: format.text(JOB_STATE[job.status].text),
+							tone: JOB_STATE[job.status].tone
+						})
+					},
+					{
+						label: '',
+						width: '96px',
+						align: 'end',
+						cell: (job) =>
+							job.status === 'failed' || job.status === 'canceled'
+								? {
+										kind: 'button',
+										label: format.text('jobRetry'),
+										icon: 'action.retry',
+										run: () => void this.retry(job)
+									}
+								: job.status === 'queued' || job.status === 'running'
 									? {
 											kind: 'button',
-											label: format.text('jobRetry'),
-											icon: 'action.retry',
-											run: () => void this.retry(job)
+											label: format.text('jobsCancelShort'),
+											run: () => this.cancel(job)
 										}
-									: job.status === 'queued' || job.status === 'running'
-										? {
-												kind: 'button',
-												label: format.text('jobsCancelShort'),
-												run: () => this.cancel(job)
-											}
-										: { kind: 'empty' }
-						}
-					],
-					open: (job) => navigation.selectAdministrationPage('job', job.id),
-					rowId: (job) => job.id,
-					sorting: {
-						initial: { key: 'started', dir: 'desc' },
-						params: (sort) => ({ order: sort.dir })
-					},
-					rowName: (job) => format.code('jobType', job.type),
-					icon: 'admin.jobs',
-					empty: {
-						title: format.text('jobsEmpty'),
-						text: format.text('jobsEmptyText')
-					},
-					filteredEmpty: format.text('jobsNoMatch')
-				}
-			)
+									: { kind: 'empty' }
+					}
+				],
+				open: (job) => navigation.selectAdministrationPage('job', job.id),
+				rowId: (job) => job.id,
+				sorting: {
+					initial: { key: 'started', dir: 'desc' },
+					params: (sort) => ({ order: sort.dir })
+				},
+				rowName: (job) => format.code('jobType', job.type),
+				icon: 'admin.jobs',
+				empty: {
+					title: format.text('jobsEmpty'),
+					text: format.text('jobsEmptyText')
+				},
+				filteredEmpty: format.text('jobsNoMatch')
+			})
 		);
 	}
 

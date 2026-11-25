@@ -59,6 +59,8 @@ const reads: { readonly [K in ReadKind]: ReadTags<K> } = {
 	unitProgrammes: { tags: fixed('structure') },
 	programmeLevels: { tags: fixed('structure') },
 	levelClasses: { tags: fixed('structure') },
+	programme: { tags: fixed('structure') },
+	level: { tags: fixed('structure') },
 	class: { tags: fixed('structure') },
 	classMembers: { tags: fixed('structure') },
 	academicPeriods: { tags: fixed('structure') },

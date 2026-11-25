@@ -825,6 +825,11 @@ const sharedMessages = Object.freeze({
 		defaultMessage: 'Cancelled.',
 		description: 'The person cancelled a confirmation.'
 	}),
+	failureNotUnitMember: defineMessage({
+		id: 'administration.failure.not.unit.member',
+		defaultMessage: 'Only a member of the class’s unit can be given a role in it.',
+		description: 'A role in a class was refused because the person isn’t in its unit.'
+	}),
 	failureExpired: defineMessage({
 		id: 'administration.failure.expired',
 		defaultMessage: 'That took too long. Try again.',

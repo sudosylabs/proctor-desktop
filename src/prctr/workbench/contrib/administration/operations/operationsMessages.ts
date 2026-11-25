@@ -26,6 +26,16 @@ export const operationsMessages = Object.freeze({
 		defaultMessage: 'Finished and routine runs are under Status: Done.',
 		description: 'Explains the Jobs list above its table.'
 	}),
+	jobsKind: defineMessage({
+		id: 'administration.operations.jobs.kind',
+		defaultMessage: 'Job',
+		description: 'Filter over the jobs by what kind of work they do.'
+	}),
+	jobsKindAny: defineMessage({
+		id: 'administration.operations.jobs.kind.any',
+		defaultMessage: 'Any',
+		description: 'Filter choice: jobs of every kind.'
+	}),
 	jobsAny: defineMessage({
 		id: 'administration.operations.jobs.any',
 		defaultMessage: 'Any status',
@@ -266,6 +276,16 @@ export const operationsMessages = Object.freeze({
 		id: 'administration.operations.mail.filter.state',
 		defaultMessage: 'Status',
 		description: 'Filter over deliveries.'
+	}),
+	mailKind: defineMessage({
+		id: 'administration.operations.mail.filter.kind',
+		defaultMessage: 'Email',
+		description: 'Filter over deliveries by which email was sent.'
+	}),
+	mailKindAny: defineMessage({
+		id: 'administration.operations.mail.kind.any',
+		defaultMessage: 'Any',
+		description: 'Filter choice: deliveries of every email.'
 	}),
 	mailAny: defineMessage({
 		id: 'administration.operations.mail.any',

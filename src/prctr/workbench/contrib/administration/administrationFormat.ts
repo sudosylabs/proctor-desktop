@@ -68,7 +68,8 @@ const failureMessages: Readonly<Record<string, AdministrationText>> = Object.fre
 	invalid: 'failureInvalid',
 	cancelled: 'failureCancelled',
 	expired: 'failureExpired',
-	busy: 'busy'
+	busy: 'busy',
+	notUnitMember: 'failureNotUnitMember'
 });
 
 export class AdministrationFormatService implements IAdministrationFormatService {
@@ -133,6 +134,10 @@ export class AdministrationFormatService implements IAdministrationFormatService
 
 	list(items: readonly string[]): string {
 		return this.page.list(items);
+	}
+
+	listOr(items: readonly string[]): string {
+		return this.page.listOr(items);
 	}
 
 	count(value: number): string {

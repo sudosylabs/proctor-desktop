@@ -21,6 +21,8 @@ export interface PageFormat {
 	join(first: string, second: string): string;
 	/** Names in a sentence: "Firefox, Lab PC 14 and Proctor CLI". */
 	list(items: readonly string[]): string;
+	/** Choices in a sentence: "a unit or a class". */
+	listOr(items: readonly string[]): string;
 	/** A whole number with the locale's grouping, as in "10,000". */
 	count(value: number): string;
 	/** The locale's plural category for a count, as in "one" for 1 in English. */
@@ -92,6 +94,10 @@ export class PageFormatService implements IPageFormatService {
 
 	list(items: readonly string[]): string {
 		return new Intl.ListFormat(this.locale, { type: 'conjunction' }).format(items);
+	}
+
+	listOr(items: readonly string[]): string {
+		return new Intl.ListFormat(this.locale, { type: 'disjunction' }).format(items);
 	}
 
 	count(value: number): string {

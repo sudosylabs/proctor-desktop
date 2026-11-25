@@ -42,6 +42,7 @@ import {
 	type AdminTone
 } from '../widgets/adminList.js';
 import { AdminPersonFilter } from '../widgets/adminPersonFilter.js';
+import { mailTemplates } from '../codes/codeMessages.js';
 import { AdminPhotos } from '../widgets/adminPhotos.js';
 import { adminRead, readOnce } from '../widgets/adminReads.js';
 
@@ -154,6 +155,21 @@ export class MailPage extends Disposable implements PageView {
 			(state) => {
 				const { state: _state, ...rest } = this.query;
 				this.query = state === ANY ? rest : { ...rest, state: [state] };
+				this.list.setQuery(this.query);
+			}
+		);
+		// Every email the desktop has words for, by those words.
+		const kinds = Object.keys(mailTemplates)
+			.map((key) => ({ value: key, label: format.code('mailKind', key) }))
+			.sort((a, b) => a.label.localeCompare(b.label));
+		filters.addSelect<string>(
+			format.text('mailKind'),
+			'action.filter',
+			[{ value: ANY, label: format.text('mailKindAny') }, ...kinds],
+			ANY,
+			(key) => {
+				const { templateKey: _key, ...rest } = this.query;
+				this.query = key === ANY ? rest : { ...rest, templateKey: [key] };
 				this.list.setQuery(this.query);
 			}
 		);

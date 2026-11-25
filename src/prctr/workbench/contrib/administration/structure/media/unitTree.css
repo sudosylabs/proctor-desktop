@@ -44,6 +44,14 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
+	/* How many people belong, quiet beside the name. */
+	.prctr-admin-unit-tree .prctr-admin-unit-tree__meta {
+		color: var(--prctr-color-text-tertiary);
+		flex: none;
+		font-size: 12px;
+		font-variant-numeric: tabular-nums;
+		font-weight: var(--prctr-typography-weight-regular);
+	}
 	@media (forced-colors: active) {
 		.prctr-admin-unit-tree .prctr-admin-unit-tree__item[aria-selected='true'] {
 			outline: 1px solid Highlight;

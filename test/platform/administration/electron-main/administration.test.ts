@@ -977,6 +977,7 @@ void test('roles count who holds them, and mail names its recipient when the vie
 		description: '',
 		built_in: true,
 		permissions: ['class.view'],
+		grantable_scope_types: ['institution', 'academic_unit', 'class'],
 		created_at: at,
 		updated_at: at
 	};
@@ -1035,6 +1036,11 @@ void test('roles count who holds them, and mail names its recipient when the vie
 		});
 		// A viewer who may see no bindings gets no counts, not zero.
 		assert.equal(roles.data.value.items[1]!.holders, undefined);
+		assert.deepEqual(roles.data.value.items[0]!.grantableScopeTypes, [
+			'institution',
+			'academic_unit',
+			'class'
+		]);
 
 		const mail = await h.service.administration(binding, { kind: 'mailDeliveries', limit: 10 });
 		assert.ok(mail.kind === 'data' && mail.data.resource === 'mailDeliveries');

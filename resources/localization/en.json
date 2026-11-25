@@ -3730,6 +3730,24 @@
       ],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
+    "administration.access.granted.anywhere": {
+      "message": "The institution, a unit or a class",
+      "description": "A role that may be granted at any level.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
+    "administration.access.granted.in": {
+      "message": "Can be granted in",
+      "description": "Label of where a role may be granted.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
+    "administration.access.granted.institution": {
+      "message": "The institution only",
+      "description": "A role that may be granted only for the whole institution.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
     "administration.access.history": {
       "message": "Changes",
       "description": "Section with the policy’s past changes.",
@@ -4040,6 +4058,24 @@
       "placeholders": [
         "name"
       ],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
+    "administration.access.scope.class": {
+      "message": "A class",
+      "description": "One place a role may be granted, in a list of choices.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
+    "administration.access.scope.institution": {
+      "message": "The institution",
+      "description": "One place a role may be granted, in a list of choices.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
+    "administration.access.scope.unit": {
+      "message": "A unit",
+      "description": "One place a role may be granted, in a list of choices.",
+      "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
     "administration.access.see.who": {
@@ -4537,15 +4573,39 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
     },
+    "administration.code.job.academic.administration.preview.resolve": {
+      "message": "Change check",
+      "description": "A kind of background job, for `academic_administration_preview.resolve`.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/codes/codeMessages.ts"
+    },
     "administration.code.job.audit.attempt.sweep": {
       "message": "Audit sweep",
       "description": "A kind of background job, for `audit.attempt_sweep`.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/codes/codeMessages.ts"
     },
+    "administration.code.job.audit.export.build": {
+      "message": "Audit export",
+      "description": "A kind of background job, for `audit_export.build`.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/codes/codeMessages.ts"
+    },
+    "administration.code.job.audit.export.cleanup": {
+      "message": "Audit export cleanup",
+      "description": "A kind of background job, for `audit_export.cleanup`.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/codes/codeMessages.ts"
+    },
     "administration.code.job.command.outcome.cleanup": {
       "message": "Command cleanup",
       "description": "A kind of background job, for `command_outcome.cleanup`.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/codes/codeMessages.ts"
+    },
+    "administration.code.job.domain.event.dispatch": {
+      "message": "Event delivery",
+      "description": "A kind of background job, for `domain_event.dispatch`.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/codes/codeMessages.ts"
     },
@@ -4556,7 +4616,7 @@
       "source": "src/prctr/workbench/contrib/administration/codes/codeMessages.ts"
     },
     "administration.code.job.exam.export.cleanup": {
-      "message": "Export cleanup",
+      "message": "Exam export cleanup",
       "description": "A kind of background job, for `exam_export.cleanup`.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/codes/codeMessages.ts"
@@ -5922,6 +5982,12 @@
     "administration.failure.not.found": {
       "message": "It no longer exists, or you can no longer see it.",
       "description": "The record was removed or is outside what this person may see.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.failure.not.unit.member": {
+      "message": "Only a member of the class’s unit can be given a role in it.",
+      "description": "A role in a class was refused because the person isn’t in its unit.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },
@@ -7865,6 +7931,18 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
     },
+    "administration.operations.jobs.kind": {
+      "message": "Job",
+      "description": "Filter over the jobs by what kind of work they do.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
+    },
+    "administration.operations.jobs.kind.any": {
+      "message": "Any",
+      "description": "Filter choice: jobs of every kind.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
+    },
     "administration.operations.jobs.not.started": {
       "message": "Not yet",
       "description": "In the Started column: the job is waiting to run.",
@@ -8027,6 +8105,12 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
     },
+    "administration.operations.mail.filter.kind": {
+      "message": "Email",
+      "description": "Filter over deliveries by which email was sent.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
+    },
     "administration.operations.mail.filter.recipient": {
       "message": "Recipient",
       "description": "Mail filter: emails sent to one person.",
@@ -8150,6 +8234,12 @@
     "administration.operations.mail.keys.locked.unavailable": {
       "message": "This Proctor doesn’t offer two-step verification, so nobody can see or rotate these keys until it’s turned on.",
       "description": "Why the keys are hidden, when the installation has two-step verification turned off.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
+    },
+    "administration.operations.mail.kind.any": {
+      "message": "Any",
+      "description": "Filter choice: deliveries of every email.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
     },
@@ -10446,7 +10536,7 @@
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
     "administration.structure.class.teacher.add.body": {
-      "message": "They can run this class’s sittings and review its work, as far as their role allows.",
+      "message": "Choose from the members of this class’s unit. They can run its sittings and review its work, as far as their role allows.",
       "description": "Explains what adding a teacher does.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
@@ -10471,6 +10561,18 @@
       "placeholders": [
         "name"
       ],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.class.teacher.no.members": {
+      "message": "No one belongs to this class’s unit yet. Add them to the unit first.",
+      "description": "Why no teacher can be added: teachers come from the unit’s members.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.class.teacher.person": {
+      "message": "Teacher",
+      "description": "Field: which member of the class’s unit teaches it.",
+      "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
     "administration.structure.class.teacher.remove": {

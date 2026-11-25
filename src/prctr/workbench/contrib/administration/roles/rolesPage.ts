@@ -50,6 +50,13 @@ const GRID_VERBS: readonly {
 	{ codes: ['export'], label: 'rolesVerbExport' }
 ];
 /** The board's areas down the permission grid. */
+/** The places a role can be granted, in the server's order. */
+const GRANT_SCOPES: readonly { readonly type: string; readonly label: AdministrationText }[] = [
+	{ type: 'institution', label: 'rolesScopeInstitution' },
+	{ type: 'academic_unit', label: 'rolesScopeUnit' },
+	{ type: 'class', label: 'rolesScopeClass' }
+];
+
 const GRID_AREAS: readonly { readonly code: string; readonly label: AdministrationText }[] = [
 	{ code: 'exam', label: 'rolesAreaExams' },
 	{ code: 'exam_sitting', label: 'rolesAreaSittings' },
@@ -309,6 +316,10 @@ export class RolesPage extends Disposable implements PageView {
 				label: this.format.text('rolesKind'),
 				value: this.format.text(role.builtIn ? 'rolesKindBuiltIn' : 'rolesKindCustom')
 			},
+			{
+				label: this.format.text('rolesGrantedIn'),
+				value: this.grantedIn(role.grantableScopeTypes)
+			},
 			...(role.holders === undefined
 				? []
 				: [
@@ -343,6 +354,19 @@ export class RolesPage extends Disposable implements PageView {
 					}
 		]);
 		this.renderGrid(role);
+	}
+
+	/** Where the role may be granted, as the board says it. */
+	private grantedIn(scopes: readonly string[]): string {
+		if (scopes.length === 1 && scopes[0] === 'institution')
+			return this.format.text('rolesGrantedInstitution');
+		if (scopes.length === GRANT_SCOPES.length) return this.format.text('rolesGrantedAnywhere');
+		// Any other set the server may add later, as a plain list of choices.
+		return this.format.listOr(
+			GRANT_SCOPES.filter((scope) => scopes.includes(scope.type)).map((scope) =>
+				this.format.text(scope.label)
+			)
+		);
 	}
 
 	/** A count as shown, "10,000+" when the server stopped counting. */

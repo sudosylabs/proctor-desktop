@@ -153,7 +153,11 @@ export class StructurePage extends Disposable implements PageView {
 		);
 		this._register(newUnit.onDidRequest(() => this.createUnit(undefined)));
 		this.tree = this._register(
-			new UnitTree(aside, format.text('structureUnits'), administration)
+			new UnitTree(aside, format.text('structureUnits'), administration, (unit) =>
+				unit.people === undefined
+					? undefined
+					: format.count(unit.people.members) + (unit.people.membersAtLeast ? '+' : '')
+			)
 		);
 		this.treeNote = $('p.prctr-admin-structure__aside-note', { hidden: true });
 		aside.append(this.treeNote);

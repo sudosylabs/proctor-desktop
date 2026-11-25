@@ -787,7 +787,11 @@ export class BoardAdministration implements AdministrationClient {
 					displayName: name,
 					description,
 					builtIn,
-					permissions
+					permissions,
+					grantableScopeTypes:
+						name === 'System administrator'
+							? ['institution']
+							: ['institution', 'academic_unit', 'class']
 				});
 				return data('roles', {
 					items: [

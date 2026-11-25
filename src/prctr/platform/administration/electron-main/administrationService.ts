@@ -40,6 +40,8 @@ import * as wire from './administrationWire.js';
 
 type AuditAction = components['schemas']['AuditAction'];
 type ResourceType = components['schemas']['ResourceType'];
+type JobType = components['schemas']['JobType'];
+type MailTemplateKey = components['schemas']['MailTemplateKey'];
 
 export type AdministrationApi = Pick<SessionApi, 'request' | 'reads' | 'events'>;
 
@@ -127,6 +129,8 @@ export const administrationOperations: ReadonlySet<ApiOperationId> = new Set<Api
 	'archiveProgrammeLevel',
 	'listClasses',
 	'createClass',
+	'getProgramme',
+	'getProgrammeLevel',
 	'getClass',
 	'updateClass',
 	'archiveClass',
@@ -810,6 +814,16 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 		(i) => ({ path: { programme_level_id: i.levelId }, query: { ...page(i), dir: i.dir } }),
 		(v) => wire.projectPage('levelClasses', v, wire.classOf)
 	),
+	programme: route(
+		'getProgramme',
+		(i) => ({ path: { programme_id: i.id } }),
+		(v) => wire.projectData('programme', wire.programme(v))
+	),
+	level: route(
+		'getProgrammeLevel',
+		(i) => ({ path: { programme_level_id: i.id } }),
+		(v) => wire.projectData('level', wire.programmeLevel(v))
+	),
 	class: route(
 		'getClass',
 		(i) => ({ path: { class_id: i.id } }),
@@ -1107,7 +1121,15 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 	// Jobs
 	jobs: route(
 		'listJobs',
-		(i) => ({ query: { ...page(i), status: i.status && [...i.status], order: i.order } }),
+		(i) => ({
+			query: {
+				...page(i),
+				status: i.status && [...i.status],
+				// A kind the server doesn't know is refused there as an invalid query.
+				type: i.type && (i.type as readonly JobType[]),
+				order: i.order
+			}
+		}),
 		(v) => wire.projectPage('jobs', v, wire.job)
 	),
 	job: route(
@@ -1129,6 +1151,7 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 			query: {
 				...page(i),
 				state: i.state && [...i.state],
+				template_key: i.templateKey && (i.templateKey as readonly MailTemplateKey[]),
 				recipient_user_id: i.recipientUserId,
 				created_after: iso(i.createdAfter),
 				created_before: iso(i.createdBefore),
@@ -1236,7 +1259,8 @@ const collections = new Set<AdministrationIntent['kind']>([
 /** Server codes with a reason of their own, ahead of their status. */
 const failureCodes: Readonly<Record<string, AdministrationFailure>> = {
 	'academic_administration_preview.expired': 'expired',
-	'academic_administration_preview.authorization_lost': 'accessChanged'
+	'academic_administration_preview.authorization_lost': 'accessChanged',
+	'role_binding.scope_member_required': 'notUnitMember'
 };
 
 /** The cache tags of a read: what it holds before it answers, then one per listed row. */

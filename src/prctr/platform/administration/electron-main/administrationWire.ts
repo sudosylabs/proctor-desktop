@@ -354,6 +354,7 @@ export function role(r: Schema<'RoleResponse'>): Item<'roles'> {
 		description: r.description,
 		builtIn: r.built_in,
 		permissions: r.permissions,
+		grantableScopeTypes: r.grantable_scope_types,
 		archivedAt: optionalAt(r.archived_at),
 		updatedAt: at(r.updated_at),
 		updatedBy: r.updated_by && {

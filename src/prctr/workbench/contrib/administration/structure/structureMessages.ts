@@ -597,10 +597,20 @@ export const structureMessages = Object.freeze({
 		defaultMessage: 'Add a teacher to {name}',
 		description: 'Title of the dialog that adds a teacher; name is the class.'
 	}),
+	classTeacherPerson: defineMessage({
+		id: 'administration.structure.class.teacher.person',
+		defaultMessage: 'Teacher',
+		description: 'Field: which member of the class’s unit teaches it.'
+	}),
+	classAddTeacherNoMembers: defineMessage({
+		id: 'administration.structure.class.teacher.no.members',
+		defaultMessage: 'No one belongs to this class’s unit yet. Add them to the unit first.',
+		description: 'Why no teacher can be added: teachers come from the unit’s members.'
+	}),
 	classAddTeacherBody: defineMessage({
 		id: 'administration.structure.class.teacher.add.body',
 		defaultMessage:
-			'They can run this class’s sittings and review its work, as far as their role allows.',
+			'Choose from the members of this class’s unit. They can run its sittings and review its work, as far as their role allows.',
 		description: 'Explains what adding a teacher does.'
 	}),
 	classTeacherRole: defineMessage({

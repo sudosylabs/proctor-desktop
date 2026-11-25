@@ -371,7 +371,10 @@ export class ClassPage extends Disposable implements PageView {
 			permissions.filter((action) => action.startsWith('exam')).length /
 			Math.max(permissions.length, 1);
 		this.roleChoices = roles.value.items
-			.filter((role) => role.archivedAt === undefined)
+			.filter(
+				(role) =>
+					role.archivedAt === undefined && role.grantableScopeTypes.includes('class')
+			)
 			.sort((a, b) => examShare(b.permissions) - examShare(a.permissions))
 			.map((role) => ({ value: role.id, label: role.displayName }));
 		this.teachers.redraw();
@@ -573,12 +576,55 @@ export class ClassPage extends Disposable implements PageView {
 			: undefined;
 	}
 
-	/** A teacher is someone given a role in this class. */
+	/** The people who belong to the class's unit now, by name: the only ones who may teach it. */
+	private async unitMembers(): Promise<
+		readonly { readonly value: string; readonly label: string }[] | undefined
+	> {
+		const levelId = this.klass.data?.levelId;
+		if (levelId === undefined) return undefined;
+		const level = await readOnce(this.administration, { kind: 'level', id: levelId });
+		if (level.kind !== 'data') return undefined;
+		const programme = await readOnce(this.administration, {
+			kind: 'programme',
+			id: level.value.programmeId
+		});
+		if (programme.kind !== 'data') return undefined;
+		const members = await readPages(this.administration, 'unitMembers', {
+			unitId: programme.value.unitId
+		});
+		if (members.kind !== 'data') return undefined;
+		const now = this.format.now();
+		// One choice per person, however many memberships they hold.
+		const people = new Map<string, string>();
+		for (const member of members.value.items)
+			if (member.endAt === undefined || member.endAt > now)
+				people.set(
+					member.userId,
+					member.user.displayName ??
+						member.user.username ??
+						this.format.text('rolesFormerUser')
+				);
+		return [...people]
+			.map(([value, label]) => ({ value, label }))
+			.sort((a, b) => a.label.localeCompare(b.label));
+	}
+
+	/** A teacher is a member of the class's unit given a role in this class. */
 	private async addTeacher(): Promise<void> {
-		await this.loadRoles();
+		const [, people] = await Promise.all([this.loadRoles(), this.unitMembers()]);
+		if (this._store.isDisposed) return;
+		if (people === undefined) {
+			this.pane.toast(this.format.failure('unavailable'));
+			return;
+		}
+		if (people.length === 0) {
+			this.pane.toast(this.format.text('classAddTeacherNoMembers'));
+			return;
+		}
 		if (!(await this.changes.beforeTwoStep()) || this._store.isDisposed) return;
 		const name = this.klass.data?.displayName ?? '';
 		const choices = this.roleChoices;
+		const names = new Map(people.map((person) => [person.value, person.label]));
 		this.dialog.value = this.instantiationService.createInstance(AdminFormDialog, {
 			title: this.format.text('classAddTeacherTitle', { name }),
 			description: this.format.text('classAddTeacherBody'),
@@ -586,10 +632,11 @@ export class ClassPage extends Disposable implements PageView {
 			confirmIcon: 'action.add',
 			fields: [
 				{
-					kind: 'text',
+					kind: 'select',
 					id: 'person',
-					label: this.format.text('classPerson'),
-					required: true
+					label: this.format.text('classTeacherPerson'),
+					value: people[0]!.value,
+					choices: people
 				},
 				{
 					kind: 'select',
@@ -599,23 +646,21 @@ export class ClassPage extends Disposable implements PageView {
 					choices
 				}
 			],
-			submit: async (values) => {
+			submit: (values) => {
 				if (values.roleId === undefined || values.roleId === '')
 					return { field: 'roleId', error: this.format.text('fieldRequired') };
-				const match = await this.findPerson(String(values.person));
-				if (match === undefined)
-					return { field: 'person', error: this.format.text('classPersonNotFound') };
-				this.lastFound = match.displayName;
+				const userId = String(values.person);
+				this.lastFound = names.get(userId) ?? '';
 				return {
 					kind: 'createRoleBinding',
-					userId: match.id,
+					userId,
 					roleId: String(values.roleId),
 					scopeType: 'class',
 					scopeId: this.classId
 				};
 			},
 			summary: (values) => [
-				String(values.person),
+				names.get(String(values.person)) ?? '',
 				this.roleNames.get(String(values.roleId)) ?? '',
 				name
 			],

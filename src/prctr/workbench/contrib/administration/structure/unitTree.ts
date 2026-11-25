@@ -39,7 +39,9 @@ export class UnitTree extends Disposable {
 	constructor(
 		host: HTMLElement,
 		label: string,
-		private readonly administration: IAdministrationService
+		private readonly administration: IAdministrationService,
+		/** How many people a unit has, as its row shows it; nothing when the viewer may not see. */
+		private readonly people: (unit: AdminUnit) => string | undefined
 	) {
 		super();
 		const $ = createElementFactory(host.ownerDocument);
@@ -175,6 +177,9 @@ export class UnitTree extends Disposable {
 					caret.element,
 					$('span.prctr-admin-unit-tree__label', { textContent: node.unit.displayName })
 				);
+				const people = this.people(node.unit);
+				if (people !== undefined)
+					item.append($('span.prctr-admin-unit-tree__meta', { textContent: people }));
 				item.style.paddingInlineStart = `${4 + node.depth * 14}px`;
 				this.rowStore.add(
 					addDisposableListener(caret.element, 'click', (event) => {
