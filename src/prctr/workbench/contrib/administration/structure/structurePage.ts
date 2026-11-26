@@ -688,9 +688,8 @@ export class StructurePage extends Disposable implements PageView {
 				value:
 					unit.parentId === undefined
 						? this.format.text('structureTopLevel')
-						: (this.tree.element.querySelector<HTMLElement>(
-								`[data-unit-id="${CSS.escape(unit.parentId)}"]`
-							)?.textContent ?? this.format.text('userScopeUnit'))
+						: (this.tree.unit(unit.parentId)?.displayName ??
+							this.format.text('userScopeUnit'))
 			},
 			...(people === undefined
 				? []

@@ -59,6 +59,11 @@ export class UnitTree extends Disposable {
 		return this.find(this.roots, this.chosen)?.unit;
 	}
 
+	/** A unit the tree has read, by its id. */
+	unit(id: string): AdminUnit | undefined {
+		return this.find(this.roots, id)?.unit;
+	}
+
 	/** Reads the root units again, keeping what was expanded and chosen when it still exists. */
 	async load(): Promise<'ready' | 'empty' | { readonly failure: string }> {
 		const roots = await readPages(this.administration, 'academicUnits', {}, 200);
