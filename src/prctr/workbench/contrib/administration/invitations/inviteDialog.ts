@@ -2,7 +2,9 @@
  *  Copyright (c) Proctor contributors. All rights reserved.
  *--------------------------------------------------------------------------------------------*/
 
+import './media/inviteDialog.css';
 import { ButtonControl } from '../../../../base/browser/ui/button/buttonControl.js';
+import { SegmentedControl } from '../../../../base/browser/ui/segmented/segmentedControl.js';
 import {
 	SelectControl,
 	type SelectChoice
@@ -75,19 +77,19 @@ export class InviteDialog extends Disposable {
 		);
 		const body = this.dialog.body;
 		const kindField = pageField(body, format.text('inviteKind'));
-		// One control for one choice, as in Upload.
+		// Three short choices side by side, as the board draws them.
 		const kinds = this._register(
-			new SelectControl<InviteKind>(kindField.element, {
+			new SegmentedControl<InviteKind>(kindField.element, {
 				label: format.text('inviteKind'),
 				value: 'students',
-				choices: [
+				options: [
 					{ value: 'students', label: format.text('inviteStudents') },
 					{ value: 'teachers', label: format.text('inviteTeachers') },
 					{ value: 'role', label: format.text('inviteRole') }
-				],
-				caret: proctorIconFactory('action.expand', 14)
+				]
 			})
 		);
+		kinds.element.classList.add('prctr-admin-invite__kind');
 		this._register(kinds.onDidChange((kind) => this.setKind(kind)));
 
 		const emailField = pageField(
@@ -145,6 +147,7 @@ export class InviteDialog extends Disposable {
 		this.expiry = this._register(
 			new SelectControl<string>(expiryField.element, {
 				label: format.text('inviteExpires'),
+				icon: proctorIconFactory('object.calendar', 16),
 				choices: EXPIRY_DAYS.map((days) => ({
 					value: String(days),
 					label: format.text('inviteExpiresIn', {

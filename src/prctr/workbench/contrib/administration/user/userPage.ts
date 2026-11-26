@@ -157,8 +157,7 @@ export class UserPage extends Disposable implements PageView {
 		});
 		this.sessionSection = this.section(body, 'userSessions', {
 			label: format.text('userSignOutEverywhere'),
-			icon: 'action.signOut',
-			destructive: true
+			icon: 'action.signOut'
 		});
 		this._register(this.profileSection.onDidRequestAction(() => this.edit()));
 		this._register(this.affiliationSection.onDidRequestAction(() => this.addAffiliation()));
@@ -337,7 +336,7 @@ export class UserPage extends Disposable implements PageView {
 		renderDetails(this.profileSection.content, [
 			{ label: this.format.text('userFirstName'), ...value(user.firstName) },
 			{ label: this.format.text('userLastName'), ...value(user.lastName) },
-			{ label: this.format.text('userUsername'), value: user.username },
+			{ label: this.format.text('userUsername'), value: user.username, mono: true },
 			{
 				label: this.format.text('userEmail'),
 				...value(user.email),

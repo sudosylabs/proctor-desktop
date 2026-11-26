@@ -23,28 +23,27 @@ export const invitationsMessages = Object.freeze({
 	}),
 	inviteBody: defineMessage({
 		id: 'administration.invitations.invite.body',
-		defaultMessage:
-			'Each person gets an email with a link that works once. Invitations expire if they’re not accepted.',
+		defaultMessage: 'Each person gets an email with a link that works once.',
 		description: 'Description of the invitation dialog.'
 	}),
 	inviteKind: defineMessage({
 		id: 'administration.invitations.invite.kind',
-		defaultMessage: 'Invite',
+		defaultMessage: 'Invite as',
 		description: 'Label of the choice of what people are invited to.'
 	}),
 	inviteStudents: defineMessage({
 		id: 'administration.invitations.invite.kind.students',
-		defaultMessage: 'Students to a class',
+		defaultMessage: 'Students',
 		description: 'Invite choice: students join a class.'
 	}),
 	inviteTeachers: defineMessage({
 		id: 'administration.invitations.invite.kind.teachers',
-		defaultMessage: 'Teachers to a unit',
+		defaultMessage: 'Teachers',
 		description: 'Invite choice: teachers join an academic unit.'
 	}),
 	inviteRole: defineMessage({
 		id: 'administration.invitations.invite.kind.role',
-		defaultMessage: 'People to a role',
+		defaultMessage: 'With a role',
 		description: 'Invite choice: people get an institution-wide role.'
 	}),
 	inviteEmails: defineMessage({
@@ -360,7 +359,7 @@ export const invitationsMessages = Object.freeze({
 	}),
 	inviteExpires: defineMessage({
 		id: 'administration.invitations.invite.expires',
-		defaultMessage: 'Expires',
+		defaultMessage: 'Link expires',
 		description: 'Label of how long an invitation stays open.'
 	}),
 	inviteExpiresIn: defineMessage({

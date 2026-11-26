@@ -1,0 +1,6 @@
+/* The Invite dialog's choice of who is invited keeps its own width, as the board draws it. */
+@layer contributions {
+	.prctr-page-form .prctr-admin-invite__kind {
+		align-self: flex-start;
+	}
+}
