@@ -262,6 +262,43 @@ export const operationsMessages = Object.freeze({
 		defaultMessage: 'Send a test email',
 		description: 'Sends a test email to the signed-in person.'
 	}),
+	mailTestBodyNamed: defineMessage({
+		id: 'administration.operations.mail.test.body.named',
+		defaultMessage:
+			'Checks that {institution}’s email reaches people. It goes to your own address and isn’t kept in Mail.',
+		description: 'Body of the test email dialog, naming the institution.'
+	}),
+	mailTestBody: defineMessage({
+		id: 'administration.operations.mail.test.body',
+		defaultMessage:
+			'Checks that the institution’s email reaches people. It goes to your own address and isn’t kept in Mail.',
+		description: 'Body of the test email dialog.'
+	}),
+	mailTestGoesTo: defineMessage({
+		id: 'administration.operations.mail.test.goes.to',
+		defaultMessage: 'Goes to',
+		description: 'Fact in the test email dialog: the address it is sent to.'
+	}),
+	mailTestYourAddress: defineMessage({
+		id: 'administration.operations.mail.test.your.address',
+		defaultMessage: 'Your account’s email',
+		description: 'Where the test email goes, when the address can’t be read.'
+	}),
+	mailTestLimit: defineMessage({
+		id: 'administration.operations.mail.test.limit',
+		defaultMessage: 'Limit',
+		description: 'Fact in the test email dialog: how often a test may be sent.'
+	}),
+	mailTestLimitValue: defineMessage({
+		id: 'administration.operations.mail.test.limit.value',
+		defaultMessage: 'One test every few minutes',
+		description: 'How often a test email may be sent.'
+	}),
+	mailTestConfirm: defineMessage({
+		id: 'administration.operations.mail.test.confirm',
+		defaultMessage: 'Send test',
+		description: 'Confirms sending the test email.'
+	}),
 	mailTestSent: defineMessage({
 		id: 'administration.operations.mail.test.sent',
 		defaultMessage: 'A test email is on its way to you',

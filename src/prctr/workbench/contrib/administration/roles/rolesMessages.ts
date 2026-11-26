@@ -112,11 +112,6 @@ export const rolesMessages = Object.freeze({
 		defaultMessage: 'Built-in role',
 		description: 'A role that comes with Proctor and cannot be changed.'
 	}),
-	rolesName: defineMessage({
-		id: 'administration.access.name',
-		defaultMessage: 'Name',
-		description: 'Role detail: its identifier.'
-	}),
 	rolesPermissions: defineMessage({
 		id: 'administration.access.permissions',
 		defaultMessage: 'Permissions',
@@ -223,6 +218,33 @@ export const rolesMessages = Object.freeze({
 		defaultMessage: '{name} is deleted',
 		description: 'Toast after deleting a role.'
 	}),
+	rolesNewBody: defineMessage({
+		id: 'administration.access.new.body',
+		defaultMessage:
+			'A custom role is a set of permissions you grant to people in a place. Built-in roles stay as they are.',
+		description: 'Description of the dialog that creates or edits a role.'
+	}),
+	rolesCreate: defineMessage({
+		id: 'administration.access.create',
+		defaultMessage: 'Create role',
+		description: 'Confirms creating a role.'
+	}),
+	rolesPermissionCountOne: defineMessage({
+		id: 'administration.access.permission.count.one',
+		defaultMessage: '{count} permission',
+		description: 'How many permissions are chosen for a role, for one.'
+	}),
+	rolesPermissionCount: defineMessage({
+		id: 'administration.access.permission.count',
+		defaultMessage: '{count} permissions',
+		description: 'How many permissions are chosen for a role.'
+	}),
+	rolesFootnote: defineMessage({
+		id: 'administration.access.footnote',
+		defaultMessage: '{count} · Can be granted in {where}',
+		description:
+			'Beside a role dialog’s buttons: how many permissions are chosen, then where the role can be granted. {where} is lowercase, such as “a unit or a class”.'
+	}),
 	rolesNewTitle: defineMessage({
 		id: 'administration.access.new.title',
 		defaultMessage: 'New role',
@@ -233,21 +255,10 @@ export const rolesMessages = Object.freeze({
 		defaultMessage: 'Edit {name}',
 		description: 'Title of the dialog that edits a role.'
 	}),
-	rolesNameHint: defineMessage({
-		id: 'administration.access.name.hint',
-		defaultMessage: 'A short identifier such as teaching_assistant. It can’t change later.',
-		description: 'Hint under a role’s identifier.'
-	}),
 	rolesPermissionsField: defineMessage({
 		id: 'administration.access.permissions.field',
 		defaultMessage: 'Permissions',
 		description: 'Field: the permissions a role allows.'
-	}),
-	rolesPermissionsHint: defineMessage({
-		id: 'administration.access.permissions.hint',
-		defaultMessage:
-			'Only permissions an existing role has are listed. System administrator permissions can’t be given to a custom role.',
-		description: 'Hint under the permissions field.'
 	}),
 	rolesSaved: defineMessage({
 		id: 'administration.access.saved',
@@ -630,6 +641,16 @@ export const rolesMessages = Object.freeze({
 		id: 'administration.policy.effect.shorter',
 		defaultMessage: 'Open sessions get the shorter length too.',
 		description: 'What shortening a session length does.'
+	}),
+	policyApplying: defineMessage({
+		id: 'administration.policy.applying',
+		defaultMessage: 'Applying…',
+		description: 'The apply button while the access policy change runs.'
+	}),
+	policyApplyingTime: defineMessage({
+		id: 'administration.policy.applying.time',
+		defaultMessage: 'Usually under a minute.',
+		description: 'Beside the buttons while the access policy change runs.'
 	}),
 	policyEffectConfirm: defineMessage({
 		id: 'administration.policy.effect.confirm',

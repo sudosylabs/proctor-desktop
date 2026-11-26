@@ -22,8 +22,18 @@
 	.prctr-page-dialog:not([open]) {
 		display: none;
 	}
+	/* A short form with a panel of facts, such as a new address for an invitation. */
+	.prctr-page-dialog[data-size='compact'] {
+		inline-size: min(520px, calc(100vw - 48px));
+		margin-block-start: min(112px, 13vh);
+	}
 	.prctr-page-dialog[data-size='medium'] {
 		inline-size: min(560px, calc(100vw - 48px));
+		margin-block-start: min(56px, 8vh);
+	}
+	/* Wide enough for a table of choices, such as a role's permissions. */
+	.prctr-page-dialog[data-size='wide'] {
+		inline-size: min(680px, calc(100vw - 48px));
 		margin-block-start: min(56px, 8vh);
 	}
 	/* A form is tall, so it starts near the top and may reach the bottom. */
@@ -173,5 +183,27 @@
 	.prctr-page-dialog .prctr-page-form__mono {
 		font-family: var(--prctr-typography-font-monospace);
 		font-size: 13px;
+	}
+	/* A field spans the dialog, however wide; the control's own cap is for LaunchWindow. */
+	.prctr-page-dialog .prctr-text-field {
+		max-inline-size: none;
+	}
+	/* Context for a change on its own tint, with an info glyph, as the boards draw it. */
+	.prctr-page-dialog .prctr-page-dialog__note {
+		align-items: flex-start;
+		background: var(--prctr-color-background-raised);
+		border-radius: 8px;
+		color: var(--prctr-color-text-primary);
+		display: flex;
+		font-size: 13px;
+		gap: 10px;
+		line-height: 20px;
+		margin: 0;
+		padding: 10px 14px;
+	}
+	.prctr-page-dialog .prctr-page-dialog__note > .prctr-icon {
+		color: var(--prctr-color-text-secondary);
+		flex: none;
+		margin-block-start: 2px;
 	}
 }

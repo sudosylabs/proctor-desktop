@@ -597,18 +597,29 @@ export const usersMessages = Object.freeze({
 	}),
 	viewsSaveTitle: defineMessage({
 		id: 'administration.users.views.savetitle',
-		defaultMessage: 'Save these filters as a view',
+		defaultMessage: 'Save as view',
 		description: 'Title of naming a saved view.'
 	}),
 	viewsSaveBody: defineMessage({
 		id: 'administration.users.views.savebody',
-		defaultMessage: 'A tab under Users shows them again on any computer: {filters}.',
-		description: 'Description of naming a saved view, with the filters in words.'
+		defaultMessage:
+			'A view keeps these filters under a name, as a tab above the list. It’s saved to your account.',
+		description: 'Description of the dialog that names a saved view.'
 	}),
 	viewsName: defineMessage({
 		id: 'administration.users.views.name',
 		defaultMessage: 'Name',
 		description: 'Label of a saved view’s name.'
+	}),
+	viewsFilters: defineMessage({
+		id: 'administration.views.filters',
+		defaultMessage: 'Filters',
+		description: 'Label of the filters a saved view keeps.'
+	}),
+	viewsSearch: defineMessage({
+		id: 'administration.views.search',
+		defaultMessage: 'Search',
+		description: 'A saved view’s filter: the text people are searched for.'
 	}),
 	viewsSave: defineMessage({
 		id: 'administration.users.views.save',

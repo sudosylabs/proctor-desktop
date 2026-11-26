@@ -215,3 +215,26 @@ export function administrationRead<K extends AdministrationReadKind>(
 			: undefined
 	);
 }
+
+/**
+ * Reads one resource once through the one data path: settles with its value when it arrives,
+ * or with nothing when the read fails.
+ */
+export function readServerOnce<K extends AdministrationReadKind>(
+	serverData: IServerDataService,
+	intent: AdministrationIntentOf<K>
+): Promise<AdministrationValue<K> | undefined> {
+	const read = administrationRead(serverData, intent);
+	return new Promise((resolve) => {
+		const settle = (): void => {
+			const state = read.state.kind;
+			if (read.data === undefined && state !== 'failed' && state !== 'stale') return;
+			const value = read.data;
+			read.dispose();
+			resolve(value);
+		};
+		read.onDidChange(settle);
+		read.setActive(true);
+		settle();
+	});
+}

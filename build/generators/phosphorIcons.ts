@@ -75,6 +75,7 @@ const regular = [
 	'moon',
 	'palette',
 	'paper-plane-tilt',
+	'power',
 	'pause-circle',
 	'pencil-simple',
 	'person-simple-circle',

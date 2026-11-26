@@ -56,6 +56,23 @@ export function readableCode(code: string): string {
 	return words === '' ? code : words[0]!.toLocaleUpperCase() + words.slice(1);
 }
 
+/**
+ * A short identifier made from a name, as the server's names are: lowercase letters, digits,
+ * hyphens and underscores, at most 64 characters. "Teaching assistant" becomes
+ * `teaching_assistant`; a name with nothing usable becomes `fallback`.
+ */
+export function codeName(name: string, fallback: string): string {
+	const code = name
+		.normalize('NFKD')
+		.replace(/\p{M}+/gu, '')
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/gu, '_')
+		.replace(/^_+|_+$/gu, '')
+		.slice(0, 64)
+		.replace(/_+$/u, '');
+	return code === '' ? fallback : code;
+}
+
 /** One permission as the server's catalogue names it. */
 export interface PermissionEntry {
 	readonly name: string;

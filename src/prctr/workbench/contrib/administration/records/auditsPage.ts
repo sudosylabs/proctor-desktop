@@ -14,7 +14,9 @@ import { IAdministrationFormatService } from '../administrationFormat.js';
 import { readableCode } from '../common/administrationPresentation.js';
 import { PageFilters } from '../../../browser/authenticated/pages/pageFilters.js';
 import { AdminList, type AdminListItem, type AdminListQuery } from '../widgets/adminList.js';
-import { AdminPersonFilter } from '../widgets/adminPersonFilter.js';
+import { AdminPersonFilter, type AdminPerson } from '../widgets/adminPersonFilter.js';
+import { readServerOnce } from '../widgets/adminReads.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { auditEventActions, auditEventKinds, type AuditEventKind } from '../common/auditEvents.js';
 import type { AdministrationText } from '../administrationFormat.js';
 import { AuditExport } from './auditExport.js';
@@ -45,6 +47,7 @@ function since(period: Period, now: number): AdminListQuery<'audits'> {
 export class AuditsPage extends Disposable implements PageView {
 	private readonly list: AdminList<'audits'>;
 	private readonly filters: PageFilters;
+	private readonly aboutFilter: AdminPersonFilter;
 	private query: AdminListQuery<'audits'>;
 	/** The filters in words, as the export dialog repeats them. */
 	private readonly words = {
@@ -62,7 +65,8 @@ export class AuditsPage extends Disposable implements PageView {
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IAuthenticatedNavigationService
 		private readonly navigation: IAuthenticatedNavigationService,
-		@IPagePaneContext private readonly pane: IPagePaneContext
+		@IPagePaneContext private readonly pane: IPagePaneContext,
+		@IServerDataService private readonly serverData: IServerDataService
 	) {
 		super();
 		this.query = { ...since('week', format.now()), auditKind: 'change' };
@@ -176,21 +180,12 @@ export class AuditsPage extends Disposable implements PageView {
 				}
 			})
 		);
-		this._register(
+		this.aboutFilter = this._register(
 			instantiationService.createInstance(AdminPersonFilter, this.filters.addSlot(), {
 				label: format.text('auditsAbout'),
 				anyone: format.text('auditsAnyone'),
 				icon: 'object.person',
-				onChange: (person) => {
-					this.words.about =
-						person === undefined
-							? undefined
-							: `${format.text('auditsAbout')}: ${person.name}`;
-					const { subjectUserId: _subject, ...rest } = this.query;
-					this.query =
-						person === undefined ? rest : { ...rest, subjectUserId: person.id };
-					this.list.setQuery(this.query);
-				}
+				onChange: (person) => this.setAbout(person)
 			})
 		);
 		this.list = this._register(
@@ -273,6 +268,28 @@ export class AuditsPage extends Disposable implements PageView {
 			: standalone;
 	}
 
+	/** Narrows the list to what happened to one person, or to anyone. */
+	private setAbout(person: AdminPerson | undefined): void {
+		this.words.about =
+			person === undefined ? undefined : `${this.format.text('auditsAbout')}: ${person.name}`;
+		const { subjectUserId: _subject, ...rest } = this.query;
+		this.query = person === undefined ? rest : { ...rest, subjectUserId: person.id };
+		this.list.setQuery(this.query);
+	}
+
+	/** From an event's panel: the list narrowed to everything else about the same person. */
+	private async showEventsAbout(userId: string): Promise<void> {
+		const user = await readServerOnce(this.serverData, { kind: 'user', id: userId });
+		if (this._store.isDisposed) return;
+		const person = {
+			id: userId,
+			name: user?.displayName ?? this.format.text('auditsPanelThisPerson')
+		};
+		this.aboutFilter.setValue(person);
+		this.pane.closeSide();
+		this.setAbout(person);
+	}
+
 	private showAudit(audit: AdminListItem<'audits'>): void {
 		const format = this.format;
 		const failed = audit.status !== 'success' && audit.status !== 'succeeded';
@@ -351,6 +368,11 @@ export class AuditsPage extends Disposable implements PageView {
 												'user',
 												audit.resourceId
 											)
+									},
+									{
+										label: format.text('auditsPanelOtherEvents'),
+										icon: 'action.filterMore',
+										run: () => void this.showEventsAbout(audit.resourceId)
 									}
 								]
 							: []

@@ -70,27 +70,45 @@
 		inline-size: 16px;
 		margin: 2px 0 0;
 	}
+	/* Many choices in one bordered card that scrolls: each group under a tinted heading, its
+	 * choices in two columns on hairline rows. */
 	.prctr-page-form .prctr-page-form__checklist {
+		border: 1px solid var(--prctr-color-border-control);
+		border-radius: 8px;
 		display: flex;
 		flex-direction: column;
-		gap: 12px;
-		max-block-size: 280px;
+		max-block-size: 324px;
 		overflow-y: auto;
-		padding: 2px;
 	}
 	.prctr-page-form .prctr-page-form__group {
-		border: 0;
-		display: grid;
-		gap: 6px 16px;
-		grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-		margin: 0;
-		padding: 0;
+		display: flex;
+		flex-direction: column;
+		padding: 0 14px 4px;
+	}
+	.prctr-page-form .prctr-page-form__group-items {
+		column-gap: 16px;
+		columns: 2;
+	}
+	.prctr-page-form .prctr-page-form__group + .prctr-page-form__group {
+		box-shadow: inset 0 1px 0 var(--prctr-color-border-default);
 	}
 	.prctr-page-form .prctr-page-form__group-title {
+		background: var(--prctr-color-background-raised);
+		box-shadow: inset 0 -1px 0 var(--prctr-color-border-default);
 		color: var(--prctr-color-text-secondary);
-		font-size: 12.5px;
+		font-size: 12px;
 		font-weight: var(--prctr-typography-weight-medium);
-		padding: 0 0 4px;
+		line-height: 20px;
+		margin: 0 -14px 4px;
+		padding: 10px 14px;
+	}
+	.prctr-page-form .prctr-page-form__group-items > .prctr-page-form__check {
+		align-items: center;
+		break-inside: avoid;
+		min-block-size: 36px;
+	}
+	.prctr-page-form .prctr-page-form__group .prctr-page-form__checkbox {
+		margin: 0;
 	}
 	.prctr-page-form > .prctr-select {
 		inline-size: 100%;

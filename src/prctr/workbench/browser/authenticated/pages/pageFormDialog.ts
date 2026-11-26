@@ -17,7 +17,9 @@ import type { ProctorIconId } from '../../../../platform/theme/common/proctorIco
 import type { PageChanges } from './pageChanges.js';
 import { changeFailureNeedsRead } from './pageConfirmation.js';
 import { PageDateMenu } from './pageDateMenu.js';
+import { renderDetails, type PageDetail } from './pageDetails.js';
 import { PageDialog } from './pageDialog.js';
+import { PagePeoplePicker, type PagePerson } from './pagePeoplePicker.js';
 import { PageFeedback } from './pageFeedback.js';
 import { pageField, pageTextArea } from './pageForm.js';
 import { IPageFormatService } from './pageFormat.js';
@@ -87,6 +89,24 @@ export type PageFormField = PageFormPlacement &
 				readonly presets?: readonly { readonly time: number; readonly label: string }[];
 				readonly emptyLabel?: string;
 		  }
+		/** Facts the change keeps, on a tinted panel; nothing to edit. */
+		| {
+				readonly kind: 'details';
+				readonly id: string;
+				readonly rows: readonly PageDetail[];
+		  }
+		/** People found by name and kept as chips; the value is their ids. */
+		| {
+				readonly kind: 'people';
+				readonly id: string;
+				readonly label: string;
+				readonly placeholder: string;
+				readonly noMatch: string;
+				readonly search: (text: string) => Promise<readonly PagePerson[]>;
+				readonly value?: readonly PagePerson[];
+				readonly hint?: string;
+				readonly required?: boolean;
+		  }
 		| {
 				readonly kind: 'check';
 				readonly id: string;
@@ -117,10 +137,15 @@ export interface PageFormOptions<I extends { readonly kind: string }, R> {
 	readonly description?: string;
 	readonly fields: readonly PageFormField[];
 	readonly confirmLabel: string;
+	/** The confirm button's label as the values change, such as "Enrol 2 students". */
+	readonly confirmLabelFor?: (values: PageFormValues) => string;
 	readonly confirmIcon: ProctorIconId;
 	readonly destructive?: boolean;
-	/** 560 pixels wide unless the form is short. */
-	readonly size?: 'small' | 'medium' | 'large';
+	/**
+	 * 560 pixels wide unless the form is short: `small` is 480 and `compact` 520; `wide` is
+	 * 680, for a form with a table.
+	 */
+	readonly size?: 'small' | 'compact' | 'medium' | 'wide' | 'large';
 	/** A line beside the buttons that follows the values, such as "3 permissions". */
 	readonly footnote?: (values: PageFormValues) => string | undefined;
 	/**
@@ -202,9 +227,17 @@ export class PageFormDialog<
 		this._register(this.cancel.onDidRequest(() => this.close()));
 		this._register(this.dialog.onDidRequestCancel(() => this.close()));
 		this._register(this.confirm.onDidRequest(() => void this.submit()));
-		if (options.footnote !== undefined) {
-			const footnote = options.footnote;
-			const update = (): void => this.dialog.setFootnote(footnote(this.values()));
+		if (options.footnote !== undefined || options.confirmLabelFor !== undefined) {
+			const { footnote, confirmLabelFor } = options;
+			const update = (): void => {
+				const values = this.values();
+				if (footnote !== undefined) this.dialog.setFootnote(footnote(values));
+				if (confirmLabelFor !== undefined && !this.working)
+					this.confirm.setState({
+						label: confirmLabelFor(values),
+						icon: proctorIconFactory(options.confirmIcon)
+					});
+			};
 			this._register(addDisposableListener(this.dialog.body, 'input', update));
 			this._register(addDisposableListener(this.dialog.body, 'change', update));
 			this._register(addDisposableListener(this.dialog.body, 'click', update));
@@ -320,6 +353,45 @@ export class PageFormDialog<
 			}
 			case 'date':
 				return this.createDate(host, spec);
+			case 'details': {
+				const panel = $('div.prctr-page-form');
+				renderDetails(panel, spec.rows, 'panel');
+				host.append(panel);
+				return {
+					spec,
+					value: () => undefined,
+					setError: () => undefined,
+					focus: () => undefined
+				};
+			}
+			case 'people': {
+				const field = pageField(host, spec.label, spec.hint);
+				const picker = this._register(
+					new PagePeoplePicker(field.element, {
+						label: spec.label,
+						placeholder: spec.placeholder,
+						noMatch: spec.noMatch,
+						removeLabel: (person) =>
+							this.format.text('chipRemove', { name: person.name }),
+						search: spec.search,
+						describedBy: field.hint.id
+					})
+				);
+				if (spec.value !== undefined) picker.set(spec.value);
+				field.element.append(field.hint);
+				return {
+					spec,
+					value: () =>
+						picker.people.length === 0
+							? undefined
+							: picker.people.map((person) => person.id),
+					setError: (error) => {
+						picker.setInvalid(error !== undefined);
+						this.setHint(field.hint, picker.element, spec.hint, error);
+					},
+					focus: () => picker.focus()
+				};
+			}
 			case 'checklist': {
 				const field = pageField(host, spec.label, spec.hint);
 				const boxes: HTMLInputElement[] = [];
@@ -327,7 +399,7 @@ export class PageFormDialog<
 					attrs: { role: 'group', 'aria-labelledby': `${field.id}-label` }
 				});
 				field.element.querySelector('label')?.setAttribute('id', `${field.id}-label`);
-				for (const group of spec.groups) {
+				spec.groups.forEach((group, index) => {
 					const items = group.choices.map((choice) => {
 						const box = $('input.prctr-page-form__checkbox', {
 							type: 'checkbox',
@@ -342,15 +414,21 @@ export class PageFormDialog<
 							$('span', { textContent: choice.label })
 						);
 					});
+					// Each group under its own tinted heading, as the boards draw a table's head; its
+					// choices fill two columns top to bottom, so related ones stay together.
+					const titleId = `${field.id}-group-${index}`;
 					list.append(
 						$(
-							'fieldset.prctr-page-form__group',
-							{},
-							$('legend.prctr-page-form__group-title', { textContent: group.label }),
-							...items
+							'div.prctr-page-form__group',
+							{ attrs: { role: 'group', 'aria-labelledby': titleId } },
+							$('span.prctr-page-form__group-title', {
+								id: titleId,
+								textContent: group.label
+							}),
+							$('div.prctr-page-form__group-items', {}, ...items)
 						)
 					);
-				}
+				});
 				field.element.append(list, field.hint);
 				return {
 					spec,
@@ -507,7 +585,7 @@ export class PageFormDialog<
 			disabled: working
 		});
 		this.confirm.setState({
-			label: this.options.confirmLabel,
+			label: this.options.confirmLabelFor?.(this.values()) ?? this.options.confirmLabel,
 			icon: proctorIconFactory(this.options.confirmIcon),
 			busy: working
 		});

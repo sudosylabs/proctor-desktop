@@ -601,6 +601,11 @@ export class PolicyPage extends Disposable implements PageView {
 					confirmLabel: this.format.text('policyEffectConfirm'),
 					confirmIcon: 'action.confirm',
 					destructive: false,
+					// Ending sessions takes a moment; the dialog says so while it runs.
+					working: {
+						label: this.format.text('policyApplying'),
+						footnote: this.format.text('policyApplyingTime')
+					},
 					run: () =>
 						this.changes.send({ kind: 'replaceAccessPolicy', ...settings }, summary),
 					onDidComplete: (result) => this.applied(result)

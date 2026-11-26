@@ -763,7 +763,8 @@ export async function runAccountTests(document: Document): Promise<void> {
 					multiFactor: false,
 					twoStepOffered: true,
 					twoStepOn: false,
-					canRaise: false
+					canRaise: false,
+					recent: true
 				}
 			})
 		);

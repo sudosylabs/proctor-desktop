@@ -26,6 +26,8 @@ export interface SignInStanding {
 	readonly twoStepOn: boolean;
 	/** Confirm it's you can raise this single-factor Session with the account's own code. */
 	readonly canRaise: boolean;
+	/** This Session signed in or confirmed it's you recently enough for a guarded change. */
+	readonly recent: boolean;
 }
 
 /**
@@ -49,14 +51,18 @@ export function confirmAsksForCode(standing: SignInStanding): boolean {
 /** Checks a standing crossing a process boundary; exact fields only. */
 export function validateSignInStanding(value: unknown): SignInStanding {
 	const s = projectionRecord(value);
-	if (Object.keys(s).sort().join() !== 'canRaise,method,multiFactor,twoStepOffered,twoStepOn')
+	if (
+		Object.keys(s).sort().join() !==
+		'canRaise,method,multiFactor,recent,twoStepOffered,twoStepOn'
+	)
 		throw new TypeError('Invalid sign-in standing');
 	return Object.freeze({
 		method: projectionMember(s.method, signInMethods),
 		multiFactor: projectionFlag(s.multiFactor),
 		twoStepOffered: projectionFlag(s.twoStepOffered),
 		twoStepOn: projectionFlag(s.twoStepOn),
-		canRaise: projectionFlag(s.canRaise)
+		canRaise: projectionFlag(s.canRaise),
+		recent: projectionFlag(s.recent)
 	});
 }
 
@@ -70,6 +76,7 @@ export function signInStandingFromServer(mfa: unknown): SignInStanding {
 			'multi_factor',
 		twoStepOffered: m.service_enabled,
 		twoStepOn: m.enabled,
-		canRaise: m.can_raise_strength
+		canRaise: m.can_raise_strength,
+		recent: m.recently_authenticated
 	});
 }

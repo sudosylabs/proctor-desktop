@@ -29,6 +29,7 @@ import {
 	type AdminListQuery
 } from '../widgets/adminList.js';
 import { InviteDialog } from './inviteDialog.js';
+import { AdminFormDialog } from '../widgets/adminFormDialog.js';
 
 type Invitation = AdminListItem<'invitations'>;
 type State = (typeof invitationStates)[number];
@@ -49,6 +50,8 @@ const PURPOSE_TEXT: Readonly<Record<Purpose, AdministrationText>> = {
 };
 const ANY = 'any';
 const DAY = 86_400_000;
+/** How long a replacement invitation stays open, as a new invitation does by default. */
+const REPLACE_DAYS = 14;
 const EMAIL = /^[^\s@]{1,64}@[^\s@]+\.[^\s@]+$/u;
 
 /** Who was invited to what, whether their email arrived, and resending or revoking it. */
@@ -92,7 +95,7 @@ export class InvitationsPage extends Disposable implements PageView {
 			})
 		);
 		const openInvite = (): void => {
-			this.dialog.value = instantiationService.createInstance(InviteDialog);
+			this.dialog.value = instantiationService.createInstance(InviteDialog, 'students');
 		};
 		this._register(invite.onDidRequest(openInvite));
 
@@ -283,8 +286,13 @@ export class InvitationsPage extends Disposable implements PageView {
 		if (invitation.state !== 'pending') return [];
 		return [
 			{
-				label: this.format.text('invitationResend'),
+				label: this.format.text('invitationReplace'),
 				icon: 'action.sendEmail',
+				run: () => this.replace(invitation)
+			},
+			{
+				label: this.format.text('invitationResend'),
+				icon: 'action.send',
 				run: () => void this.resend(invitation)
 			},
 			{
@@ -294,6 +302,100 @@ export class InvitationsPage extends Disposable implements PageView {
 				run: () => this.revoke(invitation)
 			}
 		];
+	}
+
+	/**
+	 * Sends the invitation to a different address: the old one is revoked, and a new one gives
+	 * the same access, as when an email bounced.
+	 */
+	private replace(invitation: Invitation): void {
+		const place: Record<Invitation['purpose'], AdministrationText> = {
+			student_class: 'invitationReplaceBodyClass',
+			teacher_academic_unit: 'invitationReplaceBodyUnit',
+			academic_unit_role: 'invitationReplaceBodyRole',
+			institution_role: 'invitationReplaceBodyRole'
+		};
+		const where: Record<Invitation['purpose'], AdministrationText> = {
+			student_class: 'invitationReplaceClass',
+			teacher_academic_unit: 'invitationReplaceUnit',
+			academic_unit_role: 'invitationReplaceUnit',
+			institution_role: 'invitationReplaceWhere'
+		};
+		const days = REPLACE_DAYS;
+		this.dialog.value = this.instantiationService.createInstance(AdminFormDialog, {
+			title: this.format.text('invitationReplaceTitle'),
+			description: this.format.text(place[invitation.purpose], { email: invitation.email }),
+			size: 'compact',
+			confirmLabel: this.format.text('invitationReplaceConfirm'),
+			confirmIcon: 'action.send',
+			fields: [
+				{
+					kind: 'text',
+					id: 'email',
+					label: this.format.text('invitationReplaceEmail'),
+					inputMode: 'email',
+					required: true
+				},
+				{
+					kind: 'details',
+					id: 'facts',
+					rows: [
+						{
+							label: this.format.text('invitationsColumnKind'),
+							value:
+								invitation.roleName ??
+								this.format.text(PURPOSE_TEXT[invitation.purpose])
+						},
+						...(invitation.scopeName === undefined
+							? []
+							: [
+									{
+										label: this.format.text(where[invitation.purpose]),
+										value: invitation.scopeName
+									}
+								]),
+						{
+							label: this.format.text('invitationReplaceExpires'),
+							value: this.format.text('inviteExpiresIn', {
+								days,
+								date: this.format.date(this.format.now() + days * DAY)
+							})
+						}
+					]
+				}
+			],
+			submit: (values) => {
+				const email = String(values.email);
+				if (!EMAIL.test(email))
+					return { field: 'email', error: this.format.text('invitationReplaceInvalid') };
+				if (email.toLowerCase() === invitation.email.toLowerCase())
+					return { field: 'email', error: this.format.text('invitationReplaceSame') };
+				return {
+					kind: 'replaceInvitation',
+					id: invitation.id,
+					expectedRevision: invitation.revision,
+					purpose: invitation.purpose,
+					email,
+					...(invitation.roleId === undefined ? {} : { roleId: invitation.roleId }),
+					...(invitation.academicUnitId === undefined
+						? {}
+						: { academicUnitId: invitation.academicUnitId }),
+					...(invitation.classId === undefined ? {} : { classId: invitation.classId }),
+					startAt: invitation.startAt,
+					...(invitation.endAt === undefined ? {} : { endAt: invitation.endAt }),
+					expiresInDays: days
+				};
+			},
+			summary: (values) => [invitation.email, String(values.email ?? '')],
+			onDidComplete: (result) => {
+				this.pane.toast(
+					result.kind === 'error'
+						? this.format.failure(result.reason)
+						: this.format.text('invitationReplaced', { email: invitation.email })
+				);
+				void this.list.refresh();
+			}
+		});
 	}
 
 	private async resend(invitation: Invitation): Promise<void> {

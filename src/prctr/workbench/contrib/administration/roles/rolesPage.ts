@@ -28,6 +28,7 @@ import { IAuthenticatedNavigationService } from '../../../services/authenticated
 import { ROLE_SUBJECT } from '../users/usersPage.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
 import {
+	codeName,
 	permissionGroups,
 	readableCode,
 	type PermissionGroup
@@ -370,6 +371,27 @@ export class RolesPage extends Disposable implements PageView {
 		);
 	}
 
+	/** "3 permissions · Can be granted in a unit or a class", from the server's catalogue. */
+	private permissionNote(chosen: readonly string[]): string {
+		const count = this.format.counted('rolesPermissionCount', chosen.length);
+		const catalogue = this.catalogue;
+		if (catalogue === undefined || chosen.length === 0) return count;
+		const scopes = GRANT_SCOPES.map((scope) => scope.type).filter((type) =>
+			chosen.every(
+				(name) =>
+					catalogue.permissions
+						.find((permission) => permission.name === name)
+						?.scopeTypes.includes(type as never) ?? true
+			)
+		);
+		if (scopes.length === 0) return count;
+		const where = this.grantedIn(scopes);
+		return this.format.text('rolesFootnote', {
+			count,
+			where: where.toLocaleLowerCase()
+		});
+	}
+
 	/** A count as shown, "10,000+" when the server stopped counting. */
 	private amount(count: number, atLeast: boolean): string {
 		return atLeast
@@ -469,9 +491,9 @@ export class RolesPage extends Disposable implements PageView {
 				role === undefined
 					? this.format.text('rolesNewTitle')
 					: this.format.text('rolesEditTitle', { name }),
-			confirmLabel: this.format.text(
-				role === undefined ? 'structureCreate' : 'structureSave'
-			),
+			description: this.format.text('rolesNewBody'),
+			size: 'wide',
+			confirmLabel: this.format.text(role === undefined ? 'rolesCreate' : 'structureSave'),
 			confirmIcon: role === undefined ? 'action.add' : 'action.confirm',
 			fields: [
 				{
@@ -481,19 +503,8 @@ export class RolesPage extends Disposable implements PageView {
 					value: startName,
 					required: true
 				},
-				...(role === undefined
-					? [
-							{
-								kind: 'text' as const,
-								id: 'name',
-								label: this.format.text('rolesName'),
-								hint: this.format.text('rolesNameHint'),
-								required: true
-							}
-						]
-					: []),
 				{
-					kind: 'longText',
+					kind: 'text',
 					id: 'description',
 					label: this.format.text('structureDescriptionField'),
 					value: start?.description ?? ''
@@ -502,18 +513,23 @@ export class RolesPage extends Disposable implements PageView {
 					kind: 'checklist',
 					id: 'permissions',
 					label: this.format.text('rolesPermissionsField'),
-					hint: this.format.text('rolesPermissionsHint'),
 					groups,
 					value: start?.permissions ?? []
 				}
 			],
+			footnote: (values) =>
+				this.permissionNote((values.permissions as readonly string[] | undefined) ?? []),
 			submit: (values) => {
 				const permissions = (values.permissions as readonly string[] | undefined) ?? [];
 				const description = values.description as string | undefined;
 				return role === undefined
 					? {
 							kind: 'createRole',
-							name: values.name as string,
+							// The identifier follows the name; it can't change later.
+							name: codeName(
+								values.displayName as string,
+								`role-${Date.now().toString(36)}`
+							),
 							displayName: values.displayName as string,
 							permissions,
 							...(description === undefined ? {} : { description })

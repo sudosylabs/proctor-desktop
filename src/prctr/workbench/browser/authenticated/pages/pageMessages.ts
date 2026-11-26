@@ -64,6 +64,11 @@ export const pageMessages = Object.freeze({
 		defaultMessage: 'Open full page',
 		description: 'In a record’s panel beside its list: opens the record’s own page.'
 	}),
+	chipRemove: defineMessage({
+		id: 'page.chip.remove',
+		defaultMessage: 'Remove {name}',
+		description: 'Accessible name of the × on a chosen person’s chip.'
+	}),
 	sideClose: defineMessage({
 		id: 'page.side.close',
 		defaultMessage: 'Close',

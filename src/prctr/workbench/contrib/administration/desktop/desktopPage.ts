@@ -488,7 +488,7 @@ export class DesktopPage extends Disposable implements PageView {
 		this.save.element.dataset.variant = starting ? 'danger' : 'brand';
 		this.save.setState({
 			label: this.format.text(starting ? 'desktopStartMaintenance' : 'settingsSave'),
-			icon: proctorIconFactory(starting ? 'action.end' : 'action.confirm'),
+			icon: proctorIconFactory(starting ? 'action.maintenance' : 'action.confirm'),
 			busy: this.saving
 		});
 	}
@@ -521,7 +521,7 @@ export class DesktopPage extends Disposable implements PageView {
 					title: this.format.text('desktopMaintenanceTitle'),
 					message: this.format.text('desktopMaintenanceBody'),
 					confirmLabel: this.format.text('desktopStartMaintenance'),
-					confirmIcon: 'action.end',
+					confirmIcon: 'action.maintenance',
 					destructive: true,
 					run: () =>
 						this.changes.send(this.intent(desktop, draft), [

@@ -34,7 +34,7 @@ import {
 	unitLabel
 } from '../widgets/adminReads.js';
 
-type InviteKind = 'students' | 'teachers' | 'role';
+export type InviteKind = 'students' | 'teachers' | 'role';
 
 const NONE = '';
 const MAXIMUM_ADDRESSES = 200;
@@ -68,6 +68,8 @@ export class InviteDialog extends Disposable {
 	private working = false;
 
 	constructor(
+		/** Who the dialog starts inviting; the person can switch. */
+		start: InviteKind,
 		@IAdministrationService private readonly administration: IAdministrationService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IPagePaneContext private readonly pane: IPagePaneContext,
@@ -88,7 +90,7 @@ export class InviteDialog extends Disposable {
 		const kinds = this._register(
 			new SegmentedControl<InviteKind>(kindField.element, {
 				label: format.text('inviteKind'),
-				value: 'students',
+				value: start,
 				options: [
 					{ value: 'students', label: format.text('inviteStudents') },
 					{ value: 'teachers', label: format.text('inviteTeachers') },
@@ -187,7 +189,7 @@ export class InviteDialog extends Disposable {
 		this._register(this.cancel.onDidRequest(() => this.close()));
 		this._register(this.dialog.onDidRequestCancel(() => this.close()));
 		this._register(this.send.onDidRequest(() => void this.submit()));
-		this.setKind('students');
+		this.setKind(start);
 		this.dialog.show(this.emails.element);
 		this.emails.focus();
 		void this.loadChoices();

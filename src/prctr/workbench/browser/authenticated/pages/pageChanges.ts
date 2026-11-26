@@ -64,6 +64,11 @@ export class PageChanges<I, R extends { readonly kind: string }> extends Disposa
 		return this.signIn.beforeTwoStep();
 	}
 
+	/** Before a form for a change that needs a recent sign-in: Confirm it's you first if needed. */
+	beforeRecent(summary: readonly string[]): Promise<boolean> {
+		return this.signIn.beforeRecent(summary);
+	}
+
 	/** Runs the sign-in check a read was refused for; true when it is worth reading again. */
 	checkSignIn(requirement: SignInRequirement, summary: readonly string[]): Promise<boolean> {
 		return this.signIn.resolve(requirement, summary);

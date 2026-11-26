@@ -2,19 +2,25 @@
  *  Copyright (c) Proctor contributors. All rights reserved.
  *--------------------------------------------------------------------------------------------*/
 
+import { createElementFactory } from '../../../../base/browser/documentElements.js';
 import { addDisposableListener } from '../../../../base/browser/dom.js';
 import { ButtonControl } from '../../../../base/browser/ui/button/buttonControl.js';
 import { TextFieldControl } from '../../../../base/browser/ui/field/textField.js';
 import { Disposable } from '../../../../base/common/lifecycle.js';
 import { proctorIconFactory } from '../../../../platform/theme/browser/proctorIcon.js';
 import { PageDialog } from '../../../browser/authenticated/pages/pageDialog.js';
+import {
+	renderDetails,
+	type PageDetail
+} from '../../../browser/authenticated/pages/pageDetails.js';
+import { pageField } from '../../../browser/authenticated/pages/pageForm.js';
 import { PageFeedback } from '../../../browser/authenticated/pages/pageFeedback.js';
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
 import { IAdministrationFormatService } from '../administrationFormat.js';
 
 const NAME_LIMIT = 60;
 
-/** Names the current Users filters as a view, kept in the person's settings. */
+/** Names the current Users filters as a view, kept in the person's settings, listing them. */
 export class SaveViewDialog extends Disposable {
 	private readonly dialog: PageDialog;
 	private readonly input: HTMLInputElement;
@@ -23,7 +29,7 @@ export class SaveViewDialog extends Disposable {
 	private working = false;
 
 	constructor(
-		filters: string,
+		filters: readonly PageDetail[],
 		private readonly onSave: (name: string) => Promise<boolean>,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IPagePaneContext pane: IPagePaneContext
@@ -32,7 +38,7 @@ export class SaveViewDialog extends Disposable {
 		this.dialog = this._register(
 			new PageDialog(pane, {
 				title: format.text('viewsSaveTitle'),
-				description: format.text('viewsSaveBody', { filters }),
+				description: format.text('viewsSaveBody'),
 				size: 'small'
 			})
 		);
@@ -45,6 +51,11 @@ export class SaveViewDialog extends Disposable {
 		);
 		this.input = field.input;
 		this.input.maxLength = NAME_LIMIT;
+		// What the view keeps, one filter a line on a tinted panel, as the board draws it.
+		const kept = pageField(this.dialog.body, format.text('viewsFilters'));
+		const details = createElementFactory(this.dialog.body.ownerDocument)('div');
+		renderDetails(details, filters, 'panel');
+		kept.element.append(...details.childNodes);
 		this.feedback = this._register(new PageFeedback(this.dialog.body));
 		const cancel = this._register(
 			new ButtonControl(this.dialog.actions, {
@@ -56,7 +67,7 @@ export class SaveViewDialog extends Disposable {
 			new ButtonControl(this.dialog.actions, {
 				variant: 'brand',
 				label: format.text('viewsSave'),
-				icon: proctorIconFactory('action.confirm'),
+				icon: proctorIconFactory('action.saveView'),
 				disabled: true
 			})
 		);
@@ -77,7 +88,7 @@ export class SaveViewDialog extends Disposable {
 	private update(): void {
 		this.save.setState({
 			label: this.format.text('viewsSave'),
-			icon: proctorIconFactory('action.confirm'),
+			icon: proctorIconFactory('action.saveView'),
 			disabled: this.working || this.input.value.trim() === '',
 			busy: this.working
 		});

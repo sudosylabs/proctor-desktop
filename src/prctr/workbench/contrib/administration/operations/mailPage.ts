@@ -469,22 +469,55 @@ export class MailPage extends Disposable implements PageView {
 		void this.metrics.refresh();
 	}
 
+	/**
+	 * A test email to the person's own address. A sign-in that isn't recent confirms it's them
+	 * first, so the dialog then says where it goes and sends at once.
+	 */
 	private async sendTest(button: ButtonControl): Promise<void> {
-		const state = {
-			label: this.format.text('mailSendTest'),
-			icon: proctorIconFactory('admin.mail')
-		};
+		const label = this.format.text('mailSendTest');
+		const state = { label, icon: proctorIconFactory('admin.mail') };
 		button.setState({ ...state, busy: true });
-		const result = await this.changes.send({ kind: 'sendTestMail' }, [
-			this.format.text('mailSendTest')
-		]);
+		const ready = await this.changes.beforeRecent([label]);
+		const profile = ready
+			? await this.account.request({ kind: 'read', section: 'profile' })
+			: undefined;
 		if (this._store.isDisposed) return;
 		button.setState(state);
-		if (result !== 'busy' && result.kind !== 'error')
-			this.pane.toast(this.format.text('mailTestSent'));
-		else if (result === 'busy' || result.reason !== 'cancelled')
-			this.pane.toast(this.changes.describe(result));
-		void this.list.refresh();
+		if (!ready) return;
+		const email =
+			profile?.kind === 'data' && profile.data.section === 'profile'
+				? profile.data.profile.email
+				: undefined;
+		this.dialog.value = this.instantiationService.createInstance(
+			AdminConfirmation,
+			{
+				title: label,
+				message: this.format.institutionText('mailTestBodyNamed', 'mailTestBody'),
+				details: [
+					{
+						label: this.format.text('mailTestGoesTo'),
+						value: email ?? this.format.text('mailTestYourAddress')
+					},
+					{
+						label: this.format.text('mailTestLimit'),
+						value: this.format.text('mailTestLimitValue')
+					}
+				],
+				confirmLabel: this.format.text('mailTestConfirm'),
+				confirmIcon: 'admin.mail',
+				destructive: false,
+				run: () => this.changes.send({ kind: 'sendTestMail' }, [label]),
+				onDidComplete: (result) => {
+					this.pane.toast(
+						result.kind === 'error'
+							? this.format.failure(result.reason)
+							: this.format.text('mailTestSent')
+					);
+					void this.list.refresh();
+				}
+			},
+			() => button.focus()
+		);
 	}
 
 	private async loadKeys(): Promise<void> {

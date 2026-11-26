@@ -16,7 +16,7 @@ export interface PageDialogOptions {
 	/** An alert dialog asks to confirm a consequential change. */
 	readonly role?: 'dialog' | 'alertdialog';
 	/** 480, 560, 640 (a form with a grid) or 720 pixels wide. */
-	readonly size?: 'small' | 'medium' | 'form' | 'large';
+	readonly size?: 'small' | 'compact' | 'medium' | 'wide' | 'form' | 'large';
 	/**
 	 * Whether the header shows ×. Only a dialog with something irreversible in flight leaves it
 	 * out; such a dialog also refuses Escape.

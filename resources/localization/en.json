@@ -3593,6 +3593,12 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
+    "administration.access.create": {
+      "message": "Create role",
+      "description": "Confirms creating a role.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
     "administration.access.delete": {
       "message": "Delete role",
       "description": "Deletes a custom role after confirming.",
@@ -3694,6 +3700,15 @@
       "description": "Title of the dialog that edits a role.",
       "placeholders": [
         "name"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
+    "administration.access.footnote": {
+      "message": "{count} · Can be granted in {where}",
+      "description": "Beside a role dialog’s buttons: how many permissions are chosen, then where the role can be granted. {where} is lowercase, such as “a unit or a class”.",
+      "placeholders": [
+        "count",
+        "where"
       ],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
@@ -3876,21 +3891,15 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
-    "administration.access.name": {
-      "message": "Name",
-      "description": "Role detail: its identifier.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
-    },
-    "administration.access.name.hint": {
-      "message": "A short identifier such as teaching_assistant. It can’t change later.",
-      "description": "Hint under a role’s identifier.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
-    },
     "administration.access.new": {
       "message": "New role",
       "description": "Creates a custom role.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
+    "administration.access.new.body": {
+      "message": "A custom role is a set of permissions you grant to people in a place. Built-in roles stay as they are.",
+      "description": "Description of the dialog that creates or edits a role.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
@@ -3928,6 +3937,22 @@
       ],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
+    "administration.access.permission.count": {
+      "message": "{count} permissions",
+      "description": "How many permissions are chosen for a role.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
+    "administration.access.permission.count.one": {
+      "message": "{count} permission",
+      "description": "How many permissions are chosen for a role, for one.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
     "administration.access.permissions": {
       "message": "Permissions",
       "description": "Section with what a role allows.",
@@ -3943,12 +3968,6 @@
     "administration.access.permissions.field": {
       "message": "Permissions",
       "description": "Field: the permissions a role allows.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
-    },
-    "administration.access.permissions.hint": {
-      "message": "Only permissions an existing role has are listed. System administrator permissions can’t be given to a custom role.",
-      "description": "Hint under the permissions field.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
@@ -7261,6 +7280,12 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },
+    "administration.invitations.action.replace": {
+      "message": "Send again to a new address",
+      "description": "Row action that revokes an invitation and sends a new one to another address.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/invitations/invitationsMessages.ts"
+    },
     "administration.invitations.action.resend": {
       "message": "Resend email",
       "description": "Row action that sends the invitation email again.",
@@ -7658,6 +7683,92 @@
       "message": "Role in a unit",
       "description": "Invitation to a role in an academic unit.",
       "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/invitations/invitationsMessages.ts"
+    },
+    "administration.invitations.replace.body.class": {
+      "message": "The invitation to {email} is revoked, and a new one goes to this address for the same class.",
+      "description": "Body of the replace dialog for a student invitation to a class.",
+      "placeholders": [
+        "email"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/invitations/invitationsMessages.ts"
+    },
+    "administration.invitations.replace.body.role": {
+      "message": "The invitation to {email} is revoked, and a new one goes to this address with the same role.",
+      "description": "Body of the replace dialog for an invitation that grants a role.",
+      "placeholders": [
+        "email"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/invitations/invitationsMessages.ts"
+    },
+    "administration.invitations.replace.body.unit": {
+      "message": "The invitation to {email} is revoked, and a new one goes to this address for the same unit.",
+      "description": "Body of the replace dialog for a teacher invitation to a unit.",
+      "placeholders": [
+        "email"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/invitations/invitationsMessages.ts"
+    },
+    "administration.invitations.replace.class": {
+      "message": "Class",
+      "description": "Fact in the replace dialog: the class the invitation is to.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/invitations/invitationsMessages.ts"
+    },
+    "administration.invitations.replace.confirm": {
+      "message": "Send invitation",
+      "description": "Confirms sending the invitation to the new address.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/invitations/invitationsMessages.ts"
+    },
+    "administration.invitations.replace.email": {
+      "message": "New email",
+      "description": "Field: the address the new invitation goes to.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/invitations/invitationsMessages.ts"
+    },
+    "administration.invitations.replace.expires": {
+      "message": "Expires",
+      "description": "Fact in the replace dialog: when the new invitation stops working.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/invitations/invitationsMessages.ts"
+    },
+    "administration.invitations.replace.invalid": {
+      "message": "Enter an email address, such as name@example.com.",
+      "description": "Error when the new address is not an email address.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/invitations/invitationsMessages.ts"
+    },
+    "administration.invitations.replace.same": {
+      "message": "This is the address it was sent to. Use Resend email to send it there again.",
+      "description": "Error when the new address is the old one.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/invitations/invitationsMessages.ts"
+    },
+    "administration.invitations.replace.title": {
+      "message": "Send again to a new address",
+      "description": "Title of the dialog that sends an invitation to another address.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/invitations/invitationsMessages.ts"
+    },
+    "administration.invitations.replace.unit": {
+      "message": "Unit",
+      "description": "Fact in the replace dialog: the unit the invitation is to.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/invitations/invitationsMessages.ts"
+    },
+    "administration.invitations.replace.where": {
+      "message": "Where",
+      "description": "Fact in the replace dialog: where the invitation grants its role.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/invitations/invitationsMessages.ts"
+    },
+    "administration.invitations.replaced": {
+      "message": "The invitation to {email} is replaced",
+      "description": "Toast after an invitation is sent to a new address.",
+      "placeholders": [
+        "email"
+      ],
       "source": "src/prctr/workbench/contrib/administration/invitations/invitationsMessages.ts"
     },
     "administration.invitations.resent": {
@@ -8749,9 +8860,53 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
     },
+    "administration.operations.mail.test.body": {
+      "message": "Checks that the institution’s email reaches people. It goes to your own address and isn’t kept in Mail.",
+      "description": "Body of the test email dialog.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
+    },
+    "administration.operations.mail.test.body.named": {
+      "message": "Checks that {institution}’s email reaches people. It goes to your own address and isn’t kept in Mail.",
+      "description": "Body of the test email dialog, naming the institution.",
+      "placeholders": [
+        "institution"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
+    },
+    "administration.operations.mail.test.confirm": {
+      "message": "Send test",
+      "description": "Confirms sending the test email.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
+    },
+    "administration.operations.mail.test.goes.to": {
+      "message": "Goes to",
+      "description": "Fact in the test email dialog: the address it is sent to.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
+    },
+    "administration.operations.mail.test.limit": {
+      "message": "Limit",
+      "description": "Fact in the test email dialog: how often a test may be sent.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
+    },
+    "administration.operations.mail.test.limit.value": {
+      "message": "One test every few minutes",
+      "description": "How often a test email may be sent.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
+    },
     "administration.operations.mail.test.sent": {
       "message": "A test email is on its way to you",
       "description": "Toast after sending a test email.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
+    },
+    "administration.operations.mail.test.your.address": {
+      "message": "Your account’s email",
+      "description": "Where the test email goes, when the address can’t be read.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
     },
@@ -9398,6 +9553,18 @@
         "filter"
       ],
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.policy.applying": {
+      "message": "Applying…",
+      "description": "The apply button while the access policy change runs.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
+    "administration.policy.applying.time": {
+      "message": "Usually under a minute.",
+      "description": "Beside the buttons while the access policy change runs.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
     "administration.policy.blocker.mfa": {
       "message": "two-step verification is off on this server",
@@ -10105,6 +10272,18 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
     },
+    "administration.records.audits.panel.other.events": {
+      "message": "Other events about this person",
+      "description": "In an event’s panel: narrows the list to everything about the same person.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.records.audits.panel.this.person": {
+      "message": "This person",
+      "description": "The About filter’s value when the person’s name can’t be read.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
     "administration.records.audits.show": {
       "message": "Show",
       "description": "Filter: changes only or every event.",
@@ -10140,6 +10319,14 @@
       "description": "Toast after changing cleanup.",
       "placeholders": [
         "state"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.records.retention.check.holds": {
+      "message": "Proctor checked these a moment ago. The check holds for {minutes} minutes; after that it checks again.",
+      "description": "Note in the cleanup confirmation: how long the preview stays valid.",
+      "placeholders": [
+        "minutes"
       ],
       "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
     },
@@ -10312,7 +10499,7 @@
       "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
     },
     "administration.records.retention.enable.body": {
-      "message": "Records past their retention period and grace are deleted for good, as the preview shows. This can’t be undone for what is deleted.",
+      "message": "Records past their retention period are deleted. Once deleted, they can’t be recovered, by you or by Proctor. Records on hold aren’t touched.",
       "description": "Confirmation body before turning cleanup on.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
@@ -10327,16 +10514,6 @@
       "message": "This can’t be undone.",
       "description": "Last line of the cleanup confirmation.",
       "placeholders": [],
-      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
-    },
-    "administration.records.retention.enable.list": {
-      "message": "{category}: {eligible} records, {held} held",
-      "description": "One line of the cleanup confirmation: a kind of record, how many go and how many are held.",
-      "placeholders": [
-        "category",
-        "eligible",
-        "held"
-      ],
       "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
     },
     "administration.records.retention.enable.title": {
@@ -10411,6 +10588,12 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
     },
+    "administration.records.retention.on.hold": {
+      "message": "On hold",
+      "description": "Label of the records a hold keeps from cleanup.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
     "administration.records.retention.pause": {
       "message": "Pause cleanup",
       "description": "Pauses automatic cleanup.",
@@ -10449,6 +10632,22 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
     },
+    "administration.records.retention.record.count": {
+      "message": "{count} records",
+      "description": "How many records of one kind cleanup deletes.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.records.retention.record.count.one": {
+      "message": "{count} record",
+      "description": "How many records of one kind cleanup deletes. One record.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
     "administration.records.retention.records": {
       "message": "Records",
       "description": "Section with each submission’s retention.",
@@ -10465,6 +10664,22 @@
       "message": "No records are due",
       "description": "Title of an empty section: Shown when there are no records.",
       "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.records.retention.records.kept": {
+      "message": "{count} records · kept",
+      "description": "How many records a hold keeps from cleanup.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.records.retention.records.kept.one": {
+      "message": "{count} record · kept",
+      "description": "One record a hold keeps from cleanup.",
+      "placeholders": [
+        "count"
+      ],
       "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
     },
     "administration.records.retention.retired": {
@@ -10709,6 +10924,29 @@
       ],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
+    "administration.structure.class.add.teacher.confirm.one": {
+      "message": "Add {count} teacher",
+      "description": "Confirms adding the chosen teachers. One teacher.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.class.add.teacher.some.failed": {
+      "message": "{failed} of {count} couldn’t be added.",
+      "description": "Toast when some of the chosen teachers could not be added.",
+      "placeholders": [
+        "failed",
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.class.already.enrolled": {
+      "message": "Already enrolled",
+      "description": "Beside someone chosen to enrol who is already in the class.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
     "administration.structure.class.column.enrolled": {
       "message": "Enrolled",
       "description": "Class members column.",
@@ -10790,25 +11028,66 @@
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
     "administration.structure.class.enroll": {
-      "message": "Enrol existing…",
+      "message": "Enrol students",
       "description": "Opens the dialog that enrols an existing account.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
     "administration.structure.class.enroll.body": {
-      "message": "They need a student affiliation. Anyone already in another class this period is moved here.",
+      "message": "Find people who already have an account. To add someone new, invite them instead.",
       "description": "Body of the enrol dialog.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
     "administration.structure.class.enroll.confirm": {
-      "message": "Enrol",
+      "message": "Enrol {count} students",
       "description": "Confirms enrolling.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.class.enroll.confirm.one": {
+      "message": "Enrol {count} student",
+      "description": "Confirms enrolling the chosen students. One student.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.class.enroll.from": {
+      "message": "From",
+      "description": "Field: the day the enrolment or teaching starts.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
+    "administration.structure.class.enroll.left.out": {
+      "message": "{names} are already in the class and are left out.",
+      "description": "Beside the enrol dialog’s buttons: several chosen people are already enrolled.",
+      "placeholders": [
+        "names"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.class.enroll.left.out.one": {
+      "message": "{names} is already in the class and is left out.",
+      "description": "Beside the enrol dialog’s buttons: one chosen person is already enrolled.",
+      "placeholders": [
+        "names"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.class.enroll.some.failed": {
+      "message": "{failed} of {count} couldn’t be enrolled. They may need a student affiliation first.",
+      "description": "Toast when some of the chosen students could not be enrolled.",
+      "placeholders": [
+        "failed",
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
     "administration.structure.class.enroll.title": {
-      "message": "Enrol someone in {name}",
+      "message": "Enrol students in {name}",
       "description": "Title of the enrol dialog.",
       "placeholders": [
         "name"
@@ -10821,11 +11100,19 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
-    "administration.structure.class.enrolled.toast": {
-      "message": "{name} is enrolled",
-      "description": "Toast after enrolling.",
+    "administration.structure.class.enrolled.many": {
+      "message": "{count} students are enrolled",
+      "description": "Toast after enrolling several students.",
       "placeholders": [
-        "name"
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.class.enrolled.many.one": {
+      "message": "{count} student is enrolled",
+      "description": "Toast after enrolling one student.",
+      "placeholders": [
+        "count"
       ],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
@@ -10844,6 +11131,12 @@
     "administration.structure.class.invite": {
       "message": "Invite students",
       "description": "Opens the invitation dialog.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.class.invite.teacher": {
+      "message": "Invite a teacher",
+      "description": "Opens the invitation dialog for teachers, on a class’s Teachers tab.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
@@ -10868,13 +11161,19 @@
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
     "administration.structure.class.person": {
-      "message": "Username or email",
+      "message": "Students",
       "description": "Field: who to enrol.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
+    "administration.structure.class.person.find": {
+      "message": "Find by name or email",
+      "description": "Placeholder of the field that finds people to enrol or add.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
     "administration.structure.class.person.not.found": {
-      "message": "No one with that username or email.",
+      "message": "Nobody with an account matches.",
       "description": "Error when the person is not found.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
@@ -10898,7 +11197,7 @@
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
     "administration.structure.class.teacher.add": {
-      "message": "Add a teacher",
+      "message": "Add teacher",
       "description": "Action: give someone a role in this class.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
@@ -10910,9 +11209,11 @@
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
     "administration.structure.class.teacher.add.confirm": {
-      "message": "Add teacher",
+      "message": "Add {count} teachers",
       "description": "Confirms adding a teacher.",
-      "placeholders": [],
+      "placeholders": [
+        "count"
+      ],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
     "administration.structure.class.teacher.add.title": {
@@ -10923,12 +11224,10 @@
       ],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
-    "administration.structure.class.teacher.added.toast": {
-      "message": "{name} now teaches this class",
-      "description": "Toast after adding a teacher.",
-      "placeholders": [
-        "name"
-      ],
+    "administration.structure.class.teacher.find": {
+      "message": "Find by name",
+      "description": "Placeholder of the field that finds members of a class’s unit to teach it.",
+      "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
     "administration.structure.class.teacher.no.members": {
@@ -10937,8 +11236,14 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
+    "administration.structure.class.teacher.not.member": {
+      "message": "Nobody in this class’s unit matches.",
+      "description": "Shown when no member of the class’s unit matches the name typed.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
     "administration.structure.class.teacher.person": {
-      "message": "Teacher",
+      "message": "Teachers",
       "description": "Field: which member of the class’s unit teaches it.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
@@ -10981,6 +11286,22 @@
       "message": "Role",
       "description": "Field: which role they hold in this class.",
       "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.class.teachers.added": {
+      "message": "{count} teachers are added",
+      "description": "Toast after adding several teachers.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.class.teachers.added.one": {
+      "message": "{count} teacher is added",
+      "description": "Toast after adding one teacher.",
+      "placeholders": [
+        "count"
+      ],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
     "administration.structure.class.trail": {
@@ -13375,16 +13696,26 @@
       "source": "src/prctr/workbench/contrib/administration/users/usersMessages.ts"
     },
     "administration.users.views.savebody": {
-      "message": "A tab under Users shows them again on any computer: {filters}.",
-      "description": "Description of naming a saved view, with the filters in words.",
-      "placeholders": [
-        "filters"
-      ],
+      "message": "A view keeps these filters under a name, as a tab above the list. It’s saved to your account.",
+      "description": "Description of the dialog that names a saved view.",
+      "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/users/usersMessages.ts"
     },
     "administration.users.views.savetitle": {
-      "message": "Save these filters as a view",
+      "message": "Save as view",
       "description": "Title of naming a saved view.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/users/usersMessages.ts"
+    },
+    "administration.views.filters": {
+      "message": "Filters",
+      "description": "Label of the filters a saved view keeps.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/users/usersMessages.ts"
+    },
+    "administration.views.search": {
+      "message": "Search",
+      "description": "A saved view’s filter: the text people are searched for.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/users/usersMessages.ts"
     },
@@ -17022,6 +17353,14 @@
       "message": "Undo",
       "description": "Takes back the change a toast reports, such as disabling an account.",
       "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/pages/pageMessages.ts"
+    },
+    "page.chip.remove": {
+      "message": "Remove {name}",
+      "description": "Accessible name of the × on a chosen person’s chip.",
+      "placeholders": [
+        "name"
+      ],
       "source": "src/prctr/workbench/browser/authenticated/pages/pageMessages.ts"
     },
     "page.confirm.body": {

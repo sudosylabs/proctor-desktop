@@ -63,6 +63,18 @@ export class SignInCheck extends Disposable {
 		return false;
 	}
 
+	/**
+	 * Before a form for a change that needs a recent sign-in: when this sign-in isn't recent,
+	 * Confirm it's you first, so the form is filled in once. True when the form may open; a
+	 * standing that can't be read lets it open, and the server still decides.
+	 */
+	async beforeRecent(summary: readonly string[]): Promise<boolean> {
+		const standing = await this.port.standing();
+		if (this._store.isDisposed) return false;
+		if (standing === undefined || standing.recent) return true;
+		return this.resolve('recent', summary);
+	}
+
 	/** After the server refused a change: true when the sign-in is now fit to send it again. */
 	async resolve(requirement: SignInRequirement, summary: readonly string[]): Promise<boolean> {
 		const standing = await this.port.standing();

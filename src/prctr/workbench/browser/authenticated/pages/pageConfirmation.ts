@@ -2,11 +2,16 @@
  *  Copyright (c) Proctor contributors. All rights reserved.
  *--------------------------------------------------------------------------------------------*/
 
+import { createElementFactory } from '../../../../base/browser/documentElements.js';
 import { ButtonControl } from '../../../../base/browser/ui/button/buttonControl.js';
 import { Disposable } from '../../../../base/common/lifecycle.js';
-import { proctorIconFactory } from '../../../../platform/theme/browser/proctorIcon.js';
+import {
+	createProctorIcon,
+	proctorIconFactory
+} from '../../../../platform/theme/browser/proctorIcon.js';
 import type { ProctorIconId } from '../../../../platform/theme/common/proctorIcons.js';
 import { PageChips, type PageChip } from './pageChips.js';
+import { renderDetails, type PageDetail } from './pageDetails.js';
 import { PageDialog } from './pageDialog.js';
 import { PageFeedback } from './pageFeedback.js';
 import { IPageFormatService } from './pageFormat.js';
@@ -37,6 +42,14 @@ export interface PageConfirmationOptions<R extends { readonly kind: string }> {
 	readonly confirmIcon: ProctorIconId;
 	/** A change that ends or removes something is red; others use the brand colour. */
 	readonly destructive: boolean;
+	/** What the change touches, line by line on a tinted panel, such as counts by kind. */
+	readonly details?: readonly PageDetail[];
+	/** A sentence of context under them on its own tint, such as how long a check holds. */
+	readonly note?: string;
+	/** Beside the buttons, such as "This can't be undone." */
+	readonly footnote?: string;
+	/** While the change runs: the button's label and the line beside it, as "Applying…". */
+	readonly working?: { readonly label: string; readonly footnote?: string };
 	/**
 	 * The people the change is for, as chips the person can remove before confirming; there is no
 	 * field to add one. The button counts who is left.
@@ -83,6 +96,24 @@ export class PageConfirmation<R extends { readonly kind: string }> extends Dispo
 				role: 'alertdialog'
 			})
 		);
+		const $ = createElementFactory(pane.document);
+		if (options.details !== undefined) {
+			const panel = $('div');
+			renderDetails(panel, options.details, 'panel');
+			this.dialog.body.append(...panel.childNodes);
+		}
+		if (options.note !== undefined)
+			this.dialog.body.append(
+				$(
+					'p.prctr-page-dialog__note',
+					{},
+					this._register(
+						createProctorIcon(pane.document, { id: 'status.info', size: 16 })
+					).element,
+					$('span', { textContent: options.note })
+				)
+			);
+		if (options.footnote !== undefined) this.dialog.setFootnote(options.footnote);
 		const people = options.people;
 		if (people !== undefined) {
 			const chips = this._register(
@@ -128,11 +159,16 @@ export class PageConfirmation<R extends { readonly kind: string }> extends Dispo
 		this.working = working;
 		this.cancel.setState({ label: this.format.text('cancel'), disabled: working });
 		const left = this.chips?.chips.length;
+		const during = working ? this.options.working : undefined;
+		if (this.options.working?.footnote !== undefined || this.options.footnote !== undefined)
+			this.dialog.setFootnote(during?.footnote ?? this.options.footnote);
 		this.confirm.setState({
 			label:
-				left === undefined
-					? this.options.confirmLabel
-					: this.options.people!.confirmLabel(left),
+				during !== undefined
+					? during.label
+					: left === undefined
+						? this.options.confirmLabel
+						: this.options.people!.confirmLabel(left),
 			busy: working,
 			disabled: left === 0,
 			icon: proctorIconFactory(this.options.confirmIcon)

@@ -645,23 +645,38 @@ export class RetentionPage extends Disposable implements PageView {
 	private confirmEnable(): void {
 		const preview = this.preview;
 		if (preview === undefined) return;
+		const held = PREVIEW_CATEGORIES.reduce((sum, { key }) => sum + preview[key].held, 0);
 		this.dialog.value = this.instantiationService.createInstance(
 			AdminConfirmation,
 			{
 				title: this.format.text('retentionEnableTitle'),
-				// What goes, kind by kind, what is held back, and that it is final.
-				message: [
-					this.format.text('retentionEnableBody'),
+				message: this.format.text('retentionEnableBody'),
+				// What goes, kind by kind, then what a hold keeps, as the board lists them.
+				details: [
 					...PREVIEW_CATEGORIES.filter(({ key }) => preview[key].eligible > 0).map(
-						({ key, label }) =>
-							this.format.text('retentionEnableList', {
-								category: this.format.text(label),
-								eligible: this.format.count(preview[key].eligible),
-								held: this.format.count(preview[key].held)
-							})
+						({ key, label }) => ({
+							label: this.format.text(label),
+							value: this.format.counted(
+								'retentionRecordCount',
+								preview[key].eligible
+							)
+						})
 					),
-					this.format.text('retentionCannotUndo')
-				].join('\n'),
+					...(held === 0
+						? []
+						: [
+								{
+									label: this.format.text('retentionOnHold'),
+									value: this.format.counted('retentionRecordsKept', held)
+								}
+							])
+				],
+				note: this.format.text('retentionCheckHolds', {
+					minutes: this.format.count(
+						Math.max(1, Math.round((preview.expiresAt - preview.createdAt) / 60_000))
+					)
+				}),
+				footnote: this.format.text('retentionCannotUndo'),
 				confirmLabel: this.format.text('retentionEnableConfirm'),
 				confirmIcon: 'action.enable',
 				destructive: true,

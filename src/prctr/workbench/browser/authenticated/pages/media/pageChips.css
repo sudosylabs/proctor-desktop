@@ -46,6 +46,36 @@
 			color-mix(in srgb, var(--prctr-color-feedback-error) 40%, transparent);
 		color: var(--prctr-color-feedback-error);
 	}
+	/* A person's chip: their picture at the start, the pill rounder, as the boards draw people. */
+	.prctr-page-chips .prctr-page-chips__chip[data-photo='true'] {
+		border-radius: 13px;
+		padding-inline-start: 3px;
+	}
+	.prctr-page-chips .prctr-page-chips__photo {
+		align-items: center;
+		background: var(--prctr-color-background-card);
+		block-size: 20px;
+		border-radius: 50%;
+		color: var(--prctr-color-text-secondary);
+		display: inline-flex;
+		flex: none;
+		font-size: 9px;
+		font-weight: var(--prctr-typography-weight-semibold);
+		inline-size: 20px;
+		justify-content: center;
+		margin-inline-end: 3px;
+		overflow: hidden;
+	}
+	.prctr-page-chips .prctr-page-chips__photo > img {
+		block-size: 100%;
+		inline-size: 100%;
+		object-fit: cover;
+	}
+	/* Kept but left out, such as someone already enrolled: amber, as the boards draw it. */
+	.prctr-page-chips .prctr-page-chips__chip[data-noted='true'] {
+		background: color-mix(in srgb, var(--prctr-color-status-attention) 12%, transparent);
+		color: var(--prctr-color-status-attention);
+	}
 	.prctr-page-chips .prctr-page-chips__label {
 		overflow: hidden;
 		text-overflow: ellipsis;

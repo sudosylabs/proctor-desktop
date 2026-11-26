@@ -281,6 +281,80 @@ export const invitationsMessages = Object.freeze({
 		defaultMessage: 'No invitations match',
 		description: 'Invitations list with no matches.'
 	}),
+	invitationReplace: defineMessage({
+		id: 'administration.invitations.action.replace',
+		defaultMessage: 'Send again to a new address',
+		description: 'Row action that revokes an invitation and sends a new one to another address.'
+	}),
+	invitationReplaceTitle: defineMessage({
+		id: 'administration.invitations.replace.title',
+		defaultMessage: 'Send again to a new address',
+		description: 'Title of the dialog that sends an invitation to another address.'
+	}),
+	invitationReplaceBodyClass: defineMessage({
+		id: 'administration.invitations.replace.body.class',
+		defaultMessage:
+			'The invitation to {email} is revoked, and a new one goes to this address for the same class.',
+		description: 'Body of the replace dialog for a student invitation to a class.'
+	}),
+	invitationReplaceBodyUnit: defineMessage({
+		id: 'administration.invitations.replace.body.unit',
+		defaultMessage:
+			'The invitation to {email} is revoked, and a new one goes to this address for the same unit.',
+		description: 'Body of the replace dialog for a teacher invitation to a unit.'
+	}),
+	invitationReplaceBodyRole: defineMessage({
+		id: 'administration.invitations.replace.body.role',
+		defaultMessage:
+			'The invitation to {email} is revoked, and a new one goes to this address with the same role.',
+		description: 'Body of the replace dialog for an invitation that grants a role.'
+	}),
+	invitationReplaceEmail: defineMessage({
+		id: 'administration.invitations.replace.email',
+		defaultMessage: 'New email',
+		description: 'Field: the address the new invitation goes to.'
+	}),
+	invitationReplaceClass: defineMessage({
+		id: 'administration.invitations.replace.class',
+		defaultMessage: 'Class',
+		description: 'Fact in the replace dialog: the class the invitation is to.'
+	}),
+	invitationReplaceUnit: defineMessage({
+		id: 'administration.invitations.replace.unit',
+		defaultMessage: 'Unit',
+		description: 'Fact in the replace dialog: the unit the invitation is to.'
+	}),
+	invitationReplaceWhere: defineMessage({
+		id: 'administration.invitations.replace.where',
+		defaultMessage: 'Where',
+		description: 'Fact in the replace dialog: where the invitation grants its role.'
+	}),
+	invitationReplaceExpires: defineMessage({
+		id: 'administration.invitations.replace.expires',
+		defaultMessage: 'Expires',
+		description: 'Fact in the replace dialog: when the new invitation stops working.'
+	}),
+	invitationReplaceInvalid: defineMessage({
+		id: 'administration.invitations.replace.invalid',
+		defaultMessage: 'Enter an email address, such as name@example.com.',
+		description: 'Error when the new address is not an email address.'
+	}),
+	invitationReplaceSame: defineMessage({
+		id: 'administration.invitations.replace.same',
+		defaultMessage:
+			'This is the address it was sent to. Use Resend email to send it there again.',
+		description: 'Error when the new address is the old one.'
+	}),
+	invitationReplaceConfirm: defineMessage({
+		id: 'administration.invitations.replace.confirm',
+		defaultMessage: 'Send invitation',
+		description: 'Confirms sending the invitation to the new address.'
+	}),
+	invitationReplaced: defineMessage({
+		id: 'administration.invitations.replaced',
+		defaultMessage: 'The invitation to {email} is replaced',
+		description: 'Toast after an invitation is sent to a new address.'
+	}),
 	invitationResend: defineMessage({
 		id: 'administration.invitations.action.resend',
 		defaultMessage: 'Resend email',

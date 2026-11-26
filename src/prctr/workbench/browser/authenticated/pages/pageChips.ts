@@ -14,6 +14,10 @@ export interface PageChip {
 	readonly label: string;
 	/** Why the entry can't be used; the chip shows it in red with this as its title. */
 	readonly problem?: string;
+	/** A word after the label, in amber, such as Already enrolled: kept, but left out. */
+	readonly note?: string;
+	/** A person's picture, or their initials until it arrives. */
+	readonly photo?: { readonly src?: string; readonly initials: string };
 }
 
 export interface PageChipsOptions {
@@ -26,6 +30,11 @@ export interface PageChipsOptions {
 		readonly placeholder: string;
 		/** Turns typed text into chips; repeats of existing chips are left out by the owner. */
 		parse(text: string): readonly PageChip[];
+		/**
+		 * `search`: typing finds entries the owner offers, so text never becomes a chip by
+		 * itself; the owner adds chips with `append`. `list` (the default) turns text into chips.
+		 */
+		readonly mode?: 'list' | 'search';
 	};
 	/** The id of the hint under the field, read with it. */
 	readonly describedBy?: string;
@@ -38,7 +47,8 @@ export interface PageChipsOptions {
 export class PageChips extends Disposable {
 	readonly element: HTMLElement;
 	private readonly list: HTMLElement;
-	private readonly input: HTMLInputElement | undefined;
+	/** Where the person types, when there is one. */
+	readonly input: HTMLInputElement | undefined;
 	private readonly chipStore = this._register(new DisposableStore());
 	private entries: PageChip[] = [];
 	private readonly changeEmitter = this._register(new Emitter<readonly PageChip[]>());
@@ -67,6 +77,7 @@ export class PageChips extends Disposable {
 			});
 			this.input = input;
 			this.element.append(input);
+			const search = options.input.mode === 'search';
 			this._register(
 				addDisposableListener(this.element, 'click', (event) => {
 					if (event.target === this.element || event.target === this.list) input.focus();
@@ -74,7 +85,10 @@ export class PageChips extends Disposable {
 			);
 			this._register(
 				addDisposableListener(input, 'keydown', (event) => {
-					if (event.key === 'Enter' || event.key === ',' || event.key === ' ') {
+					if (
+						!search &&
+						(event.key === 'Enter' || event.key === ',' || event.key === ' ')
+					) {
 						if (input.value.trim() === '') {
 							if (event.key !== 'Enter') event.preventDefault();
 							return;
@@ -93,12 +107,12 @@ export class PageChips extends Disposable {
 			this._register(
 				addDisposableListener(input, 'paste', (event) => {
 					const text = event.clipboardData?.getData('text') ?? '';
-					if (!/[\s,;]/u.test(text)) return;
+					if (search || !/[\s,;]/u.test(text)) return;
 					event.preventDefault();
 					this.add(options.input!.parse(text));
 				})
 			);
-			this._register(addDisposableListener(input, 'blur', () => this.commit()));
+			if (!search) this._register(addDisposableListener(input, 'blur', () => this.commit()));
 		}
 		host.append(this.element);
 	}
@@ -134,6 +148,11 @@ export class PageChips extends Disposable {
 	setInvalid(invalid: boolean): void {
 		this.element.dataset.invalid = String(invalid);
 		this.input?.setAttribute('aria-invalid', String(invalid));
+	}
+
+	/** Adds chips the owner found, leaving out ones already there. */
+	append(chips: readonly PageChip[]): void {
+		this.add(chips);
 	}
 
 	private add(chips: readonly PageChip[]): void {
@@ -181,10 +200,32 @@ export class PageChips extends Disposable {
 				return $(
 					'li.prctr-page-chips__chip',
 					{
-						data: { invalid: String(chip.problem !== undefined) },
+						data: {
+							invalid: String(chip.problem !== undefined),
+							noted: String(chip.note !== undefined),
+							photo: String(chip.photo !== undefined)
+						},
 						...(chip.problem === undefined ? {} : { title: chip.problem })
 					},
-					$('span.prctr-page-chips__label', { textContent: chip.label }),
+					...(chip.photo === undefined
+						? []
+						: [
+								$(
+									'span.prctr-page-chips__photo',
+									{ attrs: { 'aria-hidden': 'true' } },
+									chip.photo.src === undefined
+										? chip.photo.initials
+										: $('img', {
+												alt: '',
+												src: chip.photo.src,
+												draggable: false
+											})
+								)
+							]),
+					$('span.prctr-page-chips__label', {
+						textContent:
+							chip.note === undefined ? chip.label : `${chip.label} · ${chip.note}`
+					}),
 					...(chip.problem === undefined
 						? []
 						: [$('span.prctr-page-chips__problem', { textContent: chip.problem })]),

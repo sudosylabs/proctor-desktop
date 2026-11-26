@@ -18,6 +18,7 @@ import { IAuthenticatedNavigationService } from '../../../services/authenticated
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
 import { IAdministrationService } from '../../../services/administration/common/administration.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
+import type { PageDetail } from '../../../browser/authenticated/pages/pageDetails.js';
 import { InviteDialog } from '../invitations/inviteDialog.js';
 import { PageFilters } from '../../../browser/authenticated/pages/pageFilters.js';
 import {
@@ -455,7 +456,7 @@ export class UsersPage extends Disposable implements PageView {
 		const filter = this.savedFilter();
 		this.viewDialog.value = this.instantiationService.createInstance(
 			SaveViewDialog,
-			this.filterWords(),
+			this.filterDetails(),
 			async (name) => {
 				const views = [...this.lists.userViews, { name, filter }];
 				const saved = await this.lists.setUserViews(views);
@@ -742,20 +743,48 @@ export class UsersPage extends Disposable implements PageView {
 	}
 
 	/** The filters in words, as the check of a change for everyone shows them. */
+	/** The filters shown in words, as in "Active · Student · Physics", or Everyone. */
 	private filterWords(): string {
-		const chosen = <T extends string>(select: SelectControl<T>, none: T | ''): string[] =>
+		const search = this.format.text('viewsSearch');
+		return this.filterDetails()
+			.map((detail) => (detail.label === search ? `“${detail.value}”` : detail.value))
+			.join(' · ');
+	}
+
+	/** The filters shown, each by its name and value, as a saved view lists them. */
+	private filterDetails(): readonly PageDetail[] {
+		const chosen = <T extends string>(
+			label: AdministrationText,
+			select: SelectControl<T>,
+			none: T | ''
+		): PageDetail[] =>
 			select.value === none || select.element.closest('[hidden]') !== null
 				? []
-				: [select.select.options[select.select.selectedIndex]?.textContent ?? ''];
-		const words = [
-			...(this.search.value.trim() === '' ? [] : [`“${this.search.value.trim()}”`]),
-			...chosen(this.status, ''),
-			...chosen(this.affiliation, ANY),
-			...chosen(this.unit, ANY),
-			...chosen(this.role, ANY),
-			...chosen(this.lastActive, 'any')
-		].filter((word) => word !== '');
-		return words.length === 0 ? this.format.text('usersEveryone') : words.join(' · ');
+				: [
+						{
+							label: this.format.text(label),
+							value:
+								select.select.options[select.select.selectedIndex]?.textContent ??
+								''
+						}
+					];
+		const query = this.search.value.trim();
+		const details = [
+			...(query === '' ? [] : [{ label: this.format.text('viewsSearch'), value: query }]),
+			...chosen('usersStatus', this.status, ''),
+			...chosen('usersAffiliation', this.affiliation, ANY),
+			...chosen('usersUnit', this.unit, ANY),
+			...chosen('usersRole', this.role, ANY),
+			...chosen('usersColumnLastActive', this.lastActive, 'any')
+		].filter((detail) => detail.value !== '');
+		return details.length === 0
+			? [
+					{
+						label: this.format.text('viewsFilters'),
+						value: this.format.text('usersEveryone')
+					}
+				]
+			: details;
 	}
 
 	private changeEveryone(kind: 'enrol' | 'grant' | 'signOut' | 'disable' | 'enable'): void {
@@ -927,7 +956,7 @@ export class UsersPage extends Disposable implements PageView {
 	}
 
 	private openInvite(): void {
-		this.invite.value = this.instantiationService.createInstance(InviteDialog);
+		this.invite.value = this.instantiationService.createInstance(InviteDialog, 'students');
 	}
 
 	setVisible(visible: boolean): void {

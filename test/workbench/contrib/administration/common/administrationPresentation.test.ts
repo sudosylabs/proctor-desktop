@@ -5,6 +5,7 @@ import {
 	administrationFailureNeedsRead,
 	administrationFailureWithdraws,
 	parseEmails,
+	codeName,
 	permissionGroups,
 	readableCode
 } from '../../../../../src/prctr/workbench/contrib/administration/common/administrationPresentation.ts';
@@ -69,4 +70,11 @@ void test("permissions group by the server's areas, and what it doesn't list sti
 			['Other', [['Legacy thing', true]]]
 		]
 	);
+});
+
+void test('a name becomes the identifier the server accepts', () => {
+	assert.strictEqual(codeName('Teaching assistant', 'role'), 'teaching_assistant');
+	assert.strictEqual(codeName('  Équipe — Exams (2026) ', 'role'), 'equipe_exams_2026');
+	assert.strictEqual(codeName('教师', 'role'), 'role');
+	assert.strictEqual(codeName('a'.repeat(80), 'role').length, 64);
 });

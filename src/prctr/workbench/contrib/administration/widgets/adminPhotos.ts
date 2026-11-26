@@ -32,6 +32,27 @@ export class AdminPhotos extends Disposable {
 		return this.reads.get(userId)?.data?.dataUrl;
 	}
 
+	/**
+	 * Follows these people's pictures and settles once each has arrived, or after `waitMs`,
+	 * so a short list, such as search results, can show them from the start.
+	 */
+	loaded(userIds: readonly string[], waitMs: number): Promise<void> {
+		this.load(userIds);
+		const ready = (): boolean => userIds.every((id) => this.get(id) !== undefined);
+		if (ready()) return Promise.resolve();
+		return new Promise((resolve) => {
+			const timer = setTimeout(finish, waitMs);
+			const listener = this.onDidChange(() => {
+				if (ready()) finish();
+			});
+			function finish(): void {
+				clearTimeout(timer);
+				listener.dispose();
+				resolve();
+			}
+		});
+	}
+
 	/** Follows the pictures of these people, letting go of the oldest beyond the limit. */
 	load(userIds: readonly string[]): void {
 		for (const userId of new Set(userIds)) {

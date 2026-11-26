@@ -553,43 +553,85 @@ export const structureMessages = Object.freeze({
 	}),
 	classEnroll: defineMessage({
 		id: 'administration.structure.class.enroll',
-		defaultMessage: 'Enrol existing…',
+		defaultMessage: 'Enrol students',
 		description: 'Opens the dialog that enrols an existing account.'
 	}),
 	classEnrollTitle: defineMessage({
 		id: 'administration.structure.class.enroll.title',
-		defaultMessage: 'Enrol someone in {name}',
+		defaultMessage: 'Enrol students in {name}',
 		description: 'Title of the enrol dialog.'
 	}),
 	classEnrollBody: defineMessage({
 		id: 'administration.structure.class.enroll.body',
 		defaultMessage:
-			'They need a student affiliation. Anyone already in another class this period is moved here.',
+			'Find people who already have an account. To add someone new, invite them instead.',
 		description: 'Body of the enrol dialog.'
 	}),
 	classPerson: defineMessage({
 		id: 'administration.structure.class.person',
-		defaultMessage: 'Username or email',
+		defaultMessage: 'Students',
 		description: 'Field: who to enrol.'
 	}),
 	classPersonNotFound: defineMessage({
 		id: 'administration.structure.class.person.not.found',
-		defaultMessage: 'No one with that username or email.',
+		defaultMessage: 'Nobody with an account matches.',
 		description: 'Error when the person is not found.'
 	}),
 	classEnrollConfirm: defineMessage({
 		id: 'administration.structure.class.enroll.confirm',
-		defaultMessage: 'Enrol',
+		defaultMessage: 'Enrol {count} students',
 		description: 'Confirms enrolling.'
 	}),
-	classEnrolledToast: defineMessage({
-		id: 'administration.structure.class.enrolled.toast',
-		defaultMessage: '{name} is enrolled',
-		description: 'Toast after enrolling.'
+	classEnrollConfirmOne: defineMessage({
+		id: 'administration.structure.class.enroll.confirm.one',
+		defaultMessage: 'Enrol {count} student',
+		description: 'Confirms enrolling the chosen students. One student.'
+	}),
+	classPersonFind: defineMessage({
+		id: 'administration.structure.class.person.find',
+		defaultMessage: 'Find by name or email',
+		description: 'Placeholder of the field that finds people to enrol or add.'
+	}),
+	classEnrollFrom: defineMessage({
+		id: 'administration.structure.class.enroll.from',
+		defaultMessage: 'From',
+		description: 'Field: the day the enrolment or teaching starts.'
+	}),
+	classAlreadyEnrolled: defineMessage({
+		id: 'administration.structure.class.already.enrolled',
+		defaultMessage: 'Already enrolled',
+		description: 'Beside someone chosen to enrol who is already in the class.'
+	}),
+	classEnrollLeftOutOne: defineMessage({
+		id: 'administration.structure.class.enroll.left.out.one',
+		defaultMessage: '{names} is already in the class and is left out.',
+		description: 'Beside the enrol dialog’s buttons: one chosen person is already enrolled.'
+	}),
+	classEnrollLeftOut: defineMessage({
+		id: 'administration.structure.class.enroll.left.out',
+		defaultMessage: '{names} are already in the class and are left out.',
+		description:
+			'Beside the enrol dialog’s buttons: several chosen people are already enrolled.'
+	}),
+	classEnrolledManyOne: defineMessage({
+		id: 'administration.structure.class.enrolled.many.one',
+		defaultMessage: '{count} student is enrolled',
+		description: 'Toast after enrolling one student.'
+	}),
+	classEnrolledMany: defineMessage({
+		id: 'administration.structure.class.enrolled.many',
+		defaultMessage: '{count} students are enrolled',
+		description: 'Toast after enrolling several students.'
+	}),
+	classEnrollSomeFailed: defineMessage({
+		id: 'administration.structure.class.enroll.some.failed',
+		defaultMessage:
+			'{failed} of {count} couldn’t be enrolled. They may need a student affiliation first.',
+		description: 'Toast when some of the chosen students could not be enrolled.'
 	}),
 	classAddTeacher: defineMessage({
 		id: 'administration.structure.class.teacher.add',
-		defaultMessage: 'Add a teacher',
+		defaultMessage: 'Add teacher',
 		description: 'Action: give someone a role in this class.'
 	}),
 	classAddTeacherTitle: defineMessage({
@@ -599,7 +641,7 @@ export const structureMessages = Object.freeze({
 	}),
 	classTeacherPerson: defineMessage({
 		id: 'administration.structure.class.teacher.person',
-		defaultMessage: 'Teacher',
+		defaultMessage: 'Teachers',
 		description: 'Field: which member of the class’s unit teaches it.'
 	}),
 	classAddTeacherNoMembers: defineMessage({
@@ -620,13 +662,38 @@ export const structureMessages = Object.freeze({
 	}),
 	classAddTeacherConfirm: defineMessage({
 		id: 'administration.structure.class.teacher.add.confirm',
-		defaultMessage: 'Add teacher',
+		defaultMessage: 'Add {count} teachers',
 		description: 'Confirms adding a teacher.'
 	}),
-	classTeacherAddedToast: defineMessage({
-		id: 'administration.structure.class.teacher.added.toast',
-		defaultMessage: '{name} now teaches this class',
-		description: 'Toast after adding a teacher.'
+	classAddTeacherConfirmOne: defineMessage({
+		id: 'administration.structure.class.add.teacher.confirm.one',
+		defaultMessage: 'Add {count} teacher',
+		description: 'Confirms adding the chosen teachers. One teacher.'
+	}),
+	classTeacherFind: defineMessage({
+		id: 'administration.structure.class.teacher.find',
+		defaultMessage: 'Find by name',
+		description: 'Placeholder of the field that finds members of a class’s unit to teach it.'
+	}),
+	classTeacherNotMember: defineMessage({
+		id: 'administration.structure.class.teacher.not.member',
+		defaultMessage: 'Nobody in this class’s unit matches.',
+		description: 'Shown when no member of the class’s unit matches the name typed.'
+	}),
+	classTeachersAddedOne: defineMessage({
+		id: 'administration.structure.class.teachers.added.one',
+		defaultMessage: '{count} teacher is added',
+		description: 'Toast after adding one teacher.'
+	}),
+	classTeachersAdded: defineMessage({
+		id: 'administration.structure.class.teachers.added',
+		defaultMessage: '{count} teachers are added',
+		description: 'Toast after adding several teachers.'
+	}),
+	classAddTeacherSomeFailed: defineMessage({
+		id: 'administration.structure.class.add.teacher.some.failed',
+		defaultMessage: '{failed} of {count} couldn’t be added.',
+		description: 'Toast when some of the chosen teachers could not be added.'
 	}),
 	classRemoveTeacher: defineMessage({
 		id: 'administration.structure.class.teacher.remove',
@@ -652,6 +719,11 @@ export const structureMessages = Object.freeze({
 		id: 'administration.structure.class.teacher.removed.toast',
 		defaultMessage: '{name} no longer teaches this class',
 		description: 'Toast after removing a teacher.'
+	}),
+	classInviteTeacher: defineMessage({
+		id: 'administration.structure.class.invite.teacher',
+		defaultMessage: 'Invite a teacher',
+		description: 'Opens the invitation dialog for teachers, on a class’s Teachers tab.'
 	}),
 	classInvite: defineMessage({
 		id: 'administration.structure.class.invite',

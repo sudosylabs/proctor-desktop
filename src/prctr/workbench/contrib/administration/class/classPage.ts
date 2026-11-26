@@ -25,8 +25,9 @@ import { IAdministrationFormatService } from '../administrationFormat.js';
 import { InviteDialog } from '../invitations/inviteDialog.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
 import { PageFilters } from '../../../browser/authenticated/pages/pageFilters.js';
-import { AdminFormDialog } from '../widgets/adminFormDialog.js';
-import { AdminList, type AdminCell, type AdminListItem } from '../widgets/adminList.js';
+import { AdminFormDialog, type AdminFormValues } from '../widgets/adminFormDialog.js';
+import type { PagePerson } from '../../../browser/authenticated/pages/pagePeoplePicker.js';
+import { AdminList, initialsOf, type AdminCell, type AdminListItem } from '../widgets/adminList.js';
 import { AdminPhotos } from '../widgets/adminPhotos.js';
 import { PageMenuButton } from '../../../browser/authenticated/pages/rowMenuButton.js';
 import { PageTabs } from '../../../browser/authenticated/pages/pageTabs.js';
@@ -58,6 +59,9 @@ export class ClassPage extends Disposable implements PageView {
 	private readonly changes: AdminChanges;
 	private readonly dialog = this._register(new MutableDisposable<IDisposable>());
 	private readonly names = new Map<string, string>();
+	private readonly enrollButton: ButtonControl;
+	private readonly addTeacherButton: ButtonControl;
+	private readonly inviteButton: ButtonControl;
 	private periodName = '';
 
 	constructor(
@@ -80,15 +84,26 @@ export class ClassPage extends Disposable implements PageView {
 				this.teachers.redraw();
 			})
 		);
-		const enroll = this._register(
+		// The header acts on the tab shown, as the boards draw it: students on Students and
+		// Invitations, teachers on Teachers.
+		this.enrollButton = this._register(
 			new ButtonControl(headerActions, {
 				variant: 'secondary',
 				label: format.text('classEnroll'),
 				icon: proctorIconFactory('action.invite')
 			})
 		);
-		this._register(enroll.onDidRequest(() => this.enroll()));
-		const invite = this._register(
+		this._register(this.enrollButton.onDidRequest(() => this.enroll()));
+		this.addTeacherButton = this._register(
+			new ButtonControl(headerActions, {
+				variant: 'secondary',
+				label: format.text('classAddTeacher'),
+				icon: proctorIconFactory('action.invite')
+			})
+		);
+		this.addTeacherButton.element.hidden = true;
+		this._register(this.addTeacherButton.onDidRequest(() => void this.addTeacher()));
+		this.inviteButton = this._register(
 			new ButtonControl(headerActions, {
 				variant: 'brand',
 				label: format.text('classInvite'),
@@ -96,8 +111,11 @@ export class ClassPage extends Disposable implements PageView {
 			})
 		);
 		this._register(
-			invite.onDidRequest(() => {
-				this.dialog.value = instantiationService.createInstance(InviteDialog);
+			this.inviteButton.onDidRequest(() => {
+				this.dialog.value = instantiationService.createInstance(
+					InviteDialog,
+					this.tabs.value === 'teachers' ? 'teachers' : 'students'
+				);
 			})
 		);
 		this._register(
@@ -216,8 +234,10 @@ export class ClassPage extends Disposable implements PageView {
 							label: format.text('classInvite'),
 							icon: 'admin.invitations',
 							run: () => {
-								this.dialog.value =
-									instantiationService.createInstance(InviteDialog);
+								this.dialog.value = instantiationService.createInstance(
+									InviteDialog,
+									'students'
+								);
 							}
 						}
 					}
@@ -344,6 +364,13 @@ export class ClassPage extends Disposable implements PageView {
 		this.members.setActive(this.visible && tab === 'students');
 		this.teachers.setActive(this.visible && tab === 'teachers');
 		this.invitations.setActive(this.visible && tab === 'invitations');
+		const teachers = tab === 'teachers';
+		this.enrollButton.element.hidden = teachers;
+		this.addTeacherButton.element.hidden = !teachers;
+		this.inviteButton.setState({
+			label: this.format.text(teachers ? 'classInviteTeacher' : 'classInvite'),
+			icon: proctorIconFactory('admin.invitations')
+		});
 	}
 
 	private count(
@@ -529,56 +556,138 @@ export class ClassPage extends Disposable implements PageView {
 		});
 	}
 
+	/**
+	 * Enrols people who already have an account, found by name or email, from a chosen day.
+	 * Anyone already in the class stays listed, marked, and is left out of the change.
+	 */
 	private enroll(): void {
 		const name = this.klass.data?.displayName ?? '';
+		const enrolled = new Set<string>();
+		void readPages(this.administration, 'classMembers', { classId: this.classId }).then(
+			(members) => {
+				if (members.kind === 'data')
+					for (const member of members.value.items) enrolled.add(member.userId);
+			}
+		);
+		const people = new Map<string, PagePerson>();
+		const chosen = (values: AdminFormValues): readonly PagePerson[] =>
+			((values.people as readonly string[] | undefined) ?? []).map((id) => people.get(id)!);
+		const toEnrol = (values: AdminFormValues): readonly PagePerson[] =>
+			chosen(values).filter((person) => person.note === undefined);
 		this.dialog.value = this.instantiationService.createInstance(AdminFormDialog, {
 			title: this.format.text('classEnrollTitle', { name }),
 			description: this.format.text('classEnrollBody'),
-			confirmLabel: this.format.text('classEnrollConfirm'),
+			confirmLabel: this.format.text('classEnroll'),
+			// "Enrol 2 students" once someone is chosen.
+			confirmLabelFor: (values) => {
+				const count = toEnrol(values).length;
+				return count === 0
+					? this.format.text('classEnroll')
+					: this.format.counted('classEnrollConfirm', count);
+			},
 			confirmIcon: 'action.invite',
 			fields: [
 				{
-					kind: 'text',
-					id: 'person',
+					kind: 'people',
+					id: 'people',
 					label: this.format.text('classPerson'),
+					placeholder: this.format.text('classPersonFind'),
+					noMatch: this.format.text('classPersonNotFound'),
+					required: true,
+					search: async (text) => {
+						const found = await this.searchPeople(text);
+						const marked = found.map((person) =>
+							enrolled.has(person.id)
+								? { ...person, note: this.format.text('classAlreadyEnrolled') }
+								: person
+						);
+						for (const person of marked) people.set(person.id, person);
+						return marked;
+					}
+				},
+				{
+					kind: 'date',
+					id: 'startAt',
+					label: this.format.text('classEnrollFrom'),
+					value: this.today(),
 					required: true
 				}
 			],
-			// The person is looked up when Enroll is chosen, so the dialog can say no one matched.
-			submit: async (values) => {
-				const match = await this.findPerson(String(values.person));
-				if (match === undefined)
-					return { field: 'person', error: this.format.text('classPersonNotFound') };
-				this.lastFound = match.displayName;
-				return { kind: 'enrollClassMember', classId: this.classId, userId: match.id };
+			footnote: (values) => {
+				const left = chosen(values).filter((person) => person.note !== undefined);
+				return left.length === 0
+					? undefined
+					: this.format.counted('classEnrollLeftOut', left.length, {
+							names: this.format.list(left.map((person) => person.name))
+						});
 			},
-			summary: (values) => [String(values.person), name],
+			submit: (values) => {
+				const students = toEnrol(values);
+				if (students.length === 0)
+					return { field: 'people', error: this.format.text('classAlreadyEnrolled') };
+				return {
+					kind: 'runAcademicBatch',
+					operation: 'class.enroll',
+					scopeType: 'class',
+					scopeId: this.classId,
+					items: students.map((person, index) => ({
+						key: `person-${index + 1}`,
+						userId: person.id,
+						startAt: values.startAt as number
+					}))
+				};
+			},
+			summary: (values) => [
+				this.format.counted('classEnrolledMany', toEnrol(values).length),
+				name
+			],
 			onDidComplete: (result) => {
 				this.pane.toast(
 					result.kind === 'error'
 						? this.format.failure(result.reason)
-						: this.format.text('classEnrolledToast', { name: this.lastFound })
+						: result.kind === 'batchResult' && result.result.failed > 0
+							? this.format.text('classEnrollSomeFailed', {
+									failed: this.format.count(result.result.failed),
+									count: this.format.count(
+										result.result.failed + result.result.succeeded
+									)
+								})
+							: result.kind === 'batchResult'
+								? this.format.counted('classEnrolledMany', result.result.succeeded)
+								: this.format.counted('classEnrolledMany', 1)
 				);
 				void this.members.refresh();
 			}
 		});
 	}
 
-	/** The person the enrol and teacher dialogs last found, named in their result. */
-	private lastFound = '';
-
-	/** One account by its exact username or email, or nothing. */
-	private async findPerson(
-		text: string
-	): Promise<{ readonly id: string; readonly displayName: string } | undefined> {
+	/** People with an account whose name, email or username matches, with their pictures. */
+	private async searchPeople(text: string): Promise<readonly PagePerson[]> {
 		const users = await readOnce(this.administration, { kind: 'users', q: text, limit: 10 });
-		const key = text.toLowerCase();
-		return users.kind === 'data'
-			? users.value.items.find(
-					(user) =>
-						user.username.toLowerCase() === key || user.email?.toLowerCase() === key
-				)
-			: undefined;
+		if (users.kind !== 'data') return [];
+		await this.photos.loaded(
+			users.value.items.map((user) => user.id),
+			400
+		);
+		return users.value.items.map((user) =>
+			this.personOf(user.id, user.displayName, user.email)
+		);
+	}
+
+	private personOf(id: string, name: string, detail?: string): PagePerson {
+		const src = this.photos.get(id);
+		return {
+			id,
+			name,
+			...(detail === undefined ? {} : { detail }),
+			photo: { ...(src === undefined ? {} : { src }), initials: initialsOf(name) }
+		};
+	}
+
+	/** Today at local midnight. */
+	private today(): number {
+		const now = new Date(this.format.now());
+		return new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
 	}
 
 	/** The people who belong to the class's unit now, by name: the only ones who may teach it. */
@@ -618,58 +727,94 @@ export class ClassPage extends Disposable implements PageView {
 			.sort((a, b) => a.label.localeCompare(b.label));
 	}
 
-	/** A teacher is a member of the class's unit given a role in this class. */
+	/**
+	 * Teachers are members of the class's unit given a role in this class, found by name, from a
+	 * chosen day. Each is a role binding at the class, sent as one batch.
+	 */
 	private async addTeacher(): Promise<void> {
-		const [, people] = await Promise.all([this.loadRoles(), this.unitMembers()]);
+		const [, members] = await Promise.all([this.loadRoles(), this.unitMembers()]);
 		if (this._store.isDisposed) return;
-		if (people === undefined) {
+		if (members === undefined) {
 			this.pane.toast(this.format.failure('unavailable'));
 			return;
 		}
-		if (people.length === 0) {
+		if (members.length === 0) {
 			this.pane.toast(this.format.text('classAddTeacherNoMembers'));
 			return;
 		}
 		if (!(await this.changes.beforeTwoStep()) || this._store.isDisposed) return;
 		const name = this.klass.data?.displayName ?? '';
 		const choices = this.roleChoices;
-		const names = new Map(people.map((person) => [person.value, person.label]));
+		const people = members.map((member) => this.personOf(member.value, member.label));
+		this.photos.load(people.map((person) => person.id));
+		const chosen = (values: AdminFormValues): readonly string[] =>
+			(values.people as readonly string[] | undefined) ?? [];
 		this.dialog.value = this.instantiationService.createInstance(AdminFormDialog, {
 			title: this.format.text('classAddTeacherTitle', { name }),
 			description: this.format.text('classAddTeacherBody'),
-			confirmLabel: this.format.text('classAddTeacherConfirm'),
+			confirmLabel: this.format.text('classAddTeacher'),
+			confirmLabelFor: (values) => {
+				const count = chosen(values).length;
+				return count === 0
+					? this.format.text('classAddTeacher')
+					: this.format.counted('classAddTeacherConfirm', count);
+			},
 			confirmIcon: 'action.add',
 			fields: [
 				{
-					kind: 'select',
-					id: 'person',
+					kind: 'people',
+					id: 'people',
 					label: this.format.text('classTeacherPerson'),
-					value: people[0]!.value,
-					choices: people
+					placeholder: this.format.text('classTeacherFind'),
+					noMatch: this.format.text('classTeacherNotMember'),
+					required: true,
+					// Only the unit's members may teach, so they are searched where they are.
+					search: (text) => {
+						const key = text.toLocaleLowerCase();
+						return Promise.resolve(
+							people
+								.filter((person) => person.name.toLocaleLowerCase().includes(key))
+								.slice(0, 10)
+								.map((person) => this.personOf(person.id, person.name))
+						);
+					}
 				},
 				{
 					kind: 'select',
 					id: 'roleId',
 					label: this.format.text('classTeacherRole'),
 					value: choices[0]?.value ?? '',
-					choices
+					choices,
+					icon: 'admin.roles',
+					half: true
+				},
+				{
+					kind: 'date',
+					id: 'startAt',
+					label: this.format.text('classEnrollFrom'),
+					value: this.today(),
+					required: true,
+					half: true
 				}
 			],
 			submit: (values) => {
 				if (values.roleId === undefined || values.roleId === '')
 					return { field: 'roleId', error: this.format.text('fieldRequired') };
-				const userId = String(values.person);
-				this.lastFound = names.get(userId) ?? '';
 				return {
-					kind: 'createRoleBinding',
-					userId,
-					roleId: String(values.roleId),
+					kind: 'runAcademicBatch',
+					operation: 'role_binding.create',
 					scopeType: 'class',
-					scopeId: this.classId
+					scopeId: this.classId,
+					items: chosen(values).map((userId, index) => ({
+						key: `person-${index + 1}`,
+						userId,
+						roleId: String(values.roleId),
+						startAt: values.startAt as number
+					}))
 				};
 			},
 			summary: (values) => [
-				names.get(String(values.person)) ?? '',
+				this.format.counted('classTeachersAdded', chosen(values).length),
 				this.roleNames.get(String(values.roleId)) ?? '',
 				name
 			],
@@ -677,7 +822,17 @@ export class ClassPage extends Disposable implements PageView {
 				this.pane.toast(
 					result.kind === 'error'
 						? this.format.failure(result.reason)
-						: this.format.text('classTeacherAddedToast', { name: this.lastFound })
+						: result.kind === 'batchResult' && result.result.failed > 0
+							? this.format.text('classAddTeacherSomeFailed', {
+									failed: this.format.count(result.result.failed),
+									count: this.format.count(
+										result.result.failed + result.result.succeeded
+									)
+								})
+							: this.format.counted(
+									'classTeachersAdded',
+									result.kind === 'batchResult' ? result.result.succeeded : 1
+								)
 				);
 				void this.teachers.refresh();
 			}

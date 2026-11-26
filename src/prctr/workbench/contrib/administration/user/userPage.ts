@@ -965,6 +965,7 @@ export class UserPage extends Disposable implements PageView {
 		void this.openForm({
 			title: this.format.text('userChangeEmailTitle', { name }),
 			description: this.format.text('userChangeEmailBody'),
+			size: 'compact',
 			confirmLabel: this.format.text('userChangeEmailConfirm'),
 			confirmIcon: 'action.sendEmail',
 			fields: [

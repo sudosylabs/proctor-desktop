@@ -102,7 +102,8 @@ const SECTIONS: Readonly<Record<string, AccountData>> = {
 			multiFactor: true,
 			twoStepOffered: true,
 			twoStepOn: true,
-			canRaise: false
+			canRaise: false,
+			recent: true
 		}
 	},
 	notices: { section: 'notices', notices: [], more: false }

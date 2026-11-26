@@ -51,6 +51,16 @@ export const recordsMessages = Object.freeze({
 		defaultMessage: 'Event ID',
 		description: 'The event’s identifier.'
 	}),
+	auditsPanelOtherEvents: defineMessage({
+		id: 'administration.records.audits.panel.other.events',
+		defaultMessage: 'Other events about this person',
+		description: 'In an event’s panel: narrows the list to everything about the same person.'
+	}),
+	auditsPanelThisPerson: defineMessage({
+		id: 'administration.records.audits.panel.this.person',
+		defaultMessage: 'This person',
+		description: 'The About filter’s value when the person’s name can’t be read.'
+	}),
 	auditsPanelOpenPerson: defineMessage({
 		id: 'administration.audits.panel.open.person',
 		defaultMessage: 'Open the person',
@@ -482,11 +492,36 @@ export const recordsMessages = Object.freeze({
 		defaultMessage: 'Turn on cleanup',
 		description: 'Turns automatic cleanup on after confirming.'
 	}),
-	retentionEnableList: defineMessage({
-		id: 'administration.records.retention.enable.list',
-		defaultMessage: '{category}: {eligible} records, {held} held',
-		description:
-			'One line of the cleanup confirmation: a kind of record, how many go and how many are held.'
+	retentionRecordCountOne: defineMessage({
+		id: 'administration.records.retention.record.count.one',
+		defaultMessage: '{count} record',
+		description: 'How many records of one kind cleanup deletes. One record.'
+	}),
+	retentionRecordCount: defineMessage({
+		id: 'administration.records.retention.record.count',
+		defaultMessage: '{count} records',
+		description: 'How many records of one kind cleanup deletes.'
+	}),
+	retentionOnHold: defineMessage({
+		id: 'administration.records.retention.on.hold',
+		defaultMessage: 'On hold',
+		description: 'Label of the records a hold keeps from cleanup.'
+	}),
+	retentionRecordsKeptOne: defineMessage({
+		id: 'administration.records.retention.records.kept.one',
+		defaultMessage: '{count} record · kept',
+		description: 'One record a hold keeps from cleanup.'
+	}),
+	retentionRecordsKept: defineMessage({
+		id: 'administration.records.retention.records.kept',
+		defaultMessage: '{count} records · kept',
+		description: 'How many records a hold keeps from cleanup.'
+	}),
+	retentionCheckHolds: defineMessage({
+		id: 'administration.records.retention.check.holds',
+		defaultMessage:
+			'Proctor checked these a moment ago. The check holds for {minutes} minutes; after that it checks again.',
+		description: 'Note in the cleanup confirmation: how long the preview stays valid.'
 	}),
 	retentionCannotUndo: defineMessage({
 		id: 'administration.records.retention.enable.final',
@@ -501,7 +536,7 @@ export const recordsMessages = Object.freeze({
 	retentionEnableBody: defineMessage({
 		id: 'administration.records.retention.enable.body',
 		defaultMessage:
-			'Records past their retention period and grace are deleted for good, as the preview shows. This can’t be undone for what is deleted.',
+			'Records past their retention period are deleted. Once deleted, they can’t be recovered, by you or by Proctor. Records on hold aren’t touched.',
 		description: 'Confirmation body before turning cleanup on.'
 	}),
 	retentionEnableConfirm: defineMessage({
