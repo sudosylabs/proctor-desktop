@@ -37,6 +37,8 @@
 		font-weight: var(--prctr-typography-weight-medium);
 		line-height: 18px;
 		margin-inline-start: 10px;
+		overflow-wrap: normal;
+		white-space: nowrap;
 	}
 	.prctr-page-details .prctr-page-details__note[data-tone='attention'] {
 		color: var(--prctr-color-status-attention);

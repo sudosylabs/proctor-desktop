@@ -5,7 +5,6 @@
 import { createElementFactory } from '../../../../base/browser/documentElements.js';
 import { addDisposableListener } from '../../../../base/browser/dom.js';
 import { ButtonControl } from '../../../../base/browser/ui/button/buttonControl.js';
-import { SegmentedControl } from '../../../../base/browser/ui/segmented/segmentedControl.js';
 import {
 	SelectControl,
 	type SelectChoice
@@ -45,7 +44,7 @@ const MAXIMUM_BYTES = 10 * 1024 * 1024;
  */
 export class UploadImportDialog extends Disposable {
 	private readonly dialog: PageDialog;
-	private readonly mode: SegmentedControl<Mode>;
+	private readonly mode: SelectControl<Mode>;
 	private readonly unit: SelectControl<string>;
 	private readonly unitField: HTMLElement;
 	private readonly klass: SelectControl<string>;
@@ -89,22 +88,22 @@ export class UploadImportDialog extends Disposable {
 		this.dialog.body.append(form);
 
 		const modeField = pageField(form, format.text('importsMode'));
-		// What the file adds, side by side, as the board draws it.
+		// What the file adds, from a menu: four kinds do not fit side by side.
 		this.mode = this._register(
-			new SegmentedControl<Mode>(modeField.element, {
+			new SelectControl<Mode>(modeField.element, {
 				label: format.text('importsMode'),
 				value: 'student_class',
-				options: (
+				choices: (
 					[
 						'student_class',
 						'teacher_academic_unit',
 						'institution',
 						'academic_administration'
 					] as const
-				).map((mode) => ({ value: mode, label: format.text(IMPORT_MODE_TEXT[mode]) }))
+				).map((mode) => ({ value: mode, label: format.text(IMPORT_MODE_TEXT[mode]) })),
+				caret: proctorIconFactory('action.expand', 14)
 			})
 		);
-		this.mode.element.classList.add('prctr-admin-import-form__mode');
 		this._register(this.mode.onDidChange(() => this.update()));
 
 		const unitField = pageField(form, format.text('inviteUnit'));
@@ -192,7 +191,7 @@ export class UploadImportDialog extends Disposable {
 		);
 		this._register(this.upload.onDidRequest(() => void this.send()));
 		this.update();
-		this.dialog.show(this.mode.element);
+		this.dialog.show(this.mode.select);
 		void this.loadChoices();
 	}
 

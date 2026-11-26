@@ -848,6 +848,16 @@ export class UsersPage extends Disposable implements PageView {
 						user.disabledAt === undefined
 							? [
 									{
+										label: format.text('usersBulkGrant'),
+										icon: 'admin.roles',
+										run: () => this.bulk.grant([user])
+									},
+									{
+										label: format.text('usersBulkEnrol'),
+										icon: 'object.student',
+										run: () => this.bulk.enrol([user])
+									},
+									{
 										label: format.text('userSignOutEverywhere'),
 										icon: 'action.signOut',
 										run: () => this.userActions.signOutEverywhere(user)

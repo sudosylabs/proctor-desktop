@@ -7,10 +7,6 @@
 	.prctr-admin-import-form .prctr-admin-import-form__file {
 		display: none;
 	}
-	/* What the file adds keeps its own width, as the board draws it. */
-	.prctr-admin-import-form .prctr-admin-import-form__mode {
-		align-self: flex-start;
-	}
 	/* The file as a card: its icon, its name over what it holds, and the button to choose. */
 	.prctr-admin-import-form .prctr-admin-import-form__file-card {
 		align-items: center;
