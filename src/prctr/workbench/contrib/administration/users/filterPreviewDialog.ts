@@ -19,7 +19,7 @@ import type { ProctorIconId } from '../../../../platform/theme/common/proctorIco
 import { PageDialog } from '../../../browser/authenticated/pages/pageDialog.js';
 import { PageFeedback } from '../../../browser/authenticated/pages/pageFeedback.js';
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
-import { IAdministrationService } from '../../../services/administration/common/administration.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
 import { AdminChanges } from '../widgets/adminChanges.js';
 import { renderDetails } from '../../../browser/authenticated/pages/pageDetails.js';
@@ -83,7 +83,7 @@ export class FilterPreviewDialog extends Disposable {
 
 	constructor(
 		private readonly options: FilterPreviewOptions,
-		@IAdministrationService private readonly administration: IAdministrationService,
+		@IServerDataService private readonly serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IPagePaneContext private readonly pane: IPagePaneContext,
 		@IInstantiationService instantiationService: IInstantiationService
@@ -146,7 +146,7 @@ export class FilterPreviewDialog extends Disposable {
 	private async follow(): Promise<void> {
 		const id = this.previewId;
 		if (id === undefined) return;
-		const read = await readOnce(this.administration, { kind: 'academicPreview', id });
+		const read = await readOnce(this.serverData, { kind: 'academicPreview', id });
 		if (this._store.isDisposed || id !== this.previewId) return;
 		if (read.kind === 'failure') {
 			this.fail(read.reason);
@@ -383,7 +383,7 @@ export class FilterPreviewDialog extends Disposable {
 		list.hidden = open;
 		button.setAttribute('aria-expanded', String(!open));
 		if (open || list.childElementCount > 0 || this.previewId === undefined) return;
-		const rows = await readOnce(this.administration, {
+		const rows = await readOnce(this.serverData, {
 			kind: 'academicPreviewRows',
 			id: this.previewId,
 			group: who.group,
@@ -413,7 +413,10 @@ export class FilterPreviewDialog extends Disposable {
 		if (this._store.isDisposed) return;
 		// A check nobody committed is withdrawn rather than left to expire.
 		if (!this.committed && this.previewId !== undefined && this.stage.kind === 'ready')
-			void this.administration.change({ kind: 'cancelAcademicPreview', id: this.previewId });
+			void this.serverData.change('administration', {
+				kind: 'cancelAcademicPreview',
+				id: this.previewId
+			});
 		super.dispose();
 		this.pane.focusPage();
 	}

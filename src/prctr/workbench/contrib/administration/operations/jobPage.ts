@@ -21,7 +21,7 @@ import type { PageView } from '../../../browser/authenticated/pages/pagePane.js'
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
 import type { PageRead } from '../../../browser/authenticated/pages/pageRead.js';
 import { PageSection } from '../../../browser/authenticated/pages/pageSection.js';
-import { IAdministrationService } from '../../../services/administration/common/administration.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAuthenticatedNavigationService } from '../../../services/authenticatedNavigation/common/authenticatedNavigation.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
@@ -70,7 +70,7 @@ export class JobPage extends Disposable implements PageView {
 		headerActions: HTMLElement,
 		jobId: string,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IAdministrationService administration: IAdministrationService,
+		@IServerDataService serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IAuthenticatedNavigationService
 		private readonly navigation: IAuthenticatedNavigationService,
@@ -178,7 +178,7 @@ export class JobPage extends Disposable implements PageView {
 				}
 			)
 		);
-		this.read = this._register(adminRead(administration, { kind: 'job', id: jobId }));
+		this.read = this._register(adminRead(serverData, { kind: 'job', id: jobId }));
 		this._register(this.read.onDidChange(() => this.render()));
 		this.render();
 	}

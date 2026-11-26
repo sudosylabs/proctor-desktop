@@ -19,7 +19,7 @@ import {
 import { PageDialog } from '../../../browser/authenticated/pages/pageDialog.js';
 import { PageFeedback } from '../../../browser/authenticated/pages/pageFeedback.js';
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
-import { IAdministrationService } from '../../../services/administration/common/administration.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAuthenticatedNavigationService } from '../../../services/authenticatedNavigation/common/authenticatedNavigation.js';
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import { IMPORT_MODE_TEXT } from './importText.js';
@@ -68,7 +68,7 @@ export class UploadImportDialog extends Disposable {
 
 	constructor(
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IAdministrationService private readonly administration: IAdministrationService,
+		@IServerDataService private readonly serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IAuthenticatedNavigationService
 		private readonly navigation: IAuthenticatedNavigationService,
@@ -279,10 +279,10 @@ export class UploadImportDialog extends Disposable {
 
 	private async loadChoices(): Promise<void> {
 		const [units, classes, roles, institution] = await Promise.all([
-			readUnitTree(this.administration),
-			readClassChoices(this.administration),
-			readPages(this.administration, 'roles', {}),
-			readOnce(this.administration, { kind: 'institution' })
+			readUnitTree(this.serverData),
+			readClassChoices(this.serverData),
+			readPages(this.serverData, 'roles', {}),
+			readOnce(this.serverData, { kind: 'institution' })
 		]);
 		if (this._store.isDisposed) return;
 		if (institution.kind === 'data') this.institutionId = institution.value.id;

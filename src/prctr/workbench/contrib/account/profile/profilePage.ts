@@ -4,7 +4,7 @@
 
 import { renderDetails } from '../../../browser/authenticated/pages/pageDetails.js';
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
-import { IAccountService } from '../../../services/account/common/account.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAccountFormatService } from '../accountFormat.js';
 import { IWorkbenchWindowService } from '../../../browser/workbenchServices.js';
 import { IAuthenticatedNavigationService } from '../../../services/authenticatedNavigation/common/authenticatedNavigation.js';
@@ -72,7 +72,7 @@ export class ProfilePage extends Disposable implements PageView {
 	constructor(
 		body: HTMLElement,
 		headerActions: HTMLElement,
-		@IAccountService private readonly account: IAccountService,
+		@IServerDataService private readonly serverData: IServerDataService,
 		@IAccountFormatService private readonly format: IAccountFormatService,
 		@IWorkbenchWindowService windowService: IWorkbenchWindowService,
 		@IAuthenticatedNavigationService
@@ -354,7 +354,7 @@ export class ProfilePage extends Disposable implements PageView {
 
 	private async loadPhoto(): Promise<void> {
 		const read = ++this.photoRead;
-		const result = await this.account.request({ kind: 'readPhoto' });
+		const result = await this.serverData.read('account', { kind: 'readPhoto' });
 		if (this._store.isDisposed || read !== this.photoRead) return;
 		if (result.kind === 'photo') {
 			this.applyPhoto(result);
@@ -374,7 +374,6 @@ export class ProfilePage extends Disposable implements PageView {
 	private applyPhoto(photo: Photo): void {
 		this.photo = photo;
 		this.renderProfile();
-		this.account.setPhoto(photo.dataUrl);
 		this.renderRemovePhoto();
 	}
 
@@ -433,7 +432,8 @@ export class ProfilePage extends Disposable implements PageView {
 				title: this.format.text('confirmRemovePhotoTitle'),
 				message: this.format.text('confirmRemovePhotoBody'),
 				confirmLabel: this.format.text('removePhoto'),
-				run: () => this.account.change({ kind: 'removePhoto', etag: photo.etag }),
+				run: () =>
+					this.serverData.change('account', { kind: 'removePhoto', etag: photo.etag }),
 				onDidComplete: (result) => {
 					if (result.kind === 'success') {
 						void this.profile.refresh();
@@ -458,14 +458,15 @@ export class ProfilePage extends Disposable implements PageView {
 			icon: SEND_EMAIL_ICON,
 			busy: true
 		});
-		const result = await this.account.change({ kind: 'requestEmailVerification' });
+		const result = await this.serverData.change('account', {
+			kind: 'requestEmailVerification'
+		});
 		if (this._store.isDisposed) return;
 		this.sendVerification.setState({
 			label: this.format.text('sendVerification'),
 			icon: SEND_EMAIL_ICON
 		});
-		if (result === 'busy') this.pane.toast(this.format.text('busy'), {});
-		else if (result.kind === 'error')
+		if (result.kind === 'error')
 			this.pane.toast(this.format.failure(result.reason), {
 				retry: () => void this.requestVerification()
 			});

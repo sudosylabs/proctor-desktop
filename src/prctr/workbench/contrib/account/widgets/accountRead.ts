@@ -9,7 +9,8 @@ import type {
 	AccountResponse
 } from '../../../../platform/account/common/accountProtocol.js';
 import { PageRead } from '../../../browser/authenticated/pages/pageRead.js';
-import { IAccountService } from '../../../services/account/common/account.js';
+import { serverDataSource } from '../../../browser/authenticated/pages/serverRead.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { failureWithdrawsData } from '../common/accountPresentation.js';
 
 export type AccountDataOf<S extends AccountReadSection> = Extract<AccountData, { section: S }>;
@@ -22,13 +23,10 @@ export class AccountRead<S extends AccountReadSection> extends PageRead<
 > {
 	constructor(
 		readonly section: S,
-		@IAccountService account: IAccountService
+		@IServerDataService serverData: IServerDataService
 	) {
 		super({
-			source: {
-				request: () => account.request({ kind: 'read', section }),
-				observe: (listener) => account.observe({ kind: 'read', section }, listener)
-			},
+			source: serverDataSource(serverData, 'account', { kind: 'read', section }),
 			interpret: (response) => {
 				if (response.kind === 'data' && response.data.section === section)
 					return { kind: 'data', data: response.data as AccountDataOf<S> };

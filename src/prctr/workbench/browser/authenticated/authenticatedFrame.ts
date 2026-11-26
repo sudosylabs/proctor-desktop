@@ -17,7 +17,8 @@ import {
 	IWorkbenchWindowService
 } from '../workbenchServices.js';
 import { WorkbenchModalContext } from '../../common/contextKeys.js';
-import { IAccountService } from '../../services/account/common/account.js';
+import { IServerDataService } from '../../services/serverData/common/serverData.js';
+import { autorun } from '../../../base/common/observable.js';
 import { registerProctorAction } from '../../services/actions/common/proctorActions.js';
 import { IAuthenticatedHostService } from '../../services/authenticatedHost/common/authenticatedHost.js';
 import { ILocalizationService } from '../../services/localization/common/localization.js';
@@ -198,7 +199,7 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		@IWorkbenchWindowService window: IWorkbenchWindowService,
 		@ILocalizationService private readonly localization: ILocalizationService,
 		@IAuthenticatedHostService private readonly host: IAuthenticatedHostService,
-		@IAccountService private readonly accountService: IAccountService,
+		@IServerDataService private readonly serverData: IServerDataService,
 		@IAuthenticatedHoverService hoverService: IAuthenticatedHoverService,
 		@INotificationCenterService private readonly notificationCenter: INotificationCenterService,
 		@IInstantiationService instantiationService: IInstantiationService
@@ -265,8 +266,7 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		this.observeWidth();
 		this.render();
 		this.layoutSidebar();
-		this._register(this.accountService.onDidChangePhoto((photo) => this.rail.setPhoto(photo)));
-		void this.loadPhoto();
+		this.followPhoto();
 	}
 
 	private text(
@@ -735,13 +735,15 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		});
 	}
 
-	private async loadPhoto(): Promise<void> {
-		try {
-			const photo = await this.accountService.readPhoto();
-			if (photo !== undefined && !this._store.isDisposed) this.rail.setPhoto(photo);
-		} catch {
-			/* Initials remain until a confirmed photo arrives. */
-		}
+	/** The person's picture on the rail, kept current as it changes; initials until one arrives. */
+	private followPhoto(): void {
+		const photo = this._register(this.serverData.observe('account', { kind: 'readPhoto' }));
+		this._register(
+			autorun((reader) => {
+				const answer = photo.data.read(reader);
+				if (answer?.kind === 'photo') this.rail.setPhoto(answer.dataUrl);
+			})
+		);
 	}
 
 	private presentation(): 'docked' | 'overlay' | 'hidden' {

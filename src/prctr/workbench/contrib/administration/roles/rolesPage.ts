@@ -23,7 +23,7 @@ import {
 	PageSection,
 	type PageRowAction
 } from '../../../browser/authenticated/pages/pageSection.js';
-import { IAdministrationService } from '../../../services/administration/common/administration.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAuthenticatedNavigationService } from '../../../services/authenticatedNavigation/common/authenticatedNavigation.js';
 import { ROLE_SUBJECT } from '../users/usersPage.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
@@ -75,7 +75,7 @@ export class RolesPage extends Disposable implements PageView {
 		body: HTMLElement,
 		headerActions: HTMLElement,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IAdministrationService private readonly administration: IAdministrationService,
+		@IServerDataService private readonly serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IPagePaneContext private readonly pane: IPagePaneContext,
 		@IAuthenticatedNavigationService
@@ -143,8 +143,8 @@ export class RolesPage extends Disposable implements PageView {
 	private async load(): Promise<void> {
 		this.listNote.hidden = true;
 		const [roles, catalogue] = await Promise.all([
-			readPages(this.administration, 'roles', {}, 200),
-			readOnce(this.administration, { kind: 'permissions' })
+			readPages(this.serverData, 'roles', {}, 200),
+			readOnce(this.serverData, { kind: 'permissions' })
 		]);
 		if (this._store.isDisposed) return;
 		if (catalogue.kind === 'data') this.catalogue = catalogue.value;

@@ -20,7 +20,7 @@ import type { ProctorIconId } from '../../../../platform/theme/common/proctorIco
 import { PageDialog } from '../../../browser/authenticated/pages/pageDialog.js';
 import { PageFeedback } from '../../../browser/authenticated/pages/pageFeedback.js';
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
-import { IAdministrationService } from '../../../services/administration/common/administration.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import { parseEmails } from '../common/administrationPresentation.js';
 import { AdminChanges } from '../widgets/adminChanges.js';
@@ -70,7 +70,7 @@ export class InviteDialog extends Disposable {
 	constructor(
 		/** Who the dialog starts inviting; the person can switch. */
 		start: InviteKind,
-		@IAdministrationService private readonly administration: IAdministrationService,
+		@IServerDataService private readonly serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IPagePaneContext private readonly pane: IPagePaneContext,
 		@IInstantiationService instantiationService: IInstantiationService
@@ -221,10 +221,10 @@ export class InviteDialog extends Disposable {
 
 	private async loadChoices(): Promise<void> {
 		const [units, classes, roles, institution] = await Promise.all([
-			readUnitTree(this.administration),
-			readClassChoices(this.administration),
-			readPages(this.administration, 'roles', {}),
-			readOnce(this.administration, {
+			readUnitTree(this.serverData),
+			readClassChoices(this.serverData),
+			readPages(this.serverData, 'roles', {}),
+			readOnce(this.serverData, {
 				kind: 'institution'
 			} as AdministrationIntentOf<'institution'>)
 		]);

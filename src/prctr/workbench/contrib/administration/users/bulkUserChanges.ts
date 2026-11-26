@@ -28,7 +28,7 @@ import {
 import { PageDialog } from '../../../browser/authenticated/pages/pageDialog.js';
 import { PageFeedback } from '../../../browser/authenticated/pages/pageFeedback.js';
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
-import { IAdministrationService } from '../../../services/administration/common/administration.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
 import {
 	AdminChanges,
@@ -73,7 +73,7 @@ export class BulkUserChanges extends Disposable {
 		/** Called once a change ran, so the owner reads the list again. */
 		private readonly onDidChange: () => void,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IAdministrationService private readonly administration: IAdministrationService,
+		@IServerDataService private readonly serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IPagePaneContext private readonly pane: IPagePaneContext
 	) {
@@ -201,7 +201,7 @@ export class BulkUserChanges extends Disposable {
 			);
 			return;
 		}
-		void readOnce(this.administration, {
+		void readOnce(this.serverData, {
 			kind: 'institution'
 		} as AdministrationIntentOf<'institution'>).then((institution) => {
 			if (this._store.isDisposed) return;
@@ -282,7 +282,7 @@ export class BulkUserChanges extends Disposable {
 					: {}),
 				run: async (ids) => {
 					const chosen = listed ? users.filter((user) => ids.includes(user.id)) : users;
-					const institution = await readOnce(this.administration, {
+					const institution = await readOnce(this.serverData, {
 						kind: 'institution'
 					} as AdministrationIntentOf<'institution'>);
 					if (institution.kind === 'failure')
@@ -390,7 +390,7 @@ class BulkPlaceDialog extends Disposable {
 		private users: readonly User[],
 		private readonly run: (batch: Batch, users: readonly User[]) => Promise<AdminChangeResult>,
 		private readonly everyone: EveryoneChoice | undefined,
-		@IAdministrationService private readonly administration: IAdministrationService,
+		@IServerDataService private readonly serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IPagePaneContext pane: IPagePaneContext
 	) {
@@ -504,9 +504,9 @@ class BulkPlaceDialog extends Disposable {
 
 	private async load(): Promise<void> {
 		const [units, roles, institution] = await Promise.all([
-			readUnitTree(this.administration),
-			this.kind === 'grant' ? readPages(this.administration, 'roles', {}) : undefined,
-			readOnce(this.administration, {
+			readUnitTree(this.serverData),
+			this.kind === 'grant' ? readPages(this.serverData, 'roles', {}) : undefined,
+			readOnce(this.serverData, {
 				kind: 'institution'
 			} as AdministrationIntentOf<'institution'>)
 		]);
@@ -550,7 +550,7 @@ class BulkPlaceDialog extends Disposable {
 		}
 		this.target.setChoices([{ value: NONE, label: this.format.text('inviteLoading') }], NONE);
 		this.target.setDisabled(true);
-		const classes = await readPages(this.administration, 'unitClasses', { unitId });
+		const classes = await readPages(this.serverData, 'unitClasses', { unitId });
 		if (this._store.isDisposed || this.unit.select.value !== unitId) return;
 		this.fill(
 			this.target,

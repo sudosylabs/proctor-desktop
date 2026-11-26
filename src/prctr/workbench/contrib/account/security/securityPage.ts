@@ -2,7 +2,7 @@
  *  Copyright (c) Proctor contributors. All rights reserved.
  *--------------------------------------------------------------------------------------------*/
 
-import { IAccountService } from '../../../services/account/common/account.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAccountFormatService } from '../accountFormat.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { ButtonControl } from '../../../../base/browser/ui/button/buttonControl.js';
@@ -48,7 +48,7 @@ export class SecurityPage extends Disposable implements PageView {
 	constructor(
 		body: HTMLElement,
 		headerActions: HTMLElement,
-		@IAccountService private readonly account: IAccountService,
+		@IServerDataService private readonly serverData: IServerDataService,
 		@IAccountFormatService private readonly format: IAccountFormatService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IPagePaneContext private readonly pane: IPagePaneContext
@@ -224,7 +224,7 @@ export class SecurityPage extends Disposable implements PageView {
 	private async openSecurityPage(): Promise<void> {
 		const icon = proctorIconFactory('action.openExternal');
 		this.open.setState({ label: this.format.text('openSecurity'), busy: true, icon });
-		const result = await this.account.request({ kind: 'openSecurity' });
+		const result = await this.serverData.change('account', { kind: 'openSecurity' });
 		if (this._store.isDisposed) return;
 		this.open.setState({ label: this.format.text('openSecurity'), icon });
 		if (result.kind === 'error')

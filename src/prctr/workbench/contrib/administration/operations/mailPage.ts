@@ -25,10 +25,10 @@ import {
 	type PageRowAction,
 	type PageRowModel
 } from '../../../browser/authenticated/pages/pageSection.js';
-import { IAdministrationService } from '../../../services/administration/common/administration.js';
+import { readSignIn } from '../../../browser/authenticated/pages/serverRead.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
 import { strongSignInStep } from '../../../../platform/identity/common/signInStanding.js';
-import { IAccountService } from '../../../services/account/common/account.js';
 import type { SignInRequirement } from '../../../browser/authenticated/pages/signInCheck.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
 import { PageStats } from '../../../browser/authenticated/pages/pageStats.js';
@@ -97,9 +97,8 @@ export class MailPage extends Disposable implements PageView {
 		body: HTMLElement,
 		headerActions: HTMLElement,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IAdministrationService private readonly administration: IAdministrationService,
+		@IServerDataService private readonly serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
-		@IAccountService private readonly account: IAccountService,
 		@IPagePaneContext private readonly pane: IPagePaneContext
 	) {
 		super();
@@ -310,7 +309,7 @@ export class MailPage extends Disposable implements PageView {
 				description: format.text('mailKeysDescription')
 			})
 		);
-		this.metrics = this._register(adminRead(administration, { kind: 'mailMetrics' }));
+		this.metrics = this._register(adminRead(serverData, { kind: 'mailMetrics' }));
 		this._register(this.metrics.onDidChange(() => this.renderHealth()));
 		this.renderHealth();
 		this.showTab();
@@ -479,7 +478,7 @@ export class MailPage extends Disposable implements PageView {
 		button.setState({ ...state, busy: true });
 		const ready = await this.changes.beforeRecent([label]);
 		const profile = ready
-			? await this.account.request({ kind: 'read', section: 'profile' })
+			? await this.serverData.read('account', { kind: 'read', section: 'profile' })
 			: undefined;
 		if (this._store.isDisposed) return;
 		button.setState(state);
@@ -523,8 +522,8 @@ export class MailPage extends Disposable implements PageView {
 	private async loadKeys(): Promise<void> {
 		this.keys.setState({ kind: 'loading' }, false);
 		const [mail, mfa] = await Promise.all([
-			readOnce(this.administration, { kind: 'mailKeys' }),
-			readOnce(this.administration, { kind: 'mfaKeys' })
+			readOnce(this.serverData, { kind: 'mailKeys' }),
+			readOnce(this.serverData, { kind: 'mfaKeys' })
 		]);
 		if (this._store.isDisposed) return;
 		if (mail.kind === 'failure' && mfa.kind === 'failure') {
@@ -581,7 +580,7 @@ export class MailPage extends Disposable implements PageView {
 	private async showKeysLocked(requirement: SignInRequirement): Promise<void> {
 		const title = this.format.text('mailKeys');
 		const label = this.format.text('confirmItsYouTitle');
-		const standing = requirement === 'twoStep' ? await this.account.readSignIn() : undefined;
+		const standing = requirement === 'twoStep' ? await readSignIn(this.serverData) : undefined;
 		if (this._store.isDisposed) return;
 		const step = standing === undefined ? 'confirm' : strongSignInStep(standing);
 		this.keys.setState({ kind: 'ready' }, false);

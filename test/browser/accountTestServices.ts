@@ -32,14 +32,6 @@ import {
 	IAccountFormatService
 } from '../../src/prctr/workbench/contrib/account/accountFormat.ts';
 import {
-	AccountService,
-	IAccountService
-} from '../../src/prctr/workbench/services/account/common/account.ts';
-import {
-	AdministrationService,
-	IAdministrationService
-} from '../../src/prctr/workbench/services/administration/common/administration.ts';
-import {
 	AdministrationFormatService,
 	IAdministrationFormatService
 } from '../../src/prctr/workbench/contrib/administration/administrationFormat.ts';
@@ -87,10 +79,6 @@ export function createAccountTestServices(options: AccountTestServicesOptions): 
 		composition: authenticatedComposition,
 		binding: options.binding
 	});
-	const account = new AccountService(options.account);
-	const administration = new AdministrationService(
-		options.administration ?? unavailableAdministration
-	);
 	// The one data path, over the same test clients the window's preload would give.
 	const serverData = new ServerDataService({
 		administration: options.administration ?? unavailableAdministration,
@@ -102,7 +90,6 @@ export function createAccountTestServices(options: AccountTestServicesOptions): 
 		[IWorkbenchWindowService, windowService],
 		[IWorkbenchOverlayService, options.overlays],
 		[ILocalizationService, localization],
-		[IAccountService, account],
 		[IPageFormatService, pageFormat],
 		[INotificationCenterService, notifications],
 		[IAccountFormatService, new AccountFormatService(localization, pageFormat)],
@@ -114,7 +101,6 @@ export function createAccountTestServices(options: AccountTestServicesOptions): 
 			navigation(options.signOut ?? (() => undefined), options.openAdministration)
 		],
 		[IAdministrationFormatService, new AdministrationFormatService(localization, pageFormat)],
-		[IAdministrationService, administration],
 		[IAdministrationListsService, new SyncDescriptor(AdministrationListsService)],
 		[IServerDataService, serverData]
 	);
@@ -123,9 +109,7 @@ export function createAccountTestServices(options: AccountTestServicesOptions): 
 		instantiationService,
 		dispose: () => {
 			instantiationService.dispose();
-			account.dispose();
 			notifications.dispose();
-			administration.dispose();
 			serverData.dispose();
 		}
 	};

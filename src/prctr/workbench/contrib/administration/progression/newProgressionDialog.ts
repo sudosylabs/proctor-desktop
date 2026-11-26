@@ -15,7 +15,7 @@ import { PageDialog } from '../../../browser/authenticated/pages/pageDialog.js';
 import { IPageFormatService } from '../../../browser/authenticated/pages/pageFormat.js';
 import { PageFeedback } from '../../../browser/authenticated/pages/pageFeedback.js';
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
-import { IAdministrationService } from '../../../services/administration/common/administration.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAuthenticatedNavigationService } from '../../../services/authenticatedNavigation/common/authenticatedNavigation.js';
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import { AdminChanges } from '../widgets/adminChanges.js';
@@ -42,7 +42,7 @@ export class NewProgressionDialog extends Disposable {
 	private working = false;
 
 	constructor(
-		@IAdministrationService private readonly administration: IAdministrationService,
+		@IServerDataService private readonly serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IAuthenticatedNavigationService
 		private readonly navigation: IAuthenticatedNavigationService,
@@ -133,7 +133,7 @@ export class NewProgressionDialog extends Disposable {
 	}
 
 	private async loadClasses(): Promise<void> {
-		const classes = await readClassChoices(this.administration);
+		const classes = await readClassChoices(this.serverData);
 		if (this._store.isDisposed) return;
 		if (classes.kind === 'failure') {
 			this.fill(this.from, undefined, classes.reason);

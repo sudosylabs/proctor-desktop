@@ -15,7 +15,7 @@ import { proctorIconFactory } from '../../../../platform/theme/browser/proctorIc
 import { PageDialog } from '../../../browser/authenticated/pages/pageDialog.js';
 import { PageFeedback } from '../../../browser/authenticated/pages/pageFeedback.js';
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
-import { IAccountService } from '../../../services/account/common/account.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAccountFormatService } from '../accountFormat.js';
 import { failureNeedsRead } from '../common/accountPresentation.js';
 import './media/sessionDialogs.css';
@@ -44,7 +44,7 @@ export class RenameDialog extends Disposable {
 	constructor(
 		private readonly target: RenameTarget,
 		private readonly onDidComplete: (result: AccountResponse) => void,
-		@IAccountService private readonly account: IAccountService,
+		@IServerDataService private readonly serverData: IServerDataService,
 		@IAccountFormatService private readonly format: IAccountFormatService,
 		@IPagePaneContext pane: IPagePaneContext
 	) {
@@ -124,27 +124,24 @@ export class RenameDialog extends Disposable {
 			this.target.kind === 'desktop'
 				? { kind: 'renameDesktop', id: this.target.id, name }
 				: { kind: 'renameSession', id: this.target.id, name };
-		let result = await this.account.change(intent);
+		let result = await this.serverData.change('account', intent);
 		// A Desktop Session takes its name from the computer's registration.
-		if (result !== 'busy' && result.kind === 'namedByDesktop' && !this._store.isDisposed) {
+		if (result.kind === 'namedByDesktop' && !this._store.isDisposed) {
 			intent = { kind: 'renameDesktop', id: result.desktopRegistrationId, name };
-			result = await this.account.change(intent);
+			result = await this.serverData.change('account', intent);
 		}
 		if (this._store.isDisposed) return;
 		this.setWorking(false);
 		if (
-			result !== 'busy' &&
-			(result.kind === 'success' ||
-				(result.kind === 'error' && failureNeedsRead(result.reason)))
+			result.kind === 'success' ||
+			(result.kind === 'error' && failureNeedsRead(result.reason))
 		) {
 			this.dispose();
 			this.onDidComplete(result);
 			return;
 		}
 		this.feedback.set(
-			result === 'busy'
-				? this.format.text('busy')
-				: this.format.failure(result.kind === 'error' ? result.reason : 'invalid'),
+			this.format.failure(result.kind === 'error' ? result.reason : 'invalid'),
 			'error'
 		);
 		this.save.focus();

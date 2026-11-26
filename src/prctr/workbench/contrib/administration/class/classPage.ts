@@ -19,7 +19,7 @@ import type { PageView } from '../../../browser/authenticated/pages/pagePane.js'
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
 import type { PageRead } from '../../../browser/authenticated/pages/pageRead.js';
 import type { PageRowAction } from '../../../browser/authenticated/pages/pageSection.js';
-import { IAdministrationService } from '../../../services/administration/common/administration.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAuthenticatedNavigationService } from '../../../services/authenticatedNavigation/common/authenticatedNavigation.js';
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import { InviteDialog } from '../invitations/inviteDialog.js';
@@ -69,7 +69,7 @@ export class ClassPage extends Disposable implements PageView {
 		headerActions: HTMLElement,
 		private readonly classId: string,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IAdministrationService private readonly administration: IAdministrationService,
+		@IServerDataService private readonly serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IAuthenticatedNavigationService
 		private readonly navigation: IAuthenticatedNavigationService,
@@ -163,7 +163,7 @@ export class ClassPage extends Disposable implements PageView {
 					...(choice === 'history' ? { history: true } : {})
 				})
 		);
-		this.klass = this._register(adminRead(administration, { kind: 'class', id: classId }));
+		this.klass = this._register(adminRead(serverData, { kind: 'class', id: classId }));
 		this._register(this.klass.onDidChange(() => this.renderHeading()));
 		this.members = this._register(
 			instantiationService.createInstance(
@@ -395,7 +395,7 @@ export class ClassPage extends Disposable implements PageView {
 	}
 
 	private async readRoles(): Promise<void> {
-		const roles = await readPages(this.administration, 'roles', {});
+		const roles = await readPages(this.serverData, 'roles', {});
 		if (this._store.isDisposed || roles.kind !== 'data') return;
 		for (const role of roles.value.items) this.roleNames.set(role.id, role.displayName);
 		// The usual choice first: the role that is most about running exams.
@@ -433,7 +433,7 @@ export class ClassPage extends Disposable implements PageView {
 	}
 
 	private async loadPeriod(periodId: string): Promise<void> {
-		const periods = await readPages(this.administration, 'academicPeriods', {}, 100);
+		const periods = await readPages(this.serverData, 'academicPeriods', {}, 100);
 		if (this._store.isDisposed || periods.kind === 'failure') return;
 		this.periodName =
 			periods.value.items.find((period) => period.id === periodId)?.displayName ?? '';
@@ -456,7 +456,7 @@ export class ClassPage extends Disposable implements PageView {
 		);
 		if (missing.length === 0) return;
 		const users = await Promise.all(
-			missing.map((id) => readOnce(this.administration, { kind: 'user', id }))
+			missing.map((id) => readOnce(this.serverData, { kind: 'user', id }))
 		);
 		if (this._store.isDisposed) return;
 		missing.forEach((id, index) => {
@@ -563,7 +563,7 @@ export class ClassPage extends Disposable implements PageView {
 	private enroll(): void {
 		const name = this.klass.data?.displayName ?? '';
 		const enrolled = new Set<string>();
-		void readPages(this.administration, 'classMembers', { classId: this.classId }).then(
+		void readPages(this.serverData, 'classMembers', { classId: this.classId }).then(
 			(members) => {
 				if (members.kind === 'data')
 					for (const member of members.value.items) enrolled.add(member.userId);
@@ -663,7 +663,7 @@ export class ClassPage extends Disposable implements PageView {
 
 	/** People with an account whose name, email or username matches, with their pictures. */
 	private async searchPeople(text: string): Promise<readonly PagePerson[]> {
-		const users = await readOnce(this.administration, { kind: 'users', q: text, limit: 10 });
+		const users = await readOnce(this.serverData, { kind: 'users', q: text, limit: 10 });
 		if (users.kind !== 'data') return [];
 		await this.photos.loaded(
 			users.value.items.map((user) => user.id),
@@ -696,14 +696,14 @@ export class ClassPage extends Disposable implements PageView {
 	> {
 		const levelId = this.klass.data?.levelId;
 		if (levelId === undefined) return undefined;
-		const level = await readOnce(this.administration, { kind: 'level', id: levelId });
+		const level = await readOnce(this.serverData, { kind: 'level', id: levelId });
 		if (level.kind !== 'data') return undefined;
-		const programme = await readOnce(this.administration, {
+		const programme = await readOnce(this.serverData, {
 			kind: 'programme',
 			id: level.value.programmeId
 		});
 		if (programme.kind !== 'data') return undefined;
-		const members = await readPages(this.administration, 'unitMembers', {
+		const members = await readPages(this.serverData, 'unitMembers', {
 			unitId: programme.value.unitId
 		});
 		if (members.kind !== 'data') return undefined;

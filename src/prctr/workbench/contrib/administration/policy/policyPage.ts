@@ -31,7 +31,7 @@ import type { PageView } from '../../../browser/authenticated/pages/pagePane.js'
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
 import type { PageRead } from '../../../browser/authenticated/pages/pageRead.js';
 import { PageSection } from '../../../browser/authenticated/pages/pageSection.js';
-import { IAdministrationService } from '../../../services/administration/common/administration.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
 import { readableCode } from '../common/administrationPresentation.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
@@ -126,7 +126,7 @@ export class PolicyPage extends Disposable implements PageView {
 		body: HTMLElement,
 		headerActions: HTMLElement,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IAdministrationService administration: IAdministrationService,
+		@IServerDataService serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IPagePaneContext private readonly pane: IPagePaneContext
 	) {
@@ -167,7 +167,7 @@ export class PolicyPage extends Disposable implements PageView {
 		this.joiningRows = this._register(new PageSettings(this.joining.content, changed));
 		this.after = section('policyAfterApply');
 		this.history = section('policyHistory');
-		this.policy = this._register(adminRead(administration, { kind: 'accessPolicy' }));
+		this.policy = this._register(adminRead(serverData, { kind: 'accessPolicy' }));
 		this._register(this.policy.onDidChange(() => this.renderPolicy()));
 		this.renderPolicy();
 	}

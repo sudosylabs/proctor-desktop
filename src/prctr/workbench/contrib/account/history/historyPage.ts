@@ -2,7 +2,7 @@
  *  Copyright (c) Proctor contributors. All rights reserved.
  *--------------------------------------------------------------------------------------------*/
 
-import { IAccountService } from '../../../services/account/common/account.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAccountFormatService } from '../accountFormat.js';
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
 import { createElementFactory } from '../../../../base/browser/documentElements.js';
@@ -22,6 +22,7 @@ import {
 	type AccountFailure,
 	type AccountHistoryEntry,
 	type AccountHistoryRun,
+	type AccountIntent,
 	type AccountResponse
 } from '../../../../platform/account/common/accountProtocol.js';
 import {
@@ -67,8 +68,6 @@ const periodMessages: Readonly<Record<string, AccountMessage>> = Object.freeze({
 	all: 'historyPeriodAll'
 });
 
-/** A read that has not answered in this time has failed; the person can try again. */
-const READ_DEADLINE_MS = 15_000;
 /** After this long a loading page says it is still waiting. */
 const SLOW_MS = 3_000;
 
@@ -114,7 +113,7 @@ export class HistoryPage extends Disposable implements PageView {
 	constructor(
 		body: HTMLElement,
 		_headerActions: HTMLElement,
-		@IAccountService private readonly account: IAccountService,
+		@IServerDataService private readonly serverData: IServerDataService,
 		@IAccountFormatService private readonly format: IAccountFormatService,
 		@IPagePaneContext private readonly pane: IPagePaneContext,
 		@IInstantiationService instantiationService: IInstantiationService,
@@ -430,21 +429,9 @@ export class HistoryPage extends Disposable implements PageView {
 		this.render();
 	}
 
-	/** One read with a deadline: an answer that never comes is reported, not waited on. */
-	private read(intent: Parameters<IAccountService['request']>[0]): Promise<AccountResponse> {
-		let timer: ReturnType<typeof setTimeout> | undefined;
-		const deadline = new Promise<AccountResponse>((resolve) => {
-			timer = setTimeout(
-				() => resolve({ kind: 'error', reason: 'unavailable' }),
-				READ_DEADLINE_MS
-			);
-		});
-		return Promise.race([
-			this.account
-				.request(intent)
-				.catch((): AccountResponse => ({ kind: 'error', reason: 'unavailable' })),
-			deadline
-		]).finally(() => clearTimeout(timer));
+	/** One read; the data path ends one that never answers as unavailable. */
+	private read(intent: AccountIntent): Promise<AccountResponse> {
+		return this.serverData.read('account', intent);
 	}
 
 	/** After a page change focus moves to the table and "Showing 11 to 20" is said once. */

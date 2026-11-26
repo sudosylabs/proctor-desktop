@@ -24,7 +24,7 @@ import {
 	PageSection,
 	type PageRowModel
 } from '../../../browser/authenticated/pages/pageSection.js';
-import { IAdministrationService } from '../../../services/administration/common/administration.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAuthenticatedNavigationService } from '../../../services/authenticatedNavigation/common/authenticatedNavigation.js';
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
@@ -58,7 +58,7 @@ export class ProgressionReviewPage extends Disposable implements PageView {
 		headerActions: HTMLElement,
 		progressionId: string,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IAdministrationService administration: IAdministrationService,
+		@IServerDataService serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IAuthenticatedNavigationService
 		private readonly navigation: IAuthenticatedNavigationService,
@@ -98,7 +98,7 @@ export class ProgressionReviewPage extends Disposable implements PageView {
 			})
 		);
 		this.read = this._register(
-			adminRead(administration, { kind: 'studentProgression', id: progressionId })
+			adminRead(serverData, { kind: 'studentProgression', id: progressionId })
 		);
 		this._register(this.read.onDidChange(() => this.render()));
 		this.render();

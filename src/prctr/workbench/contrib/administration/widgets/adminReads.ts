@@ -11,8 +11,7 @@ import {
 } from '../../../../platform/administration/common/administrationProtocol.js';
 import type { AdministrationResponse } from '../../../../platform/administration/common/administrationProtocol.js';
 import { PageRead } from '../../../browser/authenticated/pages/pageRead.js';
-import type { IAdministrationService } from '../../../services/administration/common/administration.js';
-import { ServerRead } from '../../../browser/authenticated/pages/serverRead.js';
+import { ServerRead, serverDataSource } from '../../../browser/authenticated/pages/serverRead.js';
 import type { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { administrationFailureWithdraws } from '../common/administrationPresentation.js';
 import type { AdminListItem, AdminListKind, AdminListQuery } from './adminList.js';
@@ -23,11 +22,11 @@ export type AdminReadResult<T> =
 
 /** Reads one resource once. */
 export async function readOnce<K extends AdministrationReadKind>(
-	administration: IAdministrationService,
+	serverData: IServerDataService,
 	intent: AdministrationIntentOf<K>
 ): Promise<AdminReadResult<AdministrationValue<K>>> {
 	const kind: string = (intent as { readonly kind: string }).kind;
-	const response = await administration.request(intent);
+	const response = await serverData.read('administration', intent);
 	if (response.kind === 'data' && response.data.resource === kind)
 		return { kind: 'data', value: response.data.value as AdministrationValue<K> };
 	return { kind: 'failure', reason: response.kind === 'error' ? response.reason : 'invalid' };
@@ -38,7 +37,7 @@ export async function readOnce<K extends AdministrationReadKind>(
  * picker can ask the person to narrow it down.
  */
 export async function readPages<K extends AdminListKind>(
-	administration: IAdministrationService,
+	serverData: IServerDataService,
 	kind: K,
 	query: AdminListQuery<K>,
 	maximum = 50
@@ -55,7 +54,7 @@ export async function readPages<K extends AdminListKind>(
 			limit: ADMINISTRATION_MAX_PAGE_SIZE,
 			...(cursor === undefined ? {} : { cursor })
 		} as unknown as AdministrationIntentOf<K>;
-		const result = await readOnce(administration, intent);
+		const result = await readOnce(serverData, intent);
 		if (result.kind === 'failure') return result;
 		const page = result.value as unknown as {
 			readonly items: readonly AdminListItem<K>[];
@@ -69,15 +68,12 @@ export async function readPages<K extends AdminListKind>(
 
 /** A page's live read of one resource, with the page's loading, slow, failed and stale states. */
 export function adminRead<K extends AdministrationReadKind>(
-	administration: IAdministrationService,
+	serverData: IServerDataService,
 	intent: AdministrationIntentOf<K>
 ): PageRead<AdministrationValue<K>, AdministrationFailure, AdministrationResponse> {
 	const kind: string = (intent as { readonly kind: string }).kind;
 	return new PageRead({
-		source: {
-			request: () => administration.request(intent),
-			observe: (listener) => administration.observe(intent, listener)
-		},
+		source: serverDataSource(serverData, 'administration', intent),
 		interpret: (response) =>
 			response.kind === 'data' && response.data.resource === kind
 				? { kind: 'data', data: response.data.value as AdministrationValue<K> }
@@ -102,10 +98,10 @@ export interface AdminUnitChoice {
  * up to `maximum`. The server lists roots on their own, so the tree is read one level at a time.
  */
 export async function readUnitTree(
-	administration: IAdministrationService,
+	serverData: IServerDataService,
 	maximum = 100
 ): Promise<AdminReadResult<readonly AdminUnitChoice[]>> {
-	const roots = await readPages(administration, 'academicUnits', {}, maximum);
+	const roots = await readPages(serverData, 'academicUnits', {}, maximum);
 	if (roots.kind === 'failure') return roots;
 	const result: AdminUnitChoice[] = [];
 	const visit = async (
@@ -120,7 +116,7 @@ export async function readUnitTree(
 			if (unit.archivedAt !== undefined || result.length >= maximum) continue;
 			result.push({ id: unit.id, name: unit.displayName, depth });
 			const children = await readPages(
-				administration,
+				serverData,
 				'unitChildren',
 				{ unitId: unit.id },
 				maximum
@@ -149,12 +145,12 @@ export interface AdminClassChoice {
  * lists classes per unit, so each unit in the tree is read. A class shown in two units once.
  */
 export async function readClassChoices(
-	administration: IAdministrationService,
+	serverData: IServerDataService,
 	maximum = 200
 ): Promise<AdminReadResult<readonly AdminClassChoice[]>> {
 	const [units, periods] = await Promise.all([
-		readUnitTree(administration),
-		readPages(administration, 'academicPeriods', {}, maximum)
+		readUnitTree(serverData),
+		readPages(serverData, 'academicPeriods', {}, maximum)
 	]);
 	if (units.kind === 'failure') return units;
 	const periodById = new Map(
@@ -162,7 +158,7 @@ export async function readClassChoices(
 	);
 	const lists = await Promise.all(
 		units.value.map((unit) =>
-			readPages(administration, 'unitClasses', { unitId: unit.id }, maximum)
+			readPages(serverData, 'unitClasses', { unitId: unit.id }, maximum)
 		)
 	);
 	const failed = lists.find((list) => list.kind === 'failure');
@@ -214,27 +210,4 @@ export function administrationRead<K extends AdministrationReadKind>(
 			? (answer.data.value as AdministrationValue<K>)
 			: undefined
 	);
-}
-
-/**
- * Reads one resource once through the one data path: settles with its value when it arrives,
- * or with nothing when the read fails.
- */
-export function readServerOnce<K extends AdministrationReadKind>(
-	serverData: IServerDataService,
-	intent: AdministrationIntentOf<K>
-): Promise<AdministrationValue<K> | undefined> {
-	const read = administrationRead(serverData, intent);
-	return new Promise((resolve) => {
-		const settle = (): void => {
-			const state = read.state.kind;
-			if (read.data === undefined && state !== 'failed' && state !== 'stale') return;
-			const value = read.data;
-			read.dispose();
-			resolve(value);
-		};
-		read.onDidChange(settle);
-		read.setActive(true);
-		settle();
-	});
 }

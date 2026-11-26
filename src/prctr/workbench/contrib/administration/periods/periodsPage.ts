@@ -12,7 +12,7 @@ import { IInstantiationService } from '../../../../platform/instantiation/common
 import { proctorIconFactory } from '../../../../platform/theme/browser/proctorIcon.js';
 import type { PageView } from '../../../browser/authenticated/pages/pagePane.js';
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
-import { IAdministrationService } from '../../../services/administration/common/administration.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
 import { PageFilters } from '../../../browser/authenticated/pages/pageFilters.js';
@@ -35,7 +35,7 @@ export class PeriodsPage extends Disposable implements PageView {
 		body: HTMLElement,
 		headerActions: HTMLElement,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IAdministrationService private readonly administration: IAdministrationService,
+		@IServerDataService private readonly serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IPagePaneContext private readonly pane: IPagePaneContext
 	) {
@@ -209,7 +209,7 @@ export class PeriodsPage extends Disposable implements PageView {
 	}
 
 	private async loadUnits(): Promise<void> {
-		const units = await readUnitTree(this.administration);
+		const units = await readUnitTree(this.serverData);
 		if (this._store.isDisposed || units.kind === 'failure') return;
 		for (const unit of units.value) this.unitNames.set(unit.id, unit.name);
 		this.list.redraw();
@@ -238,8 +238,8 @@ export class PeriodsPage extends Disposable implements PageView {
 
 	private async edit(period: Period | undefined): Promise<void> {
 		const [units, institution] = await Promise.all([
-			readUnitTree(this.administration),
-			readOnce(this.administration, { kind: 'institution' })
+			readUnitTree(this.serverData),
+			readOnce(this.serverData, { kind: 'institution' })
 		]);
 		if (this._store.isDisposed) return;
 		const owners = [

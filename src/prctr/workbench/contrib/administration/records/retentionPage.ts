@@ -23,7 +23,7 @@ import {
 	PageSection,
 	type PageRowModel
 } from '../../../browser/authenticated/pages/pageSection.js';
-import { IAdministrationService } from '../../../services/administration/common/administration.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
 import { readableCode } from '../common/administrationPresentation.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
@@ -143,7 +143,7 @@ export class RetentionPage extends Disposable implements PageView {
 		body: HTMLElement,
 		headerActions: HTMLElement,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IAdministrationService private readonly administration: IAdministrationService,
+		@IServerDataService private readonly serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IPagePaneContext private readonly pane: IPagePaneContext
 	) {
@@ -316,8 +316,8 @@ export class RetentionPage extends Disposable implements PageView {
 				}
 			)
 		);
-		this.policy = this._register(adminRead(administration, { kind: 'retentionPolicy' }));
-		this.control = this._register(adminRead(administration, { kind: 'retentionControl' }));
+		this.policy = this._register(adminRead(serverData, { kind: 'retentionPolicy' }));
+		this.control = this._register(adminRead(serverData, { kind: 'retentionControl' }));
 		this._register(this.policy.onDidChange(() => this.renderPolicy()));
 		this._register(this.control.onDidChange(() => this.renderControl()));
 		this.renderPolicy();
@@ -599,7 +599,7 @@ export class RetentionPage extends Disposable implements PageView {
 				this.pane.toast(this.changes.describe(created) || this.format.failure('invalid'));
 			return;
 		}
-		const preview = await readOnce(this.administration, {
+		const preview = await readOnce(this.serverData, {
 			kind: 'retentionPreview',
 			id: created.id
 		});

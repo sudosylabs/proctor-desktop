@@ -36,7 +36,8 @@ import {
 	type PageRowAction
 } from '../../../browser/authenticated/pages/pageSection.js';
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
-import { IAdministrationService } from '../../../services/administration/common/administration.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
+import { serverDataSource } from '../../../browser/authenticated/pages/serverRead.js';
 import { IAdministrationListsService } from '../../../services/administration/common/administrationLists.js';
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import { administrationFailureWithdraws } from '../common/administrationPresentation.js';
@@ -247,7 +248,7 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 		private readonly kind: K,
 		query: AdminListQuery<K>,
 		private readonly options: AdminListOptions<K>,
-		@IAdministrationService private readonly administration: IAdministrationService,
+		@IServerDataService private readonly serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IPagePaneContext private readonly pane: IPagePaneContext,
 		@IInstantiationService instantiationService: IInstantiationService,
@@ -566,8 +567,7 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 			AdministrationResponse
 		>({
 			source: {
-				request: () => this.administration.request(intent),
-				observe: (listener) => this.administration.observe(intent, listener)
+				...serverDataSource(this.serverData, 'administration', intent)
 			},
 			interpret: (response) => {
 				if (response.kind === 'data' && response.data.resource === this.kind)

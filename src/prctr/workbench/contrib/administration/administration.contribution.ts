@@ -21,7 +21,8 @@ import {
 import { ILocalizationService } from '../../services/localization/common/localization.js';
 import type { AdministrationResponse } from '../../../platform/administration/common/administrationProtocol.js';
 import type { IDisposable } from '../../../base/common/lifecycle.js';
-import { IAdministrationService } from '../../services/administration/common/administration.js';
+import { IServerDataService } from '../../services/serverData/common/serverData.js';
+import { serverDataSource } from '../../browser/authenticated/pages/serverRead.js';
 import { administrationMessages as messages } from './administrationMessages.js';
 import { administrationPageRegistry } from './administrationPages.js';
 import { AdministrationPane, type AdministrationModel } from './administrationPane.js';
@@ -44,7 +45,7 @@ class AdministrationContribution extends Disposable {
 		@IWorkbenchPaneHostService private readonly host: IWorkbenchPaneHostService,
 		@IWorkbenchItemResolverService registry: IWorkbenchItemResolverService,
 		@ILocalizationService private readonly localization: ILocalizationService,
-		@IAdministrationService private readonly administration: IAdministrationService,
+		@IServerDataService private readonly serverData: IServerDataService,
 		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
@@ -136,9 +137,9 @@ class AdministrationContribution extends Disposable {
 				labelled(counts.failedJobs, 'countJobsOne', 'countJobs', true)
 			);
 		};
-		subscription = this.administration.observe({ kind: 'counts' }, deliver);
-		if (subscription !== undefined) this._register(subscription);
-		else void this.administration.request({ kind: 'counts' }).then(deliver, () => undefined);
+		subscription = this._register(
+			serverDataSource(this.serverData, 'administration', { kind: 'counts' }).observe(deliver)
+		);
 	}
 
 	private readonly itemFor: (location: AdministrationLocation) => WorkbenchItem;

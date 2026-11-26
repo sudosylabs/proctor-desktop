@@ -19,7 +19,8 @@ import {
 	IWorkbenchWindowService
 } from '../../browser/workbenchServices.js';
 import type { WorkbenchItem } from '../../common/workbenchItem.js';
-import { IAccountService } from '../../services/account/common/account.js';
+import { IServerDataService } from '../../services/serverData/common/serverData.js';
+import { serverDataSource } from '../../browser/authenticated/pages/serverRead.js';
 import { ILocalizationService } from '../../services/localization/common/localization.js';
 import {
 	accountPages,
@@ -41,7 +42,7 @@ class AccountContribution extends Disposable {
 	private sequence = 0;
 
 	constructor(
-		@IAccountService private readonly account: IAccountService,
+		@IServerDataService private readonly serverData: IServerDataService,
 		@IAuthenticatedNavigationService
 		private readonly navigation: IAuthenticatedNavigationService,
 		@IWorkbenchPaneHostService private readonly host: IWorkbenchPaneHostService,
@@ -130,12 +131,7 @@ class AccountContribution extends Disposable {
 				apply(response.data);
 			}
 		};
-		const subscription = this.account.observe(intent, deliver);
-		if (subscription !== undefined) {
-			this._register(subscription);
-		} else {
-			void this.account.request(intent).then(deliver, () => undefined);
-		}
+		this._register(serverDataSource(this.serverData, 'account', intent).observe(deliver));
 	}
 }
 

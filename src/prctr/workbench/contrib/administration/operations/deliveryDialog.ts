@@ -14,7 +14,7 @@ import { proctorIconFactory } from '../../../../platform/theme/browser/proctorIc
 import { PageDialog } from '../../../browser/authenticated/pages/pageDialog.js';
 import { PageFeedback } from '../../../browser/authenticated/pages/pageFeedback.js';
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
-import { IAdministrationService } from '../../../services/administration/common/administration.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
 import { AdminChanges } from '../widgets/adminChanges.js';
 import { renderDetails } from '../../../browser/authenticated/pages/pageDetails.js';
@@ -41,7 +41,7 @@ export class DeliveryDialog extends Disposable {
 		private readonly stateText: (state: Delivery['state']) => AdministrationText,
 		/** Called once the delivery changed, so the owner reads its list again. */
 		private readonly onDidChange: () => void,
-		@IAdministrationService private readonly administration: IAdministrationService,
+		@IServerDataService private readonly serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IPagePaneContext private readonly pane: IPagePaneContext,
 		@IInstantiationService instantiationService: IInstantiationService
@@ -81,7 +81,7 @@ export class DeliveryDialog extends Disposable {
 	}
 
 	private async load(id: string): Promise<void> {
-		const result = await readOnce(this.administration, { kind: 'mailDelivery', id });
+		const result = await readOnce(this.serverData, { kind: 'mailDelivery', id });
 		if (this._store.isDisposed) return;
 		if (result.kind === 'failure') {
 			this.feedback.set(this.format.failure(result.reason), 'error');
@@ -101,7 +101,7 @@ export class DeliveryDialog extends Disposable {
 		const user =
 			delivery.targetUserId === undefined
 				? undefined
-				: await readOnce(this.administration, { kind: 'user', id: delivery.targetUserId });
+				: await readOnce(this.serverData, { kind: 'user', id: delivery.targetUserId });
 		if (this._store.isDisposed) return;
 		// Named by the person once known, as in "Invitation for Rafael Silva".
 		if (user?.kind === 'data')

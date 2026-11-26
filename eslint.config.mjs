@@ -9,9 +9,6 @@ const solution = JSON.parse(readFileSync(new URL('./tsconfig.json', import.meta.
 const legacyElementCreation = JSON.parse(
 	readFileSync(new URL('./build/lint/legacyElementCreation.json', import.meta.url), 'utf8')
 );
-const legacyServerDataPath = JSON.parse(
-	readFileSync(new URL('./build/lint/legacyServerDataPath.json', import.meta.url), 'utf8')
-);
 const transferred = [...transferredFiles(new FileSystemRepository(import.meta.dirname))];
 
 export default [
@@ -142,10 +139,10 @@ export default [
 		rules: { 'no-console': 'off' }
 	},
 	{
-		// Pages read and change server data only through IServerDataService. Ratchet: files listed in
-		// legacyServerDataPath.json predate it and leave the list as they move onto the service.
+		// Pages read and change server data only through IServerDataService, never through a
+		// capability client or a service of its own.
 		files: ['src/prctr/workbench/contrib/**/*.ts', 'src/prctr/workbench/browser/**/*.ts'],
-		ignores: [...transferred, ...legacyServerDataPath],
+		ignores: [...transferred],
 		rules: {
 			'no-restricted-imports': [
 				'error',

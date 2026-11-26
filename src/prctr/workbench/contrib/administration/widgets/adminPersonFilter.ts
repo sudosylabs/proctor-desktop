@@ -17,7 +17,7 @@ import { proctorIconFactory } from '../../../../platform/theme/browser/proctorIc
 import type { ProctorIconId } from '../../../../platform/theme/common/proctorIcons.js';
 import { PageDialog } from '../../../browser/authenticated/pages/pageDialog.js';
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
-import { IAdministrationService } from '../../../services/administration/common/administration.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import { readOnce } from './adminReads.js';
 import './media/adminPersonFilter.css';
@@ -115,7 +115,7 @@ class PersonPickerDialog extends Disposable {
 		options: AdminPersonFilterOptions,
 		chosen: boolean,
 		private readonly choose: (person: AdminPerson | undefined) => void,
-		@IAdministrationService private readonly administration: IAdministrationService,
+		@IServerDataService private readonly serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IPagePaneContext pane: IPagePaneContext
 	) {
@@ -182,7 +182,7 @@ class PersonPickerDialog extends Disposable {
 			this.note(this.format.text('personPickerStart'));
 			return;
 		}
-		const found = await readOnce(this.administration, {
+		const found = await readOnce(this.serverData, {
 			kind: 'users',
 			q: text,
 			includeDisabled: true,

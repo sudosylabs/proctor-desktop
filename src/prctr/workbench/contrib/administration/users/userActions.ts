@@ -17,7 +17,7 @@ import { IInstantiationService } from '../../../../platform/instantiation/common
 import type { PageRowAction } from '../../../browser/authenticated/pages/pageSection.js';
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
 import { IAuthenticatedNavigationService } from '../../../services/authenticatedNavigation/common/authenticatedNavigation.js';
-import { IAdministrationService } from '../../../services/administration/common/administration.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import { readOnce } from '../widgets/adminReads.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
@@ -45,7 +45,7 @@ export class UserActions extends Disposable {
 		@IAuthenticatedNavigationService
 		private readonly navigation: IAuthenticatedNavigationService,
 		@IPagePaneContext private readonly pane: IPagePaneContext,
-		@IAdministrationService private readonly administration: IAdministrationService
+		@IServerDataService private readonly serverData: IServerDataService
 	) {
 		super();
 		this.changes = this._register(instantiationService.createInstance(AdminChanges));
@@ -169,7 +169,7 @@ export class UserActions extends Disposable {
 			confirmIcon: 'action.delete',
 			destructive: true,
 			run: async () => {
-				const photo = await readOnce(this.administration, {
+				const photo = await readOnce(this.serverData, {
 					kind: 'userPhoto',
 					userId: user.id
 				});
@@ -200,7 +200,7 @@ export class UserActions extends Disposable {
 		const image = new Uint8Array(await file.arrayBuffer());
 		let etag: string | undefined;
 		if (user.photoKind === 'custom') {
-			const photo = await readOnce(this.administration, {
+			const photo = await readOnce(this.serverData, {
 				kind: 'userPhoto',
 				userId: user.id
 			});

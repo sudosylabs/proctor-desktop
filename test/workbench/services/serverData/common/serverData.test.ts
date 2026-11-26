@@ -211,6 +211,28 @@ void test('changes run together and a lost reply is unconfirmed', async () => {
 	service.dispose();
 });
 
+void test('a one-off read answers once, and a missed deadline or a lost reply is unavailable', async () => {
+	const fake = fakeClients();
+	const service = new ServerDataService(fake.clients, { deadlineMs: 20 });
+	fake.answerWith(async () => page([{ id: 'a', name: 'Ada' }]));
+	assert.deepStrictEqual(
+		await service.read('administration', { kind: 'users', limit: 10 }),
+		page([{ id: 'a', name: 'Ada' }])
+	);
+	assert.strictEqual(fake.observations.length, 0, 'a one-off read follows nothing');
+	fake.answerWith(() => new Promise(() => undefined));
+	assert.deepStrictEqual(await service.read('administration', { kind: 'users', limit: 10 }), {
+		kind: 'error',
+		reason: 'unavailable'
+	});
+	fake.answerWith(() => Promise.reject(new Error('lost')));
+	assert.deepStrictEqual(await service.read('account', { kind: 'read', section: 'profile' }), {
+		kind: 'error',
+		reason: 'unavailable'
+	});
+	service.dispose();
+});
+
 void test('structural sharing and keys follow values, not object identity or field order', () => {
 	const previous = { a: [1, { b: 2 }], c: 'x' };
 	assert.strictEqual(structuralShare(previous, { c: 'x', a: [1, { b: 2 }] }), previous);

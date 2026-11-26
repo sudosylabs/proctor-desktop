@@ -25,7 +25,7 @@ import {
 	type PageRowAction,
 	type PageRowModel
 } from '../../../browser/authenticated/pages/pageSection.js';
-import { IAdministrationService } from '../../../services/administration/common/administration.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAuthenticatedNavigationService } from '../../../services/authenticatedNavigation/common/authenticatedNavigation.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
@@ -104,7 +104,7 @@ export class StructurePage extends Disposable implements PageView {
 		body: HTMLElement,
 		headerActions: HTMLElement,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IAdministrationService private readonly administration: IAdministrationService,
+		@IServerDataService private readonly serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IAuthenticatedNavigationService
 		private readonly navigation: IAuthenticatedNavigationService,
@@ -153,7 +153,7 @@ export class StructurePage extends Disposable implements PageView {
 		);
 		this._register(newUnit.onDidRequest(() => this.createUnit(undefined)));
 		this.tree = this._register(
-			new UnitTree(aside, format.text('structureUnits'), administration, (unit) =>
+			new UnitTree(aside, format.text('structureUnits'), serverData, (unit) =>
 				unit.people === undefined
 					? undefined
 					: format.count(unit.people.members) + (unit.people.membersAtLeast ? '+' : '')
@@ -263,7 +263,7 @@ export class StructurePage extends Disposable implements PageView {
 		this.treeNote.hidden = true;
 		const [result, periods] = await Promise.all([
 			this.tree.load(),
-			readPages(this.administration, 'academicPeriods', {}, 100)
+			readPages(this.serverData, 'academicPeriods', {}, 100)
 		]);
 		if (this._store.isDisposed) return;
 		if (periods.kind === 'data') {
@@ -301,7 +301,7 @@ export class StructurePage extends Disposable implements PageView {
 				| AdministrationIntentOf<'unitClasses'>
 				| AdministrationIntentOf<'unitProgrammes'>
 		) => {
-			const result = await readOnce(this.administration, intent);
+			const result = await readOnce(this.serverData, intent);
 			if (result.kind !== 'data') return undefined;
 			const page = result.value as {
 				readonly total?: number;
@@ -605,7 +605,7 @@ export class StructurePage extends Disposable implements PageView {
 			confirmIcon: 'action.invite',
 			submit: async (values) => {
 				const wanted = String(values.person).trim();
-				const found = await readOnce(this.administration, {
+				const found = await readOnce(this.serverData, {
 					kind: 'users',
 					q: wanted.slice(0, 100),
 					limit: 10
@@ -810,7 +810,7 @@ export class StructurePage extends Disposable implements PageView {
 		if (unit === undefined) return;
 		this.programmes.setState({ kind: 'loading' }, false);
 		const programmes = await readPages(
-			this.administration,
+			this.serverData,
 			'unitProgrammes',
 			{ unitId: unit.id },
 			100
@@ -829,12 +829,7 @@ export class StructurePage extends Disposable implements PageView {
 		);
 		const levels = await Promise.all(
 			this.programmeList.map((programme) =>
-				readPages(
-					this.administration,
-					'programmeLevels',
-					{ programmeId: programme.id },
-					100
-				)
+				readPages(this.serverData, 'programmeLevels', { programmeId: programme.id }, 100)
 			)
 		);
 		if (this._store.isDisposed || serial !== this.sequence) return;

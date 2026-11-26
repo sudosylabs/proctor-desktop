@@ -26,7 +26,8 @@ import {
 	type PageRowAction,
 	type PageRowModel
 } from '../../../browser/authenticated/pages/pageSection.js';
-import { IAdministrationService } from '../../../services/administration/common/administration.js';
+import { readSignIn } from '../../../browser/authenticated/pages/serverRead.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAuthenticatedNavigationService } from '../../../services/authenticatedNavigation/common/authenticatedNavigation.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
 import { UserActions, type AdminUser } from '../users/userActions.js';
@@ -36,7 +37,6 @@ import { AdminFormDialog, type AdminFormOptions } from '../widgets/adminFormDial
 import { initialsOf } from '../widgets/adminList.js';
 import { PageMenuButton } from '../../../browser/authenticated/pages/rowMenuButton.js';
 import { strongSignInStep } from '../../../../platform/identity/common/signInStanding.js';
-import { IAccountService } from '../../../services/account/common/account.js';
 import { adminRead, readPages, readUnitTree } from '../widgets/adminReads.js';
 
 type Read<K extends 'user' | 'userPhoto' | 'affiliations' | 'roleBindings' | 'userSessions'> =
@@ -83,9 +83,8 @@ export class UserPage extends Disposable implements PageView {
 		headerActions: HTMLElement,
 		private readonly userId: string,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IAdministrationService private readonly administration: IAdministrationService,
+		@IServerDataService private readonly serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
-		@IAccountService private readonly account: IAccountService,
 		@IAuthenticatedNavigationService
 		private readonly navigation: IAuthenticatedNavigationService,
 		@IPagePaneContext private readonly pane: IPagePaneContext
@@ -132,16 +131,16 @@ export class UserPage extends Disposable implements PageView {
 		);
 
 		void this.readSignIn();
-		this.user = this._register(adminRead(administration, { kind: 'user', id: userId }));
-		this.photo = this._register(adminRead(administration, { kind: 'userPhoto', userId }));
+		this.user = this._register(adminRead(serverData, { kind: 'user', id: userId }));
+		this.photo = this._register(adminRead(serverData, { kind: 'userPhoto', userId }));
 		this.affiliations = this._register(
-			adminRead(administration, { kind: 'affiliations', userId, limit: 10 })
+			adminRead(serverData, { kind: 'affiliations', userId, limit: 10 })
 		);
 		this.bindings = this._register(
-			adminRead(administration, { kind: 'roleBindings', userId, limit: 10 })
+			adminRead(serverData, { kind: 'roleBindings', userId, limit: 10 })
 		);
 		this.sessions = this._register(
-			adminRead(administration, { kind: 'userSessions', userId, limit: 10 })
+			adminRead(serverData, { kind: 'userSessions', userId, limit: 10 })
 		);
 
 		this.profileSection = this.section(body, 'userProfile', {
@@ -230,9 +229,9 @@ export class UserPage extends Disposable implements PageView {
 	/** Role and unit names for the Roles section and the Grant role dialog. */
 	private async loadNames(): Promise<void> {
 		const [roles, units, institution] = await Promise.all([
-			readPages(this.administration, 'roles', {}),
-			readUnitTree(this.administration),
-			this.administration.request({ kind: 'institution' })
+			readPages(this.serverData, 'roles', {}),
+			readUnitTree(this.serverData),
+			this.serverData.read('administration', { kind: 'institution' })
 		]);
 		if (this._store.isDisposed) return;
 		if (roles.kind === 'data') {
@@ -252,7 +251,7 @@ export class UserPage extends Disposable implements PageView {
 
 	/** Locks mark the changes that need two-step verification this sign-in can't reach. */
 	private async readSignIn(): Promise<void> {
-		const standing = await this.account.readSignIn();
+		const standing = await readSignIn(this.serverData);
 		if (this._store.isDisposed || standing === undefined) return;
 		const step = strongSignInStep(standing);
 		this.twoStepLocked = step === 'turnOn' || step === 'unavailable';

@@ -3,7 +3,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Emitter, type Event } from '../../../../base/common/event.js';
-import { Disposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
+import {
+	Disposable,
+	MutableDisposable,
+	combinedDisposable,
+	type IDisposable
+} from '../../../../base/common/lifecycle.js';
 import { autorun } from '../../../../base/common/observable.js';
 import type {
 	IQueryObservation,
@@ -12,9 +17,38 @@ import type {
 	ServerDataCapability,
 	ServerDataValue
 } from '../../../services/serverData/common/serverData.js';
-import type { PageReadState } from './pageRead.js';
+import type { SignInStanding } from '../../../../platform/identity/common/signInStanding.js';
+import type { PageReadSource, PageReadState } from './pageRead.js';
 
 type Failure<C extends ServerDataCapability> = ServerDataCapabilities[C]['failure'];
+type Response<C extends ServerDataCapability> = ServerDataCapabilities[C]['response'];
+
+/**
+ * A page read's source on the one data path: `observe` follows the shared observation and hands
+ * each answer, or each failure as an error reply, to the page; `request` reads once now.
+ */
+export function serverDataSource<C extends ServerDataCapability>(
+	serverData: IServerDataService,
+	capability: C,
+	intent: ServerDataCapabilities[C]['intent']
+): Omit<PageReadSource<Response<C>>, 'observe'> & {
+	observe(listener: (response: Response<C>) => void): IDisposable;
+} {
+	return {
+		request: () => serverData.read(capability, intent),
+		observe: (listener): IDisposable => {
+			const observation = serverData.observe(capability, intent);
+			const reaction = autorun((reader) => {
+				const state = observation.state.read(reader);
+				const data = observation.data.read(reader);
+				if (state.kind === 'failed' || state.kind === 'stale')
+					listener({ kind: 'error', reason: state.reason } as Response<C>);
+				else if (data !== undefined) listener(data as Response<C>);
+			});
+			return combinedDisposable(reaction, observation);
+		}
+	};
+}
 
 /**
  * One server read as a page shows it, through the one data path: it observes while the page is
@@ -80,4 +114,14 @@ export class ServerRead<C extends ServerDataCapability, D> extends Disposable {
 	refresh(): Promise<void> {
 		return this.observation.value?.refresh() ?? Promise.resolve();
 	}
+}
+
+/** How the current sign-in stands, read once; undefined when it can't be read now. */
+export async function readSignIn(
+	serverData: IServerDataService
+): Promise<SignInStanding | undefined> {
+	const result = await serverData.read('account', { kind: 'read', section: 'signIn' });
+	return result.kind === 'data' && result.data.section === 'signIn'
+		? result.data.signIn
+		: undefined;
 }

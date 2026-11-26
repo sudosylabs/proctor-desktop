@@ -2,7 +2,7 @@
  *  Copyright (c) Proctor contributors. All rights reserved.
  *--------------------------------------------------------------------------------------------*/
 
-import { IAccountService } from '../../../services/account/common/account.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAccountFormatService } from '../accountFormat.js';
 import type { AccountMessage } from '../accountMessages.js';
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
@@ -104,7 +104,7 @@ export class NewTokenDialog extends Disposable {
 			summary: readonly string[]
 		) => void,
 		private readonly onDidClose: () => void,
-		@IAccountService private readonly account: IAccountService,
+		@IServerDataService private readonly serverData: IServerDataService,
 		@IAccountFormatService private readonly format: IAccountFormatService,
 		@IPagePaneContext private readonly pane: IPagePaneContext,
 		@IInstantiationService private readonly instantiationService: IInstantiationService
@@ -230,7 +230,10 @@ export class NewTokenDialog extends Disposable {
 
 	/** Reads what this person may grant; until it arrives nothing can be ticked or created. */
 	private async readGrantable(): Promise<void> {
-		const result = await this.account.request({ kind: 'read', section: 'grantableScopes' });
+		const result = await this.serverData.read('account', {
+			kind: 'read',
+			section: 'grantableScopes'
+		});
 		if (this._store.isDisposed) return;
 		if (result.kind !== 'data' || result.data.section !== 'grantableScopes') {
 			this.scopeStatus.textContent = this.format.failure(
@@ -511,17 +514,16 @@ export class NewTokenDialog extends Disposable {
 	private async send(intent: Extract<AccountIntent, { kind: 'createToken' }>): Promise<void> {
 		this.setWorking(true);
 		this.feedback.set(this.format.text('tokenCreating'), 'loading');
-		const result = await this.account.change(intent);
+		const result = await this.serverData.change('account', intent);
 		if (this._store.isDisposed) return;
 		this.setWorking(false);
-		if (result !== 'busy' && result.kind === 'tokenCreated') {
+		if (result.kind === 'tokenCreated') {
 			const summary = [intent.description, this.summary()];
 			this.dispose();
 			this.onDidCreate(result.token, result.credential, summary);
 			return;
 		}
 		if (
-			result !== 'busy' &&
 			result.kind === 'error' &&
 			result.reason === 'reauthenticationRequired' &&
 			!this.confirming
@@ -530,11 +532,9 @@ export class NewTokenDialog extends Disposable {
 			return;
 		}
 		this.feedback.set(
-			result === 'busy'
-				? this.format.text('busy')
-				: result.kind === 'error'
-					? this.format.failure(result.reason)
-					: this.format.failure('invalid'),
+			result.kind === 'error'
+				? this.format.failure(result.reason)
+				: this.format.failure('invalid'),
 			'error'
 		);
 		this.create.focus();
@@ -547,7 +547,7 @@ export class NewTokenDialog extends Disposable {
 		const summary = [intent.description, this.summary()];
 		const check = this.instantiationService.createInstance(
 			SignInCheck,
-			accountSignInCheck(this.account, this.format)
+			accountSignInCheck(this.serverData, this.format)
 		);
 		this.confirmation.value = check;
 		void check.resolve('recent', summary).then((confirmed) => {

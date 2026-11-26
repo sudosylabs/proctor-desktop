@@ -90,6 +90,12 @@ export interface IServerDataService {
 		intent: Intent<C>
 	): IQueryObservation<ServerDataValue<C>, Failure<C>>;
 	/**
+	 * Reads once now through main's cache, for a value used once, such as a picker's choices.
+	 * A read that misses the deadline answers as unavailable. A view that shows data follows
+	 * it with `observe` instead.
+	 */
+	read<C extends ServerDataCapability>(capability: C, intent: Intent<C>): Promise<Response<C>>;
+	/**
 	 * Sends one change and resolves with its reply. Unrelated changes run together; main queues
 	 * changes to the same data, and refuses one as `busy` when too many wait.
 	 */
@@ -239,6 +245,29 @@ export class ServerDataService extends Disposable implements IServerDataService 
 				if (this.entries.get(key) === shared) this.entries.delete(key);
 			}
 		};
+	}
+
+	async read<C extends ServerDataCapability>(
+		capability: C,
+		intent: Intent<C>
+	): Promise<Response<C>> {
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const deadline = new Promise<Response<C>>((resolve) => {
+			timer = setTimeout(
+				() => resolve({ kind: 'error', reason: 'unavailable' } as Response<C>),
+				this.options.deadlineMs
+			);
+		});
+		try {
+			return await Promise.race([
+				this.client(capability).request(intent) as Promise<Response<C>>,
+				deadline
+			]);
+		} catch {
+			return { kind: 'error', reason: 'unavailable' } as Response<C>;
+		} finally {
+			clearTimeout(timer);
+		}
 	}
 
 	async change<C extends ServerDataCapability>(

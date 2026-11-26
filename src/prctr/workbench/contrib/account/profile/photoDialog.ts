@@ -2,7 +2,7 @@
  *  Copyright (c) Proctor contributors. All rights reserved.
  *--------------------------------------------------------------------------------------------*/
 
-import { IAccountService } from '../../../services/account/common/account.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAccountFormatService } from '../accountFormat.js';
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
 import { createElementFactory } from '../../../../base/browser/documentElements.js';
@@ -65,7 +65,7 @@ export class AccountPhotoDialog extends Disposable {
 		file: File,
 		private readonly onDidSave: (photo: Photo) => void,
 		private readonly onDidClose: (needsRefresh: boolean) => void,
-		@IAccountService private readonly account: IAccountService,
+		@IServerDataService private readonly serverData: IServerDataService,
 		@IAccountFormatService private readonly format: IAccountFormatService,
 		@IPagePaneContext private readonly pane: IPagePaneContext
 	) {
@@ -347,7 +347,7 @@ export class AccountPhotoDialog extends Disposable {
 			return;
 		}
 		if (this._store.isDisposed) return;
-		const result = await this.account.request({
+		const result = await this.serverData.change('account', {
 			kind: 'uploadPhoto',
 			bytes,
 			mediaType: 'image/png',
@@ -379,7 +379,7 @@ export class AccountPhotoDialog extends Disposable {
 		this.busy = true;
 		this.feedback.set(this.format.text('photoChecking'), 'loading');
 		this.update();
-		const result = await this.account.request({ kind: 'readPhoto' });
+		const result = await this.serverData.read('account', { kind: 'readPhoto' });
 		if (this._store.isDisposed) return;
 		this.busy = false;
 		if (result.kind !== 'photo') {

@@ -8,7 +8,7 @@ import { Emitter, type Event } from '../../../../base/common/event.js';
 import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
 import type { AdministrationValue } from '../../../../platform/administration/common/administrationProtocol.js';
 import { createProctorIcon } from '../../../../platform/theme/browser/proctorIcon.js';
-import type { IAdministrationService } from '../../../services/administration/common/administration.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { readPages } from '../widgets/adminReads.js';
 import './media/unitTree.css';
 
@@ -39,7 +39,7 @@ export class UnitTree extends Disposable {
 	constructor(
 		host: HTMLElement,
 		label: string,
-		private readonly administration: IAdministrationService,
+		private readonly serverData: IServerDataService,
 		/** How many people a unit has, as its row shows it; nothing when the viewer may not see. */
 		private readonly people: (unit: AdminUnit) => string | undefined
 	) {
@@ -66,7 +66,7 @@ export class UnitTree extends Disposable {
 
 	/** Reads the root units again, keeping what was expanded and chosen when it still exists. */
 	async load(): Promise<'ready' | 'empty' | { readonly failure: string }> {
-		const roots = await readPages(this.administration, 'academicUnits', {}, 200);
+		const roots = await readPages(this.serverData, 'academicUnits', {}, 200);
 		if (this._store.isDisposed) return 'empty';
 		if (roots.kind === 'failure') return { failure: roots.reason };
 		const previous = this.roots;
@@ -107,7 +107,7 @@ export class UnitTree extends Disposable {
 		node.expanded = true;
 		if (node.children === undefined) {
 			const children = await readPages(
-				this.administration,
+				this.serverData,
 				'unitChildren',
 				{ unitId: node.unit.id },
 				200

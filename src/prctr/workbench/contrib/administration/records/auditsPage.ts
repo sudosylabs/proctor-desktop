@@ -15,7 +15,7 @@ import { readableCode } from '../common/administrationPresentation.js';
 import { PageFilters } from '../../../browser/authenticated/pages/pageFilters.js';
 import { AdminList, type AdminListItem, type AdminListQuery } from '../widgets/adminList.js';
 import { AdminPersonFilter, type AdminPerson } from '../widgets/adminPersonFilter.js';
-import { readServerOnce } from '../widgets/adminReads.js';
+import { readOnce } from '../widgets/adminReads.js';
 import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { auditEventActions, auditEventKinds, type AuditEventKind } from '../common/auditEvents.js';
 import type { AdministrationText } from '../administrationFormat.js';
@@ -279,11 +279,14 @@ export class AuditsPage extends Disposable implements PageView {
 
 	/** From an event's panel: the list narrowed to everything else about the same person. */
 	private async showEventsAbout(userId: string): Promise<void> {
-		const user = await readServerOnce(this.serverData, { kind: 'user', id: userId });
+		const user = await readOnce(this.serverData, { kind: 'user', id: userId });
 		if (this._store.isDisposed) return;
 		const person = {
 			id: userId,
-			name: user?.displayName ?? this.format.text('auditsPanelThisPerson')
+			name:
+				user.kind === 'data'
+					? user.value.displayName
+					: this.format.text('auditsPanelThisPerson')
 		};
 		this.aboutFilter.setValue(person);
 		this.pane.closeSide();

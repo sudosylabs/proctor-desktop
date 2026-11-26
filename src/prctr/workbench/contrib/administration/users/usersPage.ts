@@ -16,7 +16,7 @@ import type { ProctorIconId } from '../../../../platform/theme/common/proctorIco
 import type { PageView } from '../../../browser/authenticated/pages/pagePane.js';
 import { IAuthenticatedNavigationService } from '../../../services/authenticatedNavigation/common/authenticatedNavigation.js';
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
-import { IAdministrationService } from '../../../services/administration/common/administration.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
 import type { PageDetail } from '../../../browser/authenticated/pages/pageDetails.js';
 import { InviteDialog } from '../invitations/inviteDialog.js';
@@ -101,7 +101,7 @@ export class UsersPage extends Disposable implements PageView {
 		body: HTMLElement,
 		headerActions: HTMLElement,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IAdministrationService private readonly administration: IAdministrationService,
+		@IServerDataService private readonly serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IAuthenticatedNavigationService
 		private readonly navigation: IAuthenticatedNavigationService,
@@ -366,7 +366,7 @@ export class UsersPage extends Disposable implements PageView {
 	}
 
 	private async countView(filter: SavedUserFilter, name: string, id: string): Promise<void> {
-		const read = await readOnce(this.administration, {
+		const read = await readOnce(this.serverData, {
 			...this.queryFor(filter),
 			kind: 'users',
 			limit: ADMINISTRATION_PAGE_SIZE
@@ -500,7 +500,7 @@ export class UsersPage extends Disposable implements PageView {
 	 * server refuses them to a scoped administrator, so they are offered only once it accepts one.
 	 */
 	private async loadReach(): Promise<void> {
-		const probe = await readOnce(this.administration, {
+		const probe = await readOnce(this.serverData, {
 			kind: 'users',
 			limit: ADMINISTRATION_PAGE_SIZE,
 			neverSignedIn: true
@@ -512,7 +512,7 @@ export class UsersPage extends Disposable implements PageView {
 			this.filters.setMoreFiltersAvailable(true);
 			this.list.enableSort('last_active');
 		} else if (this.openedRole === undefined) return;
-		const roles = await readPages(this.administration, 'roles', {});
+		const roles = await readPages(this.serverData, 'roles', {});
 		if (this._store.isDisposed || roles.kind !== 'data') return;
 		// A scoped administrator has no More filters, but opened from a role still sees the
 		// pill that narrows the list, offering only that role and the way back to everyone.
@@ -937,7 +937,7 @@ export class UsersPage extends Disposable implements PageView {
 	}
 
 	private async loadUnits(): Promise<void> {
-		const units = await readUnitTree(this.administration);
+		const units = await readUnitTree(this.serverData);
 		if (this._store.isDisposed || units.kind === 'failure') return;
 		this.unit.setChoices(
 			[

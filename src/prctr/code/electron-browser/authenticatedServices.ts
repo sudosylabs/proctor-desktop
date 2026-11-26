@@ -40,14 +40,6 @@ import {
 import { IAuthenticatedNavigationService } from '../../workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
 import { installAuthenticatedWindowServices } from '../../workbench/browser/authenticated/authenticatedWindowServices.js';
 import {
-	AccountService,
-	IAccountService
-} from '../../workbench/services/account/common/account.js';
-import {
-	AdministrationService,
-	IAdministrationService
-} from '../../workbench/services/administration/common/administration.js';
-import {
 	IServerDataService,
 	ServerDataService
 } from '../../workbench/services/serverData/common/serverData.js';
@@ -100,11 +92,6 @@ export function authenticatedWindowServices(
 		// An error nobody caught reaches the log, by its name and message only.
 		setUnexpectedErrorHandler((error) =>
 			log.error(error instanceof Error ? error : 'Unexpected error')
-		);
-		services.set(IAccountService, new SyncDescriptor(AccountService, [preload.account]));
-		services.set(
-			IAdministrationService,
-			new SyncDescriptor(AdministrationService, [preload.administration])
 		);
 		services.set(
 			IServerDataService,

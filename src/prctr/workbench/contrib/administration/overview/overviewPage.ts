@@ -10,7 +10,7 @@ import {
 	type PageRowModel
 } from '../../../browser/authenticated/pages/pageSection.js';
 import { PageStats, type PageStat } from '../../../browser/authenticated/pages/pageStats.js';
-import { IAdministrationService } from '../../../services/administration/common/administration.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAuthenticatedNavigationService } from '../../../services/authenticatedNavigation/common/authenticatedNavigation.js';
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import { readOnce, readPages } from '../widgets/adminReads.js';
@@ -34,7 +34,7 @@ export class OverviewPage extends Disposable implements PageView {
 		body: HTMLElement,
 		_headerActions: HTMLElement,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IAdministrationService private readonly administration: IAdministrationService,
+		@IServerDataService private readonly serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IAuthenticatedNavigationService
 		private readonly navigation: IAuthenticatedNavigationService
@@ -83,13 +83,13 @@ export class OverviewPage extends Disposable implements PageView {
 	private async loadStats(): Promise<void> {
 		const now = this.format.now();
 		const [everyone, students, staff, counts, pending, failed, bounced] = await Promise.all([
-			readOnce(this.administration, { kind: 'users', limit: 10, includeDisabled: true }),
-			readOnce(this.administration, { kind: 'users', limit: 10, affiliation: ['student'] }),
-			readOnce(this.administration, { kind: 'users', limit: 10, affiliation: ['staff'] }),
-			readOnce(this.administration, { kind: 'counts' }),
-			readPages(this.administration, 'invitations', { state: 'pending' }, 50),
-			readPages(this.administration, 'jobs', { status: ['failed'] }, 50),
-			readOnce(this.administration, {
+			readOnce(this.serverData, { kind: 'users', limit: 10, includeDisabled: true }),
+			readOnce(this.serverData, { kind: 'users', limit: 10, affiliation: ['student'] }),
+			readOnce(this.serverData, { kind: 'users', limit: 10, affiliation: ['staff'] }),
+			readOnce(this.serverData, { kind: 'counts' }),
+			readPages(this.serverData, 'invitations', { state: 'pending' }, 50),
+			readPages(this.serverData, 'jobs', { status: ['failed'] }, 50),
+			readOnce(this.serverData, {
 				kind: 'mailDeliveries',
 				limit: 10,
 				state: ['failed'],
@@ -197,7 +197,7 @@ export class OverviewPage extends Disposable implements PageView {
 		if (this.recent.element.dataset.state !== 'ready')
 			this.recent.setState({ kind: 'loading' }, false);
 		const audits = await readPages(
-			this.administration,
+			this.serverData,
 			'audits',
 			{ auditKind: 'change' },
 			RECENT_CHANGES
@@ -239,14 +239,14 @@ export class OverviewPage extends Disposable implements PageView {
 			this.attention.setState({ kind: 'loading' }, false);
 		const many = this.format.text('overviewMany');
 		const [imports, jobs, mail, control] = await Promise.all([
-			readOnce(this.administration, {
+			readOnce(this.serverData, {
 				kind: 'onboardingImports',
 				limit: 10,
 				state: ['preview_ready']
 			}),
-			readOnce(this.administration, { kind: 'jobs', limit: 10, status: ['failed'] }),
-			readOnce(this.administration, { kind: 'mailDeliveries', limit: 10, state: ['failed'] }),
-			readOnce(this.administration, { kind: 'retentionControl' })
+			readOnce(this.serverData, { kind: 'jobs', limit: 10, status: ['failed'] }),
+			readOnce(this.serverData, { kind: 'mailDeliveries', limit: 10, state: ['failed'] }),
+			readOnce(this.serverData, { kind: 'retentionControl' })
 		]);
 		if (this._store.isDisposed || serial !== this.sequence) return;
 		const rows: PageRowModel[] = [];

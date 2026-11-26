@@ -16,23 +16,22 @@ import {
 } from '../../../browser/authenticated/pages/pageConfirmation.js';
 import { IPageFormatService } from '../../../browser/authenticated/pages/pageFormat.js';
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
-import { IAccountService } from '../../../services/account/common/account.js';
-import { IAdministrationService } from '../../../services/administration/common/administration.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAdministrationFormatService } from '../administrationFormat.js';
+import { readSignIn } from '../../../browser/authenticated/pages/serverRead.js';
 
 export type AdminChangeResult = PageChangeResult<AdministrationResponse>;
 
 /** Sends Administration changes for one page: the shared change runner, bound to Administration. */
 export class AdminChanges extends PageChanges<AdministrationChangeIntent, AdministrationResponse> {
 	constructor(
-		@IAdministrationService administration: IAdministrationService,
-		@IAccountService account: IAccountService,
+		@IServerDataService serverData: IServerDataService,
 		@IAdministrationFormatService format: IAdministrationFormatService,
 		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super(
 			{
-				change: (intent) => administration.change(intent),
+				change: (intent) => serverData.change('administration', intent),
 				requirement: (error) =>
 					error.reason === 'reauthenticationRequired'
 						? 'recent'
@@ -40,12 +39,13 @@ export class AdminChanges extends PageChanges<AdministrationChangeIntent, Admini
 							? 'twoStep'
 							: undefined,
 				cancelled: () => ({ kind: 'error', reason: 'cancelled' }),
-				reauthenticate: () => administration.change({ kind: 'reauthenticate' }),
+				reauthenticate: () =>
+					serverData.change('administration', { kind: 'reauthenticate' }),
 				cancelReauthentication: () =>
-					void administration.request({ kind: 'cancelReauthentication' }),
-				standing: () => account.readSignIn(),
+					void serverData.change('administration', { kind: 'cancelReauthentication' }),
+				standing: () => readSignIn(serverData),
 				openSecurity: async () => {
-					await account.request({ kind: 'openSecurity' });
+					await serverData.change('account', { kind: 'openSecurity' });
 				},
 				wording: administrationChangeWording(format)
 			},

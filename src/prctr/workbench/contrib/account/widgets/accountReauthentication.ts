@@ -13,17 +13,18 @@ import {
 	type PageChangePort
 } from '../../../browser/authenticated/pages/pageChanges.js';
 import type { SignInCheckPort } from '../../../browser/authenticated/pages/signInCheck.js';
-import { IAccountService } from '../../../services/account/common/account.js';
+import { readSignIn } from '../../../browser/authenticated/pages/serverRead.js';
+import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAccountFormatService } from '../accountFormat.js';
 import { accountChangeWording } from './accountConfirmation.js';
 
 /** What Account lends the shared change runner. */
 function accountChangePort(
-	account: IAccountService,
+	serverData: IServerDataService,
 	format: IAccountFormatService
 ): PageChangePort<AccountIntent, AccountResponse> {
 	return {
-		change: (intent) => account.change(intent),
+		change: (intent) => serverData.change('account', intent),
 		requirement: (error) =>
 			error.reason === 'reauthenticationRequired'
 				? 'recent'
@@ -31,11 +32,12 @@ function accountChangePort(
 					? 'twoStep'
 					: undefined,
 		cancelled: () => ({ kind: 'error', reason: 'cancelled' }),
-		reauthenticate: () => account.change({ kind: 'reauthenticate' }),
-		cancelReauthentication: () => void account.request({ kind: 'cancelReauthentication' }),
-		standing: () => account.readSignIn(),
+		reauthenticate: () => serverData.change('account', { kind: 'reauthenticate' }),
+		cancelReauthentication: () =>
+			void serverData.change('account', { kind: 'cancelReauthentication' }),
+		standing: () => readSignIn(serverData),
 		openSecurity: async () => {
-			await account.request({ kind: 'openSecurity' });
+			await serverData.change('account', { kind: 'openSecurity' });
 		},
 		wording: accountChangeWording(format)
 	};
@@ -44,20 +46,20 @@ function accountChangePort(
 /** Sends Account changes for one page: the shared change runner, bound to Account. */
 export class AccountChanges extends PageChanges<AccountIntent, AccountResponse> {
 	constructor(
-		@IAccountService account: IAccountService,
+		@IServerDataService serverData: IServerDataService,
 		@IAccountFormatService format: IAccountFormatService,
 		@IInstantiationService instantiationService: IInstantiationService
 	) {
-		super(accountChangePort(account, format), instantiationService);
+		super(accountChangePort(serverData, format), instantiationService);
 	}
 }
 
 /** Account's sign-in checks, for a flow that runs Confirm it's you itself. */
 export function accountSignInCheck(
-	account: IAccountService,
+	serverData: IServerDataService,
 	format: IAccountFormatService
 ): SignInCheckPort {
-	const port = accountChangePort(account, format);
+	const port = accountChangePort(serverData, format);
 	return {
 		...reauthenticationPort(port),
 		standing: () => port.standing(),

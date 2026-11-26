@@ -143,7 +143,7 @@
       "status": "active",
       "owner": "source-organization",
       "invariants": ["source.server-data-path", "diagnostics.structured-logging"],
-      "evidence": ["eslint.config.mjs", "build/lint/legacyServerDataPath.json"]
+      "evidence": ["eslint.config.mjs"]
     },
     {
       "id": "tooling-graph",
