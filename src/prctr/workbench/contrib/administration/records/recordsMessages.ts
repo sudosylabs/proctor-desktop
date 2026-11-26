@@ -6,6 +6,56 @@ import { defineMessage } from '../../../../base/common/localization.js';
 
 /** Text of the Audits and Data retention pages. */
 export const recordsMessages = Object.freeze({
+	auditsPanelEvent: defineMessage({
+		id: 'administration.audits.panel.event',
+		defaultMessage: 'Event',
+		description: 'A section of an event’s panel beside the list.'
+	}),
+	auditsPanelMethod: defineMessage({
+		id: 'administration.audits.panel.method',
+		defaultMessage: 'Method',
+		description: 'How a sign-in was made, as Proctor password.'
+	}),
+	auditsPanelOutcome: defineMessage({
+		id: 'administration.audits.panel.outcome',
+		defaultMessage: 'Outcome',
+		description: 'Whether the event succeeded.'
+	}),
+	auditsPanelDone: defineMessage({
+		id: 'administration.audits.panel.done',
+		defaultMessage: 'Done',
+		description: 'An event that succeeded.'
+	}),
+	auditsPanelRefused: defineMessage({
+		id: 'administration.audits.panel.refused',
+		defaultMessage: 'Refused',
+		description: 'An event that failed or was refused.'
+	}),
+	auditsPanelError: defineMessage({
+		id: 'administration.audits.panel.error',
+		defaultMessage: 'Error',
+		description: 'The code of the error an event ended with.'
+	}),
+	auditsPanelApp: defineMessage({
+		id: 'administration.audits.panel.app',
+		defaultMessage: 'App',
+		description: 'Where an event came from, as Web browser or Proctor Desktop.'
+	}),
+	auditsPanelAddress: defineMessage({
+		id: 'administration.audits.panel.address',
+		defaultMessage: 'Address',
+		description: 'The network address an event came from.'
+	}),
+	auditsPanelId: defineMessage({
+		id: 'administration.audits.panel.id',
+		defaultMessage: 'Event ID',
+		description: 'The event’s identifier.'
+	}),
+	auditsPanelOpenPerson: defineMessage({
+		id: 'administration.audits.panel.open.person',
+		defaultMessage: 'Open the person',
+		description: 'Opens the page of the person an event is about.'
+	}),
 	auditsFind: defineMessage({
 		id: 'administration.records.audits.find',
 		defaultMessage: 'Filter by action, such as user.disable',

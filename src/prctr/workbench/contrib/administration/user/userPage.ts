@@ -968,11 +968,21 @@ export class UserPage extends Disposable implements PageView {
 			confirmLabel: this.format.text('userChangeEmailConfirm'),
 			confirmIcon: 'action.sendEmail',
 			fields: [
+				...(user.email === undefined
+					? []
+					: [
+							{
+								kind: 'text' as const,
+								id: 'current',
+								label: this.format.text('userCurrentEmail'),
+								value: user.email,
+								readOnly: true
+							}
+						]),
 				{
 					kind: 'text',
 					id: 'email',
 					label: this.format.text('userNewEmail'),
-					value: user.email ?? '',
 					required: true,
 					inputMode: 'email'
 				}

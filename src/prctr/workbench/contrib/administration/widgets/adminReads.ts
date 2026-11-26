@@ -136,7 +136,12 @@ export async function readUnitTree(
 export interface AdminClassChoice {
 	readonly id: string;
 	readonly name: string;
+	readonly periodId: string;
 	readonly period: string | undefined;
+	/** When the class's period starts, when known. */
+	readonly periodStart: number | undefined;
+	/** Its current students, for a viewer who may see them. */
+	readonly students: number | undefined;
 }
 
 /**
@@ -152,8 +157,8 @@ export async function readClassChoices(
 		readPages(administration, 'academicPeriods', {}, maximum)
 	]);
 	if (units.kind === 'failure') return units;
-	const periodNames = new Map(
-		periods.kind === 'data' ? periods.value.items.map((p) => [p.id, p.displayName]) : []
+	const periodById = new Map(
+		periods.kind === 'data' ? periods.value.items.map((p) => [p.id, p]) : []
 	);
 	const lists = await Promise.all(
 		units.value.map((unit) =>
@@ -172,10 +177,14 @@ export async function readClassChoices(
 		if (list.kind !== 'data') continue;
 		for (const klass of list.value.items) {
 			if (klass.archivedAt !== undefined || choices.has(klass.id)) continue;
+			const period = periodById.get(klass.academicPeriodId);
 			choices.set(klass.id, {
 				id: klass.id,
 				name: klass.displayName,
-				period: periodNames.get(klass.academicPeriodId)
+				periodId: klass.academicPeriodId,
+				period: period?.displayName,
+				periodStart: period?.startAt,
+				students: klass.studentCount
 			});
 			if (choices.size >= maximum) break;
 		}

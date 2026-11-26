@@ -2,6 +2,8 @@
  *  Copyright (c) Proctor contributors. All rights reserved.
  *--------------------------------------------------------------------------------------------*/
 
+import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
+import { renderSideRecord } from '../../../browser/authenticated/pages/pageSideRecord.js';
 import { ButtonControl } from '../../../../base/browser/ui/button/buttonControl.js';
 import { Disposable } from '../../../../base/common/lifecycle.js';
 import { proctorIconFactory } from '../../../../platform/theme/browser/proctorIcon.js';
@@ -11,7 +13,7 @@ import { IAuthenticatedNavigationService } from '../../../services/authenticated
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import { readableCode } from '../common/administrationPresentation.js';
 import { PageFilters } from '../../../browser/authenticated/pages/pageFilters.js';
-import { AdminList, type AdminListQuery } from '../widgets/adminList.js';
+import { AdminList, type AdminListItem, type AdminListQuery } from '../widgets/adminList.js';
 import { AdminPersonFilter } from '../widgets/adminPersonFilter.js';
 import { auditEventActions, auditEventKinds, type AuditEventKind } from '../common/auditEvents.js';
 import type { AdministrationText } from '../administrationFormat.js';
@@ -58,7 +60,9 @@ export class AuditsPage extends Disposable implements PageView {
 		headerActions: HTMLElement,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
-		@IAuthenticatedNavigationService navigation: IAuthenticatedNavigationService
+		@IAuthenticatedNavigationService
+		private readonly navigation: IAuthenticatedNavigationService,
+		@IPagePaneContext private readonly pane: IPagePaneContext
 	) {
 		super();
 		this.query = { ...since('week', format.now()), auditKind: 'change' };
@@ -238,6 +242,8 @@ export class AuditsPage extends Disposable implements PageView {
 				description: format.text('auditsNote'),
 				rowId: (audit) => audit.id,
 				rowName: (audit) => audit.summary,
+				// A row opens the event beside the list, as the board draws it.
+				open: (audit) => this.showAudit(audit),
 				sorting: {
 					initial: { key: 'when', dir: 'desc' },
 					params: (sort) => ({ order: sort.dir })
@@ -265,6 +271,91 @@ export class AuditsPage extends Disposable implements PageView {
 					time: this.format.time(time)
 				})
 			: standalone;
+	}
+
+	private showAudit(audit: AdminListItem<'audits'>): void {
+		const format = this.format;
+		const failed = audit.status !== 'success' && audit.status !== 'succeeded';
+		this.list.setCurrent(audit.id);
+		this.pane.showSide({
+			label: audit.summary,
+			onDidClose: () => this.list.setCurrent(undefined),
+			render: (host, store) =>
+				renderSideRecord(host, store, {
+					glyph: failed
+						? { icon: 'status.attention', tone: 'failure' }
+						: { icon: 'admin.audits' },
+					title: audit.summary,
+					subtitle: format.dateTime(audit.createdAt),
+					...(audit.reason === undefined
+						? {}
+						: { note: { text: audit.reason, tone: failed ? 'failure' : 'neutral' } }),
+					sections: [
+						{
+							title: format.text('auditsPanelEvent'),
+							rows: [
+								...(audit.method === undefined
+									? []
+									: [
+											{
+												label: format.text('auditsPanelMethod'),
+												value: audit.method
+											}
+										]),
+								{
+									label: format.text('auditsPanelOutcome'),
+									value: format.text(
+										failed ? 'auditsPanelRefused' : 'auditsPanelDone'
+									),
+									...(failed ? { tone: 'failure' as const } : {})
+								},
+								...(audit.errorCode === undefined
+									? []
+									: [
+											{
+												label: format.text('auditsPanelError'),
+												value: audit.errorCode,
+												mono: true
+											}
+										])
+							]
+						},
+						{
+							title: format.text('auditsWhere'),
+							rows: [
+								{
+									label: format.text('auditsPanelApp'),
+									value: this.client(audit.client)
+								},
+								...(audit.ipAddress === undefined
+									? []
+									: [
+											{
+												label: format.text('auditsPanelAddress'),
+												value: audit.ipAddress,
+												mono: true
+											}
+										]),
+								{ label: format.text('auditsPanelId'), value: audit.id, mono: true }
+							]
+						}
+					],
+					actions:
+						audit.resourceType === 'user'
+							? [
+									{
+										label: format.text('auditsPanelOpenPerson'),
+										icon: 'action.forward',
+										run: () =>
+											this.navigation.selectAdministrationPage(
+												'user',
+												audit.resourceId
+											)
+									}
+								]
+							: []
+				})
+		});
 	}
 
 	private client(client: string | undefined): string {

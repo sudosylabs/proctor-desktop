@@ -77,6 +77,10 @@
 		background: var(--prctr-color-interaction-selectedRow);
 	}
 	/* The last cell's end padding, then the row menu's 32-pixel button on the column's edge. */
+	/* The row whose record is open beside the list. */
+	.prctr-admin-list tbody tr[data-current='true'] td {
+		background: var(--prctr-color-interaction-selectedRow);
+	}
 	.prctr-admin-list col[data-kind='more'] {
 		inline-size: 40px;
 		width: 40px;

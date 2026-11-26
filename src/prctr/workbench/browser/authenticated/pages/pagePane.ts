@@ -28,8 +28,10 @@ import {
 	IPagePaneContext,
 	PagePaneContext,
 	type PageHeading,
-	type PageRecordPart
+	type PageRecordPart,
+	type PageSide
 } from './pagePaneContext.js';
+import { ButtonControl } from '../../../../base/browser/ui/button/buttonControl.js';
 import './media/pagePane.css';
 
 /** One page in the content area. Its pane shows it and says when it is visible. */
@@ -88,6 +90,12 @@ export class PagePane extends Disposable {
 	private readonly scopedInstantiationService: IInstantiationService;
 	private readonly page = this._register(new MutableDisposable<PageView>());
 	private visible = false;
+	/** The record shown beside the page: its panel, header and content. */
+	private readonly side: HTMLElement;
+	private readonly sideBody: HTMLElement;
+	private readonly sideOpen: ButtonControl;
+	private readonly sideStore = this._register(new MutableDisposable<DisposableStore>());
+	private sideShown: PageSide | undefined;
 
 	constructor(
 		document: Document,
@@ -140,7 +148,41 @@ export class PagePane extends Disposable {
 				useShadows: false
 			})
 		);
-		this.element = $('section.prctr-page-pane', {}, this.scroll.getDomNode());
+		// A record opened from a row sits beside the page, as the boards draw it.
+		this.sideBody = $('div.prctr-page-pane__side-body');
+		const sideHeader = $('div.prctr-page-pane__side-header');
+		this.side = $(
+			'aside.prctr-page-pane__side',
+			{ hidden: true, tabIndex: -1 },
+			sideHeader,
+			this.sideBody
+		);
+		this.sideOpen = this._register(
+			new ButtonControl(sideHeader, {
+				variant: 'secondary',
+				size: 'small',
+				label: format.text('sideOpenFull'),
+				icon: proctorIconFactory('action.openExternal', 14)
+			})
+		);
+		this._register(this.sideOpen.onDidRequest(() => this.sideShown?.openFull?.()));
+		const close = $('button.prctr-page-pane__side-close', {
+			type: 'button',
+			attrs: { 'aria-label': format.text('sideClose') }
+		});
+		close.append(
+			this._register(createProctorIcon(document, { id: 'action.close', size: 16 })).element
+		);
+		sideHeader.append(close);
+		this._register(addDisposableListener(close, 'click', () => this.closeSide()));
+		this._register(
+			addDisposableListener(this.side, 'keydown', (event) => {
+				if (event.key !== 'Escape' || event.defaultPrevented) return;
+				event.preventDefault();
+				this.closeSide();
+			})
+		);
+		this.element = $('section.prctr-page-pane', {}, this.scroll.getDomNode(), this.side);
 		this.element.classList.add(options.className);
 		this.menu = this._register(
 			new MenuControl(this.element, {
@@ -167,7 +209,8 @@ export class PagePane extends Disposable {
 			() => this.focus(),
 			(reason) => options.describeFailure(reason),
 			(heading) => this.setHeading(heading),
-			(notification) => notifications.post(notification)
+			(notification) => notifications.post(notification),
+			{ show: (side) => this.showSide(side), close: () => this.closeSide() }
 		);
 		this.scopedInstantiationService = this._register(
 			instantiationService.createChild(new ServiceCollection([IPagePaneContext, context]))
@@ -219,8 +262,34 @@ export class PagePane extends Disposable {
 		this.scroll.setScrollPosition({ scrollTop: position });
 	}
 
+	private showSide(side: PageSide): void {
+		const previous = this.sideShown;
+		this.sideShown = side;
+		const store = new DisposableStore();
+		this.sideStore.value = store;
+		previous?.onDidClose?.();
+		this.sideBody.replaceChildren();
+		this.side.setAttribute('aria-label', side.label);
+		this.sideOpen.element.hidden = side.openFull === undefined;
+		side.render(this.sideBody, store);
+		this.side.hidden = false;
+		this.scroll.scanDomNode();
+	}
+
+	private closeSide(): void {
+		const shown = this.sideShown;
+		if (shown === undefined) return;
+		this.sideShown = undefined;
+		this.sideStore.clear();
+		this.sideBody.replaceChildren();
+		this.side.hidden = true;
+		this.scroll.scanDomNode();
+		shown.onDidClose?.();
+	}
+
 	/** Builds a page afresh in place of the one shown. */
 	show(content: PageContent): void {
+		this.closeSide();
 		this.clear();
 		this.element.dataset.page = content.id;
 		this.element.dataset.width = content.width ?? 'narrow';
@@ -311,6 +380,7 @@ export class PagePane extends Disposable {
 
 	clear(): void {
 		this.menu.hide(false);
+		this.closeSide();
 		this.page.clear();
 		this.trailStore.clear();
 		this.body.replaceChildren();

@@ -4379,6 +4379,66 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
     },
+    "administration.audits.panel.address": {
+      "message": "Address",
+      "description": "The network address an event came from.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.panel.app": {
+      "message": "App",
+      "description": "Where an event came from, as Web browser or Proctor Desktop.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.panel.done": {
+      "message": "Done",
+      "description": "An event that succeeded.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.panel.error": {
+      "message": "Error",
+      "description": "The code of the error an event ended with.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.panel.event": {
+      "message": "Event",
+      "description": "A section of an event’s panel beside the list.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.panel.id": {
+      "message": "Event ID",
+      "description": "The event’s identifier.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.panel.method": {
+      "message": "Method",
+      "description": "How a sign-in was made, as Proctor password.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.panel.open.person": {
+      "message": "Open the person",
+      "description": "Opens the page of the person an event is about.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.panel.outcome": {
+      "message": "Outcome",
+      "description": "Whether the event succeeded.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.panel.refused": {
+      "message": "Refused",
+      "description": "An event that failed or was refused.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
     "administration.audits.period": {
       "message": "Period",
       "description": "Filter of how far back the audit log reaches.",
@@ -7615,7 +7675,7 @@
       "source": "src/prctr/workbench/contrib/administration/invitations/invitationsMessages.ts"
     },
     "administration.invitations.revoke.body": {
-      "message": "The link in their email stops working. You can invite them again later.",
+      "message": "The link stops working at once. You can invite the same address again later.",
       "description": "Confirmation body before revoking an invitation.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/invitations/invitationsMessages.ts"
@@ -9534,7 +9594,7 @@
       "source": "src/prctr/workbench/contrib/administration/progression/progressionMessages.ts"
     },
     "administration.progression.dialog.body": {
-      "message": "Choose the class students are in now and the class they move on to. Nothing changes until you’ve reviewed who moves and confirmed.",
+      "message": "Choose the class students are in now and the class they move on to. Nothing changes until you’ve reviewed who moves.",
       "description": "Explains the new-progression dialog.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/progression/progressionMessages.ts"
@@ -9627,6 +9687,41 @@
       "message": "New progression",
       "description": "Starts choosing classes for a new progression.",
       "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/progression/progressionMessages.ts"
+    },
+    "administration.progression.new.students": {
+      "message": "{count} students in {name}",
+      "description": "Beside the buttons: how many students the class they are in now has.",
+      "placeholders": [
+        "count",
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/progression/progressionMessages.ts"
+    },
+    "administration.progression.new.students.one": {
+      "message": "{count} student in {name}",
+      "description": "Beside the buttons: the class they are in now has one student.",
+      "placeholders": [
+        "count",
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/progression/progressionMessages.ts"
+    },
+    "administration.progression.new.to.hint.named": {
+      "message": "Their enrolment in {name} ends the day before; their work and results there are kept.",
+      "description": "Under the class students move on to; {name} is the class they are in now.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/progression/progressionMessages.ts"
+    },
+    "administration.progression.new.when.start": {
+      "message": "{date} · Start of {period}",
+      "description": "The day students move, offered as the start of the new class’s period.",
+      "placeholders": [
+        "date",
+        "period"
+      ],
       "source": "src/prctr/workbench/contrib/administration/progression/progressionMessages.ts"
     },
     "administration.progression.pair": {
@@ -12048,8 +12143,8 @@
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
     "administration.user.email.change.confirm": {
-      "message": "Change email",
-      "description": "Confirms changing the email.",
+      "message": "Send link",
+      "description": "Confirms changing the email: a link goes to the new address.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
@@ -12064,6 +12159,12 @@
     "administration.user.email.changed": {
       "message": "A confirmation link is on its way to the new address",
       "description": "Toast after the email change starts.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
+    },
+    "administration.user.email.current": {
+      "message": "Current",
+      "description": "Field: the email address the person has now, read only.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
@@ -12977,6 +13078,24 @@
     "administration.users.no.role": {
       "message": "—",
       "description": "A person who holds no role.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/users/usersMessages.ts"
+    },
+    "administration.users.panel.account": {
+      "message": "Account",
+      "description": "A section of a person’s panel beside the list: their email and when they were last seen.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/users/usersMessages.ts"
+    },
+    "administration.users.panel.belongs": {
+      "message": "Belongs as",
+      "description": "A section of a person’s panel beside the list: their affiliations.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/users/usersMessages.ts"
+    },
+    "administration.users.panel.verified": {
+      "message": "Verified",
+      "description": "After an email address the person has confirmed.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/users/usersMessages.ts"
     },
@@ -17237,6 +17356,18 @@
       "placeholders": [
         "count"
       ],
+      "source": "src/prctr/workbench/browser/authenticated/pages/pageMessages.ts"
+    },
+    "page.side.close": {
+      "message": "Close",
+      "description": "Accessible name of the × that closes a record’s panel.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/pages/pageMessages.ts"
+    },
+    "page.side.open": {
+      "message": "Open full page",
+      "description": "In a record’s panel beside its list: opens the record’s own page.",
+      "placeholders": [],
       "source": "src/prctr/workbench/browser/authenticated/pages/pageMessages.ts"
     },
     "page.state.busy": {

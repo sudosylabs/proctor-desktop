@@ -15,6 +15,8 @@ export interface PageDetail {
 	readonly mono?: boolean;
 	/** A badge after the value, such as Verified. */
 	readonly note?: { readonly text: string; readonly tone: StatusBadgeTone };
+	/** The value names a problem, such as Refused. */
+	readonly tone?: 'failure';
 }
 
 /**
@@ -24,7 +26,7 @@ export interface PageDetail {
 export function renderDetails(
 	host: HTMLElement,
 	details: readonly PageDetail[],
-	variant: 'page' | 'panel' = 'page'
+	variant: 'page' | 'panel' | 'side' = 'page'
 ): void {
 	const $ = createElementFactory(host.ownerDocument);
 	host.replaceChildren(
@@ -41,7 +43,8 @@ export function renderDetails(
 						{
 							data: {
 								empty: String(detail.empty === true),
-								mono: String(detail.mono === true)
+								mono: String(detail.mono === true),
+								tone: detail.tone ?? ''
 							}
 						},
 						detail.value,

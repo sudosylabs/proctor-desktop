@@ -59,6 +59,16 @@ export const pageMessages = Object.freeze({
 		defaultMessage: 'Another change is being applied. Try again when it finishes.',
 		description: 'Account changes run one at a time.'
 	}),
+	sideOpenFull: defineMessage({
+		id: 'page.side.open',
+		defaultMessage: 'Open full page',
+		description: 'In a record’s panel beside its list: opens the record’s own page.'
+	}),
+	sideClose: defineMessage({
+		id: 'page.side.close',
+		defaultMessage: 'Close',
+		description: 'Accessible name of the × that closes a record’s panel.'
+	}),
 	dateToday: defineMessage({
 		id: 'page.date.today',
 		defaultMessage: 'Today · {date}',

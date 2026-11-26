@@ -146,6 +146,22 @@ export const usersMessages = Object.freeze({
 		defaultMessage: 'Enable account',
 		description: 'Row action that lets a disabled user sign in again.'
 	}),
+	usersPanelAccount: defineMessage({
+		id: 'administration.users.panel.account',
+		defaultMessage: 'Account',
+		description:
+			'A section of a person’s panel beside the list: their email and when they were last seen.'
+	}),
+	usersPanelBelongs: defineMessage({
+		id: 'administration.users.panel.belongs',
+		defaultMessage: 'Belongs as',
+		description: 'A section of a person’s panel beside the list: their affiliations.'
+	}),
+	emailVerifiedWord: defineMessage({
+		id: 'administration.users.panel.verified',
+		defaultMessage: 'Verified',
+		description: 'After an email address the person has confirmed.'
+	}),
 	userSignOutEverywhere: defineMessage({
 		id: 'administration.users.action.sign.out',
 		defaultMessage: 'Sign out everywhere',

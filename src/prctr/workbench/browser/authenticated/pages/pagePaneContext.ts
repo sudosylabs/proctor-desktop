@@ -5,6 +5,7 @@
 import { status } from '../../../../base/browser/ui/aria/aria.js';
 import type { StatusBadgeTone } from '../../../../base/browser/ui/badge/statusBadge.js';
 import type { MenuControl } from '../../../../base/browser/ui/menu/menuControl.js';
+import type { DisposableStore } from '../../../../base/common/lifecycle.js';
 import type { ToastHost, ToastTone } from '../../../../base/browser/ui/toast/toastHost.js';
 import type { ProctorIconId } from '../../../../platform/theme/common/proctorIcons.js';
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
@@ -90,6 +91,28 @@ export interface IPagePaneContext {
 	toastUndo(title: string, undo: () => void): void;
 	/** Work the page follows: running, ready to act on, or how it ended. */
 	notify(toast: PageToast): void;
+	/** Shows a record beside the page, as a row click does; a later one replaces it. */
+	showSide(side: PageSide): void;
+	/** Closes the record beside the page, when one is open. */
+	closeSide(): void;
+}
+
+/** A record shown beside its list, as the boards draw a row's panel. */
+export interface PageSide {
+	/** The panel's accessible name, such as the person's name. */
+	readonly label: string;
+	/** The record's own page, when it has one: Open full page goes there. */
+	readonly openFull?: () => void;
+	/** Builds the panel's content; the store is disposed when it closes or is replaced. */
+	render(host: HTMLElement, store: DisposableStore): void;
+	/** Called once it closes, by the person, the page or another record. */
+	onDidClose?(): void;
+}
+
+/** What the pane does for its side panel. */
+export interface PageSideHost {
+	show(side: PageSide): void;
+	close(): void;
 }
 
 export class PagePaneContext implements IPagePaneContext {
@@ -107,8 +130,17 @@ export class PagePaneContext implements IPagePaneContext {
 		private readonly failureText: (reason: string) => string,
 		private readonly heading: (heading: PageHeading) => void,
 		/** Keeps each toast in the notification center once it has gone. */
-		private readonly record: (notification: NotificationPost) => void = () => undefined
+		private readonly record: (notification: NotificationPost) => void = () => undefined,
+		private readonly side: PageSideHost = { show: () => undefined, close: () => undefined }
 	) {}
+
+	showSide(side: PageSide): void {
+		this.side.show(side);
+	}
+
+	closeSide(): void {
+		this.side.close();
+	}
 
 	focusPage(): void {
 		this.focus();

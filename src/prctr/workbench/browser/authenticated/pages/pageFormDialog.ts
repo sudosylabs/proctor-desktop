@@ -16,6 +16,7 @@ import { proctorIconFactory } from '../../../../platform/theme/browser/proctorIc
 import type { ProctorIconId } from '../../../../platform/theme/common/proctorIcons.js';
 import type { PageChanges } from './pageChanges.js';
 import { changeFailureNeedsRead } from './pageConfirmation.js';
+import { PageDateMenu } from './pageDateMenu.js';
 import { PageDialog } from './pageDialog.js';
 import { PageFeedback } from './pageFeedback.js';
 import { pageField, pageTextArea } from './pageForm.js';
@@ -41,6 +42,8 @@ export type PageFormField = PageFormPlacement &
 				readonly placeholder?: string;
 				/** An identifier, such as a username, in the monospace face. */
 				readonly mono?: boolean;
+				/** Shown for reference and not sent, as a current address beside a new one. */
+				readonly readOnly?: boolean;
 		  }
 		| {
 				readonly kind: 'longText';
@@ -245,6 +248,7 @@ export class PageFormDialog<
 				);
 				if (spec.placeholder !== undefined) control.input.placeholder = spec.placeholder;
 				if (spec.mono === true) control.input.classList.add('prctr-page-form__mono');
+				if (spec.readOnly === true) control.input.readOnly = true;
 				let error: string | undefined;
 				return {
 					spec,
@@ -391,88 +395,26 @@ export class PageFormDialog<
 		host: HTMLElement,
 		spec: Extract<PageFormField, { readonly kind: 'date' }>
 	): FieldView {
-		const $ = createElementFactory(host.ownerDocument);
 		const field = pageField(host, spec.label, spec.hint);
-		const NONE = 'none';
-		const PICK = 'pick';
-		const UNSET = '';
-		let value = spec.value;
-		const label = (time: number): string => {
-			const preset = spec.presets?.find((candidate) => candidate.time === time);
-			if (preset !== undefined) return preset.label;
-			return new Date(time).toDateString() === new Date(this.format.now()).toDateString()
-				? this.format.text('dateToday', { date: this.format.date(time) })
-				: this.format.date(time);
-		};
-		const choices = (): SelectChoice<string>[] => {
-			const list: SelectChoice<string>[] = [];
-			const seen = new Set<string>();
-			const add = (choice: string, text: string): void => {
-				if (seen.has(choice)) return;
-				seen.add(choice);
-				list.push({ value: choice, label: text });
-			};
-			if (value === undefined && spec.required === true)
-				add(UNSET, this.format.text('datePlaceholder'));
-			if (value !== undefined) add(String(value), label(value));
-			for (const preset of spec.presets ?? []) add(String(preset.time), preset.label);
-			if (spec.required !== true) add(NONE, spec.emptyLabel ?? this.format.text('dateNone'));
-			add(PICK, this.format.text('dateChoose'));
-			return list;
-		};
-		const current = (): string =>
-			value === undefined ? (spec.required === true ? UNSET : NONE) : String(value);
-		const select = this._register(
-			new SelectControl<string>(field.element, {
-				label: spec.label,
-				choices: choices(),
-				value: current(),
-				icon: proctorIconFactory('object.calendar', 16),
-				caret: proctorIconFactory('action.expand', 14)
-			})
+		const menu = this._register(
+			new PageDateMenu(
+				field.element,
+				{
+					label: spec.label,
+					...(spec.value === undefined ? {} : { value: spec.value }),
+					...(spec.required === undefined ? {} : { required: spec.required }),
+					...(spec.presets === undefined ? {} : { presets: spec.presets }),
+					...(spec.emptyLabel === undefined ? {} : { emptyLabel: spec.emptyLabel })
+				},
+				this.format
+			)
 		);
-		// The calendar is the system's, opened from Choose a date…; it stays out of the tab order.
-		const picker = $('input.prctr-page-form__date-picker', {
-			type: 'date',
-			tabIndex: -1,
-			attrs: { 'aria-hidden': 'true' }
-		});
-		field.element.append(picker, field.hint);
-		this._register(
-			select.onDidChange((next) => {
-				if (next === PICK) {
-					select.setChoices(choices(), current());
-					picker.value = value === undefined ? '' : toDateValue(value);
-					try {
-						picker.showPicker();
-					} catch {
-						// Without a calendar to open, the day is typed in the field instead.
-						picker.dataset.open = 'true';
-						picker.tabIndex = 0;
-						picker.removeAttribute('aria-hidden');
-						picker.setAttribute('aria-label', spec.label);
-						picker.focus();
-					}
-					return;
-				}
-				value = next === NONE || next === UNSET ? undefined : Number(next);
-				select.setChoices(choices(), current());
-			})
-		);
-		this._register(
-			addDisposableListener(picker, 'change', () => {
-				const chosen = fromDateValue(picker.value);
-				if (chosen === undefined) return;
-				value = chosen;
-				select.setChoices(choices(), current());
-				select.focus();
-			})
-		);
+		field.element.append(field.hint);
 		return {
 			spec,
-			value: () => value,
-			setError: (error) => this.setHint(field.hint, select.select, spec.hint, error),
-			focus: () => select.focus()
+			value: () => menu.value,
+			setError: (error) => this.setHint(field.hint, menu.select.select, spec.hint, error),
+			focus: () => menu.focus()
 		};
 	}
 
@@ -593,16 +535,4 @@ function failureOf(result: {
 /** Whether a field the server named, such as `display_name`, is the form field `id`. */
 function sameField(serverName: string, id: string): boolean {
 	return serverName.replaceAll('_', '').toLowerCase() === id.toLowerCase();
-}
-
-function toDateValue(time: number): string {
-	const date = new Date(time);
-	const pad = (value: number): string => String(value).padStart(2, '0');
-	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
-
-function fromDateValue(value: string): number | undefined {
-	const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
-	if (match === null) return undefined;
-	return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])).getTime();
 }

@@ -121,7 +121,7 @@ export const progressionMessages = Object.freeze({
 	newBody: defineMessage({
 		id: 'administration.progression.dialog.body',
 		defaultMessage:
-			'Choose the class students are in now and the class they move on to. Nothing changes until you’ve reviewed who moves and confirmed.',
+			'Choose the class students are in now and the class they move on to. Nothing changes until you’ve reviewed who moves.',
 		description: 'Explains the new-progression dialog.'
 	}),
 	newUnit: defineMessage({
@@ -154,6 +154,27 @@ export const progressionMessages = Object.freeze({
 		id: 'administration.progression.dialog.when.hint',
 		defaultMessage: 'Usually the first day of the new period.',
 		description: 'Hint under the move date.'
+	}),
+	newToHintNamed: defineMessage({
+		id: 'administration.progression.new.to.hint.named',
+		defaultMessage:
+			'Their enrolment in {name} ends the day before; their work and results there are kept.',
+		description: 'Under the class students move on to; {name} is the class they are in now.'
+	}),
+	newWhenStart: defineMessage({
+		id: 'administration.progression.new.when.start',
+		defaultMessage: '{date} · Start of {period}',
+		description: 'The day students move, offered as the start of the new class’s period.'
+	}),
+	newStudentsIn: defineMessage({
+		id: 'administration.progression.new.students',
+		defaultMessage: '{count} students in {name}',
+		description: 'Beside the buttons: how many students the class they are in now has.'
+	}),
+	newStudentsInOne: defineMessage({
+		id: 'administration.progression.new.students.one',
+		defaultMessage: '{count} student in {name}',
+		description: 'Beside the buttons: the class they are in now has one student.'
 	}),
 	newSame: defineMessage({
 		id: 'administration.progression.dialog.same',

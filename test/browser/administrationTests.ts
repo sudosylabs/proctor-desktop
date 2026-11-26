@@ -265,9 +265,18 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 			'A search starts from page one'
 		);
 
-		// Opening a person goes to their page.
+		// A name opens that person beside the list; Open full page goes to their page.
+		const side = (): HTMLElement | null =>
+			root.querySelector<HTMLElement>('.prctr-page-pane__side:not([hidden])');
 		root.querySelector<HTMLButtonElement>('.prctr-admin-list__open')!.click();
-		check(opened.at(-1) === `user/${id(3)}`, 'A name opens that person’s page');
+		await wait(
+			() =>
+				side()?.querySelector('.prctr-page-side-record__title')?.textContent === 'Person 3',
+			'side panel'
+		);
+		check(opened.at(-1) !== `user/${id(3)}`, 'A name opens the side panel, not the page');
+		button('Open full page', side()!)!.click();
+		check(opened.at(-1) === `user/${id(3)}`, 'Open full page opens that person’s page');
 
 		// A refusal is calm: no rows, no retry.
 		administration.refuseUsers = true;

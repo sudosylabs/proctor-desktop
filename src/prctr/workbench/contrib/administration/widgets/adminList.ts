@@ -521,6 +521,15 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 		this.renderRows();
 	}
 
+	/** The row whose record is open beside the list, marked as the boards draw it. */
+	private current: string | undefined;
+
+	setCurrent(id: string | undefined): void {
+		this.current = id;
+		for (const row of this.body.querySelectorAll<HTMLElement>('tr[data-row-id]'))
+			row.dataset.current = String(row.dataset.rowId === id);
+	}
+
 	/** Reads the shown page again, as after a change to one of its rows. */
 	refresh(): Promise<boolean> {
 		return this.read.value?.refresh() ?? Promise.resolve(false);
@@ -696,7 +705,8 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 
 	private plan(): AdminTablePlan {
 		return foldColumns(this.options.columns, this.sampleKinds(), this.tableWidth(), {
-			select: this.options.selectable === true,
+			// At rest the checkbox column takes no room; it opens once a row is chosen.
+			select: this.options.selectable === true && this.chosen.size > 0,
 			more: this.options.actions !== undefined
 		});
 	}
@@ -758,7 +768,9 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 			const extra = plan.hidden
 				.map((index) => foldedText(columns[index]!, cells[index]!))
 				.filter((text): text is string => text !== undefined);
-			const row = $('tr', { data: { rowId: id, selected: String(on) } });
+			const row = $('tr', {
+				data: { rowId: id, selected: String(on), current: String(id === this.current) }
+			});
 			if (this.pageAll !== undefined) {
 				const box = $('input.prctr-admin-list__select', {
 					type: 'checkbox',
@@ -912,8 +924,17 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 	}
 
 	private updatePageAll(): void {
-		// While anything is chosen, every row shows its checkbox in place of its picture.
-		this.table.dataset.choosing = String(this.chosen.size > 0);
+		// While anything is chosen, every row shows its checkbox in place of its picture, and the
+		// checkbox column takes its room: the columns are planned again.
+		const choosing = String(this.chosen.size > 0);
+		const changed = this.table.dataset.choosing !== choosing;
+		this.table.dataset.choosing = choosing;
+		if (changed) {
+			this.width = 0;
+			// No fold matches, so the rows are drawn again with the new plan.
+			this.folded = '\u0000';
+			this.layout();
+		}
 		if (this.pageAll === undefined) return;
 		const ids = this.shownItems().map((item) => this.options.rowId(item));
 		const count = ids.filter((id) => this.chosen.has(id)).length;

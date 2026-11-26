@@ -30,6 +30,8 @@ import { readOnce, readPages, readUnitTree, unitLabel } from '../widgets/adminRe
 import { BulkUserChanges } from './bulkUserChanges.js';
 import { PageMenuButton } from '../../../browser/authenticated/pages/rowMenuButton.js';
 import { UserActions, type AdminUser } from './userActions.js';
+import { renderSideRecord } from '../../../browser/authenticated/pages/pageSideRecord.js';
+import { initialsOf } from '../widgets/adminList.js';
 import { SaveViewDialog } from './saveViewDialog.js';
 import { PageTabs } from '../../../browser/authenticated/pages/pageTabs.js';
 import { createElementFactory } from '../../../../base/browser/documentElements.js';
@@ -92,6 +94,7 @@ export class UsersPage extends Disposable implements PageView {
 	private query: AdminListQuery<'users'> = { includeDisabled: true };
 	/** Each person's picture, read once: their own or the default the server draws. Bounded. */
 	private readonly photos: AdminPhotos;
+	private userActions!: UserActions;
 
 	constructor(
 		body: HTMLElement,
@@ -99,7 +102,8 @@ export class UsersPage extends Disposable implements PageView {
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IAdministrationService private readonly administration: IAdministrationService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
-		@IAuthenticatedNavigationService navigation: IAuthenticatedNavigationService,
+		@IAuthenticatedNavigationService
+		private readonly navigation: IAuthenticatedNavigationService,
 		@IPagePaneContext private readonly pane: IPagePaneContext,
 		@IAdministrationListsService private readonly lists: IAdministrationListsService
 	) {
@@ -209,13 +213,13 @@ export class UsersPage extends Disposable implements PageView {
 		);
 		filters.addMoreFilters(format.text('usersMoreFilters'), this.pane.menu);
 		filters.setMoreFiltersAvailable(false);
-		const actions = this._register(
+		const actions = (this.userActions = this._register(
 			instantiationService.createInstance(
 				UserActions,
 				() => void this.list.refresh(),
 				(id) => this.list.focusRow(id)
 			)
-		);
+		));
 		this.bulk = this._register(
 			instantiationService.createInstance(BulkUserChanges, () => {
 				this.list.clearSelection();
@@ -297,7 +301,8 @@ export class UsersPage extends Disposable implements PageView {
 						dir: sort.dir
 					})
 				},
-				open: (user) => navigation.selectAdministrationPage('user', user.id),
+				// A row opens the person beside the list; Open full page goes to their page.
+				open: (user) => this.showUser(user),
 				actions: (user) => actions.for(user, true),
 				icon: 'admin.users',
 				empty: {
@@ -757,6 +762,100 @@ export class UsersPage extends Disposable implements PageView {
 		const total = this.list.totalCount;
 		if (total === undefined) return;
 		this.bulk.everyone(kind, this.directoryFilter(), total.count, this.filterWords());
+	}
+
+	private showUser(user: AdminListItem<'users'>): void {
+		const format = this.format;
+		const summary = user.summary;
+		const kinds =
+			summary === undefined || summary.affiliations.length === 0
+				? undefined
+				: summary.affiliations
+						.map((affiliation) => format.text(AFFILIATION_TEXT[affiliation.kind]))
+						.join(', ');
+		const state = format.text(user.disabledAt === undefined ? 'userActive' : 'userDisabled');
+		this.list.setCurrent(user.id);
+		this.pane.showSide({
+			label: user.displayName,
+			openFull: () => this.navigation.selectAdministrationPage('user', user.id),
+			onDidClose: () => this.list.setCurrent(undefined),
+			render: (host, store) =>
+				renderSideRecord(host, store, {
+					photo: {
+						...(this.photos.get(user.id) === undefined
+							? {}
+							: { src: this.photos.get(user.id)! }),
+						initials: initialsOf(user.displayName)
+					},
+					title: user.displayName,
+					subtitle: [user.username, kinds, state].filter(Boolean).join(' · '),
+					sections: [
+						{
+							title: format.text('usersPanelAccount'),
+							rows: [
+								{
+									label: format.text('userEmail'),
+									value: user.email ?? '—',
+									...(user.email === undefined ? { empty: true } : {}),
+									...(user.emailVerified === true
+										? {
+												note: {
+													text: format.text('emailVerifiedWord'),
+													tone: 'neutral' as const
+												}
+											}
+										: {})
+								},
+								{
+									label: format.text('userLastSignIn'),
+									value:
+										user.lastActivityAt === undefined
+											? format.text('usersNeverActive')
+											: format.relativeStandalone(user.lastActivityAt)
+								}
+							]
+						},
+						...(summary === undefined || summary.affiliations.length === 0
+							? []
+							: [
+									{
+										title: format.text('usersPanelBelongs'),
+										rows: summary.affiliations.map((affiliation) => ({
+											label: format.text(AFFILIATION_TEXT[affiliation.kind]),
+											value:
+												affiliation.units
+													.map((unit) => unit.name)
+													.join(', ') || '—',
+											...(affiliation.units.length === 0
+												? { empty: true }
+												: {})
+										}))
+									}
+								]),
+						...(summary?.roles === undefined || summary.roles.length === 0
+							? []
+							: [
+									{
+										title: format.text('userRoles'),
+										rows: summary.roles.map((role) => ({
+											label: role.displayName,
+											value: role.scopeName
+										}))
+									}
+								])
+					],
+					actions:
+						user.disabledAt === undefined
+							? [
+									{
+										label: format.text('userSignOutEverywhere'),
+										icon: 'action.signOut',
+										run: () => this.userActions.signOutEverywhere(user)
+									}
+								]
+							: []
+				})
+		});
 	}
 
 	private affiliationCell(user: AdminListItem<'users'>): AdminCell {

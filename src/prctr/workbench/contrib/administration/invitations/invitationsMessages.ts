@@ -303,7 +303,8 @@ export const invitationsMessages = Object.freeze({
 	}),
 	invitationRevokeBody: defineMessage({
 		id: 'administration.invitations.revoke.body',
-		defaultMessage: 'The link in their email stops working. You can invite them again later.',
+		defaultMessage:
+			'The link stops working at once. You can invite the same address again later.',
 		description: 'Confirmation body before revoking an invitation.'
 	}),
 	invitationRevokeConfirm: defineMessage({

@@ -529,6 +529,11 @@ export const userMessages = Object.freeze({
 			'A link to confirm goes to the new address, and a link to undo goes to the old one.',
 		description: 'Body of the change email dialog.'
 	}),
+	userCurrentEmail: defineMessage({
+		id: 'administration.user.email.current',
+		defaultMessage: 'Current',
+		description: 'Field: the email address the person has now, read only.'
+	}),
 	userNewEmail: defineMessage({
 		id: 'administration.user.email.new',
 		defaultMessage: 'New email',
@@ -541,8 +546,8 @@ export const userMessages = Object.freeze({
 	}),
 	userChangeEmailConfirm: defineMessage({
 		id: 'administration.user.email.change.confirm',
-		defaultMessage: 'Change email',
-		description: 'Confirms changing the email.'
+		defaultMessage: 'Send link',
+		description: 'Confirms changing the email: a link goes to the new address.'
 	}),
 	userEmailChanged: defineMessage({
 		id: 'administration.user.email.changed',
