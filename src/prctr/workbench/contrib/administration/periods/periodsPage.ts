@@ -19,6 +19,7 @@ import { PageFilters } from '../../../browser/authenticated/pages/pageFilters.js
 import { AdminFormDialog, type AdminFormValues } from '../widgets/adminFormDialog.js';
 import { AdminList, type AdminListItem, type AdminTone } from '../widgets/adminList.js';
 import { readOnce, readUnitTree, unitLabel } from '../widgets/adminReads.js';
+import { academicYear, yearRange } from '../common/academicYear.js';
 
 type Period = AdminListItem<'academicPeriods'>;
 
@@ -49,6 +50,12 @@ export class PeriodsPage extends Disposable implements PageView {
 		);
 		this._register(create.onDidRequest(() => void this.edit(undefined)));
 		const filters = this._register(new PageFilters(body));
+		let owner: 'any' | 'institution' | 'academic_unit' = 'any';
+		let year = String(academicYear(new Date()));
+		const query = () => ({
+			...(owner === 'any' ? {} : { ownerType: owner }),
+			...(year === 'any' ? {} : yearRange(Number(year)))
+		});
 		filters.addSelect<'any' | 'institution' | 'academic_unit'>(
 			format.text('periodsOwner'),
 			'object.institution',
@@ -61,14 +68,38 @@ export class PeriodsPage extends Disposable implements PageView {
 				{ value: 'academic_unit', label: format.text('periodsOwnerUnits') }
 			],
 			'any',
-			(owner) => this.list.setQuery(owner === 'any' ? {} : { ownerType: owner })
+			(next) => {
+				owner = next;
+				this.list.setQuery(query());
+			}
+		);
+		const current = academicYear(new Date());
+		filters.addSelect<string>(
+			format.text('periodsYear'),
+			'object.calendar',
+			[
+				{ value: 'any', label: format.text('periodsYearAny') },
+				...[1, 0, -1, -2, -3, -4].map((offset) => ({
+					value: String(current + offset),
+					label: format.text('periodsYearName', {
+						start: String(current + offset),
+						end: String((current + offset + 1) % 100).padStart(2, '0')
+					})
+				}))
+			],
+			'any',
+			(next) => {
+				year = next;
+				this.list.setQuery(query());
+			},
+			{ initial: year }
 		);
 		this.list = this._register(
 			instantiationService.createInstance(
 				AdminList<'academicPeriods'>,
 				body,
 				'academicPeriods',
-				{},
+				query(),
 				{
 					label: format.text('periodsTable'),
 					description: format.text('periodsOwnedNote'),

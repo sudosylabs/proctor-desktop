@@ -192,7 +192,7 @@ export class UsersPage extends Disposable implements PageView {
 			[{ value: ANY, label: format.text('usersRoleAny') }],
 			ANY,
 			(role) => this.setQuery({ roleIds: role === ANY ? undefined : [role] }),
-			true
+			{ more: true }
 		);
 		this.lastActive = filters.addSelect<LastActive>(
 			format.text('usersColumnLastActive'),
@@ -205,7 +205,7 @@ export class UsersPage extends Disposable implements PageView {
 			],
 			'any',
 			(choice) => this.setLastActive(choice),
-			true
+			{ more: true }
 		);
 		filters.addMoreFilters(format.text('usersMoreFilters'), this.pane.menu);
 		filters.setMoreFiltersAvailable(false);

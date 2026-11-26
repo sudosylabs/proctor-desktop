@@ -12684,7 +12684,7 @@
       },
       "AcademicUnitMemberListItemResponse": {
         "additionalProperties": false,
-        "description": "One membership and who the member is. `roles_here` and `roles_here_more` are present only if you hold role_binding.view on this Academic Unit.",
+        "description": "One membership and who the member is. `roles_here` and `roles_here_more` are present only if you hold role_binding.view on this Academic Unit. A disabled account's membership is listed only to a caller with Institution-wide user.view, with `disabled_at`.",
         "properties": {
           "academic_unit_id": {
             "$ref": "#/components/schemas/ID",
@@ -12697,6 +12697,11 @@
           },
           "created_at": {
             "description": "When the membership was created.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "disabled_at": {
+            "description": "When the member's account was disabled. Present only while it is disabled, and only with Institution-wide user.view; without it, members whose account is disabled aren't listed, and `total` doesn't count them.",
             "format": "date-time",
             "type": "string"
           },
@@ -18910,7 +18915,7 @@
       },
       "ClassMemberListItemResponse": {
         "additionalProperties": false,
-        "description": "One enrollment, who the student is, and, when its end moves the student to another Class, that transfer.",
+        "description": "One enrollment, who the student is, and, when its end moves the student to another Class, that transfer. A disabled account's enrollment is listed only to a caller with Institution-wide user.view, with `disabled_at`.",
         "properties": {
           "academic_period_id": {
             "$ref": "#/components/schemas/ID",
@@ -18927,6 +18932,11 @@
           },
           "created_at": {
             "description": "When the enrollment was created.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "disabled_at": {
+            "description": "When the student's account was disabled. Present only while it is disabled, and only with Institution-wide user.view; without it, students whose account is disabled aren't listed, and `total` doesn't count them.",
             "format": "date-time",
             "type": "string"
           },
@@ -40785,6 +40795,26 @@
             "description": "Keeps the Academic Periods covering this instant, from `start_at` up to but not including `end_at`.",
             "in": "query",
             "name": "active_at",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keeps the Academic Periods that share an instant with the range from this instant, an RFC 3339 date-time. A period overlaps when it ends after `overlaps_from` and, if `overlaps_until` is given, starts before it. Use it with `overlaps_until` to list a calendar or academic year.",
+            "in": "query",
+            "name": "overlaps_from",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Ends the overlap range, exclusive, an RFC 3339 date-time. A period overlaps when it starts before `overlaps_until` and, if `overlaps_from` is given, ends after it. With both given, it must be later than `overlaps_from`.",
+            "in": "query",
+            "name": "overlaps_until",
             "required": false,
             "schema": {
               "format": "date-time",

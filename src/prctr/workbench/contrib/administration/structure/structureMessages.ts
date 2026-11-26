@@ -783,6 +783,28 @@ export const structureMessages = Object.freeze({
 		defaultMessage: 'Create the first term or year, then give classes their period.',
 		description: 'Explains the empty list of academic periods.'
 	}),
+	unitMemberDetailDisabled: defineMessage({
+		id: 'administration.structure.unit.member.detail.disabled',
+		defaultMessage: '{contact} · {disabled}',
+		description:
+			'Under a unit member whose account is disabled: their email or username, then "Disabled".'
+	}),
+	periodsYear: defineMessage({
+		id: 'administration.structure.periods.filter.year',
+		defaultMessage: 'Year',
+		description: 'Periods filter: the academic year the periods fall in.'
+	}),
+	periodsYearAny: defineMessage({
+		id: 'administration.structure.periods.filter.year.any',
+		defaultMessage: 'Any year',
+		description: 'Periods filter choice: periods of every year.'
+	}),
+	periodsYearName: defineMessage({
+		id: 'administration.structure.periods.filter.year.name',
+		defaultMessage: '{start}–{end}',
+		description:
+			'An academic year from September to September, such as 2026–27. {start} is the year it starts, {end} the last two digits of the next year.'
+	}),
 	periodsNoMatch: defineMessage({
 		id: 'administration.structure.periods.empty.filtered',
 		defaultMessage: 'No periods match',

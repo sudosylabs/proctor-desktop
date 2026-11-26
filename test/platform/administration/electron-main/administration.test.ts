@@ -952,6 +952,16 @@ void test('lists send their order and filters in the server names', async () => 
 			`GET /api/v1/academic-units/${id}/members?sort=since&dir=asc&limit=10`
 		);
 		assert.equal(
+			await sent({
+				kind: 'academicPeriods',
+				limit: 10,
+				overlapsFrom: after,
+				overlapsUntil: before
+			}),
+			`GET /api/v1/academic-periods?overlaps_from=${iso(after)}` +
+				`&overlaps_until=${iso(before)}&limit=10`
+		);
+		assert.equal(
 			await sent({ kind: 'unitClasses', unitId: id, limit: 10, dir: 'desc' }),
 			`GET /api/v1/academic-units/${id}/classes?dir=desc&limit=10`
 		);
@@ -1119,6 +1129,7 @@ void test('audits carry their summary, classes their student count, and first pa
 					class_id: unit,
 					academic_period_id: unit,
 					start_at: at,
+					...(n === 0 ? { disabled_at: at } : {}),
 					created_at: at,
 					updated_at: at,
 					user: { id }
@@ -1169,6 +1180,9 @@ void test('audits carry their summary, classes their student count, and first pa
 		assert.ok(members.kind === 'data' && members.data.resource === 'classMembers');
 		assert.equal(members.data.value.items.length, 11);
 		assert.equal(members.data.value.total, 11);
+		// A disabled student's enrollment says so, for a viewer the server shows it to.
+		assert.equal(members.data.value.items[0]!.disabledAt, Date.parse(at));
+		assert.equal(members.data.value.items[1]!.disabledAt, undefined);
 
 		const bindings = await h.service.administration(binding, {
 			kind: 'roleBindings',

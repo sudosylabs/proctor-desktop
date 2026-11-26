@@ -304,14 +304,15 @@ export function classOf(
 				})
 	};
 }
-export function classMember(m: Schema<'ClassMemberResponse'>): Item<'classMembers'> {
+export function classMember(m: Schema<'ClassMemberListItemResponse'>): Item<'classMembers'> {
 	return {
 		id: m.id,
 		userId: m.user_id,
 		classId: m.class_id,
 		academicPeriodId: m.academic_period_id,
 		startAt: at(m.start_at),
-		endAt: optionalAt(m.end_at)
+		endAt: optionalAt(m.end_at),
+		disabledAt: optionalAt(m.disabled_at)
 	};
 }
 export function unitMember(m: Schema<'AcademicUnitMemberListItemResponse'>): Item<'unitMembers'> {
@@ -321,6 +322,7 @@ export function unitMember(m: Schema<'AcademicUnitMemberListItemResponse'>): Ite
 		unitId: m.academic_unit_id,
 		startAt: at(m.start_at),
 		endAt: optionalAt(m.end_at),
+		disabledAt: optionalAt(m.disabled_at),
 		user: {
 			displayName: m.user.display_name,
 			username: m.user.username,

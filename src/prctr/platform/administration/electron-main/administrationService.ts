@@ -931,7 +931,15 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 	academicPeriods: route(
 		'listAcademicPeriods',
 		(i) => ({
-			query: { ...page(i), q: i.q, owner_type: i.ownerType, sort: i.sort, dir: i.dir }
+			query: {
+				...page(i),
+				q: i.q,
+				owner_type: i.ownerType,
+				overlaps_from: iso(i.overlapsFrom),
+				overlaps_until: iso(i.overlapsUntil),
+				sort: i.sort,
+				dir: i.dir
+			}
 		}),
 		(v) => wire.projectPage('academicPeriods', v, wire.academicPeriod)
 	),

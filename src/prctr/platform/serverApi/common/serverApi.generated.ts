@@ -7674,7 +7674,7 @@ export interface components {
             readonly items: readonly components["schemas"]["AcademicUnitResponse"][];
             readonly next_cursor?: components["schemas"]["NextCursor"];
         };
-        /** @description One membership and who the member is. `roles_here` and `roles_here_more` are present only if you hold role_binding.view on this Academic Unit. */
+        /** @description One membership and who the member is. `roles_here` and `roles_here_more` are present only if you hold role_binding.view on this Academic Unit. A disabled account's membership is listed only to a caller with Institution-wide user.view, with `disabled_at`. */
         readonly AcademicUnitMemberListItemResponse: {
             /** @description The Academic Unit the User is a member of. */
             readonly academic_unit_id: components["schemas"]["ID"];
@@ -7688,6 +7688,11 @@ export interface components {
              * @description When the membership was created.
              */
             readonly created_at: string;
+            /**
+             * Format: date-time
+             * @description When the member's account was disabled. Present only while it is disabled, and only with Institution-wide user.view; without it, members whose account is disabled aren't listed, and `total` doesn't count them.
+             */
+            readonly disabled_at?: string;
             /**
              * Format: email
              * @description The member's email address. Present only with Institution-wide user.view.
@@ -10083,7 +10088,7 @@ export interface components {
             /** @description True when `total` reached 10,000 and there may be more. Present with `total`. */
             readonly total_is_lower_bound?: boolean;
         };
-        /** @description One enrollment, who the student is, and, when its end moves the student to another Class, that transfer. */
+        /** @description One enrollment, who the student is, and, when its end moves the student to another Class, that transfer. A disabled account's enrollment is listed only to a caller with Institution-wide user.view, with `disabled_at`. */
         readonly ClassMemberListItemResponse: {
             /** @description The Academic Period of the Class, which the enrollment belongs to. */
             readonly academic_period_id: components["schemas"]["ID"];
@@ -10099,6 +10104,11 @@ export interface components {
              * @description When the enrollment was created.
              */
             readonly created_at: string;
+            /**
+             * Format: date-time
+             * @description When the student's account was disabled. Present only while it is disabled, and only with Institution-wide user.view; without it, students whose account is disabled aren't listed, and `total` doesn't count them.
+             */
+            readonly disabled_at?: string;
             /**
              * Format: email
              * @description The student email, present with Institution-wide user.view.
@@ -28365,6 +28375,10 @@ export interface operations {
                 readonly owner_id?: components["schemas"]["ID"];
                 /** @description Keeps the Academic Periods covering this instant, from `start_at` up to but not including `end_at`. */
                 readonly active_at?: string;
+                /** @description Keeps the Academic Periods that share an instant with the range from this instant, an RFC 3339 date-time. A period overlaps when it ends after `overlaps_from` and, if `overlaps_until` is given, starts before it. Use it with `overlaps_until` to list a calendar or academic year. */
+                readonly overlaps_from?: string;
+                /** @description Ends the overlap range, exclusive, an RFC 3339 date-time. A period overlaps when it starts before `overlaps_until` and, if `overlaps_from` is given, ends after it. With both given, it must be later than `overlaps_from`. */
+                readonly overlaps_until?: string;
                 /** @description The page order, each key followed by identifier: `start` (start time, then name, the default) or `name`. A cursor only continues the sort and direction that produced it, so repeat both when following it. */
                 readonly sort?: "start" | "name";
                 /** @description The direction of `sort`. */

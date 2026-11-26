@@ -11146,6 +11146,27 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
+    "administration.structure.periods.filter.year": {
+      "message": "Year",
+      "description": "Periods filter: the academic year the periods fall in.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.periods.filter.year.any": {
+      "message": "Any year",
+      "description": "Periods filter choice: periods of every year.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.periods.filter.year.name": {
+      "message": "{start}–{end}",
+      "description": "An academic year from September to September, such as 2026–27. {start} is the year it starts, {end} the last two digits of the next year.",
+      "placeholders": [
+        "start",
+        "end"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
     "administration.structure.periods.find": {
       "message": "Find a period",
       "description": "Search field above the academic periods.",
@@ -11412,6 +11433,15 @@
       "message": "School",
       "description": "A kind of unit.",
       "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.unit.member.detail.disabled": {
+      "message": "{contact} · {disabled}",
+      "description": "Under a unit member whose account is disabled: their email or username, then \"Disabled\".",
+      "placeholders": [
+        "contact",
+        "disabled"
+      ],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
     "administration.structure.unit.new": {

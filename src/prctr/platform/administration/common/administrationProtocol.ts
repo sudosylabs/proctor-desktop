@@ -580,6 +580,9 @@ export const administrationReads = {
 		...page,
 		q: { optional: 'search' },
 		ownerType: { optional: periodOwnerTypes },
+		/** Periods sharing an instant with this range, such as one academic year. */
+		overlapsFrom: { optional: 'instant' },
+		overlapsUntil: { optional: 'instant' },
 		sort: { optional: periodSorts },
 		...dir
 	},
@@ -1170,7 +1173,9 @@ const classMemberShape = {
 	classId: 'id',
 	academicPeriodId: 'id',
 	startAt: 'instant',
-	endAt: { optional: 'instant' }
+	endAt: { optional: 'instant' },
+	/** The student's account is disabled; only a viewer of every user sees such students. */
+	disabledAt: { optional: 'instant' }
 } as const;
 const unitMemberShape = {
 	id: 'id',
@@ -1178,6 +1183,8 @@ const unitMemberShape = {
 	unitId: 'id',
 	startAt: 'instant',
 	endAt: { optional: 'instant' },
+	/** The member's account is disabled; only a viewer of every user sees such members. */
+	disabledAt: { optional: 'instant' },
 	user: {
 		/** The name is left out for a removed account; the username when it isn't visible. */
 		shape: {

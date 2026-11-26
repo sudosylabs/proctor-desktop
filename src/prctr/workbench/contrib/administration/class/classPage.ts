@@ -176,19 +176,25 @@ export class ClassPage extends Disposable implements PageView {
 							label: format.text('classStatusColumn'),
 							width: '150px',
 							cell: (member) =>
-								member.endAt !== undefined && member.endAt <= format.now()
+								member.disabledAt !== undefined
 									? {
 											kind: 'status',
-											text: format.text('classEnded', {
-												date: format.date(member.endAt)
-											}),
+											text: format.text('userDisabled'),
 											tone: 'neutral'
 										}
-									: {
-											kind: 'status',
-											text: format.text('classEnrolled'),
-											tone: 'neutral'
-										}
+									: member.endAt !== undefined && member.endAt <= format.now()
+										? {
+												kind: 'status',
+												text: format.text('classEnded', {
+													date: format.date(member.endAt)
+												}),
+												tone: 'neutral'
+											}
+										: {
+												kind: 'status',
+												text: format.text('classEnrolled'),
+												tone: 'neutral'
+											}
 						}
 					],
 					rowId: (member) => member.id,
@@ -594,10 +600,14 @@ export class ClassPage extends Disposable implements PageView {
 		});
 		if (members.kind !== 'data') return undefined;
 		const now = this.format.now();
-		// One choice per person, however many memberships they hold.
+		// One choice per person, however many memberships they hold. A disabled account can't
+		// teach, so it isn't offered.
 		const people = new Map<string, string>();
 		for (const member of members.value.items)
-			if (member.endAt === undefined || member.endAt > now)
+			if (
+				member.disabledAt === undefined &&
+				(member.endAt === undefined || member.endAt > now)
+			)
 				people.set(
 					member.userId,
 					member.user.displayName ??

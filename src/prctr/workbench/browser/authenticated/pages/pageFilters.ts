@@ -197,8 +197,10 @@ export class PageFilters extends Disposable {
 	}
 
 	/**
-	 * A filter chosen from a short list. A `more` filter starts out of the bar and is added from
-	 * More filters; it leaves again once set back to `value`, its no-filter choice.
+	 * A filter chosen from a short list; `value` is its no-filter choice, which Clear filters
+	 * returns to. It starts on `initial` when the page opens already narrowed, such as on this
+	 * year. A `more` filter starts out of the bar and is added from More filters; it leaves
+	 * again once set back to `value`.
 	 */
 	addSelect<T extends string>(
 		label: string,
@@ -206,12 +208,12 @@ export class PageFilters extends Disposable {
 		choices: readonly SelectChoice<T>[],
 		value: T,
 		onChange: (value: T) => void,
-		more = false
+		{ more = false, initial = value }: { readonly more?: boolean; readonly initial?: T } = {}
 	): SelectControl<T> {
 		const holder = createElementFactory(this.element.ownerDocument)(
 			'span.prctr-page-filters__select'
 		);
-		holder.hidden = more;
+		holder.hidden = more && initial === value;
 		this.element.insertBefore(
 			holder,
 			this.element.querySelector('.prctr-page-filters__spacer')
@@ -220,7 +222,7 @@ export class PageFilters extends Disposable {
 			new SelectControl(holder, {
 				label,
 				choices,
-				value,
+				value: initial,
 				icon: proctorIconFactory(icon, 14),
 				caret: proctorIconFactory('action.expand', 12),
 				fit: 'content',

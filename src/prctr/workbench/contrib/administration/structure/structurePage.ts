@@ -499,11 +499,26 @@ export class StructurePage extends Disposable implements PageView {
 						label: this.format.text('unitMemberColumn'),
 						min: 240,
 						sort: { key: 'name', first: 'asc' },
-						cell: (member) => ({
-							kind: 'person',
-							name: this.unitMemberName(member),
-							detail: member.user.email ?? member.user.username
-						})
+						cell: (member) => {
+							const contact = member.user.email ?? member.user.username;
+							const disabled =
+								member.disabledAt === undefined
+									? undefined
+									: this.format.text('userDisabled');
+							return {
+								kind: 'person',
+								name: this.unitMemberName(member),
+								detail:
+									contact === undefined
+										? disabled
+										: disabled === undefined
+											? contact
+											: this.format.text('unitMemberDetailDisabled', {
+													contact,
+													disabled
+												})
+							};
+						}
 					},
 					{
 						label: this.format.text('unitRolesHere'),
