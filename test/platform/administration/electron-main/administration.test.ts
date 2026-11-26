@@ -1529,6 +1529,27 @@ function exportHarness(ready: Record<string, unknown> = {}, download = exportCsv
 	});
 }
 
+void test('an export being prepared is read from the server each time it is followed', async () => {
+	let state = 'queued';
+	const h = harness((request) => {
+		assert.equal(path(request), `GET /api/v1/audits/exports/${id}`);
+		return json(exportDto({ state }));
+	});
+	try {
+		const read = () => h.service.administration(binding, { kind: 'auditExport', id });
+		const queued = await read();
+		assert.ok(queued.kind === 'data' && queued.data.resource === 'auditExport');
+		assert.equal(queued.data.value.state, 'queued');
+		state = 'ready';
+		const ready = await read();
+		assert.ok(ready.kind === 'data' && ready.data.resource === 'auditExport');
+		assert.equal(ready.data.value.state, 'ready');
+		assert.equal(h.requests.length, 2);
+	} finally {
+		h.dispose();
+	}
+});
+
 void test("an export file name is a plain name with the export's extension", () => {
 	assert.equal(
 		exportFileName('Northbridge audits 26 Nov', 'csv'),

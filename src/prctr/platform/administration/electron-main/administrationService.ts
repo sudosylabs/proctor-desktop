@@ -1321,13 +1321,21 @@ const failureCodes: Readonly<Record<string, AdministrationFailure>> = {
 	'audit.export.expired': 'expired'
 };
 
-/** The cache tags of a read: what it holds before it answers, then one per listed row. */
+/**
+ * The cache policy of a read: what it holds before it answers, then one per listed row. An audit
+ * export's state is followed while the server prepares it, so it is never answered from cache.
+ */
 function readTags(intent: AdministrationReadIntent): {
 	readonly tags: readonly ServerDataTag[];
 	readonly valueTags?: (value: unknown) => readonly ServerDataTag[];
+	readonly staleTime?: number;
 } {
 	const valueTags = administrationValueTags(intent);
-	return { tags: administrationReadTags(intent), ...(valueTags ? { valueTags } : {}) };
+	return {
+		tags: administrationReadTags(intent),
+		...(valueTags ? { valueTags } : {}),
+		...(intent.kind === 'auditExport' ? { staleTime: 0 } : {})
+	};
 }
 
 /** How often a page with no server event is re-read. */
