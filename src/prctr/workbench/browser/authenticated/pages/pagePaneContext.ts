@@ -5,7 +5,8 @@
 import { status } from '../../../../base/browser/ui/aria/aria.js';
 import type { StatusBadgeTone } from '../../../../base/browser/ui/badge/statusBadge.js';
 import type { MenuControl } from '../../../../base/browser/ui/menu/menuControl.js';
-import type { ToastHost } from '../../../../base/browser/ui/toast/toastHost.js';
+import type { ToastHost, ToastTone } from '../../../../base/browser/ui/toast/toastHost.js';
+import type { ProctorIconId } from '../../../../platform/theme/common/proctorIcons.js';
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
 import { proctorIconFactory } from '../../../../platform/theme/browser/proctorIcon.js';
 import type { WorkbenchOverlayHost } from '../../overlayHost.js';
@@ -47,6 +48,22 @@ export interface PageToastFailure {
 }
 
 /**
+ * Something running, ready or finished that the page tells the person about, with at most one
+ * action. Every one but work in progress is kept in the notification center too.
+ */
+export interface PageToast {
+	readonly tone: ToastTone;
+	readonly icon: ProctorIconId;
+	readonly title: string;
+	readonly body?: string;
+	readonly action?: {
+		readonly label: string;
+		readonly icon: ProctorIconId;
+		readonly run: () => void;
+	};
+}
+
+/**
  * What one area's pane gives the page it shows: its document and the window's overlays,
  * the pane's row menu and toasts, announcements, focus, and how its failures read.
  */
@@ -71,6 +88,8 @@ export interface IPagePaneContext {
 	toast(title: string, failure?: PageToastFailure): void;
 	/** A change that can be taken back: the toast offers Undo and stays until dismissed. */
 	toastUndo(title: string, undo: () => void): void;
+	/** Work the page follows: running, ready to act on, or how it ended. */
+	notify(toast: PageToast): void;
 }
 
 export class PagePaneContext implements IPagePaneContext {
@@ -124,6 +143,33 @@ export class PagePaneContext implements IPagePaneContext {
 				icon: proctorIconFactory('action.reset', 14),
 				run: undo
 			}
+		});
+	}
+
+	notify(toast: PageToast): void {
+		if (toast.tone !== 'progress')
+			this.record({
+				id: `toast:${Date.now()}:${++toastSequence}`,
+				icon: toast.icon,
+				title: toast.title,
+				...(toast.body === undefined ? {} : { detail: toast.body }),
+				failure: toast.tone === 'failure',
+				read: toast.tone === 'success'
+			});
+		this.toasts.show({
+			tone: toast.tone,
+			icon: proctorIconFactory(toast.icon, 18),
+			title: toast.title,
+			...(toast.body === undefined ? {} : { body: toast.body }),
+			...(toast.action === undefined
+				? {}
+				: {
+						action: {
+							label: toast.action.label,
+							icon: proctorIconFactory(toast.action.icon, 14),
+							run: toast.action.run
+						}
+					})
 		});
 	}
 

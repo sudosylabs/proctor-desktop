@@ -6,6 +6,7 @@ import { CapabilityObservationChannel } from '../../capabilityObservation/electr
 import type { IDisposable } from '../../../base/common/lifecycle.js';
 import type { SessionBinding } from '../../serverApi/common/projection.js';
 import type { IpcMain, IpcMainInvokeEvent } from 'electron/main';
+import type { AdministrationFileHost } from './administrationService.js';
 import {
 	ADMINISTRATION_CHANNEL,
 	validateAdministrationIntent,
@@ -22,7 +23,8 @@ export interface AdministrationIpcService {
 	): IDisposable;
 	administration(
 		binding: SessionBinding,
-		intent: AdministrationIntent
+		intent: AdministrationIntent,
+		files?: AdministrationFileHost
 	): Promise<AdministrationResponse>;
 }
 
@@ -35,7 +37,9 @@ export class AdministrationIpcBridge {
 		private readonly ipc: Pick<IpcMain, 'handle' | 'removeHandler'>,
 		binding: SessionBinding,
 		service: AdministrationIpcService,
-		authorize: (event: IpcMainInvokeEvent) => void
+		authorize: (event: IpcMainInvokeEvent) => void,
+		/** This window's save dialog and files; without it, nothing can be saved. */
+		files?: AdministrationFileHost
 	) {
 		const bound = Object.freeze({
 			principalId: binding.principalId,
@@ -57,7 +61,8 @@ export class AdministrationIpcBridge {
 			if (args.length !== 1) throw new TypeError('Expected one administration intent');
 			const result = await service.administration(
 				bound,
-				validateAdministrationIntent(args[0])
+				validateAdministrationIntent(args[0]),
+				files
 			);
 			if (this.#disposed) return { kind: 'error', reason: 'sessionEnded' };
 			authorize(event);

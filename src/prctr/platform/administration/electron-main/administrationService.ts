@@ -2,7 +2,8 @@
  *  Copyright (c) Proctor contributors. All rights reserved.
  *--------------------------------------------------------------------------------------------*/
 
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
+import { basename, dirname } from 'node:path';
 import type { AccountFailure } from '../../account/common/accountProtocol.js';
 import {
 	isLostReply,
@@ -44,6 +45,19 @@ type JobType = components['schemas']['JobType'];
 type MailTemplateKey = components['schemas']['MailTemplateKey'];
 
 export type AdministrationApi = Pick<SessionApi, 'request' | 'reads' | 'events'>;
+
+/**
+ * What one window lends Administration to save a file: its own save dialog and the file system.
+ * The renderer never sees a path; the host keeps the last file it saved so it can show it.
+ */
+export interface AdministrationFileHost {
+	/** Asks where to save, suggesting `fileName`; nothing when the person cancels. */
+	chooseSavePath(fileName: string, extension: 'csv' | 'jsonl'): Promise<string | undefined>;
+	/** Writes the whole file, replacing what the person chose to replace. */
+	writeFile(path: string, bytes: Uint8Array): Promise<void>;
+	/** Shows the last saved file in the system's file browser; false when there is none. */
+	revealLastSaved(): boolean;
+}
 
 /** What the Session owner lends Administration; credentials and refresh never leave it. */
 export interface AdministrationSessionPort {
@@ -154,6 +168,9 @@ export const administrationOperations: ReadonlySet<ApiOperationId> = new Set<Api
 	'getDesktopCompatibilityPolicy',
 	'replaceDesktopCompatibilityPolicy',
 	'listDesktopReleases',
+	'createAuditExport',
+	'getAuditExport',
+	'downloadAuditExport',
 	'listAuditEvents',
 	'getRetentionPolicy',
 	'replaceRetentionPolicy',
@@ -197,11 +214,24 @@ export function requiresIdempotencyKey(operation: ApiOperationId): boolean {
 	return operationContract(operation).idempotency === 'required';
 }
 
+/**
+ * A file name the person can keep: the suggestion without path separators or control
+ * characters, never empty, with the export's own extension.
+ */
+export function exportFileName(suggested: string, format: 'csv' | 'jsonl'): string {
+	const stem = suggested
+		.replace(/\.(?:csv|jsonl)$/iu, '')
+		.replace(/[\p{Cc}\p{Cf}/\\:*?"<>|]+/gu, ' ')
+		.replace(/^[\s.]+|[\s.]+$/gu, '')
+		.slice(0, 120);
+	return `${stem || 'Audits'}.${format}`;
+}
+
 // #region Routes
 
 type RoutedKind = Exclude<
 	AdministrationIntent['kind'],
-	'reauthenticate' | 'cancelReauthentication'
+	'reauthenticate' | 'cancelReauthentication' | 'saveAuditExport' | 'revealSavedFile'
 >;
 type Success<K extends ApiOperationId> = Extract<
 	ApiResponse<K>,
@@ -1039,6 +1069,31 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 		success
 	),
 	// Audits
+	auditExport: route(
+		'getAuditExport',
+		(i) => ({ path: { audit_export_id: i.id } }),
+		(v) => wire.projectData('auditExport', wire.auditExport(v))
+	),
+	createAuditExport: route(
+		'createAuditExport',
+		(i, idempotencyKey) => ({
+			header: key(idempotencyKey),
+			body: body({
+				format: i.format,
+				order: 'desc' as const,
+				actor_id: i.actorId,
+				subject_user_id: i.subjectUserId,
+				kind: i.auditKind,
+				action: i.actions && (i.actions as readonly AuditAction[]),
+				status: i.status,
+				resource_type: i.resourceType as ResourceType | undefined,
+				resource_id: i.resourceId,
+				created_after: iso(i.createdAfter),
+				created_before: iso(i.createdBefore)
+			})
+		}),
+		(v) => created(v.id)
+	),
 	audits: route(
 		'listAuditEvents',
 		(i) => ({
@@ -1260,7 +1315,10 @@ const collections = new Set<AdministrationIntent['kind']>([
 const failureCodes: Readonly<Record<string, AdministrationFailure>> = {
 	'academic_administration_preview.expired': 'expired',
 	'academic_administration_preview.authorization_lost': 'accessChanged',
-	'role_binding.scope_member_required': 'notUnitMember'
+	'role_binding.scope_member_required': 'notUnitMember',
+	'audit.export.limit': 'tooMany',
+	'audit.export.policy_unconfigured': 'notConfigured',
+	'audit.export.expired': 'expired'
 };
 
 /** The cache tags of a read: what it holds before it answers, then one per listed row. */
@@ -1290,9 +1348,15 @@ export class AdministrationService {
 
 	async administration(
 		binding: SessionBinding,
-		raw: AdministrationIntent
+		raw: AdministrationIntent,
+		files?: AdministrationFileHost
 	): Promise<AdministrationResponse> {
 		const intent = validateAdministrationIntent(raw);
+		if (intent.kind === 'saveAuditExport') return this.#saveAuditExport(binding, intent, files);
+		if (intent.kind === 'revealSavedFile')
+			return files?.revealLastSaved()
+				? { kind: 'success' }
+				: { kind: 'error', reason: 'notFound' };
 		if (!isAdministrationRead(intent)) return this.#change(binding, intent);
 		try {
 			return await this.#api(binding).reads.read(
@@ -1402,6 +1466,46 @@ export class AdministrationService {
 		this.#disposed = true;
 	}
 
+	/**
+	 * Saves a ready export: the person chooses where first, then the file is downloaded, checked
+	 * against the hash the server gave and written. Nothing is written if any step fails.
+	 */
+	async #saveAuditExport(
+		binding: SessionBinding,
+		intent: AdministrationIntentOf<'saveAuditExport'>,
+		files: AdministrationFileHost | undefined
+	): Promise<AdministrationResponse> {
+		if (files === undefined) return { kind: 'error', reason: 'unavailable' };
+		try {
+			const api = guardAdministrationApi(this.#api(binding));
+			const exported = (
+				await api.request('getAuditExport', { path: { audit_export_id: intent.id } })
+			).value as components['schemas']['AuditExportResponse'];
+			if (exported.state === 'expired') return { kind: 'error', reason: 'expired' };
+			if (exported.state !== 'ready' || exported.sha256 === undefined)
+				return { kind: 'error', reason: 'conflict' };
+			const path = await files.chooseSavePath(
+				exportFileName(intent.fileName, exported.format),
+				exported.format
+			);
+			if (path === undefined) return { kind: 'error', reason: 'cancelled' };
+			const download = await api.request('downloadAuditExport', {
+				path: { audit_export_id: intent.id }
+			});
+			const bytes = download.value as unknown;
+			if (
+				!(bytes instanceof Uint8Array) ||
+				(exported.size_bytes !== undefined && bytes.byteLength !== exported.size_bytes) ||
+				createHash('sha256').update(bytes).digest('hex') !== exported.sha256
+			)
+				return { kind: 'error', reason: 'unavailable' };
+			await files.writeFile(path, bytes);
+			return { kind: 'saved', fileName: basename(path), folder: basename(dirname(path)) };
+		} catch (error) {
+			return this.#failure(error, intent);
+		}
+	}
+
 	#api(binding: SessionBinding): AdministrationApi {
 		if (this.#disposed) throw new ServerApiError('sessionEnded');
 		return this.session.apiForSession(binding);
@@ -1464,7 +1568,7 @@ export class AdministrationService {
 					reason: outcome === 'strongAuthenticationRequired' ? 'strongRequired' : outcome
 				};
 			}
-			const route = routes[intent.kind] as Route<RoutedKind>;
+			const route = routes[intent.kind as RoutedKind] as Route<RoutedKind>;
 			const typed = intent as AdministrationIntentOf<RoutedKind>;
 			const idempotent = requiresIdempotencyKey(route.operation);
 			// One key per change; the single retry after a lost reply reuses it.

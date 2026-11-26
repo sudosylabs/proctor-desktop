@@ -4114,6 +4114,265 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/users/usersMessages.ts"
     },
+    "administration.audits.export": {
+      "message": "Export",
+      "description": "Header button: export the listed audit events to a file.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.again": {
+      "message": "Export again",
+      "description": "Button: start a new export.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.body": {
+      "message": "A file of the events this list shows, with the same filters. Proctor prepares it while you keep working, and records the export in the audits.",
+      "description": "What exporting audits does.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.confirm": {
+      "message": "Export {count} events",
+      "description": "Button: export this many events.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.confirm.one": {
+      "message": "Export {count} event",
+      "description": "Button: export one event.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.confirm.some": {
+      "message": "Export events",
+      "description": "Button: export when the count isn’t known.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.csv": {
+      "message": "CSV",
+      "description": "The CSV file format.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.download": {
+      "message": "Download",
+      "description": "Fact: who may download the file, and until when.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.event.count": {
+      "message": "{count} events",
+      "description": "How many events a file holds.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.event.count.one": {
+      "message": "{count} event",
+      "description": "How many events a file holds, for one.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.events": {
+      "message": "Events",
+      "description": "Fact: how many events the export holds.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.expired": {
+      "message": "This audit export has expired",
+      "description": "Toast when the file can no longer be downloaded.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.expired.body": {
+      "message": "It can no longer be downloaded. Export again for a new file.",
+      "description": "What to do once an export expired.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.failed": {
+      "message": "The audit export couldn’t be prepared",
+      "description": "Toast when the file could not be built.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.failed.body": {
+      "message": "Nothing was saved. Try again; if it fails again, Jobs shows why.",
+      "description": "What to do when an export failed.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.file.name": {
+      "message": "{institution} audits {date}",
+      "description": "Suggested file name, naming the institution.",
+      "placeholders": [
+        "institution",
+        "date"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.file.name.generic": {
+      "message": "Audits {date}",
+      "description": "Suggested file name.",
+      "placeholders": [
+        "date"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.format": {
+      "message": "Format",
+      "description": "Field: the file format.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.format.hint": {
+      "message": "CSV opens in a spreadsheet. JSON Lines suits other tools.",
+      "description": "Which format to choose.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.jsonl": {
+      "message": "JSON Lines",
+      "description": "The JSON Lines file format.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.more.than": {
+      "message": "More than {limit}",
+      "description": "An event count over the export limit.",
+      "placeholders": [
+        "limit"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.none": {
+      "message": "None",
+      "description": "No other filter is set.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.only.you": {
+      "message": "Only you",
+      "description": "Only the person exporting can download it.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.only.you.until": {
+      "message": "Only you, until {date}",
+      "description": "Only the person exporting can download it, until a date.",
+      "placeholders": [
+        "date"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.other": {
+      "message": "Other filters",
+      "description": "Fact: the filters besides period and what is shown.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.preparing": {
+      "message": "Preparing your audit export",
+      "description": "Toast while the file is built.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.preparing.body": {
+      "message": "{events} · {format}. You can keep working; it’s usually ready within a minute.",
+      "description": "What is being prepared.",
+      "placeholders": [
+        "events",
+        "format"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.ready": {
+      "message": "Your audit export is ready",
+      "description": "Toast once the file can be saved.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.ready.body": {
+      "message": "{events} · {format} · Until {date}. Only you can download it.",
+      "description": "What is ready and until when.",
+      "placeholders": [
+        "events",
+        "format",
+        "date"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.save": {
+      "message": "Save file…",
+      "description": "Button: choose where to save the export.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.saved": {
+      "message": "Audit export saved",
+      "description": "Toast once the file is saved.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.saved.body": {
+      "message": "{file} · In {folder}",
+      "description": "The saved file and the folder it is in.",
+      "placeholders": [
+        "file",
+        "folder"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.show.finder": {
+      "message": "Show in Finder",
+      "description": "Button on macOS: show the saved file.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.show.folder": {
+      "message": "Show in folder",
+      "description": "Button: show the saved file in its folder.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.title": {
+      "message": "Export audits",
+      "description": "Title of the export dialog.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.too.many.body": {
+      "message": "One export holds up to {limit} events. Choose a shorter period or narrow the filters, then export again.",
+      "description": "Why nothing was exported.",
+      "placeholders": [
+        "limit"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.too.many.note": {
+      "message": "These filters match more than {limit} events, more than one file can hold.",
+      "description": "The refusal, inside the dialog.",
+      "placeholders": [
+        "limit"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.export.too.many.title": {
+      "message": "Too many events for one export",
+      "description": "Title when the selection is over the export limit.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
     "administration.audits.note": {
       "message": "Each line is written by Proctor, naming who did what. The line under it is the reason they gave, when there is one.",
       "description": "Explains the audit list above its table.",
@@ -5979,6 +6238,12 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },
+    "administration.failure.not.configured": {
+      "message": "Exports aren’t available until Data retention says how long they’re kept.",
+      "description": "An export was refused because the retention policy has no export lifetime.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
     "administration.failure.not.found": {
       "message": "It no longer exists, or you can no longer see it.",
       "description": "The record was removed or is outside what this person may see.",
@@ -6006,6 +6271,12 @@
     "administration.failure.strong": {
       "message": "This needs a sign-in with two-step verification.",
       "description": "The change needs a multi-factor session.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
+    },
+    "administration.failure.too.many": {
+      "message": "That’s more than one export can hold. Narrow the filters and try again.",
+      "description": "An export was refused because it would hold too many events.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },

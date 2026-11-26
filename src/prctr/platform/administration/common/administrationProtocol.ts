@@ -438,6 +438,10 @@ export const academicPreviewRowStates = [
 export const userStates = ['active', 'disabled'] as const;
 export const auditKinds = ['change', 'read'] as const;
 export const auditStatuses = ['attempt', 'success', 'fail'] as const;
+export const auditExportFormats = ['csv', 'jsonl'] as const;
+export const auditExportStates = ['queued', 'ready', 'failed', 'expired'] as const;
+/** The events one audit export can hold; the server refuses a larger selection. */
+export const AUDIT_EXPORT_LIMIT = 100_000;
 /** The list orders the server offers, by list. */
 export const sortDirections = ['asc', 'desc'] as const;
 export const userSorts = ['username', 'name', 'created', 'last_active'] as const;
@@ -606,6 +610,7 @@ export const administrationReads = {
 		createdBefore: { optional: 'instant' },
 		...order
 	},
+	auditExport: byId,
 	retentionPolicy: {},
 	retentionControl: {},
 	retentionPreview: byId,
@@ -864,6 +869,26 @@ export const administrationChanges = {
 	sendTestMail: {},
 	startMailRekey: { retiringKeyId: 'keyId' },
 	startMfaRekey: { retiringKeyId: 'keyId' },
+	// Audit exports
+	createAuditExport: {
+		format: auditExportFormats,
+		actorId: { optional: 'id' },
+		subjectUserId: { optional: 'id' },
+		auditKind: { optional: auditKinds },
+		actions: { optional: { list: 'code', max: 32 } },
+		status: { optional: auditStatuses },
+		resourceType: { optional: 'code' },
+		resourceId: { optional: 'id' },
+		createdAfter: { optional: 'instant' },
+		createdBefore: { optional: 'instant' }
+	},
+	/**
+	 * Saves a ready export where the person chooses, through the window's own save dialog. The
+	 * file never reaches the renderer; `fileName` only suggests a name.
+	 */
+	saveAuditExport: { id: 'id', fileName: 'text' },
+	/** Shows the file this window saved last in the system's file browser. */
+	revealSavedFile: {},
 	// Confirm it's you, for a change that needs a recent sign-in
 	reauthenticate: {},
 	cancelReauthentication: {}
@@ -1480,6 +1505,15 @@ export const administrationResources = {
 		releasedAt: 'instant'
 	}),
 	audits: pageOf(auditShape),
+	auditExport: {
+		id: 'id',
+		state: auditExportStates,
+		format: auditExportFormats,
+		eventCount: 'count',
+		expiresAt: 'instant',
+		/** An Academic Unit auditor's file carries the same redactions as their list. */
+		redacted: 'flag'
+	},
 	retentionPolicy: {
 		revision: 'count',
 		auditDays: 'days',
@@ -1633,7 +1667,11 @@ export const administrationFailures = [
 	/** Too many changes to the same data are already waiting; nothing was sent. */
 	'busy',
 	/** A role in a class goes only to a current member of the class's unit. */
-	'notUnitMember'
+	'notUnitMember',
+	/** The selection is larger than one export can hold. */
+	'tooMany',
+	/** Exports aren't available until the retention policy sets how long they are kept. */
+	'notConfigured'
 ] as const;
 export type AdministrationFailure = (typeof administrationFailures)[number];
 
@@ -1642,6 +1680,8 @@ export type AdministrationResponse =
 	| { readonly kind: 'success' }
 	/** A change created a resource or started a job; reads present it. */
 	| { readonly kind: 'created'; readonly id: string }
+	/** A file was saved: its name and the folder it is in, for the person to read. */
+	| { readonly kind: 'saved'; readonly fileName: string; readonly folder: string }
 	| { readonly kind: 'batchResult'; readonly result: AdministrationBatchResult }
 	| {
 			readonly kind: 'error';
@@ -1664,6 +1704,12 @@ export function validateAdministrationResponse(value: unknown): AdministrationRe
 	if (input.kind === 'success' && keys === 'kind') return Object.freeze({ kind: 'success' });
 	if (input.kind === 'created' && keys === 'id,kind')
 		return Object.freeze({ kind: 'created', id: projectionId(input.id) });
+	if (input.kind === 'saved' && keys === 'fileName,folder,kind')
+		return Object.freeze({
+			kind: 'saved',
+			fileName: projectionText(input.fileName, 255),
+			folder: projectionText(input.folder, 255)
+		});
 	if (input.kind === 'batchResult' && keys === 'kind,result')
 		return Object.freeze({
 			kind: 'batchResult',

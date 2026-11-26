@@ -464,6 +464,16 @@ export function desktopRelease(r: Schema<'DesktopRelease'>): Item<'desktopReleas
 		releasedAt: at(r.released_at)
 	};
 }
+export function auditExport(e: Schema<'AuditExportResponse'>): AdministrationValue<'auditExport'> {
+	return {
+		id: e.id,
+		state: e.state,
+		format: e.format,
+		eventCount: e.event_count,
+		expiresAt: at(e.expires_at),
+		redacted: e.redacted
+	};
+}
 export function audit(a: Schema<'AuditEventResponse'>): Item<'audits'> {
 	return {
 		id: a.id,

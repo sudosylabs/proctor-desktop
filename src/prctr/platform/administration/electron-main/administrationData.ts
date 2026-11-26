@@ -70,6 +70,7 @@ const reads: { readonly [K in ReadKind]: ReadTags<K> } = {
 	desktopCompatibility: { tags: fixed('policy/desktop') },
 	desktopReleases: { tags: fixed('policy/desktop') },
 	audits: { tags: fixed('audit') },
+	auditExport: { tags: (i) => [`auditExport/${i.id}`] },
 	retentionPolicy: { tags: fixed('retention') },
 	retentionControl: { tags: fixed('retention') },
 	retentionPreview: { tags: fixed('retention') },
@@ -174,6 +175,11 @@ const changes: { readonly [K in ChangeKind]: ChangeTagsOf<K> } = {
 	startMailRekey: all('keys', 'job'),
 	startMfaRekey: all('keys', 'job'),
 	// The confirmation itself writes nothing on the server's data.
+	// Asking for an export is itself audited; the file is built by a job.
+	createAuditExport: all('audit', 'job'),
+	// Saving reads a finished file and changes nothing on the server but its audit.
+	saveAuditExport: all(),
+	revealSavedFile: all(),
 	reauthenticate: all(),
 	cancelReauthentication: all()
 };

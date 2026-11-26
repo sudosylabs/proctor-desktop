@@ -70,6 +70,7 @@ const icons = {
 	'action.openExternal': 'arrow-square-out',
 	'action.reset': 'arrow-counter-clockwise',
 	'action.retry': 'arrow-clockwise',
+	'action.reveal': 'folder-open',
 	'action.search': 'magnifying-glass',
 	'action.sendEmail': 'envelope-simple',
 	'action.sortAscending': 'arrow-up',

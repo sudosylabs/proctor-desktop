@@ -25,6 +25,7 @@ import {
 } from 'electron';
 import { AccountIpcBridge, type AccountCapability } from '../../account/electron-main/accountIpc.js';
 import { AdministrationIpcBridge, type AdministrationIpcService } from '../../administration/electron-main/administrationIpc.js';
+import { createElectronAdministrationFileHost } from '../../administration/electron-main/electronAdministrationFileHost.js';
 import { release } from 'node:os';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
@@ -403,7 +404,13 @@ class ElectronManagedProductWindow implements ManagedProductWindow {
 			if (descriptor.kind === 'authenticated' && account)
 				this.#accountBridge = new AccountIpcBridge(ipc, descriptor, account, authorize);
 			if (descriptor.kind === 'authenticated' && administration)
-				this.#administrationBridge = new AdministrationIpcBridge(ipc, descriptor, administration, authorize);
+				this.#administrationBridge = new AdministrationIpcBridge(
+					ipc,
+					descriptor,
+					administration,
+					authorize,
+					createElectronAdministrationFileHost(window)
+				);
 			if (descriptor.kind === 'authenticated' && log)
 				this.#logBridge = new LogIpcBridge(ipc, descriptor.kind, log, authorize);
 			if (descriptor.kind === 'authenticated' && account?.setApiFocused) {

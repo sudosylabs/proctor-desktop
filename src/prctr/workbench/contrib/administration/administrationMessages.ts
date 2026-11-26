@@ -830,6 +830,16 @@ const sharedMessages = Object.freeze({
 		defaultMessage: 'Only a member of the class’s unit can be given a role in it.',
 		description: 'A role in a class was refused because the person isn’t in its unit.'
 	}),
+	failureTooMany: defineMessage({
+		id: 'administration.failure.too.many',
+		defaultMessage: 'That’s more than one export can hold. Narrow the filters and try again.',
+		description: 'An export was refused because it would hold too many events.'
+	}),
+	failureNotConfigured: defineMessage({
+		id: 'administration.failure.not.configured',
+		defaultMessage: 'Exports aren’t available until Data retention says how long they’re kept.',
+		description: 'An export was refused because the retention policy has no export lifetime.'
+	}),
 	failureExpired: defineMessage({
 		id: 'administration.failure.expired',
 		defaultMessage: 'That took too long. Try again.',

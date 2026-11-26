@@ -22,8 +22,15 @@ export interface ToastAction {
 	readonly run: () => void;
 }
 
+/**
+ * What a toast reports: a result that leaves on its own (`success`), one that stays (`failure`),
+ * work still going (`progress`, its icon turning), something ready to act on (`accent`), or a
+ * quiet fact (`neutral`). Only a success leaves on its own.
+ */
+export type ToastTone = 'success' | 'failure' | 'progress' | 'accent' | 'neutral';
+
 export interface Toast {
-	readonly tone: 'success' | 'failure';
+	readonly tone: ToastTone;
 	readonly icon: ControlIconFactory;
 	readonly title: string;
 	readonly body?: string;
@@ -77,6 +84,7 @@ export class ToastHost extends Disposable {
 			$('span.prctr-toast__icon', {}, icon.element),
 			text
 		);
+		// The action sits under what it acts on.
 		if (toast.action !== undefined) {
 			const action = toast.action;
 			const actionIcon = store.add(action.icon(document));
@@ -92,7 +100,7 @@ export class ToastHost extends Disposable {
 					action.run();
 				})
 			);
-			element.append(button);
+			text.append($('span.prctr-toast__actions', {}, button));
 		}
 		const closeIcon = store.add(this.options.dismissIcon(document));
 		const close = $(

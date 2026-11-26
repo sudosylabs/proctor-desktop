@@ -50,6 +50,7 @@ const regular = [
 	'eye',
 	'file-csv',
 	'file-text',
+	'folder-open',
 	'funnel',
 	'gear-six',
 	'globe',

@@ -575,5 +575,199 @@ export const recordsMessages = Object.freeze({
 		id: 'administration.client.cli',
 		defaultMessage: 'Command line',
 		description: 'An event that came from the command-line tool.'
+	}),
+	auditsExport: defineMessage({
+		id: 'administration.audits.export',
+		defaultMessage: 'Export',
+		description: 'Header button: export the listed audit events to a file.'
+	}),
+	auditsExportTitle: defineMessage({
+		id: 'administration.audits.export.title',
+		defaultMessage: 'Export audits',
+		description: 'Title of the export dialog.'
+	}),
+	auditsExportBody: defineMessage({
+		id: 'administration.audits.export.body',
+		defaultMessage:
+			'A file of the events this list shows, with the same filters. Proctor prepares it while you keep working, and records the export in the audits.',
+		description: 'What exporting audits does.'
+	}),
+	auditsExportOtherFilters: defineMessage({
+		id: 'administration.audits.export.other',
+		defaultMessage: 'Other filters',
+		description: 'Fact: the filters besides period and what is shown.'
+	}),
+	auditsExportNone: defineMessage({
+		id: 'administration.audits.export.none',
+		defaultMessage: 'None',
+		description: 'No other filter is set.'
+	}),
+	auditsExportEvents: defineMessage({
+		id: 'administration.audits.export.events',
+		defaultMessage: 'Events',
+		description: 'Fact: how many events the export holds.'
+	}),
+	auditsExportDownload: defineMessage({
+		id: 'administration.audits.export.download',
+		defaultMessage: 'Download',
+		description: 'Fact: who may download the file, and until when.'
+	}),
+	auditsExportOnlyYouUntil: defineMessage({
+		id: 'administration.audits.export.only.you.until',
+		defaultMessage: 'Only you, until {date}',
+		description: 'Only the person exporting can download it, until a date.'
+	}),
+	auditsExportOnlyYou: defineMessage({
+		id: 'administration.audits.export.only.you',
+		defaultMessage: 'Only you',
+		description: 'Only the person exporting can download it.'
+	}),
+	auditsExportFormat: defineMessage({
+		id: 'administration.audits.export.format',
+		defaultMessage: 'Format',
+		description: 'Field: the file format.'
+	}),
+	auditsExportCsv: defineMessage({
+		id: 'administration.audits.export.csv',
+		defaultMessage: 'CSV',
+		description: 'The CSV file format.'
+	}),
+	auditsExportJsonl: defineMessage({
+		id: 'administration.audits.export.jsonl',
+		defaultMessage: 'JSON Lines',
+		description: 'The JSON Lines file format.'
+	}),
+	auditsExportFormatHint: defineMessage({
+		id: 'administration.audits.export.format.hint',
+		defaultMessage: 'CSV opens in a spreadsheet. JSON Lines suits other tools.',
+		description: 'Which format to choose.'
+	}),
+	auditsExportConfirm: defineMessage({
+		id: 'administration.audits.export.confirm',
+		defaultMessage: 'Export {count} events',
+		description: 'Button: export this many events.'
+	}),
+	auditsExportConfirmOne: defineMessage({
+		id: 'administration.audits.export.confirm.one',
+		defaultMessage: 'Export {count} event',
+		description: 'Button: export one event.'
+	}),
+	auditsExportConfirmSome: defineMessage({
+		id: 'administration.audits.export.confirm.some',
+		defaultMessage: 'Export events',
+		description: 'Button: export when the count isn’t known.'
+	}),
+	auditsExportTooManyTitle: defineMessage({
+		id: 'administration.audits.export.too.many.title',
+		defaultMessage: 'Too many events for one export',
+		description: 'Title when the selection is over the export limit.'
+	}),
+	auditsExportTooManyBody: defineMessage({
+		id: 'administration.audits.export.too.many.body',
+		defaultMessage:
+			'One export holds up to {limit} events. Choose a shorter period or narrow the filters, then export again.',
+		description: 'Why nothing was exported.'
+	}),
+	auditsExportTooManyNote: defineMessage({
+		id: 'administration.audits.export.too.many.note',
+		defaultMessage:
+			'These filters match more than {limit} events, more than one file can hold.',
+		description: 'The refusal, inside the dialog.'
+	}),
+	auditsExportMoreThan: defineMessage({
+		id: 'administration.audits.export.more.than',
+		defaultMessage: 'More than {limit}',
+		description: 'An event count over the export limit.'
+	}),
+	auditsExportPreparing: defineMessage({
+		id: 'administration.audits.export.preparing',
+		defaultMessage: 'Preparing your audit export',
+		description: 'Toast while the file is built.'
+	}),
+	auditsExportPreparingBody: defineMessage({
+		id: 'administration.audits.export.preparing.body',
+		defaultMessage:
+			'{events} · {format}. You can keep working; it’s usually ready within a minute.',
+		description: 'What is being prepared.'
+	}),
+	auditsExportReady: defineMessage({
+		id: 'administration.audits.export.ready',
+		defaultMessage: 'Your audit export is ready',
+		description: 'Toast once the file can be saved.'
+	}),
+	auditsExportReadyBody: defineMessage({
+		id: 'administration.audits.export.ready.body',
+		defaultMessage: '{events} · {format} · Until {date}. Only you can download it.',
+		description: 'What is ready and until when.'
+	}),
+	auditsExportSave: defineMessage({
+		id: 'administration.audits.export.save',
+		defaultMessage: 'Save file…',
+		description: 'Button: choose where to save the export.'
+	}),
+	auditsExportSaved: defineMessage({
+		id: 'administration.audits.export.saved',
+		defaultMessage: 'Audit export saved',
+		description: 'Toast once the file is saved.'
+	}),
+	auditsExportSavedBody: defineMessage({
+		id: 'administration.audits.export.saved.body',
+		defaultMessage: '{file} · In {folder}',
+		description: 'The saved file and the folder it is in.'
+	}),
+	auditsExportShowFinder: defineMessage({
+		id: 'administration.audits.export.show.finder',
+		defaultMessage: 'Show in Finder',
+		description: 'Button on macOS: show the saved file.'
+	}),
+	auditsExportShowFolder: defineMessage({
+		id: 'administration.audits.export.show.folder',
+		defaultMessage: 'Show in folder',
+		description: 'Button: show the saved file in its folder.'
+	}),
+	auditsExportFailed: defineMessage({
+		id: 'administration.audits.export.failed',
+		defaultMessage: 'The audit export couldn’t be prepared',
+		description: 'Toast when the file could not be built.'
+	}),
+	auditsExportFailedBody: defineMessage({
+		id: 'administration.audits.export.failed.body',
+		defaultMessage: 'Nothing was saved. Try again; if it fails again, Jobs shows why.',
+		description: 'What to do when an export failed.'
+	}),
+	auditsExportExpired: defineMessage({
+		id: 'administration.audits.export.expired',
+		defaultMessage: 'This audit export has expired',
+		description: 'Toast when the file can no longer be downloaded.'
+	}),
+	auditsExportExpiredBody: defineMessage({
+		id: 'administration.audits.export.expired.body',
+		defaultMessage: 'It can no longer be downloaded. Export again for a new file.',
+		description: 'What to do once an export expired.'
+	}),
+	auditsExportAgain: defineMessage({
+		id: 'administration.audits.export.again',
+		defaultMessage: 'Export again',
+		description: 'Button: start a new export.'
+	}),
+	auditsExportEventCount: defineMessage({
+		id: 'administration.audits.export.event.count',
+		defaultMessage: '{count} events',
+		description: 'How many events a file holds.'
+	}),
+	auditsExportEventCountOne: defineMessage({
+		id: 'administration.audits.export.event.count.one',
+		defaultMessage: '{count} event',
+		description: 'How many events a file holds, for one.'
+	}),
+	auditsExportFileName: defineMessage({
+		id: 'administration.audits.export.file.name',
+		defaultMessage: '{institution} audits {date}',
+		description: 'Suggested file name, naming the institution.'
+	}),
+	auditsExportFileNameGeneric: defineMessage({
+		id: 'administration.audits.export.file.name.generic',
+		defaultMessage: 'Audits {date}',
+		description: 'Suggested file name.'
 	})
 });

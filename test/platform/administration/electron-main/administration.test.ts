@@ -3,6 +3,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import type { IpcMainInvokeEvent } from 'electron/main';
 import {
@@ -16,8 +18,10 @@ import {
 	AdministrationService,
 	administrationOperationOf,
 	administrationOperations,
+	exportFileName,
 	guardAdministrationApi,
 	requiresIdempotencyKey,
+	type AdministrationFileHost,
 	type AdministrationSessionPort
 } from '../../../../src/prctr/platform/administration/electron-main/administrationService.js';
 import { AdministrationIpcBridge } from '../../../../src/prctr/platform/administration/electron-main/administrationIpc.js';
@@ -237,7 +241,14 @@ void test('only allow-listed operations can be sent, and every route is on the l
 		...Object.keys(administrationReads),
 		...Object.keys(administrationChanges)
 	]) {
-		if (kind === 'reauthenticate' || kind === 'cancelReauthentication') continue;
+		// These are answered in main: by the Session owner, or by the window's own files.
+		if (
+			kind === 'reauthenticate' ||
+			kind === 'cancelReauthentication' ||
+			kind === 'saveAuditExport' ||
+			kind === 'revealSavedFile'
+		)
+			continue;
 		const operation = administrationOperationOf(kind as never);
 		assert.ok(administrationOperations.has(operation), `${kind} → ${operation}`);
 	}
@@ -1474,4 +1485,166 @@ void test('Administration reads and changes name the server data they hold and w
 		writes: [],
 		locks: []
 	});
+});
+
+const exportCsv = new TextEncoder().encode('id,action\nx,user.view\n');
+function exportDto(overrides: Record<string, unknown> = {}) {
+	return {
+		id,
+		format: 'csv',
+		redacted: false,
+		state: 'ready',
+		job_id: other,
+		event_count: 1,
+		created_at: at,
+		expires_at: '2026-01-08T00:00:00Z',
+		ready_at: at,
+		sha256: createHash('sha256').update(exportCsv).digest('hex'),
+		size_bytes: exportCsv.byteLength,
+		...overrides
+	};
+}
+function files(choice: string | undefined) {
+	const written: { path: string; bytes: Uint8Array }[] = [];
+	const asked: string[] = [];
+	const host: AdministrationFileHost = {
+		async chooseSavePath(fileName) {
+			asked.push(fileName);
+			return choice;
+		},
+		async writeFile(path, bytes) {
+			written.push({ path, bytes });
+		},
+		revealLastSaved: () => written.length > 0
+	};
+	return { host, written, asked };
+}
+function exportHarness(ready: Record<string, unknown> = {}, download = exportCsv) {
+	return harness((request) => {
+		const route = path(request);
+		if (route.endsWith('/download'))
+			return { status: 200, headers: { 'content-type': 'text/csv' }, bytes: download };
+		if (route.startsWith('GET /api/v1/audits/exports/')) return json(exportDto(ready));
+		throw new Error(`Unexpected ${route}`);
+	});
+}
+
+void test("an export file name is a plain name with the export's extension", () => {
+	assert.equal(
+		exportFileName('Northbridge audits 26 Nov', 'csv'),
+		'Northbridge audits 26 Nov.csv'
+	);
+	assert.equal(exportFileName('../../etc/passwd', 'jsonl'), 'etc passwd.jsonl');
+	assert.equal(exportFileName('a:b*c?\u0000d', 'csv'), 'a b c d.csv');
+	assert.equal(exportFileName('  ...  ', 'csv'), 'Audits.csv');
+	assert.equal(exportFileName('report.csv', 'jsonl'), 'report.jsonl');
+});
+
+void test('a ready export is saved where the person chose, after its hash is checked', async () => {
+	const h = exportHarness();
+	const saved = files(join('Downloads', 'Audits 26 Nov.csv'));
+	try {
+		const result = await h.service.administration(
+			binding,
+			{ kind: 'saveAuditExport', id, fileName: 'Audits 26 Nov' },
+			saved.host
+		);
+		assert.deepEqual(result, {
+			kind: 'saved',
+			fileName: 'Audits 26 Nov.csv',
+			folder: 'Downloads'
+		});
+		assert.deepEqual(saved.asked, ['Audits 26 Nov.csv']);
+		assert.equal(saved.written.length, 1);
+		assert.deepEqual(saved.written[0]!.bytes, exportCsv);
+		assert.deepEqual(
+			await h.service.administration(binding, { kind: 'revealSavedFile' }, saved.host),
+			{ kind: 'success' }
+		);
+	} finally {
+		h.dispose();
+	}
+});
+
+void test("a saved export is never written when its bytes differ from the server's hash", async () => {
+	const h = exportHarness({}, new TextEncoder().encode('id,action\nx,user.edit\n'));
+	const saved = files('Audits.csv');
+	try {
+		const result = await h.service.administration(
+			binding,
+			{ kind: 'saveAuditExport', id, fileName: 'Audits' },
+			saved.host
+		);
+		assert.deepEqual(result, { kind: 'error', reason: 'unavailable' });
+		assert.equal(saved.written.length, 0);
+	} finally {
+		h.dispose();
+	}
+});
+
+void test('cancelling the save dialog downloads nothing; an expired export is said so', async () => {
+	const h = exportHarness();
+	const cancelled = files(undefined);
+	try {
+		assert.deepEqual(
+			await h.service.administration(
+				binding,
+				{ kind: 'saveAuditExport', id, fileName: 'Audits' },
+				cancelled.host
+			),
+			{ kind: 'error', reason: 'cancelled' }
+		);
+		assert.ok(h.requests.every((request) => !request.url.endsWith('/download')));
+		assert.deepEqual(
+			await h.service.administration(binding, { kind: 'revealSavedFile' }, cancelled.host),
+			{ kind: 'error', reason: 'notFound' }
+		);
+		// Without a window's files, nothing can be saved.
+		assert.deepEqual(
+			await h.service.administration(binding, { kind: 'saveAuditExport', id, fileName: 'A' }),
+			{ kind: 'error', reason: 'unavailable' }
+		);
+	} finally {
+		h.dispose();
+	}
+	const gone = exportHarness({
+		state: 'expired',
+		sha256: undefined,
+		size_bytes: undefined,
+		ready_at: undefined
+	});
+	try {
+		assert.deepEqual(
+			await gone.service.administration(
+				binding,
+				{ kind: 'saveAuditExport', id, fileName: 'Audits' },
+				files('a.csv').host
+			),
+			{ kind: 'error', reason: 'expired' }
+		);
+	} finally {
+		gone.dispose();
+	}
+});
+
+void test("an export over the limit is refused as too many, with the list's filters sent", async () => {
+	const h = harness(() => problem(409, 'audit.export.limit'));
+	try {
+		const result = await h.service.administration(binding, {
+			kind: 'createAuditExport',
+			format: 'jsonl',
+			auditKind: 'change',
+			createdAfter: Date.parse(at)
+		});
+		assert.deepEqual(result, { kind: 'error', reason: 'tooMany' });
+		const body = JSON.parse(String(h.requests[0]!.body));
+		assert.deepEqual(body, {
+			format: 'jsonl',
+			order: 'desc',
+			kind: 'change',
+			created_after: '2026-01-01T00:00:00.000Z'
+		});
+	} finally {
+		h.dispose();
+	}
 });

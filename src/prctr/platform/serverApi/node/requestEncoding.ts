@@ -24,7 +24,7 @@ const MAX_MULTIPART_JSON_BYTES = 32 * 1024;
 const MAX_JSON_RESPONSE_BYTES = 2 * 1024 * 1024;
 /** Response limit of an operation that can answer with an archive, export or download. */
 const MAX_DOWNLOAD_RESPONSE_BYTES = 100 * 1024 * 1024;
-const downloadMediaTypes = new Set(['*/*', 'application/zip', 'text/csv']);
+const downloadMediaTypes = new Set(['*/*', 'application/zip', 'text/csv', 'application/jsonl']);
 /** Supplied only by the privileged authentication owner, never by a caller. */
 const credentialHeader = /^(?:authorization|dpop|x-proctor-csrf-token)$/iu;
 

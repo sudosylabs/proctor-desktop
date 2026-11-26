@@ -2,7 +2,9 @@
  *  Copyright (c) Proctor contributors. All rights reserved.
  *--------------------------------------------------------------------------------------------*/
 
+import { ButtonControl } from '../../../../base/browser/ui/button/buttonControl.js';
 import { Disposable } from '../../../../base/common/lifecycle.js';
+import { proctorIconFactory } from '../../../../platform/theme/browser/proctorIcon.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import type { PageView } from '../../../browser/authenticated/pages/pagePane.js';
 import { IAuthenticatedNavigationService } from '../../../services/authenticatedNavigation/common/authenticatedNavigation.js';
@@ -13,6 +15,7 @@ import { AdminList, type AdminListQuery } from '../widgets/adminList.js';
 import { AdminPersonFilter } from '../widgets/adminPersonFilter.js';
 import { auditEventActions, auditEventKinds, type AuditEventKind } from '../common/auditEvents.js';
 import type { AdministrationText } from '../administrationFormat.js';
+import { AuditExport } from './auditExport.js';
 
 const EVENT_TEXT: Readonly<Record<AuditEventKind, AdministrationText>> = {
 	signIn: 'auditsEventSignIn',
@@ -41,16 +44,48 @@ export class AuditsPage extends Disposable implements PageView {
 	private readonly list: AdminList<'audits'>;
 	private readonly filters: PageFilters;
 	private query: AdminListQuery<'audits'>;
+	/** The filters in words, as the export dialog repeats them. */
+	private readonly words = {
+		period: '',
+		show: '',
+		event: undefined as string | undefined,
+		by: undefined as string | undefined,
+		about: undefined as string | undefined
+	};
 
 	constructor(
 		body: HTMLElement,
-		_headerActions: HTMLElement,
+		headerActions: HTMLElement,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IAuthenticatedNavigationService navigation: IAuthenticatedNavigationService
 	) {
 		super();
 		this.query = { ...since('week', format.now()), auditKind: 'change' };
+		this.words.period = format.text('auditsPeriodWeek');
+		this.words.show = format.text('auditsChanges');
+		const exporter = this._register(instantiationService.createInstance(AuditExport));
+		const exportButton = this._register(
+			new ButtonControl(headerActions, {
+				variant: 'secondary',
+				label: format.text('auditsExport'),
+				icon: proctorIconFactory('action.download')
+			})
+		);
+		this._register(
+			exportButton.onDidRequest(() => {
+				// The file keeps the list's filters; its order is the server's, newest first.
+				const { order: _order, ...filters } = this.query;
+				exporter.open(filters, {
+					period: this.words.period,
+					show: this.words.show,
+					others: [this.words.event, this.words.by, this.words.about].filter(
+						(word): word is string => word !== undefined
+					),
+					total: this.list.totalCount
+				});
+			})
+		);
 		this.filters = this._register(new PageFilters(body));
 		this.filters.addSelect<Period>(
 			format.text('auditsPeriod'),
@@ -64,6 +99,15 @@ export class AuditsPage extends Disposable implements PageView {
 			'week',
 			(period) => {
 				// Only the period changes; the other filters stay.
+				this.words.period = format.text(
+					period === 'week'
+						? 'auditsPeriodWeek'
+						: period === 'day'
+							? 'auditsPeriodDay'
+							: period === 'month'
+								? 'auditsPeriodMonth'
+								: 'auditsPeriodAny'
+				);
 				const { createdAfter: _after, ...rest } = this.query;
 				this.query = { ...rest, ...since(period, format.now()) };
 				this.list.setQuery(this.query);
@@ -78,6 +122,9 @@ export class AuditsPage extends Disposable implements PageView {
 			],
 			'changes',
 			(choice) => {
+				this.words.show = format.text(
+					choice === 'everything' ? 'auditsEverything' : 'auditsChanges'
+				);
 				const { auditKind: _kind, ...rest } = this.query;
 				this.query = choice === 'everything' ? rest : { ...rest, auditKind: 'change' };
 				this.list.setQuery(this.query);
@@ -96,6 +143,10 @@ export class AuditsPage extends Disposable implements PageView {
 			],
 			'any',
 			(kind) => {
+				this.words.event =
+					kind === 'any'
+						? undefined
+						: `${format.text('auditsEventFilter')}: ${format.text(EVENT_TEXT[kind])}`;
 				const { actions: _actions, ...rest } = this.query;
 				this.query =
 					kind === 'any' ? rest : { ...rest, actions: [...auditEventActions[kind]] };
@@ -108,6 +159,10 @@ export class AuditsPage extends Disposable implements PageView {
 				anyone: format.text('auditsAnyone'),
 				icon: 'admin.users',
 				onChange: (person) => {
+					this.words.by =
+						person === undefined
+							? undefined
+							: `${format.text('auditsBy')}: ${person.name}`;
 					const { actorId: _actorId, ...rest } = this.query;
 					this.query = person === undefined ? rest : { ...rest, actorId: person.id };
 					this.list.setQuery(this.query);
@@ -120,6 +175,10 @@ export class AuditsPage extends Disposable implements PageView {
 				anyone: format.text('auditsAnyone'),
 				icon: 'object.student',
 				onChange: (person) => {
+					this.words.about =
+						person === undefined
+							? undefined
+							: `${format.text('auditsAbout')}: ${person.name}`;
 					const { subjectUserId: _subject, ...rest } = this.query;
 					this.query =
 						person === undefined ? rest : { ...rest, subjectUserId: person.id };
