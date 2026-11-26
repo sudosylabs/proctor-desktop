@@ -342,8 +342,9 @@ export class NewTokenDialog extends Disposable {
 			);
 		for (const unit of grantable.academicUnits)
 			this.limit.append($('option', { value: unit.id, textContent: unit.name }));
-		// A limit is offered only when there is something to choose between.
-		this.limitField.hidden = grantable.academicUnits.length === 0;
+		// The field always says where the token works, as the board draws it; it can be changed
+		// only when the server offers somewhere else to limit it to.
+		this.limitField.hidden = this.limit.options.length === 0;
 		this.limitHint.hidden = !grantable.moreAcademicUnits;
 		this.setWorking(false);
 	}
@@ -561,7 +562,7 @@ export class NewTokenDialog extends Disposable {
 		this.working = working;
 		this.name.setState({ value: this.nameValue, required: true, disabled: working });
 		this.applyLimit();
-		this.limit.disabled = working;
+		this.limit.disabled = working || this.limit.options.length < 2;
 		this.expiry.disabled = working;
 		this.cancel.setState({
 			label: this.format.text('cancel'),
