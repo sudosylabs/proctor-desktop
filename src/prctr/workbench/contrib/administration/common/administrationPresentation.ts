@@ -56,37 +56,62 @@ export function readableCode(code: string): string {
 	return words === '' ? code : words[0]!.toLocaleUpperCase() + words.slice(1);
 }
 
-export type PermissionCell = 'allowed' | 'denied' | 'absent';
+/** One permission as the server's catalogue names it. */
+export interface PermissionEntry {
+	readonly name: string;
+	readonly title: string;
+	readonly description?: string;
+	readonly area: string;
+	/** For an override, the permission it widens. */
+	readonly overrideOf?: string;
+}
+
+export interface PermissionGroup {
+	/** The server's area, or undefined for permissions its catalogue doesn't list. */
+	readonly area: string | undefined;
+	readonly title: string;
+	readonly items: readonly (PermissionEntry & { readonly held: boolean })[];
+}
 
 /**
- * Permissions such as `exam.view` and `academic_unit.members.manage` as a grid: the area is
- * everything before the last dot, the verb the last word. A cell is allowed when the role holds
- * it, denied when the catalogue offers it, and absent when no such permission exists.
+ * A role's permissions grouped as the server's catalogue groups them, in its area order, each
+ * held or not, and each override right after what it widens. Permissions the role holds that the catalogue doesn't list follow under
+ * `otherTitle`, read from their code, so nothing a role holds is hidden.
  */
-export function permissionMatrix(
-	catalogue: readonly string[],
-	held: readonly string[]
-): {
-	readonly verbs: readonly string[];
-	readonly areas: readonly { readonly area: string; readonly cells: readonly PermissionCell[] }[];
-} {
-	const split = (code: string): readonly [string, string] => {
-		const dot = code.lastIndexOf('.');
-		return dot < 0 ? [code, ''] : [code.slice(0, dot), code.slice(dot + 1)];
-	};
-	const all = [...new Set([...catalogue, ...held])];
-	const verbs = [...new Set(all.map((code) => split(code)[1]))].sort();
-	const areas = [...new Set(all.map((code) => split(code)[0]))].sort();
+export function permissionGroups(
+	areas: readonly { readonly area: string; readonly title: string }[],
+	entries: readonly PermissionEntry[],
+	held: readonly string[],
+	otherTitle: string
+): readonly PermissionGroup[] {
 	const holds = new Set(held);
-	const offers = new Set(all);
-	return {
-		verbs,
-		areas: areas.map((area) => ({
-			area,
-			cells: verbs.map((verb) => {
-				const code = verb === '' ? area : `${area}.${verb}`;
-				return holds.has(code) ? 'allowed' : offers.has(code) ? 'denied' : 'absent';
-			})
+	const groups: PermissionGroup[] = areas
+		.map((area) => ({
+			area: area.area,
+			title: area.title,
+			items: withOverrides(entries.filter((entry) => entry.area === area.area)).map(
+				(entry) => ({ ...entry, held: holds.has(entry.name) })
+			)
 		}))
-	};
+		.filter((group) => group.items.length > 0);
+	const listed = new Set(groups.flatMap((group) => group.items.map((item) => item.name)));
+	const other = [...new Set(held)]
+		.filter((name) => !listed.has(name))
+		.sort()
+		.map((name) => ({ name, title: readableCode(name), area: '', held: true }));
+	if (other.length > 0) groups.push({ area: undefined, title: otherTitle, items: other });
+	return groups;
+}
+
+/** `entries` in their order, with each override moved to follow the permission it widens. */
+function withOverrides(entries: readonly PermissionEntry[]): readonly PermissionEntry[] {
+	const names = new Set(entries.map((entry) => entry.name));
+	const placed = (entry: PermissionEntry): boolean =>
+		entry.overrideOf !== undefined && names.has(entry.overrideOf);
+	return entries
+		.filter((entry) => !placed(entry))
+		.flatMap((entry) => [
+			entry,
+			...entries.filter((other) => placed(other) && other.overrideOf === entry.name)
+		]);
 }

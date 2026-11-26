@@ -347,6 +347,17 @@ export const accessPolicyBlockers = [
 ] as const;
 export const desktopAvailabilities = ['ready', 'maintenance'] as const;
 export const desktopArchitectures = ['arm64', 'x64'] as const;
+/** The server's groups of role permissions, in the order a role editor shows them. */
+export const permissionAreas = [
+	'exams',
+	'sittings',
+	'submissions',
+	'records',
+	'people',
+	'structure',
+	'access',
+	'operations'
+] as const;
 export const retentionControlStates = ['disabled', 'enabled', 'paused'] as const;
 export const retentionCategories = [
 	'work',
@@ -587,6 +598,8 @@ export const administrationReads = {
 		...dir
 	},
 	roles: page,
+	/** Every permission a custom role can hold, with the server's names for them. */
+	permissions: {},
 	roleBindings: {
 		...page,
 		/** Everyone holding any of these Roles now; not with a user or scope. */
@@ -1431,6 +1444,27 @@ export const administrationResources = {
 	classMembers: pageOf(classMemberShape),
 	academicPeriods: pageOf(periodShape),
 	roles: pageOf(roleShape),
+	permissions: {
+		/** Sorted by name, in the request's language. */
+		permissions: {
+			list: {
+				shape: {
+					name: 'code',
+					title: 'text',
+					description: 'longText',
+					area: permissionAreas,
+					scopeTypes: { list: invitationScopeTypes, max: invitationScopeTypes.length },
+					/** For an override, the permission it widens. */
+					overrideOf: { optional: 'code' }
+				}
+			},
+			max: 256
+		},
+		areas: {
+			list: { shape: { area: permissionAreas, title: 'text' } },
+			max: permissionAreas.length
+		}
+	},
 	roleBindings: pageOf(roleBindingShape),
 	accessPolicy: {
 		revision: 'count',

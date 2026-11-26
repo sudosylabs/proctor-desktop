@@ -757,21 +757,67 @@ export class BoardAdministration implements AdministrationClient {
 						endAt
 					}))
 				});
+			case 'permissions': {
+				// The server's catalogue as it names it, in its area order.
+				const entry = (name: string, title: string, area: string) => ({
+					name,
+					title,
+					description: '',
+					area,
+					scopeTypes: ['institution', 'academic_unit', 'class']
+				});
+				return data('permissions', {
+					permissions: [
+						entry('exam.create', 'Create exams', 'exams'),
+						entry('exam.manage', 'Manage exams', 'exams'),
+						entry('exam.publish', 'Publish exams', 'exams'),
+						entry('exam.view', 'View exams', 'exams'),
+						entry('exam.sitting.create', 'Schedule exam sittings', 'sittings'),
+						entry('exam.sitting.manage', 'Manage exam sittings', 'sittings'),
+						entry('exam.sitting.view', 'View exam sittings', 'sittings'),
+						entry(
+							'exam.attempt.browser_activity.view',
+							'View browser activity',
+							'sittings'
+						),
+						entry('submission.release', 'Release results', 'submissions'),
+						entry('submission.review', 'Review submissions', 'submissions'),
+						entry('submission.view', 'View submissions', 'submissions'),
+						entry('exam.records.complete', 'Complete exam records', 'records'),
+						entry('exam.records.export', 'Export exam records', 'records'),
+						entry('audit.view', 'View audit history', 'records'),
+						entry('user.view', 'View users', 'people'),
+						entry('class.manage', 'Manage classes', 'structure'),
+						entry('class.view', 'View classes', 'structure'),
+						entry('role.view', 'View roles', 'access')
+					],
+					areas: [
+						{ area: 'exams', title: 'Exams' },
+						{ area: 'sittings', title: 'Sittings' },
+						{ area: 'submissions', title: 'Submissions' },
+						{ area: 'records', title: 'Records' },
+						{ area: 'people', title: 'People' },
+						{ area: 'structure', title: 'Structure' },
+						{ area: 'access', title: 'Access' },
+						{ area: 'operations', title: 'Operations' }
+					]
+				});
+			}
 			case 'roles': {
 				const all = [
 					'exam.view',
 					'exam.create',
 					'exam.manage',
 					'exam.publish',
-					'exam_sitting.view',
-					'exam_sitting.create',
-					'exam_sitting.manage',
+					'exam.sitting.view',
+					'exam.sitting.create',
+					'exam.sitting.manage',
 					'submission.view',
 					'submission.release',
 					'submission.review',
-					'record.manage',
-					'record.export',
-					'browser_activity.view',
+					'exam.records.complete',
+					'exam.records.export',
+					'exam.attempt.browser_activity.view',
 					'class.view',
 					'class.manage'
 				];
@@ -807,12 +853,12 @@ export class BoardAdministration implements AdministrationClient {
 							'Exam manager',
 							true,
 							'Runs the exams of the places they’re granted in: creating, publishing and supervising them.',
-							all.filter((code) => !code.startsWith('record.'))
+							all.filter((code) => !code.startsWith('exam.records.'))
 						),
 						role(2, 'Teacher', true, 'Teaches classes and supervises their sittings.', [
 							'exam.view',
 							'exam.create',
-							'exam_sitting.view',
+							'exam.sitting.view',
 							'submission.view',
 							'submission.review',
 							'class.view'
@@ -824,12 +870,12 @@ export class BoardAdministration implements AdministrationClient {
 							'Helps a teacher supervise sittings and review submissions, without publishing anything.',
 							[
 								'exam.view',
-								'exam_sitting.view',
-								'exam_sitting.manage',
+								'exam.sitting.view',
+								'exam.sitting.manage',
 								'submission.view',
 								'submission.review',
-								'record.export',
-								'browser_activity.view',
+								'exam.records.export',
+								'exam.attempt.browser_activity.view',
 								'class.view'
 							]
 						),
@@ -838,7 +884,7 @@ export class BoardAdministration implements AdministrationClient {
 							'Records officer',
 							false,
 							'Keeps exam records complete and exports them.',
-							['record.manage', 'record.export', 'class.view']
+							['exam.records.complete', 'exam.records.export', 'class.view']
 						)
 					]
 				});

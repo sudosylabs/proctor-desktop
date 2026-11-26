@@ -65,6 +65,7 @@ const reads: { readonly [K in ReadKind]: ReadTags<K> } = {
 	classMembers: { tags: fixed('structure') },
 	academicPeriods: { tags: fixed('structure') },
 	roles: { tags: fixed('role') },
+	permissions: { tags: fixed('role') },
 	roleBindings: { tags: fixed('role') },
 	accessPolicy: { tags: fixed('policy/access') },
 	desktopCompatibility: { tags: fixed('policy/desktop') },

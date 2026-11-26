@@ -3495,12 +3495,6 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
-    "administration.access.area": {
-      "message": "Area",
-      "description": "Permissions column: what the permission is about.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
-    },
     "administration.access.at.least": {
       "message": "{count}+",
       "description": "A count the server stopped at, as in \"10,000+\".",
@@ -10625,75 +10619,9 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
     },
-    "administration.roles.grid.browser": {
-      "message": "Browser activity",
-      "description": "A row of the permission grid.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
-    },
-    "administration.roles.grid.change": {
-      "message": "Change",
-      "description": "A column of the permission grid.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
-    },
-    "administration.roles.grid.classes": {
-      "message": "Classes",
-      "description": "A row of the permission grid.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
-    },
-    "administration.roles.grid.create": {
-      "message": "Create",
-      "description": "A column of the permission grid.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
-    },
-    "administration.roles.grid.exams": {
-      "message": "Exams",
-      "description": "A row of the permission grid.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
-    },
-    "administration.roles.grid.export": {
-      "message": "Export",
-      "description": "A column of the permission grid.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
-    },
-    "administration.roles.grid.publish": {
-      "message": "Publish",
-      "description": "A column of the permission grid.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
-    },
-    "administration.roles.grid.records": {
-      "message": "Records",
-      "description": "A row of the permission grid.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
-    },
-    "administration.roles.grid.review": {
-      "message": "Review",
-      "description": "A column of the permission grid.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
-    },
-    "administration.roles.grid.sittings": {
-      "message": "Sittings",
-      "description": "A row of the permission grid.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
-    },
-    "administration.roles.grid.submissions": {
-      "message": "Submissions",
-      "description": "A row of the permission grid.",
-      "placeholders": [],
-      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
-    },
-    "administration.roles.grid.view": {
-      "message": "View",
-      "description": "A column of the permission grid.",
+    "administration.roles.other": {
+      "message": "Other",
+      "description": "Heading of permissions a role holds that the server no longer lists.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },

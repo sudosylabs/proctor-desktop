@@ -5,7 +5,7 @@ import {
 	administrationFailureNeedsRead,
 	administrationFailureWithdraws,
 	parseEmails,
-	permissionMatrix,
+	permissionGroups,
 	readableCode
 } from '../../../../../src/prctr/workbench/contrib/administration/common/administrationPresentation.ts';
 
@@ -31,11 +31,42 @@ void test('server codes read as words until the catalogue names them', () => {
 	assert.strictEqual(readableCode(''), '');
 });
 
-void test('permissions form a grid of areas by verbs, with absent pairs told apart from denied ones', () => {
-	const matrix = permissionMatrix(['exam.view', 'exam.manage', 'user.view'], ['exam.view']);
-	assert.deepStrictEqual(matrix.verbs, ['manage', 'view']);
-	assert.deepStrictEqual(matrix.areas, [
-		{ area: 'exam', cells: ['denied', 'allowed'] },
-		{ area: 'user', cells: ['absent', 'denied'] }
-	]);
+void test("permissions group by the server's areas, and what it doesn't list still shows", () => {
+	const groups = permissionGroups(
+		[
+			{ area: 'exams', title: 'Exams' },
+			{ area: 'people', title: 'People' },
+			{ area: 'access', title: 'Access' }
+		],
+		[
+			{ name: 'exam.create', title: 'Create exams', area: 'exams' },
+			{
+				name: 'exam.create.override',
+				title: 'Create exams as administrator',
+				area: 'exams',
+				overrideOf: 'exam.create'
+			},
+			{ name: 'exam.attempt.view', title: 'View attempts', area: 'exams' },
+			{ name: 'exam.view', title: 'View exams', area: 'exams' },
+			{ name: 'user.view', title: 'View people', area: 'people' }
+		],
+		['exam.view', 'legacy.thing'],
+		'Other'
+	);
+	assert.deepStrictEqual(
+		groups.map((group) => [group.title, group.items.map((item) => [item.title, item.held])]),
+		[
+			[
+				'Exams',
+				[
+					['Create exams', false],
+					['Create exams as administrator', false],
+					['View attempts', false],
+					['View exams', true]
+				]
+			],
+			['People', [['View people', false]]],
+			['Other', [['Legacy thing', true]]]
+		]
+	);
 });

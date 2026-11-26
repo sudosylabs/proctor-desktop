@@ -156,6 +156,7 @@ export const administrationOperations: ReadonlySet<ApiOperationId> = new Set<Api
 	'updateAcademicPeriod',
 	'archiveAcademicPeriod',
 	'listRoles',
+	'listPermissions',
 	'createRole',
 	'updateRole',
 	'deleteRole',
@@ -979,6 +980,11 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 		'listRoles',
 		(i) => ({ query: page(i) }),
 		(v) => wire.projectPage('roles', v, wire.role)
+	),
+	permissions: route(
+		'listPermissions',
+		() => ({}),
+		(v) => wire.projectData('permissions', wire.permissions(v))
 	),
 	createRole: route(
 		'createRole',

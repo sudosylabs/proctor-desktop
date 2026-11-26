@@ -89,55 +89,54 @@
 		gap: 32px;
 		min-inline-size: 0;
 	}
-	.prctr-admin-roles .prctr-admin-roles__grid td[data-cell='absent'] {
-		color: var(--prctr-color-text-disabled);
-	}
-	.prctr-admin-roles .prctr-admin-roles__grid td[data-cell='denied'] {
-		color: var(--prctr-color-text-tertiary);
-	}
+	/* What a role allows, by the server's areas: each a small heading over its permissions in
+	 * two columns, a tick where the role holds one and a quiet dash where it doesn't. */
 	.prctr-admin-roles .prctr-admin-roles__grid {
-		border-collapse: collapse;
-		font-size: 13.5px;
-		inline-size: 100%;
-		line-height: 20px;
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+		padding-block-start: 12px;
 	}
-	/* The area takes what the actions leave, on one line; each action column is as narrow as its
-	 * heading, so every action the server names fits beside it. */
-	.prctr-admin-roles .prctr-admin-roles__grid th,
-	.prctr-admin-roles .prctr-admin-roles__grid td {
-		padding: 10px 4px;
-		text-align: start;
-	}
-	.prctr-admin-roles .prctr-admin-roles__grid tr > :first-child {
-		inline-size: 100%;
-		padding-inline: 14px 8px;
-		white-space: nowrap;
-	}
-	.prctr-admin-roles .prctr-admin-roles__grid tr > :last-child {
-		padding-inline-end: 14px;
-	}
-	.prctr-admin-roles .prctr-admin-roles__grid thead th[data-align='center'] {
-		white-space: nowrap;
-	}
-	.prctr-admin-roles .prctr-admin-roles__grid thead th {
-		border-block-end: 1px solid var(--prctr-color-border-default);
-		color: var(--prctr-color-text-tertiary);
+	.prctr-admin-roles .prctr-admin-roles__area-title {
+		color: var(--prctr-color-text-secondary);
 		font-size: 12px;
-		font-weight: var(--prctr-typography-weight-medium);
+		font-weight: var(--prctr-typography-weight-semibold);
+		line-height: 16px;
+		margin: 0 0 6px;
 	}
-	.prctr-admin-roles .prctr-admin-roles__grid tbody tr + tr > * {
-		box-shadow: inset 0 1px 0 var(--prctr-color-border-default);
+	/* Filled top to bottom, so an override sits under what it widens. */
+	.prctr-admin-roles .prctr-admin-roles__perms {
+		column-gap: 24px;
+		columns: 2 220px;
+		list-style: none;
+		margin: 0;
+		padding: 0;
 	}
-	.prctr-admin-roles .prctr-admin-roles__grid tbody th {
-		font-weight: var(--prctr-typography-weight-medium);
-	}
-	.prctr-admin-roles .prctr-admin-roles__grid [data-align='center'] {
-		color: var(--prctr-color-text-tertiary);
-		text-align: center;
-	}
-	.prctr-admin-roles .prctr-admin-roles__grid td[data-align='center'] > .prctr-icon {
+	.prctr-admin-roles .prctr-admin-roles__perm {
+		align-items: center;
+		break-inside: avoid;
+		box-shadow: inset 0 -1px 0 var(--prctr-color-border-default);
 		color: var(--prctr-color-text-primary);
+		display: flex;
+		font-size: 13.5px;
+		gap: 10px;
+		line-height: 20px;
+		min-block-size: 36px;
+	}
+	.prctr-admin-roles .prctr-admin-roles__perm[data-held='false'] {
+		color: var(--prctr-color-text-tertiary);
+	}
+	.prctr-admin-roles .prctr-admin-roles__perm-mark {
 		display: inline-flex;
+		flex: none;
+		inline-size: 14px;
+		justify-content: center;
+	}
+	.prctr-admin-roles .prctr-admin-roles__perm-title {
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	@container (max-width: 760px) {
 		.prctr-admin-roles {

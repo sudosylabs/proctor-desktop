@@ -348,6 +348,21 @@ export function academicPeriod(p: Schema<'AcademicPeriodResponse'>): Item<'acade
 			: { classCountAtLeast: p.class_count_is_lower_bound })
 	};
 }
+export function permissions(
+	c: Schema<'PermissionCatalogueResponse'>
+): AdministrationValue<'permissions'> {
+	return {
+		permissions: c.permissions.map((p) => ({
+			name: p.name,
+			title: p.title,
+			description: p.description,
+			area: p.area,
+			scopeTypes: p.scope_types,
+			...(p.override_of === undefined ? {} : { overrideOf: p.override_of })
+		})),
+		areas: c.areas.map((a) => ({ area: a.area, title: a.title }))
+	};
+}
 export function role(r: Schema<'RoleResponse'>): Item<'roles'> {
 	return {
 		id: r.id,

@@ -1018,6 +1018,30 @@ void test('roles count who holds them, and mail names its recipient when the vie
 	};
 	const h = harness((request) => {
 		const route = path(request);
+		if (route.startsWith('GET /api/v1/permissions'))
+			return json({
+				permissions: [
+					{
+						name: 'audit.view',
+						title: 'View audits',
+						description: 'See the security record.',
+						area: 'records',
+						scope_types: ['institution']
+					},
+					{
+						name: 'user.manage.override',
+						title: 'Change anyone',
+						description: '',
+						area: 'people',
+						scope_types: ['institution'],
+						override_of: 'user.manage'
+					}
+				],
+				areas: [
+					{ area: 'records', title: 'Records' },
+					{ area: 'people', title: 'People' }
+				]
+			});
 		if (route.startsWith('GET /api/v1/roles'))
 			return json({
 				items: [
@@ -1062,6 +1086,22 @@ void test('roles count who holds them, and mail names its recipient when the vie
 			'academic_unit',
 			'class'
 		]);
+
+		// The catalogue keeps the server's names and areas, and an override says what it widens.
+		const catalogue = await h.service.administration(binding, { kind: 'permissions' });
+		assert.ok(catalogue.kind === 'data' && catalogue.data.resource === 'permissions');
+		assert.deepEqual(catalogue.data.value.permissions[0], {
+			name: 'audit.view',
+			title: 'View audits',
+			description: 'See the security record.',
+			area: 'records',
+			scopeTypes: ['institution']
+		});
+		assert.equal(catalogue.data.value.permissions[1]!.overrideOf, 'user.manage');
+		assert.deepEqual(
+			catalogue.data.value.areas.map((area) => area.title),
+			['Records', 'People']
+		);
 
 		const mail = await h.service.administration(binding, { kind: 'mailDeliveries', limit: 10 });
 		assert.ok(mail.kind === 'data' && mail.data.resource === 'mailDeliveries');

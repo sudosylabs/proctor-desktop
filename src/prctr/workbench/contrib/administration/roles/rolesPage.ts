@@ -27,43 +27,26 @@ import { IAdministrationService } from '../../../services/administration/common/
 import { IAuthenticatedNavigationService } from '../../../services/authenticatedNavigation/common/authenticatedNavigation.js';
 import { ROLE_SUBJECT } from '../users/usersPage.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
-import { permissionMatrix, readableCode } from '../common/administrationPresentation.js';
+import {
+	permissionGroups,
+	readableCode,
+	type PermissionGroup
+} from '../common/administrationPresentation.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
 import { renderDetails } from '../../../browser/authenticated/pages/pageDetails.js';
 import { AdminFormDialog } from '../widgets/adminFormDialog.js';
 import { PageMenuButton } from '../../../browser/authenticated/pages/rowMenuButton.js';
-import { readPages } from '../widgets/adminReads.js';
+import { readOnce, readPages } from '../widgets/adminReads.js';
 import './media/rolesPage.css';
 
 type Role = AdministrationValue<'roles'>['items'][number];
+type Catalogue = AdministrationValue<'permissions'>;
 
-/** The board's verbs across the permission grid; publish and release share a column. */
-const GRID_VERBS: readonly {
-	readonly codes: readonly string[];
-	readonly label: AdministrationText;
-}[] = [
-	{ codes: ['view'], label: 'rolesVerbView' },
-	{ codes: ['create'], label: 'rolesVerbCreate' },
-	{ codes: ['manage'], label: 'rolesVerbChange' },
-	{ codes: ['publish', 'release'], label: 'rolesVerbPublish' },
-	{ codes: ['review'], label: 'rolesVerbReview' },
-	{ codes: ['export'], label: 'rolesVerbExport' }
-];
-/** The board's areas down the permission grid. */
 /** The places a role can be granted, in the server's order. */
 const GRANT_SCOPES: readonly { readonly type: string; readonly label: AdministrationText }[] = [
 	{ type: 'institution', label: 'rolesScopeInstitution' },
 	{ type: 'academic_unit', label: 'rolesScopeUnit' },
 	{ type: 'class', label: 'rolesScopeClass' }
-];
-
-const GRID_AREAS: readonly { readonly code: string; readonly label: AdministrationText }[] = [
-	{ code: 'exam', label: 'rolesAreaExams' },
-	{ code: 'exam_sitting', label: 'rolesAreaSittings' },
-	{ code: 'submission', label: 'rolesAreaSubmissions' },
-	{ code: 'record', label: 'rolesAreaRecords' },
-	{ code: 'browser_activity', label: 'rolesAreaBrowser' },
-	{ code: 'class', label: 'rolesAreaClasses' }
 ];
 
 /**
@@ -82,6 +65,8 @@ export class RolesPage extends Disposable implements PageView {
 	private readonly dialog = this._register(new MutableDisposable<IDisposable>());
 	private readonly gridStore = this._register(new DisposableStore());
 	private roles: readonly Role[] = [];
+	/** The server's permissions and their areas; until it arrives, codes read as words. */
+	private catalogue: Catalogue | undefined;
 	private chosen: string | undefined;
 	private loaded = false;
 
@@ -156,8 +141,12 @@ export class RolesPage extends Disposable implements PageView {
 
 	private async load(): Promise<void> {
 		this.listNote.hidden = true;
-		const roles = await readPages(this.administration, 'roles', {}, 200);
+		const [roles, catalogue] = await Promise.all([
+			readPages(this.administration, 'roles', {}, 200),
+			readOnce(this.administration, { kind: 'permissions' })
+		]);
 		if (this._store.isDisposed) return;
+		if (catalogue.kind === 'data') this.catalogue = catalogue.value;
 		if (roles.kind === 'failure') {
 			this.note(this.format.failure(roles.reason));
 			return;
@@ -175,9 +164,21 @@ export class RolesPage extends Disposable implements PageView {
 		this.listNote.hidden = false;
 	}
 
-	/** Every permission an existing role holds, the catalogue a custom role chooses from. */
-	private catalogue(): readonly string[] {
-		return [...new Set(this.roles.flatMap((role) => role.permissions))].sort();
+	/**
+	 * `held` grouped as the server's catalogue groups permissions. Without the catalogue, every
+	 * permission an existing role holds is offered, each read from its code.
+	 */
+	private groups(held: readonly string[]): readonly PermissionGroup[] {
+		const other = this.format.text('rolesOther');
+		if (this.catalogue !== undefined)
+			return permissionGroups(this.catalogue.areas, this.catalogue.permissions, held, other);
+		const known = [...new Set(this.roles.flatMap((role) => role.permissions))].sort();
+		return permissionGroups(
+			[{ area: '', title: other }],
+			known.map((name) => ({ name, title: readableCode(name), area: '' })),
+			held,
+			other
+		);
 	}
 
 	private renderList(): void {
@@ -391,103 +392,51 @@ export class RolesPage extends Disposable implements PageView {
 	}
 
 	/**
-	 * The role's permissions as the board's grid: areas down, verbs across, in the order people
-	 * think of them. A tick where the role allows the pair, a dash where it doesn't, and a quieter
-	 * dash where Proctor has no such permission. Areas and verbs Proctor adds later follow.
+	 * What the role allows, grouped by the server's areas: each permission by its own title, a
+	 * tick where the role holds it and a dash where it doesn't.
 	 */
 	private renderGrid(role: Role): void {
 		this.gridStore.clear();
-		const matrix = permissionMatrix(this.catalogue(), role.permissions);
-		const verbOrder = (verb: string): number => {
-			const index = GRID_VERBS.findIndex((entry) => entry.codes.includes(verb));
-			return index < 0 ? GRID_VERBS.length : index;
-		};
-		const areaOrder = (area: string): number => {
-			const index = GRID_AREAS.findIndex((entry) => entry.code === area);
-			return index < 0 ? GRID_AREAS.length : index;
-		};
-		// Verbs that share a column, such as publish and release, read as one.
-		const columns: { readonly label: string; readonly verbs: readonly string[] }[] = [];
-		for (const verb of [...matrix.verbs].sort((x, y) => verbOrder(x) - verbOrder(y))) {
-			const known = GRID_VERBS.find((entry) => entry.codes.includes(verb));
-			const label = known === undefined ? readableCode(verb) : this.format.text(known.label);
-			const column = columns.find((candidate) => candidate.label === label);
-			if (column === undefined) columns.push({ label, verbs: [verb] });
-			else (column.verbs as string[]).push(verb);
-		}
 		this.permissions.setState({ kind: 'ready' }, false);
 		const $ = createElementFactory(this.permissions.content.ownerDocument);
 		const allowed = this.format.text('rolesAllowed');
 		const notAllowed = this.format.text('rolesNotAllowed');
-		const rows = [...matrix.areas]
-			.sort((x, y) => areaOrder(x.area) - areaOrder(y.area))
-			.map((area) => {
-				const known = GRID_AREAS.find((entry) => entry.code === area.area);
-				const name =
-					known === undefined ? readableCode(area.area) : this.format.text(known.label);
-				return $(
-					'tr',
-					{},
-					$('th', { textContent: name, attrs: { scope: 'row' } }),
-					...columns.map((column) => {
-						const cells = column.verbs.map(
-							(verb) => area.cells[matrix.verbs.indexOf(verb)]
-						);
-						const cell = cells.includes('allowed')
-							? 'allowed'
-							: cells.includes('denied')
-								? 'denied'
-								: 'absent';
-						const td = $('td', { data: { align: 'center', cell } });
-						if (cell === 'allowed') {
-							const icon = this.gridStore.add(
-								createProctorIcon(td.ownerDocument, {
-									id: 'action.confirm',
-									size: 14
-								})
-							);
-							icon.element.setAttribute('role', 'img');
-							icon.element.setAttribute('aria-label', `${column.label}: ${allowed}`);
-							td.append(icon.element);
-						} else
-							td.append(
-								$('span', {
-									textContent: '—',
-									attrs:
-										cell === 'denied'
-											? { 'aria-label': `${column.label}: ${notAllowed}` }
-											: { 'aria-hidden': 'true' }
-								})
-							);
-						return td;
-					})
-				);
-			});
-		const table = $(
-			'table.prctr-admin-roles__grid',
-			{ attrs: { 'aria-label': this.format.text('rolesPermissions') } },
+		const areas = this.groups(role.permissions).map((group) =>
 			$(
-				'thead',
+				'section.prctr-admin-roles__area',
 				{},
+				$('h3.prctr-admin-roles__area-title', { textContent: group.title }),
 				$(
-					'tr',
-					{},
-					$('th', {
-						textContent: this.format.text('rolesArea'),
-						attrs: { scope: 'col' }
-					}),
-					...columns.map((column) =>
-						$('th', {
-							textContent: column.label,
-							attrs: { scope: 'col' },
-							data: { align: 'center' }
-						})
-					)
+					'ul.prctr-admin-roles__perms',
+					{ attrs: { 'aria-label': group.title } },
+					...group.items.map((item) => {
+						const mark = item.held
+							? this.gridStore.add(
+									createProctorIcon(this.permissions.content.ownerDocument, {
+										id: 'action.confirm',
+										size: 14
+									})
+								).element
+							: $('span', { textContent: '—' });
+						mark.classList.add('prctr-admin-roles__perm-mark');
+						mark.setAttribute('role', 'img');
+						mark.setAttribute('aria-label', item.held ? allowed : notAllowed);
+						return $(
+							'li.prctr-admin-roles__perm',
+							{
+								data: { held: String(item.held) },
+								...(item.description === undefined || item.description === ''
+									? {}
+									: { title: item.description })
+							},
+							mark,
+							$('span.prctr-admin-roles__perm-title', { textContent: item.title })
+						);
+					})
 				)
-			),
-			$('tbody', {}, ...rows)
+			)
 		);
-		this.permissions.content.replaceChildren(table);
+		this.permissions.content.replaceChildren($('div.prctr-admin-roles__grid', {}, ...areas));
 	}
 
 	private menuActions(): readonly PageRowAction[] {
@@ -506,12 +455,9 @@ export class RolesPage extends Disposable implements PageView {
 	/** Edits `role`, or starts a new one, empty or from the permissions of `from`. */
 	private edit(role: Role | undefined, from?: Role): void {
 		const start = role ?? from;
-		const matrix = permissionMatrix(this.catalogue(), start?.permissions ?? []);
-		const groups = matrix.areas.map((area) => ({
-			label: readableCode(area.area),
-			choices: matrix.verbs
-				.filter((_, index) => area.cells[index] !== 'absent')
-				.map((verb) => ({ value: `${area.area}.${verb}`, label: readableCode(verb) }))
+		const groups = this.groups(start?.permissions ?? []).map((group) => ({
+			label: group.title,
+			choices: group.items.map((item) => ({ value: item.name, label: item.title }))
 		}));
 		const name = role?.displayName ?? '';
 		const startName =
