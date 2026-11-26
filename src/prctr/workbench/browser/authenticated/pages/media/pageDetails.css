@@ -48,6 +48,20 @@
 	.prctr-page-details .prctr-page-details__note[data-tone='safeguard'] {
 		color: var(--prctr-color-status-safeguard);
 	}
+	/* A dialog's facts: a tinted panel, tighter rows, a 120 pixel label column. */
+	.prctr-page-details[data-variant='panel'] {
+		background: var(--prctr-color-background-raised);
+		border-radius: 8px;
+		padding: 4px 14px;
+	}
+	.prctr-page-details[data-variant='panel'] .prctr-page-details__row {
+		gap: 12px;
+		padding: 8px 0;
+	}
+	.prctr-page-details[data-variant='panel'] .prctr-page-details__label {
+		font-size: 13px;
+		inline-size: 120px;
+	}
 	@container (max-width: 480px) {
 		.prctr-page-details .prctr-page-details__row {
 			flex-wrap: wrap;

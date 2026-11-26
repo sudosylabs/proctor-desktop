@@ -28,6 +28,8 @@ import { IServerDataService } from '../../../services/serverData/common/serverDa
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import { AdminChanges } from '../widgets/adminChanges.js';
 import { administrationRead } from '../widgets/adminReads.js';
+import type { Event } from '../../../../base/common/event.js';
+import './media/auditExport.css';
 
 type Format = AdministrationIntentOf<'createAuditExport'>['format'];
 type Export = AdministrationValue<'auditExport'>;
@@ -84,6 +86,7 @@ export class AuditExport extends Disposable {
 			AuditExportDialog,
 			summary,
 			() => this.expiryText(),
+			this.retention.onDidChange,
 			(format) => this.start(filters, format, summary.total),
 			() => {
 				this.retention.setActive(false);
@@ -277,8 +280,13 @@ export class AuditExport extends Disposable {
 	}
 
 	/** "Only you, until 3 Dec" when the viewer may read how long exports are kept. */
-	private expiryText(): string {
+	/**
+	 * "Only you, until 3 Dec" when the viewer may read how long exports are kept; nothing when
+	 * that is 0 days, because then the server creates no export at all.
+	 */
+	private expiryText(): string | undefined {
 		const days = this.retention.data?.exportDays;
+		if (days === 0) return undefined;
 		return days === undefined
 			? this.format.text('auditsExportOnlyYou')
 			: this.format.text('auditsExportOnlyYouUntil', {
@@ -312,10 +320,12 @@ class AuditExportDialog extends Disposable {
 	private readonly confirm: ButtonControl;
 	private chosen: Format = 'csv';
 	private working = false;
+	private tooMany = false;
 
 	constructor(
 		private readonly summary: AuditExportSummary,
-		private readonly expiry: () => string,
+		private readonly expiry: () => string | undefined,
+		onDidChangeExpiry: Event<void>,
 		private readonly run: (format: Format) => Promise<string>,
 		private readonly onClose: () => void,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
@@ -349,6 +359,7 @@ class AuditExportDialog extends Disposable {
 			})
 		);
 		choice.element.setAttribute('aria-describedby', field.hint.id);
+		choice.element.classList.add('prctr-admin-audit-export__format');
 		field.element.append(field.hint);
 		this._register(choice.onDidChange((value) => (this.chosen = value)));
 		this.feedback = this._register(new PageFeedback(this.dialog.body));
@@ -368,42 +379,61 @@ class AuditExportDialog extends Disposable {
 		this._register(this.cancel.onDidRequest(() => this.close()));
 		this._register(this.dialog.onDidRequestCancel(() => this.close()));
 		this._register(this.confirm.onDidRequest(() => void this.export()));
-		this.renderFacts(false);
+		// The retention policy may arrive after the dialog opens; its date joins the facts then.
+		this._register(onDidChangeExpiry(() => this.renderFacts()));
+		this.renderFacts();
 		this.dialog.show(choice.element);
 	}
 
-	private renderFacts(tooMany: boolean): void {
+	private renderFacts(): void {
+		const tooMany = this.tooMany;
+		const expiry = this.expiry();
 		const total = this.summary.total;
 		const limit = this.format.count(AUDIT_EXPORT_LIMIT);
-		renderDetails(this.facts, [
-			{ label: this.format.text('auditsPeriod'), value: this.summary.period },
-			{ label: this.format.text('auditsShow'), value: this.summary.show },
-			{
-				label: this.format.text('auditsExportOtherFilters'),
-				value:
-					this.summary.others.length === 0
-						? this.format.text('auditsExportNone')
-						: this.format.list(this.summary.others)
-			},
-			{
-				label: this.format.text('auditsExportEvents'),
-				value: tooMany
-					? this.format.text('auditsExportMoreThan', { limit })
-					: total === undefined
-						? '—'
-						: this.format.count(total.count) + (total.atLeast ? '+' : '')
-			},
-			...(tooMany
-				? []
-				: [{ label: this.format.text('auditsExportDownload'), value: this.expiry() }])
-		]);
+		renderDetails(
+			this.facts,
+			[
+				{ label: this.format.text('auditsPeriod'), value: this.summary.period },
+				{ label: this.format.text('auditsShow'), value: this.summary.show },
+				{
+					label: this.format.text('auditsExportOtherFilters'),
+					value:
+						this.summary.others.length === 0
+							? this.format.text('auditsExportNone')
+							: this.format.list(this.summary.others)
+				},
+				{
+					label: this.format.text('auditsExportEvents'),
+					value: tooMany
+						? this.format.text('auditsExportMoreThan', { limit })
+						: total === undefined
+							? '—'
+							: this.format.count(total.count) + (total.atLeast ? '+' : '')
+				},
+				...(tooMany
+					? []
+					: [
+							{
+								label: this.format.text('auditsExportDownload'),
+								value: expiry ?? '—',
+								empty: expiry === undefined
+							}
+						])
+			],
+			'panel'
+		);
+		// Exports kept for 0 days can't be made: say so before the person tries.
+		if (tooMany || this.working) return;
+		if (expiry === undefined) this.feedback.set(this.format.failure('notConfigured'), 'error');
+		else this.feedback.set();
+		this.setConfirm(false);
 	}
 
 	private setConfirm(busy: boolean): void {
 		this.confirm.setState({
 			label: this.confirmLabel(),
 			icon: proctorIconFactory('action.download'),
-			disabled: busy,
+			disabled: busy || this.expiry() === undefined,
 			busy
 		});
 	}
@@ -442,7 +472,8 @@ class AuditExportDialog extends Disposable {
 			this.format.text('auditsExportTooManyTitle'),
 			this.format.text('auditsExportTooManyBody', { limit })
 		);
-		this.renderFacts(true);
+		this.tooMany = true;
+		this.renderFacts();
 		this.formatField.hidden = true;
 		this.feedback.set(this.format.text('auditsExportTooManyNote', { limit }), 'error');
 		this.confirm.element.hidden = true;

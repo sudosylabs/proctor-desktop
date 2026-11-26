@@ -17,13 +17,20 @@ export interface PageDetail {
 	readonly note?: { readonly text: string; readonly tone: StatusBadgeTone };
 }
 
-/** Replaces `host`'s content with a list of labelled values, one per line. */
-export function renderDetails(host: HTMLElement, details: readonly PageDetail[]): void {
+/**
+ * Replaces `host`'s content with a list of labelled values, one per line. In a dialog, `panel`
+ * sets the facts on a tinted panel with a narrower label column.
+ */
+export function renderDetails(
+	host: HTMLElement,
+	details: readonly PageDetail[],
+	variant: 'page' | 'panel' = 'page'
+): void {
 	const $ = createElementFactory(host.ownerDocument);
 	host.replaceChildren(
 		$(
 			'dl.prctr-page-details',
-			{},
+			{ data: { variant } },
 			...details.map((detail) =>
 				$(
 					'div.prctr-page-details__row',
