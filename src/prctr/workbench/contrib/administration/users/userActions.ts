@@ -129,7 +129,8 @@ export class UserActions extends Disposable {
 			message: this.format.text('userSignOutBody'),
 			confirmLabel: this.format.text('userSignOutConfirm'),
 			confirmIcon: 'action.signOut',
-			destructive: true,
+			// Ending sessions loses no work, so the board draws it as an ordinary action.
+			destructive: false,
 			run: () => this.changes.send({ kind: 'revokeUserSessions', userId: user.id }, [name]),
 			toast: this.format.text('userSignedOutToast', { name })
 		});

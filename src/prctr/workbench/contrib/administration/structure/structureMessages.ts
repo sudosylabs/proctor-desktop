@@ -347,7 +347,7 @@ export const structureMessages = Object.freeze({
 	}),
 	structureDisplayName: defineMessage({
 		id: 'administration.structure.field.display.name',
-		defaultMessage: 'Display name',
+		defaultMessage: 'Name',
 		description: 'Field: the name people see.'
 	}),
 	structureDescriptionField: defineMessage({
@@ -820,9 +820,51 @@ export const structureMessages = Object.freeze({
 		defaultMessage: 'Edit {name}',
 		description: 'Title of the dialog that edits a period.'
 	}),
+	periodsNewDescription: defineMessage({
+		id: 'administration.structure.periods.new.description',
+		defaultMessage: 'A term or year that classes run in. Exams are planned inside it.',
+		description: 'Under the title of the dialog that creates an academic period.'
+	}),
+	structureNameHint: defineMessage({
+		id: 'administration.structure.name.hint',
+		defaultMessage: 'Shown where space is tight.',
+		description: 'Under the short name of a unit, programme or role.'
+	}),
+	structureOptional: defineMessage({
+		id: 'administration.structure.optional',
+		defaultMessage: 'Optional.',
+		description: 'Under a field that may be left empty.'
+	}),
+	structureNewUnitDescription: defineMessage({
+		id: 'administration.structure.unit.new.description',
+		defaultMessage:
+			'A unit is a faculty, department or office. People belong to units, and roles are granted in them.',
+		description: 'Under the title of the dialog that creates a unit.'
+	}),
+	structureCreateUnit: defineMessage({
+		id: 'administration.structure.unit.create',
+		defaultMessage: 'Create unit',
+		description: 'Button that creates a unit.'
+	}),
+	periodsAllOf: defineMessage({
+		id: 'administration.structure.periods.for.institution',
+		defaultMessage: 'All of {institution}',
+		description:
+			'The choice of a period for the whole institution, as All of Northbridge University.'
+	}),
+	periodsForHint: defineMessage({
+		id: 'administration.structure.periods.for.hint',
+		defaultMessage: 'A period for one unit is only offered to that unit’s classes.',
+		description: 'Under the choice of who an academic period is for.'
+	}),
+	periodsCreate: defineMessage({
+		id: 'administration.structure.periods.create',
+		defaultMessage: 'Create period',
+		description: 'Button that creates an academic period.'
+	}),
 	periodsOwnerField: defineMessage({
 		id: 'administration.structure.periods.owner',
-		defaultMessage: 'Belongs to',
+		defaultMessage: 'For',
 		description: 'Field: the institution or a unit.'
 	}),
 	periodsInstitution: defineMessage({

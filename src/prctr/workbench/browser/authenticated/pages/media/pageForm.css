@@ -2,15 +2,16 @@
 	.prctr-page-form {
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
+		gap: 6px;
 		min-inline-size: 0;
 	}
 	.prctr-page-form .prctr-page-form__label {
 		font-size: 13px;
 		font-weight: var(--prctr-typography-weight-medium);
+		line-height: 18px;
 	}
 	.prctr-page-form .prctr-page-form__hint {
-		color: var(--prctr-color-text-tertiary);
+		color: var(--prctr-color-text-secondary);
 		font-size: 12.5px;
 		line-height: 18px;
 		margin: 0;
@@ -101,5 +102,53 @@
 		.prctr-page-form .prctr-page-form__date {
 			border: 1px solid CanvasText;
 		}
+	}
+
+	/* Two half fields side by side, as the boards pair names, dates and pickers. */
+	.prctr-page-form.prctr-page-form__row {
+		display: grid;
+		gap: 16px;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.prctr-page-form.prctr-page-form__row > * {
+		min-inline-size: 0;
+	}
+	/* A few short choices keep their own width. */
+	.prctr-page-form .prctr-page-form__segmented {
+		align-self: flex-start;
+	}
+	/* The calendar a date menu opens: rendered, so it can open, but out of sight. */
+	.prctr-page-form .prctr-page-form__date-picker {
+		block-size: 1px;
+		border: 0;
+		inline-size: 1px;
+		opacity: 0;
+		padding: 0;
+		pointer-events: none;
+		position: absolute;
+	}
+	/* Where no calendar can open, the day is typed in a field instead. */
+	.prctr-page-form .prctr-page-form__date-picker[data-open='true'] {
+		background: var(--prctr-color-background-card);
+		block-size: 34px;
+		border-radius: 6px;
+		box-shadow: inset 0 0 0 1px var(--prctr-color-border-field);
+		color: var(--prctr-color-text-primary);
+		font: inherit;
+		inline-size: 100%;
+		opacity: 1;
+		padding: 0 12px;
+		pointer-events: auto;
+		position: static;
+	}
+	.prctr-page-form .prctr-page-form__check-text {
+		display: flex;
+		flex-direction: column;
+		gap: 1px;
+	}
+	.prctr-page-form .prctr-page-form__check-hint {
+		color: var(--prctr-color-text-secondary);
+		font-size: 12.5px;
+		line-height: 18px;
 	}
 }

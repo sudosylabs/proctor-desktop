@@ -457,7 +457,13 @@
 	.prctr-page-section .prctr-page-row__word[data-tone='progress'] {
 		color: var(--prctr-color-text-link);
 	}
+	/*
+	 * A section with column labels reads as a table, as the boards draw it: the labels sit in a
+	 * 40-pixel row with the only line above the rows under it, and the rows are 40 pixels, 48
+	 * with a second line.
+	 */
 	.prctr-page-section .prctr-page-section__columns {
+		align-items: center;
 		box-shadow: inset 0 -1px 0 var(--prctr-color-border-default);
 		color: var(--prctr-color-text-secondary);
 		display: flex;
@@ -465,7 +471,17 @@
 		font-weight: var(--prctr-typography-weight-medium);
 		justify-content: space-between;
 		line-height: 16px;
-		padding-block: 0 8px;
+		min-block-size: 40px;
+	}
+	.prctr-page-section
+		.prctr-page-section__card:has(> .prctr-page-section__columns:not([hidden])) {
+		box-shadow: inset 0 -1px 0 var(--prctr-color-border-default);
+	}
+	.prctr-page-section
+		.prctr-page-section__card:has(> .prctr-page-section__columns:not([hidden]))
+		.prctr-page-row {
+		min-block-size: 40px;
+		padding-block: 5px;
 	}
 	.prctr-page-section .prctr-page-section__columns[hidden] {
 		display: none;

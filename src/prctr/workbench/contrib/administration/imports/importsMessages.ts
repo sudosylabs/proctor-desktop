@@ -13,7 +13,8 @@ export const importsMessages = Object.freeze({
 	}),
 	importsUploadDescription: defineMessage({
 		id: 'administration.imports.upload.description',
-		defaultMessage: 'Nothing changes until you review the rows and choose to import them.',
+		defaultMessage:
+			'Proctor checks every row first. Nothing changes until you’ve reviewed what it found.',
 		description: 'Description of the upload section.'
 	}),
 	importsMode: defineMessage({
@@ -33,7 +34,7 @@ export const importsMessages = Object.freeze({
 	}),
 	importsModeInstitution: defineMessage({
 		id: 'administration.imports.mode.institution',
-		defaultMessage: 'People to the institution',
+		defaultMessage: 'People with a role',
 		description: 'Import mode.'
 	}),
 	importsModeAdministration: defineMessage({
@@ -48,17 +49,18 @@ export const importsMessages = Object.freeze({
 	}),
 	importsFile: defineMessage({
 		id: 'administration.imports.file',
-		defaultMessage: 'CSV file',
+		defaultMessage: 'File',
 		description: 'Field: the file to upload.'
 	}),
 	importsFileHint: defineMessage({
 		id: 'administration.imports.file.hint',
-		defaultMessage: 'A CSV file of up to 10 MB with a header row.',
+		defaultMessage: 'A CSV with a header row: email, first name, last name. Up to 10 MB.',
 		description: 'Hint under the file field.'
 	}),
 	importsFileRequired: defineMessage({
 		id: 'administration.imports.file.required',
-		defaultMessage: 'Choose a CSV file.',
+		defaultMessage:
+			'Choose a CSV file to upload. It needs a header row: email, first name, last name.',
 		description: 'Error when no file is chosen.'
 	}),
 	importsFileTooLarge: defineMessage({
@@ -76,9 +78,49 @@ export const importsMessages = Object.freeze({
 		defaultMessage: 'No file chosen',
 		description: 'Shown before a file is chosen.'
 	}),
+	importsFileStructureHint: defineMessage({
+		id: 'administration.imports.upload.file.hint.structure',
+		defaultMessage: 'A CSV with a header row. Up to 10 MB.',
+		description: 'Under the file when the file changes units, classes and roles.'
+	}),
+	importsFileEmpty: defineMessage({
+		id: 'administration.imports.upload.file.empty',
+		defaultMessage: 'CSV, up to 10 MB',
+		description: 'Under No file chosen: what file is expected.'
+	}),
+	importsReplaceFile: defineMessage({
+		id: 'administration.imports.upload.file.replace',
+		defaultMessage: 'Replace',
+		description: 'Button to choose a different file instead of the chosen one.'
+	}),
+	importsFileRows: defineMessage({
+		id: 'administration.imports.upload.file.rows',
+		defaultMessage: '{count} rows',
+		description: 'How many rows the chosen file has, not counting its header.'
+	}),
+	importsFileRowsOne: defineMessage({
+		id: 'administration.imports.upload.file.rows.one',
+		defaultMessage: '{count} row',
+		description: 'The chosen file has one row, not counting its header.'
+	}),
+	importsFileKilobytes: defineMessage({
+		id: 'administration.imports.upload.file.kilobytes',
+		defaultMessage: '{size} KB',
+		description: 'A file size in kilobytes.'
+	}),
+	importsFileMegabytes: defineMessage({
+		id: 'administration.imports.upload.file.megabytes',
+		defaultMessage: '{size} MB',
+		description: 'A file size in megabytes.'
+	}),
+	importsFileMeta: defineMessage({
+		id: 'administration.imports.upload.file.meta',
+		defaultMessage: '{rows} · {size}',
+		description: 'Under the chosen file: its rows, then its size, as 412 rows · 38 KB.'
+	}),
 	importsUploadButton: defineMessage({
 		id: 'administration.imports.upload.button',
-		defaultMessage: 'Upload and review',
+		defaultMessage: 'Upload and check',
 		description: 'Uploads the file and opens its review.'
 	}),
 	importsUploaded: defineMessage({

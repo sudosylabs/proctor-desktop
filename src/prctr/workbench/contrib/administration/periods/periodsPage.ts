@@ -247,7 +247,9 @@ export class PeriodsPage extends Disposable implements PageView {
 				? [
 						{
 							value: `institution:${institution.value.id}`,
-							label: this.format.text('periodsInstitution')
+							label: this.format.text('periodsAllOf', {
+								institution: institution.value.displayName
+							})
 						}
 					]
 				: []),
@@ -271,10 +273,14 @@ export class PeriodsPage extends Disposable implements PageView {
 				period === undefined
 					? this.format.text('periodsNewTitle')
 					: this.format.text('periodsEditTitle', { name }),
+			...(period === undefined
+				? { description: this.format.text('periodsNewDescription') }
+				: {}),
 			confirmLabel: this.format.text(
-				period === undefined ? 'structureCreate' : 'structureSave'
+				period === undefined ? 'periodsCreate' : 'structureSave'
 			),
 			confirmIcon: period === undefined ? 'action.add' : 'action.confirm',
+			// As the board draws it: the name, the two dates side by side, then who it is for.
 			fields: [
 				{
 					kind: 'text',
@@ -284,11 +290,20 @@ export class PeriodsPage extends Disposable implements PageView {
 					required: true
 				},
 				{
-					kind: 'text',
-					id: 'name',
-					label: this.format.text('structureName'),
-					value: period?.name ?? '',
-					required: true
+					kind: 'date',
+					id: 'startAt',
+					label: this.format.text('periodsStart'),
+					required: true,
+					half: true,
+					...(period === undefined ? {} : { value: period.startAt })
+				},
+				{
+					kind: 'date',
+					id: 'endAt',
+					label: this.format.text('periodsEnd'),
+					required: true,
+					half: true,
+					...(period === undefined ? {} : { value: period.endAt })
 				},
 				...(period === undefined
 					? [
@@ -297,40 +312,24 @@ export class PeriodsPage extends Disposable implements PageView {
 								id: 'owner',
 								label: this.format.text('periodsOwnerField'),
 								choices: owners,
-								value: owners[0]?.value ?? ''
+								value: owners[0]?.value ?? '',
+								icon: 'object.institution' as const,
+								hint: this.format.text('periodsForHint')
 							}
 						]
-					: []),
-				{
-					kind: 'date',
-					id: 'startAt',
-					label: this.format.text('periodsStart'),
-					required: true,
-					...(period === undefined ? {} : { value: period.startAt })
-				},
-				{
-					kind: 'date',
-					id: 'endAt',
-					label: this.format.text('periodsEnd'),
-					required: true,
-					...(period === undefined ? {} : { value: period.endAt })
-				},
-				{
-					kind: 'longText',
-					id: 'description',
-					label: this.format.text('structureDescriptionField'),
-					value: period?.description ?? ''
-				}
+					: [])
 			],
 			submit: (values) => {
 				const range = dates(values);
 				if (range === undefined)
 					return { field: 'endAt', error: this.format.text('userEndsBeforeStart') };
-				const description = values.description as string | undefined;
+				// The period's short name is its name; an edit keeps the one it has.
 				const naming = {
-					name: values.name as string,
+					name: period?.name ?? (values.displayName as string),
 					displayName: values.displayName as string,
-					...(description === undefined ? {} : { description })
+					...(period?.description === undefined
+						? {}
+						: { description: period.description })
 				};
 				if (period !== undefined)
 					return {

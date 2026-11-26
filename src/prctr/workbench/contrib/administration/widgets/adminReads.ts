@@ -132,6 +132,60 @@ export async function readUnitTree(
 	return { kind: 'data', value: result };
 }
 
+/** A class a person may be invited or imported into, with its period's name when known. */
+export interface AdminClassChoice {
+	readonly id: string;
+	readonly name: string;
+	readonly period: string | undefined;
+}
+
+/**
+ * Every current class in the units the person can see, by name, for one picker: the server
+ * lists classes per unit, so each unit in the tree is read. A class shown in two units once.
+ */
+export async function readClassChoices(
+	administration: IAdministrationService,
+	maximum = 200
+): Promise<AdminReadResult<readonly AdminClassChoice[]>> {
+	const [units, periods] = await Promise.all([
+		readUnitTree(administration),
+		readPages(administration, 'academicPeriods', {}, maximum)
+	]);
+	if (units.kind === 'failure') return units;
+	const periodNames = new Map(
+		periods.kind === 'data' ? periods.value.items.map((p) => [p.id, p.displayName]) : []
+	);
+	const lists = await Promise.all(
+		units.value.map((unit) =>
+			readPages(administration, 'unitClasses', { unitId: unit.id }, maximum)
+		)
+	);
+	const failed = lists.find((list) => list.kind === 'failure');
+	if (
+		failed !== undefined &&
+		failed.kind === 'failure' &&
+		lists.every((l) => l.kind === 'failure')
+	)
+		return failed;
+	const choices = new Map<string, AdminClassChoice>();
+	for (const list of lists) {
+		if (list.kind !== 'data') continue;
+		for (const klass of list.value.items) {
+			if (klass.archivedAt !== undefined || choices.has(klass.id)) continue;
+			choices.set(klass.id, {
+				id: klass.id,
+				name: klass.displayName,
+				period: periodNames.get(klass.academicPeriodId)
+			});
+			if (choices.size >= maximum) break;
+		}
+	}
+	return {
+		kind: 'data',
+		value: [...choices.values()].sort((a, b) => a.name.localeCompare(b.name))
+	};
+}
+
 /** A unit's picker label, indented by its depth with figure spaces so the tree reads in a list. */
 export function unitLabel(unit: AdminUnitChoice): string {
 	return `${'  '.repeat(unit.depth)}${unit.name}`;

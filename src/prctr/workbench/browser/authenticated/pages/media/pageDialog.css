@@ -24,7 +24,7 @@
 	}
 	.prctr-page-dialog[data-size='medium'] {
 		inline-size: min(560px, calc(100vw - 48px));
-		margin-block-start: min(72px, 10vh);
+		margin-block-start: min(56px, 8vh);
 	}
 	/* A form is tall, so it starts near the top and may reach the bottom. */
 	.prctr-page-dialog[data-size='form'] {
@@ -50,7 +50,7 @@
 		display: flex;
 		flex: none;
 		gap: 16px;
-		padding: 20px 16px 16px 24px;
+		padding: 20px 16px 0 24px;
 	}
 	.prctr-page-dialog .prctr-page-dialog__heading {
 		display: flex;
@@ -58,10 +58,9 @@
 		flex-direction: column;
 		gap: 6px;
 		min-inline-size: 0;
-		padding-block-start: 4px;
 	}
 	.prctr-page-dialog .prctr-page-dialog__title {
-		font-size: 17px;
+		font-size: 18px;
 		font-weight: var(--prctr-typography-weight-semibold);
 		line-height: 24px;
 		margin: 0;
@@ -72,7 +71,7 @@
 		/* A description may list lines, as a confirmation of what goes does. */
 		white-space: pre-line;
 		color: var(--prctr-color-text-secondary);
-		font-size: 13.5px;
+		font-size: var(--prctr-typography-body-size);
 		line-height: 20px;
 		margin: 0;
 		overflow-wrap: anywhere;
@@ -103,11 +102,11 @@
 		display: flex;
 		flex: 1 1 auto;
 		flex-direction: column;
-		gap: 20px;
+		gap: 16px;
 		min-block-size: 0;
 		overflow-y: auto;
 		overscroll-behavior: contain;
-		padding: 4px 24px 24px;
+		padding: 16px 24px 20px;
 		scrollbar-width: none;
 	}
 	/* No lone last word in a dialog's paragraphs. */
@@ -128,7 +127,7 @@
 		flex: none;
 		gap: 12px;
 		min-block-size: 64px;
-		padding: 12px 24px;
+		padding: 0 20px 0 24px;
 		position: relative;
 	}
 	.prctr-page-dialog[data-scrolls='true'] .prctr-page-dialog__footer {
@@ -169,5 +168,10 @@
 			border-block-start: 1px solid CanvasText;
 			box-shadow: none;
 		}
+	}
+	/* An identifier typed in a dialog, such as a username, in the monospace face. */
+	.prctr-page-dialog .prctr-page-form__mono {
+		font-family: var(--prctr-typography-font-monospace);
+		font-size: 13px;
 	}
 }

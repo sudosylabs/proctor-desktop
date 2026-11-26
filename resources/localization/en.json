@@ -6769,19 +6769,19 @@
       "source": "src/prctr/workbench/contrib/administration/imports/importsMessages.ts"
     },
     "administration.imports.file": {
-      "message": "CSV file",
+      "message": "File",
       "description": "Field: the file to upload.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/imports/importsMessages.ts"
     },
     "administration.imports.file.hint": {
-      "message": "A CSV file of up to 10 MB with a header row.",
+      "message": "A CSV with a header row: email, first name, last name. Up to 10 MB.",
       "description": "Hint under the file field.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/imports/importsMessages.ts"
     },
     "administration.imports.file.required": {
-      "message": "Choose a CSV file.",
+      "message": "Choose a CSV file to upload. It needs a header row: email, first name, last name.",
       "description": "Error when no file is chosen.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/imports/importsMessages.ts"
@@ -6831,7 +6831,7 @@
       "source": "src/prctr/workbench/contrib/administration/imports/importsMessages.ts"
     },
     "administration.imports.mode.institution": {
-      "message": "People to the institution",
+      "message": "People with a role",
       "description": "Import mode.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/imports/importsMessages.ts"
@@ -6975,15 +6975,74 @@
       "source": "src/prctr/workbench/contrib/administration/imports/importsMessages.ts"
     },
     "administration.imports.upload.button": {
-      "message": "Upload and review",
+      "message": "Upload and check",
       "description": "Uploads the file and opens its review.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/imports/importsMessages.ts"
     },
     "administration.imports.upload.description": {
-      "message": "Nothing changes until you review the rows and choose to import them.",
+      "message": "Proctor checks every row first. Nothing changes until you’ve reviewed what it found.",
       "description": "Description of the upload section.",
       "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/imports/importsMessages.ts"
+    },
+    "administration.imports.upload.file.empty": {
+      "message": "CSV, up to 10 MB",
+      "description": "Under No file chosen: what file is expected.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/imports/importsMessages.ts"
+    },
+    "administration.imports.upload.file.hint.structure": {
+      "message": "A CSV with a header row. Up to 10 MB.",
+      "description": "Under the file when the file changes units, classes and roles.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/imports/importsMessages.ts"
+    },
+    "administration.imports.upload.file.kilobytes": {
+      "message": "{size} KB",
+      "description": "A file size in kilobytes.",
+      "placeholders": [
+        "size"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/imports/importsMessages.ts"
+    },
+    "administration.imports.upload.file.megabytes": {
+      "message": "{size} MB",
+      "description": "A file size in megabytes.",
+      "placeholders": [
+        "size"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/imports/importsMessages.ts"
+    },
+    "administration.imports.upload.file.meta": {
+      "message": "{rows} · {size}",
+      "description": "Under the chosen file: its rows, then its size, as 412 rows · 38 KB.",
+      "placeholders": [
+        "rows",
+        "size"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/imports/importsMessages.ts"
+    },
+    "administration.imports.upload.file.replace": {
+      "message": "Replace",
+      "description": "Button to choose a different file instead of the chosen one.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/imports/importsMessages.ts"
+    },
+    "administration.imports.upload.file.rows": {
+      "message": "{count} rows",
+      "description": "How many rows the chosen file has, not counting its header.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/imports/importsMessages.ts"
+    },
+    "administration.imports.upload.file.rows.one": {
+      "message": "{count} row",
+      "description": "The chosen file has one row, not counting its header.",
+      "placeholders": [
+        "count"
+      ],
       "source": "src/prctr/workbench/contrib/administration/imports/importsMessages.ts"
     },
     "administration.imports.uploaded": {
@@ -7172,6 +7231,15 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/invitations/invitationsMessages.ts"
     },
+    "administration.invitations.class.choice": {
+      "message": "{name} · {period}",
+      "description": "A class in a picker: its name, then its academic period, as Databases (CS204) · Autumn 2026.",
+      "placeholders": [
+        "name",
+        "period"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/invitations/invitationsMessages.ts"
+    },
     "administration.invitations.column.by": {
       "message": "Invited by",
       "description": "Invitations column naming who sent the invitation.",
@@ -7295,7 +7363,7 @@
       "source": "src/prctr/workbench/contrib/administration/invitations/invitationsMessages.ts"
     },
     "administration.invitations.invite.chips.hint": {
-      "message": "Press Enter, a comma or a space after each address, or paste a list. Up to 200; to invite more, import a CSV file.",
+      "message": "Press Enter, a comma or a space after each address, or paste a list. Up to 200; for more, import a file.",
       "description": "Hint under the email addresses.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/invitations/invitationsMessages.ts"
@@ -10989,7 +11057,7 @@
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
     "administration.structure.field.display.name": {
-      "message": "Display name",
+      "message": "Name",
       "description": "Field: the name people see.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
@@ -11066,9 +11134,21 @@
       ],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
+    "administration.structure.name.hint": {
+      "message": "Shown where space is tight.",
+      "description": "Under the short name of a unit, programme or role.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
     "administration.structure.needs.level": {
       "message": "Add a programme and a level first.",
       "description": "Shown when a class cannot be created yet.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.optional": {
+      "message": "Optional.",
+      "description": "Under a field that may be left empty.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
@@ -11105,6 +11185,12 @@
     "administration.structure.periods.column.status": {
       "message": "Status",
       "description": "Periods column.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.periods.create": {
+      "message": "Create period",
+      "description": "Button that creates an academic period.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
@@ -11173,6 +11259,20 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
+    "administration.structure.periods.for.hint": {
+      "message": "A period for one unit is only offered to that unit’s classes.",
+      "description": "Under the choice of who an academic period is for.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.periods.for.institution": {
+      "message": "All of {institution}",
+      "description": "The choice of a period for the whole institution, as All of Northbridge University.",
+      "placeholders": [
+        "institution"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
     "administration.structure.periods.institution": {
       "message": "The whole institution",
       "description": "Period owner choice.",
@@ -11182,6 +11282,12 @@
     "administration.structure.periods.new": {
       "message": "New period",
       "description": "Creates an academic period.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.periods.new.description": {
+      "message": "A term or year that classes run in. Exams are planned inside it.",
+      "description": "Under the title of the dialog that creates an academic period.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
@@ -11204,7 +11310,7 @@
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
     "administration.structure.periods.owner": {
-      "message": "Belongs to",
+      "message": "For",
       "description": "Field: the institution or a unit.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
@@ -11379,6 +11485,12 @@
       ],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
+    "administration.structure.unit.create": {
+      "message": "Create unit",
+      "description": "Button that creates a unit.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
     "administration.structure.unit.description": {
       "message": "Description",
       "description": "Unit detail.",
@@ -11447,6 +11559,12 @@
     "administration.structure.unit.new": {
       "message": "New unit",
       "description": "Creates a top-level academic unit.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
+    },
+    "administration.structure.unit.new.description": {
+      "message": "A unit is a faculty, department or office. People belong to units, and roles are granted in them.",
+      "description": "Under the title of the dialog that creates a unit.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
@@ -11732,6 +11850,15 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
+    "administration.user.affiliation.description": {
+      "message": "How {name} belongs to {institution}. Someone can be a student and staff at once.",
+      "description": "Under the title of the dialog that adds an affiliation.",
+      "placeholders": [
+        "name",
+        "institution"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
+    },
     "administration.user.affiliation.end": {
       "message": "End affiliation",
       "description": "Row action that ends an affiliation after confirming.",
@@ -11768,6 +11895,14 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
+    "administration.user.affiliation.is": {
+      "message": "{name} is",
+      "description": "Label of the choice of affiliation, as Daniel is: Student, Teacher, Staff.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
+    },
     "administration.user.affiliation.kind": {
       "message": "Affiliation",
       "description": "Field: student, teacher, staff or external.",
@@ -11786,6 +11921,12 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
+    "administration.user.affiliation.staff.note": {
+      "message": "Staff can then be added to a unit and given roles.",
+      "description": "Beside the buttons when the affiliation is staff.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
+    },
     "administration.user.affiliation.student": {
       "message": "Student",
       "description": "Affiliation kind.",
@@ -11795,6 +11936,12 @@
     "administration.user.affiliation.teacher": {
       "message": "Teacher",
       "description": "Affiliation kind.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
+    },
+    "administration.user.affiliation.title": {
+      "message": "Add an affiliation",
+      "description": "Title of the dialog that adds an affiliation.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
@@ -11860,6 +12007,14 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
+    "administration.user.edit.description": {
+      "message": "{name} sees these on the Profile page. Email is changed on its own, from More actions.",
+      "description": "Under the title of the dialog that edits a user; {name} is their first name.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
+    },
     "administration.user.edit.save": {
       "message": "Save",
       "description": "Saves a user’s profile.",
@@ -11867,7 +12022,7 @@
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
     "administration.user.edit.title": {
-      "message": "Edit {name}’s profile",
+      "message": "Edit {name}",
       "description": "Title of the dialog that edits a user’s profile.",
       "placeholders": [
         "name"
@@ -11957,7 +12112,7 @@
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
     "administration.user.ends": {
-      "message": "Ends",
+      "message": "Until",
       "description": "Field: when something ends; empty means no end.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
@@ -11983,6 +12138,12 @@
     "administration.user.language": {
       "message": "Language",
       "description": "Profile field.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
+    },
+    "administration.user.language.default": {
+      "message": "The institution’s language",
+      "description": "The language choice that follows the institution.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
@@ -12099,10 +12260,42 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/users/usersMessages.ts"
     },
+    "administration.user.reset.confirm.short": {
+      "message": "Reset two-step",
+      "description": "Button that resets two-step verification.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
+    },
+    "administration.user.reset.identity.hint": {
+      "message": "Required. For example in person, with a student card.",
+      "description": "Under the check that the person asking was checked.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
+    },
+    "administration.user.reset.reason.hint": {
+      "message": "Required. Kept in Audits.",
+      "description": "Under the reason for resetting two-step verification.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
+    },
+    "administration.user.reset.reference.hint": {
+      "message": "Such as an ID number or a ticket. Kept in Audits.",
+      "description": "Under how the person was checked.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
+    },
     "administration.user.role": {
       "message": "Role",
       "description": "Field: which role to grant.",
       "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
+    },
+    "administration.user.role.description": {
+      "message": "What {name} may do, and where. A role granted in a unit also covers the units and classes under it.",
+      "description": "Under the title of the dialog that grants a role.",
+      "placeholders": [
+        "name"
+      ],
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
     "administration.user.role.end": {
@@ -12152,6 +12345,12 @@
     "administration.user.role.granted": {
       "message": "Role granted",
       "description": "Toast after a role is granted.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
+    },
+    "administration.user.role.title": {
+      "message": "Grant a role",
+      "description": "Title of the dialog that grants a role.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
@@ -12283,7 +12482,7 @@
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
     "administration.user.starts": {
-      "message": "Starts",
+      "message": "From",
       "description": "Field: when something starts; empty means now.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
@@ -12300,6 +12499,12 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
+    "administration.user.timezone.default": {
+      "message": "The institution’s time zone",
+      "description": "The time zone choice that follows the institution.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
+    },
     "administration.user.timezone.hint": {
       "message": "A time zone such as Europe/London, or empty to use the institution’s.",
       "description": "Hint under the time zone field.",
@@ -12313,9 +12518,11 @@
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
     "administration.user.two.step.body": {
-      "message": "Their authenticator and recovery codes stop working, and they set up two-step verification again at their next sign-in. Only do this once you know it’s them.",
+      "message": "The authenticator app and recovery codes stop working. {name} sets two-step verification up again at the next sign-in.",
       "description": "Body of the reset dialog.",
-      "placeholders": [],
+      "placeholders": [
+        "name"
+      ],
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
     "administration.user.two.step.confirm": {
@@ -12339,7 +12546,7 @@
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
     "administration.user.two.step.reference": {
-      "message": "Verification reference",
+      "message": "How you checked",
       "description": "Field: a reference for how identity was checked, such as a ticket.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
@@ -12359,9 +12566,11 @@
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
     "administration.user.two.step.verified": {
-      "message": "I checked who they are",
+      "message": "I’ve checked it’s really {name} asking",
       "description": "Attestation required before resetting two-step verification.",
-      "placeholders": [],
+      "placeholders": [
+        "name"
+      ],
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
     "administration.user.two.step.verified.required": {
@@ -12379,6 +12588,12 @@
     "administration.user.username": {
       "message": "Username",
       "description": "Profile field.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
+    },
+    "administration.user.username.hint": {
+      "message": "Used to sign in with a password. Letters, numbers, dots and dashes.",
+      "description": "Under the username in the edit dialog.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/user/userMessages.ts"
     },
@@ -16846,6 +17061,32 @@
       "message": "Waiting for your browser…",
       "description": "The Continue button while the browser step is open.",
       "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/pages/pageMessages.ts"
+    },
+    "page.date.choose": {
+      "message": "Choose a date…",
+      "description": "The last choice of a date menu: opens a calendar to pick any day.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/pages/pageMessages.ts"
+    },
+    "page.date.none": {
+      "message": "No end date",
+      "description": "The choice of no date in a date menu that may be left open.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/pages/pageMessages.ts"
+    },
+    "page.date.placeholder": {
+      "message": "Choose…",
+      "description": "A required date menu with no date chosen yet.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/pages/pageMessages.ts"
+    },
+    "page.date.today": {
+      "message": "Today · {date}",
+      "description": "A date choice that is today, as Today · 22 Nov 2026.",
+      "placeholders": [
+        "date"
+      ],
       "source": "src/prctr/workbench/browser/authenticated/pages/pageMessages.ts"
     },
     "page.detail.separator": {

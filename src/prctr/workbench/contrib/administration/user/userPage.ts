@@ -2,6 +2,7 @@
  *  Copyright (c) Proctor contributors. All rights reserved.
  *--------------------------------------------------------------------------------------------*/
 
+import type { SelectChoice } from '../../../../base/browser/ui/select/selectControl.js';
 import { ButtonControl } from '../../../../base/browser/ui/button/buttonControl.js';
 import {
 	Disposable,
@@ -668,60 +669,70 @@ export class UserPage extends Disposable implements PageView {
 		const user = this.user.data;
 		if (user === undefined) return;
 		const name = user.displayName;
+		const first = user.firstName ?? name;
 		void this.openForm({
 			title: this.format.text('userEditTitle', { name }),
+			description: this.format.text('userEditDescription', { name: first }),
 			confirmLabel: this.format.text('userEditSave'),
 			confirmIcon: 'action.confirm',
+			// As the board draws it: the names side by side, the username, then where and when.
 			fields: [
 				{
 					kind: 'text',
 					id: 'firstName',
 					label: this.format.text('userFirstName'),
-					value: user.firstName
+					value: user.firstName,
+					half: true
 				},
 				{
 					kind: 'text',
 					id: 'lastName',
 					label: this.format.text('userLastName'),
-					value: user.lastName
-				},
-				{
-					kind: 'text',
-					id: 'displayName',
-					label: this.format.text('userDisplayName'),
-					value: user.displayName,
-					required: true
+					value: user.lastName,
+					half: true
 				},
 				{
 					kind: 'text',
 					id: 'username',
 					label: this.format.text('userUsername'),
 					value: user.username,
-					required: true
+					required: true,
+					mono: true,
+					hint: this.format.text('userUsernameHint')
 				},
 				{
-					kind: 'text',
+					kind: 'select',
 					id: 'locale',
 					label: this.format.text('userLanguage'),
 					value: user.locale ?? '',
-					hint: this.format.text('userLanguageHint')
+					choices: this.languageChoices(user.locale),
+					icon: 'object.language',
+					half: true
 				},
 				{
-					kind: 'text',
+					kind: 'select',
 					id: 'timezone',
 					label: this.format.text('userTimezone'),
 					value: user.timezone ?? '',
-					hint: this.format.text('userTimezoneHint')
+					choices: this.timezoneChoices(user.timezone),
+					icon: 'object.timezone',
+					half: true
 				}
 			],
 			submit: (values) => {
 				const text = (key: string) => values[key] as string | undefined;
+				// A display name that was just the two names follows them when they change.
+				const joined = (a?: string, b?: string) => [a, b].filter(Boolean).join(' ');
+				const followsNames = user.displayName === joined(user.firstName, user.lastName);
+				const nextName = joined(text('firstName'), text('lastName'));
 				return {
 					kind: 'updateUser',
 					id: user.id,
 					...changed('firstName', text('firstName'), user.firstName),
 					...changed('lastName', text('lastName'), user.lastName),
-					...changed('displayName', text('displayName'), user.displayName),
+					...(followsNames && nextName !== ''
+						? changed('displayName', nextName, user.displayName)
+						: {}),
 					...changed('username', text('username'), user.username),
 					...changed('locale', text('locale'), user.locale),
 					...changed('timezone', text('timezone'), user.timezone)
@@ -733,18 +744,49 @@ export class UserPage extends Disposable implements PageView {
 		});
 	}
 
+	/** The languages offered: the institution's, the common ones and the person's own. */
+	private languageChoices(current: string | undefined): readonly SelectChoice<string>[] {
+		const tags = [...new Set([...COMMON_LANGUAGES, ...(current ? [current] : [])])];
+		const names = new Intl.DisplayNames(undefined, { type: 'language' });
+		const named = tags
+			.map((tag) => ({ value: tag, label: safeName(names, tag) }))
+			.sort((a, b) => a.label.localeCompare(b.label));
+		return [{ value: '', label: this.format.text('userLanguageDefault') }, ...named];
+	}
+
+	/** Every time zone the system knows, after the institution's. */
+	private timezoneChoices(current: string | undefined): readonly SelectChoice<string>[] {
+		const zones = Intl.supportedValuesOf('timeZone');
+		const all = current && !zones.includes(current) ? [current, ...zones] : zones;
+		return [
+			{ value: '', label: this.format.text('userTimezoneDefault') },
+			...all.map((zone) => ({ value: zone, label: zone }))
+		];
+	}
+
+	/** Today, at local midnight, as a date menu offers it. */
+	private today(): number {
+		const now = new Date(this.format.now());
+		return new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+	}
+
 	private addAffiliation(): void {
 		const user = this.user.data;
 		if (user === undefined) return;
+		const first = user.firstName ?? user.displayName;
 		void this.openForm({
-			title: this.format.text('userAddAffiliation'),
+			title: this.format.text('userAddAffiliationTitle'),
+			description: this.format.text('userAffiliationDescription', {
+				name: user.displayName,
+				institution: this.format.institution ?? ''
+			}),
 			confirmLabel: this.format.text('userAddAffiliationSave'),
 			confirmIcon: 'action.add',
 			fields: [
 				{
-					kind: 'select',
+					kind: 'segmented',
 					id: 'affiliation',
-					label: this.format.text('userAffiliationKind'),
+					label: this.format.text('userAffiliationIs', { name: first }),
 					value: 'student',
 					choices: affiliationKinds.map((kind) => ({
 						value: kind,
@@ -755,15 +797,21 @@ export class UserPage extends Disposable implements PageView {
 					kind: 'date',
 					id: 'startAt',
 					label: this.format.text('userStarts'),
-					hint: this.format.text('userStartsHint')
+					value: this.today(),
+					required: true,
+					half: true
 				},
 				{
 					kind: 'date',
 					id: 'endAt',
 					label: this.format.text('userEnds'),
-					hint: this.format.text('userEndsHint')
+					half: true
 				}
 			],
+			footnote: (values) =>
+				values.affiliation === 'staff'
+					? this.format.text('userAffiliationStaffNote')
+					: undefined,
 			submit: (values) => {
 				const period = this.periodOf(values);
 				if ('field' in period) return period;
@@ -799,35 +847,40 @@ export class UserPage extends Disposable implements PageView {
 			}))
 		];
 		void this.openForm({
-			title: this.format.text('userGrantRole'),
+			title: this.format.text('userGrantRoleTitle'),
+			description: this.format.text('userGrantRoleDescription', { name: user.displayName }),
 			confirmLabel: this.format.text('userGrantRoleSave'),
-			confirmIcon: 'action.add',
+			confirmIcon: 'admin.roles',
 			fields: [
 				{
 					kind: 'select',
 					id: 'roleId',
 					label: this.format.text('userRole'),
 					value: this.roleChoices[0]?.value ?? '',
-					choices: this.roleChoices
+					choices: this.roleChoices,
+					icon: 'admin.roles'
 				},
 				{
 					kind: 'select',
 					id: 'where',
 					label: this.format.text('userWhere'),
 					value: places[0]?.value ?? '',
-					choices: places
+					choices: places,
+					icon: 'admin.structure'
 				},
 				{
 					kind: 'date',
 					id: 'startAt',
 					label: this.format.text('userStarts'),
-					hint: this.format.text('userStartsHint')
+					value: this.today(),
+					required: true,
+					half: true
 				},
 				{
 					kind: 'date',
 					id: 'endAt',
 					label: this.format.text('userEnds'),
-					hint: this.format.text('userEndsHint')
+					half: true
 				}
 			],
 			submit: (values) => {
@@ -861,29 +914,33 @@ export class UserPage extends Disposable implements PageView {
 		const user = this.user.data;
 		if (user === undefined) return;
 		const name = user.displayName;
+		const first = user.firstName ?? name;
 		void this.openForm({
 			title: this.format.text('userResetTwoStepTitle', { name }),
-			description: this.format.text('userResetTwoStepBody'),
-			confirmLabel: this.format.text('userResetConfirm'),
-			confirmIcon: 'action.reset',
-			destructive: true,
+			description: this.format.text('userResetTwoStepBody', { name: first }),
+			confirmLabel: this.format.text('userResetTwoStepConfirm'),
+			confirmIcon: 'account.security',
 			fields: [
+				{
+					kind: 'longText',
+					id: 'reason',
+					label: this.format.text('userResetReason'),
+					required: true,
+					rows: 2,
+					hint: this.format.text('userResetReasonHint')
+				},
 				{
 					kind: 'check',
 					id: 'identityVerified',
-					label: this.format.text('userIdentityVerified')
-				},
-				{
-					kind: 'text',
-					id: 'reason',
-					label: this.format.text('userResetReason'),
-					required: true
+					label: this.format.text('userIdentityVerified', { name: first }),
+					hint: this.format.text('userIdentityVerifiedHint')
 				},
 				{
 					kind: 'text',
 					id: 'verificationReference',
 					label: this.format.text('userResetReference'),
-					required: true
+					required: true,
+					hint: this.format.text('userResetReferenceHint')
 				}
 			],
 			submit: (values) =>
@@ -999,9 +1056,11 @@ export class UserPage extends Disposable implements PageView {
 	):
 		| { readonly startAt?: number; readonly endAt?: number }
 		| { readonly field: string; readonly error: string } {
-		const startAt = values.startAt as number | undefined;
+		// From today means from now; the server keeps that to the moment it is sent.
+		const chosen = values.startAt as number | undefined;
+		const startAt = chosen === this.today() ? undefined : chosen;
 		const endAt = values.endAt as number | undefined;
-		if (startAt !== undefined && endAt !== undefined && endAt <= startAt)
+		if (endAt !== undefined && endAt <= (chosen ?? this.today()))
 			return { field: 'endAt', error: this.format.text('userEndsBeforeStart') };
 		return {
 			...(startAt === undefined ? {} : { startAt }),
@@ -1020,4 +1079,33 @@ function changed<K extends string>(
 ): Partial<Record<K, string>> {
 	if (next === undefined || next === (current ?? '')) return {};
 	return { [key]: next } as Partial<Record<K, string>>;
+}
+
+/** The languages offered besides a person's own: common ones Proctor is used in. */
+const COMMON_LANGUAGES = [
+	'ar',
+	'de',
+	'en',
+	'en-GB',
+	'en-US',
+	'es',
+	'fr',
+	'ha',
+	'ig',
+	'it',
+	'ja',
+	'nl',
+	'pt',
+	'sw',
+	'yo',
+	'zh'
+] as const;
+
+/** A language's name in the window's language, or its tag when it has none. */
+function safeName(names: Intl.DisplayNames, tag: string): string {
+	try {
+		return names.of(tag) ?? tag;
+	} catch {
+		return tag;
+	}
 }

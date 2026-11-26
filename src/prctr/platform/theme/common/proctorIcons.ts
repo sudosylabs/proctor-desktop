@@ -117,6 +117,8 @@ const icons = {
 	'object.file': 'file-text',
 	'object.image': 'image',
 	'object.institution': 'buildings',
+	'object.language': 'globe',
+	'object.timezone': 'clock',
 	'object.key': 'key',
 	'object.password': 'lock-key',
 	'object.role': 'chalkboard-teacher',

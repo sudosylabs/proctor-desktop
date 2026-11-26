@@ -16,6 +16,7 @@ import type {
 } from '../../../../platform/administration/common/administrationProtocol.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { proctorIconFactory } from '../../../../platform/theme/browser/proctorIcon.js';
+import type { ProctorIconId } from '../../../../platform/theme/common/proctorIcons.js';
 import { PageDialog } from '../../../browser/authenticated/pages/pageDialog.js';
 import { PageFeedback } from '../../../browser/authenticated/pages/pageFeedback.js';
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
@@ -25,7 +26,13 @@ import { parseEmails } from '../common/administrationPresentation.js';
 import { AdminChanges } from '../widgets/adminChanges.js';
 import { PageChips } from '../../../browser/authenticated/pages/pageChips.js';
 import { pageField } from '../../../browser/authenticated/pages/pageForm.js';
-import { readOnce, readPages, readUnitTree, unitLabel } from '../widgets/adminReads.js';
+import {
+	readClassChoices,
+	readOnce,
+	readPages,
+	readUnitTree,
+	unitLabel
+} from '../widgets/adminReads.js';
 
 type InviteKind = 'students' | 'teachers' | 'role';
 
@@ -33,7 +40,7 @@ const NONE = '';
 const MAXIMUM_ADDRESSES = 200;
 /** How long an invitation may stay open; the server allows 1 to 30 days. */
 const EXPIRY_DAYS = [3, 7, 14, 30] as const;
-const DEFAULT_EXPIRY_DAYS = 7;
+const DEFAULT_EXPIRY_DAYS = 14;
 
 /**
  * Invites up to 200 people at once: students to a class, teachers to an academic unit with
@@ -128,11 +135,13 @@ export class InviteDialog extends Disposable {
 		const unitField = pageField(body, format.text('inviteUnit'));
 		this.unitField = unitField.element;
 		this.unit = this._register(this.select(unitField, format.text('inviteUnit')));
-		this._register(this.unit.onDidChange((unit) => void this.loadClasses(unit)));
+		this._register(this.unit.onDidChange(() => this.update()));
 
 		const classField = pageField(body, format.text('inviteClass'));
 		this.classField = classField.element;
-		this.klass = this._register(this.select(classField, format.text('inviteClass')));
+		this.klass = this._register(
+			this.select(classField, format.text('inviteClass'), 'object.class')
+		);
 		classField.element.append(classField.hint);
 		this.classHint = classField.hint;
 		this._register(this.klass.onDidChange(() => this.update()));
@@ -184,9 +193,14 @@ export class InviteDialog extends Disposable {
 		void this.loadChoices();
 	}
 
-	private select(field: ReturnType<typeof pageField>, label: string): SelectControl<string> {
+	private select(
+		field: ReturnType<typeof pageField>,
+		label: string,
+		icon?: ProctorIconId
+	): SelectControl<string> {
 		return new SelectControl<string>(field.element, {
 			label,
+			...(icon === undefined ? {} : { icon: proctorIconFactory(icon, 16) }),
 			choices: [{ value: NONE, label: this.format.text('inviteLoading') }],
 			value: NONE,
 			caret: proctorIconFactory('action.expand', 14),
@@ -196,15 +210,17 @@ export class InviteDialog extends Disposable {
 
 	private setKind(kind: InviteKind): void {
 		this.kind = kind;
-		this.unitField.hidden = kind === 'role';
+		// Students join one class, chosen from them all; teachers join a unit.
+		this.unitField.hidden = kind !== 'teachers';
 		this.classField.hidden = kind !== 'students';
 		this.roleField.hidden = kind === 'students';
 		this.update();
 	}
 
 	private async loadChoices(): Promise<void> {
-		const [units, roles, institution] = await Promise.all([
+		const [units, classes, roles, institution] = await Promise.all([
 			readUnitTree(this.administration),
+			readClassChoices(this.administration),
 			readPages(this.administration, 'roles', {}),
 			readOnce(this.administration, {
 				kind: 'institution'
@@ -228,29 +244,26 @@ export class InviteDialog extends Disposable {
 				: undefined,
 			roles.kind === 'failure' ? roles.reason : undefined
 		);
-		this.fill(this.klass, [], undefined);
-		this.update();
-	}
-
-	private async loadClasses(unitId: string): Promise<void> {
-		this.update();
-		if (unitId === NONE) {
-			this.fill(this.klass, [], undefined);
-			return;
-		}
-		this.klass.setChoices([{ value: NONE, label: this.format.text('inviteLoading') }], NONE);
-		this.klass.setDisabled(true);
-		const classes = await readPages(this.administration, 'unitClasses', { unitId });
-		if (this._store.isDisposed || this.unit.select.value !== unitId) return;
-		const choices =
+		const classChoices =
 			classes.kind === 'data'
-				? classes.value.items
-						.filter((klass) => klass.archivedAt === undefined)
-						.map((klass) => ({ value: klass.id, label: klass.displayName }))
+				? classes.value.map((klass) => ({
+						value: klass.id,
+						label:
+							klass.period === undefined
+								? klass.name
+								: this.format.text('classChoice', {
+										name: klass.name,
+										period: klass.period
+									})
+					}))
 				: undefined;
-		this.fill(this.klass, choices, classes.kind === 'failure' ? classes.reason : undefined);
+		this.fill(
+			this.klass,
+			classChoices,
+			classes.kind === 'failure' ? classes.reason : undefined
+		);
 		this.classHint.textContent =
-			choices !== undefined && choices.length === 0
+			classChoices !== undefined && classChoices.length === 0
 				? this.format.text('inviteNoClasses')
 				: '';
 		this.classHint.hidden = this.classHint.textContent === '';

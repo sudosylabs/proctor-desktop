@@ -5,6 +5,7 @@
 import { createElementFactory } from '../../../../base/browser/documentElements.js';
 import { addDisposableListener } from '../../../../base/browser/dom.js';
 import { ButtonControl } from '../../../../base/browser/ui/button/buttonControl.js';
+import { SegmentedControl } from '../../../../base/browser/ui/segmented/segmentedControl.js';
 import {
 	SelectControl,
 	type SelectChoice
@@ -12,7 +13,10 @@ import {
 import { Disposable } from '../../../../base/common/lifecycle.js';
 import type { importModes } from '../../../../platform/administration/common/administrationProtocol.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { proctorIconFactory } from '../../../../platform/theme/browser/proctorIcon.js';
+import {
+	createProctorIcon,
+	proctorIconFactory
+} from '../../../../platform/theme/browser/proctorIcon.js';
 import { PageDialog } from '../../../browser/authenticated/pages/pageDialog.js';
 import { PageFeedback } from '../../../browser/authenticated/pages/pageFeedback.js';
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
@@ -22,7 +26,13 @@ import { IAdministrationFormatService } from '../administrationFormat.js';
 import { IMPORT_MODE_TEXT } from './importText.js';
 import { AdminChanges } from '../widgets/adminChanges.js';
 import { pageField } from '../../../browser/authenticated/pages/pageForm.js';
-import { readOnce, readPages, readUnitTree, unitLabel } from '../widgets/adminReads.js';
+import {
+	readClassChoices,
+	readOnce,
+	readPages,
+	readUnitTree,
+	unitLabel
+} from '../widgets/adminReads.js';
 import './media/uploadImportDialog.css';
 
 type Mode = (typeof importModes)[number];
@@ -35,7 +45,7 @@ const MAXIMUM_BYTES = 10 * 1024 * 1024;
  */
 export class UploadImportDialog extends Disposable {
 	private readonly dialog: PageDialog;
-	private readonly mode: SelectControl<Mode>;
+	private readonly mode: SegmentedControl<Mode>;
 	private readonly unit: SelectControl<string>;
 	private readonly unitField: HTMLElement;
 	private readonly klass: SelectControl<string>;
@@ -43,8 +53,13 @@ export class UploadImportDialog extends Disposable {
 	private readonly role: SelectControl<string>;
 	private readonly roleField: HTMLElement;
 	private readonly fileInput: HTMLInputElement;
+	private readonly fileCard: HTMLElement;
 	private readonly fileName: HTMLElement;
+	private readonly fileMeta: HTMLElement;
 	private readonly fileHint: HTMLElement;
+	private readonly choose: ButtonControl;
+	/** The chosen file's rows, counted when it is chosen, so the card can say how many. */
+	private rows: number | undefined;
 	private readonly upload: ButtonControl;
 	private readonly cancel: ButtonControl;
 	private readonly feedback: PageFeedback;
@@ -74,12 +89,12 @@ export class UploadImportDialog extends Disposable {
 		this.dialog.body.append(form);
 
 		const modeField = pageField(form, format.text('importsMode'));
+		// What the file adds, side by side, as the board draws it.
 		this.mode = this._register(
-			new SelectControl<Mode>(modeField.element, {
+			new SegmentedControl<Mode>(modeField.element, {
 				label: format.text('importsMode'),
 				value: 'student_class',
-				caret: proctorIconFactory('action.expand', 14),
-				choices: (
+				options: (
 					[
 						'student_class',
 						'teacher_academic_unit',
@@ -89,15 +104,18 @@ export class UploadImportDialog extends Disposable {
 				).map((mode) => ({ value: mode, label: format.text(IMPORT_MODE_TEXT[mode]) }))
 			})
 		);
+		this.mode.element.classList.add('prctr-admin-import-form__mode');
 		this._register(this.mode.onDidChange(() => this.update()));
 
 		const unitField = pageField(form, format.text('inviteUnit'));
 		this.unitField = unitField.element;
 		this.unit = this._register(this.picker(unitField.element, format.text('inviteUnit')));
-		this._register(this.unit.onDidChange((unit) => void this.loadClasses(unit)));
+		this._register(this.unit.onDidChange(() => this.update()));
 		const classField = pageField(form, format.text('inviteClass'));
 		this.classField = classField.element;
-		this.klass = this._register(this.picker(classField.element, format.text('inviteClass')));
+		this.klass = this._register(
+			this.picker(classField.element, format.text('inviteClass'), true)
+		);
 		this._register(this.klass.onDidChange(() => this.update()));
 		const roleField = pageField(form, format.text('inviteRoleLabel'));
 		this.roleField = roleField.element;
@@ -114,33 +132,46 @@ export class UploadImportDialog extends Disposable {
 			type: 'file',
 			attrs: { accept: '.csv,text/csv', 'aria-describedby': fileField.hint.id }
 		});
+		// The file as a card, as the board draws it: its icon, its name and what it holds, and
+		// the button that chooses it or another.
 		this.fileName = $('span.prctr-admin-import-form__file-name', {
 			textContent: format.text('importsNoFile')
 		});
-		const choose = this._register(
-			new ButtonControl($('span.prctr-admin-import-form__file-row', {}), {
+		this.fileMeta = $('span.prctr-admin-import-form__file-meta', {
+			textContent: format.text('importsFileEmpty')
+		});
+		const icon = this._register(
+			createProctorIcon(this.dialog.body.ownerDocument, { id: 'object.csv', size: 22 })
+		);
+		this.fileCard = $(
+			'div.prctr-admin-import-form__file-card',
+			{},
+			$(
+				'span.prctr-admin-import-form__file-icon',
+				{ attrs: { 'aria-hidden': 'true' } },
+				icon.element
+			),
+			$('span.prctr-admin-import-form__file-text', {}, this.fileName, this.fileMeta)
+		);
+		this.choose = this._register(
+			new ButtonControl(this.fileCard, {
 				variant: 'secondary',
 				size: 'small',
 				label: format.text('importsChooseFile'),
-				icon: proctorIconFactory('object.file', 14)
+				icon: proctorIconFactory('action.upload', 14)
 			})
 		);
-		const fileRow = choose.element.parentElement!;
-		fileRow.append(this.fileName);
 		// The visible button is what people reach; it carries the file name and the hint.
 		this.fileName.id = `${fileField.id}-name`;
-		choose.element.setAttribute('aria-describedby', `${this.fileName.id} ${fileField.hint.id}`);
-		this.chooseButton = choose.element;
-		fileField.element.append(this.fileInput, fileRow, fileField.hint);
-		this.fileHint = fileField.hint;
-		this._register(choose.onDidRequest(() => this.fileInput.click()));
-		this._register(
-			addDisposableListener(this.fileInput, 'change', () => {
-				const file = this.fileInput.files?.[0];
-				this.fileName.textContent = file?.name ?? format.text('importsNoFile');
-				this.update();
-			})
+		this.choose.element.setAttribute(
+			'aria-describedby',
+			`${this.fileName.id} ${fileField.hint.id}`
 		);
+		this.chooseButton = this.choose.element;
+		fileField.element.append(this.fileInput, this.fileCard, fileField.hint);
+		this.fileHint = fileField.hint;
+		this._register(this.choose.onDidRequest(() => this.fileInput.click()));
+		this._register(addDisposableListener(this.fileInput, 'change', () => void this.chosen()));
 
 		this.feedback = this._register(new PageFeedback(form));
 		this.cancel = this._register(
@@ -161,13 +192,65 @@ export class UploadImportDialog extends Disposable {
 		);
 		this._register(this.upload.onDidRequest(() => void this.send()));
 		this.update();
-		this.dialog.show(this.mode.select);
+		this.dialog.show(this.mode.element);
 		void this.loadChoices();
 	}
 
-	private picker(host: HTMLElement, label: string): SelectControl<string> {
+	/** A file was chosen: the card names it, counts its rows and gives its size. */
+	private async chosen(): Promise<void> {
+		const file = this.fileInput.files?.[0];
+		this.rows = undefined;
+		this.setFileError(undefined);
+		this.renderFile();
+		this.update();
+		if (file === undefined || file.size > MAXIMUM_BYTES) return;
+		const text = await file.text();
+		if (this._store.isDisposed || this.fileInput.files?.[0] !== file) return;
+		// The header row names the columns; every other line with something on it is a row.
+		this.rows = Math.max(
+			0,
+			text.split(/\r\n|\n|\r/u).filter((line) => line.trim() !== '').length - 1
+		);
+		this.renderFile();
+	}
+
+	private renderFile(): void {
+		const file = this.fileInput.files?.[0];
+		this.fileName.textContent = file?.name ?? this.format.text('importsNoFile');
+		this.fileMeta.textContent =
+			file === undefined
+				? this.format.text('importsFileEmpty')
+				: this.rows === undefined
+					? this.size(file.size)
+					: this.format.text('importsFileMeta', {
+							rows: this.format.counted('importsFileRows', this.rows, {
+								count: this.format.count(this.rows)
+							}),
+							size: this.size(file.size)
+						});
+		this.choose.setState({
+			label: this.format.text(
+				file === undefined ? 'importsChooseFile' : 'importsReplaceFile'
+			),
+			icon: proctorIconFactory(file === undefined ? 'action.upload' : 'action.retry', 14)
+		});
+	}
+
+	/** A file's size as people read it: kilobytes under a megabyte, then megabytes. */
+	private size(bytes: number): string {
+		return bytes < 1024 * 1024
+			? this.format.text('importsFileKilobytes', {
+					size: this.format.count(Math.max(1, Math.round(bytes / 1024)))
+				})
+			: this.format.text('importsFileMegabytes', {
+					size: this.format.count(Math.round((bytes / (1024 * 1024)) * 10) / 10)
+				});
+	}
+
+	private picker(host: HTMLElement, label: string, classIcon = false): SelectControl<string> {
 		return new SelectControl<string>(host, {
 			label,
+			...(classIcon ? { icon: proctorIconFactory('object.class', 16) } : {}),
 			choices: [{ value: NONE, label: this.format.text('inviteLoading') }],
 			value: NONE,
 			caret: proctorIconFactory('action.expand', 14),
@@ -196,8 +279,9 @@ export class UploadImportDialog extends Disposable {
 	}
 
 	private async loadChoices(): Promise<void> {
-		const [units, roles, institution] = await Promise.all([
+		const [units, classes, roles, institution] = await Promise.all([
 			readUnitTree(this.administration),
+			readClassChoices(this.administration),
 			readPages(this.administration, 'roles', {}),
 			readOnce(this.administration, { kind: 'institution' })
 		]);
@@ -219,21 +303,19 @@ export class UploadImportDialog extends Disposable {
 				: undefined,
 			roles.kind === 'failure' ? roles.reason : undefined
 		);
-		this.fill(this.klass, []);
-		this.update();
-	}
-
-	private async loadClasses(unitId: string): Promise<void> {
-		this.update();
-		if (unitId === NONE) return this.fill(this.klass, []);
-		const classes = await readPages(this.administration, 'unitClasses', { unitId });
-		if (this._store.isDisposed || this.unit.select.value !== unitId) return;
 		this.fill(
 			this.klass,
 			classes.kind === 'data'
-				? classes.value.items
-						.filter((c) => c.archivedAt === undefined)
-						.map((c) => ({ value: c.id, label: c.displayName }))
+				? classes.value.map((klass) => ({
+						value: klass.id,
+						label:
+							klass.period === undefined
+								? klass.name
+								: this.format.text('classChoice', {
+										name: klass.name,
+										period: klass.period
+									})
+					}))
 				: undefined,
 			classes.kind === 'failure' ? classes.reason : undefined
 		);
@@ -247,7 +329,7 @@ export class UploadImportDialog extends Disposable {
 				readonly scopeId: string;
 		  }
 		| undefined {
-		const mode = this.mode.select.value as Mode;
+		const mode = this.mode.value;
 		if (mode === 'student_class')
 			return this.klass.select.value === NONE
 				? undefined
@@ -262,8 +344,10 @@ export class UploadImportDialog extends Disposable {
 	}
 
 	private update(): void {
-		const mode = this.mode.select.value as Mode;
-		this.unitField.hidden = mode !== 'student_class' && mode !== 'teacher_academic_unit';
+		const mode = this.mode.value;
+		// Students join one class, chosen from them all; teachers join a unit with a role.
+		this.unitField.hidden = mode !== 'teacher_academic_unit';
+		if (this.fileHint.dataset.error !== 'true') this.fileHint.textContent = this.hint();
 		this.classField.hidden = mode !== 'student_class';
 		this.roleField.hidden = mode !== 'teacher_academic_unit' && mode !== 'institution';
 		const roleNeeded = mode === 'teacher_academic_unit';
@@ -280,10 +364,19 @@ export class UploadImportDialog extends Disposable {
 		});
 	}
 
-	/** An error replaces the hint in red, is announced, and marks Choose file invalid. */
+	private hint(): string {
+		return this.format.text(
+			this.mode.value === 'academic_administration'
+				? 'importsFileStructureHint'
+				: 'importsFileHint'
+		);
+	}
+
+	/** An error replaces the hint in red, is announced, and marks the file and its button. */
 	private setFileError(error: string | undefined): void {
-		this.fileHint.textContent = error ?? this.format.text('importsFileHint');
+		this.fileHint.textContent = error ?? this.hint();
 		this.fileHint.dataset.error = String(error !== undefined);
+		this.fileCard.dataset.error = String(error !== undefined);
 		if (error === undefined) {
 			this.fileHint.removeAttribute('role');
 			this.chooseButton?.removeAttribute('aria-invalid');
@@ -316,7 +409,7 @@ export class UploadImportDialog extends Disposable {
 		this.update();
 		const csv = new Uint8Array(await file.arrayBuffer());
 		if (this._store.isDisposed) return;
-		const mode = this.mode.select.value as Mode;
+		const mode = this.mode.value;
 		const roleId = this.role.select.value;
 		const fileName = file.name.replace(/[\u0000-\u001f\u007f]/gu, '').slice(0, 255);
 		const result = await this.changes.send(

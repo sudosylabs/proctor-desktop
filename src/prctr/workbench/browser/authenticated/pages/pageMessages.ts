@@ -59,6 +59,26 @@ export const pageMessages = Object.freeze({
 		defaultMessage: 'Another change is being applied. Try again when it finishes.',
 		description: 'Account changes run one at a time.'
 	}),
+	dateToday: defineMessage({
+		id: 'page.date.today',
+		defaultMessage: 'Today · {date}',
+		description: 'A date choice that is today, as Today · 22 Nov 2026.'
+	}),
+	dateNone: defineMessage({
+		id: 'page.date.none',
+		defaultMessage: 'No end date',
+		description: 'The choice of no date in a date menu that may be left open.'
+	}),
+	dateChoose: defineMessage({
+		id: 'page.date.choose',
+		defaultMessage: 'Choose a date…',
+		description: 'The last choice of a date menu: opens a calendar to pick any day.'
+	}),
+	datePlaceholder: defineMessage({
+		id: 'page.date.placeholder',
+		defaultMessage: 'Choose…',
+		description: 'A required date menu with no date chosen yet.'
+	}),
 	fieldRequired: defineMessage({
 		id: 'page.field.required',
 		defaultMessage: 'This is required.',

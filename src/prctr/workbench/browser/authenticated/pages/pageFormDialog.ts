@@ -9,6 +9,8 @@ import {
 	SelectControl,
 	type SelectChoice
 } from '../../../../base/browser/ui/select/selectControl.js';
+import { addDisposableListener } from '../../../../base/browser/dom.js';
+import { SegmentedControl } from '../../../../base/browser/ui/segmented/segmentedControl.js';
 import { Disposable } from '../../../../base/common/lifecycle.js';
 import { proctorIconFactory } from '../../../../platform/theme/browser/proctorIcon.js';
 import type { ProctorIconId } from '../../../../platform/theme/common/proctorIcons.js';
@@ -20,60 +22,88 @@ import { pageField, pageTextArea } from './pageForm.js';
 import { IPageFormatService } from './pageFormat.js';
 import { IPagePaneContext } from './pagePaneContext.js';
 
+/** How a field sits: alone across the form, or `half`, beside the next half field. */
+interface PageFormPlacement {
+	readonly half?: boolean;
+}
+
 /** One field of a page form. */
-export type PageFormField =
-	| {
-			readonly kind: 'text';
-			readonly id: string;
-			readonly label: string;
-			readonly value?: string;
-			readonly hint?: string;
-			readonly required?: boolean;
-			readonly inputMode?: HTMLInputElement['inputMode'];
-	  }
-	| {
-			readonly kind: 'longText';
-			readonly id: string;
-			readonly label: string;
-			readonly value?: string;
-			readonly hint?: string;
-			readonly required?: boolean;
-	  }
-	| {
-			readonly kind: 'select';
-			readonly id: string;
-			readonly label: string;
-			readonly choices: readonly SelectChoice<string>[];
-			readonly value: string;
-			readonly hint?: string;
-	  }
-	/** A calendar day, read as local midnight. */
-	| {
-			readonly kind: 'date';
-			readonly id: string;
-			readonly label: string;
-			readonly value?: number;
-			readonly hint?: string;
-			readonly required?: boolean;
-	  }
-	| {
-			readonly kind: 'check';
-			readonly id: string;
-			readonly label: string;
-			readonly value?: boolean;
-	  }
-	/** Several choices at once, such as a role's permissions, grouped under headings. */
-	| {
-			readonly kind: 'checklist';
-			readonly id: string;
-			readonly label: string;
-			readonly groups: readonly {
+export type PageFormField = PageFormPlacement &
+	(
+		| {
+				readonly kind: 'text';
+				readonly id: string;
+				readonly label: string;
+				readonly value?: string;
+				readonly hint?: string;
+				readonly required?: boolean;
+				readonly inputMode?: HTMLInputElement['inputMode'];
+				readonly placeholder?: string;
+				/** An identifier, such as a username, in the monospace face. */
+				readonly mono?: boolean;
+		  }
+		| {
+				readonly kind: 'longText';
+				readonly id: string;
+				readonly label: string;
+				readonly value?: string;
+				readonly hint?: string;
+				readonly required?: boolean;
+				readonly placeholder?: string;
+				readonly rows?: number;
+		  }
+		| {
+				readonly kind: 'select';
+				readonly id: string;
 				readonly label: string;
 				readonly choices: readonly SelectChoice<string>[];
-			}[];
-			readonly value: readonly string[];
-			readonly hint?: string;
-	  };
+				readonly value: string;
+				readonly hint?: string;
+				readonly icon?: ProctorIconId;
+		  }
+		/** A few short choices side by side, one chosen. */
+		| {
+				readonly kind: 'segmented';
+				readonly id: string;
+				readonly label: string;
+				readonly choices: readonly SelectChoice<string>[];
+				readonly value: string;
+		  }
+		/**
+		 * A calendar day, read as local midnight, chosen from a menu: the chosen day (Today · …),
+		 * any `presets`, No end date when it may be left open, and Choose a date…, which opens the
+		 * calendar.
+		 */
+		| {
+				readonly kind: 'date';
+				readonly id: string;
+				readonly label: string;
+				readonly value?: number;
+				readonly hint?: string;
+				readonly required?: boolean;
+				readonly presets?: readonly { readonly time: number; readonly label: string }[];
+				readonly emptyLabel?: string;
+		  }
+		| {
+				readonly kind: 'check';
+				readonly id: string;
+				readonly label: string;
+				readonly value?: boolean;
+				readonly hint?: string;
+		  }
+		/** Several choices at once, such as a role's permissions, grouped under headings. */
+		| {
+				readonly kind: 'checklist';
+				readonly id: string;
+				readonly label: string;
+				readonly groups: readonly {
+					readonly label: string;
+					readonly choices: readonly SelectChoice<string>[];
+				}[];
+				readonly value: readonly string[];
+				readonly hint?: string;
+		  }
+	);
 
 export type PageFormValues = Readonly<
 	Record<string, string | number | boolean | readonly string[] | undefined>
@@ -88,6 +118,8 @@ export interface PageFormOptions<I extends { readonly kind: string }, R> {
 	readonly destructive?: boolean;
 	/** 560 pixels wide unless the form is short. */
 	readonly size?: 'small' | 'medium' | 'large';
+	/** A line beside the buttons that follows the values, such as "3 permissions". */
+	readonly footnote?: (values: PageFormValues) => string | undefined;
 	/**
 	 * Builds the change from the values, or names the field that needs fixing and why. Text
 	 * values arrive trimmed; an empty optional field is undefined.
@@ -131,6 +163,8 @@ export class PageFormDialog<
 	private readonly cancel: ButtonControl;
 	private readonly confirm: ButtonControl;
 	private working = false;
+	/** The row a half field joins when the field before it was half too. */
+	private row: HTMLElement | undefined;
 
 	constructor(
 		private readonly options: PageFormOptions<I, R>,
@@ -165,13 +199,38 @@ export class PageFormDialog<
 		this._register(this.cancel.onDidRequest(() => this.close()));
 		this._register(this.dialog.onDidRequestCancel(() => this.close()));
 		this._register(this.confirm.onDidRequest(() => void this.submit()));
+		if (options.footnote !== undefined) {
+			const footnote = options.footnote;
+			const update = (): void => this.dialog.setFootnote(footnote(this.values()));
+			this._register(addDisposableListener(this.dialog.body, 'input', update));
+			this._register(addDisposableListener(this.dialog.body, 'change', update));
+			this._register(addDisposableListener(this.dialog.body, 'click', update));
+			update();
+		}
 		const first = this.fields[0];
 		this.dialog.show(this.confirm.element);
 		first?.focus();
 	}
 
+	/** Where a field goes: the form, or beside the half field before it. */
+	private hostFor(spec: PageFormField): HTMLElement {
+		const $ = createElementFactory(this.dialog.body.ownerDocument);
+		if (spec.half !== true) {
+			this.row = undefined;
+			return this.dialog.body;
+		}
+		if (this.row !== undefined && this.row.childElementCount === 1) {
+			const row = this.row;
+			this.row = undefined;
+			return row;
+		}
+		this.row = $('div.prctr-page-form.prctr-page-form__row');
+		this.dialog.body.append(this.row);
+		return this.row;
+	}
+
 	private createField(spec: PageFormField): FieldView {
-		const host = this.dialog.body;
+		const host = this.hostFor(spec);
 		const $ = createElementFactory(host.ownerDocument);
 		switch (spec.kind) {
 			case 'text': {
@@ -184,6 +243,8 @@ export class PageFormDialog<
 						...(spec.inputMode === undefined ? {} : { inputMode: spec.inputMode })
 					})
 				);
+				if (spec.placeholder !== undefined) control.input.placeholder = spec.placeholder;
+				if (spec.mono === true) control.input.classList.add('prctr-page-form__mono');
 				let error: string | undefined;
 				return {
 					spec,
@@ -201,8 +262,9 @@ export class PageFormDialog<
 			}
 			case 'longText': {
 				const field = pageField(host, spec.label, spec.hint);
-				const area = pageTextArea(field, 3);
+				const area = pageTextArea(field, spec.rows ?? 3);
 				area.value = spec.value ?? '';
+				if (spec.placeholder !== undefined) area.placeholder = spec.placeholder;
 				area.required = spec.required === true;
 				return {
 					spec,
@@ -218,7 +280,10 @@ export class PageFormDialog<
 						label: spec.label,
 						choices: spec.choices,
 						value: spec.value,
-						caret: proctorIconFactory('action.expand', 14)
+						caret: proctorIconFactory('action.expand', 14),
+						...(spec.icon === undefined
+							? {}
+							: { icon: proctorIconFactory(spec.icon, 16) })
 					})
 				);
 				field.element.append(field.hint);
@@ -229,23 +294,28 @@ export class PageFormDialog<
 					focus: () => select.focus()
 				};
 			}
-			case 'date': {
-				const field = pageField(host, spec.label, spec.hint);
-				const input = $('input.prctr-page-form__date', {
-					id: field.id,
-					type: 'date',
-					attrs: { 'aria-describedby': field.hint.id }
-				});
-				if (spec.value !== undefined) input.value = toDateValue(spec.value);
-				input.required = spec.required === true;
-				field.element.append(input, field.hint);
+			case 'segmented': {
+				const field = pageField(host, spec.label);
+				const control = this._register(
+					new SegmentedControl<string>(field.element, {
+						label: spec.label,
+						value: spec.value,
+						options: spec.choices.map((choice) => ({
+							value: choice.value,
+							label: choice.label
+						}))
+					})
+				);
+				control.element.classList.add('prctr-page-form__segmented');
 				return {
 					spec,
-					value: () => fromDateValue(input.value),
-					setError: (error) => this.setHint(field.hint, input, spec.hint, error),
-					focus: () => input.focus()
+					value: () => control.value,
+					setError: () => undefined,
+					focus: () => control.element.querySelector<HTMLElement>('button')?.focus()
 				};
 			}
+			case 'date':
+				return this.createDate(host, spec);
 			case 'checklist': {
 				const field = pageField(host, spec.label, spec.hint);
 				const boxes: HTMLInputElement[] = [];
@@ -292,7 +362,14 @@ export class PageFormDialog<
 					'label.prctr-page-form__check',
 					{},
 					input,
-					$('span', { textContent: spec.label })
+					$(
+						'span.prctr-page-form__check-text',
+						{},
+						$('span', { textContent: spec.label }),
+						...(spec.hint === undefined
+							? []
+							: [$('span.prctr-page-form__check-hint', { textContent: spec.hint })])
+					)
 				);
 				const holder = $('div.prctr-page-form', {}, label);
 				host.append(holder);
@@ -307,6 +384,96 @@ export class PageFormDialog<
 				};
 			}
 		}
+	}
+
+	/** A date as a menu, as the boards draw it; Choose a date… opens the calendar. */
+	private createDate(
+		host: HTMLElement,
+		spec: Extract<PageFormField, { readonly kind: 'date' }>
+	): FieldView {
+		const $ = createElementFactory(host.ownerDocument);
+		const field = pageField(host, spec.label, spec.hint);
+		const NONE = 'none';
+		const PICK = 'pick';
+		const UNSET = '';
+		let value = spec.value;
+		const label = (time: number): string => {
+			const preset = spec.presets?.find((candidate) => candidate.time === time);
+			if (preset !== undefined) return preset.label;
+			return new Date(time).toDateString() === new Date(this.format.now()).toDateString()
+				? this.format.text('dateToday', { date: this.format.date(time) })
+				: this.format.date(time);
+		};
+		const choices = (): SelectChoice<string>[] => {
+			const list: SelectChoice<string>[] = [];
+			const seen = new Set<string>();
+			const add = (choice: string, text: string): void => {
+				if (seen.has(choice)) return;
+				seen.add(choice);
+				list.push({ value: choice, label: text });
+			};
+			if (value === undefined && spec.required === true)
+				add(UNSET, this.format.text('datePlaceholder'));
+			if (value !== undefined) add(String(value), label(value));
+			for (const preset of spec.presets ?? []) add(String(preset.time), preset.label);
+			if (spec.required !== true) add(NONE, spec.emptyLabel ?? this.format.text('dateNone'));
+			add(PICK, this.format.text('dateChoose'));
+			return list;
+		};
+		const current = (): string =>
+			value === undefined ? (spec.required === true ? UNSET : NONE) : String(value);
+		const select = this._register(
+			new SelectControl<string>(field.element, {
+				label: spec.label,
+				choices: choices(),
+				value: current(),
+				icon: proctorIconFactory('object.calendar', 16),
+				caret: proctorIconFactory('action.expand', 14)
+			})
+		);
+		// The calendar is the system's, opened from Choose a date…; it stays out of the tab order.
+		const picker = $('input.prctr-page-form__date-picker', {
+			type: 'date',
+			tabIndex: -1,
+			attrs: { 'aria-hidden': 'true' }
+		});
+		field.element.append(picker, field.hint);
+		this._register(
+			select.onDidChange((next) => {
+				if (next === PICK) {
+					select.setChoices(choices(), current());
+					picker.value = value === undefined ? '' : toDateValue(value);
+					try {
+						picker.showPicker();
+					} catch {
+						// Without a calendar to open, the day is typed in the field instead.
+						picker.dataset.open = 'true';
+						picker.tabIndex = 0;
+						picker.removeAttribute('aria-hidden');
+						picker.setAttribute('aria-label', spec.label);
+						picker.focus();
+					}
+					return;
+				}
+				value = next === NONE || next === UNSET ? undefined : Number(next);
+				select.setChoices(choices(), current());
+			})
+		);
+		this._register(
+			addDisposableListener(picker, 'change', () => {
+				const chosen = fromDateValue(picker.value);
+				if (chosen === undefined) return;
+				value = chosen;
+				select.setChoices(choices(), current());
+				select.focus();
+			})
+		);
+		return {
+			spec,
+			value: () => value,
+			setError: (error) => this.setHint(field.hint, select.select, spec.hint, error),
+			focus: () => select.focus()
+		};
 	}
 
 	private setHint(

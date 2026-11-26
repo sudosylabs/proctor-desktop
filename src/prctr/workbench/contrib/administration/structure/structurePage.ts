@@ -1000,13 +1000,16 @@ export class StructurePage extends Disposable implements PageView {
 				id: 'name',
 				label: this.format.text('structureName'),
 				value: current?.name ?? '',
-				required: true
+				required: true,
+				hint: this.format.text('structureNameHint')
 			},
 			{
 				kind: 'longText',
 				id: 'description',
 				label: this.format.text('structureDescriptionField'),
-				value: current?.description ?? ''
+				value: current?.description ?? '',
+				rows: 2,
+				hint: this.format.text('structureOptional')
 			}
 		];
 	}
@@ -1016,12 +1019,14 @@ export class StructurePage extends Disposable implements PageView {
 		confirm: 'structureCreate' | 'structureSave',
 		fields: readonly AdminFormField[],
 		submit: (values: AdminFormValues) => AdministrationChangeIntent,
-		after: () => void
+		after: () => void,
+		words: { readonly description?: string; readonly confirm?: string } = {}
 	): void {
 		this.dialog.value = this.instantiationService.createInstance(AdminFormDialog, {
 			title,
+			...(words.description === undefined ? {} : { description: words.description }),
 			fields,
-			confirmLabel: this.format.text(confirm),
+			confirmLabel: words.confirm ?? this.format.text(confirm),
 			confirmIcon: confirm === 'structureCreate' ? 'action.add' : 'action.confirm',
 			submit,
 			summary: (values) => [String(values.displayName ?? title)],
@@ -1047,7 +1052,11 @@ export class StructurePage extends Disposable implements PageView {
 				parent === undefined
 					? { kind: 'createRootUnit', ...naming(values) }
 					: { kind: 'createChildUnit', parentId: parent.id, ...naming(values) },
-			() => void this.tree.reloadChildren(parent?.id)
+			() => void this.tree.reloadChildren(parent?.id),
+			{
+				description: this.format.text('structureNewUnitDescription'),
+				confirm: this.format.text('structureCreateUnit')
+			}
 		);
 	}
 

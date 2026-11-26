@@ -46,6 +46,12 @@ export const invitationsMessages = Object.freeze({
 		defaultMessage: 'With a role',
 		description: 'Invite choice: people get an institution-wide role.'
 	}),
+	classChoice: defineMessage({
+		id: 'administration.invitations.class.choice',
+		defaultMessage: '{name} · {period}',
+		description:
+			'A class in a picker: its name, then its academic period, as Databases (CS204) · Autumn 2026.'
+	}),
 	inviteEmails: defineMessage({
 		id: 'administration.invitations.invite.emails',
 		defaultMessage: 'Email addresses',
@@ -323,7 +329,7 @@ export const invitationsMessages = Object.freeze({
 	inviteChipsHint: defineMessage({
 		id: 'administration.invitations.invite.chips.hint',
 		defaultMessage:
-			'Press Enter, a comma or a space after each address, or paste a list. Up to 200; to invite more, import a CSV file.',
+			'Press Enter, a comma or a space after each address, or paste a list. Up to 200; for more, import a file.',
 		description: 'Hint under the email addresses.'
 	}),
 	inviteAddressIncomplete: defineMessage({

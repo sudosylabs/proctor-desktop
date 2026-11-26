@@ -86,9 +86,82 @@ export const userMessages = Object.freeze({
 		defaultMessage: 'Never',
 		description: 'A user who has never signed in.'
 	}),
+	userEditDescription: defineMessage({
+		id: 'administration.user.edit.description',
+		defaultMessage:
+			'{name} sees these on the Profile page. Email is changed on its own, from More actions.',
+		description: 'Under the title of the dialog that edits a user; {name} is their first name.'
+	}),
+	userUsernameHint: defineMessage({
+		id: 'administration.user.username.hint',
+		defaultMessage: 'Used to sign in with a password. Letters, numbers, dots and dashes.',
+		description: 'Under the username in the edit dialog.'
+	}),
+	userLanguageDefault: defineMessage({
+		id: 'administration.user.language.default',
+		defaultMessage: 'The institution’s language',
+		description: 'The language choice that follows the institution.'
+	}),
+	userTimezoneDefault: defineMessage({
+		id: 'administration.user.timezone.default',
+		defaultMessage: 'The institution’s time zone',
+		description: 'The time zone choice that follows the institution.'
+	}),
+	userAddAffiliationTitle: defineMessage({
+		id: 'administration.user.affiliation.title',
+		defaultMessage: 'Add an affiliation',
+		description: 'Title of the dialog that adds an affiliation.'
+	}),
+	userAffiliationDescription: defineMessage({
+		id: 'administration.user.affiliation.description',
+		defaultMessage:
+			'How {name} belongs to {institution}. Someone can be a student and staff at once.',
+		description: 'Under the title of the dialog that adds an affiliation.'
+	}),
+	userAffiliationIs: defineMessage({
+		id: 'administration.user.affiliation.is',
+		defaultMessage: '{name} is',
+		description: 'Label of the choice of affiliation, as Daniel is: Student, Teacher, Staff.'
+	}),
+	userAffiliationStaffNote: defineMessage({
+		id: 'administration.user.affiliation.staff.note',
+		defaultMessage: 'Staff can then be added to a unit and given roles.',
+		description: 'Beside the buttons when the affiliation is staff.'
+	}),
+	userGrantRoleTitle: defineMessage({
+		id: 'administration.user.role.title',
+		defaultMessage: 'Grant a role',
+		description: 'Title of the dialog that grants a role.'
+	}),
+	userGrantRoleDescription: defineMessage({
+		id: 'administration.user.role.description',
+		defaultMessage:
+			'What {name} may do, and where. A role granted in a unit also covers the units and classes under it.',
+		description: 'Under the title of the dialog that grants a role.'
+	}),
+	userResetReasonHint: defineMessage({
+		id: 'administration.user.reset.reason.hint',
+		defaultMessage: 'Required. Kept in Audits.',
+		description: 'Under the reason for resetting two-step verification.'
+	}),
+	userIdentityVerifiedHint: defineMessage({
+		id: 'administration.user.reset.identity.hint',
+		defaultMessage: 'Required. For example in person, with a student card.',
+		description: 'Under the check that the person asking was checked.'
+	}),
+	userResetReferenceHint: defineMessage({
+		id: 'administration.user.reset.reference.hint',
+		defaultMessage: 'Such as an ID number or a ticket. Kept in Audits.',
+		description: 'Under how the person was checked.'
+	}),
+	userResetTwoStepConfirm: defineMessage({
+		id: 'administration.user.reset.confirm.short',
+		defaultMessage: 'Reset two-step',
+		description: 'Button that resets two-step verification.'
+	}),
 	userEditTitle: defineMessage({
 		id: 'administration.user.edit.title',
-		defaultMessage: 'Edit {name}’s profile',
+		defaultMessage: 'Edit {name}',
 		description: 'Title of the dialog that edits a user’s profile.'
 	}),
 	userEditSave: defineMessage({
@@ -164,12 +237,12 @@ export const userMessages = Object.freeze({
 	}),
 	userStarts: defineMessage({
 		id: 'administration.user.starts',
-		defaultMessage: 'Starts',
+		defaultMessage: 'From',
 		description: 'Field: when something starts; empty means now.'
 	}),
 	userEnds: defineMessage({
 		id: 'administration.user.ends',
-		defaultMessage: 'Ends',
+		defaultMessage: 'Until',
 		description: 'Field: when something ends; empty means no end.'
 	}),
 	userStartsHint: defineMessage({
@@ -407,12 +480,12 @@ export const userMessages = Object.freeze({
 	userResetTwoStepBody: defineMessage({
 		id: 'administration.user.two.step.body',
 		defaultMessage:
-			'Their authenticator and recovery codes stop working, and they set up two-step verification again at their next sign-in. Only do this once you know it’s them.',
+			'The authenticator app and recovery codes stop working. {name} sets two-step verification up again at the next sign-in.',
 		description: 'Body of the reset dialog.'
 	}),
 	userIdentityVerified: defineMessage({
 		id: 'administration.user.two.step.verified',
-		defaultMessage: 'I checked who they are',
+		defaultMessage: 'I’ve checked it’s really {name} asking',
 		description: 'Attestation required before resetting two-step verification.'
 	}),
 	userIdentityRequired: defineMessage({
@@ -427,7 +500,7 @@ export const userMessages = Object.freeze({
 	}),
 	userResetReference: defineMessage({
 		id: 'administration.user.two.step.reference',
-		defaultMessage: 'Verification reference',
+		defaultMessage: 'How you checked',
 		description: 'Field: a reference for how identity was checked, such as a ticket.'
 	}),
 	userResetConfirm: defineMessage({
