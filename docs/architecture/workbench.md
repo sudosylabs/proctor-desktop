@@ -167,11 +167,15 @@ Activity) is assembled from one shared toolkit and reads its data one way.
   `createInstance`. A contribution configures them with its columns, messages
   and failure wording; when it needs a behaviour they lack, it extends the
   shared piece rather than writing its own.
-- **One data path.** A page follows reads and sends changes through
-  `IServerDataService`. Main owns the cache, what a change re-reads, and the
-  queue that keeps changes to the same data in order; the service owns what a
-  view shows while it waits. Contributions never import a capability client or
-  preload API.
+- **One data path.** Every Account and Administration page, dialog and sidebar
+  count reads and changes server data through `IServerDataService`: `observe`
+  for what a view shows and keeps current, `read` for a value used once (a
+  picker's choices), and `change`. Main owns the cache, what a change re-reads,
+  and the queue that keeps changes to the same data in order; the service owns
+  what a view shows while it waits and the read deadline. `serverDataSource`
+  gives a `PageRead` its source on this path, and `readOnce`, `readPages` and
+  `readSignIn` read once. Contributions never import a capability client,
+  preload API or a capability service of their own.
 - **Where a new page's code goes.** Its contribution folder holds the page, its
   dialogs, its messages and its `common/` presentation logic. Anything a second
   page would also need belongs in the shared toolkit.
@@ -293,9 +297,14 @@ requires one, and maps refusals to `noAccess` and `strongRequired`.
 
 Every area's pages are built from the shell page parts in
 `workbench/browser/authenticated/pages`: `PagePane` (heading, description, trail,
-status, actions, scrolling body, row menu and toasts), `PageSection`, `PageRead`,
-`PageDialog`, `PageFeedback` and `ConfirmItsYouDialog`. A contribution supplies
-its failure wording and, for Confirm it's you, its reauthentication port.
+status, actions, scrolling body, row menu, toasts and the side panel a page opens
+through `IPagePaneContext.showSide`), `PageSection`, `PageRead`, `PageDialog`,
+`PageFormDialog` (text, select, segmented, date, people, checklist, details and
+check fields), `PageConfirmation`, `PageDateMenu`, `PagePeoplePicker`,
+`renderSideRecord`, `PageFeedback`, `SignInCheck` and `ConfirmItsYouDialog`. A
+contribution supplies its failure wording and, for Confirm it's you, its
+reauthentication port. A change that needs a recent sign-in asks `SignInCheck`
+before its form opens, from the sign-in standing's `recent`.
 
 Back and forward retrace places visited in this window, skipping areas no longer
 available. The sidebar is resizable from 200 to 320px with a keyboard-operable

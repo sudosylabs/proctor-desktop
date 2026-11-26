@@ -94,16 +94,34 @@ preview is not the visual acceptance surface.
   or one "⋯" menu; what a row holds (a token's permissions) reads as one quiet
   line, "A, B, C and 7 more". Figures are `PageStats`, steps of a piece of work
   `PageSteps`, label and value pairs `renderDetails`.
-- A dialog is a card near the top of the window. Its title is a question, its
-  body one sentence on what happens, and its actions Cancel and the verb. Every
-  button has an icon except Cancel and Close. Signing out always asks first.
+- A row's name opens the record in a 400px **side panel** beside its list,
+  drawn by `renderSideRecord`: the photo or a glyph, the title and its record
+  line, a note on its own tint when one matters, sections of label and value
+  rows between hairlines, and small secondary actions. Open full page at its top
+  goes to the record's page; Escape or × closes it, and below 900px of content
+  it opens over the list.
+- A dialog is a card near the top of the window: 480px wide, 520 for a short
+  form with facts, 560 for a form and 680 for a form with a table of choices.
+  Its title is a question or the task, its body one sentence on what happens,
+  and its actions Cancel and the verb. Labels sit above fields; two short fields
+  share a row. A day is chosen from `PageDateMenu` (the day, named days, No end
+  date, Choose a date…); people are found by name and kept as chips with their
+  photos by `PagePeoplePicker`, someone the change skips in amber; many choices
+  sit in one bordered card under tinted group headings; facts the change keeps
+  sit on a tinted panel and context on a tinted note with an info glyph. The line
+  beside the buttons follows the values ("3 permissions · Can be granted in a
+  unit or a class", "This can't be undone."), and the confirming button counts
+  what it acts on ("Enrol 2 students"). A change that needs a recent sign-in
+  confirms it's you before its form opens. Every button has an icon except
+  Cancel and Close. Signing out always asks first.
 - Fields use `color.border.field` and controls that must be seen to be used use
   `color.border.outline`, both at least 3:1 against cards; the accent stroke of
   a switch that is on and of the selected tab is `color.border.accentLine`.
   Placeholders are the field's text colour at 68%. Descriptions and dialog
   paragraphs use `text-wrap: pretty`, so no line ends on a lone word.
 - Decorative flourishes are excluded: no gradient or blob backgrounds, tinted
-  icon tiles, pill chips, illustrated empty states, or shadows on static cards.
+  icon tiles, decorative pills, illustrated empty states, or shadows on static
+  cards. Chips exist only for entries a person adds or removes.
 - `npm run preview:pages` renders the real AuthenticatedWindow offscreen with the
   boards' data; a page is accepted against its board in both themes.
 
@@ -119,9 +137,11 @@ Every section uses one states pattern:
 - an empty section is one plain sentence, plus its action when there is one;
 - offline, actions are disabled rather than hidden.
 
-Every read ends with an answer, a failure or the deadline: `PageRead` in
-`workbench/browser/authenticated/pages` owns the deadline for every area, and the
-observation bridge delivers a failure response rather than dropping an answer. A
+Every read ends with an answer, a failure or the deadline: `IServerDataService`
+ends a read that misses it as unavailable, `PageRead` in
+`workbench/browser/authenticated/pages` turns its answers into these states, and
+`serverDataSource` delivers a failure as a failure response rather than dropping
+it. A
 refusal shows its sentence without Try again, since trying again cannot change
 it.
 
