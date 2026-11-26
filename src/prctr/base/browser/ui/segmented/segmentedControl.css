@@ -3,6 +3,9 @@
 		background: var(--prctr-color-background-raised);
 		border-radius: 9px;
 		display: inline-flex;
+		/* The track's edge in high contrast; none otherwise. */
+		outline: var(--prctr-outline-surface);
+		outline-offset: -1px;
 		flex: none;
 		gap: 2px;
 		padding: 3px;
