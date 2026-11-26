@@ -150,14 +150,10 @@
 		--prctr-workbench-rail-size: 76px;
 		--prctr-workbench-control-radius: 4px;
 		/*
-		 * The rail's edge runs the window's full height and belongs to the rail, so it stays when
-		 * the sidebar is closed.
+		 * The rail and an open sidebar are one frame, as the boards draw it. With the sidebar
+		 * closed, the rail's edge runs the window's full height against the content.
 		 */
-		--prctr-workbench-rail-edge: linear-gradient(
-				var(--prctr-color-frame-divider),
-				var(--prctr-color-frame-divider)
-			)
-			calc(var(--prctr-workbench-rail-size) - 1px) 0 / 1px 100% no-repeat;
+		--prctr-workbench-rail-edge: linear-gradient(transparent, transparent) 0 0 / 0 0 no-repeat;
 		background: var(--prctr-workbench-rail-edge), var(--prctr-color-frame-background);
 		grid-template-columns:
 			var(--prctr-workbench-rail-size) var(--prctr-workbench-sidebar-size)
@@ -165,6 +161,11 @@
 		grid-template-rows: auto auto minmax(0, 1fr);
 	}
 	.prctr-workbench[data-window-kind='authenticated']:not([data-sidebar-presentation='docked']) {
+		--prctr-workbench-rail-edge: linear-gradient(
+				var(--prctr-color-frame-divider),
+				var(--prctr-color-frame-divider)
+			)
+			calc(var(--prctr-workbench-rail-size) - 1px) 0 / 1px 100% no-repeat;
 		grid-template-columns: var(--prctr-workbench-rail-size) 0 minmax(0, 1fr);
 	}
 	:root:is(

@@ -112,6 +112,13 @@
 		text-align: start;
 	}
 
+	/* A short list with no sections, such as Account, has the boards' roomier rows. */
+	.prctr-area-sidebar
+		.prctr-area-sidebar__group:not(:has(> .prctr-area-sidebar__section))
+		.prctr-area-sidebar__entry {
+		min-block-size: 34px;
+	}
+
 	.prctr-area-sidebar .prctr-area-sidebar__badge {
 		align-items: center;
 		background: var(--prctr-color-navigation-selected);

@@ -84,8 +84,9 @@
 		vertical-align: middle;
 	}
 	/* What happened takes the room; When and From keep fixed widths and are never clipped. */
+	/* 124 pixels for the time and the 20-pixel gap after it, as the board draws them. */
 	.prctr-account .prctr-account-history__heading[data-column='when'] {
-		inline-size: 124px;
+		inline-size: 144px;
 	}
 	.prctr-account .prctr-account-history__heading[data-column='where'] {
 		inline-size: 150px;

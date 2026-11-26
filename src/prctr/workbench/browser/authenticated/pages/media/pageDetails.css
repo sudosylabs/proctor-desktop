@@ -31,13 +31,12 @@
 	.prctr-page-details .prctr-page-details__value[data-empty='true'] {
 		color: var(--prctr-color-text-tertiary);
 	}
-	.prctr-page-details .prctr-page-details__separator {
-		color: var(--prctr-color-text-tertiary);
-		margin-inline: 6px;
-	}
 	.prctr-page-details .prctr-page-details__note {
 		color: var(--prctr-color-text-secondary);
 		font-size: 13px;
+		font-weight: var(--prctr-typography-weight-medium);
+		line-height: 18px;
+		margin-inline-start: 10px;
 	}
 	.prctr-page-details .prctr-page-details__note[data-tone='attention'] {
 		color: var(--prctr-color-status-attention);

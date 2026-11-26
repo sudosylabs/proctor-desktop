@@ -45,14 +45,10 @@ export function renderDetails(
 							}
 						},
 						detail.value,
-						// A note reads after the value as one more fact: "… · Verified".
+						// A note is a word after the value, such as Verified, as the boards draw it.
 						...(detail.note === undefined
 							? []
 							: [
-									$('span.prctr-page-details__separator', {
-										textContent: '·',
-										attrs: { 'aria-hidden': 'true' }
-									}),
 									$('span.prctr-page-details__note', {
 										textContent: detail.note.text,
 										data: { tone: detail.note.tone }
