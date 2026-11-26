@@ -270,9 +270,11 @@ export class PageFilters extends Disposable {
 		);
 		const button = this._register(
 			new ButtonControl(holder, {
-				variant: 'ghost',
+				variant: 'secondary',
+				size: 'small',
 				label,
-				icon: proctorIconFactory('action.filter', 16)
+				icon: proctorIconFactory('action.filterMore', 14),
+				trailingIcon: proctorIconFactory('action.expand', 12)
 			})
 		);
 		this.moreButton = button;

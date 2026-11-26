@@ -522,7 +522,7 @@ export class StructurePage extends Disposable implements PageView {
 					},
 					{
 						label: this.format.text('unitRolesHere'),
-						width: '26%',
+						width: '200px',
 						priority: 3,
 						cell: (member) => ({
 							kind: 'text',
@@ -542,7 +542,7 @@ export class StructurePage extends Disposable implements PageView {
 					},
 					{
 						label: this.format.text('unitSince'),
-						width: '120px',
+						width: '110px',
 						align: 'end',
 						priority: 2,
 						sort: { key: 'since', first: 'asc' },

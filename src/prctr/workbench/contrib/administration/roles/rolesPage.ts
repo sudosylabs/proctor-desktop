@@ -204,6 +204,23 @@ export class RolesPage extends Disposable implements PageView {
 							'aria-label': label
 						}
 					},
+					// A built-in role can't be changed; its lock leads the name, as the boards draw
+					// it. A custom role keeps the slot empty so every name lines up. The option's
+					// name and the Type row say "Built-in role" in words.
+					$(
+						'span.prctr-admin-roles__item-meta',
+						role.builtIn ? { title: this.format.text('rolesBuiltIn') } : {},
+						...(role.builtIn
+							? [
+									this.listStore.add(
+										createProctorIcon(this.list.ownerDocument, {
+											id: 'status.locked',
+											size: 14
+										})
+									).element
+								]
+							: [])
+					),
 					$('span.prctr-admin-roles__item-name', { textContent: role.displayName }),
 					// How many people hold it, when the viewer may see who does.
 					...(holders === undefined
@@ -216,24 +233,7 @@ export class RolesPage extends Disposable implements PageView {
 									),
 									attrs: { 'aria-hidden': 'true' }
 								})
-							]),
-					// A built-in role can't be changed; the lock says so where it is chosen.
-					...(role.builtIn
-						? [
-								// The lock alone, so the name keeps its room beside the count; the
-								// option's name and the Type row say "Built-in role" in words.
-								$(
-									'span.prctr-admin-roles__item-meta',
-									{ title: this.format.text('rolesBuiltIn') },
-									this.listStore.add(
-										createProctorIcon(this.list.ownerDocument, {
-											id: 'status.locked',
-											size: 14
-										})
-									).element
-								)
-							]
-						: [])
+							])
 				);
 				this.listStore.add(
 					addDisposableListener(item, 'click', () => this.choose(role.id))

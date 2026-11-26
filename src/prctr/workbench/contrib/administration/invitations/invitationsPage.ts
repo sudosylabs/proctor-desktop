@@ -110,8 +110,10 @@ export class InvitationsPage extends Disposable implements PageView {
 				})),
 				{ value: ANY, label: format.text('invitationsAny') }
 			],
-			'pending',
-			(state) => this.setQuery({ state: state === ANY ? undefined : state })
+			ANY,
+			(state) => this.setQuery({ state: state === ANY ? undefined : state }),
+			// The page opens on pending invitations, shown as a filter that is set.
+			{ initial: 'pending' }
 		);
 		filters.addSelect<Purpose | typeof ANY>(
 			format.text('invitationsKind'),
@@ -210,7 +212,7 @@ export class InvitationsPage extends Disposable implements PageView {
 						},
 						{
 							label: format.text('invitationsColumnStatus'),
-							width: '104px',
+							width: '76px',
 							cell: (invitation) => this.status(invitation)
 						}
 					],

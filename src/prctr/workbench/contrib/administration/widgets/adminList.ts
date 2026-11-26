@@ -75,6 +75,8 @@ export type AdminCell =
 	| {
 			readonly kind: 'person';
 			readonly name: string;
+			/** The name in the quiet colour, as for an account that is turned off. */
+			readonly quiet?: boolean;
 			readonly detail?: string;
 			readonly detailTone?: 'fail' | 'attention';
 			/** The person's picture as a data URL, once read. */
@@ -92,6 +94,8 @@ export type AdminCell =
 			readonly quiet?: boolean;
 			/** The second line names a problem, or something that lapses soon. */
 			readonly secondaryTone?: 'fail' | 'attention';
+			/** The second line is an identifier, such as an address, in the monospace face. */
+			readonly secondaryMono?: boolean;
 	  }
 	/** A status word, shown as a badge without an icon. */
 	| {
@@ -685,9 +689,9 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 		else this.applyOverflow(plan.minimum);
 	}
 
-	/** The table is 24 pixels wider than its column, so cell text lines up with the heading. */
+	/** The table is exactly as wide as its column. */
 	private tableWidth(): number {
-		return (this.width || this.section.content.clientWidth) + 24;
+		return this.width || this.section.content.clientWidth;
 	}
 
 	private plan(): AdminTablePlan {
@@ -722,11 +726,18 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 			cols.push($('col', { data: { kind: 'select' } }));
 			headers.push($('th', { data: { kind: 'select' } }, this.pageAll));
 		}
+		const lastShown = visible.lastIndexOf(true);
+		const menu = this.options.actions !== undefined;
 		columns.forEach((column, index) => {
 			if (!visible[index]) return;
 			const col = $('col');
 			const width = plan.widths[index];
-			if (width !== undefined) col.style.width = width;
+			// A column's width is its content's, as the boards give it; the cell adds the
+			// padding that makes the 16-pixel gap, only at its start when nothing follows.
+			if (width !== undefined)
+				col.style.width = width.endsWith('px')
+					? `${Number.parseInt(width, 10) + (index === lastShown && !menu ? 8 : 16)}px`
+					: width;
 			cols.push(col);
 			headers.push(this.renderHeader($, column));
 		});
@@ -929,7 +940,7 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 						'span.prctr-admin-list__text',
 						{},
 						$('span.prctr-admin-list__primary', {
-							data: { strong: 'true' },
+							data: { strong: 'true', quiet: String(cell.quiet === true) },
 							textContent: cell.name,
 							title: cell.name
 						}),
@@ -955,7 +966,8 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 						data: {
 							strong: String(cell.strong === true),
 							mono: String(cell.mono === true),
-							quiet: String(cell.quiet === true)
+							// A cell with nothing to say ("—") is as quiet as the boards draw it.
+							quiet: String(cell.quiet === true || cell.primary === '—')
 						}
 					}),
 					...(cell.secondary === undefined || cell.secondary === ''
@@ -964,7 +976,10 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 								$('span.prctr-admin-list__secondary', {
 									textContent: cell.secondary,
 									title: cell.secondary,
-									data: { tone: cell.secondaryTone ?? '' }
+									data: {
+										tone: cell.secondaryTone ?? '',
+										mono: String(cell.secondaryMono === true)
+									}
 								})
 							])
 				);

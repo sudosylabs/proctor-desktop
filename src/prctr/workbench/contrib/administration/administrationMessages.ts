@@ -105,7 +105,8 @@ const sharedMessages = Object.freeze({
 	}),
 	usersDescription: defineMessage({
 		id: 'administration.page.users.description',
-		defaultMessage: 'Everyone with an account at {institution}.',
+		defaultMessage:
+			'Everyone with an account at {institution}, as a student, as staff or both.',
 		description: 'One-line description under the Users heading.'
 	}),
 	usersDescriptionGeneric: defineMessage({
@@ -190,7 +191,7 @@ const sharedMessages = Object.freeze({
 	}),
 	policyDescription: defineMessage({
 		id: 'administration.page.policy.description',
-		defaultMessage: 'How people sign in to {institution} and who may join.',
+		defaultMessage: 'How people sign in to {institution}’s Proctor, and who may join.',
 		description: 'One-line description under the Access policy heading.'
 	}),
 	policyDescriptionGeneric: defineMessage({

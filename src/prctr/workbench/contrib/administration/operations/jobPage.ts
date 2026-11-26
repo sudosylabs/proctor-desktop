@@ -37,7 +37,10 @@ type AttemptState = (typeof jobAttemptStates)[number];
 const WORKING_REFRESH_MS = 3_000;
 
 const ATTEMPT_STATE: Readonly<
-	Record<AttemptState, { readonly text: AdministrationText; readonly tone: AdminTone }>
+	Record<
+		AttemptState,
+		{ readonly text: AdministrationText; readonly tone: Exclude<AdminTone, 'ink'> }
+	>
 > = {
 	running: { text: 'attemptRunning', tone: 'neutral' },
 	succeeded: { text: 'attemptSucceeded', tone: 'neutral' },

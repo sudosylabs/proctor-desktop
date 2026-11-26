@@ -13,7 +13,7 @@
 		flex: none;
 		flex-direction: column;
 		gap: 1px;
-		inline-size: 232px;
+		inline-size: 248px;
 		padding-inline-end: 16px;
 	}
 	.prctr-admin-roles .prctr-admin-roles__aside-title {
@@ -38,7 +38,7 @@
 		cursor: pointer;
 		display: flex;
 		font-size: 13.5px;
-		gap: 8px;
+		gap: 6px;
 		min-block-size: 32px;
 		padding: 0 8px;
 	}
@@ -74,8 +74,7 @@
 		color: var(--prctr-color-text-tertiary);
 		display: inline-flex;
 		flex: none;
-		font-size: 12px;
-		gap: 4px;
+		inline-size: 14px;
 	}
 	.prctr-admin-roles .prctr-admin-roles__note {
 		color: var(--prctr-color-text-tertiary);

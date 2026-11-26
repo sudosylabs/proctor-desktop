@@ -23,7 +23,8 @@ void test('a wide table keeps every column and its share widths', () => {
 	const plan = foldColumns(users, kinds, 1104, { more: true });
 	assert.deepEqual(plan.hidden, []);
 	assert.deepEqual(plan.widths, ['34%', '22%', '18%', '13%', undefined]);
-	assert.equal(plan.minimum, 240 + 140 + 140 + 120 + 120 + 44);
+	// The person column may narrow to 200; the row menu's column is 40.
+	assert.equal(plan.minimum, 200 + 140 + 140 + 120 + 120 + 40);
 });
 
 void test('lesser columns fold first, and the shown ones keep their widths', () => {
@@ -33,7 +34,7 @@ void test('lesser columns fold first, and the shown ones keep their widths', () 
 	assert.equal(medium.foldInto, 0);
 	const narrow = foldColumns(users, kinds, 660, { more: true });
 	assert.deepEqual(narrow.hidden, [2, 3]);
-	assert.equal(narrow.minimum, 240 + 140 + 120 + 44);
+	assert.equal(narrow.minimum, 200 + 140 + 120 + 40);
 });
 
 void test('a table that still cannot fit pins its first column at its minimum and scrolls', () => {
@@ -47,7 +48,8 @@ void test('a table that still cannot fit pins its first column at its minimum an
 	];
 	const plan = foldColumns(roles, ['text', ...Array(6).fill('check')], 600);
 	assert.deepEqual(plan.hidden, []);
-	assert.equal(plan.minimum, 200 + 6 * 84);
+	// A fixed width is the content's; each cell adds 16 pixels of padding.
+	assert.equal(plan.minimum, 200 + 6 * (84 + 16));
 	assert.equal(plan.widths[0], '200px');
 	assert.equal(plan.widths[1], '84px');
 });

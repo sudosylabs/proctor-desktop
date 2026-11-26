@@ -72,6 +72,16 @@
 		border-radius: 0;
 		overflow: visible;
 	}
+	.prctr-page-section
+		.prctr-page-section__header:not(
+			:has(
+				.prctr-page-section__title:not([hidden]),
+				.prctr-page-section__description:not([hidden]),
+				.prctr-page-section__actions:not([hidden])
+			)
+		) {
+		display: none;
+	}
 	.prctr-page-section .prctr-page-section__footer:empty,
 	.prctr-page-section .prctr-page-section__content:empty {
 		display: none;
@@ -198,7 +208,7 @@
 		align-items: flex-start;
 		background: var(--prctr-color-background-raised);
 		border-radius: var(--prctr-shape-radius-card);
-		gap: 8px;
+		gap: 6px;
 		padding: 24px;
 		text-align: start;
 	}
@@ -213,13 +223,19 @@
 		.prctr-page-section__state[data-kind='empty'][data-titled='true']
 		.prctr-page-section__state-body {
 		align-items: flex-start;
-		gap: 2px;
+		gap: 6px;
+	}
+	.prctr-page-section
+		.prctr-page-section__card[data-plain='true']
+		.prctr-page-section__state[data-kind='empty'][data-titled='true']
+		.prctr-page-section__state-title {
+		line-height: 22px;
 	}
 	.prctr-page-section
 		.prctr-page-section__card[data-plain='true']
 		.prctr-page-section__state[data-kind='empty'][data-titled='true']
 		.prctr-page-section__state-text {
-		font-size: 13.5px;
+		font-size: var(--prctr-typography-body-size);
 		line-height: 20px;
 		margin-block-end: 8px;
 		max-inline-size: 60ch;
@@ -242,7 +258,7 @@
 		align-items: flex-start;
 		flex-direction: column;
 		flex-wrap: nowrap;
-		gap: 8px;
+		gap: 6px;
 		padding: 24px;
 	}
 	.prctr-page-section
@@ -256,7 +272,7 @@
 		.prctr-page-section__state[data-kind='empty'][data-titled='true']
 		.prctr-page-section__state-body {
 		flex: none;
-		gap: 2px;
+		gap: 6px;
 	}
 	.prctr-page-section
 		.prctr-page-section__card:not([data-plain='true'])
@@ -269,7 +285,7 @@
 		.prctr-page-section__card:not([data-plain='true'])
 		.prctr-page-section__state[data-kind='empty'][data-titled='true']
 		.prctr-page-section__state-text {
-		font-size: 13.5px;
+		font-size: var(--prctr-typography-body-size);
 		line-height: 20px;
 		margin-block-end: 8px;
 		text-wrap: pretty;

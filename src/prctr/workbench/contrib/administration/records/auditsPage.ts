@@ -96,7 +96,7 @@ export class AuditsPage extends Disposable implements PageView {
 				{ value: 'month', label: format.text('auditsPeriodMonth') },
 				{ value: 'any', label: format.text('auditsPeriodAny') }
 			],
-			'week',
+			'any',
 			(period) => {
 				// Only the period changes; the other filters stay.
 				this.words.period = format.text(
@@ -111,16 +111,18 @@ export class AuditsPage extends Disposable implements PageView {
 				const { createdAfter: _after, ...rest } = this.query;
 				this.query = { ...rest, ...since(period, format.now()) };
 				this.list.setQuery(this.query);
-			}
+			},
+			// The list opens on the last week of changes, shown as filters that are set.
+			{ initial: 'week' }
 		);
 		this.filters.addSelect<'changes' | 'everything'>(
 			format.text('auditsShow'),
-			'action.filter',
+			'filter.show',
 			[
 				{ value: 'changes', label: format.text('auditsChanges') },
 				{ value: 'everything', label: format.text('auditsEverything') }
 			],
-			'changes',
+			'everything',
 			(choice) => {
 				this.words.show = format.text(
 					choice === 'everything' ? 'auditsEverything' : 'auditsChanges'
@@ -128,7 +130,8 @@ export class AuditsPage extends Disposable implements PageView {
 				const { auditKind: _kind, ...rest } = this.query;
 				this.query = choice === 'everything' ? rest : { ...rest, auditKind: 'change' };
 				this.list.setQuery(this.query);
-			}
+			},
+			{ initial: 'changes' }
 		);
 		// Event narrows to one kind of change, By to who did it, About to whom it happened.
 		this.filters.addSelect<AuditEventKind | 'any'>(
@@ -173,7 +176,7 @@ export class AuditsPage extends Disposable implements PageView {
 			instantiationService.createInstance(AdminPersonFilter, this.filters.addSlot(), {
 				label: format.text('auditsAbout'),
 				anyone: format.text('auditsAnyone'),
-				icon: 'object.student',
+				icon: 'object.person',
 				onChange: (person) => {
 					this.words.about =
 						person === undefined
@@ -217,7 +220,7 @@ export class AuditsPage extends Disposable implements PageView {
 							kind: 'text',
 							primary: this.client(audit.client),
 							secondary: audit.ipAddress ?? '',
-							quiet: true
+							secondaryMono: true
 						})
 					},
 					{

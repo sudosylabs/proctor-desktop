@@ -23,7 +23,7 @@ type State = (typeof jobStates)[number];
 type JobsQuery = { readonly status?: readonly State[]; readonly type?: readonly string[] };
 
 export const JOB_STATE: Readonly<
-	Record<State, { readonly text: AdministrationText; readonly tone: AdminTone }>
+	Record<State, { readonly text: AdministrationText; readonly tone: Exclude<AdminTone, 'ink'> }>
 > = {
 	queued: { text: 'jobQueued', tone: 'neutral' },
 	running: { text: 'jobRunning', tone: 'progress' },
@@ -79,7 +79,7 @@ export class JobsPage extends Disposable implements PageView {
 					label: format.text(JOB_STATE[state].text)
 				}))
 			],
-			NOT_DONE,
+			ANY,
 			(state) => {
 				const { status: _status, ...rest } = this.query;
 				this.query =
@@ -91,7 +91,9 @@ export class JobsPage extends Disposable implements PageView {
 								? { ...rest, status: [...DONE_STATES] }
 								: { ...rest, status: [state] };
 				this.list.setQuery(this.query);
-			}
+			},
+			// The page opens on what may need you, shown as a filter that is set.
+			{ initial: NOT_DONE }
 		);
 		// Every kind the desktop has words for, by those words.
 		const kinds = Object.keys(jobTypes)
@@ -145,7 +147,8 @@ export class JobsPage extends Disposable implements PageView {
 								job.startedAt === undefined
 									? format.text('jobsNotStarted')
 									: format.relativeStandalone(job.startedAt),
-							mono: true
+							mono: true,
+							quiet: true
 						})
 					},
 					{

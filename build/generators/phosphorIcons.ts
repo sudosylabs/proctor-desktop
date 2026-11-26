@@ -86,6 +86,7 @@ const regular = [
 	'shield-check',
 	'sidebar-simple',
 	'sign-out',
+	'sliders-horizontal',
 	'squares-four',
 	'student',
 	'sun',

@@ -158,13 +158,12 @@ export class ClassPage extends Disposable implements PageView {
 					columns: [
 						{
 							label: format.text('classStudentColumn'),
-							width: '46%',
 							sort: { key: 'name', first: 'asc' },
 							cell: (member) => this.person(member.userId)
 						},
 						{
 							label: format.text('classEnrolledColumn'),
-							width: '22%',
+							width: '110px',
 							sort: { key: 'enrolled', first: 'asc' },
 							cell: (member) => ({
 								kind: 'text',
@@ -174,13 +173,13 @@ export class ClassPage extends Disposable implements PageView {
 						},
 						{
 							label: format.text('classStatusColumn'),
-							width: '150px',
+							width: '130px',
 							cell: (member) =>
 								member.disabledAt !== undefined
 									? {
 											kind: 'status',
 											text: format.text('userDisabled'),
-											tone: 'neutral'
+											tone: 'ink'
 										}
 									: member.endAt !== undefined && member.endAt <= format.now()
 										? {

@@ -232,13 +232,13 @@ export class UsersPage extends Disposable implements PageView {
 				columns: [
 					{
 						label: format.text('usersColumnPerson'),
-						width: '30%',
 						sort: { key: 'name', first: 'asc' },
 						cell: (user) => {
 							const photo = this.photos.get(user.id);
 							return {
 								kind: 'person',
 								name: user.displayName,
+								quiet: user.disabledAt !== undefined,
 								detail: user.email ?? user.username,
 								...(photo === undefined ? {} : { photo })
 							};
@@ -246,25 +246,24 @@ export class UsersPage extends Disposable implements PageView {
 					},
 					{
 						label: format.text('usersAffiliation'),
-						width: '21%',
+						width: '220px',
 						cell: (user) => this.affiliationCell(user)
 					},
 					{
 						label: format.text('usersColumnRoles'),
-						width: '17%',
+						width: '190px',
 						priority: 4,
-						cell: (user) => ({ kind: 'text', primary: this.roles(user), quiet: true })
+						cell: (user) => ({ kind: 'text', primary: this.roles(user) })
 					},
 					{
 						label: format.text('usersColumnLastActive'),
-						width: '13%',
+						width: '120px',
 						align: 'end',
 						priority: 2,
 						sort: { key: 'last_active', first: 'desc', gated: true },
 						foldLabel: true,
 						cell: (user) => ({
 							kind: 'text',
-							mono: true,
 							quiet: true,
 							primary:
 								user.lastActivityAt === undefined
@@ -274,7 +273,7 @@ export class UsersPage extends Disposable implements PageView {
 					},
 					{
 						label: format.text('usersColumnStatus'),
-						width: '104px',
+						width: '76px',
 						cell: (user) =>
 							user.disabledAt === undefined
 								? {
@@ -285,7 +284,7 @@ export class UsersPage extends Disposable implements PageView {
 								: {
 										kind: 'status',
 										text: format.text('userDisabled'),
-										tone: 'neutral'
+										tone: 'ink'
 									}
 					}
 				],

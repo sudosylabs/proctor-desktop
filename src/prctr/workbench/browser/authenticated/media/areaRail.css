@@ -8,7 +8,7 @@
 		font-family: var(--prctr-typography-font-application);
 		gap: 6px;
 		min-block-size: 100%;
-		padding-block-end: 12px;
+		padding-block: 6px 12px;
 		/* The rail is part of the window frame, so its empty space moves the window. */
 		-webkit-app-region: drag;
 	}
@@ -17,30 +17,42 @@
 		align-items: center;
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
+		gap: 4px;
 	}
 
+	/* An area is its icon on a tile with its name under it; only the tile is filled. */
 	.prctr-area-rail .prctr-area-rail__area {
 		align-items: center;
 		background: transparent;
 		border: 0;
 		border-radius: 10px;
 		box-sizing: border-box;
-		color: inherit;
+		color: var(--prctr-color-text-secondary);
 		cursor: pointer;
 		display: flex;
 		flex-direction: column;
 		font: inherit;
-		font-size: 11px;
-		gap: 4px;
-		inline-size: 60px;
+		font-size: 11.5px;
+		font-weight: var(--prctr-typography-weight-medium);
+		gap: 3px;
+		inline-size: 62px;
 		line-height: 14px;
-		padding: 8px 2px 6px;
+		padding: 6px 0;
 		-webkit-app-region: no-drag;
 	}
 
 	.prctr-area-rail .prctr-area-rail__area[hidden] {
 		display: none;
+	}
+
+	.prctr-area-rail .prctr-area-rail__tile {
+		align-items: center;
+		block-size: 32px;
+		border-radius: 8px;
+		display: flex;
+		flex: none;
+		inline-size: 40px;
+		justify-content: center;
 	}
 
 	.prctr-area-rail .prctr-area-rail__label {
@@ -50,14 +62,20 @@
 	}
 
 	.prctr-area-rail .prctr-area-rail__area:hover {
-		background: var(--prctr-color-interaction-hover);
 		color: var(--prctr-color-text-primary);
 	}
 
+	.prctr-area-rail .prctr-area-rail__area:hover > .prctr-area-rail__tile {
+		background: var(--prctr-color-interaction-hover);
+	}
+
 	.prctr-area-rail .prctr-area-rail__area[aria-current='page'] {
-		background: var(--prctr-color-navigation-selected);
 		color: var(--prctr-color-navigation-selectedForeground);
-		font-weight: var(--prctr-typography-weight-medium);
+	}
+
+	.prctr-area-rail .prctr-area-rail__area[aria-current='page'] > .prctr-area-rail__tile {
+		background: var(--prctr-color-navigation-selected);
+		color: var(--prctr-color-text-link);
 	}
 
 	.prctr-area-rail .prctr-area-rail__account {

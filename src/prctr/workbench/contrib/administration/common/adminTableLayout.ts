@@ -8,7 +8,7 @@
  * it (checking or importing), grey for everything else. Administration never shows green: a
  * safeguard is green only on your own account.
  */
-export type AdminTone = 'failure' | 'attention' | 'progress' | 'neutral';
+export type AdminTone = 'failure' | 'attention' | 'progress' | 'ink' | 'neutral';
 
 /** How one Administration table column behaves as the table narrows. */
 export interface AdminColumnLayout {
@@ -38,7 +38,7 @@ export const ADMIN_FOLD_BELOW: Readonly<Record<1 | 2 | 3 | 4, number>> = {
 };
 /** The narrowest a column of each kind may be when it names no minimum. */
 export const ADMIN_CELL_MIN: Readonly<Record<string, number>> = {
-	person: 240,
+	person: 200,
 	text: 140,
 	mono: 120,
 	status: 120,
@@ -46,8 +46,10 @@ export const ADMIN_CELL_MIN: Readonly<Record<string, number>> = {
 	button: 104,
 	empty: 44
 };
-/** The checkbox and "⋯" columns. */
-export const ADMIN_EDGE_COLUMN = 44;
+/** The checkbox column while rows are chosen: the box, then the gap before the first column. */
+export const ADMIN_SELECT_COLUMN = 44;
+/** The "⋯" column: the last cell's end padding, then the 32-pixel menu button. */
+export const ADMIN_MORE_COLUMN = 40;
 
 export interface AdminTablePlan {
 	/** Columns folded into {@link foldInto}, by index. */
@@ -77,7 +79,8 @@ export function foldColumns(
 	const hidden: number[] = [];
 	const mins = columns.map((column, index) => {
 		if (column.min !== undefined) return column.min;
-		const fixed = column.width?.endsWith('px') ? Number.parseInt(column.width, 10) : 0;
+		// A fixed width is the content's; its cell adds 16 pixels of padding.
+		const fixed = column.width?.endsWith('px') ? Number.parseInt(column.width, 10) + 16 : 0;
 		return fixed || (ADMIN_CELL_MIN[kinds[index] ?? 'text'] ?? ADMIN_CELL_MIN.text!);
 	});
 	columns.forEach((column, index) => {
@@ -89,8 +92,8 @@ export function foldColumns(
 		shown.find((index) => kinds[index] === 'person' || kinds[index] === 'text') ?? first;
 	const minimum =
 		shown.reduce((sum, index) => sum + mins[index]!, 0) +
-		(edges.select === true ? ADMIN_EDGE_COLUMN : 0) +
-		(edges.more === true ? ADMIN_EDGE_COLUMN : 0);
+		(edges.select === true ? ADMIN_SELECT_COLUMN : 0) +
+		(edges.more === true ? ADMIN_MORE_COLUMN : 0);
 	const overflows = minimum > width;
 	// Shown columns keep their widths; the column without one takes what folding frees.
 	const widths = columns.map((column, index) =>

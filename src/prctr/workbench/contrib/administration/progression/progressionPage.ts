@@ -21,7 +21,7 @@ export const PROGRESSION_STATE: Readonly<
 		State,
 		{
 			readonly text: AdministrationText;
-			readonly tone: AdminTone;
+			readonly tone: Exclude<AdminTone, 'ink'>;
 		}
 	>
 > = {

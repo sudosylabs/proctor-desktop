@@ -9094,7 +9094,7 @@
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },
     "administration.page.policy.description": {
-      "message": "How people sign in to {institution} and who may join.",
+      "message": "How people sign in to {institution}’s Proctor, and who may join.",
       "description": "One-line description under the Access policy heading.",
       "placeholders": [
         "institution"
@@ -9182,7 +9182,7 @@
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },
     "administration.page.users.description": {
-      "message": "Everyone with an account at {institution}.",
+      "message": "Everyone with an account at {institution}, as a student, as staff or both.",
       "description": "One-line description under the Users heading.",
       "placeholders": [
         "institution"
@@ -11097,8 +11097,8 @@
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
     "administration.structure.periods.column.owner": {
-      "message": "Belongs to",
-      "description": "Periods column: the institution or a unit.",
+      "message": "Owner",
+      "description": "Periods filter: whether a period belongs to the institution or a unit.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/structure/structureMessages.ts"
     },
@@ -13559,7 +13559,7 @@
       "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
     },
     "authenticated.shell.search.placeholder": {
-      "message": "Search exams, students and classes",
+      "message": "Search exams, classes and people",
       "description": "Placeholder of the window search field.",
       "placeholders": [],
       "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"

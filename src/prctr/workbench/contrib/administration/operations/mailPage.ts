@@ -132,7 +132,7 @@ export class MailPage extends Disposable implements PageView {
 			instantiationService.createInstance(AdminPersonFilter, filters.addSlot(), {
 				label: format.text('mailRecipientFilter'),
 				anyone: format.text('mailAnyone'),
-				icon: 'admin.users',
+				icon: 'object.person',
 				onChange: (person) => {
 					const { recipientUserId: _recipient, ...rest } = this.query;
 					this.query =
@@ -182,12 +182,14 @@ export class MailPage extends Disposable implements PageView {
 				{ value: 'month', label: format.text('auditsPeriodMonth') },
 				{ value: 'any', label: format.text('auditsPeriodAny') }
 			],
-			'week',
+			'any',
 			(period) => {
 				const { createdAfter: _after, ...rest } = this.query;
 				this.query = { ...rest, ...mailSince(period, format.now()) };
 				this.list.setQuery(this.query);
-			}
+			},
+			// The list opens on the last week, shown as a filter that is set.
+			{ initial: 'week' }
 		);
 		this.banner = this._register(new BannerControl(body));
 		this.health = this._register(
@@ -238,17 +240,16 @@ export class MailPage extends Disposable implements PageView {
 						},
 						{
 							label: format.text('mailColumnKind'),
-							width: '20%',
+							width: '200px',
 							priority: 2,
 							cell: (delivery) => ({
 								kind: 'text',
-								primary: format.code('mailKind', delivery.template),
-								quiet: true
+								primary: format.code('mailKind', delivery.template)
 							})
 						},
 						{
 							label: format.text('mailStatus'),
-							width: '130px',
+							width: '90px',
 							cell: (delivery) => ({
 								kind: 'status',
 								text: format.text(STATE[delivery.state].text),
@@ -257,7 +258,7 @@ export class MailPage extends Disposable implements PageView {
 						},
 						{
 							label: format.text('mailUpdated'),
-							width: '130px',
+							width: '120px',
 							align: 'end',
 							sort: { key: 'updated', first: 'desc' },
 							cell: (delivery) => ({

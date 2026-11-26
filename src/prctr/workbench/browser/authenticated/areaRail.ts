@@ -102,7 +102,7 @@ export class AreaRail extends Disposable {
 			const button = $(
 				'button.prctr-area-rail__area',
 				{ type: 'button', data: { destination } },
-				icon.element,
+				$('span.prctr-area-rail__tile', {}, icon.element),
 				$('span.prctr-area-rail__label', {
 					textContent: this.text(presentation.label)
 				})

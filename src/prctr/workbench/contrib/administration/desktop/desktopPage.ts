@@ -166,11 +166,12 @@ export class DesktopPage extends Disposable implements PageView {
 					},
 					{
 						label: format.text('desktopWhy'),
+						width: '280px',
 						cell: (build) => ({ kind: 'text', primary: build.reason, wrap: true })
 					},
 					{
 						label: format.text('desktopBlockedColumn'),
-						width: '120px',
+						width: '110px',
 						align: 'end',
 						cell: (build) => ({
 							kind: 'text',

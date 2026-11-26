@@ -184,9 +184,12 @@ export class RetentionPage extends Disposable implements PageView {
 		this.periodRows = this._register(
 			new PageSettings(this.policySection.content, changedLabel)
 		);
+		// Periods are chosen from short words, so their menus are narrower, as the board draws them.
+		this.periodRows.element.dataset.choice = 'narrow';
 		this.beforeRows = this._register(
 			new PageSettings(this.beforeSection.content, changedLabel)
 		);
+		this.beforeRows.element.dataset.choice = 'narrow';
 		this.effectSection = this._register(
 			instantiationService.createInstance(PageSection, body, {
 				title: format.text('retentionEffect')

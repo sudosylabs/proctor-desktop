@@ -725,8 +725,8 @@ export const structureMessages = Object.freeze({
 	}),
 	periodsOwner: defineMessage({
 		id: 'administration.structure.periods.column.owner',
-		defaultMessage: 'Belongs to',
-		description: 'Periods column: the institution or a unit.'
+		defaultMessage: 'Owner',
+		description: 'Periods filter: whether a period belongs to the institution or a unit.'
 	}),
 	periodsDates: defineMessage({
 		id: 'administration.structure.periods.column.dates',

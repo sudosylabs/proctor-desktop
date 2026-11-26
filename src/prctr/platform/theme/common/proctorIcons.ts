@@ -33,6 +33,7 @@ const icons = {
 	'account.settings': 'gear-six',
 
 	'admin.users': 'users-three',
+	'object.person': 'user-circle',
 	'admin.invitations': 'envelope-simple',
 	'admin.imports': 'upload-simple',
 	'admin.structure': 'tree-structure',
@@ -62,6 +63,8 @@ const icons = {
 	'action.end': 'prohibit',
 	'action.expand': 'caret-down',
 	'action.filter': 'funnel',
+	'action.filterMore': 'sliders-horizontal',
+	'filter.show': 'eye',
 	'action.forward': 'caret-right',
 	'action.increase': 'plus',
 	'action.invite': 'user-plus',

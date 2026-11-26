@@ -132,12 +132,13 @@ export class PeriodsPage extends Disposable implements PageView {
 							cell: (period) => ({
 								kind: 'text',
 								mono: true,
+								quiet: true,
 								primary: format.dateRange(period.startAt, period.endAt)
 							})
 						},
 						{
 							label: format.text('periodsClasses'),
-							width: '80px',
+							width: '72px',
 							align: 'end',
 							priority: 3,
 							cell: (period) => ({

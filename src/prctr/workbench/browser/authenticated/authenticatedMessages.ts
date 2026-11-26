@@ -394,7 +394,7 @@ export const authenticatedMessages = Object.freeze({
 	}),
 	searchPlaceholder: defineMessage({
 		id: 'authenticated.shell.search.placeholder',
-		defaultMessage: 'Search exams, students and classes',
+		defaultMessage: 'Search exams, classes and people',
 		description: 'Placeholder of the window search field.'
 	}),
 	searchUnavailable: defineMessage({
