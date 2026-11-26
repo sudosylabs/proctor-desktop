@@ -10272,10 +10272,26 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
     },
+    "administration.records.audits.panel.open.named": {
+      "message": "Open {name}",
+      "description": "In an event’s panel: opens the page of the person who did it.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
     "administration.records.audits.panel.other.events": {
       "message": "Other events about this person",
       "description": "In an event’s panel: narrows the list to everything about the same person.",
       "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.records.audits.panel.other.events.by": {
+      "message": "Other events by {name}",
+      "description": "In an event’s panel: narrows the list to everything else that person did.",
+      "placeholders": [
+        "name"
+      ],
       "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
     },
     "administration.records.audits.panel.this.person": {

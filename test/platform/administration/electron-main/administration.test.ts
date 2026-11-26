@@ -1147,6 +1147,8 @@ void test('audits carry their summary, classes their student count, and first pa
 						created_at: at,
 						updated_at: at,
 						resource: { type: 'user', id: other },
+						actor_id: id,
+						actor: { id, display_name: 'Ada Lovelace' },
 						request_id: 'internal'
 					}
 				]
@@ -1184,6 +1186,8 @@ void test('audits carry their summary, classes their student count, and first pa
 		const audits = await h.service.administration(binding, { kind: 'audits', limit: 10 });
 		assert.ok(audits.kind === 'data' && audits.data.resource === 'audits');
 		assert.equal(audits.data.value.items[0]!.summary, 'Ada Lovelace disabled Grace Hopper .');
+		// Who did it keeps the name the server gives every reader of the event.
+		assert.equal(audits.data.value.items[0]!.actorName, 'Ada Lovelace');
 		assert.ok(!JSON.stringify(audits).includes('internal'));
 
 		const classes = await h.service.administration(binding, {

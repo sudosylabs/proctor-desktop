@@ -492,6 +492,8 @@ export function auditExport(e: Schema<'AuditExportResponse'>): AdministrationVal
 	};
 }
 export function audit(a: Schema<'AuditEventResponse'>): Item<'audits'> {
+	// Who did it, by the name the reader may see; nothing when the server names nobody.
+	const actor = a.actor?.display_name ?? a.actor?.username;
 	return {
 		id: a.id,
 		action: a.action,
@@ -501,6 +503,7 @@ export function audit(a: Schema<'AuditEventResponse'>): Item<'audits'> {
 		resourceType: a.resource.type,
 		resourceId: a.resource.id,
 		actorId: a.actor_id,
+		...(actor === undefined ? {} : { actorName: actor }),
 		scopeType: a.scope_type,
 		scopeId: a.scope_id,
 		client: a.client_type,

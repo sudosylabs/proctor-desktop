@@ -48,6 +48,7 @@ export class AuditsPage extends Disposable implements PageView {
 	private readonly list: AdminList<'audits'>;
 	private readonly filters: PageFilters;
 	private readonly aboutFilter: AdminPersonFilter;
+	private readonly byFilter: AdminPersonFilter;
 	private query: AdminListQuery<'audits'>;
 	/** The filters in words, as the export dialog repeats them. */
 	private readonly words = {
@@ -164,20 +165,12 @@ export class AuditsPage extends Disposable implements PageView {
 				this.list.setQuery(this.query);
 			}
 		);
-		this._register(
+		this.byFilter = this._register(
 			instantiationService.createInstance(AdminPersonFilter, this.filters.addSlot(), {
 				label: format.text('auditsBy'),
 				anyone: format.text('auditsAnyone'),
 				icon: 'admin.users',
-				onChange: (person) => {
-					this.words.by =
-						person === undefined
-							? undefined
-							: `${format.text('auditsBy')}: ${person.name}`;
-					const { actorId: _actorId, ...rest } = this.query;
-					this.query = person === undefined ? rest : { ...rest, actorId: person.id };
-					this.list.setQuery(this.query);
-				}
+				onChange: (person) => this.setBy(person)
 			})
 		);
 		this.aboutFilter = this._register(
@@ -266,6 +259,57 @@ export class AuditsPage extends Disposable implements PageView {
 					time: this.format.time(time)
 				})
 			: standalone;
+	}
+
+	/** Narrows the list to what one person did, or to anyone. */
+	private setBy(person: AdminPerson | undefined): void {
+		this.words.by =
+			person === undefined ? undefined : `${this.format.text('auditsBy')}: ${person.name}`;
+		const { actorId: _actorId, ...rest } = this.query;
+		this.query = person === undefined ? rest : { ...rest, actorId: person.id };
+		this.list.setQuery(this.query);
+	}
+
+	/**
+	 * What an event's panel offers, as the board draws it: the person who did it, opened or
+	 * as a filter of everything else they did; for an event that names nobody but is about a
+	 * person, that person instead.
+	 */
+	private auditActions(audit: AdminListItem<'audits'>): readonly {
+		readonly label: string;
+		readonly icon: 'action.forward' | 'action.filterMore';
+		run(): void;
+	}[] {
+		const format = this.format;
+		const open = (id: string, label: string) => ({
+			label,
+			icon: 'action.forward' as const,
+			run: () => this.navigation.selectAdministrationPage('user', id)
+		});
+		if (audit.actorId !== undefined && audit.actorName !== undefined) {
+			const person = { id: audit.actorId, name: audit.actorName };
+			return [
+				open(person.id, format.text('auditsPanelOpenNamed', { name: person.name })),
+				{
+					label: format.text('auditsPanelOtherEventsBy', { name: person.name }),
+					icon: 'action.filterMore',
+					run: () => {
+						this.byFilter.setValue(person);
+						this.pane.closeSide();
+						this.setBy(person);
+					}
+				}
+			];
+		}
+		if (audit.resourceType !== 'user') return [];
+		return [
+			open(audit.resourceId, format.text('auditsPanelOpenPerson')),
+			{
+				label: format.text('auditsPanelOtherEvents'),
+				icon: 'action.filterMore',
+				run: () => void this.showEventsAbout(audit.resourceId)
+			}
+		];
 	}
 
 	/** Narrows the list to what happened to one person, or to anyone. */
@@ -360,25 +404,7 @@ export class AuditsPage extends Disposable implements PageView {
 							]
 						}
 					],
-					actions:
-						audit.resourceType === 'user'
-							? [
-									{
-										label: format.text('auditsPanelOpenPerson'),
-										icon: 'action.forward',
-										run: () =>
-											this.navigation.selectAdministrationPage(
-												'user',
-												audit.resourceId
-											)
-									},
-									{
-										label: format.text('auditsPanelOtherEvents'),
-										icon: 'action.filterMore',
-										run: () => void this.showEventsAbout(audit.resourceId)
-									}
-								]
-							: []
+					actions: this.auditActions(audit)
 				})
 		});
 	}

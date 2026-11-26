@@ -56,6 +56,16 @@ export const recordsMessages = Object.freeze({
 		defaultMessage: 'Other events about this person',
 		description: 'In an event’s panel: narrows the list to everything about the same person.'
 	}),
+	auditsPanelOpenNamed: defineMessage({
+		id: 'administration.records.audits.panel.open.named',
+		defaultMessage: 'Open {name}',
+		description: 'In an event’s panel: opens the page of the person who did it.'
+	}),
+	auditsPanelOtherEventsBy: defineMessage({
+		id: 'administration.records.audits.panel.other.events.by',
+		defaultMessage: 'Other events by {name}',
+		description: 'In an event’s panel: narrows the list to everything else that person did.'
+	}),
 	auditsPanelThisPerson: defineMessage({
 		id: 'administration.records.audits.panel.this.person',
 		defaultMessage: 'This person',

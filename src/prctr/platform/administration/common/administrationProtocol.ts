@@ -1268,6 +1268,8 @@ const auditShape = {
 	resourceType: 'text',
 	resourceId: 'text',
 	actorId: { optional: 'text' },
+	/** Who did it, by the name every reader of the event may see. */
+	actorName: { optional: 'text' },
 	scopeType: { optional: 'text' },
 	scopeId: { optional: 'text' },
 	client: { optional: 'text' },
