@@ -90,6 +90,8 @@ const PERIODS: readonly {
 /** The periods offered, in days; 0 keeps records until someone deletes them. */
 const PERIOD_CHOICES = [30, 90, 180, 365, 730, 1095, 1826, 2191, 2557, 0] as const;
 const GRACE_CHOICES = [0, 7, 14, 30, 60, 90] as const;
+/** The server keeps an export for 1 to 7 days; 0 turns exports off. */
+const EXPORT_CHOICES = [1, 2, 3, 4, 5, 6, 7, 0] as const;
 
 const PREVIEW_CATEGORIES: readonly {
 	readonly key:
@@ -326,8 +328,8 @@ export class RetentionPage extends Disposable implements PageView {
 	}
 
 	/** A period as people say it: "6 years", "1 year", "90 days". */
-	private days(value: number): string {
-		if (value === 0) return this.format.text('retentionNever');
+	private days(value: number, zero: AdministrationText = 'retentionNever'): string {
+		if (value === 0) return this.format.text(zero);
 		const years = Math.round(value / 365.25);
 		if (years >= 1 && Math.abs(value - years * 365.25) <= 1)
 			return this.format.counted('retentionYears', years, {
@@ -347,7 +349,8 @@ export class RetentionPage extends Disposable implements PageView {
 		const value = (field: DaysField): number => this.draft?.[field] ?? policy[field];
 		const periodRow = (
 			{ field, label, description }: (typeof PERIODS)[number],
-			choices: readonly number[]
+			choices: readonly number[],
+			zero?: AdministrationText
 		): PageSettingRow => {
 			const changed = value(field) !== policy[field];
 			return {
@@ -355,7 +358,7 @@ export class RetentionPage extends Disposable implements PageView {
 				title: this.format.text(label),
 				description: changed
 					? this.format.text('retentionChangedFromShort', {
-							value: this.days(policy[field])
+							value: this.days(policy[field], zero)
 						})
 					: this.format.text(description),
 				changed,
@@ -370,7 +373,7 @@ export class RetentionPage extends Disposable implements PageView {
 							disabled: this.applying,
 							choices: options.map((days) => ({
 								value: String(days),
-								label: this.days(days)
+								label: this.days(days, zero)
 							}))
 						})
 					);
@@ -382,7 +385,9 @@ export class RetentionPage extends Disposable implements PageView {
 		};
 		this.periodRows.render(
 			PERIODS.filter(({ field }) => field !== 'deletionGraceDays').map((period) =>
-				periodRow(period, PERIOD_CHOICES)
+				period.field === 'exportDays'
+					? periodRow(period, EXPORT_CHOICES, 'retentionExportsOff')
+					: periodRow(period, PERIOD_CHOICES)
 			)
 		);
 		const control = this.control.data;

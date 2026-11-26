@@ -158,7 +158,7 @@ export const recordsMessages = Object.freeze({
 	}),
 	retentionExportsDescription: defineMessage({
 		id: 'administration.retention.exports.description',
-		defaultMessage: 'Files people downloaded from Proctor.',
+		defaultMessage: 'How long a prepared file stays ready to download.',
 		description: 'Under Exports.'
 	}),
 	retentionAuditDescription: defineMessage({
@@ -235,6 +235,11 @@ export const recordsMessages = Object.freeze({
 		id: 'administration.records.retention.exports',
 		defaultMessage: 'Exports',
 		description: 'Retention period.'
+	}),
+	retentionExportsOff: defineMessage({
+		id: 'administration.records.retention.exports.off',
+		defaultMessage: 'Off',
+		description: 'An export lifetime of zero days: nobody can export.'
 	}),
 	retentionGrace: defineMessage({
 		id: 'administration.records.retention.grace',

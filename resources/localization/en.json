@@ -10194,6 +10194,12 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
     },
+    "administration.records.retention.exports.off": {
+      "message": "Off",
+      "description": "An export lifetime of zero days: nobody can export.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
     "administration.records.retention.grace": {
       "message": "Grace period",
       "description": "Days records wait after becoming eligible.",
@@ -10421,7 +10427,7 @@
       "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
     },
     "administration.retention.exports.description": {
-      "message": "Files people downloaded from Proctor.",
+      "message": "How long a prepared file stays ready to download.",
       "description": "Under Exports.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
