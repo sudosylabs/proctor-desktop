@@ -65,6 +65,8 @@
 	.prctr-page-side-record .prctr-page-side-record__note {
 		align-items: flex-start;
 		background: var(--prctr-color-background-raised);
+		outline: var(--prctr-outline-surface);
+		outline-offset: -1px;
 		border-radius: 8px;
 		display: flex;
 		font-size: 13.5px;

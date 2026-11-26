@@ -28,6 +28,8 @@
 	.prctr-page-chips .prctr-page-chips__chip {
 		align-items: center;
 		background: var(--prctr-color-background-raised);
+		outline: var(--prctr-outline-surface);
+		outline-offset: -1px;
 		block-size: 26px;
 		border-radius: 6px;
 		box-sizing: border-box;

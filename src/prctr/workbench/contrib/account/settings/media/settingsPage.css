@@ -281,6 +281,8 @@
 	.prctr-account .prctr-settings-page__card.prctr-settings-page__empty {
 		align-items: flex-start;
 		background: var(--prctr-color-background-raised);
+		outline: var(--prctr-outline-surface);
+		outline-offset: -1px;
 		border-radius: 8px;
 		box-shadow: none;
 		display: flex;

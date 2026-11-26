@@ -122,6 +122,8 @@
 	.prctr-area-sidebar .prctr-area-sidebar__badge {
 		align-items: center;
 		background: var(--prctr-color-navigation-selected);
+		outline: var(--prctr-outline-surface);
+		outline-offset: -1px;
 		block-size: 18px;
 		border-radius: 9px;
 		box-sizing: border-box;
@@ -164,6 +166,8 @@
 
 	.prctr-area-sidebar .prctr-area-sidebar__entry[aria-current='page'] {
 		background: var(--prctr-color-navigation-selected);
+		outline: var(--prctr-outline-selected);
+		outline-offset: -2px;
 		color: var(--prctr-color-navigation-selectedForeground);
 		font-weight: var(--prctr-typography-weight-medium);
 	}

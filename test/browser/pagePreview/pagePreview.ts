@@ -8,7 +8,7 @@ import { BoardAdministration, BOARD_NOW } from './boardData.ts';
 
 /*
  * The real AuthenticatedWindow with the design boards' data instead of a server. The shot names
- * the area, the page and the theme, as `administration/users,dark`; once the page has its data
+ * the area, the page and the theme (light, dark, hcLight or hcDark), as `administration/users,dark`; once the page has its data
  * it marks the document ready for its capture.
  */
 const [place = 'administration/users', theme = 'light'] = (
@@ -35,8 +35,9 @@ const projection: UserSettingsProjection = {
 	availability: 'available',
 	writable: true,
 	presentation: {
-		windowTheme: theme === 'dark' ? 'dark' : 'light',
-		highContrast: false,
+		windowTheme: theme === 'dark' || theme === 'hcDark' ? 'dark' : 'light',
+		// `hcLight` and `hcDark` are the window theme with high contrast turned on.
+		highContrast: theme === 'hcLight' || theme === 'hcDark',
 		zoomPercent: 100,
 		reducedMotion: true
 	}

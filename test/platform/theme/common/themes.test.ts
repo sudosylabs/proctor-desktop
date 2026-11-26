@@ -58,6 +58,57 @@ void test('theme foregrounds meet ordinary text contrast against their canvases'
 	}
 });
 
+void test('Proctor high contrast keeps every text 7:1 and edges its tints, and only it does', () => {
+	const surfaces = [
+		'color.background.surface',
+		'color.background.raised',
+		'color.interaction.selectedRow',
+		'color.navigation.selected'
+	] as const;
+	const texts = [
+		'color.text.primary',
+		'color.text.secondary',
+		'color.text.tertiary',
+		'color.text.link',
+		'color.feedback.error',
+		'color.status.attention',
+		'color.status.safeguard'
+	] as const;
+	for (const name of ['Proctor High Contrast Light', 'Proctor High Contrast Dark']) {
+		const theme = getTheme(name);
+		assert.ok(theme.isHighContrast, name);
+		for (const surface of surfaces)
+			for (const text of texts) {
+				const ratio = Color.Format.CSS.parseHex(theme.values[surface])!.getContrastRatio(
+					Color.Format.CSS.parseHex(theme.values[text])!
+				);
+				assert.ok(ratio >= 7, `${name}: ${text} on ${surface} is ${ratio.toFixed(2)}:1`);
+			}
+		assert.strictEqual(
+			theme.values['outline.surface'],
+			`1px solid ${theme.values['color.border.default']}`
+		);
+		assert.strictEqual(
+			theme.values['outline.selected'],
+			`2px solid ${theme.values['color.border.accentLine']}`
+		);
+		assert.strictEqual(
+			theme.values['outline.overlay'],
+			`2px solid ${theme.values['color.text.primary']}`
+		);
+	}
+	for (const name of ['Proctor Light', 'Proctor Dark']) {
+		const theme = getTheme(name);
+		for (const outline of [
+			'outline.surface',
+			'outline.selected',
+			'outline.hover',
+			'outline.overlay'
+		] as const)
+			assert.strictEqual(theme.values[outline], 'none', `${name} ${outline}`);
+	}
+});
+
 void test('compact density uses explicit scale mappings without changing hit-area tokens', () => {
 	assert.deepStrictEqual(getDensityTokenOverrides('default'), {});
 	assert.deepStrictEqual(getDensityTokenOverrides('compact'), {
@@ -80,7 +131,9 @@ void test('hover and pressed aliases preserve absent high-contrast fills and exp
 			['color.interaction.active', 'toolbar.activeBackground']
 		] as const) {
 			assert.strictEqual(theme.values[token], theme.colors[role] ?? 'transparent');
-			if (theme.isHighContrast) {
+			// Upstream high-contrast themes leave these fills unset; Proctor's draw a faint fill
+			// with an edge (`outline.hover`), as the high-contrast boards do.
+			if (theme.isHighContrast && !entry.name.startsWith('Proctor ')) {
 				assert.strictEqual(theme.colors[role], undefined);
 				assert.strictEqual(theme.values[token], 'transparent');
 				assert.strictEqual(

@@ -74,6 +74,8 @@
 	.prctr-content-top-bar .prctr-content-top-bar__search {
 		align-items: center;
 		background: var(--prctr-color-background-raised);
+		outline: var(--prctr-outline-surface);
+		outline-offset: -1px;
 		block-size: 34px;
 		border-radius: 8px;
 		box-sizing: border-box;

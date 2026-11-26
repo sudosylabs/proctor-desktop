@@ -103,6 +103,10 @@ const foundations = {
 	'elevation.raised': '0 1px 2px rgb(0 0 0 / 18%)',
 	'elevation.overlay': '0 4px 14px rgb(0 0 0 / 24%)',
 	'elevation.modal': '0 12px 32px rgb(0 0 0 / 32%)',
+	'outline.surface': 'none',
+	'outline.selected': 'none',
+	'outline.hover': 'none',
+	'outline.overlay': 'none',
 	'motion.duration.instant': '0ms',
 	'motion.duration.fast': '70ms',
 	'motion.duration.normal': '150ms',
@@ -241,6 +245,12 @@ export function getTheme(
 			values['elevation.overlay'] =
 			values['elevation.modal'] =
 				'none';
+		// Tints are too faint to see in high contrast, so each gains an edge, and an overlay's
+		// shadow becomes a solid one.
+		values['outline.surface'] = `1px solid ${values['color.border.default']}`;
+		values['outline.selected'] = `2px solid ${values['color.border.accentLine']}`;
+		values['outline.hover'] = `1px solid ${values['color.border.control']}`;
+		values['outline.overlay'] = `2px solid ${values['color.text.primary']}`;
 	}
 	return Object.freeze({
 		id,

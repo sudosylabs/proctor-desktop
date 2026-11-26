@@ -47,6 +47,8 @@
 	}
 	.prctr-admin-roles .prctr-admin-roles__item[aria-selected='true'] {
 		background: var(--prctr-color-interaction-selected);
+		outline: var(--prctr-outline-selected);
+		outline-offset: -2px;
 	}
 	.prctr-admin-roles .prctr-admin-roles__item[aria-selected='true'] {
 		color: var(--prctr-color-text-primary);

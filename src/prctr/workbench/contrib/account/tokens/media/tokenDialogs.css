@@ -175,6 +175,8 @@
 	.prctr-page-dialog .prctr-account-token-credential {
 		align-items: center;
 		background: var(--prctr-color-background-raised);
+		outline: var(--prctr-outline-surface);
+		outline-offset: -1px;
 		border-radius: var(--prctr-workbench-control-radius, 6px);
 		display: flex;
 		gap: 8px;

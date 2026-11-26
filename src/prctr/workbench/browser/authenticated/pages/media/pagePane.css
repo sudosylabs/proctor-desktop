@@ -87,6 +87,8 @@
 	@container (max-width: 900px) {
 		.prctr-page-pane .prctr-page-pane__side {
 			box-shadow: var(--prctr-elevation-overlay);
+			outline: var(--prctr-outline-overlay);
+			outline-offset: 0;
 			inset-block: 0;
 			inset-inline-end: 0;
 			position: absolute;

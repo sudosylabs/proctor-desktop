@@ -14,7 +14,7 @@ import {
 /*
  * Renders AuthenticatedWindow pages from the real window code with the design boards' data, so
  * a page can be compared with its board without a server or a sign-in.
- * Usage: npm run preview:pages -- <output folder> <name>=<area>/<page>,<light|dark> ...
+ * Usage: npm run preview:pages -- <output folder> <name>=<area>/<page>,<light|dark|hcLight|hcDark> ...
  */
 const [output, ...shots] = process.argv.slice(2);
 if (output === undefined || shots.length === 0)

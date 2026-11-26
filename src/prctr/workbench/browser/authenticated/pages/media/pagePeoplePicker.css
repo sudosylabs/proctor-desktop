@@ -29,6 +29,8 @@
 	}
 	.prctr-page-people .prctr-page-people__option[aria-selected='true'] {
 		background: var(--prctr-color-interaction-selected);
+		outline: var(--prctr-outline-selected);
+		outline-offset: -2px;
 	}
 	.prctr-page-people .prctr-page-people__photo {
 		align-items: center;

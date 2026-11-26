@@ -147,5 +147,7 @@ export function windowThemeName(
 		presentation.windowTheme === 'dark' ||
 		(presentation.windowTheme === 'system' &&
 			view?.matchMedia('(prefers-color-scheme: dark)').matches === true);
-	return dark ? 'GitHub Dark High Contrast' : 'GitHub Light High Contrast';
+	return dark
+		? PROCTOR_SCHEME_THEME_NAMES.highContrastDark
+		: PROCTOR_SCHEME_THEME_NAMES.highContrastLight;
 }

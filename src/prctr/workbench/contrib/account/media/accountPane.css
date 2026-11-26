@@ -19,6 +19,8 @@
 	.prctr-account .prctr-account-notice {
 		align-items: center;
 		background: var(--prctr-color-background-raised);
+		outline: var(--prctr-outline-surface);
+		outline-offset: -1px;
 		border-radius: 8px;
 		display: flex;
 		flex-wrap: wrap;

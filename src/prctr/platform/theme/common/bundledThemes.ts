@@ -3,6 +3,16 @@ export const DEFAULT_THEME = 'GitHub Dark Default';
 export const BUNDLED_THEMES = [
 	{ name: 'Proctor Light', path: 'proctor/light.json', scheme: ColorScheme.LIGHT },
 	{ name: 'Proctor Dark', path: 'proctor/dark.json', scheme: ColorScheme.DARK },
+	{
+		name: 'Proctor High Contrast Light',
+		path: 'proctor/hc-light.json',
+		scheme: ColorScheme.HIGH_CONTRAST_LIGHT
+	},
+	{
+		name: 'Proctor High Contrast Dark',
+		path: 'proctor/hc-dark.json',
+		scheme: ColorScheme.HIGH_CONTRAST_DARK
+	},
 	{ name: 'GitHub Light Default', path: 'github/light-default.json', scheme: ColorScheme.LIGHT },
 	{
 		name: 'GitHub Light High Contrast',
@@ -41,5 +51,7 @@ export const SCHEME_THEME_NAMES = {
 /** Proctor's own palette, which windows that follow the system scheme use. */
 export const PROCTOR_SCHEME_THEME_NAMES = {
 	light: 'Proctor Light',
-	dark: 'Proctor Dark'
+	dark: 'Proctor Dark',
+	highContrastLight: 'Proctor High Contrast Light',
+	highContrastDark: 'Proctor High Contrast Dark'
 } as const;

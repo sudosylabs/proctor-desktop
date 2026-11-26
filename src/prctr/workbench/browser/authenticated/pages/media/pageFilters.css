@@ -70,6 +70,8 @@
 	.prctr-page-filters .prctr-page-filters__selection {
 		align-items: center;
 		background: var(--prctr-color-interaction-selectedRow);
+		outline: var(--prctr-outline-surface);
+		outline-offset: -1px;
 		block-size: 44px;
 		border-radius: var(--prctr-shape-radius-card);
 		box-shadow: inset 0 0 0 1px

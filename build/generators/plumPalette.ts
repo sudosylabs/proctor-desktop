@@ -11,6 +11,8 @@ import type { Generator } from './registry.ts';
 const paletteOutput = 'src/prctr/platform/theme/common/plumPalette.generated.ts';
 const lightThemeOutput = 'resources/themes/proctor/light.json';
 const darkThemeOutput = 'resources/themes/proctor/dark.json';
+const highContrastLightOutput = 'resources/themes/proctor/hc-light.json';
+const highContrastDarkOutput = 'resources/themes/proctor/hc-dark.json';
 
 /** The neutral leans toward plum (hue 318) with a faint chroma, a little stronger at the ends. */
 const NEUTRAL_HUE = 318;
@@ -91,6 +93,56 @@ const FIXED = {
 
 type Mode = 'light' | 'dark';
 
+/**
+ * High contrast, light and dark (accepted 2026-11-26): no tints between steps; every text colour
+ * at least 7:1 on every surface it sits on, hairlines at least 4.5:1. Tinted surfaces are kept
+ * faint and gain an outline (the `outline.*` tokens); shadows give way to a solid edge.
+ */
+const HIGH_CONTRAST = {
+	light: {
+		surface: '#FFFFFF',
+		card: '#FFFFFF',
+		panel: '#F3F0F4',
+		hover: '#EAE6EB',
+		selected: '#F1E8FB',
+		navigationSelected: '#ECE6EF',
+		accentSoft: '#EDE2FA',
+		hair: '#6A656D',
+		border: '#2E2A30',
+		ink: '#0D0B0E',
+		muted: '#2E2A30',
+		faint: '#3E3A41',
+		accent: '#4A0580',
+		onAccent: '#FFFFFF',
+		red: '#8A1A14',
+		amber: '#5A3900',
+		green: '#00561F',
+		backdrop: '#0000004D'
+	},
+	dark: {
+		surface: '#0B0A0C',
+		card: '#0B0A0C',
+		panel: '#161318',
+		hover: '#211D23',
+		selected: '#2A1F3A',
+		navigationSelected: '#252028',
+		accentSoft: '#2A1D3A',
+		hair: '#9A949D',
+		border: '#E6E0E8',
+		ink: '#FFFFFF',
+		muted: '#E6E0E8',
+		faint: '#D2CBD4',
+		accent: '#D8BCFF',
+		onAccent: '#0B0A0C',
+		red: '#FFB0A6',
+		amber: '#FFD27D',
+		green: '#93E3A6',
+		backdrop: '#0000008C'
+	}
+} as const;
+
+export type PlumHighContrast = (typeof HIGH_CONTRAST)[Mode];
+
 export interface PlumMode {
 	readonly neutral: readonly string[];
 	readonly accent: readonly string[];
@@ -143,6 +195,97 @@ export function plumPalette(): Readonly<Record<Mode, PlumMode>> {
 		};
 	};
 	return { light: make('light'), dark: make('dark') };
+}
+
+/**
+ * The colours of a Proctor high-contrast theme, by VS Code colour id. Every role the design
+ * tokens read is set here, so nothing falls back to another theme's high-contrast defaults.
+ */
+function highContrastColors(h: PlumHighContrast): Record<string, string> {
+	return {
+		foreground: h.ink,
+		descriptionForeground: h.muted,
+		disabledForeground: h.faint,
+		errorForeground: h.red,
+		focusBorder: h.accent,
+		contrastBorder: h.hair,
+		contrastActiveBorder: h.accent,
+		'widget.shadow': h.backdrop,
+		'titleBar.activeBackground': h.surface,
+		'titleBar.activeForeground': h.ink,
+		'titleBar.inactiveBackground': h.surface,
+		'titleBar.inactiveForeground': h.muted,
+		'editor.background': h.surface,
+		'editor.foreground': h.ink,
+		'surface.background': h.surface,
+		'surface.border': h.hair,
+		'sideBar.background': h.surface,
+		'panel.background': h.surface,
+		'panel.border': h.hair,
+		'editorWidget.background': h.panel,
+		'editorWidget.border': h.border,
+		'editorWarning.foreground': h.amber,
+		'editorError.foreground': h.red,
+		'editorInfo.foreground': h.accent,
+		'charts.green': h.green,
+		'charts.red': h.red,
+		'charts.yellow': h.amber,
+		'input.background': h.card,
+		'input.border': h.border,
+		'input.foreground': h.ink,
+		'input.placeholderForeground': h.faint,
+		'inputValidation.errorBorder': h.red,
+		'inputValidation.errorForeground': h.red,
+		'inputValidation.errorBackground': h.card,
+		'inputValidation.warningBackground': h.panel,
+		'inputValidation.warningBorder': h.amber,
+		'inputValidation.infoBackground': h.panel,
+		'button.background': h.accent,
+		'button.foreground': h.onAccent,
+		'button.hoverBackground': h.accent,
+		'button.secondaryBackground': h.card,
+		'button.secondaryForeground': h.ink,
+		'button.secondaryHoverBackground': h.hover,
+		'button.border': h.border,
+		'textLink.foreground': h.accent,
+		'textLink.activeForeground': h.accent,
+		'toolbar.hoverBackground': h.hover,
+		'toolbar.activeBackground': h.selected,
+		'list.activeSelectionBackground': h.selected,
+		'list.activeSelectionForeground': h.ink,
+		'selection.background': h.accentSoft,
+		'scrollbarSlider.background': `${h.ink}66`,
+		'scrollbarSlider.hoverBackground': `${h.ink}99`,
+		'scrollbarSlider.activeBackground': `${h.ink}99`,
+		'proctor.cardBackground': h.card,
+		'proctor.tertiaryForeground': h.faint,
+		'proctor.pendingForeground': h.faint,
+		'proctor.disabledBackground': h.panel,
+		'proctor.brandAccent': h.accent,
+		'proctor.brandAccentHover': h.accent,
+		'proctor.brandAccentForeground': h.onAccent,
+		'proctor.brandLink': h.accent,
+		'proctor.brandMark': h.accent,
+		'proctor.fieldBorder': h.border,
+		'proctor.divider': h.hair,
+		'proctor.controlOutline': h.border,
+		'proctor.accentLine': h.accent,
+		'proctor.selectedRowBackground': h.selected,
+		'proctor.statusSafeguardForeground': h.green,
+		'proctor.statusAttentionForeground': h.amber,
+		'proctor.errorSolidBackground': h.red,
+		'proctor.developmentBackground': h.surface,
+		'proctor.developmentStripe': h.panel,
+		'proctor.developmentForeground': h.amber,
+		'proctor.frameBackground': h.surface,
+		'proctor.frameDivider': h.hair,
+		'proctor.frameLabelForeground': h.muted,
+		'proctor.frameItemForeground': h.ink,
+		'proctor.navigationSelectedBackground': h.navigationSelected,
+		'proctor.navigationSelectedForeground': h.ink,
+		'proctor.avatarBackground': h.accentSoft,
+		'proctor.avatarForeground': h.ink
+	};
 }
 
 /** The colours of one Proctor theme, by VS Code colour id, from its palette. */
@@ -216,7 +359,13 @@ function themeColors(mode: Mode, p: PlumMode): Record<string, string> {
 export const plumPaletteGenerator: Generator = {
 	id: 'theme.plum-palette',
 	inputs: ['build/generators/plumPalette.ts'],
-	committedOutputs: [paletteOutput, lightThemeOutput, darkThemeOutput],
+	committedOutputs: [
+		paletteOutput,
+		lightThemeOutput,
+		darkThemeOutput,
+		highContrastLightOutput,
+		highContrastDarkOutput
+	],
 	buildOutputs: [],
 	generate(_repository, outputRoot) {
 		const palette = plumPalette();
@@ -228,8 +377,27 @@ export const plumPaletteGenerator: Generator = {
 			paletteOutput,
 			'// Generated by theme.plum-palette from build/generators/plumPalette.ts. Do not edit.\n' +
 				'/** The Plum palette by theme: 12 neutral and 12 accent steps, the status hues and the fixed values. */\n' +
-				`export const plumPalette = ${JSON.stringify(palette, null, '\t')} as const;\n`
+				`export const plumPalette = ${JSON.stringify(palette, null, '\t')} as const;\n` +
+				'/** High contrast, light and dark: every text 7:1 on every surface. */\n' +
+				`export const plumHighContrast = ${JSON.stringify(HIGH_CONTRAST, null, '\t')} as const;\n`
 		);
+		for (const mode of ['light', 'dark'] as const)
+			write(
+				mode === 'light' ? highContrastLightOutput : highContrastDarkOutput,
+				`${JSON.stringify(
+					{
+						name:
+							mode === 'light'
+								? 'Proctor High Contrast Light'
+								: 'Proctor High Contrast Dark',
+						type: mode === 'light' ? 'hcLight' : 'hcDark',
+						include: `../github/${mode}-high-contrast.json`,
+						colors: highContrastColors(HIGH_CONTRAST[mode])
+					},
+					null,
+					2
+				)}\n`
+			);
 		for (const mode of ['light', 'dark'] as const)
 			write(
 				mode === 'light' ? lightThemeOutput : darkThemeOutput,

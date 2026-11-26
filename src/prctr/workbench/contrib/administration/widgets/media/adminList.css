@@ -81,6 +81,16 @@
 	.prctr-admin-list tbody tr[data-current='true'] td {
 		background: var(--prctr-color-interaction-selectedRow);
 	}
+	/* In high contrast a row's state is its edge, drawn on the row since each cell has its own. */
+	.prctr-admin-list tbody tr:hover {
+		outline: var(--prctr-outline-hover);
+		outline-offset: -1px;
+	}
+	.prctr-admin-list tbody tr[data-selected='true'],
+	.prctr-admin-list tbody tr[data-current='true'] {
+		outline: var(--prctr-outline-selected);
+		outline-offset: -2px;
+	}
 	.prctr-admin-list col[data-kind='more'] {
 		inline-size: 40px;
 		width: 40px;

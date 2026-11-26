@@ -52,6 +52,8 @@
 	/* A dialog's facts: a tinted panel, tighter rows, a 120 pixel label column. */
 	.prctr-page-details[data-variant='panel'] {
 		background: var(--prctr-color-background-raised);
+		outline: var(--prctr-outline-surface);
+		outline-offset: -1px;
 		border-radius: 8px;
 		padding: 4px 14px;
 	}

@@ -31,8 +31,18 @@ export interface PresentationPreferences {
 
 export interface BrowserThemeServiceOptions {
 	readonly followSystemColorScheme?: boolean;
-	/** The themes used for each system scheme while following it; the bundled defaults otherwise. */
-	readonly systemThemes?: { readonly light: string; readonly dark: string };
+	/**
+	 * The themes used for each system scheme while following it; the bundled defaults otherwise.
+	 * With high-contrast themes, the system's "increase contrast" setting chooses them.
+	 */
+	readonly systemThemes?: SystemThemes;
+}
+
+export interface SystemThemes {
+	readonly light: string;
+	readonly dark: string;
+	readonly highContrastLight?: string;
+	readonly highContrastDark?: string;
 }
 
 export const IBrowserThemeService = createDecorator<IBrowserThemeService>('browserThemeService');
@@ -58,10 +68,11 @@ export class BrowserThemeService extends Disposable {
 	private zoomPercent = 100;
 	private readonly forcedColorsQuery: MediaQueryList | undefined;
 	private readonly colorSchemeQuery: MediaQueryList | undefined;
+	private readonly contrastQuery: MediaQueryList | undefined;
 	private readonly reducedMotionQuery: MediaQueryList | undefined;
 	private readonly reducedTransparencyQuery: MediaQueryList | undefined;
 	private followsSystem: boolean;
-	private readonly systemThemes: { readonly light: string; readonly dark: string };
+	private readonly systemThemes: SystemThemes;
 
 	constructor(
 		private readonly document: Document,
@@ -81,11 +92,13 @@ export class BrowserThemeService extends Disposable {
 		const matchMedia = document.defaultView?.matchMedia?.bind(document.defaultView);
 		this.forcedColorsQuery = matchMedia?.('(forced-colors: active)');
 		this.colorSchemeQuery = matchMedia?.('(prefers-color-scheme: dark)');
+		this.contrastQuery = matchMedia?.('(prefers-contrast: more)');
 		this.reducedMotionQuery = matchMedia?.('(prefers-reduced-motion: reduce)');
 		this.reducedTransparencyQuery = matchMedia?.('(prefers-reduced-transparency: reduce)');
 		this.currentTheme = getTheme(this.followsSystem && this.colorSchemeQuery !== undefined ? this.systemTheme(this.colorSchemeQuery) : initialTheme);
 		this.listen(this.forcedColorsQuery, () => { this.applyForcedColors(); this.presentationChangeEmitter.fire(); });
 		this.listen(this.colorSchemeQuery, () => this.applySystemColorScheme());
+		this.listen(this.contrastQuery, () => this.applySystemColorScheme());
 		this.listen(this.reducedMotionQuery, () => { this.applyPreferences(); this.presentationChangeEmitter.fire(); });
 		this.listen(this.reducedTransparencyQuery, () => { this.applyPreferences(); this.presentationChangeEmitter.fire(); });
 		this.apply();
@@ -233,7 +246,10 @@ export class BrowserThemeService extends Disposable {
 	}
 
 	private systemTheme(query: MediaQueryList): string {
-		return query.matches ? this.systemThemes.dark : this.systemThemes.light;
+		const themes = this.systemThemes;
+		const high = this.contrastQuery?.matches === true;
+		if (query.matches) return (high ? themes.highContrastDark : undefined) ?? themes.dark;
+		return (high ? themes.highContrastLight : undefined) ?? themes.light;
 	}
 
 	private listen(query: MediaQueryList | undefined, listener: () => void): void {

@@ -3,7 +3,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 export type DesignTokenKind =
-	'color' | 'dimension' | 'duration' | 'easing' | 'font-family' | 'font-weight' | 'shadow';
+	| 'color'
+	| 'dimension'
+	| 'duration'
+	| 'easing'
+	| 'font-family'
+	| 'font-weight'
+	| 'outline'
+	| 'shadow';
 
 export interface DesignTokenDefinition<Id extends string = string> {
 	readonly id: Id;
@@ -371,6 +378,27 @@ const tokenDefinitions = [
 	{ id: 'elevation.raised', kind: 'shadow', description: 'Raised surface elevation.' },
 	{ id: 'elevation.overlay', kind: 'shadow', description: 'Overlay elevation.' },
 	{ id: 'elevation.modal', kind: 'shadow', description: 'Modal elevation.' },
+	{
+		id: 'outline.surface',
+		kind: 'outline',
+		description:
+			'Edge of a tinted surface (a panel, a note, a chip); none outside high contrast.'
+	},
+	{
+		id: 'outline.selected',
+		kind: 'outline',
+		description: 'Edge of the current or chosen item; none outside high contrast.'
+	},
+	{
+		id: 'outline.hover',
+		kind: 'outline',
+		description: 'Edge of a hovered item; none outside high contrast.'
+	},
+	{
+		id: 'outline.overlay',
+		kind: 'outline',
+		description: 'Edge of a dialog, menu or toast, in place of its shadow in high contrast.'
+	},
 	{ id: 'motion.duration.instant', kind: 'duration', description: 'No transition.' },
 	{ id: 'motion.duration.fast', kind: 'duration', description: 'Fast acknowledgement.' },
 	{ id: 'motion.duration.normal', kind: 'duration', description: 'Normal transition.' },

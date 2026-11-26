@@ -36,6 +36,8 @@ resources/server-api/asyncapi.json
 /resources/settings/settings.rejections.json
 /resources/settings/settings.schema.json
 /resources/themes/proctor/dark.json
+/resources/themes/proctor/hc-dark.json
+/resources/themes/proctor/hc-light.json
 /resources/themes/proctor/light.json
 /src/prctr/base/browser/browser.ts
 /src/prctr/base/browser/canIUse.ts

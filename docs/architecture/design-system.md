@@ -261,7 +261,15 @@ must be local, justified, and verified.
 LaunchWindow and AuthenticatedWindow use Proctor Light and Proctor Dark
 (`resources/themes/proctor`). The `window.theme` setting (`system`, `light` or
 `dark`; default `system`) picks one; System follows the operating system. High
-contrast shows the GitHub high-contrast theme of the scheme on screen.
+contrast, from the setting or the system's increase-contrast setting while System
+is chosen, shows Proctor High Contrast Light or Dark, which the Plum generator
+writes beside them: every text at least 7:1 on every surface it sits on and
+hairlines at least 4.5:1. There a tinted surface gains a 1px edge
+(`outline.surface`), the current or chosen item a 2px accent edge
+(`outline.selected`), a hovered one a 1px edge (`outline.hover`), and a dialog,
+menu or toast a 2px edge in ink in place of its shadow (`outline.overlay`); each
+token is `none` in every other theme, so a stylesheet adds its outline beside
+the fill it marks.
 LaunchWindow opens before sign-in and uses the scheme last chosen on this
 computer, which the [user-settings architecture](./user-settings.md#theme-settings)
 describes.

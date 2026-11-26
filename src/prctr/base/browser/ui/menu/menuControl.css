@@ -17,6 +17,8 @@
 		border: var(--prctr-shape-stroke-default) solid var(--prctr-color-border-default);
 		border-radius: 10px;
 		box-shadow: var(--prctr-elevation-overlay);
+		outline: var(--prctr-outline-overlay);
+		outline-offset: 0;
 	}
 	.prctr-menu button {
 		flex: none;
@@ -50,7 +52,9 @@
 	.prctr-menu button:not([aria-disabled='true']):hover,
 	.prctr-menu button:focus {
 		background: var(--prctr-color-interaction-hover);
-		outline: none;
+		/* No ring while the pointer leads; a hairline edge only in high contrast. */
+		outline: var(--prctr-outline-hover);
+		outline-offset: -1px;
 	}
 	.prctr-menu[data-input='keyboard'] button:focus {
 		outline: var(--prctr-shape-stroke-default) solid var(--prctr-color-border-focus);

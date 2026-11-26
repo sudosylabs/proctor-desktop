@@ -88,3 +88,46 @@ export const plumPalette = {
 		"shadow": "#0000008C"
 	}
 } as const;
+/** High contrast, light and dark: every text 7:1 on every surface. */
+export const plumHighContrast = {
+	"light": {
+		"surface": "#FFFFFF",
+		"card": "#FFFFFF",
+		"panel": "#F3F0F4",
+		"hover": "#EAE6EB",
+		"selected": "#F1E8FB",
+		"navigationSelected": "#ECE6EF",
+		"accentSoft": "#EDE2FA",
+		"hair": "#6A656D",
+		"border": "#2E2A30",
+		"ink": "#0D0B0E",
+		"muted": "#2E2A30",
+		"faint": "#3E3A41",
+		"accent": "#4A0580",
+		"onAccent": "#FFFFFF",
+		"red": "#8A1A14",
+		"amber": "#5A3900",
+		"green": "#00561F",
+		"backdrop": "#0000004D"
+	},
+	"dark": {
+		"surface": "#0B0A0C",
+		"card": "#0B0A0C",
+		"panel": "#161318",
+		"hover": "#211D23",
+		"selected": "#2A1F3A",
+		"navigationSelected": "#252028",
+		"accentSoft": "#2A1D3A",
+		"hair": "#9A949D",
+		"border": "#E6E0E8",
+		"ink": "#FFFFFF",
+		"muted": "#E6E0E8",
+		"faint": "#D2CBD4",
+		"accent": "#D8BCFF",
+		"onAccent": "#0B0A0C",
+		"red": "#FFB0A6",
+		"amber": "#FFD27D",
+		"green": "#93E3A6",
+		"backdrop": "#0000008C"
+	}
+} as const;
