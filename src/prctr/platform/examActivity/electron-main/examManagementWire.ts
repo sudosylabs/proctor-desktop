@@ -37,7 +37,18 @@ export function examManagementRequest(
 				query: {
 					...page,
 					archive_state: intent.tab === 'archived' ? 'archived' : 'active',
-					...(intent.tab === 'archived' ? {} : { has_sittings: intent.tab === 'active' })
+					...(intent.tab === 'archived' ? {} : { has_sittings: intent.tab === 'active' }),
+					...(intent.find === undefined ? {} : { q: intent.find }),
+					...(intent.sittings === undefined
+						? {}
+						: {
+								sitting_state:
+									intent.sittings === 'live'
+										? ['open', 'paused', 'closing']
+										: intent.sittings === 'upcoming'
+											? ['scheduled']
+											: ['closed']
+							})
 				}
 			};
 		case 'sittings':

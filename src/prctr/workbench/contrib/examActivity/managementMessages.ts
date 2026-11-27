@@ -981,6 +981,52 @@ export const managementMessages = Object.freeze({
 		defaultMessage: 'Checks',
 		description: 'Column heading: what the checks found.'
 	}),
+	findExam: defineMessage({
+		id: 'management.exams.find',
+		defaultMessage: 'Find an exam',
+		description: 'Search field over the Exams list, matching titles.'
+	}),
+	filterSittings: defineMessage({
+		id: 'management.exams.filter.sittings',
+		defaultMessage: 'Sittings',
+		description: 'Filter: when an exam’s sittings run.'
+	}),
+	sittingsAny: defineMessage({
+		id: 'management.exams.filter.sittings.any',
+		defaultMessage: 'Any',
+		description: 'Sittings filter: no narrowing.'
+	}),
+	sittingsLive: defineMessage({
+		id: 'management.exams.filter.sittings.live',
+		defaultMessage: 'Live now',
+		description: 'Sittings filter: exams with a sitting running now.'
+	}),
+	sittingsUpcoming: defineMessage({
+		id: 'management.exams.filter.sittings.upcoming',
+		defaultMessage: 'Coming up',
+		description: 'Sittings filter: exams with a sitting scheduled.'
+	}),
+	sittingsEnded: defineMessage({
+		id: 'management.exams.filter.sittings.ended',
+		defaultMessage: 'Ended',
+		description: 'Sittings filter: exams with a sitting that has closed.'
+	}),
+	noExamsMatch: defineMessage({
+		id: 'management.exams.no.match',
+		defaultMessage: 'No exams match these filters',
+		description: 'The Exams list is empty because of its filters.'
+	}),
+	noExamsMatchDetail: defineMessage({
+		id: 'management.exams.no.match.detail',
+		defaultMessage:
+			'Nothing in this tab matches what you chose. Clear the filters to see every exam.',
+		description: 'Below the no-match title.'
+	}),
+	clearFilters: defineMessage({
+		id: 'management.exams.clear.filters',
+		defaultMessage: 'Clear filters',
+		description: 'Removes every filter from the Exams list.'
+	}),
 	columnDesktop: defineMessage({
 		id: 'management.column.desktop',
 		defaultMessage: 'Proctor Desktop',

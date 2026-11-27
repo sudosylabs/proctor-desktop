@@ -16522,9 +16522,63 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
+    "management.exams.clear.filters": {
+      "message": "Clear filters",
+      "description": "Removes every filter from the Exams list.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
     "management.exams.description": {
       "message": "Everything you can run or review, in the units you manage.",
       "description": "Description under the Exams heading.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.exams.filter.sittings": {
+      "message": "Sittings",
+      "description": "Filter: when an exam’s sittings run.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.exams.filter.sittings.any": {
+      "message": "Any",
+      "description": "Sittings filter: no narrowing.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.exams.filter.sittings.ended": {
+      "message": "Ended",
+      "description": "Sittings filter: exams with a sitting that has closed.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.exams.filter.sittings.live": {
+      "message": "Live now",
+      "description": "Sittings filter: exams with a sitting running now.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.exams.filter.sittings.upcoming": {
+      "message": "Coming up",
+      "description": "Sittings filter: exams with a sitting scheduled.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.exams.find": {
+      "message": "Find an exam",
+      "description": "Search field over the Exams list, matching titles.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.exams.no.match": {
+      "message": "No exams match these filters",
+      "description": "The Exams list is empty because of its filters.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.exams.no.match.detail": {
+      "message": "Nothing in this tab matches what you chose. Clear the filters to see every exam.",
+      "description": "Below the no-match title.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },

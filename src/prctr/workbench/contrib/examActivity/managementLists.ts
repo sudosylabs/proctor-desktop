@@ -4,6 +4,7 @@
 
 import type { ExamActivityClient } from '../../../platform/examActivity/common/examActivityProtocol.js';
 import type {
+	ExamSittingFilter,
 	ExamTab,
 	ManagedExam,
 	ManagedSitting,
@@ -16,15 +17,22 @@ const page = (cursor: string | undefined): { readonly cursor?: string } =>
 	cursor === undefined ? {} : { cursor };
 
 /** The exams one Exams tab lists. */
+/** What the Exams list is narrowed to: text in the title, and when its sittings run. */
+export interface ExamListFilters {
+	readonly find?: string;
+	readonly sittings?: ExamSittingFilter;
+}
+
 export function createExamsList(
 	client: ExamActivityClient,
 	tab: ExamTab,
-	now: () => number
+	now: () => number,
+	filters: () => ExamListFilters = () => ({})
 ): ExamList<ManagedExam> {
 	return new ExamList<ManagedExam>(
 		client,
 		{
-			intent: (cursor) => ({ kind: 'exams', tab, ...page(cursor) }),
+			intent: (cursor) => ({ kind: 'exams', tab, ...filters(), ...page(cursor) }),
 			page: (response) =>
 				response.kind === 'exams'
 					? {
@@ -98,16 +106,33 @@ export class ManagementLists {
 	readonly live: ExamList<ManagedSitting>;
 	readonly upcoming: ExamList<ManagedSitting>;
 	readonly review: ExamList<SubmissionToReview>;
+	private filters: ExamListFilters = {};
 
 	constructor(client: ExamActivityClient, now: () => number) {
+		const filters = (): ExamListFilters => this.filters;
 		this.exams = {
-			active: createExamsList(client, 'active', now),
-			notScheduled: createExamsList(client, 'notScheduled', now),
-			archived: createExamsList(client, 'archived', now)
+			active: createExamsList(client, 'active', now, filters),
+			notScheduled: createExamsList(client, 'notScheduled', now, filters),
+			archived: createExamsList(client, 'archived', now, filters)
 		};
 		this.live = createSittingsList(client, 'live', now);
 		this.upcoming = createSittingsList(client, 'upcoming', now);
 		this.review = createReviewList(client, now);
+	}
+
+	get examFilters(): ExamListFilters {
+		return this.filters;
+	}
+
+	/** Narrows the Exams list's three tabs, reading each again from its first page. */
+	setExamFilters(filters: ExamListFilters): void {
+		if (filters.find === this.filters.find && filters.sittings === this.filters.sittings)
+			return;
+		this.filters = Object.freeze({
+			...(filters.find === undefined ? {} : { find: filters.find }),
+			...(filters.sittings === undefined ? {} : { sittings: filters.sittings })
+		});
+		for (const list of Object.values(this.exams)) list.retry();
 	}
 
 	dispose(): void {

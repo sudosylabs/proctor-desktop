@@ -18,9 +18,21 @@ void test('Exams reads accept only their closed intents', () => {
 		kind: 'exams',
 		tab: 'archived'
 	});
+	assert.deepEqual(
+		validateExamActivityIntent({
+			kind: 'exams',
+			tab: 'active',
+			find: ' midterm ',
+			sittings: 'ended'
+		}),
+		{ kind: 'exams', tab: 'active', find: 'midterm', sittings: 'ended' }
+	);
 	for (const value of [
 		{ kind: 'exams', tab: 'everything' },
 		{ kind: 'exams', tab: 'active', academicUnitId: id },
+		{ kind: 'exams', tab: 'active', find: '   ' },
+		{ kind: 'exams', tab: 'active', find: 'x'.repeat(101) },
+		{ kind: 'exams', tab: 'active', sittings: 'cancelled' },
 		{ kind: 'sittings', window: 'past' },
 		{ kind: 'submissions', cursor: '' },
 		{ kind: 'submissions', sort: 'name' }
@@ -40,6 +52,10 @@ void test('Exams reads ask the server for exactly their list', () => {
 	assert.equal(
 		url({ kind: 'exams', tab: 'archived', cursor: 'c/1' }),
 		`${origin}/api/v1/exams?archive_state=archived&limit=50&cursor=c%2F1`
+	);
+	assert.equal(
+		url({ kind: 'exams', tab: 'active', find: 'Databases', sittings: 'live' }),
+		`${origin}/api/v1/exams?q=Databases&archive_state=active&has_sittings=true&sitting_state=open&sitting_state=paused&sitting_state=closing&limit=50`
 	);
 	assert.equal(
 		url({ kind: 'sittings', window: 'live' }),

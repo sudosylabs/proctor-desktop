@@ -8,14 +8,17 @@ import {
 	DisposableStore,
 	MutableDisposable
 } from '../../../../base/common/lifecycle.js';
-import type {
-	ExamTab,
-	ManagedExam
+import {
+	EXAM_FIND_MAX,
+	type ExamSittingFilter,
+	type ExamTab,
+	type ManagedExam
 } from '../../../../platform/examActivity/common/examManagementProtocol.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { proctorIconFactory } from '../../../../platform/theme/browser/proctorIcon.js';
 import type { PageView } from '../../../browser/authenticated/pages/pagePane.js';
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
+import { PageFilters } from '../../../browser/authenticated/pages/pageFilters.js';
 import { PageSection } from '../../../browser/authenticated/pages/pageSection.js';
 import { PageTable, type PageTableColumn } from '../../../browser/authenticated/pages/pageTable.js';
 import { PageTabs } from '../../../browser/authenticated/pages/pageTabs.js';
@@ -33,6 +36,7 @@ const PAGE = 25;
 export class ExamsListPage extends Disposable implements PageView {
 	private readonly tabs: PageTabs<ExamTab>;
 	private readonly section: PageSection;
+	private readonly filters: PageFilters;
 	private readonly tables: Readonly<Record<'scheduled' | 'notScheduled', PageTable<ManagedExam>>>;
 	private readonly reading = this._register(new MutableDisposable<DisposableStore>());
 
@@ -70,6 +74,34 @@ export class ExamsListPage extends Disposable implements PageView {
 			)
 		);
 		body.append(this.tabs.element);
+		// Find matches titles on the server; Sittings narrows to when an exam's sittings run.
+		this.filters = this._register(new PageFilters(body));
+		this.filters.addSearch(f.m('findExam'), (text) =>
+			lists.setExamFilters({
+				...lists.examFilters,
+				find:
+					text === undefined || text.trim() === ''
+						? undefined
+						: text.trim().slice(0, EXAM_FIND_MAX)
+			})
+		);
+		const ANY = 'any';
+		this.filters.addSelect<ExamSittingFilter | typeof ANY>(
+			f.m('filterSittings'),
+			'exams.live',
+			[
+				{ value: ANY, label: f.m('sittingsAny') },
+				{ value: 'live', label: f.m('sittingsLive') },
+				{ value: 'upcoming', label: f.m('sittingsUpcoming') },
+				{ value: 'ended', label: f.m('sittingsEnded') }
+			],
+			ANY,
+			(value) =>
+				lists.setExamFilters({
+					...lists.examFilters,
+					sittings: value === ANY ? undefined : value
+				})
+		);
 		this.section = this._register(
 			instantiationService.createInstance(PageSection, body, {
 				title: '',
@@ -219,15 +251,31 @@ export class ExamsListPage extends Disposable implements PageView {
 		const tab = this.tabs.value;
 		this.tabs.setPanel(tab, this.section.element);
 		const all = Object.values(this.lists.exams).map((list) => list.state);
-		const none = all.every((state) => state.kind === 'ready' && state.items.length === 0);
+		const filtered =
+			this.lists.examFilters.find !== undefined ||
+			this.lists.examFilters.sittings !== undefined;
+		// With no exams at all there is nothing to narrow: the page says how to start.
+		const none =
+			!filtered && all.every((state) => state.kind === 'ready' && state.items.length === 0);
 		this.tabs.element.hidden = none;
+		this.filters.element.hidden = none;
 		this.section.setDescription(tab === 'notScheduled' ? f.m('notScheduledNote') : '');
 		const items = showExamListState(
 			this.section,
 			this.lists.exams[tab],
 			none
-				? { icon: 'area.exams', title: f.m('noExams'), text: f.m('noExamsDetail') }
-				: f.m('noExamsInTab')
+				? { title: f.m('noExams'), text: f.m('noExamsDetail') }
+				: filtered
+					? {
+							title: f.m('noExamsMatch'),
+							text: f.m('noExamsMatchDetail'),
+							secondary: {
+								label: f.m('clearFilters'),
+								icon: 'action.close',
+								run: () => this.filters.clear()
+							}
+						}
+					: f.m('noExamsInTab')
 		);
 		const table = tab === 'notScheduled' ? this.tables.notScheduled : this.tables.scheduled;
 		const other = tab === 'notScheduled' ? this.tables.scheduled : this.tables.notScheduled;

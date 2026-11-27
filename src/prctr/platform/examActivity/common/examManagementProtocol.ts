@@ -24,12 +24,25 @@ export const reviewStates = ['none', 'draft', 'finalized'] as const;
 export const releaseStates = ['withheld', 'released'] as const;
 
 export type ExamManagementIntent =
-	| { readonly kind: 'exams'; readonly tab: ExamTab; readonly cursor?: string }
+	| {
+			readonly kind: 'exams';
+			readonly tab: ExamTab;
+			/** Only exams whose title contains this text. */
+			readonly find?: string;
+			/** Only exams with a sitting running now, coming up, or ended. */
+			readonly sittings?: ExamSittingFilter;
+			readonly cursor?: string;
+	  }
 	| { readonly kind: 'sittings'; readonly window: SittingWindow; readonly cursor?: string }
 	| { readonly kind: 'submissions'; readonly cursor?: string }
 	| { readonly kind: 'exam'; readonly examId: string }
 	| { readonly kind: 'sitting'; readonly examId: string; readonly sittingId: string }
 	| { readonly kind: 'review'; readonly submissionId: string };
+
+export const examSittingFilters = ['live', 'upcoming', 'ended'] as const;
+export type ExamSittingFilter = (typeof examSittingFilters)[number];
+/** The longest text Find sends. */
+export const EXAM_FIND_MAX = 100;
 
 export const flagOutcomes = ['confirmed', 'dismissed', 'inconclusive'] as const;
 
@@ -534,7 +547,7 @@ export function validateExamManagementIntent(value: unknown): ExamManagementInte
 	}
 	const keys =
 		kind === 'exams'
-			? ['kind', 'tab', 'cursor']
+			? ['kind', 'tab', 'find', 'sittings', 'cursor']
 			: kind === 'sittings'
 				? ['kind', 'window', 'cursor']
 				: ['kind', 'cursor'];
@@ -543,7 +556,19 @@ export function validateExamManagementIntent(value: unknown): ExamManagementInte
 	const cursor = v.cursor === undefined ? undefined : text(v.cursor);
 	if (cursor === '') throw new TypeError('Empty cursor');
 	const page = cursor === undefined ? {} : { cursor };
-	if (kind === 'exams') return { kind, tab: member(v.tab, examTabs), ...page };
+	if (kind === 'exams') {
+		const find = v.find === undefined ? undefined : text(v.find, EXAM_FIND_MAX).trim();
+		if (find === '') throw new TypeError('Empty find');
+		return {
+			kind,
+			tab: member(v.tab, examTabs),
+			...(find === undefined ? {} : { find }),
+			...(v.sittings === undefined
+				? {}
+				: { sittings: member(v.sittings, examSittingFilters) }),
+			...page
+		};
+	}
 	if (kind === 'sittings') return { kind, window: member(v.window, sittingWindows), ...page };
 	return { kind, ...page };
 }
