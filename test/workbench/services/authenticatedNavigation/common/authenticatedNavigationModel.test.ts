@@ -37,6 +37,7 @@ void test('a window opened at Settings starts on the Account Settings page', () 
 		activitySubject: undefined,
 		managementView: 'exams',
 		managementSubject: undefined,
+		managementList: 'exams',
 		accountPage: 'settings',
 		administrationPage: 'overview',
 		administrationSubject: undefined
@@ -58,6 +59,7 @@ void test('navigation records history and back and forward retrace it', () => {
 		activitySubject: undefined,
 		managementView: 'exams',
 		managementSubject: undefined,
+		managementList: 'exams',
 		accountPage: 'profile',
 		administrationPage: 'overview',
 		administrationSubject: undefined
@@ -124,4 +126,23 @@ void test('a record page without its record opens the list it belongs to', () =>
 	// Users alone keeps one, the role "See who has it" opens it narrowed to.
 	navigation.navigate({ administrationPage: 'users', administrationSubject: 'role:abc' });
 	assert.strictEqual(navigation.location.administrationSubject, 'role:abc');
+});
+
+void test('a sitting marks the Exams list it was opened from, or the one it belongs to', () => {
+	const navigation = model(['student_activity', 'exam_management'], 'management');
+	const sitting = `${'e'.repeat(26)}/${'s'.repeat(26)}`;
+	navigation.navigate({ managementView: 'schedule' });
+	navigation.navigate({ managementView: 'sitting', managementSubject: sitting });
+	assert.strictEqual(navigation.location.managementList, 'schedule');
+	navigation.navigate({ managementView: 'exams' });
+	navigation.navigate({ managementView: 'exam', managementSubject: 'e'.repeat(26) });
+	navigation.navigate({ managementView: 'sitting', managementSubject: sitting });
+	assert.strictEqual(navigation.location.managementList, 'exams');
+	navigation.navigate({ destination: 'activity' });
+	navigation.navigate({
+		destination: 'management',
+		managementView: 'sitting',
+		managementSubject: sitting
+	});
+	assert.strictEqual(navigation.location.managementList, 'live');
 });

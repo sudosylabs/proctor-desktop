@@ -424,6 +424,7 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 				}),
 			'The first decision creates the review and names the flag with its private reason'
 		);
+		result.navigation.selectManagementView('exams');
 		result.navigation.selectManagementView('exam', 'e'.repeat(26));
 		await eventually(() => root.querySelector('h1')?.textContent === 'Databases midterm');
 		check(
@@ -454,9 +455,9 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		);
 		check(
 			root
-				.querySelector('.prctr-area-sidebar__entry[data-entry="live"]')
-				?.getAttribute('aria-current') === 'page',
-			'A sitting’s page marks Live now in the sidebar'
+				.querySelector('.prctr-area-sidebar__entry[aria-current="page"]')
+				?.getAttribute('data-entry') === 'exams',
+			'A sitting opened from its exam keeps Exams marked in the sidebar'
 		);
 		document
 			.querySelector<HTMLButtonElement>('[aria-label="Actions for Aisha Bello"]')!

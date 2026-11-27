@@ -34,7 +34,6 @@ import {
 	administrationPages,
 	administrationParents,
 	AuthenticatedNavigationModel,
-	managementParents,
 	managementViews,
 	type ManagementView,
 	type AccountPage,
@@ -799,8 +798,7 @@ function entryOf(location: AuthenticatedLocation): string {
 	if (location.destination === 'activity')
 		return activityParents[location.activityView] ?? location.activityView;
 	if (location.destination === 'account') return location.accountPage;
-	if (location.destination === 'management')
-		return managementParents[location.managementView] ?? location.managementView;
+	if (location.destination === 'management') return location.managementList;
 	if (location.destination === 'administration')
 		return administrationParents[location.administrationPage] ?? location.administrationPage;
 	return 'overview';

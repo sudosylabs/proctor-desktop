@@ -32,7 +32,7 @@ export const managementViews = [
 export type ManagementView = (typeof managementViews)[number];
 export const managementSidebarViews = ['exams', 'live', 'review', 'schedule'] as const;
 export type ManagementSidebarView = (typeof managementSidebarViews)[number];
-/** The sidebar page marked while one exam's or sitting's page is shown. */
+/** The sidebar page marked while an exam's or sitting's page is shown, unless opened from another. */
 export const managementParents: Readonly<Partial<Record<ManagementView, ManagementSidebarView>>> =
 	Object.freeze({ exam: 'exams', sitting: 'live', submission: 'review' });
 
@@ -109,6 +109,8 @@ export interface AuthenticatedLocation {
 	readonly managementView: ManagementView;
 	/** The exam, or "exam/sitting", a record page of the Exams area shows. */
 	readonly managementSubject: string | undefined;
+	/** The sidebar list marked: the page itself, or the list its record was opened from. */
+	readonly managementList: ManagementSidebarView;
 	readonly accountPage: AccountPage;
 	readonly administrationPage: AdministrationPage;
 	/** The record an Administration record page shows, such as a user's id. */
@@ -152,6 +154,7 @@ export class AuthenticatedNavigationModel extends Disposable {
 			activitySubject: undefined,
 			managementView: 'exams',
 			managementSubject: undefined,
+			managementList: 'exams',
 			// Settings is an Account page; a window opened at Settings starts there.
 			accountPage: initialDestination === 'settings' ? 'settings' : 'profile',
 			administrationPage: 'overview',
@@ -274,10 +277,24 @@ export class AuthenticatedNavigationModel extends Disposable {
 						managementSubject: undefined
 					}
 				: { managementView, managementSubject: record ? managementSubject : undefined };
+		// A record keeps the list it was opened from marked, as a sitting opened from Schedule;
+		// one opened from outside the Exams area marks the list it belongs to.
+		const fromList =
+			this.current.destination === 'management' &&
+			(next.destination ?? this.current.destination) === 'management';
+		const managementList: ManagementSidebarView =
+			managementParents[management.managementView] === undefined
+				? (management.managementView as ManagementSidebarView)
+				: fromList && next.managementView !== undefined
+					? this.current.managementList
+					: next.managementView === undefined
+						? this.current.managementList
+						: managementParents[management.managementView]!;
 		return Object.freeze({
 			destination: this.resolve(next.destination ?? this.current.destination),
 			...activity,
 			...management,
+			managementList,
 			accountPage: next.accountPage ?? this.current.accountPage,
 			...administration
 		});
