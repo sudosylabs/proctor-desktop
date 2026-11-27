@@ -10,6 +10,7 @@ import type { SessionApi } from '../../serverApi/node/sessionApi.js';
 import type { ReadPolicy } from '../../serverApi/node/sessionReads.js';
 import {
 	validateExamActivityIntent,
+	validateExamActivityResponse,
 	type ExamActivityIntent,
 	type ExamActivityResponse
 } from '../common/examActivityProtocol.js';
@@ -17,6 +18,7 @@ import {
 	isExamChangeIntent,
 	isExamManagementIntent,
 	MANAGEMENT_PAGE_SIZE,
+	UNITS_MAX,
 	type ExamChangeIntent
 } from '../common/examManagementProtocol.js';
 import { readExamActivityWire } from './examActivityWire.js';
@@ -110,9 +112,25 @@ export class ExamActivityService {
 		intent: ExamChangeIntent
 	): Promise<ExamActivityResponse> {
 		const key = randomBytes(32).toString('base64url');
+		let created: string | undefined;
 		const send = async (): Promise<void> => {
 			const api = this.session.apiForSession(binding);
 			const header = { 'Idempotency-Key': key };
+			if (intent.kind === 'createExam') {
+				const body = { academic_unit_id: intent.unitId, title: intent.title };
+				const response =
+					intent.copyFrom === undefined
+						? await api.request('createExam', { header, body })
+						: await api.request('copyExam', {
+								path: { exam_id: intent.copyFrom },
+								header,
+								body
+							});
+				// The reply is the new exam with its draft; the page opens the exam by its id.
+				created = (response.value as unknown as { readonly exam: { readonly id: string } })
+					.exam.id;
+				return;
+			}
 			if (intent.kind === 'sittingChange') {
 				const path = { exam_id: intent.examId, exam_sitting_id: intent.sittingId };
 				const base = { expected_revision: intent.expectedRevision, reason: intent.reason };
@@ -220,7 +238,9 @@ export class ExamActivityService {
 		} catch {
 			// The Session ended after the change landed; nothing is left to refresh.
 		}
-		return { kind: 'changed' };
+		return created === undefined
+			? { kind: 'changed' }
+			: validateExamActivityResponse({ kind: 'created', id: created });
 	}
 
 	setApiFocused(binding: SessionBinding, focused: boolean): void {
@@ -351,6 +371,44 @@ export class ExamActivityService {
 				resources: resources.value,
 				starter: starter.value
 			});
+		}
+		if (intent.kind === 'units') {
+			// Every unit a person managing the Institution can own exams in: the top level, then
+			// each level's children, up to three levels and the dialog's limit.
+			type Unit = { id: string; name: string; display_name?: string };
+			const named = (unit: Unit) => ({ id: unit.id, name: unit.display_name || unit.name });
+			const top = await api.request(
+				'listAcademicUnits',
+				{ query: { limit: UNITS_MAX } },
+				{ signal }
+			);
+			const found = ((top.value as { items?: Unit[] }).items ?? []).map(named);
+			let level = found;
+			for (
+				let depth = 1;
+				depth < 3 && level.length > 0 && found.length < UNITS_MAX;
+				depth++
+			) {
+				const children = await Promise.all(
+					level.map((unit) =>
+						api
+							.request(
+								'listAcademicUnitChildren',
+								{
+									path: { academic_unit_id: unit.id },
+									query: { limit: UNITS_MAX }
+								},
+								{ signal }
+							)
+							.then((page) =>
+								((page.value as { items?: Unit[] }).items ?? []).map(named)
+							)
+					)
+				);
+				level = children.flat().slice(0, UNITS_MAX - found.length);
+				found.push(...level);
+			}
+			return validateExamActivityResponse({ kind: 'units', items: found });
 		}
 		if (isExamManagementIntent(intent)) {
 			const request = examManagementRequest(intent, MANAGEMENT_PAGE_SIZE);

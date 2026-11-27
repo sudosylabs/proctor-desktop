@@ -31,6 +31,7 @@ void test('Exams reads accept only their closed intents', () => {
 		{ kind: 'exams', tab: 'everything' },
 		{ kind: 'exams', tab: 'active', academicUnitId: id },
 		{ kind: 'exams', tab: 'active', find: '   ' },
+		{ kind: 'units', limit: 5 },
 		{ kind: 'exams', tab: 'active', find: 'x'.repeat(101) },
 		{ kind: 'exams', tab: 'active', sittings: 'cancelled' },
 		{ kind: 'sittings', window: 'past' },

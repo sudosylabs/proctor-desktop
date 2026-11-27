@@ -137,6 +137,39 @@ void test('a sitting change sends its revision and reason once, and reuses its k
 	}
 });
 
+void test('New exam sends a blank exam to createExam and a copy to copyExam, with a key', async () => {
+	const h = harness(() => problem(403));
+	try {
+		const blank = await h.service.examActivity(binding, {
+			kind: 'createExam',
+			title: '  Databases final  ',
+			unitId: 'u'.repeat(26)
+		});
+		const copy = await h.service.examActivity(binding, {
+			kind: 'createExam',
+			title: 'Databases final',
+			unitId: 'u'.repeat(26),
+			copyFrom: id
+		});
+		assert.deepEqual(blank, { kind: 'error', reason: 'restricted' });
+		assert.deepEqual(copy, { kind: 'error', reason: 'restricted' });
+		const [first, second] = h.requests;
+		assert.ok(first!.url.endsWith('/api/v1/exams'));
+		assert.ok(second!.url.endsWith(`/api/v1/exams/${id}/copy`));
+		assert.ok((first!.headers?.['Idempotency-Key'] ?? '').length >= 32);
+		assert.deepEqual(
+			JSON.parse(
+				typeof first!.body === 'string'
+					? first!.body
+					: new TextDecoder().decode(first!.body as Uint8Array)
+			),
+			{ academic_unit_id: 'u'.repeat(26), title: 'Databases final' }
+		);
+	} finally {
+		h.dispose();
+	}
+});
+
 void test('a refused change gives its closed reason', async () => {
 	const h = harness(() => problem(409));
 	try {

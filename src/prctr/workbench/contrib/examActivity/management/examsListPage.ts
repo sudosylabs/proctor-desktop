@@ -6,7 +6,8 @@ import { ButtonControl } from '../../../../base/browser/ui/button/buttonControl.
 import {
 	Disposable,
 	DisposableStore,
-	MutableDisposable
+	MutableDisposable,
+	type IDisposable
 } from '../../../../base/common/lifecycle.js';
 import {
 	EXAM_FIND_MAX,
@@ -25,6 +26,7 @@ import { PageTabs } from '../../../browser/authenticated/pages/pageTabs.js';
 import { IAuthenticatedNavigationService } from '../../../services/authenticatedNavigation/common/authenticatedNavigation.js';
 import type { ActivityFormat } from '../activityFormat.js';
 import { showExamListState } from '../examListSection.js';
+import { openNewExam } from './newExam.js';
 import type { ManagementLists } from '../managementLists.js';
 
 const PAGE = 25;
@@ -60,6 +62,7 @@ export class ExamsListPage extends Disposable implements PageView {
 	private readonly filters: PageFilters;
 	private readonly tables: Readonly<Record<'scheduled' | 'notScheduled', PageTable<ManagedExam>>>;
 	private readonly reading = this._register(new MutableDisposable<DisposableStore>());
+	private readonly dialog = this._register(new MutableDisposable<IDisposable>());
 
 	constructor(
 		body: HTMLElement,
@@ -80,8 +83,20 @@ export class ExamsListPage extends Disposable implements PageView {
 				icon: proctorIconFactory('action.add', 16)
 			})
 		);
-		// Writing exams is not built yet: say so rather than open nothing.
-		this._register(create.onDidRequest(() => pane.toast(f.m('notYet'))));
+		this._register(
+			create.onDidRequest(async () => {
+				const dialog = await openNewExam(
+					lists.live.client,
+					f,
+					instantiationService,
+					pane,
+					navigation
+				);
+				if (dialog === undefined) return;
+				if (this._store.isDisposed) dialog.dispose();
+				else this.dialog.value = dialog;
+			})
+		);
 		this.tabs = this._register(
 			new PageTabs<ExamTab>(
 				body,

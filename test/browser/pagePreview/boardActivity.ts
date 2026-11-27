@@ -102,7 +102,13 @@ export class BoardActivity implements ExamActivityClient {
 					kind: 'context',
 					context: {
 						areas: this.areas,
-						scopes: [{ kind: 'institution', name: 'Northbridge University' }],
+						scopes: [
+							{
+								id: boardId(9000),
+								kind: 'institution',
+								name: 'Northbridge University'
+							}
+						],
 						moreScopes: false,
 						noAccess: false,
 						noAffiliation: false
@@ -117,6 +123,8 @@ export class BoardActivity implements ExamActivityClient {
 					releasedAt: iso(BOARD_NOW - 86_400_000),
 					remarks: 'Well structured answers. Revisit question 3 on recursion.'
 				};
+			case 'createExam':
+				return { kind: 'created', id: boardId(9100) };
 			case 'sittingChange':
 			case 'attemptChange':
 			case 'reviewChange':

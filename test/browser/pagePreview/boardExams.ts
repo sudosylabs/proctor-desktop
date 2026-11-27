@@ -496,5 +496,13 @@ export function boardExams(intent: ExamManagementIntent): ExamManagementResponse
 			return { kind: 'sitting', ...SITTING };
 		case 'review':
 			return { kind: 'review', ...REVIEW, submissionId: intent.submissionId };
+		case 'units':
+			return {
+				kind: 'units',
+				items: [
+					{ id: boardId(9001), name: 'Computer Science' },
+					{ id: boardId(9002), name: 'Mathematics' }
+				]
+			};
 	}
 }

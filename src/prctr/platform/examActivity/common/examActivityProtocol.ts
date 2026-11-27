@@ -1,6 +1,7 @@
 import type { ObservableCapability } from '../../capabilityObservation/common/capabilityObservation.js';
 import { productAreas, type ProductArea } from '../../identity/common/authenticatedIdentity.js';
 import {
+	isExamChangeIntent,
 	isExamManagementKind,
 	validateExamChangeIntent,
 	validateExamManagementIntent,
@@ -58,6 +59,7 @@ export interface ProductContext {
 	readonly noAffiliation: boolean;
 	readonly noAccess: boolean;
 	readonly scopes: readonly {
+		readonly id: string;
 		readonly name: string;
 		readonly kind: 'institution' | 'academic_unit';
 	}[];
@@ -100,6 +102,8 @@ export type ExamActivityIntent =
 export type ExamActivityResponse =
 	| ExamManagementResponse
 	| { readonly kind: 'changed' }
+	/** A change made a record, such as a new exam; its page opens next. */
+	| { readonly kind: 'created'; readonly id: string }
 	| { readonly kind: 'context'; readonly context: ProductContext }
 	| {
 			readonly kind: 'activity';
@@ -183,7 +187,7 @@ function bool(value: unknown): boolean {
 export function validateExamActivityIntent(value: unknown): ExamActivityIntent {
 	const v = object(value);
 	if (isExamManagementKind(v.kind)) return validateExamManagementIntent(v);
-	if (v.kind === 'sittingChange' || v.kind === 'attemptChange')
+	if (typeof v.kind === 'string' && isExamChangeIntent({ kind: v.kind }))
 		return validateExamChangeIntent(v);
 	const kind = member(v.kind, ['context', 'activity', 'result']);
 	const keys =
@@ -207,6 +211,11 @@ export function validateExamActivityResponse(value: unknown): ExamActivityRespon
 		if (Object.keys(v).length !== 1) throw new TypeError('Unexpected response field');
 		return { kind: 'changed' };
 	}
+	if (v.kind === 'created') {
+		if (Object.keys(v).sort().join() !== 'id,kind')
+			throw new TypeError('Unexpected response field');
+		return { kind: 'created', id: id(v.id) };
+	}
 	switch (v.kind) {
 		case 'context': {
 			const c = object(v.context);
@@ -219,6 +228,7 @@ export function validateExamActivityResponse(value: unknown): ExamActivityRespon
 					scopes: list(c.scopes, 20, (value) => {
 						const s = object(value);
 						return Object.freeze({
+							id: id(s.id),
 							name: text(s.name),
 							kind: member(s.kind, ['institution', 'academic_unit'])
 						});

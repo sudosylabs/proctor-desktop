@@ -16160,6 +16160,26 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
+    "management.copy.archived": {
+      "message": "Archived",
+      "description": "Copy list detail: the exam is archived.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.copy.sittings": {
+      "message": "{count} sittings",
+      "description": "Copy list detail: how many sittings.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.copy.sittings.one": {
+      "message": "1 sitting",
+      "description": "Copy list detail: one sitting.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
     "management.count.live": {
       "message": "{count} sittings running",
       "description": "Screen-reader name of the Live now count.",
@@ -16817,6 +16837,116 @@
       "placeholders": [
         "count"
       ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.new.exam.blank": {
+      "message": "Blank",
+      "description": "Start from: nothing.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.new.exam.confirm": {
+      "message": "Create and start writing",
+      "description": "Creates the exam and opens it.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.new.exam.copy": {
+      "message": "A copy of another exam",
+      "description": "Start from: a copy.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.new.exam.copy.failed": {
+      "message": "Your exams couldn’t be read. Try again in a moment.",
+      "description": "The copy list failed to load.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.new.exam.copy.from": {
+      "message": "Copy from",
+      "description": "The exam the new one copies.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.new.exam.copy.from.hint": {
+      "message": "Exams you manage, including archived ones.",
+      "description": "Under the Copy from list.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.new.exam.copy.none": {
+      "message": "No exams match.",
+      "description": "The copy list found nothing.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.new.exam.copy.note": {
+      "message": "Copies the instructions, files for candidates, starter files and rules as they are now. No versions, sittings, submissions or managers come with it, and you’re its owner.",
+      "description": "What a copy brings with it.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.new.exam.created": {
+      "message": "Exam created",
+      "description": "Toast after creating an exam.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.new.exam.description": {
+      "message": "You write an exam once and can schedule it for any class, as often as you need.",
+      "description": "Under the New exam title.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.new.exam.no.units": {
+      "message": "You don’t manage a unit, so you can’t create an exam here.",
+      "description": "The person manages no unit.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.new.exam.start": {
+      "message": "Start from",
+      "description": "Whether the exam starts blank or as a copy.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.new.exam.title": {
+      "message": "Title",
+      "description": "The new exam’s title field.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.new.exam.title.long": {
+      "message": "Keep the title to {count} characters.",
+      "description": "The title is too long.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.new.exam.title.needed": {
+      "message": "Give the exam a title.",
+      "description": "The title was left empty.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.new.exam.unit": {
+      "message": "Unit",
+      "description": "The unit that owns the new exam.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.new.exam.unit.hint": {
+      "message": "Who can manage it, and which classes it can be scheduled for.",
+      "description": "Under the Unit field.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.new.exam.units.failed": {
+      "message": "Your units couldn’t be read, so a new exam can’t start. Try again in a moment.",
+      "description": "The units for a new exam failed to load.",
+      "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
     "management.not.scheduled.note": {

@@ -23,7 +23,7 @@ const sum = (...values: unknown[]): number =>
 
 /** The server's operation and query for one Exams read. */
 export function examManagementRequest(
-	intent: Exclude<ExamManagementIntent, { kind: 'exam' | 'sitting' | 'review' }>,
+	intent: Exclude<ExamManagementIntent, { kind: 'exam' | 'sitting' | 'review' | 'units' }>,
 	limit: number
 ):
 	| { readonly operation: 'listExams'; readonly query: Record<string, unknown> }
@@ -69,7 +69,7 @@ export function examManagementRequest(
 
 /** Select only what the Exams pages show; never forward raw server objects to the renderer. */
 export function readExamManagementWire(
-	intent: Exclude<ExamManagementIntent, { kind: 'exam' | 'sitting' | 'review' }>,
+	intent: Exclude<ExamManagementIntent, { kind: 'exam' | 'sitting' | 'review' | 'units' }>,
 	value: unknown
 ): ExamManagementResponse {
 	const v = object(value);

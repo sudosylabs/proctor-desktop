@@ -1102,6 +1102,114 @@ export const managementMessages = Object.freeze({
 		defaultMessage: 'Candidate list copied',
 		description: 'Toast after copying the candidate list.'
 	}),
+	newExamDescription: defineMessage({
+		id: 'management.new.exam.description',
+		defaultMessage:
+			'You write an exam once and can schedule it for any class, as often as you need.',
+		description: 'Under the New exam title.'
+	}),
+	newExamConfirm: defineMessage({
+		id: 'management.new.exam.confirm',
+		defaultMessage: 'Create and start writing',
+		description: 'Creates the exam and opens it.'
+	}),
+	newExamTitle: defineMessage({
+		id: 'management.new.exam.title',
+		defaultMessage: 'Title',
+		description: 'The new exam’s title field.'
+	}),
+	newExamTitleNeeded: defineMessage({
+		id: 'management.new.exam.title.needed',
+		defaultMessage: 'Give the exam a title.',
+		description: 'The title was left empty.'
+	}),
+	newExamTitleLong: defineMessage({
+		id: 'management.new.exam.title.long',
+		defaultMessage: 'Keep the title to {count} characters.',
+		description: 'The title is too long.'
+	}),
+	newExamUnit: defineMessage({
+		id: 'management.new.exam.unit',
+		defaultMessage: 'Unit',
+		description: 'The unit that owns the new exam.'
+	}),
+	newExamUnitHint: defineMessage({
+		id: 'management.new.exam.unit.hint',
+		defaultMessage: 'Who can manage it, and which classes it can be scheduled for.',
+		description: 'Under the Unit field.'
+	}),
+	newExamStart: defineMessage({
+		id: 'management.new.exam.start',
+		defaultMessage: 'Start from',
+		description: 'Whether the exam starts blank or as a copy.'
+	}),
+	newExamBlank: defineMessage({
+		id: 'management.new.exam.blank',
+		defaultMessage: 'Blank',
+		description: 'Start from: nothing.'
+	}),
+	newExamCopy: defineMessage({
+		id: 'management.new.exam.copy',
+		defaultMessage: 'A copy of another exam',
+		description: 'Start from: a copy.'
+	}),
+	newExamCopyFrom: defineMessage({
+		id: 'management.new.exam.copy.from',
+		defaultMessage: 'Copy from',
+		description: 'The exam the new one copies.'
+	}),
+	newExamCopyFromHint: defineMessage({
+		id: 'management.new.exam.copy.from.hint',
+		defaultMessage: 'Exams you manage, including archived ones.',
+		description: 'Under the Copy from list.'
+	}),
+	newExamCopyNone: defineMessage({
+		id: 'management.new.exam.copy.none',
+		defaultMessage: 'No exams match.',
+		description: 'The copy list found nothing.'
+	}),
+	newExamCopyFailed: defineMessage({
+		id: 'management.new.exam.copy.failed',
+		defaultMessage: 'Your exams couldn’t be read. Try again in a moment.',
+		description: 'The copy list failed to load.'
+	}),
+	newExamCopyNote: defineMessage({
+		id: 'management.new.exam.copy.note',
+		defaultMessage:
+			'Copies the instructions, files for candidates, starter files and rules as they are now. No versions, sittings, submissions or managers come with it, and you’re its owner.',
+		description: 'What a copy brings with it.'
+	}),
+	newExamCreated: defineMessage({
+		id: 'management.new.exam.created',
+		defaultMessage: 'Exam created',
+		description: 'Toast after creating an exam.'
+	}),
+	newExamUnitsFailed: defineMessage({
+		id: 'management.new.exam.units.failed',
+		defaultMessage:
+			'Your units couldn’t be read, so a new exam can’t start. Try again in a moment.',
+		description: 'The units for a new exam failed to load.'
+	}),
+	newExamNoUnits: defineMessage({
+		id: 'management.new.exam.no.units',
+		defaultMessage: 'You don’t manage a unit, so you can’t create an exam here.',
+		description: 'The person manages no unit.'
+	}),
+	copyArchived: defineMessage({
+		id: 'management.copy.archived',
+		defaultMessage: 'Archived',
+		description: 'Copy list detail: the exam is archived.'
+	}),
+	copySittings: defineMessage({
+		id: 'management.copy.sittings',
+		defaultMessage: '{count} sittings',
+		description: 'Copy list detail: how many sittings.'
+	}),
+	copySittingsOne: defineMessage({
+		id: 'management.copy.sittings.one',
+		defaultMessage: '1 sitting',
+		description: 'Copy list detail: one sitting.'
+	}),
 	columnDesktop: defineMessage({
 		id: 'management.column.desktop',
 		defaultMessage: 'Proctor Desktop',

@@ -118,7 +118,13 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 					kind: 'context',
 					context: {
 						areas,
-						scopes: [{ kind: 'institution', name: 'Northbridge University' }],
+						scopes: [
+							{
+								id: 'i'.repeat(26),
+								kind: 'institution',
+								name: 'Northbridge University'
+							}
+						],
 						moreScopes: false,
 						noAccess: areas.length === 2,
 						noAffiliation: false
@@ -186,6 +192,12 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 						}
 					]
 				};
+			if (intent.kind === 'createExam') {
+				changes.push(intent);
+				return { kind: 'created', id: 'n'.repeat(26) };
+			}
+			if (intent.kind === 'units')
+				return { kind: 'units', items: [{ id: 'u'.repeat(26), name: 'Computer Science' }] };
 			if (
 				intent.kind === 'sittingChange' ||
 				intent.kind === 'attemptChange' ||
@@ -248,8 +260,11 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 			return {
 				kind: 'activity',
 				serverTime: '2026-09-21T08:10:00Z',
-				items: intent.cursor ? [sampleExams[2]!] : sampleExams.slice(0, 2),
-				...(intent.cursor ? {} : { nextCursor: 'page2' })
+				items:
+					'cursor' in intent && intent.cursor
+						? [sampleExams[2]!]
+						: sampleExams.slice(0, 2),
+				...('cursor' in intent && intent.cursor ? {} : { nextCursor: 'page2' })
 			};
 		}
 	});
@@ -386,7 +401,43 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 			'The Exams sidebar counts the sittings running now'
 		);
 		button('New exam')!.click();
-		await eventually(() => !!root.textContent?.includes('isn’t available in this version'));
+		await eventually(() => !!button('Create and start writing'));
+		const dialog = button('Create and start writing')!.closest<HTMLElement>(
+			'dialog, [role="dialog"]'
+		)!;
+		const titleField = [...dialog.querySelectorAll<HTMLInputElement>('input')].find(
+			(input) => input.type !== 'search' && input.type !== 'radio'
+		)!;
+		titleField.value = 'Databases final';
+		titleField.dispatchEvent(new Event('input', { bubbles: true }));
+		const copyList = (): HTMLElement | null =>
+			dialog.querySelector<HTMLElement>('.prctr-page-form__choices');
+		check(
+			copyList()?.closest<HTMLElement>('.prctr-page-form')?.hidden === true &&
+				dialog.textContent!.includes('Computer Science'),
+			'New exam starts blank, in a unit the person manages'
+		);
+		[...dialog.querySelectorAll<HTMLButtonElement>('button')]
+			.find((choice) => choice.textContent?.trim() === 'A copy of another exam')!
+			.click();
+		await eventually(() => (copyList()?.querySelectorAll('input').length ?? 0) > 0);
+		check(
+			copyList()!.closest<HTMLElement>('.prctr-page-form')!.hidden === false &&
+				dialog.textContent!.includes('No versions, sittings, submissions or managers'),
+			'Copying shows the exams to copy and what a copy brings'
+		);
+		copyList()!.querySelector<HTMLInputElement>('input')!.click();
+		button('Create and start writing')!.click();
+		await eventually(() => root.querySelector('h1')?.textContent === 'Databases midterm');
+		const created = changes.at(-1);
+		check(
+			created?.kind === 'createExam' &&
+				created.title === 'Databases final' &&
+				created.unitId === 'u'.repeat(26) &&
+				created.copyFrom === managedExam.id,
+			'Create sends the title, unit and the exam to copy, then opens the new exam'
+		);
+		result.navigation.selectManagementView('exams');
 		result.navigation.selectManagementView('live');
 		await eventually(() =>
 			rowText().some(

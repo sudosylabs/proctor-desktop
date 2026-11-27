@@ -37,7 +37,9 @@ export type ExamManagementIntent =
 	| { readonly kind: 'submissions'; readonly cursor?: string }
 	| { readonly kind: 'exam'; readonly examId: string }
 	| { readonly kind: 'sitting'; readonly examId: string; readonly sittingId: string }
-	| { readonly kind: 'review'; readonly submissionId: string };
+	| { readonly kind: 'review'; readonly submissionId: string }
+	/** The Institution's top-level units, for a person who manages the whole Institution. */
+	| { readonly kind: 'units' };
 
 export const examSittingFilters = ['live', 'upcoming', 'ended'] as const;
 export type ExamSittingFilter = (typeof examSittingFilters)[number];
@@ -85,7 +87,19 @@ export const sittingActions = ['pause', 'resume', 'close', 'extend'] as const;
 export const attemptActions = ['suspend', 'reallow', 'end'] as const;
 
 /** A change to a running sitting or one candidate's attempt; every one carries a private reason. */
+/** The most units the New exam dialog offers. */
+export const UNITS_MAX = 100;
+/** The longest exam title the server takes. */
+export const EXAM_TITLE_MAX = 200;
+
 export type ExamChangeIntent =
+	/** A new exam in a unit, blank or a copy of one the person manages. */
+	| {
+			readonly kind: 'createExam';
+			readonly title: string;
+			readonly unitId: string;
+			readonly copyFrom?: string;
+	  }
 	| {
 			readonly kind: 'sittingChange';
 			readonly examId: string;
@@ -127,6 +141,7 @@ export type ExamChangeIntent =
 
 export function isExamChangeIntent(intent: { readonly kind: string }): intent is ExamChangeIntent {
 	return (
+		intent.kind === 'createExam' ||
 		intent.kind === 'sittingChange' ||
 		intent.kind === 'attemptChange' ||
 		intent.kind === 'reviewChange'
@@ -141,6 +156,18 @@ function reason(value: unknown): string {
 
 export function validateExamChangeIntent(value: unknown): ExamChangeIntent {
 	const v = object(value);
+	if (v.kind === 'createExam') {
+		if (Object.keys(v).some((key) => !['kind', 'title', 'unitId', 'copyFrom'].includes(key)))
+			throw new TypeError('Unexpected intent field');
+		const title = text(v.title, EXAM_TITLE_MAX).trim();
+		if (title.length === 0) throw new TypeError('Empty title');
+		return {
+			kind: 'createExam',
+			title,
+			unitId: id(v.unitId),
+			...(v.copyFrom === undefined ? {} : { copyFrom: id(v.copyFrom) })
+		};
+	}
 	if (v.kind === 'sittingChange') {
 		if (
 			Object.keys(v).some(
@@ -435,6 +462,10 @@ export interface ManagedSittingDetail {
 }
 
 export type ExamManagementResponse =
+	| {
+			readonly kind: 'units';
+			readonly items: readonly { readonly id: string; readonly name: string }[];
+	  }
 	| ({ readonly kind: 'review' } & SubmissionReviewDetail)
 	| ({ readonly kind: 'sitting' } & ManagedSittingDetail)
 	| ({ readonly kind: 'exam' } & ManagedExamDetail)
@@ -516,7 +547,8 @@ export function isExamManagementKind(kind: unknown): kind is ExamManagementInten
 		kind === 'submissions' ||
 		kind === 'exam' ||
 		kind === 'sitting' ||
-		kind === 'review'
+		kind === 'review' ||
+		kind === 'units'
 	);
 }
 
@@ -529,7 +561,20 @@ export function isExamManagementIntent(intent: {
 
 export function validateExamManagementIntent(value: unknown): ExamManagementIntent {
 	const v = object(value);
-	const kind = member(v.kind, ['exams', 'sittings', 'submissions', 'exam', 'sitting', 'review']);
+	const kind = member(v.kind, [
+		'exams',
+		'sittings',
+		'submissions',
+		'exam',
+		'sitting',
+		'review',
+		'units'
+	]);
+	if (kind === 'units') {
+		if (Object.keys(v).some((key) => key !== 'kind'))
+			throw new TypeError('Unexpected intent field');
+		return { kind };
+	}
 	if (kind === 'review') {
 		if (Object.keys(v).some((key) => key !== 'kind' && key !== 'submissionId'))
 			throw new TypeError('Unexpected intent field');
@@ -576,6 +621,14 @@ export function validateExamManagementIntent(value: unknown): ExamManagementInte
 export function validateExamManagementResponse(value: unknown): ExamManagementResponse {
 	const v = object(value);
 	switch (v.kind) {
+		case 'units':
+			return {
+				kind: 'units',
+				items: list(v.items, UNITS_MAX, (entry) => {
+					const u = object(entry);
+					return Object.freeze({ id: id(u.id), name: text(u.name, 200) });
+				})
+			};
 		case 'exams':
 			return {
 				kind: 'exams',

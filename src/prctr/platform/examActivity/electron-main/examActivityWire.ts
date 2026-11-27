@@ -30,7 +30,7 @@ export function readExamActivityWire(
 				scopes: Array.isArray(v.management_scopes)
 					? v.management_scopes.map((value) => {
 							const s = object(value);
-							return { name: s.display_name, kind: s.scope_type };
+							return { id: s.scope_id, name: s.display_name, kind: s.scope_type };
 						})
 					: undefined
 			}
