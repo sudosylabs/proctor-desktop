@@ -206,6 +206,11 @@ export class SchedulePage extends Disposable implements PageView {
 						})
 					}
 				],
+				open: (sitting) =>
+					this.navigation.selectManagementView(
+						'sitting',
+						`${sitting.examId}/${sitting.id}`
+					),
 				actions: {
 					menu: this.pane.menu,
 					label: (sitting) => f.m('rowActions', { title: sitting.examTitle }),

@@ -113,6 +113,11 @@ export class LivePage extends Disposable implements PageView {
 								: { kind: 'word', text: '—', tone: 'neutral' }
 					}
 				],
+				open: (sitting) =>
+					this.navigation.selectManagementView(
+						'sitting',
+						`${sitting.examId}/${sitting.id}`
+					),
 				actions: {
 					menu: pane.menu,
 					label: (sitting) => f.m('rowActions', { title: sitting.examTitle }),
@@ -161,7 +166,8 @@ export class LivePage extends Disposable implements PageView {
 			icon: 'exams.live',
 			title: f.m('nothingLive'),
 			text: f.m('nothingLiveDetail'),
-			action: {
+			// A way on, not the page's purpose: the board draws it as the small button.
+			secondary: {
 				label: f.m('openSchedule'),
 				icon: 'area.activity',
 				run: () => this.navigation.selectManagementView('schedule')

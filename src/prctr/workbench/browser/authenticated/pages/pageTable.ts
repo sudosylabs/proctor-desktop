@@ -5,6 +5,7 @@
 import type { StatusBadgeTone } from '../../../../base/browser/ui/badge/statusBadge.js';
 import { ButtonControl } from '../../../../base/browser/ui/button/buttonControl.js';
 import { createElementFactory } from '../../../../base/browser/documentElements.js';
+import { addDisposableListener } from '../../../../base/browser/dom.js';
 import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
 import type { MenuControl } from '../../../../base/browser/ui/menu/menuControl.js';
 import { proctorIconFactory } from '../../../../platform/theme/browser/proctorIcon.js';
@@ -47,6 +48,8 @@ export interface PageTableOptions<T> {
 	readonly label: string;
 	readonly columns: readonly PageTableColumn<T>[];
 	readonly rowId: (item: T) => string;
+	/** Opens the row's record; the first cell becomes the button that does it. */
+	readonly open?: (item: T) => void;
 	/** A row's ⋯ menu: its accessible name and actions, the destructive ones last. */
 	readonly actions?: {
 		readonly menu: MenuControl;
@@ -95,7 +98,9 @@ export class PageTable<T> extends Disposable {
 					const col = $('col');
 					if (column.width !== undefined) col.style.width = column.width;
 					return col;
-				})
+				}),
+				// The ⋯ column keeps its own width; without it, it shares what is left.
+				...(options.actions === undefined ? [] : [$('col', { data: { kind: 'more' } })])
 			),
 			$(
 				'thead',
@@ -175,11 +180,11 @@ export class PageTable<T> extends Disposable {
 				$(
 					'tr',
 					{ data: { rowId: this.options.rowId(item) } },
-					...this.options.columns.map((column) =>
+					...this.options.columns.map((column, index) =>
 						$(
 							'td',
 							{ data: { align: column.align ?? 'start' } },
-							this.cell(column.cell(item))
+							this.openable(item, index, this.cell(column.cell(item)))
 						)
 					),
 					...this.menuCell(item)
@@ -203,6 +208,16 @@ export class PageTable<T> extends Disposable {
 			trailingIcon: proctorIconFactory('action.forward', 14),
 			disabled: this.page === this.pages()
 		});
+	}
+
+	/** The first cell of a row that opens a record, as the button that opens it. */
+	private openable(item: T, index: number, content: HTMLElement): HTMLElement {
+		const open = this.options.open;
+		if (index !== 0 || open === undefined) return content;
+		const $ = createElementFactory(this.element.ownerDocument);
+		const button = $('button.prctr-page-table__open', { type: 'button' }, content);
+		this.rowStore.add(addDisposableListener(button, 'click', () => open(item)));
+		return button;
 	}
 
 	private menuCell(item: T): HTMLElement[] {

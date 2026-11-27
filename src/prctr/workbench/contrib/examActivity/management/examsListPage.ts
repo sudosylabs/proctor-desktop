@@ -112,6 +112,7 @@ export class ExamsListPage extends Disposable implements PageView {
 					pageSize: PAGE,
 					labels,
 					actions,
+					open: (exam: ManagedExam) => navigation.selectManagementView('exam', exam.id),
 					columns: [
 						title,
 						{
@@ -154,6 +155,7 @@ export class ExamsListPage extends Disposable implements PageView {
 					pageSize: PAGE,
 					labels,
 					actions,
+					open: (exam: ManagedExam) => navigation.selectManagementView('exam', exam.id),
 					columns: [
 						title,
 						{

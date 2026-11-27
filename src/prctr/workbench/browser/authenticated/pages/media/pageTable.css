@@ -1,10 +1,9 @@
-/* A table of rows a record page already holds, drawn like the server-paged lists: no card,
- * hairlines between rows, quiet column labels, the table reaching 12 pixels past its column so
- * cell text lines up with the page heading. */
+/* A table of rows a page already holds, drawn like the server-paged lists: no card, hairlines
+ * between rows, quiet column labels, and exactly as wide as the page column. */
 @layer contributions {
 	.prctr-page-table .prctr-page-table__frame {
-		margin-inline: -12px;
 		overflow-x: auto;
+		overscroll-behavior-x: contain;
 	}
 	.prctr-page-table .prctr-page-table__table {
 		border-collapse: separate;
@@ -37,23 +36,53 @@
 	.prctr-page-table tbody[data-lines='2'] td {
 		block-size: 48px;
 	}
-	.prctr-page-table th:first-child,
-	.prctr-page-table td:first-child {
-		padding-inline-start: 12px;
+	/* The outer cells sit on the page column's edges. */
+	.prctr-page-table tr > :first-child {
+		padding-inline-start: 0;
 	}
-	.prctr-page-table th:last-child,
-	.prctr-page-table td:last-child {
-		padding-inline-end: 12px;
+	.prctr-page-table tr > :last-child {
+		padding-inline-end: 0;
+	}
+	.prctr-page-table tbody tr:hover td,
+	.prctr-page-table tbody tr:has(:focus-visible) td {
+		background: var(--prctr-color-interaction-hover);
+	}
+	/* In high contrast a row's state is its edge, drawn on the row since each cell has its own. */
+	.prctr-page-table tbody tr:hover {
+		outline: var(--prctr-outline-hover);
+		outline-offset: -1px;
+	}
+	.prctr-page-table .prctr-page-table__open {
+		background: transparent;
+		border: 0;
+		border-radius: 6px;
+		color: inherit;
+		cursor: pointer;
+		display: flex;
+		font: inherit;
+		inline-size: calc(100% + 8px);
+		margin: -4px;
+		min-inline-size: 0;
+		padding: 4px;
+		text-align: start;
+	}
+	.prctr-page-table .prctr-page-table__open:hover .prctr-page-table__primary {
+		text-decoration: underline;
+	}
+	.prctr-page-table .prctr-page-table__open:focus-visible {
+		outline: 2px solid var(--prctr-color-border-focus);
+		outline-offset: 0;
 	}
 	.prctr-page-table th[data-align='end'],
 	.prctr-page-table td[data-align='end'] {
 		text-align: end;
 	}
 	.prctr-page-table col[data-kind='more'] {
-		width: 44px;
+		inline-size: 40px;
+		width: 40px;
 	}
 	.prctr-page-table td[data-kind='more'] {
-		padding-inline: 0 12px;
+		padding: 0;
 		text-align: end;
 	}
 	.prctr-page-table .prctr-page-table__text {

@@ -145,71 +145,18 @@
 		gap: 8px;
 	}
 
-	/* A plain section stands alone on its page, so its states are a centred block: an icon in a
-	 * tinted circle, a title, one or two sentences and the actions that answer them. */
-	.prctr-page-section .prctr-page-section__card[data-plain='true'] .prctr-page-section__state {
-		align-items: center;
-		flex-direction: column;
-		flex-wrap: nowrap;
-		gap: 12px;
-		padding: 56px 16px;
-		text-align: center;
-	}
-	.prctr-page-section
-		.prctr-page-section__card[data-plain='true']
-		.prctr-page-section__state-glyph {
-		align-items: center;
-		background: color-mix(in srgb, var(--prctr-color-brand-accent) 14%, transparent);
-		block-size: 48px;
-		border-radius: 50%;
-		color: var(--prctr-color-brand-link);
-		inline-size: 48px;
-		justify-content: center;
-	}
-	.prctr-page-section
-		.prctr-page-section__card[data-plain='true']
-		.prctr-page-section__state[data-kind='failure']
-		.prctr-page-section__state-glyph {
-		background: color-mix(in srgb, var(--prctr-color-feedback-error) 14%, transparent);
-		color: var(--prctr-color-feedback-error);
-	}
-	.prctr-page-section
-		.prctr-page-section__card[data-plain='true']
-		.prctr-page-section__state[data-kind='denied']
-		.prctr-page-section__state-glyph {
-		background: var(--prctr-color-interaction-hover);
-		color: var(--prctr-color-text-secondary);
-	}
-	.prctr-page-section
-		.prctr-page-section__card[data-plain='true']
-		.prctr-page-section__state-body {
-		align-items: center;
-		flex: none;
-		gap: 4px;
-	}
-	.prctr-page-section
-		.prctr-page-section__card[data-plain='true']
-		.prctr-page-section__state-title {
-		font-size: 15px;
-	}
-	.prctr-page-section
-		.prctr-page-section__card[data-plain='true']
-		.prctr-page-section__state-actions {
-		justify-content: center;
-		margin-block-start: 4px;
-	}
 	.prctr-page-section .prctr-page-section__state[data-kind='empty'] {
 		color: var(--prctr-color-text-secondary);
 		padding-block: 16px;
 	}
 	/*
-	 * A list that is the whole page draws its titled empty state as the boards' panel too: on
-	 * its own tint, left-aligned, with no icon. Failures and no access stay centred.
+	 * A section that is the whole page draws every state (empty, failed, no access) as the
+	 * boards' panel: on its own tint, left-aligned, text only.
 	 */
-	.prctr-page-section
-		.prctr-page-section__card[data-plain='true']
-		.prctr-page-section__state[data-kind='empty'][data-titled='true'] {
+	.prctr-page-section .prctr-page-section__card[data-plain='true'] .prctr-page-section__state {
 		align-items: flex-start;
+		flex-direction: column;
+		flex-wrap: nowrap;
 		background: var(--prctr-color-background-raised);
 		outline: var(--prctr-outline-surface);
 		outline-offset: -1px;
@@ -220,26 +167,27 @@
 	}
 	.prctr-page-section
 		.prctr-page-section__card[data-plain='true']
-		.prctr-page-section__state[data-kind='empty'][data-titled='true']
+		.prctr-page-section__state
 		.prctr-page-section__state-glyph {
 		display: none;
 	}
 	.prctr-page-section
 		.prctr-page-section__card[data-plain='true']
-		.prctr-page-section__state[data-kind='empty'][data-titled='true']
+		.prctr-page-section__state
 		.prctr-page-section__state-body {
 		align-items: flex-start;
+		flex: none;
 		gap: 6px;
 	}
 	.prctr-page-section
 		.prctr-page-section__card[data-plain='true']
-		.prctr-page-section__state[data-kind='empty'][data-titled='true']
+		.prctr-page-section__state
 		.prctr-page-section__state-title {
 		line-height: 22px;
 	}
 	.prctr-page-section
 		.prctr-page-section__card[data-plain='true']
-		.prctr-page-section__state[data-kind='empty'][data-titled='true']
+		.prctr-page-section__state
 		.prctr-page-section__state-text {
 		font-size: var(--prctr-typography-body-size);
 		line-height: 20px;
@@ -249,7 +197,7 @@
 	}
 	.prctr-page-section
 		.prctr-page-section__card[data-plain='true']
-		.prctr-page-section__state[data-kind='empty'][data-titled='true']
+		.prctr-page-section__state
 		.prctr-page-section__state-actions {
 		justify-content: flex-start;
 		margin-block-start: 0;
@@ -260,7 +208,7 @@
 	 */
 	.prctr-page-section
 		.prctr-page-section__card:not([data-plain='true'])
-		.prctr-page-section__state[data-kind='empty'][data-titled='true'] {
+		.prctr-page-section__state {
 		align-items: flex-start;
 		flex-direction: column;
 		flex-wrap: nowrap;
@@ -269,27 +217,27 @@
 	}
 	.prctr-page-section
 		.prctr-page-section__card:not([data-plain='true'])
-		.prctr-page-section__state[data-kind='empty'][data-titled='true']
+		.prctr-page-section__state
 		.prctr-page-section__state-glyph {
 		display: none;
 	}
 	.prctr-page-section
 		.prctr-page-section__card:not([data-plain='true'])
-		.prctr-page-section__state[data-kind='empty'][data-titled='true']
+		.prctr-page-section__state
 		.prctr-page-section__state-body {
 		flex: none;
 		gap: 6px;
 	}
 	.prctr-page-section
 		.prctr-page-section__card:not([data-plain='true'])
-		.prctr-page-section__state[data-kind='empty'][data-titled='true']
+		.prctr-page-section__state
 		.prctr-page-section__state-title {
 		font-size: 15px;
 		line-height: 22px;
 	}
 	.prctr-page-section
 		.prctr-page-section__card:not([data-plain='true'])
-		.prctr-page-section__state[data-kind='empty'][data-titled='true']
+		.prctr-page-section__state
 		.prctr-page-section__state-text {
 		font-size: var(--prctr-typography-body-size);
 		line-height: 20px;

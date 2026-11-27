@@ -79,7 +79,7 @@ export class ManagedExamPage extends Disposable implements PageView {
 
 	constructor(
 		body: HTMLElement,
-		headerActions: HTMLElement,
+		private readonly headerActions: HTMLElement,
 		lists: ManagementLists,
 		private readonly format: ActivityFormat,
 		private readonly examId: string | undefined,
@@ -154,6 +154,8 @@ export class ManagedExamPage extends Disposable implements PageView {
 		this.content.clear();
 		this.panel.replaceChildren();
 		if (state.kind !== 'ready') {
+			// Nothing here acts on a record that hasn't been read.
+			this.headerActions.hidden = true;
 			this.pane.setHeading({
 				title: state.kind === 'failed' ? f.m('examNotFound') : f.m('examsTitle'),
 				description: '',
@@ -174,6 +176,7 @@ export class ManagedExamPage extends Disposable implements PageView {
 			return;
 		}
 		const exam = state.value;
+		this.headerActions.hidden = false;
 		this.tabs.element.hidden = false;
 		this.tabs.setCount('sittings', f.page.count(exam.sittings.length));
 		this.tabs.setCount('people', f.page.count(exam.managers.length));
@@ -230,7 +233,8 @@ export class ManagedExamPage extends Disposable implements PageView {
 		rowId: (item: T) => string,
 		columns: ConstructorParameters<typeof PageTable<T>>[1]['columns'],
 		items: readonly T[],
-		actions?: ConstructorParameters<typeof PageTable<T>>[1]['actions']
+		actions?: ConstructorParameters<typeof PageTable<T>>[1]['actions'],
+		open?: (item: T) => void
 	): void {
 		const pager = this.format.page.pagerLabels(label);
 		const table = this.content.add(
@@ -244,7 +248,8 @@ export class ManagedExamPage extends Disposable implements PageView {
 					showing: (first, last, total) => pager.range(first, last, total, false)
 				},
 				columns,
-				...(actions === undefined ? {} : { actions })
+				...(actions === undefined ? {} : { actions }),
+				...(open === undefined ? {} : { open })
 			})
 		);
 		table.setItems(items);
@@ -555,7 +560,8 @@ export class ManagedExamPage extends Disposable implements PageView {
 				actions: (sitting) => [
 					{ label: f.m('open'), icon: 'action.continue', run: () => open(sitting) }
 				]
-			}
+			},
+			open
 		);
 	}
 

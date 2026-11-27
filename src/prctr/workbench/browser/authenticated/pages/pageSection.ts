@@ -88,7 +88,7 @@ export interface PageSectionAction {
 
 /** An empty section: an optional title, one sentence, and optionally the action that fills it. */
 export interface PageEmpty {
-	/** Drawn in a circle above the words when the section stands alone on a plain page. */
+	/** Drawn beside the words in a section within a page; a page-wide state is text only. */
 	readonly icon?: ProctorIconId;
 	readonly title?: string;
 	readonly text: string;
