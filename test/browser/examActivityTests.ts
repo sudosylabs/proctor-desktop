@@ -402,7 +402,7 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		);
 		button('New exam')!.click();
 		await eventually(() => !!button('Create and start writing'));
-		const dialog = button('Create and start writing')!.closest<HTMLElement>(
+		let dialog = button('Create and start writing')!.closest<HTMLElement>(
 			'dialog, [role="dialog"]'
 		)!;
 		const titleField = [...dialog.querySelectorAll<HTMLInputElement>('input')].find(
@@ -417,6 +417,27 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 				dialog.textContent!.includes('Computer Science'),
 			'New exam starts blank, in a unit the person manages'
 		);
+		// A blank exam needs no exam to copy: the hidden list is not required.
+		button('Create and start writing')!.click();
+		await eventually(() => changes.at(-1)?.kind === 'createExam');
+		const blank = changes.at(-1);
+		check(
+			blank?.kind === 'createExam' &&
+				blank.title === 'Databases final' &&
+				blank.copyFrom === undefined,
+			'A blank New exam is created without an exam to copy'
+		);
+		result.navigation.selectManagementView('exams');
+		button('New exam')!.click();
+		await eventually(() => !!button('Create and start writing'));
+		dialog = button('Create and start writing')!.closest<HTMLElement>(
+			'dialog, [role="dialog"]'
+		)!;
+		const againTitle = [...dialog.querySelectorAll<HTMLInputElement>('input')].find(
+			(input) => input.type !== 'search' && input.type !== 'radio'
+		)!;
+		againTitle.value = 'Databases final';
+		againTitle.dispatchEvent(new Event('input', { bubbles: true }));
 		[...dialog.querySelectorAll<HTMLButtonElement>('button')]
 			.find((choice) => choice.textContent?.trim() === 'A copy of another exam')!
 			.click();

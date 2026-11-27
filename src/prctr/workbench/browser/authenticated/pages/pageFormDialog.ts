@@ -713,8 +713,10 @@ export class PageFormDialog<
 		for (const field of this.fields) field.setError(undefined);
 		this.feedback.set();
 		const values = this.values();
+		// A field hidden by its condition is never required.
 		const missing = this.fields.find(
 			(field) =>
+				this.visible(field) &&
 				'required' in field.spec &&
 				field.spec.required === true &&
 				values[field.spec.id] === undefined
