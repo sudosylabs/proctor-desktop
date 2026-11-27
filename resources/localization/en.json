@@ -15851,6 +15851,14 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
+    "management.clock.ends.at": {
+      "message": "Ends · {time}",
+      "description": "End of the clock track once a sitting is open.",
+      "placeholders": [
+        "time"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
     "management.clock.left": {
       "message": "{time} left",
       "description": "Time left in a running sitting, as in \"01:12:40 left\".",
@@ -15869,6 +15877,30 @@
       "message": "left",
       "description": "After the time left in a sitting.",
       "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.clock.now": {
+      "message": "Now · {time}",
+      "description": "Start of the clock track before a sitting opens.",
+      "placeholders": [
+        "time"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.clock.opened": {
+      "message": "Opened · {time}",
+      "description": "Start of the clock track once a sitting is open.",
+      "placeholders": [
+        "time"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.clock.opens": {
+      "message": "Opens · {time}",
+      "description": "End of the clock track before a sitting opens.",
+      "placeholders": [
+        "time"
+      ],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
     "management.clock.opens.in": {
@@ -17000,6 +17032,35 @@
         "count",
         "size"
       ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.roster.none.ready": {
+      "message": "Who can join. Nobody has set up Proctor Desktop yet; they’re shown how before the sitting.",
+      "description": "Before a sitting opens, when no candidate has Proctor Desktop yet.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.roster.not.ready": {
+      "message": "Who can join. {count} of {total} haven’t set up Proctor Desktop yet; they’re shown how before the sitting.",
+      "description": "Before a sitting opens: how many candidates still need Proctor Desktop.",
+      "placeholders": [
+        "count",
+        "total"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.roster.not.ready.one": {
+      "message": "Who can join. 1 of {total} hasn’t set up Proctor Desktop yet; they’re shown how before the sitting.",
+      "description": "Before a sitting opens: one candidate still needs Proctor Desktop.",
+      "placeholders": [
+        "total"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.roster.ready": {
+      "message": "Who can join. Everyone has set up Proctor Desktop.",
+      "description": "Before a sitting opens, when every candidate is ready.",
+      "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
     "management.rules.assistant": {

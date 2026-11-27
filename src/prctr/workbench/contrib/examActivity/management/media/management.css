@@ -27,6 +27,20 @@
 		letter-spacing: -0.02em;
 		line-height: 48px;
 	}
+	.prctr-management-clock .prctr-management-clock__time[data-kind='days'] {
+		font-family: var(--prctr-typography-font-application);
+		letter-spacing: -0.01em;
+	}
+	/* What the track runs from and to, under its two ends. */
+	.prctr-management-clock .prctr-management-clock__ends {
+		color: var(--prctr-color-text-secondary);
+		display: flex;
+		font-size: 12px;
+		font-variant-numeric: tabular-nums;
+		justify-content: space-between;
+		line-height: 16px;
+		margin-block-start: 8px;
+	}
 	.prctr-management-clock .prctr-management-clock__state {
 		color: var(--prctr-color-text-secondary);
 		font-size: 14px;

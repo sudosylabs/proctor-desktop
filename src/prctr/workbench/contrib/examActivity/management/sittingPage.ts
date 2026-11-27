@@ -72,6 +72,10 @@ export class SittingPage extends Disposable implements PageView {
 	private readonly clockState: HTMLElement;
 	private readonly meta: HTMLElement;
 	private readonly fill: HTMLElement;
+	private readonly from: HTMLElement;
+	private readonly to: HTMLElement;
+	/** Before the sitting opens: who can join and whether Proctor Desktop is set up. */
+	private readonly roster: PageTable<Candidate>;
 	private readonly section: PageSection;
 	private readonly table: PageTable<Candidate>;
 	private readonly reading = this._register(new MutableDisposable<DisposableStore>());
@@ -84,7 +88,7 @@ export class SittingPage extends Disposable implements PageView {
 
 	constructor(
 		body: HTMLElement,
-		headerActions: HTMLElement,
+		private readonly headerActions: HTMLElement,
 		lists: ManagementLists,
 		private readonly format: ActivityFormat,
 		subject: string | undefined,
@@ -138,11 +142,18 @@ export class SittingPage extends Disposable implements PageView {
 		this.clockState = $('span.prctr-management-clock__state');
 		this.meta = $('span.prctr-management-clock__meta');
 		this.fill = $('span.prctr-management-clock__fill');
+		this.from = $('span');
+		this.to = $('span');
 		this.clock = $(
 			'section.prctr-management-clock',
 			{ hidden: true },
 			$('div.prctr-management-clock__row', {}, this.time, this.clockState, this.meta),
-			$('span.prctr-management-clock__track', { attrs: { 'aria-hidden': 'true' } }, this.fill)
+			$(
+				'span.prctr-management-clock__track',
+				{ attrs: { 'aria-hidden': 'true' } },
+				this.fill
+			),
+			$('div.prctr-management-clock__ends', {}, this.from, this.to)
 		);
 		body.append(this.clock);
 		this.section = this._register(
@@ -203,6 +214,35 @@ export class SittingPage extends Disposable implements PageView {
 				}
 			})
 		);
+		this.roster = this._register(
+			new PageTable<Candidate>(this.section.content, {
+				label: f.m('candidates'),
+				rowId: (candidate) => candidate.username ?? candidate.name,
+				pageSize: PAGE,
+				labels: {
+					previous: pager.previous,
+					next: pager.next,
+					showing: (first, last, total) => pager.range(first, last, total, false)
+				},
+				columns: [
+					{
+						label: f.m('columnCandidate'),
+						cell: (candidate) => ({
+							kind: 'text',
+							primary: candidate.name,
+							secondary: candidate.username ?? '',
+							strong: true
+						})
+					},
+					{
+						label: f.m('columnDesktop'),
+						width: '200px',
+						cell: (candidate) => this.checks(candidate)
+					}
+				]
+			})
+		);
+		this.roster.element.hidden = true;
 		this._register(this.record.onDidChange(() => this.render()));
 		this.render();
 	}
@@ -303,8 +343,11 @@ export class SittingPage extends Disposable implements PageView {
 			{ label: f.m('examsTitle'), open: () => this.navigation.selectManagementView('exams') }
 		];
 		if (state.kind !== 'ready') {
+			// Nothing here acts on a record that hasn't been read.
+			this.headerActions.hidden = true;
 			this.clock.hidden = true;
 			this.table.element.hidden = true;
+			this.roster.element.hidden = true;
 			this.pane.setHeading({
 				title: state.kind === 'failed' ? f.m('sittingNotFound') : f.m('liveTitle'),
 				description: '',
@@ -323,6 +366,7 @@ export class SittingPage extends Disposable implements PageView {
 		}
 		this.readAt = f.now();
 		const sitting = state.value;
+		this.headerActions.hidden = false;
 		const [word, tone] = stateWord[sitting.state];
 		const start = Date.parse(sitting.startsAt);
 		const end = Date.parse(sitting.endsAt);
@@ -355,9 +399,31 @@ export class SittingPage extends Disposable implements PageView {
 			{ kind: 'ready' },
 			sitting.candidates.length === 0 ? f.m('noCandidates') : false
 		);
-		this.section.setDescription(sitting.partial ? f.m('candidatesPartial') : '');
-		this.table.element.hidden = sitting.candidates.length === 0;
-		this.table.setItems(this.sorted(sitting.candidates));
+		// Before it opens the list is who can join; from then on, where each candidate is.
+		const scheduled = sitting.state === 'scheduled';
+		const notReady = sitting.candidates.filter(
+			(candidate) => candidate.setup === 'not_set_up' || candidate.setup === 'blocked_release'
+		).length;
+		const total = f.page.count(sitting.candidates.length);
+		this.section.setDescription(
+			[
+				scheduled && sitting.candidates.length > 0
+					? notReady === 0
+						? f.m('rosterReady')
+						: notReady === sitting.candidates.length
+							? f.m('rosterNoneReady')
+							: notReady === 1
+								? f.m('rosterNotReadyOne', { total })
+								: f.m('rosterNotReady', { count: f.page.count(notReady), total })
+					: '',
+				sitting.partial ? f.m('candidatesPartial') : ''
+			]
+				.filter((text) => text !== '')
+				.join(' ')
+		);
+		this.table.element.hidden = scheduled || sitting.candidates.length === 0;
+		this.roster.element.hidden = !scheduled || sitting.candidates.length === 0;
+		(scheduled ? this.roster : this.table).setItems(this.sorted(sitting.candidates));
 	}
 
 	/** The header's actions follow the sitting's state: only a running sitting can change. */
@@ -593,6 +659,17 @@ export class SittingPage extends Disposable implements PageView {
 		const figures = clockFigures(remaining);
 		this.time.textContent =
 			figures.kind === 'clock' ? figures.text : f.counted('days', figures.days);
+		// Days read as words, so they take the text face; a clock keeps its figures.
+		this.time.dataset.kind = figures.kind;
+		const opens = Date.parse(sitting.joinOpensAt ?? sitting.startsAt);
+		const at = (value: number): string =>
+			f.day(value) === f.day(now) ? f.time(value) : `${f.day(value)}, ${f.time(value)}`;
+		this.from.textContent = scheduled
+			? f.m('clockNow', { time: f.time(now) })
+			: f.m('clockOpened', { time: at(start) });
+		this.to.textContent = scheduled
+			? f.m('clockOpens', { time: at(opens) })
+			: f.m('clockEndsAt', { time: at(end) });
 		const stateText = f.m(
 			scheduled
 				? 'clockUntilOpens'
@@ -632,7 +709,7 @@ export class SittingPage extends Disposable implements PageView {
 		this.fill.style.inlineSize = `${progress}%`;
 		this.fill.dataset.tone = this.clockState.dataset.tone;
 		// The seen times move on with the clock.
-		if (this.table.element.hidden === false)
+		if (!scheduled && this.table.element.hidden === false)
 			this.table.setItems(this.sorted(sitting.candidates));
 	}
 }

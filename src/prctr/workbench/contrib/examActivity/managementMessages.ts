@@ -1036,6 +1036,49 @@ export const managementMessages = Object.freeze({
 		defaultMessage: 'Needs an update',
 		description: 'The installed Proctor Desktop is blocked.'
 	}),
+	rosterReady: defineMessage({
+		id: 'management.roster.ready',
+		defaultMessage: 'Who can join. Everyone has set up Proctor Desktop.',
+		description: 'Before a sitting opens, when every candidate is ready.'
+	}),
+	rosterNotReady: defineMessage({
+		id: 'management.roster.not.ready',
+		defaultMessage:
+			'Who can join. {count} of {total} haven’t set up Proctor Desktop yet; they’re shown how before the sitting.',
+		description: 'Before a sitting opens: how many candidates still need Proctor Desktop.'
+	}),
+	rosterNoneReady: defineMessage({
+		id: 'management.roster.none.ready',
+		defaultMessage:
+			'Who can join. Nobody has set up Proctor Desktop yet; they’re shown how before the sitting.',
+		description: 'Before a sitting opens, when no candidate has Proctor Desktop yet.'
+	}),
+	rosterNotReadyOne: defineMessage({
+		id: 'management.roster.not.ready.one',
+		defaultMessage:
+			'Who can join. 1 of {total} hasn’t set up Proctor Desktop yet; they’re shown how before the sitting.',
+		description: 'Before a sitting opens: one candidate still needs Proctor Desktop.'
+	}),
+	clockNow: defineMessage({
+		id: 'management.clock.now',
+		defaultMessage: 'Now · {time}',
+		description: 'Start of the clock track before a sitting opens.'
+	}),
+	clockOpens: defineMessage({
+		id: 'management.clock.opens',
+		defaultMessage: 'Opens · {time}',
+		description: 'End of the clock track before a sitting opens.'
+	}),
+	clockOpened: defineMessage({
+		id: 'management.clock.opened',
+		defaultMessage: 'Opened · {time}',
+		description: 'Start of the clock track once a sitting is open.'
+	}),
+	clockEndsAt: defineMessage({
+		id: 'management.clock.ends.at',
+		defaultMessage: 'Ends · {time}',
+		description: 'End of the clock track once a sitting is open.'
+	}),
 	candidates: defineMessage({
 		id: 'management.candidates',
 		defaultMessage: 'Candidates',
