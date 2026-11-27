@@ -11,8 +11,12 @@ import {
 } from '../../../../base/browser/ui/select/selectControl.js';
 import { addDisposableListener } from '../../../../base/browser/dom.js';
 import { SegmentedControl } from '../../../../base/browser/ui/segmented/segmentedControl.js';
+import { onUnexpectedError } from '../../../../base/common/errors.js';
 import { Disposable } from '../../../../base/common/lifecycle.js';
-import { proctorIconFactory } from '../../../../platform/theme/browser/proctorIcon.js';
+import {
+	createProctorIcon,
+	proctorIconFactory
+} from '../../../../platform/theme/browser/proctorIcon.js';
 import type { ProctorIconId } from '../../../../platform/theme/common/proctorIcons.js';
 import type { PageChanges } from './pageChanges.js';
 import { changeFailureNeedsRead } from './pageConfirmation.js';
@@ -28,6 +32,15 @@ import { IPagePaneContext } from './pagePaneContext.js';
 /** How a field sits: alone across the form, or `half`, beside the next half field. */
 interface PageFormPlacement {
 	readonly half?: boolean;
+	/** Shown only while another field has this value; a hidden field sends nothing. */
+	readonly visibleWhen?: { readonly field: string; readonly value: string };
+}
+
+/** One choice in a `choices` field: a title and the line under it. */
+export interface PageFormChoice {
+	readonly value: string;
+	readonly label: string;
+	readonly detail?: string;
 }
 
 /** One field of a page form. */
@@ -114,6 +127,30 @@ export type PageFormField = PageFormPlacement &
 				readonly value?: boolean;
 				readonly hint?: string;
 		  }
+		/**
+		 * One record chosen from a list the page finds, such as the exam to copy: a find box
+		 * above, each choice with a line under it.
+		 */
+		| {
+				readonly kind: 'choices';
+				readonly id: string;
+				readonly label: string;
+				readonly findLabel: string;
+				readonly hint?: string;
+				readonly required?: boolean;
+				/** Whatever matches the text, or everything for empty text; undefined if unread. */
+				find(text: string): Promise<readonly PageFormChoice[] | undefined>;
+				/** Said in the list when nothing matches, or the list couldn't be read. */
+				readonly empty: string;
+				readonly failed: string;
+		  }
+		/** A sentence on a tint with an icon, such as what a copy brings with it. */
+		| {
+				readonly kind: 'note';
+				readonly id: string;
+				readonly text: string;
+				readonly icon: ProctorIconId;
+		  }
 		/** Several choices at once, such as a role's permissions, grouped under headings. */
 		| {
 				readonly kind: 'checklist';
@@ -171,6 +208,8 @@ export interface PageFormOptions<I extends { readonly kind: string }, R> {
 
 interface FieldView {
 	readonly spec: PageFormField;
+	/** What the field added to the form, hidden while its condition doesn't hold. */
+	elements?: readonly Element[];
 	value(): string | number | boolean | readonly string[] | undefined;
 	setError(error: string | undefined): void;
 	focus(): void;
@@ -209,7 +248,20 @@ export class PageFormDialog<
 				size: options.size ?? 'medium'
 			})
 		);
-		for (const spec of options.fields) this.fields.push(this.createField(spec));
+		for (const spec of options.fields) {
+			const before = new Set(this.dialog.body.children);
+			const view = this.createField(spec);
+			view.elements = [...this.dialog.body.children].filter((child) => !before.has(child));
+			this.fields.push(view);
+		}
+		// A field that depends on another shows only while that one has its value.
+		if (this.fields.some((field) => field.spec.visibleWhen !== undefined)) {
+			const update = (): void => this.updateVisibility();
+			this._register(addDisposableListener(this.dialog.body, 'input', update));
+			this._register(addDisposableListener(this.dialog.body, 'change', update));
+			this._register(addDisposableListener(this.dialog.body, 'click', update));
+			update();
+		}
 		this.feedback = this._register(new PageFeedback(this.dialog.body));
 		this.cancel = this._register(
 			new ButtonControl(this.dialog.actions, {
@@ -437,6 +489,24 @@ export class PageFormDialog<
 					focus: () => boxes[0]?.focus()
 				};
 			}
+			case 'choices':
+				return this.createChoices(host, spec);
+			case 'note': {
+				const note = $(
+					'div.prctr-page-form__note',
+					{ attrs: { role: 'note' } },
+					this.store(createProctorIcon(host.ownerDocument, { id: spec.icon, size: 16 }))
+						.element,
+					$('span', { textContent: spec.text })
+				);
+				host.append($('div.prctr-page-form', {}, note));
+				return {
+					spec,
+					value: () => undefined,
+					setError: () => undefined,
+					focus: () => undefined
+				};
+			}
 			case 'check': {
 				const input = $('input.prctr-page-form__checkbox', { type: 'checkbox' });
 				input.checked = spec.value === true;
@@ -496,6 +566,116 @@ export class PageFormDialog<
 		};
 	}
 
+	private store<T extends { dispose(): void }>(value: T): T {
+		return this._register(value);
+	}
+
+	/**
+	 * A find box over a list with one choice: the list follows the text, a little after typing
+	 * stops, and a later answer replaces an earlier one.
+	 */
+	private createChoices(
+		host: HTMLElement,
+		spec: Extract<PageFormField, { readonly kind: 'choices' }>
+	): FieldView {
+		const $ = createElementFactory(host.ownerDocument);
+		const field = pageField(host, spec.label, spec.hint);
+		// The field's label names the find box; the list is a radio group under the same name.
+		const input = $('input.prctr-page-form__choices-input', {
+			id: field.id,
+			type: 'search',
+			attrs: { placeholder: spec.findLabel, 'aria-describedby': field.hint.id }
+		});
+		field.element.append(
+			$(
+				'span.prctr-page-form__choices-find',
+				{},
+				this.store(createProctorIcon(host.ownerDocument, { id: 'action.search', size: 14 }))
+					.element,
+				input
+			)
+		);
+		const list = $('div.prctr-page-form__choices', {
+			attrs: { role: 'radiogroup', 'aria-label': spec.label }
+		});
+		const message = $('p.prctr-page-form__choices-message', { attrs: { role: 'status' } });
+		field.element.append(list, message, field.hint);
+		let chosen: string | undefined;
+		let sequence = 0;
+		const window = host.ownerDocument.defaultView;
+		let timer: number | undefined;
+		const show = (choices: readonly PageFormChoice[] | undefined): void => {
+			message.textContent =
+				choices === undefined ? spec.failed : choices.length === 0 ? spec.empty : '';
+			message.hidden = message.textContent === '';
+			const name = `${field.id}-choice`;
+			list.replaceChildren(
+				...(choices ?? []).map((choice) => {
+					const radio = $('input.prctr-page-form__radio', {
+						type: 'radio',
+						name,
+						value: choice.value
+					});
+					radio.checked = choice.value === chosen;
+					this.store(
+						addDisposableListener(radio, 'change', () => {
+							chosen = choice.value;
+						})
+					);
+					return $(
+						'label.prctr-page-form__choice',
+						{},
+						radio,
+						$(
+							'span.prctr-page-form__choice-text',
+							{},
+							$('span.prctr-page-form__choice-title', { textContent: choice.label }),
+							...(choice.detail === undefined
+								? []
+								: [
+										$('span.prctr-page-form__choice-detail', {
+											textContent: choice.detail
+										})
+									])
+						)
+					);
+				})
+			);
+			list.hidden = (choices ?? []).length === 0;
+		};
+		const load = (): void => {
+			const current = ++sequence;
+			void spec.find(input.value.trim()).then(
+				(choices) => {
+					if (current === sequence && !this._store.isDisposed) show(choices);
+				},
+				(error: unknown) => {
+					onUnexpectedError(error);
+					if (current === sequence && !this._store.isDisposed) show(undefined);
+				}
+			);
+		};
+		this.store(
+			addDisposableListener(input, 'input', () => {
+				if (window === null) return load();
+				if (timer !== undefined) window.clearTimeout(timer);
+				timer = window.setTimeout(load, 250);
+			})
+		);
+		this.store({
+			dispose: () => {
+				if (timer !== undefined) window?.clearTimeout(timer);
+			}
+		});
+		load();
+		return {
+			spec,
+			value: () => chosen,
+			setError: (error) => this.setHint(field.hint, list, spec.hint, error),
+			focus: () => input.focus()
+		};
+	}
+
 	private setHint(
 		hint: HTMLElement,
 		control: HTMLElement,
@@ -508,10 +688,23 @@ export class PageFormDialog<
 		control.setAttribute('aria-invalid', String(error !== undefined));
 	}
 
+	private visible(field: FieldView): boolean {
+		const when = field.spec.visibleWhen;
+		if (when === undefined) return true;
+		return this.fields.find((other) => other.spec.id === when.field)?.value() === when.value;
+	}
+
+	private updateVisibility(): void {
+		for (const field of this.fields)
+			for (const element of field.elements ?? [])
+				(element as HTMLElement).hidden = !this.visible(field);
+	}
+
 	private values(): PageFormValues {
 		const values: Record<string, string | number | boolean | readonly string[] | undefined> =
 			{};
-		for (const field of this.fields) values[field.spec.id] = field.value();
+		for (const field of this.fields)
+			values[field.spec.id] = this.visible(field) ? field.value() : undefined;
 		return values;
 	}
 
