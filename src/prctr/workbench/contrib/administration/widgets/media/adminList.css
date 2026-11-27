@@ -236,11 +236,15 @@
 		display: inline-flex;
 		font: inherit;
 		gap: 4px;
-		margin-inline: -6px;
-		padding: 4px 6px;
+		padding: 4px 0;
 	}
+	/* The hover pad reaches 6px past the label on each side as shadows, which never widen the
+	   table: an end column's pad would otherwise scroll the list sideways. */
 	.prctr-admin-list .prctr-admin-list__sort:hover {
 		background: var(--prctr-color-interaction-hover);
+		box-shadow:
+			-6px 0 0 var(--prctr-color-interaction-hover),
+			6px 0 0 var(--prctr-color-interaction-hover);
 		color: var(--prctr-color-text-primary);
 	}
 	.prctr-admin-list .prctr-admin-list__sort[data-sorted='true'] {
