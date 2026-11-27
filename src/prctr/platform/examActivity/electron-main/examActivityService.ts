@@ -289,10 +289,10 @@ export class ExamActivityService {
 					{
 						query: {
 							limit: 200,
-							ends_after: own.scheduled_end_at,
-							starts_before: new Date(
-								Date.parse(own.scheduled_start_at) + 1000
-							).toISOString()
+							// Sittings overlapping this one's time; the server wants the
+							// span's start before its end.
+							ends_after: own.scheduled_start_at,
+							starts_before: own.scheduled_end_at
 						}
 					},
 					options
@@ -330,15 +330,13 @@ export class ExamActivityService {
 								{
 									query: {
 										limit: 200,
-										ends_after: own.map((s) => s.scheduled_end_at).sort()[0]!,
-										starts_before: new Date(
-											Date.parse(
-												own
-													.map((s) => s.scheduled_start_at)
-													.sort()
-													.at(-1)!
-											) + 1000
-										).toISOString()
+										// Sittings overlapping the span from the first start to
+										// the last end, which holds every one of the exam's own.
+										ends_after: own.map((s) => s.scheduled_start_at).sort()[0]!,
+										starts_before: own
+											.map((s) => s.scheduled_end_at)
+											.sort()
+											.at(-1)!
 									}
 								},
 								options
