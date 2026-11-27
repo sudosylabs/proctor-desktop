@@ -28,7 +28,10 @@ import {
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { proctorIconFactory } from '../../../../platform/theme/browser/proctorIcon.js';
 import type { PageView } from '../../../browser/authenticated/pages/pagePane.js';
-import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
+import {
+	IPagePaneContext,
+	type PageToast
+} from '../../../browser/authenticated/pages/pagePaneContext.js';
 import type { PageRead } from '../../../browser/authenticated/pages/pageRead.js';
 import { PageSection } from '../../../browser/authenticated/pages/pageSection.js';
 import { IServerDataService } from '../../../services/serverData/common/serverData.js';
@@ -664,7 +667,7 @@ export class PolicyPage extends Disposable implements PageView {
 	private applied(result: AdministrationResponse | 'busy'): void {
 		if (result !== 'busy' && result.kind !== 'error') {
 			this.draft = undefined;
-			this.pane.toast(this.format.text('policyApplied'));
+			this.pane.notify(this.appliedToast(result));
 			void this.policy.refresh();
 			return;
 		}
@@ -675,6 +678,32 @@ export class PolicyPage extends Disposable implements PageView {
 				text: this.changes.describe(result)
 			});
 		if (result !== 'busy' && result.reason === 'conflict') void this.policy.refresh();
+	}
+
+	/** The revision the policy became and, when it ended any, how many sessions it ended. */
+	private appliedToast(result: AdministrationResponse): PageToast {
+		const value =
+			result.kind === 'data' && result.data.resource === 'accessPolicy'
+				? result.data.value
+				: undefined;
+		// Every applied change raises the revision by one, should the reply lack it.
+		const revision = value?.revision ?? (this.policy.data?.revision ?? 0) + 1;
+		const ended = value?.sessionsEnded ?? 0;
+		return {
+			tone: 'success',
+			icon: 'status.success',
+			title: this.format.text('policyApplied', { revision: String(revision) }),
+			...(ended === 0
+				? {}
+				: {
+						body:
+							ended === 1
+								? this.format.text('policyAppliedEndedOne')
+								: this.format.text('policyAppliedEnded', {
+										count: this.format.count(ended)
+									})
+					})
+		};
 	}
 
 	private finish(): void {

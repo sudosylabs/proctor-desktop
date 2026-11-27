@@ -3484,8 +3484,24 @@
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
     "administration.access.applied": {
-      "message": "The access policy is applied",
-      "description": "Toast after applying the policy.",
+      "message": "Revision {revision} applied",
+      "description": "Toast title after applying the policy; the revision it became.",
+      "placeholders": [
+        "revision"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
+    "administration.access.applied.ended": {
+      "message": "{count} sessions ended.",
+      "description": "Toast body: how many sessions applying the policy ended, more than one.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
+    },
+    "administration.access.applied.ended.one": {
+      "message": "1 session ended.",
+      "description": "Toast body: applying the policy ended one session.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/roles/rolesMessages.ts"
     },
@@ -4395,6 +4411,12 @@
     "administration.audits.panel.address": {
       "message": "Address",
       "description": "The network address an event came from.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.audits.panel.allowed": {
+      "message": "Allowed",
+      "description": "A permission check before a change that let it go ahead.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
     },

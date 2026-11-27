@@ -1052,7 +1052,8 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 	replaceAccessPolicy: route(
 		'replaceAccessPolicy',
 		(i, k) => ({ header: key(k), body: accessSettings(i) }),
-		success
+		// The reply is the applied policy, with how many sessions applying it ended.
+		(v) => wire.projectData('accessPolicy', wire.accessPolicy(v))
 	),
 	desktopCompatibility: route(
 		'getDesktopCompatibilityPolicy',

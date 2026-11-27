@@ -357,6 +357,7 @@ function audit(
 		createdAt: at,
 		resourceType: 'user',
 		resourceId: boardId(index),
+		check: false,
 		...(reason === undefined ? {} : { reason })
 	};
 }

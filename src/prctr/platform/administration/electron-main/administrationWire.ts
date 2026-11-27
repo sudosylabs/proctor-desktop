@@ -414,6 +414,7 @@ export function accessPolicy(
 		durableMail: p.durable_mail,
 		roleHolderMfaRequired: p.role_holder_mfa_required,
 		roleHolderMfaEnforced: p.role_holder_mfa_enforced,
+		sessionsEnded: p.revoked_session_count,
 		sessionIdleMinutes: p.session_idle_minutes ?? undefined,
 		sessionIdleDefault: p.session_idle_minutes_default,
 		sessionIdleMaximum: p.session_idle_minutes_maximum,
@@ -511,6 +512,7 @@ export function audit(a: Schema<'AuditEventResponse'>): Item<'audits'> {
 		ipAddress: a.ip_address,
 		userAgent: a.user_agent,
 		errorCode: a.error_code,
+		check: a.permission_check === true,
 		reason: a.reason
 	};
 }

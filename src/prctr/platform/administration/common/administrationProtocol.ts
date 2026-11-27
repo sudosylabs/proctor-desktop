@@ -1277,6 +1277,8 @@ const auditShape = {
 	ipAddress: { optional: 'text' },
 	userAgent: { optional: 'text' },
 	errorCode: { optional: 'text' },
+	/** A permission check before a change, not the change itself; its status is the decision. */
+	check: 'flag',
 	/** Why an account was disabled; only institution-wide readers see it. */
 	reason: { optional: 'longText' }
 } as const;
@@ -1479,6 +1481,8 @@ export const administrationResources = {
 		roleHolderMfaRequired: 'flag',
 		/** False while two-step verification is off on the server, so the rule waits. */
 		roleHolderMfaEnforced: 'flag',
+		/** How many sessions applying it ended; only on the reply to applying it. */
+		sessionsEnded: { optional: 'count' },
 		/** Absent while the deployment's default applies. */
 		sessionIdleMinutes: { optional: 'count' },
 		sessionIdleDefault: 'count',

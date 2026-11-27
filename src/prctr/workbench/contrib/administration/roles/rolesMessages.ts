@@ -440,8 +440,18 @@ export const rolesMessages = Object.freeze({
 	}),
 	policyApplied: defineMessage({
 		id: 'administration.access.applied',
-		defaultMessage: 'The access policy is applied',
-		description: 'Toast after applying the policy.'
+		defaultMessage: 'Revision {revision} applied',
+		description: 'Toast title after applying the policy; the revision it became.'
+	}),
+	policyAppliedEnded: defineMessage({
+		id: 'administration.access.applied.ended',
+		defaultMessage: '{count} sessions ended.',
+		description: 'Toast body: how many sessions applying the policy ended, more than one.'
+	}),
+	policyAppliedEndedOne: defineMessage({
+		id: 'administration.access.applied.ended.one',
+		defaultMessage: '1 session ended.',
+		description: 'Toast body: applying the policy ended one session.'
 	}),
 	policyChecking: defineMessage({
 		id: 'administration.access.checking',

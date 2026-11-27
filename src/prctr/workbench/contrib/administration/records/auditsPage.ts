@@ -368,8 +368,13 @@ export class AuditsPage extends Disposable implements PageView {
 										]),
 								{
 									label: format.text('auditsPanelOutcome'),
+									// A permission check is allowed or refused; a change is done or refused.
 									value: format.text(
-										failed ? 'auditsPanelRefused' : 'auditsPanelDone'
+										failed
+											? 'auditsPanelRefused'
+											: audit.check
+												? 'auditsPanelAllowed'
+												: 'auditsPanelDone'
 									),
 									...(failed ? { tone: 'failure' as const } : {})
 								},

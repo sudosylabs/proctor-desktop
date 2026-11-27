@@ -26,6 +26,11 @@ export const recordsMessages = Object.freeze({
 		defaultMessage: 'Done',
 		description: 'An event that succeeded.'
 	}),
+	auditsPanelAllowed: defineMessage({
+		id: 'administration.audits.panel.allowed',
+		defaultMessage: 'Allowed',
+		description: 'A permission check before a change that let it go ahead.'
+	}),
 	auditsPanelRefused: defineMessage({
 		id: 'administration.audits.panel.refused',
 		defaultMessage: 'Refused',
