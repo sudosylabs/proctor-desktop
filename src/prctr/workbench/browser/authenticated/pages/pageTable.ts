@@ -8,7 +8,11 @@ import { createElementFactory } from '../../../../base/browser/documentElements.
 import { addDisposableListener } from '../../../../base/browser/dom.js';
 import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
 import type { MenuControl } from '../../../../base/browser/ui/menu/menuControl.js';
-import { proctorIconFactory } from '../../../../platform/theme/browser/proctorIcon.js';
+import {
+	createProctorIcon,
+	proctorIconFactory,
+	type ProctorIconControl
+} from '../../../../platform/theme/browser/proctorIcon.js';
 import type { PageRowAction } from './pageSection.js';
 import { createRowMenuButton } from './rowMenuButton.js';
 import './media/pageTable.css';
@@ -41,7 +45,17 @@ export interface PageTableColumn<T> {
 	readonly width?: string;
 	readonly align?: 'start' | 'end';
 	cell(item: T): PageTableCell;
+	/**
+	 * Makes the header sort the rows the table holds: `compare` gives ascending order, and
+	 * `first` the direction the column takes when chosen.
+	 */
+	readonly sort?: {
+		compare(a: T, b: T): number;
+		readonly first?: PageTableSortDirection;
+	};
 }
+
+export type PageTableSortDirection = 'asc' | 'desc';
 
 export interface PageTableOptions<T> {
 	/** The table's accessible name. */
@@ -56,6 +70,8 @@ export interface PageTableOptions<T> {
 		label(item: T): string;
 		actions(item: T): readonly PageRowAction[];
 	};
+	/** The column, by index, the rows are sorted by when the table opens. */
+	readonly sort?: { readonly column: number; readonly dir: PageTableSortDirection };
 	/** Rows per page; the pager steps through the items the page already has. */
 	readonly pageSize: number;
 	readonly labels: {
@@ -80,6 +96,13 @@ export class PageTable<T> extends Disposable {
 	private readonly rowStore = this._register(new DisposableStore());
 	private items: readonly T[] = [];
 	private page = 1;
+	private sort: { column: number; dir: PageTableSortDirection } | undefined;
+	private readonly sortHeaders: {
+		readonly column: number;
+		readonly th: HTMLElement;
+		readonly button: HTMLElement;
+		readonly icon: ProctorIconControl;
+	}[] = [];
 
 	constructor(
 		host: HTMLElement,
@@ -88,6 +111,7 @@ export class PageTable<T> extends Disposable {
 		super();
 		const $ = createElementFactory(host.ownerDocument);
 		this.body = $('tbody');
+		this.sort = options.sort === undefined ? undefined : { ...options.sort };
 		const table = $(
 			'table.prctr-page-table__table',
 			{ attrs: { 'aria-label': options.label } },
@@ -108,13 +132,7 @@ export class PageTable<T> extends Disposable {
 				$(
 					'tr',
 					{},
-					...options.columns.map((column) =>
-						$('th', {
-							textContent: column.label,
-							attrs: { scope: 'col' },
-							data: { align: column.align ?? 'start' }
-						})
-					),
+					...options.columns.map((column, index) => this.header(column, index)),
 					...(options.actions === undefined ? [] : [$('th', { data: { kind: 'more' } })])
 				)
 			),
@@ -150,6 +168,68 @@ export class PageTable<T> extends Disposable {
 		host.append(this.element);
 	}
 
+	private header(column: PageTableColumn<T>, index: number): HTMLElement {
+		const $ = createElementFactory(this.body.ownerDocument);
+		const th = $('th', { attrs: { scope: 'col' }, data: { align: column.align ?? 'start' } });
+		const sort = column.sort;
+		if (sort === undefined) {
+			th.textContent = column.label;
+			return th;
+		}
+		const icon = this._register(
+			createProctorIcon(this.body.ownerDocument, { id: 'action.sortAscending', size: 14 })
+		);
+		const button = $(
+			'button.prctr-page-table__sort',
+			{ type: 'button' },
+			$('span', { textContent: column.label }),
+			icon.element
+		);
+		this._register(
+			addDisposableListener(button, 'click', () => {
+				const dir =
+					this.sort?.column === index
+						? this.sort.dir === 'asc'
+							? 'desc'
+							: 'asc'
+						: (sort.first ?? 'asc');
+				this.sort = { column: index, dir };
+				this.updateSortHeaders();
+				this.show(1);
+			})
+		);
+		th.append(button);
+		this.sortHeaders.push({ column: index, th, button, icon });
+		this.updateSortHeaders();
+		return th;
+	}
+
+	private updateSortHeaders(): void {
+		for (const header of this.sortHeaders) {
+			const dir = this.sort?.column === header.column ? this.sort.dir : undefined;
+			header.th.setAttribute(
+				'aria-sort',
+				dir === undefined ? 'none' : dir === 'asc' ? 'ascending' : 'descending'
+			);
+			header.button.dataset.sorted = String(dir !== undefined);
+			header.icon.element.hidden = dir === undefined;
+			if (dir !== undefined)
+				header.icon.setState({
+					id: dir === 'asc' ? 'action.sortAscending' : 'action.sortDescending',
+					size: 14
+				});
+		}
+	}
+
+	/** The items in the chosen order; the order they came in when nothing is chosen. */
+	private ordered(): readonly T[] {
+		const sort = this.sort;
+		const compare = sort === undefined ? undefined : this.options.columns[sort.column]?.sort;
+		if (sort === undefined || compare === undefined) return this.items;
+		const sign = sort.dir === 'asc' ? 1 : -1;
+		return [...this.items].sort((a, b) => sign * compare.compare(a, b));
+	}
+
 	setItems(items: readonly T[]): void {
 		this.items = items;
 		this.show(Math.min(this.page, this.pages()));
@@ -164,7 +244,7 @@ export class PageTable<T> extends Disposable {
 		this.page = Math.max(1, Math.min(page, this.pages()));
 		this.rowStore.clear();
 		const first = (this.page - 1) * this.options.pageSize;
-		const shown = this.items.slice(first, first + this.options.pageSize);
+		const shown = this.ordered().slice(first, first + this.options.pageSize);
 		this.body.dataset.lines = shown.some((item) =>
 			this.options.columns.some((column) => {
 				const cell = column.cell(item);

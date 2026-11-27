@@ -52,6 +52,36 @@
 		outline: var(--prctr-outline-hover);
 		outline-offset: -1px;
 	}
+	.prctr-page-table .prctr-page-table__sort {
+		align-items: center;
+		background: transparent;
+		border: 0;
+		border-radius: var(--prctr-shape-radius-compact);
+		color: inherit;
+		cursor: pointer;
+		display: inline-flex;
+		font: inherit;
+		gap: 4px;
+		padding: 4px 0;
+	}
+	/* The hover pad reaches 6px past the label as shadows, which never widen the table. */
+	.prctr-page-table .prctr-page-table__sort:hover {
+		background: var(--prctr-color-interaction-hover);
+		box-shadow:
+			-6px 0 0 var(--prctr-color-interaction-hover),
+			6px 0 0 var(--prctr-color-interaction-hover);
+		color: var(--prctr-color-text-primary);
+	}
+	.prctr-page-table .prctr-page-table__sort[data-sorted='true'] {
+		color: var(--prctr-color-text-primary);
+	}
+	.prctr-page-table .prctr-page-table__sort:focus-visible {
+		outline: 2px solid var(--prctr-color-border-focus);
+		outline-offset: 0;
+	}
+	.prctr-page-table .prctr-page-table__sort .prctr-icon[hidden] {
+		display: none;
+	}
 	.prctr-page-table .prctr-page-table__open {
 		background: transparent;
 		border: 0;

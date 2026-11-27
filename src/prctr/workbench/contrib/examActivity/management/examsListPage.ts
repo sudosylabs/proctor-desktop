@@ -30,6 +30,27 @@ import type { ManagementLists } from '../managementLists.js';
 const PAGE = 25;
 
 /**
+ * The board's order for "Next or last sitting": running first, then coming up soonest first,
+ * then ended most recently first, then exams with no sitting.
+ */
+function sittingOrder(exam: ManagedExam): readonly [number, number] {
+	const sitting = exam.sitting;
+	if (sitting === null) return [3, 0];
+	if (sitting.state === 'scheduled') return [1, Date.parse(sitting.startsAt)];
+	if (sitting.state === 'closed' || sitting.state === 'canceled')
+		return [2, -Date.parse(sitting.endsAt)];
+	return [0, Date.parse(sitting.startsAt)];
+}
+
+function compareSittings(a: ManagedExam, b: ManagedExam): number {
+	const [groupA, timeA] = sittingOrder(a);
+	const [groupB, timeB] = sittingOrder(b);
+	return groupA - groupB || timeA - timeB;
+}
+
+const compareTitles = (a: ManagedExam, b: ManagedExam): number => a.title.localeCompare(b.title);
+
+/**
  * Every exam the person runs, in three tabs: those with sittings, those written but never
  * scheduled, and the archived. Each row names the sitting that matters most and what waits.
  */
@@ -118,6 +139,7 @@ export class ExamsListPage extends Disposable implements PageView {
 		};
 		const title: PageTableColumn<ManagedExam> = {
 			label: f.m('columnExam'),
+			sort: { compare: compareTitles },
 			cell: (exam) => ({
 				kind: 'text',
 				primary: exam.title,
@@ -141,6 +163,7 @@ export class ExamsListPage extends Disposable implements PageView {
 				new PageTable<ManagedExam>(this.section.content, {
 					label: f.m('examsTitle'),
 					rowId: (exam) => exam.id,
+					sort: { column: 1, dir: 'asc' },
 					pageSize: PAGE,
 					labels,
 					actions,
@@ -149,6 +172,7 @@ export class ExamsListPage extends Disposable implements PageView {
 						title,
 						{
 							label: f.m('columnSitting'),
+							sort: { compare: compareSittings },
 							width: '260px',
 							cell: (exam) => {
 								const sitting = f.examSitting(exam, this.now());
@@ -164,6 +188,10 @@ export class ExamsListPage extends Disposable implements PageView {
 						},
 						{
 							label: f.m('columnSittings'),
+							sort: {
+								compare: (a, b) => a.sittingCount - b.sittingCount,
+								first: 'desc'
+							},
 							width: '96px',
 							align: 'end',
 							cell: (exam) => ({
@@ -184,6 +212,7 @@ export class ExamsListPage extends Disposable implements PageView {
 				new PageTable<ManagedExam>(this.section.content, {
 					label: f.m('tabNotScheduled'),
 					rowId: (exam) => exam.id,
+					sort: { column: 1, dir: 'desc' },
 					pageSize: PAGE,
 					labels,
 					actions,
@@ -192,6 +221,11 @@ export class ExamsListPage extends Disposable implements PageView {
 						title,
 						{
 							label: f.m('columnEdited'),
+							sort: {
+								compare: (a, b) =>
+									Date.parse(a.updatedAt) - Date.parse(b.updatedAt),
+								first: 'desc'
+							},
 							width: '150px',
 							align: 'end',
 							cell: (exam) => ({
