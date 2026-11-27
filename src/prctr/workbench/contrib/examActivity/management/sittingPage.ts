@@ -15,6 +15,7 @@ import type {
 	ExamChangeIntent,
 	ManagedSittingDetail
 } from '../../../../platform/examActivity/common/examManagementProtocol.js';
+import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { proctorIconFactory } from '../../../../platform/theme/browser/proctorIcon.js';
 import type { PageView } from '../../../browser/authenticated/pages/pagePane.js';
@@ -29,6 +30,7 @@ import {
 } from '../../../browser/authenticated/pages/pageSection.js';
 import { createRowMenuButton } from '../../../browser/authenticated/pages/rowMenuButton.js';
 import { PageTable, type PageTableCell } from '../../../browser/authenticated/pages/pageTable.js';
+import { PageFilters } from '../../../browser/authenticated/pages/pageFilters.js';
 import { IAuthenticatedNavigationService } from '../../../services/authenticatedNavigation/common/authenticatedNavigation.js';
 import type { ActivityFormat } from '../activityFormat.js';
 import { clockFigures } from '../common/activityModel.js';
@@ -41,6 +43,10 @@ import './media/management.css';
 type Detail = ManagedSittingDetail;
 type Candidate = Detail['candidates'][number];
 type Tone = 'neutral' | 'progress' | 'attention' | 'failure';
+
+type StatusFilter =
+	'any' | 'notStarted' | 'working' | 'reconnecting' | 'suspended' | 'blocked' | 'submitted';
+type ChecksFilter = 'any' | 'look' | 'clear';
 
 const PAGE = 25;
 
@@ -74,6 +80,11 @@ export class SittingPage extends Disposable implements PageView {
 	private readonly fill: HTMLElement;
 	private readonly from: HTMLElement;
 	private readonly to: HTMLElement;
+	/** While it runs: narrowing over the candidates read, as the board's toolbar draws it. */
+	private readonly filters: PageFilters;
+	private find = '';
+	private statusFilter: StatusFilter = 'any';
+	private checksFilter: ChecksFilter = 'any';
 	/** Before the sitting opens: who can join and whether Proctor Desktop is set up. */
 	private readonly roster: PageTable<Candidate>;
 	private readonly section: PageSection;
@@ -94,6 +105,7 @@ export class SittingPage extends Disposable implements PageView {
 		subject: string | undefined,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IPagePaneContext private readonly pane: IPagePaneContext,
+		@IClipboardService private readonly clipboard: IClipboardService,
 		@IAuthenticatedNavigationService
 		private readonly navigation: IAuthenticatedNavigationService
 	) {
@@ -156,6 +168,44 @@ export class SittingPage extends Disposable implements PageView {
 			$('div.prctr-management-clock__ends', {}, this.from, this.to)
 		);
 		body.append(this.clock);
+		this.filters = this._register(new PageFilters(body));
+		this.filters.element.hidden = true;
+		this.filters.addSearch(f.m('findCandidate'), (text) => {
+			this.find = (text ?? '').trim().toLocaleLowerCase();
+			this.render();
+		});
+		this.filters.addSelect<StatusFilter>(
+			f.m('filterStatus'),
+			'status.success',
+			[
+				{ value: 'any', label: f.m('sittingsAny') },
+				{ value: 'notStarted', label: f.m('presenceNotStarted') },
+				{ value: 'working', label: f.m('presenceWorking') },
+				{ value: 'reconnecting', label: f.m('presenceReconnecting') },
+				{ value: 'suspended', label: f.m('presenceSuspended') },
+				{ value: 'blocked', label: f.m('presenceBlocked') },
+				{ value: 'submitted', label: f.m('presenceSubmitted') }
+			],
+			'any',
+			(value) => {
+				this.statusFilter = value;
+				this.render();
+			}
+		);
+		this.filters.addSelect<ChecksFilter>(
+			f.m('filterChecks'),
+			'status.locked',
+			[
+				{ value: 'any', label: f.m('sittingsAny') },
+				{ value: 'look', label: f.m('checksNeedLook') },
+				{ value: 'clear', label: f.m('checksClear') }
+			],
+			'any',
+			(value) => {
+				this.checksFilter = value;
+				this.render();
+			}
+		);
 		this.section = this._register(
 			instantiationService.createInstance(PageSection, body, {
 				title: f.m('candidates'),
@@ -421,9 +471,58 @@ export class SittingPage extends Disposable implements PageView {
 				.filter((text) => text !== '')
 				.join(' ')
 		);
-		this.table.element.hidden = scheduled || sitting.candidates.length === 0;
+		// The toolbar is for a running sitting: before it opens, and once closed, there is less.
+		const running = sitting.state === 'open' || sitting.state === 'paused';
+		this.filters.element.hidden = !running || sitting.candidates.length === 0;
+		const shown = running ? this.narrowed(sitting.candidates) : sitting.candidates;
+		if (sitting.candidates.length > 0 && shown.length === 0)
+			this.section.setState(
+				{ kind: 'ready' },
+				{
+					title: f.m('noCandidatesMatch'),
+					text: f.m('noCandidatesMatchDetail'),
+					secondary: {
+						label: f.m('clearFilters'),
+						icon: 'action.close',
+						run: () => this.filters.clear()
+					}
+				}
+			);
+		this.table.element.hidden = scheduled || shown.length === 0;
 		this.roster.element.hidden = !scheduled || sitting.candidates.length === 0;
-		(scheduled ? this.roster : this.table).setItems(this.sorted(sitting.candidates));
+		(scheduled ? this.roster : this.table).setItems(this.sorted(shown));
+	}
+
+	/** Every candidate's name and username, one to a line, for a register or an email. */
+	private async copyCandidates(sitting: Detail): Promise<void> {
+		await this.clipboard.writeText(
+			sitting.candidates
+				.map((candidate) =>
+					candidate.username === null
+						? candidate.name
+						: `${candidate.name}\t${candidate.username}`
+				)
+				.join('\n')
+		);
+		if (!this._store.isDisposed) this.pane.toast(this.format.m('candidatesCopied'));
+	}
+
+	/** The candidates the toolbar's find and filters leave. */
+	private narrowed(candidates: readonly Candidate[]): readonly Candidate[] {
+		return candidates.filter((candidate) => {
+			if (
+				this.find !== '' &&
+				!candidate.name.toLocaleLowerCase().includes(this.find) &&
+				!(candidate.username ?? '').toLocaleLowerCase().includes(this.find)
+			)
+				return false;
+			if (this.statusFilter !== 'any' && statusOf(candidate) !== this.statusFilter)
+				return false;
+			const look = candidate.blocked || candidate.suspension !== null || candidate.lookAt > 0;
+			if (this.checksFilter === 'look' && !look) return false;
+			if (this.checksFilter === 'clear' && look) return false;
+			return true;
+		});
 	}
 
 	/** The header's actions follow the sitting's state: only a running sitting can change. */
@@ -447,6 +546,11 @@ export class SittingPage extends Disposable implements PageView {
 					label: f.m('sittingActions'),
 					className: 'prctr-management-clock__more',
 					actions: [
+						{
+							label: f.m('copyCandidates'),
+							icon: 'action.copy',
+							run: () => void this.copyCandidates(sitting)
+						},
 						{
 							label: f.m('closeEarly'),
 							icon: 'action.close',
@@ -710,6 +814,25 @@ export class SittingPage extends Disposable implements PageView {
 		this.fill.dataset.tone = this.clockState.dataset.tone;
 		// The seen times move on with the clock.
 		if (!scheduled && this.table.element.hidden === false)
-			this.table.setItems(this.sorted(sitting.candidates));
+			this.table.setItems(this.sorted(this.narrowed(sitting.candidates)));
+	}
+}
+
+/** Which Status filter a candidate falls under, as their status word reads. */
+function statusOf(candidate: Candidate): Exclude<StatusFilter, 'any'> {
+	if (candidate.blocked && candidate.presence === 'connected') return 'blocked';
+	switch (candidate.presence) {
+		case 'not_started':
+			return 'notStarted';
+		case 'ready':
+		case 'connected':
+			return 'working';
+		case 'reconnecting':
+		case 'lease_expired':
+			return 'reconnecting';
+		case 'suspended':
+			return 'suspended';
+		case 'submitted':
+			return 'submitted';
 	}
 }

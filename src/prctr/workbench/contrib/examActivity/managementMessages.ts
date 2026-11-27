@@ -1027,6 +1027,81 @@ export const managementMessages = Object.freeze({
 		defaultMessage: 'Clear filters',
 		description: 'Removes every filter from the Exams list.'
 	}),
+	findCandidate: defineMessage({
+		id: 'management.find.candidate',
+		defaultMessage: 'Find a candidate',
+		description: 'Search field over candidates, matching names and usernames.'
+	}),
+	filterExam: defineMessage({
+		id: 'management.filter.exam',
+		defaultMessage: 'Exam',
+		description: 'Filter: one exam’s submissions.'
+	}),
+	filterFlags: defineMessage({
+		id: 'management.filter.flags',
+		defaultMessage: 'Flags',
+		description: 'Filter: submissions with or without integrity flags.'
+	}),
+	flagsWith: defineMessage({
+		id: 'management.filter.flags.with',
+		defaultMessage: 'With flags',
+		description: 'Flags filter: only submissions with a flag.'
+	}),
+	flagsWithout: defineMessage({
+		id: 'management.filter.flags.without',
+		defaultMessage: 'Without flags',
+		description: 'Flags filter: only submissions with no flag.'
+	}),
+	noSubmissionsMatch: defineMessage({
+		id: 'management.review.no.match',
+		defaultMessage: 'No submissions match these filters',
+		description: 'To review is empty because of its filters.'
+	}),
+	noSubmissionsMatchDetail: defineMessage({
+		id: 'management.review.no.match.detail',
+		defaultMessage: 'Clear the filters to see everything waiting for a decision.',
+		description: 'Below the no-match title on To review.'
+	}),
+	filterStatus: defineMessage({
+		id: 'management.filter.status',
+		defaultMessage: 'Status',
+		description: 'Filter: where each candidate is in the sitting.'
+	}),
+	filterChecks: defineMessage({
+		id: 'management.filter.checks',
+		defaultMessage: 'Checks',
+		description: 'Filter: candidates whose computer checks need a look.'
+	}),
+	checksNeedLook: defineMessage({
+		id: 'management.filter.checks.look',
+		defaultMessage: 'Needs a look',
+		description: 'Checks filter: blocked, suspended or flagged candidates.'
+	}),
+	checksClear: defineMessage({
+		id: 'management.filter.checks.clear',
+		defaultMessage: 'All clear',
+		description: 'Checks filter: candidates with nothing to look at.'
+	}),
+	noCandidatesMatch: defineMessage({
+		id: 'management.candidates.no.match',
+		defaultMessage: 'No candidates match these filters',
+		description: 'The monitor is empty because of its filters.'
+	}),
+	noCandidatesMatchDetail: defineMessage({
+		id: 'management.candidates.no.match.detail',
+		defaultMessage: 'Clear the filters to see everyone in this sitting.',
+		description: 'Below the no-match title on the monitor.'
+	}),
+	copyCandidates: defineMessage({
+		id: 'management.sitting.copy.candidates',
+		defaultMessage: 'Copy candidate list',
+		description: 'Sitting menu: copies every candidate’s name and username.'
+	}),
+	candidatesCopied: defineMessage({
+		id: 'management.sitting.candidates.copied',
+		defaultMessage: 'Candidate list copied',
+		description: 'Toast after copying the candidate list.'
+	}),
 	columnDesktop: defineMessage({
 		id: 'management.column.desktop',
 		defaultMessage: 'Proctor Desktop',

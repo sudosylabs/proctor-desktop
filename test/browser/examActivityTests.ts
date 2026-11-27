@@ -395,6 +395,21 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		);
 		result.navigation.selectManagementView('review');
 		await eventually(() => rowText().some((text) => text.includes('Hiro Tanaka')));
+		const flagsFilter = root.querySelector<HTMLSelectElement>('select[aria-label="Flags"]')!;
+		flagsFilter.value = 'without';
+		flagsFilter.dispatchEvent(new Event('change', { bubbles: true }));
+		await eventually(() => root.textContent!.includes('No submissions match these filters'));
+		flagsFilter.value = 'with';
+		flagsFilter.dispatchEvent(new Event('change', { bubbles: true }));
+		await eventually(() => rowText().some((text) => text.includes('Hiro Tanaka')));
+		check(
+			root
+				.querySelector('select[aria-label="Exam"]')
+				?.textContent?.includes('Databases midterm') === true,
+			'To review filters by flags, and offers the exams waiting'
+		);
+		flagsFilter.value = 'any';
+		flagsFilter.dispatchEvent(new Event('change', { bubbles: true }));
 		button('Review')!.click();
 		await eventually(() => root.querySelector('h1')?.textContent === 'Hiro Tanaka');
 		check(
@@ -458,6 +473,38 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 				.querySelector('.prctr-area-sidebar__entry[aria-current="page"]')
 				?.getAttribute('data-entry') === 'exams',
 			'A sitting opened from its exam keeps Exams marked in the sidebar'
+		);
+		const findCandidate = root.querySelector<HTMLInputElement>(
+			'input[aria-label="Find a candidate"]'
+		)!;
+		findCandidate.value = 'rpat';
+		findCandidate.dispatchEvent(new Event('input', { bubbles: true }));
+		await eventually(() => rows().length === 1);
+		check(
+			rowText()[0]!.includes('Ravi Patel'),
+			'Find a candidate narrows the monitor by name or username'
+		);
+		findCandidate.value = '';
+		findCandidate.dispatchEvent(new Event('input', { bubbles: true }));
+		const statusFilter = root.querySelector<HTMLSelectElement>('select[aria-label="Status"]')!;
+		statusFilter.value = 'suspended';
+		statusFilter.dispatchEvent(new Event('change', { bubbles: true }));
+		await eventually(() => rows().length === 1);
+		check(
+			rowText()[0]!.includes('Aisha Bello'),
+			'The Status filter keeps candidates in that state'
+		);
+		const checksFilter = root.querySelector<HTMLSelectElement>('select[aria-label="Checks"]')!;
+		checksFilter.value = 'clear';
+		checksFilter.dispatchEvent(new Event('change', { bubbles: true }));
+		await eventually(() => root.textContent!.includes('No candidates match these filters'));
+		[...root.querySelectorAll<HTMLButtonElement>('button')]
+			.find((candidate) => candidate.textContent?.trim() === 'Clear filters')!
+			.click();
+		await eventually(() => rowText().some((text) => text.includes('Ravi Patel')));
+		check(
+			statusFilter.value === 'any' && checksFilter.value === 'any',
+			'Clear filters on the monitor shows everyone again'
 		);
 		document
 			.querySelector<HTMLButtonElement>('[aria-label="Actions for Aisha Bello"]')!

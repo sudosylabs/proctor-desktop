@@ -15661,6 +15661,18 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
+    "management.candidates.no.match": {
+      "message": "No candidates match these filters",
+      "description": "The monitor is empty because of its filters.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.candidates.no.match.detail": {
+      "message": "Clear the filters to see everyone in this sitting.",
+      "description": "Below the no-match title on the monitor.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
     "management.candidates.partial": {
       "message": "Showing the first 200 candidates.",
       "description": "More candidates than were read.",
@@ -16650,6 +16662,54 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
+    "management.filter.checks": {
+      "message": "Checks",
+      "description": "Filter: candidates whose computer checks need a look.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.filter.checks.clear": {
+      "message": "All clear",
+      "description": "Checks filter: candidates with nothing to look at.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.filter.checks.look": {
+      "message": "Needs a look",
+      "description": "Checks filter: blocked, suspended or flagged candidates.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.filter.exam": {
+      "message": "Exam",
+      "description": "Filter: one exam’s submissions.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.filter.flags": {
+      "message": "Flags",
+      "description": "Filter: submissions with or without integrity flags.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.filter.flags.with": {
+      "message": "With flags",
+      "description": "Flags filter: only submissions with a flag.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.filter.flags.without": {
+      "message": "Without flags",
+      "description": "Flags filter: only submissions with no flag.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.filter.status": {
+      "message": "Status",
+      "description": "Filter: where each candidate is in the sitting.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
     "management.finalize.description": {
       "message": "Every decision and note is fixed. You can still release the result afterwards.",
       "description": "What finalizing does.",
@@ -16659,6 +16719,12 @@
     "management.finalize.title": {
       "message": "Finalize this review?",
       "description": "Title: finalizing a review.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.find.candidate": {
+      "message": "Find a candidate",
+      "description": "Search field over candidates, matching names and usernames.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
@@ -16964,6 +17030,18 @@
     "management.review.heading": {
       "message": "Submission",
       "description": "Heading of a review whose candidate is not named.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.no.match": {
+      "message": "No submissions match these filters",
+      "description": "To review is empty because of its filters.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.review.no.match.detail": {
+      "message": "Clear the filters to see everything waiting for a decision.",
+      "description": "Below the no-match title on To review.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
@@ -17362,12 +17440,24 @@
       ],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
+    "management.sitting.candidates.copied": {
+      "message": "Candidate list copied",
+      "description": "Toast after copying the candidate list.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
     "management.sitting.closed": {
       "message": "Closed {date}",
       "description": "When an exam’s last sitting closed, as in \"Closed 20 Nov\".",
       "placeholders": [
         "date"
       ],
+      "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.sitting.copy.candidates": {
+      "message": "Copy candidate list",
+      "description": "Sitting menu: copies every candidate’s name and username.",
+      "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
     },
     "management.sitting.live.class": {
