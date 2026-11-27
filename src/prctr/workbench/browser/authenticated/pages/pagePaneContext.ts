@@ -167,7 +167,7 @@ export class PagePaneContext implements IPagePaneContext {
 		});
 		this.toasts.show({
 			tone: 'success',
-			icon: proctorIconFactory('status.success', 18),
+			icon: proctorIconFactory('status.success', 20),
 			title,
 			persistent: true,
 			action: {
@@ -190,7 +190,7 @@ export class PagePaneContext implements IPagePaneContext {
 			});
 		this.toasts.show({
 			tone: toast.tone,
-			icon: proctorIconFactory(toast.icon, 18),
+			icon: proctorIconFactory(toast.icon, 20),
 			title: toast.title,
 			...(toast.body === undefined ? {} : { body: toast.body }),
 			...(toast.action === undefined
@@ -217,7 +217,7 @@ export class PagePaneContext implements IPagePaneContext {
 		if (failure === undefined) {
 			this.toasts.show({
 				tone: 'success',
-				icon: proctorIconFactory('status.success', 18),
+				icon: proctorIconFactory('status.success', 20),
 				title
 			});
 			return;
