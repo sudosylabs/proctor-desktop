@@ -86,6 +86,8 @@ interface ScalarValues {
 	readonly image: Uint8Array;
 	/** A profile photo the server rendered, as a WebP data URL. */
 	readonly photo: string;
+	/** A JSON object as text, at most 64 KiB, such as a plugin's settings or their schema. */
+	readonly json: string;
 }
 interface ListField {
 	readonly list: Field;
@@ -210,6 +212,19 @@ function readScalar(kind: ScalarField, value: unknown): unknown {
 			const search = typed(value, 100);
 			if (search.length === 0) throw new TypeError('Invalid administration search');
 			return search;
+		}
+		case 'json': {
+			if (typeof value !== 'string' || value.length > 64 * 1024)
+				throw new TypeError('Invalid administration JSON');
+			let parsed: unknown;
+			try {
+				parsed = JSON.parse(value);
+			} catch {
+				throw new TypeError('Invalid administration JSON');
+			}
+			if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed))
+				throw new TypeError('Invalid administration JSON');
+			return value;
 		}
 		case 'csv':
 			if (
@@ -467,6 +482,18 @@ export const administrationCounts = [
 	'failedMailDeliveries',
 	'openImports'
 ] as const;
+/** The most an assistant may do, from explaining to running commands and editing. */
+export const assistantLevels = ['tutor', 'reviewer', 'pair', 'agent'] as const;
+/** What the model provider keeps of what is sent to it. */
+export const assistantDataHandling = [
+	'self_hosted',
+	'zero_retention',
+	'standard_30d',
+	'other'
+] as const;
+export const environmentNetworks = ['none', 'allowlist'] as const;
+/** A plugin's state on the server that answered. */
+export const pluginStates = ['disabled', 'active', 'failed'] as const;
 
 // #endregion
 
@@ -502,6 +529,16 @@ const examCapacityShape = {
 	workspaceMaximumEntries: 'count',
 	workspaceMaximumFileBytes: 'count',
 	workspaceMaximumTotalBytes: 'count'
+} as const;
+/** How much of the assistant one Attempt may use. */
+const assistantBudgetShape = {
+	turns: 'count',
+	toolCalls: 'count',
+	commands: 'count',
+	commandSeconds: 'count',
+	commandTimeoutSeconds: 'count',
+	inputTokens: 'count',
+	outputTokens: 'count'
 } as const;
 const renaming = {
 	name: { optional: 'label' },
@@ -665,7 +702,15 @@ export const administrationReads = {
 		id: 'id',
 		group: academicPreviewGroups,
 		reason: { optional: academicPreviewSkipReasons }
-	}
+	},
+	// Exams' assistant and code environments, and the server's plugins
+	assistantProfiles: { ...page, includeRetired: { optional: 'flag' } },
+	/** What one profile has been used for, across the attempts still kept. */
+	assistantUsage: byId,
+	environmentProfiles: { ...page, includeRetired: { optional: 'flag' } },
+	plugins: page,
+	/** Each Exam's records, counted by category; the Exams with records, by Exam ID. */
+	retentionExams: page
 } as const satisfies Record<string, Shape>;
 
 /** One change per action, with its exact fields. */
@@ -905,6 +950,41 @@ export const administrationChanges = {
 	saveAuditExport: { id: 'id', fileName: 'text' },
 	/** Shows the file this window saved last in the system's file browser. */
 	revealSavedFile: {},
+	/**
+	 * Saves every retention record as CSV where the person chooses, through the window's own
+	 * save dialog; `fileName` only suggests a name.
+	 */
+	saveRetentionRecords: { fileName: 'text' },
+	// Exams' assistant and code environments, and the server's plugins
+	createAssistantProfile: {
+		name: 'code',
+		displayName: 'label',
+		provider: 'code',
+		model: 'label',
+		maxLevel: assistantLevels,
+		dataHandling: assistantDataHandling,
+		pseudonymize: 'flag',
+		budgets: { shape: assistantBudgetShape }
+	},
+	retireAssistantProfile: byId,
+	createEnvironmentProfile: {
+		name: 'code',
+		image: 'code',
+		cpuMillis: 'count',
+		memoryBytes: 'count',
+		diskBytes: 'count',
+		idleWindowSeconds: 'count',
+		maxTerminals: 'count',
+		network: environmentNetworks
+	},
+	retireEnvironmentProfile: byId,
+	/** Turns a plugin on or off and replaces its settings; 0 when nobody has saved any. */
+	replacePluginSettings: {
+		id: 'code',
+		expectedRevision: 'count',
+		enabled: 'flag',
+		settings: 'json'
+	},
 	// Confirm it's you, for a change that needs a recent sign-in
 	reauthenticate: {},
 	cancelReauthentication: {}
@@ -990,6 +1070,22 @@ const userShape = {
 	disabledAt: { optional: 'instant' },
 	lastLoginAt: { optional: 'instant' },
 	lastActivityAt: { optional: 'instant' }
+} as const;
+/** One category of an Exam's records, counted as a retention preview counts them. */
+const retentionExamCounts = {
+	total: 'count',
+	/** Inside their retention period. */
+	awaitingDeadline: 'count',
+	/** Cleanup could delete them now. */
+	eligible: 'count',
+	held: 'count',
+	/** Their sitting's records aren't completed. */
+	incomplete: 'count',
+	/** Deleted already. */
+	retired: 'count',
+	exportProtected: 'count',
+	supportingWork: 'count',
+	unconfigured: 'count'
 } as const;
 /** A person's current affiliations and roles, as the Users list shows them. */
 const userSummaryShape = {
@@ -1652,7 +1748,70 @@ export const administrationResources = {
 	mfaRekey: rekeyShape,
 	mailRekey: rekeyShape,
 	academicPreview: academicPreviewShape,
-	academicPreviewRows: pageOf(academicPreviewRowShape)
+	academicPreviewRows: pageOf(academicPreviewRowShape),
+	assistantProfiles: pageOf({
+		id: 'id',
+		name: 'text',
+		displayName: 'text',
+		provider: 'text',
+		model: 'text',
+		maxLevel: assistantLevels,
+		dataHandling: assistantDataHandling,
+		pseudonymize: 'flag',
+		budgets: { shape: assistantBudgetShape },
+		createdAt: 'instant',
+		retiredAt: { optional: 'instant' },
+		revision: 'count'
+	}),
+	assistantUsage: {
+		attempts: 'count',
+		turns: 'count',
+		toolCalls: 'count',
+		commands: 'count',
+		commandMilliseconds: 'count',
+		inputTokens: 'count',
+		outputTokens: 'count'
+	},
+	environmentProfiles: pageOf({
+		id: 'id',
+		name: 'text',
+		image: 'text',
+		cpuMillis: 'count',
+		memoryBytes: 'count',
+		diskBytes: 'count',
+		idleWindowSeconds: 'count',
+		maxTerminals: 'count',
+		network: environmentNetworks,
+		createdAt: 'instant',
+		retiredAt: { optional: 'instant' }
+	}),
+	plugins: pageOf({
+		id: 'code',
+		name: 'text',
+		/** Whether it should run: its saved choice, or its default. */
+		enabled: 'flag',
+		enabledByDefault: 'flag',
+		/** A required plugin always runs. */
+		required: 'flag',
+		/** 0 while nobody has saved its settings. */
+		revision: 'count',
+		settings: 'json',
+		/** The JSON Schema its settings form is drawn from; absent when it has no settings. */
+		settingsSchema: { optional: 'json' },
+		state: pluginStates
+	}),
+	retentionExams: {
+		...pageOf({
+			id: 'id',
+			title: 'text',
+			work: { shape: retentionExamCounts },
+			integrity: { shape: retentionExamCounts },
+			browserActivity: { shape: retentionExamCounts },
+			securityOperational: { shape: retentionExamCounts }
+		}),
+		asOf: 'instant',
+		policyRevision: 'count'
+	}
 } as const satisfies Record<AdministrationReadKind | 'accessPolicyPreflight', Shape>;
 
 export type AdministrationResource = keyof typeof administrationResources;

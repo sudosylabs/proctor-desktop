@@ -194,7 +194,17 @@ export const administrationOperations: ReadonlySet<ApiOperationId> = new Set<Api
 	'getMailRekeyStatus',
 	'inspectMFAKeyState',
 	'startMFARekey',
-	'getMFARekeyStatus'
+	'getMFARekeyStatus',
+	'exportRetentionRecords',
+	'listAssistantProfiles',
+	'createAssistantProfile',
+	'getAssistantProfileUsage',
+	'retireAssistantProfile',
+	'listEnvironmentProfiles',
+	'createEnvironmentProfile',
+	'retireEnvironmentProfile',
+	'listPlugins',
+	'replacePluginSettings'
 ]);
 
 /** Refuses any operation outside {@link administrationOperations} before it is sent. */
@@ -232,7 +242,11 @@ export function exportFileName(suggested: string, format: 'csv' | 'jsonl'): stri
 
 type RoutedKind = Exclude<
 	AdministrationIntent['kind'],
-	'reauthenticate' | 'cancelReauthentication' | 'saveAuditExport' | 'revealSavedFile'
+	| 'reauthenticate'
+	| 'cancelReauthentication'
+	| 'saveAuditExport'
+	| 'saveRetentionRecords'
+	| 'revealSavedFile'
 >;
 type Success<K extends ApiOperationId> = Extract<
 	ApiResponse<K>,
@@ -1188,6 +1202,97 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 		// refuses any other shape.
 		(v) => wire.retentionRecords(v as Parameters<typeof wire.retentionRecords>[0])
 	),
+	retentionExams: route(
+		'listRetentionRecords',
+		(i) => ({ query: { ...page(i), group_by: 'exam' as const } }),
+		(v) => wire.retentionExams(v as Parameters<typeof wire.retentionExams>[0])
+	),
+	// Exams' assistant and code environments, and the server's plugins
+	assistantProfiles: route(
+		'listAssistantProfiles',
+		(i) => ({ query: { ...page(i), include_retired: i.includeRetired } }),
+		(v) => wire.projectPage('assistantProfiles', v, wire.assistantProfile)
+	),
+	assistantUsage: route(
+		'getAssistantProfileUsage',
+		(i) => ({ path: { assistant_profile_id: i.id } }),
+		(v) => wire.projectData('assistantUsage', wire.assistantUsage(v))
+	),
+	createAssistantProfile: route(
+		'createAssistantProfile',
+		(i, k) => ({
+			header: key(k),
+			body: {
+				name: i.name,
+				display_name: i.displayName,
+				provider: i.provider,
+				model: i.model,
+				max_level: i.maxLevel,
+				data_handling: i.dataHandling,
+				pseudonymize: i.pseudonymize,
+				budgets: {
+					turns: i.budgets.turns,
+					tool_calls: i.budgets.toolCalls,
+					commands: i.budgets.commands,
+					command_seconds: i.budgets.commandSeconds,
+					command_timeout_seconds: i.budgets.commandTimeoutSeconds,
+					input_tokens: i.budgets.inputTokens,
+					output_tokens: i.budgets.outputTokens
+				}
+			}
+		}),
+		(v) => created(v.id)
+	),
+	retireAssistantProfile: route(
+		'retireAssistantProfile',
+		(i, k) => ({ header: key(k), path: { assistant_profile_id: i.id } }),
+		success
+	),
+	environmentProfiles: route(
+		'listEnvironmentProfiles',
+		(i) => ({ query: { ...page(i), include_retired: i.includeRetired } }),
+		(v) => wire.projectPage('environmentProfiles', v, wire.environmentProfile)
+	),
+	createEnvironmentProfile: route(
+		'createEnvironmentProfile',
+		(i, k) => ({
+			header: key(k),
+			body: {
+				name: i.name,
+				image: i.image,
+				cpu_millis: i.cpuMillis,
+				memory_bytes: i.memoryBytes,
+				disk_bytes: i.diskBytes,
+				idle_window_seconds: i.idleWindowSeconds,
+				max_terminals: i.maxTerminals,
+				network: i.network
+			}
+		}),
+		(v) => created(v.id)
+	),
+	retireEnvironmentProfile: route(
+		'retireEnvironmentProfile',
+		(i, k) => ({ header: key(k), path: { environment_profile_id: i.id } }),
+		success
+	),
+	plugins: route(
+		'listPlugins',
+		(i) => ({ query: page(i) }),
+		(v) => wire.projectPage('plugins', v, wire.plugin)
+	),
+	replacePluginSettings: route(
+		'replacePluginSettings',
+		(i, k) => ({
+			header: key(k),
+			path: { plugin_id: i.id },
+			body: {
+				enabled: i.enabled,
+				expected_revision: i.expectedRevision,
+				settings: i.settings
+			}
+		}),
+		success
+	),
 	// Jobs
 	jobs: route(
 		'listJobs',
@@ -1323,6 +1428,10 @@ const collections = new Set<AdministrationIntent['kind']>([
 	'roleBindings',
 	'audits',
 	'retentionRecords',
+	'retentionExams',
+	'assistantProfiles',
+	'environmentProfiles',
+	'plugins',
 	'jobs',
 	'mailDeliveries'
 ]);
@@ -1333,7 +1442,8 @@ const failureCodes: Readonly<Record<string, AdministrationFailure>> = {
 	'role_binding.scope_member_required': 'notUnitMember',
 	'audit.export.limit': 'tooMany',
 	'audit.export.policy_unconfigured': 'notConfigured',
-	'audit.export.expired': 'expired'
+	'audit.export.expired': 'expired',
+	'retention.invalid': 'tooMany'
 };
 
 /**
@@ -1376,6 +1486,8 @@ export class AdministrationService {
 	): Promise<AdministrationResponse> {
 		const intent = validateAdministrationIntent(raw);
 		if (intent.kind === 'saveAuditExport') return this.#saveAuditExport(binding, intent, files);
+		if (intent.kind === 'saveRetentionRecords')
+			return this.#saveRetentionRecords(binding, intent, files);
 		if (intent.kind === 'revealSavedFile')
 			return files?.revealLastSaved()
 				? { kind: 'success' }
@@ -1480,6 +1592,10 @@ export class AdministrationService {
 					dispose: () => combinedDisposable(subscribed, mine).dispose()
 				};
 			}
+			case 'plugins':
+				return events.on('plugin_settings_changed', institution('plugin.manage'), () =>
+					hint(administrationEventTags.plugin_settings_changed)
+				);
 			default:
 				return undefined;
 		}
@@ -1522,6 +1638,35 @@ export class AdministrationService {
 				createHash('sha256').update(bytes).digest('hex') !== exported.sha256
 			)
 				return { kind: 'error', reason: 'unavailable' };
+			await files.writeFile(path, bytes);
+			return { kind: 'saved', fileName: basename(path), folder: basename(dirname(path)) };
+		} catch (error) {
+			return this.#failure(error, intent);
+		}
+	}
+
+	/**
+	 * Saves every retention record as CSV: the person chooses where first, then the server's
+	 * export is downloaded and written. Nothing is written if any step fails.
+	 */
+	async #saveRetentionRecords(
+		binding: SessionBinding,
+		intent: AdministrationIntentOf<'saveRetentionRecords'>,
+		files: AdministrationFileHost | undefined
+	): Promise<AdministrationResponse> {
+		if (files === undefined) return { kind: 'error', reason: 'unavailable' };
+		try {
+			const path = await files.chooseSavePath(exportFileName(intent.fileName, 'csv'), 'csv');
+			if (path === undefined) return { kind: 'error', reason: 'cancelled' };
+			const api = guardAdministrationApi(this.#api(binding));
+			const download = (await api.request('exportRetentionRecords', {})).value as unknown;
+			const bytes =
+				typeof download === 'string'
+					? new TextEncoder().encode(download)
+					: download instanceof Uint8Array
+						? download
+						: undefined;
+			if (bytes === undefined) return { kind: 'error', reason: 'unavailable' };
 			await files.writeFile(path, bytes);
 			return { kind: 'saved', fileName: basename(path), folder: basename(dirname(path)) };
 		} catch (error) {

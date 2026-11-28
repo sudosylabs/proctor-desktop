@@ -23,6 +23,7 @@ import {
 	PageSection,
 	type PageRowModel
 } from '../../../browser/authenticated/pages/pageSection.js';
+import { IAuthenticatedNavigationService } from '../../../services/authenticatedNavigation/common/authenticatedNavigation.js';
 import { IServerDataService } from '../../../services/serverData/common/serverData.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
 import { readableCode } from '../common/administrationPresentation.js';
@@ -138,6 +139,7 @@ export class RetentionPage extends Disposable implements PageView {
 	/** A policy change being previewed, not saved yet. */
 	private draft: Replace | undefined;
 	private applying = false;
+	private readonly byExam: ButtonControl;
 
 	constructor(
 		body: HTMLElement,
@@ -145,10 +147,22 @@ export class RetentionPage extends Disposable implements PageView {
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IServerDataService private readonly serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
-		@IPagePaneContext private readonly pane: IPagePaneContext
+		@IPagePaneContext private readonly pane: IPagePaneContext,
+		@IAuthenticatedNavigationService navigation: IAuthenticatedNavigationService
 	) {
 		super();
 		this.changes = this._register(instantiationService.createInstance(AdminChanges));
+		// Where each exam's records stand is its own page, opened from here.
+		this.byExam = this._register(
+			new ButtonControl(headerActions, {
+				variant: 'secondary',
+				label: format.text('retentionRecordsOpen'),
+				icon: proctorIconFactory('exams.review')
+			})
+		);
+		this._register(
+			this.byExam.onDidRequest(() => navigation.selectAdministrationPage('retentionRecords'))
+		);
 		// A changed policy is previewed first: nothing is saved until Apply.
 		// A changed period is edited in place and saved from the header, as other settings are.
 		this.discard = this._register(
@@ -348,6 +362,7 @@ export class RetentionPage extends Disposable implements PageView {
 		this.beforeSection.setState(this.policy.state, false, retry);
 		this.discard.element.hidden = this.draft === undefined;
 		this.apply.element.hidden = this.draft === undefined;
+		this.byExam.element.hidden = this.draft !== undefined;
 		if (policy === undefined) return;
 		const value = (field: DaysField): number => this.draft?.[field] ?? policy[field];
 		const periodRow = (

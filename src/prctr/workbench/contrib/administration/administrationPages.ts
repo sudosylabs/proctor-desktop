@@ -18,6 +18,11 @@ import { PeriodsPage } from './periods/periodsPage.js';
 import { PolicyPage } from './policy/policyPage.js';
 import { RolesPage } from './roles/rolesPage.js';
 import { AuditsPage } from './records/auditsPage.js';
+import { AssistantsPage } from './execution/assistantsPage.js';
+import { EnvironmentsPage } from './execution/environmentsPage.js';
+import { IntegrationPage } from './integrations/integrationPage.js';
+import { IntegrationsPage } from './integrations/integrationsPage.js';
+import { RetentionRecordsPage } from './records/retentionRecordsPage.js';
 import { RetentionPage } from './records/retentionPage.js';
 import { JobPage } from './operations/jobPage.js';
 import { JobsPage } from './operations/jobsPage.js';
@@ -167,6 +172,27 @@ export const administrationPageRegistry: Readonly<
 		'record',
 		(i, body, actions) => i.createInstance(DesktopPage, body, actions)
 	),
+	integrations: list(
+		'integrationsTitle',
+		(f) => f.text('integrationsDescription'),
+		'wide',
+		(i, body, actions) => i.createInstance(IntegrationsPage, body, actions)
+	),
+	integration: record('integrationTitle', 'record', (i, body, actions, id) =>
+		i.createInstance(IntegrationPage, body, actions, id)
+	),
+	assistants: list(
+		'assistantTitle',
+		(f) => f.text('assistantDescription'),
+		'wide',
+		(i, body, actions) => i.createInstance(AssistantsPage, body, actions)
+	),
+	environments: list(
+		'environmentsTitle',
+		(f) => f.text('environmentsDescription'),
+		'wide',
+		(i, body, actions) => i.createInstance(EnvironmentsPage, body, actions)
+	),
 	audits: list(
 		'auditsTitle',
 		(f) => f.institutionText('auditsDescription', 'auditsDescriptionGeneric'),
@@ -178,6 +204,12 @@ export const administrationPageRegistry: Readonly<
 		(f) => f.text('retentionDescription'),
 		'record',
 		(i, body, actions) => i.createInstance(RetentionPage, body, actions)
+	),
+	retentionRecords: list(
+		'retentionRecordsTitle',
+		(f) => f.text('retentionRecordsDescription'),
+		'wide',
+		(i, body, actions) => i.createInstance(RetentionRecordsPage, body, actions)
 	),
 	jobs: list(
 		'jobsTitle',

@@ -60,6 +60,9 @@
 		font-size: 13px;
 		line-height: 18px;
 	}
+	.prctr-page-settings .prctr-page-settings__description[data-tone='failure'] {
+		color: var(--prctr-color-feedback-error);
+	}
 	.prctr-page-settings .prctr-page-settings__control {
 		display: flex;
 		flex: none;

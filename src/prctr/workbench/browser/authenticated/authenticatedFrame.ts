@@ -118,6 +118,14 @@ const sidebarAreas: readonly SidebarArea[] = Object.freeze([
 			{ id: 'roles', label: 'adminRoles', icon: 'admin.roles', group: 'adminGroupAccess' },
 			{ id: 'policy', label: 'adminPolicy', icon: 'admin.policy' },
 			{ id: 'desktop', label: 'adminDesktop', icon: 'device.desktop' },
+			{ id: 'integrations', label: 'adminIntegrations', icon: 'admin.integrations' },
+			{
+				id: 'assistants',
+				label: 'adminAssistant',
+				icon: 'admin.assistant',
+				group: 'adminGroupExams'
+			},
+			{ id: 'environments', label: 'adminEnvironments', icon: 'admin.environments' },
 			{
 				id: 'audits',
 				label: 'adminAudits',

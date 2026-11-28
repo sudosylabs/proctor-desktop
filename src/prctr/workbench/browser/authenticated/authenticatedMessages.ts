@@ -179,6 +179,22 @@ export const authenticatedMessages = Object.freeze({
 		defaultMessage: 'Proctor Desktop',
 		description: 'Administration sidebar page for which Desktop releases may connect.'
 	}),
+	adminIntegrations: defineMessage({
+		id: 'authenticated.nav.administration.integrations',
+		defaultMessage: 'Integrations',
+		description:
+			'Administration sidebar page for the server’s plugins, such as sign-in providers.'
+	}),
+	adminAssistant: defineMessage({
+		id: 'authenticated.nav.administration.assistant',
+		defaultMessage: 'Assistant',
+		description: 'Administration sidebar page for the AI assistant profiles exams can use.'
+	}),
+	adminEnvironments: defineMessage({
+		id: 'authenticated.nav.administration.environments',
+		defaultMessage: 'Code environments',
+		description: 'Administration sidebar page for where candidates’ code runs.'
+	}),
 	adminPolicy: defineMessage({
 		id: 'authenticated.nav.administration.policy',
 		defaultMessage: 'Access policy',
@@ -217,7 +233,12 @@ export const authenticatedMessages = Object.freeze({
 	adminGroupAccess: defineMessage({
 		id: 'authenticated.nav.administration.group.access',
 		defaultMessage: 'Access',
-		description: 'Administration sidebar heading over Roles and Access policy.'
+		description: 'Administration sidebar heading over Roles, Access policy and Integrations.'
+	}),
+	adminGroupExams: defineMessage({
+		id: 'authenticated.nav.administration.group.exams',
+		defaultMessage: 'Exams',
+		description: 'Administration sidebar heading over Assistant and Code environments.'
 	}),
 	adminGroupRecords: defineMessage({
 		id: 'authenticated.nav.administration.group.records',

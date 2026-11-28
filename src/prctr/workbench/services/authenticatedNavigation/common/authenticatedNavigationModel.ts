@@ -62,8 +62,13 @@ export const administrationPages = [
 	'roles',
 	'policy',
 	'desktop',
+	'integrations',
+	'integration',
+	'assistants',
+	'environments',
 	'audits',
 	'retention',
+	'retentionRecords',
 	'jobs',
 	'job',
 	'mail'
@@ -76,7 +81,8 @@ const administrationSubjectPages: readonly AdministrationPage[] = [
 	'import',
 	'class',
 	'progressionReview',
-	'job'
+	'job',
+	'integration'
 ];
 
 /** The list a record's page is opened from, which the sidebar marks while the record is shown. */
@@ -87,7 +93,9 @@ export const administrationParents: Readonly<
 	import: 'imports',
 	class: 'structure',
 	progressionReview: 'progression',
-	job: 'jobs'
+	job: 'jobs',
+	integration: 'integrations',
+	retentionRecords: 'retention'
 });
 
 export function administrationPageNeedsSubject(page: AdministrationPage): boolean {

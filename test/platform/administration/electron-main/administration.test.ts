@@ -246,6 +246,7 @@ void test('only allow-listed operations can be sent, and every route is on the l
 			kind === 'reauthenticate' ||
 			kind === 'cancelReauthentication' ||
 			kind === 'saveAuditExport' ||
+			kind === 'saveRetentionRecords' ||
 			kind === 'revealSavedFile'
 		)
 			continue;
@@ -1723,6 +1724,204 @@ void test("an export over the limit is refused as too many, with the list's filt
 			kind: 'change',
 			created_after: '2026-01-01T00:00:00.000Z'
 		});
+	} finally {
+		h.dispose();
+	}
+});
+
+void test('the retention records are saved as CSV where the person chose; cancelling downloads nothing', async () => {
+	const csv = new TextEncoder().encode('exam_id,category\n');
+	const h = harness((request) => {
+		assert.equal(path(request), 'GET /api/v1/retention/records/export');
+		return { status: 200, headers: { 'content-type': 'text/csv' }, bytes: csv };
+	});
+	const saved = files(join('Downloads', 'Records by exam.csv'));
+	const cancelled = files(undefined);
+	try {
+		assert.deepEqual(
+			await h.service.administration(
+				binding,
+				{ kind: 'saveRetentionRecords', fileName: 'Records by exam' },
+				cancelled.host
+			),
+			{ kind: 'error', reason: 'cancelled' }
+		);
+		assert.equal(h.requests.length, 0);
+		assert.deepEqual(
+			await h.service.administration(
+				binding,
+				{ kind: 'saveRetentionRecords', fileName: 'Records by exam' },
+				saved.host
+			),
+			{ kind: 'saved', fileName: 'Records by exam.csv', folder: 'Downloads' }
+		);
+		assert.deepEqual(saved.asked, ['Records by exam.csv']);
+		assert.equal(new TextDecoder().decode(saved.written[0]!.bytes), 'exam_id,category\n');
+	} finally {
+		h.dispose();
+	}
+});
+
+void test('assistant profiles, environments, plugins and records by exam are read in the server names', async () => {
+	const counts = {
+		total: 4,
+		awaiting_deadline: 1,
+		eligible: 1,
+		eligible_exams: 1,
+		held: 1,
+		incomplete: 0,
+		retired: 1,
+		export_protected: 0,
+		supporting_work: 0,
+		unconfigured: 0
+	};
+	const budgets = {
+		turns: 40,
+		tool_calls: 200,
+		commands: 20,
+		command_seconds: 600,
+		command_timeout_seconds: 60,
+		input_tokens: 400000,
+		output_tokens: 60000
+	};
+	const h = harness((request) => {
+		const route = path(request);
+		if (route.startsWith('GET /api/v1/assistant-profiles?'))
+			return json({
+				items: [
+					{
+						id,
+						name: 'pair',
+						display_name: 'Pair for capstones',
+						provider: 'anthropic',
+						model: 'claude-opus-5-5',
+						max_level: 'pair',
+						data_handling: 'zero_retention',
+						pseudonymize: true,
+						budgets,
+						created_at: '2026-11-01T10:00:00Z',
+						revision: 1
+					}
+				]
+			});
+		if (route.startsWith('GET /api/v1/environment-profiles?'))
+			return json({
+				items: [
+					{
+						id,
+						name: 'node22',
+						image: 'node22-postgres16',
+						cpu_millis: 2000,
+						memory_bytes: 4 * 1024 ** 3,
+						disk_bytes: 10 * 1024 ** 3,
+						idle_window_seconds: 900,
+						max_terminals: 4,
+						network: 'allowlist',
+						created_at: '2026-11-01T10:00:00Z',
+						retired_at: '2026-11-02T10:00:00Z'
+					}
+				]
+			});
+		if (route.startsWith('GET /api/v1/plugins?'))
+			return json({
+				items: [
+					{
+						id: 'oidc',
+						name: 'OpenID Connect',
+						enabled: true,
+						enabled_by_default: false,
+						required: false,
+						revision: 0,
+						settings: '{}',
+						settings_schema:
+							'{"type":"object","properties":{"issuer":{"type":"string"}}}',
+						state: 'active'
+					}
+				]
+			});
+		if (route.startsWith('GET /api/v1/retention/records?'))
+			return json({
+				as_of: '2026-11-28T10:00:00Z',
+				policy_revision: 3,
+				items: [
+					{
+						exam: { id, display_name: 'Databases midterm' },
+						work: counts,
+						integrity: counts,
+						browser_activity: counts,
+						security_operational: counts
+					}
+				]
+			});
+		throw new Error(`Unexpected ${route}`);
+	});
+	try {
+		const profiles = await h.service.administration(binding, {
+			kind: 'assistantProfiles',
+			limit: 10,
+			includeRetired: true
+		});
+		assert.ok(profiles.kind === 'data' && profiles.data.resource === 'assistantProfiles');
+		assert.equal(profiles.data.value.items[0]!.budgets.toolCalls, 200);
+		const environments = await h.service.administration(binding, {
+			kind: 'environmentProfiles',
+			limit: 10
+		});
+		assert.ok(
+			environments.kind === 'data' && environments.data.resource === 'environmentProfiles'
+		);
+		assert.equal(environments.data.value.items[0]!.cpuMillis, 2000);
+		assert.ok(environments.data.value.items[0]!.retiredAt !== undefined);
+		const plugins = await h.service.administration(binding, { kind: 'plugins', limit: 50 });
+		assert.ok(plugins.kind === 'data' && plugins.data.resource === 'plugins');
+		assert.equal(plugins.data.value.items[0]!.settingsSchema?.includes('issuer'), true);
+		const exams = await h.service.administration(binding, {
+			kind: 'retentionExams',
+			limit: 10
+		});
+		assert.ok(exams.kind === 'data' && exams.data.resource === 'retentionExams');
+		assert.equal(exams.data.value.items[0]!.title, 'Databases midterm');
+		assert.equal(exams.data.value.items[0]!.work.awaitingDeadline, 1);
+		const routes = h.requests.map(path);
+		assert.ok(routes.some((route) => route.includes('include_retired=true')));
+		assert.ok(routes.some((route) => route.includes('group_by=exam')));
+	} finally {
+		h.dispose();
+	}
+});
+
+void test('a plugin save sends its revision and settings; a refused setting is named', async () => {
+	const h = harness((request) => {
+		assert.equal(path(request), 'PUT /api/v1/plugins/oidc/settings');
+		assert.ok(request.headers?.['Idempotency-Key']);
+		assert.deepEqual(JSON.parse(String(request.body)), {
+			enabled: true,
+			expected_revision: 0,
+			settings: '{"issuer":"x"}'
+		});
+		return problem(400, 'plugin.invalid', { 'settings.issuer': 'refused' });
+	});
+	try {
+		assert.deepEqual(
+			await h.service.administration(binding, {
+				kind: 'replacePluginSettings',
+				id: 'oidc',
+				expectedRevision: 0,
+				enabled: true,
+				settings: '{"issuer":"x"}'
+			}),
+			{ kind: 'error', reason: 'invalid', fields: ['settings.issuer'] }
+		);
+		// A settings document is a JSON object, never anything else.
+		assert.throws(() =>
+			validateAdministrationIntent({
+				kind: 'replacePluginSettings',
+				id: 'oidc',
+				expectedRevision: 0,
+				enabled: true,
+				settings: '[1]'
+			})
+		);
 	} finally {
 		h.dispose();
 	}

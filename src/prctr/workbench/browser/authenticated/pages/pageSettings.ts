@@ -13,6 +13,8 @@ export interface PageSettingRow {
 	readonly description?: string;
 	/** Differs from what the server has: the row is marked until it is saved or discarded. */
 	readonly changed?: boolean;
+	/** Why the server refused this setting, shown in place of the description. */
+	readonly error?: string;
 	/** Builds the row's control in `host`; what it creates belongs to `store`. */
 	control(host: HTMLElement, store: DisposableStore): void;
 }
@@ -60,11 +62,16 @@ export class PageSettings extends Disposable {
 									})
 								: ''
 						),
-						row.description === undefined
-							? ''
-							: $('span.prctr-page-settings__description', {
-									textContent: row.description
+						row.error !== undefined
+							? $('span.prctr-page-settings__description', {
+									textContent: row.error,
+									data: { tone: 'failure' }
 								})
+							: row.description === undefined
+								? ''
+								: $('span.prctr-page-settings__description', {
+										textContent: row.description
+									})
 					),
 					host
 				);

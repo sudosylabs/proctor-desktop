@@ -9,7 +9,9 @@ import {
 	mailTemplateMessages,
 	problemCodeMessages
 } from './codes/codeMessages.js';
+import { executionMessages } from './execution/executionMessages.js';
 import { importsMessages } from './imports/importsMessages.js';
+import { integrationsMessages } from './integrations/integrationsMessages.js';
 import { operationsMessages } from './operations/operationsMessages.js';
 import { overviewMessages } from './overview/overviewMessages.js';
 import { progressionMessages } from './progression/progressionMessages.js';
@@ -860,6 +862,8 @@ export const administrationMessages = Object.freeze({
 	...rolesMessages,
 	...recordsMessages,
 	...operationsMessages,
+	...executionMessages,
+	...integrationsMessages,
 	...progressionMessages,
 	...problemCodeMessages,
 	...jobTypeMessages,

@@ -23,7 +23,8 @@ import type {
  *
  * Collections: `user`, `invitation`, `import`, `progression`, `institution`, `structure` (units,
  * programmes, levels, classes, periods and their members), `role`, `policy/access`,
- * `policy/desktop`, `retention`, `job`, `mail`, `keys`, `preview`, `audit` and `counts`.
+ * `policy/desktop`, `retention`, `job`, `mail`, `keys`, `preview`, `audit`, `counts`, `assistant`,
+ * `environment` and `plugin`.
  */
 
 type ReadKind = AdministrationReadIntent['kind'];
@@ -88,7 +89,12 @@ const reads: { readonly [K in ReadKind]: ReadTags<K> } = {
 	mfaRekey: { tags: (i) => [`job/${i.jobId}`, 'keys'] },
 	mailRekey: { tags: (i) => [`job/${i.jobId}`, 'keys'] },
 	academicPreview: { tags: (i) => [`preview/${i.id}`] },
-	academicPreviewRows: { tags: (i) => [`preview/${i.id}`] }
+	academicPreviewRows: { tags: (i) => [`preview/${i.id}`] },
+	retentionExams: { tags: fixed('retention') },
+	assistantProfiles: { tags: fixed('assistant'), rows: 'assistant' },
+	assistantUsage: { tags: (i) => [`assistant/${i.id}`] },
+	environmentProfiles: { tags: fixed('environment'), rows: 'environment' },
+	plugins: { tags: fixed('plugin') }
 };
 
 type ChangeTagsOf<K extends ChangeKind> = (intent: AdministrationIntentOf<K>) => ServerChangeTags;
@@ -180,6 +186,12 @@ const changes: { readonly [K in ChangeKind]: ChangeTagsOf<K> } = {
 	createAuditExport: all('audit', 'job'),
 	// Saving reads a finished file and changes nothing on the server but its audit.
 	saveAuditExport: all(),
+	saveRetentionRecords: all(),
+	createAssistantProfile: all('assistant'),
+	retireAssistantProfile: (i) => changeTags(`assistant/${i.id}`, 'assistant'),
+	createEnvironmentProfile: all('environment'),
+	retireEnvironmentProfile: (i) => changeTags(`environment/${i.id}`, 'environment'),
+	replacePluginSettings: all('plugin'),
 	revealSavedFile: all(),
 	reauthenticate: all(),
 	cancelReauthentication: all()
@@ -227,5 +239,6 @@ export const administrationEventTags = {
 	access_policy_changed: ['policy/access'],
 	'job.changed': ['job', 'keys'],
 	'onboarding_import.changed': ['import'],
-	'invitation.changed': ['invitation', 'counts']
+	'invitation.changed': ['invitation', 'counts'],
+	plugin_settings_changed: ['plugin']
 } as const satisfies Readonly<Record<string, readonly ServerDataTag[]>>;

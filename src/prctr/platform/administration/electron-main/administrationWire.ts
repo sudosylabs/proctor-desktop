@@ -819,3 +819,108 @@ export function academicBatch(
 	};
 	return validateAdministrationResponse({ kind: 'batchResult', result });
 }
+
+// #region Exams' assistant and code environments, and the server's plugins
+
+function budgets(b: Schema<'AssistantBudgets'>) {
+	return {
+		turns: b.turns,
+		toolCalls: b.tool_calls,
+		commands: b.commands,
+		commandSeconds: b.command_seconds,
+		commandTimeoutSeconds: b.command_timeout_seconds,
+		inputTokens: b.input_tokens,
+		outputTokens: b.output_tokens
+	};
+}
+export function assistantProfile(p: Schema<'AssistantProfileResponse'>): Item<'assistantProfiles'> {
+	return {
+		id: p.id,
+		name: p.name,
+		displayName: p.display_name,
+		provider: p.provider,
+		model: p.model,
+		maxLevel: p.max_level,
+		dataHandling: p.data_handling,
+		pseudonymize: p.pseudonymize,
+		budgets: budgets(p.budgets),
+		createdAt: at(p.created_at),
+		retiredAt: optionalAt(p.retired_at),
+		revision: p.revision
+	};
+}
+export function assistantUsage(
+	u: Schema<'AssistantProfileUsageResponse'>
+): AdministrationValue<'assistantUsage'> {
+	return {
+		attempts: u.attempts,
+		turns: u.turns,
+		toolCalls: u.tool_calls,
+		commands: u.commands,
+		commandMilliseconds: u.command_milliseconds,
+		inputTokens: u.input_tokens,
+		outputTokens: u.output_tokens
+	};
+}
+export function environmentProfile(
+	p: Schema<'EnvironmentProfileResponse'>
+): Item<'environmentProfiles'> {
+	return {
+		id: p.id,
+		name: p.name,
+		image: p.image,
+		cpuMillis: p.cpu_millis,
+		memoryBytes: p.memory_bytes,
+		diskBytes: p.disk_bytes,
+		idleWindowSeconds: p.idle_window_seconds,
+		maxTerminals: p.max_terminals,
+		network: p.network,
+		createdAt: at(p.created_at),
+		retiredAt: optionalAt(p.retired_at)
+	};
+}
+export function plugin(p: Schema<'PluginResponse'>): Item<'plugins'> {
+	return {
+		id: p.id,
+		name: p.name,
+		enabled: p.enabled,
+		enabledByDefault: p.enabled_by_default,
+		required: p.required,
+		revision: p.revision,
+		settings: p.settings,
+		...(p.settings_schema === undefined ? {} : { settingsSchema: p.settings_schema }),
+		state: p.state
+	};
+}
+function examCounts(c: Schema<'RetentionPreviewCounts'>) {
+	return {
+		total: c.total,
+		awaitingDeadline: c.awaiting_deadline,
+		eligible: c.eligible,
+		held: c.held,
+		incomplete: c.incomplete,
+		retired: c.retired,
+		exportProtected: c.export_protected,
+		supportingWork: c.supporting_work,
+		unconfigured: c.unconfigured
+	};
+}
+export function retentionExams(
+	p: Schema<'RetentionExamSummariesResponse'>
+): AdministrationResponse {
+	return projectPage(
+		'retentionExams',
+		p,
+		(e) => ({
+			id: e.exam.id,
+			title: e.exam.display_name,
+			work: examCounts(e.work),
+			integrity: examCounts(e.integrity),
+			browserActivity: examCounts(e.browser_activity),
+			securityOperational: examCounts(e.security_operational)
+		}),
+		{ asOf: at(p.as_of), policyRevision: p.policy_revision }
+	);
+}
+
+// #endregion

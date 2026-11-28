@@ -45,6 +45,9 @@ const icons = {
 	'admin.jobs': 'queue',
 	'admin.mail': 'paper-plane-tilt',
 	'admin.progression': 'graduation-cap',
+	'admin.assistant': 'sparkle',
+	'admin.environments': 'terminal-window',
+	'admin.integrations': 'plugs-connected',
 
 	'action.add': 'plus',
 	'action.saveView': 'bookmark-simple',
@@ -112,6 +115,12 @@ const icons = {
 	'device.windows': 'windows-logo',
 
 	'object.browserActivity': 'browser',
+	'object.conversation': 'chat-circle-text',
+	'object.cpu': 'cpu',
+	'object.disk': 'hard-drives',
+	'object.folder': 'folder',
+	'object.link': 'link-simple',
+	'object.tool': 'wrench',
 	'object.calendar': 'calendar-blank',
 	'object.class': 'graduation-cap',
 	'object.csv': 'file-csv',
