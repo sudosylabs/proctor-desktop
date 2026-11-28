@@ -1035,3 +1035,44 @@ void test('another sign-in is offered only when it is not linked, and linking op
 		api.dispose();
 	}
 });
+
+void test('the security page reads linked and offered sign-ins with two-step status', async () => {
+	const { AccountService } =
+		await import('../../../../src/prctr/platform/account/electron-main/accountService.js');
+	const { SessionApi } =
+		await import('../../../../src/prctr/platform/serverApi/node/sessionApi.js');
+	const binding = { principalId: id, sessionId: id2 };
+	const json = (value: unknown) => ({
+		status: 200,
+		headers: { 'content-type': 'application/json' },
+		bytes: new TextEncoder().encode(JSON.stringify(value))
+	});
+	const api = new SessionApi({
+		binding,
+		origin: 'https://example.edu',
+		execute: async (request) => {
+			const path = new URL(request.url).pathname;
+			if (path === '/api/v1/auth/providers') return json({ items: [] });
+			if (path === '/api/v1/authentication-methods')
+				return json({ password: true, providers: [] });
+			return json({
+				service_enabled: true,
+				enabled: false,
+				pending: false,
+				mfa_recovery_required: false,
+				recovery_codes_remaining: 0,
+				recovery_codes_total: 0
+			});
+		}
+	});
+	const service = new AccountService({
+		apiForSession: () => api,
+		currentRegistration: () => id
+	} as never);
+	try {
+		const result = await service.account(binding, { kind: 'read', section: 'security' });
+		assert.equal(result.kind, 'data', JSON.stringify(result));
+	} finally {
+		api.dispose();
+	}
+});

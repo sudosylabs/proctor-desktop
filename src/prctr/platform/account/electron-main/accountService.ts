@@ -212,7 +212,7 @@ export class AccountService {
 			return { kind: 'data', data: readAccountSignIn(mfa.value) };
 		}
 		if (section === 'security') {
-			const [methods, mfa, offered] = await Promise.all([
+			const [methods, offered, mfa] = await Promise.all([
 				api.request('listAuthenticationMethods', {}, { signal }),
 				// The sign-ins the server offers; without them nothing more can be linked.
 				api
@@ -230,11 +230,7 @@ export class AccountService {
 			]);
 			return {
 				kind: 'data',
-				data: readAccountSecurity(
-					methods.value,
-					(mfa as unknown as { readonly value: unknown } | undefined)?.value,
-					offered
-				)
+				data: readAccountSecurity(methods.value, mfa?.value, offered)
 			};
 		}
 		const result = await api.request(
