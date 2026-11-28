@@ -138,6 +138,8 @@ export type AccountIntent =
 	| { readonly kind: 'enableToken'; readonly id: string }
 	| { readonly kind: 'revokeToken'; readonly id: string }
 	| { readonly kind: 'requestEmailVerification' }
+	/** Starts linking another sign-in to this account; the provider's page opens in the browser. */
+	| { readonly kind: 'linkProvider'; readonly providerId: string }
 	/**
 	 * Confirms it is the person in the system browser, refreshing the session's recent sign-in so
 	 * a change that needs one can be sent again. Ends when the browser step completes or fails.
@@ -162,6 +164,12 @@ export interface AccountProfile {
 export interface AccountSecurity {
 	readonly password: boolean;
 	readonly providers: readonly { readonly name: string; readonly type: string }[];
+	/** Sign-ins the server offers that aren't linked to this account yet. */
+	readonly linkable: readonly {
+		readonly id: string;
+		readonly name: string;
+		readonly type: string;
+	}[];
 	readonly mfa:
 		| {
 				readonly available: boolean;
@@ -373,6 +381,8 @@ export function validateAccountIntent(value: unknown): AccountIntent {
 			name: accountDeviceName(input.name)
 		});
 	if (input.kind === 'readHistory') return validateHistoryQuery(input);
+	if (input.kind === 'linkProvider' && Object.keys(input).sort().join() === 'kind,providerId')
+		return Object.freeze({ kind: 'linkProvider', providerId: providerId(input.providerId) });
 	if (Object.keys(input).length !== 2) throw new TypeError('Invalid account action');
 	if (input.kind === 'read' && accountReadSections.includes(input.section as AccountReadSection))
 		return Object.freeze({ kind: 'read', section: input.section as AccountReadSection });
@@ -385,6 +395,12 @@ export function validateAccountIntent(value: unknown): AccountIntent {
 	)
 		return Object.freeze({ kind: input.kind, id: projectionId(input.id) });
 	throw new TypeError('Invalid account action');
+}
+/** A configured provider's id, such as campus-sso. */
+function providerId(value: unknown): string {
+	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/u.test(value))
+		throw new TypeError('Invalid provider');
+	return value;
 }
 /** A name the person typed for a Session or desktop: 1 to 128 characters, no control characters. */
 function accountDeviceName(value: unknown): string {
@@ -607,6 +623,16 @@ export function validateAccountResponse(value: unknown): AccountResponse {
 					projectionList(s.providers, 64).map((value) => {
 						const p = projectionRecord(value);
 						return Object.freeze({
+							name: projectionText(p.name),
+							type: projectionText(p.type, 64)
+						});
+					})
+				),
+				linkable: Object.freeze(
+					projectionList(s.linkable, 64).map((value) => {
+						const p = projectionRecord(value);
+						return Object.freeze({
+							id: providerId(p.id),
 							name: projectionText(p.name),
 							type: projectionText(p.type, 64)
 						});

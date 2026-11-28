@@ -67,6 +67,7 @@ const accountChanges: {
 	enableToken: ['account/tokens'],
 	revokeToken: ['account/tokens'],
 	requestEmailVerification: ['account/profile'],
+	linkProvider: ['account/security'],
 	reauthenticate: [],
 	cancelReauthentication: []
 };
@@ -211,8 +212,15 @@ export class AccountService {
 			return { kind: 'data', data: readAccountSignIn(mfa.value) };
 		}
 		if (section === 'security') {
-			const [methods, mfa] = await Promise.all([
+			const [methods, mfa, offered] = await Promise.all([
 				api.request('listAuthenticationMethods', {}, { signal }),
+				// The sign-ins the server offers; without them nothing more can be linked.
+				api
+					.request('listAuthenticationProviders', { query: { limit: 50 } }, { signal })
+					.then(
+						(result) => result.value,
+						() => ({ items: [] })
+					),
 				api.request('getMFAStatus', {}, { signal }).catch((error: unknown) => {
 					// Two-step status is optional to the page; only an ended Session is fatal.
 					if (error instanceof ServerApiError && error.kind === 'sessionEnded')
@@ -220,7 +228,14 @@ export class AccountService {
 					return undefined;
 				})
 			]);
-			return { kind: 'data', data: readAccountSecurity(methods.value, mfa?.value) };
+			return {
+				kind: 'data',
+				data: readAccountSecurity(
+					methods.value,
+					(mfa as unknown as { readonly value: unknown } | undefined)?.value,
+					offered
+				)
+			};
 		}
 		const result = await api.request(
 			sections[section],
@@ -388,6 +403,18 @@ export class AccountService {
 					path: { personal_access_token_id: intent.id }
 				});
 				return { kind: 'success' };
+			case 'linkProvider': {
+				const started = await api.request('beginProviderConnection', {
+					path: { provider_id: intent.providerId },
+					body: { return_to: '/account/security' }
+				});
+				// Only a secure address is handed to the system browser.
+				const target = new URL((started.value as { redirect_url: string }).redirect_url);
+				if (target.protocol !== 'https:' && target.origin !== new URL(api.origin).origin)
+					throw new ServerApiError('invalidResponse');
+				await this.session.openBrowser(target.href);
+				return { kind: 'success' };
+			}
 			case 'requestEmailVerification':
 				await api.request('requestEmailVerification', {});
 				return { kind: 'success' };

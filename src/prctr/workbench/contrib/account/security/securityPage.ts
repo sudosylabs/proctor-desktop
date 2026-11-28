@@ -6,7 +6,7 @@ import { IServerDataService } from '../../../services/serverData/common/serverDa
 import { IAccountFormatService } from '../accountFormat.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { ButtonControl } from '../../../../base/browser/ui/button/buttonControl.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
+
 import type { AccountSecurity } from '../../../../platform/account/common/accountProtocol.js';
 import { proctorIconFactory } from '../../../../platform/theme/browser/proctorIcon.js';
 import {
@@ -18,6 +18,15 @@ import type { AccountMessage } from '../accountMessages.js';
 import type { PageView } from '../../../browser/authenticated/pages/pagePane.js';
 import { IPagePaneContext } from '../../../browser/authenticated/pages/pagePaneContext.js';
 import { AccountRead } from '../widgets/accountRead.js';
+import { AccountChanges } from '../widgets/accountReauthentication.js';
+import { accountChangeWording } from '../widgets/accountConfirmation.js';
+import { PageConfirmation } from '../../../browser/authenticated/pages/pageConfirmation.js';
+import type { AccountResponse } from '../../../../platform/account/common/accountProtocol.js';
+import {
+	Disposable,
+	MutableDisposable,
+	type IDisposable
+} from '../../../../base/common/lifecycle.js';
 import {
 	PageSection,
 	type PageRowModel
@@ -44,6 +53,8 @@ export class SecurityPage extends Disposable implements PageView {
 	private readonly ways: PageSection;
 	private readonly twoStep: PageSection;
 	private readonly open: ButtonControl;
+	private readonly changes: AccountChanges;
+	private readonly dialog = this._register(new MutableDisposable<IDisposable>());
 
 	constructor(
 		body: HTMLElement,
@@ -57,6 +68,7 @@ export class SecurityPage extends Disposable implements PageView {
 		this.security = this._register(
 			this.instantiationService.createInstance(AccountRead<'security'>, 'security')
 		);
+		this.changes = this._register(this.instantiationService.createInstance(AccountChanges));
 		this.open = this._register(
 			new ButtonControl(headerActions, {
 				variant: 'secondary',
@@ -96,6 +108,11 @@ export class SecurityPage extends Disposable implements PageView {
 		this.ways.setState(state, false, retry);
 		this.twoStep.setState(state, false, retry);
 		this.ways.setRows(security === undefined ? [] : this.wayRows(security));
+		this.ways.setDescription(
+			security !== undefined && security.linkable.length > 0
+				? this.format.text('linkNeedsTwoStep')
+				: ''
+		);
 		this.twoStep.setRows(security === undefined ? [] : this.twoStepRows(security));
 	}
 
@@ -138,7 +155,51 @@ export class SecurityPage extends Disposable implements PageView {
 				? { text: this.format.text('statusSet'), tone: 'safeguard' }
 				: { text: this.format.text('statusNotSet'), tone: 'neutral' }
 		});
+		// Sign-ins the server offers that aren't linked yet, each with Link.
+		for (const provider of security.linkable)
+			rows.push({
+				id: `link-${provider.id}`,
+				glyph: 'object.link',
+				title: provider.name,
+				detail: this.format.text('linkNotLinked'),
+				button: {
+					label: this.format.text('link'),
+					icon: 'action.openExternal',
+					run: () => this.link(provider)
+				}
+			});
 		return rows;
+	}
+
+	/** Confirms linking, then opens the provider's page in the browser to finish there. */
+	private link(provider: AccountSecurity['linkable'][number]): void {
+		const f = this.format;
+		const name = this.profile.data?.profile.displayName;
+		this.dialog.value = this.instantiationService.createInstance(
+			PageConfirmation<AccountResponse>,
+			{
+				title: f.text('linkTitle', { name: provider.name }),
+				message: f.text('linkBody', { name: provider.name }),
+				confirmLabel: f.text('linkConfirm'),
+				confirmIcon: 'action.openExternal',
+				destructive: false,
+				details: [
+					{ label: f.text('linkSignIn'), value: provider.name },
+					...(name === undefined ? [] : [{ label: f.text('linkFor'), value: name }])
+				],
+				note: f.text('linkNote'),
+				run: () =>
+					this.changes.send({ kind: 'linkProvider', providerId: provider.id }, [
+						f.text('linkTitle', { name: provider.name })
+					]),
+				onDidComplete: (result) => {
+					if (result.kind !== 'error') this.pane.toast(f.text('linkOpened'));
+					void this.security.refresh();
+				},
+				wording: accountChangeWording(f)
+			},
+			() => undefined
+		);
 	}
 
 	private twoStepDetail(security: AccountSecurity, status: TwoStepStatus): string {

@@ -962,3 +962,76 @@ void test('Sessions and registered desktops refresh on the server event that cov
 		['account/profile']
 	]);
 });
+
+void test('another sign-in is offered only when it is not linked, and linking opens only its page', async () => {
+	const security = readAccountSecurity(
+		{
+			password: true,
+			providers: [{ id, provider_id: 'microsoft', display_name: 'Microsoft', type: 'oidc' }]
+		},
+		undefined,
+		{
+			items: [
+				{ id: 'microsoft', display_name: 'Microsoft', type: 'oidc' },
+				{ id: 'campus-cas', display_name: 'Campus sign-in (CAS)', type: 'cas' }
+			]
+		}
+	);
+	assert.deepEqual(security.section === 'security' && security.security.linkable, [
+		{ id: 'campus-cas', name: 'Campus sign-in (CAS)', type: 'cas' }
+	]);
+	for (const value of [
+		{ kind: 'linkProvider' },
+		{ kind: 'linkProvider', providerId: '../users' },
+		{ kind: 'linkProvider', providerId: 'cas', returnTo: 'https://x.test' }
+	])
+		assert.throws(() => validateAccountIntent(value), JSON.stringify(value));
+	const { AccountService } =
+		await import('../../../../src/prctr/platform/account/electron-main/accountService.js');
+	const { SessionApi } =
+		await import('../../../../src/prctr/platform/serverApi/node/sessionApi.js');
+	const binding = { principalId: id, sessionId: id2 };
+	const opened: string[] = [];
+	let redirect = 'https://sso.example.edu/cas/login?service=x';
+	const api = new SessionApi({
+		binding,
+		origin: 'https://example.edu',
+		execute: async (request) => {
+			assert.equal(request.method, 'POST');
+			assert.equal(
+				new URL(request.url).pathname,
+				'/api/v1/authentication-methods/providers/campus-cas/connect'
+			);
+			assert.deepEqual(JSON.parse(String(request.body)), { return_to: '/account/security' });
+			return {
+				status: 201,
+				headers: { 'content-type': 'application/json' },
+				bytes: new TextEncoder().encode(
+					JSON.stringify({ redirect_url: redirect, expires_at: '2026-01-01T00:10:00Z' })
+				)
+			};
+		}
+	});
+	const service = new AccountService({
+		apiForSession: () => api,
+		currentRegistration: () => id,
+		openBrowser: async (url: string) => void opened.push(url)
+	} as never);
+	try {
+		assert.deepEqual(
+			await service.account(binding, { kind: 'linkProvider', providerId: 'campus-cas' }),
+			{ kind: 'success' }
+		);
+		assert.deepEqual(opened, [redirect]);
+		// A plain-HTTP page elsewhere is never handed to the browser.
+		redirect = 'http://attacker.test/login';
+		const refused = await service.account(binding, {
+			kind: 'linkProvider',
+			providerId: 'campus-cas'
+		});
+		assert.equal(refused.kind, 'error');
+		assert.equal(opened.length, 1);
+	} finally {
+		api.dispose();
+	}
+});

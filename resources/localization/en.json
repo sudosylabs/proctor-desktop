@@ -834,6 +834,70 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/account/security/securityMessages.ts"
     },
+    "account.security.link": {
+      "message": "Link",
+      "description": "Button that links another sign-in.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/account/security/securityMessages.ts"
+    },
+    "account.security.link.body": {
+      "message": "Your browser opens {name}. Once you sign in there, that account can sign you in to Proctor too, and only as you.",
+      "description": "Body of the link confirmation.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/account/security/securityMessages.ts"
+    },
+    "account.security.link.confirm": {
+      "message": "Continue in browser",
+      "description": "Opens the provider’s page to link it.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/account/security/securityMessages.ts"
+    },
+    "account.security.link.for": {
+      "message": "For",
+      "description": "A fact in the link confirmation: whose account.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/account/security/securityMessages.ts"
+    },
+    "account.security.link.needs": {
+      "message": "Linking needs a sign-in with two-step verification in the last 10 minutes.",
+      "description": "Under the ways to sign in when one can be linked.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/account/security/securityMessages.ts"
+    },
+    "account.security.link.note": {
+      "message": "The page in your browser works for 10 minutes. Nothing is linked until you finish there.",
+      "description": "Note in the link confirmation.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/account/security/securityMessages.ts"
+    },
+    "account.security.link.notlinked": {
+      "message": "Not linked · Lets you sign in with it too",
+      "description": "Under a sign-in the account could link.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/account/security/securityMessages.ts"
+    },
+    "account.security.link.opened": {
+      "message": "Finish linking in your browser",
+      "description": "Toast once the provider’s page opened.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/account/security/securityMessages.ts"
+    },
+    "account.security.link.signin": {
+      "message": "Sign-in",
+      "description": "A fact in the link confirmation: which sign-in.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/account/security/securityMessages.ts"
+    },
+    "account.security.link.title": {
+      "message": "Link {name}",
+      "description": "Title of the confirmation that links another sign-in.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/account/security/securityMessages.ts"
+    },
     "account.security.open": {
       "message": "Open security page",
       "description": "Open the server-hosted security page in the browser.",

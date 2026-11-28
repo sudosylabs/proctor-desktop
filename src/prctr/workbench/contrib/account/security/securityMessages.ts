@@ -6,6 +6,59 @@ import { defineMessage } from '../../../../base/common/localization.js';
 
 /** Text of the Account Sign-in and security page. */
 export const securityMessages = Object.freeze({
+	linkNotLinked: defineMessage({
+		id: 'account.security.link.notlinked',
+		defaultMessage: 'Not linked · Lets you sign in with it too',
+		description: 'Under a sign-in the account could link.'
+	}),
+	link: defineMessage({
+		id: 'account.security.link',
+		defaultMessage: 'Link',
+		description: 'Button that links another sign-in.'
+	}),
+	linkNeedsTwoStep: defineMessage({
+		id: 'account.security.link.needs',
+		defaultMessage:
+			'Linking needs a sign-in with two-step verification in the last 10 minutes.',
+		description: 'Under the ways to sign in when one can be linked.'
+	}),
+	linkTitle: defineMessage({
+		id: 'account.security.link.title',
+		defaultMessage: 'Link {name}',
+		description: 'Title of the confirmation that links another sign-in.'
+	}),
+	linkBody: defineMessage({
+		id: 'account.security.link.body',
+		defaultMessage:
+			'Your browser opens {name}. Once you sign in there, that account can sign you in to Proctor too, and only as you.',
+		description: 'Body of the link confirmation.'
+	}),
+	linkNote: defineMessage({
+		id: 'account.security.link.note',
+		defaultMessage:
+			'The page in your browser works for 10 minutes. Nothing is linked until you finish there.',
+		description: 'Note in the link confirmation.'
+	}),
+	linkSignIn: defineMessage({
+		id: 'account.security.link.signin',
+		defaultMessage: 'Sign-in',
+		description: 'A fact in the link confirmation: which sign-in.'
+	}),
+	linkFor: defineMessage({
+		id: 'account.security.link.for',
+		defaultMessage: 'For',
+		description: 'A fact in the link confirmation: whose account.'
+	}),
+	linkConfirm: defineMessage({
+		id: 'account.security.link.confirm',
+		defaultMessage: 'Continue in browser',
+		description: 'Opens the provider’s page to link it.'
+	}),
+	linkOpened: defineMessage({
+		id: 'account.security.link.opened',
+		defaultMessage: 'Finish linking in your browser',
+		description: 'Toast once the provider’s page opened.'
+	}),
 	statusLinked: defineMessage({
 		id: 'account.status.linked',
 		defaultMessage: 'Linked',

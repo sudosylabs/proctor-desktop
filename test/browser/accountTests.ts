@@ -514,6 +514,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 				security: {
 					password: true,
 					providers: [{ name: 'Northfield University account', type: 'oidc' }],
+					linkable: [],
 					mfa: {
 						available: true,
 						enabled: true,
@@ -572,6 +573,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 				security: {
 					password: true,
 					providers: [],
+					linkable: [],
 					mfa: {
 						available: true,
 						enabled: false,

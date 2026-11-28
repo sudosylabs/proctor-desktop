@@ -39,8 +39,13 @@ export function readAccountProfile(raw: unknown, binding: SessionBinding): Accou
 export function readAccountSignIn(mfa: unknown): AccountData {
 	return checked({ section: 'signIn', signIn: signInStandingFromServer(mfa) });
 }
-export function readAccountSecurity(methods: unknown, mfa: unknown): AccountData {
+export function readAccountSecurity(
+	methods: unknown,
+	mfa: unknown,
+	offered: unknown = { items: [] }
+): AccountData {
 	const s = record(methods);
+	const linked = new Set(accountList(s.providers, 64).map((value) => record(value).provider_id));
 	const m = mfa === undefined ? undefined : record(mfa);
 	return checked({
 		section: 'security',
@@ -50,6 +55,10 @@ export function readAccountSecurity(methods: unknown, mfa: unknown): AccountData
 				const p = record(value);
 				return { name: p.display_name, type: p.type };
 			}),
+			linkable: accountList(record(offered).items, 64)
+				.map(record)
+				.filter((p) => !linked.has(p.id))
+				.map((p) => ({ id: p.id, name: p.display_name, type: p.type })),
 			mfa:
 				m === undefined
 					? undefined

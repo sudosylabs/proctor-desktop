@@ -33,6 +33,8 @@ const SECTIONS: Readonly<Record<string, AccountData>> = {
 		security: {
 			password: true,
 			providers: [{ name: 'Northbridge single sign-on', type: 'oidc' }],
+			// A second sign-in the server offers, as the Additions board draws it.
+			linkable: [{ id: 'campus-cas', name: 'Campus sign-in (CAS)', type: 'cas' }],
 			mfa: {
 				available: true,
 				enabled: true,
