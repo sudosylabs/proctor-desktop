@@ -10,6 +10,17 @@ import {
 	type ExamManagementIntent,
 	type ExamManagementResponse
 } from './examManagementProtocol.js';
+import {
+	isExamRecordsChangeKind,
+	isExamRecordsReadKind,
+	isExamRecordsResponseKind,
+	validateExamRecordsChangeIntent,
+	validateExamRecordsReadIntent,
+	validateExamRecordsResponse,
+	type ExamRecordsChangeIntent,
+	type ExamRecordsReadIntent,
+	type ExamRecordsResponse
+} from './examRecordsProtocol.js';
 /** Session-bound read capability. Routing context is never action authorization. */
 export const EXAM_ACTIVITY_CHANNEL = 'prctr:authenticated:exam-activity';
 export const activityStates = [
@@ -98,9 +109,12 @@ export type ExamActivityIntent =
 	| { readonly kind: 'activity'; readonly cursor?: string }
 	| { readonly kind: 'result'; readonly attemptId: string }
 	| ExamManagementIntent
-	| ExamChangeIntent;
+	| ExamChangeIntent
+	| ExamRecordsReadIntent
+	| ExamRecordsChangeIntent;
 export type ExamActivityResponse =
 	| ExamManagementResponse
+	| ExamRecordsResponse
 	| { readonly kind: 'changed' }
 	/** A change made a record, such as a new exam; its page opens next. */
 	| { readonly kind: 'created'; readonly id: string }
@@ -189,6 +203,8 @@ export function validateExamActivityIntent(value: unknown): ExamActivityIntent {
 	if (isExamManagementKind(v.kind)) return validateExamManagementIntent(v);
 	if (typeof v.kind === 'string' && isExamChangeIntent({ kind: v.kind }))
 		return validateExamChangeIntent(v);
+	if (isExamRecordsReadKind(v.kind)) return validateExamRecordsReadIntent(v);
+	if (isExamRecordsChangeKind(v.kind)) return validateExamRecordsChangeIntent(v);
 	const kind = member(v.kind, ['context', 'activity', 'result']);
 	const keys =
 		kind === 'context'
@@ -207,6 +223,7 @@ export function validateExamActivityIntent(value: unknown): ExamActivityIntent {
 export function validateExamActivityResponse(value: unknown): ExamActivityResponse {
 	const v = object(value);
 	if (isExamManagementKind(v.kind)) return validateExamManagementResponse(v);
+	if (isExamRecordsResponseKind(v.kind)) return validateExamRecordsResponse(v);
 	if (v.kind === 'changed') {
 		if (Object.keys(v).length !== 1) throw new TypeError('Unexpected response field');
 		return { kind: 'changed' };

@@ -431,6 +431,7 @@ const REVIEW: SubmissionReviewDetail = {
 	submittedAt: iso(at(-14, 10, 58)),
 	files: { count: 6, bytes: 11_000 },
 	gaps: 1,
+	deliveryRevision: 0,
 	review: {
 		id: boardId(8000),
 		revision: 3,

@@ -2,6 +2,7 @@ import { CapabilityObservationChannel } from '../../capabilityObservation/electr
 import type { IDisposable } from '../../../base/common/lifecycle.js';
 import type { IpcMain, IpcMainInvokeEvent } from 'electron/main';
 import type { SessionBinding } from '../../serverApi/common/projection.js';
+import type { SavedFileHost } from '../../files/common/savedFiles.js';
 import {
 	EXAM_ACTIVITY_CHANNEL,
 	validateExamActivityIntent,
@@ -19,7 +20,8 @@ export interface ExamActivityCapability {
 	setApiFocused?(binding: SessionBinding, focused: boolean): void;
 	examActivity(
 		binding: SessionBinding,
-		intent: ExamActivityIntent
+		intent: ExamActivityIntent,
+		files?: SavedFileHost
 	): Promise<ExamActivityResponse>;
 }
 export class ExamActivityIpcBridge {
@@ -30,7 +32,9 @@ export class ExamActivityIpcBridge {
 		private readonly ipc: Pick<IpcMain, 'handle' | 'removeHandler'>,
 		binding: SessionBinding,
 		service: ExamActivityCapability,
-		authorize: (event: IpcMainInvokeEvent) => void
+		authorize: (event: IpcMainInvokeEvent) => void,
+		/** This window's save dialog and files; without it, nothing can be saved. */
+		files?: SavedFileHost
 	) {
 		const bound = Object.freeze({
 			principalId: binding.principalId,
@@ -50,7 +54,11 @@ export class ExamActivityIpcBridge {
 			if (this.#disposed) throw new Error('Exam activity capability is closed');
 			authorize(event);
 			if (args.length !== 1) throw new TypeError('Expected one intent');
-			const result = await service.examActivity(bound, validateExamActivityIntent(args[0]));
+			const result = await service.examActivity(
+				bound,
+				validateExamActivityIntent(args[0]),
+				files
+			);
 			if (this.#disposed) return { kind: 'error', reason: 'sessionEnded' };
 			authorize(event);
 			return validateExamActivityResponse(result);

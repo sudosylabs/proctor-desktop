@@ -36,6 +36,7 @@ import type { ActivityFormat } from '../activityFormat.js';
 import { clockFigures } from '../common/activityModel.js';
 import { ExamChanges } from '../examChanges.js';
 import { ExamRecord } from '../examRecord.js';
+import { showCandidateTimeline } from './candidateTimeline.js';
 import type { ManagementLists } from '../managementLists.js';
 import type { ManagementMessage } from '../managementMessages.js';
 import './media/management.css';
@@ -100,7 +101,7 @@ export class SittingPage extends Disposable implements PageView {
 	constructor(
 		body: HTMLElement,
 		private readonly headerActions: HTMLElement,
-		lists: ManagementLists,
+		private readonly lists: ManagementLists,
 		private readonly format: ActivityFormat,
 		subject: string | undefined,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
@@ -218,6 +219,8 @@ export class SittingPage extends Disposable implements PageView {
 			new PageTable<Candidate>(this.section.content, {
 				label: f.m('candidates'),
 				rowId: (candidate) => candidate.username ?? candidate.name,
+				// A row opens the candidate's timeline beside the monitor.
+				open: (candidate) => this.showTimeline(candidate),
 				pageSize: PAGE,
 				labels: {
 					previous: pager.previous,
@@ -560,6 +563,27 @@ export class SittingPage extends Disposable implements PageView {
 					]
 				})
 			);
+	}
+
+	private showTimeline(candidate: Candidate): void {
+		const state = this.record.state;
+		if (state.kind !== 'ready' || candidate.attempt === null) return;
+		showCandidateTimeline(
+			this.pane,
+			this.lists.live.client,
+			this.format,
+			{
+				name: candidate.name,
+				username: candidate.username,
+				status: this.presence(candidate).text
+			},
+			{
+				examId: state.value.examId,
+				sittingId: state.value.id,
+				attemptId: candidate.attempt.id
+			},
+			() => undefined
+		);
 	}
 
 	private candidateActions(candidate: Candidate): PageRowAction[] {

@@ -8,6 +8,7 @@ import {
 	type ExamActivityResponse
 } from '../../../platform/examActivity/common/examActivityProtocol.js';
 import type { ExamChangeIntent } from '../../../platform/examActivity/common/examManagementProtocol.js';
+import type { ExamRecordsChangeIntent } from '../../../platform/examActivity/common/examRecordsProtocol.js';
 import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
 import { PageChanges } from '../../browser/authenticated/pages/pageChanges.js';
 import type { PageChangeWording } from '../../browser/authenticated/pages/pageConfirmation.js';
@@ -33,7 +34,10 @@ export function examChangeWording(pane: IPagePaneContext): PageChangeWording<Exa
  * Sends the Exams area's changes through the shared change runner. Running a sitting needs no
  * fresh sign-in, so no change here asks Confirm it's you.
  */
-export class ExamChanges extends PageChanges<ExamChangeIntent, ExamActivityResponse> {
+export class ExamChanges extends PageChanges<
+	ExamChangeIntent | ExamRecordsChangeIntent,
+	ExamActivityResponse
+> {
 	constructor(
 		client: ExamActivityClient,
 		@IPagePaneContext pane: IPagePaneContext,

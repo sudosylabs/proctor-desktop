@@ -15,8 +15,8 @@ export interface PageDetail {
 	readonly mono?: boolean;
 	/** A badge after the value, such as Verified. */
 	readonly note?: { readonly text: string; readonly tone: StatusBadgeTone };
-	/** The value names a problem, such as Refused. */
-	readonly tone?: 'failure';
+	/** The value names a problem, such as Refused, or something to look at, such as a flag. */
+	readonly tone?: 'failure' | 'attention';
 }
 
 /**

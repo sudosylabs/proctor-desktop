@@ -27,14 +27,15 @@ export const managementViews = [
 	'schedule',
 	'exam',
 	'sitting',
-	'submission'
+	'submission',
+	'transcript'
 ] as const;
 export type ManagementView = (typeof managementViews)[number];
 export const managementSidebarViews = ['exams', 'live', 'review', 'schedule'] as const;
 export type ManagementSidebarView = (typeof managementSidebarViews)[number];
 /** The sidebar page marked while an exam's or sitting's page is shown, unless opened from another. */
 export const managementParents: Readonly<Partial<Record<ManagementView, ManagementSidebarView>>> =
-	Object.freeze({ exam: 'exams', sitting: 'live', submission: 'review' });
+	Object.freeze({ exam: 'exams', sitting: 'live', submission: 'review', transcript: 'review' });
 
 export const accountPages = [
 	'profile',

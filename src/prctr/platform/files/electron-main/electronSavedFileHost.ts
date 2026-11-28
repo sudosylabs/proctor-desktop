@@ -6,20 +6,19 @@ import { randomBytes } from 'node:crypto';
 import { rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { app, dialog, shell, type BrowserWindow } from 'electron';
-import type { AdministrationFileHost } from './administrationService.js';
+import type { SavedFileHost, SavedFileKind } from '../common/savedFiles.js';
 
-const formatNames: Readonly<Record<'csv' | 'jsonl', string>> = {
+const formatNames: Readonly<Record<SavedFileKind, string>> = {
 	csv: 'CSV',
-	jsonl: 'JSON Lines'
+	jsonl: 'JSON Lines',
+	zip: 'ZIP'
 };
 
 /**
- * Saves Administration files for one window: its own save dialog, in Downloads by default, and a
+ * Saves files for one window: its own save dialog, in Downloads by default, and a
  * write that never leaves half a file where the person chose.
  */
-export function createElectronAdministrationFileHost(
-	window: BrowserWindow
-): AdministrationFileHost {
+export function createElectronSavedFileHost(window: BrowserWindow): SavedFileHost {
 	let lastSaved: string | undefined;
 	return {
 		async chooseSavePath(fileName, extension) {

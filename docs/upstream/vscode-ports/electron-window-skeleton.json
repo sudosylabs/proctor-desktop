@@ -50,7 +50,7 @@
       "rationale": "Retain trusted window creation and lifecycle; AuthenticatedWindow alone installs authorized account, administration, settings, and candidate exam-activity IPC bridges and disposes them on close and creation failure; the administration bridge saves files only through that window's own save dialog. Native focus changes feed the bound API query owner; closed account, administration and activity observations remain sender-authorized and are disposed with the window. Native focus changes feed the bound API query owner; closed account, administration and activity observations remain sender-authorized and are disposed with the window. LaunchWindow opens in the operating-system color scheme and never pins the native theme. LaunchWindow is a fixed 440x600 utility window that cannot be resized, maximized or made fullscreen.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "src/prctr/platform/windows/electron-main/electronProductWindowFactory.ts",
-      "localSha256": "19ccedcff5207000edab84b216d814865d38cf852d12d7afe87bc8b53c0abb02"
+      "localSha256": "3fcacfe975d2b226f54bcac8a8a44cfb9d2ba141f52e324a67bcea4323476147"
     },
     {
       "upstreamPath": "src/vs/platform/windows/electron-main/windows.ts",
@@ -60,7 +60,7 @@
       "rationale": "Retain trusted window creation and lifecycle; AuthenticatedWindow alone installs authorized account, administration, settings, and candidate exam-activity IPC bridges and disposes them on close and creation failure; the administration bridge saves files only through that window's own save dialog. Native focus changes feed the bound API query owner; closed account, administration and activity observations remain sender-authorized and are disposed with the window. Native focus changes feed the bound API query owner; closed account, administration and activity observations remain sender-authorized and are disposed with the window. LaunchWindow opens in the operating-system color scheme and never pins the native theme. LaunchWindow is a fixed 440x600 utility window that cannot be resized, maximized or made fullscreen.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "src/prctr/platform/windows/electron-main/electronProductWindowFactory.ts",
-      "localSha256": "19ccedcff5207000edab84b216d814865d38cf852d12d7afe87bc8b53c0abb02",
+      "localSha256": "3fcacfe975d2b226f54bcac8a8a44cfb9d2ba141f52e324a67bcea4323476147",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "accepted-dependency-substitution",
@@ -277,7 +277,7 @@
     },
     {
       "id": "candidate-exam-activity-capability",
-      "summary": "AuthenticatedWindow has a closed read-only context, own exam activity, and explicitly released result capability. It binds principal/session in main and revalidates the sender after awaits; no generic HTTP or exam-entry effect is exposed by this capability.",
+      "summary": "AuthenticatedWindow has a closed exam capability: context, own exam activity, explicitly released results, and the Exams area's closed reads and changes. It binds principal/session in main and revalidates the sender after awaits; a saved export goes only through the window's own save dialog, which the Administration capability shares; no generic HTTP or exam-entry effect is exposed by this capability.",
       "localPaths": [
         "src/prctr/platform/windows/electron-main/electronProductWindowFactory.ts",
         "src/prctr/platform/examActivity/electron-main/examActivityIpc.ts",

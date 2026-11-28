@@ -68,6 +68,9 @@
 	.prctr-page-details .prctr-page-details__value[data-tone='failure'] {
 		color: var(--prctr-color-feedback-error);
 	}
+	.prctr-page-details .prctr-page-details__value[data-tone='attention'] {
+		color: var(--prctr-color-status-attention);
+	}
 	/* A record's panel beside its list: hairlines above, between and below, a narrow label. */
 	.prctr-page-details[data-variant='side'] {
 		box-shadow:

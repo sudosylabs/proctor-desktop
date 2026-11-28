@@ -4143,6 +4143,469 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/users/usersMessages.ts"
     },
+    "administration.assistant.active": {
+      "message": "Active",
+      "description": "A profile exams can choose.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.column.attempts": {
+      "message": "Attempts",
+      "description": "Column heading: how many attempts used the profile.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.column.keeps": {
+      "message": "What the provider keeps",
+      "description": "Column heading: what the model provider keeps of what is sent.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.column.level": {
+      "message": "Highest level",
+      "description": "Column heading: the most the assistant may do.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.column.profile": {
+      "message": "Profile",
+      "description": "Column heading: the profile’s name, model and provider.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.column.status": {
+      "message": "Status",
+      "description": "Column heading: Active or Retired.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.commands": {
+      "message": "Commands",
+      "description": "How many commands the assistant may run.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.commandtime": {
+      "message": "Command time",
+      "description": "How long commands may run in all.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.commandtime.value": {
+      "message": "{total} in all · {each} each at most",
+      "description": "Command time, as \"10 min in all · 60 s each at most\".",
+      "placeholders": [
+        "total",
+        "each"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.created.toast": {
+      "message": "{name} saved",
+      "description": "Toast after saving a new profile.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.description": {
+      "message": "The AI models candidates can work with, at the level each exam allows. A profile is fixed once saved: to change one, add a new profile and retire the old one.",
+      "description": "Under the Assistant heading.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.empty": {
+      "message": "No assistant profiles yet",
+      "description": "Shown when there is no assistant profile.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.empty.text": {
+      "message": "Exams can’t offer the assistant until there’s a profile. A profile uses a model provider set up in the server’s configuration.",
+      "description": "Under No assistant profiles yet.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.field.commandminutes": {
+      "message": "Command time, minutes",
+      "description": "Field: how long the assistant’s commands may run in all.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.field.commands.hint": {
+      "message": "Commands count toward the attempt’s time limit too.",
+      "description": "Under the commands fields.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.field.level.hint": {
+      "message": "Tutor explains, Reviewer comments on work, Pair proposes edits, Agent runs commands and edits on request.",
+      "description": "Under the Highest level field.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.field.model": {
+      "message": "Model",
+      "description": "Field: the model identifier.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.field.name": {
+      "message": "Name",
+      "description": "Field: the profile’s name.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.field.provider": {
+      "message": "Provider",
+      "description": "Field: the model provider, by its name in the server’s configuration.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.field.provider.hint": {
+      "message": "As the server’s configuration names it, such as anthropic.",
+      "description": "Under the Provider field.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.field.pseudonymize": {
+      "message": "Hide personal details in what’s sent",
+      "description": "Check: replace names in the work with placeholders.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.field.pseudonymize.hint": {
+      "message": "Names in the work are replaced with placeholders. Who the candidate is is never sent.",
+      "description": "Under the hide personal details check.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.field.tokensin": {
+      "message": "Tokens in",
+      "description": "Field: the most tokens sent to the model in one attempt.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.field.tokensout": {
+      "message": "Tokens out",
+      "description": "Field: the most tokens the model may answer with in one attempt.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.footnote": {
+      "message": "Fixed once saved",
+      "description": "Beside the dialog’s buttons.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.keeps.nothing": {
+      "message": "Nothing",
+      "description": "What the provider keeps: zero retention.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.keeps.nothing.choice": {
+      "message": "Nothing (zero retention)",
+      "description": "A choice in the New profile dialog.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.keeps.other": {
+      "message": "Other terms",
+      "description": "What the provider keeps: something else, in the provider’s own terms.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.keeps.other.choice": {
+      "message": "Other terms",
+      "description": "A choice in the New profile dialog.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.keeps.selfhosted": {
+      "message": "Runs on our servers",
+      "description": "What the provider keeps: the model is hosted by the institution.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.keeps.selfhosted.choice": {
+      "message": "Runs on our servers (self-hosted)",
+      "description": "A choice in the New profile dialog.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.keeps.thirtydays": {
+      "message": "Up to 30 days",
+      "description": "What the provider keeps: its standard 30-day retention.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.keeps.thirtydays.choice": {
+      "message": "Up to 30 days (the provider’s standard)",
+      "description": "A choice in the New profile dialog.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.level.agent": {
+      "message": "Agent",
+      "description": "Assistant level: runs commands and edits on request.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.level.agent.detail": {
+      "message": "Agent · runs commands and edits on request",
+      "description": "A profile’s highest level, in its panel.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.level.pair": {
+      "message": "Pair",
+      "description": "Assistant level: proposes edits.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.level.pair.detail": {
+      "message": "Pair · proposes edits the candidate accepts",
+      "description": "A profile’s highest level, in its panel.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.level.reviewer": {
+      "message": "Reviewer",
+      "description": "Assistant level: comments on work.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.level.reviewer.detail": {
+      "message": "Reviewer · comments on work, never edits it",
+      "description": "A profile’s highest level, in its panel.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.level.tutor": {
+      "message": "Tutor",
+      "description": "Assistant level: explains, never touches the work.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.level.tutor.detail": {
+      "message": "Tutor · explains, never sees the work",
+      "description": "A profile’s highest level, in its panel.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.modelby": {
+      "message": "{model} · {provider}",
+      "description": "A profile’s model and its provider, as \"claude-opus-5-5 · anthropic\".",
+      "placeholders": [
+        "model",
+        "provider"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.name.invalid": {
+      "message": "Start with a letter.",
+      "description": "When a profile’s name gives no usable short name.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.new": {
+      "message": "New profile",
+      "description": "Button that adds an assistant profile.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.new.description": {
+      "message": "Saved once and never edited. An exam chooses a profile in its Assistant rule, up to the level set here.",
+      "description": "Under the New profile title.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.new.title": {
+      "message": "New assistant profile",
+      "description": "Title of the New profile dialog.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.note": {
+      "message": "Candidates are never named to a provider. Published exams keep the profile they were published with, even after it’s retired.",
+      "description": "Under the table of assistant profiles.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.panel.hidden": {
+      "message": "Hidden before sending",
+      "description": "Personal details are replaced before sending.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.panel.keeps": {
+      "message": "Provider keeps",
+      "description": "A row of a profile’s panel.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.panel.limits": {
+      "message": "Limits for one attempt",
+      "description": "A section of a profile’s panel.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.panel.note": {
+      "message": "Fixed since it was saved on {date}. Exams published with it keep it, even after it’s retired.",
+      "description": "A note in a profile’s panel.",
+      "placeholders": [
+        "date"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.panel.personal": {
+      "message": "Personal details",
+      "description": "A row of a profile’s panel.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.panel.profile": {
+      "message": "Profile",
+      "description": "A section of a profile’s panel.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.panel.sent": {
+      "message": "Sent as written",
+      "description": "Personal details are sent as the candidate wrote them.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.panel.used": {
+      "message": "Used so far",
+      "description": "A section of a profile’s panel, from the attempts still kept.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.panel.usedfailed": {
+      "message": "Couldn’t read how it was used",
+      "description": "When the usage of a profile couldn’t be read.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.provider.invalid": {
+      "message": "Lowercase letters, digits and hyphens, starting with a letter.",
+      "description": "When a provider name isn’t in the server’s form.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.retire": {
+      "message": "Retire",
+      "description": "Row and panel action that retires a profile.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.retire.body": {
+      "message": "New exams can’t choose it. Published exams that use it keep it, and each review keeps its transcripts.",
+      "description": "Body of the confirmation that retires a profile.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.retire.confirm": {
+      "message": "Retire profile",
+      "description": "Confirms retiring a profile.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.retire.title": {
+      "message": "Retire {name}?",
+      "description": "Title of the confirmation that retires a profile.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.retired": {
+      "message": "Retired",
+      "description": "A profile new exams can no longer choose.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.retired.toast": {
+      "message": "{name} retired",
+      "description": "Toast after retiring a profile.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.save": {
+      "message": "Save profile",
+      "description": "Saves a new profile.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.saved": {
+      "message": "Saved",
+      "description": "A fact: when the profile was saved.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.table": {
+      "message": "Assistant profiles",
+      "description": "Accessible name of the table of assistant profiles.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.title": {
+      "message": "Assistant",
+      "description": "Heading of the page of AI assistant profiles.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.tokens": {
+      "message": "Tokens",
+      "description": "Tokens in and out.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.tokens.inout": {
+      "message": "{input} in · {output} out",
+      "description": "Tokens, as \"400,000 in · 60,000 out\".",
+      "placeholders": [
+        "input",
+        "output"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.toolcalls": {
+      "message": "Tool calls",
+      "description": "How many tools the assistant may use.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.turns": {
+      "message": "Turns",
+      "description": "How many questions a candidate may ask.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.usedby": {
+      "message": "Used by",
+      "description": "A fact in the retire confirmation.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.usedby.value": {
+      "message": "{count} attempts",
+      "description": "How many attempts used a profile.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.assistant.usedby.value.one": {
+      "message": "1 attempt",
+      "description": "One attempt used the profile.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
     "administration.audits.export": {
       "message": "Export",
       "description": "Header button: export the listed audit events to a file.",
@@ -6297,6 +6760,286 @@
       ],
       "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
     },
+    "administration.environments.column.environment": {
+      "message": "Environment",
+      "description": "Column heading: the environment’s name and image.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.column.network": {
+      "message": "Network",
+      "description": "Column heading: None or Allowlist.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.column.resources": {
+      "message": "Resources",
+      "description": "Column heading: CPU, memory and disk.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.column.terminals": {
+      "message": "Terminals",
+      "description": "Column heading: the most terminals one attempt may open.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.cpu": {
+      "message": "{count} CPUs",
+      "description": "CPUs, as \"2 CPUs\".",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.cpu.fraction": {
+      "message": "{count} CPU",
+      "description": "Part of a CPU, as \"0.5 CPU\".",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.cpu.one": {
+      "message": "1 CPU",
+      "description": "One CPU.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.created.toast": {
+      "message": "{name} saved",
+      "description": "Toast after saving a new environment.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.description": {
+      "message": "Where candidates’ code runs during an exam: the image, its resources and its network. An environment is fixed once saved.",
+      "description": "Under the Code environments heading.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.empty": {
+      "message": "No code environments yet",
+      "description": "Shown when there is no code environment.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.empty.text": {
+      "message": "Exams can’t let candidates run code until there’s an environment. The images it can use come from the execution hosts.",
+      "description": "Under No code environments yet.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.field.cpu": {
+      "message": "CPU",
+      "description": "Field: CPUs for each candidate.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.field.disk": {
+      "message": "Disk",
+      "description": "Field: disk for each candidate.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.field.idle": {
+      "message": "Kept ready while idle",
+      "description": "Field: how long an idle environment stays ready.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.field.idle.hint": {
+      "message": "After this, an idle environment is put to disk and wakes when the candidate comes back.",
+      "description": "Under the idle field.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.field.image": {
+      "message": "Image",
+      "description": "Field: the execution image, by the name the hosts offer.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.field.image.hint": {
+      "message": "As the execution hosts name it.",
+      "description": "Under the Image field.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.field.memory": {
+      "message": "Memory",
+      "description": "Field: memory for each candidate.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.field.name": {
+      "message": "Name",
+      "description": "Field: the environment’s name.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.field.name.hint": {
+      "message": "Lowercase letters, digits and hyphens, such as node22-postgres.",
+      "description": "Under the Name field.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.field.network.hint": {
+      "message": "Allowlist reaches only the hosts the execution servers allow, such as a package mirror.",
+      "description": "Under the Network field.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.field.terminals": {
+      "message": "Terminals",
+      "description": "Field: the most terminals one attempt may open.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.gb": {
+      "message": "{count} GB",
+      "description": "A size in gigabytes.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.hours": {
+      "message": "{count} hours",
+      "description": "A number of hours.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.hours.one": {
+      "message": "1 hour",
+      "description": "One hour.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.image.invalid": {
+      "message": "Letters, digits, dots, underscores, colons or hyphens.",
+      "description": "When an image name isn’t in the hosts’ form.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.mb": {
+      "message": "{count} MB",
+      "description": "A size in megabytes.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.minutes": {
+      "message": "{count} minutes",
+      "description": "A number of minutes.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.name.invalid": {
+      "message": "Start with a lowercase letter; then lowercase letters, digits or hyphens.",
+      "description": "When an environment name isn’t in the server’s form.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.network.allowlist": {
+      "message": "Allowlist",
+      "description": "Only the hosts the execution servers allow.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.network.none": {
+      "message": "None",
+      "description": "No network at all.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.new": {
+      "message": "New environment",
+      "description": "Button that adds a code environment.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.new.description": {
+      "message": "Saved once and never edited. An exam chooses an environment in its Running code rule.",
+      "description": "Under the New environment title.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.new.title": {
+      "message": "New code environment",
+      "description": "Title of the New environment dialog.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.note": {
+      "message": "Published exams keep the environment they named, even after it’s retired. None: no network at all. Allowlist: only the hosts the execution servers allow.",
+      "description": "Under the table of code environments.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.resources.value": {
+      "message": "{cpu} · {memory} · {disk} disk",
+      "description": "Resources, as \"2 CPUs · 4 GB · 10 GB disk\".",
+      "placeholders": [
+        "cpu",
+        "memory",
+        "disk"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.retire.body": {
+      "message": "New exam versions can’t choose it. Versions already published keep running in it.",
+      "description": "Body of the confirmation that retires an environment.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.retire.confirm": {
+      "message": "Retire environment",
+      "description": "Confirms retiring an environment.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.retire.title": {
+      "message": "Retire {name}?",
+      "description": "Title of the confirmation that retires an environment.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.retired.toast": {
+      "message": "{name} retired",
+      "description": "Toast after retiring an environment.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.save": {
+      "message": "Save environment",
+      "description": "Saves a new environment.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.table": {
+      "message": "Code environments",
+      "description": "Accessible name of the table of code environments.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
+    "administration.environments.title": {
+      "message": "Code environments",
+      "description": "Heading of the page of code environments.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
+    },
     "administration.failure.accesschanged": {
       "message": "Your access changed since this check. Nothing has changed; check again.",
       "description": "A change for everyone whose check no longer matches the viewer's access.",
@@ -7302,6 +8045,258 @@
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/administrationMessages.ts"
     },
+    "administration.integration.changedelsewhere": {
+      "message": "Someone else saved these settings while you were editing. Discard your changes to see theirs.",
+      "description": "When a save met a newer revision.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integration.enabled": {
+      "message": "Turned on",
+      "description": "Setting: whether the plugin runs.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integration.enabled.description": {
+      "message": "Whether it runs on every server.",
+      "description": "Under Turned on.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integration.list": {
+      "message": "Separate values with commas.",
+      "description": "Under a setting that holds several values.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integration.nosettings": {
+      "message": "It has no settings of its own.",
+      "description": "When a plugin has no settings.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integration.notfound": {
+      "message": "This integration isn’t on this server.",
+      "description": "When a plugin’s page names one the server doesn’t have.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integration.number.invalid": {
+      "message": "Enter a number.",
+      "description": "When a number setting holds something else.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integration.raw": {
+      "message": "Settings as JSON",
+      "description": "Setting: a plugin’s settings that have no form, as JSON text.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integration.raw.description": {
+      "message": "This integration describes its settings in a way the form can’t draw.",
+      "description": "Under Settings as JSON.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integration.raw.invalid": {
+      "message": "Not a JSON object.",
+      "description": "When the JSON settings can’t be read.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integration.refused": {
+      "message": "Nothing was saved. {name} checked the settings and refused them.",
+      "description": "Banner when a plugin refused its settings.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integration.refused.field": {
+      "message": "{name} refused this value.",
+      "description": "Under a setting the plugin refused.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integration.required": {
+      "message": "Required: it always runs.",
+      "description": "Under Turned on, for a required plugin.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integration.save": {
+      "message": "Save changes",
+      "description": "Saves a plugin’s settings.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integration.saved.toast": {
+      "message": "{name} saved",
+      "description": "Toast after saving a plugin’s settings.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integration.secrets": {
+      "message": "Secrets, such as a client secret, are set in the server’s configuration file. Proctor never shows them or keeps them here.",
+      "description": "Under Secrets.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integration.secrets.title": {
+      "message": "Secrets",
+      "description": "Section heading: where a plugin’s secrets are kept.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integration.settings": {
+      "message": "Settings",
+      "description": "Section heading over a plugin’s own settings.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integration.title": {
+      "message": "Integration",
+      "description": "Heading of a plugin’s page before it is read.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integration.trail": {
+      "message": "Integrations",
+      "description": "The page above a plugin’s settings.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integration.yes": {
+      "message": "On",
+      "description": "A boolean setting turned on.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integrations.alwayson": {
+      "message": "Always on",
+      "description": "Second line of a required plugin.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integrations.column.integration": {
+      "message": "Integration",
+      "description": "Column heading: the plugin’s name.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integrations.column.saved": {
+      "message": "Settings",
+      "description": "Column heading: whether its settings were ever saved.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integrations.column.status": {
+      "message": "Status",
+      "description": "Column heading: On, Off or Couldn’t start.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integrations.description": {
+      "message": "Parts of Proctor that can be turned on, such as signing in with your organisation’s account. Their secrets stay in the server’s configuration file.",
+      "description": "Under the Integrations heading.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integrations.empty": {
+      "message": "No integrations",
+      "description": "Shown when the server has no plugins.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integrations.empty.text": {
+      "message": "This server was built without any integrations.",
+      "description": "Under No integrations.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integrations.failed": {
+      "message": "Couldn’t start",
+      "description": "A plugin that should run but failed to start on this server.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integrations.failed.banner": {
+      "message": "{name} couldn’t start on this server. Open its settings to check them.",
+      "description": "Banner when a plugin failed to start.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integrations.failed.many": {
+      "message": "{count} integrations couldn’t start on this server. Open their settings to check them.",
+      "description": "Banner when several plugins failed to start.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integrations.neversaved": {
+      "message": "Never changed",
+      "description": "A plugin nobody has configured.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integrations.note": {
+      "message": "A change applies on every server within about five seconds, without a restart.",
+      "description": "Under the table of plugins.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integrations.off": {
+      "message": "Off",
+      "description": "A plugin that doesn’t run.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integrations.on": {
+      "message": "On",
+      "description": "A plugin that runs.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integrations.open": {
+      "message": "Settings",
+      "description": "Row button that opens a plugin’s settings.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integrations.opensettings": {
+      "message": "Open settings",
+      "description": "Banner action that opens a failed plugin’s settings.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integrations.revision": {
+      "message": "Revision {count}",
+      "description": "How many times a plugin’s settings were saved.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integrations.table": {
+      "message": "Integrations",
+      "description": "Accessible name of the table of plugins.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.integrations.title": {
+      "message": "Integrations",
+      "description": "Heading of the page of the server’s plugins.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
     "administration.invitations.action.replace": {
       "message": "Send again to a new address",
       "description": "Row action that revokes an invitation and sends a new one to another address.",
@@ -8110,6 +9105,15 @@
       "description": "Opens one delivery’s details.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/operations/operationsMessages.ts"
+    },
+    "administration.number.range": {
+      "message": "A whole number from {min} to {max}.",
+      "description": "When a number field is out of range.",
+      "placeholders": [
+        "min",
+        "max"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/execution/executionMessages.ts"
     },
     "administration.operations.attempt.canceled": {
       "message": "Cancelled",
@@ -10859,6 +11863,248 @@
       "description": "Under Tell candidates first.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/administration/records/recordsMessages.ts"
+    },
+    "administration.retention.records.all": {
+      "message": "All exams, as of {time}",
+      "description": "Heading over the totals.",
+      "placeholders": [
+        "time"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.allmore": {
+      "message": "The first {count} exams, as of {time}",
+      "description": "Heading over the totals when not every exam was read.",
+      "placeholders": [
+        "count",
+        "time"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.byexam": {
+      "message": "By exam",
+      "description": "Heading of the table of exams.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.byexam.note": {
+      "message": "Each submission’s work, integrity records, browser activity and security records are kept on their own clocks. Deleted means gone from current storage; backups follow their own schedule.",
+      "description": "Under the table of exams.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.column.exam": {
+      "message": "Exam",
+      "description": "Column heading: the exam.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.column.integrity": {
+      "message": "Integrity",
+      "description": "Column heading: where the exam’s integrity records stand.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.column.next": {
+      "message": "Next step",
+      "description": "Column heading: what happens next to the exam’s records.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.column.submissions": {
+      "message": "Submissions",
+      "description": "Column heading: how many submissions the exam has.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.column.work": {
+      "message": "Work",
+      "description": "Column heading: where the exam’s work stands.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.description": {
+      "message": "Where each exam’s records stand: kept, held, due or deleted. File names, answers and evidence are never shown here.",
+      "description": "Under Records by exam.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.download": {
+      "message": "Download CSV",
+      "description": "Saves every retention record as CSV.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.empty": {
+      "message": "No exam has records yet",
+      "description": "When no exam has records.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.empty.text": {
+      "message": "Exams appear here once candidates hand in work.",
+      "description": "Under No exam has records yet.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.next.approval": {
+      "message": "Waiting for cleanup to be turned on",
+      "description": "Next step: cleanup is off, so due records wait.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.next.cleanup": {
+      "message": "Deleted at the next cleanup",
+      "description": "Next step: cleanup is on.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.next.deleted": {
+      "message": "Deleted",
+      "description": "Next step: nothing, they are gone.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.next.exporting": {
+      "message": "Kept while an export is built",
+      "description": "Next step: an export protects them.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.next.held": {
+      "message": "Kept by a hold",
+      "description": "Next step: a hold keeps them.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.next.incomplete": {
+      "message": "Records not completed",
+      "description": "Next step: the sitting’s records must be completed first.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.next.kept": {
+      "message": "Inside the retention period",
+      "description": "Next step: nothing until the period ends.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.next.unconfigured": {
+      "message": "No retention period set",
+      "description": "Next step: no period is configured.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.open": {
+      "message": "Records by exam",
+      "description": "Button on Data retention that opens the records by exam.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.saved.toast": {
+      "message": "Saved {file} in {folder}",
+      "description": "Toast after saving the records CSV.",
+      "placeholders": [
+        "file",
+        "folder"
+      ],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.stat.deleted": {
+      "message": "Deleted",
+      "description": "Records gone from current storage.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.stat.deleted.detail": {
+      "message": "Gone from current storage",
+      "description": "Under Deleted.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.stat.due": {
+      "message": "Due",
+      "description": "Records cleanup could delete now.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.stat.due.detail": {
+      "message": "Cleanup can delete them now",
+      "description": "Under Due.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.stat.held": {
+      "message": "Held",
+      "description": "Records kept by a hold.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.stat.held.detail": {
+      "message": "Kept by a hold",
+      "description": "Under Held.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.stat.kept": {
+      "message": "Kept",
+      "description": "Records inside their retention period.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.stat.kept.detail": {
+      "message": "Inside their retention period",
+      "description": "Under Kept.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.title": {
+      "message": "Records by exam",
+      "description": "Heading of the page of each exam’s records.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.toomany": {
+      "message": "There are too many submissions for one file. Look through the records here instead.",
+      "description": "When the CSV would hold more than the server allows.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.trail": {
+      "message": "Data retention",
+      "description": "The page above Records by exam.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.word.deleted": {
+      "message": "Deleted",
+      "description": "Status: gone from current storage.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.word.due": {
+      "message": "Due",
+      "description": "Status: cleanup could delete them now.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.word.held": {
+      "message": "Held",
+      "description": "Status: kept by a hold.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.word.kept": {
+      "message": "Kept",
+      "description": "Status: kept, inside the retention period.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
+    },
+    "administration.retention.records.word.notset": {
+      "message": "Not set",
+      "description": "Status: no retention period configured.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/administration/integrations/integrationsMessages.ts"
     },
     "administration.retention.security.description": {
       "message": "What the computer checks recorded during each sitting.",
@@ -13855,6 +15101,12 @@
       "placeholders": [],
       "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
     },
+    "authenticated.nav.administration.assistant": {
+      "message": "Assistant",
+      "description": "Administration sidebar page for the AI assistant profiles exams can use.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
+    },
     "authenticated.nav.administration.audits": {
       "message": "Audits",
       "description": "Administration sidebar page for the institution’s audit events.",
@@ -13867,9 +15119,21 @@
       "placeholders": [],
       "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
     },
+    "authenticated.nav.administration.environments": {
+      "message": "Code environments",
+      "description": "Administration sidebar page for where candidates’ code runs.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
+    },
     "authenticated.nav.administration.group.access": {
       "message": "Access",
-      "description": "Administration sidebar heading over Roles and Access policy.",
+      "description": "Administration sidebar heading over Roles, Access policy and Integrations.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
+    },
+    "authenticated.nav.administration.group.exams": {
+      "message": "Exams",
+      "description": "Administration sidebar heading over Assistant and Code environments.",
       "placeholders": [],
       "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
     },
@@ -13906,6 +15170,12 @@
     "authenticated.nav.administration.institution": {
       "message": "Institution",
       "description": "Administration sidebar page for how the institution appears.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
+    },
+    "authenticated.nav.administration.integrations": {
+      "message": "Integrations",
+      "description": "Administration sidebar page for the server’s plugins, such as sign-in providers.",
       "placeholders": [],
       "source": "src/prctr/workbench/browser/authenticated/authenticatedMessages.ts"
     },
@@ -17058,6 +18328,839 @@
       "description": "Suspended: a computer rule.",
       "placeholders": [],
       "source": "src/prctr/workbench/contrib/examActivity/managementMessages.ts"
+    },
+    "management.records.review.assistant": {
+      "message": "Assistant",
+      "description": "Section of a review: how the candidate used the assistant.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.assistant.asked": {
+      "message": "{messages} questions, {replies} replies",
+      "description": "How many questions and replies.",
+      "placeholders": [
+        "messages",
+        "replies"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.assistant.asked.one": {
+      "message": "1 question, {replies} replies",
+      "description": "One question.",
+      "placeholders": [
+        "replies"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.assistant.commands": {
+      "message": "{count} commands, {approved} approved by the candidate",
+      "description": "Commands the assistant ran.",
+      "placeholders": [
+        "count",
+        "approved"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.assistant.commands.one": {
+      "message": "1 command, {approved} approved by the candidate",
+      "description": "One command.",
+      "placeholders": [
+        "approved"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.assistant.description": {
+      "message": "What the candidate asked and what the assistant did. Using the assistant the exam allows never raises a flag.",
+      "description": "Under the Assistant section.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.assistant.edits": {
+      "message": "{proposed} edits proposed, {applied} applied",
+      "description": "Edits the assistant proposed.",
+      "placeholders": [
+        "proposed",
+        "applied"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.assistant.nocommands": {
+      "message": "No commands",
+      "description": "The assistant ran no commands.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.assistant.notused": {
+      "message": "The assistant wasn’t used in this attempt.",
+      "description": "When the transcript is empty or absent.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.assistant.open": {
+      "message": "Open transcript",
+      "description": "Button that opens the assistant transcript.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.export": {
+      "message": "Export this submission",
+      "description": "Menu item that exports one submission.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.export.body": {
+      "message": "A ZIP file Proctor prepares while you keep working. Only you can download it.",
+      "description": "Body of the export dialog.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.export.browser": {
+      "message": "Browser activity, on its own",
+      "description": "Export choice: the exam browser’s pages.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.export.browser.hint": {
+      "message": "The pages opened in the exam browser, as a separate file.",
+      "description": "Under Browser activity.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.export.browseralone": {
+      "message": "Browser activity is exported on its own.",
+      "description": "When browser activity is chosen with something else.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.export.choose": {
+      "message": "Choose what to include.",
+      "description": "When nothing is chosen.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.export.confirm": {
+      "message": "Export",
+      "description": "Starts the export.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.export.download": {
+      "message": "Download",
+      "description": "Saves the ready export.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.export.expired": {
+      "message": "The export has expired. Export again.",
+      "description": "Toast when the export expired.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.export.failed": {
+      "message": "The export couldn’t be prepared",
+      "description": "Toast when building the export failed.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.export.include": {
+      "message": "What to include",
+      "description": "Heading over the export choices.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.export.integrity": {
+      "message": "Integrity records",
+      "description": "Export choice: flags and evidence.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.export.integrity.hint": {
+      "message": "Flags, evidence, gaps and your decisions",
+      "description": "Under Integrity records.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.export.preparing": {
+      "message": "Preparing the export",
+      "description": "Toast while the export is built.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.export.preparing.body": {
+      "message": "Keep working; Proctor says when it’s ready.",
+      "description": "Under Preparing the export.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.export.ready": {
+      "message": "Export ready",
+      "description": "Toast when the export is ready.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.export.ready.body": {
+      "message": "{size} · Available until {date}.",
+      "description": "Under Export ready.",
+      "placeholders": [
+        "size",
+        "date"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.export.recorded": {
+      "message": "Recorded",
+      "description": "A fact in the export dialog.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.export.recorded.value": {
+      "message": "In this exam’s audit history",
+      "description": "Where the export is recorded.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.export.saved": {
+      "message": "Saved {file} in {folder}",
+      "description": "Toast after saving the export.",
+      "placeholders": [
+        "file",
+        "folder"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.export.title": {
+      "message": "Export {name}’s submission",
+      "description": "Title of the export dialog.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.export.title.generic": {
+      "message": "Export this submission",
+      "description": "Title of the export dialog when the candidate is not named.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.export.who": {
+      "message": "Download",
+      "description": "A fact in the export dialog.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.export.who.value": {
+      "message": "Only you",
+      "description": "Who may download the export.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.export.work": {
+      "message": "Work",
+      "description": "Export choice: the sealed work.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.export.work.hint": {
+      "message": "The files exactly as sealed",
+      "description": "Under Work.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.late": {
+      "message": "Late records",
+      "description": "Section of a review: records that arrived late or never.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.late.arrived": {
+      "message": "Arrived {time}",
+      "description": "When a late record arrived.",
+      "placeholders": [
+        "time"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.late.browsergap": {
+      "message": "Browser activity is incomplete",
+      "description": "A gap in browser activity.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.late.correction": {
+      "message": "A correction was never acknowledged",
+      "description": "A correction the candidate’s computer never acknowledged.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.late.description": {
+      "message": "Records that arrived after collection ended, or never arrived. They are kept apart and never change a finalized review.",
+      "description": "Under the Late records section.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.late.earlier": {
+      "message": "{count} earlier signals never arrived",
+      "description": "Earlier signals missing.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.late.earlier.one": {
+      "message": "1 earlier signal never arrived",
+      "description": "One earlier signal missing.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.late.focusgap": {
+      "message": "Exam window records are incomplete",
+      "description": "A gap in focus-loss records.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.late.focusloss": {
+      "message": "Left the exam window after collection ended",
+      "description": "A late focus-loss record.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.late.missing": {
+      "message": "{count} records never arrived",
+      "description": "How many records never arrived.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.late.missing.one": {
+      "message": "1 record never arrived",
+      "description": "One record never arrived.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.more": {
+      "message": "More actions for this review",
+      "description": "Name of the review’s ⋯ button.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.previews": {
+      "message": "Previews",
+      "description": "Section of a review: ports the candidate previewed.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.previews.connections": {
+      "message": "Connections",
+      "description": "Column heading: how many connections.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.previews.data": {
+      "message": "Data",
+      "description": "Column heading: bytes in and out.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.previews.description": {
+      "message": "Ports the candidate opened in a preview. What they showed is never recorded.",
+      "description": "Under the Previews section.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.previews.port": {
+      "message": "Port",
+      "description": "Column heading: the port.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.previews.range": {
+      "message": "{from}–{until}",
+      "description": "A span of time of day.",
+      "placeholders": [
+        "from",
+        "until"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.previews.used": {
+      "message": "Used",
+      "description": "Column heading: when it was used.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.waive": {
+      "message": "Mark review as not needed…",
+      "description": "Menu item that marks a review as not needed.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.waive.body": {
+      "message": "{name}’s submission is counted as reviewed with no result to release, so the sitting’s records can be completed.",
+      "description": "Body of the waive confirmation.",
+      "placeholders": [
+        "name"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.waive.body.generic": {
+      "message": "The submission is counted as reviewed with no result to release, so the sitting’s records can be completed.",
+      "description": "Body of the waive confirmation when the candidate is not named.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.waive.confirm": {
+      "message": "Mark as not needed",
+      "description": "Confirms the waiver.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.waive.finalized": {
+      "message": "A finalized review is already complete.",
+      "description": "When the review is already finalized.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.waive.flags": {
+      "message": "Flags",
+      "description": "A fact in the waive dialog.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.waive.flags.all": {
+      "message": "All {count} decided",
+      "description": "Every flag is decided.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.waive.flags.none": {
+      "message": "None",
+      "description": "There are no flags.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.waive.footnote": {
+      "message": "A late record arriving afterwards undoes this",
+      "description": "Beside the waive dialog’s buttons.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.waive.late": {
+      "message": "Late records",
+      "description": "A fact in the waive dialog.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.waive.late.value": {
+      "message": "{count}, looked at",
+      "description": "How many late records were looked at.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.waive.private": {
+      "message": "Private reason",
+      "description": "Field: the private reason for the waiver.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.waive.private.hint": {
+      "message": "Only managers of this exam can read it.",
+      "description": "Under the Private reason field.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.waive.reason": {
+      "message": "Reason",
+      "description": "Field: why the review isn’t needed.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.waive.reason.caseclosed": {
+      "message": "The case is closed",
+      "description": "Waiver reason.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.waive.reason.hint": {
+      "message": "Kept in the audit history as a reason, never with your words.",
+      "description": "Under the Reason field.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.waive.reason.institution": {
+      "message": "The institution asked for it",
+      "description": "Waiver reason.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.waive.reason.integrity": {
+      "message": "The integrity review is complete",
+      "description": "Waiver reason.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.waive.reason.mistake": {
+      "message": "It was submitted by mistake",
+      "description": "Waiver reason.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.waive.reason.notrequired": {
+      "message": "The institution doesn’t require a review",
+      "description": "Waiver reason.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.waive.reason.other": {
+      "message": "Something else",
+      "description": "Waiver reason.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.waive.reason.records": {
+      "message": "The records were reviewed",
+      "description": "Waiver reason.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.waive.title": {
+      "message": "Mark this review as not needed?",
+      "description": "Title of the waive confirmation.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.waive.undecided": {
+      "message": "Decide every flag before marking the review as not needed.",
+      "description": "When flags are still undecided.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.waived": {
+      "message": "Marked as not needed {when}.",
+      "description": "Banner on a waived review.",
+      "placeholders": [
+        "when"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.waived.toast": {
+      "message": "Review marked as not needed",
+      "description": "Toast after a waiver.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.review.waived.undone": {
+      "message": "Marked as not needed, then undone by a late record or a change. Decide again.",
+      "description": "Banner when a waiver was invalidated.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.timeline.action": {
+      "message": "Timeline",
+      "description": "Row action that opens a candidate’s timeline.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.timeline.browser": {
+      "message": "Opened a blocked page",
+      "description": "Browser evidence.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.timeline.complete": {
+      "message": "The attempt is sealed; nothing more will arrive.",
+      "description": "When the timeline is complete.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.timeline.connection": {
+      "message": "Lost the connection",
+      "description": "Connection-loss evidence.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.timeline.empty": {
+      "message": "Nothing has happened yet.",
+      "description": "When the timeline is empty.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.timeline.evidence": {
+      "message": "Evidence kept",
+      "description": "Other evidence.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.timeline.failed": {
+      "message": "The timeline couldn’t be read.",
+      "description": "When the timeline can’t be read.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.timeline.flag": {
+      "message": "Flag raised · {summary}",
+      "description": "A flag in the timeline.",
+      "placeholders": [
+        "summary"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.timeline.focus": {
+      "message": "Left the exam window for {duration}",
+      "description": "Focus-loss evidence.",
+      "placeholders": [
+        "duration"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.timeline.met": {
+      "message": "{check} · met",
+      "description": "A computer check met.",
+      "placeholders": [
+        "check"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.timeline.note": {
+      "message": "Flags, their evidence and the computer checks, newest first. Reading it is recorded, as any evidence is.",
+      "description": "Note in a candidate’s timeline.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.timeline.notmet": {
+      "message": "{check} · not met",
+      "description": "A computer check not met.",
+      "placeholders": [
+        "check"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.timeline.title": {
+      "message": "What happened",
+      "description": "Section of a candidate’s timeline.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.timeline.unknown": {
+      "message": "{check} · can’t tell",
+      "description": "A computer check that can’t be read.",
+      "placeholders": [
+        "check"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.approved": {
+      "message": "Approved by the candidate",
+      "description": "The candidate approved the call.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.assistant": {
+      "message": "Assistant · {text}",
+      "description": "A reply from the assistant.",
+      "placeholders": [
+        "text"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.auto": {
+      "message": "Allowed by the exam’s rules",
+      "description": "The call ran without asking.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.candidate": {
+      "message": "{name} · {text}",
+      "description": "A question the candidate asked.",
+      "placeholders": [
+        "name",
+        "text"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.declined": {
+      "message": "Declined by the candidate",
+      "description": "The candidate declined the call.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.description": {
+      "message": "In the order it happened, as sealed with the submission. Read it beside the candidate’s own work.",
+      "description": "Under the transcript heading.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.digest": {
+      "message": "Digest",
+      "description": "The transcript’s digest.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.empty": {
+      "message": "No transcript",
+      "description": "When there is no transcript.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.exited": {
+      "message": "Exited with {code}",
+      "description": "A command’s exit code.",
+      "placeholders": [
+        "code"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.finished": {
+      "message": "Finished in {duration}",
+      "description": "How long a call took.",
+      "placeholders": [
+        "duration"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.gaps": {
+      "message": "Gaps",
+      "description": "How many gaps the transcript has.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.missing": {
+      "message": "Records are missing here",
+      "description": "A gap in the transcript.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.missing.detail": {
+      "message": "The turn ended before its records were all kept",
+      "description": "Under a gap.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.more": {
+      "message": "Show more",
+      "description": "Reads the next page of the transcript or timeline.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.records": {
+      "message": "Records",
+      "description": "How many records the transcript holds.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.sealed": {
+      "message": "Sealed record",
+      "description": "Section: the transcript’s inventory.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.title": {
+      "message": "Assistant transcript",
+      "description": "Heading of the assistant transcript.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.tokens": {
+      "message": "{count} tokens",
+      "description": "Tokens a reply used.",
+      "placeholders": [
+        "count"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.tool.apply": {
+      "message": "Applied an edit to {subject}",
+      "description": "The assistant applied an edit.",
+      "placeholders": [
+        "subject"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.tool.check": {
+      "message": "Checked its output",
+      "description": "The assistant checked its output.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.tool.input": {
+      "message": "Sent input to a session",
+      "description": "The assistant sent input.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.tool.list": {
+      "message": "Listed the files",
+      "description": "The assistant listed files.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.tool.propose": {
+      "message": "Proposed an edit to {subject}",
+      "description": "The assistant proposed an edit.",
+      "placeholders": [
+        "subject"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.tool.read": {
+      "message": "Read {subject}",
+      "description": "The assistant read a file.",
+      "placeholders": [
+        "subject"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.tool.run": {
+      "message": "Ran {subject}",
+      "description": "The assistant ran a command.",
+      "placeholders": [
+        "subject"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.tool.search": {
+      "message": "Searched for {subject}",
+      "description": "The assistant searched.",
+      "placeholders": [
+        "subject"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.tool.something": {
+      "message": "a file",
+      "description": "What a tool acted on when it named nothing.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.tool.start": {
+      "message": "Started {subject}",
+      "description": "The assistant started a session.",
+      "placeholders": [
+        "subject"
+      ],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.tool.stop": {
+      "message": "Stopped a session",
+      "description": "The assistant stopped a session.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.tool.terminal": {
+      "message": "Read the terminal",
+      "description": "The assistant read the terminal.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
+    },
+    "management.records.transcript.you": {
+      "message": "Candidate",
+      "description": "Names the candidate when the list doesn’t.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/contrib/examActivity/management/recordsMessages.ts"
     },
     "management.release.description": {
       "message": "The candidate sees your remarks, and nothing else from this review. This can’t be undone.",

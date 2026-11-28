@@ -3,6 +3,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { defineMessage } from '../../../base/common/localization.js';
+import { recordsMessages } from './management/recordsMessages.js';
 
 /** The words of the Exams area's pages, as the Exams boards write them. */
 export const managementMessages = Object.freeze({
@@ -1784,7 +1785,8 @@ export const managementMessages = Object.freeze({
 		id: 'management.count.review',
 		defaultMessage: '{count} submissions to review',
 		description: 'Screen-reader name of the To review count.'
-	})
+	}),
+	...recordsMessages
 });
 
 export type ManagementMessage = keyof typeof managementMessages;

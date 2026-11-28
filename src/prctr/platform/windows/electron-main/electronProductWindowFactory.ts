@@ -25,7 +25,7 @@ import {
 } from 'electron';
 import { AccountIpcBridge, type AccountCapability } from '../../account/electron-main/accountIpc.js';
 import { AdministrationIpcBridge, type AdministrationIpcService } from '../../administration/electron-main/administrationIpc.js';
-import { createElectronAdministrationFileHost } from '../../administration/electron-main/electronAdministrationFileHost.js';
+import { createElectronSavedFileHost } from '../../files/electron-main/electronSavedFileHost.js';
 import { release } from 'node:os';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
@@ -399,8 +399,10 @@ class ElectronManagedProductWindow implements ManagedProductWindow {
 				this.#settings = bindWindowUserSettings(ipc, window.webContents, descriptor, settings);
 			if (descriptor.kind === 'authenticated')
 				this.#settingsNativeBridge = new SettingsNativeIpcBridge(ipc, createElectronSettingsNativeHost(window), authorize);
+			// One save dialog host per window, so Show in Finder finds the last file it saved.
+			const savedFiles = descriptor.kind === 'authenticated' ? createElectronSavedFileHost(window) : undefined;
 			if (descriptor.kind === 'authenticated' && examActivity)
-				this.#examActivityBridge = new ExamActivityIpcBridge(ipc, descriptor, examActivity, authorize);
+				this.#examActivityBridge = new ExamActivityIpcBridge(ipc, descriptor, examActivity, authorize, savedFiles);
 			if (descriptor.kind === 'authenticated' && account)
 				this.#accountBridge = new AccountIpcBridge(ipc, descriptor, account, authorize);
 			if (descriptor.kind === 'authenticated' && administration)
@@ -409,7 +411,7 @@ class ElectronManagedProductWindow implements ManagedProductWindow {
 					descriptor,
 					administration,
 					authorize,
-					createElectronAdministrationFileHost(window)
+					savedFiles
 				);
 			if (descriptor.kind === 'authenticated' && log)
 				this.#logBridge = new LogIpcBridge(ipc, descriptor.kind, log, authorize);

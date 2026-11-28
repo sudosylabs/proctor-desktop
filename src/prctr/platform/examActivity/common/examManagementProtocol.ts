@@ -59,6 +59,8 @@ export interface SubmissionReviewDetail {
 	readonly files: { readonly count: number; readonly bytes: number } | null;
 	/** Times Proctor couldn't record; a gap is not a flag. */
 	readonly gaps: number;
+	/** Goes up when late integrity data is accepted; a waiver names the one it saw. */
+	readonly deliveryRevision: number;
 	readonly review: {
 		readonly id: string;
 		readonly revision: number;
@@ -730,6 +732,7 @@ export function validateExamManagementResponse(value: unknown): ExamManagementRe
 				submittedAt: optional(v.submittedAt, date),
 				files,
 				gaps: count(v.gaps),
+				deliveryRevision: count(v.deliveryRevision),
 				review: optional(v.review, (value) => {
 					const r = object(value);
 					return Object.freeze({

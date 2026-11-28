@@ -204,3 +204,194 @@ void test('a refused change gives its closed reason', async () => {
 		)
 	);
 });
+
+const json = (value: unknown): HttpResponse => ({
+	status: 200,
+	headers: { 'content-type': 'application/json' },
+	bytes: new TextEncoder().encode(JSON.stringify(value))
+});
+const sittingId = 'e'.repeat(26);
+const submissionId = 'u'.repeat(26);
+const scope = { examId: id, sittingId, submissionId };
+
+void test('a review reads its assistant use, previews and late records, and leaves out what it may not see', async () => {
+	const h = harness((request) => {
+		const path = new URL(request.url).pathname;
+		if (path.endsWith('/assistant-usage'))
+			return json({
+				approved: 3,
+				commands: 3,
+				declined: 0,
+				edits_applied: 0,
+				edits_proposed: 1,
+				estimated: false,
+				expired: 0,
+				gaps: 1,
+				input_tokens: 40000,
+				output_tokens: 8200,
+				messages: 14,
+				output_replaced: 0,
+				output_rewritten: 0,
+				replies: 14,
+				session_inputs: 0,
+				session_seconds: 0,
+				sessions: 0,
+				tools: { run_command: 3 }
+			});
+		if (path.endsWith('/preview-usage'))
+			return json({
+				submission_id: submissionId,
+				ports: [
+					{
+						port: 3000,
+						connections: 6,
+						bytes_in: 400,
+						bytes_out: 1000,
+						first_used_at: '2026-11-28T10:12:00Z',
+						last_used_at: '2026-11-28T10:41:00Z'
+					}
+				]
+			});
+		if (path.endsWith('/integrity-discrepancies'))
+			return json({
+				items: [
+					{
+						id,
+						kind: 'browser_activity_gap',
+						exam_attempt_id: id,
+						participation_id: id,
+						generation: 1,
+						received_at: '2026-11-28T11:02:00Z',
+						unresolved_count: 3,
+						gap_reason: 'delivery_incomplete'
+					}
+				]
+			});
+		// The waiver is the records manager's; another reviewer is refused it.
+		return problem(403);
+	});
+	try {
+		const use = await h.service.examActivity(binding, { kind: 'reviewUse', ...scope });
+		assert.equal(use.kind, 'reviewUse');
+		if (use.kind !== 'reviewUse') return;
+		assert.deepEqual(use.assistant, {
+			messages: 14,
+			replies: 14,
+			commands: 3,
+			approved: 3,
+			declined: 0,
+			editsProposed: 1,
+			editsApplied: 0,
+			gaps: 1,
+			tokens: 48200
+		});
+		assert.equal(use.previews?.[0]?.bytes, 1400);
+		assert.deepEqual(
+			use.lateRecords?.map((record) => [record.kind, record.missing]),
+			[['browser_activity_gap', 3]]
+		);
+		assert.equal(use.waiver, null);
+	} finally {
+		h.dispose();
+	}
+});
+
+void test('a waiver sends the inventory it was decided on, with a key', async () => {
+	const h = harness((request) => {
+		assert.equal(request.method, 'POST');
+		assert.ok(new URL(request.url).pathname.endsWith('/review-waiver'));
+		assert.match(request.headers?.['Idempotency-Key'] ?? '', /^[A-Za-z0-9_-]{43}$/u);
+		assert.deepEqual(JSON.parse(String(request.body)), {
+			expected_revision: 0,
+			expected_review_revision: 2,
+			expected_delivery_inventory_revision: 1,
+			expected_discrepancy_count: 2,
+			reason_code: 'review_not_required',
+			private_reason: 'Withdrew from the module.'
+		});
+		return json({ waiver: null });
+	});
+	try {
+		assert.deepEqual(
+			await h.service.examActivity(binding, {
+				kind: 'waiveReview',
+				...scope,
+				expectedRevision: 0,
+				expectedReviewRevision: 2,
+				expectedDeliveryInventoryRevision: 1,
+				expectedLateRecords: 2,
+				reason: 'review_not_required',
+				privateReason: ' Withdrew from the module. '
+			}),
+			{ kind: 'changed' }
+		);
+	} finally {
+		h.dispose();
+	}
+});
+
+void test('an export is saved where the person chose only when its bytes match the hash', async () => {
+	const zip = new TextEncoder().encode('PK zip');
+	const { createHash } = await import('node:crypto');
+	const ready = (sha: string) =>
+		json({
+			id,
+			state: 'ready',
+			archive_sha256: sha,
+			archive_size_bytes: zip.byteLength,
+			categories: ['work'],
+			construction_deadline: '2026-11-29T10:00:00Z',
+			created_at: '2026-11-28T10:00:00Z',
+			exam_id: id,
+			exam_sitting_id: sittingId,
+			expires_at: '2026-12-05T10:00:00Z',
+			file_count: 6,
+			policy_revision: 1,
+			ready_at: '2026-11-28T10:01:00Z',
+			source_bytes: 100,
+			submission_count: 1
+		});
+	let sha = createHash('sha256').update(zip).digest('hex');
+	const h = harness((request) =>
+		new URL(request.url).pathname.endsWith('/content')
+			? {
+					status: 200,
+					headers: { 'content-type': 'application/zip', etag: `"${sha}"` },
+					bytes: zip
+				}
+			: ready(sha)
+	);
+	const written: Uint8Array[] = [];
+	const files = {
+		chooseSavePath: async (name: string) => `/Downloads/${name}`,
+		writeFile: async (_path: string, bytes: Uint8Array) => void written.push(bytes),
+		revealLastSaved: () => true
+	};
+	try {
+		const save = () =>
+			h.service.examActivity(
+				binding,
+				{ kind: 'saveSubmissionExport', ...scope, exportId: id, fileName: 'dmensah' },
+				files
+			);
+		assert.deepEqual(await save(), {
+			kind: 'saved',
+			fileName: 'dmensah.zip',
+			folder: 'Downloads'
+		});
+		assert.equal(written.length, 1);
+		sha = '0'.repeat(64);
+		assert.deepEqual(await save(), { kind: 'error', reason: 'unavailable' });
+		assert.equal(written.length, 1);
+		// Browser Activity is exported only on its own.
+		await assert.rejects(
+			h.service.examActivity(binding, {
+				kind: 'exportSubmission',
+				...scope,
+				categories: ['work', 'browser_activity']
+			})
+		);
+	} finally {
+		h.dispose();
+	}
+});

@@ -30,6 +30,15 @@ import type { ActivityFormat } from '../activityFormat.js';
 import { ExamChanges, examChangeWording } from '../examChanges.js';
 import { ExamRecord } from '../examRecord.js';
 import type { ManagementLists } from '../managementLists.js';
+import { createRowMenuButton } from '../../../browser/authenticated/pages/rowMenuButton.js';
+import {
+	openExport,
+	openWaiver,
+	renderAssistant,
+	renderLateRecords,
+	renderPreviews,
+	type ReviewUse
+} from './reviewRecords.js';
 
 type Detail = SubmissionReviewDetail;
 type Flag = Detail['flags'][number];
@@ -53,6 +62,13 @@ export class ReviewDetailPage extends Disposable implements PageView {
 	private readonly content = this._register(new DisposableStore());
 	private readonly reading = this._register(new MutableDisposable());
 	private readonly dialog = this._register(new MutableDisposable<IDisposable>());
+	/** How the candidate used the assistant and previews, the late records and any waiver. */
+	private readonly use = this._register(new MutableDisposable<ExamRecord<ReviewUse>>());
+	private readonly useListener = this._register(new MutableDisposable());
+	private readonly useReading = this._register(new MutableDisposable());
+	private readonly menuStore = this._register(new DisposableStore());
+	private readonly menuHost: HTMLElement;
+	private visible = false;
 	private shown = '';
 
 	constructor(
@@ -86,6 +102,10 @@ export class ReviewDetailPage extends Disposable implements PageView {
 		);
 		this.primary.element.hidden = true;
 		this._register(this.primary.onDidRequest(() => this.finishStep()));
+		this.menuHost = createElementFactory(body.ownerDocument)(
+			'span.prctr-management-clock__menu'
+		);
+		headerActions.append(this.menuHost);
 		this.banner = this._register(new BannerControl(body));
 		this.panel = createElementFactory(body.ownerDocument)('div.prctr-management-exam');
 		body.append(this.panel);
@@ -94,8 +114,30 @@ export class ReviewDetailPage extends Disposable implements PageView {
 	}
 
 	setVisible(visible: boolean): void {
+		this.visible = visible;
 		this.reading.value =
 			visible && this.submissionId !== undefined ? this.record.use() : undefined;
+		this.useReading.value = visible ? this.use.value?.use() : undefined;
+	}
+
+	/** Starts reading the review's records once the review names its exam and sitting. */
+	private ensureUse(detail: Detail): ExamRecord<ReviewUse> {
+		const current = this.use.value;
+		if (current !== undefined) return current;
+		const record = new ExamRecord<ReviewUse>(
+			this.lists.review.client,
+			{
+				kind: 'reviewUse',
+				examId: detail.examId,
+				sittingId: detail.sittingId,
+				submissionId: detail.submissionId
+			},
+			(response) => (response.kind === 'reviewUse' ? response : undefined)
+		);
+		this.use.value = record;
+		this.useListener.value = record.onDidChange(() => this.render());
+		if (this.visible) this.useReading.value = record.use();
+		return record;
 	}
 
 	/** The candidate as the To review list names them; the review itself names no one. */
@@ -109,7 +151,7 @@ export class ReviewDetailPage extends Disposable implements PageView {
 	private render(): void {
 		const f = this.format;
 		const state = this.record.state;
-		const key = JSON.stringify(state);
+		const key = JSON.stringify([state, this.use.value?.state]);
 		if (key === this.shown) return;
 		this.shown = key;
 		this.content.clear();
@@ -123,6 +165,8 @@ export class ReviewDetailPage extends Disposable implements PageView {
 		];
 		if (state.kind !== 'ready') {
 			this.primary.element.hidden = true;
+			this.menuStore.clear();
+			this.menuHost.replaceChildren();
 			this.banner.hide();
 			this.pane.setHeading({
 				title: candidate?.name ?? f.m('reviewHeading'),
@@ -142,6 +186,8 @@ export class ReviewDetailPage extends Disposable implements PageView {
 			return;
 		}
 		const detail = state.value;
+		const useState = this.ensureUse(detail).state;
+		const use = useState.kind === 'ready' ? useState.value : undefined;
 		const review = detail.review;
 		const released = review?.release === 'released';
 		const final = review?.state === 'finalized';
@@ -176,6 +222,20 @@ export class ReviewDetailPage extends Disposable implements PageView {
 				icon: proctorIconFactory('action.sendEmail', 16),
 				text: f.m('releasedBanner', { when: f.moment(Date.parse(review.releasedAt)) })
 			});
+		else if (use?.waiver?.current && !use.waiver.current.invalidated)
+			this.banner.show({
+				tone: 'neutral',
+				icon: proctorIconFactory('status.success', 16),
+				text: f.m('waivedBanner', {
+					when: f.moment(Date.parse(use.waiver.current.recordedAt))
+				})
+			});
+		else if (use?.waiver?.current?.invalidated)
+			this.banner.show({
+				tone: 'warning',
+				icon: proctorIconFactory('status.warning', 16),
+				text: f.m('waiverUndone')
+			});
 		else if (!final && undecided > 0)
 			this.banner.show({
 				tone: 'warning',
@@ -189,7 +249,95 @@ export class ReviewDetailPage extends Disposable implements PageView {
 		this.renderFlags(detail, final);
 		this.renderGaps(detail);
 		this.renderWork(detail);
+		this.renderUse(detail, use);
 		this.renderNotes(detail, final, candidate?.name);
+		this.renderMenu(detail, use, final, undecided);
+	}
+
+	private renderUse(detail: Detail, use: ReviewUse | undefined): void {
+		if (use === undefined) return;
+		const f = this.format;
+		const assistant = this.section(f.m('assistantSection'), f.m('assistantSectionDescription'));
+		renderAssistant(assistant, f, use, () =>
+			this.navigation.selectManagementView('transcript', detail.submissionId)
+		);
+		if (use.previews !== null && use.previews.length > 0)
+			renderPreviews(
+				this.section(f.m('previewsSection'), f.m('previewsDescription')),
+				this.content,
+				f,
+				use.previews
+			);
+		if (use.lateRecords !== null && use.lateRecords.length > 0)
+			renderLateRecords(
+				this.section(f.m('lateSection'), f.m('lateDescription')),
+				f,
+				use.lateRecords
+			);
+	}
+
+	/** The review's ⋯: export the submission, and mark the review as not needed. */
+	private renderMenu(
+		detail: Detail,
+		use: ReviewUse | undefined,
+		final: boolean,
+		undecided: number
+	): void {
+		const f = this.format;
+		this.menuStore.clear();
+		this.menuHost.replaceChildren();
+		const candidate = this.candidate();
+		this.menuHost.append(
+			createRowMenuButton(this.menuStore, this.pane.menu, this.pane.document, {
+				label: f.m('reviewMore'),
+				className: 'prctr-management-clock__more',
+				actions: [
+					{
+						label: f.m('exportSubmission'),
+						icon: 'action.download',
+						run: () => {
+							this.dialog.value = openExport(
+								this.instantiationService,
+								this.changes,
+								this.lists.review.client,
+								this.pane,
+								f,
+								detail,
+								candidate,
+								() => !this._store.isDisposed
+							);
+						}
+					},
+					// Only someone who may decide a waiver sees it, before the review is final.
+					...(use?.waiver === null || use === undefined || final
+						? []
+						: [
+								{
+									label: f.m('waiveReview'),
+									icon: 'status.success' as const,
+									run: () => {
+										if (undecided > 0) {
+											this.pane.toast(f.m('waiveUndecided'));
+											return;
+										}
+										this.dialog.value = openWaiver(
+											this.instantiationService,
+											this.changes,
+											f,
+											detail,
+											use,
+											candidate?.name,
+											(result) => {
+												this.use.value?.retry();
+												this.completed(result, f.m('waivedToast'));
+											}
+										);
+									}
+								}
+							])
+				]
+			})
+		);
 	}
 
 	private section(title: string, description?: string): PageSection {

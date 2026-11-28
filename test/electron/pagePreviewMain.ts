@@ -15,7 +15,8 @@ void app
 			const [name, spec = ''] = shot.split('=');
 			const window = new BrowserWindow({
 				width: 1392,
-				height: 852,
+				// A taller window shows what lies below the fold, for checking a whole page.
+				height: Number(process.env.PROCTOR_PREVIEW_HEIGHT) || 852,
 				show: false,
 				webPreferences: {
 					offscreen: true,

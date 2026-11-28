@@ -23,6 +23,13 @@ import {
 } from '../common/examManagementProtocol.js';
 import { readExamActivityWire } from './examActivityWire.js';
 import {
+	isExamRecordsChangeKind,
+	isExamRecordsReadKind,
+	type ExamRecordsChangeIntent
+} from '../common/examRecordsProtocol.js';
+import type { SavedFileHost } from '../../files/common/savedFiles.js';
+import { changeExamRecords, readExamRecords } from './examRecordsService.js';
+import {
 	examManagementRequest,
 	readExamDetailWire,
 	readExamManagementWire,
@@ -31,7 +38,9 @@ import {
 } from './examManagementWire.js';
 
 /** Every intent that reads; changes go through their own routine. */
-type ReadIntent = Exclude<ExamActivityIntent, ExamChangeIntent>;
+type ReadIntent = Exclude<ExamActivityIntent, ExamChangeIntent | ExamRecordsChangeIntent>;
+const isReadIntent = (intent: ExamActivityIntent): intent is ReadIntent =>
+	!isExamChangeIntent(intent) && !isExamRecordsChangeKind(intent.kind);
 
 export type ExamActivityApi = Pick<SessionApi, 'request' | 'reads' | 'events' | 'setFocused'>;
 
@@ -54,10 +63,13 @@ export class ExamActivityService {
 
 	async examActivity(
 		binding: SessionBinding,
-		raw: ExamActivityIntent
+		raw: ExamActivityIntent,
+		files?: SavedFileHost
 	): Promise<ExamActivityResponse> {
 		const intent = validateExamActivityIntent(raw);
 		if (isExamChangeIntent(intent)) return this.#change(binding, intent);
+		if (!isReadIntent(intent))
+			return this.#recordsChange(binding, intent as ExamRecordsChangeIntent, files);
 		try {
 			return await this.session
 				.apiForSession(binding)
@@ -77,7 +89,7 @@ export class ExamActivityService {
 		listener: (response: ExamActivityResponse) => void
 	): IDisposable {
 		const intent = validateExamActivityIntent(raw);
-		if (isExamChangeIntent(intent)) throw new TypeError('A change is sent, not observed');
+		if (!isReadIntent(intent)) throw new TypeError('A change is sent, not observed');
 		const api = this.session.apiForSession(binding);
 		const key = ['examActivity', intent] as const;
 		const observation = api.reads.observe(
@@ -91,7 +103,8 @@ export class ExamActivityService {
 			{ ...policy(intent), pollIntervalMs: pollInterval(intent) }
 		);
 		// The Exams area's lists have no change event: they are read again on a timer.
-		if (isExamManagementIntent(intent)) return observation;
+		if (isExamManagementIntent(intent) || isExamRecordsReadKind(intent.kind))
+			return observation;
 		const changes = api.events.on(
 			intent.kind === 'context'
 				? 'current_user.context.changed'
@@ -243,6 +256,39 @@ export class ExamActivityService {
 			: validateExamActivityResponse({ kind: 'created', id: created });
 	}
 
+	/**
+	 * Waives a review, exports a submission or saves an export. A waiver and an export carry a
+	 * fresh idempotency key, reused by the single retry after a lost reply.
+	 */
+	async #recordsChange(
+		binding: SessionBinding,
+		intent: ExamRecordsChangeIntent,
+		files: SavedFileHost | undefined
+	): Promise<ExamActivityResponse> {
+		const key = randomBytes(32).toString('base64url');
+		const send = () =>
+			changeExamRecords(this.session.apiForSession(binding), intent, key, files);
+		let result: Awaited<ReturnType<typeof send>>;
+		try {
+			try {
+				result = await send();
+			} catch (error) {
+				if (intent.kind === 'saveSubmissionExport' || !isLostReply(error)) throw error;
+				result = await send();
+			}
+		} catch (error) {
+			return changeFailure(error);
+		}
+		if (result.kind === 'done' || result.kind === 'created')
+			try {
+				this.session.apiForSession(binding).reads.refresh(['examActivity']);
+			} catch {
+				// The Session ended after the change landed; nothing is left to refresh.
+			}
+		if (result.kind === 'done') return { kind: 'changed' };
+		return validateExamActivityResponse(result);
+	}
+
 	setApiFocused(binding: SessionBinding, focused: boolean): void {
 		this.session.apiForSession(binding).setFocused(focused);
 	}
@@ -253,6 +299,13 @@ export class ExamActivityService {
 		signal: AbortSignal
 	): Promise<ExamActivityResponse> {
 		const api = this.session.apiForSession(binding);
+		if (
+			intent.kind === 'reviewUse' ||
+			intent.kind === 'transcript' ||
+			intent.kind === 'timeline' ||
+			intent.kind === 'submissionExport'
+		)
+			return readExamRecords(api, intent, signal);
 		if (intent.kind === 'review') {
 			const path = { submission_id: intent.submissionId };
 			const options = { signal };
@@ -451,7 +504,10 @@ export class ExamActivityService {
 }
 
 function policy(intent: ExamActivityIntent): ReadPolicy {
-	return { staleTime: intent.kind === 'context' ? 0 : 30_000 };
+	// An export being prepared is followed from the server each time it is read.
+	return {
+		staleTime: intent.kind === 'context' || intent.kind === 'submissionExport' ? 0 : 30_000
+	};
 }
 
 /** Live sittings change by the minute; other lists rarely while one looks at them. */

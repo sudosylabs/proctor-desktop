@@ -38,6 +38,7 @@ import {
 	administrationValueTags
 } from './administrationData.js';
 import * as wire from './administrationWire.js';
+import { savedFileName, type SavedFileHost } from '../../files/common/savedFiles.js';
 
 type AuditAction = components['schemas']['AuditAction'];
 type ResourceType = components['schemas']['ResourceType'];
@@ -46,18 +47,8 @@ type MailTemplateKey = components['schemas']['MailTemplateKey'];
 
 export type AdministrationApi = Pick<SessionApi, 'request' | 'reads' | 'events'>;
 
-/**
- * What one window lends Administration to save a file: its own save dialog and the file system.
- * The renderer never sees a path; the host keeps the last file it saved so it can show it.
- */
-export interface AdministrationFileHost {
-	/** Asks where to save, suggesting `fileName`; nothing when the person cancels. */
-	chooseSavePath(fileName: string, extension: 'csv' | 'jsonl'): Promise<string | undefined>;
-	/** Writes the whole file, replacing what the person chose to replace. */
-	writeFile(path: string, bytes: Uint8Array): Promise<void>;
-	/** Shows the last saved file in the system's file browser; false when there is none. */
-	revealLastSaved(): boolean;
-}
+/** What one window lends Administration to save a file. */
+export type AdministrationFileHost = SavedFileHost;
 
 /** What the Session owner lends Administration; credentials and refresh never leave it. */
 export interface AdministrationSessionPort {
@@ -225,17 +216,9 @@ export function requiresIdempotencyKey(operation: ApiOperationId): boolean {
 	return operationContract(operation).idempotency === 'required';
 }
 
-/**
- * A file name the person can keep: the suggestion without path separators or control
- * characters, never empty, with the export's own extension.
- */
+/** An audit export's file name: a plain name with the export's own extension. */
 export function exportFileName(suggested: string, format: 'csv' | 'jsonl'): string {
-	const stem = suggested
-		.replace(/\.(?:csv|jsonl)$/iu, '')
-		.replace(/[\p{Cc}\p{Cf}/\\:*?"<>|]+/gu, ' ')
-		.replace(/^[\s.]+|[\s.]+$/gu, '')
-		.slice(0, 120);
-	return `${stem || 'Audits'}.${format}`;
+	return savedFileName(suggested, format, 'Audits');
 }
 
 // #region Routes

@@ -7,6 +7,7 @@ import type {
 import type { ProductArea } from '../../../src/prctr/platform/identity/common/authenticatedIdentity.ts';
 import { BOARD_NOW } from './boardData.ts';
 import { boardExams } from './boardExams.ts';
+import { boardRecords } from './boardRecords.ts';
 
 /** A z-base-32 id, as Activity's server ids are. */
 const ALPHABET = 'ybndrfg8ejkmcpqxot1uwisza345h769';
@@ -128,7 +129,21 @@ export class BoardActivity implements ExamActivityClient {
 			case 'sittingChange':
 			case 'attemptChange':
 			case 'reviewChange':
+			case 'waiveReview':
 				return { kind: 'changed' };
+			case 'exportSubmission':
+				return { kind: 'created', id: boardId(9200) };
+			case 'saveSubmissionExport':
+				return {
+					kind: 'saved',
+					fileName: 'dmensah-databases-midterm.zip',
+					folder: 'Downloads'
+				};
+			case 'reviewUse':
+			case 'transcript':
+			case 'timeline':
+			case 'submissionExport':
+				return boardRecords(intent);
 			default:
 				return boardExams(intent);
 		}

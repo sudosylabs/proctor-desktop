@@ -391,6 +391,8 @@ export function readReviewDetailWire(
 				? null
 				: { count: sealed.manifest_entry_count, bytes: sealed.manifest_total_file_bytes },
 		gaps: typeof evidence.gaps === 'number' ? evidence.gaps : 0,
+		deliveryRevision:
+			typeof r.delivery_inventory_revision === 'number' ? r.delivery_inventory_revision : 0,
 		review:
 			current === null
 				? null

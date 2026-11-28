@@ -180,6 +180,7 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 					submittedAt: '2026-09-21T09:58:00Z',
 					files: { count: 6, bytes: 11_000 },
 					gaps: 0,
+					deliveryRevision: 0,
 					review: null,
 					flags: [
 						{
