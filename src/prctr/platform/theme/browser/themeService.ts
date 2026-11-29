@@ -23,6 +23,10 @@ import {
 	type TransparencyPreference
 } from '../common/themes.js';
 
+
+/** Reduced motion still fades a change, and still holds back a loader on quick work. */
+const keptWhenReduced: ReadonlySet<string> = new Set(['motion.duration.fade', 'motion.delay.indicator']);
+
 export interface PresentationPreferences {
 	readonly density: Density;
 	readonly motion: MotionPreference;
@@ -224,7 +228,7 @@ export class BrowserThemeService extends Disposable {
 		const densityOverrides = getDensityTokenOverrides(this.preferences.density);
 		for (const definition of getDesignTokenDefinitions()) {
 			let value = densityOverrides[definition.id] ?? this.currentTheme.values[definition.id];
-			if (motion === 'reduced' && definition.kind === 'duration') value = '0ms';
+			if (motion === 'reduced' && definition.kind === 'duration' && !keptWhenReduced.has(definition.id)) value = '0ms';
 			if (transparency === 'reduced' && definition.id === 'color.overlay.backdrop') {
 				value = this.currentTheme.isDark ? '#000000' : '#ffffff';
 			}

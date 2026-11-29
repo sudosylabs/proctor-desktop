@@ -409,7 +409,28 @@ const tokenDefinitions = [
 		description: 'Movement within the view, such as a menu opening.'
 	},
 	{ id: 'motion.easing.entrance', kind: 'easing', description: 'Something entering the view.' },
-	{ id: 'motion.easing.exit', kind: 'easing', description: 'Something leaving the view.' }
+	{ id: 'motion.easing.exit', kind: 'easing', description: 'Something leaving the view.' },
+	{
+		id: 'motion.duration.fade',
+		kind: 'duration',
+		description:
+			'A crossfade that stays when motion is reduced, so a change still reads as one.'
+	},
+	{
+		id: 'motion.delay.indicator',
+		kind: 'duration',
+		description: 'How long work runs before its progress indicator appears.'
+	},
+	{
+		id: 'motion.duration.turn',
+		kind: 'duration',
+		description: 'One full turn of a spinner.'
+	},
+	{
+		id: 'motion.delay.stagger',
+		kind: 'duration',
+		description: 'Between results that arrive together, so they read in order.'
+	}
 ] as const satisfies readonly DesignTokenDefinition[];
 
 export type DesignTokenId = (typeof tokenDefinitions)[number]['id'];

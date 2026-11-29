@@ -414,12 +414,24 @@ Elevation roles are flat, raised, overlay, and modal. Surface and border contras
 establish elevation before shadows; high-contrast themes use explicit
 boundaries. Decorative gradients, glass, and blur are not system defaults.
 
-Motion duration roles are instant 0ms, fast 80ms, normal 140ms, and slow 200ms.
-Motion must communicate orientation, continuity, acknowledgement, or progress.
-Authoritative state never waits for animation. An operating-system or user
-reduced-motion or reduced-transparency request wins over remote content.
-Continuous animation requires a static alternative and explicit lifecycle
-ownership.
+Motion duration roles are instant 0ms, fast 80ms, normal 140ms, and slow 200ms;
+easing roles are standard `cubic-bezier(0.2, 0, 0, 1)` for changes in place,
+entrance `cubic-bezier(0, 0, 0, 1)` for arrivals, and exit
+`cubic-bezier(0.3, 0, 1, 1)` for departures. A progress indicator appears only
+after the 300ms indicator delay, results that land together are 40ms apart in
+reading order, and a spinner turns once per 900ms.
+
+Motion must communicate orientation, continuity, acknowledgement, or progress,
+and has a cause: an action or a state change. It animates only opacity and
+transform, never layout, size, the window, or its material, and has no bounce,
+shake, or idle loop. Authoritative state never waits for animation: the new
+state, focus, and announcement apply at once, and the next change retargets a
+running motion. An operating-system or user reduced-motion request zeroes the
+duration roles except the fade role (140ms) and the indicator delay, so movement
+becomes a short crossfade and spinners become still. A reduced-motion or
+reduced-transparency request wins over remote content. Continuous animation
+requires a static alternative and explicit lifecycle ownership; a wait on a
+person rather than on Proctor settles into a still mark after five seconds.
 
 Callers use icon identifiers named by meaning rather than glyph names.
 LaunchWindow and AuthenticatedWindow use Proctor icons from Phosphor

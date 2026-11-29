@@ -108,12 +108,16 @@ const foundations = {
 	'outline.hover': 'none',
 	'outline.overlay': 'none',
 	'motion.duration.instant': '0ms',
-	'motion.duration.fast': '70ms',
-	'motion.duration.normal': '150ms',
-	'motion.duration.slow': '240ms',
-	'motion.easing.standard': 'cubic-bezier(0.2, 0, 0.38, 0.9)',
-	'motion.easing.entrance': 'cubic-bezier(0, 0, 0.38, 0.9)',
-	'motion.easing.exit': 'cubic-bezier(0.2, 0, 1, 0.9)'
+	'motion.duration.fast': '80ms',
+	'motion.duration.normal': '140ms',
+	'motion.duration.slow': '200ms',
+	'motion.easing.standard': 'cubic-bezier(0.2, 0, 0, 1)',
+	'motion.easing.entrance': 'cubic-bezier(0, 0, 0, 1)',
+	'motion.easing.exit': 'cubic-bezier(0.3, 0, 1, 1)',
+	'motion.duration.fade': '140ms',
+	'motion.duration.turn': '900ms',
+	'motion.delay.indicator': '300ms',
+	'motion.delay.stagger': '40ms'
 } as const;
 
 const semanticColorRoles = {

@@ -94,7 +94,7 @@
 		display: none;
 	}
 	.prctr-button .prctr-button__busy {
-		animation: prctr-button-spin var(--prctr-motion-duration-slow) linear infinite;
+		animation: prctr-button-spin var(--prctr-motion-duration-turn) linear infinite;
 		block-size: var(--prctr-icon-size-small);
 		border: var(--prctr-shape-stroke-default) solid currentColor;
 		border-inline-end-color: transparent;
