@@ -13,6 +13,29 @@
 		display: none;
 	}
 
+	/* A busy action shows its ring only once the wait is long enough to need one. */
+	.prctr-launch-actions .prctr-button__busy {
+		animation:
+			prctr-button-spin var(--prctr-motion-duration-turn) linear infinite,
+			prctr-launch-actions-appear var(--prctr-motion-duration-normal)
+				var(--prctr-motion-easing-standard) var(--prctr-motion-delay-indicator) both;
+	}
+	@keyframes prctr-launch-actions-appear {
+		from {
+			opacity: 0;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.prctr-launch-actions .prctr-button__busy {
+			animation: prctr-launch-actions-appear var(--prctr-motion-duration-fade)
+				var(--prctr-motion-easing-standard) var(--prctr-motion-delay-indicator) both;
+		}
+	}
+	:root[data-prctr-motion='reduced'] .prctr-launch-actions .prctr-button__busy {
+		animation: prctr-launch-actions-appear var(--prctr-motion-duration-fade)
+			var(--prctr-motion-easing-standard) var(--prctr-motion-delay-indicator) both;
+	}
+
 	.prctr-launch-actions .prctr-button {
 		border-radius: var(--prctr-launch-control-radius);
 		font-size: 13.5px;

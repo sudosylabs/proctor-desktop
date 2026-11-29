@@ -413,7 +413,7 @@ class ElectronManagedProductWindow implements ManagedProductWindow {
 					authorize,
 					savedFiles
 				);
-			if (descriptor.kind === 'authenticated' && log)
+			if ((descriptor.kind === 'authenticated' || descriptor.kind === 'launch') && log)
 				this.#logBridge = new LogIpcBridge(ipc, descriptor.kind, log, authorize);
 			if (descriptor.kind === 'authenticated' && account?.setApiFocused) {
 				const focused = (value: boolean) => {

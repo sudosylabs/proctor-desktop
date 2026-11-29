@@ -509,6 +509,7 @@ export async function runWorkbenchKernelBrowserTests(document: Document): Promis
 			cancel: async () => {},
 			reopenBrowser: async () => {}
 		},
+		log: () => {},
 		exit: async () => {}
 	});
 	const launchSurface = launchDocument.body.querySelector<HTMLElement>('.prctr-launch-window');
@@ -547,6 +548,7 @@ export async function runWorkbenchKernelBrowserTests(document: Document): Promis
 			cancel: async () => {},
 			reopenBrowser: async () => {}
 		},
+		log: () => {},
 		exit: async () => {}
 	}).then(
 		() => {

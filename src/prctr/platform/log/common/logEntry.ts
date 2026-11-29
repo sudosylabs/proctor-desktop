@@ -14,6 +14,7 @@ export type LogEntryLevel = (typeof logLevels)[number];
  */
 export const logAreas = [
 	'workbench',
+	'launch',
 	'administration',
 	'account',
 	'settings',

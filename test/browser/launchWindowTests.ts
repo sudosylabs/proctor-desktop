@@ -135,6 +135,7 @@ export async function runLaunchWindowTests(
 			}
 		},
 		identity,
+		log: () => {},
 		exit: async () => {}
 	});
 	const counts = (): { cancels: number; reopens: number } => ({ cancels, reopens });
@@ -214,6 +215,16 @@ export async function runLaunchWindowTests(
 			'Continue must send one bounded selection intent'
 		);
 		check(view.getComputedStyle(form).display === 'none', 'The hidden form was made visible');
+		const step = owner.querySelector<HTMLElement>('.prctr-launch-window__step')!;
+		check(
+			step.getAnimations().length === 1,
+			'The checks step arrives with one motion, and the state is shown without waiting for it'
+		);
+		const firstGlyph = rows()[0]?.querySelector<HTMLElement>('.prctr-launch-checks__glyph');
+		check(
+			firstGlyph?.getAnimations()[0]?.effect?.getTiming().delay === 300,
+			'A check’s spinner waits 300 ms before it shows, so a quick answer never flashes it'
+		);
 		check(
 			owner.activeElement === button('Cancel'),
 			'A pending check moves focus to an available action, not hidden input or message text'
@@ -554,6 +565,7 @@ async function verifySnapshotRace(document: Document): Promise<void> {
 			cancel: async () => {},
 			reopenBrowser: async () => {}
 		},
+		log: () => {},
 		exit: async () => {}
 	});
 	try {

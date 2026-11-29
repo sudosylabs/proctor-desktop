@@ -11,6 +11,7 @@ import {
 	type SemanticIconState
 } from '../../../platform/theme/browser/semanticIcon.js';
 import { checklistMessages as messages } from './launchMessages.js';
+import type { LaunchMotion } from './launchMotion.js';
 import { formatLaunchText, type CheckStatus, type ReadinessStep } from './launchPresentation.js';
 import './readinessChecklist.css';
 
@@ -35,6 +36,7 @@ const statusWords: Readonly<Record<CheckStatus, MessageDescriptor>> = {
 
 interface ChecklistRow {
 	readonly element: HTMLLIElement;
+	readonly glyph: HTMLElement;
 	readonly icon: SemanticIconControl;
 	readonly label: HTMLElement;
 	readonly status: HTMLElement;
@@ -47,10 +49,13 @@ export class ReadinessChecklist extends Disposable {
 
 	private readonly title: HTMLElement;
 	private readonly rows: readonly ChecklistRow[];
+	private statuses: readonly CheckStatus[] = [];
+	private settled = false;
 
 	constructor(
 		host: HTMLElement,
-		private readonly localization: LocalizationContext
+		private readonly localization: LocalizationContext,
+		private readonly motion: LaunchMotion
 	) {
 		super();
 		const document = host.ownerDocument;
@@ -67,7 +72,7 @@ export class ReadinessChecklist extends Disposable {
 			const glyph = $('span.prctr-launch-checks__glyph', {}, icon.element);
 			const element = $('li.prctr-launch-checks__row', {}, glyph, label, status, detail);
 			list.append(element);
-			return { element, icon, label, status, detail };
+			return { element, glyph, icon, label, status, detail };
 		});
 		this.element = $(
 			'section.prctr-launch-checks',
@@ -78,18 +83,55 @@ export class ReadinessChecklist extends Disposable {
 		host.append(this.element);
 	}
 
-	/** Shows the four checks, or hides the checklist when there are none to show. */
-	render(title: MessageDescriptor, steps: readonly ReadinessStep[]): void {
+	/**
+	 * Shows the four checks, or hides the checklist when there are none to show. With `animate`,
+	 * each check whose result just arrived crossfades in, in reading order, and a check that just
+	 * started shows its spinner only once it has run long enough to need one. Returns how many
+	 * results arrived, so what follows them can wait its turn.
+	 */
+	render(title: MessageDescriptor, steps: readonly ReadinessStep[], animate: boolean): number {
 		this.element.hidden = steps.length === 0;
 		this.title.textContent = this.localization.format(title);
+		const previous = this.statuses;
+		const changed =
+			previous.length !== steps.length ||
+			steps.some((step, index) => previous[index] !== step.status);
+		if (changed) this.settled = false;
+		let arrived = 0;
 		steps.forEach((step, index) => {
-			this.renderRow(this.rows[index]!, step);
+			const row = this.rows[index]!;
+			this.renderRow(row, step);
+			if (previous[index] === step.status) return;
+			// A spinner always waits before showing, even as its step arrives, so quick checks never flash one.
+			if (step.status === 'active') this.motion.appear(row.glyph);
+			else if (animate && isResult(step.status)) this.motion.mark(row.glyph, arrived++);
+			else this.motion.stop(row.glyph);
+		});
+		this.statuses = steps.map((step) => step.status);
+		return arrived;
+	}
+
+	/**
+	 * A check that waits on the person rather than on Proctor stops turning after a while and
+	 * settles into a still mark, so nothing on screen loops for minutes.
+	 */
+	settle(): void {
+		if (this.settled) return;
+		this.settled = true;
+		this.statuses.forEach((status, index) => {
+			if (status !== 'active') return;
+			const row = this.rows[index]!;
+			row.icon.setState({ id: 'state.loading', size: 16 });
+			this.motion.mark(row.glyph, 0);
 		});
 	}
 
 	private renderRow(row: ChecklistRow, step: ReadinessStep): void {
 		row.element.dataset.status = step.status;
-		row.icon.setState({ ...statusIcons[step.status], size: 16 });
+		const still = this.settled && step.status === 'active';
+		row.icon.setState(
+			still ? { id: 'state.loading', size: 16 } : { ...statusIcons[step.status], size: 16 }
+		);
 		row.label.textContent = this.localization.format(step.label);
 		// Screen readers hear the status as a word; sighted users see the glyph.
 		row.status.textContent = this.localization.format(statusWords[step.status]);
@@ -104,4 +146,8 @@ export class ReadinessChecklist extends Disposable {
 		super.dispose();
 		this.element.remove();
 	}
+}
+
+function isResult(status: CheckStatus): boolean {
+	return status === 'done' || status === 'failed' || status === 'attention';
 }

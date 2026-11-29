@@ -91,6 +91,14 @@
 		padding: 10px var(--prctr-launch-inset) var(--prctr-spacing-content-large);
 	}
 
+	/* Everything below the header, so a step change moves it as one while the header stays. */
+	.prctr-launch-window .prctr-launch-window__step {
+		display: flex;
+		flex-direction: column;
+		gap: var(--prctr-launch-gap);
+		min-inline-size: 0;
+	}
+
 	.prctr-launch-window .prctr-launch-window__announcer {
 		block-size: 1px;
 		clip-path: inset(50%);

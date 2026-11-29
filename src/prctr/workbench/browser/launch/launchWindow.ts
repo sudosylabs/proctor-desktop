@@ -3,15 +3,30 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { addDisposableListener } from '../../../base/browser/dom.js';
+import { disposableTimeout } from '../../../base/common/async.js';
+import { setUnexpectedErrorHandler } from '../../../base/common/errors.js';
 import { createElementFactory } from '../../../base/browser/documentElements.js';
 import { DomScrollableElement } from '../../../base/browser/ui/scrollbar/scrollableElement.js';
 import { createLocalization, type LocalizationContext } from '../../../base/common/localization.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
+import {
+	Disposable,
+	DisposableStore,
+	MutableDisposable,
+	toDisposable
+} from '../../../base/common/lifecycle.js';
 import { ScrollbarVisibility } from '../../../base/common/scrollable.js';
-import type { LaunchIdentityClient } from '../../../platform/identity/common/launchIdentity.js';
+import type {
+	LaunchIdentityClient,
+	LaunchState
+} from '../../../platform/identity/common/launchIdentity.js';
 import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
 import { InstantiationService } from '../../../platform/instantiation/common/instantiationService.js';
 import { ServiceCollection } from '../../../platform/instantiation/common/serviceCollection.js';
+import {
+	ForwardingLogService,
+	type LogForwarder
+} from '../../../platform/log/browser/forwardingLogService.js';
+import { ILogService } from '../../../platform/log/common/log.js';
 import { BrowserThemeService } from '../../../platform/theme/browser/themeService.js';
 import { PROCTOR_SCHEME_THEME_NAMES } from '../../../platform/theme/common/bundledThemes.js';
 import { ProductWindowChrome } from '../../../platform/windows/browser/productWindowChrome.js';
@@ -29,6 +44,7 @@ import { createStartupSurface } from '../startupSurface.js';
 import { LaunchActions } from './launchActions.js';
 import { LaunchHeader } from './launchHeader.js';
 import { ILaunchIdentityService, LaunchIdentityService } from './launchIdentityService.js';
+import { LaunchMotion } from './launchMotion.js';
 import { LaunchNotice } from './launchNotice.js';
 import { LaunchStatus } from './launchStatus.js';
 import { ReadinessChecklist } from './readinessChecklist.js';
@@ -40,6 +56,8 @@ export interface LaunchRendererClient {
 	bootstrap(): Promise<LaunchWindowDescriptor>;
 	readonly windowChrome: ProductWindowChromeClient;
 	readonly identity: LaunchIdentityClient;
+	/** Sends one log entry to main's log. */
+	readonly log: LogForwarder;
 	exit(): Promise<void>;
 }
 
@@ -60,6 +78,9 @@ export class LaunchWindow extends Disposable {
 
 	private readonly development: HTMLElement;
 	private readonly announcer: HTMLElement;
+	/** Everything below the header: the part that changes when the step does. */
+	private readonly step: HTMLElement;
+	private readonly motion: LaunchMotion;
 	private readonly scrollable: DomScrollableElement;
 	private readonly notice: LaunchNotice;
 	private readonly field: ServerField;
@@ -69,14 +90,17 @@ export class LaunchWindow extends Disposable {
 	private readonly actions: LaunchActions;
 
 	private model: LaunchViewModel | undefined;
+	private state: LaunchState | undefined;
 	private actionFailed = false;
 	private lastAnnouncement = '';
+	private readonly settleTimer = this._register(new MutableDisposable());
 
 	constructor(
 		document: Document,
 		private readonly localization: LocalizationContext,
 		@ILaunchIdentityService private readonly identity: ILaunchIdentityService,
-		@IInstantiationService instantiationService: IInstantiationService
+		@IInstantiationService instantiationService: IInstantiationService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 		const $ = createElementFactory(document);
@@ -105,20 +129,28 @@ export class LaunchWindow extends Disposable {
 		);
 
 		this._register(instantiationService.createInstance(LaunchHeader, content, localization));
+		this.step = $('div.prctr-launch-window__step');
+		content.append(this.step);
+		this.motion = new LaunchMotion(content);
 		this.notice = this._register(
-			instantiationService.createInstance(LaunchNotice, content, localization)
+			instantiationService.createInstance(LaunchNotice, this.step, localization)
 		);
 		this.field = this._register(
-			instantiationService.createInstance(ServerField, content, localization)
+			instantiationService.createInstance(ServerField, this.step, localization)
 		);
 		this.server = this._register(
-			instantiationService.createInstance(ServerSummary, content, localization)
+			instantiationService.createInstance(ServerSummary, this.step, localization)
 		);
 		this.checklist = this._register(
-			instantiationService.createInstance(ReadinessChecklist, content, localization)
+			instantiationService.createInstance(
+				ReadinessChecklist,
+				this.step,
+				localization,
+				this.motion
+			)
 		);
 		this.status = this._register(
-			instantiationService.createInstance(LaunchStatus, content, localization)
+			instantiationService.createInstance(LaunchStatus, this.step, localization)
 		);
 
 		this.element = $(
@@ -160,6 +192,7 @@ export class LaunchWindow extends Disposable {
 		);
 		this._register(
 			this.identity.onDidFailAction(() => {
+				this.logService.warn(`Launch action failed in state ${this.state ?? 'unknown'}`);
 				this.actionFailed = true;
 				this.render();
 			})
@@ -243,29 +276,83 @@ export class LaunchWindow extends Disposable {
 		}
 	}
 
+	/**
+	 * Shows the identity projection at once: focus, announcements and actions never wait for
+	 * motion. What arrives (a step, a message, a result) then fades into place, and the next
+	 * change simply retargets it.
+	 */
 	private render(): void {
 		const projection = this.identity.projection;
 		if (projection === undefined) {
 			return;
 		}
-		const previousStage = this.model?.stage;
-		const model = presentLaunch(projection);
-		this.model = model;
+		this.apply(projection.state, presentLaunch(projection));
+	}
 
-		this.element.dataset.state = projection.state;
+	private apply(state: LaunchState, model: LaunchViewModel): void {
+		const previous = this.model;
+		const previousStatus = this.status.key;
+		const noticeWasHidden = this.notice.element.hidden;
+		this.model = model;
+		if (this.state !== state) {
+			this.logService.info(`Launch state ${state}`);
+			this.state = state;
+		}
+		// The window opens without motion: the system shows it once its first frame is ready.
+		const animate = previous !== undefined;
+		const stageChanged = animate && previous.stage !== model.stage;
+
+		this.element.dataset.state = state;
 		// Corner radii follow the platform: macOS rounds more than Windows 11.
-		this.element.dataset.platform = projection.build?.platform ?? 'macos';
+		this.element.dataset.platform = this.identity.projection?.build?.platform ?? 'macos';
 		this.development.hidden = !model.development;
 		this.notice.render(model.notice);
 		this.field.render(model.stage === 'input', model.fieldInvalid);
 		this.server.render(model.server);
-		this.checklist.render(model.checklistTitle, model.steps);
+		const arrived = this.checklist.render(
+			model.checklistTitle,
+			model.steps,
+			animate && !stageChanged
+		);
 		this.status.render(model.status, this.actionFailed);
 		this.actions.render(model.secondary, model.primary, this.identity.isBusy);
 
+		if (stageChanged) {
+			// Forward rises into place; going back drops into place.
+			this.motion.enter(this.step, model.stage === 'input' ? -STEP_OFFSET : STEP_OFFSET);
+		} else if (animate) {
+			const status = this.status.key;
+			if (status !== '' && status !== previousStatus) {
+				this.motion.enter(
+					this.status.element,
+					MESSAGE_OFFSET,
+					arrived * this.motion.staggerDelay
+				);
+			}
+			if (noticeWasHidden && !this.notice.element.hidden) {
+				this.motion.enter(this.notice.element, MESSAGE_OFFSET);
+			}
+		}
+		this.scheduleSettle(state);
+
 		this.announce(model);
-		this.restoreFocus(previousStage);
+		this.restoreFocus(previous?.stage);
 		this.scrollable.scanDomNode();
+	}
+
+	/** While the browser holds sign-in, the window stops turning after a while: it waits on a person. */
+	private scheduleSettle(state: LaunchState): void {
+		if (state !== 'authorizing') {
+			this.settleTimer.clear();
+			return;
+		}
+		if (this.settleTimer.value !== undefined) {
+			return;
+		}
+		this.settleTimer.value = disposableTimeout(() => {
+			this.checklist.settle();
+			this.status.settle();
+		}, SIGN_IN_SETTLE_MS);
 	}
 
 	/** Announces the notice, field error or status once, and never repeats an unchanged message. */
@@ -324,6 +411,13 @@ export class LaunchWindow extends Disposable {
 		this.element.remove();
 	}
 }
+
+/** How far a step travels into place, in pixels. */
+const STEP_OFFSET = 8;
+/** How far a message travels into place, in pixels. */
+const MESSAGE_OFFSET = 4;
+/** How long the browser wait turns before it settles into a still mark. */
+const SIGN_IN_SETTLE_MS = 5_000;
 
 /** Arrow keys move by one row of text; page keys by one viewport. */
 const ARROW_SCROLL_STEP = 40;
@@ -390,7 +484,15 @@ export async function bootstrapLaunchWindow(
 		}
 
 		const identity = disposables.add(new LaunchIdentityService(client.identity));
-		const services = new ServiceCollection([ILaunchIdentityService, identity]);
+		const log = new ForwardingLogService(client.log, 'launch');
+		// An error nobody caught reaches the log, by its name and message only.
+		setUnexpectedErrorHandler((error) =>
+			log.error(error instanceof Error ? error : 'Unexpected error')
+		);
+		const services = new ServiceCollection(
+			[ILaunchIdentityService, identity],
+			[ILogService, log]
+		);
 		const instantiationService = disposables.add(new InstantiationService(services, true));
 		await identity.initialize();
 		const launchWindow = disposables.add(

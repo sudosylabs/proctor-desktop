@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer } from 'electron';
 import { WINDOW_CHANNELS, LAUNCH_IDENTITY_CHANNELS } from '../../platform/windows/common/windowChannels.js';
 import { validateWindowDescriptor, type LaunchWindowDescriptor } from '../../platform/windows/common/windowProtocol.js';
 import { validateLaunchIdentityIntent, validateLaunchIdentityProjection, type LaunchIdentityClient } from '../../platform/identity/common/launchIdentity.js';
+import { LOG_CHANNEL, validateLogEntry } from '../../platform/log/common/logEntry.js';
 import { createWindowChromePreloadClient } from './windowChromePreload.js';
 
 const identity: LaunchIdentityClient = Object.freeze({
@@ -23,5 +24,9 @@ contextBridge.exposeInMainWorld('proctorLaunch', Object.freeze({
   bootstrap: async (): Promise<LaunchWindowDescriptor> => { const descriptor = validateWindowDescriptor(await ipcRenderer.invoke(WINDOW_CHANNELS.launch.bootstrap)); if (descriptor.kind !== 'launch') throw new TypeError('Launch bootstrap returned the wrong window kind'); return descriptor; },
 	windowChrome: createWindowChromePreloadClient('launch'),
   identity,
+	// Fire and forget: a log entry never waits, and a refused one is dropped.
+	log: (level: unknown, area: unknown, message: unknown) => {
+		void ipcRenderer.invoke(LOG_CHANNEL, validateLogEntry({ level, area, message })).catch(() => undefined);
+	},
   exit: (): Promise<void> => ipcRenderer.invoke(WINDOW_CHANNELS.launch.intent, { kind: 'launch.exit' })
 }));
