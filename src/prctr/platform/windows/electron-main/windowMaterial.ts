@@ -61,16 +61,16 @@ export interface WindowMaterialOptions {
 }
 
 /**
- * Glass refracts the desktop rather than the window's own material, so it
- * stays glass instead of a flat grey. Proctor's canvas tints it: a frosted
- * Plum Light white, or Proctor Dark's plum darkening it.
+ * Light glass carries a little of the page's own off-white, as AppKit's
+ * sidebars carry grey, so it reads as Proctor's surface over any window.
+ * Dark glass refracts the desktop rather than the window's own material, so
+ * it stays glass instead of a flat grey, with Proctor Dark's plum canvas
+ * darkening it.
  */
 function glassOptions(dark: boolean): GlassOptions {
-	return { tintColor: dark ? DARK_GLASS_TINT : LIGHT_GLASS_TINT };
+	return dark ? { tintColor: DARK_GLASS_TINT } : { opaque: true, tintColor: '#FBFBFAB3' };
 }
 
-/** Plum Light's canvas (`#FFFBFF`) at 88 %: dense enough that dark windows behind never grey the text. */
-const LIGHT_GLASS_TINT = '#FFFBFFE0';
 /** Proctor Dark's canvas (`#151117`) at 50 % over the glass. */
 const DARK_GLASS_TINT = '#15111780';
 
