@@ -1,7 +1,7 @@
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
- *--------------------------------------------------------------------------------------------*/ /*@proctor-vscode-port settings-editor-modern-ui*/ /* Animations */ /* Font Families (with CJK support) */ /* Linux: add `system-ui` as first font and not `Ubuntu` to allow other distribution pick their standard OS font */ /* Global Styles */ /* Disable panel/part shadows when the setting is off (preserves floating modals, notifications, etc.) */ /* Custom Dropdown (select) Arrows */ /* Keyboard Focus Indication Styles */
+ *--------------------------------------------------------------------------------------------*//* Animations */ /* Font Families (with CJK support) */ /* Linux: add `system-ui` as first font and not `Ubuntu` to allow other distribution pick their standard OS font */ /* Global Styles */ /* Disable panel/part shadows when the setting is off (preserves floating modals, notifications, etc.) */ /* Custom Dropdown (select) Arrows */ /* Keyboard Focus Indication Styles */
 @layer base {
 	@keyframes fadeIn {
 		from {

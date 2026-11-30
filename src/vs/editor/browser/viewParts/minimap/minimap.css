@@ -1,7 +1,7 @@
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
- *--------------------------------------------------------------------------------------------*//*@proctor-vscode-port editor-browser-core*//* START cover the case that slider is visible on mouseover *//* END cover the case that slider is visible on mouseover *//* 0.5s fade in/out for the minimap */@layer controls {:where(.prctr-editor-scope) .monaco-editor .minimap.slider-mouseover .minimap-slider {
+ *--------------------------------------------------------------------------------------------*//* START cover the case that slider is visible on mouseover *//* END cover the case that slider is visible on mouseover *//* 0.5s fade in/out for the minimap */@layer controls {:where(.prctr-editor-scope) .monaco-editor .minimap.slider-mouseover .minimap-slider {
 	opacity: 0;
 	transition: opacity 100ms linear;
 }:where(.prctr-editor-scope) .monaco-editor .minimap.slider-mouseover:hover .minimap-slider {

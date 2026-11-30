@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port editor-browser-core
 
 import { OffsetRange } from '../../../core/ranges/offsetRange.js';
 import { DiffAlgorithmResult, type IDiffAlgorithm, type ISequence, type ITimeout, InfiniteTimeout, SequenceDiff } from './diffAlgorithm.js';

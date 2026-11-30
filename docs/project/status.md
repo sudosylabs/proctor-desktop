@@ -96,8 +96,8 @@ its accepted centered composition.
 ## Desktop implementation state
 
 The repository now contains a source-level Desktop application graph rather than
-only architecture and native foundations. Proctor-owned VS Code port clusters
-have exact manifests under `docs/upstream/vscode-ports/`: localization,
+only architecture and native foundations. Code copied from VS Code lives in `src/vs`
+and covers: localization,
 base-common runtime, performance, Codicons and semantic icons, themes and design
 tokens, browser interaction, shared browser controls, context conditions,
 commands, instantiation/registry, actions/menus, keybindings, editor core,

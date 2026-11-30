@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port editor-browser-core
 
 import * as types from '../../../base/common/types.js';
 import { CursorState, type ICursorSimpleModel, type PartialCursorState, SelectionStartKind, SingleCursorState } from '../cursorCommon.js';

@@ -1,8 +1,10 @@
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
- *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *  Modifications Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the MIT License. See ThirdPartyNotices.txt for license information.
+ *  SPDX-License-Identifier: MIT
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port resource-preview
+// Adapted from microsoft/vscode extensions/markdown-language-features/preview-src/index.ts at 0611f3a8.
 
 import { ActiveLineMarker } from './activeLineMarker.js';
 import { onceDocumentLoaded } from './events.js';

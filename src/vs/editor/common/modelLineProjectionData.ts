@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port editor-text-model
 
 import { assertNever } from '../../base/common/assert.js';
 import type { WrappingIndent } from './config/editorOptions.js';

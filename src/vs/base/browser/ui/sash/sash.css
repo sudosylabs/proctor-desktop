@@ -1,7 +1,7 @@
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
- *--------------------------------------------------------------------------------------------*//*@proctor-vscode-port editor-browser-core*//** Debug **/@layer controls {:root:where(.prctr-editor-scope) {
+ *--------------------------------------------------------------------------------------------*//** Debug **/@layer controls {:root:where(.prctr-editor-scope) {
 	--prctr-theme-sash-size: 4px;
 	--prctr-theme-sash-hover-size: 4px;
 }:where(.prctr-editor-scope) .monaco-sash {

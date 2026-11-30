@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port base-common-runtime
 
 import { IObservable, IObservableWithChange, IObserver, IReaderWithStore } from '../base.js';
 import { DebugNameData } from '../debugName.js';

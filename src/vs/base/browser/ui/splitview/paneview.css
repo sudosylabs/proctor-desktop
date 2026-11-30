@@ -1,7 +1,7 @@
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
- *--------------------------------------------------------------------------------------------*//*@proctor-vscode-port settings-editor-modern-ui*//* TODO: actions should be part of the pane, but they aren't yet *//* TODO: actions should be part of the pane, but they aren't yet *//* Bold font style does not go well with CJK fonts *//* Animation */@layer workbench {:where(.prctr-editor-scope) .monaco-pane-view {
+ *--------------------------------------------------------------------------------------------*//* TODO: actions should be part of the pane, but they aren't yet *//* TODO: actions should be part of the pane, but they aren't yet *//* Bold font style does not go well with CJK fonts *//* Animation */@layer workbench {:where(.prctr-editor-scope) .monaco-pane-view {
 	width: 100%;
 	height: 100%;
 	/* KEEP IN SYNC WITH: paneview.ts DEFAULT_PANE_HEADER_SIZE */

@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port base-common-runtime
 import { DisposableStore } from '../../lifecycle.js';
 import { IObservable, ISettableObservable } from '../base.js';
 import { autorun } from '../reactions/autorun.js';

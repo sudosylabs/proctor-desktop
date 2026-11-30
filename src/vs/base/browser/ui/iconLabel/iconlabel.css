@@ -1,7 +1,7 @@
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
- *--------------------------------------------------------------------------------------------*//*@proctor-vscode-port settings-editor-presentation*//* ---------- Icon label ---------- *//* make sure selection color wins when a label is being selected */@layer controls {:where(.prctr-editor-scope) .monaco-icon-label {
+ *--------------------------------------------------------------------------------------------*//* ---------- Icon label ---------- *//* make sure selection color wins when a label is being selected */@layer controls {:where(.prctr-editor-scope) .monaco-icon-label {
 	display: flex; /* required for icons support :before rule */
 	overflow: hidden;
 	text-overflow: ellipsis;

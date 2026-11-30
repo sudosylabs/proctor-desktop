@@ -1,8 +1,10 @@
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
- *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *  Modifications Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the MIT License. See ThirdPartyNotices.txt for license information.
+ *  SPDX-License-Identifier: MIT
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port actions-menus
+// Adapted from microsoft/vscode src/vs/platform/actions/common/actions.ts at c89cda63.
 
 import { DisposableStore, type IDisposable } from '../../vs/base/common/lifecycle.js';
 import { CommandsRegistry, type ICommandHandler } from '../../vs/platform/commands/common/commands.js';

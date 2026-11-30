@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port editor-text-edits
 
 import { numberComparator } from '../../../../../../src/vs/base/common/arrays.js';
 import { BugIndicatingError } from '../../../../../../src/vs/base/common/errors.js';

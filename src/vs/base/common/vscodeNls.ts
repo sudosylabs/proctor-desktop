@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See docs/upstream/licenses/vscode-MIT.txt.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port localization-runtime
 
 export interface ILocalizeInfo {
   readonly key: string;

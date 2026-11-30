@@ -14,7 +14,9 @@ export function createFormatOwnershipGenerator(owners: readonly Generator[]): Ge
 	return {
 		id: 'tooling.format-ownership',
 		inputs: [
-			'docs/upstream/vscode-ports',
+			'src',
+			'test',
+			'resources',
 			'build/generators/registry.ts',
 			'build/lib/formatOwnership.ts'
 		],

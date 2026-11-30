@@ -1,4 +1,10 @@
-import { createHash } from 'node:crypto';
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { hygieneCheck } from '../../build/checks/documentation.ts';
@@ -14,7 +20,7 @@ const fileScheme = `file:${'//'}`;
 void test('hygiene rejects unowned absolute paths', () => {
 	const diagnostics = hygieneCheck.run(
 		context({
-			'src/vs/platform/common/example.ts': `export const path = '${usersRoot}example/checkout/file.ts';\n`
+			'src/shared/example.ts': `export const path = '${usersRoot}example/checkout/file.ts';\n`
 		})
 	);
 	assert.ok(Array.isArray(diagnostics));
@@ -24,74 +30,46 @@ void test('hygiene rejects unowned absolute paths', () => {
 void test('hygiene permits exact upstream path fixtures only in the admitted base area', () => {
 	const diagnostics = hygieneCheck.run(
 		context({
-			'src/vs/base/common/example.ts': `// @proctor-vscode-port base-common-runtime\nexport const fixture = '${fileScheme}${usersRoot}example/file.ts';\n`
+			'src/vs/base/common/example.ts': `export const fixture = '${fileScheme}${usersRoot}example/file.ts';\n`
 		})
 	);
 	assert.deepStrictEqual(diagnostics, []);
 });
 
-void test('hygiene permits provenance-owned upstream fixtures in admitted platform clusters', () => {
+void test('hygiene permits fixtures in copied VS Code code and tests', () => {
 	const diagnostics = hygieneCheck.run(
 		context({
-			'src/vs/platform/contextkey/common/example.ts': `// @proctor-vscode-port platform-context-conditions\nexport const scheme = '${fileScheme}';\n`,
-			'test/platform/contextkey/common/upstream/example.test.ts': `// @proctor-vscode-port platform-context-conditions\nexport const path = '${fileScheme}${usersRoot}fixture/file.ts';\n`
+			'src/vs/platform/contextkey/common/example.ts': `export const scheme = '${fileScheme}';\n`,
+			'test/vs/platform/contextkey/common/upstream/example.test.ts': `export const path = '${fileScheme}${usersRoot}fixture/file.ts';\n`
 		})
 	);
 	assert.deepStrictEqual(diagnostics, []);
 });
 
-void test('hygiene does not permit markers to exempt unrelated test locations', () => {
+void test('hygiene checks the tests Proctor writes', () => {
 	const diagnostics = hygieneCheck.run(
 		context({
-			'test/platform/contextkey/common/example.test.ts': `// @proctor-vscode-port platform-context-conditions\nexport const path = '${usersRoot}example/checkout/file.ts';\n`
+			'test/shared/contextkey/example.test.ts': `export const path = '${usersRoot}example/checkout/file.ts';\n`
 		})
 	);
 	assert.ok(Array.isArray(diagnostics));
 	assert.match(diagnostics[0]?.problem ?? '', /machine-specific absolute path/);
 });
 
-void test('exact copied JSON assets preserve upstream JSONC and terminal whitespace without exempting drift', () => {
-	const asset = 'src/vs/editor/common/example.json';
+void test('copied VS Code JSON keeps its JSONC dialect and whitespace; Proctor JSON does not', () => {
 	const source = '{\n // pinned comment\n "value": 1,\n}';
-	const record =
-		JSON.stringify({
-			items: [
-				{
-					disposition: 'copied',
-					category: 'asset',
-					localPath: asset,
-					localSha256: createHash('sha256').update(source).digest('hex')
-				}
-			]
-		}) + '\n';
-	const files = { 'docs/upstream/vscode-ports/example.json': record, [asset]: source };
-	assert.deepEqual(hygieneCheck.run(context(files)), []);
-	assert.notDeepEqual(hygieneCheck.run(context({ ...files, [asset]: source + ' ' })), []);
-	const invalid = '{not JSONC';
-	const invalidRecord =
-		JSON.stringify({
-			items: [
-				{
-					disposition: 'copied',
-					category: 'asset',
-					localPath: asset,
-					localSha256: createHash('sha256').update(invalid).digest('hex')
-				}
-			]
-		}) + '\n';
-	assert.notDeepEqual(
-		hygieneCheck.run(
-			context({ 'docs/upstream/vscode-ports/example.json': invalidRecord, [asset]: invalid })
-		),
+	assert.deepEqual(
+		hygieneCheck.run(context({ 'src/vs/editor/common/example.json': source })),
 		[]
 	);
+	assert.notDeepEqual(hygieneCheck.run(context({ 'src/shared/example.json': source })), []);
 });
 
 void test('hygiene rejects authored comments that cite repository guidance', () => {
 	const cited = (comment: string) => {
 		const diagnostics = hygieneCheck.run(
 			context({
-				'src/vs/platform/common/example.ts': `${comment}\nexport const value = 1;\n`
+				'src/shared/example.ts': `${comment}\nexport const value = 1;\n`
 			})
 		);
 		assert.ok(Array.isArray(diagnostics));
@@ -110,12 +88,11 @@ void test('hygiene rejects authored comments that cite repository guidance', () 
 		assert.deepStrictEqual(cited(comment), [], comment);
 });
 
-void test('hygiene leaves comments in admitted upstream ports alone', () => {
+void test('hygiene leaves comments in copied VS Code code alone', () => {
 	assert.deepStrictEqual(
 		hygieneCheck.run(
 			context({
-				'src/vs/platform/common/example.ts':
-					'// @proctor-vscode-port base-common-runtime\n// See docs/monitoring/guide.md\n'
+				'src/vs/platform/common/example.ts': '// See docs/monitoring/guide.md\n'
 			})
 		),
 		[]

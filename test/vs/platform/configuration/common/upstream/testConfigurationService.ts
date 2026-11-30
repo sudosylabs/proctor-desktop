@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port editor-text-model
 
 import { Emitter } from '../../../../../../src/vs/base/common/event.js';
 import { TernarySearchTree } from '../../../../../../src/vs/base/common/ternarySearchTree.js';

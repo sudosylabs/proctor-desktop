@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port platform-instantiation-registry
 
 import * as Assert from '../../../base/common/assert.js';
 import * as Types from '../../../base/common/types.js';

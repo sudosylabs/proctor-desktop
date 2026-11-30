@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port editor-text-model
 
 import * as platform from '../../../base/common/platform.js';
 import type { EditorOption, FindComputedEditorOptionValueById } from './editorOptions.js';

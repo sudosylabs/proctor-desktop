@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port base-common-runtime
 
 import type { IObservable, ITransaction } from '../observable.js';
 import { observableValueOpts } from './observables/observableValueOpts.js';

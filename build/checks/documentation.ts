@@ -1,4 +1,10 @@
-import { createHash } from 'node:crypto';
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import ts from 'typescript';
 import { posix } from 'node:path';
 import { fromMarkdown } from 'mdast-util-from-markdown';
@@ -6,6 +12,7 @@ import { parse as parseYaml } from 'yaml';
 import type { Check, Diagnostic, Repository } from './types.ts';
 import { diagnostic } from './types.ts';
 import { resolveRepositoryPath } from './repository.ts';
+import { transferredFiles } from '../lib/formatOwnership.ts';
 
 type MarkdownNode = {
 	readonly type?: string;
@@ -269,52 +276,11 @@ const TEXT_EXTENSIONS = new Set([
 	'.yaml',
 	'.yml'
 ]);
-/** Copied data assets retain their pinned whitespace and JSONC dialect. Byte drift
- * loses this treatment; the provenance check also validates the complete record. */
+/** Copied VS Code data assets keep their exact whitespace and JSONC dialect. */
 function copiedJsonAssets(repository: Repository): ReadonlySet<string> {
-	const assets = new Set<string>();
-	for (const path of repository
-		.files()
-		.filter(
-			(path) =>
-				path.startsWith('docs/upstream/vscode-ports/') &&
-				path.endsWith('.json') &&
-				!path.endsWith('/schema.json')
-		)) {
-		let manifest: {
-			items?: {
-				disposition?: string;
-				category?: string;
-				localPath?: string;
-				localSha256?: string;
-			}[];
-		};
-		try {
-			manifest = JSON.parse(repository.read(path));
-		} catch {
-			continue;
-		}
-		if (manifest === null || typeof manifest !== 'object' || !Array.isArray(manifest.items))
-			continue;
-		for (const item of manifest.items) {
-			if (
-				item === null ||
-				typeof item !== 'object' ||
-				item.disposition !== 'copied' ||
-				item.category !== 'asset' ||
-				typeof item.localPath !== 'string' ||
-				!item.localPath.endsWith('.json') ||
-				repository.kind(item.localPath) !== 'file'
-			)
-				continue;
-			if (
-				createHash('sha256').update(repository.readBytes(item.localPath)).digest('hex') ===
-				item.localSha256
-			)
-				assets.add(item.localPath);
-		}
-	}
-	return assets;
+	return new Set(
+		repository.files().filter((path) => path.startsWith('src/vs/') && path.endsWith('.json'))
+	);
 }
 
 const COMMENT_CITING_GUIDANCE =
@@ -327,6 +293,7 @@ export const hygieneCheck: Check = {
 	run: ({ repository }) => {
 		const diagnostics: Diagnostic[] = [];
 		const copiedAssets = copiedJsonAssets(repository);
+		const copied = transferredFiles(repository);
 		for (const path of repository.files()) {
 			if (repository.kind(path) === 'symlink') continue;
 			const extension = posix.extname(path);
@@ -415,9 +382,7 @@ export const hygieneCheck: Check = {
 						)
 					);
 				}
-			const admittedUpstreamFixture =
-				(path.startsWith('src/vs/') || /^test\/.+\/upstream\//.test(path)) &&
-				/@proctor-vscode-port\s+[a-z0-9]+(?:-[a-z0-9]+)*/.test(text);
+			const admittedUpstreamFixture = copied.has(path);
 			if (
 				!admittedUpstreamFixture &&
 				(/\/Users\/[^/]+\//.test(text) || /file:\/\//.test(text))
@@ -430,7 +395,7 @@ export const hygieneCheck: Check = {
 						'Use repository-relative paths or portable placeholders.'
 					)
 				);
-			if (!admittedUpstreamFixture && path.startsWith('src/vs/') && extension === '.ts')
+			if (!admittedUpstreamFixture && path.startsWith('src/') && extension === '.ts')
 				lines.forEach((line, index) => {
 					if (COMMENT_CITING_GUIDANCE.test(line))
 						diagnostics.push(

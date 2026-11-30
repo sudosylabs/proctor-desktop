@@ -1,7 +1,7 @@
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
- *--------------------------------------------------------------------------------------------*//*@proctor-vscode-port settings-editor-controls*/@layer controls {:where(.prctr-editor-scope) .monaco-count-badge {
+ *--------------------------------------------------------------------------------------------*/@layer controls {:where(.prctr-editor-scope) .monaco-count-badge {
 	padding: 3px 5px;
 	border-radius: 11px;
 	font-size: 11px;

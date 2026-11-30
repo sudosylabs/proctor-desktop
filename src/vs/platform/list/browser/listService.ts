@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port settings-editor-presentation
 
 import { isActiveElement, isKeyboardEvent } from '../../../base/browser/dom.js';
 import type { IContextViewProvider } from '../../../base/browser/ui/contextview/contextview.js';

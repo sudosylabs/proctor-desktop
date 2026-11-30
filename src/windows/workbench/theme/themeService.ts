@@ -5,7 +5,10 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import type { ITokenColorCustomizations, ISemanticTokenColorCustomizations } from '../../../vs/platform/theme/common/workbenchThemeService.js';
+import type {
+	ITokenColorCustomizations,
+	ISemanticTokenColorCustomizations
+} from '../../../vs/platform/theme/common/workbenchThemeService.js';
 import { generateColorThemeCSS } from '../../../vs/platform/theme/browser/colorThemeCss.js';
 import './applicationFonts.js';
 import { getThemingRegistry } from '../../../vs/platform/theme/common/themeService.js';
@@ -26,9 +29,11 @@ import {
 	type TransparencyPreference
 } from '../../../shared/theme/themes.js';
 
-
 /** Reduced motion still fades a change, and still holds back a loader on quick work. */
-const keptWhenReduced: ReadonlySet<string> = new Set(['motion.duration.fade', 'motion.delay.indicator']);
+const keptWhenReduced: ReadonlySet<string> = new Set([
+	'motion.duration.fade',
+	'motion.delay.indicator'
+]);
 
 export interface PresentationPreferences {
 	readonly density: Density;
@@ -89,10 +94,21 @@ export class BrowserThemeService extends Disposable {
 	) {
 		super();
 		this.previousRoot = captureRootPresentation(document.documentElement);
-		this.themeStyleSheet = document.defaultView ? new document.defaultView.CSSStyleSheet() : undefined;
-		if (this.themeStyleSheet) document.adoptedStyleSheets = [...document.adoptedStyleSheets, this.themeStyleSheet];
-		this._register({ dispose: () => { document.adoptedStyleSheets = document.adoptedStyleSheets.filter(sheet => sheet !== this.themeStyleSheet); } });
-		this._register(getThemingRegistry().onThemingParticipantAdded(() => this.applyThemeRules()));
+		this.themeStyleSheet = document.defaultView
+			? new document.defaultView.CSSStyleSheet()
+			: undefined;
+		if (this.themeStyleSheet)
+			document.adoptedStyleSheets = [...document.adoptedStyleSheets, this.themeStyleSheet];
+		this._register({
+			dispose: () => {
+				document.adoptedStyleSheets = document.adoptedStyleSheets.filter(
+					(sheet) => sheet !== this.themeStyleSheet
+				);
+			}
+		});
+		this._register(
+			getThemingRegistry().onThemingParticipantAdded(() => this.applyThemeRules())
+		);
 		this.preferences = preferences;
 		this.followsSystem = options.followSystemColorScheme === true;
 		this.systemThemes = options.systemThemes ?? { light: 'light', dark: 'dark' };
@@ -102,16 +118,31 @@ export class BrowserThemeService extends Disposable {
 		this.contrastQuery = matchMedia?.('(prefers-contrast: more)');
 		this.reducedMotionQuery = matchMedia?.('(prefers-reduced-motion: reduce)');
 		this.reducedTransparencyQuery = matchMedia?.('(prefers-reduced-transparency: reduce)');
-		this.currentTheme = getTheme(this.followsSystem && this.colorSchemeQuery !== undefined ? this.systemTheme(this.colorSchemeQuery) : initialTheme);
-		this.listen(this.forcedColorsQuery, () => { this.applyForcedColors(); this.presentationChangeEmitter.fire(); });
+		this.currentTheme = getTheme(
+			this.followsSystem && this.colorSchemeQuery !== undefined
+				? this.systemTheme(this.colorSchemeQuery)
+				: initialTheme
+		);
+		this.listen(this.forcedColorsQuery, () => {
+			this.applyForcedColors();
+			this.presentationChangeEmitter.fire();
+		});
 		this.listen(this.colorSchemeQuery, () => this.applySystemColorScheme());
 		this.listen(this.contrastQuery, () => this.applySystemColorScheme());
-		this.listen(this.reducedMotionQuery, () => { this.applyPreferences(); this.presentationChangeEmitter.fire(); });
-		this.listen(this.reducedTransparencyQuery, () => { this.applyPreferences(); this.presentationChangeEmitter.fire(); });
+		this.listen(this.reducedMotionQuery, () => {
+			this.applyPreferences();
+			this.presentationChangeEmitter.fire();
+		});
+		this.listen(this.reducedTransparencyQuery, () => {
+			this.applyPreferences();
+			this.presentationChangeEmitter.fire();
+		});
 		this.apply();
 	}
 
-	get presentationPreferences(): PresentationPreferences { return this.preferences; }
+	get presentationPreferences(): PresentationPreferences {
+		return this.preferences;
+	}
 
 	get theme(): ResolvedTheme {
 		return this.currentTheme;
@@ -130,12 +161,25 @@ export class BrowserThemeService extends Disposable {
 		return this.preferences.motion === 'reduced' || this.reducedMotionQuery?.matches === true;
 	}
 
-	setTheme(id: string, customizations: IColorCustomizations = {}, tokenCustomizations: ITokenColorCustomizations = {}, semanticCustomizations?: ISemanticTokenColorCustomizations): void {
+	setTheme(
+		id: string,
+		customizations: IColorCustomizations = {},
+		tokenCustomizations: ITokenColorCustomizations = {},
+		semanticCustomizations?: ISemanticTokenColorCustomizations
+	): void {
 		const theme = getTheme(id, customizations, tokenCustomizations, semanticCustomizations);
-		const customizationKey = JSON.stringify([customizations, tokenCustomizations, semanticCustomizations]);
+		const customizationKey = JSON.stringify([
+			customizations,
+			tokenCustomizations,
+			semanticCustomizations
+		]);
 		const followed = this.followsSystem;
 		this.followsSystem = false;
-		if (theme.settingsId === this.currentTheme.settingsId && customizationKey === this.customizationKey && JSON.stringify(theme.colors) === JSON.stringify(this.currentTheme.colors)) {
+		if (
+			theme.settingsId === this.currentTheme.settingsId &&
+			customizationKey === this.customizationKey &&
+			JSON.stringify(theme.colors) === JSON.stringify(this.currentTheme.colors)
+		) {
 			if (followed) this.presentationChangeEmitter.fire();
 			return;
 		}
@@ -153,9 +197,18 @@ export class BrowserThemeService extends Disposable {
 	 * Follow the operating-system scheme with the system themes, keeping the given
 	 * customizations. A later explicit selection through `setTheme` stops following.
 	 */
-	followSystemTheme(customizations: IColorCustomizations = {}, tokenCustomizations: ITokenColorCustomizations = {}, semanticCustomizations?: ISemanticTokenColorCustomizations): void {
+	followSystemTheme(
+		customizations: IColorCustomizations = {},
+		tokenCustomizations: ITokenColorCustomizations = {},
+		semanticCustomizations?: ISemanticTokenColorCustomizations
+	): void {
 		if (this.colorSchemeQuery === undefined) {
-			this.setTheme(this.systemThemes.light, customizations, tokenCustomizations, semanticCustomizations);
+			this.setTheme(
+				this.systemThemes.light,
+				customizations,
+				tokenCustomizations,
+				semanticCustomizations
+			);
 			return;
 		}
 		const followed = this.followsSystem;
@@ -163,9 +216,21 @@ export class BrowserThemeService extends Disposable {
 		this.customizations = customizations;
 		this.tokenCustomizations = tokenCustomizations;
 		this.semanticCustomizations = semanticCustomizations;
-		this.customizationKey = JSON.stringify([customizations, tokenCustomizations, semanticCustomizations]);
-		const theme = getTheme(this.systemTheme(this.colorSchemeQuery), customizations, tokenCustomizations, semanticCustomizations);
-		if (theme.settingsId === this.currentTheme.settingsId && JSON.stringify(theme.colors) === JSON.stringify(this.currentTheme.colors)) {
+		this.customizationKey = JSON.stringify([
+			customizations,
+			tokenCustomizations,
+			semanticCustomizations
+		]);
+		const theme = getTheme(
+			this.systemTheme(this.colorSchemeQuery),
+			customizations,
+			tokenCustomizations,
+			semanticCustomizations
+		);
+		if (
+			theme.settingsId === this.currentTheme.settingsId &&
+			JSON.stringify(theme.colors) === JSON.stringify(this.currentTheme.colors)
+		) {
 			if (!followed) this.presentationChangeEmitter.fire();
 			return;
 		}
@@ -176,9 +241,12 @@ export class BrowserThemeService extends Disposable {
 	}
 
 	setPreferences(preferences: PresentationPreferences): void {
-		if (preferences.density === this.preferences.density
-			&& preferences.motion === this.preferences.motion
-			&& preferences.transparency === this.preferences.transparency) return;
+		if (
+			preferences.density === this.preferences.density &&
+			preferences.motion === this.preferences.motion &&
+			preferences.transparency === this.preferences.transparency
+		)
+			return;
 		this.preferences = preferences;
 		this.applyPreferences();
 		this.presentationChangeEmitter.fire();
@@ -189,7 +257,8 @@ export class BrowserThemeService extends Disposable {
 	}
 
 	setZoomPercent(zoomPercent: number): void {
-		if (!Number.isSafeInteger(zoomPercent) || zoomPercent < 80 || zoomPercent > 200) throw new RangeError('Presentation zoom is outside packaged bounds');
+		if (!Number.isSafeInteger(zoomPercent) || zoomPercent < 80 || zoomPercent > 200)
+			throw new RangeError('Presentation zoom is outside packaged bounds');
 		if (this.zoomPercent === zoomPercent) return;
 		this.zoomPercent = zoomPercent;
 		this.document.documentElement.style.zoom = String(zoomPercent / 100);
@@ -197,7 +266,13 @@ export class BrowserThemeService extends Disposable {
 	}
 
 	private applyThemeRules(): void {
-		this.themeStyleSheet?.replaceSync(generateColorThemeCSS(this.currentTheme.colorTheme, ":root", getThemingRegistry().getThemingParticipants()).code);
+		this.themeStyleSheet?.replaceSync(
+			generateColorThemeCSS(
+				this.currentTheme.colorTheme,
+				':root',
+				getThemingRegistry().getThemingParticipants()
+			).code
+		);
 	}
 
 	private apply(): void {
@@ -206,7 +281,10 @@ export class BrowserThemeService extends Disposable {
 		getSizeRegistry().notifyThemeUpdate(this.currentTheme.colorTheme);
 		const root = this.document.documentElement;
 		for (const definition of getDesignTokenDefinitions()) {
-			root.style.setProperty(asCssVariableName(definition.id), this.currentTheme.values[definition.id]);
+			root.style.setProperty(
+				asCssVariableName(definition.id),
+				this.currentTheme.values[definition.id]
+			);
 		}
 		const nextVariables = new Set<string>();
 		for (const [id, color] of Object.entries(this.currentTheme.colors)) {
@@ -214,7 +292,8 @@ export class BrowserThemeService extends Disposable {
 			root.style.setProperty(variable, color);
 			nextVariables.add(variable);
 		}
-		for (const variable of this.appliedColorVariables) if (!nextVariables.has(variable)) root.style.removeProperty(variable);
+		for (const variable of this.appliedColorVariables)
+			if (!nextVariables.has(variable)) root.style.removeProperty(variable);
 		this.appliedColorVariables = nextVariables;
 		root.dataset.prctrTheme = this.currentTheme.id;
 		root.dataset.prctrThemeName = this.currentTheme.settingsId;
@@ -226,12 +305,24 @@ export class BrowserThemeService extends Disposable {
 
 	private applyPreferences(): void {
 		const root = this.document.documentElement;
-		const motion = this.preferences.motion === 'reduced' || this.reducedMotionQuery?.matches === true ? 'reduced' : 'full';
-		const transparency = this.preferences.transparency === 'reduced' || this.reducedTransparencyQuery?.matches === true ? 'reduced' : 'full';
+		const motion =
+			this.preferences.motion === 'reduced' || this.reducedMotionQuery?.matches === true
+				? 'reduced'
+				: 'full';
+		const transparency =
+			this.preferences.transparency === 'reduced' ||
+			this.reducedTransparencyQuery?.matches === true
+				? 'reduced'
+				: 'full';
 		const densityOverrides = getDensityTokenOverrides(this.preferences.density);
 		for (const definition of getDesignTokenDefinitions()) {
 			let value = densityOverrides[definition.id] ?? this.currentTheme.values[definition.id];
-			if (motion === 'reduced' && definition.kind === 'duration' && !keptWhenReduced.has(definition.id)) value = '0ms';
+			if (
+				motion === 'reduced' &&
+				definition.kind === 'duration' &&
+				!keptWhenReduced.has(definition.id)
+			)
+				value = '0ms';
 			if (transparency === 'reduced' && definition.id === 'color.overlay.backdrop') {
 				value = this.currentTheme.isDark ? '#000000' : '#ffffff';
 			}
@@ -244,8 +335,17 @@ export class BrowserThemeService extends Disposable {
 
 	private applySystemColorScheme(): void {
 		if (!this.followsSystem || this.colorSchemeQuery === undefined) return;
-		const theme = getTheme(this.systemTheme(this.colorSchemeQuery), this.customizations, this.tokenCustomizations, this.semanticCustomizations);
-		if (theme.settingsId === this.currentTheme.settingsId && JSON.stringify(theme.colors) === JSON.stringify(this.currentTheme.colors)) return;
+		const theme = getTheme(
+			this.systemTheme(this.colorSchemeQuery),
+			this.customizations,
+			this.tokenCustomizations,
+			this.semanticCustomizations
+		);
+		if (
+			theme.settingsId === this.currentTheme.settingsId &&
+			JSON.stringify(theme.colors) === JSON.stringify(this.currentTheme.colors)
+		)
+			return;
 		this.currentTheme = theme;
 		this.apply();
 		this.changeEmitter.fire(theme);
@@ -266,13 +366,15 @@ export class BrowserThemeService extends Disposable {
 	}
 
 	private applyForcedColors(): void {
-		this.document.documentElement.dataset.prctrForcedColors = this.forcedColorsActive ? 'active' : 'none';
+		this.document.documentElement.dataset.prctrForcedColors = this.forcedColorsActive
+			? 'active'
+			: 'none';
 	}
 
 	override dispose(): void {
 		// A nested owner, such as a test fixture on a shared document, must not erase the outer owner's theme.
 		const owned = [
-			...getDesignTokenDefinitions().map(definition => asCssVariableName(definition.id)),
+			...getDesignTokenDefinitions().map((definition) => asCssVariableName(definition.id)),
 			...this.appliedColorVariables,
 			'color-scheme',
 			'zoom'
@@ -307,12 +409,18 @@ function captureRootPresentation(root: HTMLElement): RootPresentation {
 	}
 	return {
 		style,
-		attributes: new Map(ROOT_PRESENTATION_ATTRIBUTES.map(name => [name, root.getAttribute(name)]))
+		attributes: new Map(
+			ROOT_PRESENTATION_ATTRIBUTES.map((name) => [name, root.getAttribute(name)])
+		)
 	};
 }
 
 /** Puts back only what this owner wrote: its style properties and presentation attributes. */
-function restoreRootPresentation(root: HTMLElement, previous: RootPresentation, ownedProperties: readonly string[]): void {
+function restoreRootPresentation(
+	root: HTMLElement,
+	previous: RootPresentation,
+	ownedProperties: readonly string[]
+): void {
 	for (const property of ownedProperties) {
 		const value = previous.style.get(property);
 		if (value === undefined) {

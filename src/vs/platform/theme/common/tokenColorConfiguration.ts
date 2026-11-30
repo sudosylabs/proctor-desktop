@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// @proctor-vscode-port settings-token-customization
 import type { ITokenColorCustomizations } from './tokenCustomizationTypes.js';
 
 /** Original configuration-time font-size/line-height inheritance, without changing the stored document. */

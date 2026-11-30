@@ -1,7 +1,7 @@
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
- *--------------------------------------------------------------------------------------------*//*@proctor-vscode-port settings-editor-controls*//* MarkupContent Layout *//**
+ *--------------------------------------------------------------------------------------------*//* MarkupContent Layout *//**
  * Add a slight margin to try vertically align codicons with any text
  * https://github.com/microsoft/vscode/issues/221359
  *//* Prevent text selection in all button-like elements within hovers */@layer controls {:where(.prctr-editor-scope) .monaco-hover {

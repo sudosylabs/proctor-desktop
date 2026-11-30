@@ -96,10 +96,11 @@ upstream patch does not silently change the recorded revision.
 
 ## Provenance
 
-The [VS Code ports registry](./vscode-ports/README.md) is the sole tracked owner
-of exact source relationships. Create one manifest only when a cluster is
-admitted. Preserve applicable source headers and notices, and check separately
-attributed nested material independently.
+Copied code is recorded by where it lives and what its header says: `src/vs` and
+`test/vs` hold VS Code code at its VS Code path, and a copied file in Proctor's
+own folders names its source in an `Adapted from microsoft/vscode` line.
+`ThirdPartyNotices.txt` carries the licenses. Preserve applicable source headers
+and notices, and check separately attributed nested material independently.
 
 Use the repository
 [`adapt-vscode`](../../.agents/skills/adapt-vscode/SKILL.md) skill for boundary

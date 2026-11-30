@@ -1,7 +1,7 @@
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
- *--------------------------------------------------------------------------------------------*//*@proctor-vscode-port settings-editor-controls*//* default color styles - based on CSS variables *//* optional segmented appearance - opt in via IRadioOptions.className *//* Every segment carries the border box so the selected one can colour it without
+ *--------------------------------------------------------------------------------------------*//* default color styles - based on CSS variables *//* optional segmented appearance - opt in via IRadioOptions.className *//* Every segment carries the border box so the selected one can colour it without
  * shifting the reel by a pixel as the selection moves. *//* Reserve the selected label's width without making unselected labels bold. *//* The fill only shifts the hue, so the border is what identifies the selection. */@layer controls {:where(.prctr-editor-scope) .monaco-custom-radio {
 	display: flex;
 }:where(.prctr-editor-scope) .monaco-custom-radio > .monaco-button {

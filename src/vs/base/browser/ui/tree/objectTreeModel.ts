@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port settings-editor-controls
 
 import type { IIdentityProvider } from '../list/list.js';
 import { type IIndexTreeModelOptions, type IIndexTreeModelSpliceOptions, IndexTreeModel } from './indexTreeModel.js';

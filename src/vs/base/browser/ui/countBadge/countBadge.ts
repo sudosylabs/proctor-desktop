@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port settings-editor-controls
 
 import { $, append } from '../../dom.js';
 import { format } from '../../../common/strings.js';

@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port base-common-runtime
 
 import { compareBy, numberComparator, tieBreakComparators } from '../../../../../../src/vs/base/common/arrays.ts';
 import { Emitter } from '../../../../../../src/vs/base/common/event.ts';

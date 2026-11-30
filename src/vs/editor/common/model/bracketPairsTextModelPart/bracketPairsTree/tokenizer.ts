@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port editor-text-model
 
 import { NotSupportedError } from '../../../../../base/common/errors.js';
 import { StandardTokenType, TokenMetadata } from '../../../../../platform/theme/common/encodedTokenAttributes.js';

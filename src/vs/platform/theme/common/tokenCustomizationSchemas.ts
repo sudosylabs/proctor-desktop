@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// @proctor-vscode-port settings-token-customization
 import * as nls from '../../../base/common/vscodeNls.js';
 import type { IJSONSchema } from '../../../base/common/jsonSchema.js';
 import type { IConfigurationPropertySchema } from '../../configuration/common/configurationRegistry.js';

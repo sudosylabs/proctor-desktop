@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port editor-browser-core
 
 import type { IKeyboardEvent } from '../../base/browser/keyboardEvent.js';
 import type { IMouseEvent, IMouseWheelEvent } from '../../base/browser/mouseEvent.js';

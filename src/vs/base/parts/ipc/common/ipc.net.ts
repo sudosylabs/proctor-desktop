@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port settings-editor-presentation
 
 import { VSBuffer } from '../../../common/buffer.js';
 import { Emitter, type Event } from '../../../common/event.js';

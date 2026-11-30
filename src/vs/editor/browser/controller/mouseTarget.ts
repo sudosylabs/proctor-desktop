@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port editor-browser-core
 
 import type { IPointerHandlerHelper } from './mouseHandler.js';
 import { type IMouseTargetContentEmptyData, type IMouseTargetMarginData, type IMouseTarget, type IMouseTargetContentEmpty, type IMouseTargetContentText, type IMouseTargetContentWidget, type IMouseTargetMargin, type IMouseTargetOutsideEditor, type IMouseTargetOverlayWidget, type IMouseTargetScrollbar, type IMouseTargetTextarea, type IMouseTargetUnknown, type IMouseTargetViewZone, type IMouseTargetContentTextData, type IMouseTargetViewZoneData, MouseTargetType } from '../editorBrowser.js';

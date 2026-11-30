@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port base-common-runtime
 
 import { setTimeout0, setTimeout0IsFaster } from '../../../../../../src/vs/base/common/platform.ts';
 import { TimeApi } from './timeApi.ts';

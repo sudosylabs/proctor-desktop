@@ -226,8 +226,8 @@
         "upstream.single-revision-closure",
         "upstream.no-aggregate-entrypoints"
       ],
-      "implementation": "upstream.provenance",
-      "evidence": ["docs/upstream/vscode-ports/schema.json"]
+      "implementation": "source.license-header",
+      "evidence": ["ThirdPartyNotices.txt"]
     },
     {
       "id": "agent-knowledge-integrity",
@@ -326,7 +326,6 @@
         "src/shared/localizationCatalog.generated.ts",
         "resources/localization/en.json",
         "build/generators/localizationCatalog.ts",
-        "docs/upstream/vscode-ports/localization-runtime.json",
         "test/shared/localization.test.ts",
         "test/checks/localizationCatalog.test.ts",
         "test/electron/browserHarness.real.test.ts",
@@ -351,7 +350,6 @@
         "src/vs/base/common/cancellation.ts",
         "src/vs/base/common/async.ts",
         "src/vs/base/common/observable.ts",
-        "docs/upstream/vscode-ports/base-common-runtime.json",
         "build/tsconfig.base-common.json",
         "build/tsconfig.base-common-test.json",
         "build/buildBaseCommonTests.ts",
@@ -388,8 +386,7 @@
         "src/shared/attemptWorkspace/workspaceFileSystemProvider.ts",
         "test/shared/attemptWorkspace/attemptWorkspaceSession.test.ts",
         "test/shared/attemptWorkspace/workspaceFileSystemProvider.test.ts",
-        "test/shared/attemptWorkspace/examResourceCatalog.test.ts",
-        "docs/upstream/vscode-ports/attempt-workspace-core.json"
+        "test/shared/attemptWorkspace/examResourceCatalog.test.ts"
       ]
     },
     {
@@ -439,8 +436,6 @@
         "test/shared/theme/semanticIcons.test.ts",
         "test/checks/codiconAsset.test.ts",
         "test/electron/browserHarness.real.test.ts",
-        "docs/upstream/vscode-ports/codicons-semantic-icons.json",
-        "docs/upstream/vscode-ports/shared-browser-controls.json",
         "docs/architecture/design-system.md"
       ]
     },
@@ -474,8 +469,7 @@
         "test/shared/workbench/contentGroups.test.ts",
         "test/shared/workbench/restoration.test.ts",
         "test/browser/workbenchKernelTests.ts",
-        "test/electron/browserHarness.real.test.ts",
-        "docs/upstream/vscode-ports/workbench-kernel.json"
+        "test/electron/browserHarness.real.test.ts"
       ]
     },
     {
@@ -503,8 +497,7 @@
         "src/vs/editor/common/model/pieceTreeTextBuffer/rbTreeBase.ts",
         "test/vs/editor/common/upstream/core/range.test.ts",
         "test/vs/editor/common/upstream/model/pieceTreeTextBuffer/pieceTreeTextBuffer.test.ts",
-        "test/vs/editor/common/upstream/model/textModelSearch.test.ts",
-        "docs/upstream/vscode-ports/editor-core.json"
+        "test/vs/editor/common/upstream/model/textModelSearch.test.ts"
       ]
     },
     {
@@ -542,8 +535,7 @@
         "test/shared/settings/settingsDocument.test.ts",
         "test/shared/settings/userSettingsService.test.ts",
         "test/shared/settings/attemptConfiguration.test.ts",
-        "test/electron/browserHarness.real.test.ts",
-        "docs/upstream/vscode-ports/user-settings-common.json"
+        "test/electron/browserHarness.real.test.ts"
       ]
     },
     {
@@ -570,8 +562,7 @@
         "test/shared/integratedBrowser/browserPolicy.test.ts",
         "test/shared/integratedBrowser/browserActivityLedger.test.ts",
         "test/shared/integratedBrowser/integratedBrowserCoordinator.test.ts",
-        "test/electron/windowSkeleton.real.test.ts",
-        "docs/upstream/vscode-ports/integrated-browser-client.json"
+        "test/electron/windowSkeleton.real.test.ts"
       ]
     },
     {

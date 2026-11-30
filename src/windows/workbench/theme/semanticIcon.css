@@ -7,9 +7,9 @@
 
 @layer theme {
 	@font-face {
-		font-family: "prctr-codicon";
+		font-family: 'prctr-codicon';
 		font-display: block;
-		src: url("@vscode/codicons/dist/codicon.ttf") format("truetype");
+		src: url('@vscode/codicons/dist/codicon.ttf') format('truetype');
 	}
 }
 
@@ -17,7 +17,7 @@
 	.prctr-semantic-icon {
 		display: inline-block;
 		flex: none;
-		font: normal normal normal 16px/1 "prctr-codicon";
+		font: normal normal normal 16px/1 'prctr-codicon';
 		font-size: 16px;
 		inline-size: 1em;
 		block-size: 1em;
@@ -30,15 +30,15 @@
 		-moz-osx-font-smoothing: grayscale;
 	}
 
-	.prctr-semantic-icon[data-prctr-icon-size="12"] {
+	.prctr-semantic-icon[data-prctr-icon-size='12'] {
 		font-size: 12px;
 	}
 
-	.prctr-semantic-icon[data-prctr-icon-size="20"] {
+	.prctr-semantic-icon[data-prctr-icon-size='20'] {
 		font-size: 20px;
 	}
 
-	.prctr-semantic-icon[data-prctr-icon-size="24"] {
+	.prctr-semantic-icon[data-prctr-icon-size='24'] {
 		font-size: 24px;
 	}
 
@@ -51,11 +51,11 @@
 		stroke: var(--prctr-color-border-default);
 	}
 
-	.prctr-semantic-icon[data-prctr-icon-modifier="disabled"] {
+	.prctr-semantic-icon[data-prctr-icon-modifier='disabled'] {
 		opacity: 0.4;
 	}
 
-	.prctr-semantic-icon[data-prctr-icon-modifier="spin"] {
+	.prctr-semantic-icon[data-prctr-icon-modifier='spin'] {
 		animation: prctr-semantic-icon-spin 0.9s linear infinite;
 		transform-origin: center center;
 	}
@@ -69,7 +69,7 @@
 
 @media (prefers-reduced-motion: reduce) {
 	@layer controls {
-		.prctr-semantic-icon[data-prctr-icon-modifier="spin"] {
+		.prctr-semantic-icon[data-prctr-icon-modifier='spin'] {
 			animation: none;
 		}
 	}

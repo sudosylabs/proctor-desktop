@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port workbench-notifications
 
 import { localize } from '../../../base/common/vscodeNls.js';
 import { IAction } from '../../../base/common/actions.js';

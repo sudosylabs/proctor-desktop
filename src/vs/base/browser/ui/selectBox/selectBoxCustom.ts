@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port settings-editor-controls
 
 import { localize } from '../../../common/vscodeNls.js';
 import * as arrays from '../../../common/arrays.js';

@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port editor-text-model
 
 import { OffsetRange } from '../ranges/offsetRange.js';
 import { type AnyEdit, BaseEdit, BaseReplacement } from './edit.js';

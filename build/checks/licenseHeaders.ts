@@ -6,10 +6,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 /**
- * Every source file Proctor writes opens with the AGPL notice. Code copied from VS Code
- * keeps Microsoft's notice instead, so it is not checked here.
+ * Every source file Proctor writes opens with the AGPL notice. Code copied from VS Code keeps
+ * Microsoft's notice: in `src/vs` and `test/vs` the folder says so; anywhere else the file says
+ * where it came from (see `transferredFiles`).
  */
 
+import { transferredFiles } from '../lib/formatOwnership.ts';
 import { licenseHeaderFor } from '../lib/licenseHeader.ts';
 import type { Check, Diagnostic } from './types.ts';
 import { diagnostic } from './types.ts';
@@ -22,6 +24,7 @@ export const licenseHeaderCheck: Check = {
 	contractRequired: true,
 	run({ repository }) {
 		const diagnostics: Diagnostic[] = [];
+		const copied = transferredFiles(repository);
 
 		for (const path of repository.files()) {
 			if (!roots.test(path) && path !== 'eslint.config.mjs') {
@@ -33,11 +36,11 @@ export const licenseHeaderCheck: Check = {
 				continue;
 			}
 
-			const text = repository.read(path);
-			if (text.includes('@proctor-vscode-port')) {
+			if (copied.has(path)) {
 				continue;
 			}
 
+			const text = repository.read(path);
 			const start = text.startsWith('#!/') ? text.indexOf('\n') + 1 : 0;
 			if (!text.startsWith(`${header}\n`, start)) {
 				diagnostics.push(

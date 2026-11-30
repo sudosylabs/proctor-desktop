@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port browser-interaction
 
 function createDecorator(mapFn: (fn: Function, key: string) => Function): MethodDecorator {
 	return (_target: Object, key: string | symbol, descriptor: TypedPropertyDescriptor<any>) => {

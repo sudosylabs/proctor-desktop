@@ -1,7 +1,7 @@
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
- *--------------------------------------------------------------------------------------------*//*@proctor-vscode-port settings-editor-presentation*//* ---------- DiffEditor ---------- *//* colors not externalized: using transparancy on background *//* ---------- Diff ---------- *//* ---------- Inline Diff ---------- */@layer controls {:where(.prctr-editor-scope) .monaco-editor .diff-hidden-lines-widget {
+ *--------------------------------------------------------------------------------------------*//* ---------- DiffEditor ---------- *//* colors not externalized: using transparancy on background *//* ---------- Diff ---------- *//* ---------- Inline Diff ---------- */@layer controls {:where(.prctr-editor-scope) .monaco-editor .diff-hidden-lines-widget {
 	width: 100%;
 }:where(.prctr-editor-scope) .monaco-editor .diff-hidden-lines {
 	height: 0px; /* The children each have a fixed height, the transform confuses the browser */

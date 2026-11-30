@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port platform-keybindings
 import { setup, suite, teardown, test } from '../../../../base/common/upstream/testAdapter.ts';
 import assert from 'node:assert';
 import { KeyChord, KeyCode, KeyMod } from '../../../../../../src/vs/base/common/keyCodes.ts';

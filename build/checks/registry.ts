@@ -11,7 +11,6 @@ import { dependencyCheck } from './dependencies.ts';
 import { documentationCheck, hygieneCheck, pinnedActionsCheck } from './documentation.ts';
 import { generatedCheck } from './generated.ts';
 import { licenseHeaderCheck } from './licenseHeaders.ts';
-import { provenanceCheck } from './provenance.ts';
 import { compositionCheck, cssCheck, sourceGraphCheck } from './source.ts';
 import { toolingGraphCheck } from './tooling.ts';
 
@@ -23,7 +22,6 @@ export const checks: readonly Check[] = [
 	hygieneCheck,
 	pinnedActionsCheck,
 	generatedCheck,
-	provenanceCheck,
 	sourceGraphCheck,
 	compositionCheck,
 	cssCheck,

@@ -65,8 +65,6 @@ work stays under ignored `.scratch/` until it has been grilled and approved.
 
 - [VS Code policy](./upstream/vscode.md) — selective source admission,
   maintenance, licensing, and provenance rules
-- [VS Code ports registry](./upstream/vscode-ports/README.md) — exact manifests
-  for admitted source relationships
 
 ## Agent system
 

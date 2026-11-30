@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port settings-editor-presentation
 
 import { isHotReloadEnabled, registerHotReloadHandler } from './hotReload.js';
 import { constObservable, type IObservable, type IReader, type ISettableObservable, observableSignalFromEvent, observableValue } from './observable.js';

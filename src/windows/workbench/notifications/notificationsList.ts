@@ -1,8 +1,11 @@
 /*---------------------------------------------------------------------------------------------
- * Copyright (c) Microsoft Corporation. All rights reserved.
- * Licensed under the MIT License. See License.txt in the project root for license information.
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Modifications Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the MIT License. See ThirdPartyNotices.txt for license information.
+ *  SPDX-License-Identifier: MIT
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port workbench-notifications
+// Adapted from microsoft/vscode src/vs/workbench/browser/parts/notifications/notificationsList.ts at 0611f3a8.
+
 import { addDisposableListener, trackFocus } from '../../../vs/base/browser/dom.js';
 import { List, unthemedListStyles } from '../../../vs/base/browser/ui/list/listWidget.js';
 import { ScrollbarVisibility } from '../../../vs/base/common/scrollable.js';

@@ -1,7 +1,7 @@
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
- *--------------------------------------------------------------------------------------------*//*@proctor-vscode-port settings-editor-controls*//** Dialog: Modal Block *//** Dialog: Container *//** Dialog: Title Actions Row *//** Dialog: Message/Footer Row *//** Dialog: Message/Footer Container *//** Dialog: Message *//** Dialog: Details *//** Dialog: Checkbox *//** Dialog: Input *//** Dialog: File Path *//** Dialog: Buttons Row *//** Dialog: Buttons *//** Dialog: Dropdown */@layer controls {:where(.prctr-editor-scope) .monaco-dialog-modal-block {
+ *--------------------------------------------------------------------------------------------*//** Dialog: Modal Block *//** Dialog: Container *//** Dialog: Title Actions Row *//** Dialog: Message/Footer Row *//** Dialog: Message/Footer Container *//** Dialog: Message *//** Dialog: Details *//** Dialog: Checkbox *//** Dialog: Input *//** Dialog: File Path *//** Dialog: Buttons Row *//** Dialog: Buttons *//** Dialog: Dropdown */@layer controls {:where(.prctr-editor-scope) .monaco-dialog-modal-block {
 	position: fixed;
 	height: 100%;
 	width: 100%;

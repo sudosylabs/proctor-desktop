@@ -12,8 +12,7 @@ product composition.
 
 Read [`docs/upstream/vscode.md`](../../../docs/upstream/vscode.md), the relevant
 product and architecture topics, and
-[`docs/project/status.md`](../../../docs/project/status.md). For an existing
-cluster, also read its manifest under `docs/upstream/vscode-ports/`.
+[`docs/project/status.md`](../../../docs/project/status.md).
 For UI, load the required
 [Modern UI and floating panels baseline](../../../docs/architecture/design-system.md#modern-ui-and-floating-panels)
 before choosing a source revision or using an existing port as evidence.
@@ -55,8 +54,8 @@ Modern UI modules with base styles, activation and coordinated layout code;
 identify shell/Agents composition differences and density behavior. Completion
 requires this modern presentation closure, not only the legacy control source.
 
-Classify every discovered item using the dispositions defined by the
-[registry](../../../docs/upstream/vscode-ports/README.md). Continue until each
+Classify every discovered item as copied, adapted, behaviorally reimplemented,
+or excluded. Continue until each
 transitive edge reaches transferred material, an accepted local interface, a
 reviewed platform or external dependency, evidence, or an explicit exclusion.
 This step is complete when the reviewed graph is closed and no aggregate import
@@ -78,42 +77,38 @@ exclusion or a verified Proctor divergence. This step is complete when callers
 and tests can use the same Proctor-owned interface and every imported dependency
 respects local layer and runtime direction.
 
-## 5. Create the provenance record
+## 5. Record where the code came from
 
-Create or update `<cluster-id>.json` beside the registry schema. Record the
-admission, exact revision and blobs, reviewed items, local paths and digests,
-declared mechanical transformations, dependency stopping points, licenses,
-divergences, and verification required by
-[`schema.json`](../../../docs/upstream/vscode-ports/schema.json).
+A file copied without Proctor-specific changes goes to its VS Code path under
+`src/vs` (tests under `test/vs`), keeping Microsoft's header unchanged: the folder
+is the record. A file copied into Proctor's own folders keeps Microsoft's
+notice, adds the Sudosy Labs modifications line, and names its source:
 
-Preserve applicable headers and nested attribution. Add
-`@proctor-vscode-port <cluster-id>` after the license header in each
-comment-capable copied or adapted file. This step is complete when every
-transferred path has exactly one manifest owner and marker parity holds.
+```ts
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Modifications Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the MIT License. See ThirdPartyNotices.txt for license information.
+ *  SPDX-License-Identifier: MIT
+ *--------------------------------------------------------------------------------------------*/
+// Adapted from microsoft/vscode src/vs/base/browser/ui/button/button.ts at c89cda63.
+```
 
-## 6. Validate locally
+Preserve separately attributed nested material and list any new third-party
+component in `ThirdPartyNotices.txt`. This step is complete when every copied
+file says where it came from and `source.license-header` passes.
 
-Run the repository provenance validator when available. Otherwise inspect the
-same obligations and report the missing automation. Establish schema validity,
-unique identifiers and local-path ownership, repository-relative paths, local
-existence and SHA-256 digests, marker parity, license references, verification
-paths, namespace and aggregate-entrypoint rules, and disposition of every
-statically discoverable local dependency.
+## 6. Validate
 
-This step is complete when validation needs neither a VS Code checkout nor
-network access and every failure is fixed or reported.
+Run `node build/checks/main.ts`. Confirm that `src/vs` imports Proctor code only
+through `vsImportAllowlist`, and that applicable licenses and notices are
+present. This step is complete when every failure is fixed or reported.
 
-## 7. Audit upstream
+## 7. Compare with upstream
 
-Resolve the canonical repository at the manifest revision. Verify each recorded
-path and blob, reproduce copied files using only declared transformations,
-produce comparisons for adapted files, recompute the static upstream closure,
-and inspect applicable licenses and notices. Use generated diffs as review
-evidence, not as patch-queue authority.
-
-This step is complete when the exact upstream evidence can reconstruct every
-source relationship in the manifest. Application build and runtime remain
-independent of the checkout.
+For an update, compare each copied file with the named path at the new
+revision and review the differences. Application build and runtime never
+depend on a VS Code checkout.
 
 ## 8. Verify and review
 

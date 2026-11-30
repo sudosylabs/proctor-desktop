@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port editor-browser-core
 
 import { CursorState, type ICursorSimpleModel, SelectionStartKind, SingleCursorState } from '../cursorCommon.js';
 import type { CursorContext } from './cursorContext.js';

@@ -39,8 +39,10 @@ through constructors, and one implementation of each shared piece.
    *--------------------------------------------------------------------------------------------*/
   ```
 
-  Rust files carry the same lines as `//` comments. VS Code-derived files keep
-  their upstream notice and port marker instead. `source.license-header`
+  Rust files carry the same lines as `//` comments. Code copied from VS Code keeps
+  Microsoft's notice instead: in `src/vs` and `test/vs` the folder records it,
+  and elsewhere the file adds a Sudosy Labs modifications line and an
+  `Adapted from microsoft/vscode <path> at <revision>` line. `source.license-header`
   rejects a file that opens any other way.
 
 - Test data uses invented people and the `.example` domain, never real names

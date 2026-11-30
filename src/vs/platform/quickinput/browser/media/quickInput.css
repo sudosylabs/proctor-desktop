@@ -1,7 +1,7 @@
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
- *--------------------------------------------------------------------------------------------*//* @proctor-vscode-port settings-modal-composition *//* give some space between input and action bar *//* center horizontally *//* Links in descriptions & validations *//* preserve list-like styling instead of tree-like styling *//* preserve list-like styling instead of tree-like styling *//* focused items in quick pick *//* In light/dark themes the widget shadow can be transparent, leaving the key borders invisible
+ *--------------------------------------------------------------------------------------------*//* give some space between input and action bar *//* center horizontally *//* Links in descriptions & validations *//* preserve list-like styling instead of tree-like styling *//* preserve list-like styling instead of tree-like styling *//* focused items in quick pick *//* In light/dark themes the widget shadow can be transparent, leaving the key borders invisible
 	against the focus/hover background. Derive the border from the foreground instead. High contrast
 	themes are excluded so their stronger borders are preserved. *//* Quick input separators as full-row item *//* Hide border when the item becomes the sticky one *//* Give sticky row the same padding as the scrollable list *//* Hide the twistie containers so that there isn't blank indent *//* Tree */@layer controls {:where(.prctr-editor-scope) .quick-input-widget {
 	position: absolute;

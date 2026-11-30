@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port theme-size-registry
 
 import * as nls from '../../../../base/common/vscodeNls.js';
 import { registerSize, sizeForAllThemes } from '../sizeUtils.js';

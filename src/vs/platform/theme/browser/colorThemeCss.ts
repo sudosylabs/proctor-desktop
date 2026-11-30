@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// @proctor-vscode-port color-theme-engine
 import type { IColorTheme, ICssStyleCollector, IThemingParticipant } from '../common/themeService.js';
 import { asCssVariableName, getColorRegistry } from '../common/colorRegistry.js';
 import { asCssVariableName as asSizeCssVariableName, getSizeRegistry, sizeValueToCss } from '../common/sizeRegistry.js';

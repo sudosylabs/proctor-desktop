@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port settings-modal-composition
 
 import { ITreeSorter } from '../../../../base/browser/ui/tree/tree.js';
 import { IQuickTreeItem } from '../../common/quickInput.js';

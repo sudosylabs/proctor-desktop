@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port settings-modal-composition
 
 import { Event } from '../../../../base/common/event.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';

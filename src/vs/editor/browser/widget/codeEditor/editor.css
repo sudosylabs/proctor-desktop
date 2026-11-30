@@ -1,7 +1,7 @@
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
- *--------------------------------------------------------------------------------------------*//*@proctor-vscode-port editor-browser-core*//* -------------------- IE10 remove auto clear button -------------------- *//* All widgets *//* I am not a big fan of this rule *//* -------------------- Editor -------------------- *//* -------------------- Misc -------------------- *//*
+ *--------------------------------------------------------------------------------------------*//* -------------------- IE10 remove auto clear button -------------------- *//* All widgets *//* I am not a big fan of this rule *//* -------------------- Editor -------------------- *//* -------------------- Misc -------------------- *//*
 .monaco-editor .auto-closed-character {
 	opacity: 0.3;
 }

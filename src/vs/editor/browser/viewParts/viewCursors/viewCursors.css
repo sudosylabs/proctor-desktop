@@ -1,7 +1,7 @@
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
- *--------------------------------------------------------------------------------------------*//*@proctor-vscode-port editor-browser-core*//* -- smooth-caret-animation -- *//* -- block-outline-style -- *//* -- underline-style -- *//* -- underline-thin-style -- */@layer controls {:where(.prctr-editor-scope) .monaco-editor .cursors-layer {
+ *--------------------------------------------------------------------------------------------*//* -- smooth-caret-animation -- *//* -- block-outline-style -- *//* -- underline-style -- *//* -- underline-thin-style -- */@layer controls {:where(.prctr-editor-scope) .monaco-editor .cursors-layer {
 	position: absolute;
 	top: 0;
 }:where(.prctr-editor-scope) .monaco-editor .cursors-layer > .cursor {

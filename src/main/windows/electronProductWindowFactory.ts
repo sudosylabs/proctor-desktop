@@ -1,8 +1,11 @@
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
- *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *  Modifications Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the MIT License. See ThirdPartyNotices.txt for license information.
+ *  SPDX-License-Identifier: MIT
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port electron-window-skeleton
+// Adapted from microsoft/vscode src/vs/platform/windows/electron-main/windows.ts at c89cda63.
+
 import { LogIpcBridge } from '../log/logIpc.js';
 import type { WindowLogSink } from '../../shared/log/logEntry.js';
 import type { WindowAppearanceStore } from './windowAppearanceStore.js';

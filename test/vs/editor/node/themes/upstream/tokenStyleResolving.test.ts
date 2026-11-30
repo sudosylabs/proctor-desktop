@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port complete-theme-model
 
 import { ColorThemeData } from '../../../../../../src/vs/platform/theme/common/colorThemeData.js';
 import assert from 'node:assert';

@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port user-settings-common
 
 import { findNodeAtLocation, JSONPath, Node, ParseError, parseTree, Segment } from './json.js';
 import { Edit, format, FormattingOptions, isEOL } from './jsonFormatter.js';

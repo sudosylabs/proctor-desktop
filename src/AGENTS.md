@@ -33,6 +33,6 @@ not replace the review questions in
 - `proctor/no-new-injectable` rejects `new` for a class whose constructor
   declares services; create it with `createInstance`. `proctor/declare-service-brand`
   requires `declare readonly _serviceBrand: undefined;` on service classes.
-- Files carrying `@proctor-vscode-port` belong to a manifest under
-  `docs/upstream/vscode-ports/`; change them only through
+- Code copied from VS Code lives in `src/vs`, or says
+  `Adapted from microsoft/vscode` in its header; change it only through
   [`adapt-vscode`](../.agents/skills/adapt-vscode/SKILL.md).

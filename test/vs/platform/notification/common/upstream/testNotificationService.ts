@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port editor-text-model
 
 import { Event } from '../../../../../../src/vs/base/common/event.js';
 import { type INotification, type INotificationHandle, type INotificationService, type INotificationSource, type INotificationSourceFilter, type IPromptChoice, type IPromptOptions, type IStatusHandle, type IStatusMessageOptions, NoOpNotification, NotificationsFilter, Severity } from '../../../../../../src/vs/platform/notification/common/notification.js';

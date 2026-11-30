@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port settings-editor-presentation
 
 import { compareIgnoreCase } from '../../../base/common/strings.js';
 import { type IExtensionIdentifier, type IGalleryExtension, type ILocalExtension, type MaliciousExtensionInfo, getTargetPlatform } from './extensionManagement.js';

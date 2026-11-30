@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port editor-browser-services
 
 import * as dom from '../../../base/browser/dom.js';
 import * as domStylesheets from '../../../base/browser/domStylesheets.js';

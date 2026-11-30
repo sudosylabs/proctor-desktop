@@ -121,18 +121,20 @@ VS Code is evidence, not architecture authority. Proctor uses selective,
 Proctor-owned source transplants rather than a downstream fork. Before
 evaluating, copying, adapting, behaviorally reimplementing, or updating VS Code
 material, use [`adapt-vscode`](.agents/skills/adapt-vscode/SKILL.md). A new
-subsystem first requires a boundary grill under `.scratch/`; an admitted cluster
-then receives one exact manifest in
-[`docs/upstream/vscode-ports/`](docs/upstream/vscode-ports/README.md).
+subsystem first requires a boundary grill under `.scratch/`.
 
 For VS Code UI transfers and reviews, use the required
 [Modern UI and floating panels baseline](docs/architecture/design-system.md#modern-ui-and-floating-panels),
 including the applicable styles and coordinated layout code. Load that decision
 before choosing a UI source revision or treating an existing port as a template.
 
-Admitted VS Code source clusters are listed only in
-[`docs/upstream/vscode-ports/`](docs/upstream/vscode-ports/README.md). Preserve
-meaningful architectural and runtime topology under `src/vs/`, but keep
+Code copied from VS Code lives in `src/vs` (tests in `test/vs`) at its VS Code
+path, with Microsoft's header: the folder is the record. A copied file changed
+for Proctor and kept in Proctor's own folders keeps Microsoft's notice, adds a
+Sudosy Labs modifications line, and names its source as
+`Adapted from microsoft/vscode <path> at <revision>`. `ThirdPartyNotices.txt`
+carries the licenses. Preserve meaningful architectural and runtime topology
+under `src/vs/`, but keep
 Proctor interfaces, seams, and aggregate manifests authoritative. Narrow
 product scope through explicit exclusions; do not replace admitted behavior
 with a lower-fidelity substitute.

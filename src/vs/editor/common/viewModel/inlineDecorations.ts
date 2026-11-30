@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port editor-text-model
 
 import { type IModelDecoration, type InjectedTextOptions, type ITextModel, PositionAffinity } from '../model.js';
 import { Range } from '../core/range.js';

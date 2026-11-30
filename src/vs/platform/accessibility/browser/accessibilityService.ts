@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port editor-browser-services
 
 import { addDisposableListener } from '../../../base/browser/dom.js';
 import { alert, status } from '../../../base/browser/ui/aria/aria.js';

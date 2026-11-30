@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Check, Diagnostic } from '../../build/checks/types.ts';
@@ -130,14 +137,6 @@ const failures: Readonly<
 		expectedPath: 'notes.ts',
 		expectedProblem: /unregistered owner/
 	},
-	'upstream.provenance': {
-		mutate: (files) => {
-			files['src/vs/base/common/example.ts'] =
-				`// ${'@proctor-vscode-port'} orphan-cluster\n`;
-		},
-		expectedPath: 'src/vs/base/common/example.ts',
-		expectedProblem: /unowned cluster/
-	},
 	'source.graph': {
 		mutate: (files) => {
 			files['src/vs/base/common/lower.ts'] = "import '../../platform/common/higher.js';\n";
@@ -168,9 +167,9 @@ const failures: Readonly<
 	},
 	'source.license-header': {
 		mutate: (files) => {
-			files['src/vs/base/common/unlicensed.ts'] = 'export const value = 1;\n';
+			files['src/shared/unlicensed.ts'] = 'export const value = 1;\n';
 		},
-		expectedPath: 'src/vs/base/common/unlicensed.ts',
+		expectedPath: 'src/shared/unlicensed.ts',
 		expectedProblem: /does not open with the AGPL license notice/
 	}
 };
@@ -928,49 +927,21 @@ void test('production dependency policy requires native and transitive risk owne
 	);
 });
 
-void test('upstream assets retain digest enforcement without requiring invalid JSON comments', async () => {
-	const fixture = 'test/vs/editor/node/themes/upstream/color-theme.json';
-	const clean = await run(checkMap().get('upstream.provenance')!, snapshot());
-	assert.deepStrictEqual(
-		clean.filter((item) => item.path === fixture),
-		[]
-	);
-	const changed = await run(
-		checkMap().get('upstream.provenance')!,
-		snapshot((files) => {
-			files[fixture] = '{"colors":{"foreground":"#123456"}}';
-		})
-	);
-	assert.ok(changed.some((item) => item.path === fixture && /digest differs/.test(item.problem)));
-	const code = 'src/vs/platform/theme/common/colorThemeData.ts';
-	const missingMarker = await run(
-		checkMap().get('upstream.provenance')!,
-		snapshot((files) => {
-			files[code] = String(files[code]).replace(
-				/\/\/ @proctor-vscode-port complete-theme-model/,
-				''
-			);
-		})
-	);
-	assert.ok(missingMarker.some((item) => item.path === code && /lacks/.test(item.problem)));
-});
-
-void test('packaged preview assets retain source marker enforcement outside the application namespace', async () => {
-	const path = 'resources/resource-preview/markdown.css';
-	const check = checkMap().get('upstream.provenance')!;
-	const clean = await run(check, snapshot());
-	assert.deepEqual(
-		clean.filter((item) => item.path === path),
-		[]
-	);
-	const changed = await run(
+void test('copied VS Code code is known by its folder or its header, never by a list', async () => {
+	const check = checkMap().get('source.license-header')!;
+	const diagnostics = await run(
 		check,
 		snapshot((files) => {
-			files[path] = String(files[path]).replace(
-				/@proctor-vscode-port resource-preview/,
-				'removed source marker'
-			);
+			files['src/vs/base/common/copied.ts'] =
+				'/* Copyright (c) Microsoft Corporation. MIT. */\nexport const value = 1;\n';
+			files['src/windows/workbench/adapted.ts'] =
+				'/* Copyright (c) Microsoft Corporation. Modifications Copyright (c) 2026 Sudosy Labs. */\n' +
+				'// Adapted from microsoft/vscode src/vs/base/common/example.ts at 0123abcd.\n';
+			files['src/windows/workbench/unmarked.ts'] = 'export const value = 1;\n';
 		})
 	);
-	assert.ok(changed.some((item) => item.path === path && /lacks/.test(item.problem)));
+	assert.deepStrictEqual(
+		diagnostics.map((item) => item.path),
+		['src/windows/workbench/unmarked.ts']
+	);
 });

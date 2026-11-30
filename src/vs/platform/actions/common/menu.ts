@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port actions-menus
 
 import { SubmenuAction, type IAction } from '../../../base/common/actions.js';
 import { MicrotaskEmitter, type Event } from '../../../base/common/event.js';

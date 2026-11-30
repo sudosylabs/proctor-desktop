@@ -1,9 +1,12 @@
-/* @proctor-vscode-port workbench-notifications */
-@layer workbench {
-	/*---------------------------------------------------------------------------------------------
+/*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
- *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *  Modifications Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the MIT License. See ThirdPartyNotices.txt for license information.
+ *  SPDX-License-Identifier: MIT
  *--------------------------------------------------------------------------------------------*/
+/* Adapted from microsoft/vscode src/vs/base/browser/ui/button/button.css at 0611f3a8. */
+
+@layer workbench {
 
 	.prctr-notifications .prctr-notification-text-button {
 		box-sizing: border-box;

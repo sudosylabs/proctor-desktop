@@ -20,7 +20,7 @@ if (paths.length) {
 	// Lint/formatter implementation executes locally. Refuse a mixed policy snapshot.
 	const policy = new Set(
 		[...index.files(), ...worktree.files()].filter((path) =>
-			/^(?:build\/|scripts\/|docs\/upstream\/vscode-ports\/|eslint\.config\.|tsconfig|\.prettier|package(?:-lock)?\.json)/.test(
+			/^(?:build\/|scripts\/|eslint\.config\.|tsconfig|\.prettier|package(?:-lock)?\.json)/.test(
 				path
 			)
 		)

@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { analyzeSource, cssCheck } from '../../build/checks/source.ts';
@@ -11,6 +18,7 @@ const sourcePolicy = JSON.stringify({
 	productionDynamicImportAllowlist: []
 });
 
+const PROCTOR = '// SPDX-License-Identifier: AGPL-3.0-only\n';
 void test('only fully erased imports and exports may use development dependencies', () => {
 	const check = (source: string) =>
 		analyzeSource(
@@ -40,17 +48,14 @@ void test('only fully erased imports and exports may use development dependencie
 	}
 });
 
-void test('source graph rejects executable cycles even inside one admitted port cluster', () => {
+void test('source graph rejects executable cycles inside copied VS Code code', () => {
 	const repository = new VirtualRepository({
 		'build/policies/source-boundaries.json': sourcePolicy,
-		'docs/upstream/vscode-ports/cycle-port.json': '{"clusterId":"cycle-port"}',
 		'package.json': '{"dependencies":{}}',
 		'src/vs/base/common/one.ts': `
-      // @proctor-vscode-port cycle-port
       import './two.js';
     `,
 		'src/vs/base/common/two.ts': `
-      // @proctor-vscode-port cycle-port
       import './one.js';
     `
 	});
@@ -142,7 +147,10 @@ void test('contributions keep to their feature folder and import no other contri
 			new VirtualRepository({
 				'build/policies/source-boundaries.json': policy,
 				'package.json': '{"dependencies":{}}',
-				...files
+				// Proctor's own files carry its licence; without it a file in src/vs is VS Code code.
+				...Object.fromEntries(
+					Object.entries(files).map(([path, text]) => [path, `${PROCTOR}${text}`])
+				)
 			})
 		).diagnostics.map((value) => value.problem);
 	assert.deepEqual(
@@ -186,8 +194,8 @@ void test('Proctor stylesheets take colours from tokens; listed ones must still 
 				rawColorStylesheets: listed
 			}),
 			'package.json': '{"dependencies":{}}',
-			'src/vs/workbench/browser/owner.ts': "import './owner.css';\n",
-			[path]: `@layer workbench { .prctr-owner { ${css} } }`
+			'src/vs/workbench/browser/owner.ts': `${PROCTOR}import './owner.css';\n`,
+			[path]: `/* SPDX-License-Identifier: AGPL-3.0-only */\n@layer workbench { .prctr-owner { ${css} } }`
 		});
 	const run = (repository: VirtualRepository) =>
 		cssCheck.run({ repository, registeredCheckIds: new Set([cssCheck.id]) });

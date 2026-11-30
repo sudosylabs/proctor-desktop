@@ -1,7 +1,7 @@
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
- *--------------------------------------------------------------------------------------------*//*@proctor-vscode-port settings-editor-controls*//* Remove list-level focus ring — individual rows show their own focus indicators *//* Separator styling *//* Accepted CSS hiding technique for accessibility reader text  *//* https://webaim.org/techniques/css/invisiblecontent/ */@layer controls {:where(.prctr-editor-scope) .monaco-select-box-dropdown-container {
+ *--------------------------------------------------------------------------------------------*//* Remove list-level focus ring — individual rows show their own focus indicators *//* Separator styling *//* Accepted CSS hiding technique for accessibility reader text  *//* https://webaim.org/techniques/css/invisiblecontent/ */@layer controls {:where(.prctr-editor-scope) .monaco-select-box-dropdown-container {
 	display: none;
 	box-sizing: border-box;
 	border-radius: var(--prctr-theme-cornerRadius-large);

@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port editor-text-model
 
 import { distinct } from '../../../../base/common/arrays.js';
 import { type ScopedLineTokens, ignoreBracketsInToken } from '../supports.js';

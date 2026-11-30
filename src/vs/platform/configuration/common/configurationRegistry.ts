@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port user-settings-common
 
 import { distinct } from '../../../base/common/arrays.js';
 import { IStringDictionary } from '../../../base/common/collections.js';

@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port settings-editor-presentation
 
 import { type IObservable, type IObservableWithChange, type ISettableObservable, type ITransaction, derived, derivedConstOnceDefined, observableFromEvent, observableValue, transaction } from '../../../../base/common/observable.js';
 import { Constants } from '../../../../base/common/uint.js';

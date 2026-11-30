@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port platform-keybindings
 
 import * as arrays from '../../../base/common/arrays.js';
 import { IntervalTimer, TimeoutTimer } from '../../../base/common/async.js';

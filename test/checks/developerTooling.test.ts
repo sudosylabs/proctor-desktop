@@ -80,11 +80,9 @@ void test('portable selectors reject unmatched and duplicate selections', () => 
 	assert.throws(() => repositoryPath('../outside'), /relative repository path/);
 });
 
-void test('format protection derives from exact port and generator ownership', () => {
+void test('format protection derives from copied VS Code code and generator ownership', () => {
 	const repository = new VirtualRepository({
-		'docs/upstream/vscode-ports/sample.json': JSON.stringify({
-			items: [{ localPath: 'src/vs/base/common/transferred.ts' }]
-		})
+		'src/vs/base/common/transferred.ts': '/* Copyright (c) Microsoft Corporation. */\n'
 	});
 	const ignore = formattingIgnore(repository, ['src/vs/base/common/catalog.generated.ts']);
 	assert.ok(ignore.includes('/src/vs/base/common/transferred.ts\n'));

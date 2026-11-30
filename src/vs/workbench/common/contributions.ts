@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port settings-editor-presentation
 
 import { IInstantiationService, type IConstructorSignature, type ServicesAccessor, type BrandedService } from '../../platform/instantiation/common/instantiation.js';
 import { ILifecycleService, LifecyclePhase } from '../services/lifecycle/common/lifecycle.js';

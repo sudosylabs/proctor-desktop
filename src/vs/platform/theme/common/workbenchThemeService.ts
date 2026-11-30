@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port complete-theme-model
 
 import type { ITextMateThemingRule } from './tokenCustomizationTypes.js';
 export type { IThemeScopedColorCustomizations, IColorCustomizations, IThemeScopedTokenColorCustomizations, ITokenColorCustomizations, IThemeScopedSemanticTokenColorCustomizations, ISemanticTokenColorCustomizations, IThemeScopedExperimentalSemanticTokenColorCustomizations, IExperimentalSemanticTokenColorCustomizations, IThemeScopedCustomizations, IThemeScopableCustomizations, ISemanticTokenRules, ITextMateThemingRule, ITokenColorizationSetting, ISemanticTokenColorizationSetting } from './tokenCustomizationTypes.js';

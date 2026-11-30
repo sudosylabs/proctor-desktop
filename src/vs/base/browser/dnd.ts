@@ -2,7 +2,6 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port workbench-notifications
 
 import { addDisposableListener } from './dom.js';
 import { Disposable } from '../common/lifecycle.js';

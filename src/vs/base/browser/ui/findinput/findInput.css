@@ -1,7 +1,7 @@
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
- *--------------------------------------------------------------------------------------------*//*@proctor-vscode-port settings-editor-controls*//* ---------- Find input ---------- *//* Theming *//* Highlighting */@layer controls {:where(.prctr-editor-scope) .monaco-findInput {
+ *--------------------------------------------------------------------------------------------*//* ---------- Find input ---------- *//* Theming *//* Highlighting */@layer controls {:where(.prctr-editor-scope) .monaco-findInput {
 	position: relative;
 }:where(.prctr-editor-scope) .monaco-findInput .monaco-inputbox {
 	font-size: 13px;
