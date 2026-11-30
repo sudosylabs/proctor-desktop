@@ -40,12 +40,12 @@ import {
 	type LaunchViewModel
 } from './launchPresentation.js';
 import { prepareWorkbenchDocument } from '../documentLayout.js';
-import { createStartupSurface } from '../startupSurface.js';
 import { LaunchActions } from './launchActions.js';
 import { LaunchHeader } from './launchHeader.js';
 import { ILaunchIdentityService, LaunchIdentityService } from './launchIdentityService.js';
 import { LaunchMotion } from './launchMotion.js';
 import { LaunchNotice } from './launchNotice.js';
+import { LaunchRecovery } from './launchRecovery.js';
 import { LaunchStatus } from './launchStatus.js';
 import { ReadinessChecklist } from './readinessChecklist.js';
 import { ServerField } from './serverField.js';
@@ -273,6 +273,8 @@ export class LaunchWindow extends Disposable {
 			case 'cancel':
 				this.identity.cancel();
 				return;
+			case 'quit':
+				return;
 		}
 	}
 
@@ -351,7 +353,6 @@ export class LaunchWindow extends Disposable {
 		}
 		this.settleTimer.value = disposableTimeout(() => {
 			this.checklist.settle();
-			this.status.settle();
 		}, SIGN_IN_SETTLE_MS);
 	}
 
@@ -508,14 +509,17 @@ export async function bootstrapLaunchWindow(
 		return Object.freeze({ element: launchWindow.element, disposables });
 	} catch (error) {
 		disposables.dispose();
-		ensureTheme();
-		document.body.replaceChildren(
-			createStartupSurface(
-				document,
-				'launchRecovery',
-				localization.format(launchMessages.recovery)
-			)
+		const theme = ensureTheme();
+		const recovery = presentation.add(
+			new LaunchRecovery(document, localization, () => void client.exit())
 		);
+		document.body.replaceChildren(recovery.element);
+		// The window controls, if the chrome can still be reached; the recovery works without them.
+		await ProductWindowChrome.create(recovery.titlebar, client.windowChrome, theme).then(
+			(chrome) => presentation.add(chrome),
+			() => undefined
+		);
+		recovery.focus();
 		throw error;
 	}
 }

@@ -24,7 +24,8 @@ export const toneIcons: Readonly<Record<LaunchTone, SemanticIconState>> = {
 	success: { id: 'state.success' },
 	attention: { id: 'state.warning' },
 	failed: { id: 'state.error' },
-	active: { id: 'state.loading', modifier: 'spin' }
+	// The headline of a wait on the person is still; the check above it shows the work.
+	active: { id: 'state.waiting' }
 };
 
 /**
@@ -47,7 +48,6 @@ export class LaunchStatus extends Disposable {
 	private readonly institutionText: HTMLElement;
 	private readonly reopen: HTMLButtonElement;
 	private readonly failure: HTMLElement;
-	private settled = false;
 
 	constructor(
 		host: HTMLElement,
@@ -115,12 +115,8 @@ export class LaunchStatus extends Disposable {
 			this.reopen.hidden = true;
 			return;
 		}
-		if (this.element.dataset.tone !== status.tone) this.settled = false;
 		this.element.dataset.tone = status.tone;
-		const still = this.settled && status.tone === 'active';
-		this.icon.setState(
-			still ? { id: 'state.loading', size: 16 } : { ...toneIcons[status.tone], size: 16 }
-		);
+		this.icon.setState({ ...toneIcons[status.tone], size: 16 });
 		this.head.textContent = formatLaunchText(this.localization, status.head);
 		this.renderBody(status);
 		this.institution.hidden = status.institutionMessage === undefined;
@@ -132,13 +128,6 @@ export class LaunchStatus extends Disposable {
 			this.institutionText.textContent = status.institutionMessage.text;
 		}
 		this.reopen.hidden = !status.canReopenBrowser;
-	}
-
-	/** Stops a waiting headline's spinner, as the checklist does, once the wait is on the person. */
-	settle(): void {
-		if (this.settled || this.element.dataset.tone !== 'active') return;
-		this.settled = true;
-		this.icon.setState({ id: 'state.loading', size: 16 });
 	}
 
 	/** The headline's identity: a different one is a new message, not an update of this one. */

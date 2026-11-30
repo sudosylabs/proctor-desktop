@@ -531,6 +531,7 @@ export async function runWorkbenchKernelBrowserTests(document: Document): Promis
 		throw new Error('Launch sign-in action did not reach its preload client');
 	launch.disposables.dispose();
 	const launchRecovery = createDarkForcedColorsFrame(document);
+	let quits = 0;
 	await bootstrapLaunchWindow(launchRecovery.document, {
 		bootstrap: async () => {
 			throw new Error('failed');
@@ -549,7 +550,9 @@ export async function runWorkbenchKernelBrowserTests(document: Document): Promis
 			reopenBrowser: async () => {}
 		},
 		log: () => {},
-		exit: async () => {}
+		exit: async () => {
+			quits++;
+		}
 	}).then(
 		() => {
 			throw new Error('Failed LaunchWindow bootstrap was accepted');
@@ -557,15 +560,23 @@ export async function runWorkbenchKernelBrowserTests(document: Document): Promis
 		() => {}
 	);
 	const launchRecoverySurface = launchRecovery.document.body.querySelector<HTMLElement>(
-		'[data-launch-recovery="true"]'
+		'.prctr-launch-window[data-state="recovery"]'
 	);
+	const quit = launchRecoverySurface?.querySelector<HTMLButtonElement>(
+		'.prctr-launch-actions__primary'
+	);
+	quit?.click();
 	if (
-		launchRecoverySurface?.classList.contains('prctr-startup-surface') !== true ||
+		launchRecoverySurface === null ||
+		launchRecoverySurface.querySelector('[role="alert"]') === null ||
+		quit?.textContent?.trim() !== 'Quit Proctor' ||
+		launchRecovery.document.activeElement !== quit ||
+		quits !== 1 ||
 		launchRecovery.document.documentElement.dataset.prctrTheme !== 'dark' ||
 		launchRecovery.document.documentElement.dataset.prctrForcedColors !== 'active'
 	)
 		throw new Error(
-			'LaunchWindow bootstrap recovery did not retain its owned dark forced-colors presentation'
+			'LaunchWindow recovery must keep its dark forced-colors window, explain itself and quit'
 		);
 	launchRecovery.frame.remove();
 	await runIntegratedBrowserPaneTest(document);

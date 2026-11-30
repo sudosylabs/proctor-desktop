@@ -22,7 +22,7 @@
 	}
 
 	.prctr-launch-server-field .prctr-text-field__box {
-		block-size: 44px;
+		block-size: 40px;
 		border-radius: var(--prctr-launch-control-radius);
 		box-sizing: border-box;
 	}
@@ -33,7 +33,7 @@
 
 	.prctr-launch-server-field :is(.prctr-text-field__prefix, .prctr-text-field__input) {
 		font-family: var(--prctr-typography-font-monospace);
-		font-size: 14px;
+		font-size: 13.5px;
 		line-height: 20px;
 	}
 
@@ -57,7 +57,7 @@
 
 	.prctr-launch-server-field :is(.prctr-text-field__description, .prctr-text-field__error) {
 		font-size: 12.5px;
-		line-height: 1.45;
+		line-height: 18px;
 	}
 
 	/* The error replaces the help text rather than stacking under it. */

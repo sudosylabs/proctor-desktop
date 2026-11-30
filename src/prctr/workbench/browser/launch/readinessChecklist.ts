@@ -121,7 +121,7 @@ export class ReadinessChecklist extends Disposable {
 		this.statuses.forEach((status, index) => {
 			if (status !== 'active') return;
 			const row = this.rows[index]!;
-			row.icon.setState({ id: 'state.loading', size: 16 });
+			row.icon.setState({ id: 'state.waiting', size: 16 });
 			this.motion.mark(row.glyph, 0);
 		});
 	}
@@ -130,7 +130,7 @@ export class ReadinessChecklist extends Disposable {
 		row.element.dataset.status = step.status;
 		const still = this.settled && step.status === 'active';
 		row.icon.setState(
-			still ? { id: 'state.loading', size: 16 } : { ...statusIcons[step.status], size: 16 }
+			still ? { id: 'state.waiting', size: 16 } : { ...statusIcons[step.status], size: 16 }
 		);
 		row.label.textContent = this.localization.format(step.label);
 		// Screen readers hear the status as a word; sighted users see the glyph.

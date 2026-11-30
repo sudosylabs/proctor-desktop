@@ -2,7 +2,7 @@
 	.prctr-launch-status {
 		display: flex;
 		flex-direction: column;
-		gap: 10px;
+		gap: 8px;
 		min-inline-size: 0;
 	}
 
@@ -24,9 +24,9 @@
 	}
 
 	.prctr-launch-status .prctr-launch-status__head {
-		font-size: 15px;
+		font-size: 16px;
 		font-weight: var(--prctr-typography-weight-semibold);
-		line-height: 1.45;
+		line-height: 22px;
 		margin: 0;
 		text-wrap: pretty;
 	}
@@ -36,14 +36,14 @@
 		align-items: flex-start;
 		display: flex;
 		flex-direction: column;
-		gap: 10px;
+		gap: 8px;
 		padding-inline-start: 24px;
 	}
 
 	.prctr-launch-status .prctr-launch-status__body {
 		color: var(--prctr-color-text-secondary);
-		font-size: 13.5px;
-		line-height: 1.55;
+		font-size: 14px;
+		line-height: 20px;
 		margin: 0;
 		text-wrap: pretty;
 	}
@@ -51,12 +51,12 @@
 	.prctr-launch-status .prctr-launch-status__message {
 		background: var(--prctr-color-background-raised);
 		align-self: stretch;
-		border-radius: var(--prctr-launch-control-radius);
+		border-radius: var(--prctr-shape-radius-card);
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
-		margin: 2px 0 0;
-		padding: 11px 13px;
+		margin: 4px 0 0;
+		padding: 10px 12px;
 	}
 
 	.prctr-launch-status .prctr-launch-status__caption {
@@ -68,7 +68,7 @@
 
 	.prctr-launch-status .prctr-launch-status__quote {
 		font-size: 13.5px;
-		line-height: 1.5;
+		line-height: 20px;
 		margin: 0;
 	}
 

@@ -16446,9 +16446,27 @@
       "placeholders": [],
       "source": "src/prctr/workbench/browser/launch/launchMessages.ts"
     },
+    "launch.quit": {
+      "message": "Quit Proctor",
+      "description": "Button that quits Proctor after it failed to start.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/launch/launchMessages.ts"
+    },
     "launch.recovery": {
       "message": "Proctor couldn’t open safely. Quit and open Proctor again.",
       "description": "Shown when the LaunchWindow itself fails to start.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/launch/launchMessages.ts"
+    },
+    "launch.recovery.body": {
+      "message": "Something went wrong while starting. Quit and open Proctor again. If it keeps happening, reinstall Proctor using your institution’s instructions.",
+      "description": "What to do when the LaunchWindow itself fails to start.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/launch/launchMessages.ts"
+    },
+    "launch.recovery.head": {
+      "message": "Proctor couldn’t open safely",
+      "description": "Headline when the LaunchWindow itself fails to start.",
       "placeholders": [],
       "source": "src/prctr/workbench/browser/launch/launchMessages.ts"
     },

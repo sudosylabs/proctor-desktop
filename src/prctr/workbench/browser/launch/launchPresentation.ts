@@ -34,7 +34,7 @@ export function formatLaunchText(localization: LocalizationContext, text: Launch
 
 export type CheckStatus = 'done' | 'failed' | 'attention' | 'active' | 'pending' | 'skipped';
 export type LaunchTone = 'success' | 'attention' | 'failed' | 'active';
-export type LaunchActionKind = 'continue' | 'signIn' | 'retry' | 'cancel';
+export type LaunchActionKind = 'continue' | 'signIn' | 'retry' | 'cancel' | 'quit';
 
 export interface ReadinessStep {
 	readonly label: MessageDescriptor;

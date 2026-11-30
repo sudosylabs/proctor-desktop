@@ -2,11 +2,11 @@
 	.prctr-launch-notice {
 		align-items: flex-start;
 		background: var(--prctr-color-background-raised);
-		border-radius: var(--prctr-launch-control-radius);
+		border-radius: var(--prctr-shape-radius-card);
 		display: flex;
 		font-size: 13px;
 		gap: 10px;
-		line-height: 1.45;
+		line-height: 18px;
 		margin: 0;
 		padding: 10px 12px;
 	}
@@ -17,7 +17,7 @@
 
 	.prctr-launch-notice .prctr-launch-notice__glyph {
 		align-items: center;
-		block-size: 19px;
+		block-size: 18px;
 		display: inline-flex;
 		flex: none;
 	}

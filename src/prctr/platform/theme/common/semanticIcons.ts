@@ -80,8 +80,8 @@ export interface StatusGlyphShape {
 /**
  * Proctor's status glyphs on a 16-unit grid. Every status has its own shape, so
  * none depends on color: a check in a circle, a filled circle with a cut-out
- * cross, an exclamation in a circle, a spinning arc on a track, a dashed circle
- * and a dash.
+ * cross, an exclamation in a circle, a spinning arc on a track, a circle holding
+ * three dots for a wait on a person, a dashed circle and a dash.
  */
 const statusGlyphs = {
 	'state.success': [
@@ -102,6 +102,12 @@ const statusGlyphs = {
 	'state.loading': [
 		{ d: 'M8 1.5a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13Z', paint: 'stroke', track: true },
 		{ d: 'M8 1.5a6.5 6.5 0 0 1 6.5 6.5', paint: 'stroke' }
+	],
+	'state.waiting': [
+		{ d: 'M8 1.5a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13Z', paint: 'stroke' },
+		{ d: 'M5.2 7.1a0.9 0.9 0 1 1 0 1.8a0.9 0.9 0 1 1 0-1.8Z', paint: 'fill' },
+		{ d: 'M8 7.1a0.9 0.9 0 1 1 0 1.8a0.9 0.9 0 1 1 0-1.8Z', paint: 'fill' },
+		{ d: 'M10.8 7.1a0.9 0.9 0 1 1 0 1.8a0.9 0.9 0 1 1 0-1.8Z', paint: 'fill' }
 	],
 	'state.pending': [
 		{ d: 'M8 1.5a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13Z', paint: 'stroke', dash: '2 2.4' }

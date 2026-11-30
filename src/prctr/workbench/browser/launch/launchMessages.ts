@@ -116,6 +116,22 @@ export const launchMessages = Object.freeze({
 		id: 'launch.recovery',
 		defaultMessage: 'Proctor couldn’t open safely. Quit and open Proctor again.',
 		description: 'Shown when the LaunchWindow itself fails to start.'
+	}),
+	recoveryHead: defineMessage({
+		id: 'launch.recovery.head',
+		defaultMessage: 'Proctor couldn’t open safely',
+		description: 'Headline when the LaunchWindow itself fails to start.'
+	}),
+	recoveryBody: defineMessage({
+		id: 'launch.recovery.body',
+		defaultMessage:
+			'Something went wrong while starting. Quit and open Proctor again. If it keeps happening, reinstall Proctor using your institution’s instructions.',
+		description: 'What to do when the LaunchWindow itself fails to start.'
+	}),
+	quit: defineMessage({
+		id: 'launch.quit',
+		defaultMessage: 'Quit Proctor',
+		description: 'Button that quits Proctor after it failed to start.'
 	})
 });
 

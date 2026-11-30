@@ -15,7 +15,7 @@
 
 	.prctr-launch-header .prctr-launch-header__name {
 		font-size: 16px;
-		font-weight: var(--prctr-typography-weight-medium);
+		font-weight: var(--prctr-typography-weight-semibold);
 		letter-spacing: -0.01em;
 		line-height: 22px;
 		margin: 0;
