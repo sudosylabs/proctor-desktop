@@ -1,4 +1,12 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+import { writeGeneratedFile } from '../lib/licenseHeader.ts';
+import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Generator } from './registry.ts';
 
@@ -35,7 +43,7 @@ export const productMetadataGenerator: Generator = {
 		};
 		const destination = join(outputRoot, output);
 		mkdirSync(dirname(destination), { recursive: true });
-		writeFileSync(
+		writeGeneratedFile(
 			destination,
 			'// ' +
 				'@' +

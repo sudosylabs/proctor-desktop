@@ -165,6 +165,13 @@ const failures: Readonly<
 		},
 		expectedPath: 'src/prctr/base/browser/ui/control.css',
 		expectedProblem: /uses an id/
+	},
+	'source.license-header': {
+		mutate: (files) => {
+			files['src/prctr/base/common/unlicensed.ts'] = 'export const value = 1;\n';
+		},
+		expectedPath: 'src/prctr/base/common/unlicensed.ts',
+		expectedProblem: /does not open with the AGPL license notice/
 	}
 };
 

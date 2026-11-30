@@ -1,4 +1,12 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+import { writeGeneratedFile } from '../lib/licenseHeader.ts';
+import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import ts from 'typescript';
 import { getMessagePlaceholders } from '../../src/prctr/base/common/localization.ts';
@@ -173,5 +181,5 @@ function renderCatalog(messages: readonly ExtractedLocalizationMessage[]): strin
 function writeOutput(outputRoot: string, path: string, content: string): void {
   const destination = join(outputRoot, path);
   mkdirSync(dirname(destination), { recursive: true });
-  writeFileSync(destination, content, 'utf8');
+  writeGeneratedFile(destination, content);
 }

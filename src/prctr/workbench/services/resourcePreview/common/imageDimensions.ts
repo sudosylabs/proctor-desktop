@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 const ascii = (bytes: Uint8Array, offset: number, value: string): boolean =>
 	value.length + offset <= bytes.byteLength &&
 	[...value].every((character, index) => bytes[offset + index] === character.charCodeAt(0));

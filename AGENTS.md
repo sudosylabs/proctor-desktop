@@ -138,7 +138,9 @@ Proctor interfaces, seams, and aggregate manifests authoritative. Narrow
 product scope through explicit exclusions; do not replace admitted behavior
 with a lower-fidelity substitute.
 
-Preserve applicable licenses and copyright notices. Never depend at runtime on
+Proctor Desktop is AGPL-3.0-only. Every file Proctor writes opens with the Sudosy
+Labs AGPL notice; code copied from elsewhere keeps its original notice. Preserve
+applicable licenses and copyright notices. Never depend at runtime on
 another local checkout or put absolute checkout paths in tracked files.
 
 ## Engineering rules

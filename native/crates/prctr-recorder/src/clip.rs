@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------------------------
+// Copyright (c) 2026 Sudosy Labs. All rights reserved.
+// Licensed under the GNU Affero General Public License, version 3 only.
+// See LICENSE in the project root for license information.
+// SPDX-License-Identifier: AGPL-3.0-only
+// ---------------------------------------------------------------------------------------------
+
 //! Cutting a clip: the init segment and the media segments overlapping the requested range, written
 //! without re-encoding as one MP4. The file is stored as consecutive records, one per upload chunk,
 //! each sealed with ChaCha20-Poly1305 under a fresh clip key with the chunk index as nonce, so

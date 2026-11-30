@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------------------------
+// Copyright (c) 2026 Sudosy Labs. All rights reserved.
+// Licensed under the GNU Affero General Public License, version 3 only.
+// See LICENSE in the project root for license information.
+// SPDX-License-Identifier: AGPL-3.0-only
+// ---------------------------------------------------------------------------------------------
+
 //! Print jobs in the OS scheduler, attributed to the candidate or not, and print commands the
 //! `CandidateWindow` refused. Printer names, document names, job numbers and user names never leave
 //! the agent. It cannot claim "no physical printing": printing that bypasses the scheduler is not

@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------------------------
+// Copyright (c) 2026 Sudosy Labs. All rights reserved.
+// Licensed under the GNU Affero General Public License, version 3 only.
+// See LICENSE in the project root for license information.
+// SPDX-License-Identifier: AGPL-3.0-only
+// ---------------------------------------------------------------------------------------------
+
 //! Whether the screen evidence recorder could record: the OS screen-capture permission (macOS
 //! Screen Recording), in the envelope, and the free disk space on the volume that holds the app's
 //! data. The recorder itself is not a capability: it collects content, not facts.

@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 /** XML metadata stays inert; the original SVG is decoded only in the sandbox's img element. */
 export function validateSvgForPreview(bytes: Uint8Array): void {
 	if (bytes.length === 0 || bytes.length > 20 * 1024 * 1024) {

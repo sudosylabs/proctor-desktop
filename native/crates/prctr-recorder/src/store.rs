@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------------------------
+// Copyright (c) 2026 Sudosy Labs. All rights reserved.
+// Licensed under the GNU Affero General Public License, version 3 only.
+// See LICENSE in the project root for license information.
+// SPDX-License-Identifier: AGPL-3.0-only
+// ---------------------------------------------------------------------------------------------
+
 //! The encrypted local recording: one init segment, numbered media segments and an index. Every
 //! file is sealed with XChaCha20-Poly1305 under the recording key, with a random nonce and the
 //! recording ID and the file's role as associated data, so a file cannot be swapped, reordered or

@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 /* A server-paged Administration table, as the boards draw it: no card, hairlines between rows,
  * column labels in the quiet text colour, people with their initials, status as a glyph and a
  * word. The table is exactly as wide as the page column, rows and selection included. */

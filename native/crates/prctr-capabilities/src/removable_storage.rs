@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------------------------
+// Copyright (c) 2026 Sudosy Labs. All rights reserved.
+// Licensed under the GNU Affero General Public License, version 3 only.
+// See LICENSE in the project root for license information.
+// SPDX-License-Identifier: AGPL-3.0-only
+// ---------------------------------------------------------------------------------------------
+
 //! Attached data-bearing storage: USB drives, SD cards, external disks (mounted or not) and phones
 //! or cameras that expose file or photo transfer. Keyboards, hubs and disk images are not storage.
 //! Serials, vendor and model names, volume labels, mount paths and contents are never read.

@@ -1,4 +1,12 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+import { writeGeneratedFile } from '../lib/licenseHeader.ts';
+import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import openapiTS, { astToString, type OpenAPI3 } from 'openapi-typescript';
@@ -82,7 +90,7 @@ export const serverApiGenerator: Generator = {
 		for (const [path, text] of outputs) {
 			const target = join(outputRoot, path);
 			mkdirSync(dirname(target), { recursive: true });
-			writeFileSync(target, text);
+			writeGeneratedFile(target, text);
 		}
 	}
 };

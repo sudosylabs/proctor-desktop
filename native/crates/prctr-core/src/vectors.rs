@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------------------------
+// Copyright (c) 2026 Sudosy Labs. All rights reserved.
+// Licensed under the GNU Affero General Public License, version 3 only.
+// See LICENSE in the project root for license information.
+// SPDX-License-Identifier: AGPL-3.0-only
+// ---------------------------------------------------------------------------------------------
+
 //! Rule conformance vectors: hand-written cases with the statuses the rule semantics require.
 //! The core's tests run every case through the engine; `prctr-xtask` publishes them as
 //! `conformance/rules.json` so the server's evaluator passes the same cases.

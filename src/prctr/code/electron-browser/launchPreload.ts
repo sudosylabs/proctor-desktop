@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import { contextBridge, ipcRenderer } from 'electron';
 import { WINDOW_CHANNELS, LAUNCH_IDENTITY_CHANNELS } from '../../platform/windows/common/windowChannels.js';
 import { validateWindowDescriptor, type LaunchWindowDescriptor } from '../../platform/windows/common/windowProtocol.js';

@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------------------------
+// Copyright (c) 2026 Sudosy Labs. All rights reserved.
+// Licensed under the GNU Affero General Public License, version 3 only.
+// See LICENSE in the project root for license information.
+// SPDX-License-Identifier: AGPL-3.0-only
+// ---------------------------------------------------------------------------------------------
+
 //! Host clipboard changes: a counter only. Observe-only by contract: a change cannot prove what the
 //! candidate did, so there is no baseline rule. Content, formats and owner are never read.
 //! Contract: `docs/architecture/native-capability-families.md`, "Clipboard".

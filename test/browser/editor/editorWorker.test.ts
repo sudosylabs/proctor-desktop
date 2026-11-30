@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import { PackagedEditorWorkerService } from '../../../src/prctr/workbench/services/editor/browser/editorWorkerService.js';
 import { EditorWorkerService } from '../../../src/prctr/editor/browser/services/editorWorkerService.js';
 import type { EditorWorker } from '../../../src/prctr/editor/common/services/editorWebWorker.js';

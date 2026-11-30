@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------------------------
+// Copyright (c) 2026 Sudosy Labs. All rights reserved.
+// Licensed under the GNU Affero General Public License, version 3 only.
+// See LICENSE in the project root for license information.
+// SPDX-License-Identifier: AGPL-3.0-only
+// ---------------------------------------------------------------------------------------------
+
 //! Length-prefixed frames: a 4-byte big-endian length, then that many bytes of UTF-8 JSON.
 //! Oversized frames are refused from the length alone, before any byte of JSON is read.
 

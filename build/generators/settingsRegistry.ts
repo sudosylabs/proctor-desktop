@@ -1,5 +1,13 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+import { writeGeneratedFile } from '../lib/licenseHeader.ts';
 import { colorCustomizationSchema } from '../../src/prctr/platform/theme/common/colorCustomizations.ts';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Repository } from '../checks/types.ts';
 import {
@@ -125,5 +133,5 @@ function validate(declarations: readonly SettingDeclaration[]): void {
 function write(outputRoot: string, path: string, value: unknown): void {
 	const destination = join(outputRoot, path);
 	mkdirSync(dirname(destination), { recursive: true });
-	writeFileSync(destination, `${JSON.stringify(value, null, 2)}\n`, 'utf8');
+	writeGeneratedFile(destination, `${JSON.stringify(value, null, 2)}\n`);
 }
