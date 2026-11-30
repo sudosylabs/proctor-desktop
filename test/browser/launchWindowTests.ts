@@ -396,6 +396,19 @@ export async function runLaunchWindowTests(
 			'A failed action gives visible, announced, recoverable feedback'
 		);
 
+		// Time passes instantly for the long browser wait: any timer of a second or more that the
+		// window sets is held, then run, so a spinner that settles on a timer is caught without
+		// spending real seconds of the harness's budget.
+		const heldTimers: (() => void)[] = [];
+		const realSetTimeout = view.setTimeout;
+		view.setTimeout = ((handler: () => void, delay?: number, ...rest: unknown[]) => {
+			if ((delay ?? 0) >= 1000) {
+				heldTimers.push(() => handler());
+				return 0;
+			}
+			return realSetTimeout.call(view, handler, delay, ...rest);
+		}) as typeof view.setTimeout;
+
 		signInWaits = true;
 		signIn.click();
 		await tick();
@@ -412,7 +425,9 @@ export async function runLaunchWindowTests(
 				?.querySelector('[data-prctr-semantic-icon]')
 				?.getAttribute('data-prctr-icon-modifier');
 		check(waitingIcon() === 'spin', 'Waiting for the browser turns at first');
-		await new Promise((resolve) => view.setTimeout(resolve, 5_100));
+		for (const run of heldTimers.splice(0)) run();
+		view.setTimeout = realSetTimeout;
+		await tick();
 		check(
 			waitingIcon() === 'spin' && rows()[3]?.dataset.status === 'active',
 			'The browser wait keeps turning, so a long wait never looks stalled'
