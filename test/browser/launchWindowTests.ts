@@ -354,6 +354,16 @@ export async function runLaunchWindowTests(
 		button('Open the sign-in page again').click();
 		await tick();
 		check(counts().reopens === 1, 'The reopen link must reach the identity coordinator');
+		const waitingIcon = (): string | null | undefined =>
+			rows()[3]
+				?.querySelector('[data-prctr-semantic-icon]')
+				?.getAttribute('data-prctr-icon-modifier');
+		check(waitingIcon() === 'spin', 'Waiting for the browser turns at first');
+		await new Promise((resolve) => view.setTimeout(resolve, 5_100));
+		check(
+			waitingIcon() !== 'spin' && rows()[3]?.dataset.status === 'active',
+			'After 5 s the browser wait settles into a still mark, so nothing turns for minutes'
+		);
 		button('Cancel').click();
 		await tick();
 		check(counts().cancels === 2, 'Cancel during sign-in must reach the identity coordinator');
