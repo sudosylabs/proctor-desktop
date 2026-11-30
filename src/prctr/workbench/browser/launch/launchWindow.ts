@@ -14,6 +14,7 @@ import type {
 	LaunchState
 } from '../../../platform/identity/common/launchIdentity.js';
 import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
+import { SyncDescriptor } from '../../../platform/instantiation/common/descriptors.js';
 import { InstantiationService } from '../../../platform/instantiation/common/instantiationService.js';
 import { ServiceCollection } from '../../../platform/instantiation/common/serviceCollection.js';
 import {
@@ -21,6 +22,10 @@ import {
 	type LogForwarder
 } from '../../../platform/log/browser/forwardingLogService.js';
 import { ILogService } from '../../../platform/log/common/log.js';
+import {
+	IProctorTelemetryService,
+	LogOnlyTelemetryService
+} from '../../../platform/telemetry/browser/proctorTelemetry.js';
 import { BrowserThemeService } from '../../../platform/theme/browser/themeService.js';
 import { PROCTOR_SCHEME_THEME_NAMES } from '../../../platform/theme/common/bundledThemes.js';
 import { ProductWindowChrome } from '../../../platform/windows/browser/productWindowChrome.js';
@@ -41,6 +46,7 @@ import { LaunchMotion, MESSAGE_OFFSET, STEP_OFFSET } from './launchMotion.js';
 import { LaunchNotice } from './launchNotice.js';
 import { LaunchRecovery } from './launchRecovery.js';
 import { LaunchStatus } from './launchStatus.js';
+import { LaunchTelemetry } from './launchTelemetry.js';
 import { ReadinessChecklist } from './readinessChecklist.js';
 import { ServerField } from './serverField.js';
 import { ServerSummary } from './serverSummary.js';
@@ -82,6 +88,7 @@ export class LaunchWindow extends Disposable {
 	private readonly checklist: ReadinessChecklist;
 	private readonly status: LaunchStatus;
 	private readonly actions: LaunchActions;
+	private readonly telemetry: LaunchTelemetry;
 
 	private model: LaunchViewModel | undefined;
 	/** The projection revision last shown, so a repeated result is told from a re-render. */
@@ -160,6 +167,9 @@ export class LaunchWindow extends Disposable {
 			instantiationService.createInstance(LaunchActions, this.element, localization)
 		);
 		this.element.append(this.announcer);
+		this.telemetry = this._register(
+			instantiationService.createInstance(LaunchTelemetry, () => performance.now())
+		);
 
 		this.registerListeners(page, content);
 		this.render();
@@ -195,16 +205,19 @@ export class LaunchWindow extends Disposable {
 		);
 		this._register(
 			this.field.onDidSubmit((address) => {
+				this.telemetry.intent('continue');
 				this.identity.selectServer(address);
 			})
 		);
 		this._register(
 			this.server.onDidRequestChange(() => {
+				this.telemetry.intent('changeServer');
 				this.identity.changeServer();
 			})
 		);
 		this._register(
 			this.status.onDidRequestReopen(() => {
+				this.telemetry.intent('reopenBrowser');
 				this.identity.reopenBrowser();
 			})
 		);
@@ -261,15 +274,19 @@ export class LaunchWindow extends Disposable {
 				this.field.submit();
 				return;
 			case 'signIn':
+				this.telemetry.intent('signIn');
 				this.identity.signIn();
 				return;
 			case 'retry':
+				this.telemetry.intent('retry');
 				this.identity.retry();
 				return;
 			case 'cancel':
+				this.telemetry.intent('cancel');
 				this.identity.cancel();
 				return;
 			case 'quit':
+				this.telemetry.intent('quit');
 				this.quit();
 				return;
 		}
@@ -480,7 +497,8 @@ export async function bootstrapLaunchWindow(
 		);
 		const services = new ServiceCollection(
 			[ILaunchIdentityService, identity],
-			[ILogService, log]
+			[ILogService, log],
+			[IProctorTelemetryService, new SyncDescriptor(LogOnlyTelemetryService)]
 		);
 		const instantiationService = disposables.add(new InstantiationService(services, true));
 		await identity.initialize();
