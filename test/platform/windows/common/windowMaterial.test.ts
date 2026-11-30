@@ -8,9 +8,9 @@ import {
 const open = { reducedTransparency: false, highContrast: false };
 
 suite('Window material', () => {
-	test('prefers Liquid Glass, then vibrancy on macOS, and Mica on Windows 11', () => {
-		assert.strictEqual(resolveWindowMaterial('darwin', '25.0.0', open), 'glass');
-		assert.strictEqual(resolveWindowMaterial('darwin', '27.2.0', open), 'glass');
+	test('uses vibrancy on macOS and Mica on Windows 11', () => {
+		assert.strictEqual(resolveWindowMaterial('darwin', '25.0.0', open), 'vibrancy');
+		assert.strictEqual(resolveWindowMaterial('darwin', '27.2.0', open), 'vibrancy');
 		assert.strictEqual(resolveWindowMaterial('darwin', '24.6.0', open), 'vibrancy');
 		assert.strictEqual(resolveWindowMaterial('darwin', '18.0.0', open), 'vibrancy');
 		assert.strictEqual(resolveWindowMaterial('darwin', '17.7.0', open), 'none');
@@ -43,10 +43,10 @@ suite('Window material', () => {
 		}
 	});
 
-	test('only the four materials validate', () => {
-		for (const value of ['none', 'vibrancy', 'glass', 'mica'])
+	test('only the three materials validate', () => {
+		for (const value of ['none', 'vibrancy', 'mica'])
 			assert.ok(isWindowBackgroundMaterial(value));
-		for (const value of ['acrylic', '', undefined, 1])
+		for (const value of ['glass', 'acrylic', '', undefined, 1])
 			assert.ok(!isWindowBackgroundMaterial(value));
 	});
 });

@@ -88,7 +88,6 @@ else {
 						authenticated: join(root, 'authenticatedPreload.cjs'),
 						candidate: join(root, 'candidatePreload.cjs')
 					},
-					liquidGlassDirectory: join(root, 'native', 'elg'),
 					appearance
 				},
 				nativeKeyModule: join(root, 'desktop_key_custody.node'),

@@ -40,7 +40,6 @@ import type {
 import { PRODUCT_WINDOW_TITLE } from '../common/windowChrome.js';
 import { WINDOW_CHANNELS } from '../common/windowChannels.js';
 import { installLaunchWindowMenu } from './launchWindowMenu.js';
-import { createLiquidGlass } from './liquidGlass.js';
 import { WindowMaterial, windowMaterialCreationOptions } from './windowMaterial.js';
 import { PROCTOR_SCHEME_THEME_NAMES } from '../../theme/common/bundledThemes.js';
 import {
@@ -82,8 +81,6 @@ export interface ElectronProductWindowFactoryOptions extends ElectronProductWind
 	/** Where window log entries are written; without it a window's entries are refused. */
 	readonly log?: WindowLogSink;
 	readonly windowChromeEnvironment?: ElectronWindowChromeEnvironment;
-	/** Where the build staged @vnilink/elg; without it, macOS 26 falls back to vibrancy. */
-	readonly liquidGlassDirectory?: string;
 	/** The scheme last chosen in a signed-in window, which LaunchWindow opens with. */
 	readonly appearance?: WindowAppearanceStore;
 }
@@ -273,8 +270,7 @@ export class ElectronProductWindowFactory implements ProductWindowFactory {
 							platform: chromeEnvironment.platform,
 							osRelease: chromeEnvironment.osRelease ?? chromeEnvironment.macOsRelease,
 							theme: nativeTheme,
-							background: proctorBackground,
-							createGlass: () => createLiquidGlass(this.#options.liquidGlassDirectory)
+							background: proctorBackground
 						});
 			const rendererPath = this.#options.rendererByKind[descriptor.kind];
 			const managed = new ElectronManagedProductWindow(

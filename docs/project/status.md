@@ -87,7 +87,7 @@ grouped lists, one states pattern for every section, and a sign-out
 confirmation. Settings is an Account page with autosave; the VS Code Settings
 editor and its JSON language server are deleted. Browser tests and the Control
 Explorer cover the frame, controls and pages. Reviewed Windows, macOS and Linux
-pixel baselines, macOS traffic-light placement, Liquid Glass/vibrancy on a
+pixel baselines, macOS traffic-light placement, vibrancy on a
 resizable window, Windows Mica, forced colors and screen readers still need
 native release verification.
 CandidateWindow's presentation migration remains outstanding; LaunchWindow keeps

@@ -168,11 +168,7 @@
 			calc(var(--prctr-workbench-rail-size) - 1px) 0 / 1px 100% no-repeat;
 		grid-template-columns: var(--prctr-workbench-rail-size) 0 minmax(0, 1fr);
 	}
-	:root:is(
-			[data-window-material='glass'],
-			[data-window-material='vibrancy'],
-			[data-window-material='mica']
-		)
+	:root:is([data-window-material='vibrancy'], [data-window-material='mica'])
 		.prctr-workbench[data-window-kind='authenticated']:not(.vs-dark, .hc-black) {
 		/*
 		 * In light themes the material shows through a tint of the frame colour, as drawn. Dark

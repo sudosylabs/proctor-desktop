@@ -99,20 +99,19 @@ void test('three product windows use isolated capability-specific preloads and l
 		titleBarOverlay: true,
 		acceptFirstMouse: true
 	});
-	// macOS 26 needs a non-opaque window for Liquid Glass.
+	// macOS 26 shows the same vibrancy.
 	assert.deepEqual(result.windowChromeOptions.darwinRtl, {
 		...launchFrame,
 		backgroundColor: '#00000000',
-		transparent: true,
+		vibrancy: 'sidebar',
 		titleBarStyle: 'hidden',
 		titleBarOverlay: true,
 		acceptFirstMouse: true
 	});
-	// Reduce Transparency keeps the window opaque, but transparent so glass can return later.
+	// Reduce Transparency opens the window opaque in the theme's canvas colour.
 	assert.deepEqual(result.windowChromeOptions.darwinReducedTransparency, {
 		...launchFrame,
 		backgroundColor: '#fbf6fd',
-		transparent: true,
 		titleBarStyle: 'hidden',
 		titleBarOverlay: true,
 		acceptFirstMouse: true

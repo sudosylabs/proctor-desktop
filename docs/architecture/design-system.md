@@ -320,13 +320,14 @@ cut-out cross, warning an exclamation in a circle, loading an arc on a quiet
 track, pending a dashed circle and skipped a dash.
 
 LaunchWindow and AuthenticatedWindow show the system's window material behind
-their pages: Liquid Glass
-on macOS 26 and later, `sidebar` vibrancy when glass cannot attach or on earlier
-macOS, and Mica on Windows 11 22H2 and later. Reduce Transparency and Increase
+their pages: `sidebar` vibrancy on macOS and Mica on Windows 11 22H2 and later.
+Proctor does not attach Liquid Glass: tinted glass behind a whole page reads as
+a tinted panel, and glass intensifies a tint's hue. Reduce Transparency and Increase
 Contrast make the window opaque in the theme's canvas color. Electron main owns
 the material and reports it through the window chrome channel. The page marks
 the document root with `data-window-material` and becomes transparent only
-while a material is active; fields, panels and buttons stay opaque. In
+while a material is active; fields and buttons stay opaque, and LaunchWindow's
+panels and unavailable action take a translucent veil so they sit on the material. In
 AuthenticatedWindow the rail, sidebar and title bar strip show the material and
 the content surface stays opaque; without a material they use the opaque
 `color.frame.background`. AuthenticatedWindow stays resizable and maximizable.

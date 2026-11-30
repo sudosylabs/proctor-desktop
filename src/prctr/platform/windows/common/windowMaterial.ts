@@ -3,14 +3,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 /**
- * The backdrop a window draws behind its page. `glass` is macOS Liquid Glass
- * (macOS 26 and later), `vibrancy` its fallback on earlier macOS, `mica` the
- * Windows 11 material, and `none` an opaque window in the theme's own color.
+ * The backdrop a window draws behind its page: `vibrancy` is the macOS
+ * material, `mica` the Windows 11 one, and `none` an opaque window in the
+ * theme's own color.
  */
-export type WindowBackgroundMaterial = 'none' | 'vibrancy' | 'glass' | 'mica';
+export type WindowBackgroundMaterial = 'none' | 'vibrancy' | 'mica';
 
 export function isWindowBackgroundMaterial(value: unknown): value is WindowBackgroundMaterial {
-	return value === 'none' || value === 'vibrancy' || value === 'glass' || value === 'mica';
+	return value === 'none' || value === 'vibrancy' || value === 'mica';
 }
 
 /** The system settings that turn a material off. */
@@ -19,8 +19,6 @@ export interface WindowMaterialPreferences {
 	readonly highContrast: boolean;
 }
 
-/** Darwin 25 is macOS 26, the first release with Liquid Glass. */
-const FIRST_GLASS_DARWIN = 25;
 /** Darwin 18 is macOS 10.14, the first release with the `sidebar` vibrancy. */
 const FIRST_VIBRANCY_DARWIN = 18;
 /** Windows 11 22H2, the first build where Electron's Mica applies. */
@@ -52,9 +50,6 @@ export function supportedWindowMaterial(
 	}
 	const major = Number(version[1]);
 	const build = Number(version[3]);
-	if (platform === 'darwin' && major >= FIRST_GLASS_DARWIN) {
-		return 'glass';
-	}
 	if (platform === 'darwin' && major >= FIRST_VIBRANCY_DARWIN) {
 		return 'vibrancy';
 	}
