@@ -1,80 +1,77 @@
 ---
 name: maintain-agent-documentation
-description: Design, create, prune, or reorganize Proctor Desktop knowledge for agents. Use when editing AGENTS.md, repository skills, agent routing, docs/README.md, architecture or product guidance, scratch specifications, or when deciding whether knowledge belongs in instructions, a skill, tracked documentation, code/configuration, or ignored .scratch material.
+description: Create, rewrite, prune, or reorganize Proctor Desktop guidance for agents and contributors - AGENTS.md, skills, CONTRIBUTING, READMEs, and comments that carry a rule. Use when editing any of these, when turning a correction from the owner into a rule, or when deciding where a piece of knowledge belongs.
 ---
 
 # Maintain agent documentation
 
-Give knowledge the smallest correct loading scope. One meaning has one owner.
+Guidance exists so that nobody, human or agent, has to be told the same thing
+twice. Each rule has one home, says what to do, and shows it.
 
-## 1. Classify the knowledge
+## Rules
 
-Place it by stability and trigger:
+1. **A skill stands on its own.** It states its rules and shows inline examples.
+   It never names or links to a code file, a document, or another file. It may
+   name another skill, a command, a check, or a folder of the layout.
+2. **Rules and guidance are separate in every skill.**
+   - `## Rules` are few, numbered, and followed exactly; each is backed by a
+     check, a security reason, or the owner's decision. An agent that thinks one
+     is wrong stops and asks.
+   - `## Guidance` is the default way. When a better solution fits, the agent
+     proposes it instead of following blindly.
+3. **One rule, one home.**
+   - `AGENTS.md`: universal, stable rules needed on nearly every task, and the
+     routing to skills.
+   - A skill: the rules and procedure for one recurring kind of work, named by
+     its trigger.
+   - `CONTRIBUTING.md` and READMEs: what a contributor needs to start.
+   - A code comment: the why of one piece of code.
+   - `.scratch/`: unresolved questions, research and the owner's personal
+     decision record. It is git-ignored and never referenced from tracked
+     files.
+   - Facts that code, tests, configuration or command help already state stay
+     there.
+4. **Inspiration is not instruction.** When the owner points to good work
+   elsewhere (VS Code, Mattermost, another product), write down what to learn
+   from it, not a rule to copy it, unless the owner says it is a rule.
+5. **Current rules only.** Write what holds now, never decision history; update a
+   superseded rule in place.
 
-- `AGENTS.md`: universal, stable rules needed on nearly every repository task;
-- `.agents/skills/<domain>/SKILL.md`: deep procedure or reference with a clear
-  task trigger;
-- `docs/product` or `docs/architecture`: accepted product language and
-  cross-module current state;
-- `.scratch/<effort>`: unresolved questions, competing designs, research, and
-  temporary specifications;
-- code, tests, configuration, or command help: facts cheap to discover there.
+## Guidance
 
-The step is complete when the knowledge has one authoritative owner and every
-other mention is only a trigger-bearing pointer.
+**Write a skill like this:**
 
-## 2. Write the route
+```markdown
+---
+name: <kebab-name>
+description: <what it covers>. Use when <every task that should load it>.
+---
 
-Front-load a pointer with the task branch that should load its target. Keep the
-root guide useful without requiring every linked document. Avoid index entries
-that merely repeat a filename.
+# <Title>
 
-A new skill needs concrete recurring tasks and stable rules. Put every trigger
-branch in its frontmatter description. Keep its body procedural and concise;
-add references only when one branch needs detail the others do not.
+<One paragraph: what good looks like here.>
 
-Do not create a skill for a domain still under design. Grill it in `.scratch/`,
-integrate accepted current state, then create the skill when it can reliably
-change agent behavior.
+## Rules
 
-## 3. Write for completion
+1. **<Short rule.>** <One or two sentences of why.>
 
-Give each procedural step an observable completion condition. Group a concept's
-rules and caveats together. Prefer positive target behavior and strong leading
-words over repeated prohibitions.
+## Guidance
 
-Tracked documentation records current rules and concise rationale, not decision
-chronology. Update a superseded rule in place and use Git history for chronology.
+<Defaults, each with a small example.>
+```
 
-## 3a. Turn a correction into a rule
+Each skill also has `agents/openai.yaml` with `display_name`,
+`short_description` and `default_prompt`.
 
-Read the user's example and the files it names before generalizing. An example
-illustrates a broader concern; it is not necessarily the whole scope, and an
-isolated incident is not a universal ban. Classify the cause: missing guidance,
-weak discovery, conflicting rules, a stale fact, or an existing rule that was not
-followed. Record the decision at its one owning level through the routing above,
-supersede any conflicting earlier text in place, and do not copy the exchange
-across several skills. Describe the target behavior and the evidence that shows
-it, then check the change against a realistic task rather than the new wording.
+**Turn a correction into a rule.** Read the owner's example and the code it
+names. Decide whether it is a missing rule, a rule that was not followed, two
+rules that conflict, or something learned once. Write the target behaviour at
+its one home, replace any conflicting text, and check it against a realistic
+task.
 
-## 4. Prune
+**Prune.** Remove duplicated meaning, stale paths, and instructions that do not
+change behaviour. A skill that only routes to other places should not exist.
 
-Remove duplicated meaning, stale sediment, environment caches, weak pointers,
-and instructions that do not change agent behavior. Delete a tracked topic when
-its boundary is no longer accepted; move unresolved reasoning to `.scratch/`
-rather than weakening the topic with disclaimers.
-
-## 5. Verify
-
-Check:
-
-- every relative link resolves;
-- tracked files contain no machine-specific absolute paths or dependencies on
-  ignored material;
-- `.scratch/` remains ignored;
-- skill frontmatter names and descriptions trigger the intended tasks;
-- skill UI metadata matches the skill body;
-- no placeholder scaffolding or duplicate source of truth remains.
-
-Run the skill validator for every changed skill and review the final routing
-from a fresh agent's perspective.
+**Verify.** Run `node build/checks/main.ts` (it validates skill frontmatter,
+metadata and links). Read the skill as an agent that knows nothing else: can it
+do the work from the skill alone?

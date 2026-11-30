@@ -196,7 +196,7 @@ manifests select all executable contributions:
 - the candidate manifest admits only secure Attempt contributions.
 
 The
-[`source-code-organization`](../../.agents/skills/source-code-organization/SKILL.md)
+[`write-proctor-code`](../../.agents/skills/write-proctor-code/SKILL.md)
 skill owns exact source placement.
 
 Each user-visible capability has one registration entrypoint: a

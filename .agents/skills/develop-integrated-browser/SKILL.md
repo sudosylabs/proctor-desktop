@@ -5,31 +5,34 @@ description: Design, implement, or review Proctor Desktop integrated Candidate b
 
 # Develop the integrated browser
 
-Enforce one revision-frozen navigation contract while collecting only minimized
-Attempt Browser Activity.
+Enforce one revision-frozen navigation contract while collecting only minimized Attempt Browser Activity.
 
-## 1. Load authority
+## Rules
 
-Read [integrated browser architecture](../../../docs/architecture/integrated-browser.md),
-[identity and exam security](../../../docs/architecture/identity-and-exam-security.md),
-[workbench architecture](../../../docs/architecture/workbench.md), and
-[invariants](../../../docs/architecture/invariants.md). Use
-[`develop-workbench`](../develop-workbench/SKILL.md) for item/pane UI,
-[`develop-identity-and-exam-security`](../develop-identity-and-exam-security/SKILL.md)
-for admission/gates/integrity,
-[`source-code-organization`](../source-code-organization/SKILL.md) for placement
-and [`adapt-vscode`](../adapt-vscode/SKILL.md) before relying on VS Code browser
-behavior.
+These are followed exactly. If one seems wrong for a change, stop and ask.
 
-The step is complete when the policy revision, Attempt/Participation scope,
-privileged owner, collected fields, retention/access owner, and failure result
-are explicit.
+1. **One frozen policy:** Candidate navigation uses one closed Browser Policy frozen with the
+   Exam Revision; only an explicit immutable live correction may change it for an open
+   Sitting.
+2. **Main enforces navigation:** privileged Desktop code checks every top-level navigation,
+   redirect hop, scheme, external open, download and subresource contact. Renderer state
+   and a displayed URL never authorize navigation.
+3. **Activity is minimal:** only browser open/close and top-level navigation, redirects and
+   blocked attempts, with user-info, fragments and query removed. Never subresources, page
+   content, screenshots, cookies, headers, form values, credentials or system-browser
+   history. Allowed activity is not Integrity Evidence.
+4. **Ordered protected delivery:** per-source monotonic sequences, encrypted spooling,
+   at-least-once idempotent delivery, exact receipts distinct from settlement, explicit
+   gaps, and access only for exact Attempt managers with the dedicated action.
+5. **Open only while allowed:** Attempt active, Participation and posture valid, Sitting not
+   paused, exact policy loaded; gate immediately on any loss.
 
-For DTOs, rule selection, source operations, evidence or retention changes, load
-[the browser contract](../../../docs/contracts/browser.md) and
-[protected delivery](../../../docs/contracts/protected-delivery.md).
+## Guidance
 
-## 2. Preserve the closed policy grammar
+Defaults built from the accepted design. When a better approach fits, propose it
+rather than following this blindly.
+
+### Preserve the closed policy grammar
 
 Accept only stable rule ID, exact HTTPS origin, optional normalized path prefix,
 explicit subdomain wildcard, redirect permission, blocked consequence, and a
@@ -42,7 +45,8 @@ Only an immutable live correction may replace policy for an open Sitting. The
 step is complete when authoring/server/Desktop canonicalization produces the
 same decision for every fixture.
 
-## 3. Enforce in the privileged browser boundary
+
+### Enforce in the privileged browser boundary
 
 Keep Electron session/webContents/request interception, navigation state, popup/
 permission/download handling, and protected spool privileged. Candidate preload
@@ -56,7 +60,8 @@ suspension, stale generation, policy loss, or coordinator failure. The step is
 complete when no displayed URL, renderer request, redirect, popup, or external
 scheme can bypass the policy owner.
 
-## 4. Minimize Browser Activity
+
+### Minimize Browser Activity
 
 Record only browser open/close, successful top-level navigation, top-level
 redirect, and blocked top-level attempt. Carry source instance, sequence,
@@ -72,7 +77,8 @@ caps, overflow counts and review invalidation; unknown provenance stays unresolv
 retained field has a purpose and no forbidden field reaches DTOs, logs, audit,
 or fixtures.
 
-## 5. Deliver ordered protected records
+
+### Deliver ordered protected records
 
 Bind each UUIDv4 source to one policy and Participation. Keep panel open/close
 within that source; validate initial/correction/reset counters and metadata
@@ -86,7 +92,8 @@ summary-only loss truthful and this spool separate from Workspace Recovery.
 The step is complete when reconnect, duplicate, reordering, gap, overflow,
 corruption, lost key, and automatic seal each yield one explicit outcome.
 
-## 6. Preserve access and presentation
+
+### Preserve access and presentation
 
 Authorize activity only to exact Attempt managers with the dedicated current
 action and audit reads without copying URLs. Keep candidate disclosure and
@@ -99,7 +106,8 @@ blocked states, keyboard navigation, focus return, zoom, high contrast, and
 pause/suspension overlays. The step is complete when presentation cannot grant
 navigation or reveal withheld integrity state.
 
-## 7. Verify
+
+### Verify
 
 Test canonicalization parity, redirects, popups, downloads, permissions,
 schemes/external apps, subresource containment, admission/gating, source order,

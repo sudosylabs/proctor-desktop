@@ -144,6 +144,15 @@ Labs AGPL notice; code copied from elsewhere keeps its original notice. Preserve
 applicable licenses and copyright notices. Never depend at runtime on
 another local checkout or put absolute checkout paths in tracked files.
 
+## Working with the owner
+
+Inspiration is not instruction. When the owner points to good work elsewhere
+(VS Code, Mattermost, another product), learn from it and adapt it to an
+examination product; follow it to the letter only when the owner says it is a
+rule. In every skill, `Rules` are followed exactly and `Guidance` is the
+default: propose a better way when you see one. Direction-level changes are
+researched and decided with the owner before code.
+
 ## Engineering rules
 
 - Design deep modules with small interfaces and test through those interfaces.
@@ -182,24 +191,17 @@ under ignored `.scratch/`.
 
 Use these repository skills when their trigger matches:
 
-- [`design-product-ui`](.agents/skills/design-product-ui/SKILL.md) when designing
-  or reviewing a user-facing surface, hierarchy, language, feedback, or
-  interaction direction.
-- [`develop-design-system`](.agents/skills/develop-design-system/SKILL.md) when
-  changing tokens, themes, icons, reusable controls, Control Explorer fixtures,
-  or visual baselines.
-- [`develop-accessible-ui`](.agents/skills/develop-accessible-ui/SKILL.md) when
-  changing interaction semantics, keyboard or focus behavior, ARIA,
-  announcements, high contrast, zoom, motion, or screen-reader behavior.
-- [`develop-ui-layout`](.agents/skills/develop-ui-layout/SKILL.md) when changing
-  DOM ownership, CSS, cascade, responsive or resizable layout, overflow,
-  overlays, or first-frame presentation.
+- [`write-proctor-code`](.agents/skills/write-proctor-code/SKILL.md) when
+  creating, placing, moving, or reviewing Proctor source or tests: folders,
+  services and injection, lifecycle, logging and telemetry, and style.
+- [`design-ui`](.agents/skills/design-ui/SKILL.md) when designing or reviewing a
+  screen or state, or changing tokens, themes, icons, or reusable controls.
+- [`build-ui`](.agents/skills/build-ui/SKILL.md) when changing DOM, CSS, layout,
+  overlays, the first frame, keyboard and focus, ARIA, announcements, high
+  contrast, zoom, or reduced motion.
 - [`develop-workbench`](.agents/skills/develop-workbench/SKILL.md) when adding or
   reviewing a shell part, workbench item or pane, resolver, contribution,
   command, menu, keybinding, manifest, window, or secure transition behavior.
-- [`write-workbench-code`](.agents/skills/write-workbench-code/SKILL.md) when
-  writing or reviewing renderer TypeScript: views, panes, parts, controls,
-  workbench services, contributions, and their DOM, listeners, and lifecycle.
 - [`develop-attempt-workspace`](.agents/skills/develop-attempt-workspace/SKILL.md)
   when changing workspace identity, hierarchy, content, providers, working
   state, persistence, recovery, caching, reconciliation, or Exam Resource reads.
@@ -222,9 +224,6 @@ Use these repository skills when their trigger matches:
   package metadata, dependencies, TypeScript or esbuild configuration,
   generators, tests, Electron packaging, native builds, updates, signing, CI,
   or release provenance.
-- [`source-code-organization`](.agents/skills/source-code-organization/SKILL.md)
-  when placing or reviewing a module, service, contribution, environment folder,
-  entrypoint, or native package.
 - [`commit-organization`](.agents/skills/commit-organization/SKILL.md) when
   committing work, splitting a large change, or planning a commit series.
 - [`cross-platform-validation`](.agents/skills/cross-platform-validation/SKILL.md)

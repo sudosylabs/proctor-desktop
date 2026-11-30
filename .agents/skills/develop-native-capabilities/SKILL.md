@@ -5,29 +5,43 @@ description: Design, implement, or review Proctor Desktop native capabilities an
 
 # Develop Native Capabilities
 
-Report true, bounded facts; evaluate the server's rules on them; let Electron main apply the effect
-and the server decide.
+Report true, bounded facts; evaluate the server's rules on them; let Electron main apply the effect and the server decide.
 
-## 1. Load the accepted boundary
+## Rules
 
-Read the [native capability architecture](../../../docs/architecture/native-capabilities.md), the
-[capability contracts](../../../docs/architecture/native-capability-families.md),
-[native rules](../../../docs/architecture/native-rules.md), and the
-[architecture invariants](../../../docs/architecture/invariants.md). Use
-[`source-code-organization`](../source-code-organization/SKILL.md) before placing source,
-[`develop-toolchain`](../develop-toolchain/SKILL.md) for crates, dependencies, generation and CI,
-[`develop-identity-and-exam-security`](../develop-identity-and-exam-security/SKILL.md) for policy,
-readiness, posture, containment or delivery, and
-[`cross-platform-validation`](../cross-platform-validation/SKILL.md) for any platform claim.
+These are followed exactly. If one seems wrong for a change, stop and ask.
 
-State separately whether the capability is accepted, implemented in source, proven by real-OS
-tests, proven in a packaged build, and supported on a concrete OS/architecture tuple. Acceptance is
-never an implementation or release claim.
+1. **Sources are passive.** A capability adapter reports mechanical facts and never
+   receives exam identity, policy, rules or commands. The agent evaluates the server's
+   compiled rules; Electron main applies closed effects; the server decides occurrences,
+   flags and consequences. Application identity is matched on the device and only rule
+   matches leave the agent.
+2. **One unprivileged agent,** spawned on demand by Electron main over an inherited private
+   pipe. Only main holds the installation credential and talks to the server; renderers get
+   projections only.
+3. **One display, one window:** admission requires one verified maximized constrained
+   CandidateWindow and exactly one physical usable display, with no mirrored, virtual,
+   wireless, remote or specialized second target.
+4. **Race-free sessions:** each capability starts with one complete state and its first
+   sequence in one step, then reports bounded changes, health, permission, gaps and
+   resets; readiness continues into participation without a gap.
+5. **Fail closed:** an enforce rule that is unmet or unknown blocks interaction. Losing the
+   agent, a component, the protocol or enforcement contains; the one automatic restart
+   repeats complete states and never restores readiness alone.
+6. **Rust protocol types are the one wire authority;** JSON Schema, TypeScript, the
+   registry and conformance vectors are generated from them and checked for parity.
+7. **A platform claim needs proof:** real-OS tests for every fact and packaged conformance
+   on each declared OS/architecture. Mocks and generic Electron behaviour prove nothing
+   about an OS.
+8. **Sensitive values stay in the adapter:** names, paths, command lines, serials,
+   addresses, account ids, window titles and content never leave it.
 
-The step is complete when the capability, its facts, the process that collects them, the rule
-fields they expose, the effect owner and the sensitive fields are explicit.
+## Guidance
 
-## 2. Place the behaviour in its one owner
+Defaults built from the accepted design. When a better approach fits, propose it
+rather than following this blindly.
+
+### Place the behaviour in its one owner
 
 - **Capability module** (`prctr-capabilities`): state, change kinds, summary, rule fields,
   per-platform adapters and a fake. Adapters observe and answer "the full state now"; they never
@@ -46,7 +60,8 @@ fields they expose, the effect owner and the sensitive fields are explicit.
 The step is complete when no adapter can receive policy, no agent message is a generic command, and
 no Electron-main code interprets raw facts.
 
-## 3. Define the facts
+
+### Define the facts
 
 Write the state type so invalid states cannot be built (unavailable carries no data, counts are
 bounded, identities are opaque per session or Attempt-keyed pseudonyms). Give every field a purpose
@@ -62,7 +77,8 @@ OS notifications as wake-ups: re-query and report what the query found.
 The step is complete when the fact catalog entry, the Rust types and the privacy limits say the same
 thing.
 
-## 4. Write the adapter per platform
+
+### Write the adapter per platform
 
 Use the strongest public API each OS offers, plus the privileged components where the contract
 requires them. Use the maintained `objc2` framework crates on macOS and the `windows` crate on
@@ -78,7 +94,8 @@ claim.
 
 The step is complete when each platform's coverage claim is written down and reachable from a test.
 
-## 5. Register and generate
+
+### Register and generate
 
 Add the module to the capability list. Run `prctr-xtask` to regenerate the JSON Schema, the
 capability registry (capabilities, typed fields, reasons, baseline rules) and the conformance
@@ -89,7 +106,8 @@ does, fix the leak instead of patching around it.
 The step is complete when `npm run test:native` and `npm run check` pass with the regenerated
 artifacts committed.
 
-## 6. Prove it
+
+### Prove it
 
 - Model tests from fixtures recorded on real machines, table-driven and property-based.
 - The core conformance suite through the capability's fake.

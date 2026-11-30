@@ -5,31 +5,43 @@ description: Design, implement, or review Proctor Desktop Attempt Workspace hier
 
 # Develop Attempt Workspace
 
-Preserve remote-first authority and protected local recovery behind one deep
-module.
+The Attempt Workspace is remote-first: the server holds the truth, the desktop holds a working overlay and protected recovery, and one deep module keeps them apart.
 
-## 1. Load authority
+## Rules
 
-Read the [Attempt Workspace architecture](../../../docs/architecture/attempt-workspace.md),
-[product model](../../../docs/product/model.md), and
-[architecture invariants](../../../docs/architecture/invariants.md). Use
-[`source-code-organization`](../source-code-organization/SKILL.md) before placing
-source. Use [`develop-workbench`](../develop-workbench/SKILL.md) for file-tree,
-editor-pane, status, merge-surface, or lifecycle presentation.
+These are followed exactly. If one seems wrong for a change, stop and ask.
 
-For VS Code-derived behavior, also use
-[`adapt-vscode`](../adapt-vscode/SKILL.md). Use
-[`develop-identity-and-exam-security`](../develop-identity-and-exam-security/SKILL.md)
-for production key custody, access gating, blocked-state reconciliation, or
-secure-exam enforcement. Use
-[`develop-native-capabilities`](../develop-native-capabilities/SKILL.md) before
-specifying a protected native adapter, native package placement, process
-supervision, or anti-tamper guarantee.
+1. **Identity is not a path.** A stable Workspace Entry Reference identifies an entry
+   across rename and move. The case-sensitive POSIX-relative path is mutable and is
+   never identity, authorization or a host path.
+2. **Versions are opaque.** A Workspace Content Version is a provider token; it does not
+   promise historical reads or one server revision per save.
+3. **Only the server's acknowledgement is durable.** Provider completion, events, cache,
+   recovery and a clean editor never mean "saved to server".
+4. **Three states stay apart:** the authoritative snapshot, the Working Workspace Overlay,
+   and protected local recovery and cache.
+5. **Recovery is privileged.** Recovery Records use encrypted privileged storage and opaque
+   ids; the renderer gets neither raw paths nor a generic filesystem.
+6. **The VS Code filesystem provider is a projection,** never authority: URI possession,
+   registration, connectivity, capabilities and context keys authorize nothing.
+7. **Unacknowledged work stays protected** (conflicted, rejected, uncertain or revoked)
+   until an acknowledged replacement or an explicit discard.
+8. **Only acknowledged authoritative state at a Workspace Cursor can be submission-ready;**
+   the workspace module never submits.
+9. **Exam Resources are separate:** a read-only catalog that never enters the overlay or a
+   submission.
+10. **Workspace v1 only:** integer cursors, whole current-file reads, ordered refresh,
+    idempotent results, and create-directory, create-file, replace-content, move/rename
+    and delete. Anything else needs an explicit contract extension first.
+11. **Code runs only on the server.** The renderer never gets a local process, shell or
+    execution handle; terminals and previews are server streams relayed by main.
 
-The step is complete when the caller, process, authoritative owner, and every
-unresolved dependency of the change are explicit.
+## Guidance
 
-## 2. Preserve the external seam
+Defaults built from the accepted design. When a better approach fits, propose it
+rather than following this blindly.
+
+### Preserve the external seam
 
 Keep mutable workspace behavior behind one attempt-scoped
 `AttemptWorkspaceSession` with four operation families: observe immutable
@@ -56,7 +68,8 @@ contract extension.
 The step is complete when deleting the module would force these rules back into
 multiple callers and tests can exercise them through the same interface.
 
-## 3. Model identity and working state
+
+### Model identity and working state
 
 Use stable Workspace Entry References and mutable case-sensitive POSIX-relative
 Workspace Paths. Use opaque Workspace Content Versions without assuming a
@@ -72,7 +85,8 @@ complete Recovery Record.
 The step is complete when rename preserves identity and no recovery, cache,
 provider, URI, or presentation state can become authority.
 
-## 4. Coordinate changes and durability
+
+### Coordinate changes and durability
 
 Accept local change into the overlay before remote acknowledgement and assign a
 Workspace View Generation. Compile it internally into the closed v1 Workspace
@@ -98,7 +112,8 @@ The step is complete when a caller cannot mistake local acceptance, local
 protection, transport completion, provider events, or editor cleanliness for
 authoritative acknowledgement.
 
-## 5. Place adapters correctly
+
+### Place adapters correctly
 
 Keep the owned server transport behind an internal authoritative-workspace port
 with production and in-memory adapters. Keep protected content behind an
@@ -120,7 +135,8 @@ may bound transport/model construction, but Monaco/VS Code exposes a complete
 logical model only after the stream ends; never present it as range-backed
 editing.
 
-## 6. Reconcile and preserve conflicts
+
+### Reconcile and preserve conflicts
 
 Apply acknowledgements and authoritative changes through one Workspace
 Cursor-ordered reducer. Deduplicate repeats; refresh the full snapshot and
@@ -135,7 +151,8 @@ policy, quota, size, and unsupported failures as typed rejections.
 The step is complete when no conflict or refresh path silently overwrites,
 duplicates, authorizes, or discards protected work.
 
-## 7. Verify through the interface
+
+### Verify through the interface
 
 Use the real module with in-memory authority and protected-store adapters. Cover
 stable identity across rename, current whole-file reads, all five v1 mutations,
@@ -148,9 +165,8 @@ families, interruption protection, Exam Resource read-only behavior, and
 submission blockers.
 
 Review diagnostics for sensitive paths, content, identity, policy, and storage
-metadata. When source derives from VS Code, complete intake and provenance only
-after the local interface tests are defined.
+metadata. When source derives from VS Code, use `adapt-vscode` once the local
+interface tests are defined.
 
 The work is complete when implementation, adapters, provider projection, tests,
-product wording, and the architecture topic describe the same observable
-durability behavior.
+and product wording describe the same observable durability behaviour.
