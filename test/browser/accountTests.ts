@@ -335,9 +335,25 @@ export async function runAccountTests(document: Document): Promise<void> {
 		pane.setVisible(true);
 	};
 
+	// Settings saves SETTINGS_SAVE_DELAY_MS after a change. The suite holds that one timer
+	// instead of waiting for it, and runs it only once a check is waiting for something
+	// that has not happened yet, so no real seconds are spent and no save can run early.
+	const realSetTimeout = globalThis.setTimeout;
+	const realClearTimeout = globalThis.clearTimeout;
+	const heldSaves = new Map<number, () => void>();
+	let nextHeldSave = 1_000_000;
+
+	const runHeldSaves = (): void => {
+		for (const [id, save] of [...heldSaves]) {
+			heldSaves.delete(id);
+			save();
+		}
+	};
+
 	const wait = async (predicate: () => boolean, what: string): Promise<void> => {
 		for (let i = 0; i < 60; i++) {
 			if (predicate()) { return; }
+			runHeldSaves();
 			await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 		}
 
@@ -394,10 +410,6 @@ export async function runAccountTests(document: Document): Promise<void> {
 
 		return item;
 	};
-
-	// Settings saves SETTINGS_SAVE_DELAY_MS after a change. The suite shortens that one delay
-	// to a frame so it spends no real seconds, while each save still follows its change.
-	const realSetTimeout = globalThis.setTimeout;
 
 	try {
 		// #region Profile
@@ -1276,12 +1288,19 @@ export async function runAccountTests(document: Document): Promise<void> {
 		// #endregion
 
 		// #region Settings
-		globalThis.setTimeout = ((handler: () => void, delay?: number, ...rest: unknown[]) =>
-			realSetTimeout(
-				handler,
-				delay === SETTINGS_SAVE_DELAY_MS ? 16 : delay,
-				...rest
-			)) as typeof globalThis.setTimeout;
+		globalThis.setTimeout = ((handler: () => void, delay?: number, ...rest: unknown[]) => {
+			if (delay !== SETTINGS_SAVE_DELAY_MS) { return realSetTimeout(handler, delay, ...rest); }
+
+			const id = nextHeldSave++;
+			heldSaves.set(id, () => handler());
+
+			return id;
+		}) as typeof globalThis.setTimeout;
+		globalThis.clearTimeout = ((id?: number) => {
+			if (id !== undefined && heldSaves.delete(id)) { return; }
+
+			realClearTimeout(id);
+		}) as typeof globalThis.clearTimeout;
 		assign('settings');
 		const settingsPanel = (): HTMLElement =>
 			root.querySelector<HTMLElement>('.prctr-settings-page__panel')!;
@@ -1550,6 +1569,8 @@ export async function runAccountTests(document: Document): Promise<void> {
 		// #endregion
 	} finally {
 		globalThis.setTimeout = realSetTimeout;
+		globalThis.clearTimeout = realClearTimeout;
+		heldSaves.clear();
 		pane.dispose();
 		overlays.dispose();
 		host.remove();
