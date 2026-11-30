@@ -93,6 +93,7 @@ export class LaunchWindow extends Disposable {
 	constructor(
 		document: Document,
 		private readonly localization: LocalizationContext,
+		private readonly quit: () => void,
 		@ILaunchIdentityService private readonly identity: ILaunchIdentityService,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@ILogService private readonly logService: ILogService
@@ -269,6 +270,7 @@ export class LaunchWindow extends Disposable {
 				this.identity.cancel();
 				return;
 			case 'quit':
+				this.quit();
 				return;
 		}
 	}
@@ -483,7 +485,12 @@ export async function bootstrapLaunchWindow(
 		const instantiationService = disposables.add(new InstantiationService(services, true));
 		await identity.initialize();
 		const launchWindow = disposables.add(
-			instantiationService.createInstance(LaunchWindow, document, localization)
+			instantiationService.createInstance(
+				LaunchWindow,
+				document,
+				localization,
+				() => void client.exit()
+			)
 		);
 		disposables.add(
 			await ProductWindowChrome.create(launchWindow.titlebar, client.windowChrome, theme)

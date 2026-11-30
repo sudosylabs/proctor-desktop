@@ -245,8 +245,8 @@ const signInFailures: Readonly<
 	rejected: { detail: checks.rejected, head: status.rejectedHead, body: status.rejectedBody },
 	verificationRequired: {
 		detail: checks.sessionNotVerified,
-		head: status.notVerifiedHead,
-		body: status.notVerifiedBody
+		head: status.notConfirmedHead,
+		body: status.notConfirmedBody
 	},
 	storageUnavailable: {
 		detail: checks.keyStorage,
@@ -334,7 +334,8 @@ function presentReady(
 				body: { message: status.notInBuildBody },
 				canReopenBrowser: false
 			},
-			primary: action('signIn', labels.signInGeneric, false)
+			// Nothing here can make sign-in work: the next step is installing another version.
+			primary: action('quit', labels.quit, true)
 		};
 	}
 	return {

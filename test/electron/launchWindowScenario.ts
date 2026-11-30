@@ -138,17 +138,18 @@ export async function verifyLaunchWindowScenario(root: string): Promise<void> {
 		await verifyWindowChromeGeometry(contents);
 		const presentation = (await contents.executeJavaScript(`({
 			text: document.body.textContent,
-			canSignIn: !document.querySelector('.prctr-launch-actions__primary').disabled,
+			primary: document.querySelector('.prctr-launch-actions__primary').textContent,
 			focusedRole: document.activeElement?.getAttribute('role'),
 			hasNode: 'process' in globalThis || 'require' in globalThis
-		})`)) as { text: string; canSignIn: boolean; hasNode: boolean; focusedRole: string | null };
+		})`)) as { text: string; primary: string; hasNode: boolean; focusedRole: string | null };
 		assert.ok(presentation.text.includes('Example University'));
 		assert.ok(presentation.text.includes('Development server'));
 		assert.ok(presentation.text.includes('Sign-in isn’t available in this build'));
 		assert.ok(!presentation.text.includes('Provider must stay private'));
 		// The confirmed Institution is shown with the address it was checked at.
 		assert.ok(presentation.text.includes(new URL(serverOrigin).origin));
-		assert.equal(presentation.canSignIn, false);
+		// A build that cannot sign in offers to quit, never a sign-in action.
+		assert.equal(presentation.primary, 'Quit Proctor');
 		assert.equal(presentation.hasNode, false);
 		assert.equal(presentation.focusedRole, null);
 		assert.equal(

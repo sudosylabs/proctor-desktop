@@ -131,7 +131,8 @@ export const launchMessages = Object.freeze({
 	quit: defineMessage({
 		id: 'launch.quit',
 		defaultMessage: 'Quit Proctor',
-		description: 'Button that quits Proctor after it failed to start.'
+		description:
+			'Button that quits Proctor, when it failed to start or this build cannot sign in.'
 	})
 });
 
@@ -314,8 +315,8 @@ export const checklistMessages = Object.freeze({
 	}),
 	sessionNotVerified: defineMessage({
 		id: 'launch.checks.detail.sessionnotverified',
-		defaultMessage: 'Sign in again',
-		description: 'Saved sign-in could not be verified.'
+		defaultMessage: 'Not confirmed',
+		description: 'The server could not confirm the sign-in for this computer.'
 	}),
 	keyStorage: defineMessage({
 		id: 'launch.checks.detail.keystorage',
@@ -524,6 +525,17 @@ export const statusMessages = Object.freeze({
 			'The sign-in page expired before you finished. Start again from this window.',
 		description: 'Next step after expiry.'
 	}),
+	notConfirmedHead: defineMessage({
+		id: 'launch.status.notconfirmed',
+		defaultMessage: 'Proctor couldn’t confirm your sign-in',
+		description: 'The server could not confirm a sign-in or a saved session for this computer.'
+	}),
+	notConfirmedBody: defineMessage({
+		id: 'launch.status.notconfirmed.body',
+		defaultMessage:
+			'The server didn’t confirm your sign-in on this computer, so Proctor kept nothing. Try again to sign in.',
+		description: 'Next step when a sign-in or saved session could not be confirmed.'
+	}),
 	notVerifiedHead: defineMessage({
 		id: 'launch.status.notverified',
 		defaultMessage: 'Proctor couldn’t verify the sign-in',
@@ -552,7 +564,8 @@ export const statusMessages = Object.freeze({
 	}),
 	rejectedBody: defineMessage({
 		id: 'launch.status.rejected.body',
-		defaultMessage: 'Try again.',
+		defaultMessage:
+			'Your institution’s server refused this sign-in. Try again; if it keeps happening, contact your institution.',
 		description: 'Next step after rejection.'
 	}),
 	twoStepHead: defineMessage({
@@ -563,7 +576,7 @@ export const statusMessages = Object.freeze({
 	twoStepBody: defineMessage({
 		id: 'launch.status.twostep.body',
 		defaultMessage:
-			'Your institution requires it for staff. Proctor opened your account’s security page in your browser; set it up there, then sign in again.',
+			'Your institution requires it for your account. Proctor opened your account’s security page in your browser; set it up there, then try again.',
 		description: 'Next step when two-step verification must be set up before signing in.'
 	}),
 	keyStorageHead: defineMessage({
@@ -599,18 +612,19 @@ export const sessionMessages = Object.freeze({
 	remoteUnconfirmed: defineMessage({
 		id: 'launch.session.remoteunconfirmed',
 		defaultMessage:
-			'Signed out on this computer. Proctor couldn’t confirm sign-out with the server.',
+			'Signed out on this computer, but the server didn’t confirm it ended your session. To be sure, end it from Sessions and devices in your account.',
 		description: 'Server revocation unconfirmed.'
 	}),
 	localUnconfirmed: defineMessage({
 		id: 'launch.session.localunconfirmed',
 		defaultMessage:
-			'The server session ended, but Proctor couldn’t confirm cleanup on this computer.',
+			'The server ended your session, so it can’t be used again. Proctor couldn’t confirm it cleared this computer.',
 		description: 'Local cleanup unconfirmed.'
 	}),
 	bothUnconfirmed: defineMessage({
 		id: 'launch.session.bothunconfirmed',
-		defaultMessage: 'Proctor couldn’t confirm sign-out on this computer or with the server.',
+		defaultMessage:
+			'Proctor couldn’t confirm sign-out on this computer or with the server. To be sure, end the session from Sessions and devices in your account.',
 		description: 'Neither cleanup outcome confirmed.'
 	})
 });

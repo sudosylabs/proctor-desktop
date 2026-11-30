@@ -16230,8 +16230,8 @@
       "source": "src/prctr/workbench/browser/launch/launchMessages.ts"
     },
     "launch.checks.detail.sessionnotverified": {
-      "message": "Sign in again",
-      "description": "Saved sign-in could not be verified.",
+      "message": "Not confirmed",
+      "description": "The server could not confirm the sign-in for this computer.",
       "placeholders": [],
       "source": "src/prctr/workbench/browser/launch/launchMessages.ts"
     },
@@ -16448,7 +16448,7 @@
     },
     "launch.quit": {
       "message": "Quit Proctor",
-      "description": "Button that quits Proctor after it failed to start.",
+      "description": "Button that quits Proctor, when it failed to start or this build cannot sign in.",
       "placeholders": [],
       "source": "src/prctr/workbench/browser/launch/launchMessages.ts"
     },
@@ -16513,7 +16513,7 @@
       "source": "src/prctr/workbench/browser/launch/launchMessages.ts"
     },
     "launch.session.bothunconfirmed": {
-      "message": "Proctor couldn’t confirm sign-out on this computer or with the server.",
+      "message": "Proctor couldn’t confirm sign-out on this computer or with the server. To be sure, end the session from Sessions and devices in your account.",
       "description": "Neither cleanup outcome confirmed.",
       "placeholders": [],
       "source": "src/prctr/workbench/browser/launch/launchMessages.ts"
@@ -16531,7 +16531,7 @@
       "source": "src/prctr/workbench/browser/launch/launchMessages.ts"
     },
     "launch.session.localunconfirmed": {
-      "message": "The server session ended, but Proctor couldn’t confirm cleanup on this computer.",
+      "message": "The server ended your session, so it can’t be used again. Proctor couldn’t confirm it cleared this computer.",
       "description": "Local cleanup unconfirmed.",
       "placeholders": [],
       "source": "src/prctr/workbench/browser/launch/launchMessages.ts"
@@ -16543,7 +16543,7 @@
       "source": "src/prctr/workbench/browser/launch/launchMessages.ts"
     },
     "launch.session.remoteunconfirmed": {
-      "message": "Signed out on this computer. Proctor couldn’t confirm sign-out with the server.",
+      "message": "Signed out on this computer, but the server didn’t confirm it ended your session. To be sure, end it from Sessions and devices in your account.",
       "description": "Server revocation unconfirmed.",
       "placeholders": [],
       "source": "src/prctr/workbench/browser/launch/launchMessages.ts"
@@ -16676,6 +16676,18 @@
       "placeholders": [],
       "source": "src/prctr/workbench/browser/launch/launchMessages.ts"
     },
+    "launch.status.notconfirmed": {
+      "message": "Proctor couldn’t confirm your sign-in",
+      "description": "The server could not confirm a sign-in or a saved session for this computer.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/launch/launchMessages.ts"
+    },
+    "launch.status.notconfirmed.body": {
+      "message": "The server didn’t confirm your sign-in on this computer, so Proctor kept nothing. Try again to sign in.",
+      "description": "Next step when a sign-in or saved session could not be confirmed.",
+      "placeholders": [],
+      "source": "src/prctr/workbench/browser/launch/launchMessages.ts"
+    },
     "launch.status.notinbuild": {
       "message": "Sign-in isn’t available in this build",
       "description": "No sign-in owner is connected.",
@@ -16743,7 +16755,7 @@
       "source": "src/prctr/workbench/browser/launch/launchMessages.ts"
     },
     "launch.status.rejected.body": {
-      "message": "Try again.",
+      "message": "Your institution’s server refused this sign-in. Try again; if it keeps happening, contact your institution.",
       "description": "Next step after rejection.",
       "placeholders": [],
       "source": "src/prctr/workbench/browser/launch/launchMessages.ts"
@@ -16787,7 +16799,7 @@
       "source": "src/prctr/workbench/browser/launch/launchMessages.ts"
     },
     "launch.status.twostep.body": {
-      "message": "Your institution requires it for staff. Proctor opened your account’s security page in your browser; set it up there, then sign in again.",
+      "message": "Your institution requires it for your account. Proctor opened your account’s security page in your browser; set it up there, then try again.",
       "description": "Next step when two-step verification must be set up before signing in.",
       "placeholders": [],
       "source": "src/prctr/workbench/browser/launch/launchMessages.ts"

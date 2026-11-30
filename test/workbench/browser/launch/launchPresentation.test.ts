@@ -117,11 +117,12 @@ test('ready names the Institution, the platform and the browser hand-off', () =>
 	assert.strictEqual(text(windows.steps[2]?.detail), 'Windows');
 });
 
-test('a build without sign-in says so instead of offering a dead button as ready', () => {
+test('a build without sign-in says so and offers to quit, never a dead button', () => {
 	const model = presentLaunch(projection('ready', { authorizationAvailable: false }));
 	assert.strictEqual(progress(model), 'ddda');
 	assert.strictEqual(text(model.status?.head), 'Sign-in isn’t available in this build');
-	assert.strictEqual(model.primary?.enabled, false);
+	assert.strictEqual(model.primary?.kind, 'quit');
+	assert.strictEqual(model.primary?.enabled, true);
 });
 
 test('an unconfirmed Institution is never named', () => {
@@ -210,7 +211,7 @@ test('session outcomes show a notice over the fresh check, and no checklist whil
 	assert.strictEqual(cleared.primary?.enabled, true);
 	assert.strictEqual(
 		text({ message: present('ready', { remoteRevocation: 'unconfirmed' }).notice!.text }),
-		'Signed out on this computer. Proctor couldn’t confirm sign-out with the server.'
+		'Signed out on this computer, but the server didn’t confirm it ended your session. To be sure, end it from Sessions and devices in your account.'
 	);
 	const unreachable = present('unreachable', {});
 	assert.strictEqual(unreachable.notice?.tone, 'success');

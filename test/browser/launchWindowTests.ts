@@ -70,6 +70,7 @@ export async function runLaunchWindowTests(
 	let cancels = 0;
 	let reopens = 0;
 	let signInWaits = false;
+	let exits = 0;
 	const identity: LaunchIdentityClient = {
 		projection: async () => projection,
 		onDidChange: (accept) => {
@@ -139,7 +140,9 @@ export async function runLaunchWindowTests(
 		},
 		identity,
 		log: () => {},
-		exit: async () => {}
+		exit: async () => {
+			exits++;
+		}
 	});
 	const counts = (): { cancels: number; reopens: number } => ({ cancels, reopens });
 	const view = owner.defaultView!;
@@ -300,10 +303,12 @@ export async function runLaunchWindowTests(
 			'Server text became markup'
 		);
 		check(
-			button('Sign in').disabled &&
+			!button('Quit Proctor').disabled &&
 				owner.body.textContent?.includes('Sign-in isn’t available in this build'),
-			'A build without a sign-in owner explains itself and keeps sign-in disabled'
+			'A build without a sign-in owner explains itself and offers to quit instead of a dead button'
 		);
+		button('Quit Proctor').click();
+		check(exits === 1, 'Quit Proctor must reach the window client');
 		listener?.(stale);
 		check(
 			launch.element.dataset.state === 'ready',
@@ -341,6 +346,15 @@ export async function runLaunchWindowTests(
 		check(
 			rows().every((row) => row.querySelector('.prctr-launch-checks__status')?.textContent),
 			'Every check carries a status word for screen readers'
+		);
+		const separator = (row: Element | undefined): CSSStyleDeclaration =>
+			view.getComputedStyle(row!, '::before');
+		check(
+			separator(rows()[0]).content === 'none' &&
+				separator(rows()[1]).content !== 'none' &&
+				Number.parseFloat(separator(rows()[1]).borderTopWidth) <= 1 &&
+				Number.parseFloat(separator(rows()[1]).insetInlineStart) === 26,
+			'Checks are separated between rows only, by a hairline that starts at the text'
 		);
 		check(
 			!launch.element.querySelector('.prctr-notifications-indicator, .prctr-notifications'),
@@ -437,7 +451,7 @@ export async function runLaunchWindowTests(
 		check(
 			owner
 				.querySelector('.prctr-launch-notice')
-				?.textContent?.includes('couldn’t confirm sign-out with the server'),
+				?.textContent?.includes('the server didn’t confirm it ended your session'),
 			'A stale access token must never render successful remote sign-out'
 		);
 
