@@ -90,24 +90,23 @@ updates, signing, CI, or release evidence.
 
 ## Repository shape
 
-Application source will live under `src/vs/`. `prctr` is Proctor's namespace;
-upstream paths are provenance, not local ownership.
+Source lives in five folders under `src/`, one per kind of code:
 
-The planned layers are:
+- `src/vs` — code copied from VS Code, in VS Code's own layout and environment
+  folders. It may import Proctor code only through the short list in
+  `vsImportAllowlist`.
+- `src/main` — Electron main: one folder per feature, composition roots at the
+  top.
+- `src/preload` — each window's sandboxed preload script.
+- `src/windows` — the renderer: `launch`, `authenticated` and `candidate`, one
+  folder per window, and `workbench` for what several windows use.
+- `src/shared` — code with no DOM and no Node, shared between processes and
+  importable by Node tests.
 
-- `base` — dependency-free utilities and browser UI primitives;
-- `platform` — shared service contracts and runtime adapters;
-- `editor` — selected editor machinery independent of product workflows;
-- `workbench` — the application shell, services, and contributions;
-- `code` — Electron entrypoints and process composition.
-
-Dependencies point from `code` toward `workbench`, `editor`, `platform`, and
-`base`, never in the reverse direction. Runtime-specific code in `base`,
-`platform`, `editor`, `code`, and `workbench/services` uses explicit `common`,
-`browser`, `node`, `electron-browser`, `electron-utility`, or `electron-main`
-folders. A Proctor-authored `workbench/contrib/<feature>` is renderer code with
-no environment folder; its `common/` holds only DOM-free modules that Node tests
-import. Ported VS Code clusters keep their upstream folders.
+The folder is the environment: Proctor code has no `common`, `browser`, `node`
+or `electron-*` folders. Main, preload and windows never import each other;
+each may import `src/shared` and `src/vs`. Tests mirror the source folders under
+`test/`.
 
 Identify services with `createDecorator` and inject them through constructors.
 Each window has one strict instantiation service; a class that takes services is
@@ -238,7 +237,7 @@ Use these repository skills when their trigger matches:
   intended to guide agents.
 
 Directory-local guides add rules for one area and defer everything else to this
-file: [`src/vs/AGENTS.md`](src/vs/AGENTS.md),
+file: [`src/AGENTS.md`](src/AGENTS.md),
 [`build/AGENTS.md`](build/AGENTS.md), and [`test/AGENTS.md`](test/AGENTS.md).
 
 Keep universal, stable rules here. Put deep domain procedure in a triggered

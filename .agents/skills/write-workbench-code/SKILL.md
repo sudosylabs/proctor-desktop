@@ -134,7 +134,7 @@ export class ServerSummary extends Disposable {
   `h()`/`$()`/`append()` from `base/browser/dom.ts`, or
   `createElementFactory(document)` when the class is handed a host or document.
   Later code changes text, attributes and `hidden`; it does not rebuild the tree.
-  `src/vs/AGENTS.md` lists the lint rules that enforce this.
+  `src/AGENTS.md` lists the lint rules that enforce this.
 - **Controls.** Use the design-system controls in `base/browser/ui`
   (`ButtonControl`, `TextFieldControl`, `ToggleControl`, `MenuControl`,
   `ProgressControl`, `SegmentedControl`, `SwitchControl`, `StepperControl`,
