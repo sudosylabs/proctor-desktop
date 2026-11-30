@@ -35,6 +35,45 @@
 		background: transparent;
 	}
 
+	/*
+	 * Panels (a notice, the Institution's message) and the quiet fill of an unavailable
+	 * action sit on the material instead of covering
+	 * it: an opaque panel would read as a hole cut in the glass. Light lays a frosted white
+	 * veil over the material; dark lifts it with a faint light veil, as system content does.
+	 */
+	.prctr-launch-window {
+		--prctr-launch-panel-background: var(--prctr-color-background-raised);
+		--prctr-launch-disabled-background: var(--prctr-color-interaction-disabled);
+	}
+
+	:root[data-prctr-transparency='full']:is(
+			[data-window-material='glass'],
+			[data-window-material='vibrancy'],
+			[data-window-material='mica']
+		)
+		.prctr-launch-window {
+		--prctr-launch-panel-background: color-mix(
+			in srgb,
+			var(--prctr-color-background-raised) 60%,
+			transparent
+		);
+		--prctr-launch-disabled-background: var(--prctr-launch-panel-background);
+	}
+
+	:root[data-prctr-transparency='full'][data-prctr-theme='dark']:is(
+			[data-window-material='glass'],
+			[data-window-material='vibrancy'],
+			[data-window-material='mica']
+		)
+		.prctr-launch-window {
+		--prctr-launch-panel-background: color-mix(
+			in srgb,
+			var(--prctr-color-text-primary) 7%,
+			transparent
+		);
+		--prctr-launch-disabled-background: var(--prctr-launch-panel-background);
+	}
+
 	.prctr-launch-window[data-platform='windows'] {
 		--prctr-launch-control-radius: 4px;
 	}

@@ -64,8 +64,8 @@
 
 	/* An unavailable primary action keeps its place and reads as a quiet fill, not a faded accent. */
 	.prctr-launch-actions .prctr-launch-actions__primary:disabled {
-		background: var(--prctr-color-interaction-disabled);
-		border-color: var(--prctr-color-interaction-disabled);
+		background: var(--prctr-launch-disabled-background);
+		border-color: transparent;
 		color: var(--prctr-color-text-disabled);
 		opacity: 1;
 	}

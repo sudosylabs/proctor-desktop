@@ -49,7 +49,7 @@
 	}
 
 	.prctr-launch-status .prctr-launch-status__message {
-		background: var(--prctr-color-background-raised);
+		background: var(--prctr-launch-panel-background);
 		align-self: stretch;
 		border-radius: var(--prctr-shape-radius-card);
 		display: flex;

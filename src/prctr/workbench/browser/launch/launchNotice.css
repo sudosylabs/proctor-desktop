@@ -1,7 +1,7 @@
 @layer workbench {
 	.prctr-launch-notice {
 		align-items: flex-start;
-		background: var(--prctr-color-background-raised);
+		background: var(--prctr-launch-panel-background);
 		border-radius: var(--prctr-shape-radius-card);
 		display: flex;
 		font-size: 13px;
