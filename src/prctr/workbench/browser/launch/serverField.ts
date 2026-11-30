@@ -9,6 +9,7 @@ import { Emitter } from '../../../base/common/event.js';
 import type { LocalizationContext } from '../../../base/common/localization.js';
 import { Disposable } from '../../../base/common/lifecycle.js';
 import { launchMessages as messages } from './launchMessages.js';
+import { MESSAGE_OFFSET, type LaunchMotion } from './launchMotion.js';
 import './serverField.css';
 
 /** Longest address the coordinator accepts. */
@@ -29,10 +30,12 @@ export class ServerField extends Disposable {
 	readonly onDidSubmit = this.submitEmitter.event;
 
 	private readonly field: TextFieldControl;
+	private invalid = false;
 
 	constructor(
 		host: HTMLElement,
-		private readonly localization: LocalizationContext
+		private readonly localization: LocalizationContext,
+		private readonly motion: LaunchMotion
 	) {
 		super();
 		const $ = createElementFactory(host.ownerDocument);
@@ -74,13 +77,27 @@ export class ServerField extends Disposable {
 		return this.field.input;
 	}
 
-	render(visible: boolean, invalid: boolean): void {
+	/**
+	 * With `animate`, an error that appears rises into the help text's place, and an error
+	 * that `repeated` (the same wrong address submitted again) arrives again, so the second
+	 * submission visibly got an answer.
+	 */
+	render(visible: boolean, invalid: boolean, animate: boolean, repeated: boolean): void {
+		const wasInvalid = this.invalid;
+		this.invalid = invalid;
 		this.element.hidden = !visible;
 		this.field.setState({
 			value: this.field.input.value,
 			required: true,
 			...(invalid ? { error: this.localization.format(messages.invalidServer) } : {})
 		});
+		const error = this.field.element.querySelector<HTMLElement>('.prctr-text-field__error');
+		if (error === null) return;
+		if (animate && invalid && (!wasInvalid || repeated)) {
+			this.motion.enter(error, MESSAGE_OFFSET);
+		} else if (!invalid) {
+			this.motion.stop(error);
+		}
 	}
 
 	/**

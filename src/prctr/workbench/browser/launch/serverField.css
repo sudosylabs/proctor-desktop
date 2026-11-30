@@ -25,6 +25,8 @@
 		block-size: 40px;
 		border-radius: var(--prctr-launch-control-radius);
 		box-sizing: border-box;
+		/* The error border fades in with its message. */
+		transition: box-shadow var(--prctr-motion-duration-fade) var(--prctr-motion-easing-standard);
 	}
 
 	.prctr-launch-server-field .prctr-text-field[data-state='invalid'] .prctr-text-field__box {

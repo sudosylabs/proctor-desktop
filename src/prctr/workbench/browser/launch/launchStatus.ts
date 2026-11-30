@@ -47,7 +47,8 @@ export class LaunchStatus extends Disposable {
 	private readonly institutionCaption: HTMLElement;
 	private readonly institutionText: HTMLElement;
 	private readonly reopen: HTMLButtonElement;
-	private readonly failure: HTMLElement;
+	/** The line that says an action did not work. */
+	readonly failure: HTMLElement;
 
 	constructor(
 		host: HTMLElement,

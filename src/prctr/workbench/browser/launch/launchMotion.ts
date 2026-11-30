@@ -2,6 +2,11 @@
  *  Copyright (c) Proctor contributors. All rights reserved.
  *--------------------------------------------------------------------------------------------*/
 
+/** How far a step travels into place, in pixels. */
+export const STEP_OFFSET = 8;
+/** How far a message travels into place, in pixels. */
+export const MESSAGE_OFFSET = 4;
+
 /**
  * The LaunchWindow's motion, from the design system's motion tokens. Each motion has a cause
  * (an action or a state change), only animates opacity and transform, never blocks input, and

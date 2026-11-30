@@ -69,6 +69,7 @@ export async function runLaunchWindowTests(
 	};
 	let cancels = 0;
 	let reopens = 0;
+	let signInWaits = false;
 	const identity: LaunchIdentityClient = {
 		projection: async () => projection,
 		onDidChange: (accept) => {
@@ -92,7 +93,9 @@ export async function runLaunchWindowTests(
 		},
 		retry: async () => {},
 		signIn: async () => {
-			throw new Error('No authorization owner');
+			if (!signInWaits) throw new Error('No authorization owner');
+			// Like the coordinator, sign-in answers only once the browser is done.
+			await new Promise<void>(() => {});
 		},
 		cancel: async () => {
 			cancels++;
@@ -271,6 +274,17 @@ export async function runLaunchWindowTests(
 				announcer().getAttribute('aria-atomic') === 'true',
 			'The invalid address is announced once through the window announcer'
 		);
+		const fieldError = owner.querySelector<HTMLElement>('.prctr-text-field__error')!;
+		check(
+			fieldError.getAnimations().length === 1,
+			'The field error rises into place instead of appearing at once'
+		);
+		fieldError.getAnimations()[0]?.finish();
+		publish('invalidServer');
+		check(
+			fieldError.getAnimations().length === 1,
+			'The same wrong address submitted again shows its error arriving again'
+		);
 
 		const stale = projection;
 		publish('ready', {
@@ -346,6 +360,9 @@ export async function runLaunchWindowTests(
 			'A failed action gives visible, announced, recoverable feedback'
 		);
 
+		signInWaits = true;
+		signIn.click();
+		await tick();
 		publish('authorizing', {
 			origin: 'https://example.edu',
 			institutionName: 'Example University',
@@ -361,8 +378,8 @@ export async function runLaunchWindowTests(
 		check(waitingIcon() === 'spin', 'Waiting for the browser turns at first');
 		await new Promise((resolve) => view.setTimeout(resolve, 5_100));
 		check(
-			waitingIcon() !== 'spin' && rows()[3]?.dataset.status === 'active',
-			'After 5 s the browser wait settles into a still mark, so nothing turns for minutes'
+			waitingIcon() === 'spin' && rows()[3]?.dataset.status === 'active',
+			'The browser wait keeps turning, so a long wait never looks stalled'
 		);
 		button('Cancel').click();
 		await tick();

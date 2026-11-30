@@ -50,7 +50,6 @@ export class ReadinessChecklist extends Disposable {
 	private readonly title: HTMLElement;
 	private readonly rows: readonly ChecklistRow[];
 	private statuses: readonly CheckStatus[] = [];
-	private settled = false;
 
 	constructor(
 		host: HTMLElement,
@@ -93,10 +92,6 @@ export class ReadinessChecklist extends Disposable {
 		this.element.hidden = steps.length === 0;
 		this.title.textContent = this.localization.format(title);
 		const previous = this.statuses;
-		const changed =
-			previous.length !== steps.length ||
-			steps.some((step, index) => previous[index] !== step.status);
-		if (changed) this.settled = false;
 		let arrived = 0;
 		steps.forEach((step, index) => {
 			const row = this.rows[index]!;
@@ -111,27 +106,9 @@ export class ReadinessChecklist extends Disposable {
 		return arrived;
 	}
 
-	/**
-	 * A check that waits on the person rather than on Proctor stops turning after a while and
-	 * settles into a still mark, so nothing on screen loops for minutes.
-	 */
-	settle(): void {
-		if (this.settled) return;
-		this.settled = true;
-		this.statuses.forEach((status, index) => {
-			if (status !== 'active') return;
-			const row = this.rows[index]!;
-			row.icon.setState({ id: 'state.waiting', size: 16 });
-			this.motion.mark(row.glyph, 0);
-		});
-	}
-
 	private renderRow(row: ChecklistRow, step: ReadinessStep): void {
 		row.element.dataset.status = step.status;
-		const still = this.settled && step.status === 'active';
-		row.icon.setState(
-			still ? { id: 'state.waiting', size: 16 } : { ...statusIcons[step.status], size: 16 }
-		);
+		row.icon.setState({ ...statusIcons[step.status], size: 16 });
 		row.label.textContent = this.localization.format(step.label);
 		// Screen readers hear the status as a word; sighted users see the glyph.
 		row.status.textContent = this.localization.format(statusWords[step.status]);

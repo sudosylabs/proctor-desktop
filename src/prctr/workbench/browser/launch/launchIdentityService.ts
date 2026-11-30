@@ -91,8 +91,19 @@ export class LaunchIdentityService extends Disposable implements ILaunchIdentity
 		void this.run(() => this.client.signIn(), false);
 	}
 
+	/**
+	 * Runs beside the sign-in it belongs to: that sign-in stays pending for as long as the
+	 * browser holds it, so reopening must not wait behind it or take its place.
+	 */
 	reopenBrowser(): void {
-		void this.run(() => this.client.reopenBrowser(), false);
+		if (this._store.isDisposed) {
+			return;
+		}
+		this.client.reopenBrowser().catch(() => {
+			if (!this._store.isDisposed) {
+				this.failureEmitter.fire();
+			}
+		});
 	}
 
 	changeServer(): void {

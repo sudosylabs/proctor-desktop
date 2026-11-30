@@ -3,17 +3,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { addDisposableListener } from '../../../base/browser/dom.js';
-import { disposableTimeout } from '../../../base/common/async.js';
 import { setUnexpectedErrorHandler } from '../../../base/common/errors.js';
 import { createElementFactory } from '../../../base/browser/documentElements.js';
 import { DomScrollableElement } from '../../../base/browser/ui/scrollbar/scrollableElement.js';
 import { createLocalization, type LocalizationContext } from '../../../base/common/localization.js';
-import {
-	Disposable,
-	DisposableStore,
-	MutableDisposable,
-	toDisposable
-} from '../../../base/common/lifecycle.js';
+import { Disposable, DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
 import { ScrollbarVisibility } from '../../../base/common/scrollable.js';
 import type {
 	LaunchIdentityClient,
@@ -43,7 +37,7 @@ import { prepareWorkbenchDocument } from '../documentLayout.js';
 import { LaunchActions } from './launchActions.js';
 import { LaunchHeader } from './launchHeader.js';
 import { ILaunchIdentityService, LaunchIdentityService } from './launchIdentityService.js';
-import { LaunchMotion } from './launchMotion.js';
+import { LaunchMotion, MESSAGE_OFFSET, STEP_OFFSET } from './launchMotion.js';
 import { LaunchNotice } from './launchNotice.js';
 import { LaunchRecovery } from './launchRecovery.js';
 import { LaunchStatus } from './launchStatus.js';
@@ -90,10 +84,11 @@ export class LaunchWindow extends Disposable {
 	private readonly actions: LaunchActions;
 
 	private model: LaunchViewModel | undefined;
+	/** The projection revision last shown, so a repeated result is told from a re-render. */
+	private revision: number | undefined;
 	private state: LaunchState | undefined;
 	private actionFailed = false;
 	private lastAnnouncement = '';
-	private readonly settleTimer = this._register(new MutableDisposable());
 
 	constructor(
 		document: Document,
@@ -136,7 +131,7 @@ export class LaunchWindow extends Disposable {
 			instantiationService.createInstance(LaunchNotice, this.step, localization)
 		);
 		this.field = this._register(
-			instantiationService.createInstance(ServerField, this.step, localization)
+			instantiationService.createInstance(ServerField, this.step, localization, this.motion)
 		);
 		this.server = this._register(
 			instantiationService.createInstance(ServerSummary, this.step, localization)
@@ -288,14 +283,18 @@ export class LaunchWindow extends Disposable {
 		if (projection === undefined) {
 			return;
 		}
-		this.apply(projection.state, presentLaunch(projection));
+		this.apply(projection.state, presentLaunch(projection), projection.revision);
 	}
 
-	private apply(state: LaunchState, model: LaunchViewModel): void {
+	private apply(state: LaunchState, model: LaunchViewModel, revision: number): void {
 		const previous = this.model;
 		const previousStatus = this.status.key;
 		const noticeWasHidden = this.notice.element.hidden;
+		const failureWasHidden = this.status.failure.hidden;
+		// A new result that says the same thing again, such as the same wrong address submitted twice.
+		const repeated = this.revision !== undefined && this.revision !== revision;
 		this.model = model;
+		this.revision = revision;
 		if (this.state !== state) {
 			this.logService.info(`Launch state ${state}`);
 			this.state = state;
@@ -309,7 +308,12 @@ export class LaunchWindow extends Disposable {
 		this.element.dataset.platform = this.identity.projection?.build?.platform ?? 'macos';
 		this.development.hidden = !model.development;
 		this.notice.render(model.notice);
-		this.field.render(model.stage === 'input', model.fieldInvalid);
+		this.field.render(
+			model.stage === 'input',
+			model.fieldInvalid,
+			animate && !stageChanged,
+			repeated
+		);
 		this.server.render(model.server);
 		const arrived = this.checklist.render(
 			model.checklistTitle,
@@ -334,26 +338,15 @@ export class LaunchWindow extends Disposable {
 			if (noticeWasHidden && !this.notice.element.hidden) {
 				this.motion.enter(this.notice.element, MESSAGE_OFFSET);
 			}
+			// A failed action inside a message that is already shown arrives on its own.
+			if (failureWasHidden && !this.status.failure.hidden && status === previousStatus) {
+				this.motion.enter(this.status.failure, MESSAGE_OFFSET);
+			}
 		}
-		this.scheduleSettle(state);
 
 		this.announce(model);
 		this.restoreFocus(previous?.stage);
 		this.scrollable.scanDomNode();
-	}
-
-	/** While the browser holds sign-in, the window stops turning after a while: it waits on a person. */
-	private scheduleSettle(state: LaunchState): void {
-		if (state !== 'authorizing') {
-			this.settleTimer.clear();
-			return;
-		}
-		if (this.settleTimer.value !== undefined) {
-			return;
-		}
-		this.settleTimer.value = disposableTimeout(() => {
-			this.checklist.settle();
-		}, SIGN_IN_SETTLE_MS);
 	}
 
 	/** Announces the notice, field error or status once, and never repeats an unchanged message. */
@@ -412,13 +405,6 @@ export class LaunchWindow extends Disposable {
 		this.element.remove();
 	}
 }
-
-/** How far a step travels into place, in pixels. */
-const STEP_OFFSET = 8;
-/** How far a message travels into place, in pixels. */
-const MESSAGE_OFFSET = 4;
-/** How long the browser wait turns before it settles into a still mark. */
-const SIGN_IN_SETTLE_MS = 5_000;
 
 /** Arrow keys move by one row of text; page keys by one viewport. */
 const ARROW_SCROLL_STEP = 40;
