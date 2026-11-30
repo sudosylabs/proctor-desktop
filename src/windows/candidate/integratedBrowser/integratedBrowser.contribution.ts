@@ -5,19 +5,19 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { SyncDescriptor } from '../../../platform/instantiation/common/descriptors.js';
-import { addDisposableListener } from '../../../base/browser/dom.js';
-import type { CancellationToken } from '../../../base/common/cancellation.js';
-import { defineMessage, type MessageDescriptor } from '../../../base/common/localization.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import type { IntegratedBrowserIntent, IntegratedBrowserProjection, IntegratedBrowserSurface } from '../../../platform/integratedBrowser/common/browserProtocol.js';
-import type { WorkbenchContributionRegistration } from '../../browser/bootstrap.js';
-import type { WorkbenchPane } from '../../browser/workbenchPane.js';
-import { IWorkbenchItemResolverService, IWorkbenchShellService } from '../../browser/workbenchServices.js';
-import type { ResolvedWorkbenchItem, WorkbenchItem } from '../../common/workbenchItem.js';
-import { IIntegratedBrowserService } from '../../services/integratedBrowser/common/integratedBrowser.js';
-import { ILocalizationService } from '../../services/localization/common/localization.js';
+import { SyncDescriptor } from '../../../vs/platform/instantiation/common/descriptors.js';
+import { addDisposableListener } from '../../../vs/base/browser/dom.js';
+import type { CancellationToken } from '../../../vs/base/common/cancellation.js';
+import { defineMessage, type MessageDescriptor } from '../../../vs/base/common/localization.js';
+import { Disposable } from '../../../vs/base/common/lifecycle.js';
+import { IInstantiationService } from '../../../vs/platform/instantiation/common/instantiation.js';
+import type { IntegratedBrowserIntent, IntegratedBrowserProjection, IntegratedBrowserSurface } from '../../../vs/platform/integratedBrowser/common/browserProtocol.js';
+import type { WorkbenchContributionRegistration } from '../../../vs/workbench/browser/bootstrap.js';
+import type { WorkbenchPane } from '../../../vs/workbench/browser/workbenchPane.js';
+import { IWorkbenchItemResolverService, IWorkbenchShellService } from '../../../vs/workbench/browser/workbenchServices.js';
+import type { ResolvedWorkbenchItem, WorkbenchItem } from '../../../vs/workbench/common/workbenchItem.js';
+import { IIntegratedBrowserService } from '../../../vs/workbench/services/integratedBrowser/common/integratedBrowser.js';
+import { ILocalizationService } from '../../../vs/workbench/services/localization/common/localization.js';
 import './media/integratedBrowser.css';
 
 interface ResolvedIntegratedBrowserItem extends ResolvedWorkbenchItem { readonly startRuleId: string }

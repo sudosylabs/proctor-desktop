@@ -47,6 +47,7 @@ resources/server-api/asyncapi.json
 /src/main/windows/electronProductWindowFactory.ts
 /src/main/windows/electronWindowChrome.ts
 /src/preload/launchPreload.ts
+/src/shared/attemptWorkspace/workspaceFileSystemProvider.ts
 /src/vs/base/browser/browser.ts
 /src/vs/base/browser/canIUse.ts
 /src/vs/base/browser/contextmenu.ts
@@ -911,13 +912,11 @@ resources/server-api/asyncapi.json
 /src/vs/workbench/common/theme.ts
 /src/vs/workbench/common/views.ts
 /src/vs/workbench/common/workbenchItem.ts
-/src/vs/workbench/contrib/attemptWorkspace/common/workspaceFileSystemProvider.ts
 /src/vs/workbench/contrib/bulkEdit/browser/bulkCellEdits.ts
 /src/vs/workbench/contrib/bulkEdit/browser/bulkFileEdits.ts
 /src/vs/workbench/contrib/bulkEdit/browser/opaqueEdits.ts
 /src/vs/workbench/contrib/extensions/common/extensions.ts
 /src/vs/workbench/contrib/extensions/common/extensionsInput.ts
-/src/vs/workbench/contrib/integratedBrowser/integratedBrowser.contribution.ts
 /src/vs/workbench/contrib/modernUI/browser/media/activityBar.css
 /src/vs/workbench/contrib/modernUI/browser/media/commandCenter.css
 /src/vs/workbench/contrib/modernUI/browser/media/editorBorder.css
@@ -1059,6 +1058,7 @@ resources/server-api/asyncapi.json
 /src/vs/workbench/services/workingCopy/common/workingCopyFileOperationParticipant.ts
 /src/vs/workbench/services/workingCopy/common/workingCopyFileService.ts
 /src/vs/workbench/services/workingCopy/common/workingCopyService.ts
+/src/windows/candidate/integratedBrowser/integratedBrowser.contribution.ts
 /test/base/common/upstream/arrays.test.ts
 /test/base/common/upstream/arraysFind.test.ts
 /test/base/common/upstream/assert.test.ts

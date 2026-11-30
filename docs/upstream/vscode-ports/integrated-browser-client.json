@@ -4,7 +4,7 @@
   "clusterId": "integrated-browser-client",
   "admission": {
     "workflow": "Present one statically admitted Candidate browser item while privileged Electron code enforces a revision-frozen navigation policy and protects minimized ordered activity.",
-    "callers": ["src/vs/workbench/browser/candidateManifest.ts", "src/preload/candidatePreload.ts"],
+    "callers": ["src/windows/candidate/candidateManifest.ts", "src/preload/candidatePreload.ts"],
     "interface": "src/vs/platform/integratedBrowser/common/browserProtocol.ts",
     "decision": "docs/architecture/integrated-browser.md"
   },
@@ -45,7 +45,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "The Candidate pane owns native WebContentsView bounds, visibility, overlay blocking, focus, isolated zoom conversion and teardown through a closed validated renderer-to-main surface protocol.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/vs/workbench/contrib/integratedBrowser/integratedBrowser.contribution.ts"
+      "localPath": "src/windows/candidate/integratedBrowser/integratedBrowser.contribution.ts"
     },
     {
       "upstreamPath": "src/vs/platform/webview/electron-main/webviewMainService.ts",
@@ -68,7 +68,7 @@
     {
       "id": "candidate-workbench",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/browser/candidateManifest.ts",
+      "reference": "src/windows/candidate/candidateManifest.ts",
       "rationale": "Only the static Candidate composition admits the browser item type and contribution."
     },
     {
@@ -109,7 +109,7 @@
         "src/vs/platform/integratedBrowser/common/browserProtocol.ts",
         "src/main/integratedBrowser/electronBrowserEnforcer.ts",
         "src/main/integratedBrowser/integratedBrowserIpc.ts",
-        "src/vs/workbench/contrib/integratedBrowser/integratedBrowser.contribution.ts"
+        "src/windows/candidate/integratedBrowser/integratedBrowser.contribution.ts"
       ],
       "verificationRefs": ["browser-pane-test", "packaged-browser-test", "source-check"]
     },

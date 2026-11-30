@@ -49,7 +49,7 @@ import {
 	type IntegratedBrowserRendererClient
 } from '../../src/vs/workbench/services/integratedBrowser/common/integratedBrowser.ts';
 import type { WorkbenchContributionDescriptor } from '../../src/vs/workbench/common/composition.ts';
-import { candidateComposition } from '../../src/vs/workbench/browser/candidateManifest.ts';
+import { candidateComposition } from '../../src/windows/candidate/candidateManifest.ts';
 import { bootstrapLaunchWindow } from '../../src/windows/launch/launchWindow.ts';
 import { WorkbenchPaneHost } from '../../src/vs/workbench/browser/paneHost.ts';
 import {
@@ -64,8 +64,8 @@ import type {
 	ResolvedWorkbenchItem,
 	WorkbenchItem
 } from '../../src/vs/workbench/common/workbenchItem.ts';
-import { ExamSecurityContribution } from '../../src/vs/workbench/contrib/examSecurity/examSecurity.contribution.ts';
-import { IntegratedBrowserContribution } from '../../src/vs/workbench/contrib/integratedBrowser/integratedBrowser.contribution.ts';
+import { ExamSecurityContribution } from '../../src/windows/candidate/examSecurity/examSecurity.contribution.ts';
+import { IntegratedBrowserContribution } from '../../src/windows/candidate/integratedBrowser/integratedBrowser.contribution.ts';
 import { commonWorkbenchContributions } from '../../src/vs/workbench/workbench.common.main.ts';
 import { createDesktopWorkbenchContribution } from '../../src/windows/workbench/workbench.desktop.main.ts';
 import type {

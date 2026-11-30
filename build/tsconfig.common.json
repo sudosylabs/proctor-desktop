@@ -227,7 +227,7 @@
     "../src/vs/workbench/services/screenClips/common/**/*.ts",
     "../src/vs/platform/serverApi/common/serverEvents.ts",
     "../src/vs/workbench/services/authenticatedHost/common/**/*.ts",
-    "../src/vs/workbench/contrib/attemptWorkspace/common/**/*.ts",
+    "../src/shared/attemptWorkspace/**/*.ts",
     "../src/shared/examActivity/**/*.ts"
   ],
   "compileOnSave": false

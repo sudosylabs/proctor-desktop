@@ -5,10 +5,10 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, type Event } from '../../../../base/common/event.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import type { AttemptWorkspaceSession, ExamResourceCatalog, WorkspacePath, WorkspaceProjection } from '../../../services/attemptWorkspace/common/attemptWorkspace.js';
-import { workspacePath } from '../../../services/attemptWorkspace/common/path.js';
+import { Emitter, type Event } from '../../vs/base/common/event.js';
+import { Disposable } from '../../vs/base/common/lifecycle.js';
+import type { AttemptWorkspaceSession, ExamResourceCatalog, WorkspacePath, WorkspaceProjection } from '../../vs/workbench/services/attemptWorkspace/common/attemptWorkspace.js';
+import { workspacePath } from '../../vs/workbench/services/attemptWorkspace/common/path.js';
 
 export type WorkspaceFileChange = { readonly type: 'added' | 'changed' | 'deleted'; readonly uri: string };
 export interface WorkspaceFileStat { readonly type: 'directory' | 'file'; readonly size: number; readonly contentVersion?: string }

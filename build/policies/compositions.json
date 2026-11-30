@@ -87,7 +87,7 @@
         "src/main/integratedBrowser",
         "src/vs/workbench/services/integratedBrowser/common"
       ],
-      "forbidden": ["src/vs/workbench/contrib/integratedBrowser"],
+      "forbidden": ["src/windows/candidate/integratedBrowser"],
       "allowedDynamicImports": []
     },
     {

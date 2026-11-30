@@ -155,7 +155,7 @@
       "localPaths": [
         "src/vs/workbench/browser/bootstrap.ts",
         "src/vs/workbench/browser/authenticatedManifest.ts",
-        "src/vs/workbench/browser/candidateManifest.ts",
+        "src/windows/candidate/candidateManifest.ts",
         "src/vs/workbench/browser/workbenchKernel.ts",
         "src/vs/workbench/browser/workbenchServices.ts",
         "src/vs/workbench/workbench.common.main.ts",

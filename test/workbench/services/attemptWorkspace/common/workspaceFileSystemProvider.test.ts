@@ -15,7 +15,7 @@ import {
 	AttemptWorkspaceFileSystemProvider,
 	ExamResourceFileSystemProvider,
 	workspaceUri
-} from '../../../../../src/vs/workbench/contrib/attemptWorkspace/common/workspaceFileSystemProvider.ts';
+} from '../../../../../src/shared/attemptWorkspace/workspaceFileSystemProvider.ts';
 import {
 	DeterministicWorkspaceIds,
 	InMemoryExamResourcePort,

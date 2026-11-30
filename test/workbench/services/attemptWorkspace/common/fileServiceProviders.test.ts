@@ -12,7 +12,7 @@ import { URI } from '../../../../../src/vs/base/common/uri.js';
 import { VSBuffer } from '../../../../../src/vs/base/common/buffer.js';
 import { FileService } from '../../../../../src/vs/platform/files/common/fileService.js';
 import { NullLogService } from '../../../../../src/vs/platform/log/common/log.js';
-import { WorkspaceFileServiceProvider } from '../../../../../src/vs/workbench/contrib/attemptWorkspace/common/fileServiceProviders.js';
+import { WorkspaceFileServiceProvider } from '../../../../../src/shared/attemptWorkspace/fileServiceProviders.js';
 import { createAttemptWorkspaceSession } from '../../../../../src/vs/workbench/services/attemptWorkspace/common/attemptWorkspaceSession.js';
 import { WORKSPACE_V1_DEFAULT_LIMITS } from '../../../../../src/vs/workbench/services/attemptWorkspace/common/attemptWorkspace.js';
 import {
@@ -138,7 +138,7 @@ test('Exam Resource metadata and content are fenced immediately with the catalog
 	const { createExamResourceCatalog } =
 		await import('../../../../../src/vs/workbench/services/attemptWorkspace/common/examResourceCatalog.js');
 	const { ExamResourceFileServiceProvider } =
-		await import('../../../../../src/vs/workbench/contrib/attemptWorkspace/common/fileServiceProviders.js');
+		await import('../../../../../src/shared/attemptWorkspace/fileServiceProviders.js');
 	const changes = new Emitter<void>();
 	let allowed = true;
 	const value = {

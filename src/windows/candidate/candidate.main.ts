@@ -10,10 +10,10 @@ import '../../vs/workbench/browser/documentLayout.js';
 import type { ServiceCollection } from '../../vs/platform/instantiation/common/serviceCollection.js';
 import type { CandidateWindowDescriptor } from '../../vs/platform/windows/common/windowProtocol.js';
 import { bootstrapWorkbench } from '../../vs/workbench/browser/bootstrap.js';
-import { candidateComposition } from '../../vs/workbench/browser/candidateManifest.js';
-import { attemptWorkspaceContribution } from '../../vs/workbench/contrib/attemptWorkspace/attemptWorkspace.contribution.js';
-import { examSecurityContribution } from '../../vs/workbench/contrib/examSecurity/examSecurity.contribution.js';
-import { integratedBrowserContribution } from '../../vs/workbench/contrib/integratedBrowser/integratedBrowser.contribution.js';
+import { candidateComposition } from './candidateManifest.js';
+import { attemptWorkspaceContribution } from './attemptWorkspace/attemptWorkspace.contribution.js';
+import { examSecurityContribution } from './examSecurity/examSecurity.contribution.js';
+import { integratedBrowserContribution } from './integratedBrowser/integratedBrowser.contribution.js';
 import {
 	CandidateSecurityService,
 	ICandidateSecurityService,

@@ -5,8 +5,12 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { composeWorkbench } from '../common/composition.js';
-import { commonParts, commonWorkbenchManifest, electronDesktopManifest } from './commonManifest.js';
+import { composeWorkbench } from '../../vs/workbench/common/composition.js';
+import {
+	commonParts,
+	commonWorkbenchManifest,
+	electronDesktopManifest
+} from '../../vs/workbench/browser/commonManifest.js';
 
 const candidateWorkbenchManifest = Object.freeze({
 	id: 'prctr.workbench.candidate',

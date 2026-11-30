@@ -14,7 +14,7 @@ import {
 import {
 	ExamResourceFileSystemProvider,
 	examResourceUri
-} from '../../../../../src/vs/workbench/contrib/attemptWorkspace/common/workspaceFileSystemProvider.ts';
+} from '../../../../../src/shared/attemptWorkspace/workspaceFileSystemProvider.ts';
 import type { ExamResourceEntry } from '../../../../../src/vs/workbench/services/attemptWorkspace/common/attemptWorkspace.ts';
 import type { ExamResourcePort } from '../../../../../src/vs/workbench/services/attemptWorkspace/common/internalPorts.ts';
 import { InMemoryExamResourcePort } from './inMemoryAdapters.ts';

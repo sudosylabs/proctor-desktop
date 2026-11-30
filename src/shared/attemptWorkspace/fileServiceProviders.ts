@@ -5,9 +5,9 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../../base/common/event.js';
-import { Disposable } from '../../../../base/common/lifecycle.js';
-import { URI } from '../../../../base/common/uri.js';
+import { Event } from '../../vs/base/common/event.js';
+import { Disposable } from '../../vs/base/common/lifecycle.js';
+import { URI } from '../../vs/base/common/uri.js';
 import {
 	FileChangeType,
 	FilePermission,
@@ -21,11 +21,11 @@ import {
 	type IFileWriteOptions,
 	type IStat,
 	type IWatchOptions
-} from '../../../../platform/files/common/files.js';
+} from '../../vs/platform/files/common/files.js';
 import type {
 	AttemptWorkspaceSession,
 	ExamResourceCatalog
-} from '../../../services/attemptWorkspace/common/attemptWorkspace.js';
+} from '../../vs/workbench/services/attemptWorkspace/common/attemptWorkspace.js';
 import {
 	AttemptWorkspaceFileSystemProvider,
 	ExamResourceFileSystemProvider,
