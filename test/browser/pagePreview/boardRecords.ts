@@ -8,7 +8,7 @@
 import type {
 	ExamRecordsReadIntent,
 	ExamRecordsResponse
-} from '../../../src/prctr/platform/examActivity/common/examRecordsProtocol.ts';
+} from '../../../src/vs/platform/examActivity/common/examRecordsProtocol.ts';
 import { BOARD_NOW } from './boardData.ts';
 
 /* What the Additions boards draw beside Daniel Mensah's review and Aisha Bello's attempt. */

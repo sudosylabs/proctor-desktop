@@ -7,16 +7,16 @@
 import { setup, suite, teardown, test } from './testAdapter.ts';
 import assert from 'node:assert';
 import { stub } from './stub.ts';
-import { timeout } from '../../../../src/prctr/base/common/async.ts';
-import { CancellationToken } from '../../../../src/prctr/base/common/cancellation.ts';
-import { errorHandler, setUnexpectedErrorHandler } from '../../../../src/prctr/base/common/errors.ts';
-import { AsyncEmitter, DebounceEmitter, DynamicListEventMultiplexer, Emitter, Event, EventBufferer, EventMultiplexer, IWaitUntil, ListenerLeakError, ListenerRefusalError, MicrotaskEmitter, PauseableEmitter, Relay, createEventDeliveryQueue, setGlobalLeakWarningThreshold } from '../../../../src/prctr/base/common/event.ts';
-import { DisposableStore, IDisposable, isDisposable, setDisposableTracker, DisposableTracker } from '../../../../src/prctr/base/common/lifecycle.ts';
-import { observableValue, transaction } from '../../../../src/prctr/base/common/observable.ts';
-import { MicrotaskDelay } from '../../../../src/prctr/base/common/symbols.ts';
+import { timeout } from '../../../../src/vs/base/common/async.ts';
+import { CancellationToken } from '../../../../src/vs/base/common/cancellation.ts';
+import { errorHandler, setUnexpectedErrorHandler } from '../../../../src/vs/base/common/errors.ts';
+import { AsyncEmitter, DebounceEmitter, DynamicListEventMultiplexer, Emitter, Event, EventBufferer, EventMultiplexer, IWaitUntil, ListenerLeakError, ListenerRefusalError, MicrotaskEmitter, PauseableEmitter, Relay, createEventDeliveryQueue, setGlobalLeakWarningThreshold } from '../../../../src/vs/base/common/event.ts';
+import { DisposableStore, IDisposable, isDisposable, setDisposableTracker, DisposableTracker } from '../../../../src/vs/base/common/lifecycle.ts';
+import { observableValue, transaction } from '../../../../src/vs/base/common/observable.ts';
+import { MicrotaskDelay } from '../../../../src/vs/base/common/symbols.ts';
 import { runWithFakedTimers } from './timeTravelScheduler.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
-import { tail } from '../../../../src/prctr/base/common/arrays.ts';
+import { tail } from '../../../../src/vs/base/common/arrays.ts';
 
 namespace Samples {
 

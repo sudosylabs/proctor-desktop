@@ -5,10 +5,10 @@
 // @proctor-vscode-port settings-editor-controls
 
 import assert from '../assert.ts';
-import { IContextViewProvider, IDelegate } from '../../../../src/prctr/base/browser/ui/contextview/contextview.js';
-import { ISelectOptionItem, unthemedSelectBoxStyles } from '../../../../src/prctr/base/browser/ui/selectBox/selectBox.js';
-import { SelectBoxList } from '../../../../src/prctr/base/browser/ui/selectBox/selectBoxCustom.js';
-import { Disposable, IDisposable, MutableDisposable, toDisposable } from '../../../../src/prctr/base/common/lifecycle.js';
+import { IContextViewProvider, IDelegate } from '../../../../src/vs/base/browser/ui/contextview/contextview.js';
+import { ISelectOptionItem, unthemedSelectBoxStyles } from '../../../../src/vs/base/browser/ui/selectBox/selectBox.js';
+import { SelectBoxList } from '../../../../src/vs/base/browser/ui/selectBox/selectBoxCustom.js';
+import { Disposable, IDisposable, MutableDisposable, toDisposable } from '../../../../src/vs/base/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../upstreamTestUtils.ts';
 
 class TestContextViewProvider extends Disposable implements IContextViewProvider {

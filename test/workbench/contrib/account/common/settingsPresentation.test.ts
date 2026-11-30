@@ -8,7 +8,7 @@
 import assert from 'node:assert';
 import { test } from 'node:test';
 
-import { SETTINGS_MANIFEST } from '../../../../../src/prctr/platform/settings/common/settingsManifest.ts';
+import { SETTINGS_MANIFEST } from '../../../../../src/vs/platform/settings/common/settingsManifest.ts';
 import {
 	choiceFor,
 	isSearching,
@@ -19,7 +19,7 @@ import {
 	shownValue,
 	type SettingRow,
 	type SettingSearchText
-} from '../../../../../src/prctr/workbench/contrib/account/settings/common/settingsPresentation.ts';
+} from '../../../../../src/vs/workbench/contrib/account/settings/common/settingsPresentation.ts';
 
 /** Each row's text as the page shows it: the manifest's English and the choice keys as words. */
 function englishText(row: SettingRow): SettingSearchText {

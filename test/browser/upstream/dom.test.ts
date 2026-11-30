@@ -6,11 +6,11 @@
 
 import { suite, test, teardown } from './testAdapter.ts';
 import assert from './assert.ts';
-import { $, h, trackAttributes, copyAttributes, disposableWindowInterval, getWindows, getWindowsCount, getWindowId, getWindowById, hasWindow, getWindow, getDocument, isHTMLElement, SafeTriangle, AnimationFrameScheduler, DisposableResizeObserver, getRecentDisposableResizeObserverContextForLoopError, findParentWithClass, hasParentWithClass } from '../../../src/prctr/base/browser/dom.ts';
-import { asCssValueWithDefault } from '../../../src/prctr/base/browser/cssValue.ts';
-import { ensureCodeWindow, isAuxiliaryWindow, mainWindow } from '../../../src/prctr/base/browser/window.ts';
-import { DeferredPromise, timeout } from '../../../src/prctr/base/common/async.ts';
-import { errorHandler, setUnexpectedErrorHandler } from '../../../src/prctr/base/common/errors.ts';
+import { $, h, trackAttributes, copyAttributes, disposableWindowInterval, getWindows, getWindowsCount, getWindowId, getWindowById, hasWindow, getWindow, getDocument, isHTMLElement, SafeTriangle, AnimationFrameScheduler, DisposableResizeObserver, getRecentDisposableResizeObserverContextForLoopError, findParentWithClass, hasParentWithClass } from '../../../src/vs/base/browser/dom.ts';
+import { asCssValueWithDefault } from '../../../src/vs/base/browser/cssValue.ts';
+import { ensureCodeWindow, isAuxiliaryWindow, mainWindow } from '../../../src/vs/base/browser/window.ts';
+import { DeferredPromise, timeout } from '../../../src/vs/base/common/async.ts';
+import { errorHandler, setUnexpectedErrorHandler } from '../../../src/vs/base/common/errors.ts';
 import { runWithFakedTimers } from './timeTravelScheduler.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 

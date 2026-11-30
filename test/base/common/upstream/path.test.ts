@@ -30,9 +30,9 @@ import { suite, test } from './testAdapter.ts';
 // USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 import assert from 'node:assert';
-import * as path from '../../../../src/prctr/base/common/path.ts';
-import { isWeb, isWindows } from '../../../../src/prctr/base/common/platform.ts';
-import * as process from '../../../../src/prctr/base/common/process.ts';
+import * as path from '../../../../src/vs/base/common/path.ts';
+import { isWeb, isWindows } from '../../../../src/vs/base/common/platform.ts';
+import * as process from '../../../../src/vs/base/common/process.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 
 suite('Paths (Node Implementation)', () => {

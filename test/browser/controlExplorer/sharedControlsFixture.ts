@@ -5,12 +5,12 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { DisposableStore } from '../../../src/prctr/base/common/lifecycle.ts';
-import { ButtonControl } from '../../../src/prctr/base/browser/ui/button/buttonControl.ts';
-import { TextFieldControl } from '../../../src/prctr/base/browser/ui/field/textField.ts';
-import { ToggleControl } from '../../../src/prctr/base/browser/ui/toggle/toggleControl.ts';
-import { ProgressControl } from '../../../src/prctr/base/browser/ui/progress/progress.ts';
-import { createSemanticIcon } from '../../../src/prctr/platform/theme/browser/semanticIcon.ts';
+import { DisposableStore } from '../../../src/vs/base/common/lifecycle.ts';
+import { ButtonControl } from '../../../src/vs/base/browser/ui/button/buttonControl.ts';
+import { TextFieldControl } from '../../../src/vs/base/browser/ui/field/textField.ts';
+import { ToggleControl } from '../../../src/vs/base/browser/ui/toggle/toggleControl.ts';
+import { ProgressControl } from '../../../src/vs/base/browser/ui/progress/progress.ts';
+import { createSemanticIcon } from '../../../src/vs/platform/theme/browser/semanticIcon.ts';
 import type { ControlFixtureResult } from './manifest.ts';
 
 export function controlsFixture(host: HTMLElement): ControlFixtureResult {

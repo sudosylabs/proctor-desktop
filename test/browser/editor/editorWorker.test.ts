@@ -5,11 +5,11 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { PackagedEditorWorkerService } from '../../../src/prctr/workbench/services/editor/browser/editorWorkerService.js';
-import { EditorWorkerService } from '../../../src/prctr/editor/browser/services/editorWorkerService.js';
-import type { EditorWorker } from '../../../src/prctr/editor/common/services/editorWebWorker.js';
-import { StringEdit } from '../../../src/prctr/editor/common/core/edits/stringEdit.js';
-import { WebWorkerDescriptor } from '../../../src/prctr/platform/webWorker/browser/webWorkerDescriptor.js';
+import { PackagedEditorWorkerService } from '../../../src/vs/workbench/services/editor/browser/editorWorkerService.js';
+import { EditorWorkerService } from '../../../src/vs/editor/browser/services/editorWorkerService.js';
+import type { EditorWorker } from '../../../src/vs/editor/common/services/editorWebWorker.js';
+import { StringEdit } from '../../../src/vs/editor/common/core/edits/stringEdit.js';
+import { WebWorkerDescriptor } from '../../../src/vs/platform/webWorker/browser/webWorkerDescriptor.js';
 
 function check(value: unknown, message: string): asserts value {
 	if (!value) throw new Error(message);

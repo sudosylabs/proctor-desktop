@@ -6,14 +6,14 @@
 import assert from 'node:assert';
 import { suite, test, setup, teardown } from '../../../../base/common/upstream/testAdapter.ts';
 import { before as suiteSetup } from 'node:test';
-import { ResourceMap } from '../../../../../src/prctr/base/common/map.ts';
-import { join } from '../../../../../src/prctr/base/common/path.ts';
-import { URI } from '../../../../../src/prctr/base/common/uri.ts';
+import { ResourceMap } from '../../../../../src/vs/base/common/map.ts';
+import { join } from '../../../../../src/vs/base/common/path.ts';
+import { URI } from '../../../../../src/vs/base/common/uri.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common/upstream/upstreamTestUtils.ts';
-import { Configuration, ConfigurationChangeEvent, ConfigurationModel, ConfigurationModelParser, mergeChanges } from '../../../../../src/prctr/platform/configuration/common/configurationModels.ts';
-import { IConfigurationRegistry, Extensions, ConfigurationScope, IConfigurationNode } from '../../../../../src/prctr/platform/configuration/common/configurationRegistry.ts';
-import { NullLogService } from '../../../../../src/prctr/platform/settings/common/configurationPorts.ts';
-import { Registry } from '../../../../../src/prctr/platform/registry/common/platform.ts';
+import { Configuration, ConfigurationChangeEvent, ConfigurationModel, ConfigurationModelParser, mergeChanges } from '../../../../../src/vs/platform/configuration/common/configurationModels.ts';
+import { IConfigurationRegistry, Extensions, ConfigurationScope, IConfigurationNode } from '../../../../../src/vs/platform/configuration/common/configurationRegistry.ts';
+import { NullLogService } from '../../../../../src/vs/platform/settings/common/configurationPorts.ts';
+import { Registry } from '../../../../../src/vs/platform/registry/common/platform.ts';
 import { WorkspaceFolder } from './workspaceFixture.ts';
 import { Workspace } from './workspaceFixture.ts';
 

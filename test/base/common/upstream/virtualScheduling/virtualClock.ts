@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 // @proctor-vscode-port base-common-runtime
 
-import { compareBy, numberComparator, tieBreakComparators } from '../../../../../src/prctr/base/common/arrays.ts';
-import { Emitter } from '../../../../../src/prctr/base/common/event.ts';
-import { IDisposable } from '../../../../../src/prctr/base/common/lifecycle.ts';
+import { compareBy, numberComparator, tieBreakComparators } from '../../../../../src/vs/base/common/arrays.ts';
+import { Emitter } from '../../../../../src/vs/base/common/event.ts';
+import { IDisposable } from '../../../../../src/vs/base/common/lifecycle.ts';
 import { Trace } from './trace.ts';
 
 export type VirtualTime = number;

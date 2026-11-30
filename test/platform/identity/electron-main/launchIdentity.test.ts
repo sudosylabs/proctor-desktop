@@ -13,21 +13,21 @@ import type { IpcMain, IpcMainInvokeEvent, WebContents } from 'electron/main';
 import {
 	CancellationToken,
 	CancellationTokenSource
-} from '../../../../src/prctr/base/common/cancellation.js';
-import { DesktopIdentityCoordinator } from '../../../../src/prctr/platform/identity/electron-main/desktopIdentityCoordinator.js';
-import { HttpServerReadinessTransport } from '../../../../src/prctr/platform/identity/electron-main/httpServerReadinessTransport.js';
-import { LaunchIdentityIpcBridge } from '../../../../src/prctr/platform/identity/electron-main/launchIdentityIpc.js';
-import { LAUNCH_IDENTITY_CHANNELS } from '../../../../src/prctr/platform/windows/common/windowChannels.js';
+} from '../../../../src/vs/base/common/cancellation.js';
+import { DesktopIdentityCoordinator } from '../../../../src/vs/platform/identity/electron-main/desktopIdentityCoordinator.js';
+import { HttpServerReadinessTransport } from '../../../../src/vs/platform/identity/electron-main/httpServerReadinessTransport.js';
+import { LaunchIdentityIpcBridge } from '../../../../src/vs/platform/identity/electron-main/launchIdentityIpc.js';
+import { LAUNCH_IDENTITY_CHANNELS } from '../../../../src/vs/platform/windows/common/windowChannels.js';
 import {
 	validateLaunchIdentityIntent,
 	validateLaunchIdentityProjection
-} from '../../../../src/prctr/platform/identity/common/launchIdentity.js';
+} from '../../../../src/vs/platform/identity/common/launchIdentity.js';
 import {
 	evaluateServerReadiness,
 	normalizeServerOrigin,
 	validateDesktopReleaseTarget,
 	type ServerReadinessProbe
-} from '../../../../src/prctr/platform/identity/electron-main/serverReadiness.js';
+} from '../../../../src/vs/platform/identity/electron-main/serverReadiness.js';
 
 const target = Object.freeze({
 	release: '1.2.3',

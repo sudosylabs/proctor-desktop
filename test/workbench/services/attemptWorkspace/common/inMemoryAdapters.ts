@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '../../../../../src/prctr/base/common/cancellation.ts';
+import { CancellationToken } from '../../../../../src/vs/base/common/cancellation.ts';
 import type {
 	ExamResourceEntry,
 	WorkspaceAccess,
@@ -14,7 +14,7 @@ import type {
 	WorkspaceEntry,
 	WorkspaceEntryReference,
 	WorkspacePath
-} from '../../../../../src/prctr/workbench/services/attemptWorkspace/common/attemptWorkspace.ts';
+} from '../../../../../src/vs/workbench/services/attemptWorkspace/common/attemptWorkspace.ts';
 import type {
 	AuthoritativeWorkspacePort,
 	AuthoritativeWorkspaceRead,
@@ -26,7 +26,7 @@ import type {
 	WorkspaceIdFactory,
 	WorkspaceMutationCommand,
 	WorkspaceMutationResult
-} from '../../../../../src/prctr/workbench/services/attemptWorkspace/common/internalPorts.ts';
+} from '../../../../../src/vs/workbench/services/attemptWorkspace/common/internalPorts.ts';
 
 const fullAccess: WorkspaceAccess = Object.freeze({
 	read: true,

@@ -4,8 +4,8 @@
   "clusterId": "localization-runtime",
   "admission": {
     "workflow": "Provide deterministic packaged localization for Proctor surfaces and a private compatibility seam for admitted VS Code modules without runtime language-pack fetching.",
-    "callers": ["src/prctr/base/common/vscodeNls.ts", "test/browser/rendererHarness.ts"],
-    "interface": "src/prctr/base/common/localization.ts",
+    "callers": ["src/vs/base/common/vscodeNls.ts", "test/browser/rendererHarness.ts"],
+    "interface": "src/vs/base/common/localization.ts",
     "decision": "docs/architecture/toolchain.md"
   },
   "upstream": {
@@ -28,7 +28,7 @@
       "disposition": "adapted",
       "rationale": "Preserve positional formatting, build-index lookup, localized/original pairs, multi-digit placeholders, fallback, and pseudo expansion behind a private Proctor compatibility module while removing extension language-pack DTOs and mutable VS Code bootstrap globals.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/base/common/vscodeNls.ts",
+      "localPath": "src/vs/base/common/vscodeNls.ts",
       "localSha256": "e2935794d7520d02244fc8d5c3c64b12ef64f42b2961baea5859f218c34451d4",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -64,7 +64,7 @@
       "disposition": "locally-satisfied",
       "rationale": "A one-time private compatibility configuration replaces ambient VS Code localization globals.",
       "licenseRefs": [],
-      "localInterface": "src/prctr/base/common/vscodeNls.ts"
+      "localInterface": "src/vs/base/common/vscodeNls.ts"
     },
     {
       "upstreamPath": "src/bootstrap-esm.ts",
@@ -111,7 +111,7 @@
     {
       "id": "proctor-localization-interface",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/localization.ts",
+      "reference": "src/vs/base/common/localization.ts",
       "rationale": "Proctor product callers use stable named placeholders, immutable contexts, packaged catalogs, fallback, pseudo expansion, and explicit direction through this interface."
     },
     {
@@ -132,9 +132,9 @@
       "id": "named-packaged-catalogs",
       "summary": "Proctor product messages use stable dotted identifiers, validated named placeholders, immutable locale contexts, explicit catalog direction, and deterministic packaged catalogs instead of exposing VS Code positional NLS as the product interface.",
       "localPaths": [
-        "src/prctr/base/common/localization.ts",
+        "src/vs/base/common/localization.ts",
         "build/generators/localizationCatalog.ts",
-        "src/prctr/base/common/localizationCatalog.generated.ts",
+        "src/vs/base/common/localizationCatalog.generated.ts",
         "resources/localization/en.json"
       ],
       "verificationRefs": [
@@ -146,7 +146,7 @@
     {
       "id": "closed-catalog-delivery",
       "summary": "Extension language packs, marketplace actions, filesystem cache generation, URL-controlled pseudo mode, and runtime catalog fetching are excluded; production compositions will load only signed packaged catalogs and Candidate locale remains frozen in its context.",
-      "localPaths": ["src/prctr/base/common/localization.ts", "src/prctr/base/common/vscodeNls.ts"],
+      "localPaths": ["src/vs/base/common/localization.ts", "src/vs/base/common/vscodeNls.ts"],
       "verificationRefs": ["localization-runtime-tests", "offline-provenance"]
     }
   ],

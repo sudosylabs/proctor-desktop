@@ -11,11 +11,11 @@ import {
 	anyTagCovered,
 	tagCovers,
 	tagsOverlap
-} from '../../../../src/prctr/platform/serverApi/common/serverDataTags.js';
+} from '../../../../src/vs/platform/serverApi/common/serverDataTags.js';
 import {
 	MAX_QUEUED_CHANGES_PER_TAG,
 	TagChangeQueue
-} from '../../../../src/prctr/platform/serverApi/common/tagChangeQueue.js';
+} from '../../../../src/vs/platform/serverApi/common/tagChangeQueue.js';
 
 const tick = () => new Promise<void>((resolve) => setImmediate(resolve));
 

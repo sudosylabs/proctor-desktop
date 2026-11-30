@@ -13,7 +13,7 @@ import {
 	canonicalContractBytes,
 	canonicalContractDigest,
 	parseStrictContractJson
-} from '../../../../src/prctr/platform/serverApi/node/canonicalContract.ts';
+} from '../../../../src/vs/platform/serverApi/node/canonicalContract.ts';
 
 type Fixture = {
 	name: string;

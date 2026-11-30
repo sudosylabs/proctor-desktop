@@ -7,9 +7,9 @@
 import assert from 'node:assert';
 import { suite, test } from 'node:test';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common/upstream/upstreamTestUtils.ts';
-import { getSizeRegistry, registerSize, size, sizeForAllThemes, sizeValueToCss, asCssVariableName, asCssVariable } from '../../../../../src/prctr/platform/theme/common/sizeRegistry.js';
+import { getSizeRegistry, registerSize, size, sizeForAllThemes, sizeValueToCss, asCssVariableName, asCssVariable } from '../../../../../src/vs/platform/theme/common/sizeRegistry.js';
 // Import baseSizes to ensure base size tokens are registered
-import { bodyFontSize, bodyFontSizeSmall, codiconFontSize, cornerRadiusMedium, cornerRadiusSmall, cornerRadiusLarge, strokeThickness } from '../../../../../src/prctr/platform/theme/common/sizes/baseSizes.js';
+import { bodyFontSize, bodyFontSizeSmall, codiconFontSize, cornerRadiusMedium, cornerRadiusSmall, cornerRadiusLarge, strokeThickness } from '../../../../../src/vs/platform/theme/common/sizes/baseSizes.js';
 
 suite('Size Registry', () => {
 

@@ -7,14 +7,14 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DisposableStore } from '../../../src/prctr/base/common/lifecycle.js';
-import { IModelService } from '../../../src/prctr/editor/common/services/model.js';
-import { IUndoRedoService } from '../../../src/prctr/platform/undoRedo/common/undoRedo.js';
-import { EndOfLineSequence } from '../../../src/prctr/editor/common/model.js';
-import { Range } from '../../../src/prctr/editor/common/core/range.js';
-import { SettingsDraft } from '../../../src/prctr/platform/settings/common/settingsDraft.js';
-import { userSettingsResource } from '../../../src/prctr/platform/settings/common/settingsResource.js';
-import { SettingsModelDocument } from '../../../src/prctr/workbench/services/settings/common/settingsModelDocument.js';
+import { DisposableStore } from '../../../src/vs/base/common/lifecycle.js';
+import { IModelService } from '../../../src/vs/editor/common/services/model.js';
+import { IUndoRedoService } from '../../../src/vs/platform/undoRedo/common/undoRedo.js';
+import { EndOfLineSequence } from '../../../src/vs/editor/common/model.js';
+import { Range } from '../../../src/vs/editor/common/core/range.js';
+import { SettingsDraft } from '../../../src/vs/platform/settings/common/settingsDraft.js';
+import { userSettingsResource } from '../../../src/vs/platform/settings/common/settingsResource.js';
+import { SettingsModelDocument } from '../../../src/vs/workbench/services/settings/common/settingsModelDocument.js';
 import { createModelServices } from '../common/upstream/testTextModel.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../base/common/upstream/upstreamTestUtils.js';
 

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 // @proctor-vscode-port base-common-runtime
 
-import { CancellationTokenSource } from '../../../../../src/prctr/base/common/cancellation.ts';
+import { CancellationTokenSource } from '../../../../../src/vs/base/common/cancellation.ts';
 import { drainMicrotasksEmbedding } from './embedding.ts';
 import { pushGlobalTimeApi } from './globalTimeApi.ts';
 import { realTimeApi } from './timeApi.ts';

@@ -8,10 +8,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { TextDocument } from 'vscode-languageserver-textdocument';
-import { CancellationToken } from '../../../../src/prctr/base/common/cancellation.js';
-import { Event } from '../../../../src/prctr/base/common/event.js';
-import { MarkdownLanguageService } from '../../../../src/prctr/workbench/services/resourcePreview/browser/markdownLanguageService.js';
-import type { PreviewTextSnapshot } from '../../../../src/prctr/workbench/services/resourcePreview/common/resourcePreview.js';
+import { CancellationToken } from '../../../../src/vs/base/common/cancellation.js';
+import { Event } from '../../../../src/vs/base/common/event.js';
+import { MarkdownLanguageService } from '../../../../src/vs/workbench/services/resourcePreview/browser/markdownLanguageService.js';
+import type { PreviewTextSnapshot } from '../../../../src/vs/workbench/services/resourcePreview/common/resourcePreview.js';
 
 function workspace(documents: readonly PreviewTextSnapshot[]): MarkdownLanguageService {
 	const index = new Map(documents.map((document) => [document.resource, document]));

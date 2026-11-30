@@ -98,10 +98,10 @@ keep pending changes and never guess authority or cross Principals.
 ## 6. Place and present
 
 Keep registry, JSONC grammar, resolution, inspection, schema inputs,
-and immutable projections under `src/prctr/platform/settings/common/`. Keep
+and immutable projections under `src/vs/platform/settings/common/`. Keep
 coordinator/network/protected-cache adapters in Electron main. Put the page
-under `src/prctr/workbench/contrib/account/settings/` and presentation application under
-`src/prctr/workbench/contrib/settings/`, both selected from the authenticated
+under `src/vs/workbench/contrib/account/settings/` and presentation application under
+`src/vs/workbench/contrib/settings/`, both selected from the authenticated
 manifest/`authenticated.main.ts`. `window.theme` picks Proctor Light/Dark for
 LaunchWindow and AuthenticatedWindow; `workbench.colorTheme` is the editor theme
 for CandidateWindow only.

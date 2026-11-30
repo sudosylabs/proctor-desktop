@@ -4,8 +4,8 @@
   "clusterId": "settings-editor-textmate",
   "admission": {
     "workflow": "Full source TextMate tokenization, scope registration, line limits, state deltas, theme propagation and background model controllers with static packaged JSON grammars.",
-    "callers": ["src/prctr/workbench/services/textMate/browser/textMateTokenizationFeature.ts"],
-    "interface": "src/prctr/workbench/services/textMate/browser/textMateTokenizationFeature.ts",
+    "callers": ["src/vs/workbench/services/textMate/browser/textMateTokenizationFeature.ts"],
+    "interface": "src/vs/workbench/services/textMate/browser/textMateTokenizationFeature.ts",
     "decision": "docs/architecture/user-settings.md"
   },
   "upstream": {
@@ -15,7 +15,7 @@
   "items": [
     {
       "upstreamPath": "src/vs/workbench/services/textMate/browser/textMateTokenizationFeature.ts",
-      "localPath": "src/prctr/workbench/services/textMate/browser/textMateTokenizationFeature.ts",
+      "localPath": "src/vs/workbench/services/textMate/browser/textMateTokenizationFeature.ts",
       "upstreamBlob": "b271a9b9e92cd7a453e1a24ea0c4d40db30aa8d8",
       "category": "source",
       "disposition": "adapted",
@@ -31,7 +31,7 @@
     },
     {
       "upstreamPath": "src/vs/workbench/services/textMate/browser/tokenizationSupport/textMateTokenizationSupport.ts",
-      "localPath": "src/prctr/workbench/services/textMate/common/tokenizationSupport/textMateTokenizationSupport.ts",
+      "localPath": "src/vs/workbench/services/textMate/common/tokenizationSupport/textMateTokenizationSupport.ts",
       "upstreamBlob": "37605fea5cbedfc974b13961323b7373bd630a93",
       "category": "source",
       "disposition": "adapted",
@@ -47,7 +47,7 @@
     },
     {
       "upstreamPath": "src/vs/workbench/services/textMate/browser/tokenizationSupport/tokenizationSupportWithLineLimit.ts",
-      "localPath": "src/prctr/workbench/services/textMate/common/tokenizationSupport/tokenizationSupportWithLineLimit.ts",
+      "localPath": "src/vs/workbench/services/textMate/common/tokenizationSupport/tokenizationSupportWithLineLimit.ts",
       "upstreamBlob": "7a46a37cea4c707838f661e85280fe4ac9a5d7a8",
       "category": "source",
       "disposition": "adapted",
@@ -63,7 +63,7 @@
     },
     {
       "upstreamPath": "src/vs/workbench/services/textMate/common/TMScopeRegistry.ts",
-      "localPath": "src/prctr/workbench/services/textMate/common/TMScopeRegistry.ts",
+      "localPath": "src/vs/workbench/services/textMate/common/TMScopeRegistry.ts",
       "upstreamBlob": "ace5da0d59a6f5e0220cb932f5d0bb69025ba8fd",
       "category": "source",
       "disposition": "adapted",
@@ -79,7 +79,7 @@
     },
     {
       "upstreamPath": "src/vs/workbench/services/textMate/common/TMGrammarFactory.ts",
-      "localPath": "src/prctr/workbench/services/textMate/common/TMGrammarFactory.ts",
+      "localPath": "src/vs/workbench/services/textMate/common/TMGrammarFactory.ts",
       "upstreamBlob": "229523802e3fd868527f3f170d3c01c79d2b792b",
       "category": "source",
       "disposition": "adapted",
@@ -95,7 +95,7 @@
     },
     {
       "upstreamPath": "src/vs/workbench/services/textMate/browser/backgroundTokenization/worker/textMateWorkerTokenizer.ts",
-      "localPath": "src/prctr/workbench/services/textMate/browser/backgroundTokenization/worker/textMateWorkerTokenizer.ts",
+      "localPath": "src/vs/workbench/services/textMate/browser/backgroundTokenization/worker/textMateWorkerTokenizer.ts",
       "upstreamBlob": "f031be8574d2de1d0a897e37dfc4911499fff11f",
       "category": "source",
       "disposition": "adapted",
@@ -111,7 +111,7 @@
     },
     {
       "upstreamPath": "src/vs/workbench/services/textMate/browser/backgroundTokenization/worker/textMateWorkerHost.ts",
-      "localPath": "src/prctr/workbench/services/textMate/common/backgroundTokenization/textMateWorkerHost.ts",
+      "localPath": "src/vs/workbench/services/textMate/common/backgroundTokenization/textMateWorkerHost.ts",
       "upstreamBlob": "c289c9b85e0cd88a9e15dbe016821042dc3066c1",
       "category": "source",
       "disposition": "adapted",
@@ -127,7 +127,7 @@
     },
     {
       "upstreamPath": "src/vs/workbench/services/textMate/browser/backgroundTokenization/worker/textMateTokenizationWorker.worker.ts",
-      "localPath": "src/prctr/workbench/services/textMate/browser/backgroundTokenization/worker/textMateTokenizationWorker.worker.ts",
+      "localPath": "src/vs/workbench/services/textMate/browser/backgroundTokenization/worker/textMateTokenizationWorker.worker.ts",
       "upstreamBlob": "157e314ba7d527a14fcf3f15d510814595bb6507",
       "category": "source",
       "disposition": "adapted",
@@ -143,7 +143,7 @@
     },
     {
       "upstreamPath": "src/vs/workbench/services/textMate/browser/indexTransformer.ts",
-      "localPath": "src/prctr/workbench/services/textMate/browser/indexTransformer.ts",
+      "localPath": "src/vs/workbench/services/textMate/browser/indexTransformer.ts",
       "upstreamBlob": "7d229aaccd7ad4c65b8d64e0e449b807f170b97e",
       "category": "source",
       "disposition": "adapted",
@@ -159,7 +159,7 @@
     },
     {
       "upstreamPath": "src/vs/workbench/services/textMate/browser/backgroundTokenization/textMateWorkerTokenizerController.ts",
-      "localPath": "src/prctr/workbench/services/textMate/browser/backgroundTokenization/textMateWorkerTokenizerController.ts",
+      "localPath": "src/vs/workbench/services/textMate/browser/backgroundTokenization/textMateWorkerTokenizerController.ts",
       "upstreamBlob": "61fee6de827cfa7a6e5a9ffb0bb97f65459f3fe8",
       "category": "source",
       "disposition": "adapted",
@@ -175,7 +175,7 @@
     },
     {
       "upstreamPath": "src/vs/workbench/services/textMate/browser/backgroundTokenization/threadedBackgroundTokenizerFactory.ts",
-      "localPath": "src/prctr/workbench/services/textMate/browser/backgroundTokenization/threadedBackgroundTokenizerFactory.ts",
+      "localPath": "src/vs/workbench/services/textMate/browser/backgroundTokenization/threadedBackgroundTokenizerFactory.ts",
       "upstreamBlob": "3ba89e08eda8a4426af729f7fa63c48743e6251a",
       "category": "source",
       "disposition": "adapted",
@@ -191,7 +191,7 @@
     },
     {
       "upstreamPath": "src/vs/workbench/services/textMate/common/TMGrammars.ts",
-      "localPath": "src/prctr/workbench/services/textMate/common/TMGrammars.ts",
+      "localPath": "src/vs/workbench/services/textMate/common/TMGrammars.ts",
       "upstreamBlob": "5030c479fad003f07e0123c35518f46c15ed045c",
       "category": "source",
       "disposition": "adapted",
@@ -207,7 +207,7 @@
     },
     {
       "upstreamPath": "src/vs/workbench/services/textMate/browser/textMateTokenizationFeatureImpl.ts",
-      "localPath": "src/prctr/workbench/services/textMate/browser/textMateTokenizationFeatureImpl.ts",
+      "localPath": "src/vs/workbench/services/textMate/browser/textMateTokenizationFeatureImpl.ts",
       "upstreamBlob": "fc7f3e7fb310654421571f19c32e8d87c0358451",
       "category": "source",
       "disposition": "adapted",
@@ -223,7 +223,7 @@
     },
     {
       "upstreamPath": "src/vs/workbench/services/textMate/browser/backgroundTokenization/worker/textMateTokenizationWorker.workerMain.ts",
-      "localPath": "src/prctr/workbench/services/textMate/browser/backgroundTokenization/worker/textMateTokenizationWorker.workerMain.ts",
+      "localPath": "src/vs/workbench/services/textMate/browser/backgroundTokenization/worker/textMateTokenizationWorker.workerMain.ts",
       "upstreamBlob": "aaa4c4b5a4fc68443a7b510da512f8c538a4d53c",
       "category": "source",
       "disposition": "adapted",
@@ -239,7 +239,7 @@
     },
     {
       "upstreamPath": "extensions/json/syntaxes/JSON.tmLanguage.json",
-      "localPath": "src/prctr/workbench/services/textMate/common/json/syntaxes/JSON.tmLanguage.json",
+      "localPath": "src/vs/workbench/services/textMate/common/json/syntaxes/JSON.tmLanguage.json",
       "upstreamBlob": "b53febdc8ad188b23b2ff42d9f5ff4eca6997531",
       "category": "asset",
       "disposition": "copied",
@@ -250,7 +250,7 @@
     },
     {
       "upstreamPath": "extensions/json/syntaxes/JSONC.tmLanguage.json",
-      "localPath": "src/prctr/workbench/services/textMate/common/json/syntaxes/JSONC.tmLanguage.json",
+      "localPath": "src/vs/workbench/services/textMate/common/json/syntaxes/JSONC.tmLanguage.json",
       "upstreamBlob": "ae5430630f65176c4d97999859d3c85a4f8d1b5b",
       "category": "asset",
       "disposition": "copied",
@@ -261,7 +261,7 @@
     },
     {
       "upstreamPath": "extensions/json/language-configuration.json",
-      "localPath": "src/prctr/workbench/services/textMate/common/json/language-configuration.json",
+      "localPath": "src/vs/workbench/services/textMate/common/json/language-configuration.json",
       "upstreamBlob": "b569cc4447cd0f55123a921db1fb4de6d231c7de",
       "category": "asset",
       "disposition": "copied",
@@ -277,7 +277,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/domStylesheets.ts"
+      "localInterface": "src/vs/base/browser/domStylesheets.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/arrays.ts",
@@ -286,7 +286,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/arrays.ts"
+      "localInterface": "src/vs/base/common/arrays.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/color.ts",
@@ -295,7 +295,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/color.ts"
+      "localInterface": "src/vs/base/common/color.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/errors.ts",
@@ -304,7 +304,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/errors.ts"
+      "localInterface": "src/vs/base/common/errors.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/lifecycle.ts",
@@ -313,7 +313,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/lifecycle.ts"
+      "localInterface": "src/vs/base/common/lifecycle.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/network.ts",
@@ -322,7 +322,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/network.ts"
+      "localInterface": "src/vs/base/common/network.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observable.ts",
@@ -331,7 +331,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observable.ts"
+      "localInterface": "src/vs/base/common/observable.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/platform.ts",
@@ -340,7 +340,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/platform.ts"
+      "localInterface": "src/vs/base/common/platform.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/resources.ts",
@@ -349,7 +349,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/resources.ts"
+      "localInterface": "src/vs/base/common/resources.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/types.ts",
@@ -358,7 +358,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/types.ts"
+      "localInterface": "src/vs/base/common/types.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/uri.ts",
@@ -367,7 +367,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/uri.ts"
+      "localInterface": "src/vs/base/common/uri.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/encodedTokenAttributes.ts",
@@ -376,7 +376,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/encodedTokenAttributes.ts"
+      "localInterface": "src/vs/platform/theme/common/encodedTokenAttributes.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/languages.ts",
@@ -385,7 +385,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/languages.ts"
+      "localInterface": "src/vs/editor/common/languages.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/languages/language.ts",
@@ -394,7 +394,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/languages/language.ts"
+      "localInterface": "src/vs/editor/common/languages/language.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/languages/supports/tokenization.ts",
@@ -403,7 +403,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/tokenization.ts"
+      "localInterface": "src/vs/platform/theme/common/tokenization.ts"
     },
     {
       "upstreamPath": "src/vs/nls.ts",
@@ -412,7 +412,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/vscodeNls.ts"
+      "localInterface": "src/vs/base/common/vscodeNls.ts"
     },
     {
       "upstreamPath": "src/vs/platform/configuration/common/configuration.ts",
@@ -421,7 +421,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/configuration/common/configuration.ts"
+      "localInterface": "src/vs/platform/configuration/common/configuration.ts"
     },
     {
       "upstreamPath": "src/vs/platform/instantiation/common/instantiation.ts",
@@ -430,7 +430,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/instantiation/common/instantiation.ts"
+      "localInterface": "src/vs/platform/instantiation/common/instantiation.ts"
     },
     {
       "upstreamPath": "src/vs/platform/log/common/log.ts",
@@ -439,7 +439,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/log/common/log.ts"
+      "localInterface": "src/vs/platform/log/common/log.ts"
     },
     {
       "upstreamPath": "src/vs/platform/notification/common/notification.ts",
@@ -448,7 +448,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/notification/common/notification.ts"
+      "localInterface": "src/vs/platform/notification/common/notification.ts"
     },
     {
       "upstreamPath": "src/vs/platform/progress/common/progress.ts",
@@ -457,7 +457,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/progress/common/progress.ts"
+      "localInterface": "src/vs/platform/progress/common/progress.ts"
     },
     {
       "upstreamPath": "src/vs/platform/telemetry/common/telemetry.ts",
@@ -466,7 +466,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/telemetry/common/telemetry.ts"
+      "localInterface": "src/vs/platform/telemetry/common/telemetry.ts"
     },
     {
       "upstreamPath": "src/vs/workbench/services/environment/common/environmentService.ts",
@@ -475,7 +475,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/workbench/services/environment/common/environmentService.ts"
+      "localInterface": "src/vs/workbench/services/environment/common/environmentService.ts"
     },
     {
       "upstreamPath": "src/vs/workbench/services/extensions/common/extensionsRegistry.ts",
@@ -484,7 +484,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/workbench/services/extensions/common/extensionsRegistry.ts"
+      "localInterface": "src/vs/workbench/services/extensions/common/extensionsRegistry.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/event.ts",
@@ -493,7 +493,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/event.ts"
+      "localInterface": "src/vs/base/common/event.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/stopwatch.ts",
@@ -502,7 +502,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/stopwatch.ts"
+      "localInterface": "src/vs/base/common/stopwatch.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/model.ts",
@@ -511,7 +511,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/model.ts"
+      "localInterface": "src/vs/editor/common/model.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/languages/nullTokenize.ts",
@@ -520,7 +520,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/languages/nullTokenize.ts"
+      "localInterface": "src/vs/editor/common/languages/nullTokenize.ts"
     },
     {
       "upstreamPath": "src/vs/platform/environment/common/environment.ts",
@@ -529,7 +529,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/environment/common/environment.ts"
+      "localInterface": "src/vs/platform/environment/common/environment.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/model/mirrorTextModel.ts",
@@ -538,7 +538,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/model/mirrorTextModel.ts"
+      "localInterface": "src/vs/editor/common/model/mirrorTextModel.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/async.ts",
@@ -547,7 +547,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/async.ts"
+      "localInterface": "src/vs/base/common/async.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/ranges/lineRange.ts",
@@ -556,7 +556,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/core/ranges/lineRange.ts"
+      "localInterface": "src/vs/editor/common/core/ranges/lineRange.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/model/textModelTokens.ts",
@@ -565,7 +565,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/model/textModelTokens.ts"
+      "localInterface": "src/vs/editor/common/model/textModelTokens.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/tokens/contiguousMultilineTokensBuilder.ts",
@@ -574,7 +574,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/tokens/contiguousMultilineTokensBuilder.ts"
+      "localInterface": "src/vs/editor/common/tokens/contiguousMultilineTokensBuilder.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/tokens/lineTokens.ts",
@@ -583,7 +583,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/tokens/lineTokens.ts"
+      "localInterface": "src/vs/editor/common/tokens/lineTokens.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/textModelEvents.ts",
@@ -592,7 +592,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/textModelEvents.ts"
+      "localInterface": "src/vs/editor/common/textModelEvents.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/model/tokens/annotations.ts",
@@ -601,7 +601,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/model/tokens/annotations.ts"
+      "localInterface": "src/vs/editor/common/model/tokens/annotations.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/ranges/offsetRange.ts",
@@ -610,7 +610,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/core/ranges/offsetRange.ts"
+      "localInterface": "src/vs/editor/common/core/ranges/offsetRange.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/worker/webWorker.ts",
@@ -619,7 +619,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/worker/webWorker.ts"
+      "localInterface": "src/vs/base/common/worker/webWorker.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/range.ts",
@@ -628,7 +628,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/core/range.ts"
+      "localInterface": "src/vs/editor/common/core/range.ts"
     },
     {
       "upstreamPath": "src/vs/platform/observable/common/platformObservableUtils.ts",
@@ -637,7 +637,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/observable/common/platformObservableUtils.ts"
+      "localInterface": "src/vs/platform/observable/common/platformObservableUtils.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/edits/edit.ts",
@@ -646,7 +646,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/core/edits/edit.ts"
+      "localInterface": "src/vs/editor/common/core/edits/edit.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/model/textModelStringEdit.ts",
@@ -655,7 +655,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/model/textModelStringEdit.ts"
+      "localInterface": "src/vs/editor/common/model/textModelStringEdit.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/edits/stringEdit.ts",
@@ -664,7 +664,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/core/edits/stringEdit.ts"
+      "localInterface": "src/vs/editor/common/core/edits/stringEdit.ts"
     },
     {
       "upstreamPath": "src/vs/platform/webWorker/browser/webWorkerDescriptor.ts",
@@ -673,7 +673,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/webWorker/browser/webWorkerDescriptor.ts"
+      "localInterface": "src/vs/platform/webWorker/browser/webWorkerDescriptor.ts"
     },
     {
       "upstreamPath": "src/vs/platform/webWorker/browser/webWorkerService.ts",
@@ -682,7 +682,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/webWorker/browser/webWorkerService.ts"
+      "localInterface": "src/vs/platform/webWorker/browser/webWorkerService.ts"
     },
     {
       "upstreamPath": "src/vs/workbench/services/language/common/languageService.ts",
@@ -691,7 +691,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/workbench/services/language/common/languageService.ts"
+      "localInterface": "src/vs/workbench/services/language/common/languageService.ts"
     },
     {
       "upstreamPath": "src/vs/workbench/services/themes/common/workbenchThemeService.ts",
@@ -700,7 +700,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/workbenchThemeService.ts"
+      "localInterface": "src/vs/platform/theme/common/workbenchThemeService.ts"
     },
     {
       "upstreamPath": "src/vs/platform/theme/common/themeService.ts",
@@ -709,7 +709,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/themeService.ts"
+      "localInterface": "src/vs/platform/theme/common/themeService.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/worker/webWorkerBootstrap.ts",
@@ -718,7 +718,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/worker/webWorkerBootstrap.ts"
+      "localInterface": "src/vs/base/common/worker/webWorkerBootstrap.ts"
     },
     {
       "upstreamPath": "src/vs/amdX.ts",
@@ -738,7 +738,7 @@
     },
     {
       "upstreamPath": "src/vs/workbench/services/textMate/browser/backgroundTokenization/worker/textMateTokenizationWorker.worker.ts",
-      "localPath": "src/prctr/workbench/services/textMate/common/backgroundTokenization/textMateWorkerProtocol.ts",
+      "localPath": "src/vs/workbench/services/textMate/common/backgroundTokenization/textMateWorkerProtocol.ts",
       "upstreamBlob": "157e314ba7d527a14fcf3f15d510814595bb6507",
       "category": "source",
       "disposition": "adapted",
@@ -767,11 +767,11 @@
       "id": "packaged-assets",
       "summary": "Replace AMD/node_modules and URL fetch acquisition with the exact pinned TextMate/Oniguruma package and grammar assets; retain grammar factories and token/state algorithms. Worker descriptor identity selects only the bundled textMateWorker.",
       "localPaths": [
-        "src/prctr/workbench/services/textMate/common/packagedTextMateAssets.ts",
-        "src/prctr/workbench/services/textMate/browser/backgroundTokenization/worker/textMateTokenizationWorker.worker.ts",
-        "src/prctr/workbench/services/textMate/browser/backgroundTokenization/textMateWorkerTokenizerController.ts",
-        "src/prctr/workbench/services/textMate/browser/backgroundTokenization/worker/textMateWorkerTokenizer.ts",
-        "src/prctr/workbench/services/textMate/browser/backgroundTokenization/threadedBackgroundTokenizerFactory.ts"
+        "src/vs/workbench/services/textMate/common/packagedTextMateAssets.ts",
+        "src/vs/workbench/services/textMate/browser/backgroundTokenization/worker/textMateTokenizationWorker.worker.ts",
+        "src/vs/workbench/services/textMate/browser/backgroundTokenization/textMateWorkerTokenizerController.ts",
+        "src/vs/workbench/services/textMate/browser/backgroundTokenization/worker/textMateWorkerTokenizer.ts",
+        "src/vs/workbench/services/textMate/browser/backgroundTokenization/threadedBackgroundTokenizerFactory.ts"
       ],
       "verificationRefs": ["real-textmate"]
     },
@@ -779,7 +779,7 @@
       "id": "static-grammar-contributions",
       "summary": "X-01 removes dynamic extension-point registration and external grammar validation from the feature; a literal grammar catalog supplies the original complete grammar definitions. Scope/injection registry and supported/absent-language semantics are preserved. TMGrammars remains recovered source evidence, not an activated extension registration.",
       "localPaths": [
-        "src/prctr/workbench/services/textMate/browser/textMateTokenizationFeatureImpl.ts"
+        "src/vs/workbench/services/textMate/browser/textMateTokenizationFeatureImpl.ts"
       ],
       "verificationRefs": ["real-textmate"]
     },
@@ -787,8 +787,8 @@
       "id": "no-source-debugging",
       "summary": "EDIT-13 excludes startDebugMode and its notification/progress dependency: enabling Oniguruma debug printing would disclose Settings source. No logging command or replacement stub is registered. Tokenization timing uses the original disabled telemetry service in composition.",
       "localPaths": [
-        "src/prctr/workbench/services/textMate/browser/textMateTokenizationFeatureImpl.ts",
-        "src/prctr/workbench/services/textMate/browser/textMateTokenizationFeature.ts"
+        "src/vs/workbench/services/textMate/browser/textMateTokenizationFeatureImpl.ts",
+        "src/vs/workbench/services/textMate/browser/textMateTokenizationFeature.ts"
       ],
       "verificationRefs": ["real-textmate"]
     },
@@ -796,8 +796,8 @@
       "id": "theme-and-lifetime",
       "summary": "Use the same full resolved window theme and a constructed stylesheet compatible with production CSP. Explicitly dispose the lazy grammar factory, stylesheet and background tokenizer factory with the feature.",
       "localPaths": [
-        "src/prctr/workbench/services/textMate/browser/textMateTokenizationFeatureImpl.ts",
-        "src/prctr/workbench/services/editor/browser/editorThemeService.ts"
+        "src/vs/workbench/services/textMate/browser/textMateTokenizationFeatureImpl.ts",
+        "src/vs/workbench/services/editor/browser/editorThemeService.ts"
       ],
       "verificationRefs": ["real-textmate"]
     },
@@ -805,14 +805,14 @@
       "id": "shared-worker-contract",
       "summary": "Move complete environment-neutral tokenization helpers and worker host channel to common. Extract the full renderer-facing protocol from the worker class into an interface implemented by that class; renderer callers use the shared contract. The packaged grammar adapter remains the sole static asset and npm-loader boundary. Worker-only compiler coverage includes the actual TextMate worker entrypoint. No tokenization method or algorithm is removed.",
       "localPaths": [
-        "src/prctr/workbench/services/textMate/common/packagedTextMateAssets.ts",
-        "src/prctr/workbench/services/textMate/common/tokenizationSupport/textMateTokenizationSupport.ts",
-        "src/prctr/workbench/services/textMate/common/tokenizationSupport/tokenizationSupportWithLineLimit.ts",
-        "src/prctr/workbench/services/textMate/common/backgroundTokenization/textMateWorkerHost.ts",
-        "src/prctr/workbench/services/textMate/common/backgroundTokenization/textMateWorkerProtocol.ts",
-        "src/prctr/workbench/services/textMate/browser/backgroundTokenization/worker/textMateTokenizationWorker.worker.ts",
-        "src/prctr/workbench/services/textMate/browser/backgroundTokenization/textMateWorkerTokenizerController.ts",
-        "src/prctr/workbench/services/textMate/browser/backgroundTokenization/threadedBackgroundTokenizerFactory.ts"
+        "src/vs/workbench/services/textMate/common/packagedTextMateAssets.ts",
+        "src/vs/workbench/services/textMate/common/tokenizationSupport/textMateTokenizationSupport.ts",
+        "src/vs/workbench/services/textMate/common/tokenizationSupport/tokenizationSupportWithLineLimit.ts",
+        "src/vs/workbench/services/textMate/common/backgroundTokenization/textMateWorkerHost.ts",
+        "src/vs/workbench/services/textMate/common/backgroundTokenization/textMateWorkerProtocol.ts",
+        "src/vs/workbench/services/textMate/browser/backgroundTokenization/worker/textMateTokenizationWorker.worker.ts",
+        "src/vs/workbench/services/textMate/browser/backgroundTokenization/textMateWorkerTokenizerController.ts",
+        "src/vs/workbench/services/textMate/browser/backgroundTokenization/threadedBackgroundTokenizerFactory.ts"
       ],
       "verificationRefs": ["real-textmate"]
     }

@@ -6,13 +6,13 @@
 
 import assert from 'node:assert';
 import { suite, test, teardown } from '../../../base/common/upstream/testAdapter.ts';
-import { NotificationsModel, NotificationViewItem, INotificationChangeEvent, NotificationChangeType, NotificationViewItemContentChangeKind, IStatusMessageChangeEvent, StatusMessageChangeType, INotificationsFilter } from '../../../../src/prctr/workbench/common/notifications.ts';
-import { Action } from '../../../../src/prctr/base/common/actions.ts';
-import { INotification, Severity, NotificationsFilter, NotificationPriority } from '../../../../src/prctr/platform/notification/common/notification.ts';
-import { createErrorWithActions } from '../../../../src/prctr/base/common/errorMessage.ts';
-import { timeout } from '../../../../src/prctr/base/common/async.ts';
+import { NotificationsModel, NotificationViewItem, INotificationChangeEvent, NotificationChangeType, NotificationViewItemContentChangeKind, IStatusMessageChangeEvent, StatusMessageChangeType, INotificationsFilter } from '../../../../src/vs/workbench/common/notifications.ts';
+import { Action } from '../../../../src/vs/base/common/actions.ts';
+import { INotification, Severity, NotificationsFilter, NotificationPriority } from '../../../../src/vs/platform/notification/common/notification.ts';
+import { createErrorWithActions } from '../../../../src/vs/base/common/errorMessage.ts';
+import { timeout } from '../../../../src/vs/base/common/async.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/common/upstream/upstreamTestUtils.ts';
-import { DisposableStore } from '../../../../src/prctr/base/common/lifecycle.ts';
+import { DisposableStore } from '../../../../src/vs/base/common/lifecycle.ts';
 
 suite('Notifications', () => {
 

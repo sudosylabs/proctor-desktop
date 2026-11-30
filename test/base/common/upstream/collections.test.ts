@@ -6,7 +6,7 @@
 
 import { setup, suite, test } from './testAdapter.ts';
 import assert from 'node:assert';
-import * as collections from '../../../../src/prctr/base/common/collections.ts';
+import * as collections from '../../../../src/vs/base/common/collections.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 
 suite('Collections', () => {

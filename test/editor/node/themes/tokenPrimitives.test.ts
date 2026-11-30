@@ -10,15 +10,15 @@ import test from 'node:test';
 import {
 	createMatchers,
 	type MatcherWithPriority
-} from '../../../../src/prctr/platform/theme/common/textMateScopeMatcher.js';
-import { parse } from '../../../../src/prctr/platform/theme/common/plistParser.js';
+} from '../../../../src/vs/platform/theme/common/textMateScopeMatcher.js';
+import { parse } from '../../../../src/vs/platform/theme/common/plistParser.js';
 import {
 	FontStyle,
 	MetadataConsts,
 	StandardTokenType,
 	TokenMetadata
-} from '../../../../src/prctr/platform/theme/common/encodedTokenAttributes.js';
-import { generateTokensCSSForFontMap } from '../../../../src/prctr/platform/theme/common/tokenization.js';
+} from '../../../../src/vs/platform/theme/common/encodedTokenAttributes.js';
+import { generateTokensCSSForFontMap } from '../../../../src/vs/platform/theme/common/tokenization.js';
 
 void test('TextMate selectors preserve priority, conjunction, alternatives and subtraction', () => {
 	const matchers: MatcherWithPriority<string[]>[] = [];

@@ -188,7 +188,7 @@ function contributionDiagnostics(
 					'Share through a workbench service, registry, command or context key instead.'
 				)
 			);
-		else if (edge.from.startsWith('src/prctr/workbench/'))
+		else if (edge.from.startsWith('src/vs/workbench/'))
 			diagnostics.push(
 				diagnostic(
 					checkId,
@@ -258,7 +258,7 @@ export function analyzeSource(repository: Repository): Graph {
 			diagnostic(
 				checkId,
 				path,
-				'Application source is outside src/prctr.',
+				'Application source is outside src/vs.',
 				'Move Proctor-owned source under its accepted namespace.'
 			)
 		);
@@ -677,7 +677,7 @@ export const compositionCheck: Check = {
 };
 
 const CASCADE = ['reset', 'theme', 'base', 'controls', 'workbench', 'contributions', 'overrides'];
-const DOCUMENT_RESET_PATH = 'src/prctr/workbench/browser/documentLayout.css';
+const DOCUMENT_RESET_PATH = 'src/vs/workbench/browser/documentLayout.css';
 /** A hex, rgb() or hsl() colour written into a declaration instead of a token. */
 const RAW_COLOR = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?)\(/iu;
 const DOCUMENT_RESET_SELECTORS = new Set(['html', 'body']);
@@ -696,9 +696,7 @@ export const cssCheck: Check = {
 		const usedRawColorStylesheets = new Set<string>();
 		for (const path of repository
 			.files()
-			.filter(
-				(candidate) => candidate.startsWith('src/prctr/') && candidate.endsWith('.css')
-			)) {
+			.filter((candidate) => candidate.startsWith('src/vs/') && candidate.endsWith('.css'))) {
 			const owners = graph.cssOwners.get(path) ?? [];
 			if (owners.length !== 1)
 				diagnostics.push(

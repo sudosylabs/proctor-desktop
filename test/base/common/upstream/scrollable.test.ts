@@ -6,7 +6,7 @@
 
 import { suite, test } from './testAdapter.ts';
 import assert from 'node:assert';
-import { SmoothScrollingOperation, SmoothScrollingUpdate } from '../../../../src/prctr/base/common/scrollable.ts';
+import { SmoothScrollingOperation, SmoothScrollingUpdate } from '../../../../src/vs/base/common/scrollable.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 
 class TestSmoothScrollingOperation extends SmoothScrollingOperation {

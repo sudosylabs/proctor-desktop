@@ -5,10 +5,10 @@
   "admission": {
     "workflow": "Provide the full upstream color, TextMate and semantic theme model to the Settings editor and existing Proctor chrome from one owner.",
     "callers": [
-      "src/prctr/platform/theme/common/themes.ts",
-      "src/prctr/platform/theme/browser/themeService.ts"
+      "src/vs/platform/theme/common/themes.ts",
+      "src/vs/platform/theme/browser/themeService.ts"
     ],
-    "interface": "src/prctr/platform/theme/common/colorThemeData.ts",
+    "interface": "src/vs/platform/theme/common/colorThemeData.ts",
     "decision": "docs/architecture/user-settings.md"
   },
   "upstream": {
@@ -23,7 +23,7 @@
       "disposition": "adapted",
       "rationale": "Complete original implementation retained. Namespace and dependency imports route to the shared platform theme owner; explicit resource/storage/configuration input adapters satisfy the actual consumed operations.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/theme/common/colorThemeData.ts",
+      "localPath": "src/vs/platform/theme/common/colorThemeData.ts",
       "localSha256": "1165fe38fc5e20075e5142410d2f47426f6b1f40e5fa9d5676c65aea77c0950f",
       "mechanicalTransforms": [
         "namespace-path-translation",
@@ -39,7 +39,7 @@
       "disposition": "adapted",
       "rationale": "Move the complete customization type declarations into tokenCustomizationTypes.ts and re-export the same contracts; theme-service and extension metadata declarations remain in this owner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/theme/common/workbenchThemeService.ts",
+      "localPath": "src/vs/platform/theme/common/workbenchThemeService.ts",
       "localSha256": "8c3b92e652a7bd10adfd1a1350723a151e7611483173ee102d54a3692aa762cf",
       "mechanicalTransforms": [
         "namespace-path-translation",
@@ -55,7 +55,7 @@
       "disposition": "adapted",
       "rationale": "Complete original implementation retained. Namespace and dependency imports route to the shared platform theme owner; explicit resource/storage/configuration input adapters satisfy the actual consumed operations.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/theme/common/themeCompatibility.ts",
+      "localPath": "src/vs/platform/theme/common/themeCompatibility.ts",
       "localSha256": "084840d5b09441355ca4fba62b09d4129d1cf6487c46705d04872c1d639309b4",
       "mechanicalTransforms": [
         "namespace-path-translation",
@@ -71,7 +71,7 @@
       "disposition": "adapted",
       "rationale": "Complete original implementation retained. Namespace and dependency imports route to the shared platform theme owner; explicit resource/storage/configuration input adapters satisfy the actual consumed operations.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/theme/common/themeService.ts",
+      "localPath": "src/vs/platform/theme/common/themeService.ts",
       "localSha256": "4fae01346de0f2c2b3d48e5654cabcdf4ac27eb71227440cf9820bca8695e635",
       "mechanicalTransforms": [
         "namespace-path-translation",
@@ -87,7 +87,7 @@
       "disposition": "adapted",
       "rationale": "Complete original implementation retained. Namespace and dependency imports route to the shared platform theme owner; explicit resource/storage/configuration input adapters satisfy the actual consumed operations.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/theme/common/tokenClassificationRegistry.ts",
+      "localPath": "src/vs/platform/theme/common/tokenClassificationRegistry.ts",
       "localSha256": "63e366bf444a022083f25c9c33cec031c9d0afe11804c73522f0345b8524664a",
       "mechanicalTransforms": [
         "namespace-path-translation",
@@ -103,7 +103,7 @@
       "disposition": "adapted",
       "rationale": "Complete original implementation retained. Namespace and dependency imports route to the shared platform theme owner; explicit resource/storage/configuration input adapters satisfy the actual consumed operations.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/theme/common/iconRegistry.ts",
+      "localPath": "src/vs/platform/theme/common/iconRegistry.ts",
       "localSha256": "d7048a31d8211a58c9eb93b7fd39203900de457a684675701c5aa0dabc12b12b",
       "mechanicalTransforms": [
         "namespace-path-translation",
@@ -119,7 +119,7 @@
       "disposition": "adapted",
       "rationale": "Complete original implementation retained. Namespace and dependency imports route to the shared platform theme owner; explicit resource/storage/configuration input adapters satisfy the actual consumed operations.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/theme/common/editorColorRegistry.ts",
+      "localPath": "src/vs/platform/theme/common/editorColorRegistry.ts",
       "localSha256": "f0bb94088df732538890e655e861741fc9235ebc4e508830910e80e8fee8444b",
       "mechanicalTransforms": [
         "namespace-path-translation",
@@ -136,7 +136,7 @@
       "rationale": "All original test cases and assertions retained; real Node test adapter and exact local fixture loader replace unrelated extension/file service setup.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "test/editor/node/themes/upstream/tokenStyleResolving.test.ts",
-      "localSha256": "a4ed9e31efda2afea8c0bbeb11d60d766c4c18a28308bba7ba6884c7a24fc66c",
+      "localSha256": "d807869cb86ada76890d7ea5457f7f3b805a711db0d2d18c23077153c4286ce5",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -162,7 +162,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing complete lower-layer dependency; original exports consumed by the transferred theme implementation retain their signatures and behavior, verified by compilation and upstream token-style regression tests.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/path.ts"
+      "localInterface": "src/vs/base/common/path.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/json.ts",
@@ -171,7 +171,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing complete lower-layer dependency; original exports consumed by the transferred theme implementation retain their signatures and behavior, verified by compilation and upstream token-style regression tests.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/json.ts"
+      "localInterface": "src/vs/base/common/json.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/color.ts",
@@ -180,7 +180,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing complete lower-layer dependency; original exports consumed by the transferred theme implementation retain their signatures and behavior, verified by compilation and upstream token-style regression tests.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/color.ts"
+      "localInterface": "src/vs/base/common/color.ts"
     },
     {
       "upstreamPath": "src/vs/nls.ts",
@@ -189,7 +189,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Explicit local adapter supplies the complete consumed input surface; source algorithms and state remain in the full transferred implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/vscodeNls.ts"
+      "localInterface": "src/vs/base/common/vscodeNls.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/types.ts",
@@ -198,7 +198,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing complete lower-layer dependency; original exports consumed by the transferred theme implementation retain their signatures and behavior, verified by compilation and upstream token-style regression tests.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/types.ts"
+      "localInterface": "src/vs/base/common/types.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/resources.ts",
@@ -207,7 +207,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing complete lower-layer dependency; original exports consumed by the transferred theme implementation retain their signatures and behavior, verified by compilation and upstream token-style regression tests.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/resources.ts"
+      "localInterface": "src/vs/base/common/resources.ts"
     },
     {
       "upstreamPath": "src/vs/platform/theme/common/colorRegistry.ts",
@@ -216,7 +216,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing complete lower-layer dependency; original exports consumed by the transferred theme implementation retain their signatures and behavior, verified by compilation and upstream token-style regression tests.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/colorRegistry.ts"
+      "localInterface": "src/vs/platform/theme/common/colorRegistry.ts"
     },
     {
       "upstreamPath": "src/vs/platform/registry/common/platform.ts",
@@ -225,7 +225,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing complete lower-layer dependency; original exports consumed by the transferred theme implementation retain their signatures and behavior, verified by compilation and upstream token-style regression tests.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/registry/common/platform.ts"
+      "localInterface": "src/vs/platform/registry/common/platform.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/jsonErrorMessages.ts",
@@ -234,7 +234,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing complete lower-layer dependency; original exports consumed by the transferred theme implementation retain their signatures and behavior, verified by compilation and upstream token-style regression tests.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/jsonErrorMessages.ts"
+      "localInterface": "src/vs/base/common/jsonErrorMessages.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/uri.ts",
@@ -243,7 +243,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing complete lower-layer dependency; original exports consumed by the transferred theme implementation retain their signatures and behavior, verified by compilation and upstream token-style regression tests.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/uri.ts"
+      "localInterface": "src/vs/base/common/uri.ts"
     },
     {
       "upstreamPath": "src/vs/workbench/services/themes/common/plistParser.ts",
@@ -252,7 +252,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing complete lower-layer dependency; original exports consumed by the transferred theme implementation retain their signatures and behavior, verified by compilation and upstream token-style regression tests.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/plistParser.ts"
+      "localInterface": "src/vs/platform/theme/common/plistParser.ts"
     },
     {
       "upstreamPath": "src/vs/workbench/services/themes/common/textMateScopeMatcher.ts",
@@ -261,7 +261,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing complete lower-layer dependency; original exports consumed by the transferred theme implementation retain their signatures and behavior, verified by compilation and upstream token-style regression tests.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/textMateScopeMatcher.ts"
+      "localInterface": "src/vs/platform/theme/common/textMateScopeMatcher.ts"
     },
     {
       "upstreamPath": "src/vs/platform/extensionResourceLoader/common/extensionResourceLoader.ts",
@@ -270,7 +270,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Explicit local adapter supplies the complete consumed input surface; source algorithms and state remain in the full transferred implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/themeDataAdapters.ts"
+      "localInterface": "src/vs/platform/theme/common/themeDataAdapters.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/charCode.ts",
@@ -279,7 +279,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing complete lower-layer dependency; original exports consumed by the transferred theme implementation retain their signatures and behavior, verified by compilation and upstream token-style regression tests.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/charCode.ts"
+      "localInterface": "src/vs/base/common/charCode.ts"
     },
     {
       "upstreamPath": "src/vs/platform/storage/common/storage.ts",
@@ -288,7 +288,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Explicit local adapter supplies the complete consumed input surface; source algorithms and state remain in the full transferred implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/themeDataAdapters.ts"
+      "localInterface": "src/vs/platform/theme/common/themeDataAdapters.ts"
     },
     {
       "upstreamPath": "src/vs/workbench/services/themes/common/themeConfiguration.ts",
@@ -297,7 +297,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Explicit local adapter supplies the complete consumed input surface; source algorithms and state remain in the full transferred implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/themeDataAdapters.ts"
+      "localInterface": "src/vs/platform/theme/common/themeDataAdapters.ts"
     },
     {
       "upstreamPath": "src/vs/platform/theme/common/theme.ts",
@@ -306,7 +306,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing complete lower-layer dependency; original exports consumed by the transferred theme implementation retain their signatures and behavior, verified by compilation and upstream token-style regression tests.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/theme.ts"
+      "localInterface": "src/vs/platform/theme/common/theme.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/encodedTokenAttributes.ts",
@@ -315,7 +315,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing complete lower-layer dependency; original exports consumed by the transferred theme implementation retain their signatures and behavior, verified by compilation and upstream token-style regression tests.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/encodedTokenAttributes.ts"
+      "localInterface": "src/vs/platform/theme/common/encodedTokenAttributes.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/languages/supports/tokenization.ts",
@@ -324,7 +324,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing complete lower-layer dependency; original exports consumed by the transferred theme implementation retain their signatures and behavior, verified by compilation and upstream token-style regression tests.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/tokenization.ts"
+      "localInterface": "src/vs/platform/theme/common/tokenization.ts"
     },
     {
       "upstreamPath": "src/vs/platform/instantiation/common/instantiation.ts",
@@ -333,7 +333,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing complete lower-layer dependency; original exports consumed by the transferred theme implementation retain their signatures and behavior, verified by compilation and upstream token-style regression tests.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/instantiation/common/instantiation.ts"
+      "localInterface": "src/vs/platform/instantiation/common/instantiation.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/event.ts",
@@ -342,7 +342,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing complete lower-layer dependency; original exports consumed by the transferred theme implementation retain their signatures and behavior, verified by compilation and upstream token-style regression tests.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/event.ts"
+      "localInterface": "src/vs/base/common/event.ts"
     },
     {
       "upstreamPath": "src/vs/platform/configuration/common/configuration.ts",
@@ -351,7 +351,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing complete lower-layer dependency; original exports consumed by the transferred theme implementation retain their signatures and behavior, verified by compilation and upstream token-style regression tests.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/configuration/common/configuration.ts"
+      "localInterface": "src/vs/platform/configuration/common/configuration.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/codicons.ts",
@@ -360,7 +360,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing complete lower-layer dependency; original exports consumed by the transferred theme implementation retain their signatures and behavior, verified by compilation and upstream token-style regression tests.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/codicons.ts"
+      "localInterface": "src/vs/base/common/codicons.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/lifecycle.ts",
@@ -369,7 +369,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing complete lower-layer dependency; original exports consumed by the transferred theme implementation retain their signatures and behavior, verified by compilation and upstream token-style regression tests.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/lifecycle.ts"
+      "localInterface": "src/vs/base/common/lifecycle.ts"
     },
     {
       "upstreamPath": "src/vs/platform/environment/common/environment.ts",
@@ -386,7 +386,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing complete lower-layer dependency; original exports consumed by the transferred theme implementation retain their signatures and behavior, verified by compilation and upstream token-style regression tests.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/async.ts"
+      "localInterface": "src/vs/base/common/async.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/jsonSchema.ts",
@@ -395,7 +395,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing complete lower-layer dependency; original exports consumed by the transferred theme implementation retain their signatures and behavior, verified by compilation and upstream token-style regression tests.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/jsonSchema.ts"
+      "localInterface": "src/vs/base/common/jsonSchema.ts"
     },
     {
       "upstreamPath": "src/vs/platform/jsonschemas/common/jsonContributionRegistry.ts",
@@ -404,7 +404,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing complete lower-layer dependency; original exports consumed by the transferred theme implementation retain their signatures and behavior, verified by compilation and upstream token-style regression tests.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/jsonschemas/common/jsonContributionRegistry.ts"
+      "localInterface": "src/vs/platform/jsonschemas/common/jsonContributionRegistry.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/codiconsUtil.ts",
@@ -413,7 +413,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing complete lower-layer dependency; original exports consumed by the transferred theme implementation retain their signatures and behavior, verified by compilation and upstream token-style regression tests.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/codiconsUtil.ts"
+      "localInterface": "src/vs/base/common/codiconsUtil.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/themables.ts",
@@ -422,7 +422,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing complete lower-layer dependency; original exports consumed by the transferred theme implementation retain their signatures and behavior, verified by compilation and upstream token-style regression tests.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/themables.ts"
+      "localInterface": "src/vs/base/common/themables.ts"
     },
     {
       "upstreamPath": "src/vs/platform/files/common/fileService.ts",
@@ -518,13 +518,13 @@
     {
       "id": "packaged-inputs",
       "kind": "local-interface",
-      "reference": "src/prctr/platform/theme/common/themeDataAdapters.ts",
+      "reference": "src/vs/platform/theme/common/themeDataAdapters.ts",
       "rationale": "Exact resource, storage and customization operations consumed by the full model; no extension-host or generic filesystem capability."
     },
     {
       "id": "packaged-loader",
       "kind": "local-interface",
-      "reference": "src/prctr/platform/theme/common/packagedThemeLoader.ts",
+      "reference": "src/vs/platform/theme/common/packagedThemeLoader.ts",
       "rationale": "Bounded immutable resource catalog and one theme snapshot slot. Build uses the real loader and serializer; runtime restores the real model."
     },
     {
@@ -539,13 +539,13 @@
       "id": "platform-owner",
       "summary": "Move the complete pure theme implementation and token primitives to platform/theme so both chrome and editor consumers share it without reverse-layer imports. Retain all algorithms, registrations, public data and loading/customization/storage methods.",
       "localPaths": [
-        "src/prctr/platform/theme/common/colorThemeData.ts",
-        "src/prctr/platform/theme/common/workbenchThemeService.ts",
-        "src/prctr/platform/theme/common/themeCompatibility.ts",
-        "src/prctr/platform/theme/common/themeService.ts",
-        "src/prctr/platform/theme/common/tokenClassificationRegistry.ts",
-        "src/prctr/platform/theme/common/iconRegistry.ts",
-        "src/prctr/platform/theme/common/editorColorRegistry.ts"
+        "src/vs/platform/theme/common/colorThemeData.ts",
+        "src/vs/platform/theme/common/workbenchThemeService.ts",
+        "src/vs/platform/theme/common/themeCompatibility.ts",
+        "src/vs/platform/theme/common/themeService.ts",
+        "src/vs/platform/theme/common/tokenClassificationRegistry.ts",
+        "src/vs/platform/theme/common/iconRegistry.ts",
+        "src/vs/platform/theme/common/editorColorRegistry.ts"
       ],
       "verificationRefs": ["upstream-token-style", "packaged-theme-parity", "color-regression"]
     },
@@ -553,16 +553,16 @@
       "id": "bounded-packaged-resources",
       "summary": "Original resource, storage and configuration inputs are injected through their exact consumed operations. Resources are immutable packaged strings, bounded to 256 reads per load. Snapshots use original toStorage/fromStorageData without a duplicate parser or runtime checkout access.",
       "localPaths": [
-        "src/prctr/platform/theme/common/colorThemeData.ts",
-        "src/prctr/platform/theme/common/themeDataAdapters.ts",
-        "src/prctr/platform/theme/common/packagedThemeLoader.ts"
+        "src/vs/platform/theme/common/colorThemeData.ts",
+        "src/vs/platform/theme/common/themeDataAdapters.ts",
+        "src/vs/platform/theme/common/packagedThemeLoader.ts"
       ],
       "verificationRefs": ["packaged-theme-parity", "color-regression"]
     },
     {
       "id": "participant-environment",
       "summary": "Remove the unused environment argument from IThemingParticipant and preserve the existing Proctor registry accessor. No registered upstream callback reads that argument; all lifecycle and collector behavior is retained.",
-      "localPaths": ["src/prctr/platform/theme/common/themeService.ts"],
+      "localPaths": ["src/vs/platform/theme/common/themeService.ts"],
       "verificationRefs": ["color-regression"]
     },
     {

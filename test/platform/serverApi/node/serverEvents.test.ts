@@ -7,26 +7,23 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CancellationTokenSource } from '../../../../src/prctr/base/common/cancellation.js';
-import {
-	errorHandler,
-	setUnexpectedErrorHandler
-} from '../../../../src/prctr/base/common/errors.js';
-import { ServerApiError } from '../../../../src/prctr/platform/serverApi/common/serverApi.js';
+import { CancellationTokenSource } from '../../../../src/vs/base/common/cancellation.js';
+import { errorHandler, setUnexpectedErrorHandler } from '../../../../src/vs/base/common/errors.js';
+import { ServerApiError } from '../../../../src/vs/platform/serverApi/common/serverApi.js';
 import {
 	ServerCommandError,
 	type ServerEventsState
-} from '../../../../src/prctr/platform/serverApi/common/serverEvents.js';
+} from '../../../../src/vs/platform/serverApi/common/serverEvents.js';
 import {
 	ServerEvents,
 	type RealtimeCheckpoint,
 	type ServerEventsOptions
-} from '../../../../src/prctr/platform/serverApi/node/serverEvents.js';
+} from '../../../../src/vs/platform/serverApi/node/serverEvents.js';
 import type {
 	RealtimeFrame,
 	RealtimeRequest,
 	RealtimeSink
-} from '../../../../src/prctr/platform/serverApi/node/serverRealtimeConnection.js';
+} from '../../../../src/vs/platform/serverApi/node/serverRealtimeConnection.js';
 
 const first = 'c'.repeat(26);
 const second = 'd'.repeat(26);

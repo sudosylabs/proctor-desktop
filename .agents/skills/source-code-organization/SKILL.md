@@ -1,6 +1,6 @@
 ---
 name: source-code-organization
-description: Place and review Proctor Desktop source modules, services, contributions, environment-specific implementations, Electron entrypoints, tests, CSS, assets, and native packages. Use before creating or moving code under src/prctr, adding a service or contribution, choosing a layer or runtime folder, or reviewing dependency direction.
+description: Place and review Proctor Desktop source modules, services, contributions, environment-specific implementations, Electron entrypoints, tests, CSS, assets, and native packages. Use before creating or moving code under src/vs, adding a service or contribution, choosing a layer or runtime folder, or reviewing dependency direction.
 ---
 
 # Source code organization
@@ -16,7 +16,7 @@ interface.
 
 ## 2. Choose the layer
 
-Application code lives under `src/prctr/`:
+Application code lives under `src/vs/`:
 
 - `base`: dependency-free utilities and browser UI primitives;
 - `platform`: shared service contracts and runtime adapters;
@@ -75,7 +75,7 @@ contrib/<feature>/
 
 Identify each service with `createDecorator` beside its interface. Register
 window services in the window's composition root under
-`src/prctr/code/electron-browser/` (for AuthenticatedWindow,
+`src/vs/code/electron-browser/` (for AuthenticatedWindow,
 `authenticatedServices.ts`) through `WorkbenchBootstrapOptions.services`; never
 with `registerSingleton`. A service bound to one pane's DOM goes in a child
 instantiation service the pane creates.
@@ -105,32 +105,32 @@ roots.
 
 Keep static setting declarations, JSONC grammar, resolution,
 inspection, generated-schema inputs, and immutable projections under
-`src/prctr/platform/settings/common/`. Keep privileged settings transport and
+`src/vs/platform/settings/common/`. Keep privileged settings transport and
 protected-cache ownership in Electron main. Put the editing surface in
-`src/prctr/workbench/contrib/account/settings/`, the window presentation in
-`src/prctr/workbench/contrib/settings/`, and select them only from the
-authenticated manifest and `src/prctr/code/electron-browser/authenticated.main.ts`.
+`src/vs/workbench/contrib/account/settings/`, the window presentation in
+`src/vs/workbench/contrib/settings/`, and select them only from the
+authenticated manifest and `src/vs/code/electron-browser/authenticated.main.ts`.
 Use [`develop-user-settings`](../develop-user-settings/SKILL.md) for its
 authority, Attempt Configuration, and interface rules.
 
 Keep browser policy/activity contracts and canonicalization under
-`src/prctr/platform/integratedBrowser/common/`, privileged Electron session and
+`src/vs/platform/integratedBrowser/common/`, privileged Electron session and
 protected-spool adapters under the narrow Electron-main environment, Attempt-
-scoped coordination under `src/prctr/workbench/services/integratedBrowser/`,
-and the item/pane under `src/prctr/workbench/contrib/integratedBrowser/`. Use
+scoped coordination under `src/vs/workbench/services/integratedBrowser/`,
+and the item/pane under `src/vs/workbench/contrib/integratedBrowser/`. Use
 [`develop-integrated-browser`](../develop-integrated-browser/SKILL.md).
 
 Use these aggregate manifest locations when workbench source lands:
 
-- `src/prctr/workbench/workbench.common.main.ts` for mechanics shared by every
+- `src/vs/workbench/workbench.common.main.ts` for mechanics shared by every
   authenticated/candidate workbench;
-- `src/prctr/code/electron-browser/workbench.desktop.main.ts` for shared
+- `src/vs/code/electron-browser/workbench.desktop.main.ts` for shared
   Electron-renderer adapter selection;
-- `src/prctr/code/electron-browser/launch.main.ts` for the signed-out
+- `src/vs/code/electron-browser/launch.main.ts` for the signed-out
   LaunchWindow allowlist;
-- `src/prctr/code/electron-browser/authenticated.main.ts` for the general
+- `src/vs/code/electron-browser/authenticated.main.ts` for the general
   AuthenticatedWindow allowlist;
-- `src/prctr/code/electron-browser/candidate.main.ts` for the candidate
+- `src/vs/code/electron-browser/candidate.main.ts` for the candidate
   contribution allowlist.
 
 Place integrated-browser policy/enforcement/activity modules behind their focused skill. Their renderer contributions enter only
@@ -156,7 +156,7 @@ source-session, process, privacy, failure, and platform-verification contract.
 Co-locate renderer CSS with the owning module family, under its `media/`
 folder. Put tests under root `test/`, mirroring the source path
 (`test/workbench/contrib/account/common/` tests
-`src/prctr/workbench/contrib/account/common/`); Chromium-harness suites live in
+`src/vs/workbench/contrib/account/common/`); Chromium-harness suites live in
 `test/browser/` and build the class under test through a test instantiation
 service with typed doubles of its services.
 Put product assets under `resources/`, build implementation under `build/`, and

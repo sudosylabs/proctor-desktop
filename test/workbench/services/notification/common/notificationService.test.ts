@@ -7,14 +7,14 @@
 
 import assert from 'node:assert';
 import { suite, test } from '../../../../base/common/upstream/testAdapter.ts';
-import { NotificationService } from '../../../../../src/prctr/workbench/services/notification/common/notificationService.ts';
-import { NotificationStorage } from '../../../../../src/prctr/workbench/services/notification/common/notificationStorage.ts';
-import { NotificationProgressService } from '../../../../../src/prctr/workbench/services/notification/common/notificationProgress.ts';
+import { NotificationService } from '../../../../../src/vs/workbench/services/notification/common/notificationService.ts';
+import { NotificationStorage } from '../../../../../src/vs/workbench/services/notification/common/notificationStorage.ts';
+import { NotificationProgressService } from '../../../../../src/vs/workbench/services/notification/common/notificationProgress.ts';
 import {
 	Severity,
 	NotificationPriority,
 	NotificationsFilter
-} from '../../../../../src/prctr/platform/notification/common/notification.ts';
+} from '../../../../../src/vs/platform/notification/common/notification.ts';
 
 suite('Notification service boundary', () => {
 	test('filters retain notifications and urgent messages bypass ordinary suppression', () => {

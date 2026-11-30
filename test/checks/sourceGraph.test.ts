@@ -4,7 +4,7 @@ import { analyzeSource, cssCheck } from '../../build/checks/source.ts';
 import { VirtualRepository } from '../../build/checks/repository.ts';
 
 const sourcePolicy = JSON.stringify({
-	sourceRoot: 'src/prctr',
+	sourceRoot: 'src/vs',
 	layers: ['base', 'platform', 'editor', 'workbench', 'code'],
 	environments: { common: ['common'] },
 	testSegments: ['test'],
@@ -17,7 +17,7 @@ void test('only fully erased imports and exports may use development dependencie
 			new VirtualRepository({
 				'build/policies/source-boundaries.json': sourcePolicy,
 				'package.json': JSON.stringify({ devDependencies: { contract: '1.0.0' } }),
-				'src/prctr/base/common/owner.ts': source
+				'src/vs/base/common/owner.ts': source
 			})
 		).diagnostics;
 	for (const source of [
@@ -45,11 +45,11 @@ void test('source graph rejects executable cycles even inside one admitted port 
 		'build/policies/source-boundaries.json': sourcePolicy,
 		'docs/upstream/vscode-ports/cycle-port.json': '{"clusterId":"cycle-port"}',
 		'package.json': '{"dependencies":{}}',
-		'src/prctr/base/common/one.ts': `
+		'src/vs/base/common/one.ts': `
       // @proctor-vscode-port cycle-port
       import './two.js';
     `,
-		'src/prctr/base/common/two.ts': `
+		'src/vs/base/common/two.ts': `
       // @proctor-vscode-port cycle-port
       import './one.js';
     `
@@ -63,13 +63,13 @@ void test('source graph still rejects unowned cycles and resolves declaration de
 	const repository = new VirtualRepository({
 		'build/policies/source-boundaries.json': sourcePolicy,
 		'package.json': '{"dependencies":{}}',
-		'src/prctr/base/common/globals.d.ts': 'export interface Declared {}',
-		'src/prctr/base/common/one.ts': `
+		'src/vs/base/common/globals.d.ts': 'export interface Declared {}',
+		'src/vs/base/common/one.ts': `
       import type { Declared } from './globals.js';
       import './two.js';
       export const value: Declared = {};
     `,
-		'src/prctr/base/common/two.ts': `
+		'src/vs/base/common/two.ts': `
       import './one.js';
     `
 	});
@@ -81,60 +81,59 @@ void test('source graph still rejects unowned cycles and resolves declaration de
 void test('source graph applies exact aggregate environment classifications', () => {
 	const repository = new VirtualRepository({
 		'build/policies/source-boundaries.json': JSON.stringify({
-			sourceRoot: 'src/prctr',
+			sourceRoot: 'src/vs',
 			layers: ['base', 'platform', 'editor', 'workbench', 'code'],
 			environments: { common: ['common'], browser: ['common', 'browser'] },
-			environmentOverrides: { 'src/prctr/workbench/workbench.common.main.ts': 'browser' },
+			environmentOverrides: { 'src/vs/workbench/workbench.common.main.ts': 'browser' },
 			testSegments: ['test'],
 			productionDynamicImportAllowlist: []
 		}),
 		'package.json': '{"dependencies":{}}',
-		'src/prctr/workbench/workbench.common.main.ts': "import './browser/owner.js';\n",
-		'src/prctr/workbench/browser/owner.ts': 'export const owner = true;\n'
+		'src/vs/workbench/workbench.common.main.ts': "import './browser/owner.js';\n",
+		'src/vs/workbench/browser/owner.ts': 'export const owner = true;\n'
 	});
 	assert.deepEqual(analyzeSource(repository).diagnostics, []);
 });
 
 void test('source graph gives folders without an environment segment their default environment', () => {
 	const policy = JSON.stringify({
-		sourceRoot: 'src/prctr',
+		sourceRoot: 'src/vs',
 		layers: ['base', 'platform', 'editor', 'workbench', 'code'],
 		environments: {
 			common: ['common'],
 			browser: ['common', 'browser'],
 			node: ['common', 'node']
 		},
-		defaultEnvironments: { 'src/prctr/workbench/contrib': 'browser' },
+		defaultEnvironments: { 'src/vs/workbench/contrib': 'browser' },
 		testSegments: ['test'],
 		productionDynamicImportAllowlist: []
 	});
 	const browserOnly = new VirtualRepository({
 		'build/policies/source-boundaries.json': policy,
 		'package.json': '{"dependencies":{}}',
-		'src/prctr/workbench/contrib/owner/ownerPage.ts':
-			"import '../../../base/browser/dom.js';\n",
-		'src/prctr/workbench/contrib/owner/common/model.ts': "import '../ownerPage.js';\n",
-		'src/prctr/base/browser/dom.ts': 'export const dom = true;\n'
+		'src/vs/workbench/contrib/owner/ownerPage.ts': "import '../../../base/browser/dom.js';\n",
+		'src/vs/workbench/contrib/owner/common/model.ts': "import '../ownerPage.js';\n",
+		'src/vs/base/browser/dom.ts': 'export const dom = true;\n'
 	});
 	const diagnostics = analyzeSource(browserOnly).diagnostics;
 	assert.equal(diagnostics.length, 1);
-	assert.equal(diagnostics[0]?.path, 'src/prctr/workbench/contrib/owner/common/model.ts');
+	assert.equal(diagnostics[0]?.path, 'src/vs/workbench/contrib/owner/common/model.ts');
 	const nodeImport = new VirtualRepository({
 		'build/policies/source-boundaries.json': policy,
 		'package.json': '{"dependencies":{}}',
-		'src/prctr/workbench/contrib/owner/ownerPage.ts': "import '../../../base/node/files.js';\n",
-		'src/prctr/base/node/files.ts': 'export const files = true;\n'
+		'src/vs/workbench/contrib/owner/ownerPage.ts': "import '../../../base/node/files.js';\n",
+		'src/vs/base/node/files.ts': 'export const files = true;\n'
 	});
 	assert.equal(analyzeSource(nodeImport).diagnostics.length, 1);
 });
 
 void test('contributions keep to their feature folder and import no other contribution', () => {
 	const policy = JSON.stringify({
-		sourceRoot: 'src/prctr',
+		sourceRoot: 'src/vs',
 		layers: ['base', 'platform', 'editor', 'workbench', 'code'],
 		environments: { common: ['common'], browser: ['common', 'browser'] },
-		defaultEnvironments: { 'src/prctr/workbench/contrib': 'browser' },
-		contributionRoot: 'src/prctr/workbench/contrib',
+		defaultEnvironments: { 'src/vs/workbench/contrib': 'browser' },
+		contributionRoot: 'src/vs/workbench/contrib',
 		testSegments: ['test'],
 		productionDynamicImportAllowlist: []
 	});
@@ -148,38 +147,38 @@ void test('contributions keep to their feature folder and import no other contri
 		).diagnostics.map((value) => value.problem);
 	assert.deepEqual(
 		problems({
-			'src/prctr/workbench/contrib/owner/ownerPage.ts': "import './common/model.js';\n",
-			'src/prctr/workbench/contrib/owner/common/model.ts': 'export const model = true;\n'
+			'src/vs/workbench/contrib/owner/ownerPage.ts': "import './common/model.js';\n",
+			'src/vs/workbench/contrib/owner/common/model.ts': 'export const model = true;\n'
 		}),
 		[]
 	);
 	assert.deepEqual(
-		problems({ 'src/prctr/workbench/contrib/owner/browser/ownerPage.ts': 'export {};\n' }),
+		problems({ 'src/vs/workbench/contrib/owner/browser/ownerPage.ts': 'export {};\n' }),
 		['Contribution source sits in a browser/ environment folder.']
 	);
 	assert.deepEqual(
 		problems({
-			'src/prctr/workbench/contrib/owner/ownerPage.ts': "import '../other/otherPage.js';\n",
-			'src/prctr/workbench/contrib/other/otherPage.ts': 'export {};\n'
+			'src/vs/workbench/contrib/owner/ownerPage.ts': "import '../other/otherPage.js';\n",
+			'src/vs/workbench/contrib/other/otherPage.ts': 'export {};\n'
 		}),
 		['Contribution owner imports contribution other.']
 	);
 	assert.deepEqual(
 		problems({
-			'src/prctr/workbench/services/owner/browser/ownerService.ts':
+			'src/vs/workbench/services/owner/browser/ownerService.ts':
 				"import '../../../contrib/owner/ownerPage.js';\n",
-			'src/prctr/workbench/contrib/owner/ownerPage.ts': 'export {};\n'
+			'src/vs/workbench/contrib/owner/ownerPage.ts': 'export {};\n'
 		}),
 		['Workbench shell or service imports contribution owner.']
 	);
 });
 
 void test('Proctor stylesheets take colours from tokens; listed ones must still need the exception', async () => {
-	const path = 'src/prctr/workbench/browser/owner.css';
+	const path = 'src/vs/workbench/browser/owner.css';
 	const files = (css: string, listed: readonly string[]) =>
 		new VirtualRepository({
 			'build/policies/source-boundaries.json': JSON.stringify({
-				sourceRoot: 'src/prctr',
+				sourceRoot: 'src/vs',
 				layers: ['base', 'platform', 'editor', 'workbench', 'code'],
 				environments: { common: ['common'], browser: ['common', 'browser'] },
 				testSegments: ['test'],
@@ -187,7 +186,7 @@ void test('Proctor stylesheets take colours from tokens; listed ones must still 
 				rawColorStylesheets: listed
 			}),
 			'package.json': '{"dependencies":{}}',
-			'src/prctr/workbench/browser/owner.ts': "import './owner.css';\n",
+			'src/vs/workbench/browser/owner.ts': "import './owner.css';\n",
 			[path]: `@layer workbench { .prctr-owner { ${css} } }`
 		});
 	const run = (repository: VirtualRepository) =>
@@ -213,11 +212,11 @@ void test('Proctor stylesheets take colours from tokens; listed ones must still 
 });
 
 void test('CSS important declarations require one exact override-layer exception', async () => {
-	const path = 'src/prctr/workbench/browser/owner.css';
+	const path = 'src/vs/workbench/browser/owner.css';
 	const selector = '.prctr-owner .compatibility';
 	const repository = new VirtualRepository({
 		'build/policies/source-boundaries.json': JSON.stringify({
-			sourceRoot: 'src/prctr',
+			sourceRoot: 'src/vs',
 			layers: ['base', 'platform', 'editor', 'workbench', 'code'],
 			environments: { common: ['common'], browser: ['common', 'browser'] },
 			testSegments: ['test'],
@@ -232,7 +231,7 @@ void test('CSS important declarations require one exact override-layer exception
 			]
 		}),
 		'package.json': '{"dependencies":{}}',
-		'src/prctr/workbench/browser/owner.ts': "import './owner.css';\n",
+		'src/vs/workbench/browser/owner.ts': "import './owner.css';\n",
 		[path]: `@layer overrides { ${selector} { opacity: 1 !important; } }`
 	});
 	assert.deepEqual(
@@ -252,13 +251,13 @@ void test('CSS important declarations require one exact override-layer exception
 });
 
 void test('CSS ownership resolves nested selectors across conditional rules', async () => {
-	const path = 'src/prctr/workbench/browser/owner.css';
+	const path = 'src/vs/workbench/browser/owner.css';
 	const run = (css: string) =>
 		cssCheck.run({
 			repository: new VirtualRepository({
 				'build/policies/source-boundaries.json': sourcePolicy,
 				'package.json': '{"dependencies":{}}',
-				'src/prctr/workbench/browser/owner.ts': "import './owner.css';\n",
+				'src/vs/workbench/browser/owner.ts': "import './owner.css';\n",
 				[path]: css
 			}),
 			registeredCheckIds: new Set([cssCheck.id])
@@ -291,7 +290,7 @@ void test('CSS ownership resolves nested selectors across conditional rules', as
 });
 
 void test('conditional nested important rules require the global overrides layer and exact evidence', async () => {
-	const path = 'src/prctr/workbench/browser/owner.css';
+	const path = 'src/vs/workbench/browser/owner.css';
 	const run = (css: string, selector = '&:focus') =>
 		cssCheck.run({
 			repository: new VirtualRepository({
@@ -307,7 +306,7 @@ void test('conditional nested important rules require the global overrides layer
 					]
 				}),
 				'package.json': '{"dependencies":{}}',
-				'src/prctr/workbench/browser/owner.ts': "import './owner.css';\n",
+				'src/vs/workbench/browser/owner.ts': "import './owner.css';\n",
 				[path]: css
 			}),
 			registeredCheckIds: new Set([cssCheck.id])
@@ -321,7 +320,7 @@ void test('conditional nested important rules require the global overrides layer
 });
 
 void test('static assets require an exact importer and resource with the correct environment', () => {
-	const importer = 'src/prctr/base/common/owner.ts';
+	const importer = 'src/vs/base/common/owner.ts';
 	const resource = 'resources/grammar.json';
 	const admission = {
 		importer,
@@ -347,7 +346,7 @@ void test('static assets require an exact importer and resource with the correct
 		"import grammar from '../../../../resources/grammar.json' with { type: 'json' };";
 	assert.deepEqual(run(source), []);
 	assert.notEqual(run(source, []).length, 0);
-	assert.notEqual(run(source, [admission], 'src/prctr/base/common/other.ts').length, 0);
+	assert.notEqual(run(source, [admission], 'src/vs/base/common/other.ts').length, 0);
 	assert.notEqual(run(source.replace('grammar.json', 'neighbor.json')).length, 0);
 	assert.notEqual(run('', [admission]).length, 0);
 	assert.notEqual(run(source, [admission, admission]).length, 0);

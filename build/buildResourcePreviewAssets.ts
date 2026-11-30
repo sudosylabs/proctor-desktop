@@ -11,7 +11,7 @@ import { build } from 'esbuild';
 
 /** Compile only packaged preview entrypoints; document content cannot add modules. */
 export async function buildResourcePreviewAssets(outputPath: string): Promise<void> {
-	const root = 'src/prctr/workbench/services/resourcePreview/browser';
+	const root = 'src/vs/workbench/services/resourcePreview/browser';
 	const bundle = async (path: string, define: Record<string, string> = {}): Promise<string> => {
 		const result = await build({
 			entryPoints: [path],

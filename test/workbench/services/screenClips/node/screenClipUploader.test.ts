@@ -11,20 +11,20 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { Emitter } from '../../../../../src/prctr/base/common/event.ts';
+import { Emitter } from '../../../../../src/vs/base/common/event.ts';
 import type {
 	ClipOutcome,
 	ClipRange
-} from '../../../../../src/prctr/platform/native/common/nativeAgentProtocol.generated.ts';
+} from '../../../../../src/vs/platform/native/common/nativeAgentProtocol.generated.ts';
 import type {
 	ScreenClipManifest,
 	ScreenClipRequest,
 	ScreenClipTransport
-} from '../../../../../src/prctr/workbench/services/screenClips/common/screenClips.ts';
+} from '../../../../../src/vs/workbench/services/screenClips/common/screenClips.ts';
 import {
 	ScreenClipUploader,
 	clipRange
-} from '../../../../../src/prctr/workbench/services/screenClips/node/screenClipUploader.ts';
+} from '../../../../../src/vs/workbench/services/screenClips/node/screenClipUploader.ts';
 
 const CHUNK = 10;
 

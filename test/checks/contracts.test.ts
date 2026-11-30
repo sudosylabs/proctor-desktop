@@ -132,18 +132,18 @@ const failures: Readonly<
 	},
 	'upstream.provenance': {
 		mutate: (files) => {
-			files['src/prctr/base/common/example.ts'] =
+			files['src/vs/base/common/example.ts'] =
 				`// ${'@proctor-vscode-port'} orphan-cluster\n`;
 		},
-		expectedPath: 'src/prctr/base/common/example.ts',
+		expectedPath: 'src/vs/base/common/example.ts',
 		expectedProblem: /unowned cluster/
 	},
 	'source.graph': {
 		mutate: (files) => {
-			files['src/prctr/base/common/lower.ts'] = "import '../../platform/common/higher.js';\n";
-			files['src/prctr/platform/common/higher.ts'] = 'export const higher = true;\n';
+			files['src/vs/base/common/lower.ts'] = "import '../../platform/common/higher.js';\n";
+			files['src/vs/platform/common/higher.ts'] = 'export const higher = true;\n';
 		},
-		expectedPath: 'src/prctr/base/common/lower.ts',
+		expectedPath: 'src/vs/base/common/lower.ts',
 		expectedProblem: /imports upward/
 	},
 	'source.compositions': {
@@ -159,18 +159,18 @@ const failures: Readonly<
 	},
 	'source.css': {
 		mutate: (files) => {
-			files['src/prctr/base/browser/ui/control.ts'] = "import './control.css';\n";
-			files['src/prctr/base/browser/ui/control.css'] =
+			files['src/vs/base/browser/ui/control.ts'] = "import './control.css';\n";
+			files['src/vs/base/browser/ui/control.css'] =
 				'@layer controls { #bad { color: red; } }\n';
 		},
-		expectedPath: 'src/prctr/base/browser/ui/control.css',
+		expectedPath: 'src/vs/base/browser/ui/control.css',
 		expectedProblem: /uses an id/
 	},
 	'source.license-header': {
 		mutate: (files) => {
-			files['src/prctr/base/common/unlicensed.ts'] = 'export const value = 1;\n';
+			files['src/vs/base/common/unlicensed.ts'] = 'export const value = 1;\n';
 		},
-		expectedPath: 'src/prctr/base/common/unlicensed.ts',
+		expectedPath: 'src/vs/base/common/unlicensed.ts',
 		expectedProblem: /does not open with the AGPL license notice/
 	}
 };
@@ -942,7 +942,7 @@ void test('upstream assets retain digest enforcement without requiring invalid J
 		})
 	);
 	assert.ok(changed.some((item) => item.path === fixture && /digest differs/.test(item.problem)));
-	const code = 'src/prctr/platform/theme/common/colorThemeData.ts';
+	const code = 'src/vs/platform/theme/common/colorThemeData.ts';
 	const missingMarker = await run(
 		checkMap().get('upstream.provenance')!,
 		snapshot((files) => {

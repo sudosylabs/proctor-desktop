@@ -6,9 +6,9 @@
 
 import { suite, test } from './testAdapter.ts';
 import assert from 'node:assert';
-import * as types from '../../../../src/prctr/base/common/types.ts';
+import * as types from '../../../../src/vs/base/common/types.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
-import { assertDefined, isOneOf, typeCheck } from '../../../../src/prctr/base/common/types.ts';
+import { assertDefined, isOneOf, typeCheck } from '../../../../src/vs/base/common/types.ts';
 
 suite('Types', () => {
 

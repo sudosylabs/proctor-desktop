@@ -5,21 +5,21 @@
 // @proctor-vscode-port platform-keybindings
 import { setup, suite, teardown, test } from '../../../../base/common/upstream/testAdapter.ts';
 import assert from 'node:assert';
-import { KeyChord, KeyCode, KeyMod } from '../../../../../src/prctr/base/common/keyCodes.ts';
-import { createSimpleKeybinding, ResolvedKeybinding, KeyCodeChord, Keybinding } from '../../../../../src/prctr/base/common/keybindings.ts';
-import { Disposable, IDisposable } from '../../../../../src/prctr/base/common/lifecycle.ts';
-import { OS } from '../../../../../src/prctr/base/common/platform.ts';
+import { KeyChord, KeyCode, KeyMod } from '../../../../../src/vs/base/common/keyCodes.ts';
+import { createSimpleKeybinding, ResolvedKeybinding, KeyCodeChord, Keybinding } from '../../../../../src/vs/base/common/keybindings.ts';
+import { Disposable, IDisposable } from '../../../../../src/vs/base/common/lifecycle.ts';
+import { OS } from '../../../../../src/vs/base/common/platform.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common/upstream/upstreamTestUtils.ts';
-import { ICommandService } from '../../../../../src/prctr/platform/commands/common/commands.ts';
-import { ContextKeyExpr, ContextKeyExpression, IContext, IContextKeyService, IContextKeyServiceTarget } from '../../../../../src/prctr/platform/contextkey/common/contextkey.ts';
+import { ICommandService } from '../../../../../src/vs/platform/commands/common/commands.ts';
+import { ContextKeyExpr, ContextKeyExpression, IContext, IContextKeyService, IContextKeyServiceTarget } from '../../../../../src/vs/platform/contextkey/common/contextkey.ts';
 import {
 	AbstractKeybindingService,
 	type IKeybindingFeedbackService
-} from '../../../../../src/prctr/platform/keybinding/common/abstractKeybindingService.ts';
-import { IKeyboardEvent } from '../../../../../src/prctr/platform/keybinding/common/keybinding.ts';
-import { KeybindingResolver, ResolutionResult, ResultKind } from '../../../../../src/prctr/platform/keybinding/common/keybindingResolver.ts';
-import { ResolvedKeybindingItem } from '../../../../../src/prctr/platform/keybinding/common/resolvedKeybindingItem.ts';
-import { USLayoutResolvedKeybinding } from '../../../../../src/prctr/platform/keybinding/common/usLayoutResolvedKeybinding.ts';
+} from '../../../../../src/vs/platform/keybinding/common/abstractKeybindingService.ts';
+import { IKeyboardEvent } from '../../../../../src/vs/platform/keybinding/common/keybinding.ts';
+import { KeybindingResolver, ResolutionResult, ResultKind } from '../../../../../src/vs/platform/keybinding/common/keybindingResolver.ts';
+import { ResolvedKeybindingItem } from '../../../../../src/vs/platform/keybinding/common/resolvedKeybindingItem.ts';
+import { USLayoutResolvedKeybinding } from '../../../../../src/vs/platform/keybinding/common/usLayoutResolvedKeybinding.ts';
 import { createUSLayoutResolvedKeybinding } from './keybindingsTestUtils.js';
 
 function createContext(ctx: any) {

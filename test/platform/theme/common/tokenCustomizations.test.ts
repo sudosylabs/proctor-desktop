@@ -10,12 +10,12 @@ import { test } from 'node:test';
 import {
 	normalizeTokenColorCustomizations,
 	normalizeSemanticTokenColorCustomizations
-} from '../../../../src/prctr/platform/theme/common/tokenCustomizations.js';
-import { resolveTokenColorCustomizations } from '../../../../src/prctr/platform/theme/common/tokenColorConfiguration.js';
-import { getTheme } from '../../../../src/prctr/platform/theme/common/themes.js';
-import { ColorThemeData } from '../../../../src/prctr/platform/theme/common/colorThemeData.js';
-import { settingsRegistry } from '../../../../src/prctr/platform/settings/common/settingsRegistry.js';
-import { parseSettingsDocument } from '../../../../src/prctr/platform/settings/common/settingsDocument.js';
+} from '../../../../src/vs/platform/theme/common/tokenCustomizations.js';
+import { resolveTokenColorCustomizations } from '../../../../src/vs/platform/theme/common/tokenColorConfiguration.js';
+import { getTheme } from '../../../../src/vs/platform/theme/common/themes.js';
+import { ColorThemeData } from '../../../../src/vs/platform/theme/common/colorThemeData.js';
+import { settingsRegistry } from '../../../../src/vs/platform/settings/common/settingsRegistry.js';
+import { parseSettingsDocument } from '../../../../src/vs/platform/settings/common/settingsDocument.js';
 
 void test('the source token schemas validate rules and preserve immutable theme scopes', () => {
 	const setting = {

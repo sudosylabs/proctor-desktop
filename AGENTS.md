@@ -90,7 +90,7 @@ updates, signing, CI, or release evidence.
 
 ## Repository shape
 
-Application source will live under `src/prctr/`. `prctr` is Proctor's namespace;
+Application source will live under `src/vs/`. `prctr` is Proctor's namespace;
 upstream paths are provenance, not local ownership.
 
 The planned layers are:
@@ -133,7 +133,7 @@ before choosing a UI source revision or treating an existing port as a template.
 
 Admitted VS Code source clusters are listed only in
 [`docs/upstream/vscode-ports/`](docs/upstream/vscode-ports/README.md). Preserve
-meaningful architectural and runtime topology under `src/prctr/`, but keep
+meaningful architectural and runtime topology under `src/vs/`, but keep
 Proctor interfaces, seams, and aggregate manifests authoritative. Narrow
 product scope through explicit exclusions; do not replace admitted behavior
 with a lower-fidelity substitute.
@@ -238,7 +238,7 @@ Use these repository skills when their trigger matches:
   intended to guide agents.
 
 Directory-local guides add rules for one area and defer everything else to this
-file: [`src/prctr/AGENTS.md`](src/prctr/AGENTS.md),
+file: [`src/vs/AGENTS.md`](src/vs/AGENTS.md),
 [`build/AGENTS.md`](build/AGENTS.md), and [`test/AGENTS.md`](test/AGENTS.md).
 
 Keep universal, stable rules here. Put deep domain procedure in a triggered

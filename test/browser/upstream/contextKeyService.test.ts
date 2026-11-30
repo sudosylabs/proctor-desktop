@@ -6,10 +6,10 @@
 
 import assert from './assert.ts';
 import { suite, test } from './testAdapter.ts';
-import { DeferredPromise } from '../../../src/prctr/base/common/async.ts';
+import { DeferredPromise } from '../../../src/vs/base/common/async.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
-import { ContextKeyService } from '../../../src/prctr/platform/contextkey/browser/contextKeyService.ts';
-import { ContextKeyExpr } from '../../../src/prctr/platform/contextkey/common/contextkey.ts';
+import { ContextKeyService } from '../../../src/vs/platform/contextkey/browser/contextKeyService.ts';
+import { ContextKeyExpr } from '../../../src/vs/platform/contextkey/common/contextkey.ts';
 
 suite('ContextKeyService', () => {
 	const testDisposables = ensureNoDisposablesAreLeakedInTestSuite();

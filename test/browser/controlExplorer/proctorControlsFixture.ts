@@ -5,18 +5,18 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { DisposableStore } from '../../../src/prctr/base/common/lifecycle.ts';
+import { DisposableStore } from '../../../src/vs/base/common/lifecycle.ts';
 import {
 	ButtonControl,
 	type ButtonVariant
-} from '../../../src/prctr/base/browser/ui/button/buttonControl.ts';
-import { SegmentedControl } from '../../../src/prctr/base/browser/ui/segmented/segmentedControl.ts';
-import { SwitchControl } from '../../../src/prctr/base/browser/ui/switch/switchControl.ts';
-import { StepperControl } from '../../../src/prctr/base/browser/ui/stepper/stepperControl.ts';
-import { SelectControl } from '../../../src/prctr/base/browser/ui/select/selectControl.ts';
-import { BannerControl } from '../../../src/prctr/base/browser/ui/banner/bannerControl.ts';
-import { ToastHost } from '../../../src/prctr/base/browser/ui/toast/toastHost.ts';
-import { proctorIconFactory } from '../../../src/prctr/platform/theme/browser/proctorIcon.ts';
+} from '../../../src/vs/base/browser/ui/button/buttonControl.ts';
+import { SegmentedControl } from '../../../src/vs/base/browser/ui/segmented/segmentedControl.ts';
+import { SwitchControl } from '../../../src/vs/base/browser/ui/switch/switchControl.ts';
+import { StepperControl } from '../../../src/vs/base/browser/ui/stepper/stepperControl.ts';
+import { SelectControl } from '../../../src/vs/base/browser/ui/select/selectControl.ts';
+import { BannerControl } from '../../../src/vs/base/browser/ui/banner/bannerControl.ts';
+import { ToastHost } from '../../../src/vs/base/browser/ui/toast/toastHost.ts';
+import { proctorIconFactory } from '../../../src/vs/platform/theme/browser/proctorIcon.ts';
 import type { ControlFixtureResult } from './manifest.ts';
 
 /** Proctor's own controls for LaunchWindow and AuthenticatedWindow, in every kind and state. */

@@ -5,9 +5,9 @@
 // @proctor-vscode-port platform-commands
 import { suite, test } from '../../../../base/common/upstream/testAdapter.ts';
 import assert from 'node:assert';
-import { combinedDisposable } from '../../../../../src/prctr/base/common/lifecycle.ts';
+import { combinedDisposable } from '../../../../../src/vs/base/common/lifecycle.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common/upstream/upstreamTestUtils.ts';
-import { CommandsRegistry } from '../../../../../src/prctr/platform/commands/common/commands.ts';
+import { CommandsRegistry } from '../../../../../src/vs/platform/commands/common/commands.ts';
 
 suite('Command Tests', function () {
 

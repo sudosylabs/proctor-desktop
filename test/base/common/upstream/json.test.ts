@@ -5,8 +5,8 @@
 // @proctor-vscode-port user-settings-common
 import { suite, test } from './testAdapter.ts';
 import assert from 'node:assert';
-import { createScanner, Node, parse, ParseError, ParseErrorCode, ParseOptions, parseTree, ScanError, SyntaxKind } from '../../../../src/prctr/base/common/json.ts';
-import { getParseErrorMessage } from '../../../../src/prctr/base/common/jsonErrorMessages.ts';
+import { createScanner, Node, parse, ParseError, ParseErrorCode, ParseOptions, parseTree, ScanError, SyntaxKind } from '../../../../src/vs/base/common/json.ts';
+import { getParseErrorMessage } from '../../../../src/vs/base/common/jsonErrorMessages.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 
 function assertKinds(text: string, ...kinds: SyntaxKind[]): void {

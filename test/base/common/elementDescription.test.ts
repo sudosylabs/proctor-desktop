@@ -7,7 +7,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseElementDescription } from '../../../src/prctr/base/common/elementDescription.ts';
+import { parseElementDescription } from '../../../src/vs/base/common/elementDescription.ts';
 
 void test('descriptions default to a div and keep id and classes', () => {
 	assert.deepEqual(parseElementDescription('.a.b'), { tag: 'div', classes: ['a', 'b'] });

@@ -8,8 +8,8 @@
 import {
 	createDesktopAuthCallbackPages,
 	callbackPageMessages
-} from '../../../../src/prctr/workbench/node/desktopAuthCallbackPage.js';
-import { createLocalization } from '../../../../src/prctr/base/common/localization.js';
+} from '../../../../src/vs/workbench/node/desktopAuthCallbackPage.js';
+import { createLocalization } from '../../../../src/vs/base/common/localization.js';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -25,23 +25,23 @@ import { request as httpRequest } from 'node:http';
 import {
 	CancellationTokenSource,
 	CancellationToken
-} from '../../../../src/prctr/base/common/cancellation.js';
-import { LoopbackAuthServer } from '../../../../src/prctr/platform/identity/node/loopbackAuthServer.js';
-import { UserSettingsServer } from '../../../../src/prctr/platform/settings/electron-main/userSettingsServer.js';
-import { AccountService } from '../../../../src/prctr/platform/account/electron-main/accountService.js';
-import { ServerHttpTransport } from '../../../../src/prctr/platform/serverApi/node/serverHttpTransport.js';
-import { encodeRequest } from '../../../../src/prctr/platform/serverApi/node/requestEncoding.js';
-import { decodeResponse } from '../../../../src/prctr/platform/serverApi/node/responseDecoding.js';
-import { ServerApiError } from '../../../../src/prctr/platform/serverApi/common/serverApi.js';
-import { sendWithDPoP } from '../../../../src/prctr/platform/identity/node/dpopExchange.js';
-import { DesktopAuthorizationService } from '../../../../src/prctr/platform/identity/electron-main/desktopAuthorizationService.js';
+} from '../../../../src/vs/base/common/cancellation.js';
+import { LoopbackAuthServer } from '../../../../src/vs/platform/identity/node/loopbackAuthServer.js';
+import { UserSettingsServer } from '../../../../src/vs/platform/settings/electron-main/userSettingsServer.js';
+import { AccountService } from '../../../../src/vs/platform/account/electron-main/accountService.js';
+import { ServerHttpTransport } from '../../../../src/vs/platform/serverApi/node/serverHttpTransport.js';
+import { encodeRequest } from '../../../../src/vs/platform/serverApi/node/requestEncoding.js';
+import { decodeResponse } from '../../../../src/vs/platform/serverApi/node/responseDecoding.js';
+import { ServerApiError } from '../../../../src/vs/platform/serverApi/common/serverApi.js';
+import { sendWithDPoP } from '../../../../src/vs/platform/identity/node/dpopExchange.js';
+import { DesktopAuthorizationService } from '../../../../src/vs/platform/identity/electron-main/desktopAuthorizationService.js';
 import {
 	createDPoPProof,
 	installationKeyScope,
 	type DesktopSigningKey
-} from '../../../../src/prctr/platform/identity/node/desktopSigningKey.js';
-import { DesktopAuthorizationError } from '../../../../src/prctr/platform/identity/node/desktopAuthorizationError.js';
-import type { StoredDesktopSession } from '../../../../src/prctr/platform/identity/node/desktopCredentialStore.js';
+} from '../../../../src/vs/platform/identity/node/desktopSigningKey.js';
+import { DesktopAuthorizationError } from '../../../../src/vs/platform/identity/node/desktopAuthorizationError.js';
+import type { StoredDesktopSession } from '../../../../src/vs/platform/identity/node/desktopCredentialStore.js';
 
 const accounts = new WeakMap<DesktopAuthorizationService, AccountService>();
 /** The Account capability lent the Session of `service`, one per service as in composition. */
@@ -606,7 +606,7 @@ void test('nonce challenge is retried once with a fresh proof, while ambiguous r
 			},
 			async onAuthenticated() {}
 		});
-		const outcomes: import('../../../../src/prctr/platform/identity/common/desktopSessionOutcome.js').DesktopSessionOutcome[] =
+		const outcomes: import('../../../../src/vs/platform/identity/common/desktopSessionOutcome.js').DesktopSessionOutcome[] =
 			[];
 		const subscription = service.onDidEndSession((value) => outcomes.push(value));
 		try {
@@ -785,7 +785,7 @@ void test('ordinary shutdown drains pending rotation and sign-out without restor
 		},
 		async onAuthenticated() {}
 	});
-	const outcomes: import('../../../../src/prctr/platform/identity/common/desktopSessionOutcome.js').DesktopSessionOutcome[] =
+	const outcomes: import('../../../../src/vs/platform/identity/common/desktopSessionOutcome.js').DesktopSessionOutcome[] =
 		[];
 	const subscription = service.onDidEndSession((value) => outcomes.push(value));
 	try {
@@ -908,7 +908,7 @@ void test('sign-out preserves separate local cleanup and remote revocation outco
 		let started: Record<string, unknown>;
 		let stored: StoredDesktopSession | undefined;
 		let cleanup = false;
-		const outcomes: import('../../../../src/prctr/platform/identity/common/desktopSessionOutcome.js').DesktopSessionOutcome[] =
+		const outcomes: import('../../../../src/vs/platform/identity/common/desktopSessionOutcome.js').DesktopSessionOutcome[] =
 			[];
 		const http = new ServerHttpTransport(async (input, init) => {
 			const path = new URL(String(input)).pathname;
@@ -1717,7 +1717,7 @@ void test('account tokens, email verification and retention notices are bound, s
 
 void test('administration runs on the bound Session: DPoP signed, cached, invalidated by changes and fenced after a rejected credential', async () => {
 	const { AdministrationService } =
-		await import('../../../../src/prctr/platform/administration/electron-main/administrationService.js');
+		await import('../../../../src/vs/platform/administration/electron-main/administrationService.js');
 	const key = softwareTestKey();
 	let started: Record<string, unknown> = {};
 	let stored: StoredDesktopSession | undefined;

@@ -10,7 +10,7 @@ import { test } from '../../../../base/common/upstream/testAdapter.ts';
 import {
 	academicYear,
 	yearRange
-} from '../../../../../src/prctr/workbench/contrib/administration/common/academicYear.ts';
+} from '../../../../../src/vs/workbench/contrib/administration/common/academicYear.ts';
 
 void test('an academic year starts on 1 September and is named by the year it starts', () => {
 	assert.strictEqual(academicYear(new Date(2026, 7, 31, 23, 59)), 2025);

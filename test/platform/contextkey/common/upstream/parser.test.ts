@@ -6,7 +6,7 @@
 import { suite, test } from '../../../../base/common/upstream/testAdapter.ts';
 import assert from 'node:assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common/upstream/upstreamTestUtils.ts';
-import { Parser } from '../../../../../src/prctr/platform/contextkey/common/contextkey.ts';
+import { Parser } from '../../../../../src/vs/platform/contextkey/common/contextkey.ts';
 
 function parseToStr(input: string): string {
 	const parser = new Parser();

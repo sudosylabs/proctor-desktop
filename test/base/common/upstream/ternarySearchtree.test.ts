@@ -7,11 +7,11 @@
 import assert from 'node:assert';
 import { suite, test, setup } from './testAdapter.ts';
 import { before as suiteSetup } from 'node:test';
-import { shuffle } from '../../../../src/prctr/base/common/arrays.ts';
-import { randomPath } from '../../../../src/prctr/base/common/extpath.ts';
-import { StopWatch } from '../../../../src/prctr/base/common/stopwatch.ts';
-import { ConfigKeysIterator, PathIterator, StringIterator, TernarySearchTree, UriIterator } from '../../../../src/prctr/base/common/ternarySearchTree.ts';
-import { URI } from '../../../../src/prctr/base/common/uri.ts';
+import { shuffle } from '../../../../src/vs/base/common/arrays.ts';
+import { randomPath } from '../../../../src/vs/base/common/extpath.ts';
+import { StopWatch } from '../../../../src/vs/base/common/stopwatch.ts';
+import { ConfigKeysIterator, PathIterator, StringIterator, TernarySearchTree, UriIterator } from '../../../../src/vs/base/common/ternarySearchTree.ts';
+import { URI } from '../../../../src/vs/base/common/uri.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 
 suite('Ternary Search Tree', () => {

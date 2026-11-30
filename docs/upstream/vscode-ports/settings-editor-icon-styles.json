@@ -4,8 +4,8 @@
   "clusterId": "settings-editor-icon-styles",
   "admission": {
     "workflow": "Generate dynamic registered Codicon CSS and font dependencies within the editor theme scope.",
-    "callers": ["src/prctr/platform/theme/browser/iconsStyleSheet.ts"],
-    "interface": "src/prctr/platform/theme/browser/iconsStyleSheet.ts",
+    "callers": ["src/vs/platform/theme/browser/iconsStyleSheet.ts"],
+    "interface": "src/vs/platform/theme/browser/iconsStyleSheet.ts",
     "decision": "docs/architecture/user-settings.md"
   },
   "upstream": {
@@ -16,7 +16,7 @@
     {
       "upstreamPath": "src/vs/platform/theme/browser/iconsStyleSheet.ts",
       "upstreamBlob": "7215f066d452abf58849fb9f290fcadd6c096f2e",
-      "localPath": "src/prctr/platform/theme/browser/iconsStyleSheet.ts",
+      "localPath": "src/vs/platform/theme/browser/iconsStyleSheet.ts",
       "localSha256": "93456edf142c6f3e64d227eb97dba757b2186680e43bd1c1886de6d70048edd8",
       "category": "source",
       "disposition": "adapted",
@@ -35,7 +35,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/cssValue.ts",
+      "localInterface": "src/vs/base/browser/cssValue.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -44,7 +44,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/event.ts",
+      "localInterface": "src/vs/base/common/event.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -53,7 +53,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/lifecycle.ts",
+      "localInterface": "src/vs/base/common/lifecycle.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -62,7 +62,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/themables.ts",
+      "localInterface": "src/vs/base/common/themables.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -71,7 +71,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/theme/common/iconRegistry.ts",
+      "localInterface": "src/vs/platform/theme/common/iconRegistry.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -80,7 +80,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/theme/common/themeService.ts",
+      "localInterface": "src/vs/platform/theme/common/themeService.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     }
   ],
@@ -96,13 +96,13 @@
     {
       "id": "product-composition",
       "kind": "local-interface",
-      "reference": "src/prctr/platform/theme/browser/iconsStyleSheet.ts",
+      "reference": "src/vs/platform/theme/browser/iconsStyleSheet.ts",
       "rationale": "Closed product owner injects capabilities and registers admitted source mechanics; no upstream aggregate selects the product."
     },
     {
       "id": "modern-presentation",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/contrib/modernUI/browser/modernUI.contribution.ts",
+      "reference": "src/vs/workbench/contrib/modernUI/browser/modernUI.contribution.ts",
       "rationale": "Complete admitted Modern UI presentation and floating/modal layout apply with the separately owned base styles."
     }
   ],
@@ -110,7 +110,7 @@
     {
       "id": "settings-only-composition",
       "summary": "Keep the accepted virtual user document, explicit Save, readonly/disposal fences and sandboxed capability clients. Exclude extension loading, workspace/remote/profile targets, AI search, arbitrary files/execution and auxiliary OS windows. Per-file rationale identifies retained symbols and non-mechanical adaptations; generic source contracts retained for dependency compatibility do not activate those products.",
-      "localPaths": ["src/prctr/platform/theme/browser/iconsStyleSheet.ts"],
+      "localPaths": ["src/vs/platform/theme/browser/iconsStyleSheet.ts"],
       "verificationRefs": ["source-boundaries"]
     }
   ],

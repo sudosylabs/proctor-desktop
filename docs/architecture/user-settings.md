@@ -106,7 +106,7 @@ Settings is an Account page (`settings` in `accountPages`), opened from the
 Account sidebar or Ctrl/Cmd+, (`prctr.authenticated.openSettings`). Its three
 tabs — Appearance, Exam editor and Accessibility — are built from
 `SETTINGS_MANIFEST` by
-`src/prctr/workbench/contrib/account/settings/common/settingsPresentation.ts`. The exam
+`src/vs/workbench/contrib/account/settings/common/settingsPresentation.ts`. The exam
 browser's zoom lives in Appearance › Size beside Interface size. Rows are built
 once and updated in place, so focus stays on the control that changed. A sticky
 tab bar carries Find and the save status; "Saved" appears only after a change on
@@ -203,7 +203,7 @@ with a precise compatibility result instead of changing candidate behavior.
 
 Keep Proctor static declarations, bounded validation, trusted
 constraints, schema inputs, and immutable projections under
-`src/prctr/platform/settings/common/`. The admitted VS Code configuration
+`src/vs/platform/settings/common/`. The admitted VS Code configuration
 models, registry, default/policy configuration, and resource editing service
 retain their topology under `platform/configuration/common/`. Packaged Proctor
 declarations populate that registry; remote input never registers settings.
@@ -221,8 +221,8 @@ authority and protected acknowledged cache remain unchanged.
 
 Keep `UserSettingsCoordinator`,
 authenticated transport, and protected cache in Electron main. The Settings page
-lives with the Account pages under `src/prctr/workbench/contrib/account/settings/`.
-`src/prctr/workbench/contrib/settings/` applies effective presentation (window
+lives with the Account pages under `src/vs/workbench/contrib/account/settings/`.
+`src/vs/workbench/contrib/settings/` applies effective presentation (window
 theme, motion, zoom, customizations) and owns the Settings keybinding. Both are
 selected through the authenticated manifest and `authenticated.main.ts`
 composition root.
@@ -263,7 +263,7 @@ engine; a settings document cannot add a color registration.
 
 LaunchWindow opens before sign-in, so it uses the scheme last chosen on this
 computer. `FileWindowAppearanceStore`
-(`src/prctr/platform/windows/node/windowAppearanceStore.ts`) remembers the
+(`src/vs/platform/windows/node/windowAppearanceStore.ts`) remembers the
 signed-in window's scheme in `window-appearance.json` under the user data
 directory, and Electron main applies it through `nativeTheme.themeSource`. That
 file is a device presentation cache, not a User Settings source.

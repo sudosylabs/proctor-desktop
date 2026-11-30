@@ -6,17 +6,17 @@
 
 import assert from 'node:assert';
 import { suite, test, setup, teardown } from '../../../../base/common/upstream/testAdapter.js';
-import { DisposableStore } from '../../../../../src/prctr/base/common/lifecycle.js';
-import { Position } from '../../../../../src/prctr/editor/common/core/position.js';
-import { Range } from '../../../../../src/prctr/editor/common/core/range.js';
-import type { IFoundBracket } from '../../../../../src/prctr/editor/common/textModelBracketPairs.js';
-import type { TextModel } from '../../../../../src/prctr/editor/common/model/textModel.js';
-import { type ITokenizationSupport, TokenizationRegistry, EncodedTokenizationResult } from '../../../../../src/prctr/editor/common/languages.js';
-import { StandardTokenType, MetadataConsts } from '../../../../../src/prctr/platform/theme/common/encodedTokenAttributes.js';
-import type { CharacterPair } from '../../../../../src/prctr/editor/common/languages/languageConfiguration.js';
-import { ILanguageConfigurationService } from '../../../../../src/prctr/editor/common/languages/languageConfigurationRegistry.js';
-import { NullState } from '../../../../../src/prctr/editor/common/languages/nullTokenize.js';
-import { ILanguageService } from '../../../../../src/prctr/editor/common/languages/language.js';
+import { DisposableStore } from '../../../../../src/vs/base/common/lifecycle.js';
+import { Position } from '../../../../../src/vs/editor/common/core/position.js';
+import { Range } from '../../../../../src/vs/editor/common/core/range.js';
+import type { IFoundBracket } from '../../../../../src/vs/editor/common/textModelBracketPairs.js';
+import type { TextModel } from '../../../../../src/vs/editor/common/model/textModel.js';
+import { type ITokenizationSupport, TokenizationRegistry, EncodedTokenizationResult } from '../../../../../src/vs/editor/common/languages.js';
+import { StandardTokenType, MetadataConsts } from '../../../../../src/vs/platform/theme/common/encodedTokenAttributes.js';
+import type { CharacterPair } from '../../../../../src/vs/editor/common/languages/languageConfiguration.js';
+import { ILanguageConfigurationService } from '../../../../../src/vs/editor/common/languages/languageConfigurationRegistry.js';
+import { NullState } from '../../../../../src/vs/editor/common/languages/nullTokenize.js';
+import { ILanguageService } from '../../../../../src/vs/editor/common/languages/language.js';
 import { TestLineToken } from '../core/testLineToken.js';
 import { createModelServices, createTextModel, instantiateTextModel } from '../testTextModel.js';
 import type { TestInstantiationService } from '../../../../platform/instantiation/common/upstream/instantiationServiceMock.js';

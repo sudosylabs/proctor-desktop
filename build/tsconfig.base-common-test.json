@@ -5,7 +5,7 @@
     "types": []
   },
   "include": [
-    "../src/prctr/base/common/**/*.ts",
+    "../src/vs/base/common/**/*.ts",
     "../test/base/common/upstream/**/*.ts",
     "../test/base/common/actions.test.ts",
     "../test/base/common/calendarDays.test.ts"

@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 // @proctor-vscode-port editor-text-model
-import { Emitter } from '../../../../../src/prctr/base/common/event.js';
-import { Disposable, type IDisposable } from '../../../../../src/prctr/base/common/lifecycle.js';
-import type { LanguageConfiguration } from '../../../../../src/prctr/editor/common/languages/languageConfiguration.js';
-import { type ILanguageConfigurationService, LanguageConfigurationRegistry, LanguageConfigurationServiceChangeEvent, ResolvedLanguageConfiguration } from '../../../../../src/prctr/editor/common/languages/languageConfigurationRegistry.js';
+import { Emitter } from '../../../../../src/vs/base/common/event.js';
+import { Disposable, type IDisposable } from '../../../../../src/vs/base/common/lifecycle.js';
+import type { LanguageConfiguration } from '../../../../../src/vs/editor/common/languages/languageConfiguration.js';
+import { type ILanguageConfigurationService, LanguageConfigurationRegistry, LanguageConfigurationServiceChangeEvent, ResolvedLanguageConfiguration } from '../../../../../src/vs/editor/common/languages/languageConfigurationRegistry.js';
 
 export class TestLanguageConfigurationService extends Disposable implements ILanguageConfigurationService {
 	_serviceBrand: undefined;

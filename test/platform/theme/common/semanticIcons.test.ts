@@ -11,7 +11,7 @@ import { test } from 'node:test';
 import {
 	getSemanticIconIds,
 	resolveSemanticIcon
-} from '../../../../src/prctr/platform/theme/common/semanticIcons.js';
+} from '../../../../src/vs/platform/theme/common/semanticIcons.js';
 
 void test('semantic icon identifiers are unique, stable, and backed by static glyphs', () => {
 	const identifiers = getSemanticIconIds();

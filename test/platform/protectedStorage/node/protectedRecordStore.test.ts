@@ -14,7 +14,7 @@ import { randomBytes } from 'node:crypto';
 import {
 	EncryptedRecordStore,
 	ProtectedStorageError
-} from '../../../../src/prctr/platform/protectedStorage/node/protectedRecordStore.js';
+} from '../../../../src/vs/platform/protectedStorage/node/protectedRecordStore.js';
 
 void test('protected records survive reopen, encrypt bytes and authenticate key/name/scope', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'proctor-record-test-'));

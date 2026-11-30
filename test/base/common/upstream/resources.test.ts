@@ -6,11 +6,11 @@
 
 import { suite, test } from './testAdapter.ts';
 import assert from 'node:assert';
-import { toSlashes } from '../../../../src/prctr/base/common/extpath.ts';
-import { posix, win32 } from '../../../../src/prctr/base/common/path.ts';
-import { isWindows } from '../../../../src/prctr/base/common/platform.ts';
-import { addTrailingPathSeparator, basename, dirname, distinctParents, extUri, extUriIgnorePathCase, hasTrailingPathSeparator, isAbsolutePath, joinPath, normalizePath, relativePath, removeTrailingPathSeparator, resolvePath } from '../../../../src/prctr/base/common/resources.ts';
-import { URI } from '../../../../src/prctr/base/common/uri.ts';
+import { toSlashes } from '../../../../src/vs/base/common/extpath.ts';
+import { posix, win32 } from '../../../../src/vs/base/common/path.ts';
+import { isWindows } from '../../../../src/vs/base/common/platform.ts';
+import { addTrailingPathSeparator, basename, dirname, distinctParents, extUri, extUriIgnorePathCase, hasTrailingPathSeparator, isAbsolutePath, joinPath, normalizePath, relativePath, removeTrailingPathSeparator, resolvePath } from '../../../../src/vs/base/common/resources.ts';
+import { URI } from '../../../../src/vs/base/common/uri.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 
 

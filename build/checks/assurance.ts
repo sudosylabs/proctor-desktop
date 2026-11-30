@@ -19,7 +19,7 @@ function activationPresent(
 	const files = repository.files();
 	switch (activation) {
 		case 'source-present':
-			return files.some((path) => path.startsWith('src/prctr/') && path.endsWith('.ts'));
+			return files.some((path) => path.startsWith('src/vs/') && path.endsWith('.ts'));
 		case 'workspace-source-present':
 			return files.some(
 				(path) => path.includes('/attemptWorkspace/') || path.includes('/workspace/')
@@ -27,11 +27,11 @@ function activationPresent(
 		case 'browser-source-present':
 			return files.some((path) => path.includes('/integratedBrowser/'));
 		case 'code-layer-present':
-			return files.some((path) => path.startsWith('src/prctr/code/'));
+			return files.some((path) => path.startsWith('src/vs/code/'));
 		case 'css-present':
-			return files.some((path) => path.startsWith('src/prctr/') && path.endsWith('.css'));
+			return files.some((path) => path.startsWith('src/vs/') && path.endsWith('.css'));
 		case 'settings-registry-present':
-			return repository.exists('src/prctr/platform/settings/common/settingsManifest.ts');
+			return repository.exists('src/vs/platform/settings/common/settingsManifest.ts');
 		case 'native-package-present':
 			return files.some((path) => path.startsWith('native/') || path.endsWith('/Cargo.toml'));
 		case 'packaged-target-present':

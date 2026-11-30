@@ -6,8 +6,8 @@
 
 import { suite, test } from './testAdapter.ts';
 import assert from 'node:assert';
-import { isWindows } from '../../../../src/prctr/base/common/platform.ts';
-import { URI, UriComponents, isUriComponents } from '../../../../src/prctr/base/common/uri.ts';
+import { isWindows } from '../../../../src/vs/base/common/platform.ts';
+import { URI, UriComponents, isUriComponents } from '../../../../src/vs/base/common/uri.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 
 

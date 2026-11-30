@@ -7,12 +7,12 @@
 
 import assert from 'node:assert';
 import { suite, test } from '../../../base/common/upstream/testAdapter.ts';
-import { SETTINGS_MANIFEST } from '../../../../src/prctr/platform/settings/common/settingsManifest.ts';
+import { SETTINGS_MANIFEST } from '../../../../src/vs/platform/settings/common/settingsManifest.ts';
 import {
 	activeSettingIds,
 	registryFingerprint,
 	settingsRegistry
-} from '../../../../src/prctr/platform/settings/common/settingsRegistry.ts';
+} from '../../../../src/vs/platform/settings/common/settingsRegistry.ts';
 
 suite('Proctor settings registry', () => {
 	test('is finite, immutable, unique, and fingerprinted deterministically', () => {

@@ -12,11 +12,11 @@ import { dirname, join } from 'node:path';
 import type { Generator } from './registry.ts';
 import { build } from 'esbuild';
 
-const output = 'src/prctr/platform/theme/common/bundledThemeResources.generated.ts';
-const snapshotsOutput = 'src/prctr/platform/theme/common/bundledThemeSnapshots.generated.ts';
+const output = 'src/vs/platform/theme/common/bundledThemeResources.generated.ts';
+const snapshotsOutput = 'src/vs/platform/theme/common/bundledThemeSnapshots.generated.ts';
 export const bundledThemesGenerator: Generator = {
 	id: 'theme.resources',
-	inputs: ['resources/themes', 'src/prctr/platform/theme/common', 'src/prctr/base/common'],
+	inputs: ['resources/themes', 'src/vs/platform/theme/common', 'src/vs/base/common'],
 	committedOutputs: [output, snapshotsOutput],
 	buildOutputs: [],
 	async generate(repository, outputRoot) {
@@ -57,7 +57,7 @@ export const bundledThemesGenerator: Generator = {
 		);
 		// Compile the admitted source rather than maintaining a second theme parser.
 		const bundled = await build({
-			entryPoints: ['src/prctr/platform/theme/common/packagedThemeLoader.ts'],
+			entryPoints: ['src/vs/platform/theme/common/packagedThemeLoader.ts'],
 			bundle: true,
 			write: false,
 			format: 'esm',

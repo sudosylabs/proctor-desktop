@@ -12,8 +12,8 @@ import {
 	operationContracts,
 	validateNamedSchema,
 	validateSchema
-} from '../../../../src/prctr/platform/serverApi/node/serverContract.js';
-import { ServerApiError } from '../../../../src/prctr/platform/serverApi/common/serverApi.js';
+} from '../../../../src/vs/platform/serverApi/node/serverContract.js';
+import { ServerApiError } from '../../../../src/vs/platform/serverApi/common/serverApi.js';
 
 void test('every packaged operation has executable request/response schemas, including conditional and non-JSON routes', () => {
 	const operations = [...operationContracts()];

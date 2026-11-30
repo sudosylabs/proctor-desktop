@@ -6,7 +6,7 @@
 
 import { suite, test } from './testAdapter.ts';
 import assert from 'node:assert';
-import { Lazy } from '../../../../src/prctr/base/common/lazy.ts';
+import { Lazy } from '../../../../src/vs/base/common/lazy.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 
 suite('Lazy', () => {

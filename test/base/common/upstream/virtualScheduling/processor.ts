@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 // @proctor-vscode-port base-common-runtime
 
-import { CancellationToken } from '../../../../../src/prctr/base/common/cancellation.ts';
-import { Disposable, DisposableStore, IDisposable } from '../../../../../src/prctr/base/common/lifecycle.ts';
+import { CancellationToken } from '../../../../../src/vs/base/common/cancellation.ts';
+import { Disposable, DisposableStore, IDisposable } from '../../../../../src/vs/base/common/lifecycle.ts';
 import { Embedding, nextMacrotask } from './embedding.ts';
 import { TimeApi } from './timeApi.ts';
 import { ROOT_TRACE, TraceContext } from './trace.ts';

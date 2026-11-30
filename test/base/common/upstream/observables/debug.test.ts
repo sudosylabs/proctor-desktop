@@ -6,10 +6,10 @@
 
 import { suite, test } from '../testAdapter.ts';
 import assert from 'node:assert';
-import { observableValue, derived, autorun } from '../../../../../src/prctr/base/common/observable.ts';
+import { observableValue, derived, autorun } from '../../../../../src/vs/base/common/observable.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../upstreamTestUtils.ts';
 // eslint-disable-next-line local/code-no-deep-import-of-internal
-import { debugGetObservableGraph } from '../../../../../src/prctr/base/common/observableInternal/logging/debugGetDependencyGraph.ts';
+import { debugGetObservableGraph } from '../../../../../src/vs/base/common/observableInternal/logging/debugGetDependencyGraph.ts';
 
 suite('debug', () => {
 	const ds = ensureNoDisposablesAreLeakedInTestSuite();

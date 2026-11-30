@@ -5,9 +5,9 @@
 // @proctor-vscode-port platform-context-conditions
 import { suite, test } from '../../../../base/common/upstream/testAdapter.ts';
 import assert from 'node:assert';
-import { isLinux, isMacintosh, isWindows } from '../../../../../src/prctr/base/common/platform.ts';
+import { isLinux, isMacintosh, isWindows } from '../../../../../src/vs/base/common/platform.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common/upstream/upstreamTestUtils.ts';
-import { ContextKeyExpr, ContextKeyExpression, implies } from '../../../../../src/prctr/platform/contextkey/common/contextkey.ts';
+import { ContextKeyExpr, ContextKeyExpression, implies } from '../../../../../src/vs/platform/contextkey/common/contextkey.ts';
 
 function createContext(ctx: any) {
 	return {

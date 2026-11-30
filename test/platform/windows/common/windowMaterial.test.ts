@@ -10,7 +10,7 @@ import { suite, test } from '../../../base/common/upstream/testAdapter.ts';
 import {
 	isWindowBackgroundMaterial,
 	resolveWindowMaterial
-} from '../../../../src/prctr/platform/windows/common/windowMaterial.ts';
+} from '../../../../src/vs/platform/windows/common/windowMaterial.ts';
 
 const open = { reducedTransparency: false, highContrast: false };
 

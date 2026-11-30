@@ -4,8 +4,8 @@
   "clusterId": "settings-file-icons",
   "admission": {
     "workflow": "Render the source Settings title and settings.json file labels with the complete built-in VS Code Seti theme.",
-    "callers": ["src/prctr/workbench/services/editor/browser/editorThemeService.ts"],
-    "interface": "src/prctr/workbench/services/editor/browser/packagedFileIconTheme.ts",
+    "callers": ["src/vs/workbench/services/editor/browser/editorThemeService.ts"],
+    "interface": "src/vs/workbench/services/editor/browser/packagedFileIconTheme.ts",
     "decision": "docs/architecture/design-system.md"
   },
   "upstream": {
@@ -51,7 +51,7 @@
       "upstreamBlob": "48811cc86d26f44e6716f441a10f0681f7e74cb5",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/services/themes/browser/fileIconThemeData.ts",
+      "localInterface": "src/vs/workbench/services/themes/browser/fileIconThemeData.ts",
       "rationale": "Use the entire admitted source loader and mapping/variant/font semantics through a closed packaged resource adapter.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -60,7 +60,7 @@
       "upstreamBlob": "69b32747767ab5d414d849571f974c78680e56a0",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/services/editor/browser/editorThemeService.ts",
+      "localInterface": "src/vs/workbench/services/editor/browser/editorThemeService.ts",
       "rationale": "The Proctor theme facade owns original file theme data/event semantics. Its composed workbench root applies the source file-icons-enabled flag; file CSS is mounted through a disposable constructed stylesheet under the editor scope.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -107,7 +107,7 @@
     {
       "id": "packaged-resource-adapter",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/services/editor/browser/packagedFileIconTheme.ts",
+      "reference": "src/vs/workbench/services/editor/browser/packagedFileIconTheme.ts",
       "rationale": "Only the exact bundled mapping can be read. The font path is relocated to the esbuild-owned artifact; no file, network or extension resolver is exposed."
     },
     {
@@ -122,8 +122,8 @@
       "id": "closed-packaged-theme",
       "summary": "Use the complete static Seti mapping through the original FileIconThemeLoader; replace only its font resource path with the bundled artifact URL. Mount the resulting CSS inside the existing editor scope with a disposable constructed sheet for CSP. No extension loading or configurable icon theme is introduced.",
       "localPaths": [
-        "src/prctr/workbench/services/editor/browser/packagedFileIconTheme.ts",
-        "src/prctr/workbench/services/editor/browser/editorThemeService.ts"
+        "src/vs/workbench/services/editor/browser/packagedFileIconTheme.ts",
+        "src/vs/workbench/services/editor/browser/editorThemeService.ts"
       ],
       "verificationRefs": ["source-audit"]
     }

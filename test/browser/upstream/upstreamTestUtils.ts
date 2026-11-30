@@ -10,7 +10,7 @@ import {
 	DisposableTracker,
 	setDisposableTracker,
 	type IDisposable
-} from '../../../src/prctr/base/common/lifecycle.ts';
+} from '../../../src/vs/base/common/lifecycle.ts';
 import { setup, teardown } from './testAdapter.ts';
 export function ensureNoDisposablesAreLeakedInTestSuite(): Pick<DisposableStore, 'add'> {
 	let tracker: DisposableTracker | undefined;

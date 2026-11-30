@@ -7,8 +7,8 @@
 import { suite, test } from './testAdapter.ts';
 
 import assert from 'node:assert';
-import { Emitter } from '../../../../src/prctr/base/common/event.ts';
-import { DisposableSet, DisposableStore, dispose, IDisposable, markAsSingleton, ReferenceCollection, thenIfNotDisposed, toDisposable } from '../../../../src/prctr/base/common/lifecycle.ts';
+import { Emitter } from '../../../../src/vs/base/common/event.ts';
+import { DisposableSet, DisposableStore, dispose, IDisposable, markAsSingleton, ReferenceCollection, thenIfNotDisposed, toDisposable } from '../../../../src/vs/base/common/lifecycle.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite, throwIfDisposablesAreLeaked } from './upstreamTestUtils.ts';
 
 class Disposable implements IDisposable {

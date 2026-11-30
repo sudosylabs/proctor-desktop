@@ -7,7 +7,7 @@
 
 import assert from 'node:assert';
 import { test } from '../../../../base/common/upstream/testAdapter.ts';
-import type { ExamActivity } from '../../../../../src/prctr/platform/examActivity/common/examActivityProtocol.ts';
+import type { ExamActivity } from '../../../../../src/vs/platform/examActivity/common/examActivityProtocol.ts';
 import {
 	clockFigures,
 	comingUp,
@@ -16,7 +16,7 @@ import {
 	isDone,
 	nextExam,
 	recentlyHandedIn
-} from '../../../../../src/prctr/workbench/contrib/examActivity/common/activityModel.ts';
+} from '../../../../../src/vs/workbench/contrib/examActivity/common/activityModel.ts';
 
 const NOW = Date.UTC(2026, 10, 9, 12, 0, 0);
 const at = (hours: number): string => new Date(NOW + hours * 3_600_000).toISOString();

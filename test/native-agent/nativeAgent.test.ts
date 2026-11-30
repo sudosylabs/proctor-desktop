@@ -18,17 +18,17 @@ import type {
 	Notification,
 	Policy,
 	RecordingStart
-} from '../../src/prctr/platform/native/common/nativeAgentProtocol.generated.ts';
+} from '../../src/vs/platform/native/common/nativeAgentProtocol.generated.ts';
 import {
 	NativeAgentConnection,
 	NativeAgentConnectionError,
 	unsignedDevelopmentVerifier,
 	type NativeAgentFailure
-} from '../../src/prctr/platform/native/node/nativeAgentConnection.ts';
+} from '../../src/vs/platform/native/node/nativeAgentConnection.ts';
 import {
 	NativeAgentService,
 	NativeAgentStateError
-} from '../../src/prctr/platform/native/electron-main/nativeAgentService.ts';
+} from '../../src/vs/platform/native/electron-main/nativeAgentService.ts';
 
 const EXECUTABLE = join(
 	process.cwd(),

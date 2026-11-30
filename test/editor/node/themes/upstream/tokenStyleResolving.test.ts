@@ -4,16 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 // @proctor-vscode-port complete-theme-model
 
-import { ColorThemeData } from '../../../../../src/prctr/platform/theme/common/colorThemeData.js';
+import { ColorThemeData } from '../../../../../src/vs/platform/theme/common/colorThemeData.js';
 import assert from 'node:assert';
 import { readFile } from 'node:fs/promises';
 import { suite, test } from '../../../../base/common/upstream/testAdapter.js';
-import { URI } from '../../../../../src/prctr/base/common/uri.js';
-import { ITokenColorCustomizations } from '../../../../../src/prctr/platform/theme/common/workbenchThemeService.js';
-import { TokenStyle, getTokenClassificationRegistry } from '../../../../../src/prctr/platform/theme/common/tokenClassificationRegistry.js';
-import { Color } from '../../../../../src/prctr/base/common/color.js';
-import { isString } from '../../../../../src/prctr/base/common/types.js';
-import { ITokenStyle } from '../../../../../src/prctr/platform/theme/common/themeService.js';
+import { URI } from '../../../../../src/vs/base/common/uri.js';
+import { ITokenColorCustomizations } from '../../../../../src/vs/platform/theme/common/workbenchThemeService.js';
+import { TokenStyle, getTokenClassificationRegistry } from '../../../../../src/vs/platform/theme/common/tokenClassificationRegistry.js';
+import { Color } from '../../../../../src/vs/base/common/color.js';
+import { isString } from '../../../../../src/vs/base/common/types.js';
+import { ITokenStyle } from '../../../../../src/vs/platform/theme/common/themeService.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common/upstream/upstreamTestUtils.js';
 
 const undefinedStyle = { bold: undefined, underline: undefined, italic: undefined };

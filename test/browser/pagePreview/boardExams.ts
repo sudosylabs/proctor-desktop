@@ -14,7 +14,7 @@ import type {
 	ManagedExam,
 	ManagedSitting,
 	SubmissionToReview
-} from '../../../src/prctr/platform/examActivity/common/examManagementProtocol.ts';
+} from '../../../src/vs/platform/examActivity/common/examManagementProtocol.ts';
 import { BOARD_NOW } from './boardData.ts';
 
 /* The Exams boards' data, Amara Okafor's exams, at the boards' moment. */

@@ -8,18 +8,18 @@
 import assert from 'node:assert';
 import { suite, test } from '../../../base/common/upstream/testAdapter.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/common/upstream/upstreamTestUtils.ts';
-import { Event } from '../../../../src/prctr/base/common/event.ts';
-import { URI } from '../../../../src/prctr/base/common/uri.ts';
-import { ConfigurationService } from '../../../../src/prctr/platform/configuration/common/configurationService.ts';
-import { NullPolicyService } from '../../../../src/prctr/platform/policy/common/policy.ts';
-import { NullLogService } from '../../../../src/prctr/platform/settings/common/configurationPorts.ts';
-import { SettingsDraft } from '../../../../src/prctr/platform/settings/common/settingsDraft.ts';
-import { registerSettingsConfiguration } from '../../../../src/prctr/platform/settings/common/settingsConfigurationRegistry.ts';
+import { Event } from '../../../../src/vs/base/common/event.ts';
+import { URI } from '../../../../src/vs/base/common/uri.ts';
+import { ConfigurationService } from '../../../../src/vs/platform/configuration/common/configurationService.ts';
+import { NullPolicyService } from '../../../../src/vs/platform/policy/common/policy.ts';
+import { NullLogService } from '../../../../src/vs/platform/settings/common/configurationPorts.ts';
+import { SettingsDraft } from '../../../../src/vs/platform/settings/common/settingsDraft.ts';
+import { registerSettingsConfiguration } from '../../../../src/vs/platform/settings/common/settingsConfigurationRegistry.ts';
 import {
 	SettingsDraftStorage,
 	SettingsResourceFileService,
 	userSettingsResource
-} from '../../../../src/prctr/platform/settings/common/settingsResource.ts';
+} from '../../../../src/vs/platform/settings/common/settingsResource.ts';
 
 suite('Proctor settings configuration adapters', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();

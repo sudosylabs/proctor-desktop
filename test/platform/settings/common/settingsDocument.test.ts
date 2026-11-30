@@ -10,7 +10,7 @@ import { suite, test } from '../../../base/common/upstream/testAdapter.ts';
 import {
 	SETTINGS_DOCUMENT_LIMITS,
 	parseSettingsDocument
-} from '../../../../src/prctr/platform/settings/common/settingsDocument.ts';
+} from '../../../../src/vs/platform/settings/common/settingsDocument.ts';
 
 suite('User Settings JSONC document', () => {
 	test('preserves source, accepts comments/trailing commas, and keeps unknown keys inactive', () => {

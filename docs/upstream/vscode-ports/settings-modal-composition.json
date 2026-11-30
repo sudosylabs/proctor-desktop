@@ -4,8 +4,8 @@
   "clusterId": "settings-modal-composition",
   "admission": {
     "workflow": "Host graphical Settings and JSON in the source modal editor with scoped editor groups, services and disposal.",
-    "callers": ["src/prctr/workbench/services/quickinput/browser/quickInputService.ts"],
-    "interface": "src/prctr/platform/quickinput/browser/quickInput.ts",
+    "callers": ["src/vs/workbench/services/quickinput/browser/quickInputService.ts"],
+    "interface": "src/vs/platform/quickinput/browser/quickInput.ts",
     "decision": "docs/architecture/user-settings.md"
   },
   "upstream": {
@@ -16,7 +16,7 @@
     {
       "upstreamPath": "src/vs/workbench/browser/quickaccess.ts",
       "upstreamBlob": "31a29e5967a86aad9509c31ebcddd4e3d18fb2b0",
-      "localPath": "src/prctr/workbench/browser/quickaccess.ts",
+      "localPath": "src/vs/workbench/browser/quickaccess.ts",
       "localSha256": "788b1c538ce15a10c36d3fc38adb2f0cd71b7f1d8ac9224c65bf16b25659e306",
       "category": "source",
       "disposition": "adapted",
@@ -32,7 +32,7 @@
     {
       "upstreamPath": "src/vs/workbench/services/editor/common/customEditorLabelService.ts",
       "upstreamBlob": "4bafb2ff37066bbb979e8a513dc40cb730fe1f36",
-      "localPath": "src/prctr/workbench/services/editor/common/customEditorLabelService.ts",
+      "localPath": "src/vs/workbench/services/editor/common/customEditorLabelService.ts",
       "localSha256": "7836b56d562fa7337a80671661d6fe0eba6333d0915c65a5de32171bd760a812",
       "category": "source",
       "disposition": "adapted",
@@ -48,7 +48,7 @@
     {
       "upstreamPath": "src/vs/workbench/services/untitled/common/untitledTextEditorInput.ts",
       "upstreamBlob": "9dcd00fc52026fa9e586e65a176dd444d2e187e2",
-      "localPath": "src/prctr/workbench/services/untitled/common/untitledTextEditorInput.ts",
+      "localPath": "src/vs/workbench/services/untitled/common/untitledTextEditorInput.ts",
       "localSha256": "914f5b8443497a43a796083d2107db85e57c9a2e4bfaceef66bb02d2c6f3b99b",
       "category": "source",
       "disposition": "adapted",
@@ -64,7 +64,7 @@
     {
       "upstreamPath": "src/vs/workbench/services/textfile/common/textEditorService.ts",
       "upstreamBlob": "df9346511688a3b9a9752dd7868ecd6d18e211e4",
-      "localPath": "src/prctr/workbench/services/textfile/common/textEditorService.ts",
+      "localPath": "src/vs/workbench/services/textfile/common/textEditorService.ts",
       "localSha256": "207099e5029b8b3dc7f5fb0877da1411da8b3c345b83ce6776eac5eb333c4751",
       "category": "source",
       "disposition": "adapted",
@@ -80,7 +80,7 @@
     {
       "upstreamPath": "src/vs/workbench/common/editor/resourceEditorInput.ts",
       "upstreamBlob": "221d0f32db886e1cd1e0378c238c84964b22f78d",
-      "localPath": "src/prctr/workbench/common/editor/resourceEditorInput.ts",
+      "localPath": "src/vs/workbench/common/editor/resourceEditorInput.ts",
       "localSha256": "e40695c23f8764fb89db0444119139d151c780d1d509211006be61562ae7ad84",
       "category": "source",
       "disposition": "adapted",
@@ -96,7 +96,7 @@
     {
       "upstreamPath": "src/vs/workbench/common/editor/textResourceEditorModel.ts",
       "upstreamBlob": "703848412c6cddac551fbfa68b6198dbceba7b8a",
-      "localPath": "src/prctr/workbench/common/editor/textResourceEditorModel.ts",
+      "localPath": "src/vs/workbench/common/editor/textResourceEditorModel.ts",
       "localSha256": "721992599ca3d5f88994b4e2f6cdf61812d22829427086b0a31f01ab6490130b",
       "category": "source",
       "disposition": "adapted",
@@ -112,7 +112,7 @@
     {
       "upstreamPath": "src/vs/workbench/common/editor/textResourceEditorInput.ts",
       "upstreamBlob": "ad5369aebdc96a02b7b42af21c302943676350c5",
-      "localPath": "src/prctr/workbench/common/editor/textResourceEditorInput.ts",
+      "localPath": "src/vs/workbench/common/editor/textResourceEditorInput.ts",
       "localSha256": "e04f4dc81f78cef1a478fb2c491c9a0da8f4ac0448f8163b3338374a99dfca76",
       "category": "source",
       "disposition": "adapted",
@@ -128,7 +128,7 @@
     {
       "upstreamPath": "src/vs/platform/quickinput/browser/quickInputUtils.ts",
       "upstreamBlob": "5a01b70862a50b67a339493e7d7b41153f55c282",
-      "localPath": "src/prctr/platform/quickinput/browser/quickInputUtils.ts",
+      "localPath": "src/vs/platform/quickinput/browser/quickInputUtils.ts",
       "localSha256": "a56ee56d1913d07c90b2c8dbb15dd87e95dfffbda46b1b6b8b43e79fce349f9e",
       "category": "source",
       "disposition": "adapted",
@@ -144,7 +144,7 @@
     {
       "upstreamPath": "src/vs/platform/quickinput/browser/quickInputList.ts",
       "upstreamBlob": "768fa41b90d106fafbed59be9ec4a0778b55a8cc",
-      "localPath": "src/prctr/platform/quickinput/browser/quickInputList.ts",
+      "localPath": "src/vs/platform/quickinput/browser/quickInputList.ts",
       "localSha256": "f500f6c0b9ab705cb37da86bec92dadc1c979e66fe00b5e52c7c3879e30fa264",
       "category": "source",
       "disposition": "adapted",
@@ -160,7 +160,7 @@
     {
       "upstreamPath": "src/vs/platform/quickinput/browser/quickInputBox.ts",
       "upstreamBlob": "66f1a7f8a69d27d5937759a06ee40721a40f728a",
-      "localPath": "src/prctr/platform/quickinput/browser/quickInputBox.ts",
+      "localPath": "src/vs/platform/quickinput/browser/quickInputBox.ts",
       "localSha256": "5bf299143daf6c987812af5468e47756583bec95b96b5c28cc3729135970bbfb",
       "category": "source",
       "disposition": "adapted",
@@ -176,7 +176,7 @@
     {
       "upstreamPath": "src/vs/platform/quickinput/browser/quickInput.ts",
       "upstreamBlob": "8996e42e1637ac0a41ed84501ba6d2e0e9c56032",
-      "localPath": "src/prctr/platform/quickinput/browser/quickInput.ts",
+      "localPath": "src/vs/platform/quickinput/browser/quickInput.ts",
       "localSha256": "ef6c1edb0479b619d5035ccc2f9b5a4787d2cb5a6571509e95ff07dbd0a1585f",
       "category": "source",
       "disposition": "adapted",
@@ -192,7 +192,7 @@
     {
       "upstreamPath": "src/vs/platform/quickinput/browser/tree/quickInputDelegate.ts",
       "upstreamBlob": "328285f0222873865c4a227decee04c9017bcc2d",
-      "localPath": "src/prctr/platform/quickinput/browser/tree/quickInputDelegate.ts",
+      "localPath": "src/vs/platform/quickinput/browser/tree/quickInputDelegate.ts",
       "localSha256": "688b82f154e2cfacb8d2dcbd28c92e8d50c40ec6db6ff0ec38e9b288fd3b50b2",
       "category": "source",
       "disposition": "adapted",
@@ -208,7 +208,7 @@
     {
       "upstreamPath": "src/vs/platform/quickinput/browser/tree/quickInputTreeRenderer.ts",
       "upstreamBlob": "6998c4cd521418edbd92bc239257fd3cf7d4fff2",
-      "localPath": "src/prctr/platform/quickinput/browser/tree/quickInputTreeRenderer.ts",
+      "localPath": "src/vs/platform/quickinput/browser/tree/quickInputTreeRenderer.ts",
       "localSha256": "d03a75b1fb32ef8f2b1d5e71674ea16aff035b363b4c78261a5da8954d43ab6a",
       "category": "source",
       "disposition": "adapted",
@@ -224,7 +224,7 @@
     {
       "upstreamPath": "src/vs/platform/quickinput/browser/tree/quickInputTreeSorter.ts",
       "upstreamBlob": "70ee0db6fa267919487b3013c8d13498f8a97872",
-      "localPath": "src/prctr/platform/quickinput/browser/tree/quickInputTreeSorter.ts",
+      "localPath": "src/vs/platform/quickinput/browser/tree/quickInputTreeSorter.ts",
       "localSha256": "f5c0c054b439cf664eafb788d4f6143a4d5b33480983297582e42f64e6659ea3",
       "category": "source",
       "disposition": "adapted",
@@ -240,7 +240,7 @@
     {
       "upstreamPath": "src/vs/platform/quickinput/browser/tree/quickInputTreeAccessibilityProvider.ts",
       "upstreamBlob": "17e9621b3f779eb6c2b5c20bcb73581e46c4ec64",
-      "localPath": "src/prctr/platform/quickinput/browser/tree/quickInputTreeAccessibilityProvider.ts",
+      "localPath": "src/vs/platform/quickinput/browser/tree/quickInputTreeAccessibilityProvider.ts",
       "localSha256": "e5d2073e1159d2b2eba724bb43aefc6e8c72e464d4f80f042faa2776dcc853f5",
       "category": "source",
       "disposition": "adapted",
@@ -256,7 +256,7 @@
     {
       "upstreamPath": "src/vs/platform/quickinput/browser/tree/quickInputTree.ts",
       "upstreamBlob": "6444a1c18f2eeb992f5e170bd7316c982b4e104c",
-      "localPath": "src/prctr/platform/quickinput/browser/tree/quickInputTree.ts",
+      "localPath": "src/vs/platform/quickinput/browser/tree/quickInputTree.ts",
       "localSha256": "21d28f1391b864091f32afdc48812de0b7100749c0896d7e61e9bfc49a962d55",
       "category": "source",
       "disposition": "adapted",
@@ -272,7 +272,7 @@
     {
       "upstreamPath": "src/vs/platform/quickinput/browser/tree/quickInputTreeFilter.ts",
       "upstreamBlob": "b1cf0de44f448dda1ac4f35e8d851167d1dc7070",
-      "localPath": "src/prctr/platform/quickinput/browser/tree/quickInputTreeFilter.ts",
+      "localPath": "src/vs/platform/quickinput/browser/tree/quickInputTreeFilter.ts",
       "localSha256": "d7818f3f2a41819d0890d9fb8d39b27227d83b79d843bd60a6221dd3383e14f7",
       "category": "source",
       "disposition": "adapted",
@@ -288,7 +288,7 @@
     {
       "upstreamPath": "src/vs/platform/quickinput/browser/tree/quickInputTreeController.ts",
       "upstreamBlob": "893665466a970d9595c90bd75bdd36b51a4d6c4c",
-      "localPath": "src/prctr/platform/quickinput/browser/tree/quickInputTreeController.ts",
+      "localPath": "src/vs/platform/quickinput/browser/tree/quickInputTreeController.ts",
       "localSha256": "c3641dc31b3b2eb7e0931254170643a15570ed9f91d8a035fd2c61becc4745e9",
       "category": "source",
       "disposition": "adapted",
@@ -304,7 +304,7 @@
     {
       "upstreamPath": "src/vs/platform/quickinput/browser/media/quickInput.css",
       "upstreamBlob": "b3107e95e57377a5b01638efc4f19cdc81aee807",
-      "localPath": "src/prctr/platform/quickinput/browser/media/quickInput.css",
+      "localPath": "src/vs/platform/quickinput/browser/media/quickInput.css",
       "localSha256": "27d2aafbf76d5760096199f82787edb3b33bc8a8a715a7e83d30e89a581d8226",
       "category": "style",
       "disposition": "adapted",
@@ -323,7 +323,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/browser.ts",
+      "localInterface": "src/vs/base/browser/browser.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -332,7 +332,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/dom.ts",
+      "localInterface": "src/vs/base/browser/dom.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -341,7 +341,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/keyboardEvent.ts",
+      "localInterface": "src/vs/base/browser/keyboardEvent.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -350,7 +350,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/mouseEvent.ts",
+      "localInterface": "src/vs/base/browser/mouseEvent.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -359,7 +359,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/touch.ts",
+      "localInterface": "src/vs/base/browser/touch.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -368,7 +368,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/menu/menu.ts",
+      "localInterface": "src/vs/base/browser/ui/menu/menu.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -377,7 +377,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/actions.ts",
+      "localInterface": "src/vs/base/common/actions.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -386,7 +386,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/arrays.ts",
+      "localInterface": "src/vs/base/common/arrays.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -395,7 +395,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/async.ts",
+      "localInterface": "src/vs/base/common/async.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -404,7 +404,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/codicons.ts",
+      "localInterface": "src/vs/base/common/codicons.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -413,7 +413,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/themables.ts",
+      "localInterface": "src/vs/base/common/themables.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -422,7 +422,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/event.ts",
+      "localInterface": "src/vs/base/common/event.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -431,7 +431,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/keyCodes.ts",
+      "localInterface": "src/vs/base/common/keyCodes.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -440,7 +440,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/keybindings.ts",
+      "localInterface": "src/vs/base/common/keybindings.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -449,7 +449,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/lifecycle.ts",
+      "localInterface": "src/vs/base/common/lifecycle.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -458,7 +458,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/platform.ts",
+      "localInterface": "src/vs/base/common/platform.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -467,7 +467,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/strings.ts",
+      "localInterface": "src/vs/base/common/strings.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -476,7 +476,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/vscodeNls.ts",
+      "localInterface": "src/vs/base/common/vscodeNls.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -485,7 +485,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/window.ts",
+      "localInterface": "src/vs/base/browser/window.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -494,7 +494,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/registry/common/platform.ts",
+      "localInterface": "src/vs/platform/registry/common/platform.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -503,7 +503,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/instantiation/common/instantiation.ts",
+      "localInterface": "src/vs/platform/instantiation/common/instantiation.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -512,7 +512,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/uri.ts",
+      "localInterface": "src/vs/base/common/uri.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -521,7 +521,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/actionbar/actionbar.ts",
+      "localInterface": "src/vs/base/browser/ui/actionbar/actionbar.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -530,7 +530,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/actions/common/actions.ts",
+      "localInterface": "src/vs/platform/actions/common/actions.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -539,7 +539,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/contextview/browser/contextView.ts",
+      "localInterface": "src/vs/platform/contextview/browser/contextView.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -548,7 +548,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/storage/common/storage.ts",
+      "localInterface": "src/vs/platform/storage/common/storage.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -557,7 +557,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/telemetry/common/telemetry.ts",
+      "localInterface": "src/vs/platform/telemetry/common/telemetry.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -566,7 +566,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/theme/common/themeService.ts",
+      "localInterface": "src/vs/platform/theme/common/themeService.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -575,7 +575,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/workspace/common/workspace.ts",
+      "localInterface": "src/vs/platform/workspace/common/workspace.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -584,7 +584,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/common/views.ts",
+      "localInterface": "src/vs/workbench/common/views.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -593,7 +593,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/services/extensions/common/extensions.ts",
+      "localInterface": "src/vs/workbench/services/extensions/common/extensions.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -602,7 +602,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/sash/sash.ts",
+      "localInterface": "src/vs/base/browser/ui/sash/sash.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -611,7 +611,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/actionbar/actionViewItems.ts",
+      "localInterface": "src/vs/base/browser/ui/actionbar/actionViewItems.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -620,7 +620,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/editor/browser/editorBrowser.ts",
+      "localInterface": "src/vs/editor/browser/editorBrowser.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -629,7 +629,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/editor/common/editorCommon.ts",
+      "localInterface": "src/vs/editor/common/editorCommon.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -638,7 +638,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/commands/common/commands.ts",
+      "localInterface": "src/vs/platform/commands/common/commands.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -647,7 +647,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/contextkey/common/contextkey.ts",
+      "localInterface": "src/vs/platform/contextkey/common/contextkey.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -656,7 +656,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/editor/common/editor.ts",
+      "localInterface": "src/vs/platform/editor/common/editor.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -665,7 +665,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/keybinding/common/keybinding.ts",
+      "localInterface": "src/vs/platform/keybinding/common/keybinding.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -674,7 +674,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/quickinput/common/quickInput.ts",
+      "localInterface": "src/vs/platform/quickinput/common/quickInput.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -683,7 +683,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/common/editor.ts",
+      "localInterface": "src/vs/workbench/common/editor.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -692,7 +692,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/common/editor/editorInput.ts",
+      "localInterface": "src/vs/workbench/common/editor/editorInput.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -701,7 +701,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/services/editor/common/editorGroupsService.ts",
+      "localInterface": "src/vs/workbench/services/editor/common/editorGroupsService.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -710,7 +710,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/services/editor/common/editorService.ts",
+      "localInterface": "src/vs/workbench/services/editor/common/editorService.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -719,7 +719,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/common/composite.ts",
+      "localInterface": "src/vs/workbench/common/composite.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -728,7 +728,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/common/editor/sideBySideEditorInput.ts",
+      "localInterface": "src/vs/workbench/common/editor/sideBySideEditorInput.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -737,7 +737,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/map.ts",
+      "localInterface": "src/vs/base/common/map.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -746,7 +746,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/files/common/files.ts",
+      "localInterface": "src/vs/platform/files/common/files.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -755,7 +755,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/resources.ts",
+      "localInterface": "src/vs/base/common/resources.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -764,7 +764,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/common/editor/diffEditorInput.ts",
+      "localInterface": "src/vs/workbench/common/editor/diffEditorInput.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -773,7 +773,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/configuration/common/configuration.ts",
+      "localInterface": "src/vs/platform/configuration/common/configuration.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -782,7 +782,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/instantiation/common/extensions.ts",
+      "localInterface": "src/vs/platform/instantiation/common/extensions.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -791,7 +791,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/types.ts",
+      "localInterface": "src/vs/base/common/types.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -800,7 +800,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/extpath.ts",
+      "localInterface": "src/vs/base/common/extpath.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -809,7 +809,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/uriIdentity/common/uriIdentity.ts",
+      "localInterface": "src/vs/platform/uriIdentity/common/uriIdentity.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -818,7 +818,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/services/editor/common/editorResolverService.ts",
+      "localInterface": "src/vs/workbench/services/editor/common/editorResolverService.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -827,7 +827,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/services/host/browser/host.ts",
+      "localInterface": "src/vs/workbench/services/host/browser/host.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -836,7 +836,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/instantiation/common/descriptors.ts",
+      "localInterface": "src/vs/platform/instantiation/common/descriptors.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -845,7 +845,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/glob.ts",
+      "localInterface": "src/vs/base/common/glob.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -854,7 +854,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/path.ts",
+      "localInterface": "src/vs/base/common/path.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -863,7 +863,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/extensions/common/extensions.ts",
+      "localInterface": "src/vs/platform/extensions/common/extensions.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -872,7 +872,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/product/common/productService.ts",
+      "localInterface": "src/vs/platform/product/common/productService.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -881,7 +881,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/log/common/log.ts",
+      "localInterface": "src/vs/platform/log/common/log.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -890,7 +890,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/jsonSchema.ts",
+      "localInterface": "src/vs/base/common/jsonSchema.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -899,7 +899,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/services/extensions/common/extensionsRegistry.ts",
+      "localInterface": "src/vs/workbench/services/extensions/common/extensionsRegistry.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -908,7 +908,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/cancellation.ts",
+      "localInterface": "src/vs/base/common/cancellation.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -917,7 +917,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/progress/common/progress.ts",
+      "localInterface": "src/vs/platform/progress/common/progress.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -926,7 +926,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/accessibility/common/accessibility.ts",
+      "localInterface": "src/vs/platform/accessibility/common/accessibility.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -935,7 +935,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/services/untitled/common/untitledTextEditorModel.ts",
+      "localInterface": "src/vs/workbench/services/untitled/common/untitledTextEditorModel.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -944,7 +944,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/services/textfile/common/textfiles.ts",
+      "localInterface": "src/vs/workbench/services/textfile/common/textfiles.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -953,7 +953,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/label/common/label.ts",
+      "localInterface": "src/vs/platform/label/common/label.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -962,7 +962,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/services/environment/common/environmentService.ts",
+      "localInterface": "src/vs/workbench/services/environment/common/environmentService.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -971,7 +971,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/services/path/common/pathService.ts",
+      "localInterface": "src/vs/workbench/services/path/common/pathService.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -980,7 +980,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/services/filesConfiguration/common/filesConfigurationService.ts",
+      "localInterface": "src/vs/workbench/services/filesConfiguration/common/filesConfigurationService.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -989,7 +989,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/editor/common/services/resolverService.ts",
+      "localInterface": "src/vs/editor/common/services/resolverService.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -998,7 +998,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/editor/common/services/textResourceConfiguration.ts",
+      "localInterface": "src/vs/editor/common/services/textResourceConfiguration.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1007,7 +1007,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/theme/common/iconRegistry.ts",
+      "localInterface": "src/vs/platform/theme/common/iconRegistry.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1016,7 +1016,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/services/untitled/common/untitledTextEditorService.ts",
+      "localInterface": "src/vs/workbench/services/untitled/common/untitledTextEditorService.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1025,7 +1025,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/network.ts",
+      "localInterface": "src/vs/base/common/network.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1034,7 +1034,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/errors.ts",
+      "localInterface": "src/vs/base/common/errors.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1043,7 +1043,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/services/layout/browser/layoutService.ts",
+      "localInterface": "src/vs/workbench/services/layout/browser/layoutService.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1052,7 +1052,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/uuid.ts",
+      "localInterface": "src/vs/base/common/uuid.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1061,7 +1061,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/opener/common/opener.ts",
+      "localInterface": "src/vs/platform/opener/common/opener.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1070,7 +1070,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/editor/common/languages.ts",
+      "localInterface": "src/vs/editor/common/languages.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1079,7 +1079,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/htmlContent.ts",
+      "localInterface": "src/vs/base/common/htmlContent.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1088,7 +1088,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/hover/hover.ts",
+      "localInterface": "src/vs/base/browser/ui/hover/hover.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1097,7 +1097,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/theme/common/colorRegistry.ts",
+      "localInterface": "src/vs/platform/theme/common/colorRegistry.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1106,7 +1106,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/color.ts",
+      "localInterface": "src/vs/base/common/color.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1115,7 +1115,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/theme/common/colors/miscColors.ts",
+      "localInterface": "src/vs/platform/theme/common/colors/miscColors.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1124,7 +1124,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/common/editor/textEditorModel.ts",
+      "localInterface": "src/vs/workbench/common/editor/textEditorModel.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1133,7 +1133,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/editor/common/languages/language.ts",
+      "localInterface": "src/vs/editor/common/languages/language.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1142,7 +1142,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/editor/common/services/model.ts",
+      "localInterface": "src/vs/editor/common/services/model.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1151,7 +1151,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/services/languageDetection/common/languageDetectionWorkerService.ts",
+      "localInterface": "src/vs/workbench/services/languageDetection/common/languageDetectionWorkerService.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1160,7 +1160,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/editor/common/model/textModel.ts",
+      "localInterface": "src/vs/editor/common/model/textModel.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1169,7 +1169,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/window/common/window.ts",
+      "localInterface": "src/vs/platform/window/common/window.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1178,7 +1178,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/dialogs/common/dialogs.ts",
+      "localInterface": "src/vs/platform/dialogs/common/dialogs.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1187,7 +1187,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/common/contextKeys.ts",
+      "localInterface": "src/vs/workbench/common/contextKeys.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1196,7 +1196,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/contextkey/common/contextkeys.ts",
+      "localInterface": "src/vs/platform/contextkey/common/contextkeys.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1205,7 +1205,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/action/common/actionCommonCategories.ts",
+      "localInterface": "src/vs/platform/action/common/actionCommonCategories.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1214,7 +1214,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/keybinding/common/keybindingsRegistry.ts",
+      "localInterface": "src/vs/platform/keybinding/common/keybindingsRegistry.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1223,7 +1223,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/editor/common/services/getIconClasses.ts",
+      "localInterface": "src/vs/editor/common/services/getIconClasses.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1232,7 +1232,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/labels.ts",
+      "localInterface": "src/vs/base/common/labels.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1241,7 +1241,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/contextmenu.ts",
+      "localInterface": "src/vs/base/browser/contextmenu.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1250,7 +1250,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/contextview/contextview.ts",
+      "localInterface": "src/vs/base/browser/ui/contextview/contextview.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1259,7 +1259,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/aria/aria.ts",
+      "localInterface": "src/vs/base/browser/ui/aria/aria.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1268,7 +1268,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/action/common/action.ts",
+      "localInterface": "src/vs/platform/action/common/action.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1277,7 +1277,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/services/preferences/common/preferences.ts",
+      "localInterface": "src/vs/workbench/services/preferences/common/preferences.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1286,7 +1286,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/dnd.ts",
+      "localInterface": "src/vs/base/browser/dnd.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1295,7 +1295,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/hover/browser/hover.ts",
+      "localInterface": "src/vs/platform/hover/browser/hover.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1304,7 +1304,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/hover/hoverWidget.ts",
+      "localInterface": "src/vs/base/browser/ui/hover/hoverWidget.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1313,7 +1313,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/actions/common/menuService.ts",
+      "localInterface": "src/vs/platform/actions/common/menuService.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1322,7 +1322,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/lazy.ts",
+      "localInterface": "src/vs/base/common/lazy.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1331,7 +1331,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/actions/browser/menuEntryActionViewItem.ts",
+      "localInterface": "src/vs/platform/actions/browser/menuEntryActionViewItem.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1340,7 +1340,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/services/lifecycle/common/lifecycle.ts",
+      "localInterface": "src/vs/workbench/services/lifecycle/common/lifecycle.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1349,7 +1349,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/common/theme.ts",
+      "localInterface": "src/vs/workbench/common/theme.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1358,7 +1358,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/editor/browser/editorExtensions.ts",
+      "localInterface": "src/vs/editor/browser/editorExtensions.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1367,7 +1367,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/notification/common/notification.ts",
+      "localInterface": "src/vs/platform/notification/common/notification.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1376,7 +1376,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/common/notifications.ts",
+      "localInterface": "src/vs/workbench/common/notifications.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1385,7 +1385,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/configuration/common/configurationRegistry.ts",
+      "localInterface": "src/vs/platform/configuration/common/configurationRegistry.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1394,7 +1394,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/workspace/common/virtualWorkspace.ts",
+      "localInterface": "src/vs/platform/workspace/common/virtualWorkspace.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1403,7 +1403,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/hover/hoverDelegateFactory.ts",
+      "localInterface": "src/vs/base/browser/ui/hover/hoverDelegateFactory.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1412,7 +1412,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/hover/hoverDelegate.ts",
+      "localInterface": "src/vs/base/browser/ui/hover/hoverDelegate.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1421,7 +1421,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/iconLabel/iconLabels.ts",
+      "localInterface": "src/vs/base/browser/ui/iconLabel/iconLabels.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1430,7 +1430,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/observable.ts",
+      "localInterface": "src/vs/base/common/observable.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1439,7 +1439,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/actions/browser/toolbar.ts",
+      "localInterface": "src/vs/platform/actions/browser/toolbar.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1448,7 +1448,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/actions/browser/actionViewItemService.ts",
+      "localInterface": "src/vs/platform/actions/browser/actionViewItemService.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1457,7 +1457,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/grid/grid.ts",
+      "localInterface": "src/vs/base/browser/ui/grid/grid.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1466,7 +1466,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/date.ts",
+      "localInterface": "src/vs/base/common/date.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1475,7 +1475,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/instantiation/common/serviceCollection.ts",
+      "localInterface": "src/vs/platform/instantiation/common/serviceCollection.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1484,7 +1484,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/canIUse.ts",
+      "localInterface": "src/vs/base/browser/canIUse.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1493,7 +1493,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/theme/browser/defaultStyles.ts",
+      "localInterface": "src/vs/platform/theme/browser/defaultStyles.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1502,7 +1502,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/errorMessage.ts",
+      "localInterface": "src/vs/base/common/errorMessage.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1511,7 +1511,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/domStylesheets.ts",
+      "localInterface": "src/vs/base/browser/domStylesheets.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1520,7 +1520,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/theme/common/theme.ts",
+      "localInterface": "src/vs/platform/theme/common/theme.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1529,7 +1529,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/hash.ts",
+      "localInterface": "src/vs/base/common/hash.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1538,7 +1538,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/splitview/paneview.ts",
+      "localInterface": "src/vs/base/browser/ui/splitview/paneview.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1547,7 +1547,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/inputbox/inputBox.ts",
+      "localInterface": "src/vs/base/browser/ui/inputbox/inputBox.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1556,7 +1556,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/widget.ts",
+      "localInterface": "src/vs/base/browser/ui/widget.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1565,7 +1565,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/cssValue.ts",
+      "localInterface": "src/vs/base/browser/cssValue.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1574,7 +1574,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/linkedText.ts",
+      "localInterface": "src/vs/base/common/linkedText.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1583,7 +1583,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/button/button.ts",
+      "localInterface": "src/vs/base/browser/ui/button/button.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1592,7 +1592,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/progressbar/progressbar.ts",
+      "localInterface": "src/vs/base/browser/ui/progressbar/progressbar.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1601,7 +1601,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/scrollbar/scrollableElement.ts",
+      "localInterface": "src/vs/base/browser/ui/scrollbar/scrollableElement.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1610,7 +1610,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/scrollable.ts",
+      "localInterface": "src/vs/base/common/scrollable.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1619,7 +1619,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/dropdown/dropdownActionViewItem.ts",
+      "localInterface": "src/vs/base/browser/ui/dropdown/dropdownActionViewItem.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1628,7 +1628,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/list/listWidget.ts",
+      "localInterface": "src/vs/base/browser/ui/list/listWidget.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1637,7 +1637,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/objects.ts",
+      "localInterface": "src/vs/base/common/objects.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1646,7 +1646,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/event.ts",
+      "localInterface": "src/vs/base/browser/event.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1655,7 +1655,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/idGenerator.ts",
+      "localInterface": "src/vs/base/common/idGenerator.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1664,7 +1664,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/toolbar/toolbar.ts",
+      "localInterface": "src/vs/base/browser/ui/toolbar/toolbar.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1673,7 +1673,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/iconLabel/iconLabel.ts",
+      "localInterface": "src/vs/base/browser/ui/iconLabel/iconLabel.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1682,7 +1682,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/keybindingLabel/keybindingLabel.ts",
+      "localInterface": "src/vs/base/browser/ui/keybindingLabel/keybindingLabel.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1691,7 +1691,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/list/list.ts",
+      "localInterface": "src/vs/base/browser/ui/list/list.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1700,7 +1700,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/toggle/toggle.ts",
+      "localInterface": "src/vs/base/browser/ui/toggle/toggle.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1709,7 +1709,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/tree/abstractTree.ts",
+      "localInterface": "src/vs/base/browser/ui/tree/abstractTree.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1718,7 +1718,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/tree/tree.ts",
+      "localInterface": "src/vs/base/browser/ui/tree/tree.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1727,7 +1727,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/comparers.ts",
+      "localInterface": "src/vs/base/common/comparers.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1736,7 +1736,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/decorators.ts",
+      "localInterface": "src/vs/base/common/decorators.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1745,7 +1745,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/filters.ts",
+      "localInterface": "src/vs/base/common/filters.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1754,7 +1754,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/iconLabels.ts",
+      "localInterface": "src/vs/base/common/iconLabels.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1763,7 +1763,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/list/browser/listService.ts",
+      "localInterface": "src/vs/platform/list/browser/listService.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1772,7 +1772,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/theme/common/colorUtils.ts",
+      "localInterface": "src/vs/platform/theme/common/colorUtils.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1781,7 +1781,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/findinput/findInput.ts",
+      "localInterface": "src/vs/base/browser/ui/findinput/findInput.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1790,7 +1790,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/severity.ts",
+      "localInterface": "src/vs/base/common/severity.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1799,7 +1799,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/countBadge/countBadge.ts",
+      "localInterface": "src/vs/base/browser/ui/countBadge/countBadge.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1808,7 +1808,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/list/listView.ts",
+      "localInterface": "src/vs/base/browser/ui/list/listView.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1817,7 +1817,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/buffer.ts",
+      "localInterface": "src/vs/base/common/buffer.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1826,7 +1826,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/parts/ipc/common/ipc.ts",
+      "localInterface": "src/vs/base/parts/ipc/common/ipc.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1835,7 +1835,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/assert.ts",
+      "localInterface": "src/vs/base/common/assert.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     }
   ],
@@ -1851,7 +1851,7 @@
     {
       "id": "modern-presentation",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/contrib/modernUI/browser/modernUI.contribution.ts",
+      "reference": "src/vs/workbench/contrib/modernUI/browser/modernUI.contribution.ts",
       "rationale": "Complete admitted Modern UI presentation and floating/modal layout apply with the separately owned base styles."
     }
   ],
@@ -1860,8 +1860,8 @@
       "id": "settings-only-composition",
       "summary": "Keep the accepted virtual user document, explicit Save, readonly/disposal fences and sandboxed capability clients. Exclude extension loading, workspace/remote/profile targets, AI search, arbitrary files/execution and auxiliary OS windows. Per-file rationale identifies retained symbols and non-mechanical adaptations; generic source contracts retained for dependency compatibility do not activate those products.",
       "localPaths": [
-        "src/prctr/platform/quickinput/browser/quickInput.ts",
-        "src/prctr/platform/quickinput/browser/media/quickInput.css"
+        "src/vs/platform/quickinput/browser/quickInput.ts",
+        "src/vs/platform/quickinput/browser/media/quickInput.css"
       ],
       "verificationRefs": ["source-boundaries"]
     }

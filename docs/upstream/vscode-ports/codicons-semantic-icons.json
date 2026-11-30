@@ -4,11 +4,8 @@
   "clusterId": "codicons-semantic-icons",
   "admission": {
     "workflow": "Render the complete pinned Codicon glyph library through a static Proctor semantic-icon catalog with exact font assets, accessible labeling, supported sizes, disabled state, reduced-motion-aware progress animation, and no raw glyph-name contract for product callers.",
-    "callers": [
-      "src/prctr/platform/theme/browser/semanticIcon.ts",
-      "test/browser/rendererHarness.ts"
-    ],
-    "interface": "src/prctr/platform/theme/common/semanticIcons.ts",
+    "callers": ["src/vs/platform/theme/browser/semanticIcon.ts", "test/browser/rendererHarness.ts"],
+    "interface": "src/vs/platform/theme/common/semanticIcons.ts",
     "decision": "docs/architecture/design-system.md"
   },
   "upstream": {
@@ -31,7 +28,7 @@
       "disposition": "adapted",
       "rationale": "Preserve the complete built-in and derived Codicon catalog composition. Type-only import annotations make declaration dependencies explicit under Proctor's executable-cycle checks; the implementation is otherwise preserved.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/base/common/codicons.ts",
+      "localPath": "src/vs/base/common/codicons.ts",
       "localSha256": "cd0c6b860483937a15ec8c9fea9e358a3034aa1f6f3cde4e7fa843904dc4fe35",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -42,7 +39,7 @@
       "disposition": "copied",
       "rationale": "Preserve every registered Codicon glyph identifier and exact font character from the pinned source.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/base/common/codiconsLibrary.ts",
+      "localPath": "src/vs/base/common/codiconsLibrary.ts",
       "localSha256": "0d003c135b33bca6eedb5c7f69f7fd2871bb90463471fdf5cfa60d14f46de329",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -53,7 +50,7 @@
       "disposition": "adapted",
       "rationale": "Preserve registration, aliases, validation, and font-character lookup for the complete library. Type-only import annotations make declaration dependencies explicit under Proctor's executable-cycle checks; the implementation is otherwise preserved.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/base/common/codiconsUtil.ts",
+      "localPath": "src/vs/base/common/codiconsUtil.ts",
       "localSha256": "07a6640894c2276c1631c35c59d11d172677d68560859feb2aae07331456f53c",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -64,7 +61,7 @@
       "disposition": "copied",
       "rationale": "Preserve ThemeIcon parsing, modifier, equality, and classification behavior required by admitted icon consumers.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/base/common/themables.ts",
+      "localPath": "src/vs/base/common/themables.ts",
       "localSha256": "a914e81e4c69353c7dde58d1d7d1286eeea5583039ab661e9e3cfed09f01d34b",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -75,7 +72,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain exact font loading, smoothing, sizing, and intrinsic inline behavior behind a single Proctor-owned root and semantic DOM contract.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/theme/browser/semanticIcon.css"
+      "localPath": "src/vs/platform/theme/browser/semanticIcon.css"
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/codicons/codicon/codicon-modifiers.css",
@@ -112,7 +109,7 @@
     {
       "id": "base-common-runtime",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/types.ts",
+      "reference": "src/vs/base/common/types.ts",
       "rationale": "The admitted base runtime supplies string classification and disposal contracts."
     }
   ],
@@ -121,8 +118,8 @@
       "id": "semantic-product-boundary",
       "summary": "Product callers select static Proctor semantic icon identifiers; raw Codicon names, CSS classes, and arbitrary theme icon registration remain internal implementation details.",
       "localPaths": [
-        "src/prctr/platform/theme/common/semanticIcons.ts",
-        "src/prctr/platform/theme/browser/semanticIcon.ts"
+        "src/vs/platform/theme/common/semanticIcons.ts",
+        "src/vs/platform/theme/browser/semanticIcon.ts"
       ],
       "verificationRefs": ["semantic-registry-tests", "real-browser-icon-test"]
     },
@@ -130,15 +127,15 @@
       "id": "owned-accessible-presentation",
       "summary": "The browser adapter owns one prctr root, supports only standard sizes and explicit modifiers, hides decorative icons, labels meaningful icons, and suppresses continuous spin for reduced motion.",
       "localPaths": [
-        "src/prctr/platform/theme/browser/semanticIcon.ts",
-        "src/prctr/platform/theme/browser/semanticIcon.css"
+        "src/vs/platform/theme/browser/semanticIcon.ts",
+        "src/vs/platform/theme/browser/semanticIcon.css"
       ],
       "verificationRefs": ["real-browser-icon-test", "css-ownership-check"]
     },
     {
       "id": "explicit-type-only-dependencies",
       "summary": "Type-only import annotations preserve upstream compiler elision while making the runtime dependency graph explicit. These source edits are adaptations rather than undeclared copy transformations.",
-      "localPaths": ["src/prctr/base/common/codicons.ts", "src/prctr/base/common/codiconsUtil.ts"],
+      "localPaths": ["src/vs/base/common/codicons.ts", "src/vs/base/common/codiconsUtil.ts"],
       "verificationRefs": ["semantic-registry-tests", "real-browser-icon-test"]
     }
   ],

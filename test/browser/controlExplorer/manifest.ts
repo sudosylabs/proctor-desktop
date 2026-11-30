@@ -12,7 +12,7 @@ import { brandLockupFixture } from './brandLockupFixture.ts';
 import { productWindowChromeFixture } from './productWindowChromeFixture.ts';
 import { statusAndRowsFixture } from './statusAndRowsFixture.ts';
 import { runLaunchWindowTests } from '../launchWindowTests.ts';
-import { launchStates } from '../../../src/prctr/platform/identity/common/launchIdentity.ts';
+import { launchStates } from '../../../src/vs/platform/identity/common/launchIdentity.ts';
 
 export interface ControlFixtureResult {
 	readonly states: number;

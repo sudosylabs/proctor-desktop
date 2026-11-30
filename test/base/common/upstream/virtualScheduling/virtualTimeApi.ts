@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 // @proctor-vscode-port base-common-runtime
 
-import { IDisposable } from '../../../../../src/prctr/base/common/lifecycle.ts';
+import { IDisposable } from '../../../../../src/vs/base/common/lifecycle.ts';
 import { realTimeApi, TimeApi } from './timeApi.ts';
 import { ROOT_TRACE, TraceContext } from './trace.ts';
 import { VirtualClock } from './virtualClock.ts';

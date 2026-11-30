@@ -7,8 +7,8 @@
 import assert from 'node:assert';
 import { suite, test } from '../../../../../base/common/upstream/testAdapter.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/common/upstream/upstreamTestUtils.js';
-import { FontStyle } from '../../../../../../src/prctr/platform/theme/common/encodedTokenAttributes.js';
-import { ColorMap, ExternalThemeTrieElement, ParsedTokenThemeRule, ThemeTrieElementRule, TokenTheme, parseTokenTheme, strcmp } from '../../../../../../src/prctr/platform/theme/common/tokenization.js';
+import { FontStyle } from '../../../../../../src/vs/platform/theme/common/encodedTokenAttributes.js';
+import { ColorMap, ExternalThemeTrieElement, ParsedTokenThemeRule, ThemeTrieElementRule, TokenTheme, parseTokenTheme, strcmp } from '../../../../../../src/vs/platform/theme/common/tokenization.js';
 
 suite('Token theme matching', () => {
 

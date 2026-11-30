@@ -14,8 +14,8 @@ import ts from 'typescript';
 import type { Generator } from './registry.ts';
 
 const input = 'resources/server-api/openapi.json';
-const types = 'src/prctr/platform/serverApi/common/serverApi.generated.ts';
-const contract = 'src/prctr/platform/serverApi/node/serverContract.generated.ts';
+const types = 'src/vs/platform/serverApi/common/serverApi.generated.ts';
+const contract = 'src/vs/platform/serverApi/node/serverContract.generated.ts';
 const inventory = 'resources/server-api/coverage.generated.json';
 export const serverApiGenerator: Generator = {
 	id: 'server.api',

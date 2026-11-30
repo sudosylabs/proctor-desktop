@@ -10,11 +10,11 @@ import test from 'node:test';
 import {
 	isPreviewImageDimensionAllowed,
 	matchesPreviewImageMediaType
-} from '../../../../src/prctr/workbench/services/resourcePreview/common/imageDimensions.js';
-import { MarkdownItEngine } from '../../../../src/prctr/workbench/services/resourcePreview/browser/markdown/src/markdownEngine.js';
-import { githubSlugifier } from '../../../../src/prctr/workbench/services/resourcePreview/browser/markdown/src/slugify.js';
-import { defaultMarkdownConfiguration } from '../../../../src/prctr/workbench/services/resourcePreview/browser/markdownTypes.js';
-import { URI } from '../../../../src/prctr/base/common/uri.js';
+} from '../../../../src/vs/workbench/services/resourcePreview/common/imageDimensions.js';
+import { MarkdownItEngine } from '../../../../src/vs/workbench/services/resourcePreview/browser/markdown/src/markdownEngine.js';
+import { githubSlugifier } from '../../../../src/vs/workbench/services/resourcePreview/browser/markdown/src/slugify.js';
+import { defaultMarkdownConfiguration } from '../../../../src/vs/workbench/services/resourcePreview/browser/markdownTypes.js';
+import { URI } from '../../../../src/vs/base/common/uri.js';
 
 void test('image admission matches declared container types and bounds decoded dimensions', () => {
 	const png = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);

@@ -11,11 +11,11 @@ import {
 	ProductWindowCoordinator,
 	type ManagedProductWindow,
 	type ProductWindowFactory
-} from '../../../../src/prctr/platform/windows/common/windowCoordinator.ts';
+} from '../../../../src/vs/platform/windows/common/windowCoordinator.ts';
 import type {
 	ProductWindowDescriptor,
 	ProductWindowIntent
-} from '../../../../src/prctr/platform/windows/common/windowProtocol.ts';
+} from '../../../../src/vs/platform/windows/common/windowProtocol.ts';
 
 class FakeWindow implements ManagedProductWindow {
 	destroyed = false;

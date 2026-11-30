@@ -6,13 +6,13 @@
 
 import assert from 'node:assert';
 import { suite, test, setup, teardown } from '../../../../base/common/upstream/testAdapter.ts';
-import { Event } from '../../../../../src/prctr/base/common/event.ts';
-import { equals } from '../../../../../src/prctr/base/common/objects.ts';
+import { Event } from '../../../../../src/vs/base/common/event.ts';
+import { equals } from '../../../../../src/vs/base/common/objects.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common/upstream/upstreamTestUtils.ts';
-import { Extensions, IConfigurationNode, IConfigurationRegistry } from '../../../../../src/prctr/platform/configuration/common/configurationRegistry.ts';
-import { DefaultConfiguration } from '../../../../../src/prctr/platform/configuration/common/configurations.ts';
-import { NullLogService } from '../../../../../src/prctr/platform/settings/common/configurationPorts.ts';
-import { Registry } from '../../../../../src/prctr/platform/registry/common/platform.ts';
+import { Extensions, IConfigurationNode, IConfigurationRegistry } from '../../../../../src/vs/platform/configuration/common/configurationRegistry.ts';
+import { DefaultConfiguration } from '../../../../../src/vs/platform/configuration/common/configurations.ts';
+import { NullLogService } from '../../../../../src/vs/platform/settings/common/configurationPorts.ts';
+import { Registry } from '../../../../../src/vs/platform/registry/common/platform.ts';
 
 suite('DefaultConfiguration', () => {
 

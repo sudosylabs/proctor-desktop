@@ -9,16 +9,16 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createServer } from 'node:http';
 import { WebSocketServer } from 'ws';
-import { SessionApi } from '../../../../src/prctr/platform/serverApi/node/sessionApi.js';
+import { SessionApi } from '../../../../src/vs/platform/serverApi/node/sessionApi.js';
 import {
 	TAG_HINT_INTERVAL_MS,
 	type ReadState
-} from '../../../../src/prctr/platform/serverApi/node/sessionReads.js';
-import type { HttpResponse } from '../../../../src/prctr/platform/serverApi/node/serverHttpTransport.js';
+} from '../../../../src/vs/platform/serverApi/node/sessionReads.js';
+import type { HttpResponse } from '../../../../src/vs/platform/serverApi/node/serverHttpTransport.js';
 import {
 	ServerApiError,
 	type ApiInput
-} from '../../../../src/prctr/platform/serverApi/common/serverApi.js';
+} from '../../../../src/vs/platform/serverApi/common/serverApi.js';
 
 const origin = 'https://institution.test';
 const id = 'y'.repeat(26);

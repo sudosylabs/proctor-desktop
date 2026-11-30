@@ -6,14 +6,14 @@
 
 import { suite, test } from '../../../../base/common/upstream/testAdapter.ts';
 import assert from 'node:assert';
-import { Emitter, Event } from '../../../../../src/prctr/base/common/event.ts';
-import { dispose } from '../../../../../src/prctr/base/common/lifecycle.ts';
+import { Emitter, Event } from '../../../../../src/vs/base/common/event.ts';
+import { dispose } from '../../../../../src/vs/base/common/lifecycle.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common/upstream/upstreamTestUtils.ts';
-import { SyncDescriptor } from '../../../../../src/prctr/platform/instantiation/common/descriptors.ts';
-import { createDecorator, IInstantiationService, ServicesAccessor } from '../../../../../src/prctr/platform/instantiation/common/instantiation.ts';
-import { InstantiationService } from '../../../../../src/prctr/platform/instantiation/common/instantiationService.ts';
-import { ServiceCollection } from '../../../../../src/prctr/platform/instantiation/common/serviceCollection.ts';
-import { StrictServiceCollection } from '../../../../../src/prctr/platform/instantiation/common/strictServiceCollection.ts';
+import { SyncDescriptor } from '../../../../../src/vs/platform/instantiation/common/descriptors.ts';
+import { createDecorator, IInstantiationService, ServicesAccessor } from '../../../../../src/vs/platform/instantiation/common/instantiation.ts';
+import { InstantiationService } from '../../../../../src/vs/platform/instantiation/common/instantiationService.ts';
+import { ServiceCollection } from '../../../../../src/vs/platform/instantiation/common/serviceCollection.ts';
+import { StrictServiceCollection } from '../../../../../src/vs/platform/instantiation/common/strictServiceCollection.ts';
 
 const IService1 = createDecorator<IService1>('service1');
 

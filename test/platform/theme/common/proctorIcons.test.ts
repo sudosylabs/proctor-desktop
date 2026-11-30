@@ -11,7 +11,7 @@ import {
 	getProctorIconIds,
 	hasFilledProctorIcon,
 	resolveProctorIcon
-} from '../../../../src/prctr/platform/theme/common/proctorIcons.ts';
+} from '../../../../src/vs/platform/theme/common/proctorIcons.ts';
 
 void test('every Proctor icon resolves to path data on the 256 grid', () => {
 	const ids = getProctorIconIds();

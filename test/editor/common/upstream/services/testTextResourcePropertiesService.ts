@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 // @proctor-vscode-port editor-text-model
 
-import * as platform from '../../../../../src/prctr/base/common/platform.js';
-import type { URI } from '../../../../../src/prctr/base/common/uri.js';
-import type { ITextResourcePropertiesService } from '../../../../../src/prctr/editor/common/services/textResourceConfiguration.js';
-import { IConfigurationService } from '../../../../../src/prctr/platform/configuration/common/configuration.js';
+import * as platform from '../../../../../src/vs/base/common/platform.js';
+import type { URI } from '../../../../../src/vs/base/common/uri.js';
+import type { ITextResourcePropertiesService } from '../../../../../src/vs/editor/common/services/textResourceConfiguration.js';
+import { IConfigurationService } from '../../../../../src/vs/platform/configuration/common/configuration.js';
 
 export class TestTextResourcePropertiesService implements ITextResourcePropertiesService {
 

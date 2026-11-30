@@ -7,15 +7,15 @@
 
 import assert from 'node:assert';
 import { test } from 'node:test';
-import { BUNDLED_THEMES } from '../../../../src/prctr/platform/theme/common/bundledThemes.ts';
-import { bundledThemeResources } from '../../../../src/prctr/platform/theme/common/bundledThemeResources.generated.ts';
-import { bundledThemeSnapshots } from '../../../../src/prctr/platform/theme/common/bundledThemeSnapshots.generated.ts';
-import { ColorThemeData } from '../../../../src/prctr/platform/theme/common/colorThemeData.ts';
+import { BUNDLED_THEMES } from '../../../../src/vs/platform/theme/common/bundledThemes.ts';
+import { bundledThemeResources } from '../../../../src/vs/platform/theme/common/bundledThemeResources.generated.ts';
+import { bundledThemeSnapshots } from '../../../../src/vs/platform/theme/common/bundledThemeSnapshots.generated.ts';
+import { ColorThemeData } from '../../../../src/vs/platform/theme/common/colorThemeData.ts';
 import {
 	loadPackagedTheme,
 	restorePackagedTheme,
 	ThemeSnapshotStorage
-} from '../../../../src/prctr/platform/theme/common/packagedThemeLoader.ts';
+} from '../../../../src/vs/platform/theme/common/packagedThemeLoader.ts';
 
 void test('all packaged snapshots preserve the complete resource-loaded token and semantic theme', async () => {
 	for (const entry of BUNDLED_THEMES) {

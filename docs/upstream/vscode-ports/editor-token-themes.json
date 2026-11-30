@@ -8,7 +8,7 @@
       "test/editor/common/upstream/languages/supports/tokenization.test.ts",
       "test/editor/node/themes/tokenPrimitives.test.ts"
     ],
-    "interface": "src/prctr/platform/theme/common/tokenization.ts",
+    "interface": "src/vs/platform/theme/common/tokenization.ts",
     "decision": "docs/architecture/user-settings.md"
   },
   "upstream": {
@@ -23,7 +23,7 @@
       "disposition": "copied",
       "rationale": "Complete original implementation; namespace relocation and marker only.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/theme/common/encodedTokenAttributes.ts",
+      "localPath": "src/vs/platform/theme/common/encodedTokenAttributes.ts",
       "localSha256": "a3d73ad952985b799001c89645a45253888a9e0c5e65e08810a6bcfcec70f198",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -34,7 +34,7 @@
       "disposition": "adapted",
       "rationale": "Complete upstream token behavior now consumes the full shared theme-service font contract in platform/theme, with import relocation only.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/theme/common/tokenization.ts",
+      "localPath": "src/vs/platform/theme/common/tokenization.ts",
       "localSha256": "ce837f7584a19198b71d5a87ed7a362863e405bb65b55e4f7a6e36ad00c3d8ad",
       "mechanicalTransforms": [
         "namespace-path-translation",
@@ -50,7 +50,7 @@
       "disposition": "copied",
       "rationale": "Complete original implementation; namespace relocation and marker only.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/theme/common/textMateScopeMatcher.ts",
+      "localPath": "src/vs/platform/theme/common/textMateScopeMatcher.ts",
       "localSha256": "e0ee2ba6af8b1eddb0c0a88249a17ab023561190e8adb89e80c2562c89eb6bba",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -61,7 +61,7 @@
       "disposition": "copied",
       "rationale": "Complete original implementation; namespace relocation and marker only.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/theme/common/plistParser.ts",
+      "localPath": "src/vs/platform/theme/common/plistParser.ts",
       "localSha256": "cb21ce7361b9d743d6608f7ef5f52f8db3279f5cba9742d2125cac32ba8b1924",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -73,7 +73,7 @@
       "rationale": "Retain the complete upstream token matching/parsing/resolution assertions, using the existing Node suite, assertion and disposable-leak adapters.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "test/editor/common/upstream/languages/supports/tokenization.test.ts",
-      "localSha256": "60b2d0116bd237651326dca42a2dc1f928ecab651c1e6a9e531c2e49d8258bd9",
+      "localSha256": "e91d7338d15d5062735ad58a93fdc406f4da318fe56c7be047018135af438601",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -88,7 +88,7 @@
       "disposition": "locally-satisfied",
       "rationale": "The admitted Color contract supplies unchanged hex parsing and color-map behavior exercised by every transferred token theme test.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/color.ts"
+      "localInterface": "src/vs/base/common/color.ts"
     },
     {
       "upstreamPath": "src/vs/platform/theme/common/themeService.ts",
@@ -97,7 +97,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Complete upstream token behavior now consumes the full shared theme-service font contract in platform/theme, with import relocation only.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/themeService.ts"
+      "localInterface": "src/vs/platform/theme/common/themeService.ts"
     },
     {
       "upstreamPath": "src/vs/base/test/common/utils.ts",
@@ -129,13 +129,13 @@
     {
       "id": "base-color",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/color.ts",
+      "reference": "src/vs/base/common/color.ts",
       "rationale": "Existing complete Color implementation used by the upstream token color map."
     },
     {
       "id": "font-options",
       "kind": "local-interface",
-      "reference": "src/prctr/platform/theme/common/themeService.ts",
+      "reference": "src/vs/platform/theme/common/themeService.ts",
       "rationale": "Full upstream theme service contract shared with the complete theme model."
     },
     {

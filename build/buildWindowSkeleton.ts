@@ -15,7 +15,7 @@ await Promise.all([
 	build({
 		absWorkingDir: repositoryRoot,
 		bundle: true,
-		entryPoints: { launch: 'src/prctr/code/electron-browser/launch.main.ts' },
+		entryPoints: { launch: 'src/vs/code/electron-browser/launch.main.ts' },
 		format: 'esm',
 		loader: { '.svg': 'file', '.ttf': 'file', '.woff': 'file', '.woff2': 'file' },
 		outdir,
@@ -43,7 +43,7 @@ await Promise.all([
 			absWorkingDir: repositoryRoot,
 			bundle: true,
 			entryPoints: {
-				[`${kind}Preload`]: `src/prctr/code/electron-browser/${kind}Preload.ts`
+				[`${kind}Preload`]: `src/vs/code/electron-browser/${kind}Preload.ts`
 			},
 			external: ['electron'],
 			format: 'cjs',

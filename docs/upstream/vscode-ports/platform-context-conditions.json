@@ -5,10 +5,10 @@
   "admission": {
     "workflow": "Evaluate static Proctor command, menu, keybinding, focus, accessibility, and workbench-routing conditions with the mature parser, normalization, implication, comparison, regex, and serialization behavior used by later workbench mechanics.",
     "callers": [
-      "src/prctr/workbench/common/contextKeys.ts",
+      "src/vs/workbench/common/contextKeys.ts",
       "test/platform/contextkey/common/proctorContextKeys.test.ts"
     ],
-    "interface": "src/prctr/platform/contextkey/common/contextkey.ts",
+    "interface": "src/vs/platform/contextkey/common/contextkey.ts",
     "decision": "docs/architecture/workbench.md"
   },
   "upstream": {
@@ -31,7 +31,7 @@
       "disposition": "adapted",
       "rationale": "Preserve the complete expression model, parser, normalization, implication, comparison, regex, serialization, metadata, and service contracts while routing fallback messages through the admitted packaged localization seam.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/contextkey/common/contextkey.ts",
+      "localPath": "src/vs/platform/contextkey/common/contextkey.ts",
       "localSha256": "a5610ad767354112e3145ffaf2a590411cec520eb5d05b59cd47eea18c512cfd",
       "mechanicalTransforms": [
         "namespace-path-translation",
@@ -47,7 +47,7 @@
       "disposition": "adapted",
       "rationale": "Preserve exact tokenization, offsets, errors, operators, quoting, regex scanning, and serialization while routing fallback messages through the admitted packaged localization seam.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/contextkey/common/scanner.ts",
+      "localPath": "src/vs/platform/contextkey/common/scanner.ts",
       "localSha256": "da3590c97c3bdd99375595c030746e0b417ba54b35c31f804ddc55f96d350a07",
       "mechanicalTransforms": [
         "namespace-path-translation",
@@ -71,7 +71,7 @@
       "disposition": "adapted",
       "rationale": "Proctor-owned scoped context-key service implements the admitted context inheritance, buffering and events. Current change is an erased type-import declaration; no context behavior changed.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/contextkey/browser/contextKeyService.ts",
+      "localPath": "src/vs/platform/contextkey/browser/contextKeyService.ts",
       "localSha256": "285bcc271d66bea2259172d118ca8bde2e154866fbed1361d592cb62f8d2ac0e",
       "mechanicalTransforms": [
         "namespace-path-translation",
@@ -88,7 +88,7 @@
       "rationale": "Run the complete owner expression suite through Node's built-in runner and admitted Proctor paths.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "test/platform/contextkey/common/upstream/contextkey.test.ts",
-      "localSha256": "bd77dfc012026750ac88b66582649157bf57b950efabdea8c161e0b307ee0eec",
+      "localSha256": "18c1c0d7447f920afc38bf6d3339b98e5d817a58f9f0f031dce25f2c82b09bdf",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -104,7 +104,7 @@
       "rationale": "Run the complete owner parser suite through Node's built-in runner and admitted Proctor paths.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "test/platform/contextkey/common/upstream/parser.test.ts",
-      "localSha256": "9c9ec8dacf5a9271bc240307f3bc70d9b283cc8c342a9853b0bfd027913336d1",
+      "localSha256": "ef829bd21961657cada48e65848fd9b63af7abd146e981a5313f4e566a1e3485",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -120,7 +120,7 @@
       "rationale": "Run the complete owner scanner suite through Node's built-in runner and admitted Proctor paths.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "test/platform/contextkey/common/upstream/scanner.test.ts",
-      "localSha256": "efe7d45d735918acc798381af446fdee872450fbdc232b12dcfe17d191d058c8",
+      "localSha256": "e98b098b5d0f4bceb87e7f92f0ab2a5143d6dc254dda980e69a4b764c898c485",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -136,7 +136,7 @@
       "rationale": "Run all fourteen applicable upstream scoped-context, reparenting, equality, buffering and disposal cases in real Chromium, with added overlay and lifecycle regressions. Only the URI-marshalling command test is omitted: generic setContext and extension commands are excluded product inputs.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "test/browser/upstream/contextKeyService.test.ts",
-      "localSha256": "d2e71a01bb0f9a06788ef36e9483641e9bb43658ea07460d8b6fe04d9fcfa59a",
+      "localSha256": "f2c54b1e5b701564179603d9eb6f2fe895f60c99308c0251251b92116a8b83e3",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -150,7 +150,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "adapted",
-      "localPath": "src/prctr/platform/contextkey/common/contextKeyEquality.ts",
+      "localPath": "src/vs/platform/contextkey/common/contextKeyEquality.ts",
       "localSha256": "1cdac372b1bb008621d336d46f4f77139eb4df66dfcdcd6bcd69f5015b8a0f43",
       "mechanicalTransforms": [
         "namespace-path-translation",
@@ -173,19 +173,19 @@
     {
       "id": "base-common-runtime",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/event.ts",
+      "reference": "src/vs/base/common/event.ts",
       "rationale": "The admitted base-common cluster supplies events, errors, platform facts, string handling, lifecycle, and character codes."
     },
     {
       "id": "platform-instantiation-registry",
       "kind": "local-interface",
-      "reference": "src/prctr/platform/instantiation/common/instantiation.ts",
+      "reference": "src/vs/platform/instantiation/common/instantiation.ts",
       "rationale": "The admitted platform foundation supplies the stable context-key service identifier contract."
     },
     {
       "id": "localization-runtime",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/vscodeNls.ts",
+      "reference": "src/vs/base/common/vscodeNls.ts",
       "rationale": "The private compatibility seam supplies deterministic packaged fallback messages without runtime language-pack discovery."
     }
   ],
@@ -194,8 +194,8 @@
       "id": "proctor-context-authority",
       "summary": "Only Proctor-namespaced statically packaged context identifiers are product inputs; context values control presentation and routing but never authenticate, authorize, or establish authoritative Attempt or Secure Exam Posture state.",
       "localPaths": [
-        "src/prctr/workbench/common/contextKeys.ts",
-        "src/prctr/platform/contextkey/browser/contextKeyService.ts",
+        "src/vs/workbench/common/contextKeys.ts",
+        "src/vs/platform/contextkey/browser/contextKeyService.ts",
         "docs/architecture/workbench.md"
       ],
       "verificationRefs": ["proctor-context-tests", "source-composition-check"]
@@ -203,7 +203,7 @@
     {
       "id": "single-root-scope-ownership",
       "summary": "Each context forest belongs to one renderer root. Duplicate DOM scopes reject before allocation; reparenting rejects disposed scopes, foreign roots and cycles before changing ownership. Read-only overlays retain their parent's scope and inherited values during expression evaluation.",
-      "localPaths": ["src/prctr/platform/contextkey/browser/contextKeyService.ts"],
+      "localPaths": ["src/vs/platform/contextkey/browser/contextKeyService.ts"],
       "verificationRefs": ["context-service-owner-tests"]
     }
   ],

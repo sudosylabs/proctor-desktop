@@ -416,7 +416,7 @@ export const hygieneCheck: Check = {
 					);
 				}
 			const admittedUpstreamFixture =
-				(path.startsWith('src/prctr/') || /^test\/.+\/upstream\//.test(path)) &&
+				(path.startsWith('src/vs/') || /^test\/.+\/upstream\//.test(path)) &&
 				/@proctor-vscode-port\s+[a-z0-9]+(?:-[a-z0-9]+)*/.test(text);
 			if (
 				!admittedUpstreamFixture &&
@@ -430,7 +430,7 @@ export const hygieneCheck: Check = {
 						'Use repository-relative paths or portable placeholders.'
 					)
 				);
-			if (!admittedUpstreamFixture && path.startsWith('src/prctr/') && extension === '.ts')
+			if (!admittedUpstreamFixture && path.startsWith('src/vs/') && extension === '.ts')
 				lines.forEach((line, index) => {
 					if (COMMENT_CITING_GUIDANCE.test(line))
 						diagnostics.push(

@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { ATTEMPT_CONFIGURATION_MANIFEST_FINGERPRINT } from '../../../../src/prctr/platform/settings/common/attemptConfigurationManifest.ts';
+import { ATTEMPT_CONFIGURATION_MANIFEST_FINGERPRINT } from '../../../../src/vs/platform/settings/common/attemptConfigurationManifest.ts';
 import assert from 'node:assert';
 import { suite, test } from '../../../base/common/upstream/testAdapter.ts';
 import {
@@ -14,10 +14,10 @@ import {
 	projectFrozenAttemptConfiguration,
 	validateFrozenAttemptConfiguration,
 	type FrozenAttemptConfiguration
-} from '../../../../src/prctr/platform/settings/common/attemptConfiguration.ts';
-import { parseSettingsDocument } from '../../../../src/prctr/platform/settings/common/settingsDocument.ts';
-import { EffectiveSettings } from '../../../../src/prctr/platform/settings/common/settingsResolution.ts';
-import { settingsRegistry } from '../../../../src/prctr/platform/settings/common/settingsRegistry.ts';
+} from '../../../../src/vs/platform/settings/common/attemptConfiguration.ts';
+import { parseSettingsDocument } from '../../../../src/vs/platform/settings/common/settingsDocument.ts';
+import { EffectiveSettings } from '../../../../src/vs/platform/settings/common/settingsResolution.ts';
+import { settingsRegistry } from '../../../../src/vs/platform/settings/common/settingsRegistry.ts';
 
 suite('Attempt Configuration', () => {
 	test('derives a closed immutable candidate-safe object', () => {

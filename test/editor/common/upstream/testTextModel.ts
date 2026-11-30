@@ -4,38 +4,38 @@
  *--------------------------------------------------------------------------------------------*/
 // @proctor-vscode-port editor-text-model
 
-import { DisposableStore, type IDisposable } from '../../../../src/prctr/base/common/lifecycle.js';
-import type { URI } from '../../../../src/prctr/base/common/uri.js';
-import type { BracketPairColorizationOptions, DefaultEndOfLine, ITextBufferFactory, ITextModelCreationOptions } from '../../../../src/prctr/editor/common/model.js';
-import { TextModel } from '../../../../src/prctr/editor/common/model/textModel.js';
-import { ILanguageConfigurationService } from '../../../../src/prctr/editor/common/languages/languageConfigurationRegistry.js';
-import { ILanguageService } from '../../../../src/prctr/editor/common/languages/language.js';
-import { LanguageService } from '../../../../src/prctr/editor/common/services/languageService.js';
-import { ITextResourcePropertiesService } from '../../../../src/prctr/editor/common/services/textResourceConfiguration.js';
+import { DisposableStore, type IDisposable } from '../../../../src/vs/base/common/lifecycle.js';
+import type { URI } from '../../../../src/vs/base/common/uri.js';
+import type { BracketPairColorizationOptions, DefaultEndOfLine, ITextBufferFactory, ITextModelCreationOptions } from '../../../../src/vs/editor/common/model.js';
+import { TextModel } from '../../../../src/vs/editor/common/model/textModel.js';
+import { ILanguageConfigurationService } from '../../../../src/vs/editor/common/languages/languageConfigurationRegistry.js';
+import { ILanguageService } from '../../../../src/vs/editor/common/languages/language.js';
+import { LanguageService } from '../../../../src/vs/editor/common/services/languageService.js';
+import { ITextResourcePropertiesService } from '../../../../src/vs/editor/common/services/textResourceConfiguration.js';
 import { TestLanguageConfigurationService } from './modes/testLanguageConfigurationService.js';
-import { IConfigurationService } from '../../../../src/prctr/platform/configuration/common/configuration.js';
+import { IConfigurationService } from '../../../../src/vs/platform/configuration/common/configuration.js';
 import { TestConfigurationService } from '../../../platform/configuration/common/upstream/testConfigurationService.js';
-import { IDialogService } from '../../../../src/prctr/platform/dialogs/common/dialogs.js';
+import { IDialogService } from '../../../../src/vs/platform/dialogs/common/dialogs.js';
 import { TestDialogService } from '../../../platform/dialogs/common/upstream/testDialogService.js';
-import type { IInstantiationService } from '../../../../src/prctr/platform/instantiation/common/instantiation.js';
-import { ILogService, NullLogService } from '../../../../src/prctr/platform/log/common/log.js';
-import { INotificationService } from '../../../../src/prctr/platform/notification/common/notification.js';
+import type { IInstantiationService } from '../../../../src/vs/platform/instantiation/common/instantiation.js';
+import { ILogService, NullLogService } from '../../../../src/vs/platform/log/common/log.js';
+import { INotificationService } from '../../../../src/vs/platform/notification/common/notification.js';
 import { TestNotificationService } from '../../../platform/notification/common/upstream/testNotificationService.js';
-import { IThemeService } from '../../../../src/prctr/platform/theme/common/themeService.js';
+import { IThemeService } from '../../../../src/vs/platform/theme/common/themeService.js';
 import { TestThemeService } from '../../../platform/theme/common/upstream/testThemeService.js';
-import { IUndoRedoService } from '../../../../src/prctr/platform/undoRedo/common/undoRedo.js';
-import { UndoRedoService } from '../../../../src/prctr/platform/undoRedo/common/undoRedoService.js';
+import { IUndoRedoService } from '../../../../src/vs/platform/undoRedo/common/undoRedo.js';
+import { UndoRedoService } from '../../../../src/vs/platform/undoRedo/common/undoRedoService.js';
 import { TestTextResourcePropertiesService } from './services/testTextResourcePropertiesService.js';
-import { IModelService } from '../../../../src/prctr/editor/common/services/model.js';
-import { ModelService } from '../../../../src/prctr/editor/common/services/modelService.js';
+import { IModelService } from '../../../../src/vs/editor/common/services/model.js';
+import { ModelService } from '../../../../src/vs/editor/common/services/modelService.js';
 import { createServices, type ServiceIdCtorPair, type TestInstantiationService } from '../../../platform/instantiation/common/upstream/instantiationServiceMock.js';
-import { PLAINTEXT_LANGUAGE_ID } from '../../../../src/prctr/editor/common/languages/modesRegistry.js';
-import { ILanguageFeatureDebounceService, LanguageFeatureDebounceService } from '../../../../src/prctr/editor/common/services/languageFeatureDebounce.js';
-import { ILanguageFeaturesService } from '../../../../src/prctr/editor/common/services/languageFeatures.js';
-import { LanguageFeaturesService } from '../../../../src/prctr/editor/common/services/languageFeaturesService.js';
-import { IEnvironmentService } from '../../../../src/prctr/platform/environment/common/environment.js';
+import { PLAINTEXT_LANGUAGE_ID } from '../../../../src/vs/editor/common/languages/modesRegistry.js';
+import { ILanguageFeatureDebounceService, LanguageFeatureDebounceService } from '../../../../src/vs/editor/common/services/languageFeatureDebounce.js';
+import { ILanguageFeaturesService } from '../../../../src/vs/editor/common/services/languageFeatures.js';
+import { LanguageFeaturesService } from '../../../../src/vs/editor/common/services/languageFeaturesService.js';
+import { IEnvironmentService } from '../../../../src/vs/platform/environment/common/environment.js';
 import { mock } from '../../../base/common/upstream/mock.js';
-import { ITreeSitterLibraryService } from '../../../../src/prctr/editor/common/services/treeSitter/treeSitterLibraryService.js';
+import { ITreeSitterLibraryService } from '../../../../src/vs/editor/common/services/treeSitter/treeSitterLibraryService.js';
 import { TestTreeSitterLibraryService } from './services/testTreeSitterLibraryService.js';
 
 class TestTextModel extends TextModel {

@@ -4,8 +4,8 @@
   "clusterId": "workbench-notifications",
   "admission": {
     "workflow": "Per-window nonmodal notification feedback, retained notification center, prompts/actions, progress and accessibility in AuthenticatedWindow and CandidateWindow.",
-    "callers": ["src/prctr/code/electron-browser/workbench.desktop.main.ts"],
-    "interface": "src/prctr/platform/notification/common/notification.ts",
+    "callers": ["src/vs/code/electron-browser/workbench.desktop.main.ts"],
+    "interface": "src/vs/platform/notification/common/notification.ts",
     "decision": "docs/architecture/workbench.md"
   },
   "upstream": {
@@ -25,7 +25,7 @@
       "upstreamPath": "src/vs/base/browser/browser.ts",
       "upstreamBlob": "7b6cd63133cbdc2149a3e53f8f984f83edf2eb1b",
       "category": "source",
-      "localInterface": "src/prctr/base/browser/browser.ts",
+      "localInterface": "src/vs/base/browser/browser.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -34,7 +34,7 @@
       "upstreamPath": "src/vs/base/browser/cssValue.ts",
       "upstreamBlob": "84cee8522ae9db2c7d4773e4a60ca6f7f9e695e2",
       "category": "source",
-      "localInterface": "src/prctr/base/browser/cssValue.ts",
+      "localInterface": "src/vs/base/browser/cssValue.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -43,7 +43,7 @@
       "upstreamPath": "src/vs/base/browser/dnd.ts",
       "upstreamBlob": "e874143dc51e46d522943d00606d635a135ea481",
       "category": "source",
-      "localPath": "src/prctr/base/browser/dnd.ts",
+      "localPath": "src/vs/base/browser/dnd.ts",
       "disposition": "copied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -54,7 +54,7 @@
       "upstreamPath": "src/vs/base/browser/dom.ts",
       "upstreamBlob": "6d7ea0fbd8ee3e0f68cf8feaaaa6f090aaee5742",
       "category": "source",
-      "localInterface": "src/prctr/base/browser/dom.ts",
+      "localInterface": "src/vs/base/browser/dom.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -66,13 +66,13 @@
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The only selected call site is list styling. An owned scoped constructed stylesheet preserves dynamic list styles under strict CSP; the unused upstream global stylesheet-cloning registry is not transferred.",
-      "localInterface": "src/prctr/base/browser/ui/list/listWidget.ts"
+      "localInterface": "src/vs/base/browser/ui/list/listWidget.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/event.ts",
       "upstreamBlob": "17a29c0dcc7a880080bec63a05a2b3bf8a295367",
       "category": "source",
-      "localPath": "src/prctr/base/browser/event.ts",
+      "localPath": "src/vs/base/browser/event.ts",
       "disposition": "copied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -83,7 +83,7 @@
       "upstreamPath": "src/vs/base/browser/fastDomNode.ts",
       "upstreamBlob": "218a68c4fec2c0d59142f85a3e9cfc0b9f25e411",
       "category": "source",
-      "localInterface": "src/prctr/base/browser/fastDomNode.ts",
+      "localInterface": "src/vs/base/browser/fastDomNode.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -92,7 +92,7 @@
       "upstreamPath": "src/vs/base/browser/globalPointerMoveMonitor.ts",
       "upstreamBlob": "fe6abbebfe4c9ef3568d57001ec62c444189418c",
       "category": "source",
-      "localPath": "src/prctr/base/browser/globalPointerMoveMonitor.ts",
+      "localPath": "src/vs/base/browser/globalPointerMoveMonitor.ts",
       "disposition": "copied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -103,7 +103,7 @@
       "upstreamPath": "src/vs/base/browser/keyboardEvent.ts",
       "upstreamBlob": "b7c24be72904b5a4a5f4fa07878d3d8883283a98",
       "category": "source",
-      "localInterface": "src/prctr/base/browser/keyboardEvent.ts",
+      "localInterface": "src/vs/base/browser/keyboardEvent.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -112,7 +112,7 @@
       "upstreamPath": "src/vs/base/browser/mouseEvent.ts",
       "upstreamBlob": "2873a56e1e40c27ffc14726c4ba8069994a3b90c",
       "category": "source",
-      "localInterface": "src/prctr/base/browser/mouseEvent.ts",
+      "localInterface": "src/vs/base/browser/mouseEvent.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -121,7 +121,7 @@
       "upstreamPath": "src/vs/base/browser/touch.ts",
       "upstreamBlob": "8e857e292df7ef9b5bad64eda1587dbe8a125713",
       "category": "source",
-      "localInterface": "src/prctr/base/browser/touch.ts",
+      "localInterface": "src/vs/base/browser/touch.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -130,7 +130,7 @@
       "upstreamPath": "src/vs/base/browser/ui/actionbar/actionbar.css",
       "upstreamBlob": "e9e55ad9b269c71f182d568551dda088b3208fc3",
       "category": "style",
-      "localPath": "src/prctr/workbench/browser/parts/notifications/media/notificationActionbar.css",
+      "localPath": "src/vs/workbench/browser/parts/notifications/media/notificationActionbar.css",
       "localSha256": "135ed50fa350f2be9363b46c07c0e95b536afde6fed3c31e357a6afc2d0db2dc",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
@@ -142,7 +142,7 @@
       "upstreamBlob": "f2b116fb7d2a5d433d7c910a3a80c24399cf3605",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/browser/parts/notifications/notificationsViewer.ts",
+      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationsViewer.ts",
       "rationale": "Native buttons retain activation, enabled state, labels, focus, menus, errors and disposal; DOM order follows the visual reading order.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -150,7 +150,7 @@
       "upstreamPath": "src/vs/base/browser/ui/aria/aria.css",
       "upstreamBlob": "fdcbb34c7d79112c98a6d14a752aa2a291e1b86b",
       "category": "style",
-      "localPath": "src/prctr/base/browser/ui/aria/aria.css",
+      "localPath": "src/vs/base/browser/ui/aria/aria.css",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -166,7 +166,7 @@
       "upstreamPath": "src/vs/base/browser/ui/aria/aria.ts",
       "upstreamBlob": "f4f9ef9688aad0c44b547ba28bc6c29781d2a980",
       "category": "source",
-      "localPath": "src/prctr/base/browser/ui/aria/aria.ts",
+      "localPath": "src/vs/base/browser/ui/aria/aria.ts",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -182,7 +182,7 @@
       "upstreamPath": "src/vs/base/browser/ui/button/button.css",
       "upstreamBlob": "f8f02ab6152b64cfb667e5c11854fbfe0fb82185",
       "category": "style",
-      "localPath": "src/prctr/workbench/browser/parts/notifications/media/notificationButton.css",
+      "localPath": "src/vs/workbench/browser/parts/notifications/media/notificationButton.css",
       "localSha256": "5f9142740c23b2668e5d4d299bc9fc5e2bb6441dd56b4d521afe3efc6385b2d4",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
@@ -194,7 +194,7 @@
       "upstreamBlob": "0fdeff4661587690d8a0ee478e1d6826ee422ee5",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/browser/ui/button/buttonControl.ts",
+      "localInterface": "src/vs/base/browser/ui/button/buttonControl.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
     },
@@ -210,7 +210,7 @@
       "upstreamPath": "src/vs/base/browser/ui/dnd/dnd.css",
       "upstreamBlob": "3dbd92dce2567bb3510d1887f5946eef16671e7a",
       "category": "style",
-      "localPath": "src/prctr/base/browser/ui/dnd/dnd.css",
+      "localPath": "src/vs/base/browser/ui/dnd/dnd.css",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -226,7 +226,7 @@
       "upstreamPath": "src/vs/base/browser/ui/dnd/dnd.ts",
       "upstreamBlob": "39ce04a13a80e2286bb1536bd2e558788af0064f",
       "category": "source",
-      "localPath": "src/prctr/base/browser/ui/dnd/dnd.ts",
+      "localPath": "src/vs/base/browser/ui/dnd/dnd.ts",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -243,7 +243,7 @@
       "upstreamBlob": "e718aa4288fea28dc3a7d6606f3cdebc530385fe",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/browser/parts/notifications/notificationMenu.ts",
+      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationMenu.ts",
       "rationale": "Primary split choices and secondary menus share the full owned menu interaction implementation.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -252,7 +252,7 @@
       "upstreamBlob": "a41b3fc5f0e63cae6e4f37b8652bfb344c3f5a21",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/browser/parts/notifications/notificationHover.ts",
+      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationHover.ts",
       "rationale": "Full plain-text notification message/source hovers update from the current item; no HTML or markdown hover renderer is needed by this call site.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -261,7 +261,7 @@
       "upstreamBlob": "4334c85ab064c23af50e669f17891c67682c2fa9",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/browser/parts/notifications/notificationHover.ts",
+      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationHover.ts",
       "rationale": "Plain-text notification hovers own timing, pointer persistence, focus, Escape, viewport placement, descriptions and cleanup.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -269,7 +269,7 @@
       "upstreamPath": "src/vs/base/browser/ui/list/list.css",
       "upstreamBlob": "512d74df27b586a30dc91ed089402917715b0326",
       "category": "style",
-      "localPath": "src/prctr/base/browser/ui/list/list.css",
+      "localPath": "src/vs/base/browser/ui/list/list.css",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -285,7 +285,7 @@
       "upstreamPath": "src/vs/base/browser/ui/list/list.ts",
       "upstreamBlob": "0d3c7f995b74d0da94eac0135d2c7d616931ba13",
       "category": "source",
-      "localPath": "src/prctr/base/browser/ui/list/list.ts",
+      "localPath": "src/vs/base/browser/ui/list/list.ts",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -301,7 +301,7 @@
       "upstreamPath": "src/vs/base/browser/ui/list/listView.ts",
       "upstreamBlob": "c1050dd3ce57d8a356feaaa81c91c46ffcb4fb33",
       "category": "source",
-      "localPath": "src/prctr/base/browser/ui/list/listView.ts",
+      "localPath": "src/vs/base/browser/ui/list/listView.ts",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -317,7 +317,7 @@
       "upstreamPath": "src/vs/base/browser/ui/list/listWidget.ts",
       "upstreamBlob": "90c01a3e640d17e72b4cdd362b34ce8a3f8a7f45",
       "category": "source",
-      "localPath": "src/prctr/base/browser/ui/list/listWidget.ts",
+      "localPath": "src/vs/base/browser/ui/list/listWidget.ts",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Preserve list layout, events, navigation and style rules. DefaultStyleController accepts an owned CSP stylesheet handle, disposes it with the list, and keeps externally supplied CSSStyleSheet ownership unchanged.",
@@ -333,7 +333,7 @@
       "upstreamPath": "src/vs/base/browser/ui/list/rangeMap.ts",
       "upstreamBlob": "2fe2b6457cc87221e855ac539878c3c9f5b7bfe5",
       "category": "source",
-      "localPath": "src/prctr/base/browser/ui/list/rangeMap.ts",
+      "localPath": "src/vs/base/browser/ui/list/rangeMap.ts",
       "disposition": "copied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -344,7 +344,7 @@
       "upstreamPath": "src/vs/base/browser/ui/list/rowCache.ts",
       "upstreamBlob": "b1d60d1fd45c409b836354822fc98a9fd5815a7f",
       "category": "source",
-      "localPath": "src/prctr/base/browser/ui/list/rowCache.ts",
+      "localPath": "src/vs/base/browser/ui/list/rowCache.ts",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -360,7 +360,7 @@
       "upstreamPath": "src/vs/base/browser/ui/list/splice.ts",
       "upstreamBlob": "f149176493c58a5a6e4f46d60ed4d2fcca2ec12c",
       "category": "source",
-      "localPath": "src/prctr/base/browser/ui/list/splice.ts",
+      "localPath": "src/vs/base/browser/ui/list/splice.ts",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Preserve splice semantics and add the repository-required final newline.",
@@ -371,7 +371,7 @@
       "upstreamPath": "src/vs/base/browser/ui/progressbar/progressAccessibilitySignal.ts",
       "upstreamBlob": "5419c8819c60a5dd18087cc40f7e02df20c46a7a",
       "category": "source",
-      "localPath": "src/prctr/base/browser/ui/progressbar/progressAccessibilitySignal.ts",
+      "localPath": "src/vs/base/browser/ui/progressbar/progressAccessibilitySignal.ts",
       "localSha256": "e3eebe9fcfa7883ceb34eb576924f29d18a24b54be78816e15f773fdd51b3381",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
@@ -382,7 +382,7 @@
       "upstreamPath": "src/vs/base/browser/ui/progressbar/progressbar.css",
       "upstreamBlob": "dc23cd255ecfcf1a6243f8b636d52ce83769f212",
       "category": "style",
-      "localPath": "src/prctr/base/browser/ui/progressbar/progressbar.css",
+      "localPath": "src/vs/base/browser/ui/progressbar/progressbar.css",
       "localSha256": "7ee74ad5242d094667e9665c1cfa5b62b5a89dda7780a69de7830d04c034a1ac",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
@@ -393,7 +393,7 @@
       "upstreamPath": "src/vs/base/browser/ui/progressbar/progressbar.ts",
       "upstreamBlob": "254bb04f46cf07f3a19d403816e46e87c00a3335",
       "category": "source",
-      "localPath": "src/prctr/base/browser/ui/progressbar/progressbar.ts",
+      "localPath": "src/vs/base/browser/ui/progressbar/progressbar.ts",
       "localSha256": "de7b4bfa8ee05d2c1c94dcb4a0a809df70407676bdddbb72a880bad89393264f",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
@@ -404,7 +404,7 @@
       "upstreamPath": "src/vs/base/browser/ui/scrollbar/abstractScrollbar.ts",
       "upstreamBlob": "42ba7550ba48d3fc52c1d8df7b11ffcd2e7f9863",
       "category": "source",
-      "localPath": "src/prctr/base/browser/ui/scrollbar/abstractScrollbar.ts",
+      "localPath": "src/vs/base/browser/ui/scrollbar/abstractScrollbar.ts",
       "disposition": "copied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -415,7 +415,7 @@
       "upstreamPath": "src/vs/base/browser/ui/scrollbar/horizontalScrollbar.ts",
       "upstreamBlob": "4593bb72b7f2cecb5ba4cb301071ce0d5f2b262d",
       "category": "source",
-      "localPath": "src/prctr/base/browser/ui/scrollbar/horizontalScrollbar.ts",
+      "localPath": "src/vs/base/browser/ui/scrollbar/horizontalScrollbar.ts",
       "disposition": "copied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -426,7 +426,7 @@
       "upstreamPath": "src/vs/base/browser/ui/scrollbar/media/scrollbars.css",
       "upstreamBlob": "c24eae8caedc09244b625fd0aece6637747b683b",
       "category": "style",
-      "localPath": "src/prctr/base/browser/ui/scrollbar/media/scrollbars.css",
+      "localPath": "src/vs/base/browser/ui/scrollbar/media/scrollbars.css",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -442,7 +442,7 @@
       "upstreamPath": "src/vs/base/browser/ui/scrollbar/scrollableElement.ts",
       "upstreamBlob": "4a1e346cfd1b2f957834d5e17a1440b2a263f885",
       "category": "source",
-      "localPath": "src/prctr/base/browser/ui/scrollbar/scrollableElement.ts",
+      "localPath": "src/vs/base/browser/ui/scrollbar/scrollableElement.ts",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -458,7 +458,7 @@
       "upstreamPath": "src/vs/base/browser/ui/scrollbar/scrollableElementOptions.ts",
       "upstreamBlob": "16f1fe3a777b15d8d39da8b1766ccf79aa8ff7fb",
       "category": "source",
-      "localPath": "src/prctr/base/browser/ui/scrollbar/scrollableElementOptions.ts",
+      "localPath": "src/vs/base/browser/ui/scrollbar/scrollableElementOptions.ts",
       "disposition": "copied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -469,7 +469,7 @@
       "upstreamPath": "src/vs/base/browser/ui/scrollbar/scrollbarArrow.ts",
       "upstreamBlob": "f5b7f333ba5e15d85d3a7c16c25709ee7eccc173",
       "category": "source",
-      "localPath": "src/prctr/base/browser/ui/scrollbar/scrollbarArrow.ts",
+      "localPath": "src/vs/base/browser/ui/scrollbar/scrollbarArrow.ts",
       "disposition": "copied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -480,7 +480,7 @@
       "upstreamPath": "src/vs/base/browser/ui/scrollbar/scrollbarState.ts",
       "upstreamBlob": "9a4f4e2cbbdcceaf775722cfa1ccae1792c9177c",
       "category": "source",
-      "localPath": "src/prctr/base/browser/ui/scrollbar/scrollbarState.ts",
+      "localPath": "src/vs/base/browser/ui/scrollbar/scrollbarState.ts",
       "disposition": "copied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -491,7 +491,7 @@
       "upstreamPath": "src/vs/base/browser/ui/scrollbar/scrollbarVisibilityController.ts",
       "upstreamBlob": "90a8c0bb8d22a1328957d31c1e11dbc8592b289d",
       "category": "source",
-      "localPath": "src/prctr/base/browser/ui/scrollbar/scrollbarVisibilityController.ts",
+      "localPath": "src/vs/base/browser/ui/scrollbar/scrollbarVisibilityController.ts",
       "disposition": "copied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -502,7 +502,7 @@
       "upstreamPath": "src/vs/base/browser/ui/scrollbar/verticalScrollbar.ts",
       "upstreamBlob": "5617e169236fa2f10999e0fb76224d9c68cccd61",
       "category": "source",
-      "localPath": "src/prctr/base/browser/ui/scrollbar/verticalScrollbar.ts",
+      "localPath": "src/vs/base/browser/ui/scrollbar/verticalScrollbar.ts",
       "disposition": "copied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -513,7 +513,7 @@
       "upstreamPath": "src/vs/base/browser/ui/widget.ts",
       "upstreamBlob": "b27b3ca9794ef7f4fbbd0891040746e7ccfd08cc",
       "category": "source",
-      "localPath": "src/prctr/base/browser/ui/widget.ts",
+      "localPath": "src/vs/base/browser/ui/widget.ts",
       "disposition": "copied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -524,7 +524,7 @@
       "upstreamPath": "src/vs/base/browser/window.ts",
       "upstreamBlob": "ab920e18349ace49c32f92eb5d0c946abfbfe366",
       "category": "source",
-      "localInterface": "src/prctr/base/browser/window.ts",
+      "localInterface": "src/vs/base/browser/window.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -533,7 +533,7 @@
       "upstreamPath": "src/vs/base/common/actions.ts",
       "upstreamBlob": "18641db33f93e8f0619caf7a35f71d0c1d9ba010",
       "category": "source",
-      "localInterface": "src/prctr/base/common/actions.ts",
+      "localInterface": "src/vs/base/common/actions.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -542,7 +542,7 @@
       "upstreamPath": "src/vs/base/common/arrays.ts",
       "upstreamBlob": "9e12edbab2a0ce7c0ee88f2d35e11b9896272072",
       "category": "source",
-      "localInterface": "src/prctr/base/common/arrays.ts",
+      "localInterface": "src/vs/base/common/arrays.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -551,7 +551,7 @@
       "upstreamPath": "src/vs/base/common/async.ts",
       "upstreamBlob": "510fc4a54049fda2dbd9454c2e5cfa3778be2fe0",
       "category": "source",
-      "localInterface": "src/prctr/base/common/async.ts",
+      "localInterface": "src/vs/base/common/async.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -560,7 +560,7 @@
       "upstreamPath": "src/vs/base/common/charCode.ts",
       "upstreamBlob": "de0a25badecd2a7694c303feddcfa555f8a46dab",
       "category": "source",
-      "localInterface": "src/prctr/base/common/charCode.ts",
+      "localInterface": "src/vs/base/common/charCode.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -569,7 +569,7 @@
       "upstreamPath": "src/vs/base/common/codicons.ts",
       "upstreamBlob": "e73173e2d5e128e7bc4c0bc6a47c40f658bd7551",
       "category": "source",
-      "localInterface": "src/prctr/base/common/codicons.ts",
+      "localInterface": "src/vs/base/common/codicons.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -578,7 +578,7 @@
       "upstreamPath": "src/vs/base/common/color.ts",
       "upstreamBlob": "ce1143ac7b46e48689ec2bd5af3f6b1bc334531c",
       "category": "source",
-      "localInterface": "src/prctr/base/common/color.ts",
+      "localInterface": "src/vs/base/common/color.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -587,7 +587,7 @@
       "upstreamPath": "src/vs/base/common/decorators.ts",
       "upstreamBlob": "74d2e56f51e1297e3ba77e08572db9f7e8ebe69b",
       "category": "source",
-      "localInterface": "src/prctr/base/common/decorators.ts",
+      "localInterface": "src/vs/base/common/decorators.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -596,7 +596,7 @@
       "upstreamPath": "src/vs/base/common/errorMessage.ts",
       "upstreamBlob": "ae7f89adfa8b756b1087609df13e7b22c58eb157",
       "category": "source",
-      "localPath": "src/prctr/base/common/errorMessage.ts",
+      "localPath": "src/vs/base/common/errorMessage.ts",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -612,7 +612,7 @@
       "upstreamPath": "src/vs/base/common/errors.ts",
       "upstreamBlob": "35bb755608e5e9b2983a5d6de61364f8da0573ea",
       "category": "source",
-      "localInterface": "src/prctr/base/common/errors.ts",
+      "localInterface": "src/vs/base/common/errors.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -621,7 +621,7 @@
       "upstreamPath": "src/vs/base/common/event.ts",
       "upstreamBlob": "cf5fd39b7389b12890a85fd2159e35326d5b7a60",
       "category": "source",
-      "localInterface": "src/prctr/base/common/event.ts",
+      "localInterface": "src/vs/base/common/event.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -630,7 +630,7 @@
       "upstreamPath": "src/vs/base/common/filters.ts",
       "upstreamBlob": "d7f1680a53ff7eb13f2350715f9a96c2da9508ba",
       "category": "source",
-      "localPath": "src/prctr/base/common/filters.ts",
+      "localPath": "src/vs/base/common/filters.ts",
       "disposition": "copied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -642,7 +642,7 @@
       "upstreamBlob": "19c651f90e115e58e07a4b93a1fd88f6a0f4c9fa",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/linkedText.ts",
+      "localInterface": "src/vs/base/common/linkedText.ts",
       "rationale": "Progress producers supply plain localized text; embedded Codicon label syntax is not part of Proctor notification messages.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -650,7 +650,7 @@
       "upstreamPath": "src/vs/base/common/keyCodes.ts",
       "upstreamBlob": "c81e62f98f7ff85fe9a0b14ccfcfff5d0bc6008a",
       "category": "source",
-      "localInterface": "src/prctr/base/common/keyCodes.ts",
+      "localInterface": "src/vs/base/common/keyCodes.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -659,7 +659,7 @@
       "upstreamPath": "src/vs/base/common/lifecycle.ts",
       "upstreamBlob": "a75cbb1cce3099e07bff3cc9c751d634ae30dfdd",
       "category": "source",
-      "localInterface": "src/prctr/base/common/lifecycle.ts",
+      "localInterface": "src/vs/base/common/lifecycle.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -668,7 +668,7 @@
       "upstreamPath": "src/vs/base/common/linkedText.ts",
       "upstreamBlob": "53062e6610628b331cf12f8f624eec10857cec0f",
       "category": "source",
-      "localPath": "src/prctr/base/common/linkedText.ts",
+      "localPath": "src/vs/base/common/linkedText.ts",
       "disposition": "copied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -679,7 +679,7 @@
       "upstreamPath": "src/vs/base/common/map.ts",
       "upstreamBlob": "1bbb7acf94ec7cd1bec2f12a7a4d8e7f6d0fea61",
       "category": "source",
-      "localInterface": "src/prctr/base/common/map.ts",
+      "localInterface": "src/vs/base/common/map.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -688,7 +688,7 @@
       "upstreamPath": "src/vs/base/common/mime.ts",
       "upstreamBlob": "78a1e0a9da8108316d4888b47e4d7151c548a8dc",
       "category": "source",
-      "localPath": "src/prctr/base/common/mime.ts",
+      "localPath": "src/vs/base/common/mime.ts",
       "disposition": "copied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -699,7 +699,7 @@
       "upstreamPath": "src/vs/base/common/naturalLanguage/korean.ts",
       "upstreamBlob": "37d69eadca478f3d46fb40a39a4bdf3dfd1907f2",
       "category": "source",
-      "localPath": "src/prctr/base/common/naturalLanguage/korean.ts",
+      "localPath": "src/vs/base/common/naturalLanguage/korean.ts",
       "disposition": "copied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -710,7 +710,7 @@
       "upstreamPath": "src/vs/base/common/normalization.ts",
       "upstreamBlob": "8e426391512eea57a1349a52ab73b107c4f363c3",
       "category": "source",
-      "localPath": "src/prctr/base/common/normalization.ts",
+      "localPath": "src/vs/base/common/normalization.ts",
       "disposition": "copied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -721,7 +721,7 @@
       "upstreamPath": "src/vs/base/common/numbers.ts",
       "upstreamBlob": "423eee869140f4dcff8efd6ce2a2d30a1f30c4f9",
       "category": "source",
-      "localInterface": "src/prctr/base/common/numbers.ts",
+      "localInterface": "src/vs/base/common/numbers.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -730,7 +730,7 @@
       "upstreamPath": "src/vs/base/common/observable.ts",
       "upstreamBlob": "86ac5971a277983945586868dc1a2a05a6ac9e8f",
       "category": "source",
-      "localInterface": "src/prctr/base/common/observable.ts",
+      "localInterface": "src/vs/base/common/observable.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -739,7 +739,7 @@
       "upstreamPath": "src/vs/base/common/path.ts",
       "upstreamBlob": "c61fa5831cfe837e4934298c01b594567dbeecf8",
       "category": "source",
-      "localInterface": "src/prctr/base/common/path.ts",
+      "localInterface": "src/vs/base/common/path.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -748,7 +748,7 @@
       "upstreamPath": "src/vs/base/common/platform.ts",
       "upstreamBlob": "bc542baa21ac6edd91eb485ca5694a66d0d0ada4",
       "category": "source",
-      "localInterface": "src/prctr/base/common/platform.ts",
+      "localInterface": "src/vs/base/common/platform.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -757,7 +757,7 @@
       "upstreamPath": "src/vs/base/common/range.ts",
       "upstreamBlob": "93a1a26914daca5593a02d12bc2bacf3f97cac77",
       "category": "source",
-      "localPath": "src/prctr/base/common/range.ts",
+      "localPath": "src/vs/base/common/range.ts",
       "disposition": "copied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -768,7 +768,7 @@
       "upstreamPath": "src/vs/base/common/scrollable.ts",
       "upstreamBlob": "5fe2c189a5ec8a3c91bc152545a3f5dcae373986",
       "category": "source",
-      "localPath": "src/prctr/base/common/scrollable.ts",
+      "localPath": "src/vs/base/common/scrollable.ts",
       "disposition": "copied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -779,7 +779,7 @@
       "upstreamPath": "src/vs/base/common/sequence.ts",
       "upstreamBlob": "4e02d7fb6f87721d59c24c290dfd7fac618c54f3",
       "category": "source",
-      "localInterface": "src/prctr/base/common/sequence.ts",
+      "localInterface": "src/vs/base/common/sequence.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -788,7 +788,7 @@
       "upstreamPath": "src/vs/base/common/severity.ts",
       "upstreamBlob": "d56cd728134b0df11e9df008a08e29c8b96ed6c4",
       "category": "source",
-      "localPath": "src/prctr/base/common/severity.ts",
+      "localPath": "src/vs/base/common/severity.ts",
       "disposition": "copied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -799,7 +799,7 @@
       "upstreamPath": "src/vs/base/common/strings.ts",
       "upstreamBlob": "1c50375d05ea7701229c8de87ae8281f750cb4af",
       "category": "source",
-      "localInterface": "src/prctr/base/common/strings.ts",
+      "localInterface": "src/vs/base/common/strings.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -808,7 +808,7 @@
       "upstreamPath": "src/vs/base/common/themables.ts",
       "upstreamBlob": "dcc1369e5932df0c4206e8f0628c8b5386df11b3",
       "category": "source",
-      "localInterface": "src/prctr/base/common/themables.ts",
+      "localInterface": "src/vs/base/common/themables.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -817,7 +817,7 @@
       "upstreamPath": "src/vs/base/common/types.ts",
       "upstreamBlob": "154d8199690a162dfc37895125348e5a64b7d848",
       "category": "source",
-      "localInterface": "src/prctr/base/common/types.ts",
+      "localInterface": "src/vs/base/common/types.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -827,7 +827,7 @@
       "upstreamBlob": "d148dc10f26bf8a19615e052df3dde23c481099c",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/uri.ts",
+      "localInterface": "src/vs/base/common/uri.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
     },
@@ -839,7 +839,7 @@
       "localPath": "test/browser/upstream/notifications/listView.test.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
-      "localSha256": "87776c73a2d74a0772a6760286196327685c9047598297d3afc0e47a856f8dc5",
+      "localSha256": "b890a393c045e6d4503b70ce990e4f7cba07a1f37abd52bf8ec7d6a068817c8b",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -855,7 +855,7 @@
       "localPath": "test/browser/upstream/notifications/listWidget.test.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
-      "localSha256": "0ed527d620f73562f1366fea77fd7c8fc36996953301fe20693b410f07dd2829",
+      "localSha256": "c1570168a5a636a61a9af619a2733b22a91704b0767bd287025cd792d4f21528",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -871,7 +871,7 @@
       "localPath": "test/browser/upstream/notifications/rangeMap.test.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
-      "localSha256": "68e13bb2065545acd72e16ba39212fe5194aa91d78e3dfa8f81c0f32396677a0",
+      "localSha256": "a7fd3adf4ad76c8bba9e61f78e761fac1f903b481ee274499664eb7bb9054ef5",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -887,7 +887,7 @@
       "localPath": "test/browser/upstream/notifications/scrollableElement.test.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
-      "localSha256": "a3c11f425f813064b234212bca0649904414578d4986d1175801ec0d43244b95",
+      "localSha256": "a5779c2849c07de0b222928759b2a84eed1864ec007371eec8dbcdf4f65477ab",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -903,7 +903,7 @@
       "localPath": "test/browser/upstream/notifications/scrollbarState.test.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
-      "localSha256": "8d7fa577fbd76e95d0c0f8d382fda222dc82da974c2500a9a34dfcd2e06893f3",
+      "localSha256": "8b57f04329beabb6d7f0faed2fc854897a2fd9cea60c5f0b3ad74cc415d335e8",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -919,7 +919,7 @@
       "localPath": "test/base/common/upstream/filters.test.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
-      "localSha256": "29a4feaefb8c1f1cb636d3cf2fb18b9f37ee67cdcd82264e7998e2ea3d800797",
+      "localSha256": "4b0e2d165d72f95a2ae9c3f1a8507cd24c6448cdfe9e1edebc6cf1b548c3d666",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -935,7 +935,7 @@
       "localPath": "test/base/common/upstream/linkedText.test.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
-      "localSha256": "b7768e8ff19bf65542fc25179fe45726faf62062154ff305111764cff01b4334",
+      "localSha256": "c5546ebe5580a0968c9b10d8cb7da2fa59ef7855b5c600936b44ec69a735d84c",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -951,7 +951,7 @@
       "localPath": "test/base/common/upstream/scrollable.test.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
-      "localSha256": "c42080cc00889f8e3cd58191bef88b103ca5b3ed155272bdc09608fbbaaa87c7",
+      "localSha256": "c5c90335fbbac846b1e52be2de07d6b864d97ed2c7972ea35cca90202d3a04ed",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -972,7 +972,7 @@
       "upstreamPath": "src/vs/nls.ts",
       "upstreamBlob": "8383ae24d96d4d9361921b89bdf48519d13d4260",
       "category": "source",
-      "localInterface": "src/prctr/base/common/vscodeNls.ts",
+      "localInterface": "src/vs/base/common/vscodeNls.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -982,7 +982,7 @@
       "upstreamBlob": "bf737ebf2e4dad03c4e806642608b1b008a9c1bd",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/browser/parts/notifications/notificationAccessibleView.ts",
+      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationAccessibleView.ts",
       "rationale": "A labelled read-only text view provides the full original message, severity, source, navigation and actions, with focus restoration.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -991,7 +991,7 @@
       "upstreamBlob": "2f98c85f893dbe63e0da68fd73449502c354233d",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/browser/parts/notifications/notificationsCommands.ts",
+      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationsCommands.ts",
       "rationale": "Accessible notification reading is registered literally through the Proctor command seam.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1000,7 +1000,7 @@
       "upstreamBlob": "741d5fffc5b34361b6e5bb75d0d1c88380cf3ae8",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/browser/parts/notifications/notificationsAlerts.ts",
+      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationsAlerts.ts",
       "rationale": "Severity-aware live announcements and accessible names are available without requiring a global screen-reader-mode registry.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1017,7 +1017,7 @@
       "upstreamBlob": "e4c87d04312fe0d535c0294afc6e1eb3270d4ffd",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/browser/parts/notifications/notificationMenu.ts",
+      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationMenu.ts",
       "rationale": "Static Proctor menu entries provide the actions without upstream contribution aggregation.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1026,7 +1026,7 @@
       "upstreamBlob": "68080fa1ac4ef39aa22b25f9f13454b21f7dc3e2",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/services/actions/common/proctorActions.ts",
+      "localInterface": "src/vs/workbench/services/actions/common/proctorActions.ts",
       "rationale": "Only literal Proctor action registrations and conditions are admitted.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1035,7 +1035,7 @@
       "upstreamBlob": "cb8d628d978d267b3ca26e75094e46c063c41d5d",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/commands/common/commands.ts",
+      "localInterface": "src/vs/platform/commands/common/commands.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
     },
@@ -1043,7 +1043,7 @@
       "upstreamPath": "src/vs/platform/configuration/common/configuration.ts",
       "upstreamBlob": "55eaae5451c234878ee71f9245edb12a708a22ae",
       "category": "source",
-      "localInterface": "src/prctr/workbench/services/notification/common/notificationPreferences.ts",
+      "localInterface": "src/vs/workbench/services/notification/common/notificationPreferences.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -1053,7 +1053,7 @@
       "upstreamBlob": "598b2ccb6c37ed0dca560082d8650e05ecbf12d6",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/contextkey/common/contextkey.ts",
+      "localInterface": "src/vs/platform/contextkey/common/contextkey.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
     },
@@ -1062,7 +1062,7 @@
       "upstreamBlob": "1264dc4ae07ca40dcad39da4d17c77e48e4dda6e",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/browser/parts/notifications/notificationMenu.ts",
+      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationMenu.ts",
       "rationale": "Window-owned menus provide submenus, typeahead, roving focus, single-line labels, upstream anchor layout, outside dismissal and safe focus restoration. Popup stacking stays above notifications within the window-owned notification layer.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1071,7 +1071,7 @@
       "upstreamBlob": "01fcf3cb7a346d4407c424c7be5e93a1ab2543fe",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/browser/parts/notifications/notificationHover.ts",
+      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationHover.ts",
       "rationale": "Notification-owned hover lifetime is scoped to the row and window interaction gate.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1080,7 +1080,7 @@
       "upstreamBlob": "e59cc837cc633dac0445d59b7d03dbc6c9dc783a",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/instantiation/common/extensions.ts",
+      "localInterface": "src/vs/platform/instantiation/common/extensions.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
     },
@@ -1088,7 +1088,7 @@
       "upstreamPath": "src/vs/platform/instantiation/common/instantiation.ts",
       "upstreamBlob": "b879acb0ee8da5a824321bd1b9925219fe07af94",
       "category": "source",
-      "localInterface": "src/prctr/platform/instantiation/common/instantiation.ts",
+      "localInterface": "src/vs/platform/instantiation/common/instantiation.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -1098,7 +1098,7 @@
       "upstreamBlob": "d4ce2da9b88ab10e75a9cf90afb1d1601d60c224",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/keybinding/common/keybinding.ts",
+      "localInterface": "src/vs/platform/keybinding/common/keybinding.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
     },
@@ -1107,7 +1107,7 @@
       "upstreamBlob": "0d95d0bf798d000ff4f7037d0e97e866682f7c4f",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/keybinding/common/keybindingsRegistry.ts",
+      "localInterface": "src/vs/platform/keybinding/common/keybindingsRegistry.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
     },
@@ -1116,7 +1116,7 @@
       "upstreamBlob": "8f5ecfb47ce0209d325cbcaa7f8a0b046f57a0b6",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/browser/parts/notifications/notificationPresentation.ts",
+      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationPresentation.ts",
       "rationale": "Notification layout is scoped to the owning window.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1125,7 +1125,7 @@
       "upstreamBlob": "af2dbd92790433c64090f96e85c3d49818b6915c",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/browser/parts/notifications/notificationsList.ts",
+      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationsList.ts",
       "rationale": "The complete upstream base List is retained. Proctor binds notification labels, focus, keyboard selection, geometry and theme directly; WorkbenchList tree/table/configuration aggregates do not activate.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1133,7 +1133,7 @@
       "upstreamPath": "src/vs/platform/notification/common/notification.ts",
       "upstreamBlob": "a2f59a71fab89a3d8e92d477060698edd4d4e846",
       "category": "source",
-      "localPath": "src/prctr/platform/notification/common/notification.ts",
+      "localPath": "src/vs/platform/notification/common/notification.ts",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -1150,7 +1150,7 @@
       "upstreamBlob": "27908c18df45cc14e91a19b22547ae09ad13901d",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/browser/parts/notifications/notificationPresentation.ts",
+      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationPresentation.ts",
       "rationale": "Links require an explicitly supplied capability adapter that authorizes at execution; absent adapters render safe text. No command URI or generic external opener is introduced into Candidate.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1159,7 +1159,7 @@
       "upstreamBlob": "5780df6be3266104f6f13053ec80e99dfd7ca6dc",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/services/notification/common/notificationProgress.ts",
+      "localInterface": "src/vs/workbench/services/notification/common/notificationProgress.ts",
       "rationale": "Notification progress exposes delayed display, reporting, action/cancel ownership and task lifetime through a small explicit interface.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1168,7 +1168,7 @@
       "upstreamBlob": "8ade9d917090eb46f0d9bc84f121a87391ac11d5",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/browser/parts/notifications/notificationMenu.ts",
+      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationMenu.ts",
       "rationale": "All source filters remain available in a scrollable keyboard/typeahead menu rather than importing Quick Pick and its unrelated product registries.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1177,7 +1177,7 @@
       "upstreamBlob": "2e967d799f77892580d9d195aa4b07a6fc4a7044",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/services/notification/common/notificationStorage.ts",
+      "localInterface": "src/vs/workbench/services/notification/common/notificationStorage.ts",
       "rationale": "Validated suppression and source-filter preferences map to declared Proctor device/principal/Attempt scopes; notification content is window-session only.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1194,7 +1194,7 @@
       "upstreamBlob": "063beb95f610d06d75d3c96c76e8b906000c327a",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/theme/common/tokens.ts",
+      "localInterface": "src/vs/platform/theme/common/tokens.ts",
       "rationale": "Shared semantic tokens supply every admitted list/notification appearance.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1203,7 +1203,7 @@
       "upstreamBlob": "5cf50f913a8922889992b3892901dd38882c6a91",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/theme/browser/themeService.ts",
+      "localInterface": "src/vs/platform/theme/browser/themeService.ts",
       "rationale": "The packaged color-theme engine supplies role colors and static theming participants; live presentation preferences retain their Proctor owner.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1212,7 +1212,7 @@
       "upstreamBlob": "357bf62d065e641e2f0c533a265f78a580d298d3",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/browser/parts/notifications/notificationPresentation.ts",
+      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationPresentation.ts",
       "rationale": "Measured composition titlebar geometry replaces an upstream global constant.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1228,7 +1228,7 @@
       "upstreamPath": "src/vs/workbench/browser/parts/notifications/media/notificationsActions.css",
       "upstreamBlob": "409a0ee26722f4e335f606fc97c2c2d606b82e1b",
       "category": "style",
-      "localPath": "src/prctr/workbench/browser/parts/notifications/media/notificationsActions.css",
+      "localPath": "src/vs/workbench/browser/parts/notifications/media/notificationsActions.css",
       "localSha256": "ea4e7fd269c8612f404767d463372358624be0e23666b87aaa63c91bbca68d19",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
@@ -1239,7 +1239,7 @@
       "upstreamPath": "src/vs/workbench/browser/parts/notifications/media/notificationsCenter.css",
       "upstreamBlob": "a64eda866680f7a83743b69fa9a641fab4f153e5",
       "category": "style",
-      "localPath": "src/prctr/workbench/browser/parts/notifications/media/notificationsCenter.css",
+      "localPath": "src/vs/workbench/browser/parts/notifications/media/notificationsCenter.css",
       "localSha256": "8361dee651b440f2575c8afbf9a3afbb38b93f45ca970aa9c14e61e87b465a46",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
@@ -1250,7 +1250,7 @@
       "upstreamPath": "src/vs/workbench/browser/parts/notifications/media/notificationsList.css",
       "upstreamBlob": "92da46b4dca812295a3f7cb93f99c240f9f64da9",
       "category": "style",
-      "localPath": "src/prctr/workbench/browser/parts/notifications/media/notificationsList.css",
+      "localPath": "src/vs/workbench/browser/parts/notifications/media/notificationsList.css",
       "localSha256": "74cc94bde2d29bf430692980751b17ad5a3e895fab5d0f279970c97de0d98884",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
@@ -1261,7 +1261,7 @@
       "upstreamPath": "src/vs/workbench/browser/parts/notifications/media/notificationsToasts.css",
       "upstreamBlob": "d9185ce03f9fc3f1754b2b40f32cc8461276a8d2",
       "category": "style",
-      "localPath": "src/prctr/workbench/browser/parts/notifications/media/notificationsToasts.css",
+      "localPath": "src/vs/workbench/browser/parts/notifications/media/notificationsToasts.css",
       "localSha256": "9f596c5fd44fe848590439a7e10c83ac70723816db3767f59fe5b1217ee9f3ba",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
@@ -1273,7 +1273,7 @@
       "upstreamBlob": "62cd08fa022fdb4f7bed10f5614bca96b6403352",
       "category": "source",
       "disposition": "adapted",
-      "localPath": "src/prctr/workbench/browser/parts/notifications/notificationAccessibleView.ts",
+      "localPath": "src/vs/workbench/browser/parts/notifications/notificationAccessibleView.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
       "localSha256": "d01b16677d1277f9536781f5e67f36cb81f0d93ed6c01b93856cb4b4ca5ac893",
@@ -1289,7 +1289,7 @@
       "upstreamBlob": "a97e459fe3c1284d5f4f3df5c9e4b86f0bbf0432",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/browser/parts/notifications/notificationsViewer.ts",
+      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationsViewer.ts",
       "rationale": "Shared execution methods preserve close guards, expand/collapse, keepOpen, source configuration, copying through an authorized adapter, and action failures.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1298,7 +1298,7 @@
       "upstreamBlob": "bd4ff0b1e2cccbb5b243bbce83edac7d0c3e3f9f",
       "category": "source",
       "disposition": "adapted",
-      "localPath": "src/prctr/workbench/browser/parts/notifications/notificationsAlerts.ts",
+      "localPath": "src/vs/workbench/browser/parts/notifications/notificationsAlerts.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
       "localSha256": "c45c23f483bcd16e067434e7e863a10cc27e42a0ca50f717c6d471bea1667f40",
@@ -1314,7 +1314,7 @@
       "upstreamBlob": "41e8330e2bebba1ac413d57a883fbb3d36920ba6",
       "category": "source",
       "disposition": "adapted",
-      "localPath": "src/prctr/workbench/browser/parts/notifications/notificationsCenter.ts",
+      "localPath": "src/vs/workbench/browser/parts/notifications/notificationsCenter.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
       "localSha256": "b762acedd3396174bb5125ba4346186cf2c321bfd4648fd7f314e81d5c3e500c",
@@ -1330,7 +1330,7 @@
       "upstreamBlob": "cbcb420f748790952e2e19c4e2cda63059c5ce98",
       "category": "source",
       "disposition": "adapted",
-      "localPath": "src/prctr/workbench/browser/parts/notifications/notificationsCommands.ts",
+      "localPath": "src/vs/workbench/browser/parts/notifications/notificationsCommands.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
       "localSha256": "7703eb55ddf6666e771afedb139b7b194e047c05644fe66181a156385b7294a1",
@@ -1346,7 +1346,7 @@
       "upstreamBlob": "114d399d2d3bd6922a991b40c5dba723393a4910",
       "category": "source",
       "disposition": "adapted",
-      "localPath": "src/prctr/workbench/browser/parts/notifications/notificationsList.ts",
+      "localPath": "src/vs/workbench/browser/parts/notifications/notificationsList.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Keep the notification list adaptation and remeasure rows on the shared density metric event; dispose the listener with the list.",
       "localSha256": "5a8dc30c252a66a27ef36cc1b8824c715538e5132ffdb4551adb3b3914277557",
@@ -1362,7 +1362,7 @@
       "upstreamBlob": "65b88eda25eaf2bf194456c5feb7f35f8c782833",
       "category": "source",
       "disposition": "adapted",
-      "localPath": "src/prctr/workbench/browser/parts/notifications/notificationsStatus.ts",
+      "localPath": "src/vs/workbench/browser/parts/notifications/notificationsStatus.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
       "localSha256": "418cc858b8b398a1ed6e4a2ebce43124782cc3a56e51cc4f8adca76986c04f37",
@@ -1378,7 +1378,7 @@
       "upstreamBlob": "c5f76f298365cc5cf542ba2b332be757e715f060",
       "category": "source",
       "disposition": "adapted",
-      "localPath": "src/prctr/workbench/browser/parts/notifications/notificationsToasts.ts",
+      "localPath": "src/vs/workbench/browser/parts/notifications/notificationsToasts.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
       "localSha256": "5674a319c20ac91bdef5f0ce1f1cd53e55e662facadae3def6171824e24ebd7e",
@@ -1394,7 +1394,7 @@
       "upstreamBlob": "7f7143d2734a53742c5de1aeea624cb917812da3",
       "category": "source",
       "disposition": "adapted",
-      "localPath": "src/prctr/workbench/browser/parts/notifications/notificationsViewer.ts",
+      "localPath": "src/vs/workbench/browser/parts/notifications/notificationsViewer.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Keep the admitted Proctor notification row renderer. Export default/compact row metrics and an event so Modern UI density changes remeasure existing lists.",
       "localSha256": "36973ac08d8726f8fbe4f01e09b2c72f45e135621b6f0c0bafb508a05a9653c1",
@@ -1410,7 +1410,7 @@
       "upstreamBlob": "cbbbdb5e858ee5364fcaa8f535d92bbc986fdd6e",
       "category": "source",
       "disposition": "copied",
-      "localPath": "src/prctr/workbench/browser/parts/notifications/pendingNotificationToasts.ts",
+      "localPath": "src/vs/workbench/browser/parts/notifications/pendingNotificationToasts.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
       "localSha256": "08f7aa9252b94e0fdc7ce6cd94fc60e5accb40209404096679ae35f35e02e008",
@@ -1421,7 +1421,7 @@
       "upstreamBlob": "41aace1bdfc9bafa4eacb97c33ac877f3739c5ad",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/common/contextKeys.ts",
+      "localInterface": "src/vs/workbench/common/contextKeys.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
     },
@@ -1429,7 +1429,7 @@
       "upstreamPath": "src/vs/workbench/common/notifications.ts",
       "upstreamBlob": "7e7ca60a8f0989461478fd958dca7894e863a92a",
       "category": "source",
-      "localPath": "src/prctr/workbench/common/notifications.ts",
+      "localPath": "src/vs/workbench/common/notifications.ts",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -1446,7 +1446,7 @@
       "upstreamBlob": "0385bcc523551af7736fffd739e60a1b98e61daa",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/theme/common/tokens.ts",
+      "localInterface": "src/vs/platform/theme/common/tokens.ts",
       "rationale": "Semantic notification surfaces, borders, feedback and focus use the shared Proctor token registry.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1463,7 +1463,7 @@
       "upstreamBlob": "a1a8fc73898ba4c4b173943f092e277b9cbf56d3",
       "category": "style",
       "disposition": "adapted",
-      "localPath": "src/prctr/workbench/browser/parts/notifications/notifications.css",
+      "localPath": "src/vs/workbench/browser/parts/notifications/notifications.css",
       "localSha256": "7652c8453904511b4cbd6cc5669030b582f80543aa6aabed7bb65e585e5785c4",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the notification header capitalize, label1 size, and semibold declarations, mapping only Proctor tokens; all non-notification typography selectors are excluded. The same owner stylesheet contains existing shell/reader integration.",
@@ -1473,7 +1473,7 @@
       "upstreamPath": "src/vs/workbench/contrib/modernUI/browser/media/notificationsDialogs.css",
       "upstreamBlob": "dafd2d8db21d5b07d628aa345c26417a7037c752",
       "category": "style",
-      "localPath": "src/prctr/workbench/browser/parts/notifications/media/notificationsModern.css",
+      "localPath": "src/vs/workbench/browser/parts/notifications/media/notificationsModern.css",
       "localSha256": "f1b6a9cefb2e9482ec5d34e50338bd37ac59fd102b1ef2b1985099e490e8426d",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
@@ -1493,7 +1493,7 @@
       "upstreamBlob": "0897af3ee2dfebec5b0aa9ef8e5ed069d9630fbd",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/browser/parts/notifications/notificationComposition.ts",
+      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationComposition.ts",
       "rationale": "Focus returns to the still-visible originating control or composition fallback without importing editor-group ownership.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1510,7 +1510,7 @@
       "upstreamBlob": "332f16c7859142db9971a08dc7b2b2af31f17c23",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/browser/parts/notifications/notificationsToasts.ts",
+      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationsToasts.ts",
       "rationale": "Each window supplies its own document focus and events; timeout resumes only after focus returns.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1519,7 +1519,7 @@
       "upstreamBlob": "6f4e681591b21dd1a7c713081aa889d9d5989a17",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/browser/parts/notifications/notificationPresentation.ts",
+      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationPresentation.ts",
       "rationale": "Composition supplies actual window geometry and reserved native titlebar/status heights.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1528,7 +1528,7 @@
       "upstreamBlob": "de7ce214df8cc5c101e6c7db79ce46455781cc1c",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/common/lifecycle.ts",
+      "localInterface": "src/vs/workbench/common/lifecycle.ts",
       "rationale": "Authenticated and Candidate notifications start at Restored. Launch does not compose this subsystem.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1536,7 +1536,7 @@
       "upstreamPath": "src/vs/workbench/services/notification/common/notificationService.ts",
       "upstreamBlob": "1ad6ae5eced45eb38ca487d9d7b084b5062decb3",
       "category": "source",
-      "localPath": "src/prctr/workbench/services/notification/common/notificationService.ts",
+      "localPath": "src/vs/workbench/services/notification/common/notificationService.ts",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
@@ -1569,7 +1569,7 @@
       "upstreamBlob": "826da314461f595797dcebf1f12b0aaf5810c671",
       "category": "source",
       "disposition": "adapted",
-      "localPath": "src/prctr/workbench/services/notification/common/notificationProgress.ts",
+      "localPath": "src/vs/workbench/services/notification/common/notificationProgress.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
       "localSha256": "445d9764ea8a72fd6144f751134794053db8662d7d90d981575a26ee19fcf657",
@@ -1585,7 +1585,7 @@
       "upstreamBlob": "ed3a2461801a13fd63c3ad80427c2238cf778458",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/workbench/browser/parts/notifications/notificationsStatus.ts",
+      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationsStatus.ts",
       "rationale": "An owned status indicator tracks unread and active progress, timed status messages and hidden-progress fallback.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1637,7 +1637,7 @@
       "localPath": "test/workbench/common/upstream/notifications.test.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
-      "localSha256": "d8c24cc1eb83790076a4b906f7e27c189405f5761e27ae5b676a4be2ba238605",
+      "localSha256": "c024600cf14a8a9ac01b57bff686bda564ba78f440a97b0fcac3aa6c9d26e42b",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1652,7 +1652,7 @@
       "disposition": "copied",
       "rationale": "Preserve complete upstream anchor alignment, flipping, overlap handling and two-dimensional placement for notification menus and hovers.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/base/common/layout.ts",
+      "localPath": "src/vs/base/common/layout.ts",
       "localSha256": "59efba1a96187b6c0b197febf326d1c0cbb25a501fa05596078a2482b12929ab",
       "mechanicalTransforms": ["provenance-marker-insertion"]
     },
@@ -1664,7 +1664,7 @@
       "rationale": "Retain all upstream layout cases through the existing local test harness and imports.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "test/base/common/upstream/layout.test.ts",
-      "localSha256": "8dff9d7239508d2f71d64a79fb8a4106bb19bc3acda55103dc2f8cd6d6eb7bb0",
+      "localSha256": "d72d9928cb94f8a74b2769c41a0d344f1bd4c0245e8af73bffec1152c05bb39b",
       "mechanicalTransforms": ["provenance-marker-insertion"]
     },
     {
@@ -1688,7 +1688,7 @@
       "upstreamBlob": "61a5f5406dc7bf3b1b1cb2f6ddd35d3527d65464",
       "category": "style",
       "disposition": "adapted",
-      "localPath": "src/prctr/base/browser/ui/scrollbar/media/scrollbarsModern.css",
+      "localPath": "src/vs/base/browser/ui/scrollbar/media/scrollbarsModern.css",
       "licenseRefs": ["vscode-mit"],
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"],
       "rationale": "Retain the complete shared scrollbar-slider rounding rule with the Proctor radius token and controls layer. Proctor enables this treatment consistently without an optional Modern UI flag. Unrelated widget, minimap, terminal and diff-slider rules are outside this selected scrollbar surface and are explicitly excluded.",
@@ -1715,241 +1715,241 @@
     {
       "id": "local-seam-1",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/lifecycle.ts",
+      "reference": "src/vs/base/common/lifecycle.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-2",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/services/notification/common/notificationPreferences.ts",
+      "reference": "src/vs/workbench/services/notification/common/notificationPreferences.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-3",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/map.ts",
+      "reference": "src/vs/base/common/map.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-4",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/decorators.ts",
+      "reference": "src/vs/base/common/decorators.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-5",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/arrays.ts",
+      "reference": "src/vs/base/common/arrays.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-6",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/actions.ts",
+      "reference": "src/vs/base/common/actions.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-7",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/errors.ts",
+      "reference": "src/vs/base/common/errors.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-8",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/event.ts",
+      "reference": "src/vs/base/common/event.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-9",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/vscodeNls.ts",
+      "reference": "src/vs/base/common/vscodeNls.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-10",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/types.ts",
+      "reference": "src/vs/base/common/types.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-11",
       "kind": "local-interface",
-      "reference": "src/prctr/platform/instantiation/common/instantiation.ts",
+      "reference": "src/vs/platform/instantiation/common/instantiation.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-12",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/strings.ts",
+      "reference": "src/vs/base/common/strings.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-13",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/observable.ts",
+      "reference": "src/vs/base/common/observable.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-14",
       "kind": "local-interface",
-      "reference": "src/prctr/base/browser/mouseEvent.ts",
+      "reference": "src/vs/base/browser/mouseEvent.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-15",
       "kind": "local-interface",
-      "reference": "src/prctr/base/browser/dom.ts",
+      "reference": "src/vs/base/browser/dom.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-16",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/numbers.ts",
+      "reference": "src/vs/base/common/numbers.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-17",
       "kind": "local-interface",
-      "reference": "src/prctr/base/browser/touch.ts",
+      "reference": "src/vs/base/browser/touch.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-18",
       "kind": "local-interface",
-      "reference": "src/prctr/base/browser/keyboardEvent.ts",
+      "reference": "src/vs/base/browser/keyboardEvent.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-19",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/path.ts",
+      "reference": "src/vs/base/common/path.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-20",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/sequence.ts",
+      "reference": "src/vs/base/common/sequence.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-21",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/async.ts",
+      "reference": "src/vs/base/common/async.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-22",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/platform.ts",
+      "reference": "src/vs/base/common/platform.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-23",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/codicons.ts",
+      "reference": "src/vs/base/common/codicons.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-24",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/themables.ts",
+      "reference": "src/vs/base/common/themables.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-25",
       "kind": "local-interface",
-      "reference": "src/prctr/base/browser/fastDomNode.ts",
+      "reference": "src/vs/base/browser/fastDomNode.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-26",
       "kind": "local-interface",
-      "reference": "src/prctr/base/browser/browser.ts",
+      "reference": "src/vs/base/browser/browser.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-27",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/keyCodes.ts",
+      "reference": "src/vs/base/common/keyCodes.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-28",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/charCode.ts",
+      "reference": "src/vs/base/common/charCode.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-29",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/color.ts",
+      "reference": "src/vs/base/common/color.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-30",
       "kind": "local-interface",
-      "reference": "src/prctr/base/browser/cssValue.ts",
+      "reference": "src/vs/base/browser/cssValue.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-31",
       "kind": "local-interface",
-      "reference": "src/prctr/base/browser/window.ts",
+      "reference": "src/vs/base/browser/window.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-32",
       "kind": "local-interface",
-      "reference": "src/prctr/platform/instantiation/common/extensions.ts",
+      "reference": "src/vs/platform/instantiation/common/extensions.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-33",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/common/contextKeys.ts",
+      "reference": "src/vs/workbench/common/contextKeys.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-34",
       "kind": "local-interface",
-      "reference": "src/prctr/platform/keybinding/common/keybinding.ts",
+      "reference": "src/vs/platform/keybinding/common/keybinding.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-35",
       "kind": "local-interface",
-      "reference": "src/prctr/platform/contextkey/common/contextkey.ts",
+      "reference": "src/vs/platform/contextkey/common/contextkey.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-36",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/uri.ts",
+      "reference": "src/vs/base/common/uri.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-37",
       "kind": "local-interface",
-      "reference": "src/prctr/base/browser/ui/button/buttonControl.ts",
+      "reference": "src/vs/base/browser/ui/button/buttonControl.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-38",
       "kind": "local-interface",
-      "reference": "src/prctr/platform/commands/common/commands.ts",
+      "reference": "src/vs/platform/commands/common/commands.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-39",
       "kind": "local-interface",
-      "reference": "src/prctr/platform/keybinding/common/keybindingsRegistry.ts",
+      "reference": "src/vs/platform/keybinding/common/keybindingsRegistry.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
       "id": "local-seam-40",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/services/notification/common/notificationStorage.ts",
+      "reference": "src/vs/workbench/services/notification/common/notificationStorage.ts",
       "rationale": "Validated suppression and source-filter preferences map to declared Proctor device/principal/Attempt scopes; notification content is window-session only."
     },
     {
@@ -1961,169 +1961,169 @@
     {
       "id": "local-seam-42",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/browser/parts/notifications/notificationsList.ts",
+      "reference": "src/vs/workbench/browser/parts/notifications/notificationsList.ts",
       "rationale": "The complete upstream base List is retained. Proctor binds notification labels, focus, keyboard selection, geometry and theme directly; WorkbenchList tree/table/configuration aggregates do not activate."
     },
     {
       "id": "local-seam-43",
       "kind": "local-interface",
-      "reference": "src/prctr/platform/theme/common/tokens.ts",
+      "reference": "src/vs/platform/theme/common/tokens.ts",
       "rationale": "Semantic notification surfaces, borders, feedback and focus use the shared Proctor token registry."
     },
     {
       "id": "local-seam-44",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/browser/parts/notifications/notificationsViewer.ts",
+      "reference": "src/vs/workbench/browser/parts/notifications/notificationsViewer.ts",
       "rationale": "Shared execution methods preserve close guards, expand/collapse, keepOpen, source configuration, copying through an authorized adapter, and action failures."
     },
     {
       "id": "local-seam-45",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/browser/parts/notifications/notificationMenu.ts",
+      "reference": "src/vs/workbench/browser/parts/notifications/notificationMenu.ts",
       "rationale": "Window-owned menus provide submenus, typeahead, roving focus, single-line labels, upstream anchor layout, outside dismissal and safe focus restoration. Popup stacking stays above notifications within the window-owned notification layer."
     },
     {
       "id": "local-seam-46",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/browser/parts/notifications/notificationPresentation.ts",
+      "reference": "src/vs/workbench/browser/parts/notifications/notificationPresentation.ts",
       "rationale": "Composition supplies actual window geometry and reserved native titlebar/status heights."
     },
     {
       "id": "local-seam-47",
       "kind": "local-interface",
-      "reference": "src/prctr/platform/theme/browser/themeService.ts",
+      "reference": "src/vs/platform/theme/browser/themeService.ts",
       "rationale": "The packaged color-theme engine supplies role colors and static theming participants; live presentation preferences retain their Proctor owner."
     },
     {
       "id": "local-seam-48",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/browser/parts/notifications/notificationComposition.ts",
+      "reference": "src/vs/workbench/browser/parts/notifications/notificationComposition.ts",
       "rationale": "Focus returns to the still-visible originating control or composition fallback without importing editor-group ownership."
     },
     {
       "id": "local-seam-49",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/common/lifecycle.ts",
+      "reference": "src/vs/workbench/common/lifecycle.ts",
       "rationale": "Authenticated and Candidate notifications start at Restored. Launch does not compose this subsystem."
     },
     {
       "id": "local-seam-50",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/browser/parts/notifications/notificationsToasts.ts",
+      "reference": "src/vs/workbench/browser/parts/notifications/notificationsToasts.ts",
       "rationale": "Each window supplies its own document focus and events; timeout resumes only after focus returns."
     },
     {
       "id": "local-seam-51",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/browser/parts/notifications/notificationPresentation.ts",
+      "reference": "src/vs/workbench/browser/parts/notifications/notificationPresentation.ts",
       "rationale": "Measured composition titlebar geometry replaces an upstream global constant."
     },
     {
       "id": "local-seam-52",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/browser/parts/notifications/notificationsStatus.ts",
+      "reference": "src/vs/workbench/browser/parts/notifications/notificationsStatus.ts",
       "rationale": "An owned status indicator tracks unread and active progress, timed status messages and hidden-progress fallback."
     },
     {
       "id": "local-seam-53",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/browser/parts/notifications/notificationPresentation.ts",
+      "reference": "src/vs/workbench/browser/parts/notifications/notificationPresentation.ts",
       "rationale": "Links require an explicitly supplied capability adapter that authorizes at execution; absent adapters render safe text. No command URI or generic external opener is introduced into Candidate."
     },
     {
       "id": "local-seam-54",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/browser/parts/notifications/notificationsViewer.ts",
+      "reference": "src/vs/workbench/browser/parts/notifications/notificationsViewer.ts",
       "rationale": "Native buttons retain activation, enabled state, labels, focus, menus, errors and disposal; DOM order follows the visual reading order."
     },
     {
       "id": "local-seam-55",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/browser/parts/notifications/notificationsViewer.ts",
+      "reference": "src/vs/workbench/browser/parts/notifications/notificationsViewer.ts",
       "rationale": "Native progress semantics retain infinite/determinate/completed/restarted states, with token styling and the upstream continuous activity animation. Reduced motion suppresses toast entrance movement while essential indefinite progress remains visible."
     },
     {
       "id": "local-seam-56",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/browser/parts/notifications/notificationMenu.ts",
+      "reference": "src/vs/workbench/browser/parts/notifications/notificationMenu.ts",
       "rationale": "Primary split choices and secondary menus share the full owned menu interaction implementation."
     },
     {
       "id": "local-seam-57",
       "kind": "local-interface",
-      "reference": "src/prctr/platform/theme/common/tokens.ts",
+      "reference": "src/vs/platform/theme/common/tokens.ts",
       "rationale": "Shared semantic tokens supply every admitted list/notification appearance."
     },
     {
       "id": "local-seam-58",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/browser/parts/notifications/notificationHover.ts",
+      "reference": "src/vs/workbench/browser/parts/notifications/notificationHover.ts",
       "rationale": "Plain-text notification hovers own timing, pointer persistence, focus, Escape, viewport placement, descriptions and cleanup."
     },
     {
       "id": "local-seam-59",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/browser/parts/notifications/notificationHover.ts",
+      "reference": "src/vs/workbench/browser/parts/notifications/notificationHover.ts",
       "rationale": "Full plain-text notification message/source hovers update from the current item; no HTML or markdown hover renderer is needed by this call site."
     },
     {
       "id": "local-seam-60",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/browser/parts/notifications/notificationHover.ts",
+      "reference": "src/vs/workbench/browser/parts/notifications/notificationHover.ts",
       "rationale": "Notification-owned hover lifetime is scoped to the row and window interaction gate."
     },
     {
       "id": "local-seam-61",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/services/actions/common/proctorActions.ts",
+      "reference": "src/vs/workbench/services/actions/common/proctorActions.ts",
       "rationale": "Only literal Proctor action registrations and conditions are admitted."
     },
     {
       "id": "local-seam-62",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/browser/parts/notifications/notificationMenu.ts",
+      "reference": "src/vs/workbench/browser/parts/notifications/notificationMenu.ts",
       "rationale": "Static Proctor menu entries provide the actions without upstream contribution aggregation."
     },
     {
       "id": "local-seam-63",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/browser/parts/notifications/notificationAccessibleView.ts",
+      "reference": "src/vs/workbench/browser/parts/notifications/notificationAccessibleView.ts",
       "rationale": "A labelled read-only text view provides the full original message, severity, source, navigation and actions, with focus restoration."
     },
     {
       "id": "local-seam-64",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/browser/parts/notifications/notificationsCommands.ts",
+      "reference": "src/vs/workbench/browser/parts/notifications/notificationsCommands.ts",
       "rationale": "Accessible notification reading is registered literally through the Proctor command seam."
     },
     {
       "id": "local-seam-65",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/browser/parts/notifications/notificationMenu.ts",
+      "reference": "src/vs/workbench/browser/parts/notifications/notificationMenu.ts",
       "rationale": "All source filters remain available in a scrollable keyboard/typeahead menu rather than importing Quick Pick and its unrelated product registries."
     },
     {
       "id": "local-seam-66",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/browser/parts/notifications/notificationsAlerts.ts",
+      "reference": "src/vs/workbench/browser/parts/notifications/notificationsAlerts.ts",
       "rationale": "Severity-aware live announcements and accessible names are available without requiring a global screen-reader-mode registry."
     },
     {
       "id": "local-seam-67",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/services/notification/common/notificationProgress.ts",
+      "reference": "src/vs/workbench/services/notification/common/notificationProgress.ts",
       "rationale": "Notification progress exposes delayed display, reporting, action/cancel ownership and task lifetime through a small explicit interface."
     },
     {
       "id": "local-seam-68",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/browser/parts/notifications/notificationPresentation.ts",
+      "reference": "src/vs/workbench/browser/parts/notifications/notificationPresentation.ts",
       "rationale": "Notification layout is scoped to the owning window."
     },
     {
       "id": "local-seam-69",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/linkedText.ts",
+      "reference": "src/vs/base/common/linkedText.ts",
       "rationale": "Progress producers supply plain localized text; embedded Codicon label syntax is not part of Proctor notification messages."
     },
     {
@@ -2141,7 +2141,7 @@
     {
       "id": "owned-list-styles",
       "kind": "local-interface",
-      "reference": "src/prctr/base/browser/ui/list/listWidget.ts",
+      "reference": "src/vs/base/browser/ui/list/listWidget.ts",
       "rationale": "Per-instance CSSStyleSheet ownership replaces the selected createStyleSheet call without admitting an unused global stylesheet registry."
     }
   ],
@@ -2150,7 +2150,7 @@
       "id": "explicit-product-composition",
       "summary": "Notification services are explicitly composed in AuthenticatedWindow and CandidateWindow. Launch remains a minimal task surface and does not import the notification subsystem.",
       "localPaths": [
-        "src/prctr/workbench/browser/parts/notifications/notificationWindow.ts",
+        "src/vs/workbench/browser/parts/notifications/notificationWindow.ts",
         "build/policies/compositions.json"
       ],
       "verificationRefs": ["browser-tests"]
@@ -2159,9 +2159,9 @@
       "id": "safe-presentation-effects",
       "summary": "Linked content is text unless a composition supplies an authorized effect. Copy/open capability interfaces remain available and tested; current production windows intentionally supply neither generic opener nor clipboard access. Action errors use a localized bounded message; raw errors are not logged.",
       "localPaths": [
-        "src/prctr/workbench/browser/parts/notifications/notificationPresentation.ts",
-        "src/prctr/workbench/browser/parts/notifications/notificationsViewer.ts",
-        "src/prctr/workbench/browser/parts/notifications/notificationsAlerts.ts"
+        "src/vs/workbench/browser/parts/notifications/notificationPresentation.ts",
+        "src/vs/workbench/browser/parts/notifications/notificationsViewer.ts",
+        "src/vs/workbench/browser/parts/notifications/notificationsAlerts.ts"
       ],
       "verificationRefs": ["browser-tests", "presentation-review"]
     },
@@ -2169,9 +2169,9 @@
       "id": "owned-list-and-native-controls",
       "summary": "Complete base list/scrollbar and progress-bar mechanics are retained. Row details/main/progress hierarchy and action-bar hierarchy match upstream; notification, action, button and Modern UI CSS is transferred with owner/token mapping. Authorized native toolbar buttons replace anchor button leaves without changing geometry. Measured rows fit the actual host width; managed CSSStyleSheets preserve per-list focus styling under CSP.",
       "localPaths": [
-        "src/prctr/workbench/browser/parts/notifications/notificationsList.ts",
-        "src/prctr/workbench/browser/parts/notifications/notificationsViewer.ts",
-        "src/prctr/base/browser/ui/list/listWidget.ts"
+        "src/vs/workbench/browser/parts/notifications/notificationsList.ts",
+        "src/vs/workbench/browser/parts/notifications/notificationsViewer.ts",
+        "src/vs/base/browser/ui/list/listWidget.ts"
       ],
       "verificationRefs": ["list-tests", "browser-tests", "source-check"]
     },
@@ -2179,8 +2179,8 @@
       "id": "declared-preferences",
       "summary": "Non-sensitive preferences use versioned bound Proctor scopes; notification messages and actions are window-session only. Invalid preferences fall back safely; writes remain effective in the current window when persistence fails. No server-authoritative user setting is shadowed.",
       "localPaths": [
-        "src/prctr/workbench/services/notification/browser/notificationPreferenceStore.ts",
-        "src/prctr/workbench/services/notification/common/notificationStorage.ts"
+        "src/vs/workbench/services/notification/browser/notificationPreferenceStore.ts",
+        "src/vs/workbench/services/notification/common/notificationStorage.ts"
       ],
       "verificationRefs": ["service-tests", "browser-tests"]
     },
@@ -2188,8 +2188,8 @@
       "id": "consistent-progress-guard",
       "summary": "Active progress cannot be ordinarily cleared from rows, keyboard, Clear All or Accessible View. This closes the upstream accessible-view dismissal bypass. Cancellation and producer handle close remain explicit operation-owner actions. Delayed progress accumulates reports made before display and disposes every timer on window teardown.",
       "localPaths": [
-        "src/prctr/workbench/browser/parts/notifications/notificationAccessibleView.ts",
-        "src/prctr/workbench/services/notification/common/notificationProgress.ts"
+        "src/vs/workbench/browser/parts/notifications/notificationAccessibleView.ts",
+        "src/vs/workbench/services/notification/common/notificationProgress.ts"
       ],
       "verificationRefs": ["browser-tests", "service-tests"]
     },
@@ -2197,10 +2197,10 @@
       "id": "proctor-position-and-accessibility",
       "summary": "Toasts/center retain the three upstream placements using reserved window geometry; the bell stays in the workbench status area and Launch mounts no notifications. The center retains separate mute and position dropdowns. Accessible reading uses a native read-only text area, and sound-engine registration is excluded while textual feedback remains available.",
       "localPaths": [
-        "src/prctr/workbench/browser/parts/notifications/notificationsCenter.ts",
-        "src/prctr/workbench/browser/parts/notifications/notificationsStatus.ts",
-        "src/prctr/workbench/browser/parts/notifications/notificationAccessibleView.ts",
-        "src/prctr/workbench/browser/parts/notifications/notificationMenu.ts"
+        "src/vs/workbench/browser/parts/notifications/notificationsCenter.ts",
+        "src/vs/workbench/browser/parts/notifications/notificationsStatus.ts",
+        "src/vs/workbench/browser/parts/notifications/notificationAccessibleView.ts",
+        "src/vs/workbench/browser/parts/notifications/notificationMenu.ts"
       ],
       "verificationRefs": ["browser-tests", "presentation-review"]
     },
@@ -2208,10 +2208,10 @@
       "id": "launch-scrollbar-reuse",
       "summary": "LaunchWindow reuses the complete admitted DomScrollableElement with automatic vertical overlay visibility, a hidden horizontal axis, and no inset shadow on its continuous canvas. Viewport/content resize observations and DOM scroll synchronization preserve layout and focus reveal; owner keyboard handling provides page and arrow scrolling. Shared track stays transparent, interaction colors use dedicated Proctor tokens, and the Modern UI thumb rounding is always enabled. Launch still mounts no notification UI.",
       "localPaths": [
-        "src/prctr/workbench/browser/launch/launchWindow.ts",
-        "src/prctr/workbench/browser/launch/launchWindow.css",
-        "src/prctr/base/browser/ui/scrollbar/media/scrollbars.css",
-        "src/prctr/base/browser/ui/scrollbar/media/scrollbarsModern.css"
+        "src/vs/workbench/browser/launch/launchWindow.ts",
+        "src/vs/workbench/browser/launch/launchWindow.css",
+        "src/vs/base/browser/ui/scrollbar/media/scrollbars.css",
+        "src/vs/base/browser/ui/scrollbar/media/scrollbarsModern.css"
       ],
       "verificationRefs": ["launch-scrollbar-tests", "list-tests", "source-check"]
     },
@@ -2219,9 +2219,9 @@
       "id": "live-density-metrics",
       "summary": "The retained source-derived notification renderer exposes default/compact row metrics. Lists subscribe to the density event and remeasure existing rows; listener lifetime belongs to the list.",
       "localPaths": [
-        "src/prctr/base/browser/ui/list/listWidget.ts",
-        "src/prctr/workbench/browser/parts/notifications/notificationsList.ts",
-        "src/prctr/workbench/browser/parts/notifications/notificationsViewer.ts"
+        "src/vs/base/browser/ui/list/listWidget.ts",
+        "src/vs/workbench/browser/parts/notifications/notificationsList.ts",
+        "src/vs/workbench/browser/parts/notifications/notificationsViewer.ts"
       ],
       "verificationRefs": [
         "model-tests",

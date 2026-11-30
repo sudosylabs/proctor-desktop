@@ -5,29 +5,29 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { ToastHost } from '../../src/prctr/base/browser/ui/toast/toastHost.ts';
-import { proctorIconFactory } from '../../src/prctr/platform/theme/browser/proctorIcon.ts';
-import { AccountPhotoDialog } from '../../src/prctr/workbench/contrib/account/profile/photoDialog.ts';
+import { ToastHost } from '../../src/vs/base/browser/ui/toast/toastHost.ts';
+import { proctorIconFactory } from '../../src/vs/platform/theme/browser/proctorIcon.ts';
+import { AccountPhotoDialog } from '../../src/vs/workbench/contrib/account/profile/photoDialog.ts';
 import {
 	IPagePaneContext,
 	PagePaneContext
-} from '../../src/prctr/workbench/browser/authenticated/pages/pagePaneContext.ts';
-import { ServiceCollection } from '../../src/prctr/platform/instantiation/common/serviceCollection.ts';
+} from '../../src/vs/workbench/browser/authenticated/pages/pagePaneContext.ts';
+import { ServiceCollection } from '../../src/vs/platform/instantiation/common/serviceCollection.ts';
 import { createAccountTestServices } from './accountTestServices.ts';
-import { MenuControl } from '../../src/prctr/base/browser/ui/menu/menuControl.ts';
-import { Event as Events } from '../../src/prctr/base/common/event.ts';
+import { MenuControl } from '../../src/vs/base/browser/ui/menu/menuControl.ts';
+import { Event as Events } from '../../src/vs/base/common/event.ts';
 import {
 	inspectPhoto,
 	photoCropRect,
 	decodePhoto
-} from '../../src/prctr/workbench/contrib/account/profile/photoImage.ts';
-import { WorkbenchOverlayHost } from '../../src/prctr/workbench/browser/overlayHost.ts';
-import { createLocalization } from '../../src/prctr/base/common/localization.ts';
-import { accountText } from '../../src/prctr/workbench/contrib/account/accountMessages.ts';
+} from '../../src/vs/workbench/contrib/account/profile/photoImage.ts';
+import { WorkbenchOverlayHost } from '../../src/vs/workbench/browser/overlayHost.ts';
+import { createLocalization } from '../../src/vs/base/common/localization.ts';
+import { accountText } from '../../src/vs/workbench/contrib/account/accountMessages.ts';
 import type {
 	AccountIntent,
 	AccountResponse
-} from '../../src/prctr/platform/account/common/accountProtocol.ts';
+} from '../../src/vs/platform/account/common/accountProtocol.ts';
 
 export async function runAccountPhotoTests(document: Document): Promise<void> {
 	const assert = (value: unknown, message: string): void => {

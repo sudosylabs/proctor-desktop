@@ -6,7 +6,7 @@
 import { suite, test } from './testAdapter.ts';
 import assert from 'node:assert';
 
-import { parse, stripComments } from '../../../../src/prctr/base/common/jsonc.ts';
+import { parse, stripComments } from '../../../../src/vs/base/common/jsonc.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 
 suite('JSON Parse', () => {

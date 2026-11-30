@@ -5,7 +5,7 @@
 // @proctor-vscode-port user-settings-common
 import assert from 'node:assert';
 import { suite, test } from './testAdapter.ts';
-import * as objects from '../../../../src/prctr/base/common/objects.ts';
+import * as objects from '../../../../src/vs/base/common/objects.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 
 const check = (one: any, other: any, msg: string) => {

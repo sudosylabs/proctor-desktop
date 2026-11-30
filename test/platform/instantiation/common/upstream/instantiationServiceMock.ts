@@ -5,11 +5,11 @@
 // @proctor-vscode-port editor-text-model
 
 import * as sinon from 'sinon';
-import { type DisposableStore, type IDisposable, toDisposable } from '../../../../../src/prctr/base/common/lifecycle.js';
-import { SyncDescriptor, type SyncDescriptor0 } from '../../../../../src/prctr/platform/instantiation/common/descriptors.js';
-import type { GetLeadingNonServiceArgs, ServiceIdentifier, ServicesAccessor } from '../../../../../src/prctr/platform/instantiation/common/instantiation.js';
-import { InstantiationService, Trace } from '../../../../../src/prctr/platform/instantiation/common/instantiationService.js';
-import { ServiceCollection } from '../../../../../src/prctr/platform/instantiation/common/serviceCollection.js';
+import { type DisposableStore, type IDisposable, toDisposable } from '../../../../../src/vs/base/common/lifecycle.js';
+import { SyncDescriptor, type SyncDescriptor0 } from '../../../../../src/vs/platform/instantiation/common/descriptors.js';
+import type { GetLeadingNonServiceArgs, ServiceIdentifier, ServicesAccessor } from '../../../../../src/vs/platform/instantiation/common/instantiation.js';
+import { InstantiationService, Trace } from '../../../../../src/vs/platform/instantiation/common/instantiationService.js';
+import { ServiceCollection } from '../../../../../src/vs/platform/instantiation/common/serviceCollection.js';
 
 interface IServiceMock<T> {
 	id: ServiceIdentifier<T>;

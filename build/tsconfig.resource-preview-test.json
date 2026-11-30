@@ -4,7 +4,7 @@
     "types": ["node"]
   },
   "include": [
-    "../src/prctr/base/common/thenable.d.ts",
+    "../src/vs/base/common/thenable.d.ts",
     "../test/workbench/services/resourcePreview/**/*.ts"
   ]
 }

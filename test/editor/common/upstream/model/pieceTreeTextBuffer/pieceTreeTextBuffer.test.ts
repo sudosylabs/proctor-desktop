@@ -6,16 +6,16 @@
 
 import assert from 'node:assert';
 import { suite, test } from '../../../../../base/common/upstream/testAdapter.ts';
-import { WordCharacterClassifier } from '../../../../../../src/prctr/editor/common/core/wordCharacterClassifier.js';
-import { Position } from '../../../../../../src/prctr/editor/common/core/position.js';
-import { Range } from '../../../../../../src/prctr/editor/common/core/range.js';
-import { DefaultEndOfLine, ITextSnapshot, SearchData } from '../../../../../../src/prctr/editor/common/model.js';
-import { PieceTreeBase } from '../../../../../../src/prctr/editor/common/model/pieceTreeTextBuffer/pieceTreeBase.js';
-import { PieceTreeTextBuffer } from '../../../../../../src/prctr/editor/common/model/pieceTreeTextBuffer/pieceTreeTextBuffer.js';
-import { PieceTreeTextBufferBuilder } from '../../../../../../src/prctr/editor/common/model/pieceTreeTextBuffer/pieceTreeTextBufferBuilder.js';
-import { NodeColor, SENTINEL, TreeNode } from '../../../../../../src/prctr/editor/common/model/pieceTreeTextBuffer/rbTreeBase.js';
+import { WordCharacterClassifier } from '../../../../../../src/vs/editor/common/core/wordCharacterClassifier.js';
+import { Position } from '../../../../../../src/vs/editor/common/core/position.js';
+import { Range } from '../../../../../../src/vs/editor/common/core/range.js';
+import { DefaultEndOfLine, ITextSnapshot, SearchData } from '../../../../../../src/vs/editor/common/model.js';
+import { PieceTreeBase } from '../../../../../../src/vs/editor/common/model/pieceTreeTextBuffer/pieceTreeBase.js';
+import { PieceTreeTextBuffer } from '../../../../../../src/vs/editor/common/model/pieceTreeTextBuffer/pieceTreeTextBuffer.js';
+import { PieceTreeTextBufferBuilder } from '../../../../../../src/vs/editor/common/model/pieceTreeTextBuffer/pieceTreeTextBufferBuilder.js';
+import { NodeColor, SENTINEL, TreeNode } from '../../../../../../src/vs/editor/common/model/pieceTreeTextBuffer/rbTreeBase.js';
 import { createTextModel } from '../../../testTextModel.js';
-import { splitLines } from '../../../../../../src/prctr/base/common/strings.js';
+import { splitLines } from '../../../../../../src/vs/base/common/strings.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/common/upstream/upstreamTestUtils.ts';
 
 const alphabet = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\r\n';

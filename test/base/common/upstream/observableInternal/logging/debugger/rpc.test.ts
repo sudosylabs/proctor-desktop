@@ -7,7 +7,7 @@
 import { suite, test } from '../../../testAdapter.ts';
 import * as assert from 'node:assert';
 // eslint-disable-next-line local/code-no-deep-import-of-internal
-import { API, IChannel, SimpleTypedRpcConnection } from '../../../../../../../src/prctr/base/common/observableInternal/logging/debugger/rpc.ts';
+import { API, IChannel, SimpleTypedRpcConnection } from '../../../../../../../src/vs/base/common/observableInternal/logging/debugger/rpc.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../upstreamTestUtils.ts';
 
 suite('SimpleTypedRpcConnection', () => {

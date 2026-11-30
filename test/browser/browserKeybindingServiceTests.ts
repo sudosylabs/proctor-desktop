@@ -5,20 +5,20 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event as ServiceEvent } from '../../src/prctr/base/common/event.ts';
-import { DisposableStore } from '../../src/prctr/base/common/lifecycle.ts';
-import { KeyCode, KeyMod } from '../../src/prctr/base/common/keyCodes.ts';
-import { isMacintosh } from '../../src/prctr/base/common/platform.ts';
+import { Emitter, Event as ServiceEvent } from '../../src/vs/base/common/event.ts';
+import { DisposableStore } from '../../src/vs/base/common/lifecycle.ts';
+import { KeyCode, KeyMod } from '../../src/vs/base/common/keyCodes.ts';
+import { isMacintosh } from '../../src/vs/base/common/platform.ts';
 import type {
 	ICommandEvent,
 	ICommandService
-} from '../../src/prctr/platform/commands/common/commands.ts';
-import { ContextKeyService } from '../../src/prctr/platform/contextkey/browser/contextKeyService.ts';
+} from '../../src/vs/platform/commands/common/commands.ts';
+import { ContextKeyService } from '../../src/vs/platform/contextkey/browser/contextKeyService.ts';
 import {
 	KeybindingWeight,
 	KeybindingsRegistry
-} from '../../src/prctr/platform/keybinding/common/keybindingsRegistry.ts';
-import { BrowserKeybindingService } from '../../src/prctr/workbench/services/keybinding/browser/browserKeybindingService.ts';
+} from '../../src/vs/platform/keybinding/common/keybindingsRegistry.ts';
+import { BrowserKeybindingService } from '../../src/vs/workbench/services/keybinding/browser/browserKeybindingService.ts';
 
 export async function runBrowserKeybindingServiceTests(document: Document): Promise<void> {
 	verifySchemaContributionOwnership(document);

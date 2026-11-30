@@ -6,7 +6,7 @@
 
 import { suite, test } from './testAdapter.ts';
 import assert from 'node:assert';
-import { Color, HSLA, HSVA, RGBA } from '../../../../src/prctr/base/common/color.ts';
+import { Color, HSLA, HSVA, RGBA } from '../../../../src/vs/base/common/color.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 
 suite('Color', () => {

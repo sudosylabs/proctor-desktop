@@ -6,8 +6,8 @@
 
 import { suite, test } from './testAdapter.ts';
 import assert from './assert.ts';
-import { StandardKeyboardEvent } from '../../../src/prctr/base/browser/keyboardEvent.ts';
-import { KeyCode, KeyMod } from '../../../src/prctr/base/common/keyCodes.ts';
+import { StandardKeyboardEvent } from '../../../src/vs/base/browser/keyboardEvent.ts';
+import { KeyCode, KeyMod } from '../../../src/vs/base/common/keyCodes.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 
 function keydown(init: KeyboardEventInit & { keyCode: number }): StandardKeyboardEvent {

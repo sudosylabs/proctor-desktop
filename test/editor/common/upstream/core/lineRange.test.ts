@@ -7,7 +7,7 @@
 import assert from 'node:assert';
 import { suite, test } from '../../../../base/common/upstream/testAdapter.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common/upstream/upstreamTestUtils.ts';
-import { LineRange, LineRangeSet } from '../../../../../src/prctr/editor/common/core/ranges/lineRange.js';
+import { LineRange, LineRangeSet } from '../../../../../src/vs/editor/common/core/ranges/lineRange.js';
 
 suite('LineRange', () => {
 

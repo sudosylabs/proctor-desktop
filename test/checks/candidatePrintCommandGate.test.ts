@@ -11,7 +11,7 @@ import {
 	CandidatePrintCommandGate,
 	CandidatePrintCommandGateError,
 	type CandidatePrintCommandDenied
-} from '../../src/prctr/platform/native/electron-main/candidatePrintCommandGate.ts';
+} from '../../src/vs/platform/native/electron-main/candidatePrintCommandGate.ts';
 
 void test('every Proctor-owned print entrypoint is denied with content-free ordering', () => {
 	const denied: CandidatePrintCommandDenied[] = [];

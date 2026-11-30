@@ -7,9 +7,9 @@
 
 import assert from 'node:assert/strict';
 import { suite, test } from '../../../base/common/upstream/testAdapter.ts';
-import { Emitter } from '../../../../src/prctr/base/common/event.ts';
-import type { SessionApi } from '../../../../src/prctr/platform/serverApi/node/sessionApi.ts';
-import { UserSettingsServer } from '../../../../src/prctr/platform/settings/electron-main/userSettingsServer.ts';
+import { Emitter } from '../../../../src/vs/base/common/event.ts';
+import type { SessionApi } from '../../../../src/vs/platform/serverApi/node/sessionApi.ts';
+import { UserSettingsServer } from '../../../../src/vs/platform/settings/electron-main/userSettingsServer.ts';
 
 const binding = Object.freeze({ principalId: 'principal:one', sessionId: 'session:one' });
 

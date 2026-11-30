@@ -14,8 +14,8 @@ import {
 	NativePolicyError,
 	recordsScreen,
 	type EffectiveExamSecurityPolicy
-} from '../../../../../src/prctr/workbench/services/examSecurity/common/nativePolicy.ts';
-import { uncertifiedCapabilities } from '../../../../../src/prctr/workbench/services/examSecurity/common/certification.ts';
+} from '../../../../../src/vs/workbench/services/examSecurity/common/nativePolicy.ts';
+import { uncertifiedCapabilities } from '../../../../../src/vs/workbench/services/examSecurity/common/certification.ts';
 
 type Rule = EffectiveExamSecurityPolicy['rules'][number];
 

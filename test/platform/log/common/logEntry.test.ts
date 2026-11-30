@@ -7,13 +7,13 @@
 
 import assert from 'node:assert';
 import { suite, test } from '../../../base/common/upstream/testAdapter.ts';
-import { ForwardingLogService } from '../../../../src/prctr/platform/log/browser/forwardingLogService.ts';
+import { ForwardingLogService } from '../../../../src/vs/platform/log/browser/forwardingLogService.ts';
 import {
 	MAX_LOG_MESSAGE,
 	validateLogEntry,
 	type LogArea,
 	type LogEntryLevel
-} from '../../../../src/prctr/platform/log/common/logEntry.ts';
+} from '../../../../src/vs/platform/log/common/logEntry.ts';
 
 suite('Window log entries', () => {
 	test('an entry is exactly a known level, a known area and a bounded message', () => {

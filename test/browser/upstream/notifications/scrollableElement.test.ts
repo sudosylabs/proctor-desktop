@@ -6,7 +6,7 @@ import { suite, test } from '../testAdapter.ts';
 // @proctor-vscode-port workbench-notifications
 
 import assert from '../assert.ts';
-import { MouseWheelClassifier } from '../../../../src/prctr/base/browser/ui/scrollbar/scrollableElement.ts';
+import { MouseWheelClassifier } from '../../../../src/vs/base/browser/ui/scrollbar/scrollableElement.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../upstreamTestUtils.ts';
 
 export type IMouseWheelEvent = [number, number, number];

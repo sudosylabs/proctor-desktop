@@ -6,9 +6,9 @@
 
 import { suite, test } from './testAdapter.ts';
 import assert from 'node:assert';
-import { ok, assert as commonAssert } from '../../../../src/prctr/base/common/assert.ts';
+import { ok, assert as commonAssert } from '../../../../src/vs/base/common/assert.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
-import { CancellationError, ReadonlyError } from '../../../../src/prctr/base/common/errors.ts';
+import { CancellationError, ReadonlyError } from '../../../../src/vs/base/common/errors.ts';
 
 suite('Assert', () => {
 	test('ok', () => {

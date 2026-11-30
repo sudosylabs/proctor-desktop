@@ -6,16 +6,16 @@
 
 import assert from 'node:assert';
 import { suite, test } from '../../../../base/common/upstream/testAdapter.js';
-import { DisposableStore } from '../../../../../src/prctr/base/common/lifecycle.js';
-import { UTF8_BOM_CHARACTER } from '../../../../../src/prctr/base/common/strings.js';
+import { DisposableStore } from '../../../../../src/vs/base/common/lifecycle.js';
+import { UTF8_BOM_CHARACTER } from '../../../../../src/vs/base/common/strings.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common/upstream/upstreamTestUtils.js';
-import { Position } from '../../../../../src/prctr/editor/common/core/position.js';
-import { Range } from '../../../../../src/prctr/editor/common/core/range.js';
-import { PLAINTEXT_LANGUAGE_ID } from '../../../../../src/prctr/editor/common/languages/modesRegistry.js';
-import { EndOfLinePreference } from '../../../../../src/prctr/editor/common/model.js';
-import { TextModel, createTextBuffer } from '../../../../../src/prctr/editor/common/model/textModel.js';
+import { Position } from '../../../../../src/vs/editor/common/core/position.js';
+import { Range } from '../../../../../src/vs/editor/common/core/range.js';
+import { PLAINTEXT_LANGUAGE_ID } from '../../../../../src/vs/editor/common/languages/modesRegistry.js';
+import { EndOfLinePreference } from '../../../../../src/vs/editor/common/model.js';
+import { TextModel, createTextBuffer } from '../../../../../src/vs/editor/common/model/textModel.js';
 import { createModelServices, createTextModel } from '../testTextModel.js';
-import type { IInstantiationService } from '../../../../../src/prctr/platform/instantiation/common/instantiation.js';
+import type { IInstantiationService } from '../../../../../src/vs/platform/instantiation/common/instantiation.js';
 
 function testGuessIndentation(defaultInsertSpaces: boolean, defaultTabSize: number, expectedInsertSpaces: boolean, expectedTabSize: number, text: string[], msg?: string): void {
 	const m = createTextModel(

@@ -18,7 +18,7 @@
 - `AGENTS.md` is the concise always-loaded guide; stable deep procedure lives
   in triggered repository skills and unresolved work stays ignored under
   `.scratch/`.
-- Application source uses the Proctor-owned `src/prctr/` namespace and plain
+- Application source uses the Proctor-owned `src/vs/` namespace and plain
   TypeScript, DOM APIs, and CSS in renderers.
 - Proctor is a programming-examination workbench, not a general-purpose editor.
   Every Candidate Exam Attempt includes an IDE Workspace and separate read-only

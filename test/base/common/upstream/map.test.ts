@@ -6,9 +6,9 @@
 
 import { suite, test } from './testAdapter.ts';
 import assert from 'node:assert';
-import { BidirectionalMap, LinkedMap, LRUCache, mapsStrictEqualIgnoreOrder, MRUCache, NKeyMap, ResourceMap, SetMap, Touch } from '../../../../src/prctr/base/common/map.ts';
-import { extUriIgnorePathCase } from '../../../../src/prctr/base/common/resources.ts';
-import { URI } from '../../../../src/prctr/base/common/uri.ts';
+import { BidirectionalMap, LinkedMap, LRUCache, mapsStrictEqualIgnoreOrder, MRUCache, NKeyMap, ResourceMap, SetMap, Touch } from '../../../../src/vs/base/common/map.ts';
+import { extUriIgnorePathCase } from '../../../../src/vs/base/common/resources.ts';
+import { URI } from '../../../../src/vs/base/common/uri.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 
 suite('Map', () => {

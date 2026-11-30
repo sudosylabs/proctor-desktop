@@ -6,8 +6,8 @@
 
 import { suite, test } from './testAdapter.ts';
 import assert from 'node:assert';
-import * as arrays from '../../../../src/prctr/base/common/arrays.ts';
-import * as arraysFind from '../../../../src/prctr/base/common/arraysFind.ts';
+import * as arrays from '../../../../src/vs/base/common/arrays.ts';
+import * as arraysFind from '../../../../src/vs/base/common/arraysFind.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 
 suite('Arrays', () => {

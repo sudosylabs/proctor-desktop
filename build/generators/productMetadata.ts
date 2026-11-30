@@ -10,7 +10,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Generator } from './registry.ts';
 
-const output = 'src/prctr/platform/product/common/productMetadata.generated.ts';
+const output = 'src/vs/platform/product/common/productMetadata.generated.ts';
 export const productMetadataGenerator: Generator = {
 	id: 'product.metadata',
 	inputs: ['package.json', 'build/generators/productMetadata.ts'],

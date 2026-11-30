@@ -12,8 +12,8 @@ import {
 	stableKey,
 	structuralShare,
 	type ServerDataClients
-} from '../../../../../src/prctr/workbench/services/serverData/common/serverData.ts';
-import type { AdministrationResponse } from '../../../../../src/prctr/platform/administration/common/administrationProtocol.ts';
+} from '../../../../../src/vs/workbench/services/serverData/common/serverData.ts';
+import type { AdministrationResponse } from '../../../../../src/vs/platform/administration/common/administrationProtocol.ts';
 
 const tick = () => new Promise<void>((resolve) => setImmediate(resolve));
 

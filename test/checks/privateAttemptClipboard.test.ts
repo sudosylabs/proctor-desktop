@@ -11,7 +11,7 @@ import {
 	MAX_PRIVATE_CLIPBOARD_BYTES,
 	PrivateAttemptClipboard,
 	PrivateAttemptClipboardError
-} from '../../src/prctr/platform/native/common/privateAttemptClipboard.ts';
+} from '../../src/vs/platform/native/common/privateAttemptClipboard.ts';
 
 void test('private clipboard keeps bounded text inside one disposable Attempt instance', () => {
 	const clipboard = new PrivateAttemptClipboard('private_attempt');

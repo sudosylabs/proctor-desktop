@@ -6,7 +6,7 @@
 
 import { suite, test } from './testAdapter.ts';
 import assert from 'node:assert';
-import * as strings from '../../../../src/prctr/base/common/strings.ts';
+import * as strings from '../../../../src/vs/base/common/strings.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 
 suite('Strings', () => {

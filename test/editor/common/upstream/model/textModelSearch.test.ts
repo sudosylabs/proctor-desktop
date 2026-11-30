@@ -7,12 +7,12 @@
 import assert from 'node:assert';
 import { suite, test } from '../../../../base/common/upstream/testAdapter.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common/upstream/upstreamTestUtils.ts';
-import { Position } from '../../../../../src/prctr/editor/common/core/position.js';
-import { Range } from '../../../../../src/prctr/editor/common/core/range.js';
-import { getMapForWordSeparators } from '../../../../../src/prctr/editor/common/core/wordCharacterClassifier.js';
-import { USUAL_WORD_SEPARATORS } from '../../../../../src/prctr/editor/common/core/wordHelper.js';
-import { EndOfLineSequence, FindMatch, SearchData } from '../../../../../src/prctr/editor/common/model.js';
-import { SearchParams, TextModelSearch, isMultilineRegexSource } from '../../../../../src/prctr/editor/common/model/textModelSearch.js';
+import { Position } from '../../../../../src/vs/editor/common/core/position.js';
+import { Range } from '../../../../../src/vs/editor/common/core/range.js';
+import { getMapForWordSeparators } from '../../../../../src/vs/editor/common/core/wordCharacterClassifier.js';
+import { USUAL_WORD_SEPARATORS } from '../../../../../src/vs/editor/common/core/wordHelper.js';
+import { EndOfLineSequence, FindMatch, SearchData } from '../../../../../src/vs/editor/common/model.js';
+import { SearchParams, TextModelSearch, isMultilineRegexSource } from '../../../../../src/vs/editor/common/model/textModelSearch.js';
 import { createTextModel, type TestTextModel } from '../../testTextModel.js';
 
 // --------- Find

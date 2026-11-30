@@ -14,7 +14,7 @@ export async function buildEditorWorker(outdir: string): Promise<void> {
 	await build({
 		absWorkingDir: repositoryRoot,
 		bundle: true,
-		entryPoints: { editorWorker: 'src/prctr/editor/browser/worker/editorWebWorkerMain.ts' },
+		entryPoints: { editorWorker: 'src/vs/editor/browser/worker/editorWebWorkerMain.ts' },
 		format: 'esm',
 		outdir,
 		platform: 'browser',

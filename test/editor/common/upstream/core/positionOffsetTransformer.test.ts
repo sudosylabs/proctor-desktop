@@ -7,8 +7,8 @@
 import assert from 'node:assert';
 import { suite, test } from '../../../../base/common/upstream/testAdapter.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common/upstream/upstreamTestUtils.ts';
-import { OffsetRange } from '../../../../../src/prctr/editor/common/core/ranges/offsetRange.js';
-import { PositionOffsetTransformer } from '../../../../../src/prctr/editor/common/core/text/positionToOffset.js';
+import { OffsetRange } from '../../../../../src/vs/editor/common/core/ranges/offsetRange.js';
+import { PositionOffsetTransformer } from '../../../../../src/vs/editor/common/core/text/positionToOffset.js';
 
 suite('PositionOffsetTransformer', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();

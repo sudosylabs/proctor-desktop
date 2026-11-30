@@ -15,7 +15,7 @@ export async function buildTextMateWorker(outdir: string): Promise<void> {
 		bundle: true,
 		entryPoints: {
 			textMateWorker:
-				'src/prctr/workbench/services/textMate/browser/backgroundTokenization/worker/textMateTokenizationWorker.workerMain.ts'
+				'src/vs/workbench/services/textMate/browser/backgroundTokenization/worker/textMateTokenizationWorker.workerMain.ts'
 		},
 		format: 'esm',
 		outdir,

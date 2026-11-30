@@ -7,7 +7,7 @@
 
 import assert from 'node:assert';
 import { suite, test } from '../../../base/common/upstream/testAdapter.ts';
-import { WindowMaterial } from '../../../../src/prctr/platform/windows/electron-main/windowMaterial.ts';
+import { WindowMaterial } from '../../../../src/vs/platform/windows/electron-main/windowMaterial.ts';
 
 class FakeTheme {
 	shouldUseDarkColors = false;

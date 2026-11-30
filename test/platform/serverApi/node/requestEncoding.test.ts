@@ -10,8 +10,8 @@ import { test } from 'node:test';
 import {
 	operationContract,
 	resolveSchema
-} from '../../../../src/prctr/platform/serverApi/node/serverContract.js';
-import { encodeRequest } from '../../../../src/prctr/platform/serverApi/node/requestEncoding.js';
+} from '../../../../src/vs/platform/serverApi/node/serverContract.js';
+import { encodeRequest } from '../../../../src/vs/platform/serverApi/node/requestEncoding.js';
 
 const origin = 'https://institution.test';
 const id = 'y'.repeat(26);

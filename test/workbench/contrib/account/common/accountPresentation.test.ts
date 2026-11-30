@@ -14,7 +14,7 @@ import type {
 	AccountRetentionNotice,
 	AccountSession,
 	AccountToken
-} from '../../../../../src/prctr/platform/account/common/accountProtocol.ts';
+} from '../../../../../src/vs/platform/account/common/accountProtocol.ts';
 import {
 	failureMessage,
 	failureNeedsRead,
@@ -41,7 +41,7 @@ import {
 	tokenState,
 	twoStepPresentation,
 	validateTokenDraft
-} from '../../../../../src/prctr/workbench/contrib/account/common/accountPresentation.ts';
+} from '../../../../../src/vs/workbench/contrib/account/common/accountPresentation.ts';
 
 const NOW = new Date(2026, 10, 7, 12, 0, 0).getTime();
 const DAY = 24 * 60 * 60 * 1000;

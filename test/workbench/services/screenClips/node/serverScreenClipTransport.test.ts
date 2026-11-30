@@ -8,12 +8,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { encodeRequest } from '../../../../../src/prctr/platform/serverApi/node/requestEncoding.ts';
-import type { SessionApi } from '../../../../../src/prctr/platform/serverApi/node/sessionApi.ts';
+import { encodeRequest } from '../../../../../src/vs/platform/serverApi/node/requestEncoding.ts';
+import type { SessionApi } from '../../../../../src/vs/platform/serverApi/node/sessionApi.ts';
 import {
 	ServerScreenClipTransport,
 	type ScreenClipAccess
-} from '../../../../../src/prctr/workbench/services/screenClips/node/serverScreenClipTransport.ts';
+} from '../../../../../src/vs/workbench/services/screenClips/node/serverScreenClipTransport.ts';
 
 interface Seen {
 	readonly operation: string;

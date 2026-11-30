@@ -9,13 +9,13 @@ import { mountExamActivityFixture, sampleExams } from './examActivityFixture.js'
 import type {
 	ExamActivityIntent,
 	ExamActivityResponse
-} from '../../src/prctr/platform/examActivity/common/examActivityProtocol.js';
+} from '../../src/vs/platform/examActivity/common/examActivityProtocol.js';
 import type {
 	ManagedExam,
 	ManagedExamDetail,
 	ManagedSitting
-} from '../../src/prctr/platform/examActivity/common/examManagementProtocol.js';
-import type { ProductArea } from '../../src/prctr/platform/identity/common/authenticatedIdentity.js';
+} from '../../src/vs/platform/examActivity/common/examManagementProtocol.js';
+import type { ProductArea } from '../../src/vs/platform/identity/common/authenticatedIdentity.js';
 
 function check(value: unknown, message: string): asserts value {
 	if (!value) throw new Error(message);
@@ -104,7 +104,7 @@ const examDetail: ManagedExamDetail = {
 	]
 };
 
-import { INotificationCenterService } from '../../src/prctr/workbench/services/notificationCenter/common/notificationCenter.js';
+import { INotificationCenterService } from '../../src/vs/workbench/services/notificationCenter/common/notificationCenter.js';
 export async function exerciseExamActivity(document: Document): Promise<void> {
 	let areas: readonly ProductArea[] = [
 		'account',

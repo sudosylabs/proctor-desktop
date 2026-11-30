@@ -9,11 +9,11 @@ import {
 	createInstantHoverDelegate,
 	getDefaultHoverDelegate,
 	setHoverDelegateFactory
-} from '../../../src/prctr/base/browser/ui/hover/hoverDelegateFactory.js';
+} from '../../../src/vs/base/browser/ui/hover/hoverDelegateFactory.js';
 import {
 	getBaseLayerHoverDelegate,
 	setBaseLayerHoverDelegate
-} from '../../../src/prctr/base/browser/ui/hover/hoverDelegate2.js';
+} from '../../../src/vs/base/browser/ui/hover/hoverDelegate2.js';
 
 function check(value: boolean, message: string): void {
 	if (!value) throw new Error(message);

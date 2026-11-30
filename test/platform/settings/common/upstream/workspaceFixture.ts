@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 // @proctor-vscode-port user-settings-common
-import { URI } from '../../../../../src/prctr/base/common/uri.ts';
-import { TernarySearchTree } from '../../../../../src/prctr/base/common/ternarySearchTree.ts';
-import { joinPath, basenameOrAuthority } from '../../../../../src/prctr/base/common/resources.ts';
-import { isLinux } from '../../../../../src/prctr/base/common/platform.ts';
+import { URI } from '../../../../../src/vs/base/common/uri.ts';
+import { TernarySearchTree } from '../../../../../src/vs/base/common/ternarySearchTree.ts';
+import { joinPath, basenameOrAuthority } from '../../../../../src/vs/base/common/resources.ts';
+import { isLinux } from '../../../../../src/vs/base/common/platform.ts';
 export interface IWorkspace {
 
 	/**

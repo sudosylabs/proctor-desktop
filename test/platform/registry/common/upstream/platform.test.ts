@@ -6,8 +6,8 @@
 
 import { suite, test } from '../../../../base/common/upstream/testAdapter.ts';
 import assert from 'node:assert';
-import { isFunction } from '../../../../../src/prctr/base/common/types.ts';
-import { Registry } from '../../../../../src/prctr/platform/registry/common/platform.ts';
+import { isFunction } from '../../../../../src/vs/base/common/types.ts';
+import { Registry } from '../../../../../src/vs/platform/registry/common/platform.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common/upstream/upstreamTestUtils.ts';
 
 suite('Platform / Registry', () => {

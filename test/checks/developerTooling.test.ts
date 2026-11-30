@@ -83,12 +83,12 @@ void test('portable selectors reject unmatched and duplicate selections', () => 
 void test('format protection derives from exact port and generator ownership', () => {
 	const repository = new VirtualRepository({
 		'docs/upstream/vscode-ports/sample.json': JSON.stringify({
-			items: [{ localPath: 'src/prctr/base/common/transferred.ts' }]
+			items: [{ localPath: 'src/vs/base/common/transferred.ts' }]
 		})
 	});
-	const ignore = formattingIgnore(repository, ['src/prctr/base/common/catalog.generated.ts']);
-	assert.ok(ignore.includes('/src/prctr/base/common/transferred.ts\n'));
-	assert.ok(ignore.includes('/src/prctr/base/common/catalog.generated.ts\n'));
+	const ignore = formattingIgnore(repository, ['src/vs/base/common/catalog.generated.ts']);
+	assert.ok(ignore.includes('/src/vs/base/common/transferred.ts\n'));
+	assert.ok(ignore.includes('/src/vs/base/common/catalog.generated.ts\n'));
 	assert.ok(!ignore.split('\n').includes('src/'));
 });
 
@@ -142,7 +142,7 @@ void test('the editor discovers configured projects without Node ambient types i
 	});
 	for (const path of [
 		'build/lib/paths.ts',
-		'src/prctr/base/browser/dom.ts',
+		'src/vs/base/browser/dom.ts',
 		'test/electron/browserHarness.real.test.ts'
 	]) {
 		const file = repositoryPath(path);
@@ -220,12 +220,12 @@ void test('lint rules reject unsafe forms and accept the supported counterparts'
 	tester.run('require-leak-checked-tests', requireLeakCheckedTests, {
 		valid: [
 			"import { x } from './other.ts';",
-			"import { DisposableStore } from '../src/prctr/base/common/lifecycle.ts';\nensureNoDisposablesAreLeakedInTestSuite();",
-			"import type { IDisposable } from '../src/prctr/base/common/lifecycle.ts';"
+			"import { DisposableStore } from '../src/vs/base/common/lifecycle.ts';\nensureNoDisposablesAreLeakedInTestSuite();",
+			"import type { IDisposable } from '../src/vs/base/common/lifecycle.ts';"
 		],
 		invalid: [
 			{
-				code: "import { DisposableStore } from '../src/prctr/base/common/lifecycle.ts';",
+				code: "import { DisposableStore } from '../src/vs/base/common/lifecycle.ts';",
 				errors: [{ messageId: 'missing' }]
 			}
 		]

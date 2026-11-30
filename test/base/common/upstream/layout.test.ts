@@ -6,7 +6,7 @@
 import { suite, test } from './testAdapter.ts';
 
 import assert from 'node:assert';
-import { layout, LayoutAnchorPosition } from '../../../../src/prctr/base/common/layout.ts';
+import { layout, LayoutAnchorPosition } from '../../../../src/vs/base/common/layout.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 
 suite('Layout', function () {

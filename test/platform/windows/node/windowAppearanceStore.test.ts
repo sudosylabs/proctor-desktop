@@ -10,7 +10,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { FileWindowAppearanceStore } from '../../../../src/prctr/platform/windows/node/windowAppearanceStore.ts';
+import { FileWindowAppearanceStore } from '../../../../src/vs/platform/windows/node/windowAppearanceStore.ts';
 
 void test('the remembered window scheme survives a restart and falls back to System', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'prctr-appearance-'));

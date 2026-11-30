@@ -66,7 +66,7 @@ has selected product behavior implicitly.
 
 Design the small Proctor interface before transferring implementation. Use
 [`source-code-organization`](../source-code-organization/SKILL.md) to place it
-under `src/prctr/`. Keep upstream registries, identifiers, DTOs, and lifecycle
+under `src/vs/`. Keep upstream registries, identifiers, DTOs, and lifecycle
 machinery internal unless callers need them. Select concrete adapters in
 process composition roots.
 

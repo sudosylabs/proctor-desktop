@@ -9,7 +9,7 @@ import { writeGeneratedFile } from '../lib/licenseHeader.ts';
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import ts from 'typescript';
-import { getMessagePlaceholders } from '../../src/prctr/base/common/localization.ts';
+import { getMessagePlaceholders } from '../../src/vs/base/common/localization.ts';
 import type { Repository } from '../checks/types.ts';
 import type { Generator } from './registry.ts';
 
@@ -21,12 +21,12 @@ export interface ExtractedLocalizationMessage {
   readonly sourcePath: string;
 }
 
-const GENERATED_SOURCE = 'src/prctr/base/common/localizationCatalog.generated.ts';
+const GENERATED_SOURCE = 'src/vs/base/common/localizationCatalog.generated.ts';
 const ENGLISH_CATALOG = 'resources/localization/en.json';
 
 export const localizationCatalogGenerator: Generator = {
   id: 'localization.catalog',
-  inputs: ['src/prctr'],
+  inputs: ['src/vs'],
   committedOutputs: [GENERATED_SOURCE, ENGLISH_CATALOG],
   buildOutputs: [],
   generate(repository, outputRoot) {
@@ -39,7 +39,7 @@ export const localizationCatalogGenerator: Generator = {
 export function extractLocalizationMessages(repository: Repository): readonly ExtractedLocalizationMessage[] {
   const messages = new Map<string, ExtractedLocalizationMessage>();
   const sourcePaths = repository.files()
-    .filter(path => path.startsWith('src/prctr/') && path.endsWith('.ts') && path !== GENERATED_SOURCE)
+    .filter(path => path.startsWith('src/vs/') && path.endsWith('.ts') && path !== GENERATED_SOURCE)
     .sort();
   for (const sourcePath of sourcePaths) {
     const source = ts.createSourceFile(
@@ -49,7 +49,7 @@ export function extractLocalizationMessages(repository: Repository): readonly Ex
       true,
       ts.ScriptKind.TS
     );
-    const identifiers = importedDefineMessageIdentifiers(source); if (sourcePath === 'src/prctr/platform/settings/common/settingsManifest.ts') identifiers.add('defineMessage');
+    const identifiers = importedDefineMessageIdentifiers(source); if (sourcePath === 'src/vs/platform/settings/common/settingsManifest.ts') identifiers.add('defineMessage');
     if (identifiers.size === 0) continue;
     const visit = (node: ts.Node): void => {
       if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)

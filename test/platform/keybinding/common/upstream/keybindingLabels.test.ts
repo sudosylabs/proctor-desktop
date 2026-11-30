@@ -6,8 +6,8 @@
 
 import { suite, test } from '../../../../base/common/upstream/testAdapter.ts';
 import assert from 'node:assert';
-import { KeyChord, KeyCode, KeyMod } from '../../../../../src/prctr/base/common/keyCodes.ts';
-import { OperatingSystem } from '../../../../../src/prctr/base/common/platform.ts';
+import { KeyChord, KeyCode, KeyMod } from '../../../../../src/vs/base/common/keyCodes.ts';
+import { OperatingSystem } from '../../../../../src/vs/base/common/platform.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common/upstream/upstreamTestUtils.ts';
 import { createUSLayoutResolvedKeybinding } from './keybindingsTestUtils.js';
 

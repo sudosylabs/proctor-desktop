@@ -6,10 +6,10 @@ import { suite, test } from '../testAdapter.ts';
 // @proctor-vscode-port workbench-notifications
 
 import assert from '../assert.ts';
-import { CachedListVirtualDelegate, IListRenderer, IListVirtualDelegate } from '../../../../src/prctr/base/browser/ui/list/list.ts';
-import { ListView } from '../../../../src/prctr/base/browser/ui/list/listView.ts';
-import { range } from '../../../../src/prctr/base/common/arrays.ts';
-import { IRange } from '../../../../src/prctr/base/common/range.ts';
+import { CachedListVirtualDelegate, IListRenderer, IListVirtualDelegate } from '../../../../src/vs/base/browser/ui/list/list.ts';
+import { ListView } from '../../../../src/vs/base/browser/ui/list/listView.ts';
+import { range } from '../../../../src/vs/base/common/arrays.ts';
+import { IRange } from '../../../../src/vs/base/common/range.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../upstreamTestUtils.ts';
 
 suite('ListView', function () {

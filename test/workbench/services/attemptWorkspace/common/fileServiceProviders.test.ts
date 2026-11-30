@@ -5,16 +5,16 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../../../src/prctr/base/common/event.js';
+import { Emitter } from '../../../../../src/vs/base/common/event.js';
 import assert from 'node:assert';
 import { test } from '../../../../base/common/upstream/testAdapter.ts';
-import { URI } from '../../../../../src/prctr/base/common/uri.js';
-import { VSBuffer } from '../../../../../src/prctr/base/common/buffer.js';
-import { FileService } from '../../../../../src/prctr/platform/files/common/fileService.js';
-import { NullLogService } from '../../../../../src/prctr/platform/log/common/log.js';
-import { WorkspaceFileServiceProvider } from '../../../../../src/prctr/workbench/contrib/attemptWorkspace/common/fileServiceProviders.js';
-import { createAttemptWorkspaceSession } from '../../../../../src/prctr/workbench/services/attemptWorkspace/common/attemptWorkspaceSession.js';
-import { WORKSPACE_V1_DEFAULT_LIMITS } from '../../../../../src/prctr/workbench/services/attemptWorkspace/common/attemptWorkspace.js';
+import { URI } from '../../../../../src/vs/base/common/uri.js';
+import { VSBuffer } from '../../../../../src/vs/base/common/buffer.js';
+import { FileService } from '../../../../../src/vs/platform/files/common/fileService.js';
+import { NullLogService } from '../../../../../src/vs/platform/log/common/log.js';
+import { WorkspaceFileServiceProvider } from '../../../../../src/vs/workbench/contrib/attemptWorkspace/common/fileServiceProviders.js';
+import { createAttemptWorkspaceSession } from '../../../../../src/vs/workbench/services/attemptWorkspace/common/attemptWorkspaceSession.js';
+import { WORKSPACE_V1_DEFAULT_LIMITS } from '../../../../../src/vs/workbench/services/attemptWorkspace/common/attemptWorkspace.js';
 import {
 	InMemoryWorkspaceAuthority,
 	InMemoryProtectedContent,
@@ -58,9 +58,9 @@ test('real FileService reads and mutates the remote workspace through the sessio
 
 test('preview leases read through FileService and reject cross-root, changed authority and cancelled reads', async () => {
 	const { FilePreviewResourceAccess } =
-		await import('../../../../../src/prctr/workbench/services/attemptWorkspace/browser/previewResourceAccess.js');
+		await import('../../../../../src/vs/workbench/services/attemptWorkspace/browser/previewResourceAccess.js');
 	const { CancellationToken, CancellationTokenSource } =
-		await import('../../../../../src/prctr/base/common/cancellation.js');
+		await import('../../../../../src/vs/base/common/cancellation.js');
 	const authority = new InMemoryWorkspaceAuthority([
 		{ reference: 'image-one', path: 'docs/image.png', content: 'image bytes' }
 	]);
@@ -136,9 +136,9 @@ test('preview leases read through FileService and reject cross-root, changed aut
 
 test('Exam Resource metadata and content are fenced immediately with the catalog authorization', async () => {
 	const { createExamResourceCatalog } =
-		await import('../../../../../src/prctr/workbench/services/attemptWorkspace/common/examResourceCatalog.js');
+		await import('../../../../../src/vs/workbench/services/attemptWorkspace/common/examResourceCatalog.js');
 	const { ExamResourceFileServiceProvider } =
-		await import('../../../../../src/prctr/workbench/contrib/attemptWorkspace/common/fileServiceProviders.js');
+		await import('../../../../../src/vs/workbench/contrib/attemptWorkspace/common/fileServiceProviders.js');
 	const changes = new Emitter<void>();
 	let allowed = true;
 	const value = {

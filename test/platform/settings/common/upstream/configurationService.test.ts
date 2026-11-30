@@ -6,21 +6,21 @@
 
 import assert from 'node:assert';
 import { suite, test, setup } from '../../../../base/common/upstream/testAdapter.ts';
-import { VSBuffer } from '../../../../../src/prctr/base/common/buffer.ts';
-import { Event } from '../../../../../src/prctr/base/common/event.ts';
-import { URI } from '../../../../../src/prctr/base/common/uri.ts';
+import { VSBuffer } from '../../../../../src/vs/base/common/buffer.ts';
+import { Event } from '../../../../../src/vs/base/common/event.ts';
+import { URI } from '../../../../../src/vs/base/common/uri.ts';
 import { runWithFakedTimers } from '../../../../base/common/upstream/timeTravelScheduler.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common/upstream/upstreamTestUtils.ts';
-import { ConfigurationTarget, isConfigured } from '../../../../../src/prctr/platform/configuration/common/configuration.ts';
-import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../../src/prctr/platform/configuration/common/configurationRegistry.ts';
-import { ConfigurationService } from '../../../../../src/prctr/platform/configuration/common/configurationService.ts';
-import { IFileService } from '../../../../../src/prctr/platform/settings/common/configurationPorts.ts';
+import { ConfigurationTarget, isConfigured } from '../../../../../src/vs/platform/configuration/common/configuration.ts';
+import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../../src/vs/platform/configuration/common/configurationRegistry.ts';
+import { ConfigurationService } from '../../../../../src/vs/platform/configuration/common/configurationService.ts';
+import { IFileService } from '../../../../../src/vs/platform/settings/common/configurationPorts.ts';
 import { FileService } from './storageFixture.ts';
-import { NullLogService } from '../../../../../src/prctr/platform/settings/common/configurationPorts.ts';
+import { NullLogService } from '../../../../../src/vs/platform/settings/common/configurationPorts.ts';
 import { FilePolicyService } from './storageFixture.ts';
-import { NullPolicyService } from '../../../../../src/prctr/platform/policy/common/policy.ts';
-import { Registry } from '../../../../../src/prctr/platform/registry/common/platform.ts';
-import { PolicyCategory } from '../../../../../src/prctr/base/common/policy.ts';
+import { NullPolicyService } from '../../../../../src/vs/platform/policy/common/policy.ts';
+import { Registry } from '../../../../../src/vs/platform/registry/common/platform.ts';
+import { PolicyCategory } from '../../../../../src/vs/base/common/policy.ts';
 
 suite('ConfigurationService.test.ts', () => {
 

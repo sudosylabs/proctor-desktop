@@ -8,7 +8,7 @@
       "test/platform/instantiation/common/extensions.test.ts",
       "test/platform/instantiation/common/upstream/instantiationService.test.ts"
     ],
-    "interface": "src/prctr/platform/instantiation/common/instantiation.ts",
+    "interface": "src/vs/platform/instantiation/common/instantiation.ts",
     "decision": "docs/architecture/workbench.md"
   },
   "upstream": {
@@ -31,7 +31,7 @@
       "disposition": "copied",
       "rationale": "Preserve synchronous service descriptors and delayed-instantiation metadata exactly.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/instantiation/common/descriptors.ts",
+      "localPath": "src/vs/platform/instantiation/common/descriptors.ts",
       "localSha256": "5ac4d12d409a8a4adb1a5587406a9b24074011f64eaa3fc9e030ca234c0c1486",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -42,7 +42,7 @@
       "disposition": "copied",
       "rationale": "Preserve singleton descriptor registration and eager/delayed selection as internal service-graph mechanics.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/instantiation/common/extensions.ts",
+      "localPath": "src/vs/platform/instantiation/common/extensions.ts",
       "localSha256": "1c8845ebd3e4d983785c295f18c915ca6d478b3b630a3df8aca38c1f67490199",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -53,7 +53,7 @@
       "disposition": "copied",
       "rationale": "Preserve the dependency graph, root ordering, and cycle diagnostics used by service construction.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/instantiation/common/graph.ts",
+      "localPath": "src/vs/platform/instantiation/common/graph.ts",
       "localSha256": "113cb8c97ab0c6421f0a4a1e1969403c50202c7ef3e5da08b13c3f00d22621e5",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -64,7 +64,7 @@
       "disposition": "adapted",
       "rationale": "Preserve service identifiers, constructor metadata, accessors, child scopes, and typed creation signatures. Type-only import annotations make declaration dependencies explicit under Proctor's executable-cycle checks; the implementation is otherwise preserved.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/instantiation/common/instantiation.ts",
+      "localPath": "src/vs/platform/instantiation/common/instantiation.ts",
       "localSha256": "014d3f720d88899c92919e8cfaab170d35d41dd2b78fb62e4e224ea1e91fa17d",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -75,7 +75,7 @@
       "disposition": "copied",
       "rationale": "Preserve complete construction, caching, child ownership, strict lookup, cycle handling, delayed proxy/event, disposal, and tracing behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/instantiation/common/instantiationService.ts",
+      "localPath": "src/vs/platform/instantiation/common/instantiationService.ts",
       "localSha256": "72d25567763ec46af97e3fb836b80cec18198816d17f3e5f439d8949c719a1a8",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -86,7 +86,7 @@
       "disposition": "adapted",
       "rationale": "Preserve the live service collection used by composition roots and child scopes. Type-only import annotations make declaration dependencies explicit under Proctor's executable-cycle checks; the implementation is otherwise preserved.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/instantiation/common/serviceCollection.ts",
+      "localPath": "src/vs/platform/instantiation/common/serviceCollection.ts",
       "localSha256": "c473a08d77b30bd76398fe9741b7713f049b0f9581ad12ad879a339271a33aa8",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -97,7 +97,7 @@
       "disposition": "copied",
       "rationale": "Preserve strict descriptor argument validation at Proctor composition boundaries.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/instantiation/common/strictServiceCollection.ts",
+      "localPath": "src/vs/platform/instantiation/common/strictServiceCollection.ts",
       "localSha256": "e2a5f4daaa4b0d9c258d90154fb1c048a16182a87f0b896fab940ec0349b3a34",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -108,7 +108,7 @@
       "disposition": "copied",
       "rationale": "Preserve unique typed registry storage and deterministic disposal as internal mechanics; Proctor manifests remain the product-selection authority.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/registry/common/platform.ts",
+      "localPath": "src/vs/platform/registry/common/platform.ts",
       "localSha256": "614b26b4b40d3c1d1ecfce50a725801fdc25809b834eb29c40b97745636af424",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -120,7 +120,7 @@
       "rationale": "Run the complete owner graph suite through Node's built-in runner and the admitted Proctor paths.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "test/platform/instantiation/common/upstream/graph.test.ts",
-      "localSha256": "ae642831d62cf70696698f153d35679e070b5f03bb1ea2f717dde50d1263b50d",
+      "localSha256": "e7fd776d2b385afb3de00112888dfd1c606dbe7e4561f7d8d0192007c02ca096",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -136,7 +136,7 @@
       "rationale": "Run the complete owner instantiation suite through Node's built-in runner while preserving decorator, delayed event, cycle, strictness, child-scope, and disposal cases.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "test/platform/instantiation/common/upstream/instantiationService.test.ts",
-      "localSha256": "daa42f7c394eae1612fbc16615e3e493c69d78f28d57466de62e241ed3960996",
+      "localSha256": "8eff44de18d6ba29d5ae872b3321fc39ce6ea17be3692ed663b9bd78fec9b797",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -160,7 +160,7 @@
       "rationale": "Run the complete registry owner suite through Node's built-in runner and the admitted Proctor paths.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "test/platform/registry/common/upstream/platform.test.ts",
-      "localSha256": "2a61c4d388ee715af94c1682bb43b51be5ee239a546aadadafbf28fc924533e3",
+      "localSha256": "addb75922976a926e7ec9ad43a2e8650dc941f46b2150c50f9c5ce8a07b36313",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -181,7 +181,7 @@
     {
       "id": "base-common-runtime",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/lifecycle.ts",
+      "reference": "src/vs/base/common/lifecycle.ts",
       "rationale": "The previously admitted base-common cluster supplies lifecycle, events, errors, idle scheduling, and linked-list behavior at the platform boundary."
     },
     {
@@ -196,8 +196,8 @@
       "id": "closed-product-composition",
       "summary": "Registry and singleton mechanics remain internal; they cannot discover remote modules or select user-visible behavior, which enters only through literal Proctor-owned composition manifests.",
       "localPaths": [
-        "src/prctr/platform/instantiation/common/extensions.ts",
-        "src/prctr/platform/registry/common/platform.ts",
+        "src/vs/platform/instantiation/common/extensions.ts",
+        "src/vs/platform/registry/common/platform.ts",
         "build/policies/compositions.json"
       ],
       "verificationRefs": ["source-composition-check", "platform-owner-tests"]
@@ -206,8 +206,8 @@
       "id": "explicit-type-only-dependencies",
       "summary": "Type-only import annotations preserve upstream compiler elision while making the runtime dependency graph explicit. These source edits are adaptations rather than undeclared copy transformations.",
       "localPaths": [
-        "src/prctr/platform/instantiation/common/instantiation.ts",
-        "src/prctr/platform/instantiation/common/serviceCollection.ts"
+        "src/vs/platform/instantiation/common/instantiation.ts",
+        "src/vs/platform/instantiation/common/serviceCollection.ts"
       ],
       "verificationRefs": ["source-composition-check", "platform-owner-tests"]
     }

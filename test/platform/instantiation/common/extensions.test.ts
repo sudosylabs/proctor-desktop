@@ -7,13 +7,13 @@
 
 import assert from 'node:assert';
 import { test } from 'node:test';
-import { SyncDescriptor } from '../../../../src/prctr/platform/instantiation/common/descriptors.ts';
+import { SyncDescriptor } from '../../../../src/vs/platform/instantiation/common/descriptors.ts';
 import {
 	getSingletonServiceDescriptors,
 	InstantiationType,
 	registerSingleton
-} from '../../../../src/prctr/platform/instantiation/common/extensions.ts';
-import { createDecorator } from '../../../../src/prctr/platform/instantiation/common/instantiation.ts';
+} from '../../../../src/vs/platform/instantiation/common/extensions.ts';
+import { createDecorator } from '../../../../src/vs/platform/instantiation/common/instantiation.ts';
 
 interface IFixtureService {
 	readonly _serviceBrand: undefined;

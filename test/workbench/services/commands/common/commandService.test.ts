@@ -7,11 +7,11 @@
 
 import assert from 'node:assert';
 import { test } from 'node:test';
-import { DisposableStore } from '../../../../../src/prctr/base/common/lifecycle.ts';
-import { CommandsRegistry } from '../../../../../src/prctr/platform/commands/common/commands.ts';
-import { InstantiationService } from '../../../../../src/prctr/platform/instantiation/common/instantiationService.ts';
-import { CommandService } from '../../../../../src/prctr/workbench/services/commands/common/commandService.ts';
-import { ProctorCommands } from '../../../../../src/prctr/workbench/services/commands/common/proctorCommands.ts';
+import { DisposableStore } from '../../../../../src/vs/base/common/lifecycle.ts';
+import { CommandsRegistry } from '../../../../../src/vs/platform/commands/common/commands.ts';
+import { InstantiationService } from '../../../../../src/vs/platform/instantiation/common/instantiationService.ts';
+import { CommandService } from '../../../../../src/vs/workbench/services/commands/common/commandService.ts';
+import { ProctorCommands } from '../../../../../src/vs/workbench/services/commands/common/proctorCommands.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common/upstream/upstreamTestUtils.ts';
 
 ensureNoDisposablesAreLeakedInTestSuite();

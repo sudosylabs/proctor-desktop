@@ -5,10 +5,10 @@
   "admission": {
     "workflow": "Activate one immutable Proctor window composition and provide lifecycle, shell parts, bounded layout, item groups, cancellable pane resolution, safe restoration, and modal or gate mechanics without importing VS Code product aggregates.",
     "callers": [
-      "src/prctr/code/electron-browser/authenticated.main.ts",
-      "src/prctr/code/electron-browser/candidate.main.ts"
+      "src/vs/code/electron-browser/authenticated.main.ts",
+      "src/vs/code/electron-browser/candidate.main.ts"
     ],
-    "interface": "src/prctr/workbench/common/composition.ts",
+    "interface": "src/vs/workbench/common/composition.ts",
     "decision": "docs/architecture/workbench.md"
   },
   "upstream": {
@@ -31,7 +31,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain monotonic startup phases, limited early blockers, ordered activation, and eventual work without carrying VS Code service aggregates.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/workbench/common/lifecycle.ts"
+      "localPath": "src/vs/workbench/common/lifecycle.ts"
     },
     {
       "upstreamPath": "src/vs/workbench/common/editor.ts",
@@ -40,7 +40,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain typed item identity, presentation, capabilities, groups, history, view state, and resolver seams under Proctor WorkbenchItem terminology.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/workbench/common/workbenchItem.ts"
+      "localPath": "src/vs/workbench/common/workbenchItem.ts"
     },
     {
       "upstreamPath": "src/vs/workbench/common/editor/editorInput.ts",
@@ -49,7 +49,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain identity matching and presentation-change behavior while excluding local resource and capability assumptions.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/workbench/common/workbenchItem.ts"
+      "localPath": "src/vs/workbench/common/workbenchItem.ts"
     },
     {
       "upstreamPath": "src/vs/workbench/browser/parts/editor/editorPane.ts",
@@ -58,7 +58,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain one-time pane creation, cancellable assignment, clearing, visibility, layout, focus, view state, and disposal.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/workbench/browser/paneHost.ts"
+      "localPath": "src/vs/workbench/browser/paneHost.ts"
     },
     {
       "upstreamPath": "src/vs/workbench/browser/parts/editor/editorGroupView.ts",
@@ -67,7 +67,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain identity deduplication, active-item history, close capability, bounded groups, and controlled splits.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/workbench/common/contentGroups.ts"
+      "localPath": "src/vs/workbench/common/contentGroups.ts"
     },
     {
       "upstreamPath": "src/vs/workbench/browser/layout.ts",
@@ -76,7 +76,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain structural workbench parts and coordinated layout while permitting only composition-approved placements and sizes.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/workbench/browser/workbenchShell.ts"
+      "localPath": "src/vs/workbench/browser/workbenchShell.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/sash/sash.ts",
@@ -85,7 +85,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain bounded pointer and keyboard resizing, separator semantics, values, and reset without exposing a generic docking surface.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/workbench/browser/workbenchShell.ts"
+      "localPath": "src/vs/workbench/browser/workbenchShell.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/grid/grid.ts",
@@ -132,19 +132,19 @@
     {
       "id": "base-runtime",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/lifecycle.ts",
+      "reference": "src/vs/base/common/lifecycle.ts",
       "rationale": "The admitted event, cancellation and disposal primitives own deterministic lifecycle."
     },
     {
       "id": "design-system",
       "kind": "local-interface",
-      "reference": "src/prctr/platform/theme/common/tokens.ts",
+      "reference": "src/vs/platform/theme/common/tokens.ts",
       "rationale": "Shell and overlay CSS consume Proctor semantic variables only."
     },
     {
       "id": "product-window-skeleton",
       "kind": "local-interface",
-      "reference": "src/prctr/platform/windows/common/windowProtocol.ts",
+      "reference": "src/vs/platform/windows/common/windowProtocol.ts",
       "rationale": "Privileged main-process window identity remains separate from renderer composition."
     }
   ],
@@ -153,15 +153,15 @@
       "id": "immutable-product-manifests",
       "summary": "Authenticated and Candidate renderer entrypoints statically import distinct literal workbench manifests and exact executable registrations; remote projections and restoration can create only authorized instances of packaged types.",
       "localPaths": [
-        "src/prctr/workbench/browser/bootstrap.ts",
-        "src/prctr/workbench/browser/authenticatedManifest.ts",
-        "src/prctr/workbench/browser/candidateManifest.ts",
-        "src/prctr/workbench/browser/workbenchKernel.ts",
-        "src/prctr/workbench/browser/workbenchServices.ts",
-        "src/prctr/workbench/workbench.common.main.ts",
-        "src/prctr/code/electron-browser/workbench.desktop.main.ts",
-        "src/prctr/code/electron-browser/authenticated.main.ts",
-        "src/prctr/code/electron-browser/candidate.main.ts",
+        "src/vs/workbench/browser/bootstrap.ts",
+        "src/vs/workbench/browser/authenticatedManifest.ts",
+        "src/vs/workbench/browser/candidateManifest.ts",
+        "src/vs/workbench/browser/workbenchKernel.ts",
+        "src/vs/workbench/browser/workbenchServices.ts",
+        "src/vs/workbench/workbench.common.main.ts",
+        "src/vs/code/electron-browser/workbench.desktop.main.ts",
+        "src/vs/code/electron-browser/authenticated.main.ts",
+        "src/vs/code/electron-browser/candidate.main.ts",
         "build/policies/compositions.json"
       ],
       "verificationRefs": ["composition-check", "workbench-contract-tests", "real-browser-kernel"]
@@ -169,17 +169,17 @@
     {
       "id": "presentation-only-restoration",
       "summary": "Restoration is bounded to admitted packaged item types and recursively rejects malformed, oversized, or security-sensitive state; Candidate is never a restorable application entrypoint.",
-      "localPaths": ["src/prctr/workbench/common/restoration.ts"],
+      "localPaths": ["src/vs/workbench/common/restoration.ts"],
       "verificationRefs": ["workbench-contract-tests"]
     },
     {
       "id": "bounded-shell-layout",
       "summary": "The fixed shell provides only approved regions, at most four internal groups, accessible separators and command-routed reset, exact direct-body viewport ownership, with no arbitrary docking or detached windows.",
       "localPaths": [
-        "src/prctr/workbench/browser/documentLayout.ts",
-        "src/prctr/workbench/browser/documentLayout.css",
-        "src/prctr/workbench/browser/workbenchShell.ts",
-        "src/prctr/workbench/common/contentGroups.ts"
+        "src/vs/workbench/browser/documentLayout.ts",
+        "src/vs/workbench/browser/documentLayout.css",
+        "src/vs/workbench/browser/workbenchShell.ts",
+        "src/vs/workbench/common/contentGroups.ts"
       ],
       "verificationRefs": ["real-browser-kernel", "source-css-check"]
     }

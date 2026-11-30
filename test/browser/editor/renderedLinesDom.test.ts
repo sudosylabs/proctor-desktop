@@ -5,16 +5,16 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createRenderedLinesFragment } from '../../../src/prctr/editor/browser/view/renderedLinesDom.js';
+import { createRenderedLinesFragment } from '../../../src/vs/editor/browser/view/renderedLinesDom.js';
 import {
 	RenderLineInput,
 	renderViewLine2
-} from '../../../src/prctr/editor/common/viewLayout/viewLineRenderer.js';
-import { LineTokens } from '../../../src/prctr/editor/common/tokens/lineTokens.js';
-import { LanguageIdCodec } from '../../../src/prctr/editor/common/services/languagesRegistry.js';
-import { LineDecoration } from '../../../src/prctr/editor/common/viewLayout/lineDecorations.js';
-import { InlineDecorationType } from '../../../src/prctr/editor/common/viewModel/inlineDecorations.js';
-import { TextDirection } from '../../../src/prctr/editor/common/model.js';
+} from '../../../src/vs/editor/common/viewLayout/viewLineRenderer.js';
+import { LineTokens } from '../../../src/vs/editor/common/tokens/lineTokens.js';
+import { LanguageIdCodec } from '../../../src/vs/editor/common/services/languagesRegistry.js';
+import { LineDecoration } from '../../../src/vs/editor/common/viewLayout/lineDecorations.js';
+import { InlineDecorationType } from '../../../src/vs/editor/common/viewModel/inlineDecorations.js';
+import { TextDirection } from '../../../src/vs/editor/common/model.js';
 
 function assert(value: unknown, message: string): asserts value {
 	if (!value) throw new Error(message);

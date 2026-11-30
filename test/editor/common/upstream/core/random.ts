@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 // @proctor-vscode-port editor-text-edits
 
-import { numberComparator } from '../../../../../src/prctr/base/common/arrays.js';
-import { BugIndicatingError } from '../../../../../src/prctr/base/common/errors.js';
-import { StringEdit, StringReplacement } from '../../../../../src/prctr/editor/common/core/edits/stringEdit.js';
-import { OffsetRange } from '../../../../../src/prctr/editor/common/core/ranges/offsetRange.js';
-import { Position } from '../../../../../src/prctr/editor/common/core/position.js';
-import { PositionOffsetTransformer } from '../../../../../src/prctr/editor/common/core/text/positionToOffset.js';
-import { Range } from '../../../../../src/prctr/editor/common/core/range.js';
-import { TextReplacement, TextEdit } from '../../../../../src/prctr/editor/common/core/edits/textEdit.js';
-import { AbstractText } from '../../../../../src/prctr/editor/common/core/text/abstractText.js';
+import { numberComparator } from '../../../../../src/vs/base/common/arrays.js';
+import { BugIndicatingError } from '../../../../../src/vs/base/common/errors.js';
+import { StringEdit, StringReplacement } from '../../../../../src/vs/editor/common/core/edits/stringEdit.js';
+import { OffsetRange } from '../../../../../src/vs/editor/common/core/ranges/offsetRange.js';
+import { Position } from '../../../../../src/vs/editor/common/core/position.js';
+import { PositionOffsetTransformer } from '../../../../../src/vs/editor/common/core/text/positionToOffset.js';
+import { Range } from '../../../../../src/vs/editor/common/core/range.js';
+import { TextReplacement, TextEdit } from '../../../../../src/vs/editor/common/core/edits/textEdit.js';
+import { AbstractText } from '../../../../../src/vs/editor/common/core/text/abstractText.js';
 
 export abstract class Random {
 	public static readonly alphabetSmallLowercase = 'abcdefgh';

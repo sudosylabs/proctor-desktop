@@ -8,9 +8,9 @@
 import type {
 	LaunchIdentityProjection,
 	LaunchIdentityClient
-} from '../../src/prctr/platform/identity/common/launchIdentity.ts';
-import { launchStates } from '../../src/prctr/platform/identity/common/launchIdentity.ts';
-import { bootstrapLaunchWindow } from '../../src/prctr/workbench/browser/launch/launchWindow.ts';
+} from '../../src/vs/platform/identity/common/launchIdentity.ts';
+import { launchStates } from '../../src/vs/platform/identity/common/launchIdentity.ts';
+import { bootstrapLaunchWindow } from '../../src/vs/workbench/browser/launch/launchWindow.ts';
 
 function check(value: unknown, message: string): asserts value {
 	if (!value) throw new Error(message);

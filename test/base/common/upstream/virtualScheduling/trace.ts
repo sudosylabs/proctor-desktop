@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 // @proctor-vscode-port base-common-runtime
 
-import { BugIndicatingError } from '../../../../../src/prctr/base/common/errors.ts';
+import { BugIndicatingError } from '../../../../../src/vs/base/common/errors.ts';
 
 /**
  * # Trace — causal-chain attribution for scheduled work

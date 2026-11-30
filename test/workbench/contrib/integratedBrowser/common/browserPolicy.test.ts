@@ -12,8 +12,8 @@ import {
 	redactedBrowserLocation,
 	validateBrowserPolicy,
 	type BrowserPolicyInput
-} from '../../../../../src/prctr/platform/integratedBrowser/common/browserPolicy.ts';
-import { validateIntegratedBrowserProjection } from '../../../../../src/prctr/platform/integratedBrowser/common/browserProtocol.ts';
+} from '../../../../../src/vs/platform/integratedBrowser/common/browserPolicy.ts';
+import { validateIntegratedBrowserProjection } from '../../../../../src/vs/platform/integratedBrowser/common/browserProtocol.ts';
 
 const input: BrowserPolicyInput = {
 	attemptId: 'attempt:one',

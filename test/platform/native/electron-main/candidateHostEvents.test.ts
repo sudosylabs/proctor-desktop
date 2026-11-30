@@ -12,7 +12,7 @@ import {
 	attachEvent,
 	hostEvent,
 	PRINT_BLOCKED
-} from '../../../../src/prctr/platform/native/electron-main/candidateHostEvents.ts';
+} from '../../../../src/vs/platform/native/electron-main/candidateHostEvents.ts';
 
 test('the attach event carries the native window identity from the media source ID', () => {
 	assert.deepStrictEqual(attachEvent('window:123456:0'), { attach: { window: '123456' } });

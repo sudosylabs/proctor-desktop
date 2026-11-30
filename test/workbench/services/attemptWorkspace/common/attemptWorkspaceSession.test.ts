@@ -6,7 +6,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'node:assert';
-import { CancellationToken } from '../../../../../src/prctr/base/common/cancellation.ts';
+import { CancellationToken } from '../../../../../src/vs/base/common/cancellation.ts';
 import { test } from '../../../../base/common/upstream/testAdapter.ts';
 import {
 	WORKSPACE_V1_CAPABILITIES,
@@ -15,9 +15,9 @@ import {
 	type AttemptWorkspaceSession,
 	type WorkspaceAccess,
 	type WorkspaceEntryReference
-} from '../../../../../src/prctr/workbench/services/attemptWorkspace/common/attemptWorkspace.ts';
-import { createAttemptWorkspaceSession } from '../../../../../src/prctr/workbench/services/attemptWorkspace/common/attemptWorkspaceSession.ts';
-import type { RecoveryRecord } from '../../../../../src/prctr/workbench/services/attemptWorkspace/common/internalPorts.ts';
+} from '../../../../../src/vs/workbench/services/attemptWorkspace/common/attemptWorkspace.ts';
+import { createAttemptWorkspaceSession } from '../../../../../src/vs/workbench/services/attemptWorkspace/common/attemptWorkspaceSession.ts';
+import type { RecoveryRecord } from '../../../../../src/vs/workbench/services/attemptWorkspace/common/internalPorts.ts';
 import {
 	DeterministicWorkspaceIds,
 	InMemoryProtectedContent,
@@ -2062,7 +2062,7 @@ async function waitFor(predicate: () => boolean): Promise<void> {
 }
 
 test('participation gating denies cached content, edits and pending dispatch synchronously', async () => {
-	const { Emitter } = await import('../../../../../src/prctr/base/common/event.ts');
+	const { Emitter } = await import('../../../../../src/vs/base/common/event.ts');
 	const changed = new Emitter<void>();
 	const authority = new InMemoryWorkspaceAuthority([
 		{ reference: 'entry:a', path: 'answer.txt', content: 'original' }
@@ -2159,7 +2159,7 @@ test('failed durable dispatch checkpoint retains queued work without sending an 
 
 test('workspace paths follow server UTF-8 byte, depth, control and reserved-root bounds', async () => {
 	const { workspacePath } =
-		await import('../../../../../src/prctr/workbench/services/attemptWorkspace/common/path.ts');
+		await import('../../../../../src/vs/workbench/services/attemptWorkspace/common/path.ts');
 	assert.strictEqual(workspacePath('src/é😀.txt'), 'src/é😀.txt');
 	for (const path of [
 		'é'.repeat(128),

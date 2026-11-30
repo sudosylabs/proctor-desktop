@@ -7,20 +7,20 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CancellationToken } from '../../../../../src/prctr/base/common/cancellation.js';
-import { SessionApi } from '../../../../../src/prctr/platform/serverApi/node/sessionApi.js';
+import { CancellationToken } from '../../../../../src/vs/base/common/cancellation.js';
+import { SessionApi } from '../../../../../src/vs/platform/serverApi/node/sessionApi.js';
 
-import type { HttpResponse } from '../../../../../src/prctr/platform/serverApi/node/serverHttpTransport.js';
+import type { HttpResponse } from '../../../../../src/vs/platform/serverApi/node/serverHttpTransport.js';
 import {
 	ServerWorkspaceAuthority,
 	digest,
 	workspaceLimitsFromCapacity
-} from '../../../../../src/prctr/workbench/services/attemptWorkspace/node/serverWorkspaceAuthority.js';
+} from '../../../../../src/vs/workbench/services/attemptWorkspace/node/serverWorkspaceAuthority.js';
 import {
 	WORKSPACE_V1_DEFAULT_LIMITS,
 	type WorkspaceEntryReference
-} from '../../../../../src/prctr/workbench/services/attemptWorkspace/common/attemptWorkspace.js';
-import { workspacePath } from '../../../../../src/prctr/workbench/services/attemptWorkspace/common/path.js';
+} from '../../../../../src/vs/workbench/services/attemptWorkspace/common/attemptWorkspace.js';
+import { workspacePath } from '../../../../../src/vs/workbench/services/attemptWorkspace/common/path.js';
 
 const testBinding = { principalId: 'p'.repeat(26), sessionId: 's'.repeat(26) };
 const id = 'y'.repeat(26);
@@ -192,7 +192,7 @@ void test('mutation uses exact metadata and retains acknowledgement independent 
 });
 void test('in-progress and unknown conflicts preserve uncertain outcome, including replay', async () => {
 	const { ServerApiError } =
-		await import('../../../../../src/prctr/platform/serverApi/common/serverApi.js');
+		await import('../../../../../src/vs/platform/serverApi/common/serverApi.js');
 	let requests = 0;
 	const api = new SessionApi({
 		binding: testBinding,
@@ -246,18 +246,18 @@ void test('in-progress and unknown conflicts preserve uncertain outcome, includi
 });
 void test('workspace foundation composes real server reads and recovery behind a fixed admission lifetime', async () => {
 	const { createWorkspaceFoundation } =
-		await import('../../../../../src/prctr/workbench/services/attemptWorkspace/node/workspaceFoundation.js');
-	const { Emitter } = await import('../../../../../src/prctr/base/common/event.js');
+		await import('../../../../../src/vs/workbench/services/attemptWorkspace/node/workspaceFoundation.js');
+	const { Emitter } = await import('../../../../../src/vs/base/common/event.js');
 	const { encodeAttemptConfiguration } =
-		await import('../../../../../src/prctr/platform/settings/node/attemptConfigurationWire.js');
+		await import('../../../../../src/vs/platform/settings/node/attemptConfigurationWire.js');
 	const { deriveAttemptConfiguration } =
-		await import('../../../../../src/prctr/platform/settings/common/attemptConfiguration.js');
+		await import('../../../../../src/vs/platform/settings/common/attemptConfiguration.js');
 	const { EffectiveSettings } =
-		await import('../../../../../src/prctr/platform/settings/common/settingsResolution.js');
+		await import('../../../../../src/vs/platform/settings/common/settingsResolution.js');
 	const { parseSettingsDocument } =
-		await import('../../../../../src/prctr/platform/settings/common/settingsDocument.js');
+		await import('../../../../../src/vs/platform/settings/common/settingsDocument.js');
 	const { canonicalContractDigest } =
-		await import('../../../../../src/prctr/platform/serverApi/node/canonicalContract.js');
+		await import('../../../../../src/vs/platform/serverApi/node/canonicalContract.js');
 	const configuration = encodeAttemptConfiguration(
 		deriveAttemptConfiguration(
 			new EffectiveSettings(parseSettingsDocument('{}'), { window: 'candidate' }),
@@ -367,7 +367,7 @@ void test('workspace foundation composes real server reads and recovery behind a
 
 void test('a committed mutation remains uncertain if refreshing its snapshot is denied', async () => {
 	const { ServerApiError } =
-		await import('../../../../../src/prctr/platform/serverApi/common/serverApi.js');
+		await import('../../../../../src/vs/platform/serverApi/common/serverApi.js');
 	const api = new SessionApi({
 		binding: testBinding,
 		origin: 'https://institution.test',
@@ -403,7 +403,7 @@ void test('a committed mutation remains uncertain if refreshing its snapshot is 
 
 void test('move, delete and rate limits map one mutation per batch and its own change', async () => {
 	const { ServerApiError } =
-		await import('../../../../../src/prctr/platform/serverApi/common/serverApi.js');
+		await import('../../../../../src/vs/platform/serverApi/common/serverApi.js');
 	const manifests: unknown[] = [];
 	let reply: () => HttpResponse = () => json({});
 	const api = new SessionApi({

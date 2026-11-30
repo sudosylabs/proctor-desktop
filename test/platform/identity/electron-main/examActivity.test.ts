@@ -11,11 +11,11 @@ import {
 	validateExamActivityIntent,
 	validateExamActivityResponse,
 	type ExamActivityResponse
-} from '../../../../src/prctr/platform/examActivity/common/examActivityProtocol.js';
-import { readExamActivityWire } from '../../../../src/prctr/platform/examActivity/electron-main/examActivityWire.js';
-import { ExamActivityIpcBridge } from '../../../../src/prctr/platform/examActivity/electron-main/examActivityIpc.js';
-import { encodeRequest } from '../../../../src/prctr/platform/serverApi/node/requestEncoding.js';
-import { ProductAccess } from '../../../../src/prctr/workbench/contrib/examActivity/common/productAccess.js';
+} from '../../../../src/vs/platform/examActivity/common/examActivityProtocol.js';
+import { readExamActivityWire } from '../../../../src/vs/platform/examActivity/electron-main/examActivityWire.js';
+import { ExamActivityIpcBridge } from '../../../../src/vs/platform/examActivity/electron-main/examActivityIpc.js';
+import { encodeRequest } from '../../../../src/vs/platform/serverApi/node/requestEncoding.js';
+import { ProductAccess } from '../../../../src/vs/workbench/contrib/examActivity/common/productAccess.js';
 const id = 'y'.repeat(26);
 const date = '2026-09-11T08:00:00Z';
 void test('exam capability rejects arbitrary paths, binding injection, unsupported actions and excessive cursors', () => {

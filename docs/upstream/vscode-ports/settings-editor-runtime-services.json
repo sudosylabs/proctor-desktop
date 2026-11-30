@@ -5,7 +5,7 @@
   "admission": {
     "workflow": "Full file, dialog, text-resource and optional Tree-sitter mechanisms behind settings-only resource and native window boundaries.",
     "callers": ["test/workbench/services/attemptWorkspace/common/fileServiceProviders.test.ts"],
-    "interface": "src/prctr/platform/files/common/fileService.ts",
+    "interface": "src/vs/platform/files/common/fileService.ts",
     "decision": "docs/architecture/user-settings.md"
   },
   "upstream": {
@@ -15,7 +15,7 @@
   "items": [
     {
       "upstreamPath": "src/vs/platform/files/common/io.ts",
-      "localPath": "src/prctr/platform/files/common/io.ts",
+      "localPath": "src/vs/platform/files/common/io.ts",
       "upstreamBlob": "cb3f3a54b4fc6ea2252ca4d714e43f671bfbbc24",
       "category": "source",
       "disposition": "adapted",
@@ -31,7 +31,7 @@
     },
     {
       "upstreamPath": "src/vs/platform/files/common/fileService.ts",
-      "localPath": "src/prctr/platform/files/common/fileService.ts",
+      "localPath": "src/vs/platform/files/common/fileService.ts",
       "upstreamBlob": "493471fe8560bf2c630a61ba47ec698c155a7bef",
       "category": "source",
       "disposition": "adapted",
@@ -47,7 +47,7 @@
     },
     {
       "upstreamPath": "src/vs/workbench/common/dialogs.ts",
-      "localPath": "src/prctr/workbench/common/dialogs.ts",
+      "localPath": "src/vs/workbench/common/dialogs.ts",
       "upstreamBlob": "6073d25b93523e500d5bdd5fabebc09a3b508fba",
       "category": "source",
       "disposition": "adapted",
@@ -63,7 +63,7 @@
     },
     {
       "upstreamPath": "src/vs/workbench/services/dialogs/common/dialogService.ts",
-      "localPath": "src/prctr/workbench/services/dialogs/common/dialogService.ts",
+      "localPath": "src/vs/workbench/services/dialogs/common/dialogService.ts",
       "upstreamBlob": "20ddfdcf4ec10c6ef509095f948604b37bad4e8a",
       "category": "source",
       "disposition": "adapted",
@@ -79,7 +79,7 @@
     },
     {
       "upstreamPath": "src/vs/workbench/browser/parts/dialogs/dialog.ts",
-      "localPath": "src/prctr/workbench/browser/parts/dialogs/dialog.ts",
+      "localPath": "src/vs/workbench/browser/parts/dialogs/dialog.ts",
       "upstreamBlob": "d45f6d770d063fce0262de11f726b36ba9163ff8",
       "category": "source",
       "disposition": "adapted",
@@ -95,7 +95,7 @@
     },
     {
       "upstreamPath": "src/vs/workbench/browser/parts/dialogs/dialogHandler.ts",
-      "localPath": "src/prctr/workbench/browser/parts/dialogs/dialogHandler.ts",
+      "localPath": "src/vs/workbench/browser/parts/dialogs/dialogHandler.ts",
       "upstreamBlob": "ae595e8ab3e95c1486bfe4e4853514c5f1e705b1",
       "category": "source",
       "disposition": "adapted",
@@ -111,7 +111,7 @@
     },
     {
       "upstreamPath": "src/vs/workbench/browser/parts/dialogs/dialog.web.contribution.ts",
-      "localPath": "src/prctr/workbench/browser/parts/dialogs/dialog.web.contribution.ts",
+      "localPath": "src/vs/workbench/browser/parts/dialogs/dialog.web.contribution.ts",
       "upstreamBlob": "7e0e5ce8e9d2f32b388d36dea519388343b712b0",
       "category": "source",
       "disposition": "adapted",
@@ -127,7 +127,7 @@
     },
     {
       "upstreamPath": "src/vs/workbench/services/treeSitter/browser/treeSitterLibraryService.ts",
-      "localPath": "src/prctr/workbench/services/treeSitter/browser/treeSitterLibraryService.ts",
+      "localPath": "src/vs/workbench/services/treeSitter/browser/treeSitterLibraryService.ts",
       "upstreamBlob": "5805db6a6ef279ae08c7d1357d61195b869995a8",
       "category": "source",
       "disposition": "adapted",
@@ -143,7 +143,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/languages/highlights/css.scm",
-      "localPath": "src/prctr/editor/common/languages/highlights/css.scm",
+      "localPath": "src/vs/editor/common/languages/highlights/css.scm",
       "upstreamBlob": "1dccbce2796707d04ca881a1a1c9ffef6226d0af",
       "category": "asset",
       "disposition": "copied",
@@ -154,7 +154,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/languages/highlights/typescript.scm",
-      "localPath": "src/prctr/editor/common/languages/highlights/typescript.scm",
+      "localPath": "src/vs/editor/common/languages/highlights/typescript.scm",
       "upstreamBlob": "c1c7d8f0df192d0e622c414b5b1947593c21726c",
       "category": "asset",
       "disposition": "copied",
@@ -165,7 +165,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/languages/highlights/ini.scm",
-      "localPath": "src/prctr/editor/common/languages/highlights/ini.scm",
+      "localPath": "src/vs/editor/common/languages/highlights/ini.scm",
       "upstreamBlob": "2d68e7c76dd557cb29378a28806180d3a7eb1a54",
       "category": "asset",
       "disposition": "copied",
@@ -176,7 +176,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/languages/highlights/regex.scm",
-      "localPath": "src/prctr/editor/common/languages/highlights/regex.scm",
+      "localPath": "src/vs/editor/common/languages/highlights/regex.scm",
       "upstreamBlob": "af098dba6c3651b2a83bacd63a47b030c3436c3c",
       "category": "asset",
       "disposition": "copied",
@@ -187,7 +187,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/languages/injections/typescript.scm",
-      "localPath": "src/prctr/editor/common/languages/injections/typescript.scm",
+      "localPath": "src/vs/editor/common/languages/injections/typescript.scm",
       "upstreamBlob": "5794b7c07417d9af458085d0bb38f568d7dfc5bf",
       "category": "asset",
       "disposition": "copied",
@@ -203,7 +203,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/arrays.ts"
+      "localInterface": "src/vs/base/common/arrays.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/async.ts",
@@ -212,7 +212,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/async.ts"
+      "localInterface": "src/vs/base/common/async.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/buffer.ts",
@@ -221,7 +221,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/buffer.ts"
+      "localInterface": "src/vs/base/common/buffer.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/cancellation.ts",
@@ -230,7 +230,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/cancellation.ts"
+      "localInterface": "src/vs/base/common/cancellation.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/event.ts",
@@ -239,7 +239,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/event.ts"
+      "localInterface": "src/vs/base/common/event.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/hash.ts",
@@ -248,7 +248,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/hash.ts"
+      "localInterface": "src/vs/base/common/hash.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/iterator.ts",
@@ -257,7 +257,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/iterator.ts"
+      "localInterface": "src/vs/base/common/iterator.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/lifecycle.ts",
@@ -266,7 +266,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/lifecycle.ts"
+      "localInterface": "src/vs/base/common/lifecycle.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/ternarySearchTree.ts",
@@ -275,7 +275,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/ternarySearchTree.ts"
+      "localInterface": "src/vs/base/common/ternarySearchTree.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/network.ts",
@@ -284,7 +284,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/network.ts"
+      "localInterface": "src/vs/base/common/network.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/performance.ts",
@@ -293,7 +293,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/performance.ts"
+      "localInterface": "src/vs/base/common/performance.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/resources.ts",
@@ -302,7 +302,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/resources.ts"
+      "localInterface": "src/vs/base/common/resources.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/stream.ts",
@@ -311,7 +311,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/stream.ts"
+      "localInterface": "src/vs/base/common/stream.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/uri.ts",
@@ -320,7 +320,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/uri.ts"
+      "localInterface": "src/vs/base/common/uri.ts"
     },
     {
       "upstreamPath": "src/vs/nls.ts",
@@ -329,7 +329,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/vscodeNls.ts"
+      "localInterface": "src/vs/base/common/vscodeNls.ts"
     },
     {
       "upstreamPath": "src/vs/platform/files/common/files.ts",
@@ -338,7 +338,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/files/common/files.ts"
+      "localInterface": "src/vs/platform/files/common/files.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/errors.ts",
@@ -347,7 +347,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/errors.ts"
+      "localInterface": "src/vs/base/common/errors.ts"
     },
     {
       "upstreamPath": "src/vs/platform/log/common/log.ts",
@@ -356,7 +356,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/log/common/log.ts"
+      "localInterface": "src/vs/platform/log/common/log.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/severity.ts",
@@ -365,7 +365,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/severity.ts"
+      "localInterface": "src/vs/base/common/severity.ts"
     },
     {
       "upstreamPath": "src/vs/platform/dialogs/common/dialogs.ts",
@@ -374,7 +374,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/dialogs/common/dialogs.ts"
+      "localInterface": "src/vs/platform/dialogs/common/dialogs.ts"
     },
     {
       "upstreamPath": "src/vs/platform/instantiation/common/extensions.ts",
@@ -383,7 +383,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/instantiation/common/extensions.ts"
+      "localInterface": "src/vs/platform/instantiation/common/extensions.ts"
     },
     {
       "upstreamPath": "src/vs/workbench/services/environment/common/environmentService.ts",
@@ -392,7 +392,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/workbench/services/environment/common/environmentService.ts"
+      "localInterface": "src/vs/workbench/services/environment/common/environmentService.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/htmlContent.ts",
@@ -401,7 +401,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/htmlContent.ts"
+      "localInterface": "src/vs/base/common/htmlContent.ts"
     },
     {
       "upstreamPath": "src/vs/platform/layout/browser/layoutService.ts",
@@ -410,7 +410,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/layout/browser/layoutService.ts"
+      "localInterface": "src/vs/platform/layout/browser/layoutService.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/dialog/dialog.ts",
@@ -419,7 +419,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/ui/dialog/dialog.ts"
+      "localInterface": "src/vs/base/browser/ui/dialog/dialog.ts"
     },
     {
       "upstreamPath": "src/vs/platform/keybinding/common/keybinding.ts",
@@ -428,7 +428,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/keybinding/common/keybinding.ts"
+      "localInterface": "src/vs/platform/keybinding/common/keybinding.ts"
     },
     {
       "upstreamPath": "src/vs/platform/clipboard/common/clipboardService.ts",
@@ -437,7 +437,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/clipboard/common/clipboardService.ts"
+      "localInterface": "src/vs/platform/clipboard/common/clipboardService.ts"
     },
     {
       "upstreamPath": "src/vs/platform/instantiation/common/instantiation.ts",
@@ -446,7 +446,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/instantiation/common/instantiation.ts"
+      "localInterface": "src/vs/platform/instantiation/common/instantiation.ts"
     },
     {
       "upstreamPath": "src/vs/platform/markdown/browser/markdownRenderer.ts",
@@ -455,7 +455,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/markdown/browser/markdownRenderer.ts"
+      "localInterface": "src/vs/platform/markdown/browser/markdownRenderer.ts"
     },
     {
       "upstreamPath": "src/vs/platform/opener/common/opener.ts",
@@ -464,7 +464,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/opener/common/opener.ts"
+      "localInterface": "src/vs/platform/opener/common/opener.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/dom.ts",
@@ -473,7 +473,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/dom.ts"
+      "localInterface": "src/vs/base/browser/dom.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/keyboardEvent.ts",
@@ -482,7 +482,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/keyboardEvent.ts"
+      "localInterface": "src/vs/base/browser/keyboardEvent.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/date.ts",
@@ -491,7 +491,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/date.ts"
+      "localInterface": "src/vs/base/common/date.ts"
     },
     {
       "upstreamPath": "src/vs/workbench/services/host/browser/host.ts",
@@ -500,7 +500,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/workbench/services/host/browser/host.ts"
+      "localInterface": "src/vs/workbench/services/host/browser/host.ts"
     },
     {
       "upstreamPath": "src/vs/platform/keybinding/common/keybindingResolver.ts",
@@ -509,7 +509,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/keybinding/common/keybindingResolver.ts"
+      "localInterface": "src/vs/platform/keybinding/common/keybindingResolver.ts"
     },
     {
       "upstreamPath": "src/vs/platform/product/common/productService.ts",
@@ -518,7 +518,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/product/common/productService.ts"
+      "localInterface": "src/vs/platform/product/common/productService.ts"
     },
     {
       "upstreamPath": "src/vs/platform/theme/browser/defaultStyles.ts",
@@ -527,7 +527,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/browser/defaultStyles.ts"
+      "localInterface": "src/vs/platform/theme/browser/defaultStyles.ts"
     },
     {
       "upstreamPath": "src/vs/workbench/common/contributions.ts",
@@ -536,7 +536,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/workbench/common/contributions.ts"
+      "localInterface": "src/vs/workbench/common/contributions.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/lazy.ts",
@@ -545,7 +545,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/lazy.ts"
+      "localInterface": "src/vs/base/common/lazy.ts"
     },
     {
       "upstreamPath": "src/vs/platform/configuration/common/configuration.ts",
@@ -554,7 +554,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/configuration/common/configuration.ts"
+      "localInterface": "src/vs/platform/configuration/common/configuration.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/services/textResourceConfiguration.ts",
@@ -563,7 +563,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/services/textResourceConfiguration.ts"
+      "localInterface": "src/vs/editor/common/services/textResourceConfiguration.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/platform.ts",
@@ -572,7 +572,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/platform.ts"
+      "localInterface": "src/vs/base/common/platform.ts"
     },
     {
       "upstreamPath": "src/vs/platform/storage/common/storage.ts",
@@ -581,7 +581,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/storage/common/storage.ts"
+      "localInterface": "src/vs/platform/storage/common/storage.ts"
     },
     {
       "upstreamPath": "src/vs/platform/remote/common/remoteAgentEnvironment.ts",
@@ -590,7 +590,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/remote/common/remoteAgentEnvironment.ts"
+      "localInterface": "src/vs/platform/remote/common/remoteAgentEnvironment.ts"
     },
     {
       "upstreamPath": "src/vs/workbench/services/remote/common/remoteAgentService.ts",
@@ -599,7 +599,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/workbench/services/remote/common/remoteAgentService.ts"
+      "localInterface": "src/vs/workbench/services/remote/common/remoteAgentService.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observable.ts",
@@ -608,7 +608,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observable.ts"
+      "localInterface": "src/vs/base/common/observable.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/services/treeSitter/treeSitterLibraryService.ts",
@@ -617,7 +617,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/services/treeSitter/treeSitterLibraryService.ts"
+      "localInterface": "src/vs/editor/common/services/treeSitter/treeSitterLibraryService.ts"
     },
     {
       "upstreamPath": "src/vs/platform/observable/common/platformObservableUtils.ts",
@@ -626,7 +626,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/observable/common/platformObservableUtils.ts"
+      "localInterface": "src/vs/platform/observable/common/platformObservableUtils.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/cache.ts",
@@ -635,7 +635,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/cache.ts"
+      "localInterface": "src/vs/base/common/cache.ts"
     },
     {
       "upstreamPath": "src/vs/platform/environment/common/environment.ts",
@@ -644,7 +644,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/environment/common/environment.ts"
+      "localInterface": "src/vs/platform/environment/common/environment.ts"
     },
     {
       "upstreamPath": "src/vs/amdX.ts",
@@ -677,8 +677,8 @@
       "id": "dialog-registration",
       "summary": "Explicit composition owns the source queue and dialog pump instead of aggregate registration. The owned dialogContribution variant stops its pump, disposes the lazy handler and cancels queued promises on disposal; dialog item close is idempotent. Extension-test automatic confirmation is excluded.",
       "localPaths": [
-        "src/prctr/workbench/services/dialogs/common/dialogService.ts",
-        "src/prctr/workbench/browser/parts/dialogs/dialog.web.contribution.ts"
+        "src/vs/workbench/services/dialogs/common/dialogService.ts",
+        "src/vs/workbench/browser/parts/dialogs/dialog.web.contribution.ts"
       ],
       "verificationRefs": ["sandbox-parsers"]
     },
@@ -686,15 +686,15 @@
       "id": "packaged-tree-sitter",
       "summary": "Acquire the exact runtime, four original grammars and five query assets through a bounded literal WASM/query adapter; retain original parser, grammar, query and configuration caches.",
       "localPaths": [
-        "src/prctr/workbench/services/treeSitter/browser/treeSitterLibraryService.ts",
-        "src/prctr/workbench/services/treeSitter/browser/packagedTreeSitterAssets.ts"
+        "src/vs/workbench/services/treeSitter/browser/treeSitterLibraryService.ts",
+        "src/vs/workbench/services/treeSitter/browser/packagedTreeSitterAssets.ts"
       ],
       "verificationRefs": ["sandbox-parsers"]
     },
     {
       "id": "dialog-privacy",
       "summary": "Dialog logging identifies operations without copying messages or input values into logs.",
-      "localPaths": ["src/prctr/workbench/browser/parts/dialogs/dialogHandler.ts"],
+      "localPaths": ["src/vs/workbench/browser/parts/dialogs/dialogHandler.ts"],
       "verificationRefs": ["sandbox-parsers"]
     }
   ],

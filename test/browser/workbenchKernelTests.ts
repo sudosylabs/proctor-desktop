@@ -10,89 +10,89 @@ import { runAdministrationTests } from './administrationTests.ts';
 import {
 	CancellationToken,
 	type CancellationToken as CancellationTokenType
-} from '../../src/prctr/base/common/cancellation.ts';
-import { Event as BaseEvent } from '../../src/prctr/base/common/event.ts';
-import { DisposableStore } from '../../src/prctr/base/common/lifecycle.ts';
+} from '../../src/vs/base/common/cancellation.ts';
+import { Event as BaseEvent } from '../../src/vs/base/common/event.ts';
+import { DisposableStore } from '../../src/vs/base/common/lifecycle.ts';
 import {
 	SyncDescriptor,
 	type SyncDescriptor0
-} from '../../src/prctr/platform/instantiation/common/descriptors.ts';
+} from '../../src/vs/platform/instantiation/common/descriptors.ts';
 import {
 	IInstantiationService,
 	type ServiceIdentifier,
 	type ServicesAccessor
-} from '../../src/prctr/platform/instantiation/common/instantiation.ts';
-import { InstantiationService } from '../../src/prctr/platform/instantiation/common/instantiationService.ts';
-import { ServiceCollection } from '../../src/prctr/platform/instantiation/common/serviceCollection.ts';
+} from '../../src/vs/platform/instantiation/common/instantiation.ts';
+import { InstantiationService } from '../../src/vs/platform/instantiation/common/instantiationService.ts';
+import { ServiceCollection } from '../../src/vs/platform/instantiation/common/serviceCollection.ts';
 import {
 	bootstrapWorkbench,
 	type IWorkbenchContribution,
 	type WorkbenchContributionRegistration
-} from '../../src/prctr/workbench/browser/bootstrap.ts';
+} from '../../src/vs/workbench/browser/bootstrap.ts';
 import {
 	IWorkbenchItemResolverService,
 	IWorkbenchShellService,
 	IWorkbenchWindowService
-} from '../../src/prctr/workbench/browser/workbenchServices.ts';
+} from '../../src/vs/workbench/browser/workbenchServices.ts';
 import {
 	localizationService,
 	ILocalizationService
-} from '../../src/prctr/workbench/services/localization/common/localization.ts';
+} from '../../src/vs/workbench/services/localization/common/localization.ts';
 import {
 	CandidateSecurityService,
 	ICandidateSecurityService,
 	type CandidateSecurityRendererClient
-} from '../../src/prctr/workbench/services/examSecurity/common/candidateSecurity.ts';
+} from '../../src/vs/workbench/services/examSecurity/common/candidateSecurity.ts';
 import {
 	IIntegratedBrowserService,
 	IntegratedBrowserService,
 	type IntegratedBrowserRendererClient
-} from '../../src/prctr/workbench/services/integratedBrowser/common/integratedBrowser.ts';
-import type { WorkbenchContributionDescriptor } from '../../src/prctr/workbench/common/composition.ts';
-import { candidateComposition } from '../../src/prctr/workbench/browser/candidateManifest.ts';
-import { bootstrapLaunchWindow } from '../../src/prctr/workbench/browser/launch/launchWindow.ts';
-import { WorkbenchPaneHost } from '../../src/prctr/workbench/browser/paneHost.ts';
+} from '../../src/vs/workbench/services/integratedBrowser/common/integratedBrowser.ts';
+import type { WorkbenchContributionDescriptor } from '../../src/vs/workbench/common/composition.ts';
+import { candidateComposition } from '../../src/vs/workbench/browser/candidateManifest.ts';
+import { bootstrapLaunchWindow } from '../../src/vs/workbench/browser/launch/launchWindow.ts';
+import { WorkbenchPaneHost } from '../../src/vs/workbench/browser/paneHost.ts';
 import {
 	WorkbenchItemResolverRegistry,
 	type WorkbenchPane
-} from '../../src/prctr/workbench/browser/workbenchPane.ts';
+} from '../../src/vs/workbench/browser/workbenchPane.ts';
 import {
 	WorkbenchShell,
 	type WorkbenchShellLabels
-} from '../../src/prctr/workbench/browser/workbenchShell.ts';
+} from '../../src/vs/workbench/browser/workbenchShell.ts';
 import type {
 	ResolvedWorkbenchItem,
 	WorkbenchItem
-} from '../../src/prctr/workbench/common/workbenchItem.ts';
-import { ExamSecurityContribution } from '../../src/prctr/workbench/contrib/examSecurity/examSecurity.contribution.ts';
-import { IntegratedBrowserContribution } from '../../src/prctr/workbench/contrib/integratedBrowser/integratedBrowser.contribution.ts';
-import { commonWorkbenchContributions } from '../../src/prctr/workbench/workbench.common.main.ts';
-import { createDesktopWorkbenchContribution } from '../../src/prctr/code/electron-browser/workbench.desktop.main.ts';
+} from '../../src/vs/workbench/common/workbenchItem.ts';
+import { ExamSecurityContribution } from '../../src/vs/workbench/contrib/examSecurity/examSecurity.contribution.ts';
+import { IntegratedBrowserContribution } from '../../src/vs/workbench/contrib/integratedBrowser/integratedBrowser.contribution.ts';
+import { commonWorkbenchContributions } from '../../src/vs/workbench/workbench.common.main.ts';
+import { createDesktopWorkbenchContribution } from '../../src/vs/code/electron-browser/workbench.desktop.main.ts';
 import type {
 	IntegratedBrowserIntent,
 	IntegratedBrowserProjection,
 	IntegratedBrowserSurface
-} from '../../src/prctr/platform/integratedBrowser/common/browserProtocol.ts';
-import { registerThemingParticipant } from '../../src/prctr/platform/theme/common/themeService.ts';
-import { BrowserThemeService } from '../../src/prctr/platform/theme/browser/themeService.ts';
+} from '../../src/vs/platform/integratedBrowser/common/browserProtocol.ts';
+import { registerThemingParticipant } from '../../src/vs/platform/theme/common/themeService.ts';
+import { BrowserThemeService } from '../../src/vs/platform/theme/browser/themeService.ts';
 import type {
 	ProductWindowChromeClient,
 	ProductWindowChromeUpdate
-} from '../../src/prctr/platform/windows/common/windowChrome.ts';
-import { ContextKeyService } from '../../src/prctr/platform/contextkey/browser/contextKeyService.ts';
-import { IContextKeyService } from '../../src/prctr/platform/contextkey/common/contextkey.ts';
-import { isMacintosh } from '../../src/prctr/base/common/platform.ts';
+} from '../../src/vs/platform/windows/common/windowChrome.ts';
+import { ContextKeyService } from '../../src/vs/platform/contextkey/browser/contextKeyService.ts';
+import { IContextKeyService } from '../../src/vs/platform/contextkey/common/contextkey.ts';
+import { isMacintosh } from '../../src/vs/base/common/platform.ts';
 import {
 	WorkbenchFocusedPartContext,
 	WorkbenchLifecyclePhaseContext,
 	WorkbenchModalContext,
 	WorkbenchWindowKindContext
-} from '../../src/prctr/workbench/common/contextKeys.ts';
+} from '../../src/vs/workbench/common/contextKeys.ts';
 import type {
 	CandidateLiveCorrection,
 	CandidateSecurityProjection,
 	SecureExamPosture
-} from '../../src/prctr/workbench/services/examSecurity/common/securityProjectionProtocol.ts';
+} from '../../src/vs/workbench/services/examSecurity/common/securityProjectionProtocol.ts';
 
 const labels: WorkbenchShellLabels = {
 	titlebar: 'Window controls',

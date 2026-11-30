@@ -8,15 +8,12 @@
 import assert from 'node:assert';
 import { test } from 'node:test';
 
-import { Event } from '../../../../src/prctr/base/common/event.ts';
-import { timeout } from '../../../../src/prctr/base/common/async.ts';
+import { Event } from '../../../../src/vs/base/common/event.ts';
+import { timeout } from '../../../../src/vs/base/common/async.ts';
 import { runWithFakedTimers } from '../../../base/common/upstream/timeTravelScheduler.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/common/upstream/upstreamTestUtils.ts';
-import {
-	createLocalization,
-	defineMessage
-} from '../../../../src/prctr/base/common/localization.ts';
-import { DisposableStore } from '../../../../src/prctr/base/common/lifecycle.ts';
+import { createLocalization, defineMessage } from '../../../../src/vs/base/common/localization.ts';
+import { DisposableStore } from '../../../../src/vs/base/common/lifecycle.ts';
 import {
 	MenuId,
 	MenuRegistry,
@@ -24,21 +21,21 @@ import {
 	type MenuActionOptions,
 	type MenuChangeEvent,
 	type MenuCommand
-} from '../../../../src/prctr/platform/actions/common/menu.ts';
+} from '../../../../src/vs/platform/actions/common/menu.ts';
 import {
 	MenuService,
 	MenuVisibilityState
-} from '../../../../src/prctr/platform/actions/common/contributionMenuService.ts';
-import { ContextKeyService } from '../../../../src/prctr/platform/contextkey/browser/contextKeyService.ts';
+} from '../../../../src/vs/platform/actions/common/contributionMenuService.ts';
+import { ContextKeyService } from '../../../../src/vs/platform/contextkey/browser/contextKeyService.ts';
 import type {
 	ICommandEvent,
 	ICommandService
-} from '../../../../src/prctr/platform/commands/common/commands.ts';
+} from '../../../../src/vs/platform/commands/common/commands.ts';
 import {
 	ContextKeyExpr,
 	type ContextKeyValue,
 	type IContextKeyService
-} from '../../../../src/prctr/platform/contextkey/common/contextkey.ts';
+} from '../../../../src/vs/platform/contextkey/common/contextkey.ts';
 
 const labels = {
 	alpha: defineMessage({

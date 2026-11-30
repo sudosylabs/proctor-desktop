@@ -5,7 +5,7 @@
 // @proctor-vscode-port settings-editor-controls
 
 import assert from '../assert.ts';
-import { Toggle, unthemedToggleStyles } from '../../../../src/prctr/base/browser/ui/toggle/toggle.js';
+import { Toggle, unthemedToggleStyles } from '../../../../src/vs/base/browser/ui/toggle/toggle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../upstreamTestUtils.ts';
 
 suite('Toggle', () => {

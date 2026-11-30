@@ -7,8 +7,8 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ServerHttpTransport } from '../../../../src/prctr/platform/serverApi/node/serverHttpTransport.js';
-import { ServerApiError } from '../../../../src/prctr/platform/serverApi/common/serverApi.js';
+import { ServerHttpTransport } from '../../../../src/vs/platform/serverApi/node/serverHttpTransport.js';
+import { ServerApiError } from '../../../../src/vs/platform/serverApi/common/serverApi.js';
 
 const origin = 'https://institution.test';
 

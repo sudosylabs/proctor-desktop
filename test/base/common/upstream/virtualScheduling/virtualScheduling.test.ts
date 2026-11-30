@@ -6,8 +6,8 @@
 
 import { teardown, suite, test } from '../testAdapter.ts';
 import assert from 'node:assert';
-import { CancellationTokenSource } from '../../../../../src/prctr/base/common/cancellation.ts';
-import { DisposableStore } from '../../../../../src/prctr/base/common/lifecycle.ts';
+import { CancellationTokenSource } from '../../../../../src/vs/base/common/cancellation.ts';
+import { DisposableStore } from '../../../../../src/vs/base/common/lifecycle.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../upstreamTestUtils.ts';
 import {
 	createTraceRoot,

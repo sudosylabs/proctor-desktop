@@ -42,7 +42,7 @@ export function packagedEditorDependencies(): Plugin {
 			// the complete source language-configuration parser still runs in the renderer.
 			build.onLoad(
 				{
-					filter: /[\\/]prctr[\\/]workbench[\\/]services[\\/]textMate[\\/]common[\\/]json[\\/]language-configuration\.json$/
+					filter: /[\\/]src[\\/]vs[\\/]workbench[\\/]services[\\/]textMate[\\/]common[\\/]json[\\/]language-configuration\.json$/
 				},
 				(args) => {
 					const parsed = ts.parseConfigFileTextToJson(
@@ -109,7 +109,7 @@ export function packagedEditorDependencies(): Plugin {
 			);
 			build.onLoad(
 				{
-					filter: /[\\/]prctr[\\/]editor[\\/]common[\\/]languages[\\/](highlights|injections)[\\/](css|typescript|ini|regex)\.scm$/
+					filter: /[\\/]src[\\/]vs[\\/]editor[\\/]common[\\/]languages[\\/](highlights|injections)[\\/](css|typescript|ini|regex)\.scm$/
 				},
 				(args) => ({
 					contents: readFileSync(args.path, 'utf8'),

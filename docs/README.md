@@ -85,7 +85,7 @@ same canonical instructions and skills.
 
 Use
 [`source-code-organization`](../.agents/skills/source-code-organization/SKILL.md)
-for the accepted `src/prctr` placement, layer, environment, service,
+for the accepted `src/vs` placement, layer, environment, service,
 contribution, and entrypoint rules.
 
 Use [`develop-workbench`](../.agents/skills/develop-workbench/SKILL.md) for
@@ -136,7 +136,7 @@ Use [`commit-organization`](../.agents/skills/commit-organization/SKILL.md),
 [`cross-platform-validation`](../.agents/skills/cross-platform-validation/SKILL.md),
 and [`code-review`](../.agents/skills/code-review/SKILL.md) for committing,
 platform evidence, and review. Directory-local guides live in
-[`src/prctr`](../src/prctr/AGENTS.md), [`build`](../build/AGENTS.md), and
+[`src/vs`](../src/vs/AGENTS.md), [`build`](../build/AGENTS.md), and
 [`test`](../test/AGENTS.md).
 
 Bundled color assets and their source relationship are documented in

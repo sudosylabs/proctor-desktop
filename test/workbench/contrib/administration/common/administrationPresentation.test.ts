@@ -15,7 +15,7 @@ import {
 	codeName,
 	permissionGroups,
 	readableCode
-} from '../../../../../src/prctr/workbench/contrib/administration/common/administrationPresentation.ts';
+} from '../../../../../src/vs/workbench/contrib/administration/common/administrationPresentation.ts';
 
 void test('addresses split on lines, commas and semicolons, once each, keeping the rest as invalid', () => {
 	const parsed = parseEmails(

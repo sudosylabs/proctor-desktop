@@ -27,15 +27,13 @@ function repository(importer: string): VirtualRepository {
 
 void test('browser source may statically own a packaged image asset', () => {
 	const diagnostics = analyzeSource(
-		repository('src/prctr/workbench/browser/assetOwner.ts')
+		repository('src/vs/workbench/browser/assetOwner.ts')
 	).diagnostics;
 	assert.deepEqual(diagnostics, []);
 });
 
 void test('environment-neutral source cannot acquire a renderer asset', () => {
-	const diagnostics = analyzeSource(
-		repository('src/prctr/base/common/assetOwner.ts')
-	).diagnostics;
+	const diagnostics = analyzeSource(repository('src/vs/base/common/assetOwner.ts')).diagnostics;
 	assert.ok(
 		diagnostics.some((item) => /common source imports renderer asset/.test(item.problem))
 	);

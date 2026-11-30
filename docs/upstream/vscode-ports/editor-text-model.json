@@ -9,7 +9,7 @@
       "test/editor/common/upstream/model/textModelTokens.test.ts",
       "test/editor/common/upstream/model/textModelWithTokens.test.ts"
     ],
-    "interface": "src/prctr/editor/common/model/textModel.ts",
+    "interface": "src/vs/editor/common/model/textModel.ts",
     "decision": "docs/architecture/user-settings.md"
   },
   "upstream": {
@@ -19,7 +19,7 @@
   "items": [
     {
       "upstreamPath": "src/vs/base/common/dataTransfer.ts",
-      "localPath": "src/prctr/base/common/dataTransfer.ts",
+      "localPath": "src/vs/base/common/dataTransfer.ts",
       "upstreamBlob": "9f504a20c5aa0fc30b8a296bf92ea00385255c83",
       "category": "source",
       "disposition": "adapted",
@@ -35,7 +35,7 @@
     },
     {
       "upstreamPath": "src/vs/base/common/diff/diff.ts",
-      "localPath": "src/prctr/base/common/diff/diff.ts",
+      "localPath": "src/vs/base/common/diff/diff.ts",
       "upstreamBlob": "17e307165daa6f940e62e6a28a774e9da4a7797b",
       "category": "source",
       "disposition": "adapted",
@@ -51,7 +51,7 @@
     },
     {
       "upstreamPath": "src/vs/base/common/diff/diffChange.ts",
-      "localPath": "src/prctr/base/common/diff/diffChange.ts",
+      "localPath": "src/vs/base/common/diff/diffChange.ts",
       "upstreamBlob": "bd97dc8bb312a795d7991ffd707fe0fb80bd12f3",
       "category": "source",
       "disposition": "adapted",
@@ -67,7 +67,7 @@
     },
     {
       "upstreamPath": "src/vs/base/common/glob.ts",
-      "localPath": "src/prctr/base/common/glob.ts",
+      "localPath": "src/vs/base/common/glob.ts",
       "upstreamBlob": "78255e02110251341b33f4650e2f7b599689217b",
       "category": "source",
       "disposition": "adapted",
@@ -83,7 +83,7 @@
     },
     {
       "upstreamPath": "src/vs/base/common/hierarchicalKind.ts",
-      "localPath": "src/prctr/base/common/hierarchicalKind.ts",
+      "localPath": "src/vs/base/common/hierarchicalKind.ts",
       "upstreamBlob": "a2edd6143754a52ea57b36478976fc28e5f6fcc6",
       "category": "source",
       "disposition": "adapted",
@@ -99,7 +99,7 @@
     },
     {
       "upstreamPath": "src/vs/base/common/htmlContent.ts",
-      "localPath": "src/prctr/base/common/htmlContent.ts",
+      "localPath": "src/vs/base/common/htmlContent.ts",
       "upstreamBlob": "aa60d48ad348e36467711432291e487c03532295",
       "category": "source",
       "disposition": "adapted",
@@ -115,7 +115,7 @@
     },
     {
       "upstreamPath": "src/vs/base/common/iconLabels.ts",
-      "localPath": "src/prctr/base/common/iconLabels.ts",
+      "localPath": "src/vs/base/common/iconLabels.ts",
       "upstreamBlob": "19c651f90e115e58e07a4b93a1fd88f6a0f4c9fa",
       "category": "source",
       "disposition": "adapted",
@@ -131,7 +131,7 @@
     },
     {
       "upstreamPath": "src/vs/base/common/product.ts",
-      "localPath": "src/prctr/base/common/product.ts",
+      "localPath": "src/vs/base/common/product.ts",
       "upstreamBlob": "caa0b4ab95c0273ebbaf01332233b083fbbe6748",
       "category": "source",
       "disposition": "adapted",
@@ -147,7 +147,7 @@
     },
     {
       "upstreamPath": "src/vs/base/common/uuid.ts",
-      "localPath": "src/prctr/base/common/uuid.ts",
+      "localPath": "src/vs/base/common/uuid.ts",
       "upstreamBlob": "6174efbc99b09bcbfda851f0195a6b10f14d63dc",
       "category": "source",
       "disposition": "adapted",
@@ -163,7 +163,7 @@
     },
     {
       "upstreamPath": "src/vs/base/parts/sandbox/common/sandboxTypes.ts",
-      "localPath": "src/prctr/base/parts/sandbox/common/sandboxTypes.ts",
+      "localPath": "src/vs/base/parts/sandbox/common/sandboxTypes.ts",
       "upstreamBlob": "869c86f69fddbad1a187d410006e810f8a6c310e",
       "category": "source",
       "disposition": "adapted",
@@ -179,7 +179,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/config/editorConfiguration.ts",
-      "localPath": "src/prctr/editor/common/config/editorConfiguration.ts",
+      "localPath": "src/vs/editor/common/config/editorConfiguration.ts",
       "upstreamBlob": "007afcf8b357fb8c88f6803f09d1fa64fa887874",
       "category": "source",
       "disposition": "adapted",
@@ -195,7 +195,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/config/editorOptions.ts",
-      "localPath": "src/prctr/editor/common/config/editorOptions.ts",
+      "localPath": "src/vs/editor/common/config/editorOptions.ts",
       "upstreamBlob": "22376e4115595065a48d7222e7e09d481b4a74c7",
       "category": "source",
       "disposition": "adapted",
@@ -211,7 +211,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/config/editorZoom.ts",
-      "localPath": "src/prctr/editor/common/config/editorZoom.ts",
+      "localPath": "src/vs/editor/common/config/editorZoom.ts",
       "upstreamBlob": "03d4276e2f6d5a4ec08f212ba9b29ac3ec43432a",
       "category": "source",
       "disposition": "adapted",
@@ -227,7 +227,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/config/fontInfo.ts",
-      "localPath": "src/prctr/editor/common/config/fontInfo.ts",
+      "localPath": "src/vs/editor/common/config/fontInfo.ts",
       "upstreamBlob": "fae3b6254dd30d566b2d7202b0f08450b0c750ea",
       "category": "source",
       "disposition": "adapted",
@@ -243,7 +243,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/coordinatesConverter.ts",
-      "localPath": "src/prctr/editor/common/coordinatesConverter.ts",
+      "localPath": "src/vs/editor/common/coordinatesConverter.ts",
       "upstreamBlob": "dd7cd41995d806b5cdeb88cc144c58a0270d89ea",
       "category": "source",
       "disposition": "adapted",
@@ -259,7 +259,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/core/2d/dimension.ts",
-      "localPath": "src/prctr/editor/common/core/2d/dimension.ts",
+      "localPath": "src/vs/editor/common/core/2d/dimension.ts",
       "upstreamBlob": "3381f6c69ad111be6529f4130d166bd3e8a7b901",
       "category": "source",
       "disposition": "adapted",
@@ -275,7 +275,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/core/cursorColumns.ts",
-      "localPath": "src/prctr/editor/common/core/cursorColumns.ts",
+      "localPath": "src/vs/editor/common/core/cursorColumns.ts",
       "upstreamBlob": "1d84b8635ccfaa28d6baed4adbfa234baa1a0ce3",
       "category": "source",
       "disposition": "adapted",
@@ -291,7 +291,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/core/edits/lengthEdit.ts",
-      "localPath": "src/prctr/editor/common/core/edits/lengthEdit.ts",
+      "localPath": "src/vs/editor/common/core/edits/lengthEdit.ts",
       "upstreamBlob": "bf12178180fe623c2f2c5f4c95311e9be0b6a36a",
       "category": "source",
       "disposition": "adapted",
@@ -307,7 +307,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/core/edits/lineEdit.ts",
-      "localPath": "src/prctr/editor/common/core/edits/lineEdit.ts",
+      "localPath": "src/vs/editor/common/core/edits/lineEdit.ts",
       "upstreamBlob": "21ec40dff28df2d84a4f766073168380024d861a",
       "category": "source",
       "disposition": "adapted",
@@ -323,7 +323,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/core/misc/indentation.ts",
-      "localPath": "src/prctr/editor/common/core/misc/indentation.ts",
+      "localPath": "src/vs/editor/common/core/misc/indentation.ts",
       "upstreamBlob": "5e6462f8649ec8aab6c89e818422194aac53bc9a",
       "category": "source",
       "disposition": "adapted",
@@ -339,7 +339,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/core/misc/textModelDefaults.ts",
-      "localPath": "src/prctr/editor/common/core/misc/textModelDefaults.ts",
+      "localPath": "src/vs/editor/common/core/misc/textModelDefaults.ts",
       "upstreamBlob": "cb0150baacfbddf6f63022a98f3a6270a51d84b5",
       "category": "source",
       "disposition": "adapted",
@@ -355,7 +355,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/cursorCommon.ts",
-      "localPath": "src/prctr/editor/common/cursorCommon.ts",
+      "localPath": "src/vs/editor/common/cursorCommon.ts",
       "upstreamBlob": "4b03cf57d26fc18eb0695be3342f7f09b1417a2e",
       "category": "source",
       "disposition": "adapted",
@@ -371,7 +371,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/cursorEvents.ts",
-      "localPath": "src/prctr/editor/common/cursorEvents.ts",
+      "localPath": "src/vs/editor/common/cursorEvents.ts",
       "upstreamBlob": "56618a54de4e3751917c4dc887bc4ec18d89b13f",
       "category": "source",
       "disposition": "adapted",
@@ -387,7 +387,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/diff/legacyLinesDiffComputer.ts",
-      "localPath": "src/prctr/editor/common/diff/legacyLinesDiffComputer.ts",
+      "localPath": "src/vs/editor/common/diff/legacyLinesDiffComputer.ts",
       "upstreamBlob": "bbd79c0e2743c6937b1cf5c0774197488b68bcd4",
       "category": "source",
       "disposition": "adapted",
@@ -403,7 +403,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/diff/linesDiffComputer.ts",
-      "localPath": "src/prctr/editor/common/diff/linesDiffComputer.ts",
+      "localPath": "src/vs/editor/common/diff/linesDiffComputer.ts",
       "upstreamBlob": "6a384b6d8a5659424436bc6b5bf58f29dbc8b269",
       "category": "source",
       "disposition": "adapted",
@@ -419,7 +419,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/diff/rangeMapping.ts",
-      "localPath": "src/prctr/editor/common/diff/rangeMapping.ts",
+      "localPath": "src/vs/editor/common/diff/rangeMapping.ts",
       "upstreamBlob": "487ec42833b8be0c606044320cf56bb4b2a0aa49",
       "category": "source",
       "disposition": "adapted",
@@ -435,7 +435,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/editorCommon.ts",
-      "localPath": "src/prctr/editor/common/editorCommon.ts",
+      "localPath": "src/vs/editor/common/editorCommon.ts",
       "upstreamBlob": "df56a1beab5d8217131df121e2802a1f9318ead1",
       "category": "source",
       "disposition": "adapted",
@@ -451,7 +451,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/editorTheme.ts",
-      "localPath": "src/prctr/editor/common/editorTheme.ts",
+      "localPath": "src/vs/editor/common/editorTheme.ts",
       "upstreamBlob": "eb0ba38307a3807bec5a9d4b0977d4223123181c",
       "category": "source",
       "disposition": "adapted",
@@ -467,7 +467,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/inputMode.ts",
-      "localPath": "src/prctr/editor/common/inputMode.ts",
+      "localPath": "src/vs/editor/common/inputMode.ts",
       "upstreamBlob": "304ac1f140e9b93618b8473b07228ba8814eca14",
       "category": "source",
       "disposition": "adapted",
@@ -483,7 +483,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/languageFeatureRegistry.ts",
-      "localPath": "src/prctr/editor/common/languageFeatureRegistry.ts",
+      "localPath": "src/vs/editor/common/languageFeatureRegistry.ts",
       "upstreamBlob": "c0a0c07d2f6a96777117cb3dfe074109a41f5b6b",
       "category": "source",
       "disposition": "adapted",
@@ -499,7 +499,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/languageSelector.ts",
-      "localPath": "src/prctr/editor/common/languageSelector.ts",
+      "localPath": "src/vs/editor/common/languageSelector.ts",
       "upstreamBlob": "80ffb5450d19dd78c50d3851d8877eda2230a03d",
       "category": "source",
       "disposition": "adapted",
@@ -515,7 +515,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/languages.ts",
-      "localPath": "src/prctr/editor/common/languages.ts",
+      "localPath": "src/vs/editor/common/languages.ts",
       "upstreamBlob": "44ae1380e4ba6159f94ee488f717f0b78f872941",
       "category": "source",
       "disposition": "adapted",
@@ -531,7 +531,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/languages/language.ts",
-      "localPath": "src/prctr/editor/common/languages/language.ts",
+      "localPath": "src/vs/editor/common/languages/language.ts",
       "upstreamBlob": "79e7d7bb3f7d2ae09ae96069dd9691d871f3f605",
       "category": "source",
       "disposition": "adapted",
@@ -547,7 +547,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/languages/languageConfiguration.ts",
-      "localPath": "src/prctr/editor/common/languages/languageConfiguration.ts",
+      "localPath": "src/vs/editor/common/languages/languageConfiguration.ts",
       "upstreamBlob": "c812db7b62b09f131a4e9d6df0012d7e955f824c",
       "category": "source",
       "disposition": "adapted",
@@ -563,7 +563,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/languages/languageConfigurationRegistry.ts",
-      "localPath": "src/prctr/editor/common/languages/languageConfigurationRegistry.ts",
+      "localPath": "src/vs/editor/common/languages/languageConfigurationRegistry.ts",
       "upstreamBlob": "fe8a8eeff8cb4ec240324d88eec02f90b18ff2a1",
       "category": "source",
       "disposition": "adapted",
@@ -579,7 +579,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/languages/modesRegistry.ts",
-      "localPath": "src/prctr/editor/common/languages/modesRegistry.ts",
+      "localPath": "src/vs/editor/common/languages/modesRegistry.ts",
       "upstreamBlob": "a61af971493bdc5a3bf82c5e07d250f98fa93a98",
       "category": "source",
       "disposition": "adapted",
@@ -595,7 +595,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/languages/nullTokenize.ts",
-      "localPath": "src/prctr/editor/common/languages/nullTokenize.ts",
+      "localPath": "src/vs/editor/common/languages/nullTokenize.ts",
       "upstreamBlob": "2ed15d199fe6e084fb71204c6d83b928136123e7",
       "category": "source",
       "disposition": "adapted",
@@ -611,7 +611,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/languages/supports.ts",
-      "localPath": "src/prctr/editor/common/languages/supports.ts",
+      "localPath": "src/vs/editor/common/languages/supports.ts",
       "upstreamBlob": "10e352b96d2ca7cf79a424e2bccdce1325f5972f",
       "category": "source",
       "disposition": "adapted",
@@ -627,7 +627,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/languages/supports/characterPair.ts",
-      "localPath": "src/prctr/editor/common/languages/supports/characterPair.ts",
+      "localPath": "src/vs/editor/common/languages/supports/characterPair.ts",
       "upstreamBlob": "37fd6c968a925f34b46bb6da5852eaf4f46f978b",
       "category": "source",
       "disposition": "adapted",
@@ -643,7 +643,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/languages/supports/electricCharacter.ts",
-      "localPath": "src/prctr/editor/common/languages/supports/electricCharacter.ts",
+      "localPath": "src/vs/editor/common/languages/supports/electricCharacter.ts",
       "upstreamBlob": "23a78745a8c05c49fe193df56f78d108e89a3a16",
       "category": "source",
       "disposition": "adapted",
@@ -659,7 +659,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/languages/supports/indentRules.ts",
-      "localPath": "src/prctr/editor/common/languages/supports/indentRules.ts",
+      "localPath": "src/vs/editor/common/languages/supports/indentRules.ts",
       "upstreamBlob": "09b70e31a0e01366e97223eb28b589dc9fa7ba1d",
       "category": "source",
       "disposition": "adapted",
@@ -675,7 +675,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/languages/supports/languageBracketsConfiguration.ts",
-      "localPath": "src/prctr/editor/common/languages/supports/languageBracketsConfiguration.ts",
+      "localPath": "src/vs/editor/common/languages/supports/languageBracketsConfiguration.ts",
       "upstreamBlob": "f3f1205f18ecd943a32a7c0bb897c2a9ddb6c1c7",
       "category": "source",
       "disposition": "adapted",
@@ -691,7 +691,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/languages/supports/onEnter.ts",
-      "localPath": "src/prctr/editor/common/languages/supports/onEnter.ts",
+      "localPath": "src/vs/editor/common/languages/supports/onEnter.ts",
       "upstreamBlob": "322ae2d2991a2bc36b482cc6c6f8d64c1e084019",
       "category": "source",
       "disposition": "adapted",
@@ -707,7 +707,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/languages/supports/richEditBrackets.ts",
-      "localPath": "src/prctr/editor/common/languages/supports/richEditBrackets.ts",
+      "localPath": "src/vs/editor/common/languages/supports/richEditBrackets.ts",
       "upstreamBlob": "c6436e60ef4c8964655b22d69ed0e7cb2cdf01c1",
       "category": "source",
       "disposition": "adapted",
@@ -723,7 +723,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model.ts",
-      "localPath": "src/prctr/editor/common/model.ts",
+      "localPath": "src/vs/editor/common/model.ts",
       "upstreamBlob": "34c57f255760cfa7630139cf9300ad9c4889aaad",
       "category": "source",
       "disposition": "adapted",
@@ -739,7 +739,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsImpl.ts",
-      "localPath": "src/prctr/editor/common/model/bracketPairsTextModelPart/bracketPairsImpl.ts",
+      "localPath": "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsImpl.ts",
       "upstreamBlob": "aeda2bdbd315c8eaaa762aa05ea4e58fc7f55af7",
       "category": "source",
       "disposition": "adapted",
@@ -755,7 +755,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/ast.ts",
-      "localPath": "src/prctr/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/ast.ts",
+      "localPath": "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/ast.ts",
       "upstreamBlob": "70e3570c79691af5cd4ff4e154f99eeaaeb9eb64",
       "category": "source",
       "disposition": "adapted",
@@ -771,7 +771,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/beforeEditPositionMapper.ts",
-      "localPath": "src/prctr/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/beforeEditPositionMapper.ts",
+      "localPath": "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/beforeEditPositionMapper.ts",
       "upstreamBlob": "876ef070b96139d2e983be10c712cea7c185f01b",
       "category": "source",
       "disposition": "adapted",
@@ -787,7 +787,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/bracketPairsTree.ts",
-      "localPath": "src/prctr/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/bracketPairsTree.ts",
+      "localPath": "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/bracketPairsTree.ts",
       "upstreamBlob": "445b09c7b2e091b8f2b86fc552fea581bc860382",
       "category": "source",
       "disposition": "adapted",
@@ -803,7 +803,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/brackets.ts",
-      "localPath": "src/prctr/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/brackets.ts",
+      "localPath": "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/brackets.ts",
       "upstreamBlob": "c0445ee917cd2922d913f5b8fde6583adc31f9cf",
       "category": "source",
       "disposition": "adapted",
@@ -819,7 +819,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/combineTextEditInfos.ts",
-      "localPath": "src/prctr/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/combineTextEditInfos.ts",
+      "localPath": "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/combineTextEditInfos.ts",
       "upstreamBlob": "d522d0916acdc93dadc6b66327a3e7d0ab16e55b",
       "category": "source",
       "disposition": "adapted",
@@ -835,7 +835,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/concat23Trees.ts",
-      "localPath": "src/prctr/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/concat23Trees.ts",
+      "localPath": "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/concat23Trees.ts",
       "upstreamBlob": "81e5dd0463dedf938c3e8308d4046f52f2380859",
       "category": "source",
       "disposition": "adapted",
@@ -851,7 +851,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/length.ts",
-      "localPath": "src/prctr/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/length.ts",
+      "localPath": "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/length.ts",
       "upstreamBlob": "093be1342448ece6c4d6f7323d134b3f9f278ceb",
       "category": "source",
       "disposition": "adapted",
@@ -867,7 +867,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/nodeReader.ts",
-      "localPath": "src/prctr/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/nodeReader.ts",
+      "localPath": "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/nodeReader.ts",
       "upstreamBlob": "e71df26d592e394d17abdb3c2804f97c239c53cf",
       "category": "source",
       "disposition": "adapted",
@@ -883,7 +883,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/parser.ts",
-      "localPath": "src/prctr/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/parser.ts",
+      "localPath": "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/parser.ts",
       "upstreamBlob": "5ae84a1068c9b067372e4f4134eb03448819e661",
       "category": "source",
       "disposition": "adapted",
@@ -899,7 +899,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/smallImmutableSet.ts",
-      "localPath": "src/prctr/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/smallImmutableSet.ts",
+      "localPath": "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/smallImmutableSet.ts",
       "upstreamBlob": "fdd0463d59940bc668e9598cba6f61004c0665d2",
       "category": "source",
       "disposition": "adapted",
@@ -915,7 +915,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/tokenizer.ts",
-      "localPath": "src/prctr/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/tokenizer.ts",
+      "localPath": "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/tokenizer.ts",
       "upstreamBlob": "a425dc9334b2b35272ef2fd9b7fee85956572d86",
       "category": "source",
       "disposition": "adapted",
@@ -931,7 +931,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/bracketPairsTextModelPart/colorizedBracketPairsDecorationProvider.ts",
-      "localPath": "src/prctr/editor/common/model/bracketPairsTextModelPart/colorizedBracketPairsDecorationProvider.ts",
+      "localPath": "src/vs/editor/common/model/bracketPairsTextModelPart/colorizedBracketPairsDecorationProvider.ts",
       "upstreamBlob": "ab5828275a6041b0f4d1fc34195a5578764b653f",
       "category": "source",
       "disposition": "adapted",
@@ -947,7 +947,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/decorationProvider.ts",
-      "localPath": "src/prctr/editor/common/model/decorationProvider.ts",
+      "localPath": "src/vs/editor/common/model/decorationProvider.ts",
       "upstreamBlob": "e28ef209de8cc4f7cd0b7191b653b987904f3b93",
       "category": "source",
       "disposition": "adapted",
@@ -963,7 +963,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/editStack.ts",
-      "localPath": "src/prctr/editor/common/model/editStack.ts",
+      "localPath": "src/vs/editor/common/model/editStack.ts",
       "upstreamBlob": "078fac10a27b3ddd31df8b147bc59d8717743884",
       "category": "source",
       "disposition": "adapted",
@@ -979,7 +979,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/fixedArray.ts",
-      "localPath": "src/prctr/editor/common/model/fixedArray.ts",
+      "localPath": "src/vs/editor/common/model/fixedArray.ts",
       "upstreamBlob": "1ebfe07cba787d26a68659d8825dedf00f20bbea",
       "category": "source",
       "disposition": "adapted",
@@ -995,7 +995,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/guidesTextModelPart.ts",
-      "localPath": "src/prctr/editor/common/model/guidesTextModelPart.ts",
+      "localPath": "src/vs/editor/common/model/guidesTextModelPart.ts",
       "upstreamBlob": "157717fa9c15c20aa5c8150c0fc17206aae12cff",
       "category": "source",
       "disposition": "adapted",
@@ -1011,7 +1011,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/indentationGuesser.ts",
-      "localPath": "src/prctr/editor/common/model/indentationGuesser.ts",
+      "localPath": "src/vs/editor/common/model/indentationGuesser.ts",
       "upstreamBlob": "b3fb3ce0ac262557d8d5d06495abf049bf1c2f58",
       "category": "source",
       "disposition": "adapted",
@@ -1027,7 +1027,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/intervalTree.ts",
-      "localPath": "src/prctr/editor/common/model/intervalTree.ts",
+      "localPath": "src/vs/editor/common/model/intervalTree.ts",
       "upstreamBlob": "ada8cbdffd181260c7244b6f59873631a21e7b96",
       "category": "source",
       "disposition": "adapted",
@@ -1043,7 +1043,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/mirrorTextModel.ts",
-      "localPath": "src/prctr/editor/common/model/mirrorTextModel.ts",
+      "localPath": "src/vs/editor/common/model/mirrorTextModel.ts",
       "upstreamBlob": "b047e8908941d804f6d2679e3ce19a14b96955ea",
       "category": "source",
       "disposition": "adapted",
@@ -1059,7 +1059,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/prefixSumComputer.ts",
-      "localPath": "src/prctr/editor/common/model/prefixSumComputer.ts",
+      "localPath": "src/vs/editor/common/model/prefixSumComputer.ts",
       "upstreamBlob": "04cf4ccc1e493d960d6108cf9070cc7981ebcdc2",
       "category": "source",
       "disposition": "adapted",
@@ -1075,7 +1075,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/textModel.ts",
-      "localPath": "src/prctr/editor/common/model/textModel.ts",
+      "localPath": "src/vs/editor/common/model/textModel.ts",
       "upstreamBlob": "ee6ad23b353b833556044ebbb06aaba7bc80cc76",
       "category": "source",
       "disposition": "adapted",
@@ -1091,7 +1091,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/textModelPart.ts",
-      "localPath": "src/prctr/editor/common/model/textModelPart.ts",
+      "localPath": "src/vs/editor/common/model/textModelPart.ts",
       "upstreamBlob": "d1b2bebc823e43bff21bf9bc77944863482f79bb",
       "category": "source",
       "disposition": "adapted",
@@ -1107,7 +1107,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/textModelStringEdit.ts",
-      "localPath": "src/prctr/editor/common/model/textModelStringEdit.ts",
+      "localPath": "src/vs/editor/common/model/textModelStringEdit.ts",
       "upstreamBlob": "aee0272cb49cff860b45414f29fd9809eeaa98a0",
       "category": "source",
       "disposition": "adapted",
@@ -1123,7 +1123,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/textModelTokens.ts",
-      "localPath": "src/prctr/editor/common/model/textModelTokens.ts",
+      "localPath": "src/vs/editor/common/model/textModelTokens.ts",
       "upstreamBlob": "e0422d36e07912d5bf4bf399e353329cf8b3397c",
       "category": "source",
       "disposition": "adapted",
@@ -1139,7 +1139,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/tokens/abstractSyntaxTokenBackend.ts",
-      "localPath": "src/prctr/editor/common/model/tokens/abstractSyntaxTokenBackend.ts",
+      "localPath": "src/vs/editor/common/model/tokens/abstractSyntaxTokenBackend.ts",
       "upstreamBlob": "344b2334f191c481551473e2939c5c829cf45615",
       "category": "source",
       "disposition": "adapted",
@@ -1155,7 +1155,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/tokens/annotations.ts",
-      "localPath": "src/prctr/editor/common/model/tokens/annotations.ts",
+      "localPath": "src/vs/editor/common/model/tokens/annotations.ts",
       "upstreamBlob": "61b660114366f877c1513434422c7c1717675194",
       "category": "source",
       "disposition": "adapted",
@@ -1171,7 +1171,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/tokens/tokenizationFontDecorationsProvider.ts",
-      "localPath": "src/prctr/editor/common/model/tokens/tokenizationFontDecorationsProvider.ts",
+      "localPath": "src/vs/editor/common/model/tokens/tokenizationFontDecorationsProvider.ts",
       "upstreamBlob": "4ca5dea066c2f0eb4d594df7e201bb67df1fa577",
       "category": "source",
       "disposition": "adapted",
@@ -1187,7 +1187,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/tokens/tokenizationTextModelPart.ts",
-      "localPath": "src/prctr/editor/common/model/tokens/tokenizationTextModelPart.ts",
+      "localPath": "src/vs/editor/common/model/tokens/tokenizationTextModelPart.ts",
       "upstreamBlob": "e04f159946e0d76f6952f647bcb10a2f8c526002",
       "category": "source",
       "disposition": "adapted",
@@ -1203,7 +1203,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/tokens/tokenizerSyntaxTokenBackend.ts",
-      "localPath": "src/prctr/editor/common/model/tokens/tokenizerSyntaxTokenBackend.ts",
+      "localPath": "src/vs/editor/common/model/tokens/tokenizerSyntaxTokenBackend.ts",
       "upstreamBlob": "176bb35fc272f4fd279268f1b73118744ab91734",
       "category": "source",
       "disposition": "adapted",
@@ -1219,7 +1219,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/tokens/treeSitter/cursorUtils.ts",
-      "localPath": "src/prctr/editor/common/model/tokens/treeSitter/cursorUtils.ts",
+      "localPath": "src/vs/editor/common/model/tokens/treeSitter/cursorUtils.ts",
       "upstreamBlob": "a63da78318d60568c1bdfdb3b9d65242395a98b6",
       "category": "source",
       "disposition": "adapted",
@@ -1235,7 +1235,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/tokens/treeSitter/tokenStore.ts",
-      "localPath": "src/prctr/editor/common/model/tokens/treeSitter/tokenStore.ts",
+      "localPath": "src/vs/editor/common/model/tokens/treeSitter/tokenStore.ts",
       "upstreamBlob": "ce12170fb130d8e7cdcbdb903e36ebdf9a967320",
       "category": "source",
       "disposition": "adapted",
@@ -1251,7 +1251,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/tokens/treeSitter/treeSitterSyntaxTokenBackend.ts",
-      "localPath": "src/prctr/editor/common/model/tokens/treeSitter/treeSitterSyntaxTokenBackend.ts",
+      "localPath": "src/vs/editor/common/model/tokens/treeSitter/treeSitterSyntaxTokenBackend.ts",
       "upstreamBlob": "de7890799dfd857f1f44571a331d8990c24667d3",
       "category": "source",
       "disposition": "adapted",
@@ -1267,7 +1267,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/tokens/treeSitter/treeSitterTokenizationImpl.ts",
-      "localPath": "src/prctr/editor/common/model/tokens/treeSitter/treeSitterTokenizationImpl.ts",
+      "localPath": "src/vs/editor/common/model/tokens/treeSitter/treeSitterTokenizationImpl.ts",
       "upstreamBlob": "464e09c40d88ba297c382f9f46d902d8fa0c1883",
       "category": "source",
       "disposition": "adapted",
@@ -1283,7 +1283,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/tokens/treeSitter/treeSitterTree.ts",
-      "localPath": "src/prctr/editor/common/model/tokens/treeSitter/treeSitterTree.ts",
+      "localPath": "src/vs/editor/common/model/tokens/treeSitter/treeSitterTree.ts",
       "upstreamBlob": "6ddfcb51f96eb73e9e27cc9112086576f8c55a63",
       "category": "source",
       "disposition": "adapted",
@@ -1299,7 +1299,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/model/utils.ts",
-      "localPath": "src/prctr/editor/common/model/utils.ts",
+      "localPath": "src/vs/editor/common/model/utils.ts",
       "upstreamBlob": "5fde2c377c1ecb3056d4a82e62a431e3f19b5692",
       "category": "source",
       "disposition": "adapted",
@@ -1315,7 +1315,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/modelLineProjectionData.ts",
-      "localPath": "src/prctr/editor/common/modelLineProjectionData.ts",
+      "localPath": "src/vs/editor/common/modelLineProjectionData.ts",
       "upstreamBlob": "357ca6ee3c7fe816dedb506a6245ea4ddf53eeac",
       "category": "source",
       "disposition": "adapted",
@@ -1331,7 +1331,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/services/languageFeatures.ts",
-      "localPath": "src/prctr/editor/common/services/languageFeatures.ts",
+      "localPath": "src/vs/editor/common/services/languageFeatures.ts",
       "upstreamBlob": "cc1177a9332689427faaa352368d9d0097058e0d",
       "category": "source",
       "disposition": "adapted",
@@ -1347,7 +1347,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/services/languageFeaturesService.ts",
-      "localPath": "src/prctr/editor/common/services/languageFeaturesService.ts",
+      "localPath": "src/vs/editor/common/services/languageFeaturesService.ts",
       "upstreamBlob": "b75884dae2c78609d66579886f127de1df9dbf7b",
       "category": "source",
       "disposition": "adapted",
@@ -1363,7 +1363,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/services/languageService.ts",
-      "localPath": "src/prctr/editor/common/services/languageService.ts",
+      "localPath": "src/vs/editor/common/services/languageService.ts",
       "upstreamBlob": "57771ef4dca0d02775094b8fa099fb636982c9d7",
       "category": "source",
       "disposition": "adapted",
@@ -1379,7 +1379,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/services/languagesAssociations.ts",
-      "localPath": "src/prctr/editor/common/services/languagesAssociations.ts",
+      "localPath": "src/vs/editor/common/services/languagesAssociations.ts",
       "upstreamBlob": "367fa9d603e7274167b72a3d1dd04095c35dd920",
       "category": "source",
       "disposition": "adapted",
@@ -1395,7 +1395,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/services/languagesRegistry.ts",
-      "localPath": "src/prctr/editor/common/services/languagesRegistry.ts",
+      "localPath": "src/vs/editor/common/services/languagesRegistry.ts",
       "upstreamBlob": "3ea71cff4eee3b0f7b7d55c91c4fe1a4eb37c4f2",
       "category": "source",
       "disposition": "adapted",
@@ -1411,7 +1411,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/services/model.ts",
-      "localPath": "src/prctr/editor/common/services/model.ts",
+      "localPath": "src/vs/editor/common/services/model.ts",
       "upstreamBlob": "10372165683512c362ae22a4a4d6bd460031012f",
       "category": "source",
       "disposition": "adapted",
@@ -1427,7 +1427,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/services/modelService.ts",
-      "localPath": "src/prctr/editor/common/services/modelService.ts",
+      "localPath": "src/vs/editor/common/services/modelService.ts",
       "upstreamBlob": "88e379ede374cd5b87fb17ab934b7087d7b71b7c",
       "category": "source",
       "disposition": "adapted",
@@ -1443,7 +1443,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/services/textResourceConfiguration.ts",
-      "localPath": "src/prctr/editor/common/services/textResourceConfiguration.ts",
+      "localPath": "src/vs/editor/common/services/textResourceConfiguration.ts",
       "upstreamBlob": "a10748168e6d317ac7f96ebee93c2bd6d9b58c09",
       "category": "source",
       "disposition": "adapted",
@@ -1459,7 +1459,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/services/treeSitter/treeSitterLibraryService.ts",
-      "localPath": "src/prctr/editor/common/services/treeSitter/treeSitterLibraryService.ts",
+      "localPath": "src/vs/editor/common/services/treeSitter/treeSitterLibraryService.ts",
       "upstreamBlob": "5b4b0c6dd517f8612f19cc8be1641ae0d4f664db",
       "category": "source",
       "disposition": "adapted",
@@ -1475,7 +1475,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/services/treeSitter/treeSitterThemeService.ts",
-      "localPath": "src/prctr/editor/common/services/treeSitter/treeSitterThemeService.ts",
+      "localPath": "src/vs/editor/common/services/treeSitter/treeSitterThemeService.ts",
       "upstreamBlob": "9451386b7e921488fbecc9eb61ea5bce0d4c373e",
       "category": "source",
       "disposition": "adapted",
@@ -1491,7 +1491,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/textModelBracketPairs.ts",
-      "localPath": "src/prctr/editor/common/textModelBracketPairs.ts",
+      "localPath": "src/vs/editor/common/textModelBracketPairs.ts",
       "upstreamBlob": "7122df4f532b753c5fc3303b48b25013ee7ffab5",
       "category": "source",
       "disposition": "adapted",
@@ -1507,7 +1507,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/textModelEditSource.ts",
-      "localPath": "src/prctr/editor/common/textModelEditSource.ts",
+      "localPath": "src/vs/editor/common/textModelEditSource.ts",
       "upstreamBlob": "09970e794641a73033d362c758c7b5c89a116b85",
       "category": "source",
       "disposition": "adapted",
@@ -1523,7 +1523,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/textModelEvents.ts",
-      "localPath": "src/prctr/editor/common/textModelEvents.ts",
+      "localPath": "src/vs/editor/common/textModelEvents.ts",
       "upstreamBlob": "561feefda770509a216807779bac7832dfa42fc8",
       "category": "source",
       "disposition": "adapted",
@@ -1539,7 +1539,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/textModelGuides.ts",
-      "localPath": "src/prctr/editor/common/textModelGuides.ts",
+      "localPath": "src/vs/editor/common/textModelGuides.ts",
       "upstreamBlob": "f1cd766ec3f83676c5d5358d0b12ac74f8c827ca",
       "category": "source",
       "disposition": "adapted",
@@ -1555,7 +1555,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/tokenizationRegistry.ts",
-      "localPath": "src/prctr/editor/common/tokenizationRegistry.ts",
+      "localPath": "src/vs/editor/common/tokenizationRegistry.ts",
       "upstreamBlob": "d6c0c2f39bfeb7c09f12bb110165012613e13a3c",
       "category": "source",
       "disposition": "adapted",
@@ -1571,7 +1571,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/tokenizationTextModelPart.ts",
-      "localPath": "src/prctr/editor/common/tokenizationTextModelPart.ts",
+      "localPath": "src/vs/editor/common/tokenizationTextModelPart.ts",
       "upstreamBlob": "6238c606552ba96921d63424a7f1bfa7c96d4cca",
       "category": "source",
       "disposition": "adapted",
@@ -1587,7 +1587,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/tokens/common.ts",
-      "localPath": "src/prctr/editor/common/tokens/common.ts",
+      "localPath": "src/vs/editor/common/tokens/common.ts",
       "upstreamBlob": "d8b3a9c76b4ed5efc755adc6892a3dde08cabea0",
       "category": "source",
       "disposition": "adapted",
@@ -1603,7 +1603,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/tokens/contiguousMultilineTokens.ts",
-      "localPath": "src/prctr/editor/common/tokens/contiguousMultilineTokens.ts",
+      "localPath": "src/vs/editor/common/tokens/contiguousMultilineTokens.ts",
       "upstreamBlob": "7f47ae16581eddb9ae83abcc47bb23b50b523395",
       "category": "source",
       "disposition": "adapted",
@@ -1619,7 +1619,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/tokens/contiguousMultilineTokensBuilder.ts",
-      "localPath": "src/prctr/editor/common/tokens/contiguousMultilineTokensBuilder.ts",
+      "localPath": "src/vs/editor/common/tokens/contiguousMultilineTokensBuilder.ts",
       "upstreamBlob": "f2b34cc9cd17b561d365c0c876b7061767f21f5f",
       "category": "source",
       "disposition": "adapted",
@@ -1635,7 +1635,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/tokens/contiguousTokensEditing.ts",
-      "localPath": "src/prctr/editor/common/tokens/contiguousTokensEditing.ts",
+      "localPath": "src/vs/editor/common/tokens/contiguousTokensEditing.ts",
       "upstreamBlob": "7da48f7527b126e19474411c6fa604e4df055f91",
       "category": "source",
       "disposition": "adapted",
@@ -1651,7 +1651,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/tokens/contiguousTokensStore.ts",
-      "localPath": "src/prctr/editor/common/tokens/contiguousTokensStore.ts",
+      "localPath": "src/vs/editor/common/tokens/contiguousTokensStore.ts",
       "upstreamBlob": "4134eee850755921c301d7785f51dd8ab352094d",
       "category": "source",
       "disposition": "adapted",
@@ -1667,7 +1667,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/tokens/lineTokens.ts",
-      "localPath": "src/prctr/editor/common/tokens/lineTokens.ts",
+      "localPath": "src/vs/editor/common/tokens/lineTokens.ts",
       "upstreamBlob": "ef2ec6cd6421b2e80b24b105f6488fd05784b317",
       "category": "source",
       "disposition": "adapted",
@@ -1683,7 +1683,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/tokens/sparseMultilineTokens.ts",
-      "localPath": "src/prctr/editor/common/tokens/sparseMultilineTokens.ts",
+      "localPath": "src/vs/editor/common/tokens/sparseMultilineTokens.ts",
       "upstreamBlob": "c36d1840684c425d3fedf02861250fa8bf5f532f",
       "category": "source",
       "disposition": "adapted",
@@ -1699,7 +1699,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/tokens/sparseTokensStore.ts",
-      "localPath": "src/prctr/editor/common/tokens/sparseTokensStore.ts",
+      "localPath": "src/vs/editor/common/tokens/sparseTokensStore.ts",
       "upstreamBlob": "a7cf12624daf569bab4e600463d7940e38ecc976",
       "category": "source",
       "disposition": "adapted",
@@ -1715,7 +1715,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/viewEventHandler.ts",
-      "localPath": "src/prctr/editor/common/viewEventHandler.ts",
+      "localPath": "src/vs/editor/common/viewEventHandler.ts",
       "upstreamBlob": "952bfdd1d8f6189e9480bd144f853271d92d036b",
       "category": "source",
       "disposition": "adapted",
@@ -1731,7 +1731,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/viewEvents.ts",
-      "localPath": "src/prctr/editor/common/viewEvents.ts",
+      "localPath": "src/vs/editor/common/viewEvents.ts",
       "upstreamBlob": "ce107651bac49c1c69d08c1a8b21b7d5a38b4d43",
       "category": "source",
       "disposition": "adapted",
@@ -1747,7 +1747,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/viewModel.ts",
-      "localPath": "src/prctr/editor/common/viewModel.ts",
+      "localPath": "src/vs/editor/common/viewModel.ts",
       "upstreamBlob": "94d4488ec9b282443868e0b72e518d871c10ab49",
       "category": "source",
       "disposition": "adapted",
@@ -1763,7 +1763,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/viewModel/inlineDecorations.ts",
-      "localPath": "src/prctr/editor/common/viewModel/inlineDecorations.ts",
+      "localPath": "src/vs/editor/common/viewModel/inlineDecorations.ts",
       "upstreamBlob": "5e8a25204e644412f364fb5fba814345e333a711",
       "category": "source",
       "disposition": "adapted",
@@ -1779,7 +1779,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/viewModel/screenReaderSimpleModel.ts",
-      "localPath": "src/prctr/editor/common/viewModel/screenReaderSimpleModel.ts",
+      "localPath": "src/vs/editor/common/viewModel/screenReaderSimpleModel.ts",
       "upstreamBlob": "177f8de25411c6f7c17db71ae5f49d9bfa669918",
       "category": "source",
       "disposition": "adapted",
@@ -1795,7 +1795,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/viewModel/viewModelDecoration.ts",
-      "localPath": "src/prctr/editor/common/viewModel/viewModelDecoration.ts",
+      "localPath": "src/vs/editor/common/viewModel/viewModelDecoration.ts",
       "upstreamBlob": "9d1e7a9ec72e456803794c95d110a017e584b6fc",
       "category": "source",
       "disposition": "adapted",
@@ -1811,7 +1811,7 @@
     },
     {
       "upstreamPath": "src/vs/platform/accessibility/common/accessibility.ts",
-      "localPath": "src/prctr/platform/accessibility/common/accessibility.ts",
+      "localPath": "src/vs/platform/accessibility/common/accessibility.ts",
       "upstreamBlob": "741d5fffc5b34361b6e5bb75d0d1c88380cf3ae8",
       "category": "source",
       "disposition": "adapted",
@@ -1827,7 +1827,7 @@
     },
     {
       "upstreamPath": "src/vs/platform/action/common/action.ts",
-      "localPath": "src/prctr/platform/action/common/action.ts",
+      "localPath": "src/vs/platform/action/common/action.ts",
       "upstreamBlob": "06bd702fcfcc988a2daee8d79dab7fb62929cccf",
       "category": "source",
       "disposition": "adapted",
@@ -1843,7 +1843,7 @@
     },
     {
       "upstreamPath": "src/vs/platform/action/common/actionCommonCategories.ts",
-      "localPath": "src/prctr/platform/action/common/actionCommonCategories.ts",
+      "localPath": "src/vs/platform/action/common/actionCommonCategories.ts",
       "upstreamBlob": "0d725e2699376b65d6f8d3e6c08130a44786a519",
       "category": "source",
       "disposition": "adapted",
@@ -1859,7 +1859,7 @@
     },
     {
       "upstreamPath": "src/vs/platform/actions/common/actions.ts",
-      "localPath": "src/prctr/platform/actions/common/actions.ts",
+      "localPath": "src/vs/platform/actions/common/actions.ts",
       "upstreamBlob": "68080fa1ac4ef39aa22b25f9f13454b21f7dc3e2",
       "category": "source",
       "disposition": "adapted",
@@ -1875,7 +1875,7 @@
     },
     {
       "upstreamPath": "src/vs/platform/dialogs/common/dialogs.ts",
-      "localPath": "src/prctr/platform/dialogs/common/dialogs.ts",
+      "localPath": "src/vs/platform/dialogs/common/dialogs.ts",
       "upstreamBlob": "cc27699b80dcc69f68a61adbe662475a883822b1",
       "category": "source",
       "disposition": "adapted",
@@ -1891,7 +1891,7 @@
     },
     {
       "upstreamPath": "src/vs/platform/environment/common/argv.ts",
-      "localPath": "src/prctr/platform/environment/common/argv.ts",
+      "localPath": "src/vs/platform/environment/common/argv.ts",
       "upstreamBlob": "f6108fb1799d4dc2d22eac28ea0d01ad0a0dcbfc",
       "category": "source",
       "disposition": "adapted",
@@ -1907,7 +1907,7 @@
     },
     {
       "upstreamPath": "src/vs/platform/environment/common/environment.ts",
-      "localPath": "src/prctr/platform/environment/common/environment.ts",
+      "localPath": "src/vs/platform/environment/common/environment.ts",
       "upstreamBlob": "7c6a27cea9c7ae257d4643dbbc3b3da0510dd0a5",
       "category": "source",
       "disposition": "adapted",
@@ -1923,7 +1923,7 @@
     },
     {
       "upstreamPath": "src/vs/platform/extensions/common/extensions.ts",
-      "localPath": "src/prctr/platform/extensions/common/extensions.ts",
+      "localPath": "src/vs/platform/extensions/common/extensions.ts",
       "upstreamBlob": "61af373dcd5ed2dfb5a6927ef83245521ee6115a",
       "category": "source",
       "disposition": "adapted",
@@ -1939,7 +1939,7 @@
     },
     {
       "upstreamPath": "src/vs/platform/log/common/log.ts",
-      "localPath": "src/prctr/platform/log/common/log.ts",
+      "localPath": "src/vs/platform/log/common/log.ts",
       "upstreamBlob": "27e542896df074a88f1ee1f587b5695b12e2ca7e",
       "category": "source",
       "disposition": "adapted",
@@ -1955,7 +1955,7 @@
     },
     {
       "upstreamPath": "src/vs/platform/markers/common/markers.ts",
-      "localPath": "src/prctr/platform/markers/common/markers.ts",
+      "localPath": "src/vs/platform/markers/common/markers.ts",
       "upstreamBlob": "5e5408eb57e2aaa9873a28d22e337ec2a8d1e20b",
       "category": "source",
       "disposition": "adapted",
@@ -1971,7 +1971,7 @@
     },
     {
       "upstreamPath": "src/vs/platform/product/common/product.ts",
-      "localPath": "src/prctr/platform/product/common/product.ts",
+      "localPath": "src/vs/platform/product/common/product.ts",
       "upstreamBlob": "36d8d370f6936905714587b3a88900ad08f5f855",
       "category": "source",
       "disposition": "adapted",
@@ -1987,7 +1987,7 @@
     },
     {
       "upstreamPath": "src/vs/platform/remote/common/remoteHosts.ts",
-      "localPath": "src/prctr/platform/remote/common/remoteHosts.ts",
+      "localPath": "src/vs/platform/remote/common/remoteHosts.ts",
       "upstreamBlob": "e85d88fc9e3e90ea15ad9d1365ae88bad588b208",
       "category": "source",
       "disposition": "adapted",
@@ -2003,7 +2003,7 @@
     },
     {
       "upstreamPath": "src/vs/platform/telemetry/common/gdprTypings.ts",
-      "localPath": "src/prctr/platform/telemetry/common/gdprTypings.ts",
+      "localPath": "src/vs/platform/telemetry/common/gdprTypings.ts",
       "upstreamBlob": "36a34a4dabaf67d2f9bf47132fb502933021ba5e",
       "category": "source",
       "disposition": "adapted",
@@ -2019,7 +2019,7 @@
     },
     {
       "upstreamPath": "src/vs/platform/telemetry/common/telemetry.ts",
-      "localPath": "src/prctr/platform/telemetry/common/telemetry.ts",
+      "localPath": "src/vs/platform/telemetry/common/telemetry.ts",
       "upstreamBlob": "29b71ef796915366c23c9a7fa67f882e57c88832",
       "category": "source",
       "disposition": "adapted",
@@ -2035,7 +2035,7 @@
     },
     {
       "upstreamPath": "src/vs/platform/undoRedo/common/undoRedo.ts",
-      "localPath": "src/prctr/platform/undoRedo/common/undoRedo.ts",
+      "localPath": "src/vs/platform/undoRedo/common/undoRedo.ts",
       "upstreamBlob": "bff14d68aeed1e3b3409cbcef229e3c78db87742",
       "category": "source",
       "disposition": "adapted",
@@ -2051,7 +2051,7 @@
     },
     {
       "upstreamPath": "src/vs/platform/undoRedo/common/undoRedoService.ts",
-      "localPath": "src/prctr/platform/undoRedo/common/undoRedoService.ts",
+      "localPath": "src/vs/platform/undoRedo/common/undoRedoService.ts",
       "upstreamBlob": "7544dbfb7a1a141fb806b0620858ed91564fe958",
       "category": "source",
       "disposition": "adapted",
@@ -2067,7 +2067,7 @@
     },
     {
       "upstreamPath": "src/vs/platform/workspace/common/workspace.ts",
-      "localPath": "src/prctr/platform/workspace/common/workspace.ts",
+      "localPath": "src/vs/platform/workspace/common/workspace.ts",
       "upstreamBlob": "2fb3b6fba2c29c63a6e00b2c788e81bac942a96b",
       "category": "source",
       "disposition": "adapted",
@@ -2083,7 +2083,7 @@
     },
     {
       "upstreamPath": "src/typings/vscode-globals-product.d.ts",
-      "localPath": "src/prctr/platform/product/common/productGlobals.d.ts",
+      "localPath": "src/vs/platform/product/common/productGlobals.d.ts",
       "upstreamBlob": "ab169bd82d091524bc531e49a2ab52dfec11e880",
       "category": "source",
       "disposition": "adapted",
@@ -2105,7 +2105,7 @@
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "2e4531f50e3ae7437c55f8895323abefbdcc0b01e319509c6f6b757ed14e35e9",
+      "localSha256": "488baacb3ffa817db606a9d2b18e69e70106c9edd21a345c952f261c488ef837",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -2115,7 +2115,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/services/languageFeatureDebounce.ts",
-      "localPath": "src/prctr/editor/common/services/languageFeatureDebounce.ts",
+      "localPath": "src/vs/editor/common/services/languageFeatureDebounce.ts",
       "upstreamBlob": "f4a2b3b4d55d029fd7de945c6570ca3b1f1a24f2",
       "category": "source",
       "disposition": "adapted",
@@ -2137,7 +2137,7 @@
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "0da46b771df52bdc570246161585ca15b07c05ba2574aca0fea8e6fb5825687f",
+      "localSha256": "6dc7c5a07a25e224c65dcc299b5050d4b805f134dd26b9de77adf7c54a0c3192",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -2153,7 +2153,7 @@
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "f3f9d60d2b2b18c5364f473881c5fa232535b577207444b4e8d505e7135bc09b",
+      "localSha256": "8b6f7633e8b90f5a2ad2217ca3b1b41d73b0e54f04b68be344c2abfc2a092d74",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -2169,7 +2169,7 @@
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "f7e5e44d913acba2ca0ce6b845929020ab403e6fa0f6956a40daede0f263e229",
+      "localSha256": "327c74ce59a6d32fd0f2dd856b6e2299237c94d4f3431cd8530f4b66eab56933",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -2185,7 +2185,7 @@
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "8636f6687da5b99d8302b5f6510be66209464a25daac795cc5bb1497a222e723",
+      "localSha256": "e64e4649dc84f950420c575d581cc6a9b11d578940b5ec6d73fe390b343876a2",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -2201,7 +2201,7 @@
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "2c1241278bedc02f851b16ff7f42a0b72061c5ceb6288bd886a1faf7330a532b",
+      "localSha256": "031334c08897f782e5b4c0e8cd86ee9596978f4a19893b840bc08e6b76454e3b",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -2217,7 +2217,7 @@
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "caed367a2639116ebd964d8c1afe064084dadb40596b57be1c453d52f5b652f7",
+      "localSha256": "82b903e711383ce081953608293ad555c50d48055363826211e0ec54cd5a74a2",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -2233,7 +2233,7 @@
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "1587bffb152e06a7189edc793b8bdb17c6d2de2769b9699ba2cd8d0d27d66cd7",
+      "localSha256": "af93f1ee6d69b6ce5d28a888bfe10e776ca9d89d85ba75e2717d6b5c7521f57d",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -2249,7 +2249,7 @@
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "0ebf75553a9cc800a176fe51b4e5e8ee75f9de2c56e99f6ac8b110f677119cda",
+      "localSha256": "6edb1a0277c141707f0fae2b693b0dd170d87e766f8b7b385531724c39f2361f",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -2265,7 +2265,7 @@
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "7b42ff8b59aa6936b2d6773e331be3b98204096c827d48a12a794028cd34cbe3",
+      "localSha256": "48487c28d564df94331ba3030d71519e6b9209f39c3e032ef5f0e6c4350bda62",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -2281,7 +2281,7 @@
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "e66610e64bb921b6350e40aa6c8b0b279ca2db655b8a914c9c75fb62e81dddb3",
+      "localSha256": "91f9ed98551476071cad6829dfb14a618d8483e4deb100d74355ae33d47f1a0e",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -2297,7 +2297,7 @@
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "b08279a0b66b8cb9bbd1fb0da3dc208ab1547644c594e23796e92b0657b7d79f",
+      "localSha256": "786bfa712ab2faf96011d4efef1a2ac4b3a3cc8d0b3641084f00f161867e2a69",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -2313,7 +2313,7 @@
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "2ab37a5161f78d5157a3fd8dcda4ccd8dbe11d257f493613ec8dfdd1b694af9f",
+      "localSha256": "079a10a6dccb5a289e818a7f7eff693f150588e8f6495a6735784254d39ac02a",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -2329,7 +2329,7 @@
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "0baa281a1dde6b5676b19a38bbcb74e7db8f5f93fffe64a751abe8864d398335",
+      "localSha256": "56d059efdf4c1ae719c2f6a5ddd9a1c12f3a3be9cc2df9a3391552c2dbd46508",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -2344,7 +2344,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/actions.ts"
+      "localInterface": "src/vs/base/common/actions.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/arrays.ts",
@@ -2353,7 +2353,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/arrays.ts"
+      "localInterface": "src/vs/base/common/arrays.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/arraysFind.ts",
@@ -2362,7 +2362,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/arraysFind.ts"
+      "localInterface": "src/vs/base/common/arraysFind.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/assert.ts",
@@ -2371,7 +2371,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/assert.ts"
+      "localInterface": "src/vs/base/common/assert.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/async.ts",
@@ -2380,7 +2380,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/async.ts"
+      "localInterface": "src/vs/base/common/async.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/buffer.ts",
@@ -2389,7 +2389,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/buffer.ts"
+      "localInterface": "src/vs/base/common/buffer.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/cache.ts",
@@ -2398,7 +2398,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/cache.ts"
+      "localInterface": "src/vs/base/common/cache.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/cancellation.ts",
@@ -2407,7 +2407,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/cancellation.ts"
+      "localInterface": "src/vs/base/common/cancellation.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/charCode.ts",
@@ -2416,7 +2416,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/charCode.ts"
+      "localInterface": "src/vs/base/common/charCode.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/codicons.ts",
@@ -2425,7 +2425,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/codicons.ts"
+      "localInterface": "src/vs/base/common/codicons.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/codiconsLibrary.ts",
@@ -2434,7 +2434,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/codiconsLibrary.ts"
+      "localInterface": "src/vs/base/common/codiconsLibrary.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/codiconsUtil.ts",
@@ -2443,7 +2443,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/codiconsUtil.ts"
+      "localInterface": "src/vs/base/common/codiconsUtil.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/collections.ts",
@@ -2452,7 +2452,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/collections.ts"
+      "localInterface": "src/vs/base/common/collections.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/color.ts",
@@ -2461,7 +2461,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/color.ts"
+      "localInterface": "src/vs/base/common/color.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/date.ts",
@@ -2470,7 +2470,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/date.ts"
+      "localInterface": "src/vs/base/common/date.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/defaultAccount.ts",
@@ -2479,7 +2479,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/defaultAccount.ts"
+      "localInterface": "src/vs/base/common/defaultAccount.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/equals.ts",
@@ -2488,7 +2488,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/equals.ts"
+      "localInterface": "src/vs/base/common/equals.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/errorMessage.ts",
@@ -2497,7 +2497,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/errorMessage.ts"
+      "localInterface": "src/vs/base/common/errorMessage.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/errors.ts",
@@ -2506,7 +2506,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/errors.ts"
+      "localInterface": "src/vs/base/common/errors.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/event.ts",
@@ -2515,7 +2515,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/event.ts"
+      "localInterface": "src/vs/base/common/event.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/extpath.ts",
@@ -2524,7 +2524,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/extpath.ts"
+      "localInterface": "src/vs/base/common/extpath.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/filters.ts",
@@ -2533,7 +2533,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/filters.ts"
+      "localInterface": "src/vs/base/common/filters.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/functional.ts",
@@ -2542,7 +2542,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/functional.ts"
+      "localInterface": "src/vs/base/common/functional.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/hash.ts",
@@ -2551,7 +2551,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/hash.ts"
+      "localInterface": "src/vs/base/common/hash.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/iterator.ts",
@@ -2560,7 +2560,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/iterator.ts"
+      "localInterface": "src/vs/base/common/iterator.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/jsonSchema.ts",
@@ -2569,7 +2569,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/jsonSchema.ts"
+      "localInterface": "src/vs/base/common/jsonSchema.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/keyCodes.ts",
@@ -2578,7 +2578,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/keyCodes.ts"
+      "localInterface": "src/vs/base/common/keyCodes.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/keybindings.ts",
@@ -2587,7 +2587,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/keybindings.ts"
+      "localInterface": "src/vs/base/common/keybindings.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/lazy.ts",
@@ -2596,7 +2596,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/lazy.ts"
+      "localInterface": "src/vs/base/common/lazy.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/lifecycle.ts",
@@ -2605,7 +2605,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/lifecycle.ts"
+      "localInterface": "src/vs/base/common/lifecycle.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/linkedList.ts",
@@ -2614,7 +2614,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/linkedList.ts"
+      "localInterface": "src/vs/base/common/linkedList.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/map.ts",
@@ -2623,7 +2623,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/map.ts"
+      "localInterface": "src/vs/base/common/map.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/marshallingIds.ts",
@@ -2632,7 +2632,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/marshallingIds.ts"
+      "localInterface": "src/vs/base/common/marshallingIds.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/mime.ts",
@@ -2641,7 +2641,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/mime.ts"
+      "localInterface": "src/vs/base/common/mime.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/naturalLanguage/korean.ts",
@@ -2650,7 +2650,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/naturalLanguage/korean.ts"
+      "localInterface": "src/vs/base/common/naturalLanguage/korean.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/network.ts",
@@ -2659,7 +2659,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/network.ts"
+      "localInterface": "src/vs/base/common/network.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/normalization.ts",
@@ -2668,7 +2668,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/normalization.ts"
+      "localInterface": "src/vs/base/common/normalization.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/objects.ts",
@@ -2677,7 +2677,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/objects.ts"
+      "localInterface": "src/vs/base/common/objects.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observable.ts",
@@ -2686,7 +2686,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observable.ts"
+      "localInterface": "src/vs/base/common/observable.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/base.ts",
@@ -2695,7 +2695,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/base.ts"
+      "localInterface": "src/vs/base/common/observableInternal/base.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/changeTracker.ts",
@@ -2704,7 +2704,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/changeTracker.ts"
+      "localInterface": "src/vs/base/common/observableInternal/changeTracker.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/commonFacade/cancellation.ts",
@@ -2713,7 +2713,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/commonFacade/cancellation.ts"
+      "localInterface": "src/vs/base/common/observableInternal/commonFacade/cancellation.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/commonFacade/deps.ts",
@@ -2722,7 +2722,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/commonFacade/deps.ts"
+      "localInterface": "src/vs/base/common/observableInternal/commonFacade/deps.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/debugLocation.ts",
@@ -2731,7 +2731,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/debugLocation.ts"
+      "localInterface": "src/vs/base/common/observableInternal/debugLocation.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/debugName.ts",
@@ -2740,7 +2740,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/debugName.ts"
+      "localInterface": "src/vs/base/common/observableInternal/debugName.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/experimental/utils.ts",
@@ -2749,7 +2749,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/experimental/utils.ts"
+      "localInterface": "src/vs/base/common/observableInternal/experimental/utils.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/index.ts",
@@ -2758,7 +2758,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/index.ts"
+      "localInterface": "src/vs/base/common/observableInternal/index.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/logging/consoleObservableLogger.ts",
@@ -2767,7 +2767,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/logging/consoleObservableLogger.ts"
+      "localInterface": "src/vs/base/common/observableInternal/logging/consoleObservableLogger.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/logging/debugGetDependencyGraph.ts",
@@ -2776,7 +2776,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/logging/debugGetDependencyGraph.ts"
+      "localInterface": "src/vs/base/common/observableInternal/logging/debugGetDependencyGraph.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/logging/debugger/debuggerApi.d.ts",
@@ -2785,7 +2785,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/logging/debugger/debuggerApi.d.ts"
+      "localInterface": "src/vs/base/common/observableInternal/logging/debugger/debuggerApi.d.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/logging/debugger/debuggerRpc.ts",
@@ -2794,7 +2794,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/logging/debugger/debuggerRpc.ts"
+      "localInterface": "src/vs/base/common/observableInternal/logging/debugger/debuggerRpc.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/logging/debugger/devToolsLogger.ts",
@@ -2803,7 +2803,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/logging/debugger/devToolsLogger.ts"
+      "localInterface": "src/vs/base/common/observableInternal/logging/debugger/devToolsLogger.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/logging/debugger/rpc.ts",
@@ -2812,7 +2812,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/logging/debugger/rpc.ts"
+      "localInterface": "src/vs/base/common/observableInternal/logging/debugger/rpc.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/logging/debugger/utils.ts",
@@ -2821,7 +2821,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/logging/debugger/utils.ts"
+      "localInterface": "src/vs/base/common/observableInternal/logging/debugger/utils.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/logging/logging.ts",
@@ -2830,7 +2830,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/logging/logging.ts"
+      "localInterface": "src/vs/base/common/observableInternal/logging/logging.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/map.ts",
@@ -2839,7 +2839,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/map.ts"
+      "localInterface": "src/vs/base/common/observableInternal/map.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/observables/baseObservable.ts",
@@ -2848,7 +2848,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/observables/baseObservable.ts"
+      "localInterface": "src/vs/base/common/observableInternal/observables/baseObservable.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/observables/constObservable.ts",
@@ -2857,7 +2857,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/observables/constObservable.ts"
+      "localInterface": "src/vs/base/common/observableInternal/observables/constObservable.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/observables/derived.ts",
@@ -2866,7 +2866,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/observables/derived.ts"
+      "localInterface": "src/vs/base/common/observableInternal/observables/derived.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/observables/derivedImpl.ts",
@@ -2875,7 +2875,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/observables/derivedImpl.ts"
+      "localInterface": "src/vs/base/common/observableInternal/observables/derivedImpl.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/observables/lazyObservableValue.ts",
@@ -2884,7 +2884,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/observables/lazyObservableValue.ts"
+      "localInterface": "src/vs/base/common/observableInternal/observables/lazyObservableValue.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/observables/observableFromEvent.ts",
@@ -2893,7 +2893,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/observables/observableFromEvent.ts"
+      "localInterface": "src/vs/base/common/observableInternal/observables/observableFromEvent.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/observables/observableSignal.ts",
@@ -2902,7 +2902,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/observables/observableSignal.ts"
+      "localInterface": "src/vs/base/common/observableInternal/observables/observableSignal.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/observables/observableSignalFromEvent.ts",
@@ -2911,7 +2911,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/observables/observableSignalFromEvent.ts"
+      "localInterface": "src/vs/base/common/observableInternal/observables/observableSignalFromEvent.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/observables/observableValue.ts",
@@ -2920,7 +2920,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/observables/observableValue.ts"
+      "localInterface": "src/vs/base/common/observableInternal/observables/observableValue.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/observables/observableValueOpts.ts",
@@ -2929,7 +2929,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/observables/observableValueOpts.ts"
+      "localInterface": "src/vs/base/common/observableInternal/observables/observableValueOpts.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/reactions/autorun.ts",
@@ -2938,7 +2938,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/reactions/autorun.ts"
+      "localInterface": "src/vs/base/common/observableInternal/reactions/autorun.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/reactions/autorunImpl.ts",
@@ -2947,7 +2947,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/reactions/autorunImpl.ts"
+      "localInterface": "src/vs/base/common/observableInternal/reactions/autorunImpl.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/set.ts",
@@ -2956,7 +2956,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/set.ts"
+      "localInterface": "src/vs/base/common/observableInternal/set.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/transaction.ts",
@@ -2965,7 +2965,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/transaction.ts"
+      "localInterface": "src/vs/base/common/observableInternal/transaction.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/utils/promise.ts",
@@ -2974,7 +2974,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/utils/promise.ts"
+      "localInterface": "src/vs/base/common/observableInternal/utils/promise.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/utils/runOnChange.ts",
@@ -2983,7 +2983,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/utils/runOnChange.ts"
+      "localInterface": "src/vs/base/common/observableInternal/utils/runOnChange.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/utils/utils.ts",
@@ -2992,7 +2992,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/utils/utils.ts"
+      "localInterface": "src/vs/base/common/observableInternal/utils/utils.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/utils/utilsCancellation.ts",
@@ -3001,7 +3001,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/utils/utilsCancellation.ts"
+      "localInterface": "src/vs/base/common/observableInternal/utils/utilsCancellation.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/utils/valueWithChangeEvent.ts",
@@ -3010,7 +3010,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observableInternal/utils/valueWithChangeEvent.ts"
+      "localInterface": "src/vs/base/common/observableInternal/utils/valueWithChangeEvent.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/path.ts",
@@ -3019,7 +3019,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/path.ts"
+      "localInterface": "src/vs/base/common/path.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/platform.ts",
@@ -3028,7 +3028,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/platform.ts"
+      "localInterface": "src/vs/base/common/platform.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/policy.ts",
@@ -3037,7 +3037,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/policy.ts"
+      "localInterface": "src/vs/base/common/policy.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/process.ts",
@@ -3046,7 +3046,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/process.ts"
+      "localInterface": "src/vs/base/common/process.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/resources.ts",
@@ -3055,7 +3055,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/resources.ts"
+      "localInterface": "src/vs/base/common/resources.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/scrollable.ts",
@@ -3064,7 +3064,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/scrollable.ts"
+      "localInterface": "src/vs/base/common/scrollable.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/sequence.ts",
@@ -3073,7 +3073,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/sequence.ts"
+      "localInterface": "src/vs/base/common/sequence.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/severity.ts",
@@ -3082,7 +3082,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/severity.ts"
+      "localInterface": "src/vs/base/common/severity.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/stopwatch.ts",
@@ -3091,7 +3091,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/stopwatch.ts"
+      "localInterface": "src/vs/base/common/stopwatch.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/stream.ts",
@@ -3100,7 +3100,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/stream.ts"
+      "localInterface": "src/vs/base/common/stream.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/strings.ts",
@@ -3109,7 +3109,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/strings.ts"
+      "localInterface": "src/vs/base/common/strings.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/symbols.ts",
@@ -3118,7 +3118,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/symbols.ts"
+      "localInterface": "src/vs/base/common/symbols.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/ternarySearchTree.ts",
@@ -3127,7 +3127,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/ternarySearchTree.ts"
+      "localInterface": "src/vs/base/common/ternarySearchTree.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/themables.ts",
@@ -3136,7 +3136,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/themables.ts"
+      "localInterface": "src/vs/base/common/themables.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/types.ts",
@@ -3145,7 +3145,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/types.ts"
+      "localInterface": "src/vs/base/common/types.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/uint.ts",
@@ -3154,7 +3154,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/uint.ts"
+      "localInterface": "src/vs/base/common/uint.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/uri.ts",
@@ -3163,7 +3163,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/uri.ts"
+      "localInterface": "src/vs/base/common/uri.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/characterClassifier.ts",
@@ -3172,7 +3172,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/core/characterClassifier.ts"
+      "localInterface": "src/vs/editor/common/core/characterClassifier.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/editOperation.ts",
@@ -3181,7 +3181,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/core/editOperation.ts"
+      "localInterface": "src/vs/editor/common/core/editOperation.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/editorColorRegistry.ts",
@@ -3190,7 +3190,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/editorColorRegistry.ts"
+      "localInterface": "src/vs/platform/theme/common/editorColorRegistry.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/edits/edit.ts",
@@ -3199,7 +3199,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/core/edits/edit.ts"
+      "localInterface": "src/vs/editor/common/core/edits/edit.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/edits/stringEdit.ts",
@@ -3208,7 +3208,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/core/edits/stringEdit.ts"
+      "localInterface": "src/vs/editor/common/core/edits/stringEdit.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/edits/textEdit.ts",
@@ -3217,7 +3217,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/core/edits/textEdit.ts"
+      "localInterface": "src/vs/editor/common/core/edits/textEdit.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/misc/eolCounter.ts",
@@ -3226,7 +3226,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/core/misc/eolCounter.ts"
+      "localInterface": "src/vs/editor/common/core/misc/eolCounter.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/position.ts",
@@ -3235,7 +3235,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/core/position.ts"
+      "localInterface": "src/vs/editor/common/core/position.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/range.ts",
@@ -3244,7 +3244,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/core/range.ts"
+      "localInterface": "src/vs/editor/common/core/range.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/ranges/lineRange.ts",
@@ -3253,7 +3253,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/core/ranges/lineRange.ts"
+      "localInterface": "src/vs/editor/common/core/ranges/lineRange.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/ranges/offsetRange.ts",
@@ -3262,7 +3262,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/core/ranges/offsetRange.ts"
+      "localInterface": "src/vs/editor/common/core/ranges/offsetRange.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/selection.ts",
@@ -3271,7 +3271,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/core/selection.ts"
+      "localInterface": "src/vs/editor/common/core/selection.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/stringBuilder.ts",
@@ -3280,7 +3280,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/core/stringBuilder.ts"
+      "localInterface": "src/vs/editor/common/core/stringBuilder.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/text/abstractText.ts",
@@ -3289,7 +3289,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/core/text/abstractText.ts"
+      "localInterface": "src/vs/editor/common/core/text/abstractText.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/text/positionToOffsetImpl.ts",
@@ -3298,7 +3298,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/core/text/positionToOffsetImpl.ts"
+      "localInterface": "src/vs/editor/common/core/text/positionToOffsetImpl.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/text/textLength.ts",
@@ -3307,7 +3307,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/core/text/textLength.ts"
+      "localInterface": "src/vs/editor/common/core/text/textLength.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/textChange.ts",
@@ -3316,7 +3316,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/core/textChange.ts"
+      "localInterface": "src/vs/editor/common/core/textChange.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/wordCharacterClassifier.ts",
@@ -3325,7 +3325,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/core/wordCharacterClassifier.ts"
+      "localInterface": "src/vs/editor/common/core/wordCharacterClassifier.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/wordHelper.ts",
@@ -3334,7 +3334,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/core/wordHelper.ts"
+      "localInterface": "src/vs/editor/common/core/wordHelper.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/encodedTokenAttributes.ts",
@@ -3343,7 +3343,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/encodedTokenAttributes.ts"
+      "localInterface": "src/vs/platform/theme/common/encodedTokenAttributes.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/languages/supports/tokenization.ts",
@@ -3352,7 +3352,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/tokenization.ts"
+      "localInterface": "src/vs/platform/theme/common/tokenization.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/model/pieceTreeTextBuffer/pieceTreeBase.ts",
@@ -3361,7 +3361,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/model/pieceTreeTextBuffer/pieceTreeBase.ts"
+      "localInterface": "src/vs/editor/common/model/pieceTreeTextBuffer/pieceTreeBase.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/model/pieceTreeTextBuffer/pieceTreeTextBuffer.ts",
@@ -3370,7 +3370,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/model/pieceTreeTextBuffer/pieceTreeTextBuffer.ts"
+      "localInterface": "src/vs/editor/common/model/pieceTreeTextBuffer/pieceTreeTextBuffer.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/model/pieceTreeTextBuffer/pieceTreeTextBufferBuilder.ts",
@@ -3379,7 +3379,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/model/pieceTreeTextBuffer/pieceTreeTextBufferBuilder.ts"
+      "localInterface": "src/vs/editor/common/model/pieceTreeTextBuffer/pieceTreeTextBufferBuilder.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/model/pieceTreeTextBuffer/rbTreeBase.ts",
@@ -3388,7 +3388,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/model/pieceTreeTextBuffer/rbTreeBase.ts"
+      "localInterface": "src/vs/editor/common/model/pieceTreeTextBuffer/rbTreeBase.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/model/textModelSearch.ts",
@@ -3397,7 +3397,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/model/textModelSearch.ts"
+      "localInterface": "src/vs/editor/common/model/textModelSearch.ts"
     },
     {
       "upstreamPath": "src/vs/nls.ts",
@@ -3406,7 +3406,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/vscodeNls.ts"
+      "localInterface": "src/vs/base/common/vscodeNls.ts"
     },
     {
       "upstreamPath": "src/vs/platform/commands/common/commands.ts",
@@ -3415,7 +3415,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/commands/common/commands.ts"
+      "localInterface": "src/vs/platform/commands/common/commands.ts"
     },
     {
       "upstreamPath": "src/vs/platform/configuration/common/configuration.ts",
@@ -3424,7 +3424,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/configuration/common/configuration.ts"
+      "localInterface": "src/vs/platform/configuration/common/configuration.ts"
     },
     {
       "upstreamPath": "src/vs/platform/configuration/common/configurationRegistry.ts",
@@ -3433,7 +3433,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/configuration/common/configurationRegistry.ts"
+      "localInterface": "src/vs/platform/configuration/common/configurationRegistry.ts"
     },
     {
       "upstreamPath": "src/vs/platform/contextkey/common/contextkey.ts",
@@ -3442,7 +3442,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/contextkey/common/contextkey.ts"
+      "localInterface": "src/vs/platform/contextkey/common/contextkey.ts"
     },
     {
       "upstreamPath": "src/vs/platform/contextkey/common/scanner.ts",
@@ -3451,7 +3451,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/contextkey/common/scanner.ts"
+      "localInterface": "src/vs/platform/contextkey/common/scanner.ts"
     },
     {
       "upstreamPath": "src/vs/platform/instantiation/common/descriptors.ts",
@@ -3460,7 +3460,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/instantiation/common/descriptors.ts"
+      "localInterface": "src/vs/platform/instantiation/common/descriptors.ts"
     },
     {
       "upstreamPath": "src/vs/platform/instantiation/common/extensions.ts",
@@ -3469,7 +3469,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/instantiation/common/extensions.ts"
+      "localInterface": "src/vs/platform/instantiation/common/extensions.ts"
     },
     {
       "upstreamPath": "src/vs/platform/instantiation/common/instantiation.ts",
@@ -3478,7 +3478,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/instantiation/common/instantiation.ts"
+      "localInterface": "src/vs/platform/instantiation/common/instantiation.ts"
     },
     {
       "upstreamPath": "src/vs/platform/instantiation/common/serviceCollection.ts",
@@ -3487,7 +3487,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/instantiation/common/serviceCollection.ts"
+      "localInterface": "src/vs/platform/instantiation/common/serviceCollection.ts"
     },
     {
       "upstreamPath": "src/vs/platform/jsonschemas/common/jsonContributionRegistry.ts",
@@ -3496,7 +3496,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/jsonschemas/common/jsonContributionRegistry.ts"
+      "localInterface": "src/vs/platform/jsonschemas/common/jsonContributionRegistry.ts"
     },
     {
       "upstreamPath": "src/vs/platform/keybinding/common/keybindingsRegistry.ts",
@@ -3505,7 +3505,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/keybinding/common/keybindingsRegistry.ts"
+      "localInterface": "src/vs/platform/keybinding/common/keybindingsRegistry.ts"
     },
     {
       "upstreamPath": "src/vs/platform/notification/common/notification.ts",
@@ -3514,7 +3514,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/notification/common/notification.ts"
+      "localInterface": "src/vs/platform/notification/common/notification.ts"
     },
     {
       "upstreamPath": "src/vs/platform/registry/common/platform.ts",
@@ -3523,7 +3523,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/registry/common/platform.ts"
+      "localInterface": "src/vs/platform/registry/common/platform.ts"
     },
     {
       "upstreamPath": "src/vs/platform/theme/common/colorRegistry.ts",
@@ -3532,7 +3532,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/colorRegistry.ts"
+      "localInterface": "src/vs/platform/theme/common/colorRegistry.ts"
     },
     {
       "upstreamPath": "src/vs/platform/theme/common/colorUtils.ts",
@@ -3541,7 +3541,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/colorUtils.ts"
+      "localInterface": "src/vs/platform/theme/common/colorUtils.ts"
     },
     {
       "upstreamPath": "src/vs/platform/theme/common/colors/baseColors.ts",
@@ -3550,7 +3550,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/colors/baseColors.ts"
+      "localInterface": "src/vs/platform/theme/common/colors/baseColors.ts"
     },
     {
       "upstreamPath": "src/vs/platform/theme/common/colors/chartsColors.ts",
@@ -3559,7 +3559,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/colors/chartsColors.ts"
+      "localInterface": "src/vs/platform/theme/common/colors/chartsColors.ts"
     },
     {
       "upstreamPath": "src/vs/platform/theme/common/colors/editorColors.ts",
@@ -3568,7 +3568,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/colors/editorColors.ts"
+      "localInterface": "src/vs/platform/theme/common/colors/editorColors.ts"
     },
     {
       "upstreamPath": "src/vs/platform/theme/common/colors/inputColors.ts",
@@ -3577,7 +3577,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/colors/inputColors.ts"
+      "localInterface": "src/vs/platform/theme/common/colors/inputColors.ts"
     },
     {
       "upstreamPath": "src/vs/platform/theme/common/colors/listColors.ts",
@@ -3586,7 +3586,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/colors/listColors.ts"
+      "localInterface": "src/vs/platform/theme/common/colors/listColors.ts"
     },
     {
       "upstreamPath": "src/vs/platform/theme/common/colors/menuColors.ts",
@@ -3595,7 +3595,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/colors/menuColors.ts"
+      "localInterface": "src/vs/platform/theme/common/colors/menuColors.ts"
     },
     {
       "upstreamPath": "src/vs/platform/theme/common/colors/minimapColors.ts",
@@ -3604,7 +3604,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/colors/minimapColors.ts"
+      "localInterface": "src/vs/platform/theme/common/colors/minimapColors.ts"
     },
     {
       "upstreamPath": "src/vs/platform/theme/common/colors/miscColors.ts",
@@ -3613,7 +3613,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/colors/miscColors.ts"
+      "localInterface": "src/vs/platform/theme/common/colors/miscColors.ts"
     },
     {
       "upstreamPath": "src/vs/platform/theme/common/colors/quickpickColors.ts",
@@ -3622,7 +3622,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/colors/quickpickColors.ts"
+      "localInterface": "src/vs/platform/theme/common/colors/quickpickColors.ts"
     },
     {
       "upstreamPath": "src/vs/platform/theme/common/colors/searchColors.ts",
@@ -3631,7 +3631,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/colors/searchColors.ts"
+      "localInterface": "src/vs/platform/theme/common/colors/searchColors.ts"
     },
     {
       "upstreamPath": "src/vs/platform/theme/common/iconRegistry.ts",
@@ -3640,7 +3640,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/iconRegistry.ts"
+      "localInterface": "src/vs/platform/theme/common/iconRegistry.ts"
     },
     {
       "upstreamPath": "src/vs/platform/theme/common/theme.ts",
@@ -3649,7 +3649,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/theme.ts"
+      "localInterface": "src/vs/platform/theme/common/theme.ts"
     },
     {
       "upstreamPath": "src/vs/platform/theme/common/themeService.ts",
@@ -3658,7 +3658,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted contract retained under its current owner. Complete original model and token tests exercise the composed dependency; source compile checks its full consumed signatures. No filename match substitutes a partial implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/themeService.ts"
+      "localInterface": "src/vs/platform/theme/common/themeService.ts"
     },
     {
       "upstreamPath": "src/vs/base/test/common/utils.ts",
@@ -3676,7 +3676,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing actual test disposal/instantiation implementation retains every helper operation consumed by the original regression suites.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/instantiation/common/graph.ts"
+      "localInterface": "src/vs/platform/instantiation/common/graph.ts"
     },
     {
       "upstreamPath": "src/vs/platform/instantiation/common/instantiationService.ts",
@@ -3685,7 +3685,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing actual test disposal/instantiation implementation retains every helper operation consumed by the original regression suites.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/instantiation/common/instantiationService.ts"
+      "localInterface": "src/vs/platform/instantiation/common/instantiationService.ts"
     },
     {
       "upstreamPath": "LICENSE.txt",
@@ -3708,13 +3708,13 @@
     {
       "id": "existing-foundation",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/lifecycle.ts",
+      "reference": "src/vs/base/common/lifecycle.ts",
       "rationale": "Use the admitted base and editor-core contracts without duplicate implementations; original regression suites cover combined behavior."
     },
     {
       "id": "shared-theme",
       "kind": "local-interface",
-      "reference": "src/prctr/platform/theme/common/colorThemeData.ts",
+      "reference": "src/vs/platform/theme/common/colorThemeData.ts",
       "rationale": "Full shared theme and token contracts; no empty token metadata substitution."
     },
     {
@@ -3741,138 +3741,138 @@
       "id": "namespace-and-theme-owner",
       "summary": "Relocate full files into Proctor layers. Map original shared token metadata, token theme and editor color dependencies to their complete platform/theme owner; do not duplicate algorithms.",
       "localPaths": [
-        "src/prctr/base/common/dataTransfer.ts",
-        "src/prctr/base/common/diff/diff.ts",
-        "src/prctr/base/common/diff/diffChange.ts",
-        "src/prctr/base/common/glob.ts",
-        "src/prctr/base/common/hierarchicalKind.ts",
-        "src/prctr/base/common/htmlContent.ts",
-        "src/prctr/base/common/iconLabels.ts",
-        "src/prctr/base/common/product.ts",
-        "src/prctr/base/common/uuid.ts",
-        "src/prctr/base/parts/sandbox/common/sandboxTypes.ts",
-        "src/prctr/editor/common/config/editorConfiguration.ts",
-        "src/prctr/editor/common/config/editorOptions.ts",
-        "src/prctr/editor/common/config/editorZoom.ts",
-        "src/prctr/editor/common/config/fontInfo.ts",
-        "src/prctr/editor/common/coordinatesConverter.ts",
-        "src/prctr/editor/common/core/2d/dimension.ts",
-        "src/prctr/editor/common/core/cursorColumns.ts",
-        "src/prctr/editor/common/core/edits/lengthEdit.ts",
-        "src/prctr/editor/common/core/edits/lineEdit.ts",
-        "src/prctr/editor/common/core/misc/indentation.ts",
-        "src/prctr/editor/common/core/misc/textModelDefaults.ts",
-        "src/prctr/editor/common/cursorCommon.ts",
-        "src/prctr/editor/common/cursorEvents.ts",
-        "src/prctr/editor/common/diff/legacyLinesDiffComputer.ts",
-        "src/prctr/editor/common/diff/linesDiffComputer.ts",
-        "src/prctr/editor/common/diff/rangeMapping.ts",
-        "src/prctr/editor/common/editorCommon.ts",
-        "src/prctr/editor/common/editorTheme.ts",
-        "src/prctr/editor/common/inputMode.ts",
-        "src/prctr/editor/common/languageFeatureRegistry.ts",
-        "src/prctr/editor/common/languageSelector.ts",
-        "src/prctr/editor/common/languages.ts",
-        "src/prctr/editor/common/languages/language.ts",
-        "src/prctr/editor/common/languages/languageConfiguration.ts",
-        "src/prctr/editor/common/languages/languageConfigurationRegistry.ts",
-        "src/prctr/editor/common/languages/modesRegistry.ts",
-        "src/prctr/editor/common/languages/nullTokenize.ts",
-        "src/prctr/editor/common/languages/supports.ts",
-        "src/prctr/editor/common/languages/supports/characterPair.ts",
-        "src/prctr/editor/common/languages/supports/electricCharacter.ts",
-        "src/prctr/editor/common/languages/supports/indentRules.ts",
-        "src/prctr/editor/common/languages/supports/languageBracketsConfiguration.ts",
-        "src/prctr/editor/common/languages/supports/onEnter.ts",
-        "src/prctr/editor/common/languages/supports/richEditBrackets.ts",
-        "src/prctr/editor/common/model.ts",
-        "src/prctr/editor/common/model/bracketPairsTextModelPart/bracketPairsImpl.ts",
-        "src/prctr/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/ast.ts",
-        "src/prctr/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/beforeEditPositionMapper.ts",
-        "src/prctr/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/bracketPairsTree.ts",
-        "src/prctr/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/brackets.ts",
-        "src/prctr/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/combineTextEditInfos.ts",
-        "src/prctr/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/concat23Trees.ts",
-        "src/prctr/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/length.ts",
-        "src/prctr/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/nodeReader.ts",
-        "src/prctr/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/parser.ts",
-        "src/prctr/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/smallImmutableSet.ts",
-        "src/prctr/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/tokenizer.ts",
-        "src/prctr/editor/common/model/bracketPairsTextModelPart/colorizedBracketPairsDecorationProvider.ts",
-        "src/prctr/editor/common/model/decorationProvider.ts",
-        "src/prctr/editor/common/model/editStack.ts",
-        "src/prctr/editor/common/model/fixedArray.ts",
-        "src/prctr/editor/common/model/guidesTextModelPart.ts",
-        "src/prctr/editor/common/model/indentationGuesser.ts",
-        "src/prctr/editor/common/model/intervalTree.ts",
-        "src/prctr/editor/common/model/mirrorTextModel.ts",
-        "src/prctr/editor/common/model/prefixSumComputer.ts",
-        "src/prctr/editor/common/model/textModel.ts",
-        "src/prctr/editor/common/model/textModelPart.ts",
-        "src/prctr/editor/common/model/textModelStringEdit.ts",
-        "src/prctr/editor/common/model/textModelTokens.ts",
-        "src/prctr/editor/common/model/tokens/abstractSyntaxTokenBackend.ts",
-        "src/prctr/editor/common/model/tokens/annotations.ts",
-        "src/prctr/editor/common/model/tokens/tokenizationFontDecorationsProvider.ts",
-        "src/prctr/editor/common/model/tokens/tokenizationTextModelPart.ts",
-        "src/prctr/editor/common/model/tokens/tokenizerSyntaxTokenBackend.ts",
-        "src/prctr/editor/common/model/tokens/treeSitter/cursorUtils.ts",
-        "src/prctr/editor/common/model/tokens/treeSitter/tokenStore.ts",
-        "src/prctr/editor/common/model/tokens/treeSitter/treeSitterSyntaxTokenBackend.ts",
-        "src/prctr/editor/common/model/tokens/treeSitter/treeSitterTokenizationImpl.ts",
-        "src/prctr/editor/common/model/tokens/treeSitter/treeSitterTree.ts",
-        "src/prctr/editor/common/model/utils.ts",
-        "src/prctr/editor/common/modelLineProjectionData.ts",
-        "src/prctr/editor/common/services/languageFeatures.ts",
-        "src/prctr/editor/common/services/languageFeaturesService.ts",
-        "src/prctr/editor/common/services/languageService.ts",
-        "src/prctr/editor/common/services/languagesAssociations.ts",
-        "src/prctr/editor/common/services/languagesRegistry.ts",
-        "src/prctr/editor/common/services/model.ts",
-        "src/prctr/editor/common/services/modelService.ts",
-        "src/prctr/editor/common/services/textResourceConfiguration.ts",
-        "src/prctr/editor/common/services/treeSitter/treeSitterLibraryService.ts",
-        "src/prctr/editor/common/services/treeSitter/treeSitterThemeService.ts",
-        "src/prctr/editor/common/textModelBracketPairs.ts",
-        "src/prctr/editor/common/textModelEditSource.ts",
-        "src/prctr/editor/common/textModelEvents.ts",
-        "src/prctr/editor/common/textModelGuides.ts",
-        "src/prctr/editor/common/tokenizationRegistry.ts",
-        "src/prctr/editor/common/tokenizationTextModelPart.ts",
-        "src/prctr/editor/common/tokens/common.ts",
-        "src/prctr/editor/common/tokens/contiguousMultilineTokens.ts",
-        "src/prctr/editor/common/tokens/contiguousMultilineTokensBuilder.ts",
-        "src/prctr/editor/common/tokens/contiguousTokensEditing.ts",
-        "src/prctr/editor/common/tokens/contiguousTokensStore.ts",
-        "src/prctr/editor/common/tokens/lineTokens.ts",
-        "src/prctr/editor/common/tokens/sparseMultilineTokens.ts",
-        "src/prctr/editor/common/tokens/sparseTokensStore.ts",
-        "src/prctr/editor/common/viewEventHandler.ts",
-        "src/prctr/editor/common/viewEvents.ts",
-        "src/prctr/editor/common/viewModel.ts",
-        "src/prctr/editor/common/viewModel/inlineDecorations.ts",
-        "src/prctr/editor/common/viewModel/screenReaderSimpleModel.ts",
-        "src/prctr/editor/common/viewModel/viewModelDecoration.ts",
-        "src/prctr/platform/accessibility/common/accessibility.ts",
-        "src/prctr/platform/action/common/action.ts",
-        "src/prctr/platform/action/common/actionCommonCategories.ts",
-        "src/prctr/platform/actions/common/actions.ts",
-        "src/prctr/platform/dialogs/common/dialogs.ts",
-        "src/prctr/platform/environment/common/argv.ts",
-        "src/prctr/platform/environment/common/environment.ts",
-        "src/prctr/platform/extensions/common/extensions.ts",
-        "src/prctr/platform/log/common/log.ts",
-        "src/prctr/platform/markers/common/markers.ts",
-        "src/prctr/platform/product/common/product.ts",
-        "src/prctr/platform/remote/common/remoteHosts.ts",
-        "src/prctr/platform/telemetry/common/gdprTypings.ts",
-        "src/prctr/platform/telemetry/common/telemetry.ts",
-        "src/prctr/platform/undoRedo/common/undoRedo.ts",
-        "src/prctr/platform/undoRedo/common/undoRedoService.ts",
-        "src/prctr/platform/workspace/common/workspace.ts",
-        "src/prctr/platform/product/common/productGlobals.d.ts",
+        "src/vs/base/common/dataTransfer.ts",
+        "src/vs/base/common/diff/diff.ts",
+        "src/vs/base/common/diff/diffChange.ts",
+        "src/vs/base/common/glob.ts",
+        "src/vs/base/common/hierarchicalKind.ts",
+        "src/vs/base/common/htmlContent.ts",
+        "src/vs/base/common/iconLabels.ts",
+        "src/vs/base/common/product.ts",
+        "src/vs/base/common/uuid.ts",
+        "src/vs/base/parts/sandbox/common/sandboxTypes.ts",
+        "src/vs/editor/common/config/editorConfiguration.ts",
+        "src/vs/editor/common/config/editorOptions.ts",
+        "src/vs/editor/common/config/editorZoom.ts",
+        "src/vs/editor/common/config/fontInfo.ts",
+        "src/vs/editor/common/coordinatesConverter.ts",
+        "src/vs/editor/common/core/2d/dimension.ts",
+        "src/vs/editor/common/core/cursorColumns.ts",
+        "src/vs/editor/common/core/edits/lengthEdit.ts",
+        "src/vs/editor/common/core/edits/lineEdit.ts",
+        "src/vs/editor/common/core/misc/indentation.ts",
+        "src/vs/editor/common/core/misc/textModelDefaults.ts",
+        "src/vs/editor/common/cursorCommon.ts",
+        "src/vs/editor/common/cursorEvents.ts",
+        "src/vs/editor/common/diff/legacyLinesDiffComputer.ts",
+        "src/vs/editor/common/diff/linesDiffComputer.ts",
+        "src/vs/editor/common/diff/rangeMapping.ts",
+        "src/vs/editor/common/editorCommon.ts",
+        "src/vs/editor/common/editorTheme.ts",
+        "src/vs/editor/common/inputMode.ts",
+        "src/vs/editor/common/languageFeatureRegistry.ts",
+        "src/vs/editor/common/languageSelector.ts",
+        "src/vs/editor/common/languages.ts",
+        "src/vs/editor/common/languages/language.ts",
+        "src/vs/editor/common/languages/languageConfiguration.ts",
+        "src/vs/editor/common/languages/languageConfigurationRegistry.ts",
+        "src/vs/editor/common/languages/modesRegistry.ts",
+        "src/vs/editor/common/languages/nullTokenize.ts",
+        "src/vs/editor/common/languages/supports.ts",
+        "src/vs/editor/common/languages/supports/characterPair.ts",
+        "src/vs/editor/common/languages/supports/electricCharacter.ts",
+        "src/vs/editor/common/languages/supports/indentRules.ts",
+        "src/vs/editor/common/languages/supports/languageBracketsConfiguration.ts",
+        "src/vs/editor/common/languages/supports/onEnter.ts",
+        "src/vs/editor/common/languages/supports/richEditBrackets.ts",
+        "src/vs/editor/common/model.ts",
+        "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsImpl.ts",
+        "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/ast.ts",
+        "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/beforeEditPositionMapper.ts",
+        "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/bracketPairsTree.ts",
+        "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/brackets.ts",
+        "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/combineTextEditInfos.ts",
+        "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/concat23Trees.ts",
+        "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/length.ts",
+        "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/nodeReader.ts",
+        "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/parser.ts",
+        "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/smallImmutableSet.ts",
+        "src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/tokenizer.ts",
+        "src/vs/editor/common/model/bracketPairsTextModelPart/colorizedBracketPairsDecorationProvider.ts",
+        "src/vs/editor/common/model/decorationProvider.ts",
+        "src/vs/editor/common/model/editStack.ts",
+        "src/vs/editor/common/model/fixedArray.ts",
+        "src/vs/editor/common/model/guidesTextModelPart.ts",
+        "src/vs/editor/common/model/indentationGuesser.ts",
+        "src/vs/editor/common/model/intervalTree.ts",
+        "src/vs/editor/common/model/mirrorTextModel.ts",
+        "src/vs/editor/common/model/prefixSumComputer.ts",
+        "src/vs/editor/common/model/textModel.ts",
+        "src/vs/editor/common/model/textModelPart.ts",
+        "src/vs/editor/common/model/textModelStringEdit.ts",
+        "src/vs/editor/common/model/textModelTokens.ts",
+        "src/vs/editor/common/model/tokens/abstractSyntaxTokenBackend.ts",
+        "src/vs/editor/common/model/tokens/annotations.ts",
+        "src/vs/editor/common/model/tokens/tokenizationFontDecorationsProvider.ts",
+        "src/vs/editor/common/model/tokens/tokenizationTextModelPart.ts",
+        "src/vs/editor/common/model/tokens/tokenizerSyntaxTokenBackend.ts",
+        "src/vs/editor/common/model/tokens/treeSitter/cursorUtils.ts",
+        "src/vs/editor/common/model/tokens/treeSitter/tokenStore.ts",
+        "src/vs/editor/common/model/tokens/treeSitter/treeSitterSyntaxTokenBackend.ts",
+        "src/vs/editor/common/model/tokens/treeSitter/treeSitterTokenizationImpl.ts",
+        "src/vs/editor/common/model/tokens/treeSitter/treeSitterTree.ts",
+        "src/vs/editor/common/model/utils.ts",
+        "src/vs/editor/common/modelLineProjectionData.ts",
+        "src/vs/editor/common/services/languageFeatures.ts",
+        "src/vs/editor/common/services/languageFeaturesService.ts",
+        "src/vs/editor/common/services/languageService.ts",
+        "src/vs/editor/common/services/languagesAssociations.ts",
+        "src/vs/editor/common/services/languagesRegistry.ts",
+        "src/vs/editor/common/services/model.ts",
+        "src/vs/editor/common/services/modelService.ts",
+        "src/vs/editor/common/services/textResourceConfiguration.ts",
+        "src/vs/editor/common/services/treeSitter/treeSitterLibraryService.ts",
+        "src/vs/editor/common/services/treeSitter/treeSitterThemeService.ts",
+        "src/vs/editor/common/textModelBracketPairs.ts",
+        "src/vs/editor/common/textModelEditSource.ts",
+        "src/vs/editor/common/textModelEvents.ts",
+        "src/vs/editor/common/textModelGuides.ts",
+        "src/vs/editor/common/tokenizationRegistry.ts",
+        "src/vs/editor/common/tokenizationTextModelPart.ts",
+        "src/vs/editor/common/tokens/common.ts",
+        "src/vs/editor/common/tokens/contiguousMultilineTokens.ts",
+        "src/vs/editor/common/tokens/contiguousMultilineTokensBuilder.ts",
+        "src/vs/editor/common/tokens/contiguousTokensEditing.ts",
+        "src/vs/editor/common/tokens/contiguousTokensStore.ts",
+        "src/vs/editor/common/tokens/lineTokens.ts",
+        "src/vs/editor/common/tokens/sparseMultilineTokens.ts",
+        "src/vs/editor/common/tokens/sparseTokensStore.ts",
+        "src/vs/editor/common/viewEventHandler.ts",
+        "src/vs/editor/common/viewEvents.ts",
+        "src/vs/editor/common/viewModel.ts",
+        "src/vs/editor/common/viewModel/inlineDecorations.ts",
+        "src/vs/editor/common/viewModel/screenReaderSimpleModel.ts",
+        "src/vs/editor/common/viewModel/viewModelDecoration.ts",
+        "src/vs/platform/accessibility/common/accessibility.ts",
+        "src/vs/platform/action/common/action.ts",
+        "src/vs/platform/action/common/actionCommonCategories.ts",
+        "src/vs/platform/actions/common/actions.ts",
+        "src/vs/platform/dialogs/common/dialogs.ts",
+        "src/vs/platform/environment/common/argv.ts",
+        "src/vs/platform/environment/common/environment.ts",
+        "src/vs/platform/extensions/common/extensions.ts",
+        "src/vs/platform/log/common/log.ts",
+        "src/vs/platform/markers/common/markers.ts",
+        "src/vs/platform/product/common/product.ts",
+        "src/vs/platform/remote/common/remoteHosts.ts",
+        "src/vs/platform/telemetry/common/gdprTypings.ts",
+        "src/vs/platform/telemetry/common/telemetry.ts",
+        "src/vs/platform/undoRedo/common/undoRedo.ts",
+        "src/vs/platform/undoRedo/common/undoRedoService.ts",
+        "src/vs/platform/workspace/common/workspace.ts",
+        "src/vs/platform/product/common/productGlobals.d.ts",
         "test/base/common/upstream/mock.ts",
-        "src/prctr/editor/common/services/languageFeatureDebounce.ts",
+        "src/vs/editor/common/services/languageFeatureDebounce.ts",
         "test/editor/common/upstream/core/testLineToken.ts",
         "test/editor/common/upstream/model/textModel.test.ts",
         "test/editor/common/upstream/model/textModelTokens.test.ts",

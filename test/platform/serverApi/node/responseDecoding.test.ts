@@ -7,10 +7,10 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { operationContract } from '../../../../src/prctr/platform/serverApi/node/serverContract.js';
-import { decodeResponse } from '../../../../src/prctr/platform/serverApi/node/responseDecoding.js';
-import type { HttpResponse } from '../../../../src/prctr/platform/serverApi/node/serverHttpTransport.js';
-import { ServerApiError } from '../../../../src/prctr/platform/serverApi/common/serverApi.js';
+import { operationContract } from '../../../../src/vs/platform/serverApi/node/serverContract.js';
+import { decodeResponse } from '../../../../src/vs/platform/serverApi/node/responseDecoding.js';
+import type { HttpResponse } from '../../../../src/vs/platform/serverApi/node/serverHttpTransport.js';
+import { ServerApiError } from '../../../../src/vs/platform/serverApi/common/serverApi.js';
 
 const json = (value: unknown, status = 200, headers = {}): HttpResponse => ({
 	status,

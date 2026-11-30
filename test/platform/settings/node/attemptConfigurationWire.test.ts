@@ -8,15 +8,15 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { canonicalContractDigest } from '../../../../src/prctr/platform/serverApi/node/canonicalContract.js';
+import { canonicalContractDigest } from '../../../../src/vs/platform/serverApi/node/canonicalContract.js';
 import {
 	decodeFrozenAttemptConfiguration,
 	encodeAttemptConfiguration
-} from '../../../../src/prctr/platform/settings/node/attemptConfigurationWire.js';
-import { ATTEMPT_CONFIGURATION_MANIFEST_FINGERPRINT } from '../../../../src/prctr/platform/settings/common/attemptConfigurationManifest.js';
-import { deriveAttemptConfiguration } from '../../../../src/prctr/platform/settings/common/attemptConfiguration.js';
-import { EffectiveSettings } from '../../../../src/prctr/platform/settings/common/settingsResolution.js';
-import { parseSettingsDocument } from '../../../../src/prctr/platform/settings/common/settingsDocument.js';
+} from '../../../../src/vs/platform/settings/node/attemptConfigurationWire.js';
+import { ATTEMPT_CONFIGURATION_MANIFEST_FINGERPRINT } from '../../../../src/vs/platform/settings/common/attemptConfigurationManifest.js';
+import { deriveAttemptConfiguration } from '../../../../src/vs/platform/settings/common/attemptConfiguration.js';
+import { EffectiveSettings } from '../../../../src/vs/platform/settings/common/settingsResolution.js';
+import { parseSettingsDocument } from '../../../../src/vs/platform/settings/common/settingsDocument.js';
 const encode = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
 const candidate = () =>
 	deriveAttemptConfiguration(

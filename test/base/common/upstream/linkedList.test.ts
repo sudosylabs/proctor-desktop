@@ -6,7 +6,7 @@
 
 import { suite, test } from './testAdapter.ts';
 import assert from 'node:assert';
-import { LinkedList } from '../../../../src/prctr/base/common/linkedList.ts';
+import { LinkedList } from '../../../../src/vs/base/common/linkedList.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 
 suite('LinkedList', function () {

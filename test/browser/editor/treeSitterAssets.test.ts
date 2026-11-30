@@ -5,16 +5,16 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { PackagedTreeSitterAssets } from '../../../src/prctr/workbench/services/treeSitter/browser/packagedTreeSitterAssets.js';
-import { TreeSitterLibraryService } from '../../../src/prctr/workbench/services/treeSitter/browser/treeSitterLibraryService.js';
-import { ConfigurationService } from '../../../src/prctr/platform/configuration/common/configurationService.js';
+import { PackagedTreeSitterAssets } from '../../../src/vs/workbench/services/treeSitter/browser/packagedTreeSitterAssets.js';
+import { TreeSitterLibraryService } from '../../../src/vs/workbench/services/treeSitter/browser/treeSitterLibraryService.js';
+import { ConfigurationService } from '../../../src/vs/platform/configuration/common/configurationService.js';
 import {
 	SettingsDraftStorage,
 	SettingsResourceFileService,
 	userSettingsResource
-} from '../../../src/prctr/platform/settings/common/settingsResource.js';
-import { NullPolicyService } from '../../../src/prctr/platform/policy/common/policy.js';
-import { NullLogService } from '../../../src/prctr/platform/settings/common/configurationPorts.js';
+} from '../../../src/vs/platform/settings/common/settingsResource.js';
+import { NullPolicyService } from '../../../src/vs/platform/policy/common/policy.js';
+import { NullLogService } from '../../../src/vs/platform/settings/common/configurationPorts.js';
 
 function check(condition: unknown, message: string): asserts condition {
 	if (!condition) throw new Error(message);

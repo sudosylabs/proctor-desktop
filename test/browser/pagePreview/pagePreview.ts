@@ -5,10 +5,10 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import type { AccountClient } from '../../../src/prctr/platform/account/common/accountProtocol.ts';
-import type { ExamActivityClient } from '../../../src/prctr/platform/examActivity/common/examActivityProtocol.ts';
-import type { ProductArea } from '../../../src/prctr/platform/identity/common/authenticatedIdentity.ts';
-import type { UserSettingsProjection } from '../../../src/prctr/platform/settings/common/settingsRendererProtocol.ts';
+import type { AccountClient } from '../../../src/vs/platform/account/common/accountProtocol.ts';
+import type { ExamActivityClient } from '../../../src/vs/platform/examActivity/common/examActivityProtocol.ts';
+import type { ProductArea } from '../../../src/vs/platform/identity/common/authenticatedIdentity.ts';
+import type { UserSettingsProjection } from '../../../src/vs/platform/settings/common/settingsRendererProtocol.ts';
 import { BoardAccount } from './boardAccount.ts';
 import { BoardActivity } from './boardActivity.ts';
 import { BoardAdministration, BOARD_NOW } from './boardData.ts';
@@ -120,7 +120,7 @@ const refuse = async (): Promise<never> => {
 	examActivity
 };
 
-await import('../../../src/prctr/code/electron-browser/authenticated.main.ts');
+await import('../../../src/vs/code/electron-browser/authenticated.main.ts');
 
 const settle = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 /** The control whose own label reads `text`, ignoring a count drawn beside it. */

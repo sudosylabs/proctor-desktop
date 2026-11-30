@@ -5,11 +5,11 @@
   "admission": {
     "workflow": "Supply the concrete upstream code-editor, accessibility, interaction, marker, icon-theme and worker services behind Proctor-owned window configuration and resource boundaries.",
     "callers": [
-      "src/prctr/workbench/services/editor/browser/editorThemeService.ts",
-      "src/prctr/workbench/services/editor/browser/codeEditorService.ts",
-      "src/prctr/workbench/services/editor/browser/editorWorkerService.ts"
+      "src/vs/workbench/services/editor/browser/editorThemeService.ts",
+      "src/vs/workbench/services/editor/browser/codeEditorService.ts",
+      "src/vs/workbench/services/editor/browser/editorWorkerService.ts"
     ],
-    "interface": "src/prctr/workbench/services/editor/browser/codeEditorService.ts",
+    "interface": "src/vs/workbench/services/editor/browser/codeEditorService.ts",
     "decision": "docs/architecture/user-settings.md"
   },
   "upstream": {
@@ -19,7 +19,7 @@
   "items": [
     {
       "upstreamPath": "src/vs/editor/browser/services/abstractCodeEditorService.ts",
-      "localPath": "src/prctr/editor/browser/services/abstractCodeEditorService.ts",
+      "localPath": "src/vs/editor/browser/services/abstractCodeEditorService.ts",
       "upstreamBlob": "abb76fe6ebfb51e7e99c7e92b464ce9cf7392ffb",
       "category": "source",
       "disposition": "adapted",
@@ -35,7 +35,7 @@
     },
     {
       "upstreamPath": "src/vs/platform/layout/browser/layoutService.ts",
-      "localPath": "src/prctr/platform/layout/browser/layoutService.ts",
+      "localPath": "src/vs/platform/layout/browser/layoutService.ts",
       "upstreamBlob": "8f5ecfb47ce0209d325cbcaa7f8a0b046f57a0b6",
       "category": "source",
       "disposition": "adapted",
@@ -51,7 +51,7 @@
     },
     {
       "upstreamPath": "src/vs/platform/accessibility/browser/accessibilityService.ts",
-      "localPath": "src/prctr/platform/accessibility/browser/accessibilityService.ts",
+      "localPath": "src/vs/platform/accessibility/browser/accessibilityService.ts",
       "upstreamBlob": "2cc0559cbd87de904af382edc99f5a65e49f4826",
       "category": "source",
       "disposition": "adapted",
@@ -67,7 +67,7 @@
     },
     {
       "upstreamPath": "src/vs/workbench/services/themes/browser/productIconThemeData.ts",
-      "localPath": "src/prctr/workbench/services/themes/browser/productIconThemeData.ts",
+      "localPath": "src/vs/workbench/services/themes/browser/productIconThemeData.ts",
       "upstreamBlob": "26b01f4101ab7278d1435d3a4495c9574359dfa7",
       "category": "source",
       "disposition": "adapted",
@@ -83,7 +83,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/services/getIconClasses.ts",
-      "localPath": "src/prctr/editor/common/services/getIconClasses.ts",
+      "localPath": "src/vs/editor/common/services/getIconClasses.ts",
       "upstreamBlob": "cb60d8b7bf52c36831ee980e72301bcb9415dbe6",
       "category": "source",
       "disposition": "adapted",
@@ -99,7 +99,7 @@
     },
     {
       "upstreamPath": "src/vs/workbench/services/themes/browser/fileIconThemeData.ts",
-      "localPath": "src/prctr/workbench/services/themes/browser/fileIconThemeData.ts",
+      "localPath": "src/vs/workbench/services/themes/browser/fileIconThemeData.ts",
       "upstreamBlob": "48811cc86d26f44e6716f441a10f0681f7e74cb5",
       "category": "source",
       "disposition": "adapted",
@@ -115,7 +115,7 @@
     },
     {
       "upstreamPath": "src/vs/platform/webWorker/browser/webWorkerServiceImpl.ts",
-      "localPath": "src/prctr/platform/webWorker/browser/webWorkerServiceImpl.ts",
+      "localPath": "src/vs/platform/webWorker/browser/webWorkerServiceImpl.ts",
       "upstreamBlob": "b60b03f8606946855f8a5f9a4ce33f20970691ff",
       "category": "source",
       "disposition": "adapted",
@@ -131,7 +131,7 @@
     },
     {
       "upstreamPath": "src/vs/base/common/worker/webWorkerBootstrap.ts",
-      "localPath": "src/prctr/base/common/worker/webWorkerBootstrap.ts",
+      "localPath": "src/vs/base/common/worker/webWorkerBootstrap.ts",
       "upstreamBlob": "946c3e98be95ddb8d9a3948f4634ccb297a8573a",
       "category": "source",
       "disposition": "adapted",
@@ -147,7 +147,7 @@
     },
     {
       "upstreamPath": "src/vs/editor/common/services/editorWebWorkerMain.ts",
-      "localPath": "src/prctr/editor/browser/worker/editorWebWorkerMain.ts",
+      "localPath": "src/vs/editor/browser/worker/editorWebWorkerMain.ts",
       "upstreamBlob": "2094b0f73b58c5fb3f3d19b554bb103f1ff34c98",
       "category": "source",
       "disposition": "adapted",
@@ -168,7 +168,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/dom.ts"
+      "localInterface": "src/vs/base/browser/dom.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/domStylesheets.ts",
@@ -177,7 +177,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/domStylesheets.ts"
+      "localInterface": "src/vs/base/browser/domStylesheets.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/cssValue.ts",
@@ -186,7 +186,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/cssValue.ts"
+      "localInterface": "src/vs/base/browser/cssValue.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/event.ts",
@@ -195,7 +195,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/event.ts"
+      "localInterface": "src/vs/base/common/event.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/lifecycle.ts",
@@ -204,7 +204,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/lifecycle.ts"
+      "localInterface": "src/vs/base/common/lifecycle.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/linkedList.ts",
@@ -213,7 +213,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/linkedList.ts"
+      "localInterface": "src/vs/base/common/linkedList.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/strings.ts",
@@ -222,7 +222,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/strings.ts"
+      "localInterface": "src/vs/base/common/strings.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/uri.ts",
@@ -231,7 +231,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/uri.ts"
+      "localInterface": "src/vs/base/common/uri.ts"
     },
     {
       "upstreamPath": "src/vs/editor/browser/editorBrowser.ts",
@@ -240,7 +240,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/browser/editorBrowser.ts"
+      "localInterface": "src/vs/editor/browser/editorBrowser.ts"
     },
     {
       "upstreamPath": "src/vs/editor/browser/services/codeEditorService.ts",
@@ -249,7 +249,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/browser/services/codeEditorService.ts"
+      "localInterface": "src/vs/editor/browser/services/codeEditorService.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/editorCommon.ts",
@@ -258,7 +258,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/editorCommon.ts"
+      "localInterface": "src/vs/editor/common/editorCommon.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/model.ts",
@@ -267,7 +267,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/model.ts"
+      "localInterface": "src/vs/editor/common/model.ts"
     },
     {
       "upstreamPath": "src/vs/platform/editor/common/editor.ts",
@@ -276,7 +276,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/editor/common/editor.ts"
+      "localInterface": "src/vs/platform/editor/common/editor.ts"
     },
     {
       "upstreamPath": "src/vs/platform/theme/common/themeService.ts",
@@ -285,7 +285,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/themeService.ts"
+      "localInterface": "src/vs/platform/theme/common/themeService.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/themables.ts",
@@ -294,7 +294,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/themables.ts"
+      "localInterface": "src/vs/base/common/themables.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/aria/aria.ts",
@@ -303,7 +303,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/ui/aria/aria.ts"
+      "localInterface": "src/vs/base/browser/ui/aria/aria.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/window.ts",
@@ -312,7 +312,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/window.ts"
+      "localInterface": "src/vs/base/browser/window.ts"
     },
     {
       "upstreamPath": "src/vs/platform/accessibility/common/accessibility.ts",
@@ -321,7 +321,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/accessibility/common/accessibility.ts"
+      "localInterface": "src/vs/platform/accessibility/common/accessibility.ts"
     },
     {
       "upstreamPath": "src/vs/platform/configuration/common/configuration.ts",
@@ -330,7 +330,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/configuration/common/configuration.ts"
+      "localInterface": "src/vs/platform/configuration/common/configuration.ts"
     },
     {
       "upstreamPath": "src/vs/platform/contextkey/common/contextkey.ts",
@@ -339,7 +339,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/contextkey/common/contextkey.ts"
+      "localInterface": "src/vs/platform/contextkey/common/contextkey.ts"
     },
     {
       "upstreamPath": "src/vs/platform/instantiation/common/instantiation.ts",
@@ -348,7 +348,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/instantiation/common/instantiation.ts"
+      "localInterface": "src/vs/platform/instantiation/common/instantiation.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observable.ts",
@@ -357,7 +357,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observable.ts"
+      "localInterface": "src/vs/base/common/observable.ts"
     },
     {
       "upstreamPath": "src/vs/platform/instantiation/common/extensions.ts",
@@ -366,7 +366,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/instantiation/common/extensions.ts"
+      "localInterface": "src/vs/platform/instantiation/common/extensions.ts"
     },
     {
       "upstreamPath": "src/vs/platform/userInteraction/browser/userInteractionService.ts",
@@ -375,7 +375,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/userInteraction/browser/userInteractionService.ts"
+      "localInterface": "src/vs/platform/userInteraction/browser/userInteractionService.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/arrays.ts",
@@ -384,7 +384,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/arrays.ts"
+      "localInterface": "src/vs/base/common/arrays.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/iterator.ts",
@@ -393,7 +393,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/iterator.ts"
+      "localInterface": "src/vs/base/common/iterator.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/map.ts",
@@ -402,7 +402,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/map.ts"
+      "localInterface": "src/vs/base/common/map.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/network.ts",
@@ -411,7 +411,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/network.ts"
+      "localInterface": "src/vs/base/common/network.ts"
     },
     {
       "upstreamPath": "src/vs/nls.ts",
@@ -420,7 +420,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/vscodeNls.ts"
+      "localInterface": "src/vs/base/common/vscodeNls.ts"
     },
     {
       "upstreamPath": "src/vs/platform/markers/common/markers.ts",
@@ -429,7 +429,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/markers/common/markers.ts"
+      "localInterface": "src/vs/platform/markers/common/markers.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/model/intervalTree.ts",
@@ -438,7 +438,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/model/intervalTree.ts"
+      "localInterface": "src/vs/editor/common/model/intervalTree.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/editorColorRegistry.ts",
@@ -447,7 +447,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/editorColorRegistry.ts"
+      "localInterface": "src/vs/platform/theme/common/editorColorRegistry.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/services/model.ts",
@@ -456,7 +456,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/services/model.ts"
+      "localInterface": "src/vs/editor/common/services/model.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/range.ts",
@@ -465,7 +465,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/core/range.ts"
+      "localInterface": "src/vs/editor/common/core/range.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/services/markerDecorations.ts",
@@ -474,7 +474,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/services/markerDecorations.ts"
+      "localInterface": "src/vs/editor/common/services/markerDecorations.ts"
     },
     {
       "upstreamPath": "src/vs/platform/theme/common/colorRegistry.ts",
@@ -483,7 +483,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/colorRegistry.ts"
+      "localInterface": "src/vs/platform/theme/common/colorRegistry.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/collections.ts",
@@ -492,7 +492,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/collections.ts"
+      "localInterface": "src/vs/base/common/collections.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/path.ts",
@@ -501,7 +501,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/path.ts"
+      "localInterface": "src/vs/base/common/path.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/resources.ts",
@@ -510,7 +510,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/resources.ts"
+      "localInterface": "src/vs/base/common/resources.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/json.ts",
@@ -519,7 +519,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/json.ts"
+      "localInterface": "src/vs/base/common/json.ts"
     },
     {
       "upstreamPath": "src/vs/workbench/services/themes/common/workbenchThemeService.ts",
@@ -528,7 +528,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/workbenchThemeService.ts"
+      "localInterface": "src/vs/platform/theme/common/workbenchThemeService.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/jsonErrorMessages.ts",
@@ -537,7 +537,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/jsonErrorMessages.ts"
+      "localInterface": "src/vs/base/common/jsonErrorMessages.ts"
     },
     {
       "upstreamPath": "src/vs/platform/storage/common/storage.ts",
@@ -546,7 +546,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Exact consumed resource/storage input operations; icon defaults use original model factories without activating user extension/theme discovery.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/themeDataAdapters.ts"
+      "localInterface": "src/vs/platform/theme/common/themeDataAdapters.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/types.ts",
@@ -555,7 +555,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/types.ts"
+      "localInterface": "src/vs/base/common/types.ts"
     },
     {
       "upstreamPath": "src/vs/platform/log/common/log.ts",
@@ -564,7 +564,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/log/common/log.ts"
+      "localInterface": "src/vs/platform/log/common/log.ts"
     },
     {
       "upstreamPath": "src/vs/platform/theme/common/iconRegistry.ts",
@@ -573,7 +573,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/iconRegistry.ts"
+      "localInterface": "src/vs/platform/theme/common/iconRegistry.ts"
     },
     {
       "upstreamPath": "src/vs/platform/extensionResourceLoader/common/extensionResourceLoader.ts",
@@ -582,7 +582,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Exact consumed resource/storage input operations; icon defaults use original model factories without activating user extension/theme discovery.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/theme/common/themeDataAdapters.ts"
+      "localInterface": "src/vs/platform/theme/common/themeDataAdapters.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/languages/language.ts",
@@ -591,7 +591,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/languages/language.ts"
+      "localInterface": "src/vs/editor/common/languages/language.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/languages/modesRegistry.ts",
@@ -600,7 +600,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/languages/modesRegistry.ts"
+      "localInterface": "src/vs/editor/common/languages/modesRegistry.ts"
     },
     {
       "upstreamPath": "src/vs/platform/files/common/files.ts",
@@ -609,7 +609,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/files/common/files.ts"
+      "localInterface": "src/vs/platform/files/common/files.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/trustedTypes.ts",
@@ -618,7 +618,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/trustedTypes.ts"
+      "localInterface": "src/vs/base/browser/trustedTypes.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/errors.ts",
@@ -627,7 +627,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/errors.ts"
+      "localInterface": "src/vs/base/common/errors.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/worker/webWorker.ts",
@@ -636,7 +636,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/worker/webWorker.ts"
+      "localInterface": "src/vs/base/common/worker/webWorker.ts"
     },
     {
       "upstreamPath": "src/vs/platform/webWorker/browser/webWorkerDescriptor.ts",
@@ -645,7 +645,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/webWorker/browser/webWorkerDescriptor.ts"
+      "localInterface": "src/vs/platform/webWorker/browser/webWorkerDescriptor.ts"
     },
     {
       "upstreamPath": "src/vs/platform/webWorker/browser/webWorkerService.ts",
@@ -654,7 +654,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/platform/webWorker/browser/webWorkerService.ts"
+      "localInterface": "src/vs/platform/webWorker/browser/webWorkerService.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/services/editorWebWorker.ts",
@@ -663,7 +663,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Use the existing complete shared contract and implementation in its current owner; editor source and actual worker verification exercise their composed behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/services/editorWebWorker.ts"
+      "localInterface": "src/vs/editor/common/services/editorWebWorker.ts"
     },
     {
       "upstreamPath": "LICENSE.txt",
@@ -686,19 +686,19 @@
     {
       "id": "window-theme",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/services/editor/browser/editorThemeService.ts",
+      "reference": "src/vs/workbench/services/editor/browser/editorThemeService.ts",
       "rationale": "Forward the real window color/token model. Original default icon factories provide immutable packaged icon behavior; no user icon extension discovery."
     },
     {
       "id": "window-layout",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/services/editor/browser/editorLayoutService.ts",
+      "reference": "src/vs/workbench/services/editor/browser/editorLayoutService.ts",
       "rationale": "Project the real container geometry, observers, offsets, focus and styles readiness for one authenticated renderer. Foreign windows are rejected."
     },
     {
       "id": "packaged-worker",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/services/editor/browser/editorWorkerService.ts",
+      "reference": "src/vs/workbench/services/editor/browser/editorWorkerService.ts",
       "rationale": "Retain the upstream startup/localization/transport/disposal protocol, mapping only the exact accepted descriptor to its packaged worker file."
     }
   ],
@@ -707,8 +707,8 @@
       "id": "resource-inputs",
       "summary": "Use the consumed storage/resource interfaces already owned by the full Proctor theme model. Original icon parsing and matching remain intact. Only original no-icon/default-product factories are selected for this product.",
       "localPaths": [
-        "src/prctr/workbench/services/themes/browser/fileIconThemeData.ts",
-        "src/prctr/workbench/services/themes/browser/productIconThemeData.ts"
+        "src/vs/workbench/services/themes/browser/fileIconThemeData.ts",
+        "src/vs/workbench/services/themes/browser/productIconThemeData.ts"
       ],
       "verificationRefs": ["browser-contracts"]
     },
@@ -716,8 +716,8 @@
       "id": "worker-entrypoint",
       "summary": "Relocate the complete editor worker startup module under the explicit browser/worker owner. The workbench adapter rejects unknown or forged descriptors and uses the existing worker bootstrap without a general resource resolver.",
       "localPaths": [
-        "src/prctr/editor/browser/worker/editorWebWorkerMain.ts",
-        "src/prctr/workbench/services/editor/browser/editorWorkerService.ts"
+        "src/vs/editor/browser/worker/editorWebWorkerMain.ts",
+        "src/vs/workbench/services/editor/browser/editorWorkerService.ts"
       ],
       "verificationRefs": ["real-worker"]
     },
@@ -725,15 +725,15 @@
       "id": "explicit-type-imports",
       "summary": "Express erased upstream imports as type-only without changing emitted runtime code; keep concrete callbacks, event ownership and lifecycle.",
       "localPaths": [
-        "src/prctr/editor/browser/services/abstractCodeEditorService.ts",
-        "src/prctr/platform/layout/browser/layoutService.ts",
-        "src/prctr/platform/accessibility/browser/accessibilityService.ts",
-        "src/prctr/workbench/services/themes/browser/productIconThemeData.ts",
-        "src/prctr/editor/common/services/getIconClasses.ts",
-        "src/prctr/workbench/services/themes/browser/fileIconThemeData.ts",
-        "src/prctr/platform/webWorker/browser/webWorkerServiceImpl.ts",
-        "src/prctr/base/common/worker/webWorkerBootstrap.ts",
-        "src/prctr/editor/browser/worker/editorWebWorkerMain.ts"
+        "src/vs/editor/browser/services/abstractCodeEditorService.ts",
+        "src/vs/platform/layout/browser/layoutService.ts",
+        "src/vs/platform/accessibility/browser/accessibilityService.ts",
+        "src/vs/workbench/services/themes/browser/productIconThemeData.ts",
+        "src/vs/editor/common/services/getIconClasses.ts",
+        "src/vs/workbench/services/themes/browser/fileIconThemeData.ts",
+        "src/vs/platform/webWorker/browser/webWorkerServiceImpl.ts",
+        "src/vs/base/common/worker/webWorkerBootstrap.ts",
+        "src/vs/editor/browser/worker/editorWebWorkerMain.ts"
       ],
       "verificationRefs": ["browser-contracts"]
     }

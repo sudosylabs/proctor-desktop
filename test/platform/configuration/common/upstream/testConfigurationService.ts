@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 // @proctor-vscode-port editor-text-model
 
-import { Emitter } from '../../../../../src/prctr/base/common/event.js';
-import { TernarySearchTree } from '../../../../../src/prctr/base/common/ternarySearchTree.js';
-import type { URI } from '../../../../../src/prctr/base/common/uri.js';
-import { getConfigurationValue, type IConfigurationChangeEvent, type IConfigurationOverrides, type IConfigurationService, type IConfigurationValue, isConfigurationOverrides } from '../../../../../src/prctr/platform/configuration/common/configuration.js';
-import { Extensions, type IConfigurationRegistry } from '../../../../../src/prctr/platform/configuration/common/configurationRegistry.js';
-import { Registry } from '../../../../../src/prctr/platform/registry/common/platform.js';
+import { Emitter } from '../../../../../src/vs/base/common/event.js';
+import { TernarySearchTree } from '../../../../../src/vs/base/common/ternarySearchTree.js';
+import type { URI } from '../../../../../src/vs/base/common/uri.js';
+import { getConfigurationValue, type IConfigurationChangeEvent, type IConfigurationOverrides, type IConfigurationService, type IConfigurationValue, isConfigurationOverrides } from '../../../../../src/vs/platform/configuration/common/configuration.js';
+import { Extensions, type IConfigurationRegistry } from '../../../../../src/vs/platform/configuration/common/configurationRegistry.js';
+import { Registry } from '../../../../../src/vs/platform/registry/common/platform.js';
 
 export class TestConfigurationService implements IConfigurationService {
 	public _serviceBrand: undefined;

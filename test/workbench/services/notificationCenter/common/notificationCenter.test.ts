@@ -12,7 +12,7 @@ import {
 	NotificationCenter,
 	type NotificationPost,
 	type NotificationStateStorage
-} from '../../../../../src/prctr/workbench/services/notificationCenter/common/notificationCenter.ts';
+} from '../../../../../src/vs/workbench/services/notificationCenter/common/notificationCenter.ts';
 
 function memoryStorage(): NotificationStateStorage & { readonly items: Map<string, string> } {
 	const items = new Map<string, string>();

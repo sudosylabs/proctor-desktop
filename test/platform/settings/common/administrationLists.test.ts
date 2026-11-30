@@ -7,8 +7,8 @@
 
 import assert from 'node:assert';
 import { suite, test } from '../../../base/common/upstream/testAdapter.ts';
-import { normalizeAdministrationLists } from '../../../../src/prctr/platform/settings/common/administrationLists.ts';
-import { settingsRegistry } from '../../../../src/prctr/platform/settings/common/settingsRegistry.ts';
+import { normalizeAdministrationLists } from '../../../../src/vs/platform/settings/common/administrationLists.ts';
+import { settingsRegistry } from '../../../../src/vs/platform/settings/common/settingsRegistry.ts';
 
 const id = 'ybndrfg8ejkmcpqxot1uwisza3';
 

@@ -4,11 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 // @proctor-vscode-port editor-text-model
 
-import { Color } from '../../../../../src/prctr/base/common/color.js';
-import { Emitter, type Event } from '../../../../../src/prctr/base/common/event.js';
-import type { IconContribution } from '../../../../../src/prctr/platform/theme/common/iconRegistry.js';
-import { ColorScheme } from '../../../../../src/prctr/platform/theme/common/theme.js';
-import type { IColorTheme, IFileIconTheme, IProductIconTheme, IThemeService, IFontTokenOptions, ITokenStyle } from '../../../../../src/prctr/platform/theme/common/themeService.js';
+import { Color } from '../../../../../src/vs/base/common/color.js';
+import { Emitter, type Event } from '../../../../../src/vs/base/common/event.js';
+import type { IconContribution } from '../../../../../src/vs/platform/theme/common/iconRegistry.js';
+import { ColorScheme } from '../../../../../src/vs/platform/theme/common/theme.js';
+import type { IColorTheme, IFileIconTheme, IProductIconTheme, IThemeService, IFontTokenOptions, ITokenStyle } from '../../../../../src/vs/platform/theme/common/themeService.js';
 
 export class TestColorTheme implements IColorTheme {
 

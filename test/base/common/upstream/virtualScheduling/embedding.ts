@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 // @proctor-vscode-port base-common-runtime
 
-import { setTimeout0, setTimeout0IsFaster } from '../../../../../src/prctr/base/common/platform.ts';
+import { setTimeout0, setTimeout0IsFaster } from '../../../../../src/vs/base/common/platform.ts';
 import { TimeApi } from './timeApi.ts';
 import { VirtualEvent } from './virtualClock.ts';
 

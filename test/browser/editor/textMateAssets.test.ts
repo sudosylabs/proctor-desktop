@@ -5,17 +5,17 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { PackagedTextMateAssets } from '../../../src/prctr/workbench/services/textMate/common/packagedTextMateAssets.js';
-import { TMGrammarFactory } from '../../../src/prctr/workbench/services/textMate/common/TMGrammarFactory.js';
-import { restorePackagedTheme } from '../../../src/prctr/platform/theme/common/packagedThemeLoader.js';
-import { bundledThemeSnapshots } from '../../../src/prctr/platform/theme/common/bundledThemeSnapshots.generated.js';
-import { URI } from '../../../src/prctr/base/common/uri.js';
-import { LanguageIdCodec } from '../../../src/prctr/editor/common/services/languagesRegistry.js';
-import { PackagedEditorWorkerService } from '../../../src/prctr/workbench/services/editor/browser/editorWorkerService.js';
-import { ThreadedBackgroundTokenizerFactory } from '../../../src/prctr/workbench/services/textMate/browser/backgroundTokenization/threadedBackgroundTokenizerFactory.js';
-import type { ITextMateTokenizationWorker } from '../../../src/prctr/workbench/services/textMate/common/backgroundTokenization/textMateWorkerProtocol.js';
-import { TextMateWorkerHost } from '../../../src/prctr/workbench/services/textMate/common/backgroundTokenization/textMateWorkerHost.js';
-import { ContiguousMultilineTokensBuilder } from '../../../src/prctr/editor/common/tokens/contiguousMultilineTokensBuilder.js';
+import { PackagedTextMateAssets } from '../../../src/vs/workbench/services/textMate/common/packagedTextMateAssets.js';
+import { TMGrammarFactory } from '../../../src/vs/workbench/services/textMate/common/TMGrammarFactory.js';
+import { restorePackagedTheme } from '../../../src/vs/platform/theme/common/packagedThemeLoader.js';
+import { bundledThemeSnapshots } from '../../../src/vs/platform/theme/common/bundledThemeSnapshots.generated.js';
+import { URI } from '../../../src/vs/base/common/uri.js';
+import { LanguageIdCodec } from '../../../src/vs/editor/common/services/languagesRegistry.js';
+import { PackagedEditorWorkerService } from '../../../src/vs/workbench/services/editor/browser/editorWorkerService.js';
+import { ThreadedBackgroundTokenizerFactory } from '../../../src/vs/workbench/services/textMate/browser/backgroundTokenization/threadedBackgroundTokenizerFactory.js';
+import type { ITextMateTokenizationWorker } from '../../../src/vs/workbench/services/textMate/common/backgroundTokenization/textMateWorkerProtocol.js';
+import { TextMateWorkerHost } from '../../../src/vs/workbench/services/textMate/common/backgroundTokenization/textMateWorkerHost.js';
+import { ContiguousMultilineTokensBuilder } from '../../../src/vs/editor/common/tokens/contiguousMultilineTokensBuilder.js';
 
 function check(value: unknown, message: string): asserts value {
 	if (!value) throw new Error(message);
@@ -172,25 +172,25 @@ export async function exerciseTextMateAssets(): Promise<void> {
 	}
 }
 
-import { DisposableStore } from '../../../src/prctr/base/common/lifecycle.js';
-import { DeferredPromise } from '../../../src/prctr/base/common/async.js';
-import { InstantiationService } from '../../../src/prctr/platform/instantiation/common/instantiationService.js';
-import { ServiceCollection } from '../../../src/prctr/platform/instantiation/common/serviceCollection.js';
-import { IConfigurationService } from '../../../src/prctr/platform/configuration/common/configuration.js';
-import { SettingsEditorConfiguration } from '../../../src/prctr/workbench/services/settings/common/settingsEditorConfiguration.js';
-import { BrowserThemeService } from '../../../src/prctr/platform/theme/browser/themeService.js';
-import { EditorThemeService } from '../../../src/prctr/workbench/services/editor/browser/editorThemeService.js';
-import { LanguageService } from '../../../src/prctr/editor/common/services/languageService.js';
-import { ILanguageService } from '../../../src/prctr/editor/common/languages/language.js';
-import { ITextMateAssets } from '../../../src/prctr/workbench/services/textMate/common/packagedTextMateAssets.js';
-import { TextMateTokenizationFeature } from '../../../src/prctr/workbench/services/textMate/browser/textMateTokenizationFeatureImpl.js';
-import { NullLogService } from '../../../src/prctr/platform/log/common/log.js';
-import { ITelemetryService } from '../../../src/prctr/platform/telemetry/common/telemetry.js';
-import { NullTelemetryService } from '../../../src/prctr/platform/telemetry/common/telemetryUtils.js';
-import { IWebWorkerService } from '../../../src/prctr/platform/webWorker/browser/webWorkerService.js';
-import { INotificationService } from '../../../src/prctr/platform/notification/common/notification.js';
-import { NotificationService } from '../../../src/prctr/workbench/services/notification/common/notificationService.js';
-import { NotificationStorage } from '../../../src/prctr/workbench/services/notification/common/notificationStorage.js';
+import { DisposableStore } from '../../../src/vs/base/common/lifecycle.js';
+import { DeferredPromise } from '../../../src/vs/base/common/async.js';
+import { InstantiationService } from '../../../src/vs/platform/instantiation/common/instantiationService.js';
+import { ServiceCollection } from '../../../src/vs/platform/instantiation/common/serviceCollection.js';
+import { IConfigurationService } from '../../../src/vs/platform/configuration/common/configuration.js';
+import { SettingsEditorConfiguration } from '../../../src/vs/workbench/services/settings/common/settingsEditorConfiguration.js';
+import { BrowserThemeService } from '../../../src/vs/platform/theme/browser/themeService.js';
+import { EditorThemeService } from '../../../src/vs/workbench/services/editor/browser/editorThemeService.js';
+import { LanguageService } from '../../../src/vs/editor/common/services/languageService.js';
+import { ILanguageService } from '../../../src/vs/editor/common/languages/language.js';
+import { ITextMateAssets } from '../../../src/vs/workbench/services/textMate/common/packagedTextMateAssets.js';
+import { TextMateTokenizationFeature } from '../../../src/vs/workbench/services/textMate/browser/textMateTokenizationFeatureImpl.js';
+import { NullLogService } from '../../../src/vs/platform/log/common/log.js';
+import { ITelemetryService } from '../../../src/vs/platform/telemetry/common/telemetry.js';
+import { NullTelemetryService } from '../../../src/vs/platform/telemetry/common/telemetryUtils.js';
+import { IWebWorkerService } from '../../../src/vs/platform/webWorker/browser/webWorkerService.js';
+import { INotificationService } from '../../../src/vs/platform/notification/common/notification.js';
+import { NotificationService } from '../../../src/vs/workbench/services/notification/common/notificationService.js';
+import { NotificationStorage } from '../../../src/vs/workbench/services/notification/common/notificationStorage.js';
 
 export async function exerciseTextMateDisposal(): Promise<void> {
 	const store = new DisposableStore();

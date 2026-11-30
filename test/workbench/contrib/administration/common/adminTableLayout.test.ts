@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import {
 	foldColumns,
 	type AdminColumnLayout
-} from '../../../../../src/prctr/workbench/contrib/administration/common/adminTableLayout.ts';
+} from '../../../../../src/vs/workbench/contrib/administration/common/adminTableLayout.ts';
 
 // The Users board: Person, Affiliation, Roles (3), Last active (2), Status, ⋯.
 const users: readonly AdminColumnLayout[] = [

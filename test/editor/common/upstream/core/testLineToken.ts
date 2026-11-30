@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 // @proctor-vscode-port editor-text-model
 
-import type { IViewLineTokens } from '../../../../../src/prctr/editor/common/tokens/lineTokens.js';
-import { type ColorId, TokenMetadata, type ITokenPresentation, type StandardTokenType } from '../../../../../src/prctr/platform/theme/common/encodedTokenAttributes.js';
-import type { ILanguageIdCodec } from '../../../../../src/prctr/editor/common/languages.js';
+import type { IViewLineTokens } from '../../../../../src/vs/editor/common/tokens/lineTokens.js';
+import { type ColorId, TokenMetadata, type ITokenPresentation, type StandardTokenType } from '../../../../../src/vs/platform/theme/common/encodedTokenAttributes.js';
+import type { ILanguageIdCodec } from '../../../../../src/vs/editor/common/languages.js';
 
 /**
  * A token on a line.

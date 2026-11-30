@@ -10,19 +10,19 @@ import { suite, test } from '../../../base/common/upstream/testAdapter.ts';
 import type {
 	SettingsCommitRequest,
 	SettingsCommitResult
-} from '../../../../src/prctr/platform/settings/common/userSettingsService.ts';
-import { SETTINGS_DOCUMENT_LIMITS } from '../../../../src/prctr/platform/settings/common/settingsDocument.ts';
+} from '../../../../src/vs/platform/settings/common/userSettingsService.ts';
+import { SETTINGS_DOCUMENT_LIMITS } from '../../../../src/vs/platform/settings/common/settingsDocument.ts';
 import {
 	validateUserSettingsCommitIntent,
 	validateUserSettingsProjection
-} from '../../../../src/prctr/platform/settings/common/settingsRendererProtocol.ts';
+} from '../../../../src/vs/platform/settings/common/settingsRendererProtocol.ts';
 import {
 	UserSettingsCoordinator,
 	type ProtectedUserSettingsCachePort,
 	type UserSettingsAuthorityPort,
 	type UserSettingsBinding
-} from '../../../../src/prctr/platform/settings/electron-main/userSettingsCoordinator.ts';
-import type { UserSettingsSnapshot } from '../../../../src/prctr/platform/settings/common/userSettingsSession.ts';
+} from '../../../../src/vs/platform/settings/electron-main/userSettingsCoordinator.ts';
+import type { UserSettingsSnapshot } from '../../../../src/vs/platform/settings/common/userSettingsSession.ts';
 
 const binding: UserSettingsBinding = Object.freeze({
 	principalId: 'principal:one',

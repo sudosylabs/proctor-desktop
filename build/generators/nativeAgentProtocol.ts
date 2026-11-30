@@ -13,7 +13,7 @@ import type { Generator } from './registry.ts';
 
 const SCHEMA_INPUT = 'native/crates/prctr-protocol/schema/agent-protocol.schema.json';
 const DIGEST_INPUT = 'native/crates/prctr-protocol/schema/agent-protocol.digest';
-const OUTPUT = 'src/prctr/platform/native/common/nativeAgentProtocol.generated.ts';
+const OUTPUT = 'src/vs/platform/native/common/nativeAgentProtocol.generated.ts';
 const GENERATOR_ID = 'native.agent-protocol';
 
 /** The JSON Schema keywords the Rust schema export uses. Any other keyword fails generation. */

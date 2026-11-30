@@ -5,13 +5,13 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../src/prctr/base/common/event.ts';
-import { DisposableStore } from '../../../src/prctr/base/common/lifecycle.ts';
+import { Emitter } from '../../../src/vs/base/common/event.ts';
+import { DisposableStore } from '../../../src/vs/base/common/lifecycle.ts';
 import {
 	Severity,
 	NotificationPriority
-} from '../../../src/prctr/platform/notification/common/notification.ts';
-import { WorkbenchNotifications } from '../../../src/prctr/workbench/browser/parts/notifications/notifications.ts';
+} from '../../../src/vs/platform/notification/common/notification.ts';
+import { WorkbenchNotifications } from '../../../src/vs/workbench/browser/parts/notifications/notifications.ts';
 import { verifyNotificationPopups } from './notificationPopupTests.ts';
 import type { ControlFixtureResult } from './manifest.ts';
 

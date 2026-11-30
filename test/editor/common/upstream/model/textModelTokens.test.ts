@@ -7,8 +7,8 @@
 import assert from 'node:assert';
 import { suite, test } from '../../../../base/common/upstream/testAdapter.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common/upstream/upstreamTestUtils.js';
-import { OffsetRange } from '../../../../../src/prctr/editor/common/core/ranges/offsetRange.js';
-import { RangePriorityQueueImpl } from '../../../../../src/prctr/editor/common/model/textModelTokens.js';
+import { OffsetRange } from '../../../../../src/vs/editor/common/core/ranges/offsetRange.js';
+import { RangePriorityQueueImpl } from '../../../../../src/vs/editor/common/model/textModelTokens.js';
 
 suite('RangePriorityQueueImpl', () => {
 

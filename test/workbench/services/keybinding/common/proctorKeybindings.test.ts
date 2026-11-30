@@ -7,12 +7,12 @@
 
 import assert from 'node:assert';
 import { test } from 'node:test';
-import { KeyCode, KeyMod } from '../../../../../src/prctr/base/common/keyCodes.ts';
+import { KeyCode, KeyMod } from '../../../../../src/vs/base/common/keyCodes.ts';
 import {
 	KeybindingsRegistry,
 	KeybindingWeight
-} from '../../../../../src/prctr/platform/keybinding/common/keybindingsRegistry.ts';
-import { ProctorKeybindings } from '../../../../../src/prctr/workbench/services/keybinding/common/proctorKeybindings.ts';
+} from '../../../../../src/vs/platform/keybinding/common/keybindingsRegistry.ts';
+import { ProctorKeybindings } from '../../../../../src/vs/workbench/services/keybinding/common/proctorKeybindings.ts';
 
 void test('product keybindings are static, namespaced, ordered, and disposable', () => {
 	const before = KeybindingsRegistry.getDefaultKeybindings().length;

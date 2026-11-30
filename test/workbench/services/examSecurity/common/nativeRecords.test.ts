@@ -12,11 +12,11 @@ import type {
 	Fact,
 	Policy,
 	RuleStatus
-} from '../../../../../src/prctr/platform/native/common/nativeAgentProtocol.generated.ts';
+} from '../../../../../src/vs/platform/native/common/nativeAgentProtocol.generated.ts';
 import {
 	AgentClock,
 	NativeRecordMapper
-} from '../../../../../src/prctr/workbench/services/examSecurity/common/nativeRecords.ts';
+} from '../../../../../src/vs/workbench/services/examSecurity/common/nativeRecords.ts';
 
 const policy: Policy = {
 	activations: [{ capability: 'display', categories: [] }],

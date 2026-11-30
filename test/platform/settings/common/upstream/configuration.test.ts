@@ -5,8 +5,8 @@
 // @proctor-vscode-port user-settings-common
 import assert from 'node:assert';
 import { suite, test } from '../../../../base/common/upstream/testAdapter.ts';
-import { merge, removeFromValueTree } from '../../../../../src/prctr/platform/configuration/common/configuration.ts';
-import { mergeChanges } from '../../../../../src/prctr/platform/configuration/common/configurationModels.ts';
+import { merge, removeFromValueTree } from '../../../../../src/vs/platform/configuration/common/configuration.ts';
+import { mergeChanges } from '../../../../../src/vs/platform/configuration/common/configurationModels.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common/upstream/upstreamTestUtils.ts';
 
 suite('Configuration', () => {

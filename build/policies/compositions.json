@@ -1,14 +1,14 @@
 {
   "$schema": "./schemas/compositions.schema.json",
-  "activationPath": "src/prctr/code",
+  "activationPath": "src/vs/code",
   "compositions": [
     {
       "id": "launch-window-main",
       "kind": "main",
-      "entrypoint": "src/prctr/code/electron-main/launchWindowComposition.ts",
+      "entrypoint": "src/vs/code/electron-main/launchWindowComposition.ts",
       "required": [
-        "src/prctr/platform/identity/electron-main",
-        "src/prctr/platform/windows/electron-main"
+        "src/vs/platform/identity/electron-main",
+        "src/vs/platform/windows/electron-main"
       ],
       "forbidden": [],
       "allowedDynamicImports": []
@@ -16,71 +16,71 @@
     {
       "id": "launch-window-renderer",
       "kind": "renderer",
-      "entrypoint": "src/prctr/code/electron-browser/launch.main.ts",
-      "required": ["src/prctr/workbench/browser", "src/prctr/platform/theme/browser"],
-      "forbidden": ["src/prctr/platform/native", "src/prctr/workbench/common"],
+      "entrypoint": "src/vs/code/electron-browser/launch.main.ts",
+      "required": ["src/vs/workbench/browser", "src/vs/platform/theme/browser"],
+      "forbidden": ["src/vs/platform/native", "src/vs/workbench/common"],
       "allowedDynamicImports": []
     },
     {
       "id": "authenticated-window-renderer",
       "kind": "renderer",
-      "entrypoint": "src/prctr/code/electron-browser/authenticated.main.ts",
-      "required": ["src/prctr/workbench/browser", "src/prctr/platform/theme/browser"],
-      "forbidden": ["src/prctr/platform/native"],
+      "entrypoint": "src/vs/code/electron-browser/authenticated.main.ts",
+      "required": ["src/vs/workbench/browser", "src/vs/platform/theme/browser"],
+      "forbidden": ["src/vs/platform/native"],
       "allowedDynamicImports": []
     },
     {
       "id": "candidate-window-renderer",
       "kind": "renderer",
-      "entrypoint": "src/prctr/code/electron-browser/candidate.main.ts",
-      "required": ["src/prctr/workbench/browser", "src/prctr/platform/theme/browser"],
+      "entrypoint": "src/vs/code/electron-browser/candidate.main.ts",
+      "required": ["src/vs/workbench/browser", "src/vs/platform/theme/browser"],
       "forbidden": [
-        "src/prctr/platform/native",
-        "src/prctr/workbench/browser/authenticated",
-        "src/prctr/workbench/contrib/account"
+        "src/vs/platform/native",
+        "src/vs/workbench/browser/authenticated",
+        "src/vs/workbench/contrib/account"
       ],
       "allowedDynamicImports": []
     },
     {
       "id": "product-window-main",
       "kind": "main",
-      "entrypoint": "src/prctr/code/electron-main/productWindowComposition.ts",
-      "required": ["src/prctr/platform/windows/common", "src/prctr/platform/windows/electron-main"],
+      "entrypoint": "src/vs/code/electron-main/productWindowComposition.ts",
+      "required": ["src/vs/platform/windows/common", "src/vs/platform/windows/electron-main"],
       "forbidden": [],
       "allowedDynamicImports": []
     },
     {
       "id": "launch-window-preload",
       "kind": "preload",
-      "entrypoint": "src/prctr/code/electron-browser/launchPreload.ts",
-      "required": ["src/prctr/platform/windows/common"],
-      "forbidden": ["src/prctr/platform/windows/electron-main", "src/prctr/platform/native"],
+      "entrypoint": "src/vs/code/electron-browser/launchPreload.ts",
+      "required": ["src/vs/platform/windows/common"],
+      "forbidden": ["src/vs/platform/windows/electron-main", "src/vs/platform/native"],
       "allowedDynamicImports": []
     },
     {
       "id": "authenticated-window-preload",
       "kind": "preload",
-      "entrypoint": "src/prctr/code/electron-browser/authenticatedPreload.ts",
-      "required": ["src/prctr/platform/windows/common"],
-      "forbidden": ["src/prctr/platform/windows/electron-main", "src/prctr/platform/native"],
+      "entrypoint": "src/vs/code/electron-browser/authenticatedPreload.ts",
+      "required": ["src/vs/platform/windows/common"],
+      "forbidden": ["src/vs/platform/windows/electron-main", "src/vs/platform/native"],
       "allowedDynamicImports": []
     },
     {
       "id": "candidate-window-preload",
       "kind": "preload",
-      "entrypoint": "src/prctr/code/electron-browser/candidatePreload.ts",
-      "required": ["src/prctr/platform/windows/common"],
-      "forbidden": ["src/prctr/platform/windows/electron-main", "src/prctr/platform/native"],
+      "entrypoint": "src/vs/code/electron-browser/candidatePreload.ts",
+      "required": ["src/vs/platform/windows/common"],
+      "forbidden": ["src/vs/platform/windows/electron-main", "src/vs/platform/native"],
       "allowedDynamicImports": []
     },
     {
       "id": "native-agent-main",
       "kind": "main",
-      "entrypoint": "src/prctr/code/electron-main/nativeAgentComposition.ts",
+      "entrypoint": "src/vs/code/electron-main/nativeAgentComposition.ts",
       "required": [
-        "src/prctr/platform/native/common",
-        "src/prctr/platform/native/node",
-        "src/prctr/platform/native/electron-main"
+        "src/vs/platform/native/common",
+        "src/vs/platform/native/node",
+        "src/vs/platform/native/electron-main"
       ],
       "forbidden": [],
       "allowedDynamicImports": []
@@ -88,23 +88,23 @@
     {
       "id": "integrated-browser-main",
       "kind": "main",
-      "entrypoint": "src/prctr/code/electron-main/integratedBrowserComposition.ts",
+      "entrypoint": "src/vs/code/electron-main/integratedBrowserComposition.ts",
       "required": [
-        "src/prctr/platform/integratedBrowser/common",
-        "src/prctr/platform/integratedBrowser/electron-main",
-        "src/prctr/workbench/services/integratedBrowser/common",
-        "src/prctr/workbench/services/integratedBrowser/electron-main"
+        "src/vs/platform/integratedBrowser/common",
+        "src/vs/platform/integratedBrowser/electron-main",
+        "src/vs/workbench/services/integratedBrowser/common",
+        "src/vs/workbench/services/integratedBrowser/electron-main"
       ],
-      "forbidden": ["src/prctr/workbench/contrib/integratedBrowser"],
+      "forbidden": ["src/vs/workbench/contrib/integratedBrowser"],
       "allowedDynamicImports": []
     },
     {
       "id": "exam-security-projection-main",
       "kind": "main",
-      "entrypoint": "src/prctr/code/electron-main/examSecurityComposition.ts",
+      "entrypoint": "src/vs/code/electron-main/examSecurityComposition.ts",
       "required": [
-        "src/prctr/workbench/services/examSecurity/common",
-        "src/prctr/workbench/services/examSecurity/electron-main"
+        "src/vs/workbench/services/examSecurity/common",
+        "src/vs/workbench/services/examSecurity/electron-main"
       ],
       "forbidden": [],
       "allowedDynamicImports": []
@@ -112,35 +112,32 @@
     {
       "id": "exam-participation-main",
       "kind": "main",
-      "entrypoint": "src/prctr/code/electron-main/examParticipationComposition.ts",
+      "entrypoint": "src/vs/code/electron-main/examParticipationComposition.ts",
       "required": [
-        "src/prctr/workbench/services/examSecurity/common",
-        "src/prctr/workbench/services/examSecurity/node",
-        "src/prctr/workbench/services/examSecurity/electron-main",
-        "src/prctr/platform/native/electron-main"
+        "src/vs/workbench/services/examSecurity/common",
+        "src/vs/workbench/services/examSecurity/node",
+        "src/vs/workbench/services/examSecurity/electron-main",
+        "src/vs/platform/native/electron-main"
       ],
-      "forbidden": ["src/prctr/workbench/contrib"],
+      "forbidden": ["src/vs/workbench/contrib"],
       "allowedDynamicImports": []
     },
     {
       "id": "user-settings-main",
       "kind": "main",
-      "entrypoint": "src/prctr/code/electron-main/userSettingsComposition.ts",
-      "required": [
-        "src/prctr/platform/settings/common",
-        "src/prctr/platform/settings/electron-main"
-      ],
-      "forbidden": ["src/prctr/workbench/contrib/settings", "src/prctr/platform/native"],
+      "entrypoint": "src/vs/code/electron-main/userSettingsComposition.ts",
+      "required": ["src/vs/platform/settings/common", "src/vs/platform/settings/electron-main"],
+      "forbidden": ["src/vs/workbench/contrib/settings", "src/vs/platform/native"],
       "allowedDynamicImports": []
     },
     {
       "id": "desktop-identity-main",
       "kind": "main",
-      "entrypoint": "src/prctr/code/electron-main/desktopIdentityComposition.ts",
+      "entrypoint": "src/vs/code/electron-main/desktopIdentityComposition.ts",
       "required": [
-        "src/prctr/platform/administration/electron-main",
-        "src/prctr/platform/identity/electron-main",
-        "src/prctr/platform/windows/electron-main"
+        "src/vs/platform/administration/electron-main",
+        "src/vs/platform/identity/electron-main",
+        "src/vs/platform/windows/electron-main"
       ],
       "forbidden": [],
       "allowedDynamicImports": []
@@ -148,10 +145,10 @@
     {
       "id": "desktop-development-main",
       "kind": "main",
-      "entrypoint": "src/prctr/code/electron-main/desktopDevelopmentMain.ts",
+      "entrypoint": "src/vs/code/electron-main/desktopDevelopmentMain.ts",
       "required": [
-        "src/prctr/platform/identity/electron-main",
-        "src/prctr/platform/windows/electron-main"
+        "src/vs/platform/identity/electron-main",
+        "src/vs/platform/windows/electron-main"
       ],
       "forbidden": [],
       "allowedDynamicImports": []

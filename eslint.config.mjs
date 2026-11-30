@@ -95,39 +95,39 @@ export default [
 		}
 	},
 	{
-		files: ['src/prctr/**/*.ts'],
+		files: ['src/vs/**/*.ts'],
 		ignores: transferred,
 		rules: { 'proctor/no-sync-fs': 'error' }
 	},
 	{
-		files: ['src/prctr/**/browser/**/*.ts', 'src/prctr/workbench/**/*.ts'],
+		files: ['src/vs/**/browser/**/*.ts', 'src/vs/workbench/**/*.ts'],
 		ignores: transferred,
 		rules: { 'proctor/prefer-dom-helpers': 'error' }
 	},
 	{
 		// Ratchet: files listed in legacyElementCreation.json predate the factory and leave the list as they are touched.
-		files: ['src/prctr/**/browser/**/*.ts', 'src/prctr/workbench/**/*.ts'],
+		files: ['src/vs/**/browser/**/*.ts', 'src/vs/workbench/**/*.ts'],
 		ignores: [
 			...transferred,
 			...legacyElementCreation,
-			'src/prctr/base/browser/documentElements.ts'
+			'src/vs/base/browser/documentElements.ts'
 		],
 		rules: { 'proctor/prefer-element-factory': 'error' }
 	},
 	{
 		// A standalone bundle for the isolated PDF page; it stays free of the workbench DOM module.
-		files: ['src/prctr/workbench/services/resourcePreview/browser/pdfPreviewEntry.ts'],
+		files: ['src/vs/workbench/services/resourcePreview/browser/pdfPreviewEntry.ts'],
 		rules: { 'proctor/prefer-dom-helpers': 'off' }
 	},
 	{
 		// Reads two small branding files once, before the loopback callback listener starts.
-		files: ['src/prctr/workbench/node/desktopAuthCallbackPage.ts'],
+		files: ['src/vs/workbench/node/desktopAuthCallbackPage.ts'],
 		rules: { 'proctor/no-sync-fs': 'off' }
 	},
 	{
 		// Proctor services and the classes that take them are created through the window's
 		// instantiation service; ported clusters keep their upstream construction.
-		files: ['src/prctr/workbench/**/*.ts', 'src/prctr/code/**/*.ts'],
+		files: ['src/vs/workbench/**/*.ts', 'src/vs/code/**/*.ts'],
 		ignores: transferred,
 		rules: {
 			'proctor/no-new-injectable': 'error',
@@ -136,19 +136,19 @@ export default [
 	},
 	{
 		// Proctor code logs through ILogService and reports unexpected errors with onUnexpectedError.
-		files: ['src/prctr/**/*.ts'],
+		files: ['src/vs/**/*.ts'],
 		ignores: transferred,
 		rules: { 'no-console': 'error' }
 	},
 	{
 		// Startup refusals print to the terminal before any log service exists.
-		files: ['src/prctr/code/electron-main/desktopDevelopmentMain.ts'],
+		files: ['src/vs/code/electron-main/desktopDevelopmentMain.ts'],
 		rules: { 'no-console': 'off' }
 	},
 	{
 		// Pages read and change server data only through IServerDataService, never through a
 		// capability client or a service of its own.
-		files: ['src/prctr/workbench/contrib/**/*.ts', 'src/prctr/workbench/browser/**/*.ts'],
+		files: ['src/vs/workbench/contrib/**/*.ts', 'src/vs/workbench/browser/**/*.ts'],
 		ignores: [...transferred],
 		rules: {
 			'no-restricted-imports': [

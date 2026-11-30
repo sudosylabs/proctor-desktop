@@ -5,12 +5,12 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { DisposableStore } from '../../../src/prctr/base/common/lifecycle.ts';
+import { DisposableStore } from '../../../src/vs/base/common/lifecycle.ts';
 import {
 	BrandLockup,
 	brandLockupAppearance
-} from '../../../src/prctr/workbench/browser/brandLockup.ts';
-import { getThemes } from '../../../src/prctr/platform/theme/common/themes.ts';
+} from '../../../src/vs/workbench/browser/brandLockup.ts';
+import { getThemes } from '../../../src/vs/platform/theme/common/themes.ts';
 import type { ControlFixtureResult } from './manifest.ts';
 
 export function brandLockupFixture(host: HTMLElement): ControlFixtureResult {

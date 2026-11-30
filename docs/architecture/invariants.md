@@ -21,7 +21,7 @@ change.
 
 ## Source and modules
 
-6. `source.namespace` Proctor-owned application source lives under `src/prctr/`.
+6. `source.namespace` Proctor-owned application source lives under `src/vs/`.
 7. `source.layer-direction` Dependencies follow the layer order in
    [`source-code-organization`](../../.agents/skills/source-code-organization/SKILL.md).
 8. `source.deep-modules` Modules expose small interfaces, keep internal seams private, and select

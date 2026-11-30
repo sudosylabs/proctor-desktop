@@ -11,7 +11,7 @@ import type { IpcMainInvokeEvent } from 'electron/main';
 import {
 	SettingsNativeIpcBridge,
 	type SettingsNativeHost
-} from '../../../../src/prctr/platform/settings/electron-main/settingsNativeIpc.js';
+} from '../../../../src/vs/platform/settings/electron-main/settingsNativeIpc.js';
 import {
 	SETTINGS_NATIVE_CHANNEL,
 	SETTINGS_CLIPBOARD_LIMIT,
@@ -20,7 +20,7 @@ import {
 	type SettingsMenuRequest,
 	type SettingsMenuSelection,
 	type SettingsCursorScreenPoint
-} from '../../../../src/prctr/platform/settings/common/settingsNativeHost.js';
+} from '../../../../src/vs/platform/settings/common/settingsNativeHost.js';
 
 const menu: SettingsMenuRequest = {
 	requestId: 1,

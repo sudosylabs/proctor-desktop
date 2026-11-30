@@ -6,7 +6,7 @@
 
 import { suite, test } from './testAdapter.ts';
 import assert from 'node:assert';
-import { MonotonousArray, findFirstMonotonous, findLastMonotonous } from '../../../../src/prctr/base/common/arraysFind.ts';
+import { MonotonousArray, findFirstMonotonous, findLastMonotonous } from '../../../../src/vs/base/common/arraysFind.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 
 suite('Arrays', () => {

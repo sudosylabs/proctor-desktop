@@ -6,7 +6,7 @@ import { suite, test } from '../testAdapter.ts';
 // @proctor-vscode-port workbench-notifications
 
 import assert from '../assert.ts';
-import { ScrollbarState } from '../../../../src/prctr/base/browser/ui/scrollbar/scrollbarState.ts';
+import { ScrollbarState } from '../../../../src/vs/base/browser/ui/scrollbar/scrollbarState.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../upstreamTestUtils.ts';
 
 suite('ScrollbarState', () => {

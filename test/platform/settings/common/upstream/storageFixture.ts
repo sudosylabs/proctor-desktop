@@ -5,17 +5,17 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../../../src/prctr/base/common/buffer.ts';
-import { Emitter, Event } from '../../../../../src/prctr/base/common/event.ts';
-import { Disposable } from '../../../../../src/prctr/base/common/lifecycle.ts';
-import type { URI } from '../../../../../src/prctr/base/common/uri.ts';
+import { VSBuffer } from '../../../../../src/vs/base/common/buffer.ts';
+import { Emitter, Event } from '../../../../../src/vs/base/common/event.ts';
+import { Disposable } from '../../../../../src/vs/base/common/lifecycle.ts';
+import type { URI } from '../../../../../src/vs/base/common/uri.ts';
 import {
 	FileOperationError,
 	FileOperationResult,
 	type IFileService,
 	type ILogService
-} from '../../../../../src/prctr/platform/settings/common/configurationPorts.ts';
-import { AbstractPolicyService } from '../../../../../src/prctr/platform/policy/common/policy.ts';
+} from '../../../../../src/vs/platform/settings/common/configurationPorts.ts';
+import { AbstractPolicyService } from '../../../../../src/vs/platform/policy/common/policy.ts';
 
 /** Exercise the configuration owner suite through Proctor's resource adapter boundary. */
 export class FileService extends Disposable implements IFileService {

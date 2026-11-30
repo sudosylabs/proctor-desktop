@@ -6,8 +6,8 @@ import { suite, test } from '../testAdapter.ts';
 // @proctor-vscode-port workbench-notifications
 
 import assert from '../assert.ts';
-import { consolidate, groupIntersect, RangeMap } from '../../../../src/prctr/base/browser/ui/list/rangeMap.ts';
-import { Range } from '../../../../src/prctr/base/common/range.ts';
+import { consolidate, groupIntersect, RangeMap } from '../../../../src/vs/base/browser/ui/list/rangeMap.ts';
+import { Range } from '../../../../src/vs/base/common/range.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../upstreamTestUtils.ts';
 
 suite('RangeMap', () => {

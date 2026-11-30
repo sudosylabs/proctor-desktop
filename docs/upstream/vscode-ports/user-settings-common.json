@@ -5,10 +5,10 @@
   "admission": {
     "workflow": "Parse, inspect, resolve and edit settings through the transferred VS Code configuration models, registry and resource-backed service; adapt persistence through one settings URI and preserve privileged server commits and frozen Attempt Configuration.",
     "callers": [
-      "src/prctr/platform/settings/electron-main/userSettingsCoordinator.ts",
-      "src/prctr/workbench/contrib/settings/settings.contribution.ts"
+      "src/vs/platform/settings/electron-main/userSettingsCoordinator.ts",
+      "src/vs/workbench/contrib/settings/settings.contribution.ts"
     ],
-    "interface": "src/prctr/platform/settings/common/userSettingsService.ts",
+    "interface": "src/vs/platform/settings/common/userSettingsService.ts",
     "decision": "docs/architecture/user-settings.md"
   },
   "upstream": {
@@ -31,7 +31,7 @@
       "disposition": "copied",
       "rationale": "Preserve the complete current scanner, tolerant parser, visitor, syntax tree, location, navigation, and value behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/base/common/json.ts",
+      "localPath": "src/vs/base/common/json.ts",
       "localSha256": "1d7169002c387f8f0eda460b0ace70f5dcfc301cfe3bf0dedec890c1691b5ea9",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -42,7 +42,7 @@
       "disposition": "copied",
       "rationale": "Preserve complete syntax-aware property insertion, replacement, removal, and formatting edits.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/base/common/jsonEdit.ts",
+      "localPath": "src/vs/base/common/jsonEdit.ts",
       "localSha256": "65b7f032e0e8a5ef2bf6f196bb57cd8c62e32e20c5467a45dc17a4d334b7dd46",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -53,7 +53,7 @@
       "disposition": "copied",
       "rationale": "Preserve complete JSONC document and range formatting behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/base/common/jsonFormatter.ts",
+      "localPath": "src/vs/base/common/jsonFormatter.ts",
       "localSha256": "accca419003d3997c564d3633328c04ca9e2557d7cd82529579fcfc45b623132",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -64,7 +64,7 @@
       "disposition": "copied",
       "rationale": "Preserve the compatibility comment and trailing-comma stripping parser.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/base/common/jsonc.ts",
+      "localPath": "src/vs/base/common/jsonc.ts",
       "localSha256": "a3592fcf04c75f17661ae44398c601c3fd83bd1289a05fb795105b4422a38c0a",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -75,7 +75,7 @@
       "disposition": "adapted",
       "rationale": "Preserve parse error messages through the admitted VS Code NLS compatibility seam.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/base/common/jsonErrorMessages.ts",
+      "localPath": "src/vs/base/common/jsonErrorMessages.ts",
       "localSha256": "b42147b7881172799e7989a8ff0bbca132b6ef029b5769c5dd415adac2c75dfb",
       "mechanicalTransforms": [
         "namespace-path-translation",
@@ -92,7 +92,7 @@
       "rationale": "Run the complete parser and scanner owner suite through the admitted Node test adapter.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "test/base/common/upstream/json.test.ts",
-      "localSha256": "a517e84ce82fb146ae70a6394cbbe9c78f28c000d8aa0d605499cf55253b3446",
+      "localSha256": "d1406f7ea996a9263e3326ed4955d03b7bad987126270da289aed31402d851fd",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -108,7 +108,7 @@
       "rationale": "Run the complete JSONC compatibility parser owner suite.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "test/base/common/upstream/jsonParse.test.ts",
-      "localSha256": "f50cab7354641d51986c0ecd5f2f2126a87ebc7f4ccc485a57016c9577a0107e",
+      "localSha256": "2f7cc448c12b1dd627566a1ef23ef55db66bd9d97fb454761553690fa6aa7dc1",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -124,7 +124,7 @@
       "rationale": "Run the complete syntax-aware JSONC editing owner suite.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "test/base/common/upstream/jsonEdit.test.ts",
-      "localSha256": "a8777b771b64da0aead63f056029de774b4b4bdb3208de4990980e36a8c61970",
+      "localSha256": "4eca0eb14cab87d9d26c899b845c5657db167f55d36c18d5b757461b4e47edd6",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -140,7 +140,7 @@
       "rationale": "Run the complete JSONC formatter owner suite.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "test/base/common/upstream/jsonFormatter.test.ts",
-      "localSha256": "018384ad2cdcdfa3c08a53e9a5a27dce66dc3c74c54d3fc934086d6ad1f04f0b",
+      "localSha256": "91c83ceab49a9bfeff3211edc403ce35f3bed5e880c5c30b851ff7289cb13649",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -162,7 +162,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/assert.ts",
+      "localInterface": "src/vs/base/common/assert.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
@@ -171,7 +171,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/collections.ts",
+      "localInterface": "src/vs/base/common/collections.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
@@ -180,7 +180,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/event.ts",
+      "localInterface": "src/vs/base/common/event.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
@@ -189,7 +189,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/types.ts",
+      "localInterface": "src/vs/base/common/types.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
@@ -198,7 +198,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/uri.ts",
+      "localInterface": "src/vs/base/common/uri.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
@@ -207,7 +207,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/instantiation/common/instantiation.ts",
+      "localInterface": "src/vs/platform/instantiation/common/instantiation.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
@@ -216,7 +216,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/arrays.ts",
+      "localInterface": "src/vs/base/common/arrays.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
@@ -225,7 +225,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/lifecycle.ts",
+      "localInterface": "src/vs/base/common/lifecycle.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
@@ -234,7 +234,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/map.ts",
+      "localInterface": "src/vs/base/common/map.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
@@ -243,7 +243,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/resources.ts",
+      "localInterface": "src/vs/base/common/resources.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
@@ -252,7 +252,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/settings/common/configurationPorts.ts",
+      "localInterface": "src/vs/platform/settings/common/configurationPorts.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
@@ -261,7 +261,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/settings/common/configurationPorts.ts",
+      "localInterface": "src/vs/platform/settings/common/configurationPorts.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
@@ -270,7 +270,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/registry/common/platform.ts",
+      "localInterface": "src/vs/platform/registry/common/platform.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
@@ -279,7 +279,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/jsonSchema.ts",
+      "localInterface": "src/vs/base/common/jsonSchema.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
@@ -288,7 +288,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/vscodeNls.ts",
+      "localInterface": "src/vs/base/common/vscodeNls.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
@@ -305,7 +305,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/errors.ts",
+      "localInterface": "src/vs/base/common/errors.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
@@ -314,7 +314,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/async.ts",
+      "localInterface": "src/vs/base/common/async.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
@@ -323,7 +323,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/buffer.ts",
+      "localInterface": "src/vs/base/common/buffer.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
@@ -332,7 +332,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/platform.ts",
+      "localInterface": "src/vs/base/common/platform.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
@@ -341,7 +341,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/iterator.ts",
+      "localInterface": "src/vs/base/common/iterator.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
@@ -359,7 +359,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/path.ts",
+      "localInterface": "src/vs/base/common/path.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
@@ -377,7 +377,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/charCode.ts",
+      "localInterface": "src/vs/base/common/charCode.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
@@ -386,7 +386,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/strings.ts",
+      "localInterface": "src/vs/base/common/strings.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
@@ -395,7 +395,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/network.ts",
+      "localInterface": "src/vs/base/common/network.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
@@ -440,7 +440,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/extpath.ts",
+      "localInterface": "src/vs/base/common/extpath.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
@@ -449,12 +449,12 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/stopwatch.ts",
+      "localInterface": "src/vs/base/common/stopwatch.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
       "upstreamPath": "src/vs/platform/configuration/common/configuration.ts",
-      "localPath": "src/prctr/platform/configuration/common/configuration.ts",
+      "localPath": "src/vs/platform/configuration/common/configuration.ts",
       "upstreamBlob": "55eaae5451c234878ee71f9245edb12a708a22ae",
       "category": "source",
       "disposition": "adapted",
@@ -470,7 +470,7 @@
     },
     {
       "upstreamPath": "src/vs/platform/configuration/common/configurationModels.ts",
-      "localPath": "src/prctr/platform/configuration/common/configurationModels.ts",
+      "localPath": "src/vs/platform/configuration/common/configurationModels.ts",
       "upstreamBlob": "b5cf8e4a264db6fc8c29eecba39434d1868d1e94",
       "category": "source",
       "disposition": "adapted",
@@ -486,7 +486,7 @@
     },
     {
       "upstreamPath": "src/vs/platform/configuration/common/configurationRegistry.ts",
-      "localPath": "src/prctr/platform/configuration/common/configurationRegistry.ts",
+      "localPath": "src/vs/platform/configuration/common/configurationRegistry.ts",
       "upstreamBlob": "ed1315b68f1374590a4ef7b95f0d593279a95276",
       "category": "source",
       "disposition": "adapted",
@@ -502,7 +502,7 @@
     },
     {
       "upstreamPath": "src/vs/platform/configuration/common/configurations.ts",
-      "localPath": "src/prctr/platform/configuration/common/configurations.ts",
+      "localPath": "src/vs/platform/configuration/common/configurations.ts",
       "upstreamBlob": "0a2e5ca0e6f35336534147f7dd64038f168bce40",
       "category": "source",
       "disposition": "adapted",
@@ -518,7 +518,7 @@
     },
     {
       "upstreamPath": "src/vs/platform/configuration/common/configurationService.ts",
-      "localPath": "src/prctr/platform/configuration/common/configurationService.ts",
+      "localPath": "src/vs/platform/configuration/common/configurationService.ts",
       "upstreamBlob": "f832d9fd3593648b83cf62fa196fc901cf946abd",
       "category": "source",
       "disposition": "adapted",
@@ -534,7 +534,7 @@
     },
     {
       "upstreamPath": "src/vs/platform/jsonschemas/common/jsonContributionRegistry.ts",
-      "localPath": "src/prctr/platform/jsonschemas/common/jsonContributionRegistry.ts",
+      "localPath": "src/vs/platform/jsonschemas/common/jsonContributionRegistry.ts",
       "upstreamBlob": "5f37ab3c5876a37db39bce0a29fd43f64836bd77",
       "category": "source",
       "disposition": "adapted",
@@ -550,7 +550,7 @@
     },
     {
       "upstreamPath": "src/vs/base/common/policy.ts",
-      "localPath": "src/prctr/base/common/policy.ts",
+      "localPath": "src/vs/base/common/policy.ts",
       "upstreamBlob": "ffe87224d421bddd590290055a68f1d2db6804f4",
       "category": "source",
       "disposition": "adapted",
@@ -566,7 +566,7 @@
     },
     {
       "upstreamPath": "src/vs/base/common/defaultAccount.ts",
-      "localPath": "src/prctr/base/common/defaultAccount.ts",
+      "localPath": "src/vs/base/common/defaultAccount.ts",
       "upstreamBlob": "bd01fbb30054321458b17c04dd424172e3b83b69",
       "category": "source",
       "disposition": "adapted",
@@ -582,7 +582,7 @@
     },
     {
       "upstreamPath": "src/vs/platform/policy/common/policy.ts",
-      "localPath": "src/prctr/platform/policy/common/policy.ts",
+      "localPath": "src/vs/platform/policy/common/policy.ts",
       "upstreamBlob": "de6eadae8056600714c5cd897bbcff09f482b134",
       "category": "source",
       "disposition": "adapted",
@@ -598,7 +598,7 @@
     },
     {
       "upstreamPath": "src/vs/base/common/objects.ts",
-      "localPath": "src/prctr/base/common/objects.ts",
+      "localPath": "src/vs/base/common/objects.ts",
       "upstreamBlob": "ee35796736403682dde7d9384c05135bb3decc77",
       "category": "source",
       "disposition": "adapted",
@@ -620,7 +620,7 @@
       "disposition": "adapted",
       "rationale": "Retain the complete upstream owner suite with Node test registration and Proctor resource/policy fixtures.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "180ea432389b0ae8e1c014329871e59e6ac8895ec78bde864b50062fcf91acc4",
+      "localSha256": "3df1e3389fb80a16f3da1f0c838de21d4fa3e527d33c83d39278c34a567998a5",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -636,7 +636,7 @@
       "disposition": "adapted",
       "rationale": "Retain the complete upstream owner suite with Node test registration and Proctor resource/policy fixtures.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "1bfe1161d3af4d52bb3efd14ca3428d4921e50a8e3250e48935d2d33dd8ef1ca",
+      "localSha256": "3c331ed15b25de2d1f70cdf03949a188260766a996da2ff79d550bacedebba05",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -652,7 +652,7 @@
       "disposition": "adapted",
       "rationale": "Retain the complete upstream owner suite with Node test registration and Proctor resource/policy fixtures.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "dd2f35d166aad551b67039b72626f79de0ddf4aa2dea329b812b5c1f35ceebca",
+      "localSha256": "b1634530ff4dda12db62891688233fa86d1f27edc8b0b56400b875be79b413b9",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -668,7 +668,7 @@
       "disposition": "adapted",
       "rationale": "Retain upstream Workspace and WorkspaceFolder resource lookup implementations as owner-test fixtures, with test constructor defaults. Production models consume only the structural getFolder interface; this admits no host workspace composition.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "5ee9299508efef8fbf16cdb99e90282f6638b8f2c9fe3de65dd7bb9610cc8d88",
+      "localSha256": "3c42bf038418891878075a9d5b5ddd927c6da31a90e35044d062d9d854d6bec3",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -678,7 +678,7 @@
     },
     {
       "upstreamPath": "src/vs/base/common/ternarySearchTree.ts",
-      "localPath": "src/prctr/base/common/ternarySearchTree.ts",
+      "localPath": "src/vs/base/common/ternarySearchTree.ts",
       "upstreamBlob": "d184ed1765e184ad8cdd0c0f9516521bee0550f8",
       "category": "source",
       "disposition": "adapted",
@@ -700,7 +700,7 @@
       "disposition": "adapted",
       "rationale": "Retain the complete upstream owner suite with Node test registration and Proctor resource/policy fixtures.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "8d6c06f6975c7be26fb3cded840c1d4249487bdc94bb802ffe190e3c232e7b95",
+      "localSha256": "5b6eeca7b32c720882629fff51a1354fd9f1675a250d46a732a8ab552732e93f",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -716,7 +716,7 @@
       "disposition": "adapted",
       "rationale": "Retain the complete upstream owner suite with Node test registration and Proctor resource/policy fixtures.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "72142e47836d80d832aa762059338c3797b21aa9bacba5c0a49fdd5c09c17348",
+      "localSha256": "56e307fee3d84ef7d8ffaf249f22cf6b3a19fd2bb734f264d7b6821fe4b19186",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -732,7 +732,7 @@
       "disposition": "adapted",
       "rationale": "Retain the complete upstream owner suite with Node test registration and Proctor resource/policy fixtures.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "190e6469d7115af96a209cee17d97b361f43e82961789485ed09296d18c7e5aa",
+      "localSha256": "a7cc3fc4bcf3483f63bee98b8644dc1b4e0136d47e00cdef9645ae22a3f2bdec",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -748,7 +748,7 @@
       "disposition": "adapted",
       "rationale": "Retain the complete upstream owner suite with Node test registration and Proctor resource/policy fixtures.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "3480d880f81f5fb1e94b1f52a81a2695fdf2afec5a53c35fde8aebbc25a47fb0",
+      "localSha256": "b196c10bb6202d632d626d898d4ffa9affba3cd4bf90f2e09a89bd2781d2fc11",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -777,13 +777,13 @@
     {
       "id": "localization-runtime",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/vscodeNls.ts",
+      "reference": "src/vs/base/common/vscodeNls.ts",
       "rationale": "The admitted NLS compatibility seam supplies localized parser diagnostics."
     },
     {
       "id": "base-common-runtime",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/event.ts",
+      "reference": "src/vs/base/common/event.ts",
       "rationale": "The settings service publishes ordered effective-value changes through the admitted event primitive."
     }
   ],
@@ -792,8 +792,8 @@
       "id": "static-typed-authority",
       "summary": "Only the literal packaged Proctor manifest can make a setting effective; unknown keys remain preserved and inactive and prohibited keys are diagnosed. Runtime and build generation share one canonical serialization and fingerprint implementation.",
       "localPaths": [
-        "src/prctr/platform/settings/common/settingsManifest.ts",
-        "src/prctr/platform/settings/common/settingsRegistryFingerprint.ts",
+        "src/vs/platform/settings/common/settingsManifest.ts",
+        "src/vs/platform/settings/common/settingsRegistryFingerprint.ts",
         "build/generators/settingsRegistry.ts"
       ],
       "verificationRefs": ["settings-contract-tests", "generated-parity"]
@@ -802,9 +802,9 @@
       "id": "server-document-authority",
       "summary": "The Electron-main coordinator conditionally commits the complete bounded JSONC source against an opaque revision, reuses an ambiguous request identity, caches only acknowledged Principal-bound source, and projects resolved bounded presentation values without exposing constraints; unavailable renderer state is read-only and has no offline queue.",
       "localPaths": [
-        "src/prctr/platform/settings/electron-main/userSettingsCoordinator.ts",
-        "src/prctr/platform/settings/electron-main/userSettingsIpc.ts",
-        "src/prctr/platform/settings/common/settingsRendererProtocol.ts"
+        "src/vs/platform/settings/electron-main/userSettingsCoordinator.ts",
+        "src/vs/platform/settings/electron-main/userSettingsIpc.ts",
+        "src/vs/platform/settings/common/settingsRendererProtocol.ts"
       ],
       "verificationRefs": ["settings-contract-tests", "real-settings-destination"]
     },
@@ -812,25 +812,25 @@
       "id": "authenticated-settings-destination",
       "summary": "AuthenticatedWindow selects one executable Settings destination whose localized structured controls and JSONC editor share a comment-preserving in-memory draft, current-window resolved theme/zoom/motion preview and revert seam, and exact revision-fenced save flow.",
       "localPaths": [
-        "src/prctr/workbench/contrib/settings/settings.contribution.ts",
-        "src/prctr/workbench/services/authenticatedNavigation/common/authenticatedNavigation.ts",
-        "src/prctr/workbench/browser/authenticatedManifest.ts"
+        "src/vs/workbench/contrib/settings/settings.contribution.ts",
+        "src/vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.ts",
+        "src/vs/workbench/browser/authenticatedManifest.ts"
       ],
       "verificationRefs": ["real-settings-destination"]
     },
     {
       "id": "closed-attempt-configuration",
       "summary": "Candidate consumers receive only an immutable server-frozen closed projection and never receive User Settings source, draft, cache, or mutation operations.",
-      "localPaths": ["src/prctr/platform/settings/common/attemptConfiguration.ts"],
+      "localPaths": ["src/vs/platform/settings/common/attemptConfiguration.ts"],
       "verificationRefs": ["settings-contract-tests"]
     },
     {
       "id": "configuration-storage-adapter",
       "summary": "ConfigurationService and ConfigurationEditing consume a resource adapter. SettingsDraft supplies the working copy, owns queued edit lifetimes and rejects concurrent source replacement. Explicit Save retains the existing privileged revision/idempotency commit owner. URI access is closed to the configured document and logging discards settings data. This does not transplant the Monaco or graphical Settings editor.",
       "localPaths": [
-        "src/prctr/platform/settings/common/configurationPorts.ts",
-        "src/prctr/platform/settings/common/settingsResource.ts",
-        "src/prctr/platform/settings/common/settingsDraft.ts"
+        "src/vs/platform/settings/common/configurationPorts.ts",
+        "src/vs/platform/settings/common/settingsResource.ts",
+        "src/vs/platform/settings/common/settingsDraft.ts"
       ],
       "verificationRefs": ["configuration-adapter-tests", "configuration-owner-tests"]
     },
@@ -838,8 +838,8 @@
       "id": "packaged-registry-composition",
       "summary": "Retain the upstream registry machinery internally; register only literal Proctor declarations. Build schema/fingerprint authority remains the packaged manifest. EffectiveSettings delegates preference resolution to upstream models and applies Proctor trusted constraint tiers afterward.",
       "localPaths": [
-        "src/prctr/platform/settings/common/settingsConfigurationRegistry.ts",
-        "src/prctr/platform/settings/common/settingsResolution.ts"
+        "src/vs/platform/settings/common/settingsConfigurationRegistry.ts",
+        "src/vs/platform/settings/common/settingsResolution.ts"
       ],
       "verificationRefs": ["settings-contract-tests", "configuration-owner-tests"]
     },
@@ -847,10 +847,10 @@
       "id": "platform-specific-hover-defaults",
       "summary": "The static registry records original platform-specific hover defaults as data instead of evaluating the build host platform. Configuration, effective resolution and JSON language schemas use the same runtime projection. Extension-provider wording is excluded from the description because Proctor has no user extensions.",
       "localPaths": [
-        "src/prctr/platform/settings/common/settingsManifest.ts",
-        "src/prctr/platform/settings/common/settingsDefaults.ts",
-        "src/prctr/platform/settings/common/settingsConfigurationRegistry.ts",
-        "src/prctr/platform/settings/common/settingsResolution.ts"
+        "src/vs/platform/settings/common/settingsManifest.ts",
+        "src/vs/platform/settings/common/settingsDefaults.ts",
+        "src/vs/platform/settings/common/settingsConfigurationRegistry.ts",
+        "src/vs/platform/settings/common/settingsResolution.ts"
       ],
       "verificationRefs": ["settings-contract-tests"]
     },
@@ -858,8 +858,8 @@
       "id": "structured-working-copy-edits",
       "summary": "The registry exposes JSON-only edit presentation. Configuration edits can be delegated to the authorized resource writeEdits adapter to preserve Monaco model identity and undo; ordinary write-file behavior remains the fallback.",
       "localPaths": [
-        "src/prctr/platform/configuration/common/configurationRegistry.ts",
-        "src/prctr/platform/configuration/common/configurationService.ts"
+        "src/vs/platform/configuration/common/configurationRegistry.ts",
+        "src/vs/platform/configuration/common/configurationService.ts"
       ],
       "verificationRefs": [
         "json-owner-tests",

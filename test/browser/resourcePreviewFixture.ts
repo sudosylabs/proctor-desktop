@@ -5,17 +5,17 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { ImageMetadataService } from '../../src/prctr/workbench/services/resourcePreview/browser/imageMetadataService.js';
-import { Emitter, Event } from '../../src/prctr/base/common/event.js';
-import { SandboxPreviewHost } from '../../src/prctr/workbench/services/resourcePreview/browser/sandboxPreviewHost.js';
-import { ResourcePreviewSession } from '../../src/prctr/workbench/services/resourcePreview/browser/resourcePreviewSession.js';
-import { MarkdownPreviewSession } from '../../src/prctr/workbench/services/resourcePreview/browser/markdownPreviewSession.js';
-import { MarkdownLanguageService } from '../../src/prctr/workbench/services/resourcePreview/browser/markdownLanguageService.js';
+import { ImageMetadataService } from '../../src/vs/workbench/services/resourcePreview/browser/imageMetadataService.js';
+import { Emitter, Event } from '../../src/vs/base/common/event.js';
+import { SandboxPreviewHost } from '../../src/vs/workbench/services/resourcePreview/browser/sandboxPreviewHost.js';
+import { ResourcePreviewSession } from '../../src/vs/workbench/services/resourcePreview/browser/resourcePreviewSession.js';
+import { MarkdownPreviewSession } from '../../src/vs/workbench/services/resourcePreview/browser/markdownPreviewSession.js';
+import { MarkdownLanguageService } from '../../src/vs/workbench/services/resourcePreview/browser/markdownLanguageService.js';
 import type {
 	PreviewPresentationAssets,
 	PreviewDocumentLease,
 	PreviewTextSnapshot
-} from '../../src/prctr/workbench/services/resourcePreview/common/resourcePreview.js';
+} from '../../src/vs/workbench/services/resourcePreview/common/resourcePreview.js';
 
 let current: { dispose(): void } | undefined;
 let binary: ResourcePreviewSession | undefined;

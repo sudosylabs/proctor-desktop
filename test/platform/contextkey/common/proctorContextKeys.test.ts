@@ -11,12 +11,12 @@ import {
 	ContextKeyExpr,
 	RawContextKey,
 	type ContextKeyValue
-} from '../../../../src/prctr/platform/contextkey/common/contextkey.ts';
+} from '../../../../src/vs/platform/contextkey/common/contextkey.ts';
 import {
 	CandidateInteractionAllowedContext,
 	WorkbenchDirectionContext,
 	WorkbenchWindowKindContext
-} from '../../../../src/prctr/workbench/common/contextKeys.ts';
+} from '../../../../src/vs/workbench/common/contextKeys.ts';
 
 void test('Proctor context keys are namespaced and remain expression inputs', () => {
 	assert.strictEqual(WorkbenchWindowKindContext.key, 'prctr.workbench.windowKind');

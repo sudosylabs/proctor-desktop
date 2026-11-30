@@ -5,8 +5,8 @@
 // @proctor-vscode-port editor-text-model
 
 import type { Parser, Language, Query } from '@vscode/tree-sitter-wasm';
-import type { IReader } from '../../../../../src/prctr/base/common/observable.js';
-import type { ITreeSitterLibraryService } from '../../../../../src/prctr/editor/common/services/treeSitter/treeSitterLibraryService.js';
+import type { IReader } from '../../../../../src/vs/base/common/observable.js';
+import type { ITreeSitterLibraryService } from '../../../../../src/vs/editor/common/services/treeSitter/treeSitterLibraryService.js';
 
 export class TestTreeSitterLibraryService implements ITreeSitterLibraryService {
 	readonly _serviceBrand: undefined;

@@ -5,8 +5,8 @@
 // @proctor-vscode-port user-settings-common
 import { suite, test } from './testAdapter.ts';
 import assert from 'node:assert';
-import { removeProperty, setProperty } from '../../../../src/prctr/base/common/jsonEdit.ts';
-import { Edit, FormattingOptions } from '../../../../src/prctr/base/common/jsonFormatter.ts';
+import { removeProperty, setProperty } from '../../../../src/vs/base/common/jsonEdit.ts';
+import { Edit, FormattingOptions } from '../../../../src/vs/base/common/jsonFormatter.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 
 suite('JSON - edits', () => {

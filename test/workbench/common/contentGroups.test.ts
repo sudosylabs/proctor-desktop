@@ -7,12 +7,12 @@
 
 import assert from 'node:assert';
 import { test } from '../../base/common/upstream/testAdapter.ts';
-import { Event } from '../../../src/prctr/base/common/event.ts';
+import { Event } from '../../../src/vs/base/common/event.ts';
 import {
 	WorkbenchContentModel,
 	WorkbenchGroupModel
-} from '../../../src/prctr/workbench/common/contentGroups.ts';
-import type { WorkbenchItem } from '../../../src/prctr/workbench/common/workbenchItem.ts';
+} from '../../../src/vs/workbench/common/contentGroups.ts';
+import type { WorkbenchItem } from '../../../src/vs/workbench/common/workbenchItem.ts';
 
 const item = (id: string, closable = true): WorkbenchItem => ({
 	typeId: 'test',

@@ -8,31 +8,31 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { Emitter } from '../../../../../src/prctr/base/common/event.ts';
+import { Emitter } from '../../../../../src/vs/base/common/event.ts';
 import type {
 	Fact,
 	Notification,
 	Policy,
 	RuleStatus
-} from '../../../../../src/prctr/platform/native/common/nativeAgentProtocol.generated.ts';
+} from '../../../../../src/vs/platform/native/common/nativeAgentProtocol.generated.ts';
 import type {
 	INativeAgentService,
 	NativeAgentClip,
 	NativeAgentPhase,
 	NativeAgentSnapshot
-} from '../../../../../src/prctr/platform/native/electron-main/nativeAgentService.ts';
-import type { NativeAgentFailure } from '../../../../../src/prctr/platform/native/node/nativeAgentConnection.ts';
-import type { ProtectedRecordStore } from '../../../../../src/prctr/platform/protectedStorage/node/protectedRecordStore.ts';
+} from '../../../../../src/vs/platform/native/electron-main/nativeAgentService.ts';
+import type { NativeAgentFailure } from '../../../../../src/vs/platform/native/node/nativeAgentConnection.ts';
+import type { ProtectedRecordStore } from '../../../../../src/vs/platform/protectedStorage/node/protectedRecordStore.ts';
 import {
 	ServerCommandError,
 	type IServerEvents,
 	type ServerCommandChannel
-} from '../../../../../src/prctr/platform/serverApi/common/serverEvents.ts';
-import type { SessionApi } from '../../../../../src/prctr/platform/serverApi/node/sessionApi.ts';
+} from '../../../../../src/vs/platform/serverApi/common/serverEvents.ts';
+import type { SessionApi } from '../../../../../src/vs/platform/serverApi/node/sessionApi.ts';
 import {
 	ExamParticipationService,
 	ParticipationError
-} from '../../../../../src/prctr/workbench/services/examSecurity/electron-main/examParticipationService.ts';
+} from '../../../../../src/vs/workbench/services/examSecurity/electron-main/examParticipationService.ts';
 
 const SITTING = 'h9nfemqtwz47ydgjcx1ia56br8';
 const ATTEMPT = 'qtwz47ydgjcx1ia56br8kpous3';

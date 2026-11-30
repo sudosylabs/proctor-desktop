@@ -16,7 +16,7 @@ cluster records the exact revision from which it was reviewed and transferred.
 ## Source relationship
 
 Proctor uses a selective, Proctor-owned transplant. Landed source lives under
-`src/prctr/`; builds and runtime do not depend on an upstream checkout. A fork,
+`src/vs/`; builds and runtime do not depend on an upstream checkout. A fork,
 subtree, submodule, vendor branch, pristine source snapshot, or patch queue is
 not the maintenance unit.
 

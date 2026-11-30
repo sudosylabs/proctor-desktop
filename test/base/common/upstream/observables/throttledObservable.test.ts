@@ -6,7 +6,7 @@
 
 import { suite, test } from '../testAdapter.ts';
 import assert from 'node:assert';
-import { autorun, observableValue, throttledObservable } from '../../../../../src/prctr/base/common/observable.ts';
+import { autorun, observableValue, throttledObservable } from '../../../../../src/vs/base/common/observable.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../upstreamTestUtils.ts';
 import { runWithFakedTimers } from '../timeTravelScheduler.ts';
 

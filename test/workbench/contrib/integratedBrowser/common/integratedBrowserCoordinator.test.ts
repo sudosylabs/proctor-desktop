@@ -10,8 +10,8 @@ import { test } from '../../../../base/common/upstream/testAdapter.ts';
 import {
 	errorHandler,
 	setUnexpectedErrorHandler
-} from '../../../../../src/prctr/base/common/errors.ts';
-import { BrowserActivityLedger } from '../../../../../src/prctr/platform/integratedBrowser/common/browserActivityLedger.ts';
+} from '../../../../../src/vs/base/common/errors.ts';
+import { BrowserActivityLedger } from '../../../../../src/vs/platform/integratedBrowser/common/browserActivityLedger.ts';
 import type {
 	BrowserActivityKind,
 	BrowserActivityRecord,
@@ -20,14 +20,14 @@ import type {
 	BrowserActivityState,
 	ProtectedBrowserActivityMutation,
 	ProtectedBrowserActivityPort
-} from '../../../../../src/prctr/platform/integratedBrowser/common/browserActivity.ts';
-import type { PrivilegedBrowserEngine } from '../../../../../src/prctr/platform/integratedBrowser/common/browserEnforcement.ts';
-import { validateBrowserPolicy } from '../../../../../src/prctr/platform/integratedBrowser/common/browserPolicy.ts';
-import { validateIntegratedBrowserProjection } from '../../../../../src/prctr/platform/integratedBrowser/common/browserProtocol.ts';
+} from '../../../../../src/vs/platform/integratedBrowser/common/browserActivity.ts';
+import type { PrivilegedBrowserEngine } from '../../../../../src/vs/platform/integratedBrowser/common/browserEnforcement.ts';
+import { validateBrowserPolicy } from '../../../../../src/vs/platform/integratedBrowser/common/browserPolicy.ts';
+import { validateIntegratedBrowserProjection } from '../../../../../src/vs/platform/integratedBrowser/common/browserProtocol.ts';
 import {
 	IntegratedBrowserCoordinator,
 	type IntegratedBrowserGate
-} from '../../../../../src/prctr/workbench/services/integratedBrowser/common/integratedBrowserCoordinator.ts';
+} from '../../../../../src/vs/workbench/services/integratedBrowser/common/integratedBrowserCoordinator.ts';
 
 class Store implements ProtectedBrowserActivityPort {
 	state: BrowserActivityState | undefined;

@@ -12,12 +12,12 @@ import {
 	createStyleSheet,
 	removeCSSRulesContainingSelector,
 	cloneGlobalStylesheets
-} from '../../../src/prctr/base/browser/domStylesheets.ts';
+} from '../../../src/vs/base/browser/domStylesheets.ts';
 import {
 	DefaultStyleController,
 	unthemedListStyles
-} from '../../../src/prctr/base/browser/ui/list/listWidget.ts';
-import { acquireEditorStyleScope } from '../../../src/prctr/workbench/services/editor/browser/editorStyleScope.ts';
+} from '../../../src/vs/base/browser/ui/list/listWidget.ts';
+import { acquireEditorStyleScope } from '../../../src/vs/workbench/services/editor/browser/editorStyleScope.ts';
 
 suite('Editor stylesheet ownership under production CSP', () => {
 	test('text changes and CSSOM edits render without inline style content and dispose completely', () => {

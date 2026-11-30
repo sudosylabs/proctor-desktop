@@ -5,28 +5,28 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { SETTINGS_MANIFEST } from '../../src/prctr/platform/settings/common/settingsManifest.ts';
-import type { UserSettingsProjection } from '../../src/prctr/platform/settings/common/settingsRendererProtocol.ts';
-import type { SettingsRendererClient } from '../../src/prctr/workbench/services/settings/common/settingsRendererClient.ts';
+import { SETTINGS_MANIFEST } from '../../src/vs/platform/settings/common/settingsManifest.ts';
+import type { UserSettingsProjection } from '../../src/vs/platform/settings/common/settingsRendererProtocol.ts';
+import type { SettingsRendererClient } from '../../src/vs/workbench/services/settings/common/settingsRendererClient.ts';
 import { createAccountTestServices } from './accountTestServices.ts';
 import { runAccountPhotoTests } from './accountPhotoTests.ts';
 import {
 	AccountPane,
 	type AccountModel
-} from '../../src/prctr/workbench/contrib/account/accountPane.ts';
-import { accountText } from '../../src/prctr/workbench/contrib/account/accountMessages.ts';
-import type { AccountPage } from '../../src/prctr/workbench/services/authenticatedNavigation/common/authenticatedNavigationModel.ts';
-import { WorkbenchOverlayHost } from '../../src/prctr/workbench/browser/overlayHost.ts';
-import { createLocalization } from '../../src/prctr/base/common/localization.ts';
-import { CancellationToken } from '../../src/prctr/base/common/cancellation.ts';
-import { Event as Events } from '../../src/prctr/base/common/event.ts';
+} from '../../src/vs/workbench/contrib/account/accountPane.ts';
+import { accountText } from '../../src/vs/workbench/contrib/account/accountMessages.ts';
+import type { AccountPage } from '../../src/vs/workbench/services/authenticatedNavigation/common/authenticatedNavigationModel.ts';
+import { WorkbenchOverlayHost } from '../../src/vs/workbench/browser/overlayHost.ts';
+import { createLocalization } from '../../src/vs/base/common/localization.ts';
+import { CancellationToken } from '../../src/vs/base/common/cancellation.ts';
+import { Event as Events } from '../../src/vs/base/common/event.ts';
 import type {
 	AccountData,
 	AccountFailure,
 	AccountIntent,
 	AccountReadSection,
 	AccountResponse
-} from '../../src/prctr/platform/account/common/accountProtocol.ts';
+} from '../../src/vs/platform/account/common/accountProtocol.ts';
 
 const NOW = Date.UTC(2026, 10, 7, 12, 0, 0);
 const DAY = 24 * 60 * 60 * 1000;

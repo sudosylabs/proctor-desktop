@@ -5,7 +5,7 @@
 // @proctor-vscode-port editor-text-model
 
 import { type SinonStub, stub } from 'sinon';
-import type { DeepPartial } from '../../../../src/prctr/base/common/types.js';
+import type { DeepPartial } from '../../../../src/vs/base/common/types.js';
 
 export interface Ctor<T> {
 	new(): T;

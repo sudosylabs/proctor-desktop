@@ -7,18 +7,18 @@
 
 import assert from 'node:assert';
 import { test } from '../../../base/common/upstream/testAdapter.ts';
-import { createLocalization } from '../../../../src/prctr/base/common/localization.ts';
-import type { DesktopSessionOutcome } from '../../../../src/prctr/platform/identity/common/desktopSessionOutcome.ts';
+import { createLocalization } from '../../../../src/vs/base/common/localization.ts';
+import type { DesktopSessionOutcome } from '../../../../src/vs/platform/identity/common/desktopSessionOutcome.ts';
 import {
 	launchStates,
 	type LaunchIdentityProjection
-} from '../../../../src/prctr/platform/identity/common/launchIdentity.ts';
-import { allLaunchMessages } from '../../../../src/prctr/workbench/browser/launch/launchMessages.ts';
+} from '../../../../src/vs/platform/identity/common/launchIdentity.ts';
+import { allLaunchMessages } from '../../../../src/vs/workbench/browser/launch/launchMessages.ts';
 import {
 	formatLaunchText,
 	presentLaunch,
 	type LaunchViewModel
-} from '../../../../src/prctr/workbench/browser/launch/launchPresentation.ts';
+} from '../../../../src/vs/workbench/browser/launch/launchPresentation.ts';
 
 const localization = createLocalization({ requestedLocale: 'en', messages: allLaunchMessages });
 const origin = 'https://exams.northfield.edu';

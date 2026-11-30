@@ -42,8 +42,8 @@ await Promise.all([
 		absWorkingDir: repositoryRoot,
 		bundle: true,
 		entryPoints: {
-			launch: 'src/prctr/code/electron-browser/launch.main.ts',
-			authenticated: 'src/prctr/code/electron-browser/authenticated.main.ts'
+			launch: 'src/vs/code/electron-browser/launch.main.ts',
+			authenticated: 'src/vs/code/electron-browser/authenticated.main.ts'
 		},
 		format: 'esm',
 		loader: {
@@ -62,7 +62,7 @@ await Promise.all([
 	build({
 		absWorkingDir: repositoryRoot,
 		bundle: true,
-		entryPoints: { main: 'src/prctr/code/electron-main/desktopDevelopmentMain.ts' },
+		entryPoints: { main: 'src/vs/code/electron-main/desktopDevelopmentMain.ts' },
 		external: ['electron', 'electron/main'],
 		format: 'esm',
 		loader: { '.css': 'text' },
@@ -77,7 +77,7 @@ await Promise.all([
 			absWorkingDir: repositoryRoot,
 			bundle: true,
 			entryPoints: {
-				[`${kind}Preload`]: `src/prctr/code/electron-browser/${kind}Preload.ts`
+				[`${kind}Preload`]: `src/vs/code/electron-browser/${kind}Preload.ts`
 			},
 			external: ['electron'],
 			format: 'cjs',

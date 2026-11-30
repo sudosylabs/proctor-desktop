@@ -11,7 +11,7 @@ import {
 	WorkbenchContributionActivator,
 	WorkbenchLifecycleService,
 	type WorkbenchContribution
-} from '../../../src/prctr/workbench/common/lifecycle.ts';
+} from '../../../src/vs/workbench/common/lifecycle.ts';
 
 test('lifecycle is strictly monotonic', () => {
 	const lifecycle = new WorkbenchLifecycleService();

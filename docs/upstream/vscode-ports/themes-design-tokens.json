@@ -4,11 +4,8 @@
   "clusterId": "themes-design-tokens",
   "admission": {
     "workflow": "Supply existing color math and four scheme classifications to the packaged color-theme engine, while retaining Proctor non-color presentation tokens.",
-    "callers": [
-      "src/prctr/platform/theme/browser/themeService.ts",
-      "test/browser/rendererHarness.ts"
-    ],
-    "interface": "src/prctr/platform/theme/common/themes.ts",
+    "callers": ["src/vs/platform/theme/browser/themeService.ts", "test/browser/rendererHarness.ts"],
+    "interface": "src/vs/platform/theme/common/themes.ts",
     "decision": "docs/architecture/design-system.md"
   },
   "upstream": {
@@ -31,7 +28,7 @@
       "disposition": "copied",
       "rationale": "Preserve complete RGBA, HSLA, HSVA, luminance, contrast, blending, transparency, color-space conversion, named-color, parse, and format behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/base/common/color.ts",
+      "localPath": "src/vs/base/common/color.ts",
       "localSha256": "e5145cec2e067af8a056d8f070d5418f2da14ee2321fbd895866696634a33a26",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -42,7 +39,7 @@
       "disposition": "copied",
       "rationale": "Preserve the four color-scheme identities and dark/high-contrast classification helpers.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/theme/common/theme.ts",
+      "localPath": "src/vs/platform/theme/common/theme.ts",
       "localSha256": "c1546dd6b31b788c6bc3cd79dad3179802a8426539afe5de3c86d72ef23948d8",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -54,7 +51,7 @@
       "rationale": "Run the complete color owner suite through the admitted test adapter; one unsupported assertion helper is expressed as two exact hue assertions without reducing the obligation.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "test/base/common/upstream/color.test.ts",
-      "localSha256": "88bdd53504cf0d85d54dfc89bc1b627393cac434ef507828141b1314d8f46965",
+      "localSha256": "60f1c20c200450cee7d3b85d7a7158f6bf9420c03f3e73313d059d4080cc62e6",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -69,7 +66,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain current-theme access, ordered events and root application. The color-theme-engine supplies CSS generation and the packaged-only theming participant registry; no extension, product-icon or file access enters this browser owner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/theme/browser/themeService.ts"
+      "localPath": "src/vs/platform/theme/browser/themeService.ts"
     },
     {
       "upstreamPath": "src/vs/platform/theme/browser/defaultStyles.ts",
@@ -92,13 +89,13 @@
     {
       "id": "base-common-runtime",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/event.ts",
+      "reference": "src/vs/base/common/event.ts",
       "rationale": "The admitted base runtime supplies lifecycle and ordered event behavior."
     },
     {
       "id": "codicons-semantic-icons",
       "kind": "local-interface",
-      "reference": "src/prctr/platform/theme/common/semanticIcons.ts",
+      "reference": "src/vs/platform/theme/common/semanticIcons.ts",
       "rationale": "The design-system icon catalog consumes the same root presentation contract without exposing glyph or theme authority."
     }
   ],
@@ -106,7 +103,7 @@
     {
       "id": "presentation-only-preferences",
       "summary": "Density, motion, and transparency selections affect only resolved visual tokens and root attributes; reduced motion resolves duration roles to zero and reduced transparency removes backdrop alpha without changing product or security state.",
-      "localPaths": ["src/prctr/platform/theme/browser/themeService.ts"],
+      "localPaths": ["src/vs/platform/theme/browser/themeService.ts"],
       "verificationRefs": ["real-browser-theme-test"]
     }
   ],

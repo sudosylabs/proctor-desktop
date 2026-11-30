@@ -10,7 +10,7 @@ import { suite, test } from '../../../base/common/upstream/testAdapter.ts';
 import {
 	SettingsDraft,
 	mergeSettingsSources
-} from '../../../../src/prctr/platform/settings/common/settingsDraft.ts';
+} from '../../../../src/vs/platform/settings/common/settingsDraft.ts';
 
 suite('Settings draft', () => {
 	test('structured and JSONC editing share one source', async () => {

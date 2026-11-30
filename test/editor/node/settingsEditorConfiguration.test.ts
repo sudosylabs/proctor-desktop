@@ -7,9 +7,9 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { SettingsEditorConfiguration } from '../../../src/prctr/workbench/services/settings/common/settingsEditorConfiguration.js';
-import { SettingsDraft } from '../../../src/prctr/platform/settings/common/settingsDraft.js';
-import { ConfigurationTarget } from '../../../src/prctr/platform/configuration/common/configuration.js';
+import { SettingsEditorConfiguration } from '../../../src/vs/workbench/services/settings/common/settingsEditorConfiguration.js';
+import { SettingsDraft } from '../../../src/vs/platform/settings/common/settingsDraft.js';
+import { ConfigurationTarget } from '../../../src/vs/platform/configuration/common/configuration.js';
 
 void test('editor configuration activates only declared preferences and preserves source through draft edits', async () => {
 	const source =

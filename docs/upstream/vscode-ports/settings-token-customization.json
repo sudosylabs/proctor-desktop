@@ -4,8 +4,8 @@
   "clusterId": "settings-token-customization",
   "admission": {
     "workflow": "Preserve theme-scoped TextMate and semantic token configuration schemas, types and font-size inheritance for bundled themes.",
-    "callers": ["src/prctr/platform/theme/common/tokenCustomizationSchemas.ts"],
-    "interface": "src/prctr/platform/theme/common/tokenCustomizationSchemas.ts",
+    "callers": ["src/vs/platform/theme/common/tokenCustomizationSchemas.ts"],
+    "interface": "src/vs/platform/theme/common/tokenCustomizationSchemas.ts",
     "decision": "docs/architecture/user-settings.md"
   },
   "upstream": {
@@ -16,7 +16,7 @@
     {
       "upstreamPath": "src/vs/workbench/services/themes/common/themeConfiguration.ts",
       "upstreamBlob": "98c5d5b608c0bc95177d07b91d95c1f92ab5be9d",
-      "localPath": "src/prctr/platform/theme/common/tokenCustomizationSchemas.ts",
+      "localPath": "src/vs/platform/theme/common/tokenCustomizationSchemas.ts",
       "localSha256": "4720c1bb6ba1880b878beb1a492c304fdaedfabda922d38be81542804b04deb3",
       "category": "source",
       "disposition": "adapted",
@@ -32,7 +32,7 @@
     {
       "upstreamPath": "src/vs/workbench/services/themes/common/colorThemeSchema.ts",
       "upstreamBlob": "ab289a60e3604534f7c61ee669823a0bf78790e2",
-      "localPath": "src/prctr/platform/theme/common/colorThemeSchema.ts",
+      "localPath": "src/vs/platform/theme/common/colorThemeSchema.ts",
       "localSha256": "69db25f327d0bc406a6f32d249697e54cc31070ca6d8585cde9906091d439166",
       "category": "source",
       "disposition": "adapted",
@@ -48,7 +48,7 @@
     {
       "upstreamPath": "src/vs/workbench/services/themes/common/themeConfiguration.ts",
       "upstreamBlob": "98c5d5b608c0bc95177d07b91d95c1f92ab5be9d",
-      "localPath": "src/prctr/platform/theme/common/tokenColorConfiguration.ts",
+      "localPath": "src/vs/platform/theme/common/tokenColorConfiguration.ts",
       "localSha256": "c08fdb3a3873be7dc70de65994a9bb91a8f2204f03b9dd3db796c13a631fd8b1",
       "category": "source",
       "disposition": "adapted",
@@ -64,7 +64,7 @@
     {
       "upstreamPath": "src/vs/workbench/services/themes/common/workbenchThemeService.ts",
       "upstreamBlob": "74edcddac8aa416cd9ee432e36b47b53c2bfbf4a",
-      "localPath": "src/prctr/platform/theme/common/tokenCustomizationTypes.ts",
+      "localPath": "src/vs/platform/theme/common/tokenCustomizationTypes.ts",
       "localSha256": "476534de14db4c455277e0fc3b92bf768ff47923ddbb28f46cabe1c788a63b85",
       "category": "source",
       "disposition": "adapted",
@@ -83,7 +83,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/vscodeNls.ts",
+      "localInterface": "src/vs/base/common/vscodeNls.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -92,7 +92,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/types.ts",
+      "localInterface": "src/vs/base/common/types.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -101,7 +101,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/registry/common/platform.ts",
+      "localInterface": "src/vs/platform/registry/common/platform.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -110,7 +110,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/configuration/common/configurationRegistry.ts",
+      "localInterface": "src/vs/platform/configuration/common/configurationRegistry.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -119,7 +119,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/jsonSchema.ts",
+      "localInterface": "src/vs/base/common/jsonSchema.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -128,7 +128,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/theme/common/colorRegistry.ts",
+      "localInterface": "src/vs/platform/theme/common/colorRegistry.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -137,7 +137,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/theme/common/tokenClassificationRegistry.ts",
+      "localInterface": "src/vs/platform/theme/common/tokenClassificationRegistry.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -146,7 +146,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/configuration/common/configuration.ts",
+      "localInterface": "src/vs/platform/configuration/common/configuration.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -155,7 +155,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/platform.ts",
+      "localInterface": "src/vs/base/common/platform.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -164,7 +164,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/theme/common/theme.ts",
+      "localInterface": "src/vs/platform/theme/common/theme.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -181,7 +181,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/window/common/window.ts",
+      "localInterface": "src/vs/platform/window/common/window.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -190,7 +190,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/jsonschemas/common/jsonContributionRegistry.ts",
+      "localInterface": "src/vs/platform/jsonschemas/common/jsonContributionRegistry.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -199,7 +199,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/instantiation/common/instantiation.ts",
+      "localInterface": "src/vs/platform/instantiation/common/instantiation.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -208,7 +208,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/event.ts",
+      "localInterface": "src/vs/base/common/event.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -217,7 +217,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/base/common/color.ts",
+      "localInterface": "src/vs/base/common/color.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -226,7 +226,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/theme/common/themeService.ts",
+      "localInterface": "src/vs/platform/theme/common/themeService.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -235,7 +235,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/prctr/platform/theme/common/iconRegistry.ts",
+      "localInterface": "src/vs/platform/theme/common/iconRegistry.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     }
   ],
@@ -251,13 +251,13 @@
     {
       "id": "product-composition",
       "kind": "local-interface",
-      "reference": "src/prctr/platform/theme/common/tokenCustomizationSchemas.ts",
+      "reference": "src/vs/platform/theme/common/tokenCustomizationSchemas.ts",
       "rationale": "Closed product owner injects capabilities and registers admitted source mechanics; no upstream aggregate selects the product."
     },
     {
       "id": "modern-presentation",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/contrib/modernUI/browser/modernUI.contribution.ts",
+      "reference": "src/vs/workbench/contrib/modernUI/browser/modernUI.contribution.ts",
       "rationale": "Complete admitted Modern UI presentation and floating/modal layout apply with the separately owned base styles."
     }
   ],
@@ -266,10 +266,10 @@
       "id": "settings-only-composition",
       "summary": "Keep the accepted virtual user document, explicit Save, readonly/disposal fences and sandboxed capability clients. Exclude extension loading, workspace/remote/profile targets, AI search, arbitrary files/execution and auxiliary OS windows. Per-file rationale identifies retained symbols and non-mechanical adaptations; generic source contracts retained for dependency compatibility do not activate those products.",
       "localPaths": [
-        "src/prctr/platform/theme/common/tokenCustomizationSchemas.ts",
-        "src/prctr/platform/theme/common/colorThemeSchema.ts",
-        "src/prctr/platform/theme/common/tokenColorConfiguration.ts",
-        "src/prctr/platform/theme/common/tokenCustomizationTypes.ts"
+        "src/vs/platform/theme/common/tokenCustomizationSchemas.ts",
+        "src/vs/platform/theme/common/colorThemeSchema.ts",
+        "src/vs/platform/theme/common/tokenColorConfiguration.ts",
+        "src/vs/platform/theme/common/tokenCustomizationTypes.ts"
       ],
       "verificationRefs": ["source-boundaries"]
     }

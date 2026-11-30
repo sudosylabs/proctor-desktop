@@ -1,6 +1,6 @@
 ---
 name: develop-workbench
-description: Design, implement, or review Proctor Desktop LaunchWindow, AuthenticatedWindow, or CandidateWindow shell parts, destinations, WorkbenchItem/WorkbenchPane types, resolvers, navigation, contributions, commands, menus, keybindings, manifests, lifecycle, restoration, or secure window transitions. Use before changing a workbench mechanism or user-visible contribution under src/prctr.
+description: Design, implement, or review Proctor Desktop LaunchWindow, AuthenticatedWindow, or CandidateWindow shell parts, destinations, WorkbenchItem/WorkbenchPane types, resolvers, navigation, contributions, commands, menus, keybindings, manifests, lifecycle, restoration, or secure window transitions. Use before changing a workbench mechanism or user-visible contribution under src/vs.
 ---
 
 # Develop the workbench

@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 // @proctor-vscode-port editor-text-model
 
-import { Event } from '../../../../../src/prctr/base/common/event.js';
-import { type INotification, type INotificationHandle, type INotificationService, type INotificationSource, type INotificationSourceFilter, type IPromptChoice, type IPromptOptions, type IStatusHandle, type IStatusMessageOptions, NoOpNotification, NotificationsFilter, Severity } from '../../../../../src/prctr/platform/notification/common/notification.js';
+import { Event } from '../../../../../src/vs/base/common/event.js';
+import { type INotification, type INotificationHandle, type INotificationService, type INotificationSource, type INotificationSourceFilter, type IPromptChoice, type IPromptOptions, type IStatusHandle, type IStatusMessageOptions, NoOpNotification, NotificationsFilter, Severity } from '../../../../../src/vs/platform/notification/common/notification.js';
 
 export class TestNotificationService implements INotificationService {
 

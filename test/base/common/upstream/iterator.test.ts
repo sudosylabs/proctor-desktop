@@ -6,7 +6,7 @@
 
 import { suite, test } from './testAdapter.ts';
 import assert from 'node:assert';
-import { Iterable } from '../../../../src/prctr/base/common/iterator.ts';
+import { Iterable } from '../../../../src/vs/base/common/iterator.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 
 suite('Iterable', function () {

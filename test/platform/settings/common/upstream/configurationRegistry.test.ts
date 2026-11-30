@@ -7,9 +7,9 @@
 import assert from 'node:assert';
 import { suite, test, setup, teardown } from '../../../../base/common/upstream/testAdapter.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common/upstream/upstreamTestUtils.ts';
-import { Extensions as ConfigurationExtensions, IConfigurationRegistry, isConfigurationDefaultSourceEquals } from '../../../../../src/prctr/platform/configuration/common/configurationRegistry.ts';
-import { Registry } from '../../../../../src/prctr/platform/registry/common/platform.ts';
-import { PolicyCategory } from '../../../../../src/prctr/base/common/policy.ts';
+import { Extensions as ConfigurationExtensions, IConfigurationRegistry, isConfigurationDefaultSourceEquals } from '../../../../../src/vs/platform/configuration/common/configurationRegistry.ts';
+import { Registry } from '../../../../../src/vs/platform/registry/common/platform.ts';
+import { PolicyCategory } from '../../../../../src/vs/base/common/policy.ts';
 
 suite('ConfigurationRegistry', () => {
 

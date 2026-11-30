@@ -9,7 +9,7 @@ import '../editor/styleSheet.test.ts';
 import './controls/dialog.test.ts';
 import './controls/toggle.test.ts';
 import './controls/selectBox.test.ts';
-import { acquireEditorStyleScope } from '../../../src/prctr/workbench/services/editor/browser/editorStyleScope.ts';
+import { acquireEditorStyleScope } from '../../../src/vs/workbench/services/editor/browser/editorStyleScope.ts';
 import './notifications/scrollableElement.test.ts';
 import './notifications/scrollbarState.test.ts';
 import './notifications/listWidget.test.ts';

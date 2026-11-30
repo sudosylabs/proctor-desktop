@@ -6,15 +6,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { writeGeneratedFile } from '../lib/licenseHeader.ts';
-import { colorCustomizationSchema } from '../../src/prctr/platform/theme/common/colorCustomizations.ts';
+import { colorCustomizationSchema } from '../../src/vs/platform/theme/common/colorCustomizations.ts';
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Repository } from '../checks/types.ts';
 import {
 	SETTINGS_MANIFEST,
 	type SettingDeclaration
-} from '../../src/prctr/platform/settings/common/settingsManifest.ts';
-import { registryFingerprint } from '../../src/prctr/platform/settings/common/settingsRegistryFingerprint.ts';
+} from '../../src/vs/platform/settings/common/settingsManifest.ts';
+import { registryFingerprint } from '../../src/vs/platform/settings/common/settingsRegistryFingerprint.ts';
 import type { Generator } from './registry.ts';
 
 const SCHEMA = 'resources/settings/settings.schema.json';
@@ -25,9 +25,9 @@ const FINGERPRINT = 'resources/settings/registry.fingerprint.json';
 export const settingsRegistryGenerator: Generator = {
 	id: 'settings.registry',
 	inputs: [
-		'src/prctr/platform/settings/common/settingsManifest.ts',
-		'src/prctr/platform/settings/common/settingsRegistryFingerprint.ts',
-		'src/prctr/platform/theme/common/colorCustomizations.ts'
+		'src/vs/platform/settings/common/settingsManifest.ts',
+		'src/vs/platform/settings/common/settingsRegistryFingerprint.ts',
+		'src/vs/platform/theme/common/colorCustomizations.ts'
 	],
 	committedOutputs: [SCHEMA, CATALOG, REJECTIONS, FINGERPRINT],
 	buildOutputs: [],

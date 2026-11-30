@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import process from 'node:process';
 import type { Generator } from './registry.ts';
 
-const output = 'src/prctr/platform/theme/common/proctorIconGlyphs.generated.ts';
+const output = 'src/vs/platform/theme/common/proctorIconGlyphs.generated.ts';
 
 /**
  * The Phosphor icons Proctor uses, by Phosphor name. Regular weight is always copied; the fill

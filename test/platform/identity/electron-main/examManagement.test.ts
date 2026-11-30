@@ -7,13 +7,13 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { validateExamActivityIntent } from '../../../../src/prctr/platform/examActivity/common/examActivityProtocol.js';
+import { validateExamActivityIntent } from '../../../../src/vs/platform/examActivity/common/examActivityProtocol.js';
 import {
 	examManagementRequest,
 	readExamDetailWire,
 	readExamManagementWire
-} from '../../../../src/prctr/platform/examActivity/electron-main/examManagementWire.js';
-import { encodeRequest } from '../../../../src/prctr/platform/serverApi/node/requestEncoding.js';
+} from '../../../../src/vs/platform/examActivity/electron-main/examManagementWire.js';
+import { encodeRequest } from '../../../../src/vs/platform/serverApi/node/requestEncoding.js';
 
 const id = 'y'.repeat(26);
 const other = 'b'.repeat(26);

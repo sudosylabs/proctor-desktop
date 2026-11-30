@@ -6,9 +6,9 @@
 
 import { suite, test } from './testAdapter.ts';
 import assert from 'node:assert';
-import { CharCode } from '../../../../src/prctr/base/common/charCode.ts';
-import * as extpath from '../../../../src/prctr/base/common/extpath.ts';
-import { isWindows } from '../../../../src/prctr/base/common/platform.ts';
+import { CharCode } from '../../../../src/vs/base/common/charCode.ts';
+import * as extpath from '../../../../src/vs/base/common/extpath.ts';
+import { isWindows } from '../../../../src/vs/base/common/platform.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 
 suite('Paths', () => {

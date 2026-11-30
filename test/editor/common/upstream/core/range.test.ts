@@ -6,8 +6,8 @@
 import assert from 'node:assert';
 import { suite, test } from '../../../../base/common/upstream/testAdapter.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common/upstream/upstreamTestUtils.ts';
-import { Position } from '../../../../../src/prctr/editor/common/core/position.js';
-import { Range } from '../../../../../src/prctr/editor/common/core/range.js';
+import { Position } from '../../../../../src/vs/editor/common/core/position.js';
+import { Range } from '../../../../../src/vs/editor/common/core/range.js';
 
 suite('Editor Core - Range', () => {
 

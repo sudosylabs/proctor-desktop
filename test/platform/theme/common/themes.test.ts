@@ -8,18 +8,18 @@
 import assert from 'node:assert';
 import { test } from 'node:test';
 
-import { Color } from '../../../../src/prctr/base/common/color.ts';
-import { BUNDLED_THEMES } from '../../../../src/prctr/platform/theme/common/bundledThemes.ts';
+import { Color } from '../../../../src/vs/base/common/color.ts';
+import { BUNDLED_THEMES } from '../../../../src/vs/platform/theme/common/bundledThemes.ts';
 import {
 	asCssVariable,
 	asCssVariableName,
 	getDesignTokenDefinitions
-} from '../../../../src/prctr/platform/theme/common/tokens.ts';
+} from '../../../../src/vs/platform/theme/common/tokens.ts';
 import {
 	getDensityTokenOverrides,
 	getTheme,
 	getThemes
-} from '../../../../src/prctr/platform/theme/common/themes.ts';
+} from '../../../../src/vs/platform/theme/common/themes.ts';
 
 void test('four immutable packaged themes resolve every static semantic token', () => {
 	const definitions = getDesignTokenDefinitions();

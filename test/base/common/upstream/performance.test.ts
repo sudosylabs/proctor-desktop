@@ -5,7 +5,7 @@
 // @proctor-vscode-port performance-foundation
 import { setup, suite, teardown, test } from './testAdapter.ts';
 import assert from 'node:assert';
-import { clearMarks, getMarks, mark } from '../../../../src/prctr/base/common/performance.ts';
+import { clearMarks, getMarks, mark } from '../../../../src/vs/base/common/performance.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 
 // Each test uses a unique prefix via a counter to avoid singleton state leaking between tests.

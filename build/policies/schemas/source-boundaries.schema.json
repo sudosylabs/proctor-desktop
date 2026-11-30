@@ -135,7 +135,7 @@
       "uniqueItems": true,
       "items": {
         "type": "string",
-        "pattern": "^src/prctr/.+\\.css$"
+        "pattern": "^src/vs/.+\\.css$"
       }
     }
   },

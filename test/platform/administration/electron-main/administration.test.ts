@@ -16,7 +16,7 @@ import {
 	validateAdministrationIntent,
 	validateAdministrationResponse,
 	type AdministrationIntent
-} from '../../../../src/prctr/platform/administration/common/administrationProtocol.js';
+} from '../../../../src/vs/platform/administration/common/administrationProtocol.js';
 import {
 	AdministrationService,
 	administrationOperationOf,
@@ -26,16 +26,16 @@ import {
 	requiresIdempotencyKey,
 	type AdministrationFileHost,
 	type AdministrationSessionPort
-} from '../../../../src/prctr/platform/administration/electron-main/administrationService.js';
-import { AdministrationIpcBridge } from '../../../../src/prctr/platform/administration/electron-main/administrationIpc.js';
+} from '../../../../src/vs/platform/administration/electron-main/administrationService.js';
+import { AdministrationIpcBridge } from '../../../../src/vs/platform/administration/electron-main/administrationIpc.js';
 import {
 	ServerApiError,
 	type ApiOperationId
-} from '../../../../src/prctr/platform/serverApi/common/serverApi.js';
-import { operationContract } from '../../../../src/prctr/platform/serverApi/node/serverContract.js';
-import type { EncodedApiRequest } from '../../../../src/prctr/platform/serverApi/node/requestEncoding.js';
-import { SessionApi } from '../../../../src/prctr/platform/serverApi/node/sessionApi.js';
-import type { HttpResponse } from '../../../../src/prctr/platform/serverApi/node/serverHttpTransport.js';
+} from '../../../../src/vs/platform/serverApi/common/serverApi.js';
+import { operationContract } from '../../../../src/vs/platform/serverApi/node/serverContract.js';
+import type { EncodedApiRequest } from '../../../../src/vs/platform/serverApi/node/requestEncoding.js';
+import { SessionApi } from '../../../../src/vs/platform/serverApi/node/sessionApi.js';
+import type { HttpResponse } from '../../../../src/vs/platform/serverApi/node/serverHttpTransport.js';
 
 const id = 'y'.repeat(26);
 const other = 'b'.repeat(26);
@@ -1522,7 +1522,7 @@ void test('an expired preview and lost access to its filter have reasons of thei
 
 void test('Administration reads and changes name the server data they hold and write', async () => {
 	const { administrationChangeTags, administrationReadTags, administrationValueTags } =
-		await import('../../../../src/prctr/platform/administration/electron-main/administrationData.js');
+		await import('../../../../src/vs/platform/administration/electron-main/administrationData.js');
 	assert.deepEqual(administrationReadTags({ kind: 'user', id }), [`user/${id}`]);
 	const rows = administrationValueTags({ kind: 'users', limit: 10 });
 	assert.deepEqual(

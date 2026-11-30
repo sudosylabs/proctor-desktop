@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 // @proctor-vscode-port editor-text-model
 
-import { Event } from '../../../../../src/prctr/base/common/event.js';
-import Severity from '../../../../../src/prctr/base/common/severity.js';
-import type { IConfirmation, IConfirmationResult, IDialogService, IInputResult, IPrompt, IPromptBaseButton, IPromptResult, IPromptResultWithCancel, IPromptWithCustomCancel, IPromptWithDefaultCancel } from '../../../../../src/prctr/platform/dialogs/common/dialogs.js';
+import { Event } from '../../../../../src/vs/base/common/event.js';
+import Severity from '../../../../../src/vs/base/common/severity.js';
+import type { IConfirmation, IConfirmationResult, IDialogService, IInputResult, IPrompt, IPromptBaseButton, IPromptResult, IPromptResultWithCancel, IPromptWithCustomCancel, IPromptWithDefaultCancel } from '../../../../../src/vs/platform/dialogs/common/dialogs.js';
 
 export class TestDialogService implements IDialogService {
 

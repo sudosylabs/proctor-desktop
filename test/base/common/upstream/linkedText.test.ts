@@ -6,7 +6,7 @@
 
 import { suite, test } from './testAdapter.ts';
 import assert from 'node:assert';
-import { parseLinkedText } from '../../../../src/prctr/base/common/linkedText.ts';
+import { parseLinkedText } from '../../../../src/vs/base/common/linkedText.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 
 suite('LinkedText', () => {

@@ -7,13 +7,13 @@
 import { suite, test } from '../testAdapter.ts';
 
 import assert from 'node:assert';
-import { setUnexpectedErrorHandler } from '../../../../../src/prctr/base/common/errors.ts';
-import { Emitter, Event } from '../../../../../src/prctr/base/common/event.ts';
-import { DisposableStore, toDisposable } from '../../../../../src/prctr/base/common/lifecycle.ts';
-import { IDerivedReader, IObservableWithChange, autorun, autorunHandleChanges, autorunPerKeyedItem, derived, derivedDisposable, IObservable, IObserver, ISettableObservable, ITransaction, keepObserved, observableFromEvent, observableSignal, observableValue, recordChanges, transaction, waitForState, derivedHandleChanges, runOnChange, DebugLocation } from '../../../../../src/prctr/base/common/observable.ts';
+import { setUnexpectedErrorHandler } from '../../../../../src/vs/base/common/errors.ts';
+import { Emitter, Event } from '../../../../../src/vs/base/common/event.ts';
+import { DisposableStore, toDisposable } from '../../../../../src/vs/base/common/lifecycle.ts';
+import { IDerivedReader, IObservableWithChange, autorun, autorunHandleChanges, autorunPerKeyedItem, derived, derivedDisposable, IObservable, IObserver, ISettableObservable, ITransaction, keepObserved, observableFromEvent, observableSignal, observableValue, recordChanges, transaction, waitForState, derivedHandleChanges, runOnChange, DebugLocation } from '../../../../../src/vs/base/common/observable.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../upstreamTestUtils.ts';
 // eslint-disable-next-line local/code-no-deep-import-of-internal
-import { BaseObservable } from '../../../../../src/prctr/base/common/observableInternal/observables/baseObservable.ts';
+import { BaseObservable } from '../../../../../src/vs/base/common/observableInternal/observables/baseObservable.ts';
 
 suite('observables', () => {
 	const ds = ensureNoDisposablesAreLeakedInTestSuite();

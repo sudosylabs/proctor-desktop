@@ -6,7 +6,7 @@
 import { suite, test } from '../../../../base/common/upstream/testAdapter.ts';
 import assert from 'node:assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common/upstream/upstreamTestUtils.ts';
-import { Scanner, Token, TokenType } from '../../../../../src/prctr/platform/contextkey/common/scanner.ts';
+import { Scanner, Token, TokenType } from '../../../../../src/vs/platform/contextkey/common/scanner.ts';
 
 suite('Context Key Scanner', () => {
 

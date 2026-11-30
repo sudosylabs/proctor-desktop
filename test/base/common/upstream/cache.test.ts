@@ -6,8 +6,8 @@
 
 import { suite, test } from './testAdapter.ts';
 import assert from 'node:assert';
-import { timeout } from '../../../../src/prctr/base/common/async.ts';
-import { Cache } from '../../../../src/prctr/base/common/cache.ts';
+import { timeout } from '../../../../src/vs/base/common/async.ts';
+import { Cache } from '../../../../src/vs/base/common/cache.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 
 suite('Cache', () => {

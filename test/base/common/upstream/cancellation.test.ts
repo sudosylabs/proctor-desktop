@@ -6,7 +6,7 @@
 
 import { suite, test } from './testAdapter.ts';
 import assert from 'node:assert';
-import { CancellationToken, CancellationTokenSource, CancellationTokenPool } from '../../../../src/prctr/base/common/cancellation.ts';
+import { CancellationToken, CancellationTokenSource, CancellationTokenPool } from '../../../../src/vs/base/common/cancellation.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 
 suite('CancellationToken', function () {

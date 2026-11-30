@@ -11,9 +11,9 @@ import { writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { BrowserWindow, nativeTheme, type WebContents } from 'electron';
-import { createLaunchWindowComposition } from '../../src/prctr/code/electron-main/launchWindowComposition.js';
-import { Color } from '../../src/prctr/base/common/color.js';
-import { getTheme } from '../../src/prctr/platform/theme/common/themes.js';
+import { createLaunchWindowComposition } from '../../src/vs/code/electron-main/launchWindowComposition.js';
+import { Color } from '../../src/vs/base/common/color.js';
+import { getTheme } from '../../src/vs/platform/theme/common/themes.js';
 
 export async function verifyLaunchWindowScenario(root: string): Promise<void> {
 	let serverOrigin = '';

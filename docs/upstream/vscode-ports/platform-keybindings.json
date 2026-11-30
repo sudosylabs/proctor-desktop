@@ -5,10 +5,10 @@
   "admission": {
     "workflow": "Resolve statically packaged Proctor keybindings across supported operating systems, context conditions, conflicts, removals, chords, IME composition, accessible labels, and command dispatch without reducing VS Code's mature common behavior.",
     "callers": [
-      "src/prctr/workbench/services/keybinding/common/proctorKeybindings.ts",
+      "src/vs/workbench/services/keybinding/common/proctorKeybindings.ts",
       "test/workbench/services/keybinding/common/proctorKeybindings.test.ts"
     ],
-    "interface": "src/prctr/platform/keybinding/common/keybinding.ts",
+    "interface": "src/vs/platform/keybinding/common/keybinding.ts",
     "decision": "docs/architecture/workbench.md"
   },
   "upstream": {
@@ -31,7 +31,7 @@
       "disposition": "copied",
       "rationale": "Preserve the complete key-code, scan-code, modifier, chord encoding, conversion, and immutable-code tables.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/base/common/keyCodes.ts",
+      "localPath": "src/vs/base/common/keyCodes.ts",
       "localSha256": "91a35dd7e26e28f90d62e272c421b34187072c16e38d0994f1db65d4c719e4ba",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -42,7 +42,7 @@
       "disposition": "adapted",
       "rationale": "Preserve UI, ARIA, Electron accelerator, and settings label providers while routing fallback strings through the admitted packaged localization seam.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/base/common/keybindingLabels.ts",
+      "localPath": "src/vs/base/common/keybindingLabels.ts",
       "localSha256": "02da5fd2fcae6e0ff27e0bb78cf63c3d38a48cd654e09070731148a2d8710e9b",
       "mechanicalTransforms": [
         "namespace-path-translation",
@@ -58,7 +58,7 @@
       "disposition": "copied",
       "rationale": "Preserve complete user-label parsing for key-code and scan-code chords.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/base/common/keybindingParser.ts",
+      "localPath": "src/vs/base/common/keybindingParser.ts",
       "localSha256": "e955db106185a847ca05de822748cfceafbcd10fb143cf0631a18ab8a1f8733f",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -69,7 +69,7 @@
       "disposition": "copied",
       "rationale": "Preserve key-code/scan-code chord invariants, modifier handling, equality, dispatch labels, and legacy decoding.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/base/common/keybindings.ts",
+      "localPath": "src/vs/base/common/keybindings.ts",
       "localSha256": "163c2e967c0ca85063a75f87339a9661faa3e0c85a99d703c9b1ded1dce3e59f",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -80,7 +80,7 @@
       "disposition": "copied",
       "rationale": "Preserve shared IME enabled state and change events used to avoid dispatching composition-owned keystrokes.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/base/common/ime.ts",
+      "localPath": "src/vs/base/common/ime.ts",
       "localSha256": "007b83347aa51355008ea650d47a91f61fad1831e6ce61c904b8fd9b637487d6",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -91,7 +91,7 @@
       "disposition": "adapted",
       "rationale": "Preserve soft/real dispatch agreement, multi-chord and single-modifier state, focus timeout, IME fencing, context resolution, command execution, prevention, labels, status feedback, and error presentation behind narrow Proctor feedback/log seams while excluding VS Code telemetry.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/keybinding/common/abstractKeybindingService.ts",
+      "localPath": "src/vs/platform/keybinding/common/abstractKeybindingService.ts",
       "localSha256": "2b7366e5006a8aa60ca309e07b0d0f6e11b6b7ce53280cbc94a045319361b6c8",
       "mechanicalTransforms": [
         "namespace-path-translation",
@@ -107,7 +107,7 @@
       "disposition": "copied",
       "rationale": "Preserve accessible and platform-specific label projection over resolved chords.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/keybinding/common/baseResolvedKeybinding.ts",
+      "localPath": "src/vs/platform/keybinding/common/baseResolvedKeybinding.ts",
       "localSha256": "64cc6d126f8098227f1437c8098031fa04718e78d89af58ceeb9967d60d2ab94",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -118,7 +118,7 @@
       "disposition": "copied",
       "rationale": "Preserve keyboard-event, schema-contribution, lookup, dispatch, hold-mode, and debug service contracts.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/keybinding/common/keybinding.ts",
+      "localPath": "src/vs/platform/keybinding/common/keybinding.ts",
       "localSha256": "7e92e6ddeed398e767b1b7cebfb0463fb9e397625dc66e18ddbdafee8bbf5cf6",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -129,7 +129,7 @@
       "disposition": "copied",
       "rationale": "Preserve complete conflict sorting, removal, context implication, prefix, chord, bubbling, and primary lookup behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/keybinding/common/keybindingResolver.ts",
+      "localPath": "src/vs/platform/keybinding/common/keybindingResolver.ts",
       "localSha256": "906dab56adac10c492d2022a9e256efdf55c94bf4a7e25acb3ac3bc9693ee0d6",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -140,7 +140,7 @@
       "disposition": "adapted",
       "rationale": "Preserve platform binding, primary/secondary ordering, rule disposal, command pairing, caching, and exact default item construction; Proctor product callers use a namespaced wrapper and never populate extension keybindings. Proctor adds registry change events for live static resolver invalidation on registration and disposal; this runtime adaptation is not an exact copy.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/keybinding/common/keybindingsRegistry.ts",
+      "localPath": "src/vs/platform/keybinding/common/keybindingsRegistry.ts",
       "localSha256": "eb122239f6bfb304544950547f193ea056511ff700241c806d48a780a2209867",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -151,7 +151,7 @@
       "disposition": "copied",
       "rationale": "Preserve normalized resolved items, removal-command encoding, args, context, default, and extension metadata.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/keybinding/common/resolvedKeybindingItem.ts",
+      "localPath": "src/vs/platform/keybinding/common/resolvedKeybindingItem.ts",
       "localSha256": "45329b816a4799fc463332591f4a3f8869d44a487235e2c0fa0c70703fb8720e",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -162,7 +162,7 @@
       "disposition": "copied",
       "rationale": "Preserve US-layout resolution, immutable scan-code conversion, labels, dispatch, and WYSIWYG behavior for the initial mapper.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/platform/keybinding/common/usLayoutResolvedKeybinding.ts",
+      "localPath": "src/vs/platform/keybinding/common/usLayoutResolvedKeybinding.ts",
       "localSha256": "b287917aab0ef7845a25bc58845adc7a510d1674f17d0b9b2af88642919f7457",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -173,7 +173,7 @@
       "disposition": "adapted",
       "rationale": "Preserve document keydown and keyup ownership, StandardKeyboardEvent normalization, default-item resolution, context-aware dispatch, keybinding hold mode, chords, single-modifier handling, prevention, lookup, feedback, schema-listener ownership and resolver invalidation for statically packaged Proctor bindings while excluding extension and filesystem user-keybinding product authority.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/workbench/services/keybinding/browser/browserKeybindingService.ts",
+      "localPath": "src/vs/workbench/services/keybinding/browser/browserKeybindingService.ts",
       "localSha256": "b881b8931b0ac403ac95fe4ce4d01b73b1622d734d0ef9e273ef9b6945c7aa62",
       "mechanicalTransforms": [
         "namespace-path-translation",
@@ -190,7 +190,7 @@
       "rationale": "Run the complete owner dispatch suite through Node's built-in runner and narrow feedback/log fixtures, retaining chord, unbind, IME, context, prevention, and accessible-label cases.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "test/platform/keybinding/common/upstream/abstractKeybindingService.test.ts",
-      "localSha256": "08a143191e0e90fa9f2988baf6cfdb0ccc75d39540466f20c293cb6af366c852",
+      "localSha256": "278af6fb267b74da1f11237173449348271a486fd74979956d7775a7b96b5e99",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -206,7 +206,7 @@
       "rationale": "Run the complete Windows, Linux, macOS, ARIA, Electron accelerator, settings, and regression label suite through admitted Proctor paths.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "test/platform/keybinding/common/upstream/keybindingLabels.test.ts",
-      "localSha256": "1e1833187422f8108321093cb3b3319fa527be3567a2ac4cac154a77a0c98ced",
+      "localSha256": "2b90218d436f593d7b855685214b596cc1c654896f6dce2b66803b73aaf67d26",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -222,7 +222,7 @@
       "rationale": "Run the complete resolver owner suite through Node's built-in runner and admitted Proctor paths.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "test/platform/keybinding/common/upstream/keybindingResolver.test.ts",
-      "localSha256": "06e7fe87859ed5437e732ac604ca0a9aa6751a0b5c801f1356e03411b1707e1e",
+      "localSha256": "c1f3e02fb16dee8071a435b93970f51daefb9efe64ff9657a05b1d4a02b9de6c",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -238,7 +238,7 @@
       "rationale": "Retain the exact owner-suite US-layout resolution helper with Proctor path substitution.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "test/platform/keybinding/common/upstream/keybindingsTestUtils.ts",
-      "localSha256": "b7ac0a9c0fd8671ceadb6180c1c5a3ccffe9cc5c4a7ebb85ba1635c9da6452eb",
+      "localSha256": "6d145cabf86e38eeb2bc147532ad922dfa27447742cf560d957c27fe51cc010d",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -267,37 +267,37 @@
     {
       "id": "base-common-runtime",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/event.ts",
+      "reference": "src/vs/base/common/event.ts",
       "rationale": "The admitted base runtime supplies arrays, timers, errors, events, lifecycle, linked lists, platform detection, and character codes."
     },
     {
       "id": "browser-interaction",
       "kind": "local-interface",
-      "reference": "src/prctr/base/browser/keyboardEvent.ts",
+      "reference": "src/vs/base/browser/keyboardEvent.ts",
       "rationale": "The admitted browser interaction cluster supplies complete DOM KeyboardEvent normalization and document-listener ownership for the BrowserKeybindingService."
     },
     {
       "id": "platform-context-conditions",
       "kind": "local-interface",
-      "reference": "src/prctr/platform/contextkey/common/contextkey.ts",
+      "reference": "src/vs/platform/contextkey/common/contextkey.ts",
       "rationale": "The admitted context cluster supplies expression evaluation and service contracts without granting authority."
     },
     {
       "id": "platform-commands",
       "kind": "local-interface",
-      "reference": "src/prctr/platform/commands/common/commands.ts",
+      "reference": "src/vs/platform/commands/common/commands.ts",
       "rationale": "The admitted command cluster supplies metadata registration and command execution."
     },
     {
       "id": "platform-instantiation-registry",
       "kind": "local-interface",
-      "reference": "src/prctr/platform/registry/common/platform.ts",
+      "reference": "src/vs/platform/registry/common/platform.ts",
       "rationale": "The admitted platform foundation supplies service identifiers and internal registry mechanics."
     },
     {
       "id": "localization-runtime",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/vscodeNls.ts",
+      "reference": "src/vs/base/common/vscodeNls.ts",
       "rationale": "The private compatibility seam supplies deterministic packaged keybinding and chord feedback strings."
     }
   ],
@@ -306,7 +306,7 @@
       "id": "static-product-keybindings",
       "summary": "Product bindings target only runtime-validated prctr command identifiers and enter through literal packaged manifests; no extension host, remote value, user document, context key, or renderer state can register executable behavior.",
       "localPaths": [
-        "src/prctr/workbench/services/keybinding/common/proctorKeybindings.ts",
+        "src/vs/workbench/services/keybinding/common/proctorKeybindings.ts",
         "docs/architecture/workbench.md"
       ],
       "verificationRefs": ["proctor-keybinding-tests", "source-composition-check"]
@@ -315,7 +315,7 @@
       "id": "bounded-feedback-no-telemetry",
       "summary": "Dispatch preserves chord status and command-error feedback through narrow Proctor interfaces but does not emit VS Code workbench telemetry or depend on its broad log/notification services.",
       "localPaths": [
-        "src/prctr/platform/keybinding/common/abstractKeybindingService.ts",
+        "src/vs/platform/keybinding/common/abstractKeybindingService.ts",
         "test/platform/keybinding/common/upstream/abstractKeybindingService.test.ts"
       ],
       "verificationRefs": ["dispatch-owner-tests"]
@@ -323,7 +323,7 @@
     {
       "id": "static-registry-invalidation",
       "summary": "The registry emits after each complete static registration or disposal so renderer resolvers invalidate without extension-host notifications. Sorting, caching, platform variants, and rule semantics remain upstream behavior.",
-      "localPaths": ["src/prctr/platform/keybinding/common/keybindingsRegistry.ts"],
+      "localPaths": ["src/vs/platform/keybinding/common/keybindingsRegistry.ts"],
       "verificationRefs": ["proctor-keybinding-tests", "browser-keybinding-service-tests"]
     }
   ],

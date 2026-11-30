@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 // @proctor-vscode-port platform-keybindings
 
-import { decodeKeybinding, ResolvedKeybinding } from '../../../../../src/prctr/base/common/keybindings.ts';
-import { OperatingSystem } from '../../../../../src/prctr/base/common/platform.ts';
-import { USLayoutResolvedKeybinding } from '../../../../../src/prctr/platform/keybinding/common/usLayoutResolvedKeybinding.ts';
+import { decodeKeybinding, ResolvedKeybinding } from '../../../../../src/vs/base/common/keybindings.ts';
+import { OperatingSystem } from '../../../../../src/vs/base/common/platform.ts';
+import { USLayoutResolvedKeybinding } from '../../../../../src/vs/platform/keybinding/common/usLayoutResolvedKeybinding.ts';
 
 export function createUSLayoutResolvedKeybinding(encodedKeybinding: number | number[], OS: OperatingSystem): ResolvedKeybinding | undefined {
 	if (encodedKeybinding === 0) {

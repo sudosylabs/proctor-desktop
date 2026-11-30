@@ -1,6 +1,6 @@
 ---
 name: write-workbench-code
-description: Write or review Proctor Desktop renderer TypeScript in VS Code's style - window views, panes, parts, design-system controls, workbench services, contributions, and their DOM, listeners and lifecycle. Use whenever you create or substantially edit a class or file under src/prctr/workbench, src/prctr/base/browser/ui, or src/prctr/platform/*/browser, and when reviewing such a change.
+description: Write or review Proctor Desktop renderer TypeScript in VS Code's style - window views, panes, parts, design-system controls, workbench services, contributions, and their DOM, listeners and lifecycle. Use whenever you create or substantially edit a class or file under src/vs/workbench, src/vs/base/browser/ui, or src/vs/platform/*/browser, and when reviewing such a change.
 ---
 
 # Write workbench code
@@ -22,11 +22,11 @@ Read the closest upstream class first and keep it open while you write:
 | a service | any `vs/workbench/services/<area>/common/<area>.ts` and its `browser/` implementation |
 | startup work | `vs/workbench/common/contributions.ts` |
 
-Ported copies of these live under `src/prctr/` at the same relative paths; use
+Ported copies of these live under `src/vs/` at the same relative paths; use
 `adapt-vscode` before copying more.
 
 The in-repo reference is the LaunchWindow under
-`src/prctr/workbench/browser/launch/`, including its pure presentation model. New renderer code should read like it:
+`src/vs/workbench/browser/launch/`, including its pure presentation model. New renderer code should read like it:
 
 - `launchWindow.ts`: the window's composition root. `bootstrapLaunchWindow`
   builds a `ServiceCollection` and `InstantiationService`, and the `LaunchWindow`
@@ -40,7 +40,7 @@ The in-repo reference is the LaunchWindow under
   a DOM.
 
 The in-repo reference for a contribution with several pages is Account under
-`src/prctr/workbench/contrib/account/`:
+`src/vs/workbench/contrib/account/`:
 
 - `account.contribution.ts`: an injected class registered with
   `descriptor: new SyncDescriptor(AccountContribution)`; it registers the item
@@ -64,15 +64,15 @@ The step is complete when you can name the upstream class your code mirrors.
 ## 2. Lay out the feature
 
 ```
-src/prctr/workbench/contrib/<feature>/
+src/vs/workbench/contrib/<feature>/
   <feature>.contribution.ts   registers the feature: items, actions, contributions
   <feature>Pane.ts            the view or pane class
   <feature>Messages.ts        defineMessage descriptors for its text
   media/<feature>Pane.css     its styles, imported by <feature>Pane.ts
   common/                     DOM-free modules that Node tests import
   widgets/, <page>/           building blocks, then one folder per page
-src/prctr/workbench/services/<area>/common/<area>.ts            interface + createDecorator
-src/prctr/workbench/services/<area>/browser/<area>Service.ts    implementation
+src/vs/workbench/services/<area>/common/<area>.ts            interface + createDecorator
+src/vs/workbench/services/<area>/browser/<area>Service.ts    implementation
 ```
 
 A feature never imports another feature. It reaches others through a service, a
@@ -134,7 +134,7 @@ export class ServerSummary extends Disposable {
   `h()`/`$()`/`append()` from `base/browser/dom.ts`, or
   `createElementFactory(document)` when the class is handed a host or document.
   Later code changes text, attributes and `hidden`; it does not rebuild the tree.
-  `src/prctr/AGENTS.md` lists the lint rules that enforce this.
+  `src/vs/AGENTS.md` lists the lint rules that enforce this.
 - **Controls.** Use the design-system controls in `base/browser/ui`
   (`ButtonControl`, `TextFieldControl`, `ToggleControl`, `MenuControl`,
   `ProgressControl`, `SegmentedControl`, `SwitchControl`, `StepperControl`,
@@ -178,7 +178,7 @@ class and nothing outlives `dispose()`.
 - **Window services:** each window has one strict `InstantiationService`.
   `bootstrapWorkbench` registers the shell, window, localization, theme,
   lifecycle and kernel services; the window composition root under
-  `src/prctr/code/electron-browser/` adds its preload-backed services through
+  `src/vs/code/electron-browser/` adds its preload-backed services through
   `WorkbenchBootstrapOptions.services`. Proctor services are never registered
   with `registerSingleton`.
 - **Contributions:** a registration pairs the manifest descriptor with

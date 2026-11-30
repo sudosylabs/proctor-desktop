@@ -7,19 +7,19 @@
 
 import assert from 'node:assert';
 import { suite, test } from '../../../base/common/upstream/testAdapter.ts';
-import { Emitter } from '../../../../src/prctr/base/common/event.ts';
+import { Emitter } from '../../../../src/vs/base/common/event.ts';
 import type {
 	LaunchIdentityProjection,
 	LaunchState
-} from '../../../../src/prctr/platform/identity/common/launchIdentity.ts';
-import { AbstractLogger, LogLevel } from '../../../../src/prctr/platform/log/common/log.ts';
-import type { ILogService } from '../../../../src/prctr/platform/log/common/log.ts';
+} from '../../../../src/vs/platform/identity/common/launchIdentity.ts';
+import { AbstractLogger, LogLevel } from '../../../../src/vs/platform/log/common/log.ts';
+import type { ILogService } from '../../../../src/vs/platform/log/common/log.ts';
 import {
 	LogOnlyTelemetryService,
 	type IProctorTelemetryService
-} from '../../../../src/prctr/platform/telemetry/browser/proctorTelemetry.ts';
-import type { ILaunchIdentityService } from '../../../../src/prctr/workbench/browser/launch/launchIdentityService.ts';
-import { LaunchTelemetry } from '../../../../src/prctr/workbench/browser/launch/launchTelemetry.ts';
+} from '../../../../src/vs/platform/telemetry/browser/proctorTelemetry.ts';
+import type { ILaunchIdentityService } from '../../../../src/vs/workbench/browser/launch/launchIdentityService.ts';
+import { LaunchTelemetry } from '../../../../src/vs/workbench/browser/launch/launchTelemetry.ts';
 
 type Sent = { readonly name: string; readonly data: Record<string, unknown> };
 

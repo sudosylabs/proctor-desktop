@@ -7,9 +7,9 @@
 import assert from 'node:assert';
 import { suite, test } from '../../../../base/common/upstream/testAdapter.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common/upstream/upstreamTestUtils.ts';
-import { ArrayEdit, ArrayReplacement } from '../../../../../src/prctr/editor/common/core/edits/arrayEdit.js';
-import { StringEdit, StringReplacement } from '../../../../../src/prctr/editor/common/core/edits/stringEdit.js';
-import { OffsetRange } from '../../../../../src/prctr/editor/common/core/ranges/offsetRange.js';
+import { ArrayEdit, ArrayReplacement } from '../../../../../src/vs/editor/common/core/edits/arrayEdit.js';
+import { StringEdit, StringReplacement } from '../../../../../src/vs/editor/common/core/edits/stringEdit.js';
+import { OffsetRange } from '../../../../../src/vs/editor/common/core/ranges/offsetRange.js';
 import { Random } from './random.ts';
 
 suite('Edit', () => {

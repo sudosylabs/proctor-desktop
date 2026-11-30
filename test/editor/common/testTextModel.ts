@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { Range } from '../../../src/prctr/editor/common/core/range.ts';
+import { Range } from '../../../src/vs/editor/common/core/range.ts';
 import {
 	DefaultEndOfLine,
 	EndOfLinePreference,
@@ -13,8 +13,8 @@ import {
 	ValidAnnotatedEditOperation,
 	type IIdentifiedSingleEditOperation,
 	type ITextSnapshot
-} from '../../../src/prctr/editor/common/model.ts';
-import { PieceTreeTextBufferBuilder } from '../../../src/prctr/editor/common/model/pieceTreeTextBuffer/pieceTreeTextBufferBuilder.ts';
+} from '../../../src/vs/editor/common/model.ts';
+import { PieceTreeTextBufferBuilder } from '../../../src/vs/editor/common/model/pieceTreeTextBuffer/pieceTreeTextBufferBuilder.ts';
 
 export function createTextModel(value: string): TestTextModel {
 	const builder = new PieceTreeTextBufferBuilder();

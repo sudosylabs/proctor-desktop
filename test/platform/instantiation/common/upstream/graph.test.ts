@@ -6,7 +6,7 @@
 import { setup, suite, test } from '../../../../base/common/upstream/testAdapter.ts';
 import assert from 'node:assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common/upstream/upstreamTestUtils.ts';
-import { Graph } from '../../../../../src/prctr/platform/instantiation/common/graph.ts';
+import { Graph } from '../../../../../src/vs/platform/instantiation/common/graph.ts';
 
 suite('Graph', () => {
 

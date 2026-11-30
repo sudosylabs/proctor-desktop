@@ -8,55 +8,55 @@
 import {
 	IServerDataService,
 	ServerDataService
-} from '../../src/prctr/workbench/services/serverData/common/serverData.ts';
-import { SyncDescriptor } from '../../src/prctr/platform/instantiation/common/descriptors.ts';
+} from '../../src/vs/workbench/services/serverData/common/serverData.ts';
+import { SyncDescriptor } from '../../src/vs/platform/instantiation/common/descriptors.ts';
 import {
 	AdministrationListsService,
 	IAdministrationListsService
-} from '../../src/prctr/workbench/services/administration/common/administrationLists.ts';
-import type { IDisposable } from '../../src/prctr/base/common/lifecycle.ts';
-import type { LocalizationContext } from '../../src/prctr/base/common/localization.ts';
-import type { AccountClient } from '../../src/prctr/platform/account/common/accountProtocol.ts';
-import type { AdministrationClient } from '../../src/prctr/platform/administration/common/administrationProtocol.ts';
-import { IClipboardService } from '../../src/prctr/platform/clipboard/common/clipboardService.ts';
-import type { IInstantiationService } from '../../src/prctr/platform/instantiation/common/instantiation.ts';
-import { InstantiationService } from '../../src/prctr/platform/instantiation/common/instantiationService.ts';
-import { ServiceCollection } from '../../src/prctr/platform/instantiation/common/serviceCollection.ts';
-import type { AuthenticatedWindowDescriptor } from '../../src/prctr/platform/windows/common/windowProtocol.ts';
-import { IAuthenticatedHoverService } from '../../src/prctr/workbench/browser/authenticated/authenticatedHover.ts';
+} from '../../src/vs/workbench/services/administration/common/administrationLists.ts';
+import type { IDisposable } from '../../src/vs/base/common/lifecycle.ts';
+import type { LocalizationContext } from '../../src/vs/base/common/localization.ts';
+import type { AccountClient } from '../../src/vs/platform/account/common/accountProtocol.ts';
+import type { AdministrationClient } from '../../src/vs/platform/administration/common/administrationProtocol.ts';
+import { IClipboardService } from '../../src/vs/platform/clipboard/common/clipboardService.ts';
+import type { IInstantiationService } from '../../src/vs/platform/instantiation/common/instantiation.ts';
+import { InstantiationService } from '../../src/vs/platform/instantiation/common/instantiationService.ts';
+import { ServiceCollection } from '../../src/vs/platform/instantiation/common/serviceCollection.ts';
+import type { AuthenticatedWindowDescriptor } from '../../src/vs/platform/windows/common/windowProtocol.ts';
+import { IAuthenticatedHoverService } from '../../src/vs/workbench/browser/authenticated/authenticatedHover.ts';
 import {
 	IPageFormatService,
 	PageFormatService
-} from '../../src/prctr/workbench/browser/authenticated/pages/pageFormat.ts';
-import { authenticatedComposition } from '../../src/prctr/workbench/browser/authenticatedManifest.ts';
-import type { WorkbenchOverlayHost } from '../../src/prctr/workbench/browser/overlayHost.ts';
+} from '../../src/vs/workbench/browser/authenticated/pages/pageFormat.ts';
+import { authenticatedComposition } from '../../src/vs/workbench/browser/authenticatedManifest.ts';
+import type { WorkbenchOverlayHost } from '../../src/vs/workbench/browser/overlayHost.ts';
 import {
 	IWorkbenchOverlayService,
 	IWorkbenchWindowService
-} from '../../src/prctr/workbench/browser/workbenchServices.ts';
+} from '../../src/vs/workbench/browser/workbenchServices.ts';
 import {
 	AccountFormatService,
 	IAccountFormatService
-} from '../../src/prctr/workbench/contrib/account/accountFormat.ts';
+} from '../../src/vs/workbench/contrib/account/accountFormat.ts';
 import {
 	AdministrationFormatService,
 	IAdministrationFormatService
-} from '../../src/prctr/workbench/contrib/administration/administrationFormat.ts';
-import { IAuthenticatedNavigationService } from '../../src/prctr/workbench/services/authenticatedNavigation/common/authenticatedNavigation.ts';
-import { NativeClipboardService } from '../../src/prctr/workbench/services/clipboard/browser/nativeClipboardService.ts';
+} from '../../src/vs/workbench/contrib/administration/administrationFormat.ts';
+import { IAuthenticatedNavigationService } from '../../src/vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.ts';
+import { NativeClipboardService } from '../../src/vs/workbench/services/clipboard/browser/nativeClipboardService.ts';
 import {
 	ILocalizationService,
 	localizationService
-} from '../../src/prctr/workbench/services/localization/common/localization.ts';
+} from '../../src/vs/workbench/services/localization/common/localization.ts';
 import {
 	IUserSettingsService,
 	UserSettingsService,
 	type SettingsRendererClient
-} from '../../src/prctr/workbench/services/settings/common/settingsRendererClient.ts';
+} from '../../src/vs/workbench/services/settings/common/settingsRendererClient.ts';
 import {
 	INotificationCenterService,
 	NotificationCenter
-} from '../../src/prctr/workbench/services/notificationCenter/common/notificationCenter.ts';
+} from '../../src/vs/workbench/services/notificationCenter/common/notificationCenter.ts';
 
 export interface AccountTestServicesOptions {
 	readonly document: Document;

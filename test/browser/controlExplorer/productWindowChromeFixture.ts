@@ -5,20 +5,20 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../src/prctr/base/common/event.ts';
-import { Disposable, DisposableStore } from '../../../src/prctr/base/common/lifecycle.ts';
+import { Emitter } from '../../../src/vs/base/common/event.ts';
+import { Disposable, DisposableStore } from '../../../src/vs/base/common/lifecycle.ts';
 import {
 	ProductWindowChrome,
 	synchronizeProductWindowTitle,
 	type ProductWindowChromeThemeService
-} from '../../../src/prctr/platform/windows/browser/productWindowChrome.ts';
+} from '../../../src/vs/platform/windows/browser/productWindowChrome.ts';
 import {
 	PRODUCT_WINDOW_TITLE,
 	type ProductWindowChromeClient,
 	type ProductWindowChromeConfiguration,
 	type ProductWindowChromeUpdate
-} from '../../../src/prctr/platform/windows/common/windowChrome.ts';
-import { getTheme, type ThemeId } from '../../../src/prctr/platform/theme/common/themes.ts';
+} from '../../../src/vs/platform/windows/common/windowChrome.ts';
+import { getTheme, type ThemeId } from '../../../src/vs/platform/theme/common/themes.ts';
 import type { ControlFixtureResult } from './manifest.ts';
 
 const variants: readonly {

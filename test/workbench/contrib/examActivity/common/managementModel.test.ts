@@ -7,12 +7,12 @@
 
 import assert from 'node:assert';
 import { test } from '../../../../base/common/upstream/testAdapter.ts';
-import type { ManagedSitting } from '../../../../../src/prctr/platform/examActivity/common/examManagementProtocol.ts';
+import type { ManagedSitting } from '../../../../../src/vs/platform/examActivity/common/examManagementProtocol.ts';
 import {
 	examNeed,
 	sittingClock,
 	sittingsByDay
-} from '../../../../../src/prctr/workbench/contrib/examActivity/common/managementModel.ts';
+} from '../../../../../src/vs/workbench/contrib/examActivity/common/managementModel.ts';
 
 const NOW = Date.UTC(2026, 10, 9, 12, 0, 0);
 const HOUR = 3_600_000;

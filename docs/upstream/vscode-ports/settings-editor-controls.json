@@ -5,10 +5,10 @@
   "admission": {
     "workflow": "Supply the actual control hierarchy consumed by SettingsEditor2 and modal editor services, preserving complete tree, input, selection, button, toolbar, hover, menu, dialog and layout implementations.",
     "callers": [
-      "src/prctr/base/browser/ui/dialog/dialog.ts",
-      "src/prctr/base/browser/ui/tree/asyncDataTree.ts"
+      "src/vs/base/browser/ui/dialog/dialog.ts",
+      "src/vs/base/browser/ui/tree/asyncDataTree.ts"
     ],
-    "interface": "src/prctr/base/browser/ui/dialog/dialog.ts",
+    "interface": "src/vs/base/browser/ui/dialog/dialog.ts",
     "decision": "docs/architecture/design-system.md"
   },
   "upstream": {
@@ -18,7 +18,7 @@
   "items": [
     {
       "upstreamPath": "src/vs/base/browser/ui/dialog/dialog.css",
-      "localPath": "src/prctr/base/browser/ui/dialog/dialog.css",
+      "localPath": "src/vs/base/browser/ui/dialog/dialog.css",
       "upstreamBlob": "3d76bf7df72a147f9848f3cbcaf680e5740bac5f",
       "category": "style",
       "disposition": "adapted",
@@ -34,7 +34,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/contextview/contextview.css",
-      "localPath": "src/prctr/base/browser/ui/contextview/contextview.css",
+      "localPath": "src/vs/base/browser/ui/contextview/contextview.css",
       "upstreamBlob": "cca41507ae9ef84550946ed082f0d5f86d31fe23",
       "category": "style",
       "disposition": "adapted",
@@ -50,7 +50,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/contextview/contextview.ts",
-      "localPath": "src/prctr/base/browser/ui/contextview/contextview.ts",
+      "localPath": "src/vs/base/browser/ui/contextview/contextview.ts",
       "upstreamBlob": "e8e645456467d9d5143c9b4065eaede7d6985722",
       "category": "source",
       "disposition": "adapted",
@@ -66,7 +66,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/hover/hoverWidget.css",
-      "localPath": "src/prctr/base/browser/ui/hover/hoverWidget.css",
+      "localPath": "src/vs/base/browser/ui/hover/hoverWidget.css",
       "upstreamBlob": "07151910490748d704dad8468fa4e5766f008b15",
       "category": "style",
       "disposition": "adapted",
@@ -82,7 +82,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/hover/hoverWidget.ts",
-      "localPath": "src/prctr/base/browser/ui/hover/hoverWidget.ts",
+      "localPath": "src/vs/base/browser/ui/hover/hoverWidget.ts",
       "upstreamBlob": "cafeb69f17a8c9de0600f6d98cdb3cb21db4cdf3",
       "category": "source",
       "disposition": "adapted",
@@ -98,7 +98,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/hover/hover.ts",
-      "localPath": "src/prctr/base/browser/ui/hover/hover.ts",
+      "localPath": "src/vs/base/browser/ui/hover/hover.ts",
       "upstreamBlob": "a41b3fc5f0e63cae6e4f37b8652bfb344c3f5a21",
       "category": "source",
       "disposition": "adapted",
@@ -114,7 +114,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/hover/hoverDelegate.ts",
-      "localPath": "src/prctr/base/browser/ui/hover/hoverDelegate.ts",
+      "localPath": "src/vs/base/browser/ui/hover/hoverDelegate.ts",
       "upstreamBlob": "f87417b6bbd8f7edb125f65d7e4ab74a856e987f",
       "category": "source",
       "disposition": "adapted",
@@ -130,7 +130,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/hover/hoverDelegateFactory.ts",
-      "localPath": "src/prctr/base/browser/ui/hover/hoverDelegateFactory.ts",
+      "localPath": "src/vs/base/browser/ui/hover/hoverDelegateFactory.ts",
       "upstreamBlob": "4334c85ab064c23af50e669f17891c67682c2fa9",
       "category": "source",
       "disposition": "adapted",
@@ -146,7 +146,7 @@
     },
     {
       "upstreamPath": "src/vs/base/common/idGenerator.ts",
-      "localPath": "src/prctr/base/common/idGenerator.ts",
+      "localPath": "src/vs/base/common/idGenerator.ts",
       "upstreamBlob": "51c9aafba96b0f6d99e6719e82931e64fafe49b7",
       "category": "source",
       "disposition": "adapted",
@@ -162,7 +162,7 @@
     },
     {
       "upstreamPath": "src/vs/base/common/marked/marked.d.ts",
-      "localPath": "src/prctr/base/common/marked/marked.d.ts",
+      "localPath": "src/vs/base/common/marked/marked.d.ts",
       "upstreamBlob": "bbd49c48bef6757be1e411c07d31568a3ea51d64",
       "category": "source",
       "disposition": "adapted",
@@ -178,7 +178,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/dompurify/dompurify.d.ts",
-      "localPath": "src/prctr/base/browser/dompurify/dompurify.d.ts",
+      "localPath": "src/vs/base/browser/dompurify/dompurify.d.ts",
       "upstreamBlob": "a8328e2a953106228b9438824dbf74c8d404aa7b",
       "category": "source",
       "disposition": "adapted",
@@ -194,7 +194,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/domSanitize.ts",
-      "localPath": "src/prctr/base/browser/domSanitize.ts",
+      "localPath": "src/vs/base/browser/domSanitize.ts",
       "upstreamBlob": "027fdee5c73d1ba86a82401f725f121a9090ec19",
       "category": "source",
       "disposition": "adapted",
@@ -210,7 +210,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/iconLabel/iconLabels.ts",
-      "localPath": "src/prctr/base/browser/ui/iconLabel/iconLabels.ts",
+      "localPath": "src/vs/base/browser/ui/iconLabel/iconLabels.ts",
       "upstreamBlob": "0a504be962ef46f5a75072904eab16cc184d2a16",
       "category": "source",
       "disposition": "adapted",
@@ -226,7 +226,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/markdownRenderer.ts",
-      "localPath": "src/prctr/base/browser/markdownRenderer.ts",
+      "localPath": "src/vs/base/browser/markdownRenderer.ts",
       "upstreamBlob": "b106d3fdef11ee7c400337ca256feb8e2a4c27c2",
       "category": "source",
       "disposition": "adapted",
@@ -242,7 +242,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/selectBox/selectBox.css",
-      "localPath": "src/prctr/base/browser/ui/selectBox/selectBox.css",
+      "localPath": "src/vs/base/browser/ui/selectBox/selectBox.css",
       "upstreamBlob": "fd4d00ea3fe9adfbf469d68d36c2cf7a89644afa",
       "category": "style",
       "disposition": "adapted",
@@ -258,7 +258,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/hover/hoverDelegate2.ts",
-      "localPath": "src/prctr/base/browser/ui/hover/hoverDelegate2.ts",
+      "localPath": "src/vs/base/browser/ui/hover/hoverDelegate2.ts",
       "upstreamBlob": "0f57de0379a4d76a3de9cfbf0d66c8febccaff54",
       "category": "source",
       "disposition": "adapted",
@@ -274,7 +274,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/selectBox/selectBoxCustom.css",
-      "localPath": "src/prctr/base/browser/ui/selectBox/selectBoxCustom.css",
+      "localPath": "src/vs/base/browser/ui/selectBox/selectBoxCustom.css",
       "upstreamBlob": "769ba3a08aa26e9b81eead9a6ae91144325a4770",
       "category": "style",
       "disposition": "adapted",
@@ -290,7 +290,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/selectBox/selectBoxCustom.ts",
-      "localPath": "src/prctr/base/browser/ui/selectBox/selectBoxCustom.ts",
+      "localPath": "src/vs/base/browser/ui/selectBox/selectBoxCustom.ts",
       "upstreamBlob": "a9d8718291962982eaef2f5bf3e2fb94b13b5637",
       "category": "source",
       "disposition": "adapted",
@@ -306,7 +306,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/selectBox/selectBoxNative.ts",
-      "localPath": "src/prctr/base/browser/ui/selectBox/selectBoxNative.ts",
+      "localPath": "src/vs/base/browser/ui/selectBox/selectBoxNative.ts",
       "upstreamBlob": "0c7ac5bcb35a38db224ee50a311dd9139bff96c7",
       "category": "source",
       "disposition": "adapted",
@@ -322,7 +322,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/selectBox/selectBox.ts",
-      "localPath": "src/prctr/base/browser/ui/selectBox/selectBox.ts",
+      "localPath": "src/vs/base/browser/ui/selectBox/selectBox.ts",
       "upstreamBlob": "b0bebe5c4f0bedd4ab1e8db3c7679200c8dd171c",
       "category": "source",
       "disposition": "adapted",
@@ -338,7 +338,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/toggle/toggle.css",
-      "localPath": "src/prctr/base/browser/ui/toggle/toggle.css",
+      "localPath": "src/vs/base/browser/ui/toggle/toggle.css",
       "upstreamBlob": "14516fc54a9e117ab9bdd870b15ae8ef61b44c9d",
       "category": "style",
       "disposition": "adapted",
@@ -354,7 +354,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/toggle/toggle.ts",
-      "localPath": "src/prctr/base/browser/ui/toggle/toggle.ts",
+      "localPath": "src/vs/base/browser/ui/toggle/toggle.ts",
       "upstreamBlob": "971ba88c8af6148ab6d61a8726a8a97fe775e016",
       "category": "source",
       "disposition": "adapted",
@@ -370,7 +370,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/actionbar/actionbar.css",
-      "localPath": "src/prctr/base/browser/ui/actionbar/actionbar.css",
+      "localPath": "src/vs/base/browser/ui/actionbar/actionbar.css",
       "upstreamBlob": "e9e55ad9b269c71f182d568551dda088b3208fc3",
       "category": "style",
       "disposition": "adapted",
@@ -386,7 +386,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/actionbar/actionViewItems.ts",
-      "localPath": "src/prctr/base/browser/ui/actionbar/actionViewItems.ts",
+      "localPath": "src/vs/base/browser/ui/actionbar/actionViewItems.ts",
       "upstreamBlob": "a8d2b2d47b68a11651f04b33dbf64e3b98b0113f",
       "category": "source",
       "disposition": "adapted",
@@ -402,7 +402,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/actionbar/actionbar.ts",
-      "localPath": "src/prctr/base/browser/ui/actionbar/actionbar.ts",
+      "localPath": "src/vs/base/browser/ui/actionbar/actionbar.ts",
       "upstreamBlob": "f2b116fb7d2a5d433d7c910a3a80c24399cf3605",
       "category": "source",
       "disposition": "adapted",
@@ -418,7 +418,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/contextmenu.ts",
-      "localPath": "src/prctr/base/browser/contextmenu.ts",
+      "localPath": "src/vs/base/browser/contextmenu.ts",
       "upstreamBlob": "895bf2c923298a97330848b4167e2e1a6fe0d641",
       "category": "source",
       "disposition": "adapted",
@@ -434,7 +434,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/button/button.css",
-      "localPath": "src/prctr/base/browser/ui/button/button.css",
+      "localPath": "src/vs/base/browser/ui/button/button.css",
       "upstreamBlob": "f8f02ab6152b64cfb667e5c11854fbfe0fb82185",
       "category": "style",
       "disposition": "adapted",
@@ -450,7 +450,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/dropdown/dropdown.css",
-      "localPath": "src/prctr/base/browser/ui/dropdown/dropdown.css",
+      "localPath": "src/vs/base/browser/ui/dropdown/dropdown.css",
       "upstreamBlob": "7c70f376b14918f85c59d69426ac0c4dcea67b34",
       "category": "style",
       "disposition": "adapted",
@@ -466,7 +466,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/dropdown/dropdown.ts",
-      "localPath": "src/prctr/base/browser/ui/dropdown/dropdown.ts",
+      "localPath": "src/vs/base/browser/ui/dropdown/dropdown.ts",
       "upstreamBlob": "1370116839cd3206e52a2df8d01bbaaaac33721e",
       "category": "source",
       "disposition": "adapted",
@@ -482,7 +482,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/button/button.ts",
-      "localPath": "src/prctr/base/browser/ui/button/button.ts",
+      "localPath": "src/vs/base/browser/ui/button/button.ts",
       "upstreamBlob": "0fdeff4661587690d8a0ee478e1d6826ee422ee5",
       "category": "source",
       "disposition": "adapted",
@@ -498,7 +498,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/formattedTextRenderer.ts",
-      "localPath": "src/prctr/base/browser/formattedTextRenderer.ts",
+      "localPath": "src/vs/base/browser/formattedTextRenderer.ts",
       "upstreamBlob": "14f7493fd463ad62333a988942b47a6ff2293fcb",
       "category": "source",
       "disposition": "adapted",
@@ -514,7 +514,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/history.ts",
-      "localPath": "src/prctr/base/browser/history.ts",
+      "localPath": "src/vs/base/browser/history.ts",
       "upstreamBlob": "a7e8972ea2e634029fe17dc11cf8aa083c89c2e0",
       "category": "source",
       "disposition": "adapted",
@@ -530,7 +530,7 @@
     },
     {
       "upstreamPath": "src/vs/base/common/navigator.ts",
-      "localPath": "src/prctr/base/common/navigator.ts",
+      "localPath": "src/vs/base/common/navigator.ts",
       "upstreamBlob": "ba7feffef573ab6f62c8f80f362068c6b27b9f18",
       "category": "source",
       "disposition": "adapted",
@@ -546,7 +546,7 @@
     },
     {
       "upstreamPath": "src/vs/base/common/history.ts",
-      "localPath": "src/prctr/base/common/history.ts",
+      "localPath": "src/vs/base/common/history.ts",
       "upstreamBlob": "d75120336f6725abf9e650717afff6679655b48b",
       "category": "source",
       "disposition": "adapted",
@@ -562,7 +562,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/inputbox/inputBox.css",
-      "localPath": "src/prctr/base/browser/ui/inputbox/inputBox.css",
+      "localPath": "src/vs/base/browser/ui/inputbox/inputBox.css",
       "upstreamBlob": "dc5e637f6ee56051558957679825f0642421b5ac",
       "category": "style",
       "disposition": "adapted",
@@ -578,7 +578,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/inputbox/inputBox.ts",
-      "localPath": "src/prctr/base/browser/ui/inputbox/inputBox.ts",
+      "localPath": "src/vs/base/browser/ui/inputbox/inputBox.ts",
       "upstreamBlob": "465101843c4552a2e84d2a91a34735bc0bad33ed",
       "category": "source",
       "disposition": "adapted",
@@ -594,7 +594,7 @@
     },
     {
       "upstreamPath": "src/vs/base/common/labels.ts",
-      "localPath": "src/prctr/base/common/labels.ts",
+      "localPath": "src/vs/base/common/labels.ts",
       "upstreamBlob": "df52f3281df3aa1479a31565966bd5c5efcf9069",
       "category": "source",
       "disposition": "adapted",
@@ -610,7 +610,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/dialog/dialog.ts",
-      "localPath": "src/prctr/base/browser/ui/dialog/dialog.ts",
+      "localPath": "src/vs/base/browser/ui/dialog/dialog.ts",
       "upstreamBlob": "34d22b5d16235777410f0e77162ec0ebb9866dc5",
       "category": "source",
       "disposition": "adapted",
@@ -626,7 +626,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/dropdown/dropdownActionViewItem.ts",
-      "localPath": "src/prctr/base/browser/ui/dropdown/dropdownActionViewItem.ts",
+      "localPath": "src/vs/base/browser/ui/dropdown/dropdownActionViewItem.ts",
       "upstreamBlob": "e718aa4288fea28dc3a7d6606f3cdebc530385fe",
       "category": "source",
       "disposition": "adapted",
@@ -642,7 +642,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/toolbar/toolbar.css",
-      "localPath": "src/prctr/base/browser/ui/toolbar/toolbar.css",
+      "localPath": "src/vs/base/browser/ui/toolbar/toolbar.css",
       "upstreamBlob": "ea443012a3e12badb5c58f2a8709000573ff55f1",
       "category": "style",
       "disposition": "adapted",
@@ -658,7 +658,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/toolbar/toolbar.ts",
-      "localPath": "src/prctr/base/browser/ui/toolbar/toolbar.ts",
+      "localPath": "src/vs/base/browser/ui/toolbar/toolbar.ts",
       "upstreamBlob": "b1d076fd5e06140437e1e6d648405f9163d60d60",
       "category": "source",
       "disposition": "adapted",
@@ -674,7 +674,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/findinput/findInputToggles.ts",
-      "localPath": "src/prctr/base/browser/ui/findinput/findInputToggles.ts",
+      "localPath": "src/vs/base/browser/ui/findinput/findInputToggles.ts",
       "upstreamBlob": "20a09f9f86a35a9832dddbdd47c15b918d8ac253",
       "category": "source",
       "disposition": "adapted",
@@ -690,7 +690,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/findinput/findInput.css",
-      "localPath": "src/prctr/base/browser/ui/findinput/findInput.css",
+      "localPath": "src/vs/base/browser/ui/findinput/findInput.css",
       "upstreamBlob": "3de2fd329aca8658d65e4335f171057dd1cc9736",
       "category": "style",
       "disposition": "adapted",
@@ -706,7 +706,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/findinput/findInput.ts",
-      "localPath": "src/prctr/base/browser/ui/findinput/findInput.ts",
+      "localPath": "src/vs/base/browser/ui/findinput/findInput.ts",
       "upstreamBlob": "46ecbf4e769d92f805d884e113057f0cc992e329",
       "category": "source",
       "disposition": "adapted",
@@ -722,7 +722,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/tree/tree.ts",
-      "localPath": "src/prctr/base/browser/ui/tree/tree.ts",
+      "localPath": "src/vs/base/browser/ui/tree/tree.ts",
       "upstreamBlob": "8b589c26ab38eeeb76e11fe6ae324d244ca2c832",
       "category": "source",
       "disposition": "adapted",
@@ -738,7 +738,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/tree/indexTreeModel.ts",
-      "localPath": "src/prctr/base/browser/ui/tree/indexTreeModel.ts",
+      "localPath": "src/vs/base/browser/ui/tree/indexTreeModel.ts",
       "upstreamBlob": "a9a2a8ae65b5479274cbfe3e5f3c0b2e19efde73",
       "category": "source",
       "disposition": "adapted",
@@ -754,7 +754,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/tree/media/tree.css",
-      "localPath": "src/prctr/base/browser/ui/tree/media/tree.css",
+      "localPath": "src/vs/base/browser/ui/tree/media/tree.css",
       "upstreamBlob": "34fff0f97499d9663d52489d5b9e3befa2ded71e",
       "category": "style",
       "disposition": "adapted",
@@ -770,7 +770,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/tree/abstractTree.ts",
-      "localPath": "src/prctr/base/browser/ui/tree/abstractTree.ts",
+      "localPath": "src/vs/base/browser/ui/tree/abstractTree.ts",
       "upstreamBlob": "382d3834a288ad7917bdc21f8bbdfbe0fe42ff0c",
       "category": "source",
       "disposition": "adapted",
@@ -786,7 +786,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/tree/objectTreeModel.ts",
-      "localPath": "src/prctr/base/browser/ui/tree/objectTreeModel.ts",
+      "localPath": "src/vs/base/browser/ui/tree/objectTreeModel.ts",
       "upstreamBlob": "39bb3412e0c3d2dfce83d5e6364f2a74b5268637",
       "category": "source",
       "disposition": "adapted",
@@ -802,7 +802,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/tree/compressedObjectTreeModel.ts",
-      "localPath": "src/prctr/base/browser/ui/tree/compressedObjectTreeModel.ts",
+      "localPath": "src/vs/base/browser/ui/tree/compressedObjectTreeModel.ts",
       "upstreamBlob": "0bcaa01c4263811c6684917ce0ec5af99f88ddf2",
       "category": "source",
       "disposition": "adapted",
@@ -818,7 +818,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/tree/objectTree.ts",
-      "localPath": "src/prctr/base/browser/ui/tree/objectTree.ts",
+      "localPath": "src/vs/base/browser/ui/tree/objectTree.ts",
       "upstreamBlob": "846b33eb441f34229f67f8acf286294ff199408c",
       "category": "source",
       "disposition": "adapted",
@@ -834,7 +834,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/tree/asyncDataTree.ts",
-      "localPath": "src/prctr/base/browser/ui/tree/asyncDataTree.ts",
+      "localPath": "src/vs/base/browser/ui/tree/asyncDataTree.ts",
       "upstreamBlob": "904321a93f76a5226652ea1171529ab22f7955dd",
       "category": "source",
       "disposition": "adapted",
@@ -850,7 +850,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/tree/dataTree.ts",
-      "localPath": "src/prctr/base/browser/ui/tree/dataTree.ts",
+      "localPath": "src/vs/base/browser/ui/tree/dataTree.ts",
       "upstreamBlob": "ff3fd98af78c58a08bfb2a4f32200db990e7f75f",
       "category": "source",
       "disposition": "adapted",
@@ -866,7 +866,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/splitview/splitview.css",
-      "localPath": "src/prctr/base/browser/ui/splitview/splitview.css",
+      "localPath": "src/vs/base/browser/ui/splitview/splitview.css",
       "upstreamBlob": "3af3e9062d2c9c13dd058da7d02d122164412681",
       "category": "style",
       "disposition": "adapted",
@@ -882,7 +882,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/splitview/splitview.ts",
-      "localPath": "src/prctr/base/browser/ui/splitview/splitview.ts",
+      "localPath": "src/vs/base/browser/ui/splitview/splitview.ts",
       "upstreamBlob": "00e413644ed44d5a21340d6aef3536bff944f9d7",
       "category": "source",
       "disposition": "adapted",
@@ -898,7 +898,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/countBadge/countBadge.css",
-      "localPath": "src/prctr/base/browser/ui/countBadge/countBadge.css",
+      "localPath": "src/vs/base/browser/ui/countBadge/countBadge.css",
       "upstreamBlob": "9fb4d0bee48319e9405107a9aed2d0ae277a2f56",
       "category": "style",
       "disposition": "adapted",
@@ -914,7 +914,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/countBadge/countBadge.ts",
-      "localPath": "src/prctr/base/browser/ui/countBadge/countBadge.ts",
+      "localPath": "src/vs/base/browser/ui/countBadge/countBadge.ts",
       "upstreamBlob": "d9f61bae90af57e295e066e6f3a213a9164eedfe",
       "category": "source",
       "disposition": "adapted",
@@ -930,7 +930,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/radio/radio.css",
-      "localPath": "src/prctr/base/browser/ui/radio/radio.css",
+      "localPath": "src/vs/base/browser/ui/radio/radio.css",
       "upstreamBlob": "37519e3a0ec9cbde9b6b69817f283ff86aa8e1a4",
       "category": "style",
       "disposition": "adapted",
@@ -946,7 +946,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/radio/radio.ts",
-      "localPath": "src/prctr/base/browser/ui/radio/radio.ts",
+      "localPath": "src/vs/base/browser/ui/radio/radio.ts",
       "upstreamBlob": "b2c48611a86549952762d49c451845f5dfff1bdf",
       "category": "source",
       "disposition": "adapted",
@@ -962,7 +962,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/table/table.ts",
-      "localPath": "src/prctr/base/browser/ui/table/table.ts",
+      "localPath": "src/vs/base/browser/ui/table/table.ts",
       "upstreamBlob": "6152fd37eeb0408645065c21eb5b6d589d327ef5",
       "category": "source",
       "disposition": "adapted",
@@ -978,7 +978,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/grid/gridview.css",
-      "localPath": "src/prctr/base/browser/ui/grid/gridview.css",
+      "localPath": "src/vs/base/browser/ui/grid/gridview.css",
       "upstreamBlob": "3af7a6660d90a7431a64c6992fe302c272b24364",
       "category": "style",
       "disposition": "adapted",
@@ -994,7 +994,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/grid/gridview.ts",
-      "localPath": "src/prctr/base/browser/ui/grid/gridview.ts",
+      "localPath": "src/vs/base/browser/ui/grid/gridview.ts",
       "upstreamBlob": "47de4f1de301eb48a4c08de3b2bdbc6f2790e5ae",
       "category": "source",
       "disposition": "adapted",
@@ -1010,7 +1010,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/grid/grid.ts",
-      "localPath": "src/prctr/base/browser/ui/grid/grid.ts",
+      "localPath": "src/vs/base/browser/ui/grid/grid.ts",
       "upstreamBlob": "ce9a849430057ef929868869f3d78df75abb00aa",
       "category": "source",
       "disposition": "adapted",
@@ -1026,7 +1026,7 @@
     },
     {
       "upstreamPath": "src/vs/base/common/marked/marked.js",
-      "localPath": "src/prctr/base/common/marked/marked.js",
+      "localPath": "src/vs/base/common/marked/marked.js",
       "upstreamBlob": "ea5462500bf14e3805b634988b9795b730010889",
       "category": "source",
       "disposition": "copied",
@@ -1037,7 +1037,7 @@
     },
     {
       "upstreamPath": "src/vs/base/common/marked/marked.license.txt",
-      "localPath": "src/prctr/base/common/marked/marked.license.txt",
+      "localPath": "src/vs/base/common/marked/marked.license.txt",
       "upstreamBlob": "3bbf4af73ca9b4f955aa11cb9990a789a0c01d82",
       "category": "license",
       "disposition": "adapted",
@@ -1053,7 +1053,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/dompurify/dompurify.js",
-      "localPath": "src/prctr/base/browser/dompurify/dompurify.js",
+      "localPath": "src/vs/base/browser/dompurify/dompurify.js",
       "upstreamBlob": "861373f3717e2035040c0f251751a7c429f68cf6",
       "category": "source",
       "disposition": "adapted",
@@ -1069,7 +1069,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/dompurify/dompurify.license.txt",
-      "localPath": "src/prctr/base/browser/dompurify/dompurify.license.txt",
+      "localPath": "src/vs/base/browser/dompurify/dompurify.license.txt",
       "upstreamBlob": "484aa7365ed0dde11b296bf4e456f62c31d5991d",
       "category": "license",
       "disposition": "copied",
@@ -1080,7 +1080,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/menu/menu.ts",
-      "localPath": "src/prctr/base/browser/ui/menu/menu.ts",
+      "localPath": "src/vs/base/browser/ui/menu/menu.ts",
       "upstreamBlob": "7bb39f04cc03d496529d37bd24f9afc92bb62ae4",
       "category": "source",
       "disposition": "adapted",
@@ -1096,7 +1096,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/table/table.css",
-      "localPath": "src/prctr/base/browser/ui/table/table.css",
+      "localPath": "src/vs/base/browser/ui/table/table.css",
       "upstreamBlob": "03dbcb31566ce542bf5f09df063eb72cc6f46373",
       "category": "style",
       "disposition": "adapted",
@@ -1112,7 +1112,7 @@
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/table/tableWidget.ts",
-      "localPath": "src/prctr/base/browser/ui/table/tableWidget.ts",
+      "localPath": "src/vs/base/browser/ui/table/tableWidget.ts",
       "upstreamBlob": "27c924f1500905343a2e3afd27d7687c34091a7c",
       "category": "source",
       "disposition": "adapted",
@@ -1134,7 +1134,7 @@
       "disposition": "adapted",
       "rationale": "Whole original control source retained. Namespace/localization relocation, explicit erased type imports, zero-specificity editor scope and theme variable mapping integrate the same behavior into Proctor.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "f536f4c6fd1e856187f149110bf3299585d121cf11fff47d639173eaa69cb490",
+      "localSha256": "98e06fae8a9d46591e01ee717b537707ee4108bab64103d26cade16b6cc269fd",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1150,7 +1150,7 @@
       "disposition": "adapted",
       "rationale": "Whole original control source retained. Namespace/localization relocation, explicit erased type imports, zero-specificity editor scope and theme variable mapping integrate the same behavior into Proctor.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "41d9589bfa9c6d5339b4d7f9b6a1dbbdc83beaeeca68e01f32c7e2c3c734a1d9",
+      "localSha256": "89f1dec2889c8dcc7d2e4c4d94c97c9aad90172e9d92d5237016dccb2b49c27d",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1166,7 +1166,7 @@
       "disposition": "adapted",
       "rationale": "Whole original control source retained. Namespace/localization relocation, explicit erased type imports, zero-specificity editor scope and theme variable mapping integrate the same behavior into Proctor.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "52d8d03c6da5b2fae1ee75c3f680095af90592dd9fcf887b24ab2d334f03fcb5",
+      "localSha256": "25b77fc0126cbe21d16ca9a6da5eebf730cb708d5401402e0f2700b61239713d",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1181,7 +1181,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/vscodeNls.ts"
+      "localInterface": "src/vs/base/common/vscodeNls.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/dom.ts",
@@ -1190,7 +1190,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/dom.ts"
+      "localInterface": "src/vs/base/browser/dom.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/keyboardEvent.ts",
@@ -1199,7 +1199,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/keyboardEvent.ts"
+      "localInterface": "src/vs/base/browser/keyboardEvent.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/browser.ts",
@@ -1208,7 +1208,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/browser.ts"
+      "localInterface": "src/vs/base/browser/browser.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/dnd.ts",
@@ -1217,7 +1217,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/dnd.ts"
+      "localInterface": "src/vs/base/browser/dnd.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/touch.ts",
@@ -1226,7 +1226,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/touch.ts"
+      "localInterface": "src/vs/base/browser/touch.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/canIUse.ts",
@@ -1235,7 +1235,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/canIUse.ts"
+      "localInterface": "src/vs/base/browser/canIUse.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/domStylesheets.ts",
@@ -1244,7 +1244,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/domStylesheets.ts"
+      "localInterface": "src/vs/base/browser/domStylesheets.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/mouseEvent.ts",
@@ -1253,7 +1253,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/mouseEvent.ts"
+      "localInterface": "src/vs/base/browser/mouseEvent.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/lifecycle.ts",
@@ -1262,7 +1262,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/lifecycle.ts"
+      "localInterface": "src/vs/base/common/lifecycle.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/layout.ts",
@@ -1271,7 +1271,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/layout.ts"
+      "localInterface": "src/vs/base/common/layout.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/platform.ts",
@@ -1280,7 +1280,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/platform.ts"
+      "localInterface": "src/vs/base/common/platform.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/types.ts",
@@ -1289,7 +1289,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/types.ts"
+      "localInterface": "src/vs/base/common/types.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/scrollbar/scrollableElement.ts",
@@ -1298,7 +1298,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/ui/scrollbar/scrollableElement.ts"
+      "localInterface": "src/vs/base/browser/ui/scrollbar/scrollableElement.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/keyCodes.ts",
@@ -1307,7 +1307,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/keyCodes.ts"
+      "localInterface": "src/vs/base/common/keyCodes.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/cancellation.ts",
@@ -1316,7 +1316,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/cancellation.ts"
+      "localInterface": "src/vs/base/common/cancellation.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/htmlContent.ts",
@@ -1325,7 +1325,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/htmlContent.ts"
+      "localInterface": "src/vs/base/common/htmlContent.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/lazy.ts",
@@ -1334,7 +1334,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/lazy.ts"
+      "localInterface": "src/vs/base/common/lazy.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/event.ts",
@@ -1343,7 +1343,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/event.ts"
+      "localInterface": "src/vs/base/common/event.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/errors.ts",
@@ -1352,7 +1352,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/errors.ts"
+      "localInterface": "src/vs/base/common/errors.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/iconLabels.ts",
@@ -1361,7 +1361,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/iconLabels.ts"
+      "localInterface": "src/vs/base/common/iconLabels.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/marshalling.ts",
@@ -1370,7 +1370,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/marshalling.ts"
+      "localInterface": "src/vs/base/common/marshalling.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/network.ts",
@@ -1379,7 +1379,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/network.ts"
+      "localInterface": "src/vs/base/common/network.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/objects.ts",
@@ -1388,7 +1388,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/objects.ts"
+      "localInterface": "src/vs/base/common/objects.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/path.ts",
@@ -1397,7 +1397,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/path.ts"
+      "localInterface": "src/vs/base/common/path.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/resources.ts",
@@ -1406,7 +1406,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/resources.ts"
+      "localInterface": "src/vs/base/common/resources.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/strings.ts",
@@ -1415,7 +1415,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/strings.ts"
+      "localInterface": "src/vs/base/common/strings.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/uri.ts",
@@ -1424,7 +1424,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/uri.ts"
+      "localInterface": "src/vs/base/common/uri.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/trustedTypes.ts",
@@ -1433,7 +1433,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/trustedTypes.ts"
+      "localInterface": "src/vs/base/browser/trustedTypes.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/themables.ts",
@@ -1442,7 +1442,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/themables.ts"
+      "localInterface": "src/vs/base/common/themables.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/list/listWidget.ts",
@@ -1451,7 +1451,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/ui/list/listWidget.ts"
+      "localInterface": "src/vs/base/browser/ui/list/listWidget.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/widget.ts",
@@ -1460,7 +1460,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/ui/widget.ts"
+      "localInterface": "src/vs/base/browser/ui/widget.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/arrays.ts",
@@ -1469,7 +1469,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/arrays.ts"
+      "localInterface": "src/vs/base/common/arrays.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/scrollable.ts",
@@ -1478,7 +1478,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/scrollable.ts"
+      "localInterface": "src/vs/base/common/scrollable.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/cssValue.ts",
@@ -1487,7 +1487,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/cssValue.ts"
+      "localInterface": "src/vs/base/browser/cssValue.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/event.ts",
@@ -1496,7 +1496,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/event.ts"
+      "localInterface": "src/vs/base/browser/event.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/list/list.ts",
@@ -1505,7 +1505,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/ui/list/list.ts"
+      "localInterface": "src/vs/base/browser/ui/list/list.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/actions.ts",
@@ -1514,7 +1514,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/actions.ts"
+      "localInterface": "src/vs/base/common/actions.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/codicons.ts",
@@ -1523,7 +1523,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/codicons.ts"
+      "localInterface": "src/vs/base/common/codicons.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/keybindings.ts",
@@ -1532,7 +1532,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/keybindings.ts"
+      "localInterface": "src/vs/base/common/keybindings.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/color.ts",
@@ -1541,7 +1541,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/color.ts"
+      "localInterface": "src/vs/base/common/color.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/aria/aria.ts",
@@ -1550,7 +1550,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/ui/aria/aria.ts"
+      "localInterface": "src/vs/base/browser/ui/aria/aria.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/collections.ts",
@@ -1559,7 +1559,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/collections.ts"
+      "localInterface": "src/vs/base/common/collections.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/extpath.ts",
@@ -1568,7 +1568,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/extpath.ts"
+      "localInterface": "src/vs/base/common/extpath.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/list/listView.ts",
@@ -1577,7 +1577,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/ui/list/listView.ts"
+      "localInterface": "src/vs/base/browser/ui/list/listView.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/async.ts",
@@ -1586,7 +1586,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/async.ts"
+      "localInterface": "src/vs/base/common/async.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/symbols.ts",
@@ -1595,7 +1595,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/symbols.ts"
+      "localInterface": "src/vs/base/common/symbols.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/diff/diff.ts",
@@ -1604,7 +1604,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/diff/diff.ts"
+      "localInterface": "src/vs/base/common/diff/diff.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/iterator.ts",
@@ -1613,7 +1613,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/iterator.ts"
+      "localInterface": "src/vs/base/common/iterator.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/map.ts",
@@ -1622,7 +1622,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/map.ts"
+      "localInterface": "src/vs/base/common/map.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/filters.ts",
@@ -1631,7 +1631,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/filters.ts"
+      "localInterface": "src/vs/base/common/filters.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/numbers.ts",
@@ -1640,7 +1640,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/numbers.ts"
+      "localInterface": "src/vs/base/common/numbers.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observable.ts",
@@ -1649,7 +1649,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/observable.ts"
+      "localInterface": "src/vs/base/common/observable.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/decorators.ts",
@@ -1658,7 +1658,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/decorators.ts"
+      "localInterface": "src/vs/base/common/decorators.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/sash/sash.ts",
@@ -1667,7 +1667,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/browser/ui/sash/sash.ts"
+      "localInterface": "src/vs/base/browser/ui/sash/sash.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/codiconsUtil.ts",
@@ -1676,7 +1676,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/codiconsUtil.ts"
+      "localInterface": "src/vs/base/common/codiconsUtil.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/sequence.ts",
@@ -1685,7 +1685,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Shared dependency in the existing owner. Browser type integration and preserved control suites verify consumed interfaces; final composed Modern UI verification remains required.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/sequence.ts"
+      "localInterface": "src/vs/base/common/sequence.ts"
     },
     {
       "upstreamPath": "LICENSE.txt",
@@ -1707,13 +1707,13 @@
       "id": "marked",
       "name": "MIT License",
       "upstreamPaths": ["src/vs/base/common/marked/marked.license.txt"],
-      "localNoticePath": "src/prctr/base/common/marked/marked.license.txt"
+      "localNoticePath": "src/vs/base/common/marked/marked.license.txt"
     },
     {
       "id": "dompurify",
       "name": "Apache License 2.0 OR Mozilla Public License 2.0",
       "upstreamPaths": ["src/vs/base/browser/dompurify/dompurify.license.txt"],
-      "localNoticePath": "src/prctr/base/browser/dompurify/dompurify.license.txt"
+      "localNoticePath": "src/vs/base/browser/dompurify/dompurify.license.txt"
     }
   ],
   "dependencies": [
@@ -1726,7 +1726,7 @@
     {
       "id": "scope",
       "kind": "local-interface",
-      "reference": "src/prctr/workbench/services/editor/browser/editorLayoutService.ts",
+      "reference": "src/vs/workbench/services/editor/browser/editorLayoutService.ts",
       "rationale": "The real window editor composition owns the style scope and lifecycle. Modern UI assembly remains mandatory before visual sign-off."
     }
   ],
@@ -1735,24 +1735,24 @@
       "id": "owner-styles",
       "summary": "Keep original selectors and declarations, adding only a zero-specificity Proctor scope and exact theme variable prefix mapping. Original important declarations remain in reviewed override-layer rules.",
       "localPaths": [
-        "src/prctr/base/browser/ui/dialog/dialog.css",
-        "src/prctr/base/browser/ui/contextview/contextview.css",
-        "src/prctr/base/browser/ui/hover/hoverWidget.css",
-        "src/prctr/base/browser/ui/selectBox/selectBox.css",
-        "src/prctr/base/browser/ui/selectBox/selectBoxCustom.css",
-        "src/prctr/base/browser/ui/toggle/toggle.css",
-        "src/prctr/base/browser/ui/actionbar/actionbar.css",
-        "src/prctr/base/browser/ui/button/button.css",
-        "src/prctr/base/browser/ui/dropdown/dropdown.css",
-        "src/prctr/base/browser/ui/inputbox/inputBox.css",
-        "src/prctr/base/browser/ui/toolbar/toolbar.css",
-        "src/prctr/base/browser/ui/findinput/findInput.css",
-        "src/prctr/base/browser/ui/tree/media/tree.css",
-        "src/prctr/base/browser/ui/splitview/splitview.css",
-        "src/prctr/base/browser/ui/countBadge/countBadge.css",
-        "src/prctr/base/browser/ui/radio/radio.css",
-        "src/prctr/base/browser/ui/grid/gridview.css",
-        "src/prctr/base/browser/ui/table/table.css"
+        "src/vs/base/browser/ui/dialog/dialog.css",
+        "src/vs/base/browser/ui/contextview/contextview.css",
+        "src/vs/base/browser/ui/hover/hoverWidget.css",
+        "src/vs/base/browser/ui/selectBox/selectBox.css",
+        "src/vs/base/browser/ui/selectBox/selectBoxCustom.css",
+        "src/vs/base/browser/ui/toggle/toggle.css",
+        "src/vs/base/browser/ui/actionbar/actionbar.css",
+        "src/vs/base/browser/ui/button/button.css",
+        "src/vs/base/browser/ui/dropdown/dropdown.css",
+        "src/vs/base/browser/ui/inputbox/inputBox.css",
+        "src/vs/base/browser/ui/toolbar/toolbar.css",
+        "src/vs/base/browser/ui/findinput/findInput.css",
+        "src/vs/base/browser/ui/tree/media/tree.css",
+        "src/vs/base/browser/ui/splitview/splitview.css",
+        "src/vs/base/browser/ui/countBadge/countBadge.css",
+        "src/vs/base/browser/ui/radio/radio.css",
+        "src/vs/base/browser/ui/grid/gridview.css",
+        "src/vs/base/browser/ui/table/table.css"
       ],
       "verificationRefs": ["source-audit", "browser-types"]
     },
@@ -1760,9 +1760,9 @@
       "id": "existing-product-controls",
       "summary": "Move existing product-specific ButtonControl, ToggleControl and MenuControl into explicitly named files with their unchanged styles/callers. They are not used as substitutes for upstream Button/Toggle/Menu contracts.",
       "localPaths": [
-        "src/prctr/base/browser/ui/button/buttonControl.ts",
-        "src/prctr/base/browser/ui/toggle/toggleControl.ts",
-        "src/prctr/base/browser/ui/menu/menuControl.ts"
+        "src/vs/base/browser/ui/button/buttonControl.ts",
+        "src/vs/base/browser/ui/toggle/toggleControl.ts",
+        "src/vs/base/browser/ui/menu/menuControl.ts"
       ],
       "verificationRefs": ["browser-types"]
     },
@@ -1770,8 +1770,8 @@
       "id": "window-hover-binding-lifetime",
       "summary": "Retain the original hover delegation and cached default behavior. Proctor bindings are disposable and store live owner records so teardown in either order never restores a disposed service. Instant delegates remain consumer-owned; shared defaults are window-owned.",
       "localPaths": [
-        "src/prctr/base/browser/ui/hover/hoverDelegateFactory.ts",
-        "src/prctr/base/browser/ui/hover/hoverDelegate2.ts"
+        "src/vs/base/browser/ui/hover/hoverDelegateFactory.ts",
+        "src/vs/base/browser/ui/hover/hoverDelegate2.ts"
       ],
       "verificationRefs": ["hover-lifetime"]
     },
@@ -1779,31 +1779,31 @@
       "id": "owned-control-styles",
       "summary": "Source controls accept disposable constructed stylesheet handles and retain their original selector/state rules under the Proctor namespace and editor scope; ownership replaces HTMLStyleElement mutation under renderer CSP.",
       "localPaths": [
-        "src/prctr/base/browser/ui/dialog/dialog.css",
-        "src/prctr/base/browser/ui/contextview/contextview.css",
-        "src/prctr/base/browser/ui/contextview/contextview.ts",
-        "src/prctr/base/browser/ui/hover/hoverWidget.css",
-        "src/prctr/base/browser/ui/selectBox/selectBox.css",
-        "src/prctr/base/browser/ui/selectBox/selectBoxCustom.css",
-        "src/prctr/base/browser/ui/selectBox/selectBoxCustom.ts",
-        "src/prctr/base/browser/ui/toggle/toggle.css",
-        "src/prctr/base/browser/ui/actionbar/actionbar.css",
-        "src/prctr/base/browser/ui/button/button.css",
-        "src/prctr/base/browser/ui/dropdown/dropdown.css",
-        "src/prctr/base/browser/ui/inputbox/inputBox.css",
-        "src/prctr/base/browser/ui/toolbar/toolbar.css",
-        "src/prctr/base/browser/ui/findinput/findInputToggles.ts",
-        "src/prctr/base/browser/ui/findinput/findInput.css",
-        "src/prctr/base/browser/ui/findinput/findInput.ts",
-        "src/prctr/base/browser/ui/tree/media/tree.css",
-        "src/prctr/base/browser/ui/tree/abstractTree.ts",
-        "src/prctr/base/browser/ui/splitview/splitview.css",
-        "src/prctr/base/browser/ui/countBadge/countBadge.css",
-        "src/prctr/base/browser/ui/radio/radio.css",
-        "src/prctr/base/browser/ui/grid/gridview.css",
-        "src/prctr/base/browser/ui/menu/menu.ts",
-        "src/prctr/base/browser/ui/table/table.css",
-        "src/prctr/base/browser/ui/table/tableWidget.ts"
+        "src/vs/base/browser/ui/dialog/dialog.css",
+        "src/vs/base/browser/ui/contextview/contextview.css",
+        "src/vs/base/browser/ui/contextview/contextview.ts",
+        "src/vs/base/browser/ui/hover/hoverWidget.css",
+        "src/vs/base/browser/ui/selectBox/selectBox.css",
+        "src/vs/base/browser/ui/selectBox/selectBoxCustom.css",
+        "src/vs/base/browser/ui/selectBox/selectBoxCustom.ts",
+        "src/vs/base/browser/ui/toggle/toggle.css",
+        "src/vs/base/browser/ui/actionbar/actionbar.css",
+        "src/vs/base/browser/ui/button/button.css",
+        "src/vs/base/browser/ui/dropdown/dropdown.css",
+        "src/vs/base/browser/ui/inputbox/inputBox.css",
+        "src/vs/base/browser/ui/toolbar/toolbar.css",
+        "src/vs/base/browser/ui/findinput/findInputToggles.ts",
+        "src/vs/base/browser/ui/findinput/findInput.css",
+        "src/vs/base/browser/ui/findinput/findInput.ts",
+        "src/vs/base/browser/ui/tree/media/tree.css",
+        "src/vs/base/browser/ui/tree/abstractTree.ts",
+        "src/vs/base/browser/ui/splitview/splitview.css",
+        "src/vs/base/browser/ui/countBadge/countBadge.css",
+        "src/vs/base/browser/ui/radio/radio.css",
+        "src/vs/base/browser/ui/grid/gridview.css",
+        "src/vs/base/browser/ui/menu/menu.ts",
+        "src/vs/base/browser/ui/table/table.css",
+        "src/vs/base/browser/ui/table/tableWidget.ts"
       ],
       "verificationRefs": ["hover-lifetime"]
     }

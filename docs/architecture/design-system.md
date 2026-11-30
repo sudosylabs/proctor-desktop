@@ -148,7 +148,7 @@ it.
 ### Proctor controls
 
 LaunchWindow and AuthenticatedWindow use the Proctor-owned controls in
-`src/prctr/base/browser/ui/`:
+`src/vs/base/browser/ui/`:
 
 - `ButtonControl` kinds are `brand`/`primary` for the main action, `secondary`,
   `ghost`, `danger` only for the confirming action of a destructive dialog, and
@@ -437,7 +437,7 @@ person rather than on Proctor settles into a still mark after five seconds.
 Callers use icon identifiers named by meaning rather than glyph names.
 LaunchWindow and AuthenticatedWindow use Proctor icons from Phosphor
 (`@phosphor-icons/core`, MIT): `build/generators/phosphorIcons.ts` copies a
-literal list into `src/prctr/platform/theme/common/proctorIconGlyphs.generated.ts`,
+literal list into `src/vs/platform/theme/common/proctorIconGlyphs.generated.ts`,
 `proctorIcons.ts` names them by meaning, and `createProctorIcon` or
 `proctorIconFactory` in `platform/theme/browser/proctorIcon.ts` draws them.
 Use the regular weight; the fill weight marks only the selected place in the

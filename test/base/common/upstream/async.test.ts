@@ -7,17 +7,17 @@
 import { setup, suite, test } from './testAdapter.ts';
 
 import assert from 'node:assert';
-import * as async from '../../../../src/prctr/base/common/async.ts';
-import * as MicrotaskDelay from '../../../../src/prctr/base/common/symbols.ts';
-import { CancellationToken, CancellationTokenSource } from '../../../../src/prctr/base/common/cancellation.ts';
-import { isCancellationError } from '../../../../src/prctr/base/common/errors.ts';
-import { Event } from '../../../../src/prctr/base/common/event.ts';
-import { URI } from '../../../../src/prctr/base/common/uri.ts';
+import * as async from '../../../../src/vs/base/common/async.ts';
+import * as MicrotaskDelay from '../../../../src/vs/base/common/symbols.ts';
+import { CancellationToken, CancellationTokenSource } from '../../../../src/vs/base/common/cancellation.ts';
+import { isCancellationError } from '../../../../src/vs/base/common/errors.ts';
+import { Event } from '../../../../src/vs/base/common/event.ts';
+import { URI } from '../../../../src/vs/base/common/uri.ts';
 import { runWithFakedTimers } from './timeTravelScheduler.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
-import { DisposableStore } from '../../../../src/prctr/base/common/lifecycle.ts';
-import { Iterable } from '../../../../src/prctr/base/common/iterator.ts';
-import { isWeb } from '../../../../src/prctr/base/common/platform.ts';
+import { DisposableStore } from '../../../../src/vs/base/common/lifecycle.ts';
+import { Iterable } from '../../../../src/vs/base/common/iterator.ts';
+import { isWeb } from '../../../../src/vs/base/common/platform.ts';
 
 suite('Async', () => {
 

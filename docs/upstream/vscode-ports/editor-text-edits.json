@@ -10,7 +10,7 @@
       "test/editor/common/upstream/core/lineRange.test.ts",
       "test/editor/common/upstream/core/positionOffsetTransformer.test.ts"
     ],
-    "interface": "src/prctr/editor/common/core/edits/textEdit.ts",
+    "interface": "src/vs/editor/common/core/edits/textEdit.ts",
     "decision": "docs/architecture/user-settings.md"
   },
   "upstream": {
@@ -33,7 +33,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted dependency contract; verified through the complete transferred text-edit regression suite.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/arrays.ts"
+      "localInterface": "src/vs/base/common/arrays.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/arraysFind.ts",
@@ -42,7 +42,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted dependency contract; verified through the complete transferred text-edit regression suite.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/arraysFind.ts"
+      "localInterface": "src/vs/base/common/arraysFind.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/assert.ts",
@@ -51,7 +51,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted dependency contract; verified through the complete transferred text-edit regression suite.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/assert.ts"
+      "localInterface": "src/vs/base/common/assert.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/equals.ts",
@@ -60,7 +60,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted dependency contract; verified through the complete transferred text-edit regression suite.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/equals.ts"
+      "localInterface": "src/vs/base/common/equals.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/errors.ts",
@@ -69,7 +69,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted dependency contract; verified through the complete transferred text-edit regression suite.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/errors.ts"
+      "localInterface": "src/vs/base/common/errors.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/strings.ts",
@@ -78,7 +78,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted dependency contract; verified through the complete transferred text-edit regression suite.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/base/common/strings.ts"
+      "localInterface": "src/vs/base/common/strings.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/editOperation.ts",
@@ -87,7 +87,7 @@
       "disposition": "copied",
       "rationale": "Complete pinned text-edit implementation; only namespace relocation and provenance insertion.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/editor/common/core/editOperation.ts",
+      "localPath": "src/vs/editor/common/core/editOperation.ts",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"],
       "localSha256": "9f8cf0fa661fb7b525ca63dfbd6cb0b8b95588b609c38e2942afaf277f463d76"
     },
@@ -98,7 +98,7 @@
       "disposition": "copied",
       "rationale": "Complete pinned text-edit implementation; only namespace relocation and provenance insertion.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/editor/common/core/edits/arrayEdit.ts",
+      "localPath": "src/vs/editor/common/core/edits/arrayEdit.ts",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"],
       "localSha256": "cf9c700ec30260afa4b0b9dc23d641651016aad873ddb8cf3471dac3eacf668d"
     },
@@ -109,7 +109,7 @@
       "disposition": "copied",
       "rationale": "Complete pinned text-edit implementation; only namespace relocation and provenance insertion.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/editor/common/core/edits/edit.ts",
+      "localPath": "src/vs/editor/common/core/edits/edit.ts",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"],
       "localSha256": "b6c38cbcbbe0b67ee9f8004359de4b3bbc310f08f1d40e6a3d636f1c54b4164c"
     },
@@ -120,7 +120,7 @@
       "disposition": "copied",
       "rationale": "Complete pinned text-edit implementation; only namespace relocation and provenance insertion.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/editor/common/core/edits/stringEdit.ts",
+      "localPath": "src/vs/editor/common/core/edits/stringEdit.ts",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"],
       "localSha256": "6e38728356806bdbb89e928741a0043e5a1aefdda0cf3dc7468ac03091f74468"
     },
@@ -131,7 +131,7 @@
       "disposition": "copied",
       "rationale": "Complete pinned text-edit implementation; only namespace relocation and provenance insertion.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/editor/common/core/edits/textEdit.ts",
+      "localPath": "src/vs/editor/common/core/edits/textEdit.ts",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"],
       "localSha256": "c8c1bb5e1ba6d60d49e7abfd1d62f05df59766498b9c47eca5648e46ea4d3cf0"
     },
@@ -142,7 +142,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted dependency contract; verified through the complete transferred text-edit regression suite.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/core/position.ts"
+      "localInterface": "src/vs/editor/common/core/position.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/range.ts",
@@ -151,7 +151,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing admitted dependency contract; verified through the complete transferred text-edit regression suite.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/prctr/editor/common/core/range.ts"
+      "localInterface": "src/vs/editor/common/core/range.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/core/ranges/lineRange.ts",
@@ -160,7 +160,7 @@
       "disposition": "copied",
       "rationale": "Complete pinned text-edit implementation; only namespace relocation and provenance insertion.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/editor/common/core/ranges/lineRange.ts",
+      "localPath": "src/vs/editor/common/core/ranges/lineRange.ts",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"],
       "localSha256": "3d321913afecfbb6dd3f63b9687c47374efb7841ae47208033595d8389ba70f6"
     },
@@ -171,7 +171,7 @@
       "disposition": "copied",
       "rationale": "Complete pinned text-edit implementation; only namespace relocation and provenance insertion.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/editor/common/core/ranges/offsetRange.ts",
+      "localPath": "src/vs/editor/common/core/ranges/offsetRange.ts",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"],
       "localSha256": "608c38353f3603e159d9c56474e0a2588e65b15b61f33411d58271bc973fec98"
     },
@@ -182,7 +182,7 @@
       "disposition": "copied",
       "rationale": "Complete pinned text-edit implementation; only namespace relocation and provenance insertion.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/editor/common/core/text/abstractText.ts",
+      "localPath": "src/vs/editor/common/core/text/abstractText.ts",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"],
       "localSha256": "889349f706c8889d42d960b03abd1278942b0860f6d0394c4fc6429a59b73837"
     },
@@ -193,7 +193,7 @@
       "disposition": "copied",
       "rationale": "Complete pinned text-edit implementation; only namespace relocation and provenance insertion.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/editor/common/core/text/positionToOffset.ts",
+      "localPath": "src/vs/editor/common/core/text/positionToOffset.ts",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"],
       "localSha256": "108be1f124e831591b0b71df521b55d970af28a590c0826ea9dab22acb848653"
     },
@@ -204,7 +204,7 @@
       "disposition": "adapted",
       "rationale": "Preserve the complete implementation and existing upstream dependency-injection cycle break. Explicit type-only imports describe references erased by TypeScript without changing emitted behavior.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/editor/common/core/text/positionToOffsetImpl.ts",
+      "localPath": "src/vs/editor/common/core/text/positionToOffsetImpl.ts",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"],
       "localSha256": "e72b58f72e39a6b3d95385ecfe0f1c2a667f83fef9b976e8e13dee01c3b6d925"
     },
@@ -215,7 +215,7 @@
       "disposition": "copied",
       "rationale": "Complete pinned text-edit implementation; only namespace relocation and provenance insertion.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/prctr/editor/common/core/text/textLength.ts",
+      "localPath": "src/vs/editor/common/core/text/textLength.ts",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"],
       "localSha256": "cef6027ede3e5cff231d5b8a8cf58e1bb7ae8065450e5d5267782ee8fe8ec2f0"
     },
@@ -227,7 +227,7 @@
       "rationale": "Complete upstream assertions and seeded cases through the existing Node test/leak adapter; generated inverse test group registered as a suite for Node lifecycle.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "test/editor/common/upstream/core/lineRange.test.ts",
-      "localSha256": "b812458baad5e8276e019b07a4c3c4e3ea56683a9d280b77eb1dd01332363ba0",
+      "localSha256": "de833503a3c19b668c123b64567a603bf7231993654731427f356a1f79a23b41",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -243,7 +243,7 @@
       "rationale": "Complete upstream assertions and seeded cases through the existing Node test/leak adapter; generated inverse test group registered as a suite for Node lifecycle.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "test/editor/common/upstream/core/positionOffsetTransformer.test.ts",
-      "localSha256": "7bb6b86e47bea7f272e62edbcba29da432e2c41a49b7bbc3e53acd598435dbac",
+      "localSha256": "42a66959781698c855657631d8f5858f90f1349d3685a4dc5015bcd7a135dce9",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -259,7 +259,7 @@
       "rationale": "Complete upstream assertions and seeded cases through the existing Node test/leak adapter; generated inverse test group registered as a suite for Node lifecycle.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "test/editor/common/upstream/core/random.ts",
-      "localSha256": "efad5bd99457c9fe41d40d15ac427769d81632284371723c09b1354a8cb4e710",
+      "localSha256": "9c1bc17295408ada83522e7d0743f3db0453f3289aba813907865e1cfbff05d3",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -275,7 +275,7 @@
       "rationale": "Complete upstream assertions and seeded cases through the existing Node test/leak adapter; generated inverse test group registered as a suite for Node lifecycle.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "test/editor/common/upstream/core/stringEdit.test.ts",
-      "localSha256": "e42b1b3fbd91adb1e24af418e6efbdc4d3adf9b1d5e493468af30ac31e15e6e7",
+      "localSha256": "3043b34fe77cb1b06ccb85880f9aa2d212ba007d90bf3df3014eae0f1b4dfaea",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -291,7 +291,7 @@
       "rationale": "Complete upstream assertions and seeded cases through the existing Node test/leak adapter; generated inverse test group registered as a suite for Node lifecycle.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "test/editor/common/upstream/core/textEdit.test.ts",
-      "localSha256": "a83f5ee162adc20ff8784819e89da3dcbbc1060e8fd8e486637c0989da4a2f9c",
+      "localSha256": "ccca4806cc62a6676371d9a95edad8f8bd14195075161cd09bf191f84b133053",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -312,13 +312,13 @@
     {
       "id": "existing-editor-values",
       "kind": "local-interface",
-      "reference": "src/prctr/editor/common/core/range.ts",
+      "reference": "src/vs/editor/common/core/range.ts",
       "rationale": "Existing Position/Range contracts remain unchanged; every composition, inversion and coordinate test exercises compatibility with the pinned edit machinery."
     },
     {
       "id": "existing-base-runtime",
       "kind": "local-interface",
-      "reference": "src/prctr/base/common/arrays.ts",
+      "reference": "src/vs/base/common/arrays.ts",
       "rationale": "Use admitted assertions, array comparison, strings and error contracts; exact direct dependency stopping points are listed in items."
     },
     {
@@ -348,7 +348,7 @@
     {
       "id": "explicit-erased-import",
       "summary": "Mark StringEdit/StringReplacement imports type-only to preserve the upstream runtime cycle break in the explicit Proctor source graph. Constructor injection through the original Deps object remains unchanged.",
-      "localPaths": ["src/prctr/editor/common/core/text/positionToOffsetImpl.ts"],
+      "localPaths": ["src/vs/editor/common/core/text/positionToOffsetImpl.ts"],
       "verificationRefs": ["coordinate-tests", "text-edit-tests"]
     }
   ],

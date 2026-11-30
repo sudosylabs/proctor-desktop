@@ -13,7 +13,7 @@ import {
 	Separator,
 	SubmenuAction,
 	toAction
-} from '../../../src/prctr/base/common/actions.ts';
+} from '../../../src/vs/base/common/actions.ts';
 import { suite, test } from './upstream/testAdapter.ts';
 
 suite('Actions', () => {

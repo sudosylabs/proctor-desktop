@@ -5,7 +5,7 @@
 // @proctor-vscode-port user-settings-common
 import { suite, test } from './testAdapter.ts';
 import assert from 'node:assert';
-import * as Formatter from '../../../../src/prctr/base/common/jsonFormatter.ts';
+import * as Formatter from '../../../../src/vs/base/common/jsonFormatter.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 
 suite('JSON - formatter', () => {

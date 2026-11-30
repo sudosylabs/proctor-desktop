@@ -8,13 +8,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { ProtectedRecordStore } from '../../../../../src/prctr/platform/protectedStorage/node/protectedRecordStore.ts';
-import type { NativeRecord } from '../../../../../src/prctr/workbench/services/examSecurity/common/nativeRecords.ts';
+import type { ProtectedRecordStore } from '../../../../../src/vs/platform/protectedStorage/node/protectedRecordStore.ts';
+import type { NativeRecord } from '../../../../../src/vs/workbench/services/examSecurity/common/nativeRecords.ts';
 import {
 	BATCH_RECORDS,
 	NativeDeliveryService,
 	type NativeStreamBinding
-} from '../../../../../src/prctr/workbench/services/examSecurity/node/nativeDeliveryService.ts';
+} from '../../../../../src/vs/workbench/services/examSecurity/node/nativeDeliveryService.ts';
 import type {
 	DeclareDeliveryGaps,
 	FinalDeliveryDeclaration,
@@ -23,8 +23,8 @@ import type {
 	NativeSecurityAcknowledgement,
 	NativeSecurityBatch,
 	NativeSecurityStreamStatus
-} from '../../../../../src/prctr/workbench/services/examSecurity/node/nativeDeliveryTransport.ts';
-import { canonicalContractDigest } from '../../../../../src/prctr/platform/serverApi/node/canonicalContract.ts';
+} from '../../../../../src/vs/workbench/services/examSecurity/node/nativeDeliveryTransport.ts';
+import { canonicalContractDigest } from '../../../../../src/vs/platform/serverApi/node/canonicalContract.ts';
 
 class Store implements ProtectedRecordStore {
 	public readonly records = new Map<string, Uint8Array>();

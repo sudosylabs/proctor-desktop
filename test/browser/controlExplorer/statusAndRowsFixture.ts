@@ -5,14 +5,14 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { Event as Events } from '../../../src/prctr/base/common/event.ts';
-import { DisposableStore } from '../../../src/prctr/base/common/lifecycle.ts';
+import { Event as Events } from '../../../src/vs/base/common/event.ts';
+import { DisposableStore } from '../../../src/vs/base/common/lifecycle.ts';
 import {
 	createStatusBadge,
 	type StatusBadgeTone
-} from '../../../src/prctr/base/browser/ui/badge/statusBadge.ts';
-import { MenuControl } from '../../../src/prctr/base/browser/ui/menu/menuControl.ts';
-import { createRowMenuButton } from '../../../src/prctr/workbench/browser/authenticated/pages/rowMenuButton.ts';
+} from '../../../src/vs/base/browser/ui/badge/statusBadge.ts';
+import { MenuControl } from '../../../src/vs/base/browser/ui/menu/menuControl.ts';
+import { createRowMenuButton } from '../../../src/vs/workbench/browser/authenticated/pages/rowMenuButton.ts';
 import type { ControlFixtureResult } from './manifest.ts';
 
 const tones: readonly [StatusBadgeTone, string][] = [

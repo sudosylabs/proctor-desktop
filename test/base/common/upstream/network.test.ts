@@ -6,11 +6,11 @@
 
 import { suite, test } from './testAdapter.ts';
 import assert from 'node:assert';
-import { FileAccess, Schemas } from '../../../../src/prctr/base/common/network.ts';
-import { isWeb } from '../../../../src/prctr/base/common/platform.ts';
-import { configureResourceRoot } from '../../../../src/prctr/base/common/resourceRoot.ts';
-import { isEqual } from '../../../../src/prctr/base/common/resources.ts';
-import { URI } from '../../../../src/prctr/base/common/uri.ts';
+import { FileAccess, Schemas } from '../../../../src/vs/base/common/network.ts';
+import { isWeb } from '../../../../src/vs/base/common/platform.ts';
+import { configureResourceRoot } from '../../../../src/vs/base/common/resourceRoot.ts';
+import { isEqual } from '../../../../src/vs/base/common/resources.ts';
+import { URI } from '../../../../src/vs/base/common/uri.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 
 configureResourceRoot('file:///proctor/');

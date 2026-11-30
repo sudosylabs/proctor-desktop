@@ -6,14 +6,14 @@
 
 import { suite, test } from '../../../../base/common/upstream/testAdapter.ts';
 import assert from 'node:assert';
-import { decodeKeybinding, createSimpleKeybinding, KeyCodeChord } from '../../../../../src/prctr/base/common/keybindings.ts';
-import { KeyChord, KeyCode, KeyMod } from '../../../../../src/prctr/base/common/keyCodes.ts';
-import { OS } from '../../../../../src/prctr/base/common/platform.ts';
+import { decodeKeybinding, createSimpleKeybinding, KeyCodeChord } from '../../../../../src/vs/base/common/keybindings.ts';
+import { KeyChord, KeyCode, KeyMod } from '../../../../../src/vs/base/common/keyCodes.ts';
+import { OS } from '../../../../../src/vs/base/common/platform.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common/upstream/upstreamTestUtils.ts';
-import { ContextKeyExpr, ContextKeyExpression, IContext } from '../../../../../src/prctr/platform/contextkey/common/contextkey.ts';
-import { KeybindingResolver, ResultKind } from '../../../../../src/prctr/platform/keybinding/common/keybindingResolver.ts';
-import { ResolvedKeybindingItem } from '../../../../../src/prctr/platform/keybinding/common/resolvedKeybindingItem.ts';
-import { USLayoutResolvedKeybinding } from '../../../../../src/prctr/platform/keybinding/common/usLayoutResolvedKeybinding.ts';
+import { ContextKeyExpr, ContextKeyExpression, IContext } from '../../../../../src/vs/platform/contextkey/common/contextkey.ts';
+import { KeybindingResolver, ResultKind } from '../../../../../src/vs/platform/keybinding/common/keybindingResolver.ts';
+import { ResolvedKeybindingItem } from '../../../../../src/vs/platform/keybinding/common/resolvedKeybindingItem.ts';
+import { USLayoutResolvedKeybinding } from '../../../../../src/vs/platform/keybinding/common/usLayoutResolvedKeybinding.ts';
 import { createUSLayoutResolvedKeybinding } from './keybindingsTestUtils.js';
 
 function createContext(ctx: any) {

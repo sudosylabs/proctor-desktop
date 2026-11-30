@@ -6,10 +6,10 @@
     "types": ["node"]
   },
   "include": [
-    "../src/prctr/base/browser/styleSheets.d.ts",
-    "../src/prctr/base/common/thenable.d.ts",
-    "../src/prctr/**/node/**/*.ts",
-    "../src/prctr/**/electron-main/**/*.ts",
+    "../src/vs/base/browser/styleSheets.d.ts",
+    "../src/vs/base/common/thenable.d.ts",
+    "../src/vs/**/node/**/*.ts",
+    "../src/vs/**/electron-main/**/*.ts",
     "../test/platform/identity/electron-main/**/*.ts",
     "../test/platform/administration/electron-main/**/*.ts",
     "../test/platform/identity/node/**/*.ts",

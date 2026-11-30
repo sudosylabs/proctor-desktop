@@ -9,12 +9,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createServer, type IncomingMessage } from 'node:http';
 import { WebSocketServer, type WebSocket } from 'ws';
-import { ServerApiError } from '../../../../src/prctr/platform/serverApi/common/serverApi.js';
+import { ServerApiError } from '../../../../src/vs/platform/serverApi/common/serverApi.js';
 import {
 	openRealtimeConnection,
 	type RealtimeClose,
 	type RealtimeFrame
-} from '../../../../src/prctr/platform/serverApi/node/serverRealtimeConnection.js';
+} from '../../../../src/vs/platform/serverApi/node/serverRealtimeConnection.js';
 
 const id = 'y'.repeat(26);
 const nonce = 'n'.repeat(43);

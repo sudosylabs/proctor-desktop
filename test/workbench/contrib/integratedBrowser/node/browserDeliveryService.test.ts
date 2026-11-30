@@ -7,20 +7,20 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BrowserDeliveryService } from '../../../../../src/prctr/workbench/services/integratedBrowser/node/browserDeliveryService.ts';
+import { BrowserDeliveryService } from '../../../../../src/vs/workbench/services/integratedBrowser/node/browserDeliveryService.ts';
 import {
 	BrowserSourceStartRefused,
 	type BrowserSourceTransport
-} from '../../../../../src/prctr/workbench/services/integratedBrowser/node/browserSourceTransport.ts';
+} from '../../../../../src/vs/workbench/services/integratedBrowser/node/browserSourceTransport.ts';
 import {
 	canonicalBrowserDigest,
 	browserRecordToWire,
 	mapServerBrowserPolicy,
 	type BrowserSourceBinding,
 	type BrowserSourceStatus
-} from '../../../../../src/prctr/workbench/services/integratedBrowser/node/browserServerContract.ts';
-import type { components } from '../../../../../src/prctr/platform/serverApi/common/serverApi.generated.ts';
-import type { ProtectedRecordStore } from '../../../../../src/prctr/platform/protectedStorage/node/protectedRecordStore.ts';
+} from '../../../../../src/vs/workbench/services/integratedBrowser/node/browserServerContract.ts';
+import type { components } from '../../../../../src/vs/platform/serverApi/common/serverApi.generated.ts';
+import type { ProtectedRecordStore } from '../../../../../src/vs/platform/protectedStorage/node/protectedRecordStore.ts';
 
 const binding: BrowserSourceBinding = {
 	attemptId: 'y'.repeat(26),
@@ -538,7 +538,7 @@ void test('recovery selects the declared successor instead of reopening its pred
 
 void test('source sink bounds pending capture and contains synchronously when storage cannot keep up', async () => {
 	const { ServerBrowserActivitySinkFactory } =
-		await import('../../../../../src/prctr/workbench/services/integratedBrowser/node/serverBrowserActivitySink.ts');
+		await import('../../../../../src/vs/workbench/services/integratedBrowser/node/serverBrowserActivitySink.ts');
 	const store = new Store();
 	const delivery = await BrowserDeliveryService.create(
 		binding.attemptId,
@@ -572,7 +572,7 @@ void test('source sink bounds pending capture and contains synchronously when st
 
 void test('foundation keeps source authority across separate native panel instances', async () => {
 	const { BrowserFoundation } =
-		await import('../../../../../src/prctr/workbench/services/integratedBrowser/node/browserFoundation.ts');
+		await import('../../../../../src/vs/workbench/services/integratedBrowser/node/browserFoundation.ts');
 	const browserPolicy = {
 		enabled: true,
 		start_rule_id: 'docs',
@@ -643,7 +643,7 @@ void test('foundation keeps source authority across separate native panel instan
 		}),
 		hostFactory: {
 			async create(
-				delegate: import('../../../../../src/prctr/platform/integratedBrowser/common/browserEnforcement.ts').BrowserEnforcementDelegate
+				delegate: import('../../../../../src/vs/platform/integratedBrowser/common/browserEnforcement.ts').BrowserEnforcementDelegate
 			) {
 				return {
 					async open(url: string) {

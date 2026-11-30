@@ -8,14 +8,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { generateKeyPairSync, randomBytes, sign } from 'node:crypto';
-import { ServerApiError } from '../../../../src/prctr/platform/serverApi/common/serverApi.js';
-import { encodeRequest } from '../../../../src/prctr/platform/serverApi/node/requestEncoding.js';
-import { ServerHttpTransport } from '../../../../src/prctr/platform/serverApi/node/serverHttpTransport.js';
+import { ServerApiError } from '../../../../src/vs/platform/serverApi/common/serverApi.js';
+import { encodeRequest } from '../../../../src/vs/platform/serverApi/node/requestEncoding.js';
+import { ServerHttpTransport } from '../../../../src/vs/platform/serverApi/node/serverHttpTransport.js';
 import {
 	SessionRequestSigner,
 	type SessionCredentials
-} from '../../../../src/prctr/platform/identity/electron-main/sessionRequestSigner.js';
-import type { DesktopSigningKey } from '../../../../src/prctr/platform/identity/node/desktopSigningKey.js';
+} from '../../../../src/vs/platform/identity/electron-main/sessionRequestSigner.js';
+import type { DesktopSigningKey } from '../../../../src/vs/platform/identity/node/desktopSigningKey.js';
 
 const origin = 'https://example.edu';
 const random = (): string => randomBytes(32).toString('base64url');

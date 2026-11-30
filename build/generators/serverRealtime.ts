@@ -14,8 +14,8 @@ import type { Generator } from './registry.ts';
 
 const input = 'resources/server-api/asyncapi.json';
 const provenance = 'resources/server-api/source.json';
-const types = 'src/prctr/platform/serverApi/common/serverEvents.generated.ts';
-const schemas = 'src/prctr/platform/serverApi/node/serverRealtimeContract.generated.ts';
+const types = 'src/vs/platform/serverApi/common/serverEvents.generated.ts';
+const schemas = 'src/vs/platform/serverApi/node/serverRealtimeContract.generated.ts';
 
 type JsonObject = Record<string, unknown>;
 

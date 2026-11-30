@@ -5,17 +5,17 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { IBrowserThemeService } from '../../src/prctr/platform/theme/browser/themeService.js';
-import { bootstrapWorkbench } from '../../src/prctr/workbench/browser/bootstrap.js';
-import { authenticatedComposition } from '../../src/prctr/workbench/browser/authenticatedManifest.js';
-import { commonWorkbenchContributions } from '../../src/prctr/workbench/workbench.common.main.js';
-import { createDesktopWorkbenchContribution } from '../../src/prctr/code/electron-browser/workbench.desktop.main.js';
-import { authenticatedFrameContribution } from '../../src/prctr/workbench/browser/authenticated/authenticated.contribution.js';
-import { examActivityContribution } from '../../src/prctr/workbench/contrib/examActivity/examActivity.contribution.js';
-import { accountContribution } from '../../src/prctr/workbench/contrib/account/account.contribution.js';
-import { IAuthenticatedNavigationService } from '../../src/prctr/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
-import { authenticatedWindowServices } from '../../src/prctr/code/electron-browser/authenticatedServices.js';
-import type { SettingsRendererClient } from '../../src/prctr/workbench/services/settings/common/settingsRendererClient.js';
+import { IBrowserThemeService } from '../../src/vs/platform/theme/browser/themeService.js';
+import { bootstrapWorkbench } from '../../src/vs/workbench/browser/bootstrap.js';
+import { authenticatedComposition } from '../../src/vs/workbench/browser/authenticatedManifest.js';
+import { commonWorkbenchContributions } from '../../src/vs/workbench/workbench.common.main.js';
+import { createDesktopWorkbenchContribution } from '../../src/vs/code/electron-browser/workbench.desktop.main.js';
+import { authenticatedFrameContribution } from '../../src/vs/workbench/browser/authenticated/authenticated.contribution.js';
+import { examActivityContribution } from '../../src/vs/workbench/contrib/examActivity/examActivity.contribution.js';
+import { accountContribution } from '../../src/vs/workbench/contrib/account/account.contribution.js';
+import { IAuthenticatedNavigationService } from '../../src/vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
+import { authenticatedWindowServices } from '../../src/vs/code/electron-browser/authenticatedServices.js';
+import type { SettingsRendererClient } from '../../src/vs/workbench/services/settings/common/settingsRendererClient.js';
 import {
 	inertContribution,
 	unavailableAccount,
@@ -25,9 +25,9 @@ import {
 import type {
 	ExamActivity,
 	ExamActivityClient
-} from '../../src/prctr/platform/examActivity/common/examActivityProtocol.js';
-import type { ProductArea } from '../../src/prctr/platform/identity/common/authenticatedIdentity.js';
-import { isMacintosh } from '../../src/prctr/base/common/platform.js';
+} from '../../src/vs/platform/examActivity/common/examActivityProtocol.js';
+import type { ProductArea } from '../../src/vs/platform/identity/common/authenticatedIdentity.js';
+import { isMacintosh } from '../../src/vs/base/common/platform.js';
 
 export const sampleExams: readonly ExamActivity[] = [
 	{
