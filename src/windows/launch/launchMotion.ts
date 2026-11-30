@@ -17,7 +17,7 @@ export const MESSAGE_OFFSET = 4;
  * a fade and nothing waits in a stagger.
  */
 export class LaunchMotion {
-	constructor(private readonly root: HTMLElement) {}
+	constructor(private readonly root: HTMLElement) { }
 
 	/** Whether the window currently reduces motion, from the system or the user's setting. */
 	get reduced(): boolean {
@@ -36,6 +36,7 @@ export class LaunchMotion {
 				fill: 'backwards'
 			});
 		}
+
 		return this.animate(
 			target,
 			[
@@ -60,6 +61,7 @@ export class LaunchMotion {
 				fill: 'backwards'
 			});
 		}
+
 		return this.animate(
 			target,
 			[
@@ -87,8 +89,8 @@ export class LaunchMotion {
 
 	/** Shows `target` as it is now, ending any motion still running or waiting on it. */
 	stop(target: HTMLElement): void {
-		if (typeof target.getAnimations !== 'function') return;
-		for (const running of target.getAnimations()) running.cancel();
+		if (typeof target.getAnimations !== 'function') { return; }
+		for (const running of target.getAnimations()) { running.cancel(); }
 	}
 
 	/** The pause between results that land together; none with reduced motion. */
@@ -106,17 +108,20 @@ export class LaunchMotion {
 
 	private easing(role: 'standard' | 'entrance'): string {
 		const value = this.style()?.getPropertyValue(`--prctr-motion-easing-${role}`).trim() ?? '';
+
 		return value === '' ? 'linear' : value;
 	}
 
 	private token(variable: string): number {
 		const value = Number.parseFloat(this.style()?.getPropertyValue(variable) ?? '');
+
 		return Number.isFinite(value) && value > 0 ? value : 0;
 	}
 
 	/** The root's computed style, or nothing for a document that is not shown in a window. */
 	private style(): CSSStyleDeclaration | undefined {
 		const view = this.root.ownerDocument.defaultView;
+
 		return view?.getComputedStyle(this.root.ownerDocument.documentElement);
 	}
 
@@ -127,11 +132,12 @@ export class LaunchMotion {
 	): Animation | undefined {
 		// A zero-length motion is no motion, and an environment without the Web Animations API
 		// shows the change at once.
-		if (typeof target.animate !== 'function') return undefined;
+		if (typeof target.animate !== 'function') { return undefined; }
 		// The newest motion of an element replaces the one before, so a quick result never
 		// waits behind a spinner that had not yet appeared.
 		this.stop(target);
-		if (options.duration === 0) return undefined;
+		if (options.duration === 0) { return undefined; }
+
 		return target.animate(keyframes, options);
 	}
 }

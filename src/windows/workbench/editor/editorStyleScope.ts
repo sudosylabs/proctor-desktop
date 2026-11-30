@@ -12,6 +12,7 @@ const scopes = new WeakMap<Document, { references: number; owned: boolean }>();
 /** Overlapping modal/layout owners share one scope without removing each other's styles. */
 export function acquireEditorStyleScope(document: Document): IDisposable {
 	let scope = scopes.get(document);
+
 	if (!scope) {
 		scope = {
 			references: 0,
@@ -20,10 +21,12 @@ export function acquireEditorStyleScope(document: Document): IDisposable {
 		scopes.set(document, scope);
 		document.documentElement.classList.add('prctr-editor-scope');
 	}
+
 	scope.references++;
+
 	return toDisposable(() => {
-		if (--scope.references !== 0) return;
+		if (--scope.references !== 0) { return; }
 		scopes.delete(document);
-		if (scope.owned) document.documentElement.classList.remove('prctr-editor-scope');
+		if (scope.owned) { document.documentElement.classList.remove('prctr-editor-scope'); }
 	});
 }

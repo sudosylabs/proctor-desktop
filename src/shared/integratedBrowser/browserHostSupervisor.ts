@@ -47,10 +47,12 @@ export class BrowserHostSupervisor implements SupervisedBrowserHost {
 		this.delegate = delegate;
 		this.unavailable = unavailable;
 	}
+
 	async open(url: string): Promise<void> {
 		this.location = url;
 		await this.enqueue(() => this.ensureHost());
 	}
+
 	async navigate(url: string): Promise<void> {
 		await this.enqueue(async () => {
 			this.assertInteractive();
@@ -59,15 +61,19 @@ export class BrowserHostSupervisor implements SupervisedBrowserHost {
 			await this.host!.navigate(url);
 		});
 	}
+
 	async back(): Promise<void> {
 		await this.command((host) => host.back());
 	}
+
 	async forward(): Promise<void> {
 		await this.command((host) => host.forward());
 	}
+
 	async reload(): Promise<void> {
 		await this.command((host) => host.reload());
 	}
+
 	private async command(action: (host: SupervisedBrowserHost) => Promise<void>): Promise<void> {
 		await this.enqueue(async () => {
 			this.assertInteractive();
@@ -76,9 +82,11 @@ export class BrowserHostSupervisor implements SupervisedBrowserHost {
 			await action(this.host!);
 		});
 	}
+
 	setInputBlocked(blocked: boolean): void {
-		if (this.closed || this.blocked === blocked) return;
+		if (this.closed || this.blocked === blocked) { return; }
 		this.blocked = blocked;
+
 		if (blocked) {
 			this.epoch++;
 			this.host?.setInputBlocked(true);
@@ -89,11 +97,12 @@ export class BrowserHostSupervisor implements SupervisedBrowserHost {
 			void this.enqueue(() => this.ensureHost()).catch(() => this.unavailable());
 		}
 	}
+
 	private async ensureHost(): Promise<void> {
-		if (this.teardown) await this.teardown;
-		if (this.closed || this.blocked || !this.location) return;
-		if (this.failure) throw new Error('Browser host teardown requires recovery');
-		if (this.host) return;
+		if (this.teardown) { await this.teardown; }
+		if (this.closed || this.blocked || !this.location) { return; }
+		if (this.failure) { throw new Error('Browser host teardown requires recovery'); }
+		if (this.host) { return; }
 		const epoch = ++this.epoch;
 		const current = () => epoch === this.epoch && !this.blocked && !this.closed;
 		const denied = () => ({
@@ -107,7 +116,7 @@ export class BrowserHostSupervisor implements SupervisedBrowserHost {
 				current() ? this.delegate.checkTopLevel(...args) : denied(),
 			checkSubresource: (url) => current() && this.delegate.checkSubresource(url),
 			blockPopup: (url) => {
-				if (current()) this.delegate.blockPopup(url);
+				if (current()) { this.delegate.blockPopup(url); }
 			},
 			commitTopLevel: (url, kind) => {
 				if (current()) {
@@ -116,17 +125,21 @@ export class BrowserHostSupervisor implements SupervisedBrowserHost {
 				}
 			}
 		});
+
 		if (!current()) {
 			host.setInputBlocked(true);
 			await host.close();
+
 			return;
 		}
+
 		this.host = host;
 		this.focusRegistration = host.onDidChangeSurfaceFocus((focused) => {
-			if (current()) this.emitFocus(focused);
+			if (current()) { this.emitFocus(focused); }
 		});
 		host.setInputBlocked(false);
-		if (this.surface) host.setSurface(this.surface);
+		if (this.surface) { host.setSurface(this.surface); }
+
 		try {
 			await host.open(this.location);
 		} catch (error) {
@@ -134,23 +147,27 @@ export class BrowserHostSupervisor implements SupervisedBrowserHost {
 			throw error;
 		}
 	}
+
 	private destroyHost(): Promise<void> {
-		if (this.teardown) return this.teardown;
+		if (this.teardown) { return this.teardown; }
 		const operation = this.performDestroyHost();
 		this.teardown = operation;
 		void operation
 			.finally(() => {
-				if (this.teardown === operation) this.teardown = undefined;
+				if (this.teardown === operation) { this.teardown = undefined; }
 			})
-			.catch(() => {});
+			.catch(() => { });
+
 		return operation;
 	}
+
 	private async performDestroyHost(): Promise<void> {
 		const host = this.host;
-		if (!host) return;
+		if (!host) { return; }
 		host.setInputBlocked(true);
 		this.focusRegistration?.dispose();
 		this.focusRegistration = undefined;
+
 		try {
 			await host.close();
 		} catch (error) {
@@ -158,9 +175,11 @@ export class BrowserHostSupervisor implements SupervisedBrowserHost {
 			this.unavailable();
 			throw error;
 		}
-		if (this.host === host) this.host = undefined;
+
+		if (this.host === host) { this.host = undefined; }
 		this.failure = undefined;
 	}
+
 	setSurface(surface: IntegratedBrowserSurface): void {
 		this.surface = Object.freeze({ ...surface, bounds: Object.freeze({ ...surface.bounds }) });
 		this.host?.setSurface({
@@ -169,13 +188,17 @@ export class BrowserHostSupervisor implements SupervisedBrowserHost {
 			focus: surface.focus && !this.blocked && !this.closed
 		});
 	}
+
 	surfaceFocused(): boolean {
 		return !this.closed && !this.blocked && (this.host?.surfaceFocused() ?? false);
 	}
+
 	onDidChangeSurfaceFocus(listener: (focused: boolean) => void): { dispose(): void } {
 		this.focusListeners.add(listener);
+
 		return { dispose: () => this.focusListeners.delete(listener) };
 	}
+
 	private emitFocus(focused: boolean): void {
 		for (const listener of this.focusListeners) {
 			try {
@@ -185,11 +208,13 @@ export class BrowserHostSupervisor implements SupervisedBrowserHost {
 			}
 		}
 	}
+
 	historyState(): { readonly canGoBack: boolean; readonly canGoForward: boolean } {
 		return !this.blocked && !this.closed && this.host
 			? this.host.historyState()
 			: { canGoBack: false, canGoForward: false };
 	}
+
 	async close(): Promise<void> {
 		this.closed = true;
 		this.blocked = true;
@@ -201,13 +226,15 @@ export class BrowserHostSupervisor implements SupervisedBrowserHost {
 		await this.enqueue(() => this.destroyHost());
 		this.focusListeners.clear();
 	}
+
 	private assertInteractive(): void {
-		if (this.blocked || this.closed || this.failure)
-			throw new Error('Browser host is unavailable');
+		if (this.blocked || this.closed || this.failure) { throw new Error('Browser host is unavailable'); }
 	}
+
 	private enqueue<T>(operation: () => Promise<T>): Promise<T> {
 		const pending = this.serial.then(operation);
-		this.serial = pending.catch(() => {});
+		this.serial = pending.catch(() => { });
+
 		return pending;
 	}
 }

@@ -106,11 +106,11 @@ export class DesktopPage extends Disposable implements PageView {
 					...(description === undefined ? {} : { description }),
 					...(action === true
 						? {
-								action: {
-									label: format.text('desktopBlockBuild'),
-									icon: 'status.prohibited' as const
-								}
+							action: {
+								label: format.text('desktopBlockBuild'),
+								icon: 'status.prohibited' as const
 							}
+						}
 						: {}),
 					plain: true
 				})
@@ -230,9 +230,9 @@ export class DesktopPage extends Disposable implements PageView {
 		return build.release === undefined || build.platform === undefined
 			? build.buildId
 			: this.format.text('desktopBuildFor', {
-					release: build.release,
-					platform: this.platform(build.platform)
-				});
+				release: build.release,
+				platform: this.platform(build.platform)
+			});
 	}
 
 	private platform(platform: Platform): string {
@@ -258,13 +258,16 @@ export class DesktopPage extends Disposable implements PageView {
 		this.releases.setState(this.desktop.state, false, retry);
 		this.blocked.element.hidden = desktop === undefined;
 		this.blocked.setAction(desktop !== undefined && !this.saving);
+
 		if (desktop === undefined) {
 			this.updateButtons();
+
 			return;
 		}
+
 		// A refreshed policy replaces an unchanged draft, never one the person is editing.
-		if (this.draft === undefined || !this.changed(desktop, this.draft))
-			this.draft = this.fresh(desktop);
+		if (this.draft === undefined || !this.changed(desktop, this.draft)) { this.draft = this.fresh(desktop); }
+
 		const draft = this.draft;
 		const maintenance = draft.availability === 'maintenance';
 		const availabilityChanged = draft.availability !== desktop.availability;
@@ -274,8 +277,8 @@ export class DesktopPage extends Disposable implements PageView {
 				title: this.format.text('desktopExams'),
 				description: availabilityChanged
 					? this.format.text('desktopChangedFrom', {
-							value: this.availabilityLabel(desktop.availability)
-						})
+						value: this.availabilityLabel(desktop.availability)
+					})
 					: this.format.text('desktopExamsDescription'),
 				changed: availabilityChanged,
 				control: (host, store) => {
@@ -303,39 +306,39 @@ export class DesktopPage extends Disposable implements PageView {
 			},
 			...(maintenance
 				? [
-						{
-							id: 'message',
-							title: this.format.text('desktopMessage'),
-							description: this.format.text('desktopMessageDescription'),
-							changed: draft.message.trim() !== desktop.message,
-							control: (host: HTMLElement, store: DisposableStore) => {
-								const input = store.add(
-									new TextFieldControl(host, {
-										label: this.format.text('desktopMessage'),
-										value: draft.message,
-										disabled: this.saving
-									})
-								);
-								store.add(
-									input.onDidChange((value) => {
-										const before = draft.message.trim() !== desktop.message;
-										draft.message = value;
-										if (before !== (value.trim() !== desktop.message))
-											this.renderKeepingFocus();
-										else this.updateButtons();
-									})
-								);
-							}
-						},
-						{
-							id: 'retryAt',
-							title: this.format.text('desktopBackAt'),
-							description: this.format.text('desktopBackAtDescription'),
-							changed: draft.retryAt !== desktop.retryAt,
-							control: (host: HTMLElement, store: DisposableStore) =>
-								this.retryControl(host, store, draft)
+					{
+						id: 'message',
+						title: this.format.text('desktopMessage'),
+						description: this.format.text('desktopMessageDescription'),
+						changed: draft.message.trim() !== desktop.message,
+						control: (host: HTMLElement, store: DisposableStore) => {
+							const input = store.add(
+								new TextFieldControl(host, {
+									label: this.format.text('desktopMessage'),
+									value: draft.message,
+									disabled: this.saving
+								})
+							);
+							store.add(
+								input.onDidChange((value) => {
+									const before = draft.message.trim() !== desktop.message;
+									draft.message = value;
+
+									if (before !== (value.trim() !== desktop.message)) { this.renderKeepingFocus(); }
+									else { this.updateButtons(); }
+								})
+							);
 						}
-					]
+					},
+					{
+						id: 'retryAt',
+						title: this.format.text('desktopBackAt'),
+						description: this.format.text('desktopBackAtDescription'),
+						changed: draft.retryAt !== desktop.retryAt,
+						control: (host: HTMLElement, store: DisposableStore) =>
+							this.retryControl(host, store, draft)
+					}
+				]
 				: [])
 		]);
 		const releases = this.releaseList.data?.items ?? [];
@@ -356,10 +359,10 @@ export class DesktopPage extends Disposable implements PageView {
 				...(newest === undefined
 					? {}
 					: {
-							description: this.format.text('desktopReleasedOn', {
-								date: this.format.date(newest.releasedAt)
-							})
-						}),
+						description: this.format.text('desktopReleasedOn', {
+							date: this.format.date(newest.releasedAt)
+						})
+					}),
 				control: (host) =>
 					host.append(
 						createElementFactory(host.ownerDocument)(
@@ -376,9 +379,9 @@ export class DesktopPage extends Disposable implements PageView {
 			{ kind: 'ready' },
 			desktop.revokedBuilds.length === 0
 				? {
-						title: this.format.text('desktopNoneBlockedTitle'),
-						text: this.format.text('desktopNoneBlockedText')
-					}
+					title: this.format.text('desktopNoneBlockedTitle'),
+					text: this.format.text('desktopNoneBlockedText')
+				}
 				: false
 		);
 		this.builds.setItems(desktop.revokedBuilds);
@@ -393,8 +396,9 @@ export class DesktopPage extends Disposable implements PageView {
 		tomorrow.setDate(tomorrow.getDate() + 1);
 		tomorrow.setHours(9, 0, 0, 0);
 		const times = [next + HOUR, next + 2 * HOUR, next + 4 * HOUR, tomorrow.getTime()];
-		if (draft.retryAt !== undefined && !times.includes(draft.retryAt))
-			times.unshift(draft.retryAt);
+
+		if (draft.retryAt !== undefined && !times.includes(draft.retryAt)) { times.unshift(draft.retryAt); }
+
 		const select = store.add(
 			new SelectControl<string>(host, {
 				label: this.format.text('desktopBackAt'),
@@ -426,13 +430,15 @@ export class DesktopPage extends Disposable implements PageView {
 	): void {
 		// One choice per release, dated by its first build; the policy names a release, not a build.
 		const byRelease = new Map<string, number>();
+
 		for (const release of releases) {
 			const known = byRelease.get(release.release);
-			if (known === undefined || release.releasedAt < known)
-				byRelease.set(release.release, release.releasedAt);
+
+			if (known === undefined || release.releasedAt < known) { byRelease.set(release.release, release.releasedAt); }
 		}
-		if (draft.minimumRelease !== '' && !byRelease.has(draft.minimumRelease))
-			byRelease.set(draft.minimumRelease, Number.NaN);
+
+		if (draft.minimumRelease !== '' && !byRelease.has(draft.minimumRelease)) { byRelease.set(draft.minimumRelease, Number.NaN); }
+
 		const select = store.add(
 			new SelectControl<string>(host, {
 				label: this.format.text('desktopOldest'),
@@ -446,9 +452,9 @@ export class DesktopPage extends Disposable implements PageView {
 						label: Number.isNaN(at)
 							? release
 							: this.format.text('desktopReleaseOn', {
-									release,
-									date: this.format.shortDate(at)
-								})
+								release,
+								date: this.format.shortDate(at)
+							})
 					}))
 				]
 			})
@@ -469,7 +475,7 @@ export class DesktopPage extends Disposable implements PageView {
 			? active.closest<HTMLElement>('[data-setting]')?.dataset.setting
 			: undefined;
 		this.render();
-		if (setting === undefined) return;
+		if (setting === undefined) { return; }
 		const row = document.querySelector<HTMLElement>(
 			`.prctr-page-settings [data-setting="${CSS.escape(setting)}"]`
 		);
@@ -516,7 +522,8 @@ export class DesktopPage extends Disposable implements PageView {
 	private requestSave(): void {
 		const desktop = this.desktop.data;
 		const draft = this.draft;
-		if (desktop === undefined || draft === undefined || this.saving) return;
+		if (desktop === undefined || draft === undefined || this.saving) { return; }
+
 		if (desktop.availability === 'ready' && draft.availability === 'maintenance') {
 			this.dialog.value = this.instantiationService.createInstance(
 				AdminConfirmation,
@@ -531,17 +538,20 @@ export class DesktopPage extends Disposable implements PageView {
 							this.format.text('desktopTitle')
 						]),
 					onDidComplete: (result) => {
-						if (result.kind === 'error')
+						if (result.kind === 'error') {
 							this.pane.toast(this.format.failure(result.reason), {
 								retry: () => this.requestSave()
 							});
-						else this.saved();
+						}
+						else { this.saved(); }
 					}
 				},
 				() => this.save.element.focus()
 			);
+
 			return;
 		}
+
 		void this.saveDraft(desktop, draft);
 	}
 
@@ -551,14 +561,17 @@ export class DesktopPage extends Disposable implements PageView {
 		const result = await this.changes.send(this.intent(desktop, draft), [
 			this.format.text('desktopTitle')
 		]);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		this.saving = false;
+
 		if (result === 'busy' || result.kind === 'error') {
 			const text = this.changes.describe(result);
-			if (text !== '') this.pane.toast(text, { retry: () => this.requestSave() });
+			if (text !== '') { this.pane.toast(text, { retry: () => this.requestSave() }); }
 			this.render();
+
 			return;
 		}
+
 		this.saved();
 	}
 
@@ -572,14 +585,15 @@ export class DesktopPage extends Disposable implements PageView {
 		revokedBuilds: AdministrationIntentOf<'replaceDesktopCompatibility'>['revokedBuilds']
 	): AdministrationIntentOf<'replaceDesktopCompatibility'> | undefined {
 		const desktop = this.desktop.data;
-		if (desktop === undefined) return undefined;
+		if (desktop === undefined) { return undefined; }
+
 		// Blocking or unblocking keeps every other setting as the server has it.
 		return { ...this.intent(desktop, this.fresh(desktop)), revokedBuilds };
 	}
 
 	private block(): void {
 		const desktop = this.desktop.data;
-		if (desktop === undefined) return;
+		if (desktop === undefined) { return; }
 		const blocked = new Set(desktop.revokedBuilds.map((build) => build.buildId));
 		const candidates = (this.releaseList.data?.items ?? []).filter(
 			(release) => !blocked.has(release.buildId)
@@ -592,25 +606,25 @@ export class DesktopPage extends Disposable implements PageView {
 			fields: [
 				candidates.length > 0
 					? {
-							kind: 'select',
-							id: 'build',
-							label: this.format.text('desktopBlockWhich'),
-							value: candidates[0]!.buildId,
-							choices: candidates.map((release) => ({
-								value: release.buildId,
-								label: `${this.format.text('desktopBuildFor', {
-									release: release.release,
-									platform: this.platform(release.platform)
-								})} · ${release.buildId}`
-							}))
-						}
+						kind: 'select',
+						id: 'build',
+						label: this.format.text('desktopBlockWhich'),
+						value: candidates[0]!.buildId,
+						choices: candidates.map((release) => ({
+							value: release.buildId,
+							label: `${this.format.text('desktopBuildFor', {
+								release: release.release,
+								platform: this.platform(release.platform)
+							})} · ${release.buildId}`
+						}))
+					}
 					: {
-							kind: 'text',
-							id: 'build',
-							label: this.format.text('desktopBlockWhich'),
-							value: '',
-							required: true
-						},
+						kind: 'text',
+						id: 'build',
+						label: this.format.text('desktopBlockWhich'),
+						value: '',
+						required: true
+					},
 				{
 					kind: 'text',
 					id: 'reason',
@@ -641,7 +655,7 @@ export class DesktopPage extends Disposable implements PageView {
 
 	private unblock(build: Build): void {
 		const desktop = this.desktop.data;
-		if (desktop === undefined) return;
+		if (desktop === undefined) { return; }
 		const name = this.buildName(build);
 		this.dialog.value = this.instantiationService.createInstance(
 			AdminConfirmation,
@@ -675,6 +689,6 @@ export class DesktopPage extends Disposable implements PageView {
 
 	private async copy(build: Build): Promise<void> {
 		await this.clipboard.writeText(build.buildId);
-		if (!this._store.isDisposed) this.pane.toast(this.format.text('desktopCopied'));
+		if (!this._store.isDisposed) { this.pane.toast(this.format.text('desktopCopied')); }
 	}
 }

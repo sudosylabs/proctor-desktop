@@ -26,7 +26,7 @@ export class AuthenticatedHostService implements IAuthenticatedHostService {
 	constructor(
 		private readonly host: { signOut(): Promise<void> },
 		readonly hasProductPages: boolean
-	) {}
+	) { }
 
 	signOut(): Promise<void> {
 		return this.host.signOut();

@@ -10,12 +10,13 @@ import type { IDisposable } from '../../vs/base/common/lifecycle.js';
 
 /** Exclusive process ownership of the current Electron userData credential directory. */
 export function acquireDesktopInstanceLock(onSecondInstance: () => void): IDisposable | undefined {
-	if (!app.requestSingleInstanceLock()) return undefined;
+	if (!app.requestSingleInstanceLock()) { return undefined; }
 	app.on('second-instance', onSecondInstance);
 	let disposed = false;
+
 	return {
 		dispose() {
-			if (disposed) return;
+			if (disposed) { return; }
 			disposed = true;
 			app.removeListener('second-instance', onSecondInstance);
 			app.releaseSingleInstanceLock();

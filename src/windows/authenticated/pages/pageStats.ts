@@ -49,11 +49,11 @@ export class PageStats extends Disposable {
 					...(stat.note === undefined || stat.note === ''
 						? []
 						: [
-								$('dd.prctr-page-stats__note', {
-									textContent: stat.note,
-									data: { tone: stat.tone ?? '' }
-								})
-							])
+							$('dd.prctr-page-stats__note', {
+								textContent: stat.note,
+								data: { tone: stat.tone ?? '' }
+							})
+						])
 				)
 			)
 		);

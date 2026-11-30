@@ -97,6 +97,7 @@ export const sampleExams: readonly ExamActivity[] = [
 		resultReleasedAt: '2026-09-05T09:00:00Z'
 	}
 ];
+
 export async function mountExamActivityFixture(
 	document: Document,
 	client: ExamActivityClient,
@@ -110,16 +111,17 @@ export async function mountExamActivityFixture(
 ) {
 	// The harness keeps local storage between runs; news read in an earlier run starts unread.
 	const storage = document.defaultView?.localStorage;
-	for (const key of Object.keys(storage ?? {}))
-		if (key.startsWith('prctr.authenticated.notifications.')) storage?.removeItem(key);
+
+	for (const key of Object.keys(storage ?? {})) { if (key.startsWith('prctr.authenticated.notifications.')) { storage?.removeItem(key); } }
+
 	const settings: SettingsRendererClient = {
-		projection: () => new Promise(() => {}),
-		async preview() {},
-		async cancelPreview() {},
+		projection: () => new Promise(() => { }),
+		async preview() { },
+		async cancelPreview() { },
 		async commit() {
 			return { kind: 'unavailable' as const };
 		},
-		onDidChange: () => () => {}
+		onDidChange: () => () => { }
 	};
 	const result = await bootstrapWorkbench(
 		document,
@@ -164,18 +166,18 @@ export async function mountExamActivityFixture(
 						material: 'none' as const
 					};
 				},
-				onDidChangeMaterial: () => ({ dispose() {} }),
+				onDidChangeMaterial: () => ({ dispose() { } }),
 				onDidChangeFullscreen() {
-					return { dispose() {} };
+					return { dispose() { } };
 				},
 				zoomFactor() {
 					return 1;
 				},
-				async update() {}
+				async update() { }
 			},
 			services: authenticatedWindowServices({
-				log() {},
-				async signOut() {},
+				log() { },
+				async signOut() { },
 				account: unavailableAccount,
 				administration: unavailableAdministration,
 				settings,
@@ -191,5 +193,6 @@ export async function mountExamActivityFixture(
 				accessor.get(IBrowserThemeService)
 			] as const
 	);
+
 	return { ...result, navigation, theme };
 }

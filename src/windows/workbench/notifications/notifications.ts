@@ -56,9 +56,9 @@ export class WorkbenchNotifications extends Disposable {
 	readonly center: NotificationsCenter;
 	readonly toasts: NotificationsToasts;
 	readonly reader: NotificationAccessibleView;
-	readonly #menu: NotificationMenu;
-	readonly #status: NotificationsStatus | undefined;
-	readonly #effects: NotificationEffects;
+	private readonly menu: NotificationMenu;
+	private readonly status: NotificationsStatus | undefined;
+	private readonly effects: NotificationEffects;
 	constructor(private readonly options: NotificationsOptions) {
 		super();
 		const labels = createNotificationLabels(
@@ -71,21 +71,21 @@ export class WorkbenchNotifications extends Disposable {
 			new NotificationProgressService(this.service, labels.cancel)
 		);
 		this.preferences = this._register(new NotificationPreferences(options.position));
-		this.#effects = {
+		this.effects = {
 			...options.effects,
 			onActionError: () => this.service.error(labels.actionFailed)
 		};
 		this.element = options.host.ownerDocument.createElement('div');
 		this.element.className = 'prctr-notifications modern-ui modern-ui-notifications-dialogs';
 		options.host.append(this.element);
-		this.#menu = this._register(new NotificationMenu(this.element, this.#effects));
+		this.menu = this._register(new NotificationMenu(this.element, this.effects));
 		const renderer = this._register(
 			new NotificationRenderer(
 				this.element,
 				this.service,
-				this.#effects,
+				this.effects,
 				labels,
-				this.#menu,
+				this.menu,
 				(item) => this.read(item)
 			)
 		);
@@ -94,7 +94,7 @@ export class WorkbenchNotifications extends Disposable {
 				this.element,
 				this.service.model,
 				renderer,
-				this.#effects,
+				this.effects,
 				labels,
 				this.preferences
 			)
@@ -104,11 +104,11 @@ export class WorkbenchNotifications extends Disposable {
 				this.element,
 				this.service.model,
 				renderer,
-				this.#effects,
+				this.effects,
 				labels,
 				this.service,
 				this.preferences,
-				this.#menu
+				this.menu
 			)
 		);
 		this.reader = this._register(
@@ -116,53 +116,57 @@ export class WorkbenchNotifications extends Disposable {
 				this.element,
 				this.service.model,
 				renderer,
-				this.#menu,
+				this.menu,
 				labels,
-				this.#effects,
+				this.effects,
 				(item) => this.center.show(item)
 			)
 		);
 		this._register(new NotificationsAlerts(this.element, this.service.model));
-		this.#status =
+		this.status =
 			options.indicatorHost === undefined
 				? undefined
 				: this._register(
-						new NotificationsStatus(
-							options.indicatorHost,
-							this.service.model,
-							this.service,
-							labels,
-							() => this.toggleCenter()
-						)
-					);
+					new NotificationsStatus(
+						options.indicatorHost,
+						this.service.model,
+						this.service,
+						labels,
+						() => this.toggleCenter()
+					)
+				);
 		this._register(
 			this.center.onDidChangeVisibility(() => {
-				this.toasts.setBlocked(this.center.visible || !this.#effects.canInteract());
+				this.toasts.setBlocked(this.center.visible || !this.effects.canInteract());
 				this.updateStatus();
 			})
 		);
 		this._register(this.toasts.onDidChangeVisibility(() => this.updateStatus()));
 		this._register(
-			this.#effects.onDidChangeInteraction(() => {
-				const allowed = this.#effects.canInteract();
+			this.effects.onDidChangeInteraction(() => {
+				const allowed = this.effects.canInteract();
+
 				if (!allowed) {
 					this.reader.hide(false);
 					this.center.hide(false);
-					this.#menu.hide(false);
+					this.menu.hide(false);
 				}
+
 				this.element.inert = !allowed;
-				if (this.#status) this.#status.element.disabled = !allowed;
+				if (this.status) { this.status.element.disabled = !allowed; }
 				this.toasts.setBlocked(!allowed || this.center.visible);
 			})
 		);
 		this._register(
 			addDisposableListener(this.element, 'keydown', (event) => {
-				if (this.#menu.visible || this.reader.visible) return;
+				if (this.menu.visible || this.reader.visible) { return; }
+
 				if (event.key === 'Escape') {
 					event.preventDefault();
 					event.stopPropagation();
-					if (this.center.visible) this.center.hide();
-					else this.toasts.hide();
+
+					if (this.center.visible) { this.center.hide(); }
+					else { this.toasts.hide(); }
 				} else if (
 					!this.center.visible &&
 					!(event.target as HTMLElement).closest('button,a')
@@ -177,6 +181,7 @@ export class WorkbenchNotifications extends Disposable {
 									: event.key === 'End' || event.key === 'PageDown'
 										? 'last'
 										: undefined;
+
 					if (direction) {
 						event.preventDefault();
 						event.stopPropagation();
@@ -199,69 +204,83 @@ export class WorkbenchNotifications extends Disposable {
 		});
 		this._register({ dispose: () => presentationObserver.disconnect() });
 		this._register(this.preferences.onDidChange(() => this.layout()));
-		this.element.inert = !this.#effects.canInteract();
-		if (this.#status) this.#status.element.disabled = !this.#effects.canInteract();
-		this.toasts.setBlocked(!this.#effects.canInteract());
+		this.element.inert = !this.effects.canInteract();
+		if (this.status) { this.status.element.disabled = !this.effects.canInteract(); }
+		this.toasts.setBlocked(!this.effects.canInteract());
 		this.layout();
 	}
+
 	private updateStatus(): void {
-		this.#status?.update(this.center.visible, this.toasts.visible);
+		this.status?.update(this.center.visible, this.toasts.visible);
 	}
+
 	get canInteract(): boolean {
-		return this.#effects.canInteract();
+		return this.effects.canInteract();
 	}
+
 	get onDidChangeInteraction() {
-		return this.#effects.onDidChangeInteraction;
+		return this.effects.onDidChangeInteraction;
 	}
+
 	start(): void {
 		this.toasts.start();
 	}
+
 	toggleCenter(): void {
-		if (this.center.visible) this.center.hide();
-		else this.showCenter();
+		if (this.center.visible) { this.center.hide(); }
+		else { this.showCenter(); }
 	}
+
 	showCenter(): void {
-		if (this.options.centerEnabled === false) return;
-		if (!this.#effects.canInteract()) return;
+		if (this.options.centerEnabled === false) { return; }
+		if (!this.effects.canInteract()) { return; }
 		this.toasts.hide();
 		this.center.show();
 	}
+
 	hide(): void {
-		this.#menu.hide();
+		this.menu.hide();
 		this.reader.hide(false);
 		this.center.hide();
 		this.toasts.hide();
 	}
+
 	read(
 		item: INotificationViewItem | undefined = this.center.focused ??
 			this.service.model.notifications[0]
 	): void {
-		if (item && this.#effects.canInteract()) {
+		if (item && this.effects.canInteract()) {
 			this.showCenter();
 			this.reader.show(item);
 		}
 	}
+
 	focus(): void {
-		if (this.#effects.canInteract()) {
-			if (this.center.visible) this.center.list.focus();
-			else this.toasts.focus();
+		if (this.effects.canInteract()) {
+			if (this.center.visible) { this.center.list.focus(); }
+			else { this.toasts.focus(); }
 		}
 	}
+
 	clearAll(): void {
-		if (this.#effects.canInteract()) this.center.clearAll();
+		if (this.effects.canInteract()) { this.center.clearAll(); }
 	}
+
 	private layout(): void {
 		const geometry = this.options.geometry();
 		this.element.dataset.position = this.preferences.position;
+
 		for (const element of [this.center.element, this.toasts.element]) {
 			element.classList.remove('bottom-left', 'bottom-right', 'top-right');
 			element.classList.add(this.preferences.position);
 		}
+
 		this.element.style.setProperty('--prctr-notifications-top', `${geometry.top + 8}px`);
 		this.element.style.setProperty('--prctr-notifications-bottom', `${geometry.bottom + 8}px`);
 		this.toasts.layout(geometry);
 		this.center.layout(geometry);
 	}
+
 	override dispose(): void {
 		super.dispose();
 		this.element.remove();

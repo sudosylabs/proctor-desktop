@@ -23,14 +23,18 @@ export function createProctorMark(document: Document, className: string): SVGSVG
 	svg.setAttribute('viewBox', '0 0 593 593');
 	svg.setAttribute('aria-hidden', 'true');
 	svg.setAttribute('focusable', 'false');
+
 	for (const shape of MARK_PATHS) {
 		const path = document.createElementNS(SVG_NAMESPACE, 'path');
 		path.setAttribute('d', shape.d);
 		path.setAttribute('fill', 'currentColor');
+
 		if (shape.evenOdd) {
 			path.setAttribute('fill-rule', 'evenodd');
 		}
+
 		svg.append(path);
 	}
+
 	return svg;
 }

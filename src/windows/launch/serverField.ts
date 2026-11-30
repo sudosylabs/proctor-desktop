@@ -95,7 +95,8 @@ export class ServerField extends Disposable {
 			...(invalid ? { error: this.localization.format(messages.invalidServer) } : {})
 		});
 		const error = this.field.element.querySelector<HTMLElement>('.prctr-text-field__error');
-		if (error === null) return;
+		if (error === null) { return; }
+
 		if (animate && invalid && (!wasInvalid || repeated)) {
 			this.motion.enter(error, MESSAGE_OFFSET);
 		} else if (!invalid) {
@@ -110,12 +111,14 @@ export class ServerField extends Disposable {
 	private normalizeScheme(): void {
 		const input = this.field.input;
 		const value = input.value;
+
 		if (value.slice(0, SHOWN_SCHEME.length).toLowerCase() === SHOWN_SCHEME) {
 			const caret = input.selectionStart ?? value.length;
 			input.value = value.slice(SHOWN_SCHEME.length);
 			const position = Math.max(0, caret - SHOWN_SCHEME.length);
 			input.setSelectionRange(position, position);
 		}
+
 		this.field.setPrefixVisible(!SCHEME.test(input.value));
 	}
 

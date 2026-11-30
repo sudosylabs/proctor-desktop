@@ -34,15 +34,18 @@ export class ImageMetadataService extends Disposable implements PreviewImageVali
 	}
 
 	async validate(bytes: Uint8Array, mediaType: string, token: CancellationToken): Promise<void> {
-		if (this.ended || token.isCancellationRequested) throw new CancellationError();
-		if (bytes.byteLength < 6 || bytes.byteLength > MAX_BYTES)
-			throw new Error('Invalid image size');
+		if (this.ended || token.isCancellationRequested) { throw new CancellationError(); }
+
+		if (bytes.byteLength < 6 || bytes.byteLength > MAX_BYTES) { throw new Error('Invalid image size'); }
+
 		if (mediaType === 'image/svg+xml') {
 			validateSvgForPreview(bytes);
+
 			return;
 		}
-		if (activeWorkers >= MAX_ACTIVE_WORKERS)
-			throw new Error('Image validation capacity exceeded');
+
+		if (activeWorkers >= MAX_ACTIVE_WORKERS) { throw new Error('Image validation capacity exceeded'); }
+
 		const deadline = performance.now() + TIMEOUT_MS;
 		await new Promise<void>((resolve, reject) => {
 			const cleanup = new DisposableStore();
@@ -50,22 +53,27 @@ export class ImageMetadataService extends Disposable implements PreviewImageVali
 			let url: string | undefined;
 			let done = false;
 			const cancel = (): void => finish(new CancellationError());
+
 			const finish = (error?: Error): void => {
-				if (done) return;
+				if (done) { return; }
 				done = true;
 				this.pending.delete(cancel);
+
 				try {
 					worker?.terminate();
 				} finally {
-					if (url) URL.revokeObjectURL(url);
+					if (url) { URL.revokeObjectURL(url); }
 					cleanup.dispose();
 					activeWorkers--;
 				}
-				if (error) reject(error);
-				else resolve();
+
+				if (error) { reject(error); }
+				else { resolve(); }
 			};
+
 			activeWorkers++;
 			this.pending.add(cancel);
+
 			try {
 				const timer = setTimeout(
 					() => finish(new Error('Image validation timed out')),
@@ -73,24 +81,32 @@ export class ImageMetadataService extends Disposable implements PreviewImageVali
 				);
 				cleanup.add({ dispose: () => clearTimeout(timer) });
 				cleanup.add(token.onCancellationRequested(cancel));
+
 				if (this.ended || token.isCancellationRequested) {
 					cancel();
+
 					return;
 				}
+
 				url = URL.createObjectURL(
 					new Blob([this.workerSource], { type: 'text/javascript' })
 				);
 				worker = new Worker(url, { name: 'Proctor image metadata' });
+
 				worker.onerror = (event): void => {
 					event.preventDefault();
 					finish(new Error('Invalid image metadata'));
 				};
+
 				worker.onmessageerror = (): void => finish(new Error('Invalid image metadata'));
+
 				worker.onmessage = (event: MessageEvent<unknown>): void => {
 					if (performance.now() >= deadline) {
 						finish(new Error('Image validation timed out'));
+
 						return;
 					}
+
 					const value = event.data;
 					finish(
 						value && typeof value === 'object' && Reflect.get(value, 'valid') === true
@@ -98,6 +114,7 @@ export class ImageMetadataService extends Disposable implements PreviewImageVali
 							: new Error('Invalid image metadata')
 					);
 				};
+
 				// Transfer an owned copy; the caller's authorized lease remains intact.
 				const copy = new Uint8Array(bytes);
 				worker.postMessage({ bytes: copy, mediaType }, [copy.buffer]);
@@ -108,9 +125,9 @@ export class ImageMetadataService extends Disposable implements PreviewImageVali
 	}
 
 	override dispose(): void {
-		if (this.ended) return;
+		if (this.ended) { return; }
 		this.ended = true;
-		for (const cancel of [...this.pending]) cancel();
+		for (const cancel of [...this.pending]) { cancel(); }
 		super.dispose();
 	}
 }

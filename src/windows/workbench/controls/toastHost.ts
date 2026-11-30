@@ -76,8 +76,9 @@ export class ToastHost extends Disposable {
 			{},
 			$('span.prctr-toast__title', { textContent: toast.title })
 		);
-		if (toast.body !== undefined)
-			text.append($('span.prctr-toast__body', { textContent: toast.body }));
+
+		if (toast.body !== undefined) { text.append($('span.prctr-toast__body', { textContent: toast.body })); }
+
 		const element = $(
 			'div.prctr-toast',
 			{
@@ -87,6 +88,7 @@ export class ToastHost extends Disposable {
 			$('span.prctr-toast__icon', {}, icon.element),
 			text
 		);
+
 		// The action sits under what it acts on.
 		if (toast.action !== undefined) {
 			const action = toast.action;
@@ -105,6 +107,7 @@ export class ToastHost extends Disposable {
 			);
 			text.append($('span.prctr-toast__actions', {}, button));
 		}
+
 		const closeIcon = store.add(this.options.dismissIcon(document));
 		const close = $(
 			'button.prctr-toast__close',
@@ -115,9 +118,10 @@ export class ToastHost extends Disposable {
 		element.append(close);
 		this.element.replaceChildren(element);
 		store.add(toDisposable(() => element.remove()));
+
 		if (toast.tone === 'success' && toast.persistent !== true) {
 			const timer = setTimeout(() => {
-				if (this.current.value === store) this.dismiss();
+				if (this.current.value === store) { this.dismiss(); }
 			}, TOAST_SUCCESS_MS);
 			store.add(toDisposable(() => clearTimeout(timer)));
 		}

@@ -33,7 +33,7 @@ export interface CheckContext {
 export interface Check {
 	readonly id: string;
 	readonly category:
-		'assurance' | 'dependency' | 'documentation' | 'generation' | 'source' | 'upstream';
+	'assurance' | 'dependency' | 'documentation' | 'generation' | 'source' | 'upstream';
 	readonly contractRequired: boolean;
 	run(context: CheckContext): readonly Diagnostic[] | Promise<readonly Diagnostic[]>;
 }

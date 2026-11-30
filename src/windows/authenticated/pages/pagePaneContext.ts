@@ -135,7 +135,7 @@ export class PagePaneContext implements IPagePaneContext {
 		/** Keeps each toast in the notification center once it has gone. */
 		private readonly record: (notification: NotificationPost) => void = () => undefined,
 		private readonly side: PageSideHost = { show: () => undefined, close: () => undefined }
-	) {}
+	) { }
 
 	showSide(side: PageSide): void {
 		this.side.show(side);
@@ -182,7 +182,7 @@ export class PagePaneContext implements IPagePaneContext {
 	}
 
 	notify(toast: PageToast): void {
-		if (toast.tone !== 'progress')
+		if (toast.tone !== 'progress') {
 			this.record({
 				id: `toast:${Date.now()}:${++toastSequence}`,
 				icon: toast.icon,
@@ -191,6 +191,8 @@ export class PagePaneContext implements IPagePaneContext {
 				failure: toast.tone === 'failure',
 				read: toast.tone === 'success'
 			});
+		}
+
 		this.toasts.show({
 			tone: toast.tone,
 			icon: proctorIconFactory(toast.icon, 20),
@@ -199,12 +201,12 @@ export class PagePaneContext implements IPagePaneContext {
 			...(toast.action === undefined
 				? {}
 				: {
-						action: {
-							label: toast.action.label,
-							icon: proctorIconFactory(toast.action.icon, 14),
-							run: toast.action.run
-						}
-					})
+					action: {
+						label: toast.action.label,
+						icon: proctorIconFactory(toast.action.icon, 14),
+						run: toast.action.run
+					}
+				})
 		});
 	}
 
@@ -217,14 +219,17 @@ export class PagePaneContext implements IPagePaneContext {
 			failure: failure !== undefined,
 			read: failure === undefined
 		});
+
 		if (failure === undefined) {
 			this.toasts.show({
 				tone: 'success',
 				icon: proctorIconFactory('status.success', 20),
 				title
 			});
+
 			return;
 		}
+
 		this.toasts.show({
 			tone: 'failure',
 			icon: proctorIconFactory('status.attention', 18),
@@ -233,12 +238,12 @@ export class PagePaneContext implements IPagePaneContext {
 			...(failure.retry === undefined
 				? {}
 				: {
-						action: {
-							label: this.retryLabel,
-							icon: proctorIconFactory('action.retry', 14),
-							run: failure.retry
-						}
-					})
+					action: {
+						label: this.retryLabel,
+						icon: proctorIconFactory('action.retry', 14),
+						run: failure.retry
+					}
+				})
 		});
 	}
 }

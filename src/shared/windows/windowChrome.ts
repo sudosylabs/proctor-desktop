@@ -80,8 +80,8 @@ export function validateProductWindowChromeConfiguration(
 		typeof value.fullscreen !== 'boolean' ||
 		!isWindowBackgroundMaterial(value.material) ||
 		Object.keys(value).length !== 6
-	)
-		throw new TypeError('Invalid product window chrome configuration');
+	) { throw new TypeError('Invalid product window chrome configuration'); }
+
 	return Object.freeze({
 		platform: value.platform,
 		mode: value.mode,
@@ -101,8 +101,8 @@ export function validateProductWindowChromeUpdate(value: unknown): ProductWindow
 		typeof value.followsSystemScheme !== 'boolean' ||
 		Object.keys(value).length !== (value.colors === undefined ? 4 : 5) ||
 		(value.colors !== undefined && !validChromeColors(value.colors))
-	)
-		throw new TypeError('Invalid product window chrome update');
+	) { throw new TypeError('Invalid product window chrome update'); }
+
 	return Object.freeze({
 		theme: value.theme,
 		...(value.colors === undefined
@@ -115,8 +115,8 @@ export function validateProductWindowChromeUpdate(value: unknown): ProductWindow
 }
 
 export function validateProductWindowChromeZoomFactor(value: unknown): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0.25 || value > 5)
-		throw new RangeError('Invalid product window chrome zoom factor');
+	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0.25 || value > 5) { throw new RangeError('Invalid product window chrome zoom factor'); }
+
 	return value;
 }
 

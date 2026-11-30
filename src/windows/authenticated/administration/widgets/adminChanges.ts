@@ -68,13 +68,15 @@ export function administrationChangeWording(
 ): PageChangeWording<AdministrationResponse> {
 	return {
 		describe: (result) => {
-			if (result === 'busy') return format.text('busy');
-			if (result.kind !== 'error') return format.failure('invalid');
+			if (result === 'busy') { return format.text('busy'); }
+			if (result.kind !== 'error') { return format.failure('invalid'); }
+
 			// A Confirm it's you the person stopped leaves the change as it was, with nothing to say.
 			return result.reason === 'cancelled' ? undefined : format.failure(result.reason);
 		},
 		sentence: (result) => {
-			if (result === 'busy') return format.text('busy');
+			if (result === 'busy') { return format.text('busy'); }
+
 			return format.failure(result.kind === 'error' ? result.reason : 'invalid');
 		}
 	};

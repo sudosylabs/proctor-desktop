@@ -40,7 +40,7 @@ interface AuthenticatedPreloadApi {
 }
 const api = (globalThis as unknown as { readonly proctorAuthenticated?: AuthenticatedPreloadApi })
 	.proctorAuthenticated;
-if (api === undefined) throw new Error('Authenticated preload API is unavailable');
+if (api === undefined) { throw new Error('Authenticated preload API is unavailable'); }
 const preload = api;
 
 const authenticatedWindow = await bootstrapWorkbench(

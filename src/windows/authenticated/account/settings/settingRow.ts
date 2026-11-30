@@ -147,6 +147,7 @@ export class SettingRowView extends Disposable {
 
 	private createControl(text: SettingRowText, value: SettingValue): RowControl {
 		const control = this.row.control;
+
 		switch (control.kind) {
 			case 'switch':
 				return this.createSwitch(text, value);
@@ -166,6 +167,7 @@ export class SettingRowView extends Disposable {
 			new SwitchControl(this.element, { label: text.title, on: value === true })
 		);
 		this._register(toggle.onDidChange((on) => this.changeEmitter.fire(on)));
+
 		return {
 			focusTarget: toggle.element,
 			show: (next) => toggle.setOn(next === true),
@@ -196,6 +198,7 @@ export class SettingRowView extends Disposable {
 		this._register(stepper.onDidChange((next) => this.changeEmitter.fire(next)));
 		const spinbutton =
 			stepper.element.querySelector<HTMLElement>('[role="spinbutton"]') ?? stepper.element;
+
 		return {
 			focusTarget: spinbutton,
 			show: (next) => stepper.setValue(Number(next)),
@@ -212,6 +215,7 @@ export class SettingRowView extends Disposable {
 				value: shownValue(this.row.id, value),
 				options: text.choices.map((choice) => {
 					const icon = icons.find((entry) => entry.value === choice.value)?.icon;
+
 					return {
 						value: String(choice.value),
 						label: choice.label,
@@ -221,6 +225,7 @@ export class SettingRowView extends Disposable {
 			})
 		);
 		this._register(segmented.onDidChange((next) => this.chooseStored(text.choices, next)));
+
 		return {
 			focusTarget: segmented.element,
 			show: (next) => segmented.setValue(shownValue(this.row.id, next)),
@@ -244,6 +249,7 @@ export class SettingRowView extends Disposable {
 		);
 		this._register(select.onDidChange((next) => this.chooseStored(text.choices, next)));
 		const listed = new ListedChoices(select, choices);
+
 		return {
 			focusTarget: select.select,
 			show: (next) => listed.show(String(next)),
@@ -272,6 +278,7 @@ export class SettingRowView extends Disposable {
 		);
 		this._register(select.onDidChange((next) => this.changeEmitter.fire(next)));
 		const listed = new ListedChoices(select, choices);
+
 		return {
 			focusTarget: select.select,
 			show: (next) => {
@@ -304,10 +311,13 @@ class ListedChoices {
 
 	show(value: string): void {
 		const next = withCurrent(this.choices, value);
+
 		if (next === this.shown) {
 			this.select.setValue(value);
+
 			return;
 		}
+
 		this.shown = next;
 		this.select.setChoices(next, value);
 	}

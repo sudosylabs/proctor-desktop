@@ -124,14 +124,17 @@ export class NotificationPanel extends Disposable {
 	}
 
 	setVisible(visible: boolean, restoreFocus = true): void {
-		if (visible === this.visible) return;
+		if (visible === this.visible) { return; }
 		this.element.hidden = !visible;
 		this.onDidChangeVisibility(visible);
+
 		if (!visible) {
 			this.rows.clear();
-			if (restoreFocus) this.anchor.focus();
+			if (restoreFocus) { this.anchor.focus(); }
+
 			return;
 		}
+
 		this.filter = 'all';
 		this.position();
 		this.render();
@@ -148,11 +151,13 @@ export class NotificationPanel extends Disposable {
 
 	private registerListeners(document: Document): void {
 		this._register(this.center.onDidChange(() => this.visible && this.render()));
+
 		for (const filter of ['all', 'unread'] as const) {
 			this._register(
 				addDisposableListener(this.tabs[filter], 'click', () => this.select(filter))
 			);
 		}
+
 		this._register(
 			addDisposableListener(this.markAll, 'click', () => {
 				this.center.markAllRead();
@@ -170,8 +175,8 @@ export class NotificationPanel extends Disposable {
 				(event) => {
 					const target = event.target;
 					// Any element, from whichever realm dispatched the event.
-					if (!this.visible || !isHTMLElement(target)) return;
-					if (this.element.contains(target) || this.anchor.contains(target)) return;
+					if (!this.visible || !isHTMLElement(target)) { return; }
+					if (this.element.contains(target) || this.anchor.contains(target)) { return; }
 					this.setVisible(false, false);
 				},
 				true
@@ -179,13 +184,13 @@ export class NotificationPanel extends Disposable {
 		);
 		this._register(
 			addDisposableListener(document.defaultView ?? window, 'resize', () => {
-				if (this.visible) this.position();
+				if (this.visible) { this.position(); }
 			})
 		);
 	}
 
 	private select(filter: Filter): void {
-		if (filter === this.filter) return;
+		if (filter === this.filter) { return; }
 		this.filter = filter;
 		this.render();
 		this.tabs[filter].focus();
@@ -196,20 +201,25 @@ export class NotificationPanel extends Disposable {
 			event.preventDefault();
 			event.stopPropagation();
 			this.setVisible(false);
+
 			return;
 		}
+
 		const active = this.element.ownerDocument.activeElement;
+
 		if (isHTMLElement(active) && active.getAttribute('role') === 'tab') {
-			if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+			if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') { return; }
 			event.preventDefault();
 			this.select(this.filter === 'all' ? 'unread' : 'all');
+
 			return;
 		}
-		if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+
+		if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) { return; }
 		const rows = [
 			...this.list.querySelectorAll<HTMLElement>('.prctr-notification-center__open')
 		];
-		if (rows.length === 0) return;
+		if (rows.length === 0) { return; }
 		const index = isHTMLElement(active) ? rows.indexOf(active) : -1;
 		const next =
 			event.key === 'Home'
@@ -239,10 +249,12 @@ export class NotificationPanel extends Disposable {
 			isHTMLElement(focused) && this.list.contains(focused)
 				? focused.closest<HTMLElement>('.prctr-notification-center__row')?.dataset.id
 				: undefined;
+
 		for (const filter of ['all', 'unread'] as const) {
 			this.tabs[filter].setAttribute('aria-selected', String(filter === this.filter));
 			this.tabs[filter].tabIndex = filter === this.filter ? 0 : -1;
 		}
+
 		const all = this.center.entries;
 		this.markAll.hidden = !all.some((entry) => entry.unread);
 		const entries = this.filter === 'unread' ? all.filter((entry) => entry.unread) : all;
@@ -250,6 +262,7 @@ export class NotificationPanel extends Disposable {
 		this.list.replaceChildren();
 		this.list.hidden = entries.length === 0;
 		this.empty.hidden = entries.length > 0;
+
 		if (entries.length === 0) {
 			const unreadOnly = this.filter === 'unread' && all.length > 0;
 			this.emptyTitle.textContent = this.text(
@@ -258,13 +271,15 @@ export class NotificationPanel extends Disposable {
 			this.emptyBody.textContent = this.text(
 				unreadOnly ? 'notificationsNoneUnreadBody' : 'notificationsEmptyBody'
 			);
+
 			return;
 		}
+
 		const today = entries.filter((entry) => this.format.isToday(entry.at));
 		const earlier = entries.filter((entry) => !this.format.isToday(entry.at));
 		this.renderGroup('today', this.text('notificationsToday'), today);
 		this.renderGroup('earlier', this.text('notificationsEarlier'), earlier);
-		if (focusedId === undefined) return;
+		if (focusedId === undefined) { return; }
 		const row =
 			this.list.querySelector<HTMLElement>(
 				`.prctr-notification-center__row[data-id="${CSS.escape(focusedId)}"] .prctr-notification-center__open`
@@ -273,7 +288,7 @@ export class NotificationPanel extends Disposable {
 	}
 
 	private renderGroup(key: string, label: string, entries: readonly NotificationEntry[]): void {
-		if (entries.length === 0) return;
+		if (entries.length === 0) { return; }
 		const $ = createElementFactory(this.element.ownerDocument);
 		const labelId = `prctr-notification-center-${this.id}-${key}`;
 		const group = $(
@@ -281,7 +296,7 @@ export class NotificationPanel extends Disposable {
 			{ attrs: { role: 'group', 'aria-labelledby': labelId } },
 			$('span.prctr-notification-center__group-label', { id: labelId, textContent: label })
 		);
-		for (const entry of entries) group.append(this.renderRow(entry));
+		for (const entry of entries) { group.append(this.renderRow(entry)); }
 		this.list.append(group);
 	}
 
@@ -315,16 +330,17 @@ export class NotificationPanel extends Disposable {
 				}),
 				entry.unread
 					? $(
-							'span.prctr-notification-center__dot',
-							{},
-							$('span.prctr-notification-center__hidden', {
-								textContent: this.text('notificationsUnread')
-							})
-						)
+						'span.prctr-notification-center__dot',
+						{},
+						$('span.prctr-notification-center__hidden', {
+							textContent: this.text('notificationsUnread')
+						})
+					)
 					: ''
 			)
 		);
 		const actions = $('div.prctr-notification-center__actions');
+
 		if (entry.unread) {
 			const read = this.iconButton(
 				document,
@@ -337,6 +353,7 @@ export class NotificationPanel extends Disposable {
 			);
 			actions.append(read);
 		}
+
 		const dismiss = this.iconButton(
 			document,
 			'action.close',
@@ -348,11 +365,12 @@ export class NotificationPanel extends Disposable {
 		this.rows.add(
 			addDisposableListener(open, 'click', () => {
 				this.center.markRead(entry.id);
-				if (entry.target === undefined) return;
+				if (entry.target === undefined) { return; }
 				this.setVisible(false, false);
 				this.onDidOpenTarget(entry.target);
 			})
 		);
+
 		return $(
 			'div.prctr-notification-center__row',
 			{
@@ -377,6 +395,7 @@ export class NotificationPanel extends Disposable {
 			icon.element
 		);
 		store.add(this.hover.setupHover(button, label));
+
 		return button;
 	}
 

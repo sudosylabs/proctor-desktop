@@ -39,8 +39,9 @@ export class RotatingFileLog implements WindowLogSink {
 			(info) => info.size,
 			() => 0
 		);
-		if (size + line.length > MAX_BYTES)
-			await rename(this.path, join(this.path, '..', 'proctor.1.log'));
+
+		if (size + line.length > MAX_BYTES) { await rename(this.path, join(this.path, '..', 'proctor.1.log')); }
+
 		await appendFile(this.path, line, 'utf8');
 	}
 }

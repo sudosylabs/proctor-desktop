@@ -28,7 +28,7 @@ export class AuthenticatedHoverService implements IAuthenticatedHoverService {
 	constructor(
 		@IHoverService private readonly hoverService: IHoverService,
 		@IKeybindingService private readonly keybindingService: IKeybindingService
-	) {}
+	) { }
 
 	setupHover(target: HTMLElement, label: string, command?: string): IDisposable {
 		return this.hoverService.setupDelayedHover(
@@ -45,7 +45,9 @@ export class AuthenticatedHoverService implements IAuthenticatedHoverService {
 		if (command === undefined) {
 			return label;
 		}
+
 		const shortcut = this.keybindingService.lookupKeybinding(command)?.getLabel();
+
 		return shortcut ? `${label} (${shortcut})` : label;
 	}
 }

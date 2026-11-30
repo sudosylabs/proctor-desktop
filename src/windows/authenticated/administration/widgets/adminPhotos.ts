@@ -42,12 +42,14 @@ export class AdminPhotos extends Disposable {
 	loaded(userIds: readonly string[], waitMs: number): Promise<void> {
 		this.load(userIds);
 		const ready = (): boolean => userIds.every((id) => this.get(id) !== undefined);
-		if (ready()) return Promise.resolve();
+		if (ready()) { return Promise.resolve(); }
+
 		return new Promise((resolve) => {
 			const timer = setTimeout(finish, waitMs);
 			const listener = this.onDidChange(() => {
-				if (ready()) finish();
+				if (ready()) { finish(); }
 			});
+
 			function finish(): void {
 				clearTimeout(timer);
 				listener.dispose();
@@ -59,16 +61,17 @@ export class AdminPhotos extends Disposable {
 	/** Follows the pictures of these people, letting go of the oldest beyond the limit. */
 	load(userIds: readonly string[]): void {
 		for (const userId of new Set(userIds)) {
-			if (this.reads.has(userId)) continue;
+			if (this.reads.has(userId)) { continue; }
 			const read = administrationRead(this.serverData, { kind: 'userPhoto', userId });
 			read.onDidChange(() => {
-				if (read.data !== undefined) this._onDidChange.fire();
+				if (read.data !== undefined) { this._onDidChange.fire(); }
 			});
 			this.reads.set(userId, read);
 			read.setActive(true);
 		}
+
 		for (const userId of [...this.reads.keys()]) {
-			if (this.reads.size <= PHOTO_CACHE) break;
+			if (this.reads.size <= PHOTO_CACHE) { break; }
 			this.reads.deleteAndDispose(userId);
 		}
 	}

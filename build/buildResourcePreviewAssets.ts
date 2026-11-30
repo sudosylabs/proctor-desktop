@@ -12,6 +12,7 @@ import { build } from 'esbuild';
 /** Compile only packaged preview entrypoints; document content cannot add modules. */
 export async function buildResourcePreviewAssets(outputPath: string): Promise<void> {
 	const root = 'src/windows/workbench/resourcePreview';
+
 	const bundle = async (path: string, define: Record<string, string> = {}): Promise<string> => {
 		const result = await build({
 			entryPoints: [path],
@@ -23,12 +24,15 @@ export async function buildResourcePreviewAssets(outputPath: string): Promise<vo
 			define,
 			logLevel: 'silent'
 		});
+
 		return result.outputFiles[0]!.text;
 	};
+
 	const binaries: Record<string, string> = {};
 	const notices: Record<string, string> = {
 		'pdfjs/LICENSE': await readFile('node_modules/pdfjs-dist/LICENSE', 'utf8')
 	};
+
 	for (const directory of ['cmaps', 'standard_fonts', 'wasm']) {
 		for (const name of (await readdir(`node_modules/pdfjs-dist/${directory}`)).sort()) {
 			if (name.startsWith('LICENSE')) {
@@ -37,6 +41,7 @@ export async function buildResourcePreviewAssets(outputPath: string): Promise<vo
 					'utf8'
 				);
 			}
+
 			if (/\.(?:bcmap|ttf|pfb|wasm)$/.test(name)) {
 				binaries[`${directory}/${name}`] = (
 					await readFile(`node_modules/pdfjs-dist/${directory}/${name}`)
@@ -44,12 +49,14 @@ export async function buildResourcePreviewAssets(outputPath: string): Promise<vo
 			}
 		}
 	}
+
 	const asset = async (name: string): Promise<string> =>
 		(await readFile(`resources/resource-preview/${name}`, 'utf8')).replaceAll(
 			'--vscode-',
 			'--prctr-theme-'
 		);
 	let imageStyle = await asset('imagePreview.css');
+
 	for (const name of ['loading', 'loading-dark', 'loading-hc']) {
 		const svg = await readFile(`resources/resource-preview/${name}.svg`);
 		imageStyle = imageStyle.replaceAll(
@@ -57,7 +64,9 @@ export async function buildResourcePreviewAssets(outputPath: string): Promise<vo
 			`url("data:image/svg+xml;base64,${svg.toString('base64')}")`
 		);
 	}
+
 	let pdfStyle = await readFile('node_modules/pdfjs-dist/web/pdf_viewer.css', 'utf8');
+
 	for (const match of pdfStyle.matchAll(/url\(["']?(images\/[\w.-]+)["']?\)/g)) {
 		const path = match[1]!;
 		const content = await readFile(`node_modules/pdfjs-dist/web/${path}`);
@@ -67,6 +76,7 @@ export async function buildResourcePreviewAssets(outputPath: string): Promise<vo
 			`url("data:${mediaType};base64,${content.toString('base64')}")`
 		);
 	}
+
 	const assets = {
 		// Retain notices alongside embedded third-party font, CMap and decoder bytes.
 		notices,

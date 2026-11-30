@@ -87,7 +87,7 @@ export class AdministrationListsService extends Disposable implements IAdministr
 			(parsed.valid
 				? settingsRegistry.normalize(SETTING, parsed.values.get(SETTING) ?? {})
 				: undefined) ?? {};
-		if (JSON.stringify(next) === JSON.stringify(this.value)) return;
+		if (JSON.stringify(next) === JSON.stringify(this.value)) { return; }
 		this.value = next;
 		this.changeEmitter.fire();
 	}
@@ -97,8 +97,9 @@ export class AdministrationListsService extends Disposable implements IAdministr
 		const run = async (): Promise<boolean> => {
 			for (let attempt = 0; attempt < 2; attempt++) {
 				const projection = this.projection;
-				if (projection === undefined || !projection.writable) return false;
+				if (projection === undefined || !projection.writable) { return false; }
 				const draft = new SettingsDraft(projection.source, projection.revision);
+
 				try {
 					await draft.set(SETTING, change(this.value));
 					const response = await this.settings.commit({
@@ -106,11 +107,14 @@ export class AdministrationListsService extends Disposable implements IAdministr
 						expectedRevision: projection.revision,
 						idempotencyKey: crypto.randomUUID()
 					});
+
 					if (response.kind === 'success') {
 						this.receive(response.projection);
+
 						return true;
 					}
-					if (response.kind !== 'conflict') return false;
+
+					if (response.kind !== 'conflict') { return false; }
 					this.receive(response.projection);
 				} catch {
 					return false;
@@ -118,10 +122,13 @@ export class AdministrationListsService extends Disposable implements IAdministr
 					draft.dispose();
 				}
 			}
+
 			return false;
 		};
+
 		const result = this.serial.then(run, run);
 		this.serial = result;
+
 		return result;
 	}
 }

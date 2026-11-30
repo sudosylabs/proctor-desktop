@@ -241,14 +241,17 @@ export class NewTokenDialog extends Disposable {
 			kind: 'read',
 			section: 'grantableScopes'
 		});
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
+
 		if (result.kind !== 'data' || result.data.section !== 'grantableScopes') {
 			this.scopeStatus.textContent = this.format.failure(
 				result.kind === 'error' ? result.reason : 'invalid'
 			);
 			this.scopeStatus.classList.add('prctr-account-token-form__status--error');
+
 			return;
 		}
+
 		this.showGrantable(result.data.grantable);
 	}
 
@@ -268,6 +271,7 @@ export class NewTokenDialog extends Disposable {
 		this.scopeList.append(header);
 		const boxes: ScopeBox[] = [];
 		const reasons: HTMLElement[] = [];
+
 		const checkbox = (scope: AccountGrantableScope, row: number): HTMLInputElement => {
 			const input = $('input.prctr-account-token-form__checkbox', {
 				type: 'checkbox',
@@ -277,16 +281,18 @@ export class NewTokenDialog extends Disposable {
 			});
 			this._register(addDisposableListener(input, 'change', () => this.updateFootnote()));
 			boxes.push({ scope, input, row });
+
 			return input;
 		};
+
 		for (const [index, area] of tokenScopeAreas(grantable.scopes).entries()) {
 			const nameId = `${this.scopeList.id || 'prctr-token-grid'}-${++scopeSequence}`;
 			const named = tokenAreaMessage(area.area);
 			const label =
 				named === undefined
 					? [...Object.values(area.cells), ...area.other]
-							.map((scope) => scope.title)
-							.join(', ')
+						.map((scope) => scope.title)
+						.join(', ')
 					: this.format.text(named);
 			const reason = $('span.prctr-account-token-form__reason', { hidden: true });
 			reasons.push(reason);
@@ -300,23 +306,27 @@ export class NewTokenDialog extends Disposable {
 						: label
 				})
 			);
-			if (named !== undefined)
+
+			if (named !== undefined) {
 				heading.append(
 					$('span.prctr-account-token-form__area-description', {
 						textContent: this.format.text(`${named}Description` as AccountMessage)
 					})
 				);
+			}
+
 			heading.append(reason);
 			const cells = tokenActionColumns.map((column) => {
 				const scope = area.cells[column];
+
 				return $(
 					'span.prctr-account-token-form__cell',
 					{},
 					scope === undefined
 						? $('span.prctr-account-token-form__none', {
-								textContent: '—',
-								attrs: { 'aria-label': this.format.text('tokenNotOffered') }
-							})
+							textContent: '—',
+							attrs: { 'aria-label': this.format.text('tokenNotOffered') }
+						})
 						: checkbox(scope, index)
 				);
 			});
@@ -326,8 +336,9 @@ export class NewTokenDialog extends Disposable {
 				heading,
 				...cells
 			);
+
 			// An action without a column, if the catalogue ever grows one, is offered by its title.
-			for (const scope of area.other)
+			for (const scope of area.other) {
 				heading.append(
 					$(
 						'label.prctr-account-token-form__other',
@@ -336,8 +347,11 @@ export class NewTokenDialog extends Disposable {
 						$('span', { textContent: scope.title })
 					)
 				);
+			}
+
 			this.scopeList.append(row);
 		}
+
 		this.scopes = boxes;
 		this.reasons = reasons;
 		this.updateFootnote();
@@ -346,12 +360,15 @@ export class NewTokenDialog extends Disposable {
 		this.scopeStatus.textContent = empty ? this.format.text('tokenScopesNone') : '';
 		this.scopeList.hidden = empty;
 		const anywhere = grantable.scopes.some((scope) => scope.institutionWide);
-		if (anywhere)
+
+		if (anywhere) {
 			this.limit.append(
 				$('option', { value: NO_LIMIT, textContent: this.format.text('tokenLimitNone') })
 			);
-		for (const unit of grantable.academicUnits)
-			this.limit.append($('option', { value: unit.id, textContent: unit.name }));
+		}
+
+		for (const unit of grantable.academicUnits) { this.limit.append($('option', { value: unit.id, textContent: unit.name })); }
+
 		// The field always says where the token works, as the board draws it; it can be changed
 		// only when the server offers somewhere else to limit it to.
 		this.limitField.hidden = this.limit.options.length === 0;
@@ -367,6 +384,7 @@ export class NewTokenDialog extends Disposable {
 		const unit = this.academicUnitId();
 		const unitName = this.grantable?.academicUnits.find((entry) => entry.id === unit)?.name;
 		const days = Number(this.expiry.value) as TokenExpiryPreset;
+
 		return [
 			this.selectedScopeTitles().join(', '),
 			unit === undefined
@@ -387,10 +405,13 @@ export class NewTokenDialog extends Disposable {
 	/** "3 permissions · Computer Science only", beside the buttons. */
 	private updateFootnote(): void {
 		const count = this.selectedScopes().length;
+
 		if (count === 0) {
 			this.dialog.setFootnote(undefined);
+
 			return;
 		}
+
 		const unit = this.academicUnitId();
 		const unitName = this.grantable?.academicUnits.find((entry) => entry.id === unit)?.name;
 		const permissions = this.format.text(
@@ -401,11 +422,11 @@ export class NewTokenDialog extends Disposable {
 			unit === undefined
 				? permissions
 				: this.format.join(
-						permissions,
-						unitName === undefined
-							? this.format.text('tokenUnitTag')
-							: this.format.text('tokenUnitNamedTag', { unit: unitName })
-					)
+					permissions,
+					unitName === undefined
+						? this.format.text('tokenUnitTag')
+						: this.format.text('tokenUnitNamedTag', { unit: unitName })
+				)
 		);
 	}
 
@@ -421,12 +442,16 @@ export class NewTokenDialog extends Disposable {
 		const unit = this.academicUnitId();
 		const unitName = this.grantable?.academicUnits.find((entry) => entry.id === unit)?.name;
 		const open = new Set<number>();
+
 		for (const entry of this.scopes) {
 			const grantable = scopeGrantable(entry.scope, unit);
-			if (!grantable) entry.input.checked = false;
-			else open.add(entry.row);
+
+			if (!grantable) { entry.input.checked = false; }
+			else { open.add(entry.row); }
+
 			entry.input.disabled = this.working || !grantable;
 		}
+
 		for (const [row, reason] of this.reasons.entries()) {
 			reason.hidden = open.has(row);
 			reason.textContent = open.has(row)
@@ -434,9 +459,10 @@ export class NewTokenDialog extends Disposable {
 				: unit === undefined
 					? this.format.text('tokenAreaNeedsUnit')
 					: this.format.text('tokenAreaNotInUnit', {
-							unit: unitName ?? this.format.text('tokenUnitTag')
-						});
+						unit: unitName ?? this.format.text('tokenUnitTag')
+					});
 		}
+
 		this.updateFootnote();
 	}
 
@@ -446,13 +472,15 @@ export class NewTokenDialog extends Disposable {
 				const named = value.trim().length > 0;
 				const wasNamed = this.nameValue.trim().length > 0;
 				this.nameValue = value;
+
 				// Create token waits for a name; typing one is enough to offer it.
-				if (named !== wasNamed && !this.working)
+				if (named !== wasNamed && !this.working) {
 					this.create.setState({
 						label: this.format.text('createToken'),
 						icon: CREATE_ICON,
 						disabled: this.scopes.length === 0 || !named
 					});
+				}
 			})
 		);
 		this._register(this.cancel.onDidRequest(() => this.close()));
@@ -462,7 +490,7 @@ export class NewTokenDialog extends Disposable {
 		this._register(addDisposableListener(this.expiry, 'change', () => this.updateFootnote()));
 		this._register(
 			addDisposableListener(this.name.input, 'keydown', (event) => {
-				if (event.key !== 'Enter') return;
+				if (event.key !== 'Enter') { return; }
 				event.preventDefault();
 				void this.submit();
 			})
@@ -470,7 +498,7 @@ export class NewTokenDialog extends Disposable {
 	}
 
 	private close(): void {
-		if (this.working) return;
+		if (this.working) { return; }
 		this.dispose();
 	}
 
@@ -483,7 +511,7 @@ export class NewTokenDialog extends Disposable {
 	}
 
 	private async submit(): Promise<void> {
-		if (this.working || this.grantable === undefined || this.scopes.length === 0) return;
+		if (this.working || this.grantable === undefined || this.scopes.length === 0) { return; }
 		const scopes = this.selectedScopes();
 		const errors = validateTokenDraft({ name: this.nameValue, scopes });
 		this.name.setState({
@@ -494,14 +522,19 @@ export class NewTokenDialog extends Disposable {
 		this.scopeError.hidden = errors.scopes === undefined;
 		this.scopeError.textContent =
 			errors.scopes === undefined ? '' : this.format.text(errors.scopes);
+
 		if (errors.name !== undefined) {
 			this.name.input.focus();
+
 			return;
 		}
+
 		if (errors.scopes !== undefined) {
 			this.scopes.find((entry) => !entry.input.disabled)?.input.focus();
+
 			return;
 		}
+
 		const academicUnitId = this.academicUnitId();
 		const days = Number(this.expiry.value) as TokenExpiryPreset;
 		await this.send({
@@ -522,22 +555,27 @@ export class NewTokenDialog extends Disposable {
 		this.setWorking(true);
 		this.feedback.set(this.format.text('tokenCreating'), 'loading');
 		const result = await this.serverData.change('account', intent);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		this.setWorking(false);
+
 		if (result.kind === 'tokenCreated') {
 			const summary = [intent.description, this.summary()];
 			this.dispose();
 			this.onDidCreate(result.token, result.credential, summary);
+
 			return;
 		}
+
 		if (
 			result.kind === 'error' &&
 			result.reason === 'reauthenticationRequired' &&
 			!this.confirming
 		) {
 			this.confirm(intent);
+
 			return;
 		}
+
 		this.feedback.set(
 			result.kind === 'error'
 				? this.format.failure(result.reason)
@@ -558,10 +596,11 @@ export class NewTokenDialog extends Disposable {
 		);
 		this.confirmation.value = check;
 		void check.resolve('recent', summary).then((confirmed) => {
-			if (this._store.isDisposed) return;
+			if (this._store.isDisposed) { return; }
 			this.dialog.show(this.create.element);
-			if (confirmed) void this.send(intent).finally(() => (this.confirming = false));
-			else this.confirming = false;
+
+			if (confirmed) { void this.send(intent).finally(() => (this.confirming = false)); }
+			else { this.confirming = false; }
 		});
 	}
 
@@ -584,7 +623,7 @@ export class NewTokenDialog extends Disposable {
 	}
 
 	override dispose(): void {
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		super.dispose();
 		this.onDidClose();
 	}
@@ -674,25 +713,26 @@ export class TokenCreatedDialog extends Disposable {
 
 	private selectCredential(): void {
 		const selection = this.pane.document.getSelection();
-		if (selection === null) return;
+		if (selection === null) { return; }
 		selection.selectAllChildren(this.value);
 	}
 
 	private async copyCredential(): Promise<void> {
 		const credential = this.credential;
-		if (credential === undefined) return;
+		if (credential === undefined) { return; }
+
 		try {
 			await this.clipboard.writeText(credential);
-			if (!this._store.isDisposed) this.showCopied();
+			if (!this._store.isDisposed) { this.showCopied(); }
 		} catch {
-			if (!this._store.isDisposed) this.feedback.set(this.format.text('copyFailed'), 'error');
+			if (!this._store.isDisposed) { this.feedback.set(this.format.text('copyFailed'), 'error'); }
 		}
 	}
 
 	/** The button itself confirms the copy for a moment, keeping its width; nothing appears below. */
 	private showCopied(): void {
 		const button = this.copy;
-		if (button === undefined) return;
+		if (button === undefined) { return; }
 		const element = button.element;
 		element.style.minInlineSize = `${element.getBoundingClientRect().width}px`;
 		button.setState({
@@ -705,7 +745,7 @@ export class TokenCreatedDialog extends Disposable {
 		const timer = setTimeout(() => this.copiedReset.clear(), COPIED_MS);
 		this.copiedReset.value = toDisposable(() => {
 			clearTimeout(timer);
-			if (this._store.isDisposed) return;
+			if (this._store.isDisposed) { return; }
 			delete element.dataset.copied;
 			// The width was held only while it said Copied.
 			element.style.minInlineSize = '';
@@ -717,7 +757,7 @@ export class TokenCreatedDialog extends Disposable {
 	}
 
 	override dispose(): void {
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		this.credential = undefined;
 		this.value.textContent = '';
 		this.pane.document.getSelection()?.removeAllRanges();

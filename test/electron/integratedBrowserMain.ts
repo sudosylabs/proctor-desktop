@@ -67,6 +67,7 @@ void app
 					views.push(view);
 					window.contentView.addChildView(view);
 				}
+
 				view.setBounds(surface.bounds);
 				view.setVisible(surface.visible);
 			},
@@ -77,6 +78,7 @@ void app
 				);
 				view.webContents.close({ waitForBeforeUnload: false });
 				destroyed++;
+
 				return gone;
 			}
 		});
@@ -90,7 +92,7 @@ void app
 						kind === 'redirect' ? { redirectFromRuleId } : {}
 					),
 				checkSubresource: (url) => decideBrowserNavigation(policy, url).allowed,
-				commitTopLevel() {},
+				commitTopLevel() { },
 				blockPopup() {
 					popupAttempts++;
 				}
@@ -99,6 +101,7 @@ void app
 				failures++;
 			}
 		);
+
 		try {
 			supervisor.setSurface({
 				visible: true,
@@ -130,11 +133,14 @@ void app
 			supervisor.setInputBlocked(false);
 			await supervisor.reload();
 			assert.equal(views.length, 2);
+
 			// reload() is asynchronous at the engine boundary; execute after its finished load.
-			if (views[1]!.webContents.isLoading())
+			if (views[1]!.webContents.isLoading()) {
 				await new Promise<void>((resolve) =>
 					views[1]!.webContents.once('did-finish-load', resolve)
 				);
+			}
+
 			assert.equal(
 				await views[1]!.webContents.executeJavaScript(
 					"localStorage.getItem('prior-partition')"
@@ -162,6 +168,7 @@ void app
 			);
 			clearTimeout(deadline);
 		}
+
 		app.exit(0);
 	})
 	.catch((error) => {

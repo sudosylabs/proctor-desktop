@@ -34,9 +34,11 @@ class Store implements ProtectedBrowserActivityPort {
 			...(this.state === undefined ? {} : { state: this.state })
 		};
 	}
+
 	async replace(state: BrowserActivityState) {
 		this.state = state;
 	}
+
 	async apply(
 		requestedScope: BrowserActivityScope,
 		sourceInstanceId: string,
@@ -60,30 +62,38 @@ class Engine implements PrivilegedBrowserEngine {
 		this.opened.push(url);
 		await this.openBarrier;
 	}
+
 	async navigate(url: string) {
 		this.navigated.push(url);
 		await this.navigateBarrier;
 	}
+
 	async back() {
 		this.backCalls++;
 	}
+
 	async forward() {
 		this.forwardCalls++;
 	}
+
 	async reload() {
 		this.reloadCalls++;
 	}
+
 	async close() {
 		await this.closeBarrier;
 		this.closed = true;
 	}
+
 	setInputBlocked(value: boolean) {
 		this.blocked = value;
 	}
+
 	historyState() {
 		return { canGoBack: false, canGoForward: false };
 	}
 }
+
 function policyInputRevision(revision: string, ordinal: number, digest: string) {
 	return {
 		attemptId: 'attempt:one',
@@ -102,9 +112,11 @@ function policyInputRevision(revision: string, ordinal: number, digest: string) 
 		]
 	};
 }
+
 function policyRevision(revision: string, ordinal: number, digest: string) {
 	return validateBrowserPolicy(policyInputRevision(revision, ordinal, digest));
 }
+
 const policy = policyRevision('browser:1', 1, 'sha256:abcdefgh');
 const activeGate: IntegratedBrowserGate = {
 	attemptState: 'active',
@@ -114,6 +126,7 @@ const activeGate: IntegratedBrowserGate = {
 	coordinatorAvailable: true
 };
 const institutionOrigin = 'https://institution.example.test';
+
 async function create() {
 	const stores: Store[] = [];
 	let source = 0;
@@ -127,6 +140,7 @@ async function create() {
 				policyRevision: current.revision,
 				policyDigest: current.digest
 			};
+
 			return BrowserActivityLedger.create({
 				scope,
 				capacity: 16,
@@ -146,6 +160,7 @@ async function create() {
 		activityFactory,
 		institutionOrigin
 	);
+
 	return { coordinator, engine, store: stores[0]!, stores, ledger };
 }
 
@@ -320,6 +335,7 @@ test('throwing projection observers cannot interrupt policy rotation or browser 
 	const originalHandler = errorHandler.getUnexpectedErrorHandler();
 	const observerErrors: unknown[] = [];
 	setUnexpectedErrorHandler((error) => observerErrors.push(error));
+
 	try {
 		const { coordinator, engine, stores } = await create();
 		const throwingObserver = coordinator.onDidChange(() => {
@@ -347,7 +363,7 @@ test('browser lifecycle rejects premature controls and fences close races and la
 	const { coordinator, engine, store } = await create();
 	await assert.rejects(coordinator.handleIntent({ kind: 'browser.reload' }), /not open: idle/u);
 	await coordinator.handleIntent({ kind: 'browser.open', startRuleId: 'docs' });
-	let releaseClose = () => {};
+	let releaseClose = () => { };
 	engine.closeBarrier = new Promise<void>((resolve) => {
 		releaseClose = resolve;
 	});
@@ -384,7 +400,7 @@ test('browser lifecycle rejects premature controls and fences close races and la
 
 test('browser lifecycle serializes pending open and navigation commands before closure', async () => {
 	const openingFixture = await create();
-	let releaseOpen = () => {};
+	let releaseOpen = () => { };
 	openingFixture.engine.openBarrier = new Promise<void>((resolve) => {
 		releaseOpen = resolve;
 	});
@@ -402,7 +418,7 @@ test('browser lifecycle serializes pending open and navigation commands before c
 	await openingFixture.coordinator.dispose();
 	const navigationFixture = await create();
 	await navigationFixture.coordinator.handleIntent({ kind: 'browser.open', startRuleId: 'docs' });
-	let releaseNavigation = () => {};
+	let releaseNavigation = () => { };
 	navigationFixture.engine.navigateBarrier = new Promise<void>((resolve) => {
 		releaseNavigation = resolve;
 	});
@@ -495,11 +511,13 @@ test('browser-open activity precedes navigation committed synchronously by the p
 	const engine = new Engine();
 	let coordinator: IntegratedBrowserCoordinator;
 	let openingProjection: ReturnType<typeof validateIntegratedBrowserProjection> | undefined;
+
 	engine.open = async (url) => {
 		engine.opened.push(url);
 		coordinator.commitTopLevel(url, 'navigation');
 		openingProjection = validateIntegratedBrowserProjection(coordinator.observe());
 	};
+
 	coordinator = new IntegratedBrowserCoordinator(
 		policy,
 		activeGate,
@@ -554,11 +572,13 @@ test('close and dispose await an exact retryable activity seal before releasing 
 	const order: string[] = [];
 	let closeCalls = 0;
 	const engine = new Engine();
+
 	engine.close = async () => {
 		closeCalls++;
 		order.push('engine.close');
 		engine.closed = true;
 	};
+
 	const sink = new RetryableSink(order);
 	const coordinator = new IntegratedBrowserCoordinator(
 		policy,
@@ -608,7 +628,8 @@ test('a failed policy-sink rotation creates an explicit continuation source befo
 		{
 			create: async () => {
 				creates++;
-				if (creates === 1) throw new Error('protected store unavailable');
+				if (creates === 1) { throw new Error('protected store unavailable'); }
+
 				return continuation;
 			}
 		},
@@ -640,6 +661,7 @@ test('closure retries the sealed policy ledger before replacing or disposing it'
 		{
 			create: async () => {
 				creates++;
+
 				return continuation;
 			}
 		},
@@ -683,14 +705,14 @@ test('blocked projections can retry close but can never advertise open', () => {
 class RetryableSink {
 	readonly kinds: BrowserActivityKind[] = [];
 	readonly scope;
-	readonly #order: string[];
+	private readonly order: string[];
 	failAppend = false;
 	failFlush = true;
 	sealCalls = 0;
 	flushCalls = 0;
 	disposeCalls = 0;
 	constructor(order: string[], current = policy) {
-		this.#order = order;
+		this.order = order;
 		this.scope = Object.freeze({
 			attemptId: current.attemptId,
 			participationGeneration: current.participationGeneration,
@@ -698,14 +720,18 @@ class RetryableSink {
 			policyDigest: current.digest
 		});
 	}
+
 	append(kind: BrowserActivityKind): BrowserActivityRecord | undefined {
-		if (this.failAppend) throw new Error('append unavailable');
+		if (this.failAppend) { throw new Error('append unavailable'); }
 		this.kinds.push(kind);
+
 		return undefined;
 	}
+
 	seal(): BrowserActivitySeal {
 		this.sealCalls++;
-		this.#order.push('ledger.seal');
+		this.order.push('ledger.seal');
+
 		return {
 			sourceInstanceId: 'source:retry',
 			participationGeneration: 3,
@@ -715,22 +741,27 @@ class RetryableSink {
 			sealed: true
 		};
 	}
+
 	async flush(): Promise<void> {
 		this.flushCalls++;
-		this.#order.push('ledger.flush');
-		if (this.failFlush) throw new Error('flush unavailable');
+		this.order.push('ledger.flush');
+		if (this.failFlush) { throw new Error('flush unavailable'); }
 	}
+
 	dispose(): void {
 		this.disposeCalls++;
 	}
 }
+
 async function waitFor(predicate: () => boolean): Promise<void> {
 	for (let index = 0; index < 50; index++) {
-		if (predicate()) return;
+		if (predicate()) { return; }
 		await Promise.resolve();
 	}
+
 	throw new Error('Browser operation did not reach the expected state');
 }
+
 function applyMutations(
 	current: BrowserActivityState | undefined,
 	requestedScope: BrowserActivityScope,
@@ -751,15 +782,17 @@ function applyMutations(
 	let highestAcknowledged = state.highestAcknowledged;
 	let lastSequence = state.lastSequence;
 	let sealed = state.sealed;
+
 	for (const mutation of mutations) {
 		if (mutation.kind === 'appendRecord') {
 			records.push(mutation.record);
 			lastSequence = mutation.record.sequence;
 		} else if (mutation.kind === 'appendGap') {
 			const prior = gaps.at(-1);
-			if (prior?.reason === mutation.gap.reason && prior.to + 1 === mutation.gap.from)
-				gaps[gaps.length - 1] = { ...prior, to: mutation.gap.to };
-			else gaps.push(mutation.gap);
+
+			if (prior?.reason === mutation.gap.reason && prior.to + 1 === mutation.gap.from) { gaps[gaps.length - 1] = { ...prior, to: mutation.gap.to }; }
+			else { gaps.push(mutation.gap); }
+
 			lastSequence = mutation.gap.to;
 		} else if (mutation.kind === 'acknowledge') {
 			const requested = new Set(mutation.requestedGaps);
@@ -769,8 +802,9 @@ function applyMutations(
 					requested.has(record.sequence)
 			);
 			highestAcknowledged = mutation.highestContiguousSequence;
-		} else sealed = true;
+		} else { sealed = true; }
 	}
+
 	return Object.freeze({
 		scope: state.scope,
 		sourceInstanceId,

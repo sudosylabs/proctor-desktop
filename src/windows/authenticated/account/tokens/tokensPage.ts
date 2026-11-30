@@ -112,7 +112,7 @@ export class TokensPage extends Disposable implements PageView {
 	}
 
 	private onRead(): void {
-		if (this.unconfirmed.size === 0) return;
+		if (this.unconfirmed.size === 0) { return; }
 		this.unconfirmed.clear();
 		this.render();
 	}
@@ -132,24 +132,24 @@ export class TokensPage extends Disposable implements PageView {
 			state,
 			none
 				? {
-						title: this.format.text('noTokensTitle'),
-						text: this.format.text('noTokensBody'),
+					title: this.format.text('noTokensTitle'),
+					text: this.format.text('noTokensBody'),
+					action: {
+						label: this.format.text('newToken'),
+						icon: 'action.add',
+						run: () => this.openNewToken()
+					}
+				}
+				: data !== undefined && groups.active.length === 0
+					? {
+						title: this.format.text('noActiveTokens'),
+						text: this.format.text('noActiveTokensBody'),
 						action: {
 							label: this.format.text('newToken'),
 							icon: 'action.add',
 							run: () => this.openNewToken()
 						}
 					}
-				: data !== undefined && groups.active.length === 0
-					? {
-							title: this.format.text('noActiveTokens'),
-							text: this.format.text('noActiveTokensBody'),
-							action: {
-								label: this.format.text('newToken'),
-								icon: 'action.add',
-								run: () => this.openNewToken()
-							}
-						}
 					: false,
 			retry
 		);
@@ -184,12 +184,13 @@ export class TokensPage extends Disposable implements PageView {
 						: soon === undefined
 							? undefined
 							: {
-									text:
-										soon === 1
-											? this.format.text('tokenExpiresTomorrow')
-											: this.format.text('tokenExpiresSoon', { days: soon }),
-									tone: 'attention'
-								};
+								text:
+									soon === 1
+										? this.format.text('tokenExpiresTomorrow')
+										: this.format.text('tokenExpiresSoon', { days: soon }),
+								tone: 'attention'
+							};
+
 		return {
 			id: token.id,
 			glyph:
@@ -210,6 +211,7 @@ export class TokensPage extends Disposable implements PageView {
 
 	private unitTag(id: string): string {
 		const unit = this.grantable.data?.grantable.academicUnits.find((entry) => entry.id === id);
+
 		return unit === undefined
 			? this.format.text('tokenUnitTag')
 			: this.format.text('tokenUnitNamedTag', { unit: unit.name });
@@ -221,29 +223,39 @@ export class TokensPage extends Disposable implements PageView {
 	 */
 	private detail(token: AccountToken, state: TokenState): string {
 		const date = (time: number): string => this.format.date(time);
-		if (state === 'revoked')
+
+		if (state === 'revoked') {
 			return this.format.text('tokenRevokedOn', {
 				date: date(token.revokedAt ?? token.expiresAt)
 			});
-		if (state === 'expired')
-			return this.format.text('tokenExpired', { date: date(token.expiresAt) });
+		}
+
+		if (state === 'expired') { return this.format.text('tokenExpired', { date: date(token.expiresAt) }); }
+
 		const parts: string[] = [];
-		if (state === 'disabled')
+
+		if (state === 'disabled') {
 			parts.push(
 				this.format.text('tokenDisabledOn', {
 					date: date(token.disabledAt ?? token.createdAt)
 				})
 			);
+		}
+
 		parts.push(this.format.text('tokenExpires', { date: date(token.expiresAt) }));
-		if (state === 'active')
+
+		if (state === 'active') {
 			parts.push(
 				token.lastUsedAt === undefined
 					? this.format.text('tokenNeverUsed')
 					: this.format.text('tokenUsed', {
-							when: this.format.relative(token.lastUsedAt)
-						})
+						when: this.format.relative(token.lastUsedAt)
+					})
 			);
-		if (token.academicUnitId !== undefined) parts.push(this.unitTag(token.academicUnitId));
+		}
+
+		if (token.academicUnitId !== undefined) { parts.push(this.unitTag(token.academicUnitId)); }
+
 		return parts.reduce((first, second) => this.format.join(first, second));
 	}
 
@@ -265,8 +277,10 @@ export class TokensPage extends Disposable implements PageView {
 				},
 				() => undefined
 			);
+
 			return;
 		}
+
 		const intent: AccountIntent = {
 			kind: action === 'disable' ? 'disableToken' : 'enableToken',
 			id: token.id
@@ -283,15 +297,20 @@ export class TokensPage extends Disposable implements PageView {
 	): void {
 		const summary = [token.description, this.format.text('tokenEnableSummary')];
 		void this.changes.send(intent, summary).then((result) => {
-			if (this._store.isDisposed) return;
+			if (this._store.isDisposed) { return; }
+
 			if (result === 'busy') {
 				section.feedback.set(this.format.text('busy'), 'error');
+
 				return;
 			}
+
 			if (result.kind === 'error' && result.reason === 'cancelled') {
 				section.focusRow(token.id);
+
 				return;
 			}
+
 			this.onChangeComplete(
 				result,
 				token,
@@ -312,12 +331,16 @@ export class TokensPage extends Disposable implements PageView {
 				this.unconfirmed.add(token.id);
 				this.render();
 			}
+
 			section.feedback.set(this.format.failure(result.reason), 'error');
+
 			if (!failureNeedsRead(result.reason)) {
 				section.focusRow(token.id);
+
 				return;
 			}
-		} else this.pane.toast(this.format.text(success));
+		} else { this.pane.toast(this.format.text(success)); }
+
 		section.focusHeading();
 		void this.tokens.refresh();
 	}
@@ -342,9 +365,9 @@ export class TokensPage extends Disposable implements PageView {
 			credential,
 			summary,
 			() => {
-				if (this._store.isDisposed) return;
+				if (this._store.isDisposed) { return; }
 				this.pane.toast(this.format.text('tokenCreated'));
-				if (!this.active.focusRow(token.id)) this.create.focus();
+				if (!this.active.focusRow(token.id)) { this.create.focus(); }
 			}
 		);
 		void this.tokens.refresh();

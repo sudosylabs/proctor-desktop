@@ -29,6 +29,7 @@ export function pageField(
 		$('label.prctr-page-form__label', { textContent: label, attrs: { for: id } })
 	);
 	host.append(element);
+
 	return { element, id, hint: hintElement };
 }
 
@@ -43,5 +44,6 @@ export function pageTextArea(
 		attrs: { rows: String(rows), 'aria-describedby': field.hint.id }
 	});
 	field.element.append(area, field.hint);
+
 	return area;
 }

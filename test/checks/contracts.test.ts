@@ -14,13 +14,17 @@ import { FileSystemRepository, VirtualRepository } from '../../build/checks/repo
 type Mutation = (files: Record<string, string | Uint8Array | { symlink: string }>) => void;
 
 const real = new FileSystemRepository(process.cwd());
+
 function snapshot(mutation?: Mutation): VirtualRepository {
 	const files: Record<string, string | Uint8Array | { symlink: string }> = {};
+
 	for (const path of real.files()) {
 		const link = real.readLink(path);
 		files[path] = link === undefined ? real.readBytes(path) : { symlink: link };
 	}
+
 	mutation?.(files);
+
 	return new VirtualRepository(files);
 }
 
@@ -183,6 +187,7 @@ void test('every registered checker has a pass/fail virtual repository contract'
 			.sort(),
 		Object.keys(failures).sort()
 	);
+
 	for (const check of map.values()) {
 		await t.test(check.id, async () => {
 			const passing = await run(check, snapshot());
@@ -222,6 +227,7 @@ void test('dependency admission rejects an unreviewed exact Cargo dependency', a
 void test('dependency admission covers every Cargo registry declaration form', async () => {
 	const check = checkMap().get('dependencies.admission');
 	assert.ok(check);
+
 	for (const declaration of [
 		'unreviewed-string = "=1.2.3"',
 		'unreviewed-inline = { version = "=1.2.3", default-features = false }',
@@ -245,6 +251,7 @@ void test('dependency admission covers every Cargo registry declaration form', a
 void test('dependency admission resolves Cargo package aliases and rejects skipped keys', async () => {
 	const check = checkMap().get('dependencies.admission');
 	assert.ok(check);
+
 	for (const declaration of [
 		'local-alias = { package = "unreviewed-renamed", version = "=1.2.3" }',
 		'[dependencies.local-table-alias]\npackage = "unreviewed-table-renamed"\nversion = "=1.2.3"',
@@ -285,6 +292,7 @@ void test('dependency admission rejects non-exact Cargo versions', async () => {
 void test('dependency admission rejects alternate Cargo sources', async () => {
 	const check = checkMap().get('dependencies.admission');
 	assert.ok(check);
+
 	for (const declaration of [
 		'windows-sys = { version = "=0.61.2", git = "https://example.invalid/windows-rs" }',
 		'windows-sys = { version = "=0.61.2", registry = "private" }',
@@ -308,6 +316,7 @@ void test('dependency admission rejects alternate Cargo sources', async () => {
 void test('dependency admission rejects quoted Cargo source and path properties', async () => {
 	const check = checkMap().get('dependencies.admission');
 	assert.ok(check);
+
 	for (const declaration of [
 		'windows-sys = { version = "=0.61.2", "git" = "https://example.invalid/windows-rs" }',
 		'windows-sys = { version = "=0.61.2", "path" = "../../../../outside" }',
@@ -332,6 +341,7 @@ void test('dependency admission rejects quoted Cargo source and path properties'
 void test('dependency admission rejects dotted Cargo dependency declarations', async () => {
 	const check = checkMap().get('dependencies.admission');
 	assert.ok(check);
+
 	for (const declaration of [
 		'dependencies.unreviewed-dotted = "=1.2.3"',
 		'target.\'cfg(proctor_checker_dotted)\'.dependencies.unreviewed-target-dotted = "=1.2.3"'
@@ -354,6 +364,7 @@ void test('dependency admission rejects dotted Cargo dependency declarations', a
 void test('dependency admission rejects dotted Cargo source overrides', async () => {
 	const check = checkMap().get('dependencies.admission');
 	assert.ok(check);
+
 	for (const declaration of [
 		'patch.crates-io.windows-sys = { git = "https://example.invalid/windows-rs" }',
 		'replace."windows-sys:0.61.2" = { path = "../../../../outside" }'
@@ -374,6 +385,7 @@ void test('dependency admission rejects dotted Cargo source overrides', async ()
 void test('dependency admission rejects quoted Cargo structural keys', async () => {
 	const check = checkMap().get('dependencies.admission');
 	assert.ok(check);
+
 	for (const declaration of [
 		'["dependencies".unreviewed-quoted-structure]\nversion = "=1.2.3"',
 		'["patch".crates-io]\nwindows-sys = { git = "https://example.invalid/windows-rs" }',
@@ -392,6 +404,7 @@ void test('dependency admission rejects quoted Cargo structural keys', async () 
 			`${declaration}: ${JSON.stringify(diagnostics)}`
 		);
 	}
+
 	const assignmentDiagnostics = await run(
 		check,
 		snapshot((files) => {
@@ -412,14 +425,14 @@ void test('dependency admission rejects quoted Cargo structural keys', async () 
 void test('dependency admission rejects spaced Cargo structural dotted keys', async () => {
 	const check = checkMap().get('dependencies.admission');
 	assert.ok(check);
+
 	for (const declaration of [
 		'dependencies . unreviewed-spaced = "=1.2.3"',
 		'[patch . crates-io]\nwindows-sys = { git = "https://example.invalid/windows-rs" }'
 	]) {
 		const repository = snapshot((files) => {
-			if (declaration.startsWith('dependencies'))
-				replaceFixtureWithRootDeclaration(files, declaration);
-			else prependCargoRoot(files, declaration);
+			if (declaration.startsWith('dependencies')) { replaceFixtureWithRootDeclaration(files, declaration); }
+			else { prependCargoRoot(files, declaration); }
 		});
 		const diagnostics = await run(check, repository);
 		assert.ok(
@@ -436,6 +449,7 @@ void test('dependency admission rejects spaced Cargo structural dotted keys', as
 void test('dependency admission rejects external Cargo paths and source overrides', async () => {
 	const check = checkMap().get('dependencies.admission');
 	assert.ok(check);
+
 	for (const mutate of [
 		(files: Record<string, string | Uint8Array | { symlink: string }>): void => {
 			appendCargoDependency(files, 'outside = { path = "../../../../outside" }');
@@ -464,6 +478,7 @@ void test('dependency admission rejects external Cargo paths and source override
 void test('dependency admission parses escaped and bracket-bearing TOML keys structurally', async () => {
 	const check = checkMap().get('dependencies.admission');
 	assert.ok(check);
+
 	for (const declaration of [
 		'["depend\\u0065ncies".unreviewed-escaped]\nversion = "=1.2.3"',
 		'[dependencies."unreviewed]name"]\nversion = "=1.2.3"'
@@ -486,6 +501,7 @@ void test('dependency admission parses escaped and bracket-bearing TOML keys str
 			`${declaration}: ${JSON.stringify(diagnostics)}`
 		);
 	}
+
 	const overrideDiagnostics = await run(
 		check,
 		snapshot((files) => {
@@ -505,6 +521,7 @@ void test('dependency admission compares normalized Cargo features, defaults, op
 	const check = checkMap().get('dependencies.admission');
 	assert.ok(check);
 	const windows = 'windows = { version = "=0.62.2", default-features = false, ';
+
 	for (const mutation of [
 		(manifest: string): string =>
 			manifest.replace('"Win32_Graphics_Gdi"', '"Win32_System_JobObjects"'),
@@ -650,6 +667,7 @@ void test('dependency admission rejects workspace-inherited registry declaration
 void test('dependency admission rejects package features that forward unadmitted Cargo features', async () => {
 	const check = checkMap().get('dependencies.admission');
 	assert.ok(check);
+
 	for (const forwarded of [
 		'windows/Win32_System_JobObjects',
 		'windows?/Win32_System_JobObjects'
@@ -695,6 +713,7 @@ void test('dependency admission rejects Cargo manifests outside the native works
 void test('dependency admission rejects duplicate ecosystem package records', async () => {
 	const check = checkMap().get('dependencies.admission');
 	assert.ok(check);
+
 	for (const ecosystem of ['npm', 'cargo'] as const) {
 		const diagnostics = await run(
 			check,

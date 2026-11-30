@@ -115,10 +115,10 @@ export class ImportsPage extends Disposable implements PageView {
 								item.state === 'failed' && item.totalRows === 0
 									? { kind: 'text', primary: '—', mono: true, quiet: true }
 									: {
-											kind: 'text',
-											primary: format.count(item.totalRows),
-											mono: true
-										}
+										kind: 'text',
+										primary: format.count(item.totalRows),
+										mono: true
+									}
 						},
 						{
 							label: format.text('importsColumnUploaded'),
@@ -144,11 +144,11 @@ export class ImportsPage extends Disposable implements PageView {
 							cell: (item) =>
 								item.state === 'preview_ready'
 									? {
-											kind: 'button',
-											label: format.text('importsReview'),
-											icon: 'action.continue',
-											run: () => open(item)
-										}
+										kind: 'button',
+										label: format.text('importsReview'),
+										icon: 'action.continue',
+										run: () => open(item)
+									}
 									: { kind: 'empty' }
 						}
 					],
@@ -188,6 +188,7 @@ export class ImportsPage extends Disposable implements PageView {
 	/** "Today, 09:20" or "Yesterday, 17:20", then the day alone further back. */
 	private when(time: number): string {
 		const standalone = this.format.relativeStandalone(time);
+
 		return standalone === this.format.shortDate(time) || standalone === this.format.date(time)
 			? this.format.shortDate(time)
 			: standalone;
@@ -196,6 +197,7 @@ export class ImportsPage extends Disposable implements PageView {
 	/** Where the import stands, as one word in its tone. */
 	private status(item: Item): { kind: 'status'; text: string; tone: AdminTone } {
 		const missed = item.invalidRows + item.failedRows;
+
 		switch (item.state) {
 			case 'preview_ready':
 				return { kind: 'status', text: this.text(item.state), tone: 'attention' };
@@ -207,17 +209,17 @@ export class ImportsPage extends Disposable implements PageView {
 			case 'completed_with_errors':
 				return missed === 0
 					? {
-							kind: 'status',
-							text: this.format.text('importStateCompleted'),
-							tone: 'neutral'
-						}
+						kind: 'status',
+						text: this.format.text('importStateCompleted'),
+						tone: 'neutral'
+					}
 					: {
-							kind: 'status',
-							text: this.format.text('importsImportedMissed', {
-								count: this.format.count(missed)
-							}),
-							tone: 'attention'
-						};
+						kind: 'status',
+						text: this.format.text('importsImportedMissed', {
+							count: this.format.count(missed)
+						}),
+						tone: 'attention'
+					};
 			case 'failed':
 				return {
 					kind: 'status',

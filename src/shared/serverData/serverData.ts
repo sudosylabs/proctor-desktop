@@ -141,22 +141,25 @@ class Entry extends Disposable {
 		this._register(toDisposable(() => this.clearTimers()));
 		this.startDeadline();
 		const subscription = client.observe?.(intent, (response) => {
-			if (!this._store.isDisposed) this.apply(response);
+			if (!this._store.isDisposed) { this.apply(response); }
 		});
-		if (subscription) this._register(subscription);
-		else void this.refresh();
+
+		if (subscription) { this._register(subscription); }
+		else { void this.refresh(); }
 	}
 
 	async refresh(): Promise<void> {
 		const sequence = ++this.sequence;
-		if (this.data.get() !== undefined) this.state.set({ kind: 'refreshing' }, undefined);
+		if (this.data.get() !== undefined) { this.state.set({ kind: 'refreshing' }, undefined); }
 		let response: AnyResponse;
+
 		try {
 			response = await this.client.request(this.intent);
 		} catch {
 			response = { kind: 'error', reason: 'unavailable' };
 		}
-		if (!this._store.isDisposed && sequence === this.sequence) this.apply(response);
+
+		if (!this._store.isDisposed && sequence === this.sequence) { this.apply(response); }
 	}
 
 	private apply(response: AnyResponse): void {
@@ -166,8 +169,10 @@ class Entry extends Disposable {
 				this.data.set(structuralShare(this.data.get(), response), tx);
 				this.lastGood = this.options.now();
 				this.state.set({ kind: 'ready' }, tx);
+
 				return;
 			}
+
 			this.state.set(
 				this.data.get() === undefined
 					? { kind: 'failed', reason: response.reason }
@@ -179,12 +184,10 @@ class Entry extends Disposable {
 
 	private startDeadline(): void {
 		const slow = setTimeout(() => {
-			if (this.state.get().kind === 'loading')
-				this.state.set({ kind: 'loading', slow: true }, undefined);
+			if (this.state.get().kind === 'loading') { this.state.set({ kind: 'loading', slow: true }, undefined); }
 		}, this.options.slowMs);
 		const deadline = setTimeout(() => {
-			if (this.state.get().kind === 'loading')
-				this.state.set({ kind: 'failed', reason: 'unavailable' }, undefined);
+			if (this.state.get().kind === 'loading') { this.state.set({ kind: 'failed', reason: 'unavailable' }, undefined); }
 		}, this.options.deadlineMs);
 		this.timers = toDisposable(() => {
 			clearTimeout(slow);
@@ -216,7 +219,7 @@ export class ServerDataService extends Disposable implements IServerDataService 
 		};
 		this._register(
 			toDisposable(() => {
-				for (const entry of this.entries.values()) entry.dispose();
+				for (const entry of this.entries.values()) { entry.dispose(); }
 				this.entries.clear();
 			})
 		);
@@ -226,26 +229,29 @@ export class ServerDataService extends Disposable implements IServerDataService 
 		capability: C,
 		intent: Intent<C>
 	): IQueryObservation<ServerDataValue<C>, Failure<C>> {
-		if (this._store.isDisposed) throw new Error('The server data service is disposed');
+		if (this._store.isDisposed) { throw new Error('The server data service is disposed'); }
 		const key = `${capability}:${stableKey(intent)}`;
 		let entry = this.entries.get(key);
+
 		if (!entry) {
 			entry = new Entry(this.client(capability), intent, this.options);
 			this.entries.set(key, entry);
 		}
+
 		const shared = entry;
 		shared.refs++;
 		let disposed = false;
+
 		return {
 			state: shared.state as IObservable<QueryState<Failure<C>>>,
 			data: shared.data as IObservable<ServerDataValue<C> | undefined>,
 			refresh: () => shared.refresh(),
 			dispose: () => {
-				if (disposed) return;
+				if (disposed) { return; }
 				disposed = true;
-				if (--shared.refs > 0) return;
+				if (--shared.refs > 0) { return; }
 				shared.dispose();
-				if (this.entries.get(key) === shared) this.entries.delete(key);
+				if (this.entries.get(key) === shared) { this.entries.delete(key); }
 			}
 		};
 	}
@@ -261,6 +267,7 @@ export class ServerDataService extends Disposable implements IServerDataService 
 				this.options.deadlineMs
 			);
 		});
+
 		try {
 			return await Promise.race([
 				this.client(capability).request(intent) as Promise<Response<C>>,
@@ -295,10 +302,10 @@ export function stableKey(value: unknown): string {
 	return JSON.stringify(value, (_key, field: unknown) =>
 		field !== null && typeof field === 'object' && !Array.isArray(field)
 			? Object.fromEntries(
-					Object.entries(field as Record<string, unknown>).sort(([a], [b]) =>
-						a < b ? -1 : a > b ? 1 : 0
-					)
+				Object.entries(field as Record<string, unknown>).sort(([a], [b]) =>
+					a < b ? -1 : a > b ? 1 : 0
 				)
+			)
 			: field
 	);
 }
@@ -308,32 +315,40 @@ export function stableKey(value: unknown): string {
  * objects and arrays are compared field by field; anything else is reused only when identical.
  */
 export function structuralShare<T>(previous: unknown, next: T): T {
-	if (previous === next) return next;
+	if (previous === next) { return next; }
+
 	if (Array.isArray(previous) && Array.isArray(next)) {
 		let same = previous.length === next.length;
 		const shared = next.map((item, index) => {
 			const value = structuralShare(previous[index], item);
-			if (value !== previous[index]) same = false;
+			if (value !== previous[index]) { same = false; }
+
 			return value;
 		});
+
 		return (same ? previous : Object.freeze(shared)) as T;
 	}
+
 	if (isPlain(previous) && isPlain(next)) {
 		const keys = Object.keys(next);
 		let same = keys.length === Object.keys(previous).length;
 		const shared: Record<string, unknown> = {};
+
 		for (const key of keys) {
 			const value = structuralShare(previous[key], next[key]);
-			if (value !== previous[key] || !Object.hasOwn(previous, key)) same = false;
+			if (value !== previous[key] || !Object.hasOwn(previous, key)) { same = false; }
 			shared[key] = value;
 		}
+
 		return (same ? previous : Object.freeze(shared)) as T;
 	}
+
 	return next;
 }
 
 function isPlain(value: unknown): value is Record<string, unknown> {
-	if (value === null || typeof value !== 'object') return false;
+	if (value === null || typeof value !== 'object') { return false; }
 	const prototype = Object.getPrototypeOf(value) as unknown;
+
 	return prototype === Object.prototype || prototype === null;
 }

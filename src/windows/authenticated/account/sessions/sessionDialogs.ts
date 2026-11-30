@@ -86,7 +86,7 @@ export class RenameDialog extends Disposable {
 		this._register(this.save.onDidRequest(() => void this.submit()));
 		this._register(
 			addDisposableListener(this.field.input, 'keydown', (event) => {
-				if (event.key !== 'Enter') return;
+				if (event.key !== 'Enter') { return; }
 				event.preventDefault();
 				void this.submit();
 			})
@@ -96,18 +96,19 @@ export class RenameDialog extends Disposable {
 	}
 
 	private close(): void {
-		if (!this.working) this.dispose();
+		if (!this.working) { this.dispose(); }
 	}
 
 	private invalid(name: string): 'renameNameRequired' | 'renameNameInvalid' | undefined {
-		if (name.trim().length === 0) return 'renameNameRequired';
-		if (name.length > NAME_LIMIT || /[\u0000-\u001f\u007f]/u.test(name))
-			return 'renameNameInvalid';
+		if (name.trim().length === 0) { return 'renameNameRequired'; }
+
+		if (name.length > NAME_LIMIT || /[\u0000-\u001f\u007f]/u.test(name)) { return 'renameNameInvalid'; }
+
 		return undefined;
 	}
 
 	private async submit(): Promise<void> {
-		if (this.working) return;
+		if (this.working) { return; }
 		const name = this.value.trim();
 		const error = this.invalid(name);
 		this.field.setState({
@@ -115,31 +116,39 @@ export class RenameDialog extends Disposable {
 			required: true,
 			...(error === undefined ? {} : { error: this.format.text(error) })
 		});
+
 		if (error !== undefined) {
 			this.field.input.focus();
+
 			return;
 		}
+
 		this.setWorking(true);
 		let intent: AccountIntent =
 			this.target.kind === 'desktop'
 				? { kind: 'renameDesktop', id: this.target.id, name }
 				: { kind: 'renameSession', id: this.target.id, name };
 		let result = await this.serverData.change('account', intent);
+
 		// A Desktop Session takes its name from the computer's registration.
 		if (result.kind === 'namedByDesktop' && !this._store.isDisposed) {
 			intent = { kind: 'renameDesktop', id: result.desktopRegistrationId, name };
 			result = await this.serverData.change('account', intent);
 		}
-		if (this._store.isDisposed) return;
+
+		if (this._store.isDisposed) { return; }
 		this.setWorking(false);
+
 		if (
 			result.kind === 'success' ||
 			(result.kind === 'error' && failureNeedsRead(result.reason))
 		) {
 			this.dispose();
 			this.onDidComplete(result);
+
 			return;
 		}
+
 		this.feedback.set(
 			this.format.failure(result.kind === 'error' ? result.reason : 'invalid'),
 			'error'
@@ -150,7 +159,7 @@ export class RenameDialog extends Disposable {
 	private setWorking(working: boolean): void {
 		this.working = working;
 		this.dialog.setClosable(!working);
-		if (working) this.feedback.set();
+		if (working) { this.feedback.set(); }
 		this.field.setState({ value: this.value, required: true, disabled: working });
 		this.cancel.setState({ label: this.format.text('cancel'), disabled: working });
 		this.save.setState({

@@ -46,14 +46,15 @@ export class WorkspaceProviderError extends Error {
 }
 
 export class AttemptWorkspaceFileSystemProvider extends Disposable {
-	readonly #changes = this._register(new Emitter<readonly WorkspaceFileChange[]>());
-	readonly onDidChangeFile: Event<readonly WorkspaceFileChange[]> = this.#changes.event;
-	readonly #watchers = new Set<{
+	private readonly changes = this._register(new Emitter<readonly WorkspaceFileChange[]>());
+	readonly onDidChangeFile: Event<readonly WorkspaceFileChange[]> = this.changes.event;
+	private readonly watchers = new Set<{
 		readonly path: string;
 		readonly recursive: boolean;
 		readonly excludes: readonly string[];
 	}>();
-	#projection: WorkspaceProjection;
+
+	private projection: WorkspaceProjection;
 	constructor(
 		readonly scope: string,
 		readonly session: AttemptWorkspaceSession
@@ -61,21 +62,23 @@ export class AttemptWorkspaceFileSystemProvider extends Disposable {
 		super();
 		validateScope(scope);
 		const observation = session.observe();
-		this.#projection = observation.current;
+		this.projection = observation.current;
 		this._register(
 			observation.onDidChange((next) => {
-				const events = diffProjection(scope, this.#projection, next);
-				this.#projection = next;
-				const watched = events.filter((event) => this.#isWatched(event.uri));
-				if (watched.length > 0) this.#changes.fire(Object.freeze(watched));
+				const events = diffProjection(scope, this.projection, next);
+				this.projection = next;
+				const watched = events.filter((event) => this.isWatched(event.uri));
+				if (watched.length > 0) { this.changes.fire(Object.freeze(watched)); }
 			})
 		);
 	}
+
 	stat(uri: string): WorkspaceFileStat {
 		const path = parseProviderPath(uri, 'prctr-workspace', this.scope);
-		if (path === '') return Object.freeze({ type: 'directory', size: 0 });
-		const entry = this.#projection.entries.find((candidate) => candidate.path === path);
-		if (entry !== undefined)
+		if (path === '') { return Object.freeze({ type: 'directory', size: 0 }); }
+		const entry = this.projection.entries.find((candidate) => candidate.path === path);
+
+		if (entry !== undefined) {
 			return Object.freeze({
 				type: entry.kind,
 				size: entry.byteSize ?? 0,
@@ -83,26 +86,33 @@ export class AttemptWorkspaceFileSystemProvider extends Disposable {
 					? {}
 					: { contentVersion: entry.contentVersion })
 			});
-		if (this.#projection.entries.some((candidate) => candidate.path.startsWith(`${path}/`)))
-			return Object.freeze({ type: 'directory', size: 0 });
+		}
+
+		if (this.projection.entries.some((candidate) => candidate.path.startsWith(`${path}/`))) { return Object.freeze({ type: 'directory', size: 0 }); }
+
 		throw providerError('FileNotFound', 'Workspace entry does not exist');
 	}
+
 	readDirectory(uri: string): readonly WorkspaceDirectoryEntry[] {
 		const path = parseProviderPath(uri, 'prctr-workspace', this.scope);
+
 		return directoryEntries(
 			path,
-			this.#projection.entries.map((entry) => ({
+			this.projection.entries.map((entry) => ({
 				path: String(entry.path),
 				kind: entry.kind
 			}))
 		);
 	}
+
 	async readFile(uri: string): Promise<Uint8Array> {
-		const entry = this.#entry(uri);
-		if (entry.kind !== 'file')
-			throw providerError('FileNotFound', 'Workspace URI is not a file');
+		const entry = this.entry(uri);
+
+		if (entry.kind !== 'file') { throw providerError('FileNotFound', 'Workspace URI is not a file'); }
+
 		return (await this.session.read({ reference: entry.reference })).content;
 	}
+
 	async writeFile(
 		uri: string,
 		content: Uint8Array,
@@ -113,11 +123,12 @@ export class AttemptWorkspaceFileSystemProvider extends Disposable {
 		}
 	): Promise<void> {
 		const path = parseUri(uri, 'prctr-workspace', this.scope);
-		const entry = this.#projection.entries.find((candidate) => candidate.path === path);
+		const entry = this.projection.entries.find((candidate) => candidate.path === path);
 		let result;
+
 		if (entry === undefined) {
-			if (!options.create)
-				throw providerError('FileNotFound', 'Workspace file does not exist');
+			if (!options.create) { throw providerError('FileNotFound', 'Workspace file does not exist'); }
+
 			result = this.session.change({
 				kind: 'createFile',
 				path,
@@ -125,10 +136,10 @@ export class AttemptWorkspaceFileSystemProvider extends Disposable {
 				mediaType: options.mediaType
 			});
 		} else {
-			if (entry.kind !== 'file')
-				throw providerError('FileExists', 'Workspace URI identifies a directory');
-			if (!options.overwrite)
-				throw providerError('FileExists', 'Workspace file already exists');
+			if (entry.kind !== 'file') { throw providerError('FileExists', 'Workspace URI identifies a directory'); }
+
+			if (!options.overwrite) { throw providerError('FileExists', 'Workspace file already exists'); }
+
 			await this.session.read({ reference: entry.reference });
 			result = this.session.change({
 				kind: 'replaceContent',
@@ -137,51 +148,64 @@ export class AttemptWorkspaceFileSystemProvider extends Disposable {
 				mediaType: options.mediaType
 			});
 		}
-		await this.#persist(result);
+
+		await this.persist(result);
 	}
+
 	async createDirectory(uri: string): Promise<void> {
 		const path = parseUri(uri, 'prctr-workspace', this.scope);
-		if (this.#projection.entries.some((entry) => entry.path === path))
-			throw providerError('FileExists', 'Workspace entry already exists');
-		await this.#persist(this.session.change({ kind: 'createDirectory', path }));
+
+		if (this.projection.entries.some((entry) => entry.path === path)) { throw providerError('FileExists', 'Workspace entry already exists'); }
+
+		await this.persist(this.session.change({ kind: 'createDirectory', path }));
 	}
+
 	async rename(from: string, to: string, overwrite: boolean): Promise<void> {
-		const entry = this.#entry(from);
+		const entry = this.entry(from);
 		const destination = parseUri(to, 'prctr-workspace', this.scope);
-		if (this.#projection.entries.some((candidate) => candidate.path === destination)) {
-			if (!overwrite) throw providerError('FileExists', 'Workspace destination exists');
+
+		if (this.projection.entries.some((candidate) => candidate.path === destination)) {
+			if (!overwrite) { throw providerError('FileExists', 'Workspace destination exists'); }
 			throw providerError('Unknown', 'Atomic overwrite rename is not part of Workspace v1');
 		}
-		await this.#persist(
+
+		await this.persist(
 			this.session.change({ kind: 'move', reference: entry.reference, destination })
 		);
 	}
+
 	async delete(uri: string, recursive: boolean): Promise<void> {
-		const entry = this.#entry(uri);
+		const entry = this.entry(uri);
+
 		if (
 			entry.kind === 'directory' &&
 			!recursive &&
-			this.#projection.entries.some((candidate) =>
+			this.projection.entries.some((candidate) =>
 				candidate.path.startsWith(`${entry.path}/`)
 			)
-		)
-			throw providerError('Unknown', 'Directory is not empty');
-		await this.#persist(
+		) { throw providerError('Unknown', 'Directory is not empty'); }
+
+		await this.persist(
 			this.session.change({ kind: 'delete', reference: entry.reference, recursive })
 		);
 	}
+
 	watch(uri: string, options: WorkspaceWatchOptions): { dispose(): void } {
 		const path = parseProviderPath(uri, 'prctr-workspace', this.scope);
 		const excludes = Object.freeze([...(options.excludes ?? [])]);
-		if (excludes.some((value) => value.length === 0 || value.length > 1024))
-			throw providerError('Unknown', 'Workspace watch exclusion is invalid');
+
+		if (excludes.some((value) => value.length === 0 || value.length > 1024)) { throw providerError('Unknown', 'Workspace watch exclusion is invalid'); }
+
 		const watcher = Object.freeze({ path, recursive: options.recursive, excludes });
-		this.#watchers.add(watcher);
-		return Object.freeze({ dispose: () => this.#watchers.delete(watcher) });
+		this.watchers.add(watcher);
+
+		return Object.freeze({ dispose: () => this.watchers.delete(watcher) });
 	}
-	#isWatched(uri: string): boolean {
+
+	private isWatched(uri: string): boolean {
 		const path = parseProviderPath(uri, 'prctr-workspace', this.scope);
-		return [...this.#watchers].some((watcher) => {
+
+		return [...this.watchers].some((watcher) => {
 			const relative =
 				watcher.path === ''
 					? path
@@ -190,92 +214,110 @@ export class AttemptWorkspaceFileSystemProvider extends Disposable {
 						: path.startsWith(`${watcher.path}/`)
 							? path.slice(watcher.path.length + 1)
 							: undefined;
+
 			if (
 				relative === undefined ||
 				(!watcher.recursive && relative.includes('/')) ||
 				watcher.excludes.some((pattern) => matchesGlob(relative, pattern))
-			)
-				return false;
+			) { return false; }
+
 			return true;
 		});
 	}
-	#entry(uri: string) {
+
+	private entry(uri: string) {
 		const path = parseUri(uri, 'prctr-workspace', this.scope);
-		const entry = this.#projection.entries.find((candidate) => candidate.path === path);
-		if (entry === undefined)
-			throw providerError('FileNotFound', 'Workspace entry does not exist');
+		const entry = this.projection.entries.find((candidate) => candidate.path === path);
+
+		if (entry === undefined) { throw providerError('FileNotFound', 'Workspace entry does not exist'); }
+
 		return entry;
 	}
-	async #persist(result: ReturnType<AttemptWorkspaceSession['change']>): Promise<void> {
-		if (!result.accepted) throw translateChangeError(result.code, result.message);
+
+	private async persist(result: ReturnType<AttemptWorkspaceSession['change']>): Promise<void> {
+		if (!result.accepted) { throw translateChangeError(result.code, result.message); }
 		const settled = await this.session.settle({
 			kind: 'persist',
 			throughGeneration: result.generation
 		});
-		if (!settled.acknowledged)
+
+		if (!settled.acknowledged) {
 			throw providerError(
 				settled.blockers.some((value) => value.kind === 'rejected')
 					? 'NoPermissions'
 					: 'Unavailable',
 				'Workspace change is retained locally but is not acknowledged by the server'
 			);
+		}
 	}
 }
 
 export class ExamResourceFileSystemProvider extends Disposable {
-	readonly #entries;
+	private readonly entries;
 	constructor(
 		readonly scope: string,
 		readonly catalog: ExamResourceCatalog
 	) {
 		super();
 		validateScope(scope);
-		this.#entries = catalog.observe().current.entries;
+		this.entries = catalog.observe().current.entries;
 	}
+
 	stat(uri: string): WorkspaceFileStat {
-		this.#authorize();
+		this.authorize();
 		const path = parseProviderPath(uri, 'prctr-exam-resource', this.scope);
-		if (path === '') return Object.freeze({ type: 'directory', size: 0 });
-		const entry = this.#entries.find((candidate) => candidate.path === path);
-		if (entry !== undefined)
+		if (path === '') { return Object.freeze({ type: 'directory', size: 0 }); }
+		const entry = this.entries.find((candidate) => candidate.path === path);
+
+		if (entry !== undefined) {
 			return Object.freeze({
 				type: 'file',
 				size: entry.byteSize,
 				contentVersion: entry.version
 			});
-		if (this.#entries.some((candidate) => candidate.path.startsWith(`${path}/`)))
-			return Object.freeze({ type: 'directory', size: 0 });
+		}
+
+		if (this.entries.some((candidate) => candidate.path.startsWith(`${path}/`))) { return Object.freeze({ type: 'directory', size: 0 }); }
+
 		throw providerError('FileNotFound', 'Exam Resource does not exist');
 	}
+
 	readDirectory(uri: string): readonly WorkspaceDirectoryEntry[] {
-		this.#authorize();
+		this.authorize();
 		const path = parseProviderPath(uri, 'prctr-exam-resource', this.scope);
+
 		return directoryEntries(
 			path,
-			this.#entries.map((entry) => ({ path: entry.path, kind: 'file' as const }))
+			this.entries.map((entry) => ({ path: entry.path, kind: 'file' as const }))
 		);
 	}
+
 	async readFile(uri: string): Promise<Uint8Array> {
-		this.#authorize();
+		this.authorize();
 		const path = parseUri(uri, 'prctr-exam-resource', this.scope);
-		const entry = this.#entries.find((candidate) => candidate.path === path);
-		if (entry === undefined)
-			throw providerError('FileNotFound', 'Exam Resource does not exist');
+		const entry = this.entries.find((candidate) => candidate.path === path);
+
+		if (entry === undefined) { throw providerError('FileNotFound', 'Exam Resource does not exist'); }
+
 		return (await this.catalog.read(entry.reference)).content;
 	}
-	#authorize(): void {
-		if (!this.catalog.observe().current.available)
-			throw providerError('NoPermissions', 'Exam Resource access is unavailable');
+
+	private authorize(): void {
+		if (!this.catalog.observe().current.available) { throw providerError('NoPermissions', 'Exam Resource access is unavailable'); }
 	}
+
 	writeFile(): never {
 		throw providerError('NoPermissions', 'Exam Resources are read only');
 	}
+
 	createDirectory(): never {
 		throw providerError('NoPermissions', 'Exam Resources are read only');
 	}
+
 	rename(): never {
 		throw providerError('NoPermissions', 'Exam Resources are read only');
 	}
+
 	delete(): never {
 		throw providerError('NoPermissions', 'Exam Resources are read only');
 	}
@@ -283,23 +325,29 @@ export class ExamResourceFileSystemProvider extends Disposable {
 
 export function workspaceUri(scope: string, path: WorkspacePath): string {
 	validateScope(scope);
+
 	return `prctr-workspace://${scope}/${path.split('/').map(encodeURIComponent).join('/')}`;
 }
+
 export function examResourceUri(scope: string, path: string): string {
 	validateScope(scope);
+
 	return `prctr-exam-resource://${scope}/${workspacePath(path).split('/').map(encodeURIComponent).join('/')}`;
 }
+
 function parseUri(
 	value: string,
 	scheme: 'prctr-exam-resource' | 'prctr-workspace',
 	scope: string
 ): WorkspacePath {
 	let url: URL;
+
 	try {
 		url = new URL(value);
 	} catch {
 		throw providerError('FileNotFound', 'Resource URI is invalid');
 	}
+
 	if (
 		url.protocol !== `${scheme}:` ||
 		url.hostname !== scope ||
@@ -308,25 +356,28 @@ function parseUri(
 		url.port !== '' ||
 		url.search !== '' ||
 		url.hash !== ''
-	)
-		throw providerError('NoPermissions', 'Resource URI is outside its authorized scope');
+	) { throw providerError('NoPermissions', 'Resource URI is outside its authorized scope'); }
+
 	try {
 		return workspacePath(url.pathname.slice(1).split('/').map(decodeURIComponent).join('/'));
 	} catch {
 		throw providerError('FileNotFound', 'Resource URI path is invalid');
 	}
 }
+
 function parseProviderPath(
 	value: string,
 	scheme: 'prctr-exam-resource' | 'prctr-workspace',
 	scope: string
 ): string {
 	let url: URL;
+
 	try {
 		url = new URL(value);
 	} catch {
 		throw providerError('FileNotFound', 'Resource URI is invalid');
 	}
+
 	if (
 		url.protocol !== `${scheme}:` ||
 		url.hostname !== scope ||
@@ -335,8 +386,8 @@ function parseProviderPath(
 		url.port !== '' ||
 		url.search !== '' ||
 		url.hash !== ''
-	)
-		throw providerError('NoPermissions', 'Resource URI is outside its authorized scope');
+	) { throw providerError('NoPermissions', 'Resource URI is outside its authorized scope'); }
+
 	const decoded = url.pathname
 		.slice(1)
 		.split('/')
@@ -348,23 +399,26 @@ function parseProviderPath(
 			}
 		})
 		.join('/');
-	if (decoded === '') return '';
+	if (decoded === '') { return ''; }
+
 	try {
 		return workspacePath(decoded);
 	} catch {
 		throw providerError('FileNotFound', 'Resource URI path is invalid');
 	}
 }
+
 function validateScope(scope: string): void {
-	if (!/^[a-z0-9][a-z0-9-]{0,63}$/u.test(scope))
-		throw new Error('Workspace URI scope is invalid');
+	if (!/^[a-z0-9][a-z0-9-]{0,63}$/u.test(scope)) { throw new Error('Workspace URI scope is invalid'); }
 }
+
 function providerError(
 	code: WorkspaceProviderError['code'],
 	message: string
 ): WorkspaceProviderError {
 	return new WorkspaceProviderError(code, message);
 }
+
 function translateChangeError(code: string, message: string): WorkspaceProviderError {
 	return providerError(
 		code === 'accessDenied'
@@ -379,6 +433,7 @@ function translateChangeError(code: string, message: string): WorkspaceProviderE
 		message
 	);
 }
+
 function diffProjection(
 	scope: string,
 	prior: WorkspaceProjection,
@@ -387,10 +442,11 @@ function diffProjection(
 	const before = new Map(prior.entries.map((entry) => [entry.reference, entry]));
 	const after = new Map(next.entries.map((entry) => [entry.reference, entry]));
 	const events: WorkspaceFileChange[] = [];
+
 	for (const [reference, entry] of before) {
 		const current = after.get(reference);
-		if (current === undefined)
-			events.push({ type: 'deleted', uri: workspaceUri(scope, entry.path) });
+
+		if (current === undefined) { events.push({ type: 'deleted', uri: workspaceUri(scope, entry.path) }); }
 		else if (current.path !== entry.path) {
 			events.push(
 				{ type: 'deleted', uri: workspaceUri(scope, entry.path) },
@@ -399,40 +455,46 @@ function diffProjection(
 		} else if (
 			current.contentVersion !== entry.contentVersion ||
 			current.facts.remoteMutation !== entry.facts.remoteMutation
-		)
-			events.push({ type: 'changed', uri: workspaceUri(scope, entry.path) });
+		) { events.push({ type: 'changed', uri: workspaceUri(scope, entry.path) }); }
 	}
-	for (const [reference, entry] of after)
-		if (!before.has(reference))
-			events.push({ type: 'added', uri: workspaceUri(scope, entry.path) });
+
+	for (const [reference, entry] of after) {
+		if (!before.has(reference)) { events.push({ type: 'added', uri: workspaceUri(scope, entry.path) }); }
+	}
+
 	return Object.freeze(events);
 }
+
 function directoryEntries(
 	path: string,
 	entries: readonly { readonly path: string; readonly kind: 'directory' | 'file' }[]
 ): readonly WorkspaceDirectoryEntry[] {
 	const exact = entries.find((entry) => entry.path === path);
-	if (exact?.kind === 'file')
-		throw providerError('FileNotFound', 'Resource URI is not a directory');
+
+	if (exact?.kind === 'file') { throw providerError('FileNotFound', 'Resource URI is not a directory'); }
+
 	const prefix = path === '' ? '' : `${path}/`;
 	const children = new Map<string, 'directory' | 'file'>();
+
 	for (const entry of entries) {
-		if (!entry.path.startsWith(prefix) || entry.path === path) continue;
+		if (!entry.path.startsWith(prefix) || entry.path === path) { continue; }
 		const relative = entry.path.slice(prefix.length);
 		const slash = relative.indexOf('/');
 		const name = slash === -1 ? relative : relative.slice(0, slash);
 		const kind = slash === -1 ? entry.kind : 'directory';
-		if (name !== '')
-			children.set(name, children.get(name) === 'directory' ? 'directory' : kind);
+
+		if (name !== '') { children.set(name, children.get(name) === 'directory' ? 'directory' : kind); }
 	}
-	if (path !== '' && exact === undefined && children.size === 0)
-		throw providerError('FileNotFound', 'Resource directory does not exist');
+
+	if (path !== '' && exact === undefined && children.size === 0) { throw providerError('FileNotFound', 'Resource directory does not exist'); }
+
 	return Object.freeze(
 		[...children]
 			.sort(([left], [right]) => left.localeCompare(right))
 			.map(([name, kind]) => Object.freeze([name, kind] as const))
 	);
 }
+
 function matchesGlob(value: string, pattern: string): boolean {
 	const escaped = pattern
 		.replace(/[.+^${}()|[\]\\]/gu, '\\$&')
@@ -440,5 +502,6 @@ function matchesGlob(value: string, pattern: string): boolean {
 		.replace(/\*/gu, '[^/]*')
 		.replace(/\?/gu, '[^/]')
 		.replace(/\u0000/gu, '.*');
+
 	return new RegExp(`^${escaped}$`, 'u').test(value);
 }

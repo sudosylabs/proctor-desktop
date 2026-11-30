@@ -12,22 +12,26 @@ import { StringEdit } from '../../../src/vs/editor/common/core/edits/stringEdit.
 import { WebWorkerDescriptor } from '../../../src/vs/platform/webWorker/browser/webWorkerDescriptor.js';
 
 function check(value: unknown, message: string): asserts value {
-	if (!value) throw new Error(message);
+	if (!value) { throw new Error(message); }
 }
 
 export async function exerciseEditorWorker(): Promise<void> {
 	const service = new PackagedEditorWorkerService(document);
 	let rejected = false;
+
 	try {
 		service.getWorkerUrl(new WebWorkerDescriptor({ label: 'editorWorkerService' }));
 	} catch {
 		rejected = true;
 	}
+
 	check(rejected, 'A forged worker descriptor was accepted.');
+
 	for (let iteration = 0; iteration < 3; iteration++) {
 		const worker = service.createWorkerClient<EditorWorker>(
 			EditorWorkerService.workerDescriptor
 		);
+
 		try {
 			check((await worker.proxy.$ping()) === 'pong', 'Editor worker startup failed.');
 			const uri = `prctr-settings://account-${iteration}/settings.json`;
@@ -64,6 +68,7 @@ export async function exerciseEditorWorker(): Promise<void> {
 				updated['delta']?.length === 1 && updated['alpha']?.length === 1,
 				'Incremental worker edits were lost.'
 			);
+
 			for (const algorithm of [
 				'legacy',
 				'advanced',
@@ -81,6 +86,7 @@ export async function exerciseEditorWorker(): Promise<void> {
 					`${algorithm} worker diff is incorrect.`
 				);
 			}
+
 			await worker.proxy.$acceptRemovedModel(uri);
 			check(
 				(await worker.proxy.$computeLinks(uri)) === null,

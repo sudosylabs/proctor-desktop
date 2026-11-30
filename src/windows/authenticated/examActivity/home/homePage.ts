@@ -155,11 +155,11 @@ export class HomePage extends Disposable implements PageView {
 						cell: (exam) =>
 							exam.actions.includes('view_result')
 								? {
-										kind: 'button',
-										label: f.text('viewResult'),
-										run: () =>
-											navigation.selectActivityView('exam', exam.sittingId)
-									}
+									kind: 'button',
+									label: f.text('viewResult'),
+									run: () =>
+										navigation.selectActivityView('exam', exam.sittingId)
+								}
 								: { kind: 'button' }
 					}
 				]
@@ -171,6 +171,7 @@ export class HomePage extends Disposable implements PageView {
 
 	private tableLabels(): ConstructorParameters<typeof PageTable<ExamActivity>>[1]['labels'] {
 		const pager = this.format.page.pagerLabels(this.format.text('comingUp'));
+
 		return {
 			previous: pager.previous,
 			next: pager.next,
@@ -185,13 +186,16 @@ export class HomePage extends Disposable implements PageView {
 
 	private render(): void {
 		const state = this.exams.state;
+
 		if (state.kind === 'loading') {
 			this.next.element.hidden = false;
 			this.next.showLoading();
 			this.upcoming.setState({ kind: 'loading' }, false);
 			this.recent.element.hidden = true;
+
 			return;
 		}
+
 		if (state.kind === 'failed') {
 			this.next.element.hidden = true;
 			this.recent.element.hidden = true;
@@ -202,14 +206,16 @@ export class HomePage extends Disposable implements PageView {
 					? undefined
 					: () => this.exams.retry()
 			);
+
 			return;
 		}
+
 		const now = this.format.now() + state.skew;
 		const next = nextExam(state.items, now);
 		const others = comingUp(state.items, next?.exam);
 		const recent = recentlyHandedIn(state.items);
 		this.next.element.hidden = next === undefined;
-		if (next !== undefined) this.next.show(next, state.skew);
+		if (next !== undefined) { this.next.show(next, state.skew); }
 		// Work under way fills Home: the rest waits until it is handed in.
 		const underWay =
 			next !== undefined &&
@@ -219,10 +225,10 @@ export class HomePage extends Disposable implements PageView {
 			{ kind: 'ready' },
 			next === undefined
 				? {
-						title: this.format.text('nothingComingUp'),
-						text: this.format.text('nothingComingUpDetail'),
-						icon: 'activity.exam'
-					}
+					title: this.format.text('nothingComingUp'),
+					text: this.format.text('nothingComingUpDetail'),
+					icon: 'activity.exam'
+				}
 				: false
 		);
 		this.upcomingTable.element.hidden = others.length === 0;
@@ -240,8 +246,10 @@ export class HomePage extends Disposable implements PageView {
 	private run(intent: NextExamIntent): void {
 		if (intent.kind === 'open') {
 			this.open(intent.exam);
+
 			return;
 		}
+
 		// Secure entry is not built yet: say so rather than pretend to start.
 		this.pane.toast(this.format.text('takingUnavailable'));
 	}

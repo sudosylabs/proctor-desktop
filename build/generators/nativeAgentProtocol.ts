@@ -39,43 +39,52 @@ type Schema = { readonly [keyword: string]: unknown };
 
 function asSchema(value: unknown, where: string): Schema {
 	// `true` accepts any JSON value: a capability's own state, validated by its own schema.
-	if (value === true) return {};
+	if (value === true) { return {}; }
+
 	if (typeof value !== 'object' || value === null || Array.isArray(value)) {
 		throw new Error(`${where}: expected a schema object`);
 	}
+
 	const schema = value as Schema;
+
 	for (const keyword of Object.keys(schema)) {
 		if (!KNOWN_KEYWORDS.has(keyword)) {
 			throw new Error(`${where}: unsupported JSON Schema keyword ${keyword}`);
 		}
 	}
+
 	return schema;
 }
 
 function refName(schema: Schema, where: string): string | undefined {
 	const ref = schema.$ref;
-	if (ref === undefined) return undefined;
+	if (ref === undefined) { return undefined; }
+
 	if (typeof ref !== 'string' || !ref.startsWith('#/$defs/')) {
 		throw new Error(`${where}: unsupported $ref ${String(ref)}`);
 	}
+
 	return ref.slice('#/$defs/'.length);
 }
 
 function types(schema: Schema): readonly string[] {
 	const type = schema.type;
-	if (type === undefined) return [];
+	if (type === undefined) { return []; }
+
 	return Array.isArray(type) ? (type as string[]) : [type as string];
 }
 
 /** The TypeScript type text of a schema. */
 function typeText(schema: Schema, where: string): string {
 	const name = refName(schema, where);
-	if (name !== undefined) return name;
-	if (schema.const !== undefined) return JSON.stringify(schema.const);
-	if (Array.isArray(schema.enum))
-		return schema.enum.map((value) => JSON.stringify(value)).join(' | ');
+	if (name !== undefined) { return name; }
+	if (schema.const !== undefined) { return JSON.stringify(schema.const); }
+
+	if (Array.isArray(schema.enum)) { return schema.enum.map((value) => JSON.stringify(value)).join(' | '); }
+
 	for (const keyword of ['oneOf', 'anyOf'] as const) {
 		const options = schema[keyword];
+
 		if (Array.isArray(options)) {
 			return options
 				.map(
@@ -85,8 +94,10 @@ function typeText(schema: Schema, where: string): string {
 				.join(' | ');
 		}
 	}
+
 	const [type, ...rest] = types(schema);
-	if (rest.length > 0) throw new Error(`${where}: multiple types are not supported`);
+	if (rest.length > 0) { throw new Error(`${where}: multiple types are not supported`); }
+
 	switch (type) {
 		case undefined:
 			return 'unknown';
@@ -100,6 +111,7 @@ function typeText(schema: Schema, where: string): string {
 			return 'null';
 		case 'array':
 			return `readonly (${typeText(asSchema(schema.items, `${where}.items`), where)})[]`;
+
 		case 'object': {
 			const properties = asProperties(schema, where);
 			const required = new Set((schema.required as string[] | undefined) ?? []);
@@ -107,8 +119,10 @@ function typeText(schema: Schema, where: string): string {
 				([key, value]) =>
 					`readonly ${key}${required.has(key) ? '' : '?'}: ${typeText(asSchema(value, `${where}.${key}`), where)}`
 			);
+
 			return `{ ${members.join('; ')} }`;
 		}
+
 		default:
 			throw new Error(`${where}: unsupported type ${type}`);
 	}
@@ -116,26 +130,31 @@ function typeText(schema: Schema, where: string): string {
 
 function asProperties(schema: Schema, where: string): Record<string, unknown> {
 	const properties = schema.properties ?? {};
+
 	if (typeof properties !== 'object' || properties === null) {
 		throw new Error(`${where}: properties must be an object`);
 	}
+
 	if (schema.additionalProperties !== undefined && schema.additionalProperties !== false) {
 		throw new Error(`${where}: only additionalProperties false is supported`);
 	}
+
 	return properties as Record<string, unknown>;
 }
 
 /** A boolean expression that is true exactly when `value` is valid against `schema`. */
 function check(schema: Schema, value: string, where: string, depth: number): string {
 	const name = refName(schema, where);
-	if (name !== undefined) return `is${name}(${value})`;
+	if (name !== undefined) { return `is${name}(${value})`; }
 	const conditions: string[] = [];
-	if (schema.const !== undefined) conditions.push(`${value} === ${JSON.stringify(schema.const)}`);
+	if (schema.const !== undefined) { conditions.push(`${value} === ${JSON.stringify(schema.const)}`); }
+
 	if (Array.isArray(schema.enum)) {
 		conditions.push(
 			`(${schema.enum.map((option) => `${value} === ${JSON.stringify(option)}`).join(' || ')})`
 		);
 	}
+
 	if (Array.isArray(schema.oneOf)) {
 		const options = schema.oneOf.map((option, index) =>
 			check(asSchema(option, `${where}.oneOf[${index}]`), value, where, depth)
@@ -144,22 +163,28 @@ function check(schema: Schema, value: string, where: string, depth: number): str
 			`[${options.map((option) => `() => ${option}`).join(', ')}].filter((test) => test()).length === 1`
 		);
 	}
+
 	if (Array.isArray(schema.anyOf)) {
 		const options = schema.anyOf.map((option, index) =>
 			check(asSchema(option, `${where}.anyOf[${index}]`), value, where, depth)
 		);
 		conditions.push(`(${options.join(' || ')})`);
 	}
+
 	const [type] = types(schema);
+
 	switch (type) {
 		case undefined:
 			break;
 		case 'string':
 			conditions.push(`typeof ${value} === 'string'`);
+
 			if (typeof schema.pattern === 'string') {
 				conditions.push(`/${schema.pattern.replaceAll('/', '\\/')}/u.test(${value})`);
 			}
+
 			break;
+
 		case 'integer': {
 			const minimum =
 				typeof schema.minimum === 'number' ? schema.minimum : Number.MIN_SAFE_INTEGER;
@@ -168,12 +193,14 @@ function check(schema: Schema, value: string, where: string, depth: number): str
 			conditions.push(`isBoundedInteger(${value}, ${minimum}, ${maximum})`);
 			break;
 		}
+
 		case 'boolean':
 			conditions.push(`typeof ${value} === 'boolean'`);
 			break;
 		case 'null':
 			conditions.push(`${value} === null`);
 			break;
+
 		case 'array': {
 			const item = `item${depth}`;
 			const inner = check(asSchema(schema.items, `${where}.items`), item, where, depth + 1);
@@ -182,12 +209,14 @@ function check(schema: Schema, value: string, where: string, depth: number): str
 			);
 			break;
 		}
+
 		case 'object': {
 			const properties = asProperties(schema, where);
 			const required = new Set((schema.required as string[] | undefined) ?? []);
 			const keys = Object.keys(properties);
 			conditions.push(`isJsonObject(${value})`);
 			conditions.push(`hasOnlyKeys(${value}, ${JSON.stringify(keys)})`);
+
 			for (const [key, property] of Object.entries(properties)) {
 				const field = `${value}[${JSON.stringify(key)}]`;
 				const inner = check(asSchema(property, `${where}.${key}`), field, where, depth + 1);
@@ -197,20 +226,24 @@ function check(schema: Schema, value: string, where: string, depth: number): str
 						: `(!Object.hasOwn(${value}, ${JSON.stringify(key)}) || ${inner})`
 				);
 			}
+
 			break;
 		}
+
 		default:
 			throw new Error(`${where}: unsupported type ${type}`);
 	}
+
 	return conditions.length === 0 ? 'true' : `(${conditions.join(' && ')})`;
 }
 
 export function generateNativeAgentProtocol(schemaText: string, digest: string): string {
 	const root = JSON.parse(schemaText) as { readonly $defs?: Record<string, unknown> };
 	const definitions = root.$defs;
-	if (typeof definitions !== 'object' || definitions === null)
-		throw new Error('schema: missing $defs');
-	if (!/^[0-9a-f]{64}$/u.test(digest)) throw new Error('digest: expected a SHA-256 hex digest');
+
+	if (typeof definitions !== 'object' || definitions === null) { throw new Error('schema: missing $defs'); }
+
+	if (!/^[0-9a-f]{64}$/u.test(digest)) { throw new Error('digest: expected a SHA-256 hex digest'); }
 	const names = Object.keys(definitions).sort();
 	const lines = [
 		`// @${'generated'} by ${GENERATOR_ID} from ${SCHEMA_INPUT} and ${DIGEST_INPUT}.`,
@@ -233,10 +266,11 @@ export function generateNativeAgentProtocol(schemaText: string, digest: string):
 		'}',
 		''
 	];
+
 	for (const name of names) {
 		const schema = asSchema(definitions[name], name);
 		const description = typeof schema.description === 'string' ? schema.description : undefined;
-		if (description !== undefined) lines.push(`/** ${description.replaceAll('*/', '* /')} */`);
+		if (description !== undefined) { lines.push(`/** ${description.replaceAll('*/', '* /')} */`); }
 		lines.push(`export type ${name} = ${typeText(schema, name)};`, '');
 		lines.push(
 			`export function is${name}(value: unknown): value is ${name} {`,
@@ -245,6 +279,7 @@ export function generateNativeAgentProtocol(schemaText: string, digest: string):
 			''
 		);
 	}
+
 	return `${lines.join('\n')}`;
 }
 

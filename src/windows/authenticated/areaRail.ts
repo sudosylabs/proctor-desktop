@@ -93,6 +93,7 @@ export class AreaRail extends Disposable {
 		const document = host.ownerDocument;
 		const $ = createElementFactory(document);
 		const list = $('div.prctr-area-rail__areas');
+
 		for (const destination of productDestinations) {
 			const presentation = areaPresentation[destination];
 			const icon = this._register(
@@ -111,6 +112,7 @@ export class AreaRail extends Disposable {
 			list.append(button);
 			this.areas.set(destination, button);
 		}
+
 		this.initials = initialsOf(accountName);
 		this.avatar = $('span.prctr-area-rail__avatar', {
 			attrs: { 'aria-hidden': 'true' },
@@ -208,6 +210,7 @@ export class AreaRail extends Disposable {
 				})
 			);
 		}
+
 		this._register(
 			addDisposableListener(this.account, 'click', () => {
 				this.selectEmitter.fire('account');
@@ -228,7 +231,7 @@ export class AreaRail extends Disposable {
 		);
 		this._register(
 			addDisposableListener(this.element.ownerDocument, 'keydown', (event) => {
-				if (event.key !== 'Escape' || this.note.hidden) return;
+				if (event.key !== 'Escape' || this.note.hidden) { return; }
 				event.stopPropagation();
 				this.setNoteOpen(false);
 				this.notice.focus();
@@ -237,8 +240,8 @@ export class AreaRail extends Disposable {
 		this._register(
 			addDisposableListener(this.element.ownerDocument, 'pointerdown', (event) => {
 				const target = event.target;
-				if (this.note.hidden || !(target instanceof Node)) return;
-				if (this.note.contains(target) || this.notice.contains(target)) return;
+				if (this.note.hidden || !(target instanceof Node)) { return; }
+				if (this.note.contains(target) || this.notice.contains(target)) { return; }
 				this.setNoteOpen(false);
 			})
 		);
@@ -248,11 +251,14 @@ export class AreaRail extends Disposable {
 	setNotice(notice: RailNotice | undefined): void {
 		this.current = notice;
 		this.notice.hidden = notice === undefined;
+
 		if (notice === undefined) {
 			this.setNoteOpen(false);
 			this.noticeHoverStore.clear();
+
 			return;
 		}
+
 		const icon = notice.tone === 'problem' ? 'status.offline' : 'status.info';
 		this.noticeIcon.setState({ id: icon, size: 20 });
 		this.noteIcon.setState({ id: icon, size: 18 });
@@ -268,10 +274,10 @@ export class AreaRail extends Disposable {
 	}
 
 	private setNoteOpen(open: boolean): void {
-		if (open === !this.note.hidden) return;
+		if (open === !this.note.hidden) { return; }
 		this.note.hidden = !open;
 		this.notice.setAttribute('aria-expanded', String(open));
-		if (!open) return;
+		if (!open) { return; }
 		// The note opens beside the rail, its foot level with the notice's.
 		const rail = this.element.getBoundingClientRect();
 		const button = this.notice.getBoundingClientRect();
@@ -279,8 +285,9 @@ export class AreaRail extends Disposable {
 		const height = view?.innerHeight ?? button.bottom;
 		this.note.style.insetInlineStart = `${rail.right + 8}px`;
 		this.note.style.insetBlockEnd = `${Math.max(8, height - button.bottom)}px`;
-		if (!this.noteRetry.hidden) this.noteRetry.focus();
-		else this.note.focus();
+
+		if (!this.noteRetry.hidden) { this.noteRetry.focus(); }
+		else { this.note.focus(); }
 	}
 
 	render(destinations: readonly ProductDestination[], current: AuthenticatedDestination): void {
@@ -294,6 +301,7 @@ export class AreaRail extends Disposable {
 				filled: destination === current
 			});
 		}
+
 		setCurrent(this.account, current === 'account');
 		this.roving.update(this.currentButton(current));
 	}
@@ -315,7 +323,7 @@ export class AreaRail extends Disposable {
 	}
 
 	setPhoto(dataUrl: string): void {
-		if (this._store.isDisposed || !PHOTO_PATTERN.test(dataUrl)) return;
+		if (this._store.isDisposed || !PHOTO_PATTERN.test(dataUrl)) { return; }
 		const $ = createElementFactory(this.element.ownerDocument);
 		const image = $('img', { alt: '', src: dataUrl, draggable: false });
 		this.avatar.replaceChildren(image);
@@ -333,8 +341,8 @@ export class AreaRail extends Disposable {
 }
 
 function setCurrent(button: HTMLButtonElement, current: boolean): void {
-	if (current) button.setAttribute('aria-current', 'page');
-	else button.removeAttribute('aria-current');
+	if (current) { button.setAttribute('aria-current', 'page'); }
+	else { button.removeAttribute('aria-current'); }
 }
 
 function initialsOf(name: string): string {

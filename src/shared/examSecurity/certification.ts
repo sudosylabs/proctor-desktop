@@ -43,19 +43,21 @@ export function uncertifiedCapabilities(
 			policy.rules.filter((rule) => rule.mode === 'enforce').map((rule) => rule.capability)
 		)
 	].sort();
-	if (evidence.kind === 'development') return [];
-	if (evidence.kind === 'none') return needed;
+	if (evidence.kind === 'development') { return []; }
+	if (evidence.kind === 'none') { return needed; }
 	const document = evidence.document;
+
 	if (
 		document.target_tuple !== policy.target_tuple ||
 		bareDigest(document.registry_digest) !== bareDigest(policy.registry_digest)
-	)
-		return needed;
+	) { return needed; }
+
 	const certified = new Set(
 		document.capabilities
 			.filter((entry) => entry.enforce_certified)
 			.map((entry) => entry.capability)
 	);
+
 	return needed.filter((capability) => !certified.has(capability));
 }
 

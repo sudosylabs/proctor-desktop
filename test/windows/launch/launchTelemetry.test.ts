@@ -28,6 +28,7 @@ function harness(initial: LaunchState = 'selectingServer') {
 	const failures = new Emitter<void>();
 	let revision = 0;
 	let projection = make(initial, {});
+
 	function make(
 		state: LaunchState,
 		extra: Partial<LaunchIdentityProjection>
@@ -41,6 +42,7 @@ function harness(initial: LaunchState = 'selectingServer') {
 			...extra
 		};
 	}
+
 	const identity = {
 		get projection() {
 			return projection;
@@ -55,6 +57,7 @@ function harness(initial: LaunchState = 'selectingServer') {
 	} as unknown as IProctorTelemetryService;
 	let time = 1000;
 	const launch = new LaunchTelemetry(() => time, identity, telemetry);
+
 	return {
 		launch,
 		sent,
@@ -206,14 +209,16 @@ suite('LaunchWindow telemetry', () => {
 				super();
 				this.setLevel(LogLevel.Info);
 			}
-			trace(): void {}
-			debug(): void {}
+
+			trace(): void { }
+			debug(): void { }
 			info(message: string): void {
 				lines.push(message);
 			}
-			warn(): void {}
-			error(): void {}
-			flush(): void {}
+
+			warn(): void { }
+			error(): void { }
+			flush(): void { }
 		}
 		const service = new LogOnlyTelemetryService(new Recorder() as unknown as ILogService);
 		(service.publicLog2 as (name: string, data: Record<string, unknown>) => void)(

@@ -84,8 +84,7 @@ export class CandidateWindowEnforcementError extends Error {
 		options?: ErrorOptions
 	) {
 		super(
-			`candidate window enforcement failed: ${code}${
-				failedConstraints.length === 0 ? '' : ` (${failedConstraints.join(', ')})`
+			`candidate window enforcement failed: ${code}${failedConstraints.length === 0 ? '' : ` (${failedConstraints.join(', ')})`
 			}`,
 			options
 		);
@@ -96,74 +95,85 @@ export class CandidateWindowEnforcementError extends Error {
 }
 
 export class CandidateWindowEnforcer {
-	readonly #host: CandidateWindowEnforcementHost;
-	readonly #onEvent: (event: CandidateWindowHostEvent) => void;
-	readonly #onFailure: (failure: CandidateWindowEnforcementFailure) => void;
-	readonly #monotonicNow: () => number;
-	readonly #disposables: { readonly dispose: () => void }[] = [];
-	readonly #reportedFailures = new Set<CandidateWindowEnforcementFailure>();
-	#state: EnforcerState = 'created';
-	#participationGeneration: string | undefined;
-	#releasedWindow: CandidateWindowState | undefined;
+	private readonly host: CandidateWindowEnforcementHost;
+	private readonly onEvent: (event: CandidateWindowHostEvent) => void;
+	private readonly onFailure: (failure: CandidateWindowEnforcementFailure) => void;
+	private readonly monotonicNow: () => number;
+	private readonly disposables: { readonly dispose: () => void }[] = [];
+	private readonly reportedFailures = new Set<CandidateWindowEnforcementFailure>();
+	private state: EnforcerState = 'created';
+	private participationGeneration: string | undefined;
+	private releasedWindow: CandidateWindowState | undefined;
 
 	public constructor(options: CandidateWindowEnforcerOptions) {
-		this.#host = options.host;
-		this.#onEvent = options.onEvent;
-		this.#onFailure = options.onFailure;
-		this.#monotonicNow = options.monotonicNow ?? (() => performance.now());
+		this.host = options.host;
+		this.onEvent = options.onEvent;
+		this.onFailure = options.onFailure;
+		this.monotonicNow = options.monotonicNow ?? (() => performance.now());
 	}
 
 	public prepare(participationGeneration: string): CandidateWindowEnforcementReceipt {
 		if (!isValidParticipationGeneration(participationGeneration)) {
 			throw new CandidateWindowEnforcementError('invalid_participation_generation');
 		}
-		if (this.#state !== 'created') {
+
+		if (this.state !== 'created') {
 			throw new CandidateWindowEnforcementError('already_prepared');
 		}
 
-		this.#state = 'preparing';
-		this.#participationGeneration = participationGeneration;
+		this.state = 'preparing';
+		this.participationGeneration = participationGeneration;
+
 		try {
-			this.#register(this.#host.onEnforcementFailure(() => this.#acceptEnforcementFailure()));
-			this.#register(this.#host.onStateTransition(() => this.#acceptStateTransition()));
-			this.#register(this.#host.onCloseAttempt(() => this.#emit({ kind: 'close_attempt' })));
-			this.#register(this.#host.onDestroyed(() => this.#acceptDestroyed()));
-			this.#host.applyConstraints();
-			const receipt = this.#verifiedReceipt();
-			if (this.#reportedFailures.size > 0) {
+			this.register(this.host.onEnforcementFailure(() => this.acceptEnforcementFailure()));
+			this.register(this.host.onStateTransition(() => this.acceptStateTransition()));
+			this.register(this.host.onCloseAttempt(() => this.emit({ kind: 'close_attempt' })));
+			this.register(this.host.onDestroyed(() => this.acceptDestroyed()));
+			this.host.applyConstraints();
+			const receipt = this.verifiedReceipt();
+
+			if (this.reportedFailures.size > 0) {
 				throw new CandidateWindowEnforcementError('prepare_failed');
 			}
-			this.#state = 'prepared';
+
+			this.state = 'prepared';
+
 			return receipt;
 		} catch (error) {
-			this.#state = 'blocked';
-			if (error instanceof CandidateWindowEnforcementError) throw error;
+			this.state = 'blocked';
+			if (error instanceof CandidateWindowEnforcementError) { throw error; }
 			throw new CandidateWindowEnforcementError('prepare_failed', [], { cause: error });
 		}
 	}
 
 	public verify(participationGeneration: string): CandidateWindowEnforcementReceipt {
-		this.#assertCurrentGeneration(participationGeneration);
-		if (this.#state !== 'prepared' && this.#state !== 'blocked') {
+		this.assertCurrentGeneration(participationGeneration);
+
+		if (this.state !== 'prepared' && this.state !== 'blocked') {
 			throw new CandidateWindowEnforcementError('not_prepared');
 		}
-		if (this.#reportedFailures.has('event_delivery_failed')) {
+
+		if (this.reportedFailures.has('event_delivery_failed')) {
 			throw new CandidateWindowEnforcementError('event_delivery_unavailable');
 		}
-		if (this.#reportedFailures.has('unexpected_window_destruction')) {
+
+		if (this.reportedFailures.has('unexpected_window_destruction')) {
 			throw new CandidateWindowEnforcementError('window_unavailable');
 		}
+
 		try {
-			const receipt = this.#verifiedReceipt();
-			if (this.#state === 'blocked') {
-				this.#state = 'prepared';
-				this.#reportedFailures.delete('constraint_drift');
+			const receipt = this.verifiedReceipt();
+
+			if (this.state === 'blocked') {
+				this.state = 'prepared';
+				this.reportedFailures.delete('constraint_drift');
 			}
+
 			return receipt;
 		} catch (error) {
-			this.#state = 'blocked';
-			this.#signalFailure('constraint_drift');
-			if (error instanceof CandidateWindowEnforcementError) throw error;
+			this.state = 'blocked';
+			this.signalFailure('constraint_drift');
+			if (error instanceof CandidateWindowEnforcementError) { throw error; }
 			throw new CandidateWindowEnforcementError('constraint_verification_failed', [], {
 				cause: error
 			});
@@ -171,148 +181,166 @@ export class CandidateWindowEnforcer {
 	}
 
 	public release(participationGeneration: string): CandidateWindowState {
-		this.#assertCurrentGeneration(participationGeneration);
-		if (this.#state === 'released') return this.#releasedWindow as CandidateWindowState;
-		if (this.#state !== 'prepared' && this.#state !== 'blocked') {
+		this.assertCurrentGeneration(participationGeneration);
+		if (this.state === 'released') { return this.releasedWindow as CandidateWindowState; }
+
+		if (this.state !== 'prepared' && this.state !== 'blocked') {
 			throw new CandidateWindowEnforcementError('not_prepared');
 		}
 
-		this.#state = 'releasing';
+		this.state = 'releasing';
+
 		try {
-			this.#host.releaseWindow();
-			const releasedWindow = this.#host.snapshot();
+			this.host.releaseWindow();
+			const releasedWindow = this.host.snapshot();
+
 			if (
-				!this.#host.isValidWindowState(releasedWindow) ||
+				!this.host.isValidWindowState(releasedWindow) ||
 				!isCompleteAbsentWindow(releasedWindow)
 			) {
 				throw new CandidateWindowEnforcementError('release_failed');
 			}
-			this.#releasedWindow = releasedWindow;
-			if (!this.#disposeListeners()) {
+
+			this.releasedWindow = releasedWindow;
+
+			if (!this.disposeListeners()) {
 				throw new CandidateWindowEnforcementError('release_failed');
 			}
-			this.#host.completeRelease();
-			this.#state = 'released';
-			return this.#releasedWindow;
+
+			this.host.completeRelease();
+			this.state = 'released';
+
+			return this.releasedWindow;
 		} catch (error) {
-			this.#state = 'blocked';
-			if (error instanceof CandidateWindowEnforcementError) throw error;
+			this.state = 'blocked';
+			if (error instanceof CandidateWindowEnforcementError) { throw error; }
 			throw new CandidateWindowEnforcementError('release_failed', [], { cause: error });
 		}
 	}
 
-	#verifiedReceipt(
-		window: CandidateWindowState = this.#host.snapshot(),
+	private verifiedReceipt(
+		window: CandidateWindowState = this.host.snapshot(),
 		schemaValidated = false
 	): CandidateWindowEnforcementReceipt {
 		if (
-			(!schemaValidated && !this.#host.isValidWindowState(window)) ||
+			(!schemaValidated && !this.host.isValidWindowState(window)) ||
 			!isCompleteCandidateWindow(window)
 		) {
 			throw new CandidateWindowEnforcementError('window_verification_failed');
 		}
-		const constraints = this.#host.verifyConstraints();
+
+		const constraints = this.host.verifyConstraints();
 		const failedConstraints = incompleteConstraints(constraints);
+
 		if (failedConstraints.length > 0) {
 			throw new CandidateWindowEnforcementError(
 				'constraint_verification_failed',
 				failedConstraints
 			);
 		}
+
 		return Object.freeze({
-			participationGeneration: this.#participationGeneration as string,
-			platform: this.#host.platform,
-			verifiedAtMonotonicMs: this.#monotonicNow(),
+			participationGeneration: this.participationGeneration as string,
+			platform: this.host.platform,
+			verifiedAtMonotonicMs: this.monotonicNow(),
 			constraints: Object.freeze({ ...constraints }),
 			window
 		});
 	}
 
-	#acceptStateTransition(): void {
-		if (this.#state === 'released' || this.#state === 'releasing') return;
-		const snapshot = this.#boundedSnapshot();
+	private acceptStateTransition(): void {
+		if (this.state === 'released' || this.state === 'releasing') { return; }
+		const snapshot = this.boundedSnapshot();
+
 		if (!snapshot.valid) {
-			this.#state = 'blocked';
-			this.#signalFailure('constraint_drift');
+			this.state = 'blocked';
+			this.signalFailure('constraint_drift');
 		}
-		this.#emit({ kind: 'state_transition', window: snapshot.window });
-		if (!snapshot.valid) return;
-		if (this.#state !== 'prepared' && this.#state !== 'blocked') return;
+
+		this.emit({ kind: 'state_transition', window: snapshot.window });
+		if (!snapshot.valid) { return; }
+		if (this.state !== 'prepared' && this.state !== 'blocked') { return; }
+
 		try {
-			this.#verifiedReceipt(snapshot.window, true);
+			this.verifiedReceipt(snapshot.window, true);
 		} catch {
-			this.#state = 'blocked';
-			this.#signalFailure('constraint_drift');
+			this.state = 'blocked';
+			this.signalFailure('constraint_drift');
 		}
 	}
 
-	#acceptDestroyed(): void {
-		if (this.#state === 'releasing' || this.#state === 'released') return;
-		this.#state = 'blocked';
-		const snapshot = this.#boundedSnapshot();
-		if (!snapshot.valid) this.#signalFailure('constraint_drift');
-		this.#emit({ kind: 'state_transition', window: snapshot.window });
-		this.#signalFailure('unexpected_window_destruction');
+	private acceptDestroyed(): void {
+		if (this.state === 'releasing' || this.state === 'released') { return; }
+		this.state = 'blocked';
+		const snapshot = this.boundedSnapshot();
+		if (!snapshot.valid) { this.signalFailure('constraint_drift'); }
+		this.emit({ kind: 'state_transition', window: snapshot.window });
+		this.signalFailure('unexpected_window_destruction');
 	}
 
-	#acceptEnforcementFailure(): void {
-		if (this.#state === 'releasing' || this.#state === 'released') return;
-		this.#state = 'blocked';
-		this.#signalFailure('constraint_drift');
+	private acceptEnforcementFailure(): void {
+		if (this.state === 'releasing' || this.state === 'released') { return; }
+		this.state = 'blocked';
+		this.signalFailure('constraint_drift');
 	}
 
-	#emit(event: CandidateWindowHostEvent): void {
+	private emit(event: CandidateWindowHostEvent): void {
 		try {
-			this.#onEvent(event);
+			this.onEvent(event);
 		} catch {
-			if (this.#state === 'prepared' || this.#state === 'preparing') this.#state = 'blocked';
-			this.#signalFailure('event_delivery_failed');
+			if (this.state === 'prepared' || this.state === 'preparing') { this.state = 'blocked'; }
+			this.signalFailure('event_delivery_failed');
 		}
 	}
 
-	#signalFailure(failure: CandidateWindowEnforcementFailure): void {
-		if (this.#reportedFailures.has(failure)) return;
-		this.#reportedFailures.add(failure);
+	private signalFailure(failure: CandidateWindowEnforcementFailure): void {
+		if (this.reportedFailures.has(failure)) { return; }
+		this.reportedFailures.add(failure);
+
 		try {
-			this.#onFailure(failure);
+			this.onFailure(failure);
 		} catch {
 			// Failure reporting must never escape an Electron event callback.
 		}
 	}
 
-	#assertCurrentGeneration(participationGeneration: string): void {
-		if (this.#participationGeneration === undefined) {
+	private assertCurrentGeneration(participationGeneration: string): void {
+		if (this.participationGeneration === undefined) {
 			throw new CandidateWindowEnforcementError('not_prepared');
 		}
-		if (participationGeneration !== this.#participationGeneration) {
+
+		if (participationGeneration !== this.participationGeneration) {
 			throw new CandidateWindowEnforcementError('stale_participation_generation');
 		}
 	}
 
-	#register(disposable: { readonly dispose: () => void }): void {
-		this.#disposables.push(disposable);
+	private register(disposable: { readonly dispose: () => void }): void {
+		this.disposables.push(disposable);
 	}
 
-	#boundedSnapshot(): { readonly valid: boolean; readonly window: CandidateWindowState } {
+	private boundedSnapshot(): { readonly valid: boolean; readonly window: CandidateWindowState } {
 		try {
-			const window = this.#host.snapshot();
-			if (this.#host.isValidWindowState(window)) return { valid: true, window };
+			const window = this.host.snapshot();
+			if (this.host.isValidWindowState(window)) { return { valid: true, window }; }
 		} catch {
 			// Invalid native data and snapshot failures share one bounded blocked projection.
 		}
+
 		return { valid: false, window: unknownWindowState() };
 	}
 
-	#disposeListeners(): boolean {
-		while (this.#disposables.length > 0) {
-			const disposable = this.#disposables[this.#disposables.length - 1];
+	private disposeListeners(): boolean {
+		while (this.disposables.length > 0) {
+			const disposable = this.disposables[this.disposables.length - 1];
+
 			try {
 				disposable?.dispose();
-				this.#disposables.pop();
+				this.disposables.pop();
 			} catch {
 				return false;
 			}
 		}
+
 		return true;
 	}
 }
@@ -347,6 +375,7 @@ function incompleteConstraints(
 	constraints: CandidateWindowConstraintVerification
 ): readonly (keyof CandidateWindowConstraintVerification)[] {
 	const failures: (keyof CandidateWindowConstraintVerification)[] = [];
+
 	for (const key of [
 		'alwaysOnTopDisabled',
 		'closePrevented',
@@ -360,9 +389,11 @@ function incompleteConstraints(
 		'nativeControlsAbsent',
 		'resizePrevented'
 	] as const) {
-		if (!constraints[key]) failures.push(key);
+		if (!constraints[key]) { failures.push(key); }
 	}
-	if (constraints.contentProtection === 'failed') failures.push('contentProtection');
+
+	if (constraints.contentProtection === 'failed') { failures.push('contentProtection'); }
+
 	return failures;
 }
 
@@ -372,14 +403,17 @@ function isValidParticipationGeneration(value: string): boolean {
 
 function isBoundedNonEmptyString(value: string): boolean {
 	const length = countCodePoints(value);
+
 	return length > 0 && length <= 128;
 }
 
 function countCodePoints(value: string): number {
 	let length = 0;
+
 	for (const _codePoint of value) {
 		length += 1;
-		if (length > 128) return length;
+		if (length > 128) { return length; }
 	}
+
 	return length;
 }

@@ -40,8 +40,9 @@ export function agentPolicy(
 			requirement: rule.requirement
 		}))
 	};
-	if (!isPolicy(candidate))
-		throw new NativePolicyError('the policy is outside the native agent protocol');
+
+	if (!isPolicy(candidate)) { throw new NativePolicyError('the policy is outside the native agent protocol'); }
+
 	return candidate;
 }
 

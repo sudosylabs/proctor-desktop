@@ -107,7 +107,7 @@ export class ReviewPage extends Disposable implements PageView {
 		// The Exam filter offers the exams waiting, by title.
 		const exams = [...new Map((all ?? []).map((s) => [s.examId, s.examTitle])).entries()];
 		// An exam that has left the list no longer narrows it.
-		if (all !== undefined && !exams.some(([id]) => id === this.exam)) this.exam = ANY;
+		if (all !== undefined && !exams.some(([id]) => id === this.exam)) { this.exam = ANY; }
 		const filtered = this.find !== '' || this.exam !== ANY || this.flags !== ANY;
 		this.examSelect.setChoices(
 			[
@@ -125,7 +125,8 @@ export class ReviewPage extends Disposable implements PageView {
 					s.candidate.name.toLocaleLowerCase().includes(this.find) ||
 					(s.candidate.username ?? '').toLocaleLowerCase().includes(this.find))
 		);
-		if (all !== undefined && all.length > 0 && items !== undefined && items.length === 0)
+
+		if (all !== undefined && all.length > 0 && items !== undefined && items.length === 0) {
 			this.status.setState(
 				{ kind: 'ready' },
 				{
@@ -138,12 +139,15 @@ export class ReviewPage extends Disposable implements PageView {
 					}
 				}
 			);
+		}
+
 		this.status.element.hidden = items !== undefined && items.length > 0;
 		const key = JSON.stringify(items ?? []);
-		if (key === this.shown) return;
+		if (key === this.shown) { return; }
 		this.shown = key;
 		this.groups.clear();
 		const pager = f.page.pagerLabels(f.m('reviewTitle'));
+
 		for (const group of submissionsByExam(items ?? [])) {
 			const section = this.groups.add(
 				this.instantiationService.createInstance(PageSection, this.body, {
@@ -190,10 +194,10 @@ export class ReviewPage extends Disposable implements PageView {
 								submission.review === 'draft'
 									? { kind: 'word', text: f.m('reviewDraft'), tone: 'neutral' }
 									: {
-											kind: 'word',
-											text: f.m('reviewNotStarted'),
-											tone: 'attention'
-										}
+										kind: 'word',
+										text: f.m('reviewNotStarted'),
+										tone: 'attention'
+									}
 						},
 						{
 							label: '',

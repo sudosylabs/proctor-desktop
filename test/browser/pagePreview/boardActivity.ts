@@ -86,12 +86,12 @@ const EXAMS: readonly ExamActivity[] = [
 		activity === 'upcoming'
 			? null
 			: {
-					state: 'submitted',
-					savedAt: iso(end as number),
-					suspendedAt: null,
-					reallowedAt: null,
-					suspensionReason: null
-				},
+				state: 'submitted',
+				savedAt: iso(end as number),
+				suspendedAt: null,
+				reallowedAt: null,
+				suspensionReason: null
+			},
 	submittedAt: activity === 'upcoming' ? null : iso(end as number),
 	// Receipts as the boards print them, in the server's groups of four.
 	receiptCode: activity === 'upcoming' ? null : `R3MP-A61${index}-9C4T-27QX`,
@@ -101,7 +101,7 @@ const EXAMS: readonly ExamActivity[] = [
 
 /** Activity answering the boards' reads. */
 export class BoardActivity implements ExamActivityClient {
-	constructor(private readonly areas: readonly ProductArea[]) {}
+	constructor(private readonly areas: readonly ProductArea[]) { }
 
 	async request(intent: ExamActivityIntent): Promise<ExamActivityResponse> {
 		switch (intent.kind) {

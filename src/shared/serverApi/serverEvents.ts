@@ -71,6 +71,7 @@ export function serverEventPayloadSchema(
 	delivery: string
 ): string | null | undefined {
 	const variants = serverEventCatalog[name] as Readonly<Record<string, string | null>>;
+
 	return Object.hasOwn(variants, delivery) ? variants[delivery] : undefined;
 }
 

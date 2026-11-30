@@ -39,7 +39,8 @@ const NODE_INSPECTOR = /^--inspect(?:-brk|-port|-publish-uid)?(?:=|$)/;
  * own argument parser skips them rather than treating them as unknown.
  */
 export function isDebuggingArgument(argument: string): boolean {
-	if (NODE_INSPECTOR.test(argument)) return true;
+	if (NODE_INSPECTOR.test(argument)) { return true; }
+
 	return CHROMIUM_SWITCHES.some(
 		(name) => argument === `--${name}` || argument.startsWith(`--${name}=`)
 	);
@@ -52,8 +53,9 @@ export function isDebuggingArgument(argument: string): boolean {
  * Electron is ready rather than accept one. A source checkout keeps them.
  */
 export function refusedDebuggingSwitch(launch: LaunchSwitches): string | undefined {
-	if (!launch.built) return undefined;
+	if (!launch.built) { return undefined; }
 	const chromium = CHROMIUM_SWITCHES.find((name) => launch.hasSwitch(name));
-	if (chromium !== undefined) return `--${chromium}`;
+	if (chromium !== undefined) { return `--${chromium}`; }
+
 	return launch.argv.find((argument) => NODE_INSPECTOR.test(argument))?.split('=')[0];
 }

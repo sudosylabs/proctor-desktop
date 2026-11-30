@@ -108,18 +108,18 @@ type Shape = { readonly [key: string]: Field | OptionalField };
 export type FieldValue<F> = F extends ScalarField
 	? ScalarValues[F]
 	: F extends readonly (infer M)[]
-		? M
-		: F extends { readonly list: infer I }
-			? readonly FieldValue<I>[]
-			: F extends { readonly shape: infer S }
-				? ShapeValue<S>
-				: never;
+	? M
+	: F extends { readonly list: infer I }
+	? readonly FieldValue<I>[]
+	: F extends { readonly shape: infer S }
+	? ShapeValue<S>
+	: never;
 type RequiredKeys<S> = { [K in keyof S]: S[K] extends OptionalField ? never : K }[keyof S];
 type OptionalKeys<S> = { [K in keyof S]: S[K] extends OptionalField ? K : never }[keyof S];
 export type ShapeValue<S> = { readonly [K in RequiredKeys<S>]: FieldValue<S[K]> } & {
 	readonly [K in OptionalKeys<S>]?: S[K] extends { readonly optional: infer F }
-		? FieldValue<F>
-		: never;
+	? FieldValue<F>
+	: never;
 };
 
 const scalarPatterns: Partial<Record<ScalarField, RegExp>> = {
@@ -133,6 +133,7 @@ const scalarPatterns: Partial<Record<ScalarField, RegExp>> = {
 	email: /^[^\s@\u0000-\u001f\u007f]{1,64}@[^\s@\u0000-\u001f\u007f]{1,189}$/u,
 	etag: /^"[a-f0-9]{64}"$/u
 };
+
 function typed(value: unknown, limit: number, allowLineBreaks = false): string {
 	if (
 		typeof value !== 'string' ||
@@ -140,28 +141,32 @@ function typed(value: unknown, limit: number, allowLineBreaks = false): string {
 		(allowLineBreaks ? /[\u0000-\u0009\u000b-\u001f\u007f]/u : /[\u0000-\u001f\u007f]/u).test(
 			value
 		)
-	)
-		throw new TypeError('Invalid administration text');
+	) { throw new TypeError('Invalid administration text'); }
+
 	return value;
 }
+
 function integer(value: unknown, minimum: number, maximum: number): number {
-	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum)
-		throw new TypeError('Invalid administration number');
+	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) { throw new TypeError('Invalid administration number'); }
+
 	return Number(value);
 }
+
 function readScalar(kind: ScalarField, value: unknown): unknown {
 	const pattern = scalarPatterns[kind];
+
 	if (pattern) {
-		if (typeof value !== 'string' || !pattern.test(value))
-			throw new TypeError('Invalid administration value');
+		if (typeof value !== 'string' || !pattern.test(value)) { throw new TypeError('Invalid administration value'); }
+
 		return value;
 	}
+
 	switch (kind) {
 		case 'id':
 			return projectionId(value);
 		case 'pageLimit':
-			if (!ADMINISTRATION_PAGE_SIZES.includes(value as AdministrationPageSize))
-				throw new TypeError('Invalid administration page size');
+			if (!ADMINISTRATION_PAGE_SIZES.includes(value as AdministrationPageSize)) { throw new TypeError('Invalid administration page size'); }
+
 			return value;
 		case 'count':
 		case 'instant':
@@ -171,17 +176,21 @@ function readScalar(kind: ScalarField, value: unknown): unknown {
 		case 'flag':
 			return projectionFlag(value);
 		case 'confirmed':
-			if (value !== true) throw new TypeError('Invalid administration attestation');
+			if (value !== true) { throw new TypeError('Invalid administration attestation'); }
+
 			return true;
 		case 'text':
 			return projectionText(value, 512);
 		case 'longText':
 			return projectionText(value, 4096);
+
 		case 'label': {
 			const label = typed(value, 256);
-			if (label.trim().length === 0) throw new TypeError('Invalid administration name');
+			if (label.trim().length === 0) { throw new TypeError('Invalid administration name'); }
+
 			return label;
 		}
+
 		case 'description':
 			return typed(value, 2048, true);
 		case 'reason':
@@ -190,85 +199,107 @@ function readScalar(kind: ScalarField, value: unknown): unknown {
 			return integer(value, 1, 30);
 		case 'minutes':
 			return integer(value, 1, 527040);
+
 		case 'fileName': {
 			const name = typed(value, 255);
-			if (name.length === 0) throw new TypeError('Invalid administration file name');
+			if (name.length === 0) { throw new TypeError('Invalid administration file name'); }
+
 			return name;
 		}
+
 		case 'image':
 			if (
 				!(value instanceof Uint8Array) ||
 				value.byteLength < 1 ||
 				value.byteLength > 5 * 1024 * 1024
-			)
-				throw new TypeError('Invalid administration image');
+			) { throw new TypeError('Invalid administration image'); }
+
 			return value.slice();
 		case 'photo':
 			if (
 				typeof value !== 'string' ||
 				value.length > 3 * 1024 * 1024 ||
 				!/^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/u.test(value)
-			)
-				throw new TypeError('Invalid administration photo');
+			) { throw new TypeError('Invalid administration photo'); }
+
 			return value;
+
 		case 'search': {
 			const search = typed(value, 100);
-			if (search.length === 0) throw new TypeError('Invalid administration search');
+			if (search.length === 0) { throw new TypeError('Invalid administration search'); }
+
 			return search;
 		}
+
 		case 'json': {
-			if (typeof value !== 'string' || value.length > 64 * 1024)
-				throw new TypeError('Invalid administration JSON');
+			if (typeof value !== 'string' || value.length > 64 * 1024) { throw new TypeError('Invalid administration JSON'); }
+
 			let parsed: unknown;
+
 			try {
 				parsed = JSON.parse(value);
 			} catch {
 				throw new TypeError('Invalid administration JSON');
 			}
-			if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed))
-				throw new TypeError('Invalid administration JSON');
+
+			if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) { throw new TypeError('Invalid administration JSON'); }
+
 			return value;
 		}
+
 		case 'csv':
 			if (
 				!(value instanceof Uint8Array) ||
 				value.byteLength < 1 ||
 				value.byteLength > 10 * 1024 * 1024
-			)
-				throw new TypeError('Invalid administration file');
+			) { throw new TypeError('Invalid administration file'); }
+
 			return value.slice();
 	}
+
 	throw new TypeError('Invalid administration field');
 }
+
 function readField(field: Field, value: unknown): unknown {
-	if (typeof field === 'string') return readScalar(field as ScalarField, value);
-	if (Array.isArray(field)) return projectionMember(value, field as readonly string[]);
+	if (typeof field === 'string') { return readScalar(field as ScalarField, value); }
+	if (Array.isArray(field)) { return projectionMember(value, field as readonly string[]); }
+
 	if ('list' in (field as object)) {
 		const list = field as ListField;
+
 		return Object.freeze(
 			projectionList(value, list.max).map((item) => readField(list.list, item))
 		);
 	}
+
 	return readShape((field as ShapeField).shape, value);
 }
+
 function isOptional(field: Field | OptionalField): field is OptionalField {
 	return typeof field === 'object' && !Array.isArray(field) && 'optional' in field;
 }
+
 /** Reads a record with exactly the shape's keys; an absent optional key stays absent. */
 function readShape(shape: Shape, value: unknown, omit?: string): Record<string, unknown> {
 	const input = projectionRecord(value);
-	for (const key of Object.keys(input))
-		if (key !== omit && !Object.hasOwn(shape, key))
-			throw new TypeError('Unexpected administration field');
+
+	for (const key of Object.keys(input)) {
+		if (key !== omit && !Object.hasOwn(shape, key)) { throw new TypeError('Unexpected administration field'); }
+	}
+
 	const result: Record<string, unknown> = {};
+
 	for (const [key, field] of Object.entries(shape)) {
 		const item = input[key];
+
 		if (item === undefined) {
-			if (isOptional(field)) continue;
+			if (isOptional(field)) { continue; }
 			throw new TypeError('Missing administration field');
 		}
+
 		result[key] = readField(isOptional(field) ? field.optional : field, item);
 	}
+
 	return Object.freeze(result);
 }
 
@@ -1028,19 +1059,22 @@ export function validateAdministrationIntent(value: unknown): AdministrationInte
 				: Object.hasOwn(administrationChanges, kind)
 					? administrationChanges[kind as AdministrationChangeKind]
 					: undefined;
-	if (!shape) throw new TypeError('Invalid administration action');
+	if (!shape) { throw new TypeError('Invalid administration action'); }
 	const fields = readShape(shape, input, 'kind');
 	const ranges = [fields, fields.filter as Record<string, unknown> | undefined];
-	for (const range of ranges)
-		for (const [from, to] of instantRanges)
+
+	for (const range of ranges) {
+		for (const [from, to] of instantRanges) {
 			if (
 				typeof range?.[from] === 'number' &&
 				typeof range[to] === 'number' &&
 				range[to] <= range[from]
-			)
-				throw new TypeError('Invalid administration period');
-	if (kind === 'academicPreviewRows' && fields.reason !== undefined && fields.group !== 'skipped')
-		throw new TypeError('Invalid administration preview reason');
+			) { throw new TypeError('Invalid administration period'); }
+		}
+	}
+
+	if (kind === 'academicPreviewRows' && fields.reason !== undefined && fields.group !== 'skipped') { throw new TypeError('Invalid administration preview reason'); }
+
 	return Object.freeze({ kind, ...fields }) as AdministrationIntent;
 }
 
@@ -1058,6 +1092,7 @@ function pageOf<S extends Shape>(item: S) {
 		totalAtLeast: { optional: 'flag' }
 	} as const;
 }
+
 const userShape = {
 	id: 'id',
 	username: 'text',
@@ -1893,11 +1928,11 @@ export type AdministrationResponse =
 	| { readonly kind: 'saved'; readonly fileName: string; readonly folder: string }
 	| { readonly kind: 'batchResult'; readonly result: AdministrationBatchResult }
 	| {
-			readonly kind: 'error';
-			readonly reason: AdministrationFailure;
-			/** For `invalid`: the request fields the server named, never its messages. */
-			readonly fields?: readonly string[];
-	  };
+		readonly kind: 'error';
+		readonly reason: AdministrationFailure;
+		/** For `invalid`: the request fields the server named, never its messages. */
+		readonly fields?: readonly string[];
+	};
 
 export interface AdministrationClient extends ObservableCapability<
 	AdministrationIntent,
@@ -1907,52 +1942,63 @@ export interface AdministrationClient extends ObservableCapability<
 }
 
 const fieldName = /^[A-Za-z0-9_.[\]-]{1,128}$/u;
+
 export function validateAdministrationResponse(value: unknown): AdministrationResponse {
 	const input = projectionRecord(value);
 	const keys = Object.keys(input).sort().join();
-	if (input.kind === 'success' && keys === 'kind') return Object.freeze({ kind: 'success' });
-	if (input.kind === 'created' && keys === 'id,kind')
-		return Object.freeze({ kind: 'created', id: projectionId(input.id) });
-	if (input.kind === 'saved' && keys === 'fileName,folder,kind')
+	if (input.kind === 'success' && keys === 'kind') { return Object.freeze({ kind: 'success' }); }
+
+	if (input.kind === 'created' && keys === 'id,kind') { return Object.freeze({ kind: 'created', id: projectionId(input.id) }); }
+
+	if (input.kind === 'saved' && keys === 'fileName,folder,kind') {
 		return Object.freeze({
 			kind: 'saved',
 			fileName: projectionText(input.fileName, 255),
 			folder: projectionText(input.folder, 255)
 		});
-	if (input.kind === 'batchResult' && keys === 'kind,result')
+	}
+
+	if (input.kind === 'batchResult' && keys === 'kind,result') {
 		return Object.freeze({
 			kind: 'batchResult',
 			result: readShape(batchResultShape, input.result) as AdministrationBatchResult
 		});
+	}
+
 	if (input.kind === 'error' && (keys === 'kind,reason' || keys === 'fields,kind,reason')) {
 		const reason = projectionMember(input.reason, administrationFailures);
-		if (input.fields === undefined) return Object.freeze({ kind: 'error', reason });
+		if (input.fields === undefined) { return Object.freeze({ kind: 'error', reason }); }
 		const fields = projectionList(input.fields, 32).map((field) => {
-			if (typeof field !== 'string' || !fieldName.test(field))
-				throw new TypeError('Invalid administration field name');
+			if (typeof field !== 'string' || !fieldName.test(field)) { throw new TypeError('Invalid administration field name'); }
+
 			return field;
 		});
+
 		return Object.freeze({ kind: 'error', reason, fields: Object.freeze(fields) });
 	}
-	if (input.kind !== 'data' || keys !== 'data,kind')
-		throw new TypeError('Invalid administration response');
+
+	if (input.kind !== 'data' || keys !== 'data,kind') { throw new TypeError('Invalid administration response'); }
+
 	const data = projectionRecord(input.data);
 	const resource = data.resource;
+
 	if (
 		typeof resource !== 'string' ||
 		!Object.hasOwn(administrationResources, resource) ||
 		Object.keys(data).sort().join() !== 'resource,value'
-	)
-		throw new TypeError('Invalid administration resource');
+	) { throw new TypeError('Invalid administration resource'); }
+
 	const shape: Shape = administrationResources[resource as AdministrationResource];
 	const result = readShape(shape, data.value);
+
 	if (Array.isArray(result.items)) {
 		const ids = (result.items as readonly Record<string, unknown>[])
 			.map((item) => item.id)
 			.filter((id) => id !== undefined);
-		if (new Set(ids).size !== ids.length)
-			throw new TypeError('Ambiguous administration resource list');
+
+		if (new Set(ids).size !== ids.length) { throw new TypeError('Ambiguous administration resource list'); }
 	}
+
 	return Object.freeze({
 		kind: 'data',
 		data: Object.freeze({ resource, value: result }) as AdministrationData

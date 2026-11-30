@@ -15,6 +15,7 @@ export interface StubFunction {
 
 export function stub(): StubFunction;
 export function stub<T extends object, K extends keyof T>(target: T, property: K): StubFunction;
+
 export function stub<T extends object, K extends keyof T>(target?: T, property?: K): StubFunction {
 	const calls: (readonly unknown[])[] = [];
 	const original = target === undefined || property === undefined ? undefined : target[property];
@@ -25,12 +26,12 @@ export function stub<T extends object, K extends keyof T>(target?: T, property?:
 		args: { get: () => calls },
 		restore: {
 			value: () => {
-				if (target !== undefined && property !== undefined)
-					target[property] = original as T[K];
+				if (target !== undefined && property !== undefined) { target[property] = original as T[K]; }
 			}
 		}
 	});
-	if (target !== undefined && property !== undefined) target[property] = replacement as T[K];
+	if (target !== undefined && property !== undefined) { target[property] = replacement as T[K]; }
+
 	return replacement;
 }
 

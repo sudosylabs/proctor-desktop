@@ -131,15 +131,17 @@ export type SemanticIconGlyph = { readonly id: SemanticIconId } & (
 
 /** Resolves a Proctor identifier without exposing a Codicon name to callers. */
 export function resolveSemanticIcon(id: SemanticIconId): SemanticIconGlyph {
-	if (Object.hasOwn(statusGlyphs, id))
-		return { id, shapes: statusGlyphs[id as keyof typeof statusGlyphs] };
-	if (Object.hasOwn(productGlyphs, id))
-		return { id, paths: productGlyphs[id as keyof typeof productGlyphs] };
+	if (Object.hasOwn(statusGlyphs, id)) { return { id, shapes: statusGlyphs[id as keyof typeof statusGlyphs] }; }
+
+	if (Object.hasOwn(productGlyphs, id)) { return { id, paths: productGlyphs[id as keyof typeof productGlyphs] }; }
+
 	const icon = definitions[id as keyof typeof definitions];
 	const fontCharacter = getCodiconFontCharacters()[icon.id];
+
 	if (fontCharacter === undefined) {
 		throw new Error(`Semantic icon ${id} has no registered font character.`);
 	}
+
 	return { id, fontCharacter };
 }
 

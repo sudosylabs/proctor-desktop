@@ -126,6 +126,7 @@ export const notificationMessages = {
 		description: 'Accessible notification indicator and tooltip.'
 	})
 };
+
 export function createNotificationLabels(locale: string): NotificationLabels {
 	const localization = createLocalization({
 		requestedLocale: locale,
@@ -137,6 +138,7 @@ export function createNotificationLabels(locale: string): NotificationLabels {
 			.filter(([key]) => key !== 'source' && key !== 'unread')
 			.map(([key, value]) => [key, localization.format(value)])
 	);
+
 	return {
 		...labels,
 		source: (label: string) => localization.format(notificationMessages.source, { label }),

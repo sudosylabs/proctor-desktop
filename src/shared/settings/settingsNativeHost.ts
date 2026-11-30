@@ -54,6 +54,7 @@ export interface SettingsCursorScreenPoint {
 		readonly height: number;
 	};
 }
+
 export function validateSettingsCursorScreenPoint(value: unknown): SettingsCursorScreenPoint {
 	const item = record(value);
 	keys(item, ['point', 'display']);
@@ -61,11 +62,13 @@ export function validateSettingsCursorScreenPoint(value: unknown): SettingsCurso
 	keys(point, ['x', 'y']);
 	const display = record(item.display);
 	keys(display, ['x', 'y', 'width', 'height']);
-	for (const value of [point.x, point.y, display.x, display.y, display.width, display.height])
-		if (typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > 1000000)
-			throw new TypeError('Invalid Settings cursor geometry');
-	if (Number(display.width) < 0 || Number(display.height) < 0)
-		throw new TypeError('Invalid Settings display size');
+
+	for (const value of [point.x, point.y, display.x, display.y, display.width, display.height]) {
+		if (typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > 1000000) { throw new TypeError('Invalid Settings cursor geometry'); }
+	}
+
+	if (Number(display.width) < 0 || Number(display.height) < 0) { throw new TypeError('Invalid Settings display size'); }
+
 	return {
 		point: { x: Number(point.x), y: Number(point.y) },
 		display: {
@@ -76,6 +79,7 @@ export function validateSettingsCursorScreenPoint(value: unknown): SettingsCurso
 		}
 	};
 }
+
 export interface SettingsWindowClient {
 	focus(): Promise<void>;
 	moveTop(): Promise<void>;
@@ -89,60 +93,71 @@ export interface SettingsNativeClient {
 }
 
 function record(value: unknown): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value))
-		throw new TypeError('Invalid Settings native request');
+	if (!value || typeof value !== 'object' || Array.isArray(value)) { throw new TypeError('Invalid Settings native request'); }
+
 	return value as Record<string, unknown>;
 }
+
 function keys(value: Record<string, unknown>, allowed: readonly string[]): void {
-	if (Object.keys(value).some((key) => !allowed.includes(key)))
-		throw new TypeError('Unexpected Settings native field');
+	if (Object.keys(value).some((key) => !allowed.includes(key))) { throw new TypeError('Unexpected Settings native field'); }
 }
+
 export function validateSettingsClipboardText(value: unknown): string {
 	if (
 		typeof value !== 'string' ||
 		value.length > SETTINGS_CLIPBOARD_LIMIT ||
 		new TextEncoder().encode(value).byteLength > SETTINGS_CLIPBOARD_LIMIT
-	)
-		throw new TypeError('Clipboard text exceeds the Settings limit');
+	) { throw new TypeError('Clipboard text exceeds the Settings limit'); }
+
 	return value;
 }
+
 export function validateSettingsClipboardBytes(
 	value: unknown,
 	max = SETTINGS_CLIPBOARD_LIMIT
 ): Uint8Array {
-	if (!(value instanceof Uint8Array) || value.byteLength > max)
-		throw new TypeError('Clipboard data exceeds the Settings limit');
+	if (!(value instanceof Uint8Array) || value.byteLength > max) { throw new TypeError('Clipboard data exceeds the Settings limit'); }
+
 	return value;
 }
+
 export function validateSettingsNativeIntent(value: unknown): SettingsNativeIntent {
 	const item = record(value);
+
 	switch (item.kind) {
 		case 'menu':
 			keys(item, ['kind', 'menu']);
+
 			return { kind: 'menu', menu: validateSettingsMenu(item.menu) };
 		case 'cancelMenu':
 			keys(item, ['kind', 'requestId']);
-			if (!Number.isSafeInteger(item.requestId) || (item.requestId as number) < 0)
-				throw new TypeError('Invalid Settings menu request');
+
+			if (!Number.isSafeInteger(item.requestId) || (item.requestId as number) < 0) { throw new TypeError('Invalid Settings menu request'); }
+
 			return { kind: item.kind, requestId: item.requestId as number };
 		case 'readText':
+
 		case 'writeText': {
 			keys(item, item.kind === 'readText' ? ['kind', 'type'] : ['kind', 'type', 'text']);
-			if (item.type !== 'clipboard' && item.type !== 'selection')
-				throw new TypeError('Invalid clipboard type');
+
+			if (item.type !== 'clipboard' && item.type !== 'selection') { throw new TypeError('Invalid clipboard type'); }
+
 			return item.kind === 'readText'
 				? { kind: item.kind, type: item.type }
 				: {
-						kind: item.kind,
-						type: item.type,
-						text: validateSettingsClipboardText(item.text)
-					};
+					kind: item.kind,
+					type: item.type,
+					text: validateSettingsClipboardText(item.text)
+				};
 		}
+
 		case 'writeFindText':
 			keys(item, ['kind', 'text']);
+
 			return { kind: item.kind, text: validateSettingsClipboardText(item.text) };
 		case 'writeResources':
 			keys(item, ['kind', 'value']);
+
 			return { kind: item.kind, value: validateSettingsClipboardBytes(item.value) };
 		case 'focusWindow':
 		case 'moveWindowTop':
@@ -153,20 +168,24 @@ export function validateSettingsNativeIntent(value: unknown): SettingsNativeInte
 		case 'hasResources':
 		case 'paste':
 			keys(item, ['kind']);
+
 			return { kind: item.kind };
 		default:
 			throw new TypeError('Unsupported Settings native operation');
 	}
 }
+
 export function validateSettingsMenu(value: unknown): SettingsMenuRequest {
 	const menu = record(value);
 	keys(menu, ['requestId', 'items', 'options']);
-	if (!Number.isSafeInteger(menu.requestId) || (menu.requestId as number) < 0)
-		throw new TypeError('Invalid Settings menu request');
+
+	if (!Number.isSafeInteger(menu.requestId) || (menu.requestId as number) < 0) { throw new TypeError('Invalid Settings menu request'); }
+
 	const ids = new Set<number>();
+
 	const visit = (values: unknown, depth: number): ISerializableContextMenuItem[] => {
-		if (depth > 8 || !Array.isArray(values) || values.length > 128)
-			throw new TypeError('Settings menu exceeds its limit');
+		if (depth > 8 || !Array.isArray(values) || values.length > 128) { throw new TypeError('Settings menu exceeds its limit'); }
+
 		return values.map((value) => {
 			const item = record(value);
 			keys(item, [
@@ -179,64 +198,74 @@ export function validateSettingsMenu(value: unknown): SettingsMenuRequest {
 				'checked',
 				'submenu'
 			]);
+
 			if (
 				!Number.isSafeInteger(item.id) ||
 				(item.id as number) < 0 ||
 				ids.has(item.id as number) ||
 				ids.size >= 128
-			)
-				throw new TypeError('Invalid Settings menu item');
+			) { throw new TypeError('Invalid Settings menu item'); }
+
 			ids.add(item.id as number);
+
 			if (
 				item.type !== undefined &&
 				!['normal', 'separator', 'submenu', 'checkbox', 'radio'].includes(
 					item.type as string
 				)
-			)
-				throw new TypeError('Invalid Settings menu type');
-			for (const name of ['enabled', 'visible', 'checked'])
-				if (item[name] !== undefined && typeof item[name] !== 'boolean')
-					throw new TypeError('Invalid Settings menu state');
-			for (const name of ['label', 'accelerator'])
+			) { throw new TypeError('Invalid Settings menu type'); }
+
+			for (const name of ['enabled', 'visible', 'checked']) {
+				if (item[name] !== undefined && typeof item[name] !== 'boolean') { throw new TypeError('Invalid Settings menu state'); }
+			}
+
+			for (const name of ['label', 'accelerator']) {
 				if (
 					item[name] !== undefined &&
 					(typeof item[name] !== 'string' ||
 						(item[name] as string).length > (name === 'label' ? 512 : 96) ||
 						/[\r\n\0]/u.test(item[name] as string))
-				)
-					throw new TypeError('Invalid Settings menu text');
+				) { throw new TypeError('Invalid Settings menu text'); }
+			}
+
 			return {
 				...item,
 				...(item.submenu === undefined ? {} : { submenu: visit(item.submenu, depth + 1) })
 			} as unknown as ISerializableContextMenuItem;
 		});
 	};
+
 	const items = visit(menu.items, 0);
 	const options = record(menu.options);
 	keys(options, ['x', 'y', 'positioningItem']);
-	for (const name of ['x', 'y', 'positioningItem'])
+
+	for (const name of ['x', 'y', 'positioningItem']) {
 		if (
 			options[name] !== undefined &&
 			(!Number.isSafeInteger(options[name]) || Math.abs(options[name] as number) > 100000)
-		)
-			throw new TypeError('Invalid Settings menu anchor');
+		) { throw new TypeError('Invalid Settings menu anchor'); }
+	}
+
 	if (
 		options.positioningItem !== undefined &&
 		((options.positioningItem as number) < 0 ||
 			(options.positioningItem as number) >= items.length)
-	)
-		throw new TypeError('Invalid Settings menu positioning item');
+	) { throw new TypeError('Invalid Settings menu positioning item'); }
+
 	return { requestId: menu.requestId as number, items, options };
 }
+
 export function validateSettingsMenuSelection(value: unknown): SettingsMenuSelection | undefined {
-	if (value === undefined || value === null) return undefined;
+	if (value === undefined || value === null) { return undefined; }
 	const selected = record(value);
 	keys(selected, ['id', 'event']);
-	if (!Number.isSafeInteger(selected.id) || (selected.id as number) < 0)
-		throw new TypeError('Invalid Settings menu selection');
+
+	if (!Number.isSafeInteger(selected.id) || (selected.id as number) < 0) { throw new TypeError('Invalid Settings menu selection'); }
+
 	const event = record(selected.event);
 	keys(event, ['shiftKey', 'ctrlKey', 'altKey', 'metaKey']);
-	if (Object.values(event).some((value) => typeof value !== 'boolean'))
-		throw new TypeError('Invalid Settings menu modifiers');
+
+	if (Object.values(event).some((value) => typeof value !== 'boolean')) { throw new TypeError('Invalid Settings menu modifiers'); }
+
 	return { id: selected.id as number, event };
 }

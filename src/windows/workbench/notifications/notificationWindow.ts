@@ -63,5 +63,6 @@ export function installWorkbenchNotifications(
 	disposables.add({
 		dispose: () => shell.overlayHost.notificationLayer.replaceChildren()
 	});
+
 	return notifications;
 }

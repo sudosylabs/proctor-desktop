@@ -37,8 +37,9 @@ export interface SignInStanding {
 export type StrongSignInStep = 'ready' | 'confirm' | 'turnOn' | 'unavailable';
 
 export function strongSignInStep(standing: SignInStanding): StrongSignInStep {
-	if (standing.multiFactor) return 'ready';
-	if (!standing.twoStepOffered) return 'unavailable';
+	if (standing.multiFactor) { return 'ready'; }
+	if (!standing.twoStepOffered) { return 'unavailable'; }
+
 	return standing.canRaise ? 'confirm' : 'turnOn';
 }
 
@@ -50,11 +51,12 @@ export function confirmAsksForCode(standing: SignInStanding): boolean {
 /** Checks a standing crossing a process boundary; exact fields only. */
 export function validateSignInStanding(value: unknown): SignInStanding {
 	const s = projectionRecord(value);
+
 	if (
 		Object.keys(s).sort().join() !==
 		'canRaise,method,multiFactor,recent,twoStepOffered,twoStepOn'
-	)
-		throw new TypeError('Invalid sign-in standing');
+	) { throw new TypeError('Invalid sign-in standing'); }
+
 	return Object.freeze({
 		method: projectionMember(s.method, signInMethods),
 		multiFactor: projectionFlag(s.multiFactor),
@@ -68,6 +70,7 @@ export function validateSignInStanding(value: unknown): SignInStanding {
 /** Reads the standing from the server's two-step status of the current Session. */
 export function signInStandingFromServer(mfa: unknown): SignInStanding {
 	const m = projectionRecord(mfa);
+
 	return validateSignInStanding({
 		method: m.authentication_method,
 		multiFactor:

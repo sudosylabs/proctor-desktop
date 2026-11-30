@@ -97,12 +97,14 @@ export class PageConfirmation<R extends { readonly kind: string }> extends Dispo
 			})
 		);
 		const $ = createElementFactory(pane.document);
+
 		if (options.details !== undefined) {
 			const panel = $('div');
 			renderDetails(panel, options.details, 'panel');
 			this.dialog.body.append(...panel.childNodes);
 		}
-		if (options.note !== undefined)
+
+		if (options.note !== undefined) {
 			this.dialog.body.append(
 				$(
 					'p.prctr-page-dialog__note',
@@ -113,8 +115,11 @@ export class PageConfirmation<R extends { readonly kind: string }> extends Dispo
 					$('span', { textContent: options.note })
 				)
 			);
-		if (options.footnote !== undefined) this.dialog.setFootnote(options.footnote);
+		}
+
+		if (options.footnote !== undefined) { this.dialog.setFootnote(options.footnote); }
 		const people = options.people;
+
 		if (people !== undefined) {
 			const chips = this._register(
 				new PageChips(this.dialog.body, {
@@ -126,6 +131,7 @@ export class PageConfirmation<R extends { readonly kind: string }> extends Dispo
 			this.chips = chips;
 			this._register(chips.onDidChange(() => this.setWorking(false)));
 		}
+
 		this.feedback = this._register(new PageFeedback(this.dialog.body));
 		this.cancel = this._register(
 			new ButtonControl(this.dialog.actions, {
@@ -151,7 +157,7 @@ export class PageConfirmation<R extends { readonly kind: string }> extends Dispo
 	}
 
 	private close(): void {
-		if (this.working) return;
+		if (this.working) { return; }
 		this.dispose();
 	}
 
@@ -160,8 +166,9 @@ export class PageConfirmation<R extends { readonly kind: string }> extends Dispo
 		this.cancel.setState({ label: this.format.text('cancel'), disabled: working });
 		const left = this.chips?.chips.length;
 		const during = working ? this.options.working : undefined;
-		if (this.options.working?.footnote !== undefined || this.options.footnote !== undefined)
-			this.dialog.setFootnote(during?.footnote ?? this.options.footnote);
+
+		if (this.options.working?.footnote !== undefined || this.options.footnote !== undefined) { this.dialog.setFootnote(during?.footnote ?? this.options.footnote); }
+
 		this.confirm.setState({
 			label:
 				during !== undefined
@@ -176,24 +183,27 @@ export class PageConfirmation<R extends { readonly kind: string }> extends Dispo
 	}
 
 	private async run(): Promise<void> {
-		if (this.working) return;
+		if (this.working) { return; }
 		this.feedback.set();
 		this.setWorking(true);
 		const result = await this.options.run(this.chips?.chips.map((chip) => chip.id) ?? []);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		this.setWorking(false);
+
 		if (result !== 'busy' && closesDialog(result)) {
 			this.dispose();
 			this.options.onDidComplete(result);
+
 			return;
 		}
+
 		const sentence = this.options.wording.describe(result);
-		if (sentence !== undefined) this.feedback.set(sentence, 'error');
+		if (sentence !== undefined) { this.feedback.set(sentence, 'error'); }
 		this.confirm.focus();
 	}
 
 	override dispose(): void {
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		super.dispose();
 		this.onDidClose();
 	}
@@ -201,7 +211,8 @@ export class PageConfirmation<R extends { readonly kind: string }> extends Dispo
 
 /** Success closes the dialog, and so does a failure after which the page must read again. */
 function closesDialog(result: { readonly kind: string }): boolean {
-	if (result.kind !== 'error') return true;
+	if (result.kind !== 'error') { return true; }
+
 	return 'reason' in result && typeof result.reason === 'string'
 		? changeFailureNeedsRead(result.reason)
 		: false;

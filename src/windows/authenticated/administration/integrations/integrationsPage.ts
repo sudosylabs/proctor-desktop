@@ -23,9 +23,10 @@ export function pluginStatus(
 	format: IAdministrationFormatService,
 	plugin: Plugin
 ): { readonly text: string; readonly tone: AdminTone } {
-	if (plugin.state === 'failed')
-		return { text: format.text('integrationFailed'), tone: 'failure' };
-	if (plugin.required) return { text: format.text('integrationAlwaysOn'), tone: 'neutral' };
+	if (plugin.state === 'failed') { return { text: format.text('integrationFailed'), tone: 'failure' }; }
+
+	if (plugin.required) { return { text: format.text('integrationAlwaysOn'), tone: 'neutral' }; }
+
 	return {
 		text: format.text(plugin.enabled ? 'integrationOn' : 'integrationOff'),
 		tone: 'neutral'
@@ -91,8 +92,8 @@ export class IntegrationsPage extends Disposable implements PageView {
 									plugin.revision === 0
 										? format.text('integrationNeverSaved')
 										: format.text('integrationRevision', {
-												count: format.count(plugin.revision)
-											}),
+											count: format.count(plugin.revision)
+										}),
 								quiet: true
 							})
 						},
@@ -128,10 +129,13 @@ export class IntegrationsPage extends Disposable implements PageView {
 	private renderBanner(plugins: readonly Plugin[]): void {
 		const failed = plugins.filter((plugin) => plugin.state === 'failed');
 		this.bannerAction.clear();
+
 		if (failed.length === 0) {
 			this.banner.hide();
+
 			return;
 		}
+
 		this.banner.show({
 			tone: 'failure',
 			icon: proctorIconFactory('status.attention', 18),
@@ -139,8 +143,8 @@ export class IntegrationsPage extends Disposable implements PageView {
 				failed.length === 1
 					? this.format.text('integrationsFailedBanner', { name: failed[0]!.name })
 					: this.format.text('integrationsFailedMany', {
-							count: this.format.count(failed.length)
-						})
+						count: this.format.count(failed.length)
+					})
 		});
 		const first = failed[0]!;
 		const action = new ButtonControl(this.banner.actions, {

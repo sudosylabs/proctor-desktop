@@ -60,47 +60,60 @@ export class CapabilityObservationChannel<I, R> extends Disposable {
 		const frame = event.senderFrame;
 		const origin = { sender: event.sender, senderFrame: frame } as IpcMainInvokeEvent;
 		this.options.authorize(origin);
-		if (this.ended || extra.length) throw new TypeError('Invalid observation');
+		if (this.ended || extra.length) { throw new TypeError('Invalid observation'); }
 		const message = this.parse(raw);
 		this.end(message.id);
-		if (message.kind === 'stop') return;
-		if (this.observations.size >= this.maxObservations)
-			throw new TypeError('Invalid observation');
+		if (message.kind === 'stop') { return; }
+
+		if (this.observations.size >= this.maxObservations) { throw new TypeError('Invalid observation'); }
+
 		this.watchSender(event);
 		const id = message.id;
 		let active = true;
+
 		const stop = (): void => {
 			active = false;
 			this.end(id);
 		};
+
 		const subscription = this.options.observe(message.intent, (response) => {
-			if (this.ended || !active) return;
+			if (this.ended || !active) { return; }
+
 			try {
 				this.options.authorize(origin);
 			} catch {
 				stop();
+
 				return;
 			}
+
 			let payload: R;
+
 			try {
 				payload = this.options.validateResponse(response);
 			} catch {
 				if (this.options.failure === undefined) {
 					stop();
+
 					return;
 				}
+
 				payload = this.options.failure;
 			}
+
 			try {
 				frame?.send(`${this.options.channel}:change`, { id, response: payload });
 			} catch {
 				stop();
 			}
 		});
+
 		if (!active || this.ended) {
 			subscription.dispose();
+
 			return;
 		}
+
 		this.observations.set(id, {
 			dispose: () => {
 				active = false;
@@ -110,41 +123,46 @@ export class CapabilityObservationChannel<I, R> extends Disposable {
 	}
 
 	private parse(raw: unknown): ObservationMessage<I> {
-		if (!raw || typeof raw !== 'object' || Array.isArray(raw))
-			throw new TypeError('Invalid observation');
+		if (!raw || typeof raw !== 'object' || Array.isArray(raw)) { throw new TypeError('Invalid observation'); }
+
 		const value = raw as Record<string, unknown>;
 		const keys = Object.keys(value);
+
 		if (
 			!Number.isSafeInteger(value.id) ||
 			Number(value.id) < 1 ||
 			keys.some((key) => key !== 'id' && key !== 'kind' && key !== 'intent')
-		)
-			throw new TypeError('Invalid observation');
-		if (value.kind === 'stop' && !('intent' in value))
-			return { kind: 'stop', id: Number(value.id) };
-		if (value.kind === 'start')
+		) { throw new TypeError('Invalid observation'); }
+
+		if (value.kind === 'stop' && !('intent' in value)) { return { kind: 'stop', id: Number(value.id) }; }
+
+		if (value.kind === 'start') {
 			return {
 				kind: 'start',
 				id: Number(value.id),
 				intent: this.options.validateIntent(value.intent)
 			};
+		}
+
 		throw new TypeError('Invalid observation');
 	}
 
 	/** One window owns the channel, so its destruction ends every observation it started. */
 	private watchSender(event: IpcMainInvokeEvent): void {
-		if (this.watchingSender) return;
+		if (this.watchingSender) { return; }
 		const sender = event.sender as { once?(name: 'destroyed', listener: () => void): unknown };
-		if (typeof sender?.once !== 'function') return;
+		if (typeof sender?.once !== 'function') { return; }
 		this.watchingSender = true;
 		sender.once('destroyed', () => this.endAll());
 	}
+
 	private end(id: number): void {
 		this.observations.get(id)?.dispose();
 		this.observations.delete(id);
 	}
+
 	private endAll(): void {
-		for (const observation of this.observations.values()) observation.dispose();
+		for (const observation of this.observations.values()) { observation.dispose(); }
 		this.observations.clear();
 	}
 }

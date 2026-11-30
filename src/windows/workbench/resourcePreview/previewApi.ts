@@ -26,6 +26,7 @@ export function installPreviewApi(): void {
 		getState: () => state,
 		setState: (next) => {
 			state = next;
+
 			return next;
 		},
 		postMessage: (message) => {
@@ -41,10 +42,13 @@ export function installPreviewApi(): void {
 			if (acquired) {
 				throw new Error('Preview API already acquired');
 			}
+
 			acquired = true;
+
 			return api;
 		}
 	});
+
 	const connect = (event: MessageEvent): void => {
 		if (
 			channel ||
@@ -54,9 +58,11 @@ export function installPreviewApi(): void {
 		) {
 			return;
 		}
+
 		channel = event.ports[0];
 		event.stopImmediatePropagation();
 		window.removeEventListener('message', connect);
+
 		channel.onmessage = ({ data }) => {
 			if (data?.type === 'proctor-preview-theme') {
 				if (
@@ -66,9 +72,11 @@ export function installPreviewApi(): void {
 					Array.isArray(data.classes)
 				) {
 					const style = document.getElementById('proctor-preview-theme');
+
 					if (style) {
 						style.textContent = data.css;
 					}
+
 					for (const name of [
 						'vscode-dark',
 						'vscode-light',
@@ -78,17 +86,22 @@ export function installPreviewApi(): void {
 						document.body.classList.toggle(name, data.classes.includes(name));
 					}
 				}
+
 				return;
 			}
+
 			window.dispatchEvent(
 				new MessageEvent('message', { data, source: window, origin: window.origin })
 			);
 		};
+
 		channel.start();
+
 		for (const message of pending.splice(0)) {
 			channel.postMessage(message);
 		}
 	};
+
 	window.addEventListener('message', connect);
 	window.addEventListener(
 		'pagehide',

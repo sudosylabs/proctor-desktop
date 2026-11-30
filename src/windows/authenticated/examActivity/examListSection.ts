@@ -18,10 +18,13 @@ export function showExamListState<T>(
 	empty: string | PageEmpty
 ): readonly T[] | undefined {
 	const state = list.state;
+
 	if (state.kind === 'loading') {
 		section.setState({ kind: 'loading' }, false);
+
 		return undefined;
 	}
+
 	if (state.kind === 'failed') {
 		section.setState(
 			{ kind: 'failed', reason: state.reason },
@@ -30,8 +33,11 @@ export function showExamListState<T>(
 				? undefined
 				: () => list.retry()
 		);
+
 		return undefined;
 	}
+
 	section.setState({ kind: 'ready' }, state.items.length === 0 ? empty : false);
+
 	return state.items;
 }

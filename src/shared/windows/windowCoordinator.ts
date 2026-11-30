@@ -40,140 +40,153 @@ export interface TrustedWindowIntentSink {
 }
 
 export class ProductWindowCoordinator {
-	readonly #factory: ProductWindowFactory;
-	readonly #intentSink: TrustedWindowIntentSink;
-	readonly #terminationListeners = new Set<(termination: ProductWindowTermination) => void>();
-	#current: ManagedProductWindow | undefined;
-	#termination: ProductWindowTermination | undefined;
-	#candidateDepartureAllowed = false;
+	private readonly factory: ProductWindowFactory;
+	private readonly intentSink: TrustedWindowIntentSink;
+	private readonly terminationListeners = new Set<(termination: ProductWindowTermination) => void>();
+	private _current: ManagedProductWindow | undefined;
+	private _termination: ProductWindowTermination | undefined;
+	private candidateDepartureAllowed = false;
 
 	constructor(factory: ProductWindowFactory, intentSink: TrustedWindowIntentSink) {
-		this.#factory = factory;
-		this.#intentSink = intentSink;
+		this.factory = factory;
+		this.intentSink = intentSink;
 	}
 
 	get current(): ProductWindowDescriptor | undefined {
-		return this.#current?.descriptor;
+		return this._current?.descriptor;
 	}
+
 	get termination(): ProductWindowTermination | undefined {
-		return this.#termination;
+		return this._termination;
 	}
+
 	onDidTerminate(listener: (termination: ProductWindowTermination) => void): { dispose(): void } {
-		this.#terminationListeners.add(listener);
-		return Object.freeze({ dispose: () => this.#terminationListeners.delete(listener) });
+		this.terminationListeners.add(listener);
+
+		return Object.freeze({ dispose: () => this.terminationListeners.delete(listener) });
 	}
 
 	openInitial(descriptorValue: unknown): void {
-		if (this.#current !== undefined)
-			throw new Error('An initial product window is already open');
+		if (this._current !== undefined) { throw new Error('An initial product window is already open'); }
+
 		const descriptor = validateWindowDescriptor(descriptorValue);
-		if (descriptor.kind === 'candidate')
-			throw new Error('CandidateWindow is never a relaunch entrypoint');
-		this.#replace(descriptor);
+
+		if (descriptor.kind === 'candidate') { throw new Error('CandidateWindow is never a relaunch entrypoint'); }
+
+		this.replace(descriptor);
 	}
 
 	completeSignIn(descriptorValue: unknown): void {
-		this.#requireCurrent('launch');
+		this.requireCurrent('launch');
 		const descriptor = validateWindowDescriptor(descriptorValue);
-		if (descriptor.kind !== 'authenticated' || !descriptor.identity)
-			throw new Error('Sign-in requires a verified authenticated identity');
-		this.#replace(descriptor);
+
+		if (descriptor.kind !== 'authenticated' || !descriptor.identity) { throw new Error('Sign-in requires a verified authenticated identity'); }
+
+		this.replace(descriptor);
 	}
 
 	returnToLaunch(windowId: string): void {
-		this.#requireCurrent('authenticated');
-		this.#replace({ kind: 'launch', windowId });
+		this.requireCurrent('authenticated');
+		this.replace({ kind: 'launch', windowId });
 	}
 
 	enterCandidate(descriptorValue: unknown): void {
 		const descriptor = validateWindowDescriptor(descriptorValue);
-		const current = this.#requireCurrent('authenticated');
-		if (descriptor.kind !== 'candidate' || !sameBinding(current, descriptor))
+		const current = this.requireCurrent('authenticated');
+
+		if (descriptor.kind !== 'candidate' || !sameBinding(current, descriptor)) {
 			throw new Error(
 				'Candidate transition does not preserve the trusted Principal, Session, and Institution binding'
 			);
-		this.#candidateDepartureAllowed = false;
-		this.#replace(descriptor);
-		this.#current!.setCloseVeto(true);
+		}
+
+		this.candidateDepartureAllowed = false;
+		this.replace(descriptor);
+		this._current!.setCloseVeto(true);
 	}
 
 	allowCandidateDeparture(): void {
-		this.#requireCurrent('candidate');
-		this.#candidateDepartureAllowed = true;
-		this.#current!.setCloseVeto(false);
+		this.requireCurrent('candidate');
+		this.candidateDepartureAllowed = true;
+		this._current!.setCloseVeto(false);
 	}
 
 	leaveCandidate(descriptorValue: unknown): void {
 		const descriptor = validateWindowDescriptor(descriptorValue);
-		const current = this.#requireCurrent('candidate');
-		if (!this.#candidateDepartureAllowed)
-			throw new Error('Candidate departure has not been authorized');
-		if (descriptor.kind !== 'authenticated' || !sameBinding(current, descriptor))
-			throw new Error('Authenticated return does not preserve the trusted binding');
-		this.#replace(descriptor);
-		this.#candidateDepartureAllowed = false;
+		const current = this.requireCurrent('candidate');
+
+		if (!this.candidateDepartureAllowed) { throw new Error('Candidate departure has not been authorized'); }
+
+		if (descriptor.kind !== 'authenticated' || !sameBinding(current, descriptor)) { throw new Error('Authenticated return does not preserve the trusted binding'); }
+
+		this.replace(descriptor);
+		this.candidateDepartureAllowed = false;
 	}
 
 	shutdown(): void {
-		const current = this.#current;
-		this.#current = undefined;
+		const current = this._current;
+		this._current = undefined;
 		current?.destroy();
 	}
 
-	#replace(descriptor: ProductWindowDescriptor): void {
-		const previous = this.#current;
-		this.#current = undefined;
+	private replace(descriptor: ProductWindowDescriptor): void {
+		const previous = this._current;
+		this._current = undefined;
 		previous?.destroy();
 		let created: ManagedProductWindow | undefined;
 		let pendingTermination: ProductWindowTerminationReason | undefined;
-		created = this.#factory.create(
+		created = this.factory.create(
 			descriptor,
 			(intent) => {
-				if (created === undefined)
-					throw new Error('Product window intent arrived before creation completed');
-				this.#acceptIntent(created, intent);
+				if (created === undefined) { throw new Error('Product window intent arrived before creation completed'); }
+
+				this.acceptIntent(created, intent);
 			},
 			(reason) => {
-				if (created === undefined) pendingTermination = reason;
-				else this.#acceptTermination(created, reason);
+				if (created === undefined) { pendingTermination = reason; }
+				else { this.acceptTermination(created, reason); }
 			}
 		);
+
 		if (pendingTermination !== undefined) {
 			created.destroy();
-			this.#publishTermination(descriptor, pendingTermination);
+			this.publishTermination(descriptor, pendingTermination);
 			throw new Error(`Product window terminated during creation: ${pendingTermination}`);
 		}
-		this.#termination = undefined;
-		this.#current = created;
+
+		this._termination = undefined;
+		this._current = created;
 		created.show();
 	}
 
-	#acceptIntent(sender: ManagedProductWindow, intent: ProductWindowIntent): void {
-		if (sender !== this.#current || sender.destroyed)
-			throw new Error('Intent sender is not the active product window');
-		this.#intentSink.accept(sender.descriptor, intent);
+	private acceptIntent(sender: ManagedProductWindow, intent: ProductWindowIntent): void {
+		if (sender !== this._current || sender.destroyed) { throw new Error('Intent sender is not the active product window'); }
+
+		this.intentSink.accept(sender.descriptor, intent);
 	}
 
-	#acceptTermination(sender: ManagedProductWindow, reason: ProductWindowTerminationReason): void {
-		if (sender !== this.#current) return;
-		this.#current = undefined;
-		this.#candidateDepartureAllowed = false;
-		this.#publishTermination(sender.descriptor, reason);
+	private acceptTermination(sender: ManagedProductWindow, reason: ProductWindowTerminationReason): void {
+		if (sender !== this._current) { return; }
+		this._current = undefined;
+		this.candidateDepartureAllowed = false;
+		this.publishTermination(sender.descriptor, reason);
 	}
-	#publishTermination(
+
+	private publishTermination(
 		descriptor: ProductWindowDescriptor,
 		reason: ProductWindowTerminationReason
 	): void {
 		const termination = Object.freeze({ descriptor, reason });
-		this.#termination = termination;
-		for (const listener of [...this.#terminationListeners]) listener(termination);
+		this._termination = termination;
+		for (const listener of [...this.terminationListeners]) { listener(termination); }
 	}
 
-	#requireCurrent<K extends ProductWindowDescriptor['kind']>(
+	private requireCurrent<K extends ProductWindowDescriptor['kind']>(
 		kind: K
 	): Extract<ProductWindowDescriptor, { kind: K }> {
-		const descriptor = this.#current?.descriptor;
-		if (descriptor?.kind !== kind) throw new Error(`Expected active ${kind} window`);
+		const descriptor = this._current?.descriptor;
+		if (descriptor?.kind !== kind) { throw new Error(`Expected active ${kind} window`); }
+
 		return descriptor as Extract<ProductWindowDescriptor, { kind: K }>;
 	}
 }

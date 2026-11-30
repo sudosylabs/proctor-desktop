@@ -24,6 +24,7 @@ export class EditorLayoutService extends Disposable implements ILayoutService {
 		container: this.mainContainer,
 		dimension
 	}));
+
 	// Each authenticated renderer owns exactly one fixed window container.
 	readonly onDidAddContainer = Event.None;
 	readonly onDidChangeActiveContainer = Event.None;
@@ -46,30 +47,39 @@ export class EditorLayoutService extends Disposable implements ILayoutService {
 	get mainContainerDimension(): IDimension {
 		return getClientArea(this.mainContainer);
 	}
+
 	get activeContainerDimension(): IDimension {
 		return this.mainContainerDimension;
 	}
+
 	get activeContainer(): HTMLElement {
 		return this.mainContainer;
 	}
+
 	get containers(): Iterable<HTMLElement> {
 		return [this.mainContainer];
 	}
+
 	get mainContainerOffset(): ILayoutOffsetInfo {
 		return this.readOffset();
 	}
+
 	get activeContainerOffset(): ILayoutOffsetInfo {
 		return this.readOffset();
 	}
+
 	getContainer(window: Window): HTMLElement {
-		if (window !== this.mainContainer.ownerDocument.defaultView)
-			throw new Error('Editor container belongs to another window.');
+		if (window !== this.mainContainer.ownerDocument.defaultView) { throw new Error('Editor container belongs to another window.'); }
+
 		return this.mainContainer;
 	}
+
 	whenContainerStylesLoaded(window: Window): Promise<void> {
 		this.getContainer(window);
+
 		return this.stylesReady;
 	}
+
 	focus(): void {
 		this.focusContent();
 	}

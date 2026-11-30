@@ -44,14 +44,16 @@ export function createProctorIcon(document: Document, state: ProctorIconState): 
 	svg.append(path);
 	element.append(svg);
 	let disposed = false;
+
 	const setState = (next: ProctorIconState): void => {
-		if (disposed) throw new Error('Cannot update a disposed icon.');
+		if (disposed) { throw new Error('Cannot update a disposed icon.'); }
 		const glyph = resolveProctorIcon(next.id, next.filled === true);
 		path.setAttribute('d', glyph.d);
 		element.dataset.prctrIcon = next.id;
 		element.style.setProperty('--prctr-icon-size', `${next.size ?? 16}px`);
 		element.toggleAttribute('data-spin', next.spin === true);
 		const label = next.accessibleLabel?.trim();
+
 		if (label) {
 			element.removeAttribute('aria-hidden');
 			element.setAttribute('role', 'img');
@@ -62,12 +64,14 @@ export function createProctorIcon(document: Document, state: ProctorIconState): 
 			element.removeAttribute('aria-label');
 		}
 	};
+
 	setState(state);
+
 	return {
 		element,
 		setState,
 		dispose(): void {
-			if (disposed) return;
+			if (disposed) { return; }
 			disposed = true;
 			element.remove();
 		}

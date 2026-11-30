@@ -27,6 +27,7 @@ import {
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
+
 async function harness(
 	files: readonly InitialFile[] = [
 		{ reference: 'entry:a', path: 'src/main.ts', content: 'const value = 1;' }
@@ -40,15 +41,19 @@ async function harness(
 		ids: new DeterministicWorkspaceIds(),
 		limits: WORKSPACE_V1_DEFAULT_LIMITS
 	});
-	for (const file of files)
-		await session.read({ reference: file.reference as WorkspaceEntryReference });
+
+	for (const file of files) { await session.read({ reference: file.reference as WorkspaceEntryReference }); }
+
 	return { authority, protectedContent, session };
 }
+
 function entry(session: AttemptWorkspaceSession, path: string) {
 	const value = session.observe().current.entries.find((candidate) => candidate.path === path);
-	if (value === undefined) throw new Error(`missing ${path}`);
+	if (value === undefined) { throw new Error(`missing ${path}`); }
+
 	return value;
 }
+
 function assertUniquePaths(session: AttemptWorkspaceSession): void {
 	const paths = session.observe().current.entries.map((candidate) => candidate.path);
 	assert.strictEqual(new Set(paths).size, paths.length);
@@ -64,7 +69,7 @@ test('local acceptance, protection, persistence and reads keep durability states
 		mediaType: 'text/typescript'
 	});
 	assert.strictEqual(changed.accepted, true);
-	if (!changed.accepted) return;
+	if (!changed.accepted) { return; }
 	assert.deepStrictEqual(entry(session, 'src/main.ts').facts, {
 		contentRelation: 'modified',
 		remoteMutation: 'queued',
@@ -112,7 +117,7 @@ test('late authoritative reads cannot replace a newer working view or outlive th
 	});
 	const reference = entry(session, 'answer.txt').reference;
 	await session.read({ reference });
-	let releaseRead = () => {};
+	let releaseRead = () => { };
 	authority.readBarrier = new Promise<void>((resolve) => {
 		releaseRead = resolve;
 	});
@@ -124,7 +129,7 @@ test('late authoritative reads cannot replace a newer working view or outlive th
 		content: encoder.encode('working'),
 		mediaType: 'text/plain'
 	});
-	if (!changed.accepted) throw new Error('replace rejected');
+	if (!changed.accepted) { throw new Error('replace rejected'); }
 	releaseRead();
 	assert.strictEqual(decoder.decode((await pending).content), 'working');
 	session.dispose();
@@ -138,14 +143,14 @@ test('late authoritative reads cannot replace a newer working view or outlive th
 		limits: WORKSPACE_V1_DEFAULT_LIMITS
 	});
 	const deleteReference = entry(deleteSession, 'answer.txt').reference;
-	let releaseDeleteRead = () => {};
+	let releaseDeleteRead = () => { };
 	deleteAuthority.readBarrier = new Promise<void>((resolve) => {
 		releaseDeleteRead = resolve;
 	});
 	const deletedRead = deleteSession.read({ reference: deleteReference });
 	await waitFor(() => deleteAuthority.readCalls === 1);
 	const deleted = deleteSession.change({ kind: 'delete', reference: deleteReference });
-	if (!deleted.accepted) throw new Error('delete rejected');
+	if (!deleted.accepted) { throw new Error('delete rejected'); }
 	releaseDeleteRead();
 	await assert.rejects(deletedRead, /unavailable/u);
 	deleteSession.dispose();
@@ -159,7 +164,7 @@ test('late authoritative reads cannot replace a newer working view or outlive th
 		limits: WORKSPACE_V1_DEFAULT_LIMITS
 	});
 	const disposedReference = entry(disposedSession, 'answer.txt').reference;
-	let releaseDisposedRead = () => {};
+	let releaseDisposedRead = () => { };
 	disposedAuthority.readBarrier = new Promise<void>((resolve) => {
 		releaseDisposedRead = resolve;
 	});
@@ -181,7 +186,7 @@ test('a read cannot complete after concurrent authoritative access revocation', 
 		limits: WORKSPACE_V1_DEFAULT_LIMITS
 	});
 	const reference = entry(session, 'answer.txt').reference;
-	let releaseRead = () => {};
+	let releaseRead = () => { };
 	authority.readBarrier = new Promise<void>((resolve) => {
 		releaseRead = resolve;
 	});
@@ -211,7 +216,7 @@ test('reconciled access revocation denies reads and retains accepted work withou
 		content: encoder.encode('retained'),
 		mediaType: 'text/plain'
 	});
-	if (!changed.accepted) throw new Error('replace rejected');
+	if (!changed.accepted) { throw new Error('replace rejected'); }
 	authority.access = Object.freeze({
 		read: false,
 		createDirectory: false,
@@ -247,8 +252,8 @@ test('disposal fences protected-store and authoritative continuations without re
 		content: encoder.encode('protected'),
 		mediaType: 'text/plain'
 	});
-	if (!protectingChange.accepted) throw new Error('replace rejected');
-	let releaseProtection = () => {};
+	if (!protectingChange.accepted) { throw new Error('replace rejected'); }
+	let releaseProtection = () => { };
 	protecting.protectedContent.putBarrier = new Promise<void>((resolve) => {
 		releaseProtection = resolve;
 	});
@@ -276,8 +281,8 @@ test('disposal fences protected-store and authoritative continuations without re
 		content: encoder.encode('second'),
 		mediaType: 'text/plain'
 	});
-	if (!first.accepted || !second.accepted) throw new Error('replace rejected');
-	let releaseDispatch = () => {};
+	if (!first.accepted || !second.accepted) { throw new Error('replace rejected'); }
+	let releaseDispatch = () => { };
 	dispatched.authority.responseBarriers.push(
 		new Promise<void>((resolve) => {
 			releaseDispatch = resolve;
@@ -315,7 +320,7 @@ test('protected recovery reconstructs the working overlay and resumes the exact 
 		content: encoder.encode('recovered'),
 		mediaType: 'text/plain'
 	});
-	if (!changed.accepted) throw new Error('not accepted');
+	if (!changed.accepted) { throw new Error('not accepted'); }
 	await first.settle({ kind: 'protect', throughGeneration: changed.generation });
 	first.dispose();
 	const restored = await createAttemptWorkspaceSession({
@@ -351,10 +356,13 @@ test('new work is rejected only after both authoritative dispatch and protected 
 		content: encoder.encode('retained only in memory'),
 		mediaType: 'text/plain'
 	});
-	if (!first.accepted)
+
+	if (!first.accepted) {
 		throw new Error(
 			'first change should be accepted while durability is not yet known unavailable'
 		);
+	}
+
 	await session.settle({ kind: 'persist', throughGeneration: first.generation });
 	const second = session.change({
 		kind: 'createFile',
@@ -381,7 +389,7 @@ test('a rejected dispatch promise also closes the authority durability path', as
 		content: encoder.encode('memory only'),
 		mediaType: 'text/plain'
 	});
-	if (!first.accepted) throw new Error('first change rejected');
+	if (!first.accepted) { throw new Error('first change rejected'); }
 	await session.settle({ kind: 'persist', throughGeneration: first.generation });
 	assert.strictEqual(
 		session.observe().current.entries.find((value) => value.reference === reference)?.facts
@@ -416,14 +424,14 @@ test('acknowledged local references are persisted into protected dependent recov
 		content: encoder.encode('one'),
 		mediaType: 'text/plain'
 	});
-	if (!created.accepted || created.reference === undefined) throw new Error('create rejected');
+	if (!created.accepted || created.reference === undefined) { throw new Error('create rejected'); }
 	const replaced = first.change({
 		kind: 'replaceContent',
 		reference: created.reference,
 		content: encoder.encode('two'),
 		mediaType: 'text/plain'
 	});
-	if (!replaced.accepted) throw new Error('replace rejected');
+	if (!replaced.accepted) { throw new Error('replace rejected'); }
 	await first.settle({ kind: 'protect', throughGeneration: replaced.generation });
 	await first.settle({ kind: 'persist', throughGeneration: created.generation });
 	const stable = entry(first, 'answer.txt').reference;
@@ -459,7 +467,7 @@ test('an acknowledged local reference remains valid for later mutations', async 
 		content: encoder.encode('one'),
 		mediaType: 'text/plain'
 	});
-	if (!created.accepted || created.reference === undefined) throw new Error('create rejected');
+	if (!created.accepted || created.reference === undefined) { throw new Error('create rejected'); }
 	await session.settle({ kind: 'persist', throughGeneration: created.generation });
 	const stable = entry(session, 'answer.txt').reference;
 	assert.notStrictEqual(stable, created.reference);
@@ -469,7 +477,7 @@ test('an acknowledged local reference remains valid for later mutations', async 
 		content: encoder.encode('two'),
 		mediaType: 'text/plain'
 	});
-	if (!replaced.accepted) throw new Error('retained local reference was rejected');
+	if (!replaced.accepted) { throw new Error('retained local reference was rejected'); }
 	await session.settle({ kind: 'persist', throughGeneration: replaced.generation });
 	assert.strictEqual(decoder.decode((await authority.readCurrent(stable)).content), 'two');
 	const moved = session.change({
@@ -477,8 +485,9 @@ test('an acknowledged local reference remains valid for later mutations', async 
 		reference: created.reference,
 		destination: 'renamed.txt'
 	});
-	if (!moved.accepted)
-		throw new Error('retained local reference could not move the acknowledged entry');
+
+	if (!moved.accepted) { throw new Error('retained local reference could not move the acknowledged entry'); }
+
 	await session.settle({ kind: 'persist', throughGeneration: moved.generation });
 	assert.strictEqual(entry(session, 'renamed.txt').reference, stable);
 	session.dispose();
@@ -500,14 +509,14 @@ test('acknowledgement retains its protected mapping chain until dependent recove
 		content: encoder.encode('one'),
 		mediaType: 'text/plain'
 	});
-	if (!created.accepted || created.reference === undefined) throw new Error('create rejected');
+	if (!created.accepted || created.reference === undefined) { throw new Error('create rejected'); }
 	const replaced = first.change({
 		kind: 'replaceContent',
 		reference: created.reference,
 		content: encoder.encode('two'),
 		mediaType: 'text/plain'
 	});
-	if (!replaced.accepted) throw new Error('replace rejected');
+	if (!replaced.accepted) { throw new Error('replace rejected'); }
 	await first.settle({ kind: 'protect', throughGeneration: replaced.generation });
 	// Skip the durable exact-command checkpoint; fail the dependent mapping rewrite.
 	protectedContent.failWriteOnCall = protectedContent.putCalls + 2;
@@ -551,7 +560,7 @@ test('an unprotected predecessor cannot acknowledge ahead of its protected local
 		content: encoder.encode('one'),
 		mediaType: 'text/plain'
 	});
-	if (!created.accepted || created.reference === undefined) throw new Error('create rejected');
+	if (!created.accepted || created.reference === undefined) { throw new Error('create rejected'); }
 	protectedContent.failStorageIds.add(`recovery:${created.reference}:1`);
 	const replaced = session.change({
 		kind: 'replaceContent',
@@ -559,7 +568,7 @@ test('an unprotected predecessor cannot acknowledge ahead of its protected local
 		content: encoder.encode('two'),
 		mediaType: 'text/plain'
 	});
-	if (!replaced.accepted) throw new Error('replace rejected');
+	if (!replaced.accepted) { throw new Error('replace rejected'); }
 	await session.settle({ kind: 'protect', throughGeneration: replaced.generation });
 	const blocked = await session.settle({
 		kind: 'persist',
@@ -600,7 +609,7 @@ test('protected conflicts restore all three exact versions and remain resolvable
 		content: encoder.encode('LOCAL\ntwo\n'),
 		mediaType: 'text/plain'
 	});
-	if (!changed.accepted) throw new Error('change rejected');
+	if (!changed.accepted) { throw new Error('change rejected'); }
 	authority.replaceExternally(reference, 'REMOTE\ntwo\n');
 	await first.settle({ kind: 'persist', throughGeneration: changed.generation });
 	first.dispose();
@@ -625,7 +634,7 @@ test('protected conflicts restore all three exact versions and remain resolvable
 		'REMOTE\ntwo\n'
 	);
 	const resolved = await restored.resolveConflict(reference, 'local');
-	if (!resolved.accepted) throw new Error('restored conflict was not resolvable');
+	if (!resolved.accepted) { throw new Error('restored conflict was not resolvable'); }
 	const persisted = await restored.settle({
 		kind: 'persist',
 		throughGeneration: resolved.generation
@@ -658,11 +667,11 @@ test('a protected conflict resolution restores its relationship and retires the 
 		content: encoder.encode('LOCAL\ntwo\n'),
 		mediaType: 'text/plain'
 	});
-	if (!changed.accepted) throw new Error('change rejected');
+	if (!changed.accepted) { throw new Error('change rejected'); }
 	authority.replaceExternally(reference, 'REMOTE\ntwo\n');
 	await first.settle({ kind: 'persist', throughGeneration: changed.generation });
 	const resolution = await first.resolveConflict(reference, 'local');
-	if (!resolution.accepted) throw new Error('resolution rejected');
+	if (!resolution.accepted) { throw new Error('resolution rejected'); }
 	await first.settle({ kind: 'protect', throughGeneration: resolution.generation });
 	first.dispose();
 	const restored = await createAttemptWorkspaceSession({
@@ -701,11 +710,11 @@ test('a failed conflict-record deletion retains the acknowledged resolution clea
 		content: encoder.encode('LOCAL\ntwo\n'),
 		mediaType: 'text/plain'
 	});
-	if (!changed.accepted) throw new Error('change rejected');
+	if (!changed.accepted) { throw new Error('change rejected'); }
 	authority.replaceExternally(reference, 'REMOTE\ntwo\n');
 	await first.settle({ kind: 'persist', throughGeneration: changed.generation });
 	const resolution = await first.resolveConflict(reference, 'local');
-	if (!resolution.accepted) throw new Error('resolution rejected');
+	if (!resolution.accepted) { throw new Error('resolution rejected'); }
 	protectedContent.failDeleteOnCall = protectedContent.deleteCalls + 1;
 	await first.settle({ kind: 'persist', throughGeneration: resolution.generation });
 	assert.strictEqual(protectedContent.records.size, 1);
@@ -780,8 +789,8 @@ test('protected recovery validates the raw closed mutation before cloning conten
 	const authority = new InMemoryWorkspaceAuthority();
 	const protectedPort = (record: RecoveryRecord) => ({
 		loadRecovery: async () => [record],
-		putRecovery: async () => {},
-		deleteRecovery: async () => {}
+		putRecovery: async () => { },
+		deleteRecovery: async () => { }
 	});
 	const arrayLike = {
 		storageId: 'recovery:array-like',
@@ -921,7 +930,7 @@ test('advanced-content recovery for delete does not require replace-only conflic
 	});
 	const reference = entry(first, 'answer.txt').reference;
 	const changed = first.change({ kind: 'delete', reference });
-	if (!changed.accepted) throw new Error('delete rejected');
+	if (!changed.accepted) { throw new Error('delete rejected'); }
 	authority.replaceExternally(reference, 'remote');
 	const conflict = await first.settle({ kind: 'persist', throughGeneration: changed.generation });
 	assert.strictEqual(
@@ -968,7 +977,7 @@ test('failed authoritative conflict hydration remains protected and retries afte
 		content: encoder.encode('LOCAL\ntwo\n'),
 		mediaType: 'text/plain'
 	});
-	if (!changed.accepted) throw new Error('change rejected');
+	if (!changed.accepted) { throw new Error('change rejected'); }
 	authority.replaceExternally(reference, 'REMOTE\ntwo\n');
 	authority.readFailures = 1;
 	const pending = await first.settle({ kind: 'persist', throughGeneration: changed.generation });
@@ -1013,7 +1022,7 @@ test('discard reports success only after protected recovery has been removed', a
 		content: encoder.encode('local'),
 		mediaType: 'text/plain'
 	});
-	if (!changed.accepted) throw new Error('not accepted');
+	if (!changed.accepted) { throw new Error('not accepted'); }
 	await session.settle({ kind: 'protect', throughGeneration: changed.generation });
 	assert.strictEqual(protectedContent.records.size, 1);
 	protectedContent.failDeletes = true;
@@ -1038,8 +1047,8 @@ test('discard serializes behind an in-flight recovery write and cannot recreate 
 		content: encoder.encode('local'),
 		mediaType: 'text/plain'
 	});
-	if (!changed.accepted) throw new Error('not accepted');
-	let releaseWrite = () => {};
+	if (!changed.accepted) { throw new Error('not accepted'); }
+	let releaseWrite = () => { };
 	protectedContent.putBarrier = new Promise<void>((resolve) => {
 		releaseWrite = resolve;
 	});
@@ -1075,7 +1084,7 @@ test('failed acknowledgement cleanup remains replayable until its recovery recor
 		content: encoder.encode('two'),
 		mediaType: 'text/plain'
 	});
-	if (!changed.accepted) throw new Error('change rejected');
+	if (!changed.accepted) { throw new Error('change rejected'); }
 	const acknowledged = await first.settle({
 		kind: 'persist',
 		throughGeneration: changed.generation
@@ -1114,7 +1123,7 @@ test('multi-operation discard restores already removed recovery when a later rem
 		content: encoder.encode('second'),
 		mediaType: 'text/plain'
 	});
-	if (!first.accepted || !second.accepted) throw new Error('not accepted');
+	if (!first.accepted || !second.accepted) { throw new Error('not accepted'); }
 	await session.settle({ kind: 'protect', throughGeneration: second.generation });
 	assert.strictEqual(protectedContent.records.size, 2);
 	protectedContent.failDeleteOnCall = 2;
@@ -1128,6 +1137,7 @@ test('multi-operation discard restores already removed recovery when a later rem
 test('workspace v1 performs all five mutations and preserves stable identity across move', async () => {
 	const { session } = await harness();
 	const original = entry(session, 'src/main.ts').reference;
+
 	for (const intent of [
 		{ kind: 'createDirectory', path: 'tests' } as const,
 		{
@@ -1146,19 +1156,23 @@ test('workspace v1 performs all five mutations and preserves stable identity acr
 	]) {
 		const result = session.change(intent);
 		assert.strictEqual(result.accepted, true);
-		if (result.accepted)
+
+		if (result.accepted) {
 			assert.strictEqual(
 				(await session.settle({ kind: 'persist', throughGeneration: result.generation }))
 					.acknowledged,
 				true
 			);
+		}
 	}
+
 	assert.strictEqual(entry(session, 'src/index.ts').reference, original);
 	const created = entry(session, 'tests/main.test.ts');
 	const deleted = session.change({ kind: 'delete', reference: created.reference });
 	assert.strictEqual(deleted.accepted, true);
-	if (deleted.accepted)
-		await session.settle({ kind: 'persist', throughGeneration: deleted.generation });
+
+	if (deleted.accepted) { await session.settle({ kind: 'persist', throughGeneration: deleted.generation }); }
+
 	assert.strictEqual(
 		session.observe().current.entries.some((value) => value.path === 'tests/main.test.ts'),
 		false
@@ -1176,7 +1190,7 @@ test('unknown result lookup reuses one key and does not duplicate a mutation', a
 		content: encoder.encode('once'),
 		mediaType: 'text/plain'
 	});
-	if (!changed.accepted) throw new Error('not accepted');
+	if (!changed.accepted) { throw new Error('not accepted'); }
 	const first = await session.settle({ kind: 'persist', throughGeneration: changed.generation });
 	assert.strictEqual(
 		first.blockers.some((value) => value.kind === 'outcomeUnknown'),
@@ -1199,7 +1213,7 @@ test('cancellation before dispatch is queued and protected, never acknowledged',
 		content: encoder.encode('pending'),
 		mediaType: 'text/plain'
 	});
-	if (!changed.accepted) throw new Error('not accepted');
+	if (!changed.accepted) { throw new Error('not accepted'); }
 	const result = await session.settle({
 		kind: 'persist',
 		throughGeneration: changed.generation,
@@ -1223,7 +1237,7 @@ test('cursor gap refresh reapplies local overlay instead of overwriting work', a
 		content: encoder.encode('local'),
 		mediaType: 'text/plain'
 	});
-	if (!changed.accepted) throw new Error('not accepted');
+	if (!changed.accepted) { throw new Error('not accepted'); }
 	authority.replaceExternally(reference, 'remote');
 	authority.changeFeedMode = 'gap';
 	await session.settle({ kind: 'reconcile', throughGeneration: changed.generation });
@@ -1242,13 +1256,13 @@ test('reconciliation never changes the exact optimistic base captured for a loca
 		content: encoder.encode('local'),
 		mediaType: 'text/plain'
 	});
-	if (!changed.accepted) throw new Error('not accepted');
+	if (!changed.accepted) { throw new Error('not accepted'); }
 	authority.replaceExternally(reference, 'remote');
 	await session.settle({ kind: 'reconcile', throughGeneration: changed.generation });
 	const result = await session.settle({ kind: 'persist', throughGeneration: changed.generation });
 	const dispatched = authority.dispatchLog[0];
 	assert.strictEqual(dispatched?.kind, 'replaceContent');
-	if (dispatched?.kind !== 'replaceContent') throw new Error('replace command missing');
+	if (dispatched?.kind !== 'replaceContent') { throw new Error('replace command missing'); }
 	assert.strictEqual(dispatched.expectedContentVersion, initial.contentVersion);
 	assert.strictEqual(
 		result.blockers.some((value) => value.kind === 'conflicted'),
@@ -1265,7 +1279,7 @@ test('move and delete dispatch retain the exact accepted path and content versio
 		reference: moveReference,
 		destination: 'lib'
 	});
-	if (!move.accepted) throw new Error('move not accepted');
+	if (!move.accepted) { throw new Error('move not accepted'); }
 	moved.authority.moveExternally(moveReference, 'remote');
 	await moved.session.settle({ kind: 'reconcile', throughGeneration: move.generation });
 	const moveResult = await moved.session.settle({
@@ -1274,7 +1288,7 @@ test('move and delete dispatch retain the exact accepted path and content versio
 	});
 	const moveCommand = moved.authority.dispatchLog[0];
 	assert.strictEqual(moveCommand?.kind, 'move');
-	if (moveCommand?.kind !== 'move') throw new Error('move command missing');
+	if (moveCommand?.kind !== 'move') { throw new Error('move command missing'); }
 	assert.strictEqual(moveCommand.currentPath, 'src');
 	assert.strictEqual(
 		moveResult.blockers.some((value) => value.kind === 'conflicted'),
@@ -1285,7 +1299,7 @@ test('move and delete dispatch retain the exact accepted path and content versio
 	const deleteReference = entry(deleted.session, 'src/main.ts').reference;
 	const initial = await deleted.authority.readCurrent(deleteReference);
 	const remove = deleted.session.change({ kind: 'delete', reference: deleteReference });
-	if (!remove.accepted) throw new Error('delete not accepted');
+	if (!remove.accepted) { throw new Error('delete not accepted'); }
 	deleted.authority.replaceExternally(deleteReference, 'remote');
 	await deleted.session.settle({ kind: 'reconcile', throughGeneration: remove.generation });
 	const deleteResult = await deleted.session.settle({
@@ -1294,7 +1308,7 @@ test('move and delete dispatch retain the exact accepted path and content versio
 	});
 	const deleteCommand = deleted.authority.dispatchLog[0];
 	assert.strictEqual(deleteCommand?.kind, 'delete');
-	if (deleteCommand?.kind !== 'delete') throw new Error('delete command missing');
+	if (deleteCommand?.kind !== 'delete') { throw new Error('delete command missing'); }
 	assert.strictEqual(deleteCommand.expectedContentVersion, initial.contentVersion);
 	assert.strictEqual(
 		deleteResult.blockers.some((value) => value.kind === 'conflicted'),
@@ -1323,7 +1337,7 @@ test('independent entries dispatch concurrently while same-entry versions serial
 		{ reference: 'entry:a', path: 'a.ts', content: 'a' },
 		{ reference: 'entry:b', path: 'b.ts', content: 'b' }
 	]);
-	let release = () => {};
+	let release = () => { };
 	authority.dispatchBarrier = new Promise<void>((resolve) => {
 		release = resolve;
 	});
@@ -1341,7 +1355,7 @@ test('independent entries dispatch concurrently while same-entry versions serial
 		content: encoder.encode('b1'),
 		mediaType: 'text/plain'
 	});
-	if (!first.accepted || !second.accepted) throw new Error('not accepted');
+	if (!first.accepted || !second.accepted) { throw new Error('not accepted'); }
 	const pending = session.settle({ kind: 'persist', throughGeneration: second.generation });
 	await new Promise((resolve) => setTimeout(resolve, 0));
 	assert.strictEqual(authority.maximumConcurrentDispatches, 2);
@@ -1360,7 +1374,7 @@ test('independent entries dispatch concurrently while same-entry versions serial
 		content: encoder.encode('a3'),
 		mediaType: 'text/plain'
 	});
-	if (!third.accepted || !fourth.accepted) throw new Error('not accepted');
+	if (!third.accepted || !fourth.accepted) { throw new Error('not accepted'); }
 	await session.settle({ kind: 'persist', throughGeneration: fourth.generation });
 	assert.strictEqual(decoder.decode((await authority.readCurrent(a)).content), 'a3');
 	session.dispose();
@@ -1371,7 +1385,7 @@ test('late independent acknowledgement cannot roll the authoritative cursor back
 		{ reference: 'entry:a', path: 'a.ts', content: 'a' },
 		{ reference: 'entry:b', path: 'b.ts', content: 'b' }
 	]);
-	let releaseFirst = () => {};
+	let releaseFirst = () => { };
 	authority.responseBarriers.push(
 		new Promise<void>((resolve) => {
 			releaseFirst = resolve;
@@ -1392,7 +1406,7 @@ test('late independent acknowledgement cannot roll the authoritative cursor back
 		content: encoder.encode('b1'),
 		mediaType: 'text/plain'
 	});
-	if (!first.accepted || !second.accepted) throw new Error('not accepted');
+	if (!first.accepted || !second.accepted) { throw new Error('not accepted'); }
 	const pending = session.settle({ kind: 'persist', throughGeneration: second.generation });
 	await waitFor(() => session.observe().current.cursor === 2);
 	releaseFirst();
@@ -1407,7 +1421,7 @@ test('a late acknowledgement advances dependent content from its own snapshot', 
 		{ reference: 'entry:a', path: 'a.ts', content: 'a' },
 		{ reference: 'entry:b', path: 'b.ts', content: 'b' }
 	]);
-	let releaseFirst = () => {};
+	let releaseFirst = () => { };
 	const a = entry(session, 'a.ts').reference;
 	const b = entry(session, 'b.ts').reference;
 	authority.responseBarriers.push(
@@ -1435,8 +1449,9 @@ test('a late acknowledgement advances dependent content from its own snapshot', 
 		content: encoder.encode('b1'),
 		mediaType: 'text/plain'
 	});
-	if (!first.accepted || !dependent.accepted || !independent.accepted)
-		throw new Error('not accepted');
+
+	if (!first.accepted || !dependent.accepted || !independent.accepted) { throw new Error('not accepted'); }
+
 	const pending = session.settle({ kind: 'persist', throughGeneration: independent.generation });
 	await waitFor(() => session.observe().current.cursor === 3);
 	releaseFirst();
@@ -1455,7 +1470,7 @@ test('a late acknowledgement advances dependent content from its own snapshot', 
 test('directory subtree mutations serialize against descendant content changes', async () => {
 	const { authority, session } = await harness([]);
 	const directory = session.change({ kind: 'createDirectory', path: 'src' });
-	if (!directory.accepted) throw new Error('directory rejected');
+	if (!directory.accepted) { throw new Error('directory rejected'); }
 	await session.settle({ kind: 'persist', throughGeneration: directory.generation });
 	const created = session.change({
 		kind: 'createFile',
@@ -1463,11 +1478,11 @@ test('directory subtree mutations serialize against descendant content changes',
 		content: encoder.encode('one'),
 		mediaType: 'text/typescript'
 	});
-	if (!created.accepted) throw new Error('file rejected');
+	if (!created.accepted) { throw new Error('file rejected'); }
 	await session.settle({ kind: 'persist', throughGeneration: created.generation });
 	const directoryReference = entry(session, 'src').reference;
 	const fileReference = entry(session, 'src/main.ts').reference;
-	let release = () => {};
+	let release = () => { };
 	authority.dispatchBarrier = new Promise<void>((resolve) => {
 		release = resolve;
 	});
@@ -1483,7 +1498,7 @@ test('directory subtree mutations serialize against descendant content changes',
 		content: encoder.encode('two'),
 		mediaType: 'text/typescript'
 	});
-	if (!moved.accepted || !edited.accepted) throw new Error('subtree change rejected');
+	if (!moved.accepted || !edited.accepted) { throw new Error('subtree change rejected'); }
 	const pending = session.settle({ kind: 'persist', throughGeneration: edited.generation });
 	await new Promise((resolve) => setTimeout(resolve, 0));
 	assert.strictEqual(authority.maximumConcurrentDispatches, 1);
@@ -1496,7 +1511,7 @@ test('directory subtree mutations serialize against descendant content changes',
 test('directory moves project mutation facts across the subtree without claiming content edits', async () => {
 	const { session } = await harness([]);
 	const directory = session.change({ kind: 'createDirectory', path: 'src' });
-	if (!directory.accepted) throw new Error('directory rejected');
+	if (!directory.accepted) { throw new Error('directory rejected'); }
 	await session.settle({ kind: 'persist', throughGeneration: directory.generation });
 	const created = session.change({
 		kind: 'createFile',
@@ -1504,7 +1519,7 @@ test('directory moves project mutation facts across the subtree without claiming
 		content: encoder.encode('one'),
 		mediaType: 'text/typescript'
 	});
-	if (!created.accepted) throw new Error('file rejected');
+	if (!created.accepted) { throw new Error('file rejected'); }
 	await session.settle({ kind: 'persist', throughGeneration: created.generation });
 	const directoryReference = entry(session, 'src').reference;
 	const fileReference = entry(session, 'src/main.ts').reference;
@@ -1519,7 +1534,7 @@ test('directory moves project mutation facts across the subtree without claiming
 		reference: directoryReference,
 		destination: 'lib'
 	});
-	if (!edited.accepted || !moved.accepted) throw new Error('subtree change rejected');
+	if (!edited.accepted || !moved.accepted) { throw new Error('subtree change rejected'); }
 	assert.deepStrictEqual(entry(session, 'lib').facts, {
 		contentRelation: 'unchanged',
 		remoteMutation: 'queued',
@@ -1536,7 +1551,7 @@ test('directory moves project mutation facts across the subtree without claiming
 test('later subtree moves cannot hide a descendant conflict or failed recovery', async () => {
 	const { authority, protectedContent, session } = await harness([]);
 	const directory = session.change({ kind: 'createDirectory', path: 'src' });
-	if (!directory.accepted) throw new Error('directory rejected');
+	if (!directory.accepted) { throw new Error('directory rejected'); }
 	await session.settle({ kind: 'persist', throughGeneration: directory.generation });
 	const created = session.change({
 		kind: 'createFile',
@@ -1544,7 +1559,7 @@ test('later subtree moves cannot hide a descendant conflict or failed recovery',
 		content: encoder.encode('one'),
 		mediaType: 'text/typescript'
 	});
-	if (!created.accepted) throw new Error('file rejected');
+	if (!created.accepted) { throw new Error('file rejected'); }
 	await session.settle({ kind: 'persist', throughGeneration: created.generation });
 	const directoryReference = entry(session, 'src').reference;
 	const fileReference = entry(session, 'src/main.ts').reference;
@@ -1555,7 +1570,7 @@ test('later subtree moves cannot hide a descendant conflict or failed recovery',
 		content: encoder.encode('local'),
 		mediaType: 'text/typescript'
 	});
-	if (!edited.accepted) throw new Error('edit rejected');
+	if (!edited.accepted) { throw new Error('edit rejected'); }
 	protectedContent.failWrites = true;
 	authority.replaceExternally(fileReference, 'remote');
 	await session.settle({ kind: 'persist', throughGeneration: edited.generation });
@@ -1564,7 +1579,7 @@ test('later subtree moves cannot hide a descendant conflict or failed recovery',
 		reference: directoryReference,
 		destination: 'lib'
 	});
-	if (!moved.accepted) throw new Error('move rejected');
+	if (!moved.accepted) { throw new Error('move rejected'); }
 	assert.deepStrictEqual(entry(session, 'lib/main.ts').facts, {
 		contentRelation: 'modified',
 		remoteMutation: 'conflicted',
@@ -1581,7 +1596,7 @@ test('a creation collision persists retained content at an authorized new path',
 		content: encoder.encode('local'),
 		mediaType: 'text/plain'
 	});
-	if (!created.accepted || created.reference === undefined) throw new Error('create rejected');
+	if (!created.accepted || created.reference === undefined) { throw new Error('create rejected'); }
 	authority.createExternally('entry:remote', 'answer.txt', 'remote');
 	const conflicted = await session.settle({
 		kind: 'persist',
@@ -1604,7 +1619,7 @@ test('a creation collision persists retained content at an authorized new path',
 		reference: created.reference,
 		destination: 'recovered.txt'
 	});
-	if (!repathed.accepted) throw new Error('repath rejected');
+	if (!repathed.accepted) { throw new Error('repath rejected'); }
 	assertUniquePaths(session);
 	assert.strictEqual(entry(session, 'answer.txt').reference, 'entry:remote');
 	assert.strictEqual(entry(session, 'recovered.txt').reference, created.reference);
@@ -1633,7 +1648,7 @@ test('a pending creation-collision repath fences a second destination until sett
 		content: encoder.encode('local'),
 		mediaType: 'text/plain'
 	});
-	if (!created.accepted || created.reference === undefined) throw new Error('create rejected');
+	if (!created.accepted || created.reference === undefined) { throw new Error('create rejected'); }
 	authority.createExternally('entry:remote', 'answer.txt', 'remote');
 	await session.settle({ kind: 'persist', throughGeneration: created.generation });
 	const first = session.change({
@@ -1641,7 +1656,7 @@ test('a pending creation-collision repath fences a second destination until sett
 		reference: created.reference,
 		destination: 'recovered-a.txt'
 	});
-	if (!first.accepted) throw new Error('first repath rejected');
+	if (!first.accepted) { throw new Error('first repath rejected'); }
 	const generation = session.observe().current.generation;
 	assert.deepStrictEqual(
 		session.change({
@@ -1693,7 +1708,7 @@ test('a translated creation-collision repath counts the newly revealed authority
 		content: encoder.encode('four'),
 		mediaType: 'text/plain'
 	});
-	if (!created.accepted || created.reference === undefined) throw new Error('create rejected');
+	if (!created.accepted || created.reference === undefined) { throw new Error('create rejected'); }
 	authority.createExternally('entry:remote', 'answer.txt', 'remote');
 	await session.settle({ kind: 'persist', throughGeneration: created.generation });
 	const generation = session.observe().current.generation;
@@ -1720,7 +1735,7 @@ test('a move collision persists from the authoritative current path without merg
 	]);
 	const source = entry(session, 'source.txt').reference;
 	const moved = session.change({ kind: 'move', reference: source, destination: 'taken.txt' });
-	if (!moved.accepted) throw new Error('move rejected');
+	if (!moved.accepted) { throw new Error('move rejected'); }
 	authority.createExternally('entry:remote', 'taken.txt', 'remote');
 	const conflicted = await session.settle({
 		kind: 'persist',
@@ -1743,7 +1758,7 @@ test('a move collision persists from the authoritative current path without merg
 		reference: source,
 		destination: 'recovered.txt'
 	});
-	if (!repathed.accepted) throw new Error('repath rejected');
+	if (!repathed.accepted) { throw new Error('repath rejected'); }
 	assertUniquePaths(session);
 	assert.strictEqual(entry(session, 'taken.txt').reference, 'entry:remote');
 	assert.strictEqual(entry(session, 'recovered.txt').reference, source);
@@ -1769,7 +1784,7 @@ test('a pending stable-reference move repath fences a second destination until s
 	]);
 	const source = entry(session, 'source.txt').reference;
 	const moved = session.change({ kind: 'move', reference: source, destination: 'taken.txt' });
-	if (!moved.accepted) throw new Error('move rejected');
+	if (!moved.accepted) { throw new Error('move rejected'); }
 	authority.createExternally('entry:remote', 'taken.txt', 'remote');
 	await session.settle({ kind: 'persist', throughGeneration: moved.generation });
 	const first = session.change({
@@ -1777,7 +1792,7 @@ test('a pending stable-reference move repath fences a second destination until s
 		reference: source,
 		destination: 'recovered-a.txt'
 	});
-	if (!first.accepted) throw new Error('first repath rejected');
+	if (!first.accepted) { throw new Error('first repath rejected'); }
 	assert.strictEqual(
 		session.change({ kind: 'move', reference: source, destination: 'recovered-b.txt' })
 			.accepted,
@@ -1802,7 +1817,7 @@ test('discarding a path collision restores the complete authoritative hierarchy'
 		content: encoder.encode('local'),
 		mediaType: 'text/plain'
 	});
-	if (!created.accepted || created.reference === undefined) throw new Error('create rejected');
+	if (!created.accepted || created.reference === undefined) { throw new Error('create rejected'); }
 	authority.createExternally('entry:remote', 'answer.txt', 'remote');
 	await session.settle({ kind: 'persist', throughGeneration: created.generation });
 	const discarded = await session.discard(created.reference);
@@ -1828,7 +1843,7 @@ test('conflict, rejection, protection failure, revocation, paths and size limits
 		content: encoder.encode('conflict'),
 		mediaType: 'text/plain'
 	});
-	if (!conflictChange.accepted) throw new Error('not accepted');
+	if (!conflictChange.accepted) { throw new Error('not accepted'); }
 	const conflict = await session.settle({
 		kind: 'persist',
 		throughGeneration: conflictChange.generation
@@ -1917,7 +1932,7 @@ test('non-overlapping text conflicts preserve all sides and create a reported lo
 		content: encoder.encode('ALPHA\nbeta\ngamma\n'),
 		mediaType: 'text/plain'
 	});
-	if (!changed.accepted) throw new Error('not accepted');
+	if (!changed.accepted) { throw new Error('not accepted'); }
 	const conflicted = await session.settle({
 		kind: 'persist',
 		throughGeneration: changed.generation
@@ -1971,7 +1986,7 @@ test('overlapping and binary conflicts retain explicit versions until acknowledg
 		content: encoder.encode('LOCAL\ntwo\n'),
 		mediaType: 'text/plain'
 	});
-	if (!changed.accepted) throw new Error('not accepted');
+	if (!changed.accepted) { throw new Error('not accepted'); }
 	await session.settle({ kind: 'persist', throughGeneration: changed.generation });
 	assert.strictEqual(session.observe().current.generation, changed.generation);
 	assert.strictEqual(
@@ -1983,7 +1998,7 @@ test('overlapping and binary conflicts retain explicit versions until acknowledg
 		content: encoder.encode('ACCEPTED\ntwo\n'),
 		mediaType: 'text/plain'
 	});
-	if (!resolved.accepted) throw new Error('resolution rejected');
+	if (!resolved.accepted) { throw new Error('resolution rejected'); }
 	assert.strictEqual(protectedContent.records.size, 1);
 	const result = await session.settle({
 		kind: 'persist',
@@ -2022,7 +2037,7 @@ test('explicit conflict resolution obeys effective file and total size limits', 
 		content: encoder.encode('local'),
 		mediaType: 'text/plain'
 	});
-	if (!changed.accepted) throw new Error('not accepted');
+	if (!changed.accepted) { throw new Error('not accepted'); }
 	authority.replaceExternally(reference, 'remote');
 	await session.settle({ kind: 'persist', throughGeneration: changed.generation });
 	const generation = session.observe().current.generation;
@@ -2055,9 +2070,10 @@ test('workspace v1 advertises unsupported contract extensions instead of simulat
 
 async function waitFor(predicate: () => boolean): Promise<void> {
 	for (let index = 0; index < 50; index++) {
-		if (predicate()) return;
+		if (predicate()) { return; }
 		await Promise.resolve();
 	}
+
 	throw new Error('Asynchronous Workspace operation did not reach the expected state');
 }
 
@@ -2160,6 +2176,7 @@ test('failed durable dispatch checkpoint retains queued work without sending an 
 test('workspace paths follow server UTF-8 byte, depth, control and reserved-root bounds', async () => {
 	const { workspacePath } = await import('../../../src/shared/attemptWorkspace/path.ts');
 	assert.strictEqual(workspacePath('src/é😀.txt'), 'src/é😀.txt');
+
 	for (const path of [
 		'é'.repeat(128),
 		Array(17).fill('a').join('/'),
@@ -2167,6 +2184,5 @@ test('workspace paths follow server UTF-8 byte, depth, control and reserved-root
 		'a\nb',
 		'a\u0085b',
 		'\ud800'
-	])
-		assert.throws(() => workspacePath(path));
+	]) { assert.throws(() => workspacePath(path)); }
 });

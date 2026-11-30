@@ -40,13 +40,16 @@ export class PageSteps extends Disposable {
 			...this.labels.map((label, index) => {
 				const state = index < current ? 'done' : index === current ? 'current' : 'later';
 				const mark = $('span.prctr-page-steps__mark', { attrs: { 'aria-hidden': 'true' } });
-				if (state === 'done')
+
+				if (state === 'done') {
 					mark.append(
 						this.stepStore.add(
 							createProctorIcon(document, { id: 'action.confirm', size: 12 })
 						).element
 					);
-				else mark.textContent = String(index + 1);
+				}
+				else { mark.textContent = String(index + 1); }
+
 				return $(
 					'li.prctr-page-steps__step',
 					{

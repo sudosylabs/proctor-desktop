@@ -16,8 +16,9 @@ const DESCRIPTION = /^([\w-]+)?(?:#([\w-]+))?((?:\.[\w-]+)*)$/;
 
 export function parseElementDescription(description: string): ElementDescription {
 	const match = DESCRIPTION.exec(description);
-	if (!match) throw new Error(`Malformed element description: ${description}`);
+	if (!match) { throw new Error(`Malformed element description: ${description}`); }
 	const [, tag, id, classes] = match;
+
 	return {
 		tag: tag || 'div',
 		...(id ? { id } : {}),

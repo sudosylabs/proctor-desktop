@@ -49,45 +49,55 @@ export class MarkdownPreviewSession extends Disposable {
 		super();
 		this._register(images);
 		this.engine = new MarkdownItEngine(configuration, githubSlugifier);
+
 		if (access.onDidRevoke) {
 			this._register(access.onDidRevoke(() => this.dispose()));
 		}
+
 		this._register(host.onDidReceiveMessage((message) => this.receive(message)));
 	}
 
 	setLocked(locked: boolean): void {
 		this.locked = locked;
 	}
+
 	get isLocked(): boolean {
 		return this.locked;
 	}
+
 	/** Explicit binding works for locked previews too; following an active editor does not. */
 	bind(document: PreviewTextDocument): void {
 		if (this.ended) {
 			throw new Error('Preview disposed');
 		}
+
 		this.binding.clear();
+
 		if (this.snapshot?.resource !== document.getSnapshot().resource) {
 			this.host.clear();
 			this.initialized = false;
 			this.releaseAssets();
 		}
+
 		this.document = document;
 		this.binding.add(document.onDidChange((snapshot) => this.update(snapshot)));
 		this.binding.add(document.onDidDispose(() => this.dispose()));
 		this.update(document.getSnapshot(), true);
 	}
+
 	follow(document: PreviewTextDocument): void {
 		if (!this.locked) {
 			this.bind(document);
 		}
 	}
+
 	refresh(): void {
 		if (this.document) {
 			this.engine.cleanCache();
 			this.update(this.document.getSnapshot(), true);
 		}
 	}
+
 	revealSourceLine(line: number, selection = false): void {
 		if (Number.isFinite(line) && line >= 0 && this.snapshot) {
 			this.host.postMessage({
@@ -102,11 +112,14 @@ export class MarkdownPreviewSession extends Disposable {
 		if (this.ended) {
 			return;
 		}
+
 		++this.generation;
 		this.request?.dispose(true);
+
 		if (this.timer !== undefined) {
 			clearTimeout(this.timer);
 		}
+
 		const generation = this.generation;
 		this.snapshot = snapshot;
 		this.timer = setTimeout(
@@ -122,11 +135,14 @@ export class MarkdownPreviewSession extends Disposable {
 		const request = new CancellationTokenSource();
 		this.request = request;
 		const assets: { lease: PreviewDocumentLease; url: string }[] = [];
+
 		try {
 			this.changed.fire({ kind: 'loading' });
+
 			if (snapshot.text.length > 10 * 1024 * 1024) {
 				throw new Error('Document too large');
 			}
+
 			const input = {
 				uri: URI.parse(snapshot.resource),
 				version: snapshot.version,
@@ -134,27 +150,35 @@ export class MarkdownPreviewSession extends Disposable {
 			};
 			const first = await this.engine.render(input);
 			const urls = new Map<string, string>();
+
 			if (first.containingImages.size > 128) {
 				throw new Error('Too many images');
 			}
+
 			let totalBytes = 0;
+
 			for (const reference of first.containingImages) {
 				if (request.token.isCancellationRequested) {
 					return;
 				}
+
 				if (/^(?:[\w+.-]+:|\/\/)/.test(reference)) {
 					continue;
 				}
+
 				try {
 					const lease = await this.access.readRelative(
 						snapshot.resource,
 						reference,
 						request.token
 					);
+
 					if (request.token.isCancellationRequested) {
 						lease.dispose();
+
 						return;
 					}
+
 					if (
 						!lease.mediaType.startsWith('image/') ||
 						lease.bytes.byteLength > 20 * 1024 * 1024
@@ -162,25 +186,31 @@ export class MarkdownPreviewSession extends Disposable {
 						lease.dispose();
 						continue;
 					}
+
 					try {
 						await this.images.validate(lease.bytes, lease.mediaType, request.token);
+
 						if (
 							this.ended ||
 							request.token.isCancellationRequested ||
 							generation !== this.generation
 						) {
 							lease.dispose();
+
 							return;
 						}
 					} catch {
 						lease.dispose();
 						continue;
 					}
+
 					totalBytes += lease.bytes.byteLength;
+
 					if (totalBytes > 64 * 1024 * 1024) {
 						lease.dispose();
 						break;
 					}
+
 					const url = previewImageData(lease.bytes, lease.mediaType);
 					assets.push({ lease, url });
 					urls.set(reference, url);
@@ -188,9 +218,11 @@ export class MarkdownPreviewSession extends Disposable {
 					/* An unavailable relative image is shown as unavailable without networking. */
 				}
 			}
+
 			const rendered = await this.engine.render(input, {
 				resolve: (_source, reference) => urls.get(reference)
 			});
+
 			if (
 				this.ended ||
 				generation !== this.generation ||
@@ -198,6 +230,7 @@ export class MarkdownPreviewSession extends Disposable {
 			) {
 				return;
 			}
+
 			const html = sanitizeHtml(rendered.html, {
 				allowedAttributes: {
 					augment: [
@@ -218,6 +251,7 @@ export class MarkdownPreviewSession extends Disposable {
 				allowRelativeMediaPaths: false
 			}).toString();
 			const content = `<div class="markdown-body">${html}</div>`;
+
 			if (!this.initialized) {
 				this.host.setDocument({
 					kind: 'markdown',
@@ -240,6 +274,7 @@ export class MarkdownPreviewSession extends Disposable {
 					content
 				});
 			}
+
 			this.releaseAssets();
 			this.assets = assets.splice(0);
 			this.changed.fire({ kind: 'ready' });
@@ -252,7 +287,9 @@ export class MarkdownPreviewSession extends Disposable {
 				URL.revokeObjectURL(url);
 				lease.dispose();
 			}
+
 			request.dispose();
+
 			if (this.request === request) {
 				this.request = undefined;
 			}
@@ -263,10 +300,13 @@ export class MarkdownPreviewSession extends Disposable {
 		if (this.ended || !message || typeof message !== 'object') {
 			return;
 		}
+
 		const data = message as Record<string, unknown>;
+
 		if (data['source'] !== this.snapshot?.resource) {
 			return;
 		}
+
 		if (
 			(data['type'] === 'revealLine' || data['type'] === 'didClick') &&
 			typeof data['line'] === 'number' &&
@@ -285,22 +325,28 @@ export class MarkdownPreviewSession extends Disposable {
 				.catch(() => this.changed.fire({ kind: 'error', reason: 'unavailable' }));
 		}
 	}
+
 	private releaseAssets(): void {
 		for (const { lease, url } of this.assets) {
 			URL.revokeObjectURL(url);
 			lease.dispose();
 		}
+
 		this.assets = [];
 	}
+
 	override dispose(): void {
 		if (this.ended) {
 			return;
 		}
+
 		this.ended = true;
 		++this.generation;
+
 		if (this.timer !== undefined) {
 			clearTimeout(this.timer);
 		}
+
 		this.request?.dispose(true);
 		this.releaseAssets();
 		this.engine.cleanCache();

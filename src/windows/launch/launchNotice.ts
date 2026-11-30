@@ -40,9 +40,11 @@ export class LaunchNotice extends Disposable {
 
 	render(notice: LaunchNoticeModel | undefined): void {
 		this.element.hidden = notice === undefined;
+
 		if (notice === undefined) {
 			return;
 		}
+
 		this.element.dataset.tone = notice.tone;
 		this.icon.setState({ ...toneIcons[notice.tone], size: 16 });
 		this.text.textContent = this.localization.format(notice.text);

@@ -70,36 +70,37 @@ export interface DesktopAuthorizationOptions {
 }
 /** Owns credentials and exchange effects in main; emitted state never contains credentials. */
 export class DesktopAuthorizationService extends Disposable {
-	readonly #ended = this._register(new Emitter<DesktopSessionOutcome>());
-	readonly onDidEndSession = this.#ended.event;
-	#session: CurrentSession | undefined;
-	#refresh: Promise<void> | undefined;
-	#refreshTimer: ReturnType<typeof setTimeout> | undefined;
-	#operations = new CancellationTokenSource();
-	#generation = 0;
-	#disposed = false;
-	#starting = false;
-	#signingOut: Promise<void> | undefined;
-	#shutdown: Promise<void> | undefined;
-	#outcomeSequence = 0;
+	private readonly ended = this._register(new Emitter<DesktopSessionOutcome>());
+	readonly onDidEndSession = this.ended.event;
+	private session: CurrentSession | undefined;
+	private _refresh: Promise<void> | undefined;
+	private refreshTimer: ReturnType<typeof setTimeout> | undefined;
+	private operations = new CancellationTokenSource();
+	private generation = 0;
+	private disposed = false;
+	private starting = false;
+	private signingOut: Promise<void> | undefined;
+	private _shutdown: Promise<void> | undefined;
+	private outcomeSequence = 0;
 	/** A confirmation waiting for the system browser; the renderer may stop it. */
-	#reauthentication: CancellationTokenSource | undefined;
+	private reauthentication: CancellationTokenSource | undefined;
 	/** The sign-in page a browser is completing, kept so it can be opened again until it expires. */
-	#pendingSignInPage: { readonly url: string; readonly expiresAt: number } | undefined;
-	#api: SessionApi | undefined;
+	private pendingSignInPage: { readonly url: string; readonly expiresAt: number } | undefined;
+	private api: SessionApi | undefined;
 	constructor(private readonly options: DesktopAuthorizationOptions) {
 		super();
 	}
 
 	async start(identity: VerifiedServerIdentity, cancellation: CancellationToken): Promise<void> {
-		if (this.#starting || this.#signingOut || this.#shutdown)
-			throw new DesktopAuthorizationError('rejected');
-		this.#starting = true;
-		const operation = new CancellationTokenSource(this.#operations.token);
+		if (this.starting || this.signingOut || this._shutdown) { throw new DesktopAuthorizationError('rejected'); }
+
+		this.starting = true;
+		const operation = new CancellationTokenSource(this.operations.token);
 		const external = cancellation.onCancellationRequested(() => operation.cancel());
-		if (cancellation.isCancellationRequested) operation.cancel();
+		if (cancellation.isCancellationRequested) { operation.cancel(); }
+
 		try {
-			await this.#start(identity, operation.token);
+			await this._start(identity, operation.token);
 		} catch (error) {
 			throw error instanceof DesktopAuthorizationError
 				? error
@@ -107,20 +108,22 @@ export class DesktopAuthorizationService extends Disposable {
 		} finally {
 			external.dispose();
 			operation.dispose();
-			this.#starting = false;
+			this.starting = false;
 		}
 	}
-	async #start(identity: VerifiedServerIdentity, cancellation: CancellationToken): Promise<void> {
-		if (this.#disposed || this.#session) throw new DesktopAuthorizationError('rejected');
-		const generation = ++this.#generation;
+
+	private async _start(identity: VerifiedServerIdentity, cancellation: CancellationToken): Promise<void> {
+		if (this.disposed || this.session) { throw new DesktopAuthorizationError('rejected'); }
+		const generation = ++this.generation;
+
 		const current = (): void => {
 			if (
-				this.#disposed ||
+				this.disposed ||
 				cancellation.isCancellationRequested ||
-				generation !== this.#generation
-			)
-				throw new DesktopAuthorizationError('cancelled');
+				generation !== this.generation
+			) { throw new DesktopAuthorizationError('cancelled'); }
 		};
+
 		const scope = installationKeyScope(
 			this.options.applicationId,
 			identity.origin,
@@ -131,13 +134,16 @@ export class DesktopAuthorizationService extends Disposable {
 		current();
 		let saved = await this.options.credentials.read(scope);
 		current();
+
 		if (saved?.phase === 'rotationPending') {
 			// A previous ambiguous rotation already requires a new interactive transaction.
 			await this.options.credentials.delete(scope);
 			current();
 			saved = undefined;
 		}
+
 		let session: CurrentSession | undefined;
+
 		try {
 			if (saved) {
 				if (
@@ -151,7 +157,8 @@ export class DesktopAuthorizationService extends Disposable {
 					await this.options.credentials.delete(scope);
 					throw new DesktopAuthorizationError('verificationRequired');
 				}
-				const tokens = await this.#rotate(scope, key, saved, cancellation);
+
+				const tokens = await this.rotate(scope, key, saved, cancellation);
 				session = {
 					identity,
 					scope,
@@ -165,7 +172,7 @@ export class DesktopAuthorizationService extends Disposable {
 					}
 				};
 			} else {
-				const tokens = await this.#authorize(identity, key, cancellation);
+				const tokens = await this.authorize(identity, key, cancellation);
 				session = {
 					identity,
 					scope,
@@ -185,25 +192,26 @@ export class DesktopAuthorizationService extends Disposable {
 					}
 				};
 			}
+
 			current();
-			const projection = await this.#context(session, cancellation);
+			const projection = await this.context(session, cancellation);
 			current();
 			await this.options.credentials.write(scope, session.stored);
 			current();
-			this.#session = session;
+			this.session = session;
 			const activeSession = session;
-			const refreshing = () => this.#refresh !== undefined;
+			const refreshing = () => this._refresh !== undefined;
 			const signer = new SessionRequestSigner(this.options.transport, {
 				credentials: () =>
-					this.#session === activeSession &&
-					this.#generation === generation &&
-					!this.#disposed
+					this.session === activeSession &&
+						this.generation === generation &&
+						!this.disposed
 						? {
-								key: activeSession.key,
-								accessToken: activeSession.tokens.accessToken,
-								accessExpiresAt: activeSession.tokens.accessExpiresAt,
-								nonce: activeSession.tokens.nonce
-							}
+							key: activeSession.key,
+							accessToken: activeSession.tokens.accessToken,
+							accessExpiresAt: activeSession.tokens.accessExpiresAt,
+							nonce: activeSession.tokens.nonce
+						}
 						: undefined,
 				recordNonce: (nonce) => {
 					activeSession.tokens = { ...activeSession.tokens, nonce };
@@ -213,10 +221,10 @@ export class DesktopAuthorizationService extends Disposable {
 					return refreshing();
 				},
 				endSession: () => {
-					if (this.#session === activeSession) void this.signOut();
+					if (this.session === activeSession) { void this.signOut(); }
 				}
 			});
-			this.#api = new SessionApi({
+			this.api = new SessionApi({
 				binding: {
 					principalId: session.tokens.principalId,
 					sessionId: session.tokens.sessionId
@@ -227,24 +235,26 @@ export class DesktopAuthorizationService extends Disposable {
 			});
 			await this.options.onAuthenticated(projection);
 			current();
-			this.#scheduleRefresh();
+			this.scheduleRefresh();
 		} catch (error) {
-			if (this.#session === session) {
-				this.#session = undefined;
-				this.#api?.dispose();
-				this.#api = undefined;
+			if (this.session === session) {
+				this.session = undefined;
+				this.api?.dispose();
+				this.api = undefined;
 			}
+
 			if (session) {
 				await this.options.credentials.delete(scope).catch(() => undefined);
-				await this.#revoke(session).catch(() => undefined);
+				await this.revoke(session).catch(() => undefined);
 			}
+
 			throw error instanceof DesktopAuthorizationError
 				? error
 				: new DesktopAuthorizationError('unavailable');
 		}
 	}
 
-	async #authorize(
+	private async authorize(
 		identity: VerifiedServerIdentity,
 		key: DesktopSigningKey,
 		token: CancellationToken
@@ -252,9 +262,10 @@ export class DesktopAuthorizationService extends Disposable {
 		const state = randomBytes(32).toString('base64url');
 		const verifier = randomBytes(32).toString('base64url');
 		const listener = await LoopbackAuthServer.start(state, this.options.callbackPages, token);
+
 		try {
-			const target = this.#selectors();
-			const started = await this.#exchange(
+			const target = this.selectors();
+			const started = await this.exchange(
 				identity.origin,
 				'startDesktopAuthorization',
 				{
@@ -271,26 +282,27 @@ export class DesktopAuthorizationService extends Disposable {
 				undefined,
 				token
 			);
-			if (started.status !== 201) throw new DesktopAuthorizationError('rejected');
+			if (started.status !== 201) { throw new DesktopAuthorizationError('rejected'); }
 			const value = record(started.value);
 			const authorizationURL = new URL(boundedText(value.authorization_url, 4096));
+
 			if (
 				authorizationURL.origin !== identity.origin ||
 				authorizationURL.username ||
 				authorizationURL.password
-			)
-				throw new DesktopAuthorizationError('rejected');
+			) { throw new DesktopAuthorizationError('rejected'); }
+
 			const expiresAt = expiry(value.expires_at);
 			listener.expireAt(expiresAt);
 			let nonce = credential(started.nonce);
-			if (token.isCancellationRequested) throw new DesktopAuthorizationError('cancelled');
-			this.#pendingSignInPage = { url: resumeURL(authorizationURL), expiresAt };
+			if (token.isCancellationRequested) { throw new DesktopAuthorizationError('cancelled'); }
+			this.pendingSignInPage = { url: resumeURL(authorizationURL), expiresAt };
 			await this.options.openBrowser(authorizationURL.href);
 			const code = await listener.waitForCode();
-			this.#pendingSignInPage = undefined;
-			if (Date.now() >= expiresAt) throw new DesktopAuthorizationError('timedOut');
+			this.pendingSignInPage = undefined;
+			if (Date.now() >= expiresAt) { throw new DesktopAuthorizationError('timedOut'); }
 			// A nonce challenge is answered before the code is consumed, so it is retried once.
-			const result = await this.#exchange(
+			const result = await this.exchange(
 				identity.origin,
 				'exchangeDesktopAuthorizationCode',
 				{
@@ -307,6 +319,7 @@ export class DesktopAuthorizationService extends Disposable {
 				token
 			);
 			nonce = result.nonce ?? nonce;
+
 			try {
 				return parseTokens(result, nonce);
 			} catch (error) {
@@ -314,14 +327,16 @@ export class DesktopAuthorizationService extends Disposable {
 				if (
 					error instanceof DesktopAuthorizationError &&
 					error.reason === 'twoStepSetupRequired'
-				)
+				) {
 					await this.options
 						.openBrowser(new URL('/account/security', identity.origin).href)
 						.catch(() => undefined);
+				}
+
 				throw error;
 			}
 		} finally {
-			this.#pendingSignInPage = undefined;
+			this.pendingSignInPage = undefined;
 			await listener.stop();
 		}
 	}
@@ -331,13 +346,14 @@ export class DesktopAuthorizationService extends Disposable {
 	 * nothing once the callback arrived or the page expired.
 	 */
 	async reopenBrowser(): Promise<void> {
-		const page = this.#pendingSignInPage;
-		if (this.#disposed || page === undefined || Date.now() >= page.expiresAt) return;
+		const page = this.pendingSignInPage;
+		if (this.disposed || page === undefined || Date.now() >= page.expiresAt) { return; }
 		await this.options.openBrowser(page.url);
 	}
 
-	#selectors(): Record<string, string | number> {
+	private selectors(): Record<string, string | number> {
 		const target = this.options.target;
+
 		return {
 			desktop_release: target.release,
 			desktop_build_id: target.buildId,
@@ -346,7 +362,8 @@ export class DesktopAuthorizationService extends Disposable {
 			realtime_protocol: target.realtimeProtocol
 		};
 	}
-	async #rotate(
+
+	private async rotate(
 		scope: string,
 		key: DesktopSigningKey,
 		saved: StoredDesktopSession,
@@ -354,11 +371,12 @@ export class DesktopAuthorizationService extends Disposable {
 		nonce = randomBytes(32).toString('base64url')
 	): Promise<DesktopTokens> {
 		// Persist the uncertainty barrier before sending a one-use refresh credential.
-		if (token.isCancellationRequested) throw new DesktopAuthorizationError('cancelled');
+		if (token.isCancellationRequested) { throw new DesktopAuthorizationError('cancelled'); }
 		await this.options.credentials.write(scope, { ...saved, phase: 'rotationPending' });
+
 		try {
-			if (token.isCancellationRequested) throw new DesktopAuthorizationError('cancelled');
-			const result = await this.#exchange(
+			if (token.isCancellationRequested) { throw new DesktopAuthorizationError('cancelled'); }
+			const result = await this.exchange(
 				saved.origin,
 				'refreshSession',
 				{},
@@ -368,37 +386,41 @@ export class DesktopAuthorizationService extends Disposable {
 			);
 			nonce = result.nonce ?? nonce;
 			const next = parseTokens(result, nonce);
+
 			if (
 				next.sessionId !== saved.sessionId ||
 				next.principalId !== saved.principalId ||
 				next.registrationId !== saved.registrationId ||
 				next.refreshToken === saved.refreshToken
-			)
-				throw new DesktopAuthorizationError('verificationRequired');
-			if (token.isCancellationRequested) throw new DesktopAuthorizationError('cancelled');
+			) { throw new DesktopAuthorizationError('verificationRequired'); }
+
+			if (token.isCancellationRequested) { throw new DesktopAuthorizationError('cancelled'); }
 			await this.options.credentials.write(scope, {
 				...saved,
 				phase: 'usable',
 				refreshToken: next.refreshToken,
 				refreshExpiresAt: next.refreshExpiresAt
 			});
-			if (token.isCancellationRequested) throw new DesktopAuthorizationError('cancelled');
+			if (token.isCancellationRequested) { throw new DesktopAuthorizationError('cancelled'); }
+
 			return next;
 		} catch (error) {
 			if (token.isCancellationRequested) {
 				await this.options.credentials.delete(scope).catch(() => undefined);
 				throw new DesktopAuthorizationError('cancelled');
 			}
-			if (error instanceof DesktopAuthorizationError && error.reason === 'storageUnavailable')
-				throw error;
+
+			if (error instanceof DesktopAuthorizationError && error.reason === 'storageUnavailable') { throw error; }
+
 			throw new DesktopAuthorizationError('verificationRequired');
 		}
 	}
+
 	/**
 	 * One authentication operation: encoded from the packaged contract, signed when `binding` is
 	 * given, its success body decoded and validated, its failure reduced to the server's code.
 	 */
-	async #exchange<K extends ApiOperationId>(
+	private async exchange<K extends ApiOperationId>(
 		origin: string,
 		id: K,
 		input: ApiInput<K>,
@@ -408,7 +430,8 @@ export class DesktopAuthorizationService extends Disposable {
 	): Promise<DesktopExchangeResult> {
 		const controller = new AbortController();
 		const cancellation = token.onCancellationRequested(() => controller.abort());
-		if (token.isCancellationRequested) controller.abort();
+		if (token.isCancellationRequested) { controller.abort(); }
+
 		try {
 			const request = encodeRequest(origin, id, input as ApiRequestInput);
 			const exchange = await sendWithDPoP(
@@ -422,29 +445,32 @@ export class DesktopAuthorizationService extends Disposable {
 				response.status < 400
 					? decodeResponse(request.operation, response).value
 					: { code: problemCode(response) };
+
 			return {
 				status: response.status,
 				value,
 				...(exchange.nonce === undefined ? {} : { nonce: exchange.nonce })
 			};
 		} catch (error) {
-			if (token.isCancellationRequested) throw new DesktopAuthorizationError('cancelled');
-			if (error instanceof DesktopAuthorizationError) throw error;
+			if (token.isCancellationRequested) { throw new DesktopAuthorizationError('cancelled'); }
+			if (error instanceof DesktopAuthorizationError) { throw error; }
+
 			if (
 				error instanceof ServerApiError &&
 				['invalidRequest', 'invalidResponse', 'redirectBlocked'].includes(error.kind)
-			)
-				throw new DesktopAuthorizationError('rejected');
+			) { throw new DesktopAuthorizationError('rejected'); }
+
 			throw new DesktopAuthorizationError('verificationRequired');
 		} finally {
 			cancellation.dispose();
 		}
 	}
-	async #context(
+
+	private async context(
 		session: CurrentSession,
 		token: CancellationToken
 	): Promise<AuthenticatedIdentity> {
-		const response = await this.#exchange(
+		const response = await this.exchange(
 			session.identity.origin,
 			'getCurrentUserContext',
 			{},
@@ -452,15 +478,16 @@ export class DesktopAuthorizationService extends Disposable {
 			session.tokens.nonce,
 			token
 		);
-		if (response.status !== 200) throw new DesktopAuthorizationError('rejected');
-		if (response.nonce) session.tokens = { ...session.tokens, nonce: response.nonce };
+		if (response.status !== 200) { throw new DesktopAuthorizationError('rejected'); }
+		if (response.nonce) { session.tokens = { ...session.tokens, nonce: response.nonce }; }
 		const context = record(response.value);
 		const user = record(context.user);
+
 		if (
 			user.id !== session.tokens.principalId ||
 			context.current_desktop_registration_id !== session.tokens.registrationId
-		)
-			throw new DesktopAuthorizationError('rejected');
+		) { throw new DesktopAuthorizationError('rejected'); }
+
 		return validateAuthenticatedIdentity({
 			principalId: session.tokens.principalId,
 			sessionId: session.tokens.sessionId,
@@ -474,33 +501,41 @@ export class DesktopAuthorizationService extends Disposable {
 	}
 
 	setApiOnline(online: boolean): void {
-		this.#api?.setOnline(online);
+		this.api?.setOnline(online);
 	}
+
 	setApiFocused(binding: SessionBinding, focused: boolean): void {
 		this.apiForSession(binding).setFocused(focused);
 	}
+
 	/** The Institution the bound Session belongs to. */
 	institutionId(binding: SessionBinding): string {
 		this.apiForSession(binding);
-		return this.#session!.identity.institutionId;
+
+		return this.session!.identity.institutionId;
 	}
+
 	/** The Desktop registration the bound Session signed in with. */
 	currentRegistration(binding: SessionBinding): string {
 		this.apiForSession(binding);
-		return this.#session!.tokens.registrationId;
+
+		return this.session!.tokens.registrationId;
 	}
+
 	/** Ends this Session after the server confirmed its own Desktop registration is revoked. */
 	endRevokedDesktop(): Promise<void> {
-		return (this.#signingOut ??= this.#signOutCurrent(true).finally(() => {
-			this.#signingOut = undefined;
+		return (this.signingOut ??= this.signOutCurrent(true).finally(() => {
+			this.signingOut = undefined;
 		}));
 	}
+
 	openBrowser(url: string): Promise<void> {
 		return this.options.openBrowser(url);
 	}
+
 	cancelReauthentication(binding: SessionBinding): void {
 		this.apiForSession(binding);
-		this.#reauthentication?.cancel();
+		this.reauthentication?.cancel();
 	}
 
 	/**
@@ -511,26 +546,29 @@ export class DesktopAuthorizationService extends Disposable {
 	 */
 	async signScreenClipDigest(binding: SessionBinding, contentDigestHex: string): Promise<string> {
 		this.apiForSession(binding);
-		if (!/^[0-9a-f]{64}$/.test(contentDigestHex)) throw new ServerApiError('invalidRequest');
-		const session = this.#session!;
+		if (!/^[0-9a-f]{64}$/.test(contentDigestHex)) { throw new ServerApiError('invalidRequest'); }
+		const session = this.session!;
 		const signature = await session.key.sign(new TextEncoder().encode(contentDigestHex));
-		if (signature.byteLength !== 64) throw new ServerApiError('invalidRequest');
+		if (signature.byteLength !== 64) { throw new ServerApiError('invalidRequest'); }
+
 		return Buffer.from(signature).toString('base64url');
 	}
 
 	/** Full typed client is available only to privileged, session-bound capability owners. */
 	apiForSession(binding: SessionBinding): SessionApi {
-		const session = this.#session;
+		const session = this.session;
+
 		if (
 			!session ||
-			!this.#api ||
-			this.#disposed ||
+			!this.api ||
+			this.disposed ||
 			session.tokens.principalId !== binding.principalId ||
 			session.tokens.sessionId !== binding.sessionId
-		)
-			throw new ServerApiError('sessionEnded');
-		return this.#api;
+		) { throw new ServerApiError('sessionEnded'); }
+
+		return this.api;
 	}
+
 	/**
 	 * Confirm it's you on the institution's own page in the system browser, as Desktop
 	 * Authorization does: an exact loopback callback, state and a PKCE S256 challenge. Success
@@ -539,23 +577,27 @@ export class DesktopAuthorizationService extends Disposable {
 	 */
 	async reauthenticate(binding: SessionBinding): Promise<'success' | AccountFailure> {
 		let api: SessionApi;
+
 		try {
 			api = this.apiForSession(binding);
 		} catch {
 			return 'sessionEnded';
 		}
-		const session = this.#session!;
-		const generation = this.#generation;
+
+		const session = this.session!;
+		const generation = this.generation;
+
 		const current = (): void => {
-			if (this.#disposed || this.#session !== session || this.#generation !== generation)
-				throw new DesktopAuthorizationError('cancelled');
+			if (this.disposed || this.session !== session || this.generation !== generation) { throw new DesktopAuthorizationError('cancelled'); }
 		};
-		this.#reauthentication?.cancel();
-		const source = new CancellationTokenSource(this.#operations.token);
-		this.#reauthentication = source;
+
+		this.reauthentication?.cancel();
+		const source = new CancellationTokenSource(this.operations.token);
+		this.reauthentication = source;
 		const state = randomBytes(32).toString('base64url');
 		const verifier = randomBytes(32).toString('base64url');
 		let listener: LoopbackAuthServer | undefined;
+
 		try {
 			listener = await LoopbackAuthServer.start(
 				state,
@@ -571,9 +613,10 @@ export class DesktopAuthorizationService extends Disposable {
 			} as never);
 			const value = record(started.value);
 			const page = new URL(boundedText(value.authorization_url, 4096));
+
 			// Only the institution's own page may be opened.
-			if (page.origin !== session.identity.origin || page.username || page.password)
-				return 'invalid';
+			if (page.origin !== session.identity.origin || page.username || page.password) { return 'invalid'; }
+
 			listener.expireAt(expiry(value.expires_at));
 			current();
 			await this.options.openBrowser(page.href);
@@ -583,83 +626,89 @@ export class DesktopAuthorizationService extends Disposable {
 				body: { code, code_verifier: verifier, state }
 			} as never);
 			current();
+
 			// A confirmation that asked for the code raises this Session to two-step, and the
 			// server then revokes its access tokens: rotate now so the change goes on with
 			// tokens that carry the new strength. Rotating an unchanged Session is harmless.
-			if (record(completed.value).authentication_strength === 'multi_factor')
-				await this.refresh();
+			if (record(completed.value).authentication_strength === 'multi_factor') { await this.refresh(); }
+
 			return 'success';
 		} catch (error) {
 			if (error instanceof DesktopAuthorizationError) {
-				if (error.reason === 'cancelled')
-					return this.#session === session ? 'cancelled' : 'sessionEnded';
-				if (error.reason === 'timedOut') return 'expired';
-				if (error.reason === 'callbackInvalid') return 'invalid';
+				if (error.reason === 'cancelled') { return this.session === session ? 'cancelled' : 'sessionEnded'; }
+
+				if (error.reason === 'timedOut') { return 'expired'; }
+				if (error.reason === 'callbackInvalid') { return 'invalid'; }
 			}
+
 			if (
 				error instanceof ServerApiError &&
 				(error.kind === 'server' || error.kind === 'sessionEnded')
-			)
-				return accountFailure(error, true);
+			) { return accountFailure(error, true); }
+
 			return 'unavailable';
 		} finally {
 			await listener?.stop().catch(() => undefined);
-			if (this.#reauthentication === source) this.#reauthentication = undefined;
+			if (this.reauthentication === source) { this.reauthentication = undefined; }
 			source.dispose();
 		}
 	}
 
-	#scheduleRefresh(): void {
-		clearTimeout(this.#refreshTimer);
-		if (!this.#session) return;
-		this.#refreshTimer = setTimeout(
+	private scheduleRefresh(): void {
+		clearTimeout(this.refreshTimer);
+		if (!this.session) { return; }
+		this.refreshTimer = setTimeout(
 			() => {
 				void this.refresh().catch(() => undefined);
 			},
 			Math.max(
 				1000,
-				Math.min(2147483647, this.#session.tokens.accessExpiresAt - Date.now() - 30000)
+				Math.min(2147483647, this.session.tokens.accessExpiresAt - Date.now() - 30000)
 			)
 		);
 	}
+
 	refresh(): Promise<void> {
-		return (this.#refresh ??= this.#refreshCurrent().finally(() => {
-			this.#refresh = undefined;
+		return (this._refresh ??= this.refreshCurrent().finally(() => {
+			this._refresh = undefined;
 		}));
 	}
-	async #refreshCurrent(): Promise<void> {
-		const session = this.#session;
-		const generation = this.#generation;
-		if (!session || this.#disposed) throw new DesktopAuthorizationError('rejected');
+
+	private async refreshCurrent(): Promise<void> {
+		const session = this.session;
+		const generation = this.generation;
+		if (!session || this.disposed) { throw new DesktopAuthorizationError('rejected'); }
+
 		try {
-			const tokens = await this.#rotate(
+			const tokens = await this.rotate(
 				session.scope,
 				session.key,
 				session.stored,
-				this.#operations.token,
+				this.operations.token,
 				session.tokens.nonce
 			);
-			if (this.#session !== session || generation !== this.#generation)
-				throw new DesktopAuthorizationError('cancelled');
+
+			if (this.session !== session || generation !== this.generation) { throw new DesktopAuthorizationError('cancelled'); }
+
 			session.tokens = tokens;
 			session.stored = {
 				...session.stored,
 				refreshToken: tokens.refreshToken,
 				refreshExpiresAt: tokens.refreshExpiresAt
 			};
-			this.#scheduleRefresh();
+			this.scheduleRefresh();
 		} catch (error) {
-			if (this.#session === session) {
-				this.#drop();
-				this.#ended.fire({
-					sequence: ++this.#outcomeSequence,
+			if (this.session === session) {
+				this.drop();
+				this.ended.fire({
+					sequence: ++this.outcomeSequence,
 					origin: session.identity.origin,
 					institutionName: session.identity.institutionName,
 					authentication: 'signedOut',
 					sessionValidity: 'verificationRequired',
 					credentialReadiness:
 						error instanceof DesktopAuthorizationError &&
-						error.reason === 'storageUnavailable'
+							error.reason === 'storageUnavailable'
 							? 'unavailable'
 							: 'locked',
 					reason: 'refreshFailed',
@@ -667,29 +716,33 @@ export class DesktopAuthorizationService extends Disposable {
 					remoteRevocation: 'notRequested'
 				});
 			}
+
 			throw error;
 		}
 	}
-	#drop(): void {
-		this.#generation++;
-		this.#session = undefined;
-		this.#api?.dispose();
-		this.#api = undefined;
-		clearTimeout(this.#refreshTimer);
-		this.#operations.dispose(true);
-		this.#operations = new CancellationTokenSource();
+
+	private drop(): void {
+		this.generation++;
+		this.session = undefined;
+		this.api?.dispose();
+		this.api = undefined;
+		clearTimeout(this.refreshTimer);
+		this.operations.dispose(true);
+		this.operations = new CancellationTokenSource();
 	}
+
 	signOut(): Promise<void> {
-		return (this.#signingOut ??= this.#signOutCurrent().finally(() => {
-			this.#signingOut = undefined;
+		return (this.signingOut ??= this.signOutCurrent().finally(() => {
+			this.signingOut = undefined;
 		}));
 	}
-	async #signOutCurrent(revocationConfirmed = false): Promise<void> {
-		const session = this.#session;
-		if (!session) return;
-		this.#drop();
+
+	private async signOutCurrent(revocationConfirmed = false): Promise<void> {
+		const session = this.session;
+		if (!session) { return; }
+		this.drop();
 		const pending: DesktopSessionOutcome = {
-			sequence: ++this.#outcomeSequence,
+			sequence: ++this.outcomeSequence,
 			origin: session.identity.origin,
 			institutionName: session.identity.institutionName,
 			authentication: 'ending',
@@ -699,14 +752,14 @@ export class DesktopAuthorizationService extends Disposable {
 			localCleanup: 'pending',
 			remoteRevocation: 'pending'
 		};
-		this.#ended.fire(pending);
+		this.ended.fire(pending);
 		// Join cancelled rotation before cleanup; a late write must not restore the Session.
-		await this.#refresh?.catch(() => undefined);
+		await this._refresh?.catch(() => undefined);
 		const [local, remote] = await Promise.allSettled([
-			this.#forget(session),
-			revocationConfirmed ? Promise.resolve() : this.#revoke(session)
+			this.forget(session),
+			revocationConfirmed ? Promise.resolve() : this.revoke(session)
 		]);
-		this.#ended.fire({
+		this.ended.fire({
 			...pending,
 			authentication: 'signedOut',
 			sessionValidity: remote.status === 'fulfilled' ? 'revoked' : 'verificationRequired',
@@ -716,7 +769,7 @@ export class DesktopAuthorizationService extends Disposable {
 		});
 	}
 
-	async #forget(session: CurrentSession): Promise<void> {
+	private async forget(session: CurrentSession): Promise<void> {
 		// If deletion is interrupted, a surviving barrier requires fresh verification.
 		await this.options.credentials
 			.write(session.scope, { ...session.stored, phase: 'rotationPending' })
@@ -725,8 +778,8 @@ export class DesktopAuthorizationService extends Disposable {
 		await this.options.credentials.delete(session.scope);
 	}
 
-	async #revoke(session: CurrentSession): Promise<void> {
-		const response = await this.#exchange(
+	private async revoke(session: CurrentSession): Promise<void> {
+		const response = await this.exchange(
 			session.identity.origin,
 			'logout',
 			{},
@@ -734,27 +787,32 @@ export class DesktopAuthorizationService extends Disposable {
 			session.tokens.nonce,
 			CancellationToken.None
 		);
-		if (response.status !== 204) throw new DesktopAuthorizationError('unavailable');
+		if (response.status !== 204) { throw new DesktopAuthorizationError('unavailable'); }
 	}
+
 	/** Ordinary shutdown joins sign-out before releasing custody or destroying outcome listeners. */
 	shutdown(): Promise<void> {
-		return (this.#shutdown ??= this.#shutdownCurrent());
+		return (this._shutdown ??= this.shutdownCurrent());
 	}
-	async #shutdownCurrent(): Promise<void> {
-		this.#drop();
-		await this.#signingOut;
+
+	private async shutdownCurrent(): Promise<void> {
+		this.drop();
+		await this.signingOut;
 		this.dispose();
 	}
+
 	override dispose(): void {
-		if (this.#disposed) return;
-		this.#disposed = true;
-		this.#drop();
-		this.#operations.dispose();
+		if (this.disposed) { return; }
+		this.disposed = true;
+		this.drop();
+		this.operations.dispose();
 		super.dispose();
 	}
 }
+
 function thumbprint(key: DesktopSigningKey): string {
 	const { crv, kty, x, y } = key.publicJwk;
+
 	return createHash('sha256').update(JSON.stringify({ crv, kty, x, y })).digest('base64url');
 }
 
@@ -768,5 +826,6 @@ function resumeURL(authorizationURL: URL): string {
 	const resume = new URL(authorizationURL.href);
 	resume.hash = '';
 	resume.searchParams.delete('request');
+
 	return resume.href;
 }

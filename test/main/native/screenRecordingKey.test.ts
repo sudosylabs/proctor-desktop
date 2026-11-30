@@ -22,13 +22,15 @@ const seal: RecordingKeySeal = {
 	encryptString: (plain) => Buffer.from(`sealed:${plain}`).reverse(),
 	decryptString: (sealed) => {
 		const text = Buffer.from(sealed).reverse().toString();
-		if (!text.startsWith('sealed:')) throw new Error('not sealed');
+		if (!text.startsWith('sealed:')) { throw new Error('not sealed'); }
+
 		return text.slice('sealed:'.length);
 	}
 };
 
 void test('an Attempt keeps one recording and key across relaunches, and delete removes both', async () => {
 	const root = mkdtempSync(join(tmpdir(), 'prctr-keys-'));
+
 	try {
 		const keys = new ScreenRecordingKeys(root, seal);
 		const first = await keys.open('attempt-1');
@@ -50,6 +52,7 @@ void test('an Attempt keeps one recording and key across relaunches, and delete 
 
 void test('no keystore or an unreadable key refuses to record rather than store a plain key', async () => {
 	const root = mkdtempSync(join(tmpdir(), 'prctr-keys-'));
+
 	try {
 		const unavailable = new ScreenRecordingKeys(root, {
 			...seal,

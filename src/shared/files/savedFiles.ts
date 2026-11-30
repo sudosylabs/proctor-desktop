@@ -35,5 +35,6 @@ export function savedFileName(
 		.replace(/[\p{Cc}\p{Cf}/\\:*?"<>|]+/gu, ' ')
 		.replace(/^[\s.]+|[\s.]+$/gu, '')
 		.slice(0, 120);
+
 	return `${stem || fallback}.${extension}`;
 }

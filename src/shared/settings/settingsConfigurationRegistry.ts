@@ -21,10 +21,11 @@ let registered = false;
 
 /** Only packaged Proctor declarations enter the upstream registry in application composition. */
 export function registerSettingsConfiguration(): void {
-	if (registered) return;
+	if (registered) { return; }
 	const properties: Record<string, IConfigurationPropertySchema> = Object.create(null);
+
 	for (const declaration of settingsRegistry.declarations) {
-		if (declaration.candidate === 'prohibited') continue;
+		if (declaration.candidate === 'prohibited') { continue; }
 		properties[declaration.id] = {
 			type: declaration.type,
 			editPresentation:
@@ -46,6 +47,7 @@ export function registerSettingsConfiguration(): void {
 				: ConfigurationScope.WINDOW
 		};
 	}
+
 	Registry.as<IConfigurationRegistry>(Extensions.Configuration).registerConfiguration({
 		id: 'proctor',
 		type: 'object',

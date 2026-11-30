@@ -46,6 +46,7 @@ suite('debugging switches', () => {
 				argument.split('=')[0]
 			);
 		}
+
 		assert.strictEqual(
 			refusedDebuggingSwitch(
 				launch(true, [], ['/Applications/Proctor', '--inspector-shaped'])
@@ -69,16 +70,15 @@ suite('debugging switches', () => {
 			'--auto-open-devtools-for-tabs',
 			'--inspect',
 			'--inspect-brk=9229'
-		])
-			assert.strictEqual(isDebuggingArgument(argument), true, argument);
+		]) { assert.strictEqual(isDebuggingArgument(argument), true, argument); }
+
 		for (const argument of [
 			'--allow-http-loopback',
 			'--release',
 			'--remote-debugging-portal',
 			'--inspector-shaped',
 			'remote-debugging-port'
-		])
-			assert.strictEqual(isDebuggingArgument(argument), false, argument);
+		]) { assert.strictEqual(isDebuggingArgument(argument), false, argument); }
 	});
 
 	test('a source checkout keeps its debugging switches', () => {

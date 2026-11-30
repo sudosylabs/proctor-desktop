@@ -51,6 +51,7 @@ export function windowMaterialCreationOptions(
 	readonly backgroundMaterial?: 'mica';
 } {
 	const material = resolveWindowMaterial(platform, osRelease, preferences);
+
 	return {
 		backgroundColor: material === 'none' ? background : '#00000000',
 		...(material === 'vibrancy' ? { vibrancy: 'sidebar' as const } : {}),
@@ -76,9 +77,11 @@ export class WindowMaterial extends Disposable {
 	) {
 		super();
 		this.update();
+
 		const onUpdated = (): void => {
 			this.update();
 		};
+
 		options.theme.on('updated', onUpdated);
 		this._register(toDisposable(() => options.theme.off('updated', onUpdated)));
 	}
@@ -91,18 +94,21 @@ export class WindowMaterial extends Disposable {
 		if (this.window.isDestroyed()) {
 			return;
 		}
+
 		const { platform, osRelease, theme } = this.options;
 		const dark = theme.shouldUseDarkColors;
 		let material = resolveWindowMaterial(platform, osRelease, {
 			reducedTransparency: theme.prefersReducedTransparency,
 			highContrast: theme.shouldUseHighContrastColors
 		});
+
 		try {
 			if (platform === 'darwin') {
 				this.window.setVibrancy(material === 'vibrancy' ? 'sidebar' : null);
 			} else if (supportedWindowMaterial(platform, osRelease) === 'mica') {
 				this.window.setBackgroundMaterial(material === 'mica' ? 'mica' : 'none');
 			}
+
 			this.window.setBackgroundColor(
 				material === 'none' ? this.options.background(dark) : '#00000000'
 			);
@@ -111,6 +117,7 @@ export class WindowMaterial extends Disposable {
 			material = 'none';
 			this.window.setBackgroundColor(this.options.background(dark));
 		}
+
 		if (material !== this.current) {
 			this.current = material;
 			this.changeEmitter.fire(material);

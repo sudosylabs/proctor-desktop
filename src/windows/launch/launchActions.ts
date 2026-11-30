@@ -77,9 +77,11 @@ export class LaunchActions extends Disposable {
 		for (const button of [this.primary, this.secondary]) {
 			if (!button.element.hidden && !button.element.disabled) {
 				button.focus();
+
 				return true;
 			}
 		}
+
 		return false;
 	}
 
@@ -93,9 +95,11 @@ export class LaunchActions extends Disposable {
 		busy: boolean
 	): void {
 		button.element.hidden = action === undefined;
+
 		if (action === undefined) {
 			return;
 		}
+
 		button.setState({
 			label: formatLaunchText(this.localization, action.label),
 			...(action.accessibleLabel === undefined

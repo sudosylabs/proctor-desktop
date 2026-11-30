@@ -59,7 +59,7 @@ import { installLaunchWindowMenu } from '../../src/main/windows/launchWindowMenu
 
 const timeout = setTimeout(() => fail(new Error('window skeleton timeout')), 15_000);
 // Keep this multi-scenario harness alive between the skeleton and real LaunchWindow.
-app.on('window-all-closed', () => {});
+app.on('window-all-closed', () => { });
 void app.whenReady().then(run).catch(fail);
 
 async function run(): Promise<void> {
@@ -95,12 +95,12 @@ async function run(): Promise<void> {
 				};
 			},
 			async commitSettings(_binding, request) {
-				if (request.expectedRevision !== 'r'.repeat(26))
-					throw new Error('Settings revision lost');
+				if (request.expectedRevision !== 'r'.repeat(26)) { throw new Error('Settings revision lost'); }
+
 				return { kind: 'success', revision: 't'.repeat(26) };
 			},
 			onDidChangeSettings() {
-				return { dispose() {} };
+				return { dispose() { } };
 			}
 		},
 		production: true,
@@ -119,6 +119,7 @@ async function run(): Promise<void> {
 	let candidateContentBounds: { readonly width: number; readonly height: number } | undefined;
 	let authenticatedContents: WebContents | undefined;
 	let candidateContents: WebContents | undefined;
+
 	for (const kind of ['launch', 'authenticated', 'candidate'] as const) {
 		const intents: unknown[] = [];
 		const managed = factory.create(
@@ -132,10 +133,11 @@ async function run(): Promise<void> {
 		const window = BrowserWindow.getAllWindows().find(
 			(candidate) => !candidate.isDestroyed() && !senderIds.has(candidate.webContents.id)
 		);
-		if (window === undefined) throw new Error('factory did not create a BrowserWindow');
-		if (kind === 'authenticated') authenticatedContents = window.webContents;
-		if (kind === 'candidate') candidateContents = window.webContents;
+		if (window === undefined) { throw new Error('factory did not create a BrowserWindow'); }
+		if (kind === 'authenticated') { authenticatedContents = window.webContents; }
+		if (kind === 'candidate') { candidateContents = window.webContents; }
 		senderIds.add(window.webContents.id);
+
 		if (kind === 'candidate') {
 			const projection = {
 				state: 'closed' as const,
@@ -151,8 +153,8 @@ async function run(): Promise<void> {
 				'observe' | 'handleIntent' | 'onDidChange'
 			> = {
 				observe: () => projection,
-				handleIntent: async () => {},
-				onDidChange: () => ({ dispose() {} })
+				handleIntent: async () => { },
+				onDidChange: () => ({ dispose() { } })
 			};
 			bridges.push(
 				new IntegratedBrowserIpcBridge(
@@ -162,20 +164,25 @@ async function run(): Promise<void> {
 					(surface) => {
 						candidateSurface = surface;
 					},
-					{ current: () => false, onDidChange: () => ({ dispose() {} }) }
+					{ current: () => false, onDidChange: () => ({ dispose() { } }) }
 				)
 			);
 			const bounds = window.getContentBounds();
 			candidateContentBounds = { width: bounds.width, height: bounds.height };
 		}
-		if (window.webContents.isLoading())
+
+		if (window.webContents.isLoading()) {
 			await new Promise<void>((resolve) =>
 				window.webContents.once('did-finish-load', () => resolve())
 			);
+		}
+
 		let reloadStarts = 0;
+
 		const recordReload = (): void => {
 			reloadStarts++;
 		};
+
 		window.webContents.on('did-start-loading', recordReload);
 		window.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'R', modifiers: ['meta'] });
 		window.webContents.sendInputEvent({
@@ -229,7 +236,7 @@ async function run(): Promise<void> {
 		window.webContents.openDevTools({ mode: 'detach', activate: false });
 		await new Promise<void>((resolve) => setTimeout(resolve, 50));
 		const devToolsDisabled = !window.webContents.isDevToolsOpened();
-		if (!devToolsDisabled) window.webContents.closeDevTools();
+		if (!devToolsDisabled) { window.webContents.closeDevTools(); }
 		const preferences = (
 			window.webContents as unknown as { getLastWebPreferences(): Record<string, unknown> }
 		).getLastWebPreferences();
@@ -239,6 +246,7 @@ async function run(): Promise<void> {
 			false
 		);
 		let subframeAuthorizationRejected = false;
+
 		try {
 			assertProductWindowIpcSender(
 				{
@@ -251,6 +259,7 @@ async function run(): Promise<void> {
 		} catch {
 			subframeAuthorizationRejected = true;
 		}
+
 		results.push({
 			kind,
 			intents,
@@ -261,17 +270,19 @@ async function run(): Promise<void> {
 			preferences: pickPreferences(preferences)
 		});
 	}
+
 	const integratedBrowser = await verifyIntegratedBrowser();
-	if (authenticatedContents === undefined || candidateContents === undefined)
-		throw new Error('rollback fixture windows are unavailable');
+
+	if (authenticatedContents === undefined || candidateContents === undefined) { throw new Error('rollback fixture windows are unavailable'); }
+
 	const transactionalRollback = await verifyTransactionalRollback(
 		authenticatedContents,
 		candidateContents,
 		root,
 		html
 	);
-	for (const bridge of bridges.reverse()) bridge.dispose();
-	for (const managed of managedWindows.reverse()) managed.destroy();
+	for (const bridge of bridges.reverse()) { bridge.dispose(); }
+	for (const managed of managedWindows.reverse()) { managed.destroy(); }
 	launchIdentity.dispose();
 	await verifyLaunchWindowScenario(root);
 	await verifyLaunchWindowMenu();
@@ -383,18 +394,23 @@ async function verifyLaunchWindowMenu(): Promise<void> {
 	let exits = 0;
 	let finishDialog!: (value: { response: number; checkboxChecked: boolean }) => void;
 	let details = '';
+
 	Menu.buildFromTemplate = (template) => {
 		menu = originalBuild(template);
+
 		return menu;
 	};
+
 	dialog.showMessageBox = ((_window: BrowserWindow, options: Electron.MessageBoxOptions) => {
 		shown++;
 		details = options.detail ?? '';
+
 		return new Promise((resolve) => {
 			finishDialog = resolve;
 		});
 	}) as typeof dialog.showMessageBox;
 	let owned: { dispose(): void } | undefined;
+
 	try {
 		owned = installLaunchWindowMenu(
 			window,
@@ -411,38 +427,42 @@ async function verifyLaunchWindowMenu(): Promise<void> {
 				exits++;
 			}
 		);
-		if (!menu) throw new Error('Launch native menu was not created');
+		if (!menu) { throw new Error('Launch native menu was not created'); }
 		const items = menu.items.flatMap((item) => item.submenu?.items ?? []);
+
 		if (
 			!items.some((item) => item.role === 'paste') ||
 			!items.some((item) => item.role?.toLowerCase() === 'zoomin') ||
 			items.some((item) =>
 				['reload', 'forcereload', 'toggledevtools'].includes(item.role?.toLowerCase() ?? '')
 			)
-		)
-			throw new Error('Launch menu lost native editing/zoom or exposed developer actions');
-		if (process.platform !== 'darwin' && window.isMenuBarVisible())
-			throw new Error('Launch menubar must start collapsed');
+		) { throw new Error('Launch menu lost native editing/zoom or exposed developer actions'); }
+
+		if (process.platform !== 'darwin' && window.isMenuBarVisible()) { throw new Error('Launch menubar must start collapsed'); }
+
 		const diagnostics = menu.getMenuItemById('prctr.launch.diagnostics');
 		const quit = menu.getMenuItemById('prctr.launch.quit');
-		if (!diagnostics || !quit) throw new Error('Launch native menu is missing its actions');
+		if (!diagnostics || !quit) { throw new Error('Launch native menu is missing its actions'); }
 		diagnostics.click();
 		diagnostics.click();
+
 		if (
 			shown !== 1 ||
 			!details.includes('https://example.edu') ||
 			!details.includes('Not verified')
-		)
-			throw new Error('Native diagnostics lost safe state or opened duplicate dialogs');
+		) { throw new Error('Native diagnostics lost safe state or opened duplicate dialogs'); }
+
 		quit.click();
-		if (exits !== 1)
-			throw new Error('Native exit must remain available during a pending check');
+
+		if (exits !== 1) { throw new Error('Native exit must remain available during a pending check'); }
+
 		owned.dispose();
 		owned.dispose();
 		quit.click();
 		diagnostics.click();
-		if (exits !== 1 || shown !== 1 || Menu.getApplicationMenu() === menu)
-			throw new Error('Disposed Launch menu retained authority');
+
+		if (exits !== 1 || shown !== 1 || Menu.getApplicationMenu() === menu) { throw new Error('Disposed Launch menu retained authority'); }
+
 		finishDialog({ response: 0, checkboxChecked: false });
 		await Promise.resolve();
 	} finally {
@@ -461,6 +481,7 @@ async function verifyTransactionalRollback(
 ): Promise<unknown> {
 	const settingsIpc = failingIpc(3);
 	let settingsRejected = false;
+
 	try {
 		await createUserSettingsComposition(settingsIpc.ipc, authenticatedContents, {
 			binding: { principalId: 'principal-rollback', sessionId: 'session-rollback' },
@@ -469,7 +490,7 @@ async function verifyTransactionalRollback(
 				read: async () => undefined,
 				commit: async () => ({ kind: 'unavailable' })
 			},
-			cache: { load: async () => undefined, store: async () => {} },
+			cache: { load: async () => undefined, store: async () => { } },
 			acknowledged: { source: '{}', revision: 'settings-1' },
 			writable: true
 		});
@@ -477,6 +498,7 @@ async function verifyTransactionalRollback(
 		settingsRejected =
 			error instanceof Error && error.message === 'injected IPC registration failure';
 	}
+
 	const securityIpc = failingIpc(Number.POSITIVE_INFINITY);
 	let securityRejected = false;
 	const projection = {
@@ -499,6 +521,7 @@ async function verifyTransactionalRollback(
 		activeCorrections: [],
 		authoritativeTimeUnixMs: 1
 	};
+
 	try {
 		new ExamSecurityIpcBridge(securityIpc.ipc, candidateContents, {
 			observe: () => ({
@@ -507,15 +530,17 @@ async function verifyTransactionalRollback(
 					throw new Error('injected security subscription failure');
 				}
 			}),
-			handleIntent: async () => {}
+			handleIntent: async () => { }
 		});
 	} catch (error) {
 		securityRejected =
 			error instanceof Error && error.message === 'injected security subscription failure';
 	}
+
 	const productIpc = failingIpc(4);
 	const windowsBefore = BrowserWindow.getAllWindows().length;
 	let productRejected = false;
+
 	try {
 		new ElectronProductWindowFactory({
 			production: true,
@@ -528,13 +553,14 @@ async function verifyTransactionalRollback(
 			ipc: productIpc.ipc
 		}).create(
 			descriptor('launch'),
-			() => {},
-			() => {}
+			() => { },
+			() => { }
 		);
 	} catch (error) {
 		productRejected =
 			error instanceof Error && error.message === 'injected IPC registration failure';
 	}
+
 	return {
 		settings: { rejected: settingsRejected, handlersRemaining: settingsIpc.handlers.size },
 		security: { rejected: securityRejected, handlersRemaining: securityIpc.handlers.size },
@@ -549,12 +575,13 @@ async function verifyTransactionalRollback(
 function failingIpc(failAt: number): { readonly ipc: IpcMain; readonly handlers: Set<string> } {
 	const handlers = new Set<string>();
 	let calls = 0;
+
 	return {
 		handlers,
 		ipc: {
 			handle(channel: string): void {
 				calls++;
-				if (calls === failAt) throw new Error('injected IPC registration failure');
+				if (calls === failAt) { throw new Error('injected IPC registration failure'); }
 				handlers.add(channel);
 			},
 			removeHandler(channel: string): void {
@@ -569,11 +596,14 @@ async function verifyIntegratedBrowser(): Promise<unknown> {
 	const server = createServer((request, response) => {
 		const path = request.url ?? '/';
 		requests.push(path);
+
 		if (path === '/allowed/redirect') {
 			response.writeHead(302, { location: '/allowed/redirect-target' });
 			response.end();
+
 			return;
 		}
+
 		response.writeHead(200, { 'content-type': 'text/html' });
 		response.end('<!doctype html><title>Allowed</title>');
 	});
@@ -582,8 +612,9 @@ async function verifyIntegratedBrowser(): Promise<unknown> {
 		server.listen(0, '127.0.0.1', () => resolve());
 	});
 	const address = server.address();
-	if (address === null || typeof address === 'string')
-		throw new Error('browser fixture address unavailable');
+
+	if (address === null || typeof address === 'string') { throw new Error('browser fixture address unavailable'); }
+
 	const origin = `http://127.0.0.1:${address.port}`;
 	const institutionOrigin = `https://127.0.0.1:${address.port}`;
 	const policyInput = {
@@ -622,6 +653,7 @@ async function verifyIntegratedBrowser(): Promise<unknown> {
 				...details
 			} as BrowserActivityRecord;
 			records.push(record);
+
 			return record;
 		},
 		seal(): BrowserActivitySeal {
@@ -634,8 +666,8 @@ async function verifyIntegratedBrowser(): Promise<unknown> {
 				sealed: true
 			};
 		},
-		async flush() {},
-		dispose() {}
+		async flush() { },
+		dispose() { }
 	};
 	const window = new BrowserWindow({
 		show: false,
@@ -661,14 +693,15 @@ async function verifyIntegratedBrowser(): Promise<unknown> {
 			updateSurface: (view, surface) => {
 				lastSurface = surface;
 				surfaceFocus.push(surface.focus);
-				if (surface.bounds.width > 0 && surface.bounds.height > 0)
-					view.setBounds(surface.bounds);
+
+				if (surface.bounds.width > 0 && surface.bounds.height > 0) { view.setBounds(surface.bounds); }
+
 				view.setVisible(surface.visible);
-				if (surface.focus) view.webContents.focus();
+				if (surface.focus) { view.webContents.focus(); }
 			},
 			detachAndDestroy: (view) => {
 				window.contentView.removeChildView(view);
-				if (!view.webContents.isDestroyed()) view.webContents.close();
+				if (!view.webContents.isDestroyed()) { view.webContents.close(); }
 			}
 		},
 		delegate
@@ -736,7 +769,7 @@ async function verifyIntegratedBrowser(): Promise<unknown> {
 	)) as boolean;
 	await coordinator
 		.handleIntent({ kind: 'browser.navigate', url: `${origin}/allowed/redirect` })
-		.catch(() => {});
+		.catch(() => { });
 	await coordinator.handleIntent({
 		kind: 'browser.navigate',
 		url: 'mailto:private@example.test'
@@ -764,8 +797,9 @@ async function verifyIntegratedBrowser(): Promise<unknown> {
 	};
 	await coordinator.closeBrowser();
 	await coordinator.dispose();
-	if (!window.isDestroyed()) window.destroy();
+	if (!window.isDestroyed()) { window.destroy(); }
 	await new Promise<void>((resolve) => server.close(() => resolve()));
+
 	return { ...result, compositionRollback: rollback };
 }
 
@@ -782,7 +816,7 @@ async function verifyIntegratedBrowserCompositionRollback(
 	const failingIpc = {
 		handle(channel: string): void {
 			handleCalls++;
-			if (handleCalls === 2) throw new Error('injected IPC registration failure');
+			if (handleCalls === 2) { throw new Error('injected IPC registration failure'); }
 			handlers.add(channel);
 		},
 		removeHandler(channel: string): void {
@@ -809,12 +843,13 @@ async function verifyIntegratedBrowserCompositionRollback(
 				sealed: true
 			};
 		},
-		async flush() {},
+		async flush() { },
 		dispose() {
 			activityDisposed++;
 		}
 	};
 	let rejected = false;
+
 	try {
 		await createIntegratedBrowserComposition({
 			partition: 'prctr-browser-rollback-fixture-1',
@@ -830,11 +865,11 @@ async function verifyIntegratedBrowserCompositionRollback(
 			activity,
 			activityFactory: { create: async () => activity },
 			host: {
-				updateSurface() {},
+				updateSurface() { },
 				detachAndDestroy(view) {
 					detached++;
 					rolledBackContents = view.webContents;
-					if (!view.webContents.isDestroyed()) view.webContents.close();
+					if (!view.webContents.isDestroyed()) { view.webContents.close(); }
 				}
 			},
 			ipcMain: failingIpc,
@@ -843,7 +878,9 @@ async function verifyIntegratedBrowserCompositionRollback(
 	} catch (error) {
 		rejected = error instanceof Error && error.message === 'injected IPC registration failure';
 	}
+
 	await new Promise<void>((resolve) => setTimeout(resolve, 0));
+
 	return {
 		rejected,
 		handlersRemaining: handlers.size,
@@ -854,19 +891,22 @@ async function verifyIntegratedBrowserCompositionRollback(
 }
 
 function descriptor(kind: ProductWindowKind): ProductWindowDescriptor {
-	if (kind === 'launch')
+	if (kind === 'launch') {
 		return {
 			kind,
 			windowId: 'launch-1',
 			institutionOrigin: 'https://example.edu'
 		};
+	}
+
 	const common = {
 		windowId: `${kind}-1`,
 		institutionOrigin: 'https://example.edu',
 		principalId: 'principal-1',
 		sessionId: 'session-1'
 	};
-	if (kind === 'authenticated') return { ...common, kind, initialDestination: 'home' };
+	if (kind === 'authenticated') { return { ...common, kind, initialDestination: 'home' }; }
+
 	return {
 		...common,
 		kind,
@@ -907,6 +947,7 @@ function verifyWindowChromeUpdateRecovery(): {
 	invokeChromeUpdate(trafficLights.handlers, 40);
 	invokeChromeUpdate(trafficLights.handlers, 40);
 	trafficLights.bridge.dispose();
+
 	return {
 		overlayAttempts: overlay.overlayAttempts(),
 		dimmedOverlay: overlay.lastOverlay(),
@@ -939,6 +980,7 @@ function createChromeBridgeFixture(platform: 'darwin' | 'win32'): {
 		on: () => undefined,
 		setSheetOffset: () => {
 			sheetAttempts++;
+
 			if (sheetMustFail) {
 				sheetMustFail = false;
 				throw new Error('injected sheet failure');
@@ -947,6 +989,7 @@ function createChromeBridgeFixture(platform: 'darwin' | 'win32'): {
 		setTitleBarOverlay: (options) => {
 			overlayAttempts++;
 			lastOverlay = options;
+
 			if (overlayMustFail) {
 				overlayMustFail = false;
 				throw new Error('injected overlay failure');
@@ -980,6 +1023,7 @@ function createChromeBridgeFixture(platform: 'darwin' | 'win32'): {
 		'light',
 		() => undefined
 	);
+
 	return {
 		bridge,
 		handlers,
@@ -1002,7 +1046,8 @@ function invokeChromeUpdate(
 	dimmed = false
 ): void {
 	const update = handlers.get(WINDOW_CHROME_CHANNELS.launch.update);
-	if (update === undefined) throw new Error('Window chrome update handler is unavailable');
+	if (update === undefined) { throw new Error('Window chrome update handler is unavailable'); }
+
 	try {
 		update({} as IpcMainInvokeEvent, {
 			theme: 'dark',
@@ -1015,8 +1060,7 @@ function invokeChromeUpdate(
 			!(error instanceof Error) ||
 			(error.message !== 'injected overlay failure' &&
 				error.message !== 'injected sheet failure')
-		)
-			throw error;
+		) { throw error; }
 	}
 }
 

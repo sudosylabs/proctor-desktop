@@ -99,6 +99,7 @@ export class NativeAgentConnection extends Disposable {
 			windowsHide: true
 		});
 		const connection = new NativeAgentConnection(child);
+
 		try {
 			await connection.handshake(options.buildIdentity);
 		} catch (error) {
@@ -106,7 +107,9 @@ export class NativeAgentConnection extends Disposable {
 			connection.dispose();
 			throw error;
 		}
+
 		connection.armHeartbeat();
+
 		return connection;
 	}
 
@@ -115,8 +118,9 @@ export class NativeAgentConnection extends Disposable {
 	}
 
 	public request(request: Request): Promise<Response> {
-		if (this.ended) return Promise.reject(new NativeAgentConnectionError('exited'));
+		if (this.ended) { return Promise.reject(new NativeAgentConnectionError('exited')); }
 		const requestId = this.nextRequestId++;
+
 		return new Promise<Response>((resolve, reject) => {
 			const timer = setTimeout(
 				() => this.fail('request_timeout'),
@@ -138,29 +142,35 @@ export class NativeAgentConnection extends Disposable {
 	public async close(disposition: CloseDisposition): Promise<Response | undefined> {
 		let response: Response | undefined;
 		this.closing = true;
+
 		try {
 			response = await this.request({ kind: 'close', disposition });
 		} catch {
 			response = undefined;
 		}
+
 		await this.endProcess();
+
 		return response;
 	}
 
 	public override dispose(): void {
 		this.closing = true;
 		this.stopHeartbeat();
+
 		for (const pending of this.pending.values()) {
 			clearTimeout(pending.timer);
 			pending.reject(new NativeAgentConnectionError('exited'));
 		}
+
 		this.pending.clear();
-		if (!this.ended) this.child.kill('SIGKILL');
+		if (!this.ended) { this.child.kill('SIGKILL'); }
 		super.dispose();
 	}
 
 	private handshake(buildIdentity: string): Promise<void> {
 		const secret = randomBytes(32).toString('base64url');
+
 		return new Promise<void>((resolve, reject) => {
 			const timer = setTimeout(
 				() => reject(new NativeAgentConnectionError('handshake')),
@@ -170,29 +180,32 @@ export class NativeAgentConnection extends Disposable {
 			this.child.stdout.on('data', (chunk: Buffer) => {
 				try {
 					this.decoder.push(chunk);
+
 					for (
 						let value = this.decoder.next();
 						value !== undefined;
 						value = this.decoder.next()
 					) {
-						if (!isAgentMessage(value))
-							throw new NativeAgentConnectionError('protocol');
+						if (!isAgentMessage(value)) { throw new NativeAgentConnectionError('protocol'); }
+
 						if (!acknowledged) {
 							const valid =
 								value.kind === 'hello_ack' &&
 								value.secret === secret &&
 								value.build_identity === buildIdentity &&
 								value.protocol_digest === NATIVE_AGENT_PROTOCOL_DIGEST;
-							if (!valid) throw new NativeAgentConnectionError('handshake');
+							if (!valid) { throw new NativeAgentConnectionError('handshake'); }
 							acknowledged = true;
 							clearTimeout(timer);
 							resolve();
 							continue;
 						}
+
 						this.receive(value);
 					}
 				} catch (error) {
 					clearTimeout(timer);
+
 					if (!acknowledged) {
 						reject(
 							error instanceof NativeAgentConnectionError
@@ -200,14 +213,16 @@ export class NativeAgentConnection extends Disposable {
 								: new NativeAgentConnectionError('protocol')
 						);
 					}
+
 					this.fail('protocol');
 				}
 			});
 			this.child.on('exit', () => {
 				clearTimeout(timer);
 				this.ended = true;
-				if (!acknowledged) reject(new NativeAgentConnectionError('handshake'));
-				else if (!this.closing) this.fail('exited');
+
+				if (!acknowledged) { reject(new NativeAgentConnectionError('handshake')); }
+				else if (!this.closing) { this.fail('exited'); }
 			});
 			this.child.stdin.on('error', () => undefined);
 			this.send({
@@ -222,46 +237,58 @@ export class NativeAgentConnection extends Disposable {
 	private receive(message: AgentMessage): void {
 		if (message.kind === 'hello_ack') {
 			this.fail('protocol');
+
 			return;
 		}
+
 		if (message.kind === 'response') {
 			const pending = this.pending.get(message.request_id);
+
 			if (pending === undefined) {
 				this.fail('protocol');
+
 				return;
 			}
+
 			this.pending.delete(message.request_id);
 			clearTimeout(pending.timer);
 			pending.resolve(message.response);
+
 			return;
 		}
+
 		if (message.message_number <= this.lastMessageNumber) {
 			this.fail('protocol');
+
 			return;
 		}
+
 		this.lastMessageNumber = message.message_number;
 		this.scheduleAcknowledge();
 		const notification = message.notification;
-		if (notification.kind === 'heartbeat') this.armHeartbeat();
+		if (notification.kind === 'heartbeat') { this.armHeartbeat(); }
+
 		if (notification.kind === 'fatal') {
 			this.fail('fatal');
+
 			return;
 		}
+
 		this._onDidNotify.fire(notification);
 	}
 
 	private scheduleAcknowledge(): void {
-		if (this.acknowledgeScheduled) return;
+		if (this.acknowledgeScheduled) { return; }
 		this.acknowledgeScheduled = true;
 		setImmediate(() => {
 			this.acknowledgeScheduled = false;
-			if (!this.ended) this.send({ kind: 'acknowledge', up_to: this.lastMessageNumber });
+			if (!this.ended) { this.send({ kind: 'acknowledge', up_to: this.lastMessageNumber }); }
 		});
 	}
 
 	private armHeartbeat(): void {
 		this.stopHeartbeat();
-		if (this.ended) return;
+		if (this.ended) { return; }
 		this.heartbeatTimer = setTimeout(
 			() => this.fail('hung'),
 			NATIVE_AGENT_HEARTBEAT_TIMEOUT_MS
@@ -269,32 +296,35 @@ export class NativeAgentConnection extends Disposable {
 	}
 
 	private stopHeartbeat(): void {
-		if (this.heartbeatTimer !== undefined) clearTimeout(this.heartbeatTimer);
+		if (this.heartbeatTimer !== undefined) { clearTimeout(this.heartbeatTimer); }
 		this.heartbeatTimer = undefined;
 	}
 
 	private send(message: MainMessage): void {
-		if (this.ended || this.child.stdin.destroyed) return;
+		if (this.ended || this.child.stdin.destroyed) { return; }
 		this.child.stdin.write(encodeNativeAgentFrame(message));
 	}
 
 	/** Fails once: rejects pending requests, kills the process, and reports unless closing. */
 	private fail(failure: NativeAgentFailure): void {
-		if (this.failed) return;
+		if (this.failed) { return; }
 		this.failed = true;
 		this.stopHeartbeat();
+
 		for (const pending of this.pending.values()) {
 			clearTimeout(pending.timer);
 			pending.reject(new NativeAgentConnectionError(failure));
 		}
+
 		this.pending.clear();
-		if (!this.ended) this.child.kill('SIGKILL');
-		if (!this.closing) this._onDidFail.fire(failure);
+		if (!this.ended) { this.child.kill('SIGKILL'); }
+		if (!this.closing) { this._onDidFail.fire(failure); }
 	}
 
 	private endProcess(): Promise<void> {
 		this.stopHeartbeat();
-		if (this.ended) return Promise.resolve();
+		if (this.ended) { return Promise.resolve(); }
+
 		return new Promise<void>((resolve) => {
 			const timer = setTimeout(() => {
 				this.child.kill('SIGKILL');

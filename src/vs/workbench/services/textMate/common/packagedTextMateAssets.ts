@@ -59,21 +59,26 @@ export class PackagedTextMateAssets implements ITextMateAssets {
 				throw new Error('Unregistered TextMate grammar resource.');
 		}
 	}
+
 	loadTextMate(): Promise<typeof import('vscode-textmate')> {
 		return import('vscode-textmate');
 	}
+
 	loadOniguruma(): Promise<typeof import('vscode-oniguruma')> {
-		if (!oniguruma)
+		if (!oniguruma) {
 			oniguruma = (async () => {
 				try {
 					const library = await import('vscode-oniguruma');
 					await library.loadWASM(new Uint8Array(onigurumaWasm).buffer);
+
 					return library;
 				} catch (error) {
 					oniguruma = undefined;
 					throw error;
 				}
 			})();
+		}
+
 		return oniguruma;
 	}
 }

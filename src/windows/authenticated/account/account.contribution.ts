@@ -56,9 +56,11 @@ class AccountContribution extends Disposable {
 		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
+
 		if (windowService.binding.kind !== 'authenticated') {
 			throw new Error('Account requires an authenticated binding');
 		}
+
 		this.items = new Map(accountPages.map((page) => [page, accountItem(page, localization)]));
 		const items = this.items;
 		this._register(
@@ -66,10 +68,12 @@ class AccountContribution extends Disposable {
 				typeId: ACCOUNT_ITEM_TYPE,
 				async resolve(item): Promise<AccountModel> {
 					const page = accountPages.find((candidate) => items.get(candidate) === item);
+
 					if (!page) {
 						throw new Error('Unknown account item');
 					}
-					return { item, page, dispose() {} };
+
+					return { item, page, dispose() { } };
 				},
 				createPane(document) {
 					return instantiationService.createInstance(AccountPane, document);
@@ -99,8 +103,10 @@ class AccountContribution extends Disposable {
 	private async open(focus: boolean): Promise<void> {
 		const serial = ++this.sequence;
 		const item = this.items.get(this.navigation.accountPage);
+
 		try {
 			const assigned = item !== undefined && (await this.host.assign(item));
+
 			if (assigned && !this.disposed && serial === this.sequence && focus) {
 				this.host.focus();
 			}
@@ -134,6 +140,7 @@ class AccountContribution extends Disposable {
 				apply(response.data);
 			}
 		};
+
 		this._register(serverDataSource(this.serverData, 'account', intent).observe(deliver));
 	}
 }
@@ -151,6 +158,7 @@ export const accountContribution: WorkbenchContributionRegistration = Object.fre
 
 function accountItem(page: AccountPage, localization: ILocalizationService): WorkbenchItem {
 	const title = localization.format(accountText[accountPageRegistry[page].title]);
+
 	return {
 		typeId: ACCOUNT_ITEM_TYPE,
 		logicalIdentity: page,

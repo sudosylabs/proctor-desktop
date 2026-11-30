@@ -97,9 +97,11 @@ export class InvitationsPage extends Disposable implements PageView {
 				icon: proctorIconFactory('action.invite')
 			})
 		);
+
 		const openInvite = (): void => {
 			this.dialog.value = instantiationService.createInstance(InviteDialog, 'students');
 		};
+
 		this._register(invite.onDidRequest(openInvite));
 
 		const filters = this._register(new PageFilters(body));
@@ -173,6 +175,7 @@ export class InvitationsPage extends Disposable implements PageView {
 							foldLabel: true,
 							cell: (invitation) => {
 								const you = invitation.inviterId === this.principalId;
+
 								return {
 									kind: 'text',
 									primary: you
@@ -198,20 +201,21 @@ export class InvitationsPage extends Disposable implements PageView {
 									!bounced &&
 									left > 0 &&
 									left <= 7;
+
 								return {
 									kind: 'text',
 									primary: format.shortDate(invitation.expiresAt),
 									mono: true,
 									...(soon
 										? {
-												secondary:
-													left === 1
-														? format.text('invitationsExpiresTomorrow')
-														: format.text('invitationsExpiresIn', {
-																count: format.count(left)
-															}),
-												secondaryTone: 'attention' as const
-											}
+											secondary:
+												left === 1
+													? format.text('invitationsExpiresTomorrow')
+													: format.text('invitationsExpiresIn', {
+														count: format.count(left)
+													}),
+											secondaryTone: 'attention' as const
+										}
 										: {})
 								};
 							}
@@ -270,14 +274,17 @@ export class InvitationsPage extends Disposable implements PageView {
 			invitation.state === 'pending' &&
 			(invitation.delivery?.state === 'failed' ||
 				invitation.delivery?.state === 'suppressed');
-		if (failed)
-			return { kind: 'status', text: this.format.text('invitationBounced'), tone: 'failure' };
-		if (invitation.state === 'pending')
+
+		if (failed) { return { kind: 'status', text: this.format.text('invitationBounced'), tone: 'failure' }; }
+
+		if (invitation.state === 'pending') {
 			return {
 				kind: 'status',
 				text: this.format.text(STATE_TEXT.pending),
 				tone: 'neutral'
 			};
+		}
+
 		return {
 			kind: 'status',
 			text: this.format.text(STATE_TEXT[invitation.state]),
@@ -286,7 +293,8 @@ export class InvitationsPage extends Disposable implements PageView {
 	}
 
 	private actions(invitation: Invitation): readonly PageRowAction[] {
-		if (invitation.state !== 'pending') return [];
+		if (invitation.state !== 'pending') { return []; }
+
 		return [
 			{
 				label: this.format.text('invitationReplace'),
@@ -352,11 +360,11 @@ export class InvitationsPage extends Disposable implements PageView {
 						...(invitation.scopeName === undefined
 							? []
 							: [
-									{
-										label: this.format.text(where[invitation.purpose]),
-										value: invitation.scopeName
-									}
-								]),
+								{
+									label: this.format.text(where[invitation.purpose]),
+									value: invitation.scopeName
+								}
+							]),
 						{
 							label: this.format.text('invitationReplaceExpires'),
 							value: this.format.text('inviteExpiresIn', {
@@ -369,10 +377,11 @@ export class InvitationsPage extends Disposable implements PageView {
 			],
 			submit: (values) => {
 				const email = String(values.email);
-				if (!EMAIL.test(email))
-					return { field: 'email', error: this.format.text('invitationReplaceInvalid') };
-				if (email.toLowerCase() === invitation.email.toLowerCase())
-					return { field: 'email', error: this.format.text('invitationReplaceSame') };
+
+				if (!EMAIL.test(email)) { return { field: 'email', error: this.format.text('invitationReplaceInvalid') }; }
+
+				if (email.toLowerCase() === invitation.email.toLowerCase()) { return { field: 'email', error: this.format.text('invitationReplaceSame') }; }
+
 				return {
 					kind: 'replaceInvitation',
 					id: invitation.id,
@@ -406,13 +415,15 @@ export class InvitationsPage extends Disposable implements PageView {
 			{ kind: 'resendInvitation', id: invitation.id, expectedRevision: invitation.revision },
 			[invitation.email]
 		);
-		if (this._store.isDisposed) return;
-		if (result !== 'busy' && result.kind !== 'error')
-			this.pane.toast(this.format.text('invitationResent', { email: invitation.email }));
-		else if (result === 'busy' || result.reason !== 'cancelled')
+		if (this._store.isDisposed) { return; }
+
+		if (result !== 'busy' && result.kind !== 'error') { this.pane.toast(this.format.text('invitationResent', { email: invitation.email })); }
+		else if (result === 'busy' || result.reason !== 'cancelled') {
 			this.pane.toast(this.changes.describe(result), {
 				retry: () => void this.resend(invitation)
 			});
+		}
+
 		void this.list.refresh();
 	}
 
@@ -449,7 +460,7 @@ export class InvitationsPage extends Disposable implements PageView {
 
 	private setQuery(change: Partial<AdminListQuery<'invitations'>>): void {
 		const next: Record<string, unknown> = { ...this.query, ...change };
-		for (const key of Object.keys(next)) if (next[key] === undefined) delete next[key];
+		for (const key of Object.keys(next)) { if (next[key] === undefined) { delete next[key]; } }
 		this.query = next as AdminListQuery<'invitations'>;
 		this.list.setQuery(this.query);
 	}

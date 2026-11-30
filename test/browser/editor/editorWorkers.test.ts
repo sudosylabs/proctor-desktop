@@ -24,7 +24,7 @@ window.addEventListener('unhandledrejection', (event) =>
 );
 
 function check(value: unknown, message: string): asserts value {
-	if (!value) throw new Error(message);
+	if (!value) { throw new Error(message); }
 }
 
 void (async () => {

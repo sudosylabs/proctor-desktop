@@ -199,9 +199,9 @@ export class UploadImportDialog extends Disposable {
 		this.setFileError(undefined);
 		this.renderFile();
 		this.update();
-		if (file === undefined || file.size > MAXIMUM_BYTES) return;
+		if (file === undefined || file.size > MAXIMUM_BYTES) { return; }
 		const text = await file.text();
-		if (this._store.isDisposed || this.fileInput.files?.[0] !== file) return;
+		if (this._store.isDisposed || this.fileInput.files?.[0] !== file) { return; }
 		// The header row names the columns; every other line with something on it is a row.
 		this.rows = Math.max(
 			0,
@@ -219,11 +219,11 @@ export class UploadImportDialog extends Disposable {
 				: this.rows === undefined
 					? this.size(file.size)
 					: this.format.text('importsFileMeta', {
-							rows: this.format.counted('importsFileRows', this.rows, {
-								count: this.format.count(this.rows)
-							}),
-							size: this.size(file.size)
-						});
+						rows: this.format.counted('importsFileRows', this.rows, {
+							count: this.format.count(this.rows)
+						}),
+						size: this.size(file.size)
+					});
 		this.choose.setState({
 			label: this.format.text(
 				file === undefined ? 'importsChooseFile' : 'importsReplaceFile'
@@ -236,11 +236,11 @@ export class UploadImportDialog extends Disposable {
 	private size(bytes: number): string {
 		return bytes < 1024 * 1024
 			? this.format.text('importsFileKilobytes', {
-					size: this.format.count(Math.max(1, Math.round(bytes / 1024)))
-				})
+				size: this.format.count(Math.max(1, Math.round(bytes / 1024)))
+			})
 			: this.format.text('importsFileMegabytes', {
-					size: this.format.count(Math.round((bytes / (1024 * 1024)) * 10) / 10)
-				});
+				size: this.format.count(Math.round((bytes / (1024 * 1024)) * 10) / 10)
+			});
 	}
 
 	private picker(host: HTMLElement, label: string, classIcon = false): SelectControl<string> {
@@ -265,8 +265,10 @@ export class UploadImportDialog extends Disposable {
 				NONE
 			);
 			select.setDisabled(true);
+
 			return;
 		}
+
 		select.setChoices(
 			[{ value: NONE, label: this.format.text('inviteChoose') }, ...choices],
 			NONE
@@ -281,8 +283,8 @@ export class UploadImportDialog extends Disposable {
 			readPages(this.serverData, 'roles', {}),
 			readOnce(this.serverData, { kind: 'institution' })
 		]);
-		if (this._store.isDisposed) return;
-		if (institution.kind === 'data') this.institutionId = institution.value.id;
+		if (this._store.isDisposed) { return; }
+		if (institution.kind === 'data') { this.institutionId = institution.value.id; }
 		this.fill(
 			this.unit,
 			units.kind === 'data'
@@ -294,8 +296,8 @@ export class UploadImportDialog extends Disposable {
 			this.role,
 			roles.kind === 'data'
 				? roles.value.items
-						.filter((r) => r.archivedAt === undefined)
-						.map((r) => ({ value: r.id, label: r.displayName }))
+					.filter((r) => r.archivedAt === undefined)
+					.map((r) => ({ value: r.id, label: r.displayName }))
 				: undefined,
 			roles.kind === 'failure' ? roles.reason : undefined
 		);
@@ -303,15 +305,15 @@ export class UploadImportDialog extends Disposable {
 			this.klass,
 			classes.kind === 'data'
 				? classes.value.map((klass) => ({
-						value: klass.id,
-						label:
-							klass.period === undefined
-								? klass.name
-								: this.format.text('classChoice', {
-										name: klass.name,
-										period: klass.period
-									})
-					}))
+					value: klass.id,
+					label:
+						klass.period === undefined
+							? klass.name
+							: this.format.text('classChoice', {
+								name: klass.name,
+								period: klass.period
+							})
+				}))
 				: undefined,
 			classes.kind === 'failure' ? classes.reason : undefined
 		);
@@ -321,19 +323,24 @@ export class UploadImportDialog extends Disposable {
 	/** The scope the chosen mode imports into, when it is chosen. */
 	private scope():
 		| {
-				readonly scopeType: 'institution' | 'academic_unit' | 'class';
-				readonly scopeId: string;
-		  }
+			readonly scopeType: 'institution' | 'academic_unit' | 'class';
+			readonly scopeId: string;
+		}
 		| undefined {
 		const mode = this.mode.value;
-		if (mode === 'student_class')
+
+		if (mode === 'student_class') {
 			return this.klass.select.value === NONE
 				? undefined
 				: { scopeType: 'class', scopeId: this.klass.select.value };
-		if (mode === 'teacher_academic_unit')
+		}
+
+		if (mode === 'teacher_academic_unit') {
 			return this.unit.select.value === NONE
 				? undefined
 				: { scopeType: 'academic_unit', scopeId: this.unit.select.value };
+		}
+
 		return this.institutionId === undefined
 			? undefined
 			: { scopeType: 'institution', scopeId: this.institutionId };
@@ -343,7 +350,7 @@ export class UploadImportDialog extends Disposable {
 		const mode = this.mode.value;
 		// Students join one class, chosen from them all; teachers join a unit with a role.
 		this.unitField.hidden = mode !== 'teacher_academic_unit';
-		if (this.fileHint.dataset.error !== 'true') this.fileHint.textContent = this.hint();
+		if (this.fileHint.dataset.error !== 'true') { this.fileHint.textContent = this.hint(); }
 		this.classField.hidden = mode !== 'student_class';
 		this.roleField.hidden = mode !== 'teacher_academic_unit' && mode !== 'institution';
 		const roleNeeded = mode === 'teacher_academic_unit';
@@ -373,11 +380,14 @@ export class UploadImportDialog extends Disposable {
 		this.fileHint.textContent = error ?? this.hint();
 		this.fileHint.dataset.error = String(error !== undefined);
 		this.fileCard.dataset.error = String(error !== undefined);
+
 		if (error === undefined) {
 			this.fileHint.removeAttribute('role');
 			this.chooseButton?.removeAttribute('aria-invalid');
+
 			return;
 		}
+
 		this.fileHint.setAttribute('role', 'alert');
 		this.chooseButton?.setAttribute('aria-invalid', 'true');
 		this.chooseButton?.focus();
@@ -388,23 +398,28 @@ export class UploadImportDialog extends Disposable {
 	private async send(): Promise<void> {
 		const file = this.fileInput.files?.[0];
 		const scope = this.scope();
+
 		if (file === undefined || scope === undefined) {
 			this.setFileError(
 				file === undefined ? this.format.text('importsFileRequired') : undefined
 			);
+
 			return;
 		}
+
 		if (file.size > MAXIMUM_BYTES) {
 			this.setFileError(this.format.text('importsFileTooLarge'));
+
 			return;
 		}
+
 		this.setFileError(undefined);
 		this.feedback.set();
 		this.working = true;
 		this.dialog.setClosable(false);
 		this.update();
 		const csv = new Uint8Array(await file.arrayBuffer());
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		const mode = this.mode.value;
 		const roleId = this.role.select.value;
 		const fileName = file.name.replace(/[\u0000-\u001f\u007f]/gu, '').slice(0, 255);
@@ -419,22 +434,25 @@ export class UploadImportDialog extends Disposable {
 			},
 			[file.name, this.format.text(IMPORT_MODE_TEXT[mode])]
 		);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		this.working = false;
 		this.dialog.setClosable(true);
 		this.update();
+
 		if (result !== 'busy' && result.kind === 'created') {
 			this.pane.toast(this.format.text('importsUploaded'));
 			this.dispose();
 			this.navigation.selectAdministrationPage('import', result.id);
+
 			return;
 		}
-		if (result !== 'busy' && result.kind === 'error' && result.reason === 'cancelled') return;
+
+		if (result !== 'busy' && result.kind === 'error' && result.reason === 'cancelled') { return; }
 		this.feedback.set(this.changes.describe(result) || this.format.failure('invalid'), 'error');
 	}
 
 	private close(): void {
-		if (this.working) return;
+		if (this.working) { return; }
 		this.dispose();
 	}
 }

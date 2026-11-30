@@ -32,6 +32,7 @@ const policy = validateBrowserPolicy({
 		}
 	]
 });
+
 function fixture() {
 	const hosts: Array<{
 		delegate: BrowserEnforcementDelegate;
@@ -54,26 +55,27 @@ function fixture() {
 					async navigate(url) {
 						delegate.commitTopLevel(url, 'navigation');
 					},
-					async back() {},
-					async forward() {},
-					async reload() {},
+					async back() { },
+					async forward() { },
+					async reload() { },
 					async close() {
 						state.closed = true;
 					},
 					setInputBlocked(blocked) {
 						state.blocked = blocked;
 					},
-					setSurface() {},
+					setSurface() { },
 					surfaceFocused() {
 						return false;
 					},
 					onDidChangeSurfaceFocus() {
-						return { dispose() {} };
+						return { dispose() { } };
 					},
 					historyState() {
 						return { canGoBack: false, canGoForward: false };
 					}
 				};
+
 				return host;
 			}
 		},
@@ -81,10 +83,11 @@ function fixture() {
 			checkTopLevel: (url) => decideBrowserNavigation(policy, url),
 			checkSubresource: (url) => decideBrowserNavigation(policy, url).allowed,
 			commitTopLevel: (url) => committed.push(url),
-			blockPopup() {}
+			blockPopup() { }
 		},
 		() => failures++
 	);
+
 	return { supervisor, hosts, committed, failures: () => failures };
 }
 
@@ -119,24 +122,25 @@ test('closing during a pending factory result destroys that result without expos
 		{
 			async create() {
 				await pending;
+
 				return {
 					async open() {
 						opened++;
 					},
-					async navigate() {},
-					async back() {},
-					async forward() {},
-					async reload() {},
+					async navigate() { },
+					async back() { },
+					async forward() { },
+					async reload() { },
 					async close() {
 						closed++;
 					},
-					setInputBlocked() {},
-					setSurface() {},
+					setInputBlocked() { },
+					setSurface() { },
 					surfaceFocused() {
 						return false;
 					},
 					onDidChangeSurfaceFocus() {
-						return { dispose() {} };
+						return { dispose() { } };
 					},
 					historyState() {
 						return { canGoBack: false, canGoForward: false };
@@ -147,10 +151,10 @@ test('closing during a pending factory result destroys that result without expos
 		{
 			checkTopLevel: (url) => decideBrowserNavigation(policy, url),
 			checkSubresource: () => true,
-			commitTopLevel() {},
-			blockPopup() {}
+			commitTopLevel() { },
+			blockPopup() { }
 		},
-		() => {}
+		() => { }
 	);
 	supervisor.setInputBlocked(false);
 	const opening = supervisor.open('https://example.com');
@@ -184,20 +188,20 @@ test('pause tears down immediately while a navigation promise is stalled', async
 						entered!();
 						await stalled;
 					},
-					async back() {},
-					async forward() {},
-					async reload() {},
+					async back() { },
+					async forward() { },
+					async reload() { },
 					async close() {
 						destroys++;
 						release!();
 					},
-					setInputBlocked() {},
-					setSurface() {},
+					setInputBlocked() { },
+					setSurface() { },
 					surfaceFocused() {
 						return false;
 					},
 					onDidChangeSurfaceFocus() {
-						return { dispose() {} };
+						return { dispose() { } };
 					},
 					historyState() {
 						return { canGoBack: false, canGoForward: false };
@@ -208,10 +212,10 @@ test('pause tears down immediately while a navigation promise is stalled', async
 		{
 			checkTopLevel: (url) => decideBrowserNavigation(policy, url),
 			checkSubresource: () => true,
-			commitTopLevel() {},
-			blockPopup() {}
+			commitTopLevel() { },
+			blockPopup() { }
 		},
-		() => {}
+		() => { }
 	);
 	supervisor.setInputBlocked(false);
 	await supervisor.open('https://example.com');

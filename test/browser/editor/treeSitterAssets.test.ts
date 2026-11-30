@@ -17,7 +17,7 @@ import { NullPolicyService } from '../../../src/vs/platform/policy/common/policy
 import { NullLogService } from '../../../src/shared/settings/configurationPorts.js';
 
 function check(condition: unknown, message: string): asserts condition {
-	if (!condition) throw new Error(message);
+	if (!condition) { throw new Error(message); }
 }
 
 export async function exerciseTreeSitterAssets(): Promise<void> {
@@ -32,6 +32,7 @@ export async function exerciseTreeSitterAssets(): Promise<void> {
 	);
 	await configuration.initialize();
 	const service = new TreeSitterLibraryService(configuration, assets);
+
 	try {
 		check(
 			!service.supportsLanguage('jsonc', undefined),
@@ -42,6 +43,7 @@ export async function exerciseTreeSitterAssets(): Promise<void> {
 			'Disabled grammar was loaded.'
 		);
 		const Parser = await service.getParserClass();
+
 		for (const [id, source] of [
 			['css', 'body { color: red; }'],
 			['typescript', 'const value: number = 42;'],
@@ -64,6 +66,7 @@ export async function exerciseTreeSitterAssets(): Promise<void> {
 			const text = await assets.loadQuery(id, 'highlights');
 			check(text, 'Packaged highlighting query was unavailable.');
 			const query = await service.createQuery(language, text);
+
 			try {
 				check(
 					query.captures(tree.rootNode).length > 0,
@@ -75,16 +78,19 @@ export async function exerciseTreeSitterAssets(): Promise<void> {
 				parser.delete();
 			}
 		}
+
 		check(
 			(await assets.loadQuery('jsonc', 'highlights')) === undefined,
 			'Missing query did not retain its absent-provider result.'
 		);
 		let denied = false;
+
 		try {
 			await assets.loadGrammar('../../outside');
 		} catch {
 			denied = true;
 		}
+
 		check(denied, 'Grammar acquisition allowed an unregistered path.');
 	} finally {
 		service.dispose();

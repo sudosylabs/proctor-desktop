@@ -162,6 +162,7 @@ export interface ProctorIconGlyph {
 export function resolveProctorIcon(id: ProctorIconId, filled = false): ProctorIconGlyph {
 	const glyph: { readonly regular: string; readonly fill?: string } =
 		proctorIconGlyphs[icons[id]];
+
 	return { id, d: filled && glyph.fill !== undefined ? glyph.fill : glyph.regular };
 }
 

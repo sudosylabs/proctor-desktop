@@ -168,6 +168,7 @@ export class BulkUserChanges extends Disposable {
 				onDidCommit: () => this.onDidChange()
 			});
 		};
+
 		if (kind === 'enrol' || kind === 'grant') {
 			this.dialog.value = this.instantiationService.createInstance(
 				BulkPlaceDialog,
@@ -179,38 +180,44 @@ export class BulkUserChanges extends Disposable {
 					choose: (place, where) =>
 						kind === 'enrol'
 							? preview(
-									place,
-									this.format.text('bulkEnrolEveryoneIn', { where }),
-									this.format.text('bulkEnrolIn', { where }),
-									'bulkEnrolConfirm',
-									'action.invite',
-									false
-								)
+								place,
+								this.format.text('bulkEnrolEveryoneIn', { where }),
+								this.format.text('bulkEnrolIn', { where }),
+								'bulkEnrolConfirm',
+								'action.invite',
+								false
+							)
 							: preview(
-									place,
-									this.format.text('bulkGrantEveryone', { where }),
-									this.format.text('bulkGrantRole', { where }),
-									'bulkGrantConfirm',
-									'admin.roles',
-									false
-								)
+								place,
+								this.format.text('bulkGrantEveryone', { where }),
+								this.format.text('bulkGrantRole', { where }),
+								'bulkGrantConfirm',
+								'admin.roles',
+								false
+							)
 				}
 			);
+
 			return;
 		}
+
 		void readOnce(this.serverData, {
 			kind: 'institution'
 		} as AdministrationIntentOf<'institution'>).then((institution) => {
-			if (this._store.isDisposed) return;
+			if (this._store.isDisposed) { return; }
+
 			if (institution.kind === 'failure') {
 				this.pane.toast(this.format.failure(institution.reason));
+
 				return;
 			}
+
 			const place = {
 				scopeType: 'institution' as const,
 				scopeId: institution.value.id
 			};
-			if (kind === 'signOut')
+
+			if (kind === 'signOut') {
 				preview(
 					{ ...place, operation: 'user_sessions.revoke' },
 					this.format.text('bulkSignOutEveryone'),
@@ -219,7 +226,8 @@ export class BulkUserChanges extends Disposable {
 					'action.signOut',
 					true
 				);
-			else if (kind === 'disable')
+			}
+			else if (kind === 'disable') {
 				preview(
 					{ ...place, operation: 'user.disable' },
 					this.format.text('bulkDisableEveryone'),
@@ -228,7 +236,8 @@ export class BulkUserChanges extends Disposable {
 					'action.end',
 					true
 				);
-			else
+			}
+			else {
 				preview(
 					{ ...place, operation: 'user.enable' },
 					this.format.text('bulkEnableEveryone'),
@@ -237,6 +246,7 @@ export class BulkUserChanges extends Disposable {
 					'action.enable',
 					false
 				);
+			}
 		});
 	}
 
@@ -264,26 +274,27 @@ export class BulkUserChanges extends Disposable {
 				...text,
 				...(listed
 					? {
-							people: {
-								label: this.format.text('bulkPeople'),
-								chips: users.map((user) => ({
-									id: user.id,
-									label: user.displayName
-								})),
-								removeLabel: (chip: { readonly label: string }) =>
-									this.format.text('bulkRemovePerson', { name: chip.label }),
-								confirmLabel: (count: number) =>
-									this.many(count, 'bulkDisableConfirm')
-							}
+						people: {
+							label: this.format.text('bulkPeople'),
+							chips: users.map((user) => ({
+								id: user.id,
+								label: user.displayName
+							})),
+							removeLabel: (chip: { readonly label: string }) =>
+								this.format.text('bulkRemovePerson', { name: chip.label }),
+							confirmLabel: (count: number) =>
+								this.many(count, 'bulkDisableConfirm')
 						}
+					}
 					: {}),
 				run: async (ids) => {
 					const chosen = listed ? users.filter((user) => ids.includes(user.id)) : users;
 					const institution = await readOnce(this.serverData, {
 						kind: 'institution'
 					} as AdministrationIntentOf<'institution'>);
-					if (institution.kind === 'failure')
-						return { kind: 'error', reason: institution.reason };
+
+					if (institution.kind === 'failure') { return { kind: 'error', reason: institution.reason }; }
+
 					outcome = await this.send(
 						{
 							kind: 'runAcademicBatch',
@@ -297,6 +308,7 @@ export class BulkUserChanges extends Disposable {
 						},
 						[text.confirmLabel]
 					);
+
 					return outcome;
 				},
 				onDidComplete: (result) => this.report(result, users)
@@ -308,8 +320,9 @@ export class BulkUserChanges extends Disposable {
 	/** Sends one batch from a dialog and reports it once the dialog has closed. */
 	private async run(batch: Batch, users: readonly User[]): Promise<AdminChangeResult> {
 		const result = await this.send(batch, [this.many(users.length, 'bulkPeopleCount')]);
-		if (result !== 'busy' && result.kind !== 'error')
-			queueMicrotask(() => this.report(result, users, batch));
+
+		if (result !== 'busy' && result.kind !== 'error') { queueMicrotask(() => this.report(result, users, batch)); }
+
 		return result;
 	}
 
@@ -318,16 +331,21 @@ export class BulkUserChanges extends Disposable {
 	}
 
 	private report(result: AdministrationResponse, users: readonly User[], batch?: Batch): void {
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		this.onDidChange();
+
 		if (result.kind === 'error') {
 			this.pane.toast(this.format.failure(result.reason));
+
 			return;
 		}
+
 		if (result.kind !== 'batchResult' || result.result.failed === 0) {
 			this.pane.toast(this.many(users.length, 'bulkResultAll'));
+
 			return;
 		}
+
 		this.dialog.value = this.instantiationService.createInstance(
 			BulkResultDialog,
 			result.result,
@@ -347,22 +365,27 @@ export class BulkUserChanges extends Disposable {
 			{ kind: 'createAffiliation', userId: user.id, affiliation: 'student' },
 			[user.displayName]
 		);
-		if (affiliated === 'busy') return this.format.failure('unavailable');
-		if (affiliated.kind === 'error')
-			return this.changes.describe(affiliated) || this.format.failure(affiliated.reason);
+		if (affiliated === 'busy') { return this.format.failure('unavailable'); }
+
+		if (affiliated.kind === 'error') { return this.changes.describe(affiliated) || this.format.failure(affiliated.reason); }
+
 		const enrolled = await this.changes.send(
 			{ ...batch, items: [{ key: 'person-1', userId: user.id }] },
 			[user.displayName]
 		);
 		this.onDidChange();
-		if (enrolled === 'busy') return this.format.failure('unavailable');
-		if (enrolled.kind === 'error')
-			return this.changes.describe(enrolled) || this.format.failure(enrolled.reason);
+		if (enrolled === 'busy') { return this.format.failure('unavailable'); }
+
+		if (enrolled.kind === 'error') { return this.changes.describe(enrolled) || this.format.failure(enrolled.reason); }
+
 		const item = enrolled.kind === 'batchResult' ? enrolled.result.items[0] : undefined;
-		if (item?.status === 'failed')
+
+		if (item?.status === 'failed') {
 			return item.errorCode === undefined
 				? this.format.failure('unavailable')
 				: this.format.code('problem', item.errorCode);
+		}
+
 		return undefined;
 	}
 }
@@ -422,8 +445,10 @@ class BulkPlaceDialog extends Disposable {
 		this.unit = this.select(pageField(body, unitLabelText), unitLabelText);
 		const targetLabel = format.text(enrol ? 'bulkClass' : 'bulkRole');
 		this.target = this.select(pageField(body, targetLabel), targetLabel);
-		if (enrol) this._register(this.unit.onDidChange((unit) => void this.loadClasses(unit)));
-		else this._register(this.unit.onDidChange(() => this.update()));
+
+		if (enrol) { this._register(this.unit.onDidChange((unit) => void this.loadClasses(unit))); }
+		else { this._register(this.unit.onDidChange(() => this.update())); }
+
 		this._register(this.target.onDidChange(() => this.update()));
 		this.feedback = this._register(new PageFeedback(body));
 		this.cancel = this._register(
@@ -449,19 +474,23 @@ class BulkPlaceDialog extends Disposable {
 	}
 
 	private titleText(): string {
-		if (this.everyone !== undefined)
+		if (this.everyone !== undefined) {
 			return this.format.text(
 				this.kind === 'enrol' ? 'bulkEnrolEveryoneTitle' : 'bulkGrantEveryoneTitle'
 			);
+		}
+
 		const count = this.users.length;
 		const key = this.kind === 'enrol' ? 'bulkEnrolTitle' : 'bulkGrantTitle';
+
 		return this.format.counted(key, count);
 	}
 
 	private confirmText(): string {
-		if (this.everyone !== undefined) return this.format.text('bulkCheckWho');
+		if (this.everyone !== undefined) { return this.format.text('bulkCheckWho'); }
 		const count = this.users.length;
 		const key = this.kind === 'enrol' ? 'bulkEnrolConfirm' : 'bulkGrantConfirm';
+
 		return this.format.counted(key, count);
 	}
 
@@ -489,8 +518,10 @@ class BulkPlaceDialog extends Disposable {
 				NONE
 			);
 			select.setDisabled(true);
+
 			return;
 		}
+
 		const options =
 			value === NONE
 				? [{ value: NONE, label: this.format.text('inviteChoose') }, ...choices]
@@ -507,12 +538,13 @@ class BulkPlaceDialog extends Disposable {
 				kind: 'institution'
 			} as AdministrationIntentOf<'institution'>)
 		]);
-		if (this._store.isDisposed) return;
-		if (institution.kind === 'data') this.institutionId = institution.value.id;
+		if (this._store.isDisposed) { return; }
+		if (institution.kind === 'data') { this.institutionId = institution.value.id; }
 		const unitChoices =
 			units.kind === 'data'
 				? units.value.map((unit) => ({ value: unit.id, label: unitLabel(unit) }))
 				: undefined;
+
 		if (this.kind === 'enrol') {
 			this.fill(this.unit, unitChoices, units.kind === 'failure' ? units.reason : undefined);
 			this.fill(this.target, []);
@@ -530,31 +562,35 @@ class BulkPlaceDialog extends Disposable {
 				this.target,
 				roles?.kind === 'data'
 					? roles.value.items
-							.filter((role) => role.archivedAt === undefined)
-							.map((role) => ({ value: role.id, label: role.displayName }))
+						.filter((role) => role.archivedAt === undefined)
+						.map((role) => ({ value: role.id, label: role.displayName }))
 					: undefined,
 				roles?.kind === 'failure' ? roles.reason : undefined
 			);
 		}
+
 		this.update();
 	}
 
 	private async loadClasses(unitId: string): Promise<void> {
 		this.update();
+
 		if (unitId === NONE) {
 			this.fill(this.target, []);
+
 			return;
 		}
+
 		this.target.setChoices([{ value: NONE, label: this.format.text('inviteLoading') }], NONE);
 		this.target.setDisabled(true);
 		const classes = await readPages(this.serverData, 'unitClasses', { unitId });
-		if (this._store.isDisposed || this.unit.select.value !== unitId) return;
+		if (this._store.isDisposed || this.unit.select.value !== unitId) { return; }
 		this.fill(
 			this.target,
 			classes.kind === 'data'
 				? classes.value.items
-						.filter((klass) => klass.archivedAt === undefined)
-						.map((klass) => ({ value: klass.id, label: klass.displayName }))
+					.filter((klass) => klass.archivedAt === undefined)
+					.map((klass) => ({ value: klass.id, label: klass.displayName }))
 				: undefined,
 			classes.kind === 'failure' ? classes.reason : undefined
 		);
@@ -564,13 +600,15 @@ class BulkPlaceDialog extends Disposable {
 	private batch(): Batch | undefined {
 		const target = this.target.select.value;
 		const where = this.unit.select.value;
-		if ((this.users.length === 0 && this.everyone === undefined) || target === NONE)
-			return undefined;
+
+		if ((this.users.length === 0 && this.everyone === undefined) || target === NONE) { return undefined; }
+
 		const items = this.users.map((user, index) => ({
 			key: `person-${index + 1}`,
 			userId: user.id
 		}));
-		if (this.kind === 'enrol')
+
+		if (this.kind === 'enrol') {
 			return {
 				kind: 'runAcademicBatch',
 				operation: 'class.enroll',
@@ -578,8 +616,10 @@ class BulkPlaceDialog extends Disposable {
 				scopeId: target,
 				items
 			};
-		if (where === NONE || (where === INSTITUTION && this.institutionId === undefined))
-			return undefined;
+		}
+
+		if (where === NONE || (where === INSTITUTION && this.institutionId === undefined)) { return undefined; }
+
 		return {
 			kind: 'runAcademicBatch',
 			operation: 'role_binding.create',
@@ -605,7 +645,8 @@ class BulkPlaceDialog extends Disposable {
 
 	private async submit(): Promise<void> {
 		const batch = this.batch();
-		if (batch === undefined || this.working) return;
+		if (batch === undefined || this.working) { return; }
+
 		if (this.everyone !== undefined) {
 			const target = this.target.select;
 			const where = target.options[target.selectedIndex]?.textContent ?? '';
@@ -623,8 +664,10 @@ class BulkPlaceDialog extends Disposable {
 				},
 				where
 			);
+
 			return;
 		}
+
 		this.working = true;
 		this.dialog.setClosable(false);
 		this.feedback.set();
@@ -634,18 +677,21 @@ class BulkPlaceDialog extends Disposable {
 		});
 		this.update();
 		const result = await this.run(batch, this.users);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		this.working = false;
 		this.dialog.setClosable(true);
 		this.cancel.setState({
 			label: this.format.text('cancel')
 		});
 		this.update();
+
 		if (result !== 'busy' && result.kind !== 'error') {
 			this.dispose();
+
 			return;
 		}
-		if (result !== 'busy' && result.reason === 'cancelled') return;
+
+		if (result !== 'busy' && result.reason === 'cancelled') { return; }
 		this.feedback.set(
 			result === 'busy' ? this.format.text('busy') : this.format.failure(result.reason),
 			'error'
@@ -653,7 +699,7 @@ class BulkPlaceDialog extends Disposable {
 	}
 
 	private close(): void {
-		if (this.working) return;
+		if (this.working) { return; }
 		this.dispose();
 	}
 }
@@ -713,8 +759,8 @@ class BulkResultDialog extends Disposable {
 							? format.failure('unavailable')
 							: format.code('problem', item.errorCode)
 						: format.text(
-								item?.status === 'no_op' ? 'bulkResultSame' : 'bulkResultDone'
-							);
+							item?.status === 'no_op' ? 'bulkResultSame' : 'bulkResultDone'
+						);
 					const glyph = $(
 						'span.prctr-admin-bulk-results__glyph',
 						{ attrs: { 'aria-hidden': 'true' } },
@@ -736,6 +782,7 @@ class BulkResultDialog extends Disposable {
 							detailElement
 						)
 					);
+
 					if (
 						failed &&
 						enrolAsStudent !== undefined &&
@@ -757,12 +804,15 @@ class BulkResultDialog extends Disposable {
 							fix.onDidRequest(async () => {
 								fix.setState({ label: fixLabel, busy: true });
 								const problem = await enrolAsStudent(user);
-								if (this._store.isDisposed) return;
+								if (this._store.isDisposed) { return; }
+
 								if (problem !== undefined) {
 									fix.setState({ label: fixLabel });
 									detailElement.textContent = problem;
+
 									return;
 								}
+
 								fix.dispose();
 								row.dataset.failed = 'false';
 								detailElement.textContent = format.text('bulkResultDone');
@@ -778,6 +828,7 @@ class BulkResultDialog extends Disposable {
 							})
 						);
 					}
+
 					return row;
 				})
 			)

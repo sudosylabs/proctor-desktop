@@ -36,7 +36,7 @@ const CREDENTIAL = 'prctr_pat_7f3Kq9vXw2LmB8tRz4Yc1NdJ6hQe0sUa';
 type Reply = AccountResponse | Promise<AccountResponse>;
 
 function check(value: unknown, message: string): asserts value {
-	if (!value) throw new Error(message);
+	if (!value) { throw new Error(message); }
 }
 
 function data(value: AccountData): AccountResponse {
@@ -55,10 +55,12 @@ class FakeAccount {
 
 	async request(intent: AccountIntent): Promise<AccountResponse> {
 		this.requests.push(intent);
-		if (intent.kind === 'read')
-			return (this.reads.get(intent.section) ?? (() => failure('unavailable')))();
-		if (intent.kind === 'readPhoto') return failure('unavailable');
+
+		if (intent.kind === 'read') { return (this.reads.get(intent.section) ?? (() => failure('unavailable')))(); }
+
+		if (intent.kind === 'readPhoto') { return failure('unavailable'); }
 		const change = this.changes.get(intent.kind);
+
 		return change ? change(intent) : { kind: 'success' };
 	}
 
@@ -241,27 +243,34 @@ export async function runAccountTests(document: Document): Promise<void> {
 		preview: async (intent) => {
 			settingsPreviews.push(intent.source);
 		},
-		cancelPreview: async () => {},
+		cancelPreview: async () => { },
 		commit: async (intent) => {
 			settingsCommits.push(intent.source);
+
 			if (failNext) {
 				failNext = false;
+
 				return { kind: 'unavailable' };
 			}
+
 			if (conflictNext) {
 				conflictNext = false;
 				settingsSource = '{"editor.fontSize": 18}';
 				settingsRevision++;
+
 				return { kind: 'conflict', projection: settingsProjection() };
 			}
-			if (intent.expectedRevision !== `r${settingsRevision}`)
-				return { kind: 'conflict', projection: settingsProjection() };
+
+			if (intent.expectedRevision !== `r${settingsRevision}`) { return { kind: 'conflict', projection: settingsProjection() }; }
+
 			settingsSource = intent.source;
 			settingsRevision++;
+
 			return { kind: 'success', projection: settingsProjection() };
 		},
 		onDidChange: (listener) => {
 			settingsListeners.add(listener);
+
 			return () => settingsListeners.delete(listener);
 		}
 	};
@@ -304,6 +313,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 	const pane = services.instantiationService.createInstance(AccountPane, document);
 	host.append(pane.element);
 	const root = pane.element;
+
 	const assign = (page: AccountPage): void => {
 		const model: AccountModel = {
 			page,
@@ -318,41 +328,51 @@ export async function runAccountTests(document: Document): Promise<void> {
 					return false;
 				}
 			},
-			dispose() {}
+			dispose() { }
 		};
 		pane.setItem(model, CancellationToken.None);
 		pane.setVisible(true);
 	};
+
 	const wait = async (predicate: () => boolean, what: string): Promise<void> => {
 		for (let i = 0; i < 60; i++) {
-			if (predicate()) return;
+			if (predicate()) { return; }
 			await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 		}
+
 		throw new Error(`Account page did not settle: ${what}\n${root.textContent ?? ''}`);
 	};
+
 	const buttonIn = (scope: ParentNode, text: string): HTMLButtonElement | undefined => {
 		const buttons = [...scope.querySelectorAll<HTMLButtonElement>('button')];
+
 		// A labelled button first; an icon button, as Reset, is found by its tooltip.
 		return (
 			buttons.find((button) => button.textContent?.trim() === text) ??
 			buttons.find((button) => button.title === text)
 		);
 	};
+
 	const dialog = (): HTMLDialogElement | null => host.querySelector('dialog[open]');
+
 	const section = (title: string): HTMLElement => {
 		const found = [...root.querySelectorAll<HTMLElement>('.prctr-page-section')].find(
 			(candidate) => candidate.querySelector('h2')?.textContent === title
 		);
 		check(found, `Missing section ${title}`);
+
 		return found;
 	};
+
 	const row = (title: string): HTMLElement => {
 		const found = [...root.querySelectorAll<HTMLElement>('.prctr-page-row')].find(
 			(candidate) => candidate.querySelector('.prctr-page-row__title')?.textContent === title
 		);
 		check(found, `Missing row ${title}`);
+
 		return found;
 	};
+
 	const openMenu = (title: string): HTMLElement => {
 		const more = row(title).querySelector<HTMLButtonElement>('.prctr-page-row__more');
 		check(more, `Row ${title} has no actions menu`);
@@ -363,13 +383,17 @@ export async function runAccountTests(document: Document): Promise<void> {
 			more.getAttribute('aria-expanded') === 'true',
 			'The menu button does not report it is open'
 		);
+
 		return menu;
 	};
+
 	const menuItem = (menu: HTMLElement, label: string): HTMLButtonElement => {
 		const item = buttonIn(menu, label);
 		check(item, `Menu has no ${label}`);
+
 		return item;
 	};
+
 	try {
 		// #region Profile
 		let resolveProfile: ((value: AccountResponse) => void) | undefined;
@@ -417,6 +441,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 			const signIn = [...root.querySelectorAll<HTMLElement>('.prctr-page-details__row')].find(
 				(candidate) => candidate.querySelector('dt')?.textContent === 'Last seen'
 			);
+
 			return !!signIn && !signIn.hidden && signIn.textContent!.includes('Proctor Desktop');
 		}, 'last seen from this window’s session');
 		check(
@@ -430,12 +455,12 @@ export async function runAccountTests(document: Document): Promise<void> {
 		);
 		check(
 			getComputedStyle(root.querySelector('.prctr-page-pane__record-mono')!).fontFamily !==
-				getComputedStyle(root.querySelector('.prctr-page-details__value')!).fontFamily,
+			getComputedStyle(root.querySelector('.prctr-page-details__value')!).fontFamily,
 			'Only the username is monospace'
 		);
 		check(
 			section('Account details').textContent!.includes('ask an administrator') &&
-				!buttonIn(section('Account details'), 'Edit in Administration')?.checkVisibility(),
+			!buttonIn(section('Account details'), 'Edit in Administration')?.checkVisibility(),
 			'Someone without Administration is told to ask an administrator'
 		);
 		const send = buttonIn(root, 'Send verification email');
@@ -599,12 +624,12 @@ export async function runAccountTests(document: Document): Promise<void> {
 		);
 		check(
 			row('Two-step verification').querySelector('[data-tone="failure"]')?.textContent ===
-				'Off',
+			'Off',
 			'Two-step Off is red'
 		);
 		check(
 			row('Recovery codes').textContent!.includes('You get them when you turn on') &&
-				!row('Recovery codes').querySelector('[data-tone]'),
+			!row('Recovery codes').querySelector('[data-tone]'),
 			'Recovery codes say when they come, with no badge'
 		);
 		buttonIn(row('Two-step verification'), 'Turn on')!.click();
@@ -617,7 +642,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 		await wait(() => root.textContent!.includes('Lab PC 14'), 'sessions');
 		check(
 			section('Registered, not signed in').dataset.state === 'failed' &&
-				buttonIn(section('Registered, not signed in'), 'Try again'),
+			buttonIn(section('Registered, not signed in'), 'Try again'),
 			'A failed section offers a retry'
 		);
 		check(section('Signed in').dataset.state === 'ready', 'Sections fail independently');
@@ -637,9 +662,9 @@ export async function runAccountTests(document: Document): Promise<void> {
 		);
 		check(
 			root.querySelectorAll('.prctr-page-row__title').length === 4 &&
-				[...root.querySelectorAll('.prctr-page-row__title')].filter(
-					(title) => title.textContent === 'Lab PC 14'
-				).length === 1,
+			[...root.querySelectorAll('.prctr-page-row__title')].filter(
+				(title) => title.textContent === 'Lab PC 14'
+			).length === 1,
 			'Each computer appears once'
 		);
 		check(
@@ -650,20 +675,20 @@ export async function runAccountTests(document: Document): Promise<void> {
 		);
 		check(
 			row('Amara’s MacBook Pro').querySelector('[data-tone="neutral"]')?.textContent ===
-				'This computer',
+			'This computer',
 			'The session you are using says This computer in grey'
 		);
 		check(
 			row('Unknown device').querySelector('[data-tone="attention"]')?.textContent ===
-				'Unidentified' &&
-				row('Unknown device').textContent!.includes(
-					'Not identified · Password, no two-step'
-				),
+			'Unidentified' &&
+			row('Unknown device').textContent!.includes(
+				'Not identified · Password, no two-step'
+			),
 			'An unidentified session is amber and says how it signed in'
 		);
 		check(
 			section('Registered, not signed in').contains(row('Library PC 2')) &&
-				row('Library PC 2').textContent!.includes('Proctor Desktop · Windows · Registered'),
+			row('Library PC 2').textContent!.includes('Proctor Desktop · Windows · Registered'),
 			'Only computers without a session are listed as not signed in'
 		);
 		check(
@@ -677,13 +702,13 @@ export async function runAccountTests(document: Document): Promise<void> {
 		let menu = openMenu('Lab PC 14');
 		check(
 			[...menu.querySelectorAll('button')].map((item) => item.textContent).join() ===
-				'Session details,Rename…,End session…,Remove registration…',
+			'Session details,Rename…,End session…,Remove registration…',
 			'Another computer’s menu has every action, removing the registration last'
 		);
 		const end = menuItem(menu, 'End session…');
 		check(
 			end.dataset.destructive !== 'true' &&
-				menuItem(menu, 'Remove registration…').dataset.destructive === 'true',
+			menuItem(menu, 'Remove registration…').dataset.destructive === 'true',
 			'Only removing a registration is destructive; ending a session only signs it out'
 		);
 		end.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
@@ -695,8 +720,8 @@ export async function runAccountTests(document: Document): Promise<void> {
 		await wait(() => dialog() !== null, 'session details');
 		check(
 			dialog()!.textContent!.includes('How it signed in') &&
-				dialog()!.textContent!.includes('Password, no two-step') &&
-				dialog()!.textContent!.includes('Proctor version'),
+			dialog()!.textContent!.includes('Password, no two-step') &&
+			dialog()!.textContent!.includes('Proctor version'),
 			'Session details say how it signed in and what registered it'
 		);
 		check(!buttonIn(dialog()!, 'Close')!.querySelector('.prctr-icon'), 'Close carries no icon');
@@ -715,8 +740,8 @@ export async function runAccountTests(document: Document): Promise<void> {
 		const renamed = account.requests.findLast((intent) => intent.kind === 'renameDesktop');
 		check(
 			renamed?.kind === 'renameDesktop' &&
-				renamed.id === id('e') &&
-				renamed.name === 'Lab PC 14 (window seat)',
+			renamed.id === id('e') &&
+			renamed.name === 'Lab PC 14 (window seat)',
 			'A computer is renamed through its registration'
 		);
 		// A browser session the server says belongs to a desktop is renamed there instead.
@@ -734,8 +759,8 @@ export async function runAccountTests(document: Document): Promise<void> {
 		const forwarded = account.requests.findLast((intent) => intent.kind === 'renameDesktop');
 		check(
 			account.count('renameSession') === 1 &&
-				forwarded?.kind === 'renameDesktop' &&
-				forwarded.id === id('j'),
+			forwarded?.kind === 'renameDesktop' &&
+			forwarded.id === id('j'),
 			'A name the registration owns goes to the registration'
 		);
 
@@ -827,6 +852,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 			root.querySelector('.prctr-menu')?.dispatchEvent(
 				new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
 			);
+
 			return item?.getAttribute('aria-disabled') === 'false';
 		}, 'fresh read unlocks the row');
 
@@ -847,7 +873,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 		const others = [...section('Signed in').querySelectorAll('.prctr-page-row')].length - 1;
 		check(
 			dialog()!.textContent!.includes('You stay signed in on this computer') &&
-				dialog()!.textContent!.includes('Lab PC 14'),
+			dialog()!.textContent!.includes('Lab PC 14'),
 			'Ending other sessions keeps this one and names the others'
 		);
 		buttonIn(dialog()!, others === 1 ? 'End session' : `End ${others} sessions`)!.click();
@@ -862,9 +888,9 @@ export async function runAccountTests(document: Document): Promise<void> {
 		await wait(() => section('Signed in').dataset.state === 'failed', 'sessions fail');
 		check(
 			section('Signed in').textContent!.includes('Couldn’t load your sessions') &&
-				section('Signed in').textContent!.includes(
-					'Northfield University didn’t answer in time. Nothing has changed.'
-				),
+			section('Signed in').textContent!.includes(
+				'Northfield University didn’t answer in time. Nothing has changed.'
+			),
 			'A failed sessions read says the institution didn’t answer'
 		);
 		account.reads.set('sessions', sessions);
@@ -917,22 +943,22 @@ export async function runAccountTests(document: Document): Promise<void> {
 		)!;
 		check(
 			moreScopes.textContent === 'and 2 more' &&
-				moreScopes.getAttribute('aria-expanded') === 'false' &&
-				!moreScopes.hasAttribute('aria-label'),
+			moreScopes.getAttribute('aria-expanded') === 'false' &&
+			!moreScopes.hasAttribute('aria-label'),
 			'More than three permissions fold behind "and N more", named by its own words'
 		);
 		moreScopes.click();
 		check(
 			moreScopes.getAttribute('aria-expanded') === 'true' &&
-				String(moreScopes.textContent) === 'Show fewer' &&
-				[...row('Grade export script').querySelectorAll('.prctr-page-row__chip')].every(
-					(chip) => !(chip as HTMLElement).hidden
-				),
+			String(moreScopes.textContent) === 'Show fewer' &&
+			[...row('Grade export script').querySelectorAll('.prctr-page-row__chip')].every(
+				(chip) => !(chip as HTMLElement).hidden
+			),
 			'"N more" opens the rest in place'
 		);
 		check(
 			row('Marking spreadsheet').querySelector('[data-tone="neutral"]')?.textContent ===
-				'Disabled',
+			'Disabled',
 			'A disabled token is grey'
 		);
 		check(
@@ -1018,11 +1044,14 @@ export async function runAccountTests(document: Document): Promise<void> {
 		let refusedOnce = false;
 		account.changes.set('createToken', (intent) => {
 			check(intent.kind === 'createToken', 'createToken intent');
+
 			// The institution wants a recent sign-in first; the same request then succeeds.
 			if (!refusedOnce) {
 				refusedOnce = true;
+
 				return failure('reauthenticationRequired');
 			}
+
 			return {
 				kind: 'tokenCreated',
 				credential: CREDENTIAL,
@@ -1042,7 +1071,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 		);
 		check(
 			dialog()!.textContent!.includes('Grade export script 2') &&
-				dialog()!.textContent!.includes('View exams · Whole institution · Expires'),
+			dialog()!.textContent!.includes('View exams · Whole institution · Expires'),
 			'Confirming says what will be created, in the one summary'
 		);
 		buttonIn(dialog()!, 'Continue in browser')!.click();
@@ -1089,37 +1118,37 @@ export async function runAccountTests(document: Document): Promise<void> {
 		account.changes.set('readHistory', (intent) =>
 			intent.kind === 'readHistory' && intent.cursor === 'next'
 				? data({
-						section: 'history',
-						runs: [],
-						entries: [historyEntry('m', 'sign_out', { summary: 'You signed out' })]
-					})
+					section: 'history',
+					runs: [],
+					entries: [historyEntry('m', 'sign_out', { summary: 'You signed out' })]
+				})
 				: data({
-						section: 'history',
-						cursor: 'next',
-						total: 7,
-						runs: [{ start: 3, length: 3, summary: 'You changed 3 profile pictures' }],
-						entries: [
-							historyEntry('j', 'sign_in.succeeded', {
-								client: 'desktop',
-								ipAddress: '81.2.69.160'
-							}),
-							historyEntry('k', 'role.granted', {
-								actor: 'administrator',
-								summary: 'An administrator made you a teacher in Mathematics'
-							}),
-							historyEntry('l', 'future.event', {
-								failed: true,
-								actor: 'system',
-								summary: 'Someone tried to sign in as you'
-							}),
-							...['n', 'o', 'p'].map((letter) =>
-								historyEntry(letter, 'profile_picture.changed', {
-									relation: 'actor',
-									summary: 'You changed a profile photo'
-								})
-							)
-						]
-					})
+					section: 'history',
+					cursor: 'next',
+					total: 7,
+					runs: [{ start: 3, length: 3, summary: 'You changed 3 profile pictures' }],
+					entries: [
+						historyEntry('j', 'sign_in.succeeded', {
+							client: 'desktop',
+							ipAddress: '81.2.69.160'
+						}),
+						historyEntry('k', 'role.granted', {
+							actor: 'administrator',
+							summary: 'An administrator made you a teacher in Mathematics'
+						}),
+						historyEntry('l', 'future.event', {
+							failed: true,
+							actor: 'system',
+							summary: 'Someone tried to sign in as you'
+						}),
+						...['n', 'o', 'p'].map((letter) =>
+							historyEntry(letter, 'profile_picture.changed', {
+								relation: 'actor',
+								summary: 'You changed a profile photo'
+							})
+						)
+					]
+				})
 		);
 		assign('history');
 		await wait(() => root.textContent!.includes('Amara’s MacBook Pro'), 'history');
@@ -1151,7 +1180,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 		showAll.click();
 		check(
 			table.querySelectorAll('tbody tr').length === 6 &&
-				buttonIn(table, 'Show fewer')?.getAttribute('aria-expanded') === 'true',
+			buttonIn(table, 'Show fewer')?.getAttribute('aria-expanded') === 'true',
 			'A folded run opens in place'
 		);
 		const first = account.requests.findLast((intent) => intent.kind === 'readHistory')!;
@@ -1165,7 +1194,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 		check(!pager.hidden, 'A history with more pages offers a pager');
 		check(
 			pager.textContent!.includes('Showing 1–6 of 7') &&
-				!pager.querySelector('[aria-current="page"]:not([hidden] *)')?.checkVisibility(),
+			!pager.querySelector('[aria-current="page"]:not([hidden] *)')?.checkVisibility(),
 			'The pager counts without page numbers'
 		);
 		const dateField = root.querySelector<HTMLInputElement>(
@@ -1199,6 +1228,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 		kind.dispatchEvent(new Event('change'));
 		await wait(() => {
 			const last = account.requests.findLast((intent) => intent.kind === 'readHistory');
+
 			return (
 				last?.kind === 'readHistory' && last.status === 'fail' && last.cursor === undefined
 			);
@@ -1207,6 +1237,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 		root.querySelector<HTMLButtonElement>('.prctr-account-history__sort')!.click();
 		await wait(() => {
 			const last = account.requests.findLast((intent) => intent.kind === 'readHistory');
+
 			return last?.kind === 'readHistory' && last.order === 'asc';
 		}, 'oldest first');
 		check(
@@ -1217,12 +1248,14 @@ export async function runAccountTests(document: Document): Promise<void> {
 		dateField!.dispatchEvent(new Event('change'));
 		await wait(() => {
 			const last = account.requests.findLast((intent) => intent.kind === 'readHistory');
+
 			return last?.kind === 'readHistory' && last.createdBefore !== undefined;
 		}, 'history up to a date');
 		dateField!.value = '';
 		dateField!.dispatchEvent(new Event('change'));
 		await wait(() => {
 			const last = account.requests.findLast((intent) => intent.kind === 'readHistory');
+
 			return last?.kind === 'readHistory' && last.createdBefore === undefined;
 		}, 'history back to the latest');
 		account.changes.set('readHistory', () => failure('unavailable'));
@@ -1253,7 +1286,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 		const settingTabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
 		check(
 			settingTabs.map((tab) => tab.textContent).join(',') ===
-				'Appearance,Exam editor,Accessibility',
+			'Appearance,Exam editor,Accessibility',
 			'Settings has three tabs'
 		);
 		check(
@@ -1264,20 +1297,20 @@ export async function runAccountTests(document: Document): Promise<void> {
 		);
 		check(
 			root.querySelector('[role="tab"][aria-selected="true"]')?.textContent ===
-				'Appearance' &&
-				settingsPanel().getAttribute('aria-labelledby') === settingTabs[0]!.id,
+			'Appearance' &&
+			settingsPanel().getAttribute('aria-labelledby') === settingTabs[0]!.id,
 			'Settings opens on Appearance, which labels the panel'
 		);
 		check(
 			saveStatus().getAttribute('role') === 'status' &&
-				saveStatus().textContent === 'Saved' &&
-				saveStatus().getAttribute('aria-hidden') === 'true',
+			saveStatus().textContent === 'Saved' &&
+			saveStatus().getAttribute('aria-hidden') === 'true',
 			'At rest the page shows Saved, without announcing it before any change'
 		);
 		check(
 			!!settingRow('browser.presentation.zoom') &&
-				settingRow('browser.presentation.zoom').closest('[hidden]') === null &&
-				settingRow('browser.presentation.zoom').textContent!.includes('Exam browser zoom'),
+			settingRow('browser.presentation.zoom').closest('[hidden]') === null &&
+			settingRow('browser.presentation.zoom').textContent!.includes('Exam browser zoom'),
 			'Exam browser zoom is on Appearance'
 		);
 		check(
@@ -1294,7 +1327,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 		await wait(() => settingsPreviews.length === 1, 'theme applied');
 		check(
 			settingsCommits.length === 0 &&
-				/"window\.theme":\s*"light"/u.test(settingsPreviews[0]!),
+			/"window\.theme":\s*"light"/u.test(settingsPreviews[0]!),
 			'A change applies at once, before it is saved'
 		);
 		check(
@@ -1310,7 +1343,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 		const themeReset = buttonIn(settingRow('window.theme'), 'Reset to System')!;
 		check(
 			!themeReset.hidden &&
-				themeReset.getAttribute('aria-label') === 'Reset Window theme to System',
+			themeReset.getAttribute('aria-label') === 'Reset Window theme to System',
 			'Reset names the default, in its accessible name too'
 		);
 		themeReset.click();
@@ -1322,8 +1355,8 @@ export async function runAccountTests(document: Document): Promise<void> {
 		);
 		check(
 			buttonIn(settingRow('editor.fontSize'), 'Reset to 14 px') !== undefined &&
-				buttonIn(settingRow('workbench.colorTheme'), 'Reset to GitHub Dark Default') !==
-					undefined,
+			buttonIn(settingRow('workbench.colorTheme'), 'Reset to GitHub Dark Default') !==
+			undefined,
 			'Reset labels name each default'
 		);
 		buttonIn(root, 'Exam editor')!.click();
@@ -1339,11 +1372,11 @@ export async function runAccountTests(document: Document): Promise<void> {
 		);
 		check(
 			shownRows().includes('editor.cursorStyle') &&
-				shownRows().includes('editor.cursorBlinking') &&
-				shownRows().includes('workbench.tree.indent') &&
-				settingRow('editor.cursorBlinking').textContent!.includes(
-					'How the cursor blinks. Solid doesn’t blink.'
-				),
+			shownRows().includes('editor.cursorBlinking') &&
+			shownRows().includes('workbench.tree.indent') &&
+			settingRow('editor.cursorBlinking').textContent!.includes(
+				'How the cursor blinks. Solid doesn’t blink.'
+			),
 			'The editor tab has Cursor style, Cursor blinking and Tree indentation'
 		);
 		[...settingRow('editor.lineNumbers').querySelectorAll<HTMLButtonElement>('[role="radio"]')]
@@ -1361,9 +1394,9 @@ export async function runAccountTests(document: Document): Promise<void> {
 			settingRow('editor.lineHeight').querySelector<HTMLElement>('[role="spinbutton"]')!;
 		check(
 			lineHeight.textContent === '22 px' &&
-				lineHeight.getAttribute('aria-valuemin') === '16' &&
-				lineHeight.getAttribute('aria-valuemax') === '40' &&
-				lineHeight.getAttribute('aria-describedby') !== null,
+			lineHeight.getAttribute('aria-valuemin') === '16' &&
+			lineHeight.getAttribute('aria-valuemax') === '40' &&
+			lineHeight.getAttribute('aria-describedby') !== null,
 			'Line height is a 16–40 px stepper at 22 px, described by its row'
 		);
 		lineHeight.focus();
@@ -1391,7 +1424,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 		tablist.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
 		check(
 			document.activeElement === settingTabs[2] &&
-				settingTabs[2]!.getAttribute('aria-selected') === 'true',
+			settingTabs[2]!.getAttribute('aria-selected') === 'true',
 			'End selects and focuses the last tab'
 		);
 		check(
@@ -1401,27 +1434,29 @@ export async function runAccountTests(document: Document): Promise<void> {
 		buttonIn(root, 'Open Appearance')!.click();
 		check(
 			document.activeElement === settingTabs[0] &&
-				settingTabs[0]!.getAttribute('aria-selected') === 'true',
+			settingTabs[0]!.getAttribute('aria-selected') === 'true',
 			'Open Appearance selects and focuses the Appearance tab'
 		);
 		settingTabs[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
 		check(document.activeElement === settingTabs[0], 'Home stays on the first tab');
 		const find = root.querySelector<HTMLInputElement>('input[aria-label="Find a setting"]')!;
+
 		const findFor = (query: string): void => {
 			find.value = query;
 			find.dispatchEvent(new Event('input', { bubbles: true }));
 		};
+
 		findFor('minimap');
 		check(
 			shownRows().join(',') === 'editor.minimap.enabled' &&
-				root.textContent!.includes('Matching settings · 1') &&
-				settingRow('editor.minimap.enabled').textContent!.includes('Exam editor · Layout'),
+			root.textContent!.includes('Matching settings · 1') &&
+			settingRow('editor.minimap.enabled').textContent!.includes('Exam editor · Layout'),
 			'Find a setting narrows to matches across tabs, each saying where it lives'
 		);
 		check(
 			root.querySelector('[role="tab"][aria-selected="true"]') === null &&
-				settingTabs[0]!.tabIndex === 0 &&
-				settingsPanel().getAttribute('aria-label') === 'Matching settings',
+			settingTabs[0]!.tabIndex === 0 &&
+			settingsPanel().getAttribute('aria-label') === 'Matching settings',
 			'While finding no tab is selected, one keeps the tab stop and the panel is labelled'
 		);
 		findFor('dark');
@@ -1432,22 +1467,22 @@ export async function runAccountTests(document: Document): Promise<void> {
 		findFor('zoom');
 		check(
 			shownRows().includes('window.zoomLevel') &&
-				shownRows().includes('browser.presentation.zoom'),
+			shownRows().includes('browser.presentation.zoom'),
 			'Find a setting finds sizes by an everyday word'
 		);
 		findFor('qqq');
 		check(
 			shownRows().length === 0 &&
-				root.textContent!.includes('No setting matches “qqq”') &&
-				root.textContent!.includes('such as zoom, theme or font'),
+			root.textContent!.includes('No setting matches “qqq”') &&
+			root.textContent!.includes('such as zoom, theme or font'),
 			'A search that finds nothing says so, with a hint'
 		);
 		buttonIn(root, 'Clear search')!.click();
 		check(
 			find.value === '' &&
-				document.activeElement === find &&
-				settingTabs[0]!.getAttribute('aria-selected') === 'true' &&
-				shownRows()[0] === 'window.theme',
+			document.activeElement === find &&
+			settingTabs[0]!.getAttribute('aria-selected') === 'true' &&
+			shownRows()[0] === 'window.theme',
 			'Clear search returns to the tab with focus in Find'
 		);
 		// #endregion
@@ -1471,16 +1506,16 @@ export async function runAccountTests(document: Document): Promise<void> {
 		await wait(() => saveStatus().textContent === 'Saved', 'saved on trying again');
 		check(minimapBadge.hidden, 'The badge leaves once the setting is saved');
 		settingsWritable = false;
-		for (const listener of settingsListeners) listener(settingsProjection());
+		for (const listener of settingsListeners) { listener(settingsProjection()); }
 		await wait(() => saveStatus().textContent === 'Read only', 'read only');
 		check(
 			root.textContent!.includes('Settings can’t be changed right now.') &&
-				minimap.querySelector<HTMLButtonElement>('[role="switch"]')!.disabled &&
-				buttonIn(minimap, 'Reset to On')!.hidden,
+			minimap.querySelector<HTMLButtonElement>('[role="switch"]')!.disabled &&
+			buttonIn(minimap, 'Reset to On')!.hidden,
 			'Read only says so, dims every control and offers no Reset'
 		);
 		settingsWritable = true;
-		for (const listener of settingsListeners) listener(settingsProjection());
+		for (const listener of settingsListeners) { listener(settingsProjection()); }
 		// #endregion
 
 		// #region Layout and lifecycle

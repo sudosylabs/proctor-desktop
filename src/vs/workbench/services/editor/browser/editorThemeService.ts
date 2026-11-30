@@ -70,13 +70,16 @@ export class EditorThemeService extends Disposable implements IEditorThemeServic
 	getColorTheme(): IWorkbenchColorTheme {
 		return this.presentation.theme.colorTheme;
 	}
+
 	async initialize(languages: ILanguageService): Promise<void> {
 		await this.fileIcons.initialize(languages);
 		this.fileIconThemeChange.fire(this.getFileIconTheme());
 	}
+
 	getFileIconTheme(): IFileIconTheme {
 		return this.fileIcons.data.isLoaded ? this.fileIcons.data : FileIconThemeData.noIconTheme;
 	}
+
 	getProductIconTheme(): IProductIconTheme {
 		return ProductIconThemeData.defaultTheme;
 	}

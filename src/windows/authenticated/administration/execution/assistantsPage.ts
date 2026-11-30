@@ -71,6 +71,7 @@ export function shortNameOf(displayName: string): string {
 		.replace(/^[^a-z]+/u, '')
 		.slice(0, 63)
 		.replace(/-+$/u, '');
+
 	return SHORT_NAME.test(name) ? name : '';
 }
 
@@ -159,6 +160,7 @@ export class AssistantsPage extends Disposable implements PageView {
 							priority: 4,
 							cell: (profile) => {
 								const used = this.usage.get(profile.id);
+
 								return {
 									kind: 'text',
 									primary:
@@ -195,13 +197,13 @@ export class AssistantsPage extends Disposable implements PageView {
 						profile.retiredAt !== undefined
 							? []
 							: [
-									{
-										label: format.text('assistantRetire'),
-										icon: 'admin.retention',
-										destructive: true,
-										run: () => this.retire(profile)
-									}
-								],
+								{
+									label: format.text('assistantRetire'),
+									icon: 'admin.retention',
+									destructive: true,
+									run: () => this.retire(profile)
+								}
+							],
 					empty: {
 						title: format.text('assistantEmpty'),
 						text: format.text('assistantEmptyText'),
@@ -218,8 +220,8 @@ export class AssistantsPage extends Disposable implements PageView {
 			this.list.onDidLoad((profiles) => {
 				// The header offers New profile once there is a list to add to.
 				this.create.element.hidden = profiles.length === 0;
-				for (const profile of profiles)
-					if (!this.usage.has(profile.id)) void this.readUsage(profile.id);
+
+				for (const profile of profiles) { if (!this.usage.has(profile.id)) { void this.readUsage(profile.id); } }
 			})
 		);
 	}
@@ -230,7 +232,7 @@ export class AssistantsPage extends Disposable implements PageView {
 
 	private async readUsage(id: string): Promise<void> {
 		const usage = await readOnce(this.serverData, { kind: 'assistantUsage', id });
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		this.usage.set(id, usage.kind === 'data' ? usage.value : 'failed');
 		this.list.redraw();
 	}
@@ -248,7 +250,7 @@ export class AssistantsPage extends Disposable implements PageView {
 		this.pane.showSide({
 			label: profile.displayName,
 			onDidClose: () => {
-				if (this.open === profile.id) this.open = undefined;
+				if (this.open === profile.id) { this.open = undefined; }
 				this.list.setCurrent(undefined);
 			},
 			render: (host, store) =>
@@ -327,41 +329,41 @@ export class AssistantsPage extends Disposable implements PageView {
 							rows:
 								used === undefined || used === 'failed'
 									? [
-											{
-												label: format.text('assistantAttempts'),
-												value: format.text('assistantPanelUsedFailed'),
-												empty: true
-											}
-										]
+										{
+											label: format.text('assistantAttempts'),
+											value: format.text('assistantPanelUsedFailed'),
+											empty: true
+										}
+									]
 									: [
-											{
-												label: format.text('assistantAttempts'),
-												value: format.count(used.attempts),
-												mono: true
-											},
-											{
-												label: format.text('assistantTurns'),
-												value: format.count(used.turns),
-												mono: true
-											},
-											{
-												label: format.text('assistantTokens'),
-												value: tokens(used.inputTokens, used.outputTokens),
-												mono: true
-											}
-										]
+										{
+											label: format.text('assistantAttempts'),
+											value: format.count(used.attempts),
+											mono: true
+										},
+										{
+											label: format.text('assistantTurns'),
+											value: format.count(used.turns),
+											mono: true
+										},
+										{
+											label: format.text('assistantTokens'),
+											value: tokens(used.inputTokens, used.outputTokens),
+											mono: true
+										}
+									]
 						}
 					],
 					...(profile.retiredAt === undefined
 						? {
-								actions: [
-									{
-										label: format.text('assistantRetire'),
-										icon: 'admin.retention' as const,
-										run: () => this.retire(profile)
-									}
-								]
-							}
+							actions: [
+								{
+									label: format.text('assistantRetire'),
+									icon: 'admin.retention' as const,
+									run: () => this.retire(profile)
+								}
+							]
+						}
 						: {})
 				})
 		});
@@ -369,6 +371,7 @@ export class AssistantsPage extends Disposable implements PageView {
 
 	private newProfile(): void {
 		const f = this.format;
+
 		const whole = (
 			values: AdminFormValues,
 			field: string,
@@ -377,13 +380,15 @@ export class AssistantsPage extends Disposable implements PageView {
 		): number | { readonly field: string; readonly error: string } => {
 			const text = String(values[field] ?? '').replace(/[\s,]/gu, '');
 			const value = Number(text);
+
 			return /^\d+$/u.test(text) && value >= min && value <= max
 				? value
 				: {
-						field,
-						error: f.text('numberRange', { min: f.count(min), max: f.count(max) })
-					};
+					field,
+					error: f.text('numberRange', { min: f.count(min), max: f.count(max) })
+				};
 		};
+
 		const number = (id: string, label: AdministrationMessage, value: number) => ({
 			kind: 'text' as const,
 			id,
@@ -458,24 +463,26 @@ export class AssistantsPage extends Disposable implements PageView {
 			submit: (values) => {
 				const displayName = String(values.name ?? '');
 				const name = shortNameOf(displayName);
-				if (name === '') return { field: 'name', error: f.text('assistantNameInvalid') };
+				if (name === '') { return { field: 'name', error: f.text('assistantNameInvalid') }; }
 				const provider = String(values.provider ?? '');
-				if (!SHORT_NAME.test(provider))
-					return { field: 'provider', error: f.text('assistantProviderInvalid') };
+
+				if (!SHORT_NAME.test(provider)) { return { field: 'provider', error: f.text('assistantProviderInvalid') }; }
+
 				const turns = whole(values, 'turns', 1, 2000);
-				if (typeof turns !== 'number') return turns;
+				if (typeof turns !== 'number') { return turns; }
 				const toolCalls = whole(values, 'toolCalls', 0, 20_000);
-				if (typeof toolCalls !== 'number') return toolCalls;
+				if (typeof toolCalls !== 'number') { return toolCalls; }
 				const inputTokens = whole(values, 'inputTokens', 1, 100_000_000);
-				if (typeof inputTokens !== 'number') return inputTokens;
+				if (typeof inputTokens !== 'number') { return inputTokens; }
 				const outputTokens = whole(values, 'outputTokens', 1, 10_000_000);
-				if (typeof outputTokens !== 'number') return outputTokens;
+				if (typeof outputTokens !== 'number') { return outputTokens; }
 				const commands = whole(values, 'commands', 0, 2000);
-				if (typeof commands !== 'number') return commands;
+				if (typeof commands !== 'number') { return commands; }
 				const minutes = whole(values, 'commandMinutes', 1, 1440);
-				if (typeof minutes !== 'number') return minutes;
+				if (typeof minutes !== 'number') { return minutes; }
 				const commandSeconds = minutes * 60;
 				saved = displayName;
+
 				return {
 					kind: 'createAssistantProfile',
 					name,
@@ -502,7 +509,7 @@ export class AssistantsPage extends Disposable implements PageView {
 				if (result.kind !== 'error') {
 					this.pane.toast(f.text('assistantCreatedToast', { name: saved }));
 					void this.list.refresh();
-				} else this.pane.toast(f.failure(result.reason));
+				} else { this.pane.toast(f.failure(result.reason)); }
 			}
 		});
 	}
@@ -523,11 +530,11 @@ export class AssistantsPage extends Disposable implements PageView {
 					...(used === undefined || used === 'failed'
 						? []
 						: [
-								{
-									label: f.text('assistantUsedBy'),
-									value: f.counted('assistantUsedByValue', used.attempts)
-								}
-							]),
+							{
+								label: f.text('assistantUsedBy'),
+								value: f.counted('assistantUsedByValue', used.attempts)
+							}
+						]),
 					{ label: f.text('assistantSaved'), value: f.date(profile.createdAt) }
 				],
 				run: () =>
@@ -538,7 +545,7 @@ export class AssistantsPage extends Disposable implements PageView {
 							? f.failure(result.reason)
 							: f.text('assistantRetiredToast', { name })
 					);
-					if (this.open === profile.id) this.pane.closeSide();
+					if (this.open === profile.id) { this.pane.closeSide(); }
 					void this.list.refresh();
 				}
 			},

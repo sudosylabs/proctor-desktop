@@ -23,6 +23,7 @@ void test('transport fences redirects, excessive bodies, cancellation and deadli
 			ServerApiError
 		);
 	}
+
 	const controller = new AbortController();
 	controller.abort();
 	await assert.rejects(

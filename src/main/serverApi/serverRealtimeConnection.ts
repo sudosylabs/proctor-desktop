@@ -80,14 +80,16 @@ export async function openRealtimeConnection(
 	signal: AbortSignal
 ): Promise<RealtimeSocket> {
 	let challenge: { nonce: string } | undefined;
+
 	for (let attempt = 0; attempt < 2; attempt++) {
-		if (signal.aborted) throw new ServerApiError('cancelled');
+		if (signal.aborted) { throw new ServerApiError('cancelled'); }
 		const headers = await authorize(url, challenge);
-		if (signal.aborted) throw new ServerApiError('cancelled');
+		if (signal.aborted) { throw new ServerApiError('cancelled'); }
 		const outcome = await upgrade(url, headers, sink, signal, attempt === 0);
-		if ('socket' in outcome) return outcome.socket;
+		if ('socket' in outcome) { return outcome.socket; }
 		challenge = { nonce: outcome.nonce };
 	}
+
 	throw new ServerApiError('server', { status: 401 });
 }
 
@@ -112,49 +114,56 @@ function upgrade(
 	let violated = false;
 	const abort = () => socket.terminate();
 	signal.addEventListener('abort', abort, { once: true });
+
 	const finish = (): void => {
-		if (ended) return;
+		if (ended) { return; }
 		ended = true;
 		signal.removeEventListener('abort', abort);
 		socket.terminate();
 	};
+
 	// Listen before the upgrade completes: a hello can arrive in the same read as the upgrade.
 	socket.on('message', (bytes, binary) => {
-		if (ended || signal.aborted) return;
+		if (ended || signal.aborted) { return; }
 		const frame = binary ? undefined : readFrame(bytes);
+
 		if (!frame) {
 			violated = true;
 			socket.terminate();
+
 			return;
 		}
+
 		sink.frame(frame);
 	});
 	socket.on('close', (code) => {
 		signal.removeEventListener('abort', abort);
-		if (!opened || ended) return;
+		if (!opened || ended) { return; }
 		ended = true;
 		sink.closed(violated ? 'fresh' : closeReason(code));
 	});
+
 	return new Promise((resolve, reject) => {
 		socket.once('open', () => {
 			opened = true;
 			resolve({
 				socket: {
 					send(request) {
-						if (ended || socket.readyState !== WebSocket.OPEN)
-							throw new ServerApiError('sessionEnded');
+						if (ended || socket.readyState !== WebSocket.OPEN) { throw new ServerApiError('sessionEnded'); }
+
 						if (
 							!Number.isSafeInteger(request.sequence) ||
 							request.sequence < 1 ||
 							!namePattern.test(request.action)
-						)
-							throw new ServerApiError('invalidRequest');
+						) { throw new ServerApiError('invalidRequest'); }
+
 						const text = JSON.stringify(request);
+
 						if (
 							Buffer.byteLength(text) > MAX_FRAME_BYTES ||
 							socket.bufferedAmount > MAX_BUFFERED_BYTES
-						)
-							throw new ServerApiError('invalidRequest');
+						) { throw new ServerApiError('invalidRequest'); }
+
 						socket.send(text);
 					},
 					dispose: finish
@@ -162,16 +171,16 @@ function upgrade(
 			});
 		});
 		socket.once('error', () => {
-			if (!opened) reject(new ServerApiError(signal.aborted ? 'cancelled' : 'network'));
+			if (!opened) { reject(new ServerApiError(signal.aborted ? 'cancelled' : 'network')); }
 		});
 		socket.once('unexpected-response', (_request, response) => {
 			const status = response.statusCode ?? 0;
 			const nonce = response.headers['dpop-nonce'];
 			response.destroy();
 			finish();
-			if (status === 401 && mayRetry && typeof nonce === 'string' && noncePattern.test(nonce))
-				resolve({ nonce });
-			else
+
+			if (status === 401 && mayRetry && typeof nonce === 'string' && noncePattern.test(nonce)) { resolve({ nonce }); }
+			else {
 				reject(
 					new ServerApiError(
 						status >= 300 && status < 400 ? 'redirectBlocked' : 'server',
@@ -180,6 +189,7 @@ function upgrade(
 						}
 					)
 				);
+			}
 		});
 	});
 }
@@ -210,32 +220,39 @@ function readFrame(raw: WebSocket.RawData): RealtimeFrame | undefined {
 			integerNumbersOnly: false,
 			maxBytes: MAX_FRAME_BYTES
 		});
-		if (!isRecord(value) || !Number.isSafeInteger(value.sequence) || Number(value.sequence) < 0)
-			return undefined;
+
+		if (!isRecord(value) || !Number.isSafeInteger(value.sequence) || Number(value.sequence) < 0) { return undefined; }
+
 		const sequence = Number(value.sequence);
+
 		if ('event' in value) {
-			if (typeof value.event !== 'string' || !namePattern.test(value.event)) return undefined;
-			if (value.id !== undefined && (typeof value.id !== 'string' || value.id.length > 64))
-				return undefined;
-			if (value.user_id !== undefined && typeof value.user_id !== 'string') return undefined;
+			if (typeof value.event !== 'string' || !namePattern.test(value.event)) { return undefined; }
+
+			if (value.id !== undefined && (typeof value.id !== 'string' || value.id.length > 64)) { return undefined; }
+
+			if (value.user_id !== undefined && typeof value.user_id !== 'string') { return undefined; }
+
 			if (
 				value.action !== undefined &&
 				(typeof value.action !== 'string' || !namePattern.test(value.action))
-			)
-				return undefined;
+			) { return undefined; }
+
 			let resource: RealtimeEventFrame['resource'];
+
 			if (value.resource !== undefined) {
 				const candidate = value.resource;
+
 				if (
 					!isRecord(candidate) ||
 					typeof candidate.type !== 'string' ||
 					typeof candidate.id !== 'string' ||
 					candidate.type.length > 64 ||
 					candidate.id.length > 64
-				)
-					return undefined;
+				) { return undefined; }
+
 				resource = { type: candidate.type, id: candidate.id };
 			}
+
 			return {
 				kind: 'event',
 				sequence,
@@ -246,20 +263,25 @@ function readFrame(raw: WebSocket.RawData): RealtimeFrame | undefined {
 				data: value.data
 			};
 		}
-		if (value.status !== 'ok' && value.status !== 'error') return undefined;
+
+		if (value.status !== 'ok' && value.status !== 'error') { return undefined; }
 		let problem: ServerCommandProblem | undefined;
+
 		if (value.error !== undefined) {
 			const error = value.error;
+
 			if (
 				!isRecord(error) ||
 				typeof error.code !== 'string' ||
 				!namePattern.test(error.code) ||
 				typeof error.message !== 'string'
-			)
-				return undefined;
+			) { return undefined; }
+
 			problem = error as ServerCommandProblem;
 		}
-		if (value.status === 'error' && !problem) return undefined;
+
+		if (value.status === 'error' && !problem) { return undefined; }
+
 		return {
 			kind: 'reply',
 			sequence,
@@ -271,6 +293,7 @@ function readFrame(raw: WebSocket.RawData): RealtimeFrame | undefined {
 		return undefined;
 	}
 }
+
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

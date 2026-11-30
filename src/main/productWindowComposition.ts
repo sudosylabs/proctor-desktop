@@ -21,5 +21,6 @@ export function createProductWindowComposition(
 	intentSink: TrustedWindowIntentSink
 ): ProductWindowCoordinator {
 	nativeTheme.themeSource = 'dark';
+
 	return new ProductWindowCoordinator(new ElectronProductWindowFactory(options), intentSink);
 }

@@ -35,7 +35,8 @@ export class TagChangeQueue {
 					(entry) => !entry.running && entry.locks.some((held) => tagsOverlap(held, lock))
 				).length >= MAX_QUEUED_CHANGES_PER_TAG
 		);
-		if (full) return Promise.resolve('busy');
+		if (full) { return Promise.resolve('busy'); }
+
 		return new Promise<T>((resolve, reject) => {
 			const entry: Entry = {
 				locks,
@@ -63,7 +64,7 @@ export class TagChangeQueue {
 
 	private startReady(): void {
 		for (const [index, entry] of this.entries.entries()) {
-			if (entry.running) continue;
+			if (entry.running) { continue; }
 			const blocked = this.entries
 				.slice(0, index)
 				.some((earlier) =>
@@ -71,7 +72,7 @@ export class TagChangeQueue {
 						entry.locks.some((lock) => tagsOverlap(held, lock))
 					)
 				);
-			if (!blocked) entry.start();
+			if (!blocked) { entry.start(); }
 		}
 	}
 }

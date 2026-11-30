@@ -17,6 +17,7 @@ export interface SettingMessageDescriptor {
 	readonly description: string;
 	readonly placeholders: readonly string[];
 }
+
 function defineMessage(
 	definition: Omit<SettingMessageDescriptor, 'placeholders'>
 ): SettingMessageDescriptor {

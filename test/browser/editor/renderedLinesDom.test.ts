@@ -17,7 +17,7 @@ import { InlineDecorationType } from '../../../src/vs/editor/common/viewModel/in
 import { TextDirection } from '../../../src/vs/editor/common/model.js';
 
 function assert(value: unknown, message: string): asserts value {
-	if (!value) throw new Error(message);
+	if (!value) { throw new Error(message); }
 }
 
 /** Compare the transferred parser with unmodified Chromium parsing of real pinned renderer output.
@@ -35,6 +35,7 @@ export async function exerciseRenderedLinesDom(): Promise<void> {
 	frame.src = './render-reference.html';
 	document.body.appendChild(frame);
 	const actual = document.body.appendChild(document.createElement('div'));
+
 	try {
 		await loaded;
 		const referenceDocument = frame.contentDocument;
@@ -42,10 +43,12 @@ export async function exerciseRenderedLinesDom(): Promise<void> {
 		const reference = referenceDocument.body.appendChild(
 			referenceDocument.createElement('div')
 		);
+
 		for (const node of [actual, reference]) {
 			node.style.cssText =
 				'position:relative;width:520px;font:14px/20px monospace;white-space:pre;';
 		}
+
 		const codec = new LanguageIdCodec();
 		const samples = [
 			{ text: '<tag style="literal"> & \'quoted\'', rtl: false },
@@ -55,6 +58,7 @@ export async function exerciseRenderedLinesDom(): Promise<void> {
 			{ text: '  wrapped\tcontinuation  ', rtl: false, wrapped: true },
 			{ text: '', rtl: false }
 		];
+
 		for (const [index, sample] of samples.entries()) {
 			const input = new RenderLineInput(
 				false,
@@ -67,19 +71,19 @@ export async function exerciseRenderedLinesDom(): Promise<void> {
 				LineTokens.createEmpty(sample.text, codec),
 				sample.text.length
 					? [
-							new LineDecoration(
-								1,
-								2,
-								'injected-before',
-								InlineDecorationType.Before
-							),
-							new LineDecoration(
-								2,
-								sample.text.length + 1,
-								'highlight',
-								InlineDecorationType.Regular
-							)
-						]
+						new LineDecoration(
+							1,
+							2,
+							'injected-before',
+							InlineDecorationType.Before
+						),
+						new LineDecoration(
+							2,
+							sample.text.length + 1,
+							'highlight',
+							InlineDecorationType.Regular
+						)
+					]
 					: [],
 				4,
 				sample.wrapped ? 4 : 0,
@@ -103,6 +107,7 @@ export async function exerciseRenderedLinesDom(): Promise<void> {
 				'px;height:24px;line-height:24px">' +
 				output.html +
 				'</div>';
+
 			// These are the original replacement, sibling insertion and append sink operations.
 			if (index === 0) {
 				reference.innerHTML = html;
@@ -114,16 +119,20 @@ export async function exerciseRenderedLinesDom(): Promise<void> {
 				reference.insertAdjacentHTML('beforeend', html);
 				actual.appendChild(createRenderedLinesFragment(document, html));
 			}
+
 			const expectedLine = reference.lastElementChild!;
 			const actualLine = actual.lastElementChild!;
+
 			const snapshot = (root: Element): string => {
 				const rect = root.getBoundingClientRect();
+
 				const visit = (node: Node): unknown => {
-					if (node.nodeType === Node.TEXT_NODE) return ['text', node.textContent];
+					if (node.nodeType === Node.TEXT_NODE) { return ['text', node.textContent]; }
 					assert(node.nodeType === Node.ELEMENT_NODE, 'Unexpected renderer node type.');
 					const element = node as HTMLElement;
 					const style = element.ownerDocument.defaultView!.getComputedStyle(element);
 					const bounds = element.getBoundingClientRect();
+
 					return [
 						element.tagName,
 						Array.from(element.attributes, (a) => [
@@ -135,12 +144,15 @@ export async function exerciseRenderedLinesDom(): Promise<void> {
 						Array.from(element.childNodes, visit)
 					];
 				};
+
 				return JSON.stringify(visit(root));
 			};
+
 			assert(
 				snapshot(actualLine) === snapshot(expectedLine),
 				'Rendered line structure, bidi or geometry changed for sample ' + index
 			);
+
 			// Screen readers use these text nodes and offsets; verify every source character mapping.
 			for (let offset = 0; offset < sample.text.length; offset++) {
 				const position = output.characterMapping.getDomPosition(offset);
@@ -154,6 +166,7 @@ export async function exerciseRenderedLinesDom(): Promise<void> {
 				);
 			}
 		}
+
 		assert(
 			!actual.querySelector('[data-prctr-rendered-style]'),
 			'Temporary rendered styles remain in live DOM.'

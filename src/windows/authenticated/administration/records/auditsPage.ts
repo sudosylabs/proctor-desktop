@@ -42,8 +42,9 @@ const DAY = 24 * 60 * 60 * 1000;
 
 /** The audit query for events in the chosen period up to now. */
 function since(period: Period, now: number): AdminListQuery<'audits'> {
-	if (period === 'any') return {};
+	if (period === 'any') { return {}; }
 	const days = period === 'day' ? 1 : period === 'week' ? 7 : 30;
+
 	return { createdAfter: now - days * DAY };
 }
 
@@ -202,6 +203,7 @@ export class AuditsPage extends Disposable implements PageView {
 						cell: (audit) => {
 							const failed =
 								audit.status !== 'success' && audit.status !== 'succeeded';
+
 							return {
 								kind: 'text',
 								primary: audit.summary,
@@ -260,11 +262,12 @@ export class AuditsPage extends Disposable implements PageView {
 	/** "Today, 08:40", "Yesterday, 17:02", or "5 Nov, 10:05" further back. */
 	private when(time: number): string {
 		const standalone = this.format.relativeStandalone(time);
+
 		return standalone === this.format.shortDate(time) || standalone === this.format.date(time)
 			? this.format.text('overviewDayTime', {
-					date: this.format.shortDate(time),
-					time: this.format.time(time)
-				})
+				date: this.format.shortDate(time),
+				time: this.format.time(time)
+			})
 			: standalone;
 	}
 
@@ -293,8 +296,10 @@ export class AuditsPage extends Disposable implements PageView {
 			icon: 'action.forward' as const,
 			run: () => this.navigation.selectAdministrationPage('user', id)
 		});
+
 		if (audit.actorId !== undefined && audit.actorName !== undefined) {
 			const person = { id: audit.actorId, name: audit.actorName };
+
 			return [
 				open(person.id, format.text('auditsPanelOpenNamed', { name: person.name })),
 				{
@@ -308,7 +313,9 @@ export class AuditsPage extends Disposable implements PageView {
 				}
 			];
 		}
-		if (audit.resourceType !== 'user') return [];
+
+		if (audit.resourceType !== 'user') { return []; }
+
 		return [
 			open(audit.resourceId, format.text('auditsPanelOpenPerson')),
 			{
@@ -331,7 +338,7 @@ export class AuditsPage extends Disposable implements PageView {
 	/** From an event's panel: the list narrowed to everything else about the same person. */
 	private async showEventsAbout(userId: string): Promise<void> {
 		const user = await readOnce(this.serverData, { kind: 'user', id: userId });
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		const person = {
 			id: userId,
 			name:
@@ -368,11 +375,11 @@ export class AuditsPage extends Disposable implements PageView {
 								...(audit.method === undefined
 									? []
 									: [
-											{
-												label: format.text('auditsPanelMethod'),
-												value: audit.method
-											}
-										]),
+										{
+											label: format.text('auditsPanelMethod'),
+											value: audit.method
+										}
+									]),
 								{
 									label: format.text('auditsPanelOutcome'),
 									// A permission check is allowed or refused; a change is done or refused.
@@ -388,12 +395,12 @@ export class AuditsPage extends Disposable implements PageView {
 								...(audit.errorCode === undefined
 									? []
 									: [
-											{
-												label: format.text('auditsPanelError'),
-												value: audit.errorCode,
-												mono: true
-											}
-										])
+										{
+											label: format.text('auditsPanelError'),
+											value: audit.errorCode,
+											mono: true
+										}
+									])
 							]
 						},
 						{
@@ -406,12 +413,12 @@ export class AuditsPage extends Disposable implements PageView {
 								...(audit.ipAddress === undefined
 									? []
 									: [
-											{
-												label: format.text('auditsPanelAddress'),
-												value: audit.ipAddress,
-												mono: true
-											}
-										]),
+										{
+											label: format.text('auditsPanelAddress'),
+											value: audit.ipAddress,
+											mono: true
+										}
+									]),
 								{ label: format.text('auditsPanelId'), value: audit.id, mono: true }
 							]
 						}

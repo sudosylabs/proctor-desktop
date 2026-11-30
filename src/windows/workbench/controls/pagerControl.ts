@@ -114,11 +114,13 @@ export class PagerControl extends Disposable {
 			this.compact,
 			this.next
 		);
+
 		if (options.numbered === false) {
 			this.pages.hidden = true;
 			this.compact.hidden = true;
 			this.element.dataset.numbered = 'false';
 		}
+
 		host.append(this.element);
 		this._register(
 			addDisposableListener(this.previous, 'click', () => this.request(this.state.page - 1))
@@ -130,7 +132,7 @@ export class PagerControl extends Disposable {
 			addDisposableListener(this.pages, 'click', (event) => {
 				const target = event.target instanceof Element ? event.target : null;
 				const page = Number(target?.closest<HTMLElement>('[data-page]')?.dataset.page);
-				if (Number.isInteger(page)) this.request(page);
+				if (Number.isInteger(page)) { this.request(page); }
 			})
 		);
 	}
@@ -152,33 +154,34 @@ export class PagerControl extends Disposable {
 		this.previous.disabled = state.page <= 1 || state.busy === true;
 		this.next.disabled = !state.hasNext || state.busy === true;
 		this.element.setAttribute('aria-busy', String(state.busy === true));
-		if (this.options.numbered === false) return;
+		if (this.options.numbered === false) { return; }
 		const $ = createElementFactory(this.element.ownerDocument);
 		this.pages.replaceChildren(
 			...pageNumbers(state, pageCount).map((page) =>
 				page === 'gap'
 					? $('span.prctr-pager__gap', {
-							textContent: '…',
-							attrs: { 'aria-hidden': 'true' }
-						})
+						textContent: '…',
+						attrs: { 'aria-hidden': 'true' }
+					})
 					: $('button.prctr-pager__page', {
-							type: 'button',
-							textContent: String(page),
-							disabled: state.busy === true,
-							data: { page: String(page) },
-							attrs: {
-								'aria-label': labels.page(page),
-								...(page === state.page ? { 'aria-current': 'page' } : {})
-							}
-						})
+						type: 'button',
+						textContent: String(page),
+						disabled: state.busy === true,
+						data: { page: String(page) },
+						attrs: {
+							'aria-label': labels.page(page),
+							...(page === state.page ? { 'aria-current': 'page' } : {})
+						}
+					})
 			)
 		);
 	}
 
 	private request(page: number): void {
-		if (page < 1 || page === this.state.page || this.state.busy === true) return;
-		if (page > this.state.page && !this.state.hasNext && page > (this.state.knownPages ?? 0))
-			return;
+		if (page < 1 || page === this.state.page || this.state.busy === true) { return; }
+
+		if (page > this.state.page && !this.state.hasNext && page > (this.state.knownPages ?? 0)) { return; }
+
 		this.changeEmitter.fire(page);
 	}
 }
@@ -191,10 +194,12 @@ function pageNumbers(state: PagerState, pageCount: number | undefined): (number 
 		(a, b) => a - b
 	);
 	const result: (number | 'gap')[] = [];
+
 	for (const [index, page] of shown.entries()) {
 		const previous = shown[index - 1];
-		if (previous !== undefined && page - previous > 1) result.push('gap');
+		if (previous !== undefined && page - previous > 1) { result.push('gap'); }
 		result.push(page);
 	}
+
 	return result;
 }

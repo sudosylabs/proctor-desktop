@@ -45,7 +45,7 @@ export class AccountPane extends Disposable implements WorkbenchPane {
 
 	setItem(model: ResolvedWorkbenchItem, token: CancellationToken): void {
 		this.pane.clear();
-		if (token.isCancellationRequested) return;
+		if (token.isCancellationRequested) { return; }
 		const page = (model as AccountModel).page;
 		const descriptor = accountPageRegistry[page];
 		this.pane.show({

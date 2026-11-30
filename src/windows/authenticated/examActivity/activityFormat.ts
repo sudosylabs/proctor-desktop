@@ -46,7 +46,7 @@ export class ActivityFormat {
 	constructor(
 		@IPageFormatService readonly page: IPageFormatService,
 		@ILocalizationService private readonly localization: ILocalizationService
-	) {}
+	) { }
 
 	text(key: ActivityMessage, values?: Readonly<Record<string, LocalizationValue>>): string {
 		return this.localization.format(activityMessages[key], values);
@@ -59,14 +59,17 @@ export class ActivityFormat {
 	/** A sitting's clock: "01:12:40 left", "Opens in 8 h 12 min", "Opens tomorrow", "In 8 days". */
 	clock(sitting: Pick<ManagedSitting, 'state' | 'startsAt' | 'endsAt'>, now: number): string {
 		const clock = sittingClock(sitting, now);
+
 		switch (clock.kind) {
 			case 'left': {
 				const figures = clockFigures(clock.remaining);
+
 				return this.m('clockLeft', {
 					time:
 						figures.kind === 'clock' ? figures.text : this.counted('days', figures.days)
 				});
 			}
+
 			case 'paused':
 				return this.m('clockPaused');
 			case 'closing':
@@ -75,9 +78,9 @@ export class ActivityFormat {
 				return clock.hours === 0
 					? this.m('clockOpensInMinutes', { minutes: this.page.count(clock.minutes) })
 					: this.m('clockOpensIn', {
-							hours: this.page.count(clock.hours),
-							minutes: this.page.count(clock.minutes)
-						});
+						hours: this.page.count(clock.hours),
+						minutes: this.page.count(clock.minutes)
+					});
 			case 'opensTomorrow':
 				return this.m('clockTomorrow');
 			case 'inDays':
@@ -98,9 +101,10 @@ export class ActivityFormat {
 		now: number
 	): { readonly when: string; readonly className: string; readonly live: boolean } {
 		const sitting = exam.sitting;
-		if (sitting === null) return { when: '—', className: '', live: false };
+		if (sitting === null) { return { when: '—', className: '', live: false }; }
 		const start = Date.parse(sitting.startsAt);
 		const end = Date.parse(sitting.endsAt);
+
 		switch (sitting.state) {
 			case 'open':
 			case 'paused':
@@ -116,13 +120,13 @@ export class ActivityFormat {
 					when:
 						dayOf(start, this.now()) === 'other'
 							? this.text('dayAndTime', {
-									day: this.day(start),
-									time: this.time(start)
-								})
+								day: this.day(start),
+								time: this.time(start)
+							})
 							: this.m('sittingWhen', {
-									day: this.day(start),
-									time: this.time(start)
-								}),
+								day: this.day(start),
+								time: this.time(start)
+							}),
 					className: sitting.className,
 					live: false
 				};
@@ -146,6 +150,7 @@ export class ActivityFormat {
 		const need = examNeed(exam);
 		const count = (value: number, atLeast: boolean): string =>
 			this.page.count(value) + (atLeast ? '+' : '');
+
 		switch (need.kind) {
 			case 'lookAt':
 				return {
@@ -165,6 +170,7 @@ export class ActivityFormat {
 	/** The `…One` form when the count is one in the person's language. */
 	counted(key: 'hours' | 'minutes' | 'days', count: number): string {
 		const value = this.page.count(count);
+
 		return this.page.plural(count) === 'one'
 			? this.text(`${key}One`, { count: value })
 			: this.text(key, { count: value });
@@ -177,6 +183,7 @@ export class ActivityFormat {
 	/** "Today", "Tomorrow", "Yesterday", or "2 Dec". */
 	day(time: number): string {
 		const day = dayOf(time, this.now());
+
 		return day === 'other' ? this.page.shortDate(time) : this.text(day);
 	}
 
@@ -188,6 +195,7 @@ export class ActivityFormat {
 	when(exam: ExamActivity): string {
 		const start = Date.parse(exam.startsAt);
 		const end = Date.parse(exam.endsAt);
+
 		return this.text('dayAndTimes', {
 			day: this.day(start),
 			times: `${this.time(start)}–${this.time(end)}`
@@ -223,8 +231,9 @@ export class ActivityFormat {
 		const minutes = Math.round((Date.parse(exam.endsAt) - Date.parse(exam.startsAt)) / 60_000);
 		const hours = Math.floor(minutes / 60);
 		const rest = minutes % 60;
-		if (hours === 0) return this.counted('minutes', rest);
-		if (rest === 0) return this.counted('hours', hours);
+		if (hours === 0) { return this.counted('minutes', rest); }
+		if (rest === 0) { return this.counted('hours', hours); }
+
 		return this.text('hoursAndMinutes', {
 			hours: this.counted('hours', hours),
 			minutes: this.counted('minutes', rest)
@@ -232,12 +241,15 @@ export class ActivityFormat {
 	}
 
 	word(exam: ExamActivity): { readonly text: string; readonly tone: ExamWordTone } {
-		if (this.opensToday(exam))
+		if (this.opensToday(exam)) {
 			return {
 				text: this.text('wordOpensAt', { time: this.time(this.opens(exam)) }),
 				tone: 'progress'
 			};
+		}
+
 		const { word, tone } = examWord(exam);
+
 		return { text: this.text(wordText[word]), tone };
 	}
 }

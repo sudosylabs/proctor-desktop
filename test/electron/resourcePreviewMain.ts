@@ -27,7 +27,8 @@ void app.whenReady().then(async () => {
 	});
 	// Windows and Linux lay out no page for a window that was never shown, and pdf.js renders
 	// its text layer only once the page has a layout; show it without taking focus.
-	if (process.platform !== 'darwin') window.showInactive();
+	if (process.platform !== 'darwin') { window.showInactive(); }
+
 	try {
 		const remoteRequests: string[] = [];
 		window.webContents.session.webRequest.onBeforeRequest((details, callback) => {
@@ -44,15 +45,19 @@ void app.whenReady().then(async () => {
 		const assets = await readFile(join(app.getAppPath(), 'assets.json'), 'utf8');
 		await window.loadFile(join(app.getAppPath(), 'index.html'));
 		const run = (code: string) => window.webContents.executeJavaScript(code);
+
 		const waitFor = async (condition: string): Promise<void> => {
 			for (let count = 0; count < 160; ++count) {
 				if (await run(condition)) {
 					return;
 				}
+
 				await new Promise((resolve) => setTimeout(resolve, 50));
 			}
+
 			throw new Error(`Timeout ${condition}: ${await run('document.body.dataset.state')}`);
 		};
+
 		await run(`window.mountPreview('markdown',${assets})`);
 		await waitFor(
 			`document.body.dataset.state === 'ready' && !!document.querySelector('iframe')`
@@ -61,6 +66,7 @@ void app.whenReady().then(async () => {
 			window.webContents.mainFrame.frames.find(
 				(candidate) => candidate.url === 'about:srcdoc'
 			)!;
+
 		for (
 			let count = 0;
 			count < 100 && !(await frame()?.executeJavaScript('!!document.querySelector("h1")'));
@@ -68,6 +74,7 @@ void app.whenReady().then(async () => {
 		) {
 			await new Promise((resolve) => setTimeout(resolve, 30));
 		}
+
 		assert.equal(
 			await frame().executeJavaScript('document.querySelector("h1")?.textContent'),
 			'Preview'
@@ -82,6 +89,7 @@ void app.whenReady().then(async () => {
 		await run(
 			"document.documentElement.style.setProperty('--prctr-theme-editor-foreground', '#123456'); document.documentElement.style.colorScheme='light'; document.documentElement.dataset.prctrThemeContrast='high'"
 		);
+
 		for (
 			let count = 0;
 			count < 100 &&
@@ -92,21 +100,24 @@ void app.whenReady().then(async () => {
 		) {
 			await new Promise((resolve) => setTimeout(resolve, 30));
 		}
+
 		assert.equal(
 			await frame().executeJavaScript('getComputedStyle(document.body).color'),
 			'rgb(18, 52, 86)'
 		);
 		await run('window.updatePreview("# Changed\\n\\n[link](https://example.invalid/)")');
 		await waitFor(`document.body.dataset.state === 'ready'`);
+
 		for (
 			let count = 0;
 			count < 100 &&
 			(await frame().executeJavaScript('document.querySelector("h1")?.textContent')) !==
-				'Changed';
+			'Changed';
 			++count
 		) {
 			await new Promise((resolve) => setTimeout(resolve, 30));
 		}
+
 		assert.equal(
 			await frame().executeJavaScript('document.querySelector("h1")?.textContent'),
 			'Changed'
@@ -180,6 +191,7 @@ void app.whenReady().then(async () => {
 			'%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]/Resources<</Font<</F1 4 0 R>>>>/Contents 5 0 R>>endobj\n4 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\n5 0 obj<</Length 39>>stream\nBT /F1 12 Tf 10 150 Td (Hello PDF) Tj ET\nendstream\nendobj\ntrailer<</Root 1 0 R>>\n%%EOF';
 		await run(`window.mountPreview('pdf',${assets},${JSON.stringify([...Buffer.from(pdf)])})`);
 		await waitFor(`document.body.dataset.state === 'ready'`);
+
 		for (
 			let count = 0;
 			count < 100 &&
@@ -188,6 +200,7 @@ void app.whenReady().then(async () => {
 		) {
 			await new Promise((resolve) => setTimeout(resolve, 30));
 		}
+
 		const pdfText = await frame().executeJavaScript(
 			'document.querySelector(".textLayer")?.textContent ?? ""'
 		);

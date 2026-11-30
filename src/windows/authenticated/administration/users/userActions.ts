@@ -57,12 +57,15 @@ export class UserActions extends Disposable {
 	/** The row actions for `user`; `open` adds the action that opens their page. */
 	for(user: AdminUser, open: boolean): readonly PageRowAction[] {
 		const actions: PageRowAction[] = [];
-		if (open)
+
+		if (open) {
 			actions.push({
 				label: this.format.text('userOpen'),
 				icon: 'action.openExternal',
 				run: () => this.navigation.selectAdministrationPage('user', user.id)
 			});
+		}
+
 		if (user.disabledAt === undefined) {
 			actions.push({
 				label: this.format.text('userSignOutEverywhere'),
@@ -75,12 +78,14 @@ export class UserActions extends Disposable {
 				destructive: true,
 				run: () => this.disable(user)
 			});
-		} else
+		} else {
 			actions.push({
 				label: this.format.text('userEnable'),
 				icon: 'action.enable',
 				run: () => void this.enable(user)
 			});
+		}
+
 		return actions;
 	}
 
@@ -103,8 +108,9 @@ export class UserActions extends Disposable {
 			destructive: true,
 			submit: (values) => {
 				const reason = values.reason as string | undefined;
-				if (reason !== undefined && reason.length > 500)
-					return { field: 'reason', error: this.format.text('userDisableReasonLong') };
+
+				if (reason !== undefined && reason.length > 500) { return { field: 'reason', error: this.format.text('userDisableReasonLong') }; }
+
 				return {
 					kind: 'disableUser',
 					id: user.id,
@@ -113,13 +119,15 @@ export class UserActions extends Disposable {
 			},
 			summary: () => [this.format.text('userDisableConfirm'), name],
 			onDidComplete: (result) => {
-				if (result.kind === 'error') this.pane.toast(this.format.failure(result.reason));
+				if (result.kind === 'error') { this.pane.toast(this.format.failure(result.reason)); }
 				// Disabling is easily undone, so the toast offers it until dismissed.
-				else
+				else {
 					this.pane.toastUndo(
 						this.format.text('userDisabledToast', { name }),
 						() => void this.enable(user)
 					);
+				}
+
 				this.onDidChange(user.id, result);
 			}
 		});
@@ -155,7 +163,7 @@ export class UserActions extends Disposable {
 			() => {
 				const file = input.files?.[0];
 				this.photoInput.clear();
-				if (file !== undefined) void this.uploadPhoto(user, file);
+				if (file !== undefined) { void this.uploadPhoto(user, file); }
 			},
 			{ once: true }
 		);
@@ -176,7 +184,8 @@ export class UserActions extends Disposable {
 					kind: 'userPhoto',
 					userId: user.id
 				});
-				if (photo.kind === 'failure') return { kind: 'error', reason: photo.reason };
+				if (photo.kind === 'failure') { return { kind: 'error', reason: photo.reason }; }
+
 				return this.changes.send(
 					{ kind: 'removeUserPhoto', userId: user.id, etag: photo.value.etag },
 					[this.format.text('userRemovePhotoConfirm'), name]
@@ -188,6 +197,7 @@ export class UserActions extends Disposable {
 
 	private async uploadPhoto(user: AdminUser, file: File): Promise<void> {
 		const mediaType = photoMediaType(file);
+
 		if (
 			!(
 				mediaType === 'image/png' ||
@@ -198,18 +208,22 @@ export class UserActions extends Disposable {
 			file.size > 5 * 1024 * 1024
 		) {
 			this.pane.toast(this.format.text('userPhotoUnsupported'));
+
 			return;
 		}
+
 		const image = new Uint8Array(await file.arrayBuffer());
 		let etag: string | undefined;
+
 		if (user.photoKind === 'custom') {
 			const photo = await readOnce(this.serverData, {
 				kind: 'userPhoto',
 				userId: user.id
 			});
-			if (photo.kind === 'data') etag = photo.value.etag;
+			if (photo.kind === 'data') { etag = photo.value.etag; }
 		}
-		if (this._store.isDisposed) return;
+
+		if (this._store.isDisposed) { return; }
 		const name = user.displayName;
 		const result = await this.changes.send(
 			{
@@ -221,24 +235,24 @@ export class UserActions extends Disposable {
 			},
 			[this.format.text('userReplacePhoto'), name]
 		);
-		if (this._store.isDisposed) return;
-		if (result !== 'busy' && result.kind !== 'error')
-			this.pane.toast(this.format.text('userPhotoReplaced', { name }));
-		else if (result === 'busy' || result.reason !== 'cancelled')
-			this.pane.toast(this.changes.describe(result));
-		if (result !== 'busy') this.onDidChange(user.id, result);
+		if (this._store.isDisposed) { return; }
+
+		if (result !== 'busy' && result.kind !== 'error') { this.pane.toast(this.format.text('userPhotoReplaced', { name })); }
+		else if (result === 'busy' || result.reason !== 'cancelled') { this.pane.toast(this.changes.describe(result)); }
+
+		if (result !== 'busy') { this.onDidChange(user.id, result); }
 	}
 
 	async enable(user: AdminUser): Promise<void> {
 		const result = await this.changes.send({ kind: 'enableUser', id: user.id }, [
 			user.displayName
 		]);
-		if (this._store.isDisposed) return;
-		if (result !== 'busy' && result.kind !== 'error')
-			this.pane.toast(this.format.text('userEnabledToast', { name: user.displayName }));
-		else if (result === 'busy' || result.reason !== 'cancelled')
-			this.pane.toast(this.changes.describe(result), { retry: () => void this.enable(user) });
-		if (result !== 'busy') this.onDidChange(user.id, result);
+		if (this._store.isDisposed) { return; }
+
+		if (result !== 'busy' && result.kind !== 'error') { this.pane.toast(this.format.text('userEnabledToast', { name: user.displayName })); }
+		else if (result === 'busy' || result.reason !== 'cancelled') { this.pane.toast(this.changes.describe(result), { retry: () => void this.enable(user) }); }
+
+		if (result !== 'busy') { this.onDidChange(user.id, result); }
 	}
 
 	private confirm(
@@ -258,8 +272,9 @@ export class UserActions extends Disposable {
 			{
 				...options,
 				onDidComplete: (result) => {
-					if (result.kind !== 'error') this.pane.toast(options.toast);
-					else this.pane.toast(this.format.failure(result.reason));
+					if (result.kind !== 'error') { this.pane.toast(options.toast); }
+					else { this.pane.toast(this.format.failure(result.reason)); }
+
 					this.onDidChange(user.id, result);
 				}
 			},
@@ -270,8 +285,9 @@ export class UserActions extends Disposable {
 
 /** The image's type, from the file or, when the system reports none, its extension. */
 function photoMediaType(file: File): string {
-	if (file.type !== '') return file.type;
+	if (file.type !== '') { return file.type; }
 	const extension = file.name.toLowerCase().split('.').at(-1);
+
 	return extension === 'png'
 		? 'image/png'
 		: extension === 'jpg' || extension === 'jpeg'

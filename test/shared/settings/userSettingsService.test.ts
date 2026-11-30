@@ -42,9 +42,11 @@ class Cache implements ProtectedUserSettingsCachePort {
 	onStore: (() => void) | undefined;
 	async load(requested: UserSettingsBinding) {
 		assert.strictEqual(requested.principalId, binding.principalId);
-		if (this.failLoad) throw new Error('cache unavailable');
+		if (this.failLoad) { throw new Error('cache unavailable'); }
+
 		return undefined;
 	}
+
 	async store(requested: UserSettingsBinding, value: unknown) {
 		assert.strictEqual(requested.principalId, binding.principalId);
 		this.onStore?.();
@@ -58,8 +60,10 @@ class Authority implements UserSettingsAuthorityPort {
 	async read(requested: UserSettingsBinding) {
 		assert.strictEqual(requested.principalId, binding.principalId);
 		this.reads++;
+
 		return this.latest;
 	}
+
 	readonly requests: SettingsCommitRequest[] = [];
 	readonly bindings: UserSettingsBinding[] = [];
 	results: SettingsCommitResult[] = [];
@@ -71,10 +75,12 @@ class Authority implements UserSettingsAuthorityPort {
 		this.requests.push(request);
 		this.onRequest?.();
 		await this.barrier;
-		if (this.fail) throw new Error('authority failed');
+		if (this.fail) { throw new Error('authority failed'); }
+
 		return this.results.shift() ?? { kind: 'unavailable' };
 	}
 }
+
 async function create(writable = true) {
 	const authority = new Authority();
 	const cache = new Cache();
@@ -86,6 +92,7 @@ async function create(writable = true) {
 		acknowledged: { source: '{}', revision: 'r1' },
 		writable
 	});
+
 	return { authority, cache, coordinator };
 }
 
@@ -99,6 +106,7 @@ suite('UserSettingsCoordinator', () => {
 			presentation: defaultPresentation
 		};
 		assert.deepStrictEqual(validateUserSettingsProjection(projection), projection);
+
 		for (const invalid of [
 			{ ...projection, presentation: { ...defaultPresentation, zoomPercent: 201 } },
 			{
@@ -112,8 +120,8 @@ suite('UserSettingsCoordinator', () => {
 			{ ...projection, presentation: { ...defaultPresentation, constraintReason: 'secret' } },
 			{ ...projection, deviceSettings: { font: 'secret' } },
 			{ ...projection, source: 'x'.repeat(SETTINGS_DOCUMENT_LIMITS.maxBytes + 1) }
-		])
-			assert.throws(() => validateUserSettingsProjection(invalid), /projection/u);
+		]) { assert.throws(() => validateUserSettingsProjection(invalid), /projection/u); }
+
 		assert.throws(
 			() =>
 				validateUserSettingsCommitIntent({
@@ -142,7 +150,7 @@ suite('UserSettingsCoordinator', () => {
 		for (const acknowledged of [
 			{ source: '{}', revision: 1234567890123456 },
 			{ source: '{}', revision: 'r1', extra: true }
-		])
+		]) {
 			await assert.rejects(
 				UserSettingsCoordinator.create({
 					binding,
@@ -154,6 +162,8 @@ suite('UserSettingsCoordinator', () => {
 				}),
 				/invalid/u
 			);
+		}
+
 		const cache = new Cache();
 		cache.load = async () => ({ source: '{}', revision: 1234567890123456 }) as never;
 		await assert.rejects(
@@ -181,7 +191,7 @@ suite('UserSettingsCoordinator', () => {
 	});
 	test('concurrent creation rejects an owner superseded during initial cache persistence', async () => {
 		const cache = new Cache();
-		let release = () => {};
+		let release = () => { };
 		cache.storeBarrier = new Promise<void>((resolve) => {
 			release = resolve;
 		});
@@ -396,7 +406,7 @@ suite('UserSettingsCoordinator', () => {
 	});
 	test('serializes concurrent commits and rechecks revision before the next authority call', async () => {
 		const { authority, coordinator } = await create();
-		let release = () => {};
+		let release = () => { };
 		authority.barrier = new Promise<void>((resolve) => {
 			release = resolve;
 		});
@@ -435,7 +445,7 @@ suite('UserSettingsCoordinator', () => {
 			writable: true
 		});
 		cache.stored.length = 0;
-		let release = () => {};
+		let release = () => { };
 		authority.barrier = new Promise<void>((resolve) => {
 			release = resolve;
 		});

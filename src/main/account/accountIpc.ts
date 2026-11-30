@@ -29,9 +29,10 @@ export interface AccountCapability {
 
 /** One capability owned by one authenticated main frame and immutable Session Binding. */
 export class AccountIpcBridge {
-	#disposed = false;
+	private disposed = false;
 	private readonly observation:
 		CapabilityObservationChannel<AccountIntent, AccountResponse> | undefined;
+
 	constructor(
 		private readonly ipc: Pick<IpcMain, 'handle' | 'removeHandler'>,
 		binding: SessionBinding,
@@ -42,7 +43,8 @@ export class AccountIpcBridge {
 			principalId: binding.principalId,
 			sessionId: binding.sessionId
 		});
-		if (service.observeAccount)
+
+		if (service.observeAccount) {
 			this.observation = new CapabilityObservationChannel(ipc, {
 				channel: `${ACCOUNT_CHANNEL}:observe`,
 				validateIntent: validateAccountIntent,
@@ -51,19 +53,23 @@ export class AccountIpcBridge {
 				observe: (intent, listener) => service.observeAccount!(bound, intent, listener),
 				failure: { kind: 'error', reason: 'unavailable' }
 			});
+		}
+
 		ipc.handle(ACCOUNT_CHANNEL, async (event, ...args: unknown[]) => {
-			if (this.#disposed) throw new Error('Account capability is closed');
+			if (this.disposed) { throw new Error('Account capability is closed'); }
 			authorize(event);
-			if (args.length !== 1) throw new TypeError('Expected one account intent');
+			if (args.length !== 1) { throw new TypeError('Expected one account intent'); }
 			const result = await service.account(bound, validateAccountIntent(args[0]));
-			if (this.#disposed) return { kind: 'error', reason: 'sessionEnded' };
+			if (this.disposed) { return { kind: 'error', reason: 'sessionEnded' }; }
 			authorize(event);
+
 			return validateAccountResponse(result);
 		});
 	}
+
 	dispose(): void {
-		if (this.#disposed) return;
-		this.#disposed = true;
+		if (this.disposed) { return; }
+		this.disposed = true;
 		this.observation?.dispose();
 		this.ipc.removeHandler(ACCOUNT_CHANNEL);
 	}

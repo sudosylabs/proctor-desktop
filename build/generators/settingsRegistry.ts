@@ -117,16 +117,17 @@ function schemaFor(item: SettingDeclaration): Readonly<Record<string, unknown>> 
 
 function validate(declarations: readonly SettingDeclaration[]): void {
 	const ids = new Set<string>();
+
 	for (const declaration of declarations) {
-		if (!/^[a-z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+)+$/.test(declaration.id))
-			throw new Error(`Invalid setting identifier ${declaration.id}`);
-		if (ids.has(declaration.id))
-			throw new Error(`Duplicate setting identifier ${declaration.id}`);
+		if (!/^[a-z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+)+$/.test(declaration.id)) { throw new Error(`Invalid setting identifier ${declaration.id}`); }
+
+		if (ids.has(declaration.id)) { throw new Error(`Duplicate setting identifier ${declaration.id}`); }
+
 		ids.add(declaration.id);
-		if (declaration.candidate === 'prohibited' && !declaration.rejectionReason)
-			throw new Error(`Prohibited setting ${declaration.id} requires a rejection reason`);
-		if (declaration.candidate !== 'prohibited' && declaration.default === undefined)
-			throw new Error(`Effective setting ${declaration.id} requires a default`);
+
+		if (declaration.candidate === 'prohibited' && !declaration.rejectionReason) { throw new Error(`Prohibited setting ${declaration.id} requires a rejection reason`); }
+
+		if (declaration.candidate !== 'prohibited' && declaration.default === undefined) { throw new Error(`Effective setting ${declaration.id} requires a default`); }
 	}
 }
 

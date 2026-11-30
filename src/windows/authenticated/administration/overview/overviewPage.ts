@@ -64,7 +64,7 @@ export class OverviewPage extends Disposable implements PageView {
 	}
 
 	setVisible(visible: boolean): void {
-		if (!visible) return;
+		if (!visible) { return; }
 		void this.loadStats();
 		void this.load();
 		void this.loadRecent();
@@ -96,8 +96,9 @@ export class OverviewPage extends Disposable implements PageView {
 				createdAfter: now - DAY
 			})
 		]);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		const stats: PageStat[] = [];
+
 		if (everyone.kind === 'data' && everyone.value.total !== undefined) {
 			const studentCount = students.kind === 'data' ? students.value.total : undefined;
 			const staffCount = staff.kind === 'data' ? staff.value.total : undefined;
@@ -108,24 +109,26 @@ export class OverviewPage extends Disposable implements PageView {
 				...(studentCount === undefined || staffCount === undefined
 					? {}
 					: {
-							note: this.format.text(
-								studentCount + staffCount > everyone.value.total
-									? 'overviewPeopleSplitBoth'
-									: 'overviewPeopleSplit',
-								{
-									students: this.format.count(studentCount),
-									staff: this.format.count(staffCount)
-								}
-							)
-						})
+						note: this.format.text(
+							studentCount + staffCount > everyone.value.total
+								? 'overviewPeopleSplitBoth'
+								: 'overviewPeopleSplit',
+							{
+								students: this.format.count(studentCount),
+								staff: this.format.count(staffCount)
+							}
+						)
+					})
 			});
 		}
+
 		const pendingCount = counts.kind === 'data' ? counts.value.pendingInvitations : undefined;
+
 		if (pendingCount !== undefined) {
 			const soon =
 				pending.kind === 'data'
 					? pending.value.items.filter((invitation) => invitation.expiresAt < now + WEEK)
-							.length
+						.length
 					: 0;
 			stats.push({
 				id: 'invitations',
@@ -134,17 +137,19 @@ export class OverviewPage extends Disposable implements PageView {
 				...(soon === 0
 					? {}
 					: {
-							note:
-								soon === 1
-									? this.format.text('overviewExpireWeekOne')
-									: this.format.text('overviewExpireWeek', {
-											count: this.format.count(soon)
-										}),
-							tone: 'attention' as const
-						})
+						note:
+							soon === 1
+								? this.format.text('overviewExpireWeekOne')
+								: this.format.text('overviewExpireWeek', {
+									count: this.format.count(soon)
+								}),
+						tone: 'attention' as const
+					})
 			});
 		}
+
 		const failedCount = counts.kind === 'data' ? counts.value.failedJobs : undefined;
+
 		if (failedCount !== undefined) {
 			const first =
 				failed.kind === 'data' && failed.value.items.length > 0
@@ -159,6 +164,7 @@ export class OverviewPage extends Disposable implements PageView {
 					: { note: this.since(first, now), tone: 'failure' as const })
 			});
 		}
+
 		if (bounced.kind === 'data') {
 			const count = bounced.value.total ?? bounced.value.items.length;
 			stats.push({
@@ -169,6 +175,7 @@ export class OverviewPage extends Disposable implements PageView {
 				...(count > 0 ? { tone: 'failure' as const } : {})
 			});
 		}
+
 		this.stats.set(stats);
 		this.stats.element.hidden = stats.length === 0;
 	}
@@ -176,17 +183,19 @@ export class OverviewPage extends Disposable implements PageView {
 	/** "Today, 08:40", "Yesterday, 17:20", or "28 Oct, 16:02" further back. */
 	private when(time: number): string {
 		const standalone = this.format.relativeStandalone(time);
+
 		return standalone === this.format.shortDate(time) || standalone === this.format.date(time)
 			? this.format.text('overviewDayTime', {
-					date: this.format.shortDate(time),
-					time: this.format.time(time)
-				})
+				date: this.format.shortDate(time),
+				time: this.format.time(time)
+			})
 			: standalone;
 	}
 
 	/** "Since 09:12 today", or "Since 3 Nov" for an earlier day. */
 	private since(time: number, now: number): string {
 		const today = new Date(time).toDateString() === new Date(now).toDateString();
+
 		return today
 			? this.format.text('overviewSinceToday', { time: this.format.time(time) })
 			: this.format.text('overviewSince', { date: this.format.shortDate(time) });
@@ -194,15 +203,16 @@ export class OverviewPage extends Disposable implements PageView {
 
 	/** The latest changes, leaving out the reads the audit log also records. */
 	private async loadRecent(): Promise<void> {
-		if (this.recent.element.dataset.state !== 'ready')
-			this.recent.setState({ kind: 'loading' }, false);
+		if (this.recent.element.dataset.state !== 'ready') { this.recent.setState({ kind: 'loading' }, false); }
+
 		const audits = await readPages(
 			this.serverData,
 			'audits',
 			{ auditKind: 'change' },
 			RECENT_CHANGES
 		);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
+
 		if (audits.kind === 'failure') {
 			this.recent.setState(
 				{ kind: 'failed', reason: audits.reason },
@@ -211,16 +221,18 @@ export class OverviewPage extends Disposable implements PageView {
 					? undefined
 					: () => void this.loadRecent()
 			);
+
 			return;
 		}
+
 		const changes = audits.value.items.slice(0, RECENT_CHANGES);
 		this.recent.setState(
 			{ kind: 'ready' },
 			changes.length === 0
 				? {
-						title: this.format.text('overviewRecentEmptyTitle'),
-						text: this.format.text('overviewRecentEmpty')
-					}
+					title: this.format.text('overviewRecentEmptyTitle'),
+					text: this.format.text('overviewRecentEmpty')
+				}
 				: false
 		);
 		this.recent.setRows(
@@ -235,8 +247,9 @@ export class OverviewPage extends Disposable implements PageView {
 
 	private async load(): Promise<void> {
 		const serial = ++this.sequence;
-		if (this.attention.element.dataset.state !== 'ready')
-			this.attention.setState({ kind: 'loading' }, false);
+
+		if (this.attention.element.dataset.state !== 'ready') { this.attention.setState({ kind: 'loading' }, false); }
+
 		const many = this.format.text('overviewMany');
 		const [imports, jobs, mail, control] = await Promise.all([
 			readOnce(this.serverData, {
@@ -248,10 +261,11 @@ export class OverviewPage extends Disposable implements PageView {
 			readOnce(this.serverData, { kind: 'mailDeliveries', limit: 10, state: ['failed'] }),
 			readOnce(this.serverData, { kind: 'retentionControl' })
 		]);
-		if (this._store.isDisposed || serial !== this.sequence) return;
+		if (this._store.isDisposed || serial !== this.sequence) { return; }
 		const rows: PageRowModel[] = [];
-		if (imports.kind === 'data')
-			for (const item of imports.value.items)
+
+		if (imports.kind === 'data') {
+			for (const item of imports.value.items) {
 				rows.push({
 					id: `import-${item.id}`,
 					glyph: 'admin.imports',
@@ -269,6 +283,9 @@ export class OverviewPage extends Disposable implements PageView {
 						run: () => this.navigation.selectAdministrationPage('import', item.id)
 					}
 				});
+			}
+		}
+
 		if (jobs.kind === 'data' && jobs.value.items.length > 0) {
 			const count = jobs.value.items.length;
 			const latest = Math.max(...jobs.value.items.map((job) => job.updatedAt));
@@ -290,6 +307,7 @@ export class OverviewPage extends Disposable implements PageView {
 				}
 			});
 		}
+
 		if (mail.kind === 'data' && mail.value.items.length > 0) {
 			const count = mail.value.items.length;
 			rows.push({
@@ -310,7 +328,8 @@ export class OverviewPage extends Disposable implements PageView {
 				}
 			});
 		}
-		if (control.kind === 'data' && control.value.state === 'paused')
+
+		if (control.kind === 'data' && control.value.state === 'paused') {
 			rows.push({
 				id: 'retention',
 				glyph: 'action.disable',
@@ -323,6 +342,8 @@ export class OverviewPage extends Disposable implements PageView {
 					run: () => this.open('retention')
 				}
 			});
+		}
+
 		this.attention.setState(
 			{ kind: 'ready' },
 			{
@@ -331,7 +352,7 @@ export class OverviewPage extends Disposable implements PageView {
 			}
 		);
 		this.attention.setRows(rows);
-		if (rows.length > 0) this.attention.setState({ kind: 'ready' }, false);
+		if (rows.length > 0) { this.attention.setState({ kind: 'ready' }, false); }
 	}
 
 	private open(page: 'jobs' | 'mail' | 'retention'): void {

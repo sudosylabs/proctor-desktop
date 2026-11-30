@@ -26,7 +26,7 @@ const item = (id: string, closable = true): WorkbenchItem => ({
 test('groups deduplicate identity, retain history, honor close capability and split policy', () => {
 	const content = new WorkbenchContentModel(2, new Set(['horizontal']));
 	const first = content.groups[0];
-	if (first === undefined) throw new Error('missing first group');
+	if (first === undefined) { throw new Error('missing first group'); }
 	const a = first.open(item('a'));
 	first.open(item('b'));
 	assert.strictEqual(first.open(item('a')), a);

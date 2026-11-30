@@ -31,6 +31,7 @@ const binding: BrowserSourceBinding = {
 	sourceInstanceId: '12345678-1234-4234-8234-123456789abc'
 };
 const time = '2026-09-12T00:00:00.000Z';
+
 function status(scope = binding): BrowserSourceStatus {
 	return {
 		attempt_id: scope.attemptId,
@@ -63,24 +64,30 @@ function status(scope = binding): BrowserSourceStatus {
 		summary_only_reason: null
 	};
 }
+
 class Store implements ProtectedRecordStore {
 	readonly records = new Map<string, Uint8Array>();
 	fail = false;
 	async read(key: string) {
 		return this.records.get(key)?.slice();
 	}
+
 	async write(key: string, bytes: Uint8Array) {
-		if (this.fail) throw new Error('disk unavailable');
+		if (this.fail) { throw new Error('disk unavailable'); }
 		this.records.set(key, bytes.slice());
 	}
+
 	async delete(key: string) {
 		this.records.delete(key);
 	}
+
 	async list(prefix = '') {
 		return [...this.records.keys()].filter((key) => key.startsWith(prefix));
 	}
-	dispose() {}
+
+	dispose() { }
 }
+
 function budget(scope = binding): components['schemas']['DeliveryBudgetSnapshot'] {
 	const usage = {
 		allocated_positions: 0,
@@ -98,6 +105,7 @@ function budget(scope = binding): components['schemas']['DeliveryBudgetSnapshot'
 		pending_byte_limit: 2097152 as const,
 		pending_bytes: 0
 	};
+
 	return {
 		participation_id: scope.participationId,
 		generation: scope.participationGeneration,
@@ -111,6 +119,7 @@ function budget(scope = binding): components['schemas']['DeliveryBudgetSnapshot'
 		explicit_missing_intervals: 0
 	};
 }
+
 function transport(overrides: Partial<BrowserSourceTransport> = {}): BrowserSourceTransport {
 	return {
 		async budget(scope) {
@@ -166,6 +175,7 @@ function transport(overrides: Partial<BrowserSourceTransport> = {}): BrowserSour
 		...overrides
 	};
 }
+
 const opened = { kind: 'browser_opened' as const, client_occurred_at: time };
 
 void test('durable source identity retries exactly after a lost response, including restart', async () => {
@@ -174,7 +184,8 @@ void test('durable source identity retries exactly after a lost response, includ
 	const wire = transport({
 		async start(scope) {
 			starts++;
-			if (starts === 1) throw new Error('response lost');
+			if (starts === 1) { throw new Error('response lost'); }
+
 			return status(scope);
 		}
 	});
@@ -196,6 +207,7 @@ void test('exact receipts remove content behind a gap, settlement alone never re
 	const wire = transport({
 		async append(scope, records) {
 			sent = records.map((record) => record.sequence);
+
 			return {
 				...(await transport().append(scope, records)),
 				receipts: records
@@ -272,8 +284,8 @@ void test('reset refusal permanently records predecessor closure without allocat
 	};
 	const wire = transport({
 		async start(scope) {
-			if (scope.sourceInstanceId === next.sourceInstanceId)
-				throw new BrowserSourceStartRefused(closed);
+			if (scope.sourceInstanceId === next.sourceInstanceId) { throw new BrowserSourceStartRefused(closed); }
+
 			return status(scope);
 		}
 	});
@@ -301,7 +313,8 @@ void test('final declaration identity survives lost response and disables subseq
 	const wire = transport({
 		async seal(scope, declaration) {
 			declarations.push(declaration.declaration_id);
-			if (declarations.length === 1) throw new Error('lost');
+			if (declarations.length === 1) { throw new Error('lost'); }
+
 			return transport().seal(scope, declaration);
 		}
 	});
@@ -397,7 +410,8 @@ void test('local loss declaration retries its persisted identity before deliveri
 	const wire = transport({
 		async gaps(scope, declaration) {
 			declarations.push(declaration.declaration_id);
-			if (declarations.length === 1) throw new Error('response lost');
+			if (declarations.length === 1) { throw new Error('response lost'); }
+
 			return {
 				receipt: {
 					declaration_id: declaration.declaration_id,
@@ -410,6 +424,7 @@ void test('local loss declaration retries its persisted identity before deliveri
 		},
 		async append(scope, records) {
 			batches++;
+
 			return transport().append(scope, records);
 		}
 	});
@@ -439,6 +454,7 @@ void test('server summary-only status recovers receipts and reports omitted tail
 		},
 		async summary(_scope, summary) {
 			summaries.push(summary);
+
 			return { status: summaryStatus(), summary };
 		}
 	});
@@ -462,6 +478,7 @@ void test('bounded spool reserves a truthful gap instead of silently dropping a 
 			sequence: index + 1,
 			policy_revision_id: binding.policyRevision
 		};
+
 		return { record, digest: canonicalBrowserDigest(record) };
 	});
 	store.records.set(
@@ -510,7 +527,8 @@ void test('recovery selects the declared successor instead of reopening its pred
 	const next = { ...binding, sourceInstanceId: '12345678-1234-4234-9234-123456789abc' };
 	const wire = transport({
 		async start(scope) {
-			if (scope.sourceInstanceId === next.sourceInstanceId) throw new Error('response lost');
+			if (scope.sourceInstanceId === next.sourceInstanceId) { throw new Error('response lost'); }
+
 			return status(scope);
 		}
 	});
@@ -552,7 +570,7 @@ void test('source sink bounds pending capture and contains synchronously when st
 		unavailable() {
 			contained++;
 		},
-		pending() {},
+		pending() { },
 		now: () => Date.parse(time)
 	});
 	const sink = await factory.create({
@@ -563,7 +581,7 @@ void test('source sink bounds pending capture and contains synchronously when st
 		digest: binding.policyDigest,
 		rules: []
 	});
-	for (let index = 0; index < 256; index++) sink.append('browserOpened');
+	for (let index = 0; index < 256; index++) { sink.append('browserOpened'); }
 	assert.throws(() => sink.append('browserOpened'), /queue/);
 	assert.equal(contained, 1);
 	await assert.rejects(sink.flush(), /queue/);
@@ -604,7 +622,7 @@ void test('foundation keeps source authority across separate native panel instan
 	};
 	let starts = 0,
 		destroyed = 0;
-	let delivered = () => {};
+	let delivered = () => { };
 	const deliveryResumed = new Promise<void>((resolve) => {
 		delivered = resolve;
 	});
@@ -614,10 +632,12 @@ void test('foundation keeps source authority across separate native panel instan
 		transport: transport({
 			async status(scope) {
 				delivered();
+
 				return status(scope);
 			},
 			async start(scope) {
 				starts++;
+
 				return status(scope);
 			}
 		}),
@@ -625,7 +645,7 @@ void test('foundation keeps source authority across separate native panel instan
 		unavailable() {
 			throw new Error('unexpected containment');
 		},
-		deliveryFailed() {},
+		deliveryFailed() { },
 		now: () => Date.parse(time)
 	});
 	foundation.setOnline(false);
@@ -649,20 +669,20 @@ void test('foundation keeps source authority across separate native panel instan
 					async open(url: string) {
 						delegate.commitTopLevel(url, 'navigation');
 					},
-					async navigate() {},
-					async back() {},
-					async forward() {},
-					async reload() {},
+					async navigate() { },
+					async back() { },
+					async forward() { },
+					async reload() { },
 					async close() {
 						destroyed++;
 					},
-					setInputBlocked() {},
-					setSurface() {},
+					setInputBlocked() { },
+					setSurface() { },
 					surfaceFocused() {
 						return false;
 					},
 					onDidChangeSurfaceFocus() {
-						return { dispose() {} };
+						return { dispose() { } };
 					},
 					historyState() {
 						return { canGoBack: false, canGoForward: false };
@@ -680,13 +700,16 @@ void test('foundation keeps source authority across separate native panel instan
 		startRuleId: second.startRuleId
 	});
 	const disposeCoordinator = second.coordinator.dispose.bind(second.coordinator);
+
 	second.coordinator.dispose = async () => {
 		throw new Error('close flush unavailable');
 	};
+
 	await assert.rejects(foundation.dispose(), /close flush/);
 	second.coordinator.dispose = disposeCoordinator;
 	foundation.setOnline(true);
 	let timeout: ReturnType<typeof setTimeout> | undefined;
+
 	try {
 		await Promise.race([
 			deliveryResumed,
@@ -698,8 +721,9 @@ void test('foundation keeps source authority across separate native panel instan
 			})
 		]);
 	} finally {
-		if (timeout) clearTimeout(timeout);
+		if (timeout) { clearTimeout(timeout); }
 	}
+
 	foundation.setOnline(false);
 	await second.dispose();
 	assert.equal(starts, 1);
@@ -731,6 +755,7 @@ void test('slow delivery never blocks durable capture or overwrites a concurrent
 				requests++;
 				entered!();
 				await response;
+
 				return transport().append(scope, records);
 			}
 		}),

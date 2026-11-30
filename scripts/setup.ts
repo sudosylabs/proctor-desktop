@@ -10,12 +10,13 @@ import { electronExecutable, stockElectronExecutable } from '../build/lib/electr
 import { repositoryPath } from '../build/lib/paths.ts';
 import { runNode } from '../build/lib/process.ts';
 
-if (process.argv.length > 2) throw new Error('Usage: npm run setup');
+if (process.argv.length > 2) { throw new Error('Usage: npm run setup'); }
 const failures = inspectEnvironment(false).filter(
 	(fact) => ['Node', 'npm', 'Dependencies'].includes(fact.name) && !fact.ok
 );
-if (failures.length)
-	throw new Error(failures.map((fact) => `${fact.name}: ${fact.detail}`).join('\n'));
+
+if (failures.length) { throw new Error(failures.map((fact) => `${fact.name}: ${fact.detail}`).join('\n')); }
+
 try {
 	stockElectronExecutable();
 } catch {
@@ -27,9 +28,10 @@ try {
 		'ELECTRON_CUSTOM_FILENAME',
 		'electron_config_cache'
 	]) {
-		if (process.env[key])
-			throw new Error(`Unset ${key} before provisioning the pinned Electron runtime.`);
+		if (process.env[key]) { throw new Error(`Unset ${key} before provisioning the pinned Electron runtime.`); }
 	}
+
 	runNode([repositoryPath('node_modules/electron/install.js')]);
 }
+
 console.log(`Electron ready: ${electronExecutable()}`);

@@ -32,9 +32,10 @@ export interface ExamActivityCapability {
 	): Promise<ExamActivityResponse>;
 }
 export class ExamActivityIpcBridge {
-	#disposed = false;
+	private disposed = false;
 	private readonly observation:
 		CapabilityObservationChannel<ExamActivityIntent, ExamActivityResponse> | undefined;
+
 	constructor(
 		private readonly ipc: Pick<IpcMain, 'handle' | 'removeHandler'>,
 		binding: SessionBinding,
@@ -47,7 +48,8 @@ export class ExamActivityIpcBridge {
 			principalId: binding.principalId,
 			sessionId: binding.sessionId
 		});
-		if (service.observeExamActivity)
+
+		if (service.observeExamActivity) {
 			this.observation = new CapabilityObservationChannel(ipc, {
 				channel: `${EXAM_ACTIVITY_CHANNEL}:observe`,
 				validateIntent: validateExamActivityIntent,
@@ -57,23 +59,27 @@ export class ExamActivityIpcBridge {
 					service.observeExamActivity!(bound, intent, listener),
 				failure: { kind: 'error', reason: 'unavailable' }
 			});
+		}
+
 		ipc.handle(EXAM_ACTIVITY_CHANNEL, async (event, ...args: unknown[]) => {
-			if (this.#disposed) throw new Error('Exam activity capability is closed');
+			if (this.disposed) { throw new Error('Exam activity capability is closed'); }
 			authorize(event);
-			if (args.length !== 1) throw new TypeError('Expected one intent');
+			if (args.length !== 1) { throw new TypeError('Expected one intent'); }
 			const result = await service.examActivity(
 				bound,
 				validateExamActivityIntent(args[0]),
 				files
 			);
-			if (this.#disposed) return { kind: 'error', reason: 'sessionEnded' };
+			if (this.disposed) { return { kind: 'error', reason: 'sessionEnded' }; }
 			authorize(event);
+
 			return validateExamActivityResponse(result);
 		});
 	}
+
 	dispose(): void {
-		if (this.#disposed) return;
-		this.#disposed = true;
+		if (this.disposed) { return; }
+		this.disposed = true;
 		this.observation?.dispose();
 		this.ipc.removeHandler(EXAM_ACTIVITY_CHANNEL);
 	}

@@ -34,24 +34,27 @@ void app
 			});
 			window.webContents.setFrameRate(30);
 			window.webContents.on('console-message', (event) => {
-				if (event.level === 'error') console.error(`[${name}] ${event.message}`);
+				if (event.level === 'error') { console.error(`[${name}] ${event.message}`); }
 			});
 			await window.loadFile(join(import.meta.dirname, 'index.html'), {
 				query: { shot: spec }
 			});
+
 			// The page reports when its data has arrived and it has settled.
 			for (let i = 0; i < 100; i++) {
 				const ready = await window.webContents.executeJavaScript(
 					'document.documentElement.dataset.previewReady === "true"'
 				);
-				if (ready) break;
+				if (ready) { break; }
 				await new Promise((resolve) => setTimeout(resolve, 100));
 			}
+
 			await new Promise((resolve) => setTimeout(resolve, 600));
 			const image = await window.webContents.capturePage();
 			writeFileSync(join(outputFolder, `${name}.png`), image.toPNG());
 			window.destroy();
 		}
+
 		app.quit();
 	})
 	.catch((error) => {

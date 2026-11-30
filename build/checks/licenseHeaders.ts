@@ -32,6 +32,7 @@ export const licenseHeaderCheck: Check = {
 			}
 
 			const header = licenseHeaderFor(path);
+
 			if (header === undefined) {
 				continue;
 			}
@@ -42,6 +43,7 @@ export const licenseHeaderCheck: Check = {
 
 			const text = repository.read(path);
 			const start = text.startsWith('#!/') ? text.indexOf('\n') + 1 : 0;
+
 			if (!text.startsWith(`${header}\n`, start)) {
 				diagnostics.push(
 					diagnostic(

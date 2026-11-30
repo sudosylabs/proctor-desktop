@@ -42,15 +42,17 @@ export interface LogEntry {
  * the observability architecture.
  */
 export function validateLogEntry(value: unknown): LogEntry {
-	if (typeof value !== 'object' || value === null) throw new TypeError('Expected a log entry');
+	if (typeof value !== 'object' || value === null) { throw new TypeError('Expected a log entry'); }
 	const keys = Object.keys(value).sort();
-	if (keys.join() !== 'area,level,message') throw new TypeError('Unexpected log entry fields');
+	if (keys.join() !== 'area,level,message') { throw new TypeError('Unexpected log entry fields'); }
 	const { level, area, message } = value as Record<string, unknown>;
-	if (!(logLevels as readonly unknown[]).includes(level))
-		throw new TypeError('Unknown log level');
-	if (!(logAreas as readonly unknown[]).includes(area)) throw new TypeError('Unknown log area');
-	if (typeof message !== 'string' || message.length === 0 || message.length > MAX_LOG_MESSAGE)
-		throw new TypeError('Log message out of bounds');
+
+	if (!(logLevels as readonly unknown[]).includes(level)) { throw new TypeError('Unknown log level'); }
+
+	if (!(logAreas as readonly unknown[]).includes(area)) { throw new TypeError('Unknown log area'); }
+
+	if (typeof message !== 'string' || message.length === 0 || message.length > MAX_LOG_MESSAGE) { throw new TypeError('Log message out of bounds'); }
+
 	return Object.freeze({
 		level: level as LogEntryLevel,
 		area: area as LogArea,

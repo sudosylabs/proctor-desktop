@@ -59,6 +59,7 @@ export class MarkdownLanguageService extends Disposable {
 		() => defaultMarkdownConfiguration,
 		githubSlugifier
 	);
+
 	constructor(private readonly access: MarkdownWorkspaceAccess) {
 		super();
 		const changed = this._register(new Emitter<ITextDocument>());
@@ -82,6 +83,7 @@ export class MarkdownLanguageService extends Disposable {
 				hasMarkdownDocument: (uri) => access.hasMarkdownDocument(uri.toString()),
 				openMarkdownDocument: async (uri) => {
 					const value = await access.readMarkdownDocument(uri.toString());
+
 					return value && document(value);
 				},
 				stat: (uri) => access.stat(uri.toString()),
@@ -96,10 +98,11 @@ export class MarkdownLanguageService extends Disposable {
 						getText: () => value.getText()
 					})
 			},
-			logger: { level: 0, log: () => {} }
+			logger: { level: 0, log: () => { } }
 		});
 		this._register(this.languageFeatures);
 	}
+
 	async resolveLink(
 		source: string,
 		link: string,
@@ -111,16 +114,20 @@ export class MarkdownLanguageService extends Disposable {
 		) {
 			return undefined;
 		}
+
 		const result = await this.languageFeatures.resolveLinkTarget(
 			link,
 			LanguageURI.parse(source),
 			token
 		);
+
 		if (token.isCancellationRequested || !result) {
 			return undefined;
 		}
+
 		const position = result.kind === 'file' ? result.positionOrRange : undefined;
 		const start = position && ('start' in position ? position.start : position);
+
 		return {
 			kind: result.kind,
 			resource: result.uri.toString(),
@@ -128,6 +135,7 @@ export class MarkdownLanguageService extends Disposable {
 			...(result.kind === 'file' && result.fragment ? { fragment: result.fragment } : {})
 		};
 	}
+
 	/** Call after FileService rename. The existing bulk-edit owner applies these versioned text edits. */
 	async renameLinks(
 		renames: readonly { oldResource: string; newResource: string }[],
@@ -136,6 +144,7 @@ export class MarkdownLanguageService extends Disposable {
 		if (renames.length > 1000) {
 			throw new Error('Too many Markdown renames');
 		}
+
 		const versions = new Map(
 			(await this.access.allMarkdownDocuments()).map((document) => [
 				document.resource,
@@ -149,10 +158,13 @@ export class MarkdownLanguageService extends Disposable {
 			})),
 			token
 		);
+
 		if (!result || token.isCancellationRequested) {
 			return [];
 		}
+
 		const edits: MarkdownLinkEdit[] = [];
+
 		const add = (
 			resource: string,
 			version: number | null,
@@ -165,9 +177,11 @@ export class MarkdownLanguageService extends Disposable {
 			}
 		): void => {
 			const expectedVersion = version ?? versions.get(resource);
+
 			if (expectedVersion === undefined) {
 				throw new Error('Markdown rename document was not captured');
 			}
+
 			edits.push({
 				resource,
 				version: expectedVersion,
@@ -178,29 +192,36 @@ export class MarkdownLanguageService extends Disposable {
 				text: edit.newText
 			});
 		};
+
 		for (const [resource, changes] of Object.entries(result.edit.changes ?? {})) {
 			for (const edit of changes) {
 				add(resource, null, edit);
 			}
 		}
+
 		for (const change of result.edit.documentChanges ?? []) {
 			if ('textDocument' in change) {
 				for (const edit of change.edits) {
 					if (!('newText' in edit)) {
 						throw new Error('Unexpected snippet in Markdown link rename');
 					}
+
 					add(change.textDocument.uri, change.textDocument.version, edit);
 				}
 			}
 		}
+
 		for (const edit of edits) {
 			const current = await this.access.readMarkdownDocument(edit.resource);
+
 			if (current?.version !== edit.version) {
 				throw new Error('Markdown document changed during rename');
 			}
 		}
+
 		return token.isCancellationRequested ? [] : edits;
 	}
+
 	override dispose(): void {
 		this.engine.cleanCache();
 		super.dispose();

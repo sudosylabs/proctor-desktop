@@ -23,10 +23,11 @@ import {
 export function createSettingsNativePreloadClient(): SettingsNativeClient {
 	const invoke = (intent: SettingsNativeIntent): Promise<unknown> =>
 		ipcRenderer.invoke(SETTINGS_NATIVE_CHANNEL, validateSettingsNativeIntent(intent));
+
 	const invokeVoid = async (intent: SettingsNativeIntent): Promise<void> => {
-		if ((await invoke(intent)) !== undefined)
-			throw new TypeError('Unexpected Settings native response');
+		if ((await invoke(intent)) !== undefined) { throw new TypeError('Unexpected Settings native response'); }
 	};
+
 	return Object.freeze({
 		window: Object.freeze({
 			focus: () => invokeVoid({ kind: 'focusWindow' }),
@@ -54,8 +55,9 @@ export function createSettingsNativePreloadClient(): SettingsNativeClient {
 			writeResources: async (value) => invokeVoid({ kind: 'writeResources', value }),
 			hasResources: async () => {
 				const value = await invoke({ kind: 'hasResources' });
-				if (typeof value !== 'boolean')
-					throw new TypeError('Invalid clipboard resource result');
+
+				if (typeof value !== 'boolean') { throw new TypeError('Invalid clipboard resource result'); }
+
 				return value;
 			},
 			paste: async () => invokeVoid({ kind: 'paste' })

@@ -45,9 +45,10 @@ const stateDirectory = probe
 	? process.argv[3]!
 	: await mkdtemp(join(tmpdir(), 'proctor-identity-test-'));
 // The coordinator owns closure; a secure replacement briefly has no window.
-app.on('window-all-closed', () => {});
+app.on('window-all-closed', () => { });
 app.setPath('userData', stateDirectory);
-const instanceLock = acquireDesktopInstanceLock(() => {});
+const instanceLock = acquireDesktopInstanceLock(() => { });
+
 if (probe) {
 	process.stdout.write(JSON.stringify({ acquired: instanceLock !== undefined }));
 	instanceLock?.dispose();
@@ -78,13 +79,15 @@ if (probe) {
 			let service: DesktopAuthorizationService | undefined;
 			let windows: ProductWindowCoordinator | undefined;
 			let launch: DesktopIdentityCoordinator | undefined;
+
 			try {
 				const key = await keys.loadOrCreate(scope);
 				assert.deepEqual((await keys.loadOrCreate(scope)).publicJwk, key.publicJwk);
 				// createDPoPProof independently verifies the native signature against the public key.
 				await createDPoPProof(key, 'POST', `${origin}/api/v1/auth/refresh`, random());
+
 				const createWindows = (): ProductWindowCoordinator => {
-					if (!service) throw new Error('Authorization service is not initialized');
+					if (!service) { throw new Error('Authorization service is not initialized'); }
 					launch?.dispose();
 					launch = new DesktopIdentityCoordinator({
 						target: {
@@ -101,6 +104,7 @@ if (probe) {
 						allowDevelopmentLoopback: false,
 						authorization: service
 					});
+
 					return new ProductWindowCoordinator(
 						new ElectronProductWindowFactory({
 							production: false,
@@ -120,9 +124,10 @@ if (probe) {
 								candidate: join(root, 'unavailable.cjs')
 							}
 						}),
-						{ accept: () => {} }
+						{ accept: () => { } }
 					);
 				};
+
 				const http = new ServerHttpTransport(async (input, init) => {
 					const path = new URL(String(input)).pathname;
 					const response = (value: unknown, status = 200): Response =>
@@ -130,8 +135,10 @@ if (probe) {
 							status,
 							headers: { 'Content-Type': 'application/json', 'DPoP-Nonce': random() }
 						});
+
 					if (path.endsWith('/authorizations')) {
 						started = JSON.parse(String(init?.body));
+
 						return response(
 							{
 								authorization_url: `${origin}/authorize`,
@@ -140,6 +147,7 @@ if (probe) {
 							201
 						);
 					}
+
 					if (path.endsWith('/token') || path.endsWith('/refresh')) {
 						if (path.endsWith('/token')) {
 							const body = JSON.parse(String(init?.body));
@@ -148,7 +156,9 @@ if (probe) {
 								started.code_challenge
 							);
 						}
+
 						refreshToken = random();
+
 						return response({
 							session: {
 								id: sessionId,
@@ -175,7 +185,8 @@ if (probe) {
 							}
 						});
 					}
-					if (path.endsWith('/context'))
+
+					if (path.endsWith('/context')) {
 						return response({
 							user: {
 								id: principalId,
@@ -195,17 +206,22 @@ if (probe) {
 							management_scopes: [],
 							management_scopes_has_more: false
 						});
+					}
+
 					if (path === '/api/v1/users/me/exam-activity') {
 						assert.equal(new URL(String(input)).search, '?limit=20');
 						assert.equal(init?.method, 'GET');
 						const headers = new Headers(init?.headers);
 						assert.ok(headers.get('Authorization')?.startsWith('DPoP '));
 						assert.ok(headers.get('DPoP'));
+
 						return response({ server_time: '2026-09-11T08:00:00Z', items: [] });
 					}
+
 					if (path === '/api/v1/institution') {
 						assert.equal(init?.method, 'GET');
 						assert.ok(new Headers(init?.headers).get('DPoP'));
+
 						return response({
 							id: 'e'.repeat(26),
 							name: 'test',
@@ -222,7 +238,8 @@ if (probe) {
 							updated_at: '1970-01-01T00:00:00Z'
 						});
 					}
-					if (path === '/api/v1/users/me')
+
+					if (path === '/api/v1/users/me') {
 						return response({
 							id: principalId,
 							username: 'identity-test',
@@ -233,7 +250,9 @@ if (probe) {
 							updated_at: '1970-01-01T00:00:00Z',
 							profile_picture_url: ''
 						});
-					if (path === '/api/v1/users/me/settings')
+					}
+
+					if (path === '/api/v1/users/me/settings') {
 						return response({
 							source: '{}',
 							revision: 'b'.repeat(26),
@@ -241,9 +260,11 @@ if (probe) {
 							updated_at: '1970-01-01T00:00:00Z',
 							writable: true
 						});
-					if (path === '/api/v1/authentication-methods')
-						return response({ password: true, providers: [] });
-					if (path === '/api/v1/users/me/mfa')
+					}
+
+					if (path === '/api/v1/authentication-methods') { return response({ password: true, providers: [] }); }
+
+					if (path === '/api/v1/users/me/mfa') {
 						return response(
 							{
 								type: 'about:blank',
@@ -253,7 +274,9 @@ if (probe) {
 							},
 							404
 						);
-					if (path.endsWith('/profile-picture'))
+					}
+
+					if (path.endsWith('/profile-picture')) {
 						return response(
 							{
 								type: 'about:blank',
@@ -263,7 +286,9 @@ if (probe) {
 							},
 							404
 						);
-					if (path.endsWith('/logout')) return new Response(null, { status: 204 });
+					}
+
+					if (path.endsWith('/logout')) { return new Response(null, { status: 204 }); }
 					throw new Error('Unexpected test route');
 				});
 				const createService = () =>
@@ -333,23 +358,29 @@ if (probe) {
 				);
 				assert.equal(windows.current?.kind, 'authenticated');
 				const window = BrowserWindow.getAllWindows()[0]!;
-				if (window.webContents.isLoading())
+
+				if (window.webContents.isLoading()) {
 					await new Promise<void>((resolve) =>
 						window.webContents.once('did-finish-load', () => resolve())
 					);
+				}
+
 				await new Promise<void>((resolve, reject) => {
 					const deadline = Date.now() + 10000;
+
 					const check = async (): Promise<void> => {
 						const text: string =
 							await window.webContents.executeJavaScript('document.body.innerText');
-						if (text.includes('Identity Test') && text.includes('Profile')) resolve();
-						else if (Date.now() > deadline)
-							reject(new Error('Authenticated view did not mount'));
-						else
+
+						if (text.includes('Identity Test') && text.includes('Profile')) { resolve(); }
+						else if (Date.now() > deadline) { reject(new Error('Authenticated view did not mount')); }
+						else {
 							setTimeout(() => {
 								void check().catch(reject);
 							}, 50);
+						}
 					};
+
 					void check().catch(reject);
 				});
 				assert.deepEqual(
@@ -470,8 +501,7 @@ if (probe) {
 						if (
 							process.platform !== 'win32' ||
 							(error as NodeJS.ErrnoException).code !== 'EBUSY'
-						)
-							throw error;
+						) { throw error; }
 					}
 				);
 				instanceLock.dispose();

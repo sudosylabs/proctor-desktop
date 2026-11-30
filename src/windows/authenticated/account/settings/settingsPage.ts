@@ -227,7 +227,7 @@ export class SettingsPage extends Disposable implements PageView {
 		this.showView();
 	}
 
-	setVisible(): void {}
+	setVisible(): void { }
 
 	// #region Building
 
@@ -240,6 +240,7 @@ export class SettingsPage extends Disposable implements PageView {
 			icon: proctorIconFactory('status.info', 18),
 			text: this.format.text(text)
 		});
+
 		return note;
 	}
 
@@ -265,10 +266,11 @@ export class SettingsPage extends Disposable implements PageView {
 		tablist.append(button);
 		this._register(addDisposableListener(button, 'click', () => this.selectTab(tab)));
 		const groups = $('div.prctr-settings-page__groups');
+
 		for (const group of settingsLayout[tab]) {
 			const title = this.format.text(group.title as AccountMessage);
 			const card = $('div.prctr-settings-page__card');
-			for (const row of group.rows) this.createRow(card, tab, title, row);
+			for (const row of group.rows) { this.createRow(card, tab, title, row); }
 			groups.append(
 				$(
 					'section.prctr-settings-page__group',
@@ -278,7 +280,9 @@ export class SettingsPage extends Disposable implements PageView {
 				)
 			);
 		}
+
 		this.panel.append(groups);
+
 		return { tab, button, groups };
 	}
 
@@ -335,15 +339,16 @@ export class SettingsPage extends Disposable implements PageView {
 	 */
 	private observeStuck(): void {
 		const view = this.root.ownerDocument.defaultView;
-		if (view === null || !('IntersectionObserver' in view)) return;
+		if (view === null || !('IntersectionObserver' in view)) { return; }
 		const observer = new view.IntersectionObserver(
 			(entries) => {
-				for (const entry of entries)
+				for (const entry of entries) {
 					this.toolbar.toggleAttribute(
 						'data-stuck',
 						entry.intersectionRatio < 1 &&
-							entry.intersectionRect.top > entry.boundingClientRect.top
+						entry.intersectionRect.top > entry.boundingClientRect.top
 					);
+				}
 			},
 			{ threshold: [1] }
 		);
@@ -357,11 +362,14 @@ export class SettingsPage extends Disposable implements PageView {
 
 	/** A newer projection replaces the draft unless this page still has changes to save. */
 	private receive(projection: UserSettingsProjection): void {
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
+
 		if (this.saving || this.pending.size > 0) {
 			this.projection = projection;
+
 			return;
 		}
+
 		this.adopt(projection);
 		this.panel.hidden = false;
 		this.setStatus(this.writable() ? (this.changedThisVisit ? 'saved' : 'idle') : 'readonly');
@@ -387,6 +395,7 @@ export class SettingsPage extends Disposable implements PageView {
 		const effective = declaration.windows.includes('authenticated')
 			? snapshot.authenticated
 			: snapshot.candidate;
+
 		return effective.get(id) as SettingValue;
 	}
 
@@ -396,8 +405,9 @@ export class SettingsPage extends Disposable implements PageView {
 
 	private async change(id: EffectiveSettingId, value: SettingValue | undefined): Promise<void> {
 		const draft = this.draft;
-		if (draft === undefined || !this.writable()) return;
+		if (draft === undefined || !this.writable()) { return; }
 		this.pending.set(id, value);
+
 		try {
 			await draft.set(id, value);
 		} catch {
@@ -406,15 +416,17 @@ export class SettingsPage extends Disposable implements PageView {
 				body: this.format.text('settingsInvalid')
 			});
 			this.refresh();
+
 			return;
 		}
-		if (this._store.isDisposed) return;
+
+		if (this._store.isDisposed) { return; }
 		this.changedThisVisit = true;
 		this.previewDraft();
 		this.setStatus('saving');
 		this.refresh();
 		// Reset has just hidden itself; its control takes the focus, showing the default.
-		if (value === undefined) this.rows.get(id)?.view.focus();
+		if (value === undefined) { this.rows.get(id)?.view.focus(); }
 		this.scheduleSave();
 	}
 
@@ -424,7 +436,7 @@ export class SettingsPage extends Disposable implements PageView {
 	 */
 	private previewDraft(): void {
 		const draft = this.draft;
-		if (draft === undefined) return;
+		if (draft === undefined) { return; }
 		void this.client.preview({ source: draft.source }).catch(() => undefined);
 	}
 
@@ -436,7 +448,7 @@ export class SettingsPage extends Disposable implements PageView {
 	/** Saves the whole document against the acknowledged revision, one save at a time. */
 	private async save(): Promise<void> {
 		const draft = this.draft;
-		if (this.saving || draft === undefined || this.pending.size === 0) return;
+		if (this.saving || draft === undefined || this.pending.size === 0) { return; }
 		this.saving = true;
 		const saved = new Map(this.pending);
 		const source = draft.source;
@@ -448,29 +460,38 @@ export class SettingsPage extends Disposable implements PageView {
 			})
 			.catch(() => ({ kind: 'unavailable' as const }));
 		this.saving = false;
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
+
 		if (response.kind === 'success') {
 			this.ambiguousRetried = false;
 			draft.acknowledge(response.projection.source, response.projection.revision);
 			this.projection = response.projection;
-			for (const [id, value] of saved)
-				if (this.pending.get(id) === value) this.pending.delete(id);
-			if (this.pending.size > 0) this.scheduleSave();
-			else this.setStatus(this.writable() ? 'saved' : 'readonly');
+
+			for (const [id, value] of saved) { if (this.pending.get(id) === value) { this.pending.delete(id); } }
+
+			if (this.pending.size > 0) { this.scheduleSave(); }
+			else { this.setStatus(this.writable() ? 'saved' : 'readonly'); }
+
 			this.refresh();
+
 			return;
 		}
+
 		if (response.kind === 'conflict') {
 			// Someone saved meanwhile: start from their settings and apply this page's changes again.
 			await this.reapply(response.projection);
 			this.scheduleSave();
+
 			return;
 		}
+
 		if (response.kind === 'ambiguous' && !this.ambiguousRetried) {
 			this.ambiguousRetried = true;
 			this.scheduleSave();
+
 			return;
 		}
+
 		this.ambiguousRetried = false;
 		this.setStatus('failed');
 		this.refresh();
@@ -507,6 +528,7 @@ export class SettingsPage extends Disposable implements PageView {
 	private async reapply(projection: UserSettingsProjection): Promise<void> {
 		this.adopt(projection);
 		const draft = this.draft!;
+
 		for (const [id, value] of this.pending) {
 			try {
 				await draft.set(id, value);
@@ -514,6 +536,7 @@ export class SettingsPage extends Disposable implements PageView {
 				this.pending.delete(id);
 			}
 		}
+
 		this.previewDraft();
 		this.refresh();
 	}
@@ -522,11 +545,13 @@ export class SettingsPage extends Disposable implements PageView {
 		this.saveStatus = status;
 		const entry = statusPresentation[status];
 		this.status.dataset.status = status;
+
 		// At rest it is a fact on the page, not news: only a change this visit is announced.
-		if (status === 'idle') this.status.setAttribute('aria-hidden', 'true');
-		else this.status.removeAttribute('aria-hidden');
+		if (status === 'idle') { this.status.setAttribute('aria-hidden', 'true'); }
+		else { this.status.removeAttribute('aria-hidden'); }
+
 		this.statusIcon.element.hidden = entry === undefined;
-		if (entry !== undefined) this.statusIcon.setState({ id: entry.icon, size: 16 });
+		if (entry !== undefined) { this.statusIcon.setState({ id: entry.icon, size: 16 }); }
 		this.statusText.textContent = entry === undefined ? '' : this.format.text(entry.text);
 	}
 
@@ -538,22 +563,28 @@ export class SettingsPage extends Disposable implements PageView {
 	private refresh(): void {
 		const writable = this.writable();
 		this.root.toggleAttribute('data-readonly', this.projection !== undefined && !writable);
-		if (this.projection !== undefined && !writable)
+
+		if (this.projection !== undefined && !writable) {
 			this.unavailable.show({
 				tone: 'neutral',
 				icon: proctorIconFactory('status.locked', 18),
 				text: this.format.text('settingsUnavailable')
 			});
-		else this.unavailable.hide();
+		}
+		else { this.unavailable.hide(); }
+
 		const snapshot = snapshotOf(this.draft?.source ?? '{}');
 		const failed = this.saveStatus === 'failed';
-		for (const [id, { view }] of this.rows)
+
+		for (const [id, { view }] of this.rows) {
 			view.update({
 				value: this.valueIn(snapshot, id),
 				changed: snapshot.explicit.has(id),
 				disabled: !writable,
 				failed: failed && this.pending.has(id)
 			});
+		}
+
 		this.preview.update(this.previewState(snapshot));
 	}
 
@@ -588,7 +619,7 @@ export class SettingsPage extends Disposable implements PageView {
 			End: count - 1
 		};
 		const target = targets[event.key];
-		if (target === undefined) return;
+		if (target === undefined) { return; }
 		event.preventDefault();
 		this.openTab(settingsTabs[target]!);
 	}
@@ -601,17 +632,20 @@ export class SettingsPage extends Disposable implements PageView {
 			'prctr-settings-page__status--quiet',
 			searching && (this.saveStatus === 'idle' || this.saveStatus === 'saved')
 		);
+
 		for (const { tab, button, groups } of this.tabs) {
 			button.setAttribute('aria-selected', String(!searching && tab === this.tab));
 			// While finding, the selected tab keeps the tab bar's one tab stop.
 			button.tabIndex = tab === this.tab ? 0 : -1;
 			groups.hidden = searching || tab !== this.tab;
 		}
+
 		this.examNote.element.hidden = searching || this.tab !== 'editor';
 		this.accessibilityNote.element.hidden = searching || this.tab !== 'accessibility';
 		this.preview.element.hidden = searching || this.tab !== 'editor';
 		this.returnRowsHome();
-		if (searching) this.showMatches();
+
+		if (searching) { this.showMatches(); }
 		else {
 			this.results.hidden = true;
 			this.empty.hidden = true;
@@ -623,10 +657,12 @@ export class SettingsPage extends Disposable implements PageView {
 
 	private showMatches(): void {
 		const matches = matchingRows(this.query, (row) => this.searchText(row));
+
 		for (const match of matches) {
 			const placed = this.rows.get(match.row.id);
-			if (placed !== undefined) this.resultsCard.append(placed.view.element);
+			if (placed !== undefined) { this.resultsCard.append(placed.view.element); }
 		}
+
 		const heading = this.format.text('settingsSearchCount', {
 			count: this.format.count(matches.length)
 		});
@@ -639,6 +675,7 @@ export class SettingsPage extends Disposable implements PageView {
 		this.panel.removeAttribute('aria-labelledby');
 		this.panel.setAttribute('aria-label', this.format.text('settingsSearchResults'));
 		const announcement = matches.length === 0 ? this.emptyTitle.textContent : heading;
+
 		if (announcement !== this.announcedResults) {
 			this.announcedResults = announcement;
 			this.pane.announce(announcement);
@@ -647,12 +684,13 @@ export class SettingsPage extends Disposable implements PageView {
 
 	/** Puts every row back in its own group's card, in the tab's order. */
 	private returnRowsHome(): void {
-		for (const { view, home } of this.rows.values()) home.append(view.element);
+		for (const { view, home } of this.rows.values()) { home.append(view.element); }
 	}
 
 	private previewState(snapshot: SettingsSnapshot): EditorPreviewState {
 		const theme = editorThemeName(this.valueIn(snapshot, 'workbench.colorTheme'));
 		const fontSize = Number(this.valueIn(snapshot, 'editor.fontSize'));
+
 		return {
 			theme,
 			fontSize,
@@ -668,6 +706,7 @@ export class SettingsPage extends Disposable implements PageView {
 		readonly description: string;
 	} {
 		const declaration = settingsRegistry.declaration(id)!;
+
 		return {
 			title: this.localization.format(declaration.title),
 			description: this.localization.format(declaration.description)
@@ -689,12 +728,15 @@ export class SettingsPage extends Disposable implements PageView {
 
 	/** The row's choices in the page's language; the editor theme lists the named themes. */
 	private choicesOf(row: SettingRow): readonly SettingRowChoice[] {
-		if (row.id === 'workbench.colorTheme')
+		if (row.id === 'workbench.colorTheme') {
 			return (settingsRegistry.declaration(row.id)!.enum ?? [])
 				.filter((name) => typeof name === 'string' && !SCHEME_ALIASES.has(name))
 				.map((name) => ({ value: String(name), label: String(name) }));
+		}
+
 		const control = row.control;
-		if (control.kind !== 'segmented' && control.kind !== 'select') return [];
+		if (control.kind !== 'segmented' && control.kind !== 'select') { return []; }
+
 		return control.choices.map((choice) => ({
 			value: choice.value,
 			label: this.choiceLabel(choice)
@@ -704,22 +746,27 @@ export class SettingsPage extends Disposable implements PageView {
 	/** How a value reads on its own, as Reset names the default: “14 px”, “On”, “System”. */
 	private valueLabel(row: SettingRow, value: SettingValue): string {
 		const control = row.control;
-		if (control.kind === 'switch')
-			return this.format.text(value === true ? 'choiceOn' : 'choiceOff');
-		if (control.kind === 'stepper') return this.format.text('pixels', { value: Number(value) });
-		if (row.id === 'workbench.colorTheme') return editorThemeName(value);
+
+		if (control.kind === 'switch') { return this.format.text(value === true ? 'choiceOn' : 'choiceOff'); }
+
+		if (control.kind === 'stepper') { return this.format.text('pixels', { value: Number(value) }); }
+		if (row.id === 'workbench.colorTheme') { return editorThemeName(value); }
 		const choice = choiceFor(row, value);
+
 		return choice === undefined ? String(value) : this.choiceLabel(choice);
 	}
 
 	private choiceLabel(choice: SettingChoice): string {
-		if (choice.label === 'motionFollowSystem')
+		if (choice.label === 'motionFollowSystem') {
 			return this.format.text('motionFollowSystem', {
 				system: isMacintosh ? 'macOS' : isWindows ? 'Windows' : 'Linux'
 			});
-		if (choice.label.startsWith('percent:'))
-			return this.format.text('percentValue', { value: Number(choice.label.slice(8)) });
-		if (choice.label.startsWith('number:')) return choice.label.slice(7);
+		}
+
+		if (choice.label.startsWith('percent:')) { return this.format.text('percentValue', { value: Number(choice.label.slice(8)) }); }
+
+		if (choice.label.startsWith('number:')) { return choice.label.slice(7); }
+
 		return this.format.text(choice.label as AccountMessage);
 	}
 
@@ -728,6 +775,7 @@ export class SettingsPage extends Disposable implements PageView {
 
 function snapshotOf(source: string): SettingsSnapshot {
 	const document = parseSettingsDocument(source);
+
 	return {
 		authenticated: new EffectiveSettings(document, { window: 'authenticated' }),
 		candidate: new EffectiveSettings(document, { window: 'candidate' }),
@@ -740,10 +788,10 @@ const statusPresentation: Readonly<
 	Record<
 		SettingsSaveStatus,
 		| {
-				readonly text: AccountMessage;
-				readonly icon:
-					'status.saved' | 'status.saving' | 'status.attention' | 'status.locked';
-		  }
+			readonly text: AccountMessage;
+			readonly icon:
+			'status.saved' | 'status.saving' | 'status.attention' | 'status.locked';
+		}
 		| undefined
 	>
 > = Object.freeze({

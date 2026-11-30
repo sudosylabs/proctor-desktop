@@ -109,6 +109,7 @@ export function createAccountTestServices(options: AccountTestServicesOptions): 
 		[IServerDataService, serverData]
 	);
 	const instantiationService = new InstantiationService(services, true);
+
 	return {
 		instantiationService,
 		dispose: () => {
@@ -120,13 +121,13 @@ export function createAccountTestServices(options: AccountTestServicesOptions): 
 }
 
 const unavailableSettings: SettingsRendererClient = Object.freeze({
-	projection: () => new Promise<never>(() => {}),
-	async preview() {},
-	async cancelPreview() {},
+	projection: () => new Promise<never>(() => { }),
+	async preview() { },
+	async cancelPreview() { },
 	async commit() {
 		return { kind: 'unavailable' as const };
 	},
-	onDidChange: () => () => {}
+	onDidChange: () => () => { }
 });
 
 const unavailableAdministration: AdministrationClient = Object.freeze({
@@ -140,6 +141,7 @@ const titleHover: IAuthenticatedHoverService = Object.freeze({
 	_serviceBrand: undefined,
 	setupHover(target: HTMLElement, label: string): IDisposable {
 		target.title = label;
+
 		return { dispose: () => target.removeAttribute('title') };
 	}
 });
@@ -148,6 +150,7 @@ function clipboard(writeText: ((text: string) => Promise<void>) | undefined) {
 	const refuse = async (): Promise<never> => {
 		throw new Error('The clipboard is not part of this test');
 	};
+
 	return Object.freeze({
 		readText: refuse,
 		writeText: writeText ?? refuse,
@@ -169,7 +172,9 @@ function navigation(
 	const unexpected = (): never => {
 		throw new Error('Account pages do not navigate in this test');
 	};
-	const none = () => ({ dispose() {} });
+
+	const none = () => ({ dispose() { } });
+
 	return Object.freeze({
 		_serviceBrand: undefined,
 		current: 'account' as const,

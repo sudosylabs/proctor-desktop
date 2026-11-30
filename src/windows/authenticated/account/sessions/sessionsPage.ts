@@ -86,12 +86,12 @@ export class SessionsPage extends Disposable implements PageView {
 				failure: (reason) =>
 					reason === 'unavailable'
 						? {
-								title: this.format.text('sessionsLoadFailedTitle'),
-								text: this.format.institutionText(
-									'sessionsLoadFailedTimeout',
-									'sessionsLoadFailedTimeoutGeneric'
-								)
-							}
+							title: this.format.text('sessionsLoadFailedTitle'),
+							text: this.format.institutionText(
+								'sessionsLoadFailedTimeout',
+								'sessionsLoadFailedTimeoutGeneric'
+							)
+						}
 						: undefined
 			})
 		);
@@ -117,8 +117,8 @@ export class SessionsPage extends Disposable implements PageView {
 	/** A fresh read settles every unknown outcome in its list, so their actions return. */
 	private onRead(prefix: 'session:' | 'desktop:'): void {
 		const settled = [...this.unconfirmed].filter((key) => key.startsWith(prefix));
-		if (settled.length === 0) return;
-		for (const key of settled) this.unconfirmed.delete(key);
+		if (settled.length === 0) { return; }
+		for (const key of settled) { this.unconfirmed.delete(key); }
 		this.render();
 	}
 
@@ -174,7 +174,8 @@ export class SessionsPage extends Disposable implements PageView {
 	private sessionName(entry: SignedInEntry): string {
 		const { session, desktop } = entry;
 		const name = session.desktopRegistrationName || desktop?.name || session.name;
-		if (name) return name;
+		if (name) { return name; }
+
 		return sessionUnidentified(session)
 			? this.format.text('unknownDevice')
 			: this.format.text(clientKind(session.client));
@@ -194,18 +195,21 @@ export class SessionsPage extends Disposable implements PageView {
 	private sessionDetail(entry: SignedInEntry): string {
 		const { session, desktop } = entry;
 		const parts = [this.kind(session)];
-		if (session.platform) parts.push(this.format.text(platformKind(session.platform)));
-		if (desktop !== undefined) parts.push(this.format.text('registeredForExams'));
-		if (sessionUnidentified(session)) parts.push(this.format.text(signInMessage(session)));
+		if (session.platform) { parts.push(this.format.text(platformKind(session.platform))); }
+		if (desktop !== undefined) { parts.push(this.format.text('registeredForExams')); }
+		if (sessionUnidentified(session)) { parts.push(this.format.text(signInMessage(session))); }
 		parts.push(
 			this.format.text('sessionSignedIn', { when: this.format.relative(session.createdAt) })
 		);
-		if (!session.current)
+
+		if (!session.current) {
 			parts.push(
 				this.format.text('sessionActive', {
 					when: this.format.relative(session.lastActivityAt)
 				})
 			);
+		}
+
 		return parts.reduce((detail, part) => this.format.join(detail, part));
 	}
 
@@ -229,15 +233,16 @@ export class SessionsPage extends Disposable implements PageView {
 						desktop === undefined && session.desktopRegistrationId === undefined
 							? { kind: 'session', id: session.id, name }
 							: {
-									kind: 'desktop',
-									id: desktop?.id ?? session.desktopRegistrationId!,
-									name
-								},
+								kind: 'desktop',
+								id: desktop?.id ?? session.desktopRegistrationId!,
+								name
+							},
 						session.id
 					)
 			}
 		];
-		if (!session.current)
+
+		if (!session.current) {
 			actions.push({
 				// Ending one session signs that device out and loses nothing, so it is not red;
 				// only removing a registration is.
@@ -256,8 +261,10 @@ export class SessionsPage extends Disposable implements PageView {
 						success: 'sessionEnded'
 					})
 			});
-		if (desktop !== undefined && !desktop.current)
-			actions.push(this.removeAction(desktop, name, session.id, true));
+		}
+
+		if (desktop !== undefined && !desktop.current) { actions.push(this.removeAction(desktop, name, session.id, true)); }
+
 		return {
 			id: session.id,
 			glyph: this.sessionGlyph(session),
@@ -266,21 +273,21 @@ export class SessionsPage extends Disposable implements PageView {
 			...(session.current ? { here: this.format.text('currentBadge') } : {}),
 			...(sessionUnidentified(session)
 				? {
-						titleBadge: {
-							text: this.format.text('unidentifiedBadge'),
-							tone: 'attention' as const
-						}
+					titleBadge: {
+						text: this.format.text('unidentifiedBadge'),
+						tone: 'attention' as const
 					}
+				}
 				: {}),
 			// Signing out asks first, in the window's own confirmation.
 			...(session.current
 				? {
-						button: {
-							label: this.format.text('signOut'),
-							icon: 'action.signOut' as const,
-							run: () => this.navigation.signOut()
-						}
+					button: {
+						label: this.format.text('signOut'),
+						icon: 'action.signOut' as const,
+						run: () => this.navigation.signOut()
 					}
+				}
 				: {}),
 			// The session you are using offers only Sign out, as the boards draw it.
 			actions: session.current ? [] : actions
@@ -316,7 +323,8 @@ export class SessionsPage extends Disposable implements PageView {
 				run: () => this.rename({ kind: 'desktop', id: desktop.id, name }, desktop.id)
 			}
 		];
-		if (!desktop.current) actions.push(this.removeAction(desktop, name, desktop.id, false));
+		if (!desktop.current) { actions.push(this.removeAction(desktop, name, desktop.id, false)); }
+
 		return {
 			id: desktop.id,
 			glyph: platformGlyph(desktop.platform),
@@ -334,6 +342,7 @@ export class SessionsPage extends Disposable implements PageView {
 		signedIn: boolean
 	): PageRowAction {
 		const key = `desktop:${desktop.id}`;
+
 		return {
 			label: this.format.text('removeRegistrationMenu'),
 			icon: 'action.delete',
@@ -361,6 +370,7 @@ export class SessionsPage extends Disposable implements PageView {
 	/** A browser's globe, the command line's terminal, or the Desktop's operating system logo. */
 	private sessionGlyph(session: AccountSession): ProctorIconId {
 		const kind = clientKind(session.client);
+
 		return kind === 'clientWeb'
 			? 'device.browser'
 			: kind === 'clientCli'
@@ -375,11 +385,14 @@ export class SessionsPage extends Disposable implements PageView {
 		const details: { label: string; value: string }[] = [
 			{ label: this.format.text('detailKind'), value: this.kind(session) }
 		];
-		if (session.platform)
+
+		if (session.platform) {
 			details.push({
 				label: this.format.text('detailSystem'),
 				value: this.format.text(platformKind(session.platform))
 			});
+		}
+
 		details.push(
 			{
 				label: this.format.text('detailHow'),
@@ -390,11 +403,14 @@ export class SessionsPage extends Disposable implements PageView {
 				value: this.format.dateTime(session.createdAt)
 			}
 		);
-		if (session.mfaCompletedAt !== undefined)
+
+		if (session.mfaCompletedAt !== undefined) {
 			details.push({
 				label: this.format.text('detailTwoStep'),
 				value: this.format.dateTime(session.mfaCompletedAt)
 			});
+		}
+
 		details.push(
 			{
 				label: this.format.text('detailLastActive'),
@@ -405,7 +421,7 @@ export class SessionsPage extends Disposable implements PageView {
 				value: this.format.dateTime(session.expiresAt)
 			}
 		);
-		if (desktop !== undefined) details.push(...this.registrationDetails(desktop));
+		if (desktop !== undefined) { details.push(...this.registrationDetails(desktop)); }
 		this.dialog.value = this.instantiationService.createInstance(
 			SessionDetailsDialog,
 			name,
@@ -439,9 +455,10 @@ export class SessionsPage extends Disposable implements PageView {
 				value: this.format.date(desktop.createdAt)
 			}
 		];
+
 		// A development build's placeholder version means nothing to the person.
-		if (desktop.release && !/^0\.0\.0(?:$|-)/u.test(desktop.release))
-			details.push({ label: this.format.text('detailRelease'), value: desktop.release });
+		if (desktop.release && !/^0\.0\.0(?:$|-)/u.test(desktop.release)) { details.push({ label: this.format.text('detailRelease'), value: desktop.release }); }
+
 		return details;
 	}
 
@@ -450,18 +467,20 @@ export class SessionsPage extends Disposable implements PageView {
 			RenameDialog,
 			target,
 			(result) => {
-				if (this._store.isDisposed) return;
+				if (this._store.isDisposed) { return; }
+
 				if (result.kind === 'error') {
 					this.unconfirmed.add(
 						target.kind === 'desktop' ? `desktop:${target.id}` : `session:${target.id}`
 					);
 					this.render();
 					this.signedIn.feedback.set(this.format.failure(result.reason), 'error');
-				} else this.pane.toast(this.format.text('renamed'));
+				} else { this.pane.toast(this.format.text('renamed')); }
+
 				void this.sessions.refresh();
 				void this.desktops.refresh();
-				if (!this.signedIn.focusRow(rowId) && !this.registered.focusRow(rowId))
-					this.signedIn.focusHeading();
+
+				if (!this.signedIn.focusRow(rowId) && !this.registered.focusRow(rowId)) { this.signedIn.focusHeading(); }
 			}
 		);
 	}
@@ -511,12 +530,13 @@ export class SessionsPage extends Disposable implements PageView {
 			options.key.startsWith('desktop:') && !this.registered.element.hidden
 				? this.registered
 				: this.signedIn;
+
 		if (result.kind === 'error' && failureNeedsRead(result.reason)) {
 			this.unconfirmed.add(options.key);
 			// Redraw so the row's action is locked while the list is read again.
 			this.render();
 			section.feedback.set(this.format.failure(result.reason), 'error');
-		} else
+		} else {
 			this.pane.toast(
 				this.format.text(
 					result.kind === 'sessionsEnded' && result.count === 0
@@ -524,6 +544,8 @@ export class SessionsPage extends Disposable implements PageView {
 						: options.success
 				)
 			);
+		}
+
 		this.signedIn.focusHeading();
 		void this.sessions.refresh();
 		void this.desktops.refresh();
@@ -535,6 +557,7 @@ export class SessionsPage extends Disposable implements PageView {
 /** The operating system's logo, or a plain desktop when it is not known. */
 function platformGlyph(platform: string): ProctorIconId {
 	const kind = platformKind(platform);
+
 	return kind === 'platformMac'
 		? 'device.apple'
 		: kind === 'platformWindows'

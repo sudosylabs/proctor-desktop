@@ -19,4 +19,4 @@ export interface IEditorWindowHost extends Pick<
 	| 'moveTop'
 	| 'setWindowDimmed'
 	| 'getCursorScreenPoint'
-> {}
+> { }

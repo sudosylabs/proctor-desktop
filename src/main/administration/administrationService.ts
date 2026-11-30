@@ -207,8 +207,8 @@ export function guardAdministrationApi(
 ): Pick<SessionApi, 'request'> {
 	return {
 		request: (operation, input, options) => {
-			if (!administrationOperations.has(operation))
-				return Promise.reject(new ServerApiError('invalidRequest'));
+			if (!administrationOperations.has(operation)) { return Promise.reject(new ServerApiError('invalidRequest')); }
+
 			return api.request(operation, input, options);
 		}
 	};
@@ -248,6 +248,7 @@ interface Route<I extends RoutedKind> {
 		fence?: readonly ServerDataTag[]
 	): Promise<AdministrationResponse>;
 }
+
 function route<I extends RoutedKind, K extends ApiOperationId>(
 	operation: K,
 	input: (intent: AdministrationIntentOf<I>, idempotencyKey: string) => ApiInput<K>,
@@ -265,14 +266,15 @@ function route<I extends RoutedKind, K extends ApiOperationId>(
 				...(fence ? { fence } : {})
 			});
 			const response = project(result.value as Success<K>, intent, result.headers ?? {});
+
 			// A page never holds more than the person asked for.
 			if (
 				'limit' in intent &&
 				response.kind === 'data' &&
 				'items' in response.data.value &&
 				response.data.value.items.length > intent.limit
-			)
-				throw new ServerApiError('invalidResponse');
+			) { throw new ServerApiError('invalidResponse'); }
+
 			return response;
 		}
 	};
@@ -283,10 +285,12 @@ const created = (id: string): AdministrationResponse =>
 	validateAdministrationResponse({ kind: 'created', id });
 const iso = (value: number | undefined): string | undefined =>
 	value === undefined ? undefined : new Date(value).toISOString();
+
 /** A request body without the fields the intent left out. */
 function body<T extends object>(value: T): T {
 	return Object.fromEntries(Object.entries(value).filter(([, item]) => item !== undefined)) as T;
 }
+
 const page = (intent: { readonly limit: number; readonly cursor?: string }) => ({
 	limit: intent.limit,
 	cursor: intent.cursor
@@ -719,14 +723,14 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 					i.examCapacity === undefined
 						? undefined
 						: {
-								resource_maximum_bytes: i.examCapacity.resourceMaximumBytes,
-								resource_maximum_count: i.examCapacity.resourceMaximumCount,
-								workspace_maximum_entries: i.examCapacity.workspaceMaximumEntries,
-								workspace_maximum_file_bytes:
-									i.examCapacity.workspaceMaximumFileBytes,
-								workspace_maximum_total_bytes:
-									i.examCapacity.workspaceMaximumTotalBytes
-							}
+							resource_maximum_bytes: i.examCapacity.resourceMaximumBytes,
+							resource_maximum_count: i.examCapacity.resourceMaximumCount,
+							workspace_maximum_entries: i.examCapacity.workspaceMaximumEntries,
+							workspace_maximum_file_bytes:
+								i.examCapacity.workspaceMaximumFileBytes,
+							workspace_maximum_total_bytes:
+								i.examCapacity.workspaceMaximumTotalBytes
+						}
 			})
 		}),
 		success
@@ -1442,6 +1446,7 @@ function readTags(intent: AdministrationReadIntent): {
 	readonly staleTime?: number;
 } {
 	const valueTags = administrationValueTags(intent);
+
 	return {
 		tags: administrationReadTags(intent),
 		...(valueTags ? { valueTags } : {}),
@@ -1461,9 +1466,9 @@ const SAFETY_POLL_MS = 300_000;
  */
 export class AdministrationService {
 	/** One queue per Session, so a change never waits on another Session's. */
-	readonly #queues = new WeakMap<AdministrationApi, TagChangeQueue>();
-	#disposed = false;
-	constructor(private readonly session: AdministrationSessionPort) {}
+	private readonly queues = new WeakMap<AdministrationApi, TagChangeQueue>();
+	private disposed = false;
+	constructor(private readonly session: AdministrationSessionPort) { }
 
 	async administration(
 		binding: SessionBinding,
@@ -1471,22 +1476,26 @@ export class AdministrationService {
 		files?: AdministrationFileHost
 	): Promise<AdministrationResponse> {
 		const intent = validateAdministrationIntent(raw);
-		if (intent.kind === 'saveAuditExport') return this.#saveAuditExport(binding, intent, files);
-		if (intent.kind === 'saveRetentionRecords')
-			return this.#saveRetentionRecords(binding, intent, files);
-		if (intent.kind === 'revealSavedFile')
+		if (intent.kind === 'saveAuditExport') { return this.saveAuditExport(binding, intent, files); }
+
+		if (intent.kind === 'saveRetentionRecords') { return this.saveRetentionRecords(binding, intent, files); }
+
+		if (intent.kind === 'revealSavedFile') {
 			return files?.revealLastSaved()
 				? { kind: 'success' }
 				: { kind: 'error', reason: 'notFound' };
-		if (!isAdministrationRead(intent)) return this.#change(binding, intent);
+		}
+
+		if (!isAdministrationRead(intent)) { return this.change(binding, intent); }
+
 		try {
-			return await this.#api(binding).reads.read(
+			return await this.api(binding).reads.read(
 				['administration', intent],
-				(signal) => this.#read(binding, intent, signal),
+				(signal) => this.read(binding, intent, signal),
 				readTags(intent)
 			);
 		} catch (error) {
-			return this.#failure(error, intent);
+			return this.failure(error, intent);
 		}
 	}
 
@@ -1496,30 +1505,31 @@ export class AdministrationService {
 		listener: (response: AdministrationResponse) => void
 	): IDisposable {
 		const intent = validateAdministrationIntent(raw);
-		if (!isAdministrationRead(intent)) throw new ServerApiError('invalidRequest');
-		const api = this.#api(binding);
+		if (!isAdministrationRead(intent)) { throw new ServerApiError('invalidRequest'); }
+		const api = this.api(binding);
 		const key = ['administration', intent] as const;
 		const refresh = () => api.reads.refresh(key);
-		const changes = this.#subscribeChanges(binding, intent.kind, (tags) =>
+		const changes = this.subscribeChanges(binding, intent.kind, (tags) =>
 			api.reads.refreshTags(tags)
 		);
 		// Events are best-effort after commit, so a page they cover is still re-read now and then;
 		// a page with no event, or whose subscription the server refuses, is polled.
 		const observation = api.reads.observe(
 			key,
-			(signal) => this.#read(binding, intent, signal),
+			(signal) => this.read(binding, intent, signal),
 			(state) => {
-				if (state.error) listener(this.#failure(state.error, intent));
-				else if (state.value) listener(state.value);
+				if (state.error) { listener(this.failure(state.error, intent)); }
+				else if (state.value) { listener(state.value); }
 			},
 			{ pollIntervalMs: changes ? SAFETY_POLL_MS : POLL_MS, ...readTags(intent) }
 		);
-		if (!changes) return observation;
+		if (!changes) { return observation; }
 		let fallback: ReturnType<typeof setInterval> | undefined;
 		let disposed = false;
 		void changes.accepted.then((accepted) => {
-			if (!accepted && !disposed) fallback = setInterval(refresh, POLL_MS);
+			if (!accepted && !disposed) { fallback = setInterval(refresh, POLL_MS); }
 		});
+
 		return combinedDisposable(observation, changes, {
 			dispose: () => {
 				disposed = true;
@@ -1534,18 +1544,19 @@ export class AdministrationService {
 	 * the server doesn't let see them there is refused, and the page falls back to polling. An
 	 * event hints the tags it names, so every page holding them refreshes once.
 	 */
-	#subscribeChanges(
+	private subscribeChanges(
 		binding: SessionBinding,
 		kind: AdministrationReadIntent['kind'],
 		hint: (tags: readonly ServerDataTag[]) => void
 	): ServerEventSubscription | undefined {
-		const events = this.#api(binding).events;
+		const events = this.api(binding).events;
 		const institution = <A extends string>(action: A) =>
 			({
 				action,
 				resourceType: 'institution',
 				resourceId: this.session.institutionId(binding)
 			}) as const;
+
 		switch (kind) {
 			case 'accessPolicy':
 				return events.on('access_policy_changed', institution('access_policy.view'), () =>
@@ -1564,6 +1575,7 @@ export class AdministrationService {
 					hint(administrationEventTags['job.changed'])
 				);
 			case 'onboardingImports':
+
 			case 'onboardingImport': {
 				const imported = () => hint(administrationEventTags['onboarding_import.changed']);
 				const subscribed = events.on(
@@ -1573,11 +1585,13 @@ export class AdministrationService {
 				);
 				// An import only its creator may read is announced to the creator alone.
 				const mine = events.on('onboarding_import.changed', undefined, imported);
+
 				return {
 					accepted: subscribed.accepted,
 					dispose: () => combinedDisposable(subscribed, mine).dispose()
 				};
 			}
+
 			case 'plugins':
 				return events.on('plugin_settings_changed', institution('plugin.manage'), () =>
 					hint(administrationEventTags.plugin_settings_changed)
@@ -1588,46 +1602,50 @@ export class AdministrationService {
 	}
 
 	dispose(): void {
-		this.#disposed = true;
+		this.disposed = true;
 	}
 
 	/**
 	 * Saves a ready export: the person chooses where first, then the file is downloaded, checked
 	 * against the hash the server gave and written. Nothing is written if any step fails.
 	 */
-	async #saveAuditExport(
+	private async saveAuditExport(
 		binding: SessionBinding,
 		intent: AdministrationIntentOf<'saveAuditExport'>,
 		files: AdministrationFileHost | undefined
 	): Promise<AdministrationResponse> {
-		if (files === undefined) return { kind: 'error', reason: 'unavailable' };
+		if (files === undefined) { return { kind: 'error', reason: 'unavailable' }; }
+
 		try {
-			const api = guardAdministrationApi(this.#api(binding));
+			const api = guardAdministrationApi(this.api(binding));
 			const exported = (
 				await api.request('getAuditExport', { path: { audit_export_id: intent.id } })
 			).value as components['schemas']['AuditExportResponse'];
-			if (exported.state === 'expired') return { kind: 'error', reason: 'expired' };
-			if (exported.state !== 'ready' || exported.sha256 === undefined)
-				return { kind: 'error', reason: 'conflict' };
+			if (exported.state === 'expired') { return { kind: 'error', reason: 'expired' }; }
+
+			if (exported.state !== 'ready' || exported.sha256 === undefined) { return { kind: 'error', reason: 'conflict' }; }
+
 			const path = await files.chooseSavePath(
 				exportFileName(intent.fileName, exported.format),
 				exported.format
 			);
-			if (path === undefined) return { kind: 'error', reason: 'cancelled' };
+			if (path === undefined) { return { kind: 'error', reason: 'cancelled' }; }
 			const download = await api.request('downloadAuditExport', {
 				path: { audit_export_id: intent.id }
 			});
 			const bytes = download.value as unknown;
+
 			if (
 				!(bytes instanceof Uint8Array) ||
 				(exported.size_bytes !== undefined && bytes.byteLength !== exported.size_bytes) ||
 				createHash('sha256').update(bytes).digest('hex') !== exported.sha256
-			)
-				return { kind: 'error', reason: 'unavailable' };
+			) { return { kind: 'error', reason: 'unavailable' }; }
+
 			await files.writeFile(path, bytes);
+
 			return { kind: 'saved', fileName: basename(path), folder: basename(dirname(path)) };
 		} catch (error) {
-			return this.#failure(error, intent);
+			return this.failure(error, intent);
 		}
 	}
 
@@ -1635,16 +1653,17 @@ export class AdministrationService {
 	 * Saves every retention record as CSV: the person chooses where first, then the server's
 	 * export is downloaded and written. Nothing is written if any step fails.
 	 */
-	async #saveRetentionRecords(
+	private async saveRetentionRecords(
 		binding: SessionBinding,
 		intent: AdministrationIntentOf<'saveRetentionRecords'>,
 		files: AdministrationFileHost | undefined
 	): Promise<AdministrationResponse> {
-		if (files === undefined) return { kind: 'error', reason: 'unavailable' };
+		if (files === undefined) { return { kind: 'error', reason: 'unavailable' }; }
+
 		try {
 			const path = await files.chooseSavePath(exportFileName(intent.fileName, 'csv'), 'csv');
-			if (path === undefined) return { kind: 'error', reason: 'cancelled' };
-			const api = guardAdministrationApi(this.#api(binding));
+			if (path === undefined) { return { kind: 'error', reason: 'cancelled' }; }
+			const api = guardAdministrationApi(this.api(binding));
 			const download = (await api.request('exportRetentionRecords', {})).value as unknown;
 			const bytes =
 				typeof download === 'string'
@@ -1652,26 +1671,29 @@ export class AdministrationService {
 					: download instanceof Uint8Array
 						? download
 						: undefined;
-			if (bytes === undefined) return { kind: 'error', reason: 'unavailable' };
+			if (bytes === undefined) { return { kind: 'error', reason: 'unavailable' }; }
 			await files.writeFile(path, bytes);
+
 			return { kind: 'saved', fileName: basename(path), folder: basename(dirname(path)) };
 		} catch (error) {
-			return this.#failure(error, intent);
+			return this.failure(error, intent);
 		}
 	}
 
-	#api(binding: SessionBinding): AdministrationApi {
-		if (this.#disposed) throw new ServerApiError('sessionEnded');
+	private api(binding: SessionBinding): AdministrationApi {
+		if (this.disposed) { throw new ServerApiError('sessionEnded'); }
+
 		return this.session.apiForSession(binding);
 	}
 
 	/** One read. It throws on failure, so the cache retries only what is transient. */
-	#read(
+	private read(
 		binding: SessionBinding,
 		intent: AdministrationReadIntent,
 		signal: AbortSignal
 	): Promise<AdministrationResponse> {
-		const api = guardAdministrationApi(this.#api(binding));
+		const api = guardAdministrationApi(this.api(binding));
+
 		return (routes[intent.kind] as Route<RoutedKind>).call(
 			api,
 			intent as AdministrationIntentOf<RoutedKind>,
@@ -1680,59 +1702,69 @@ export class AdministrationService {
 		);
 	}
 
-	async #change(
+	private async change(
 		binding: SessionBinding,
 		intent: AdministrationChangeIntent
 	): Promise<AdministrationResponse> {
 		// Stopping a confirmation is never blocked by the confirmation it stops.
 		if (intent.kind === 'cancelReauthentication') {
 			try {
-				this.#api(binding);
+				this.api(binding);
 				this.session.cancelReauthentication(binding);
+
 				return { kind: 'success' };
 			} catch (error) {
-				return this.#failure(error, intent);
+				return this.failure(error, intent);
 			}
 		}
+
 		let session: AdministrationApi;
+
 		try {
-			session = this.#api(binding);
+			session = this.api(binding);
 		} catch (error) {
-			return this.#failure(error, intent);
+			return this.failure(error, intent);
 		}
-		let queue = this.#queues.get(session);
-		if (!queue) this.#queues.set(session, (queue = new TagChangeQueue()));
+
+		let queue = this.queues.get(session);
+		if (!queue) { this.queues.set(session, (queue = new TagChangeQueue())); }
 		const tags = administrationChangeTags(intent, binding.principalId);
-		const result = await queue.run(tags.locks, () => this.#apply(binding, intent, tags));
+		const result = await queue.run(tags.locks, () => this.apply(binding, intent, tags));
+
 		return result === 'busy' ? { kind: 'error', reason: 'busy' } : result;
 	}
 
-	async #apply(
+	private async apply(
 		binding: SessionBinding,
 		intent: Exclude<AdministrationChangeIntent, { kind: 'cancelReauthentication' }>,
 		tags: ServerChangeTags
 	): Promise<AdministrationResponse> {
 		try {
-			const api = guardAdministrationApi(this.#api(binding));
+			const api = guardAdministrationApi(this.api(binding));
+
 			if (intent.kind === 'reauthenticate') {
 				const outcome = await this.session.reauthenticate(binding);
-				if (outcome === 'success') return { kind: 'success' };
+				if (outcome === 'success') { return { kind: 'success' }; }
+
 				return {
 					kind: 'error',
 					reason: outcome === 'strongAuthenticationRequired' ? 'strongRequired' : outcome
 				};
 			}
+
 			const route = routes[intent.kind as RoutedKind] as Route<RoutedKind>;
 			const typed = intent as AdministrationIntentOf<RoutedKind>;
 			const idempotent = requiresIdempotencyKey(route.operation);
 			// One key per change; the single retry after a lost reply reuses it.
 			const idempotencyKey = idempotent ? randomBytes(32).toString('base64url') : '';
+
 			try {
 				return await route.call(api, typed, idempotencyKey, undefined, tags.writes);
 			} catch (error) {
-				if (!idempotent || !isLostReply(error)) throw error;
+				if (!idempotent || !isLostReply(error)) { throw error; }
+
 				return await route.call(
-					guardAdministrationApi(this.#api(binding)),
+					guardAdministrationApi(this.api(binding)),
 					typed,
 					idempotencyKey,
 					undefined,
@@ -1740,42 +1772,48 @@ export class AdministrationService {
 				);
 			}
 		} catch (error) {
-			return this.#failure(error, intent);
+			return this.failure(error, intent);
 		}
 	}
 
 	/** The closed failure reply for an error; the Session signer already ended a refused Session. */
-	#failure(error: unknown, intent: AdministrationIntent): AdministrationResponse {
+	private failure(error: unknown, intent: AdministrationIntent): AdministrationResponse {
 		const change = !isAdministrationRead(intent);
 		const fail = (reason: AdministrationFailure): AdministrationResponse => ({
 			kind: 'error',
 			reason
 		});
-		if (this.#disposed) return fail('sessionEnded');
-		if (!(error instanceof ServerApiError)) return fail(change ? 'unconfirmed' : 'unavailable');
-		if (error.kind === 'sessionEnded') return fail('sessionEnded');
-		if (error.kind === 'invalidRequest') return fail('invalid');
-		if (error.kind !== 'server') return fail(change ? 'unconfirmed' : 'unavailable');
+		if (this.disposed) { return fail('sessionEnded'); }
+		if (!(error instanceof ServerApiError)) { return fail(change ? 'unconfirmed' : 'unavailable'); }
+		if (error.kind === 'sessionEnded') { return fail('sessionEnded'); }
+		if (error.kind === 'invalidRequest') { return fail('invalid'); }
+		if (error.kind !== 'server') { return fail(change ? 'unconfirmed' : 'unavailable'); }
 		const status = error.status ?? 0;
 		const code = error.problem?.code;
-		if (status === 401) return fail('sessionEnded');
-		if (code === 'authentication.reauthentication_required')
-			return fail('reauthenticationRequired');
-		if (code === 'authentication.strong_required') return fail('strongRequired');
-		if (code !== undefined && Object.hasOwn(failureCodes, code))
-			return fail(failureCodes[code]!);
-		if (status === 403) return fail('noAccess');
-		if (status === 404)
-			return fail(!change && collections.has(intent.kind) ? 'noAccess' : 'notFound');
-		if (status === 409 || status === 412) return fail('conflict');
+		if (status === 401) { return fail('sessionEnded'); }
+
+		if (code === 'authentication.reauthentication_required') { return fail('reauthenticationRequired'); }
+
+		if (code === 'authentication.strong_required') { return fail('strongRequired'); }
+
+		if (code !== undefined && Object.hasOwn(failureCodes, code)) { return fail(failureCodes[code]!); }
+
+		if (status === 403) { return fail('noAccess'); }
+
+		if (status === 404) { return fail(!change && collections.has(intent.kind) ? 'noAccess' : 'notFound'); }
+
+		if (status === 409 || status === 412) { return fail('conflict'); }
+
 		if (status === 400 || status === 422) {
 			const fields = Object.keys(error.problem?.fields ?? {})
 				.filter((field) => failureFields.test(field))
 				.slice(0, 32);
+
 			return fields.length
 				? { kind: 'error', reason: 'invalid', fields: Object.freeze(fields) }
 				: fail('invalid');
 		}
+
 		return fail(change && status >= 500 ? 'unconfirmed' : 'unavailable');
 	}
 }

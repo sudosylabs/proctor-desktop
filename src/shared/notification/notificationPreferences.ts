@@ -14,9 +14,9 @@ export interface NotificationConfiguration {
 	getValue<T>(key: string): T | undefined;
 }
 export class NotificationPreferences extends Disposable implements NotificationConfiguration {
-	readonly #change = this._register(new Emitter<void>());
-	readonly onDidChange = this.#change.event;
-	#position: NotificationPosition = 'bottom-right';
+	private readonly change = this._register(new Emitter<void>());
+	readonly onDidChange = this.change.event;
+	private _position: NotificationPosition = 'bottom-right';
 	constructor(
 		private readonly persistence?: {
 			read(): unknown;
@@ -25,23 +25,27 @@ export class NotificationPreferences extends Disposable implements NotificationC
 	) {
 		super();
 		const value = persistence?.read();
-		if (isPosition(value)) this.#position = value;
+		if (isPosition(value)) { this._position = value; }
 	}
+
 	get position(): NotificationPosition {
-		return this.#position;
+		return this._position;
 	}
+
 	setPosition(value: NotificationPosition): void {
-		if (!isPosition(value)) throw new Error('Invalid notification position');
-		if (value === this.#position) return;
-		this.#position = value;
+		if (!isPosition(value)) { throw new Error('Invalid notification position'); }
+		if (value === this._position) { return; }
+		this._position = value;
 		this.persistence?.write(value);
-		this.#change.fire();
+		this.change.fire();
 	}
+
 	getValue<T>(key: string): T | undefined {
-		return (key === 'workbench.notifications.position' ? this.#position : undefined) as
+		return (key === 'workbench.notifications.position' ? this._position : undefined) as
 			T | undefined;
 	}
 }
+
 function isPosition(value: unknown): value is NotificationPosition {
 	return value === 'bottom-right' || value === 'bottom-left' || value === 'top-right';
 }

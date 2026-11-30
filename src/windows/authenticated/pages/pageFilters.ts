@@ -37,11 +37,13 @@ export class PageFilters extends Disposable {
 		readonly holder: HTMLElement;
 		readonly select: SelectControl<string>;
 	}[] = [];
+
 	/** Each search and filter: what it narrows by now, and how to set it back. */
 	private readonly narrowing: {
 		describe(): string | undefined;
 		clear(): void;
 	}[] = [];
+
 	private moreButton: ButtonControl | undefined;
 	private moreAvailable = true;
 
@@ -85,7 +87,7 @@ export class PageFilters extends Disposable {
 		this.element.dataset.selecting = String(selecting);
 		this.selection.hidden = !selecting;
 		this.selectionCount.textContent = count ?? '';
-		if (label !== undefined) this.selection.setAttribute('aria-label', label);
+		if (label !== undefined) { this.selection.setAttribute('aria-label', label); }
 	}
 
 	/** A link after the count, such as "Select all 1,284 matching these filters". */
@@ -105,6 +107,7 @@ export class PageFilters extends Disposable {
 		this.element.append(
 			$('label.prctr-page-filters__date', {}, $('span', { textContent: label }), input)
 		);
+
 		return input;
 	}
 
@@ -117,6 +120,7 @@ export class PageFilters extends Disposable {
 			holder,
 			this.element.querySelector('.prctr-page-filters__spacer')
 		);
+
 		return holder;
 	}
 
@@ -144,16 +148,17 @@ export class PageFilters extends Disposable {
 		// "/" jumps to the search from anywhere on the page that isn't already taking text.
 		this._register(
 			addDisposableListener(this.element.ownerDocument, 'keydown', (event) => {
-				if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
+				if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) { return; }
 				const target = event.target;
+
 				if (
 					(target instanceof Element &&
 						target.closest('input, textarea, select, [contenteditable="true"]') !==
-							null) ||
+						null) ||
 					!this.element.isConnected ||
 					this.element.closest('[hidden]') !== null
-				)
-					return;
+				) { return; }
+
 				event.preventDefault();
 				input.focus();
 			})
@@ -161,13 +166,15 @@ export class PageFilters extends Disposable {
 		this.element.insertBefore(field, this.element.querySelector('.prctr-page-filters__spacer'));
 		let timer: ReturnType<typeof setTimeout> | undefined;
 		let last: string | undefined;
+
 		const settle = (): void => {
 			const text = input.value.trim();
 			const value = text.length >= minimum ? text : undefined;
-			if (value === last) return;
+			if (value === last) { return; }
 			last = value;
 			onChange(value);
 		};
+
 		this._register(
 			addDisposableListener(input, 'input', () => {
 				clearTimeout(timer);
@@ -176,7 +183,7 @@ export class PageFilters extends Disposable {
 		);
 		this._register(
 			addDisposableListener(input, 'keydown', (event) => {
-				if (event.key !== 'Enter') return;
+				if (event.key !== 'Enter') { return; }
 				clearTimeout(timer);
 				settle();
 			})
@@ -190,6 +197,7 @@ export class PageFilters extends Disposable {
 				settle();
 			}
 		});
+
 		return input;
 	}
 
@@ -234,22 +242,25 @@ export class PageFilters extends Disposable {
 					holder.hidden = true;
 					this.moreButton?.element.focus();
 				}
+
 				this.updateMore();
 				onChange(next);
 			})
 		);
-		if (more)
-			this.more.push({ label, holder, select: select as unknown as SelectControl<string> });
+
+		if (more) { this.more.push({ label, holder, select: select as unknown as SelectControl<string> }); }
+
 		this.narrowing.push({
 			describe: () => (select.value === value ? undefined : `${label}: ${select.valueLabel}`),
 			clear: () => {
-				if (select.value === value) return;
+				if (select.value === value) { return; }
 				select.setValue(value);
-				if (more) holder.hidden = true;
+				if (more) { holder.hidden = true; }
 				this.updateMore();
 				onChange(value);
 			}
 		});
+
 		return select;
 	}
 
@@ -306,13 +317,13 @@ export class PageFilters extends Disposable {
 
 	/** Sets every search and filter back to showing everything, each telling its owner. */
 	clear(): void {
-		for (const filter of this.narrowing) filter.clear();
+		for (const filter of this.narrowing) { filter.clear(); }
 	}
 
 	/** Shows a filter from More filters as its own pill, as when the page opens already narrowed by it. */
 	showFilter(select: SelectControl<string>): void {
 		const filter = this.more.find((candidate) => candidate.select === select);
-		if (filter === undefined) return;
+		if (filter === undefined) { return; }
 		filter.holder.hidden = false;
 		this.updateMore();
 	}
@@ -324,7 +335,7 @@ export class PageFilters extends Disposable {
 	}
 
 	private updateMore(): void {
-		if (this.moreButton === undefined) return;
+		if (this.moreButton === undefined) { return; }
 		this.moreButton.element.parentElement!.hidden =
 			!this.moreAvailable || this.more.every((filter) => !filter.holder.hidden);
 	}

@@ -24,14 +24,18 @@ export class PrivateAttemptClipboardError extends Error {
 
 function encodeBoundedUtf8(value: string, maximum: number): Uint8Array | undefined {
 	let length = 0;
+
 	for (const character of value) {
 		length += encodedLength(normalizedCodePoint(character));
-		if (length > maximum) return undefined;
+		if (length > maximum) { return undefined; }
 	}
+
 	const bytes = new Uint8Array(length);
 	let offset = 0;
+
 	for (const character of value) {
 		const codePoint = normalizedCodePoint(character);
+
 		if (codePoint <= 0x7f) {
 			bytes[offset++] = codePoint;
 		} else if (codePoint <= 0x7ff) {
@@ -48,14 +52,17 @@ function encodeBoundedUtf8(value: string, maximum: number): Uint8Array | undefin
 			bytes[offset++] = 0x80 | (codePoint & 0x3f);
 		}
 	}
+
 	return bytes;
 }
 
 function decodeUtf8(bytes: Uint8Array): string {
 	const characters: string[] = [];
 	let offset = 0;
+
 	while (offset < bytes.length) {
 		const first = bytes[offset++] ?? 0;
+
 		if (first <= 0x7f) {
 			characters.push(String.fromCodePoint(first));
 		} else if (first <= 0xdf) {
@@ -76,25 +83,28 @@ function decodeUtf8(bytes: Uint8Array): string {
 			characters.push(
 				String.fromCodePoint(
 					((first & 0x07) << 18) |
-						((second & 0x3f) << 12) |
-						((third & 0x3f) << 6) |
-						(fourth & 0x3f)
+					((second & 0x3f) << 12) |
+					((third & 0x3f) << 6) |
+					(fourth & 0x3f)
 				)
 			);
 		}
 	}
+
 	return characters.join('');
 }
 
 function normalizedCodePoint(character: string): number {
 	const codePoint = character.codePointAt(0) ?? 0xfffd;
+
 	return codePoint >= 0xd800 && codePoint <= 0xdfff ? 0xfffd : codePoint;
 }
 
 function encodedLength(codePoint: number): number {
-	if (codePoint <= 0x7f) return 1;
-	if (codePoint <= 0x7ff) return 2;
-	if (codePoint <= 0xffff) return 3;
+	if (codePoint <= 0x7f) { return 1; }
+	if (codePoint <= 0x7ff) { return 2; }
+	if (codePoint <= 0xffff) { return 3; }
+
 	return 4;
 }
 
@@ -104,58 +114,62 @@ function encodedLength(codePoint: number): number {
  * instance.
  */
 export class PrivateAttemptClipboard {
-	readonly #mode: CandidateClipboardMode;
-	#bytes: Uint8Array | undefined;
-	#disposed = false;
+	private readonly _mode: CandidateClipboardMode;
+	private bytes: Uint8Array | undefined;
+	private disposed = false;
 
 	constructor(mode: CandidateClipboardMode) {
-		this.#mode = mode;
+		this._mode = mode;
 	}
 
 	get mode(): CandidateClipboardMode {
-		return this.#mode;
+		return this._mode;
 	}
 
 	get retainedByteLength(): number {
-		return this.#bytes?.byteLength ?? 0;
+		return this.bytes?.byteLength ?? 0;
 	}
 
 	writeText(value: string): CandidateClipboardWriteResult {
-		this.#assertActive();
-		if (this.#mode === 'disabled') return 'disabled';
+		this.assertActive();
+		if (this._mode === 'disabled') { return 'disabled'; }
 
 		const encoded = encodeBoundedUtf8(value, MAX_PRIVATE_CLIPBOARD_BYTES);
+
 		if (encoded === undefined) {
 			throw new PrivateAttemptClipboardError('clipboard_payload_too_large');
 		}
-		this.#eraseBuffer();
-		this.#bytes = encoded;
+
+		this.eraseBuffer();
+		this.bytes = encoded;
+
 		return 'stored';
 	}
 
 	readText(): string | undefined {
-		this.#assertActive();
-		if (this.#mode === 'disabled' || this.#bytes === undefined) return undefined;
-		return decodeUtf8(this.#bytes);
+		this.assertActive();
+		if (this._mode === 'disabled' || this.bytes === undefined) { return undefined; }
+
+		return decodeUtf8(this.bytes);
 	}
 
 	clear(): void {
-		this.#assertActive();
-		this.#eraseBuffer();
+		this.assertActive();
+		this.eraseBuffer();
 	}
 
 	dispose(): void {
-		if (this.#disposed) return;
-		this.#disposed = true;
-		this.#eraseBuffer();
+		if (this.disposed) { return; }
+		this.disposed = true;
+		this.eraseBuffer();
 	}
 
-	#assertActive(): void {
-		if (this.#disposed) throw new PrivateAttemptClipboardError('clipboard_disposed');
+	private assertActive(): void {
+		if (this.disposed) { throw new PrivateAttemptClipboardError('clipboard_disposed'); }
 	}
 
-	#eraseBuffer(): void {
-		this.#bytes?.fill(0);
-		this.#bytes = undefined;
+	private eraseBuffer(): void {
+		this.bytes?.fill(0);
+		this.bytes = undefined;
 	}
 }

@@ -32,8 +32,8 @@ export function createLaunchWindowComposition(options: LaunchWindowCompositionOp
 	readonly windows: ProductWindowCoordinator;
 	dispose(): void;
 } {
-	if (options.window.production && options.allowDevelopmentLoopback)
-		throw new Error('Production LaunchWindow cannot enable development HTTP');
+	if (options.window.production && options.allowDevelopmentLoopback) { throw new Error('Production LaunchWindow cannot enable development HTTP'); }
+
 	const identity = new DesktopIdentityCoordinator({
 		target: options.target,
 		transport: new HttpServerReadinessTransport(),
@@ -42,13 +42,14 @@ export function createLaunchWindowComposition(options: LaunchWindowCompositionOp
 	});
 	const owned = new DisposableStore();
 	owned.add(identity);
+
 	try {
 		const windows = new ProductWindowCoordinator(
 			new ElectronProductWindowFactory({ ...options.window, launchIdentity: identity }),
 			{
 				accept: (_descriptor, intent) => {
-					if (intent.kind !== 'launch.exit')
-						throw new Error('Intent is outside LaunchWindow composition');
+					if (intent.kind !== 'launch.exit') { throw new Error('Intent is outside LaunchWindow composition'); }
+
 					owned.dispose();
 					options.onExit();
 				}
@@ -57,6 +58,7 @@ export function createLaunchWindowComposition(options: LaunchWindowCompositionOp
 		owned.add({ dispose: () => windows.shutdown() });
 		owned.add(windows.onDidTerminate(() => owned.dispose()));
 		windows.openInitial({ kind: 'launch', windowId: options.windowId });
+
 		return Object.freeze({ identity, windows, dispose: () => owned.dispose() });
 	} catch (error) {
 		try {
@@ -64,6 +66,7 @@ export function createLaunchWindowComposition(options: LaunchWindowCompositionOp
 		} catch (cleanup) {
 			throw new AggregateError([error, cleanup], 'LaunchWindow composition rollback failed');
 		}
+
 		throw error;
 	}
 }

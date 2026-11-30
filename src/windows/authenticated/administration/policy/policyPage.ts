@@ -70,28 +70,28 @@ const FLAGS: readonly {
 	readonly title: AdministrationText;
 	readonly description: AdministrationText;
 }[] = [
-	{ flag: 'localLogin', title: 'policyLocalLogin', description: 'policyLocalLoginDescription' },
-	{
-		flag: 'publicRegistration',
-		title: 'policyRegistration',
-		description: 'policyRegistrationDescription'
-	},
-	{
-		flag: 'invitationAdmission',
-		title: 'policyInvitations',
-		description: 'policyInvitationsDescription'
-	},
-	{
-		flag: 'invitationLocalCredential',
-		title: 'policyInvitationPassword',
-		description: 'policyInvitationPasswordDescription'
-	},
-	{
-		flag: 'desktopAuthorization',
-		title: 'policyDesktop',
-		description: 'policyDesktopDescription'
-	}
-];
+		{ flag: 'localLogin', title: 'policyLocalLogin', description: 'policyLocalLoginDescription' },
+		{
+			flag: 'publicRegistration',
+			title: 'policyRegistration',
+			description: 'policyRegistrationDescription'
+		},
+		{
+			flag: 'invitationAdmission',
+			title: 'policyInvitations',
+			description: 'policyInvitationsDescription'
+		},
+		{
+			flag: 'invitationLocalCredential',
+			title: 'policyInvitationPassword',
+			description: 'policyInvitationPasswordDescription'
+		},
+		{
+			flag: 'desktopAuthorization',
+			title: 'policyDesktop',
+			description: 'policyDesktopDescription'
+		}
+	];
 
 const MODE_TEXT: Readonly<Record<Mode, AdministrationText>> = {
 	linked_only: 'policyLinkedOnly',
@@ -196,17 +196,19 @@ export class PolicyPage extends Disposable implements PageView {
 	private changed(): boolean {
 		const policy = this.policy.data;
 		const draft = this.draft;
-		if (policy === undefined || draft === undefined) return false;
-		if (FLAGS.some(({ flag }) => draft[flag] !== policy[flag])) return true;
+		if (policy === undefined || draft === undefined) { return false; }
+		if (FLAGS.some(({ flag }) => draft[flag] !== policy[flag])) { return true; }
+
 		if (
 			draft.roleHolderMfaRequired !== policy.roleHolderMfaRequired ||
 			draft.sessionIdleMinutes !== policy.sessionIdleMinutes ||
 			draft.sessionAbsoluteMinutes !== policy.sessionAbsoluteMinutes
-		)
-			return true;
+		) { return true; }
+
 		const current = new Map(
 			policy.providerAdmissions.map((admission) => [admission.providerId, admission.mode])
 		);
+
 		return [...draft.admissions].some(([id, mode]) => current.get(id) !== mode);
 	}
 
@@ -219,23 +221,28 @@ export class PolicyPage extends Disposable implements PageView {
 	private renderPolicy(): void {
 		const policy = this.policy.data;
 		const state = this.policy.state;
+
 		for (const section of [
 			this.signIn,
 			this.protection,
 			this.joining,
 			this.after,
 			this.history
-		])
-			section.setState(state, false, () => void this.policy.refresh());
+		]) { section.setState(state, false, () => void this.policy.refresh()); }
+
 		this.controls.clear();
+
 		if (policy === undefined) {
 			this.updateButtons();
+
 			return;
 		}
+
 		// A refreshed policy replaces an unchanged draft, never one the person is editing.
-		if (this.draft === undefined || !this.changed()) this.draft = this.fresh(policy);
+		if (this.draft === undefined || !this.changed()) { this.draft = this.fresh(policy); }
 		const draft = this.draft;
 		const $ = createElementFactory(this.signIn.content.ownerDocument);
+
 		const row = (
 			title: string,
 			description: string,
@@ -254,10 +261,13 @@ export class PolicyPage extends Disposable implements PageView {
 				host
 			);
 			control(host);
+
 			return element;
 		};
+
 		const flagRow = (flag: Flag): PageSettingRow => {
 			const { title, description } = FLAGS.find((entry) => entry.flag === flag)!;
+
 			return {
 				id: flag,
 				title: this.format.text(title),
@@ -280,52 +290,53 @@ export class PolicyPage extends Disposable implements PageView {
 				}
 			};
 		};
+
 		const admitted = new Map(
 			policy.providerAdmissions.map((admission) => [admission.providerId, admission.mode])
 		);
 		const providerRows: PageSettingRow[] =
 			policy.providers.length === 0
 				? [
-						{
-							id: 'providers',
-							title: this.format.text('policyNoProviders'),
-							description: this.format.text('policyNoProvidersDescription'),
-							control: (host) =>
-								host.append(
-									$('span.prctr-page-settings__value', {
-										textContent: this.format.text('policyNotSetUp')
-									})
-								)
-						}
-					]
+					{
+						id: 'providers',
+						title: this.format.text('policyNoProviders'),
+						description: this.format.text('policyNoProvidersDescription'),
+						control: (host) =>
+							host.append(
+								$('span.prctr-page-settings__value', {
+									textContent: this.format.text('policyNotSetUp')
+								})
+							)
+					}
+				]
 				: policy.providers.map((provider) => ({
-						id: `provider-${provider.id}`,
-						title: provider.displayName,
-						description: readableCode(provider.type),
-						changed:
-							(draft.admissions.get(provider.id) ?? 'linked_only') !==
-							(admitted.get(provider.id) ?? 'linked_only'),
-						control: (host: HTMLElement, store: DisposableStore) => {
-							const select = store.add(
-								new SelectControl<Mode>(host, {
-									label: provider.displayName,
-									value: draft.admissions.get(provider.id) ?? 'linked_only',
-									caret: proctorIconFactory('action.expand', 14),
-									choices: providerAdmissionModes.map((mode) => ({
-										value: mode,
-										label: this.format.text(MODE_TEXT[mode])
-									})),
-									disabled: this.working
-								})
-							);
-							store.add(
-								select.onDidChange((mode) => {
-									draft.admissions.set(provider.id, mode);
-									this.renderPolicy();
-								})
-							);
-						}
-					}));
+					id: `provider-${provider.id}`,
+					title: provider.displayName,
+					description: readableCode(provider.type),
+					changed:
+						(draft.admissions.get(provider.id) ?? 'linked_only') !==
+						(admitted.get(provider.id) ?? 'linked_only'),
+					control: (host: HTMLElement, store: DisposableStore) => {
+						const select = store.add(
+							new SelectControl<Mode>(host, {
+								label: provider.displayName,
+								value: draft.admissions.get(provider.id) ?? 'linked_only',
+								caret: proctorIconFactory('action.expand', 14),
+								choices: providerAdmissionModes.map((mode) => ({
+									value: mode,
+									label: this.format.text(MODE_TEXT[mode])
+								})),
+								disabled: this.working
+							})
+						);
+						store.add(
+							select.onDidChange((mode) => {
+								draft.admissions.set(provider.id, mode);
+								this.renderPolicy();
+							})
+						);
+					}
+				}));
 		this.signInRows.render([
 			...providerRows,
 			flagRow('localLogin'),
@@ -449,6 +460,7 @@ export class PolicyPage extends Disposable implements PageView {
 				...(current ? [current] : [])
 			])
 		].sort((a, b) => a - b);
+
 		return {
 			id,
 			title: this.format.text(title),
@@ -487,20 +499,24 @@ export class PolicyPage extends Disposable implements PageView {
 
 	/** "30 minutes", "12 hours", "7 days". */
 	private length(minutes: number): string {
-		if (minutes % 1440 === 0) return this.format.counted('policyDay', minutes / 1440);
-		if (minutes % 60 === 0) return this.format.counted('policyHour', minutes / 60);
+		if (minutes % 1440 === 0) { return this.format.counted('policyDay', minutes / 1440); }
+		if (minutes % 60 === 0) { return this.format.counted('policyHour', minutes / 60); }
+
 		return this.format.text('policyMinutes', { count: this.format.count(minutes) });
 	}
 
 	private updateButtons(): void {
 		const changed = this.changed();
-		if (changed && !this.working)
+
+		if (changed && !this.working) {
 			this.banner.show({
 				tone: 'info',
 				icon: proctorIconFactory('status.info', 18),
 				text: this.format.text('policyPreviewing')
 			});
-		else if (!changed) this.banner.hide();
+		}
+		else if (!changed) { this.banner.hide(); }
+
 		this.apply.setState({
 			label: this.format.text('policyApply'),
 			icon: proctorIconFactory('action.confirm'),
@@ -519,7 +535,8 @@ export class PolicyPage extends Disposable implements PageView {
 	private intent(): Omit<AdministrationIntentOf<'replaceAccessPolicy'>, 'kind'> | undefined {
 		const policy = this.policy.data;
 		const draft = this.draft;
-		if (policy === undefined || draft === undefined) return undefined;
+		if (policy === undefined || draft === undefined) { return undefined; }
+
 		return {
 			expectedRevision: policy.revision,
 			localLogin: draft.localLogin,
@@ -544,7 +561,7 @@ export class PolicyPage extends Disposable implements PageView {
 
 	private async applyDraft(): Promise<void> {
 		const settings = this.intent();
-		if (settings === undefined || this.working) return;
+		if (settings === undefined || this.working) { return; }
 		this.working = true;
 		this.updateButtons();
 		this.banner.show({
@@ -557,7 +574,8 @@ export class PolicyPage extends Disposable implements PageView {
 			{ kind: 'preflightAccessPolicy', ...settings },
 			summary
 		);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
+
 		if (
 			check !== 'busy' &&
 			check.kind === 'data' &&
@@ -574,23 +592,30 @@ export class PolicyPage extends Disposable implements PageView {
 						.join('; ')
 				})
 			});
+
 			return;
 		}
+
 		if (check === 'busy' || check.kind === 'error') {
 			this.finish();
-			if (check === 'busy' || check.reason !== 'cancelled')
+
+			if (check === 'busy' || check.reason !== 'cancelled') {
 				this.banner.show({
 					tone: 'failure',
 					icon: proctorIconFactory('status.attention', 18),
 					text: this.changes.describe(check)
 				});
+			}
+
 			return;
 		}
+
 		const effects = this.effects(
 			check.kind === 'data' && check.data.resource === 'accessPolicyPreflight'
 				? check.data.value
 				: undefined
 		);
+
 		if (effects.length > 0) {
 			this.finish();
 			this.dialog.value = this.instantiationService.createInstance(
@@ -612,13 +637,15 @@ export class PolicyPage extends Disposable implements PageView {
 				},
 				() => this.apply.focus()
 			);
+
 			return;
 		}
+
 		const result = await this.changes.send(
 			{ kind: 'replaceAccessPolicy', ...settings },
 			summary
 		);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		this.finish();
 		this.applied(result);
 	}
@@ -627,24 +654,30 @@ export class PolicyPage extends Disposable implements PageView {
 	private effects(preflight: AdministrationValue<'accessPolicyPreflight'> | undefined): string[] {
 		const policy = this.policy.data;
 		const draft = this.draft;
-		if (preflight === undefined || policy === undefined || draft === undefined) return [];
+		if (preflight === undefined || policy === undefined || draft === undefined) { return []; }
 		const effects: string[] = [];
+
 		if (draft.roleHolderMfaRequired && !policy.roleHolderMfaRequired) {
-			if (preflight.roleHoldersWithoutMfa > 0)
+			if (preflight.roleHoldersWithoutMfa > 0) {
 				effects.push(
 					this.format.text('policyEffectStaff', {
 						count: this.format.count(preflight.roleHoldersWithoutMfa)
 					})
 				);
-			if (preflight.singleFactorSessions > 0)
+			}
+
+			if (preflight.singleFactorSessions > 0) {
 				effects.push(
 					this.format.text('policyEffectSessions', {
 						count: this.format.count(preflight.singleFactorSessions)
 					})
 				);
+			}
 		}
+
 		const shorter = (next: number | undefined, now: number | undefined, fallback: number) =>
 			(next ?? fallback) < (now ?? fallback);
+
 		if (
 			shorter(
 				draft.sessionIdleMinutes,
@@ -656,8 +689,8 @@ export class PolicyPage extends Disposable implements PageView {
 				policy.sessionAbsoluteMinutes,
 				policy.sessionAbsoluteDefault
 			)
-		)
-			effects.push(this.format.text('policyEffectShorter'));
+		) { effects.push(this.format.text('policyEffectShorter')); }
+
 		return effects;
 	}
 
@@ -666,15 +699,19 @@ export class PolicyPage extends Disposable implements PageView {
 			this.draft = undefined;
 			this.pane.notify(this.appliedToast(result));
 			void this.policy.refresh();
+
 			return;
 		}
-		if (result === 'busy' || result.reason !== 'cancelled')
+
+		if (result === 'busy' || result.reason !== 'cancelled') {
 			this.banner.show({
 				tone: 'failure',
 				icon: proctorIconFactory('status.attention', 18),
 				text: this.changes.describe(result)
 			});
-		if (result !== 'busy' && result.reason === 'conflict') void this.policy.refresh();
+		}
+
+		if (result !== 'busy' && result.reason === 'conflict') { void this.policy.refresh(); }
 	}
 
 	/** The revision the policy became and, when it ended any, how many sessions it ended. */
@@ -686,6 +723,7 @@ export class PolicyPage extends Disposable implements PageView {
 		// Every applied change raises the revision by one, should the reply lack it.
 		const revision = value?.revision ?? (this.policy.data?.revision ?? 0) + 1;
 		const ended = value?.sessionsEnded ?? 0;
+
 		return {
 			tone: 'success',
 			icon: 'status.success',
@@ -693,13 +731,13 @@ export class PolicyPage extends Disposable implements PageView {
 			...(ended === 0
 				? {}
 				: {
-						body:
-							ended === 1
-								? this.format.text('policyAppliedEndedOne')
-								: this.format.text('policyAppliedEnded', {
-										count: this.format.count(ended)
-									})
-					})
+					body:
+						ended === 1
+							? this.format.text('policyAppliedEndedOne')
+							: this.format.text('policyAppliedEnded', {
+								count: this.format.count(ended)
+							})
+				})
 		};
 	}
 
@@ -714,15 +752,17 @@ export class PolicyPage extends Disposable implements PageView {
 				?.displayName ??
 			providerId ??
 			'';
-		if (code === 'provider_unavailable')
-			return this.format.text('policyBlockerProvider', { provider });
-		if (code === 'provider_admission_unsupported')
-			return this.format.text('policyBlockerAdmission', { provider });
-		if (code === 'invitation_delivery_unavailable')
-			return this.format.text('policyBlockerMail');
-		if (code === 'mfa_unavailable') return this.format.text('policyBlockerMfa');
-		if (code === 'last_system_administrator_path')
-			return this.format.text('policyBlockerAdmin');
+
+		if (code === 'provider_unavailable') { return this.format.text('policyBlockerProvider', { provider }); }
+
+		if (code === 'provider_admission_unsupported') { return this.format.text('policyBlockerAdmission', { provider }); }
+
+		if (code === 'invitation_delivery_unavailable') { return this.format.text('policyBlockerMail'); }
+
+		if (code === 'mfa_unavailable') { return this.format.text('policyBlockerMfa'); }
+
+		if (code === 'last_system_administrator_path') { return this.format.text('policyBlockerAdmin'); }
+
 		return this.format.text('policyBlockerOther', { code: readableCode(code) });
 	}
 }

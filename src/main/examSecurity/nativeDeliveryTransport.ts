@@ -52,9 +52,9 @@ function headers(access: NativeDeliveryAccess | undefined) {
 	return access === undefined
 		? {}
 		: {
-				'X-Proctor-Attempt-Credential': access.continuityCredential,
-				'X-Proctor-Attempt-Connection-ID': access.connectionId
-			};
+			'X-Proctor-Attempt-Credential': access.continuityCredential,
+			'X-Proctor-Attempt-Connection-ID': access.connectionId
+		};
 }
 
 /**
@@ -63,7 +63,7 @@ function headers(access: NativeDeliveryAccess | undefined) {
  * authenticates the history upload by the registered Desktop alone.
  */
 export class ServerNativeDeliveryTransport implements NativeDeliveryTransport {
-	public constructor(private readonly api: Pick<SessionApi, 'request'>) {}
+	public constructor(private readonly api: Pick<SessionApi, 'request'>) { }
 
 	public async append(
 		attemptId: string,
@@ -76,13 +76,14 @@ export class ServerNativeDeliveryTransport implements NativeDeliveryTransport {
 			header: { ...headers(access), 'Idempotency-Key': idempotencyKey },
 			body: batch
 		});
-		if (result.status !== 200) throw new ServerApiError('server', { status: result.status });
+		if (result.status !== 200) { throw new ServerApiError('server', { status: result.status }); }
 		const acknowledgement = result.value;
+
 		if (
 			acknowledgement.receipt.stream_id !== batch.stream_id ||
 			acknowledgement.receipt.batch_sequence !== batch.batch_sequence
-		)
-			throw new ServerApiError('invalidResponse');
+		) { throw new ServerApiError('invalidResponse'); }
+
 		return acknowledgement;
 	}
 
@@ -95,8 +96,9 @@ export class ServerNativeDeliveryTransport implements NativeDeliveryTransport {
 			path: { exam_attempt_id: attemptId, stream_id: streamId },
 			header: headers(access)
 		});
-		if (result.status !== 200) throw new ServerApiError('server', { status: result.status });
-		if (result.value.stream_id !== streamId) throw new ServerApiError('invalidResponse');
+		if (result.status !== 200) { throw new ServerApiError('server', { status: result.status }); }
+		if (result.value.stream_id !== streamId) { throw new ServerApiError('invalidResponse'); }
+
 		return result.value;
 	}
 
@@ -111,7 +113,7 @@ export class ServerNativeDeliveryTransport implements NativeDeliveryTransport {
 			header: { ...headers(access), 'Idempotency-Key': body.declaration_id },
 			body
 		});
-		if (result.status !== 200) throw new ServerApiError('server', { status: result.status });
+		if (result.status !== 200) { throw new ServerApiError('server', { status: result.status }); }
 	}
 
 	public async seal(
@@ -125,6 +127,6 @@ export class ServerNativeDeliveryTransport implements NativeDeliveryTransport {
 			header: { ...headers(access), 'Idempotency-Key': body.declaration_id },
 			body
 		});
-		if (result.status !== 200) throw new ServerApiError('server', { status: result.status });
+		if (result.status !== 200) { throw new ServerApiError('server', { status: result.status }); }
 	}
 }

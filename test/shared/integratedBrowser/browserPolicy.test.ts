@@ -48,6 +48,7 @@ test('browser policy canonicalization matches exact origins, path boundaries and
 		'https://docs.example.test/reference/api?q=secret#fragment'
 	);
 	assert.strictEqual(exact.allowed, true);
+
 	if (exact.allowed) {
 		assert.deepStrictEqual(exact.location, {
 			scheme: 'https',
@@ -58,6 +59,7 @@ test('browser policy canonicalization matches exact origins, path boundaries and
 		assert.strictEqual(exact.navigationUrl.includes('q=secret'), true);
 		assert.strictEqual(exact.navigationUrl.includes('#'), false);
 	}
+
 	assert.strictEqual(
 		decideBrowserNavigation(policy, 'https://a.docs.example.test/reference').allowed,
 		true
@@ -182,6 +184,7 @@ test('renderer browser projections use an exact bounded schema with consistent s
 		canReload: true
 	};
 	assert.deepStrictEqual(validateIntegratedBrowserProjection(open), open);
+
 	for (const invalid of [
 		{ ...open, unexpected: 'leak' },
 		{ ...open, location: { ...open.location, path: `/${'x'.repeat(2048)}` } },
@@ -194,11 +197,13 @@ test('renderer browser projections use an exact bounded schema with consistent s
 		{ ...open, state: 'blocked' },
 		{ ...open, matchedRuleId: undefined },
 		{ ...open, canReload: false }
-	])
+	]) {
 		assert.throws(
 			() => validateIntegratedBrowserProjection(invalid),
 			/projection|location|host|state/u
 		);
+	}
+
 	assert.throws(
 		() => validateIntegratedBrowserProjection({ ...open, state: new String('open') }),
 		/projection/u

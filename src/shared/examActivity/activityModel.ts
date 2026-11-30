@@ -80,17 +80,19 @@ const rank: Readonly<Record<NextExamState, number>> = {
 /** The one exam Home leads with, or undefined when nothing is coming up. */
 export function nextExam(items: readonly ExamActivity[], now: number): NextExam | undefined {
 	let best: { readonly exam: ExamActivity; readonly state: NextExamState } | undefined;
+
 	for (const exam of items) {
 		const state = nextState(exam);
-		if (state === undefined) continue;
+		if (state === undefined) { continue; }
+
 		if (
 			best === undefined ||
 			rank[state] < rank[best.state] ||
 			(rank[state] === rank[best.state] && time(exam.startsAt) < time(best.exam.startsAt))
-		)
-			best = { exam, state };
+		) { best = { exam, state }; }
 	}
-	if (best === undefined) return undefined;
+
+	if (best === undefined) { return undefined; }
 	const { exam, state } = best;
 	const start = time(exam.startsAt);
 	const end = time(exam.endsAt);
@@ -104,6 +106,7 @@ export function nextExam(items: readonly ExamActivity[], now: number): NextExam 
 		state === 'blocked'
 			? items.find((other) => other !== exam && other.activity === 'in_progress')
 			: undefined;
+
 	return { exam, state, clockTarget, progress, ...(blockedBy ? { blockedBy } : {}) };
 }
 
@@ -159,8 +162,9 @@ export function examWord(exam: ExamActivity): {
 	readonly word: ExamWord;
 	readonly tone: ExamWordTone;
 } {
-	if (exam.sitting === 'canceled') return { word: 'canceled', tone: 'neutral' };
-	if (exam.access === 'not_eligible') return { word: 'notEligible', tone: 'attention' };
+	if (exam.sitting === 'canceled') { return { word: 'canceled', tone: 'neutral' }; }
+	if (exam.access === 'not_eligible') { return { word: 'notEligible', tone: 'attention' }; }
+
 	switch (exam.activity) {
 		case 'upcoming':
 			return { word: 'scheduled', tone: 'neutral' };
@@ -193,8 +197,9 @@ export function clockFigures(
 	| { readonly kind: 'clock'; readonly text: string }
 	| { readonly kind: 'days'; readonly days: number } {
 	const seconds = Math.max(0, Math.floor(remaining / 1000));
-	if (seconds >= 24 * 3600) return { kind: 'days', days: Math.floor(seconds / (24 * 3600)) };
+	if (seconds >= 24 * 3600) { return { kind: 'days', days: Math.floor(seconds / (24 * 3600)) }; }
 	const pad = (value: number): string => String(value).padStart(2, '0');
+
 	return {
 		kind: 'clock',
 		text: `${pad(Math.floor(seconds / 3600))}:${pad(Math.floor((seconds % 3600) / 60))}:${pad(seconds % 60)}`
@@ -205,9 +210,12 @@ export function clockFigures(
 export function dayOf(value: number, now: number): 'today' | 'tomorrow' | 'yesterday' | 'other' {
 	const day = (t: number): number => {
 		const d = new Date(t);
+
 		return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
 	};
+
 	const difference = Math.round((day(value) - day(now)) / 86_400_000);
+
 	return difference === 0
 		? 'today'
 		: difference === 1

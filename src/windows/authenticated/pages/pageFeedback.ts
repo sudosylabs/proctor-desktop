@@ -48,9 +48,10 @@ export class PageFeedback extends Disposable {
 		this.element.dataset.kind = kind;
 		this.label.textContent = text ?? '';
 		this.icon.setState({ id: iconOf(kind), size: 16, spin: kind === 'loading' });
-		if (text === undefined || kind === 'loading') return;
-		if (kind === 'error') alert(text);
-		else status(text);
+		if (text === undefined || kind === 'loading') { return; }
+
+		if (kind === 'error') { alert(text); }
+		else { status(text); }
 	}
 
 	override dispose(): void {
@@ -60,8 +61,9 @@ export class PageFeedback extends Disposable {
 }
 
 function iconOf(kind: PageFeedbackKind): ProctorIconId {
-	if (kind === 'loading') return 'status.busy';
-	if (kind === 'error') return 'status.attention';
-	if (kind === 'success') return 'status.success';
+	if (kind === 'loading') { return 'status.busy'; }
+	if (kind === 'error') { return 'status.attention'; }
+	if (kind === 'success') { return 'status.success'; }
+
 	return 'status.info';
 }

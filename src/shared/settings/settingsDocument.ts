@@ -55,6 +55,7 @@ const dangerousKeys = new Set(['__proto__', 'prototype', 'constructor']);
 
 export function parseSettingsDocument(source: string): ParsedSettingsDocument {
 	const diagnostics: SettingsDiagnostic[] = [];
+
 	if (
 		source.length > SETTINGS_DOCUMENT_LIMITS.maxBytes ||
 		new TextEncoder().encode(source).byteLength > SETTINGS_DOCUMENT_LIMITS.maxBytes
@@ -65,10 +66,13 @@ export function parseSettingsDocument(source: string): ParsedSettingsDocument {
 			length: source.length,
 			message: `Settings source exceeds ${SETTINGS_DOCUMENT_LIMITS.maxBytes} bytes.`
 		});
+
 		return freezeResult(source, diagnostics, undefined, new Map(), new Map());
 	}
+
 	const syntaxErrors: ParseError[] = [];
 	const depthOverflow = findJsonDepthOverflow(source, SETTINGS_DOCUMENT_LIMITS.maxDepth);
+
 	if (depthOverflow !== undefined) {
 		diagnostics.push({
 			code: 'too-deep',
@@ -76,8 +80,10 @@ export function parseSettingsDocument(source: string): ParsedSettingsDocument {
 			length: 1,
 			message: `Settings nesting exceeds ${SETTINGS_DOCUMENT_LIMITS.maxDepth} levels.`
 		});
+
 		return freezeResult(source, diagnostics, undefined, new Map(), new Map());
 	}
+
 	const node = parseTree(source, syntaxErrors, {
 		allowTrailingComma: true,
 		allowEmptyContent: false
@@ -90,6 +96,7 @@ export function parseSettingsDocument(source: string): ParsedSettingsDocument {
 			message: getParseErrorMessage(error.error) || `JSONC parse error ${error.error}`
 		}))
 	);
+
 	if (node === undefined || node.type !== 'object') {
 		diagnostics.push({
 			code: 'invalid-root',
@@ -97,38 +104,46 @@ export function parseSettingsDocument(source: string): ParsedSettingsDocument {
 			length: node?.length ?? source.length,
 			message: 'User Settings must be a JSONC object.'
 		});
+
 		return freezeResult(source, diagnostics, undefined, new Map(), new Map());
 	}
+
 	let propertyCount = 0;
 	let overrideCount = 0;
 	inspectTree(node, 1, diagnostics, (state) => {
 		propertyCount += state.properties;
 		overrideCount += state.overrides;
 	});
-	if (propertyCount > SETTINGS_DOCUMENT_LIMITS.maxProperties)
+
+	if (propertyCount > SETTINGS_DOCUMENT_LIMITS.maxProperties) {
 		diagnostics.push({
 			code: 'too-many-properties',
 			offset: 0,
 			length: source.length,
 			message: `Settings source contains more than ${SETTINGS_DOCUMENT_LIMITS.maxProperties} properties.`
 		});
-	if (overrideCount > SETTINGS_DOCUMENT_LIMITS.maxLanguageOverrides)
+	}
+
+	if (overrideCount > SETTINGS_DOCUMENT_LIMITS.maxLanguageOverrides) {
 		diagnostics.push({
 			code: 'too-many-overrides',
 			offset: 0,
 			length: source.length,
 			message: `Settings source contains more than ${SETTINGS_DOCUMENT_LIMITS.maxLanguageOverrides} language overrides.`
 		});
+	}
 
 	const root = getNodeValue(node) as Record<string, unknown>;
 	const values = new Map<string, unknown>();
 	const languageValues = new Map<string, ReadonlyMap<string, unknown>>();
+
 	for (const property of node.children ?? []) {
 		const keyNode = property.children?.[0];
 		const valueNode = property.children?.[1];
 		const key = keyNode?.value;
-		if (typeof key !== 'string' || valueNode === undefined) continue;
+		if (typeof key !== 'string' || valueNode === undefined) { continue; }
 		const language = languageOverridePattern.exec(key)?.[1];
+
 		if (language !== undefined) {
 			if (valueNode.type !== 'object') {
 				diagnostics.push({
@@ -140,12 +155,14 @@ export function parseSettingsDocument(source: string): ParsedSettingsDocument {
 				});
 				continue;
 			}
+
 			const overrides = new Map<string, unknown>();
+
 			for (const nested of valueNode.children ?? []) {
 				const nestedKeyNode = nested.children?.[0];
 				const nestedValueNode = nested.children?.[1];
 				const nestedKey = nestedKeyNode?.value;
-				if (typeof nestedKey !== 'string' || nestedValueNode === undefined) continue;
+				if (typeof nestedKey !== 'string' || nestedValueNode === undefined) { continue; }
 				validateSettingValue(
 					nestedKey,
 					getNodeValue(nestedValueNode),
@@ -155,11 +172,14 @@ export function parseSettingsDocument(source: string): ParsedSettingsDocument {
 					overrides
 				);
 			}
+
 			languageValues.set(language.toLowerCase(), overrides);
 			continue;
 		}
+
 		validateSettingValue(key, getNodeValue(valueNode), valueNode, false, diagnostics, values);
 	}
+
 	return freezeResult(source, diagnostics, root, values, languageValues);
 }
 
@@ -169,36 +189,42 @@ function inspectTree(
 	diagnostics: SettingsDiagnostic[],
 	update: (state: { properties: number; overrides: number }) => void
 ): void {
-	if (depth > SETTINGS_DOCUMENT_LIMITS.maxDepth)
+	if (depth > SETTINGS_DOCUMENT_LIMITS.maxDepth) {
 		diagnostics.push({
 			code: 'too-deep',
 			offset: node.offset,
 			length: node.length,
 			message: `Settings nesting exceeds ${SETTINGS_DOCUMENT_LIMITS.maxDepth} levels.`
 		});
+	}
+
 	if (
 		node.type === 'string' &&
 		typeof node.value === 'string' &&
 		node.value.length > SETTINGS_DOCUMENT_LIMITS.maxStringLength
-	)
+	) {
 		diagnostics.push({
 			code: 'string-too-long',
 			offset: node.offset,
 			length: node.length,
 			message: `A settings string exceeds ${SETTINGS_DOCUMENT_LIMITS.maxStringLength} characters.`
 		});
+	}
+
 	if (node.type === 'object') {
 		const seen = new Set<string>();
+
 		for (const property of node.children ?? []) {
 			const keyNode = property.children?.[0];
 			const valueNode = property.children?.[1];
 			const key = keyNode?.value;
-			if (typeof key !== 'string' || keyNode === undefined) continue;
+			if (typeof key !== 'string' || keyNode === undefined) { continue; }
 			update({
 				properties: 1,
 				overrides: depth === 1 && languageOverridePattern.test(key) ? 1 : 0
 			});
-			if (seen.has(key))
+
+			if (seen.has(key)) {
 				diagnostics.push({
 					code: 'duplicate-key',
 					key,
@@ -206,8 +232,11 @@ function inspectTree(
 					length: keyNode.length,
 					message: `Setting key ${key} is duplicated.`
 				});
+			}
+
 			seen.add(key);
-			if (dangerousKeys.has(key))
+
+			if (dangerousKeys.has(key)) {
 				diagnostics.push({
 					code: 'dangerous-key',
 					key,
@@ -215,10 +244,12 @@ function inspectTree(
 					length: keyNode.length,
 					message: `Setting key ${key} is not permitted.`
 				});
+			}
+
 			if (
 				key.normalize('NFKC') !== key ||
 				/[\u202a-\u202e\u2066-\u2069\u200b-\u200f]/u.test(key)
-			)
+			) {
 				diagnostics.push({
 					code: 'confusable-key',
 					key,
@@ -226,10 +257,12 @@ function inspectTree(
 					length: keyNode.length,
 					message: `Setting key ${key} contains confusable characters.`
 				});
-			if (valueNode !== undefined) inspectTree(valueNode, depth + 1, diagnostics, update);
+			}
+
+			if (valueNode !== undefined) { inspectTree(valueNode, depth + 1, diagnostics, update); }
 		}
 	} else {
-		for (const child of node.children ?? []) inspectTree(child, depth + 1, diagnostics, update);
+		for (const child of node.children ?? []) { inspectTree(child, depth + 1, diagnostics, update); }
 	}
 }
 
@@ -242,7 +275,8 @@ function validateSettingValue(
 	destination: Map<string, unknown>
 ): void {
 	const declaration = settingsRegistry.declaration(key);
-	if (declaration === undefined) return; // Preserved but inactive.
+	if (declaration === undefined) { return; } // Preserved but inactive.
+
 	if (declaration.candidate === 'prohibited') {
 		diagnostics.push({
 			code: 'prohibited-key',
@@ -251,8 +285,10 @@ function validateSettingValue(
 			length: node.length,
 			message: declaration.rejectionReason?.defaultMessage ?? `${key} is prohibited.`
 		});
+
 		return;
 	}
+
 	if (languageOverride && !declaration.languageOverride) {
 		diagnostics.push({
 			code: 'invalid-language-override',
@@ -261,8 +297,10 @@ function validateSettingValue(
 			length: node.length,
 			message: `${key} does not support language overrides.`
 		});
+
 		return;
 	}
+
 	if (settingsRegistry.normalize(key as never, value) === undefined) {
 		diagnostics.push({
 			code: 'invalid-value',
@@ -271,8 +309,10 @@ function validateSettingValue(
 			length: node.length,
 			message: `The value for ${key} does not satisfy its packaged schema.`
 		});
+
 		return;
 	}
+
 	destination.set(key, value);
 }
 
@@ -284,6 +324,7 @@ function freezeResult(
 	languageValues: Map<string, ReadonlyMap<string, unknown>>
 ): ParsedSettingsDocument {
 	const valid = diagnostics.length === 0;
+
 	return Object.freeze({
 		source,
 		valid,

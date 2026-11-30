@@ -42,6 +42,7 @@ suite('User Settings JSONC document', () => {
 		const parsed = parseSettingsDocument(
 			'{"editor.fontSize":14,"editor.fontSize":99,"http.proxy":"x","__proto__":{},"ｅditor.fontSize":14}'
 		);
+
 		for (const code of [
 			'duplicate-key',
 			'invalid-value',
@@ -54,6 +55,7 @@ suite('User Settings JSONC document', () => {
 				`missing ${code}`
 			);
 		}
+
 		assert.strictEqual(parsed.valid, false);
 	});
 

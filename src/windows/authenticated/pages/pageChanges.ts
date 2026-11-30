@@ -51,11 +51,12 @@ export class PageChanges<I, R extends { readonly kind: string }> extends Disposa
 	/** Sends one change; `summary` says what it does if the person must confirm it is them. */
 	async send(intent: I, summary: readonly string[]): Promise<PageChangeResult<R>> {
 		const result = await this.port.change(intent);
-		if (result === 'busy' || result.kind !== 'error') return result;
+		if (result === 'busy' || result.kind !== 'error') { return result; }
 		const requirement = this.port.requirement(result as ErrorOf<R>);
-		if (requirement === undefined) return result;
+		if (requirement === undefined) { return result; }
 		const confirmed = await this.signIn.resolve(requirement, summary);
-		if (this._store.isDisposed || !confirmed) return this.port.cancelled();
+		if (this._store.isDisposed || !confirmed) { return this.port.cancelled(); }
+
 		return this.port.change(intent);
 	}
 
@@ -79,7 +80,8 @@ export class PageChanges<I, R extends { readonly kind: string }> extends Disposa
 
 	/** A failure's sentence, or the busy notice; nothing for a success. */
 	describe(result: PageChangeResult<R>): string {
-		if (result !== 'busy' && result.kind !== 'error') return '';
+		if (result !== 'busy' && result.kind !== 'error') { return ''; }
+
 		return this.port.wording.sentence(result);
 	}
 }
@@ -91,8 +93,9 @@ export function reauthenticationPort<I, R extends { readonly kind: string }>(
 	return {
 		async confirm() {
 			const result = await port.reauthenticate();
-			if (result !== 'busy' && result.kind === 'success') return { kind: 'confirmed' };
+			if (result !== 'busy' && result.kind === 'success') { return { kind: 'confirmed' }; }
 			const text = port.wording.describe(result);
+
 			return text === undefined ? { kind: 'cancelled' } : { kind: 'failed', text };
 		},
 		cancel: () => port.cancelReauthentication()

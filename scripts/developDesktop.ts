@@ -11,6 +11,7 @@ import { developmentLaunch } from '../build/lib/electron.ts';
 import { repositoryRoot } from '../build/lib/paths.ts';
 
 const args = process.argv.slice(2);
+
 if (args.includes('--help')) {
 	console.log(
 		'Usage: npm run dev -- [--release VERSION] [--build-id ID] [--allow-http-loopback]\nUses real server requests. Native signing-key custody is required. Defaults: release 0.0.0-private, build development.'

@@ -97,103 +97,135 @@ export function projectFrozenAttemptConfiguration(
 	const presentation = { ...validated.presentation };
 	const reasons: string[] = [];
 	const constrained = new Set<string>();
+
 	for (const constraint of strongerConstraints) {
-		if (constrained.has(constraint.id))
-			throw new TypeError(`Constraint ${constraint.id} is duplicated`);
+		if (constrained.has(constraint.id)) { throw new TypeError(`Constraint ${constraint.id} is duplicated`); }
+
 		constrained.add(constraint.id);
+
 		switch (constraint.id) {
 			case 'workbench.preferHighContrast': {
 				const value = settingsRegistry.normalize(
 					'workbench.preferHighContrast',
 					constraint.value
 				);
-				if (value === undefined || (presentation.preferHighContrast && !value))
+
+				if (value === undefined || (presentation.preferHighContrast && !value)) {
 					throw new TypeError(
 						'High-contrast constraint must preserve or strengthen the frozen presentation'
 					);
+				}
+
 				presentation.preferHighContrast = value;
 				break;
 			}
+
 			case 'window.zoomLevel': {
 				const value = settingsRegistry.normalize('window.zoomLevel', constraint.value);
-				if (value === undefined || value < presentation.zoomPercent)
+
+				if (value === undefined || value < presentation.zoomPercent) {
 					throw new TypeError(
 						'Zoom constraint must preserve or strengthen the frozen presentation'
 					);
+				}
+
 				presentation.zoomPercent = value;
 				break;
 			}
+
 			case 'editor.fontSize': {
 				const value = settingsRegistry.normalize('editor.fontSize', constraint.value);
-				if (value === undefined || value < presentation.editorFontSize)
+
+				if (value === undefined || value < presentation.editorFontSize) {
 					throw new TypeError(
 						'Font-size constraint must preserve or strengthen the frozen presentation'
 					);
+				}
+
 				presentation.editorFontSize = value;
 				break;
 			}
+
 			case 'editor.lineHeight': {
 				const value = settingsRegistry.normalize('editor.lineHeight', constraint.value);
-				if (value === undefined || value < presentation.editorLineHeight)
+
+				if (value === undefined || value < presentation.editorLineHeight) {
 					throw new TypeError(
 						'Line-height constraint must preserve or strengthen the frozen presentation'
 					);
+				}
+
 				presentation.editorLineHeight = value;
 				break;
 			}
+
 			case 'accessibility.reducedMotion': {
 				const value = settingsRegistry.normalize(
 					'accessibility.reducedMotion',
 					constraint.value
 				);
-				if (value === undefined || (presentation.reducedMotion && !value))
+
+				if (value === undefined || (presentation.reducedMotion && !value)) {
 					throw new TypeError(
 						'Reduced-motion constraint must preserve or strengthen the frozen presentation'
 					);
+				}
+
 				presentation.reducedMotion = value;
 				break;
 			}
+
 			case 'accessibility.screenReaderMode': {
 				const value = settingsRegistry.normalize(
 					'accessibility.screenReaderMode',
 					constraint.value
 				);
+
 				if (
 					value === undefined ||
 					modeRank(value, ['off', 'auto', 'on']) <
-						modeRank(presentation.screenReaderMode, ['off', 'auto', 'on'])
-				)
+					modeRank(presentation.screenReaderMode, ['off', 'auto', 'on'])
+				) {
 					throw new TypeError(
 						'Screen-reader constraint must preserve or strengthen the frozen presentation'
 					);
+				}
+
 				presentation.screenReaderMode = value;
 				break;
 			}
+
 			case 'accessibility.announcementMode': {
 				const value = settingsRegistry.normalize(
 					'accessibility.announcementMode',
 					constraint.value
 				);
+
 				if (
 					value === undefined ||
 					modeRank(value, ['minimal', 'auto', 'verbose']) <
-						modeRank(presentation.announcementMode, ['minimal', 'auto', 'verbose'])
-				)
+					modeRank(presentation.announcementMode, ['minimal', 'auto', 'verbose'])
+				) {
 					throw new TypeError(
 						'Announcement constraint must preserve or strengthen the frozen presentation'
 					);
+				}
+
 				presentation.announcementMode = value;
 				break;
 			}
+
 			default:
 				throw new Error(
 					`Constraint ${constraint.id} cannot alter an Attempt Configuration projection`
 				);
 		}
-		if (typeof constraint.reason !== 'string')
-			throw new TypeError('Attempt Configuration constraint reason is invalid');
+
+		if (typeof constraint.reason !== 'string') { throw new TypeError('Attempt Configuration constraint reason is invalid'); }
+
 		reasons.push(boundedReason(constraint.reason));
 	}
+
 	return deepFreeze({
 		attemptConfigurationRevision: validated.attemptConfigurationRevision,
 		digest: validated.digest,
@@ -214,8 +246,9 @@ export function checkAttemptConfigurationCompatibility(
 	}
 ): AttemptConfigurationCompatibility {
 	const validated = validateFrozenAttemptConfiguration(frozen);
-	if (validated.manifestFingerprint !== current.manifestFingerprint)
-		return { compatible: false, reason: 'manifest' };
+
+	if (validated.manifestFingerprint !== current.manifestFingerprint) { return { compatible: false, reason: 'manifest' }; }
+
 	return { compatible: true };
 }
 
@@ -248,9 +281,10 @@ export function validateFrozenAttemptConfiguration(value: unknown): FrozenAttemp
 		!boundedIdentifier(value.attemptConfigurationRevision) ||
 		typeof value.digest !== 'string' ||
 		!/^sha256:[A-Za-z0-9_-]{6,128}$/u.test(value.digest)
-	)
-		throw new TypeError('Frozen Attempt Configuration identity or schema is invalid');
+	) { throw new TypeError('Frozen Attempt Configuration identity or schema is invalid'); }
+
 	const presentation = value.presentation;
+
 	if (
 		!isRecord(presentation) ||
 		!hasExactKeys(presentation, [
@@ -265,8 +299,8 @@ export function validateFrozenAttemptConfiguration(value: unknown): FrozenAttemp
 			'cursorStyle',
 			'cursorBlinking'
 		])
-	)
-		throw new TypeError('Frozen Attempt Configuration presentation is invalid');
+	) { throw new TypeError('Frozen Attempt Configuration presentation is invalid'); }
+
 	const normalizedPresentation = {
 		colorTheme: ['light', 'dark', 'hcLight', 'hcDark'].includes(
 			presentation.colorTheme as string
@@ -301,22 +335,24 @@ export function validateFrozenAttemptConfiguration(value: unknown): FrozenAttemp
 			presentation.cursorBlinking
 		)
 	};
-	if (Object.values(normalizedPresentation).some((item) => item === undefined))
-		throw new TypeError('Frozen Attempt Configuration presentation is outside packaged bounds');
+
+	if (Object.values(normalizedPresentation).some((item) => item === undefined)) { throw new TypeError('Frozen Attempt Configuration presentation is outside packaged bounds'); }
+
 	if (
 		!Array.isArray(value.approvedCommands) ||
 		!value.approvedCommands.every((item) => typeof item === 'string') ||
 		!Array.isArray(value.approvedKeybindings) ||
 		!value.approvedKeybindings.every((item) => typeof item === 'string')
-	)
-		throw new TypeError('Frozen Attempt Configuration approvals are invalid');
+	) { throw new TypeError('Frozen Attempt Configuration approvals are invalid'); }
+
 	const approvedCommands = normalizeCommands(value.approvedCommands as string[]);
 	const approvedKeybindings = normalizeKeybindings(value.approvedKeybindings as string[]);
+
 	if (
 		!sameStrings(approvedCommands, value.approvedCommands as string[]) ||
 		!sameStrings(approvedKeybindings, value.approvedKeybindings as string[])
-	)
-		throw new TypeError('Frozen Attempt Configuration approvals are not canonical');
+	) { throw new TypeError('Frozen Attempt Configuration approvals are not canonical'); }
+
 	return deepFreeze({
 		manifestFingerprint: value.manifestFingerprint,
 		registryFingerprint: value.registryFingerprint,
@@ -332,21 +368,22 @@ export function validateFrozenAttemptConfiguration(value: unknown): FrozenAttemp
 }
 
 function normalizeCommands(values: readonly string[]): readonly string[] {
-	if (values.length > MAX_APPROVED_IDENTIFIERS)
-		throw new Error('Attempt Configuration identifier set is too large');
+	if (values.length > MAX_APPROVED_IDENTIFIERS) { throw new Error('Attempt Configuration identifier set is too large'); }
+
 	if (
 		new Set(values).size !== values.length ||
 		values.some((value) => !ATTEMPT_CONFIGURATION_COMMANDS.includes(value))
-	)
-		throw new TypeError('Unapproved Candidate command');
+	) { throw new TypeError('Unapproved Candidate command'); }
+
 	return Object.freeze([...values].sort());
 }
+
 function normalizeKeybindings(
 	values: readonly string[],
 	commands: readonly string[] = ATTEMPT_CONFIGURATION_COMMANDS
 ): readonly string[] {
-	if (values.length > MAX_APPROVED_IDENTIFIERS)
-		throw new Error('Attempt Configuration identifier set is too large');
+	if (values.length > MAX_APPROVED_IDENTIFIERS) { throw new Error('Attempt Configuration identifier set is too large'); }
+
 	if (
 		new Set(values).size !== values.length ||
 		values.some(
@@ -356,49 +393,57 @@ function normalizeKeybindings(
 						binding.keybindingId === value && commands.includes(binding.commandId)
 				)
 		)
-	)
-		throw new TypeError('Unapproved Candidate keybinding');
+	) { throw new TypeError('Unapproved Candidate keybinding'); }
+
 	return Object.freeze([...values].sort());
 }
 
 function sameStrings(left: readonly string[], right: readonly string[]): boolean {
 	return left.length === right.length && left.every((item, index) => item === right[index]);
 }
+
 function modeRank<T extends string>(value: T, ordered: readonly T[]): number {
 	return ordered.indexOf(value);
 }
+
 function boundedIdentifier(value: string): boolean {
 	return /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value);
 }
+
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
+
 function hasExactKeys(value: Record<string, unknown>, keys: readonly string[]): boolean {
 	return Object.keys(value).length === keys.length && keys.every((key) => key in value);
 }
 
 function boundedIdentity(value: string): string {
 	const bounded = value.trim();
-	if (bounded.length === 0 || bounded.length > 128 || /[\u0000-\u001f]/u.test(bounded))
-		throw new Error('Invalid Attempt Configuration identity');
+
+	if (bounded.length === 0 || bounded.length > 128 || /[\u0000-\u001f]/u.test(bounded)) { throw new Error('Invalid Attempt Configuration identity'); }
+
 	return bounded;
 }
 
 function boundedReason(reason: string): string {
 	const sanitized = reason.replace(/[\r\n\u0000-\u001f\u007f]/gu, ' ').trim();
+
 	return sanitized.slice(0, 160) || 'A trusted accessibility constraint applies.';
 }
 
 function deepFreeze<T>(value: T): T {
 	if (typeof value === 'object' && value !== null) {
 		Object.freeze(value);
-		for (const child of Object.values(value)) deepFreeze(child);
+		for (const child of Object.values(value)) { deepFreeze(child); }
 	}
+
 	return value;
 }
 
 function candidateTheme(selection: string): 'light' | 'dark' | 'hcLight' | 'hcDark' {
 	const theme = getTheme(selection);
+
 	return theme.isHighContrast
 		? theme.isDark
 			? 'hcDark'

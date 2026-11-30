@@ -51,6 +51,7 @@ function progress(model: LaunchViewModel): string {
 		pending: 'p',
 		skipped: 's'
 	};
+
 	return model.steps.map((step) => codes[step.status]).join('');
 }
 
@@ -98,12 +99,14 @@ test('checks stop at the step that failed and skip the rest', () => {
 		authorizing: 'dddr',
 		authorizationFailed: 'dddf'
 	};
-	for (const [state, expected] of Object.entries(cases))
+
+	for (const [state, expected] of Object.entries(cases)) {
 		assert.strictEqual(
 			progress(presentLaunch(projection(state as LaunchIdentityProjection['state']))),
 			expected,
 			state
 		);
+	}
 });
 
 test('ready names the Institution, the platform and the browser hand-off', () => {
@@ -178,6 +181,7 @@ test('each sign-in failure explains itself and offers to try again', () => {
 		rejected: 'The server couldn’t complete sign-in',
 		storageUnavailable: 'Proctor couldn’t use secure key storage'
 	} as const;
+
 	for (const [failure, head] of Object.entries(failures)) {
 		const model = presentLaunch(
 			projection('authorizationFailed', {

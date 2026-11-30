@@ -23,10 +23,10 @@ export type NotificationTarget =
 	| { readonly area: 'management'; readonly view: ManagementView; readonly subject?: string }
 	| { readonly area: 'account'; readonly page: AccountPage }
 	| {
-			readonly area: 'administration';
-			readonly page: AdministrationPage;
-			readonly subject?: string;
-	  };
+		readonly area: 'administration';
+		readonly page: AdministrationPage;
+		readonly subject?: string;
+	};
 
 /** Something to tell the person, as a source reports it. */
 export interface NotificationPost {
@@ -141,19 +141,22 @@ export class NotificationCenter extends Disposable implements INotificationCente
 
 	post(notification: NotificationPost): void {
 		const previous = this.posts.get(notification.id);
-		if (previous !== undefined && samePost(previous, notification)) return;
+		if (previous !== undefined && samePost(previous, notification)) { return; }
 		this.posts.set(notification.id, notification);
-		if (!this.state.has(notification.id))
+
+		if (!this.state.has(notification.id)) {
 			this.state.set(notification.id, {
 				at: notification.at ?? this.now(),
 				read: notification.read === true,
 				dismissed: false
 			});
+		}
+
 		this.update();
 	}
 
 	withdraw(id: string): void {
-		if (this.posts.delete(id)) this.update(false);
+		if (this.posts.delete(id)) { this.update(false); }
 	}
 
 	markRead(id: string): void {
@@ -162,13 +165,15 @@ export class NotificationCenter extends Disposable implements INotificationCente
 
 	markAllRead(): void {
 		let changed = false;
+
 		for (const entry of this.list) {
-			if (!entry.unread) continue;
+			if (!entry.unread) { continue; }
 			const state = this.state.get(entry.id);
-			if (state) this.state.set(entry.id, { ...state, read: true });
+			if (state) { this.state.set(entry.id, { ...state, read: true }); }
 			changed = true;
 		}
-		if (changed) this.update();
+
+		if (changed) { this.update(); }
 	}
 
 	dismiss(id: string): void {
@@ -177,18 +182,19 @@ export class NotificationCenter extends Disposable implements INotificationCente
 
 	private setState(id: string, change: Partial<RememberedState>): void {
 		const state = this.state.get(id);
-		if (state === undefined || !this.posts.has(id)) return;
+		if (state === undefined || !this.posts.has(id)) { return; }
 		const next = { ...state, ...change };
-		if (next.read === state.read && next.dismissed === state.dismissed) return;
+		if (next.read === state.read && next.dismissed === state.dismissed) { return; }
 		this.state.set(id, next);
 		this.update();
 	}
 
 	private update(save = true): void {
 		const entries: NotificationEntry[] = [];
+
 		for (const [id, post] of this.posts) {
 			const state = this.state.get(id);
-			if (state === undefined || state.dismissed) continue;
+			if (state === undefined || state.dismissed) { continue; }
 			entries.push(
 				Object.freeze({
 					id,
@@ -202,29 +208,34 @@ export class NotificationCenter extends Disposable implements INotificationCente
 				})
 			);
 		}
+
 		entries.sort((first, second) => second.at - first.at);
 		this.list = Object.freeze(entries.slice(0, NOTIFICATION_LIMIT));
-		if (save) this.save();
+		if (save) { this.save(); }
 		this.changeEmitter.fire();
 	}
 
 	private restore(): Map<string, RememberedState> {
 		const state = new Map<string, RememberedState>();
 		let stored: unknown;
+
 		try {
 			stored = JSON.parse(this.storage?.getItem(this.key) ?? '[]');
 		} catch {
 			return state;
 		}
-		if (!Array.isArray(stored)) return state;
+
+		if (!Array.isArray(stored)) { return state; }
+
 		for (const item of stored.slice(-NOTIFICATION_STATE_LIMIT)) {
-			if (!Array.isArray(item) || item.length !== 3) continue;
+			if (!Array.isArray(item) || item.length !== 3) { continue; }
 			const [id, at, flags] = item as unknown[];
-			if (typeof id !== 'string' || id.length > 200) continue;
-			if (typeof at !== 'number' || !Number.isFinite(at)) continue;
-			if (flags !== 0 && flags !== 1 && flags !== 2) continue;
+			if (typeof id !== 'string' || id.length > 200) { continue; }
+			if (typeof at !== 'number' || !Number.isFinite(at)) { continue; }
+			if (flags !== 0 && flags !== 1 && flags !== 2) { continue; }
 			state.set(id, { at, read: flags !== 0, dismissed: flags === 2 });
 		}
+
 		return state;
 	}
 
@@ -234,12 +245,13 @@ export class NotificationCenter extends Disposable implements INotificationCente
 			.sort(([, first], [, second]) => first.at - second.at)
 			.slice(-NOTIFICATION_STATE_LIMIT);
 		this.state.clear();
-		for (const [id, state] of items) this.state.set(id, state);
+		for (const [id, state] of items) { this.state.set(id, state); }
 		const stored = items.map(([id, state]) => [
 			id,
 			state.at,
 			state.dismissed ? 2 : state.read ? 1 : 0
 		]);
+
 		try {
 			this.storage?.setItem(this.key, JSON.stringify(stored));
 		} catch {

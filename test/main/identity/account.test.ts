@@ -39,8 +39,8 @@ void test('account boundary rejects URLs, foreign resources, excessive data and 
 		{ kind: 'revokeDesktop', id: '../sessions' },
 		{ kind: 'read', section: 'password' },
 		{ kind: 'revokeAll' }
-	])
-		assert.throws(() => validateAccountIntent(value));
+	]) { assert.throws(() => validateAccountIntent(value)); }
+
 	assert.throws(() =>
 		encodeRequest('https://example.test', 'revokeDesktopRegistration', {
 			path: { desktop_registration_id: '../sessions' }
@@ -118,13 +118,14 @@ void test('account IPC binds identity, rejects extra arguments, rechecks the sen
 			async account(binding) {
 				assert.deepEqual(binding, { principalId: id, sessionId: id });
 				calls++;
+
 				return new Promise((resolve) => {
 					finish = resolve;
 				});
 			}
 		},
 		() => {
-			if (!authorized) throw new Error('Unauthorized sender');
+			if (!authorized) { throw new Error('Unauthorized sender'); }
 		}
 	);
 	const event = {} as InvokeEvent;
@@ -155,7 +156,8 @@ void test('profile photo intents bound bytes, media types and exact strong revis
 	});
 	bytes[0] = 9;
 	assert.equal(intent.kind, 'uploadPhoto');
-	if (intent.kind === 'uploadPhoto') assert.equal(intent.bytes[0], 1);
+	if (intent.kind === 'uploadPhoto') { assert.equal(intent.bytes[0], 1); }
+
 	for (const value of [
 		{
 			kind: 'uploadPhoto',
@@ -166,8 +168,8 @@ void test('profile photo intents bound bytes, media types and exact strong revis
 		{ kind: 'uploadPhoto', bytes, mediaType: 'image/svg+xml', etag },
 		{ kind: 'removePhoto', etag: '*' },
 		{ kind: 'removePhoto', etag, principalId: 'other' }
-	])
-		assert.throws(() => validateAccountIntent(value));
+	]) { assert.throws(() => validateAccountIntent(value)); }
+
 	assert.throws(() =>
 		validateAccountResponse({ kind: 'photo', dataUrl: 'https://attacker.test/tracker', etag })
 	);
@@ -188,11 +190,13 @@ void test('profile photo transport binds image bytes and If-Match without follow
 		count++;
 		assert.equal(String(input), `https://example.test/api/v1/users/${id}/profile-picture`);
 		assert.equal(init?.redirect, 'manual');
-		if (init?.method === 'GET')
-			return new Response(bytes, { headers: { 'Content-Type': 'image/webp', ETag: etag } });
+
+		if (init?.method === 'GET') { return new Response(bytes, { headers: { 'Content-Type': 'image/webp', ETag: etag } }); }
+
 		assert.equal(init?.method, 'PUT');
 		assert.equal(new Headers(init.headers).get('If-Match'), etag);
 		assert.deepEqual(init.body, new Uint8Array([1, 2, 3]));
+
 		return new Response(null, { status: 204 });
 	});
 	const read = encodeRequest('https://example.test', 'getUserProfilePicture', {
@@ -253,9 +257,10 @@ void test('closing an authenticated window fences settings requests waiting for 
 			readSettings: async () => read,
 			commitSettings: async () => {
 				commits++;
+
 				return { kind: 'success', revision: 'revision' };
 			},
-			onDidChangeSettings: () => ({ dispose() {} })
+			onDidChangeSettings: () => ({ dispose() { } })
 		}
 	);
 	const pending = Promise.resolve(
@@ -293,7 +298,7 @@ void test('settings changed elsewhere reach an open authenticated window until i
 			sent.push({ revision: projection.revision, source: projection.source })
 	} as unknown as import('electron/main').WebContents;
 	const binding = bindWindowUserSettings(
-		{ handle: () => {}, removeHandler: () => {} },
+		{ handle: () => { }, removeHandler: () => { } },
 		contents,
 		{ principalId: id, sessionId: id },
 		{
@@ -302,6 +307,7 @@ void test('settings changed elsewhere reach an open authenticated window until i
 			onDidChangeSettings: (_binding, listener) => {
 				subscriptions++;
 				announce = listener;
+
 				return {
 					dispose() {
 						announce = undefined;
@@ -310,14 +316,14 @@ void test('settings changed elsewhere reach an open authenticated window until i
 			}
 		}
 	);
-	while (!announce) await new Promise((resolve) => setImmediate(resolve));
+	while (!announce) { await new Promise((resolve) => setImmediate(resolve)); }
 	assert.equal(subscriptions, 1);
 	latest = {
 		acknowledged: { source: '{"editor.fontSize":18}', revision: 'after' },
 		writable: true
 	};
 	announce('after');
-	while (sent.length === 0) await new Promise((resolve) => setImmediate(resolve));
+	while (sent.length === 0) { await new Promise((resolve) => setImmediate(resolve)); }
 	assert.deepEqual(sent, [{ revision: 'after', source: '{"editor.fontSize":18}' }]);
 	binding.dispose();
 	assert.equal(announce, undefined);
@@ -338,13 +344,16 @@ void test('token, verification and notice intents are exact and bounded', () => 
 	assert.deepEqual(validateAccountIntent({ kind: 'requestEmailVerification' }), {
 		kind: 'requestEmailVerification'
 	});
-	for (const kind of ['disableToken', 'enableToken', 'revokeToken'])
-		assert.deepEqual(validateAccountIntent({ kind, id }), { kind, id });
-	for (const section of ['tokens', 'notices'])
+
+	for (const kind of ['disableToken', 'enableToken', 'revokeToken']) { assert.deepEqual(validateAccountIntent({ kind, id }), { kind, id }); }
+
+	for (const section of ['tokens', 'notices']) {
 		assert.deepEqual(validateAccountIntent({ kind: 'read', section }), {
 			kind: 'read',
 			section
 		});
+	}
+
 	for (const value of [
 		{ ...create, credential: 'x' },
 		{ ...create, description: '' },
@@ -362,8 +371,7 @@ void test('token, verification and notice intents are exact and bounded', () => 
 		{ kind: 'revokeToken', id: '../me' },
 		{ kind: 'enableToken', id, extra: true },
 		{ kind: 'requestEmailVerification', email: 'other@example.test' }
-	])
-		assert.throws(() => validateAccountIntent(value));
+	]) { assert.throws(() => validateAccountIntent(value)); }
 });
 
 void test('token and notice wire parsers whitelist fields and bind the principal', () => {
@@ -403,18 +411,20 @@ void test('token and notice wire parsers whitelist fields and bind the principal
 	assert.throws(() => readAccountTokens({ items: [raw, raw] }, binding));
 	assert.throws(() => readAccountTokens({ items: [{ ...raw, scopes: 'exam.view' }] }, binding));
 	assert.throws(() => readAccountToken(raw, binding, 'b'.repeat(26)));
-	for (const stale of [{ disabled_at: 0 }, { revoked_at: null }, { created_at: 1 }])
-		assert.throws(() => readAccountTokens({ items: [{ ...raw, ...stale }] }, binding));
+
+	for (const stale of [{ disabled_at: 0 }, { revoked_at: null }, { created_at: 1 }]) { assert.throws(() => readAccountTokens({ items: [{ ...raw, ...stale }] }, binding)); }
+
 	const credential = `pat_${'x'.repeat(40)}`;
 	const created = readAccountTokenCreation({ token: raw, credential }, binding);
 	assert.equal(created.kind, 'tokenCreated');
+
 	for (const value of [
 		{ token: raw },
 		{ token: raw, credential: 'short' },
 		{ token: raw, credential: `${credential} ` },
 		{ token: raw, credential, extra: 1 }
-	])
-		assert.throws(() => readAccountTokenCreation(value, binding));
+	]) { assert.throws(() => readAccountTokenCreation(value, binding)); }
+
 	const notice = {
 		retirement_id: id,
 		exam_id: id,
@@ -452,6 +462,7 @@ void test('token and notice wire parsers whitelist fields and bind the principal
 		],
 		more: false
 	});
+
 	for (const value of [
 		{},
 		{ items: [{ ...notice, category: 'other' }] },
@@ -462,8 +473,8 @@ void test('token and notice wire parsers whitelist fields and bind the principal
 		{ items: [notice, notice] },
 		{ items: Array(201).fill(notice) },
 		{ items: [], next_cursor: 'x'.repeat(257) }
-	])
-		assert.throws(() => readAccountNotices(value));
+	]) { assert.throws(() => readAccountNotices(value)); }
+
 	assert.throws(() =>
 		validateAccountResponse({
 			kind: 'data',
@@ -691,6 +702,7 @@ void test('history queries use the server filter names and parse a minimized pag
 		historyURL({ order: 'asc', limit: 4 }),
 		'https://example.test/api/v1/users/me/audits?limit=4&order=asc'
 	);
+
 	for (const intent of [
 		{ kind: 'readHistory', events: ['made.up'] },
 		{ kind: 'readHistory', events: [] },
@@ -702,8 +714,8 @@ void test('history queries use the server filter names and parse a minimized pag
 		{ kind: 'readHistory', limit: 51 },
 		{ kind: 'readHistory', limit: 2.5 },
 		{ kind: 'readHistory', url: 'https://attacker.test' }
-	])
-		assert.throws(() => validateAccountIntent(intent));
+	]) { assert.throws(() => validateAccountIntent(intent)); }
+
 	const entry = {
 		id,
 		created_at: '2026-01-01T00:00:00Z',
@@ -761,11 +773,12 @@ void test('history queries use the server filter names and parse a minimized pag
 	const run = { start: 0, length: 2, summary: 'You failed to sign in 2 times' };
 	const twice = readAccountHistory({ items: [entry, { ...entry, id: id2 }], runs: [run] });
 	assert.ok(twice.section === 'history' && twice.runs[0]?.summary === run.summary);
+
 	// A run must cover two or more entries on the page and never overlap another.
-	for (const runs of [[{ ...run, length: 1 }], [{ ...run, length: 3 }], [run, run]])
-		assert.throws(() => readAccountHistory({ items: [entry, { ...entry, id: id2 }], runs }));
-	for (const intent of [{ kind: 'reauthenticate' }, { kind: 'cancelReauthentication' }])
-		assert.deepEqual(validateAccountIntent(intent), intent);
+	for (const runs of [[{ ...run, length: 1 }], [{ ...run, length: 3 }], [run, run]]) { assert.throws(() => readAccountHistory({ items: [entry, { ...entry, id: id2 }], runs })); }
+
+	for (const intent of [{ kind: 'reauthenticate' }, { kind: 'cancelReauthentication' }]) { assert.deepEqual(validateAccountIntent(intent), intent); }
+
 	assert.throws(() => validateAccountIntent({ kind: 'reauthenticate', url: 'https://x.test' }));
 	const future = readAccountHistory({ items: [{ ...entry, event: 'passkey.added' }] });
 	assert.ok(future.section === 'history' && future.entries[0]!.event === 'passkey.added');
@@ -781,6 +794,7 @@ void test('a Session or desktop rename is exact, and a Desktop Session names its
 	const { SessionApi } = await import('../../../src/main/serverApi/sessionApi.js');
 	const registration = 'r'.repeat(26);
 	const other = 'b'.repeat(26);
+
 	for (const value of [
 		{ kind: 'renameSession', id: other },
 		{ kind: 'renameSession', id: other, name: '' },
@@ -789,8 +803,8 @@ void test('a Session or desktop rename is exact, and a Desktop Session names its
 		{ kind: 'renameSession', id: other, name: 'Lab\u0007PC' },
 		{ kind: 'renameDesktop', id: '../sessions', name: 'Lab PC' },
 		{ kind: 'renameDesktop', id: registration, name: 'Lab PC', url: 'https://x.test' }
-	])
-		assert.throws(() => validateAccountIntent(value), JSON.stringify(value));
+	]) { assert.throws(() => validateAccountIntent(value), JSON.stringify(value)); }
+
 	assert.deepEqual(validateAccountIntent({ kind: 'renameDesktop', id, name: 'Lab PC' }), {
 		kind: 'renameDesktop',
 		id,
@@ -846,6 +860,7 @@ void test('a Session or desktop rename is exact, and a Desktop Session names its
 				url: new URL(request.url).pathname,
 				body: JSON.parse(String(request.body))
 			});
+
 			return answers.shift() as never;
 		}
 	});
@@ -853,6 +868,7 @@ void test('a Session or desktop rename is exact, and a Desktop Session names its
 		apiForSession: () => api,
 		currentRegistration: () => registration
 	} as never);
+
 	try {
 		answers.push(renamedSession);
 		assert.deepEqual(
@@ -927,7 +943,8 @@ void test('Sessions and registered desktops refresh on the server event that cov
 				options: { pollIntervalMs: number }
 			) => {
 				polls.push(options.pollIntervalMs);
-				return { dispose() {} };
+
+				return { dispose() { } };
 			},
 			refresh: (key: unknown) => void refreshed.push(key),
 			refreshTags: (tags: unknown) => void refreshed.push(tags)
@@ -936,21 +953,23 @@ void test('Sessions and registered desktops refresh on the server event that cov
 			on: (name: string, _scope: undefined, listener: () => void) => {
 				subscriptions.push(name);
 				listener();
-				return { accepted: Promise.resolve(true), dispose() {} };
+
+				return { accepted: Promise.resolve(true), dispose() { } };
 			}
 		}
 	};
 	const service = new AccountService({
 		apiForSession: () => api as never,
 		currentRegistration: () => id,
-		signOut: async () => {},
-		endRevokedDesktop: async () => {},
+		signOut: async () => { },
+		endRevokedDesktop: async () => { },
 		reauthenticate: async () => 'success',
-		cancelReauthentication: () => {}
+		cancelReauthentication: () => { }
 	} as never);
 	const binding = { principalId: id, sessionId: id };
-	for (const section of ['sessions', 'desktops', 'profile', 'security'] as const)
-		service.observeAccount(binding, { kind: 'read', section }, () => {}).dispose();
+
+	for (const section of ['sessions', 'desktops', 'profile', 'security'] as const) { service.observeAccount(binding, { kind: 'read', section }, () => { }).dispose(); }
+
 	assert.deepEqual(subscriptions, [
 		'current_user.sessions.changed',
 		'current_user.sessions.changed',
@@ -981,12 +1000,13 @@ void test('another sign-in is offered only when it is not linked, and linking op
 	assert.deepEqual(security.section === 'security' && security.security.linkable, [
 		{ id: 'campus-cas', name: 'Campus sign-in (CAS)', type: 'cas' }
 	]);
+
 	for (const value of [
 		{ kind: 'linkProvider' },
 		{ kind: 'linkProvider', providerId: '../users' },
 		{ kind: 'linkProvider', providerId: 'cas', returnTo: 'https://x.test' }
-	])
-		assert.throws(() => validateAccountIntent(value), JSON.stringify(value));
+	]) { assert.throws(() => validateAccountIntent(value), JSON.stringify(value)); }
+
 	const { AccountService } = await import('../../../src/main/account/accountService.js');
 	const { SessionApi } = await import('../../../src/main/serverApi/sessionApi.js');
 	const binding = { principalId: id, sessionId: id2 };
@@ -1002,6 +1022,7 @@ void test('another sign-in is offered only when it is not linked, and linking op
 				'/api/v1/authentication-methods/providers/campus-cas/connect'
 			);
 			assert.deepEqual(JSON.parse(String(request.body)), { return_to: '/account/security' });
+
 			return {
 				status: 201,
 				headers: { 'content-type': 'application/json' },
@@ -1016,6 +1037,7 @@ void test('another sign-in is offered only when it is not linked, and linking op
 		currentRegistration: () => id,
 		openBrowser: async (url: string) => void opened.push(url)
 	} as never);
+
 	try {
 		assert.deepEqual(
 			await service.account(binding, { kind: 'linkProvider', providerId: 'campus-cas' }),
@@ -1049,9 +1071,10 @@ void test('the security page reads linked and offered sign-ins with two-step sta
 		origin: 'https://example.edu',
 		execute: async (request) => {
 			const path = new URL(request.url).pathname;
-			if (path === '/api/v1/auth/providers') return json({ items: [] });
-			if (path === '/api/v1/authentication-methods')
-				return json({ password: true, providers: [] });
+			if (path === '/api/v1/auth/providers') { return json({ items: [] }); }
+
+			if (path === '/api/v1/authentication-methods') { return json({ password: true, providers: [] }); }
+
 			return json({
 				service_enabled: true,
 				enabled: false,
@@ -1066,6 +1089,7 @@ void test('the security page reads linked and offered sign-ins with two-step sta
 		apiForSession: () => api,
 		currentRegistration: () => id
 	} as never);
+
 	try {
 		const result = await service.account(binding, { kind: 'read', section: 'security' });
 		assert.equal(result.kind, 'data', JSON.stringify(result));

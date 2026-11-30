@@ -26,10 +26,10 @@ export const IMPORT_STATE_TEXT: Readonly<Record<State, AdministrationText>> = {
 };
 
 export const IMPORT_MODE_TEXT: Readonly<Record<Mode | 'student_progression', AdministrationText>> =
-	{
-		student_class: 'importsModeStudents',
-		teacher_academic_unit: 'importsModeTeachers',
-		institution: 'importsModeInstitution',
-		academic_administration: 'importsModeAdministration',
-		student_progression: 'importsModeProgression'
-	};
+{
+	student_class: 'importsModeStudents',
+	teacher_academic_unit: 'importsModeTeachers',
+	institution: 'importsModeInstitution',
+	academic_administration: 'importsModeAdministration',
+	student_progression: 'importsModeProgression'
+};

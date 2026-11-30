@@ -19,6 +19,7 @@ import {
 
 type CandidateWire = components['schemas']['AttemptConfigurationCandidate'];
 type FrozenWire = components['schemas']['FrozenAttemptConfiguration'];
+
 export function encodeAttemptConfiguration(
 	candidate: AttemptConfigurationCandidate
 ): CandidateWire {
@@ -51,15 +52,18 @@ export function encodeAttemptConfiguration(
 		attemptConfigurationRevision: 'validation',
 		digest: `sha256:${'0'.repeat(64)}`
 	});
+
 	return Object.freeze(value);
 }
+
 export function decodeFrozenAttemptConfiguration(bytes: Uint8Array): FrozenAttemptConfiguration {
 	const value = parseStrictContractJson(bytes, { maxBytes: 16384, integerNumbersOnly: true });
 	validateNamedSchema('FrozenAttemptConfiguration', value);
 	const wire = value as FrozenWire;
 	const { attempt_configuration_revision: revision, digest, ...candidate } = wire;
-	if (canonicalContractDigest(candidate, 16384) !== digest)
-		throw new TypeError('Frozen configuration digest mismatch');
+
+	if (canonicalContractDigest(candidate, 16384) !== digest) { throw new TypeError('Frozen configuration digest mismatch'); }
+
 	return validateFrozenAttemptConfiguration({
 		manifestFingerprint: candidate.manifest_fingerprint,
 		registryFingerprint: candidate.registry_fingerprint,

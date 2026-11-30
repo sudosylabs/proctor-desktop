@@ -99,21 +99,21 @@ export function installLaunchWindowMenu(
 		label: label('quit'),
 		accelerator: 'CommandOrControl+Q',
 		click: () => {
-			if (!disposed && !window.isDestroyed()) onExit();
+			if (!disposed && !window.isDestroyed()) { onExit(); }
 		}
 	};
 	const template: MenuItemConstructorOptions[] = [
 		process.platform === 'darwin'
 			? {
-					label: label('application'),
-					submenu: [
-						{ role: 'hide' },
-						{ role: 'hideOthers' },
-						{ role: 'unhide' },
-						{ type: 'separator' },
-						quit
-					]
-				}
+				label: label('application'),
+				submenu: [
+					{ role: 'hide' },
+					{ role: 'hideOthers' },
+					{ role: 'unhide' },
+					{ type: 'separator' },
+					quit
+				]
+			}
 			: { label: label('file'), submenu: [{ role: 'close' }, { type: 'separator' }, quit] },
 		{
 			label: label('edit'),
@@ -142,7 +142,7 @@ export function installLaunchWindowMenu(
 					id: 'prctr.launch.diagnostics',
 					label: label('diagnostics'),
 					click: () => {
-						if (disposed || showingDiagnostics || window.isDestroyed()) return;
+						if (disposed || showingDiagnostics || window.isDestroyed()) { return; }
 						const current = projection();
 						showingDiagnostics = true;
 						void dialog
@@ -171,18 +171,21 @@ export function installLaunchWindowMenu(
 		}
 	];
 	const menu = Menu.buildFromTemplate(template);
+
 	const activate = (): void => {
-		if (!disposed && !window.isDestroyed()) Menu.setApplicationMenu(menu);
+		if (!disposed && !window.isDestroyed()) { Menu.setApplicationMenu(menu); }
 	};
+
 	const owned: IDisposable = {
 		dispose: () => {
-			if (disposed) return;
+			if (disposed) { return; }
 			disposed = true;
 			window.off('focus', activate);
-			if (Menu.getApplicationMenu() === menu) Menu.setApplicationMenu(null);
-			if (!window.isDestroyed()) window.setMenu(null);
+			if (Menu.getApplicationMenu() === menu) { Menu.setApplicationMenu(null); }
+			if (!window.isDestroyed()) { window.setMenu(null); }
 		}
 	};
+
 	try {
 		if (process.platform === 'darwin') {
 			window.on('focus', activate);
@@ -192,6 +195,7 @@ export function installLaunchWindowMenu(
 			window.setAutoHideMenuBar(true);
 			window.setMenuBarVisibility(false);
 		}
+
 		return owned;
 	} catch (error) {
 		owned.dispose();

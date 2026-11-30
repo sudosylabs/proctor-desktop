@@ -25,22 +25,24 @@ export interface WorkbenchItemResolver {
 }
 export class WorkbenchItemResolverRegistry {
 	declare readonly _serviceBrand: undefined;
-	readonly #resolvers = new Map<string, WorkbenchItemResolver>();
+	private readonly resolvers = new Map<string, WorkbenchItemResolver>();
 	register(resolver: WorkbenchItemResolver): IDisposable {
-		if (this.#resolvers.has(resolver.typeId))
-			throw new Error(`Workbench resolver ${resolver.typeId} is already registered`);
-		this.#resolvers.set(resolver.typeId, resolver);
+		if (this.resolvers.has(resolver.typeId)) { throw new Error(`Workbench resolver ${resolver.typeId} is already registered`); }
+
+		this.resolvers.set(resolver.typeId, resolver);
+
 		return {
 			dispose: () => {
-				if (this.#resolvers.get(resolver.typeId) === resolver)
-					this.#resolvers.delete(resolver.typeId);
+				if (this.resolvers.get(resolver.typeId) === resolver) { this.resolvers.delete(resolver.typeId); }
 			}
 		};
 	}
+
 	get(typeId: string): WorkbenchItemResolver {
-		const resolver = this.#resolvers.get(typeId);
-		if (resolver === undefined)
-			throw new Error(`No packaged resolver is registered for ${typeId}`);
+		const resolver = this.resolvers.get(typeId);
+
+		if (resolver === undefined) { throw new Error(`No packaged resolver is registered for ${typeId}`); }
+
 		return resolver;
 	}
 }

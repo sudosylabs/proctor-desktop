@@ -39,6 +39,7 @@ void test('one Proctor action contribution owns command, menus, palette, keybind
 		menus: [{ id: MenuId.EditorTitle, group: 'navigation', order: 1 }],
 		keybindings: [{ primary: 2048 | 49, weight: 100 }]
 	});
+
 	try {
 		assert.ok(CommandsRegistry.getCommand(id));
 		assert.ok(MenuRegistry.getCommand(id));
@@ -56,6 +57,7 @@ void test('one Proctor action contribution owns command, menus, palette, keybind
 	} finally {
 		registration.dispose();
 	}
+
 	assert.strictEqual(CommandsRegistry.getCommand(id), undefined);
 	assert.strictEqual(MenuRegistry.getCommand(id), undefined);
 	assert.strictEqual(
@@ -86,6 +88,7 @@ for (const commandPalette of [false, undefined]) {
 			commandPalette,
 			menus: [{ id: MenuId.Account }]
 		});
+
 		try {
 			assert.ok(CommandsRegistry.getCommand(id));
 			assert.strictEqual(MenuRegistry.getCommand(id), undefined);
@@ -127,6 +130,7 @@ void test('action preconditions constrain every keybinding in addition to its ow
 			{ primary: 2048 | 50, weight: 100 }
 		]
 	});
+
 	try {
 		const rules = KeybindingsRegistry.getDefaultKeybindings().filter(
 			(item) => item.command === id
@@ -188,6 +192,7 @@ void test('duplicate actions cannot shadow a command even when neither is in the
 		handler: () => undefined
 	};
 	const registration = registerProctorAction(action);
+
 	try {
 		const original = CommandsRegistry.getCommand(action.command.id);
 		assert.throws(() => registerProctorAction(action), /two actions/);
@@ -199,6 +204,7 @@ void test('duplicate actions cannot shadow a command even when neither is in the
 
 void test('action metadata validates arguments and menu-only enablement overrides do not weaken keybindings', async () => {
 	const store = new DisposableStore();
+
 	try {
 		const service = store.add(new CommandService(store.add(new InstantiationService())));
 		const keys = store.add(new ContextKeyService());

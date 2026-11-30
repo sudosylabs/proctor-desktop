@@ -40,7 +40,7 @@ const CLOSED_VALUE = /^[a-z][a-zA-Z]{0,39}$/;
 export class LogOnlyTelemetryService implements IProctorTelemetryService {
 	declare readonly _serviceBrand: undefined;
 
-	constructor(@ILogService private readonly log: ILogService) {}
+	constructor(@ILogService private readonly log: ILogService) { }
 
 	publicLog2<E extends ClassifiedEvent<OmitMetadata<T>> = never, T extends IGDPRProperty = never>(
 		eventName: string,
@@ -51,14 +51,14 @@ export class LogOnlyTelemetryService implements IProctorTelemetryService {
 			data === undefined || typeof data !== 'object'
 				? ''
 				: Object.entries(data as Record<string, unknown>)
-						.map(([key, value]) =>
-							typeof value === 'number' ||
+					.map(([key, value]) =>
+						typeof value === 'number' ||
 							typeof value === 'boolean' ||
 							(typeof value === 'string' && CLOSED_VALUE.test(value))
-								? `${key}=${String(value)}`
-								: key
-						)
-						.join(' ');
+							? `${key}=${String(value)}`
+							: key
+					)
+					.join(' ');
 		this.log.info(`telemetry ${eventName} ${fields}`.trim());
 	}
 }

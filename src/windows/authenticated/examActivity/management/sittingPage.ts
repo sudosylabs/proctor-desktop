@@ -300,31 +300,38 @@ export class SittingPage extends Disposable implements PageView {
 	setVisible(visible: boolean): void {
 		if (!visible) {
 			this.reading.clear();
+
 			return;
 		}
+
 		const store = new DisposableStore();
 		store.add(this.record.use());
 		const window = this.clock.ownerDocument.defaultView;
+
 		if (window !== null) {
 			const handle = window.setInterval(() => this.tick(), 1000);
 			store.add({ dispose: () => window.clearInterval(handle) });
 		}
+
 		this.reading.value = store;
 	}
 
 	private now(): number {
 		const state = this.record.state;
+
 		// The server's clock at the last read, moved on by this window's clock since.
 		return state.kind === 'ready'
 			? Date.parse(state.value.serverTime) + (this.format.now() - this.readAt)
 			: this.format.now();
 	}
+
 	private readAt = 0;
 
 	private presence(candidate: Candidate): { text: string; tone: Tone } {
 		const f = this.format;
-		if (candidate.blocked && candidate.presence === 'connected')
-			return { text: f.m('presenceBlocked'), tone: 'failure' };
+
+		if (candidate.blocked && candidate.presence === 'connected') { return { text: f.m('presenceBlocked'), tone: 'failure' }; }
+
 		switch (candidate.presence) {
 			case 'not_started':
 				return { text: f.m('presenceNotStarted'), tone: 'neutral' };
@@ -344,45 +351,53 @@ export class SittingPage extends Disposable implements PageView {
 	}
 
 	private seen(candidate: Candidate): string {
-		if (candidate.seenAt === null) return '—';
+		if (candidate.seenAt === null) { return '—'; }
 		const f = this.format;
 		const ago = Math.max(0, Math.floor((this.now() - Date.parse(candidate.seenAt)) / 1000));
-		if (ago < 10) return f.m('justNow');
-		if (ago < 60) return f.m('secondsAgo', { count: f.page.count(ago) });
+		if (ago < 10) { return f.m('justNow'); }
+		if (ago < 60) { return f.m('secondsAgo', { count: f.page.count(ago) }); }
+
 		return f.time(Date.parse(candidate.seenAt));
 	}
 
 	private checks(candidate: Candidate): PageTableCell {
 		const f = this.format;
 		const state = this.record.state;
+
 		if (state.kind === 'ready' && state.value.state === 'scheduled') {
 			const setup = candidate.setup;
+
 			return setup === 'not_set_up' || setup === 'blocked_release'
 				? {
-						kind: 'word',
-						text: f.m(setup === 'not_set_up' ? 'setupNone' : 'setupBlocked'),
-						tone: 'attention'
-					}
+					kind: 'word',
+					text: f.m(setup === 'not_set_up' ? 'setupNone' : 'setupBlocked'),
+					tone: 'attention'
+				}
 				: {
-						kind: 'text',
-						primary: setup === 'ready' ? f.m('setupReady') : '—',
-						quiet: true
-					};
+					kind: 'text',
+					primary: setup === 'ready' ? f.m('setupReady') : '—',
+					quiet: true
+				};
 		}
-		if (candidate.blocked)
-			return { kind: 'word', text: f.m('blockedByCheck'), tone: 'failure' };
-		if (candidate.suspension !== null)
+
+		if (candidate.blocked) { return { kind: 'word', text: f.m('blockedByCheck'), tone: 'failure' }; }
+
+		if (candidate.suspension !== null) {
 			return {
 				kind: 'word',
 				text: f.m(reasonText[candidate.suspension] ?? 'reasonManager'),
 				tone: 'attention'
 			};
-		if (candidate.lookAt > 0)
+		}
+
+		if (candidate.lookAt > 0) {
 			return {
 				kind: 'word',
 				text: f.m('needsLookAt', { count: f.page.count(candidate.lookAt) }),
 				tone: 'attention'
 			};
+		}
+
 		return { kind: 'text', primary: '—', quiet: true };
 	}
 
@@ -392,6 +407,7 @@ export class SittingPage extends Disposable implements PageView {
 		const trail = [
 			{ label: f.m('examsTitle'), open: () => this.navigation.selectManagementView('exams') }
 		];
+
 		if (state.kind !== 'ready') {
 			// Nothing here acts on a record that hasn't been read.
 			this.headerActions.hidden = true;
@@ -403,8 +419,9 @@ export class SittingPage extends Disposable implements PageView {
 				description: '',
 				trail
 			});
-			if (state.kind === 'loading') this.section.setState({ kind: 'loading' }, false);
-			else
+
+			if (state.kind === 'loading') { this.section.setState({ kind: 'loading' }, false); }
+			else {
 				this.section.setState(
 					{ kind: 'failed', reason: state.reason },
 					false,
@@ -412,8 +429,11 @@ export class SittingPage extends Disposable implements PageView {
 						? undefined
 						: () => this.record.retry()
 				);
+			}
+
 			return;
 		}
+
 		this.readAt = f.now();
 		const sitting = state.value;
 		this.headerActions.hidden = false;
@@ -475,7 +495,8 @@ export class SittingPage extends Disposable implements PageView {
 		const running = sitting.state === 'open' || sitting.state === 'paused';
 		this.filters.element.hidden = !running || sitting.candidates.length === 0;
 		const shown = running ? this.narrowed(sitting.candidates) : sitting.candidates;
-		if (sitting.candidates.length > 0 && shown.length === 0)
+
+		if (sitting.candidates.length > 0 && shown.length === 0) {
 			this.section.setState(
 				{ kind: 'ready' },
 				{
@@ -488,6 +509,8 @@ export class SittingPage extends Disposable implements PageView {
 					}
 				}
 			);
+		}
+
 		this.table.element.hidden = scheduled || shown.length === 0;
 		this.roster.element.hidden = !scheduled || sitting.candidates.length === 0;
 		(scheduled ? this.roster : this.table).setItems(this.sorted(shown));
@@ -504,7 +527,7 @@ export class SittingPage extends Disposable implements PageView {
 				)
 				.join('\n')
 		);
-		if (!this._store.isDisposed) this.pane.toast(this.format.m('candidatesCopied'));
+		if (!this._store.isDisposed) { this.pane.toast(this.format.m('candidatesCopied')); }
 	}
 
 	/** The candidates the toolbar's find and filters leave. */
@@ -514,13 +537,14 @@ export class SittingPage extends Disposable implements PageView {
 				this.find !== '' &&
 				!candidate.name.toLocaleLowerCase().includes(this.find) &&
 				!(candidate.username ?? '').toLocaleLowerCase().includes(this.find)
-			)
-				return false;
-			if (this.statusFilter !== 'any' && statusOf(candidate) !== this.statusFilter)
-				return false;
+			) { return false; }
+
+			if (this.statusFilter !== 'any' && statusOf(candidate) !== this.statusFilter) { return false; }
+
 			const look = candidate.blocked || candidate.suspension !== null || candidate.lookAt > 0;
-			if (this.checksFilter === 'look' && !look) return false;
-			if (this.checksFilter === 'clear' && look) return false;
+			if (this.checksFilter === 'look' && !look) { return false; }
+			if (this.checksFilter === 'clear' && look) { return false; }
+
 			return true;
 		});
 	}
@@ -540,7 +564,8 @@ export class SittingPage extends Disposable implements PageView {
 		});
 		this.menuStore.clear();
 		this.menuHost.replaceChildren();
-		if (running)
+
+		if (running) {
 			this.menuHost.append(
 				createRowMenuButton(this.menuStore, this.pane.menu, this.pane.document, {
 					label: f.m('sittingActions'),
@@ -560,11 +585,12 @@ export class SittingPage extends Disposable implements PageView {
 					]
 				})
 			);
+		}
 	}
 
 	private showTimeline(candidate: Candidate): void {
 		const state = this.record.state;
-		if (state.kind !== 'ready' || candidate.attempt === null) return;
+		if (state.kind !== 'ready' || candidate.attempt === null) { return; }
 		showCandidateTimeline(
 			this.pane,
 			this.lists.live.client,
@@ -589,31 +615,38 @@ export class SittingPage extends Disposable implements PageView {
 		const running =
 			state.kind === 'ready' &&
 			(state.value.state === 'open' || state.value.state === 'paused');
-		if (!running || candidate.attempt === null) return [];
+		if (!running || candidate.attempt === null) { return []; }
 		const actions: PageRowAction[] = [];
+
 		if (
 			candidate.presence === 'suspended' &&
 			candidate.reallowAvailable &&
 			candidate.suspensionId !== null
-		)
+		) {
 			actions.push({
 				label: f.m('letBackIn'),
 				icon: 'action.enable',
 				run: () => this.attemptChange(candidate, 'reallow')
 			});
-		if (['connected', 'reconnecting', 'lease_expired'].includes(candidate.presence))
+		}
+
+		if (['connected', 'reconnecting', 'lease_expired'].includes(candidate.presence)) {
 			actions.push({
 				label: f.m('suspend'),
 				icon: 'action.disable',
 				run: () => this.attemptChange(candidate, 'suspend')
 			});
-		if (candidate.presence !== 'submitted')
+		}
+
+		if (candidate.presence !== 'submitted') {
 			actions.push({
 				label: f.m('endAttempt'),
 				icon: 'action.close',
 				destructive: true,
 				run: () => this.attemptChange(candidate, 'end')
 			});
+		}
+
 		return actions;
 	}
 
@@ -629,7 +662,7 @@ export class SittingPage extends Disposable implements PageView {
 
 	private sittingChange(action: 'pause' | 'resume' | 'close' | 'extend'): void {
 		const state = this.record.state;
-		if (state.kind !== 'ready') return;
+		if (state.kind !== 'ready') { return; }
 		const f = this.format;
 		const sitting = state.value;
 		const words = {
@@ -652,26 +685,27 @@ export class SittingPage extends Disposable implements PageView {
 				fields: [
 					...(action === 'extend'
 						? [
-								{
-									kind: 'select' as const,
-									id: 'minutes',
-									label: f.m('extendBy'),
-									value: '15',
-									choices: minutes.map((value) => ({
-										value,
-										label: f.m('minutesChoice', {
-											count: f.page.count(Number(value))
-										})
-									}))
-								}
-							]
+							{
+								kind: 'select' as const,
+								id: 'minutes',
+								label: f.m('extendBy'),
+								value: '15',
+								choices: minutes.map((value) => ({
+									value,
+									label: f.m('minutesChoice', {
+										count: f.page.count(Number(value))
+									})
+								}))
+							}
+						]
 						: []),
 					this.reasonField()
 				],
 				submit: (values) => {
 					const reason = values.reason as string | undefined;
-					if (reason === undefined)
-						return { field: 'reason', error: f.m('reasonRequired') };
+
+					if (reason === undefined) { return { field: 'reason', error: f.m('reasonRequired') }; }
+
 					return {
 						kind: 'sittingChange',
 						examId: sitting.examId,
@@ -681,10 +715,10 @@ export class SittingPage extends Disposable implements PageView {
 						reason,
 						...(action === 'extend'
 							? {
-									endsAt: new Date(
-										Date.parse(sitting.endsAt) + Number(values.minutes) * 60_000
-									).toISOString()
-								}
+								endsAt: new Date(
+									Date.parse(sitting.endsAt) + Number(values.minutes) * 60_000
+								).toISOString()
+							}
 							: {})
 					};
 				},
@@ -697,7 +731,7 @@ export class SittingPage extends Disposable implements PageView {
 
 	private attemptChange(candidate: Candidate, action: 'suspend' | 'reallow' | 'end'): void {
 		const state = this.record.state;
-		if (state.kind !== 'ready' || candidate.attempt === null) return;
+		if (state.kind !== 'ready' || candidate.attempt === null) { return; }
 		const f = this.format;
 		const sitting = state.value;
 		const attempt = candidate.attempt;
@@ -720,8 +754,9 @@ export class SittingPage extends Disposable implements PageView {
 				fields: [this.reasonField()],
 				submit: (values) => {
 					const reason = values.reason as string | undefined;
-					if (reason === undefined)
-						return { field: 'reason', error: f.m('reasonRequired') };
+
+					if (reason === undefined) { return { field: 'reason', error: f.m('reasonRequired') }; }
+
 					return {
 						kind: 'attemptChange',
 						examId: sitting.examId,
@@ -743,8 +778,10 @@ export class SittingPage extends Disposable implements PageView {
 	/** Says how a change went, and reads the sitting again either way. */
 	private completed(result: ExamActivityResponse, done: string): void {
 		this.dialog.clear();
-		if (result.kind === 'error') this.pane.toast(this.pane.describeFailure(result.reason), {});
-		else this.pane.toast(done);
+
+		if (result.kind === 'error') { this.pane.toast(this.pane.describeFailure(result.reason), {}); }
+		else { this.pane.toast(done); }
+
 		this.record.retry();
 	}
 
@@ -754,14 +791,15 @@ export class SittingPage extends Disposable implements PageView {
 			candidate.blocked
 				? 0
 				: candidate.presence === 'suspended' ||
-					  candidate.presence === 'reconnecting' ||
-					  candidate.presence === 'lease_expired'
+					candidate.presence === 'reconnecting' ||
+					candidate.presence === 'lease_expired'
 					? 1
 					: candidate.lookAt > 0
 						? 2
 						: candidate.presence === 'not_started'
 							? 4
 							: 3;
+
 		return [...candidates].sort(
 			(a, b) => weight(a) - weight(b) || a.name.localeCompare(b.name)
 		);
@@ -769,7 +807,7 @@ export class SittingPage extends Disposable implements PageView {
 
 	private tick(): void {
 		const state = this.record.state;
-		if (state.kind !== 'ready') return;
+		if (state.kind !== 'ready') { return; }
 		const f = this.format;
 		const sitting = state.value;
 		const now = this.now();
@@ -816,32 +854,33 @@ export class SittingPage extends Disposable implements PageView {
 		this.time.setAttribute('aria-label', `${this.time.textContent} ${stateText}`);
 		this.meta.textContent = scheduled
 			? f.m('metaJoinFrom', {
-					time: f.time(Date.parse(sitting.joinOpensAt ?? sitting.startsAt))
-				})
+				time: f.time(Date.parse(sitting.joinOpensAt ?? sitting.startsAt))
+			})
 			: sitting.state === 'paused' && sitting.pausedAt !== null
 				? f.m('metaPaused', { time: f.time(Date.parse(sitting.pausedAt)) })
 				: sitting.joinClosesAt !== null && sitting.state === 'open'
 					? f.m('metaEndsJoin', {
-							time: f.time(end),
-							join: f.time(Date.parse(sitting.joinClosesAt))
-						})
+						time: f.time(end),
+						join: f.time(Date.parse(sitting.joinClosesAt))
+					})
 					: f.m('metaEnds', { time: f.time(end) });
 		const progress = scheduled
 			? 0
 			: Math.round(
-					Math.min(100, Math.max(0, ((now - start) / Math.max(1, end - start)) * 100))
-				);
+				Math.min(100, Math.max(0, ((now - start) / Math.max(1, end - start)) * 100))
+			);
 		this.fill.style.inlineSize = `${progress}%`;
 		this.fill.dataset.tone = this.clockState.dataset.tone;
+
 		// The seen times move on with the clock.
-		if (!scheduled && this.table.element.hidden === false)
-			this.table.setItems(this.sorted(this.narrowed(sitting.candidates)));
+		if (!scheduled && this.table.element.hidden === false) { this.table.setItems(this.sorted(this.narrowed(sitting.candidates))); }
 	}
 }
 
 /** Which Status filter a candidate falls under, as their status word reads. */
 function statusOf(candidate: Candidate): Exclude<StatusFilter, 'any'> {
-	if (candidate.blocked && candidate.presence === 'connected') return 'blocked';
+	if (candidate.blocked && candidate.presence === 'connected') { return 'blocked'; }
+
 	switch (candidate.presence) {
 		case 'not_started':
 			return 'notStarted';

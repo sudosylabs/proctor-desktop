@@ -81,13 +81,14 @@ export function foldColumns(
 ): AdminTablePlan {
 	const hidden: number[] = [];
 	const mins = columns.map((column, index) => {
-		if (column.min !== undefined) return column.min;
+		if (column.min !== undefined) { return column.min; }
 		// A fixed width is the content's; its cell adds 16 pixels of padding.
 		const fixed = column.width?.endsWith('px') ? Number.parseInt(column.width, 10) + 16 : 0;
+
 		return fixed || (ADMIN_CELL_MIN[kinds[index] ?? 'text'] ?? ADMIN_CELL_MIN.text!);
 	});
 	columns.forEach((column, index) => {
-		if (width < ADMIN_FOLD_BELOW[column.priority ?? 1]) hidden.push(index);
+		if (width < ADMIN_FOLD_BELOW[column.priority ?? 1]) { hidden.push(index); }
 	});
 	const shown = columns.map((_, index) => index).filter((index) => !hidden.includes(index));
 	const first = shown[0] ?? 0;
@@ -102,5 +103,6 @@ export function foldColumns(
 	const widths = columns.map((column, index) =>
 		overflows && index === first ? `${mins[index]}px` : column.width
 	);
+
 	return { hidden, widths, minimum, first, foldInto };
 }

@@ -39,6 +39,7 @@ const target = Object.freeze({
 });
 const origin = 'https://institution.example.test';
 const serverTime = '2026-09-03T10:00:00Z';
+
 function probe(
 	system: Record<string, unknown> = {},
 	discovery: Record<string, unknown> = {}
@@ -85,14 +86,17 @@ function probe(
 		}
 	};
 }
+
 function evaluate(value: ServerReadinessProbe) {
 	return evaluateServerReadiness(origin, target, value, Date.parse(serverTime));
 }
+
 function deferred<T>() {
 	let resolve!: (value: T) => void;
 	const promise = new Promise<T>((accept) => {
 		resolve = accept;
 	});
+
 	return { promise, resolve };
 }
 
@@ -100,6 +104,7 @@ void test('origin input normalizes HTTPS and permits only explicitly enabled HTT
 	assert.equal(normalizeServerOrigin(' Institution.Example.test:443/ ', false), origin);
 	assert.equal(normalizeServerOrigin('http://localhost:8080', true), 'http://localhost:8080');
 	assert.equal(normalizeServerOrigin('http://[::1]:8080', true), 'http://[::1]:8080');
+
 	for (const value of [
 		'',
 		'http://localhost:8080',
@@ -113,12 +118,13 @@ void test('origin input normalizes HTTPS and permits only explicitly enabled HTT
 	]) {
 		assert.throws(() => normalizeServerOrigin(value, false), value);
 	}
+
 	for (const value of [
 		'http://example.test',
 		'http://localhost.example.test',
 		'http://127.0.0.2'
-	])
-		assert.throws(() => normalizeServerOrigin(value, true));
+	]) { assert.throws(() => normalizeServerOrigin(value, true)); }
+
 	assert.throws(() => validateDesktopReleaseTarget({ ...target, buildId: 'bad:build' }));
 	assert.throws(() => validateDesktopReleaseTarget({ ...target, realtimeProtocol: 0 }));
 });
@@ -131,6 +137,7 @@ void test('server remains compatibility authority and unrelated discovery fields
 		transport: { probe: async () => value },
 		allowDevelopmentLoopback: false
 	});
+
 	try {
 		await coordinator.handleIntent({ kind: 'selectServer', address: origin });
 		const projection = coordinator.projection();
@@ -210,7 +217,7 @@ void test('both public contracts gate readiness without leaking setup or interna
 		[probe({ server_time: 'invalid' }), 'invalidResponse'],
 		[probe({ administrator_message: 'x'.repeat(2049) }), 'invalidResponse']
 	];
-	for (const [value, state] of cases) assert.equal(evaluate(value).state, state);
+	for (const [value, state] of cases) { assert.equal(evaluate(value).state, state); }
 	const retryAt = '2026-11-03T10:00:00Z';
 	assert.equal(
 		evaluate(probe({ availability: 'maintenance', retry_at: retryAt })).retryAt,
@@ -244,10 +251,12 @@ void test('new server selection cancels outstanding checks and fences stale comp
 			probe: async (_origin, _target, token) => {
 				calls++;
 				firstToken = token;
+
 				return first.promise;
 			}
 		}
 	});
+
 	try {
 		const pending = coordinator.handleIntent({ kind: 'selectServer', address: origin });
 		assert.equal(coordinator.projection().state, 'checking');
@@ -276,6 +285,7 @@ void test('sign-in rechecks readiness and delivers only freshly verified identit
 		transport: {
 			probe: async () => {
 				calls++;
+
 				return next;
 			}
 		},
@@ -287,9 +297,10 @@ void test('sign-in rechecks readiness and delivers only freshly verified identit
 				assert.equal(identity.installationId, 'institution-1');
 				await authorization.promise;
 			},
-			reopenBrowser: async () => {}
+			reopenBrowser: async () => { }
 		}
 	});
+
 	try {
 		await coordinator.handleIntent({ kind: 'selectServer', address: origin });
 		assert.equal(coordinator.projection().canSignIn, true);
@@ -338,6 +349,7 @@ void test('cancel stops a check or a browser sign-in and is ignored otherwise', 
 			}
 		}
 	});
+
 	try {
 		useDeferred = true;
 		const checking = coordinator.handleIntent({ kind: 'selectServer', address: origin });
@@ -384,9 +396,10 @@ void test('sign-in never silently follows a replaced Institution at the same ori
 			start: async () => {
 				starts++;
 			},
-			reopenBrowser: async () => {}
+			reopenBrowser: async () => { }
 		}
 	});
+
 	try {
 		await coordinator.handleIntent({ kind: 'selectServer', address: origin });
 		next = probe(
@@ -413,12 +426,13 @@ void test('disposal and reentrant change-server cannot leave a live or late chec
 		transport: {
 			probe: async () => {
 				calls++;
+
 				return probe();
 			}
 		}
 	});
 	const subscription = coordinator.onDidChange((value) => {
-		if (value.state === 'checking') void coordinator.handleIntent({ kind: 'changeServer' });
+		if (value.state === 'checking') { void coordinator.handleIntent({ kind: 'changeServer' }); }
 	});
 	await coordinator.handleIntent({ kind: 'selectServer', address: origin });
 	assert.equal(calls, 0);
@@ -429,8 +443,8 @@ void test('disposal and reentrant change-server cannot leave a live or late chec
 });
 
 void test('protocol validators enforce closed intents and strip arbitrary projection fields', () => {
-	for (const kind of ['cancel', 'reopenBrowser'])
-		assert.deepEqual(validateLaunchIdentityIntent({ kind }), { kind });
+	for (const kind of ['cancel', 'reopenBrowser']) { assert.deepEqual(validateLaunchIdentityIntent({ kind }), { kind }); }
+
 	for (const value of [
 		{ kind: 'signIn', target },
 		{ kind: 'cancel', operation: 'checking' },
@@ -438,8 +452,8 @@ void test('protocol validators enforce closed intents and strip arbitrary projec
 		{ kind: 'selectServer', address: origin, ready: true },
 		{ kind: 'selectServer', address: 123 },
 		{ kind: 'get', url: origin }
-	])
-		assert.throws(() => validateLaunchIdentityIntent(value));
+	]) { assert.throws(() => validateLaunchIdentityIntent(value)); }
+
 	const base = {
 		revision: 0,
 		state: 'selectingServer',
@@ -452,12 +466,12 @@ void test('protocol validators enforce closed intents and strip arbitrary projec
 	assert.throws(() =>
 		validateLaunchIdentityProjection({ ...base, retryAt: Number.MAX_SAFE_INTEGER })
 	);
+
 	for (const build of [
 		{ release: '1.0.0', platform: 'darwin' },
 		{ release: '1.0.0 beta', platform: 'macos' },
 		{ release: '1.0.0', platform: 'macos', arch: 'arm64' }
-	])
-		assert.throws(() => validateLaunchIdentityProjection({ ...base, build }));
+	]) { assert.throws(() => validateLaunchIdentityProjection({ ...base, build })); }
 });
 
 void test('HTTP adapter sends exactly the existing public selectors, omits credentials and never follows redirects', async (t) => {
@@ -530,11 +544,13 @@ void test('HTTP adapter rejects malformed, oversized, redirected and non-JSON bo
 				headers: { 'content-type': 'application/json', 'content-length': '9999999' }
 			})
 	];
+
 	for (const factory of factories) {
 		const transport = new HttpServerReadinessTransport(async (_input, options) => {
 			assert.equal(options?.redirect, 'manual');
 			assert.equal(options?.credentials, 'omit');
 			assert.equal(options?.cache, 'no-store');
+
 			return factory();
 		});
 		const result = await transport.probe(origin, target, CancellationToken.None);
@@ -546,8 +562,9 @@ void test('HTTP adapter aborts on deadline and owner cancellation', async () => 
 	const request: typeof fetch = async (_input, options) =>
 		new Promise((_resolve, reject) => {
 			const abort = () => reject(new Error('aborted'));
-			if (options?.signal?.aborted) abort();
-			else options?.signal?.addEventListener('abort', abort, { once: true });
+
+			if (options?.signal?.aborted) { abort(); }
+			else { options?.signal?.addEventListener('abort', abort, { once: true }); }
 		});
 	const timed = await new HttpServerReadinessTransport(request, 5).probe(
 		origin,
@@ -556,6 +573,7 @@ void test('HTTP adapter aborts on deadline and owner cancellation', async () => 
 	);
 	assert.deepEqual(timed.system, { ok: false, reason: 'timedOut' });
 	const cancellation = new CancellationTokenSource();
+
 	try {
 		const pending = new HttpServerReadinessTransport(request).probe(
 			origin,
@@ -594,6 +612,7 @@ void test('Launch IPC authorizes the bound main frame, rejects extra arguments, 
 		transport: { probe: async () => probe() }
 	});
 	const bridge = new LaunchIdentityIpcBridge(ipc, contents, coordinator);
+
 	try {
 		const projection = handlers.get(LAUNCH_IDENTITY_CHANNELS.projection)!;
 		const intent = handlers.get(LAUNCH_IDENTITY_CHANNELS.intent)!;
@@ -609,6 +628,7 @@ void test('Launch IPC authorizes the bound main frame, rejects extra arguments, 
 		bridge.dispose();
 		coordinator.dispose();
 	}
+
 	assert.equal(handlers.size, 0);
 	bridge.dispose();
 });
@@ -618,7 +638,7 @@ void test('partial Launch IPC registration rolls back only its installed handler
 	let calls = 0;
 	const ipc: Pick<IpcMain, 'handle' | 'removeHandler'> = {
 		handle: () => {
-			if (++calls === 2) throw new Error('registration failed');
+			if (++calls === 2) { throw new Error('registration failed'); }
 		},
 		removeHandler: (channel) => {
 			removed.push(channel);
@@ -629,11 +649,13 @@ void test('partial Launch IPC registration rolls back only its installed handler
 		allowDevelopmentLoopback: false,
 		transport: { probe: async () => probe() }
 	});
+
 	try {
 		assert.throws(() => new LaunchIdentityIpcBridge(ipc, {} as WebContents, coordinator));
 	} finally {
 		coordinator.dispose();
 	}
+
 	assert.deepEqual(removed, [LAUNCH_IDENTITY_CHANNELS.projection]);
 });
 
@@ -654,6 +676,7 @@ void test('Session loss retains the Institution and separates validity, custody,
 		localCleanup: 'notRequested',
 		remoteRevocation: 'notRequested'
 	} as const;
+
 	try {
 		coordinator.acceptSessionOutcome(ended);
 		// The window checks the server again, so its checklist is never stale.
@@ -703,6 +726,7 @@ void test('Session loss retains the Institution and separates validity, custody,
 function memoryServerStore(initial?: string) {
 	const events: string[] = [];
 	let origin = initial;
+
 	return {
 		events,
 		read: () => origin,
@@ -725,12 +749,14 @@ void test('LaunchWindow starts from the remembered server and remembers each ver
 		transport: {
 			probe: async (value) => {
 				probed.push(value);
+
 				return probe();
 			}
 		},
 		allowDevelopmentLoopback: false,
 		rememberedServer: remembered
 	});
+
 	try {
 		assert.equal(coordinator.projection().state, 'checking');
 		await settle();
@@ -765,6 +791,7 @@ void test('an unverified server is not remembered and an unusable stored one is 
 		allowDevelopmentLoopback: false,
 		rememberedServer: unreachable
 	});
+
 	try {
 		await failing.handleIntent({ kind: 'selectServer', address: origin });
 		assert.equal(failing.projection().state, 'unreachable');
@@ -781,12 +808,14 @@ void test('an unverified server is not remembered and an unusable stored one is 
 			transport: {
 				probe: async () => {
 					probes++;
+
 					return probe();
 				}
 			},
 			allowDevelopmentLoopback: false,
 			rememberedServer: remembered
 		});
+
 		try {
 			await settle();
 			assert.equal(coordinator.projection().state, 'selectingServer', stored);

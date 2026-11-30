@@ -47,6 +47,7 @@ export function extractLocalizationMessages(
 				path.startsWith('src/vs/') && path.endsWith('.ts') && path !== GENERATED_SOURCE
 		)
 		.sort();
+
 	for (const sourcePath of sourcePaths) {
 		const source = ts.createSourceFile(
 			sourcePath,
@@ -56,9 +57,11 @@ export function extractLocalizationMessages(
 			ts.ScriptKind.TS
 		);
 		const identifiers = importedDefineMessageIdentifiers(source);
-		if (sourcePath === 'src/shared/settings/settingsManifest.ts')
-			identifiers.add('defineMessage');
-		if (identifiers.size === 0) continue;
+
+		if (sourcePath === 'src/shared/settings/settingsManifest.ts') { identifiers.add('defineMessage'); }
+
+		if (identifiers.size === 0) { continue; }
+
 		const visit = (node: ts.Node): void => {
 			if (
 				ts.isCallExpression(node) &&
@@ -67,37 +70,45 @@ export function extractLocalizationMessages(
 			) {
 				const message = parseMessageCall(sourcePath, source, node);
 				const existing = messages.get(message.id);
+
 				if (existing !== undefined) {
 					throw new Error(
 						`Duplicate localization message ${message.id} in ${existing.sourcePath} and ${sourcePath}`
 					);
 				}
+
 				messages.set(message.id, message);
 			}
+
 			ts.forEachChild(node, visit);
 		};
+
 		visit(source);
 	}
+
 	return [...messages.values()].sort((left, right) => left.id.localeCompare(right.id));
 }
 
 function importedDefineMessageIdentifiers(source: ts.SourceFile): Set<string> {
 	const result = new Set<string>();
+
 	for (const statement of source.statements) {
 		if (
 			!ts.isImportDeclaration(statement) ||
 			!ts.isStringLiteral(statement.moduleSpecifier) ||
 			!statement.moduleSpecifier.text.endsWith('/localization.js')
-		)
-			continue;
+		) { continue; }
+
 		const bindings = statement.importClause?.namedBindings;
-		if (bindings === undefined || !ts.isNamedImports(bindings)) continue;
+		if (bindings === undefined || !ts.isNamedImports(bindings)) { continue; }
+
 		for (const element of bindings.elements) {
 			if ((element.propertyName?.text ?? element.name.text) === 'defineMessage') {
 				result.add(element.name.text);
 			}
 		}
 	}
+
 	return result;
 }
 
@@ -107,6 +118,7 @@ function parseMessageCall(
 	call: ts.CallExpression
 ): ExtractedLocalizationMessage {
 	const argument = call.arguments[0];
+
 	if (
 		call.arguments.length !== 1 ||
 		argument === undefined ||
@@ -119,8 +131,10 @@ function parseMessageCall(
 			'defineMessage requires one object-literal argument'
 		);
 	}
+
 	const allowed = new Set(['id', 'defaultMessage', 'description']);
 	const values = new Map<string, string>();
+
 	for (const property of argument.properties) {
 		if (ts.isShorthandPropertyAssignment(property)) {
 			throw sourceError(
@@ -130,6 +144,7 @@ function parseMessageCall(
 				`localization message ${property.name.text} must be a static string`
 			);
 		}
+
 		if (!ts.isPropertyAssignment(property)) {
 			throw sourceError(
 				sourcePath,
@@ -138,7 +153,9 @@ function parseMessageCall(
 				'localization message properties must be assignments'
 			);
 		}
+
 		const name = propertyName(property.name);
+
 		if (name === undefined || !allowed.has(name)) {
 			throw sourceError(
 				sourcePath,
@@ -147,10 +164,13 @@ function parseMessageCall(
 				'localization message contains an unknown property'
 			);
 		}
+
 		if (values.has(name)) {
 			throw sourceError(sourcePath, source, property, `localization message repeats ${name}`);
 		}
+
 		const value = stringLiteral(property.initializer);
+
 		if (value === undefined) {
 			throw sourceError(
 				sourcePath,
@@ -159,11 +179,14 @@ function parseMessageCall(
 				`localization message ${name} must be a static string`
 			);
 		}
+
 		values.set(name, value);
 	}
+
 	const id = requiredValue(values, 'id', sourcePath, source, call);
 	const defaultMessage = requiredValue(values, 'defaultMessage', sourcePath, source, call);
 	const description = requiredValue(values, 'description', sourcePath, source, call);
+
 	return Object.freeze({
 		id,
 		defaultMessage,
@@ -191,8 +214,9 @@ function requiredValue(
 	call: ts.CallExpression
 ): string {
 	const value = values.get(name);
-	if (value === undefined)
-		throw sourceError(sourcePath, source, call, `localization message requires ${name}`);
+
+	if (value === undefined) { throw sourceError(sourcePath, source, call, `localization message requires ${name}`); }
+
 	return value;
 }
 
@@ -203,6 +227,7 @@ function sourceError(
 	problem: string
 ): Error {
 	const position = source.getLineAndCharacterOfPosition(node.getStart(source));
+
 	return new Error(`${sourcePath}:${position.line + 1}:${position.character + 1}: ${problem}`);
 }
 
@@ -213,6 +238,7 @@ function renderTypeScript(messages: readonly ExtractedLocalizationMessage[]): st
 				`    ${JSON.stringify(message.id)}: ${JSON.stringify(message.defaultMessage)}`
 		)
 		.join(',\n');
+
 	return (
 		`// @${'generated'} by localization.catalog from static defineMessage declarations.\n` +
 		`import type { LocalizationCatalog } from './localization.js';\n\n` +

@@ -147,6 +147,7 @@ class PersonPickerDialog extends Disposable {
 				label: format.text('cancel')
 			})
 		);
+
 		if (chosen) {
 			const anyone = this._register(
 				new ButtonControl(this.dialog.actions, {
@@ -157,6 +158,7 @@ class PersonPickerDialog extends Disposable {
 			);
 			this._register(anyone.onDidRequest(() => this.pick(undefined)));
 		}
+
 		this._register(cancel.onDidRequest(() => this.dispose()));
 		this._register(this.dialog.onDidRequestCancel(() => this.dispose()));
 		let timer: ReturnType<typeof setTimeout> | undefined;
@@ -181,25 +183,33 @@ class PersonPickerDialog extends Disposable {
 
 	private async search(text: string): Promise<void> {
 		const serial = ++this.serial;
+
 		if (text.length < 2) {
 			this.note(this.format.text('personPickerStart'));
+
 			return;
 		}
+
 		const found = await readOnce(this.serverData, {
 			kind: 'users',
 			q: text,
 			includeDisabled: true,
 			limit: RESULTS
 		});
-		if (this._store.isDisposed || serial !== this.serial) return;
+		if (this._store.isDisposed || serial !== this.serial) { return; }
+
 		if (found.kind === 'failure') {
 			this.note(this.format.failure(found.reason));
+
 			return;
 		}
+
 		if (found.value.items.length === 0) {
 			this.note(this.format.text('personPickerNone'));
+
 			return;
 		}
+
 		this.resultStore.clear();
 		const $ = createElementFactory(this.results.ownerDocument);
 		this.results.replaceChildren(
@@ -217,15 +227,16 @@ class PersonPickerDialog extends Disposable {
 						this.pick({ id: user.id, name: user.displayName })
 					)
 				);
+
 				return $('li', {}, button);
 			}),
 			...(found.value.cursor === undefined
 				? []
 				: [
-						$('li.prctr-admin-person-filter__note', {
-							textContent: this.format.text('personPickerMore')
-						})
-					])
+					$('li.prctr-admin-person-filter__note', {
+						textContent: this.format.text('personPickerMore')
+					})
+				])
 		);
 	}
 

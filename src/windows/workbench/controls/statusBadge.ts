@@ -25,6 +25,7 @@ export function createStatusBadge(
 	options: { readonly text: string; readonly tone: StatusBadgeTone }
 ): HTMLElement {
 	const $ = createElementFactory(document);
+
 	return $('span.prctr-status-badge', {
 		textContent: options.text,
 		data: { tone: options.tone }

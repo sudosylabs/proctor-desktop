@@ -91,7 +91,7 @@ export class StepperControl extends Disposable {
 					End: options.maximum
 				};
 				const value = next[event.key];
-				if (value === undefined) return;
+				if (value === undefined) { return; }
 				event.preventDefault();
 				this.set(value);
 			})
@@ -123,9 +123,9 @@ export class StepperControl extends Disposable {
 	}
 
 	private set(value: number): void {
-		if (this.disabled) return;
+		if (this.disabled) { return; }
 		const next = this.clamp(value);
-		if (next === this.current) return;
+		if (next === this.current) { return; }
 		this.current = next;
 		this.render();
 		this.changeEmitter.fire(next);

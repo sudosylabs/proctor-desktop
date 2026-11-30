@@ -16,6 +16,7 @@ void test('editor configuration activates only declared preferences and preserve
 		'{\n // keep this\n "editor.fontSize": 16, "unregistered.flag": true, "[jsonc]": { "editor.fontSize": 19 }\n}';
 	const draft = new SettingsDraft(source, 'revision');
 	const configuration = new SettingsEditorConfiguration(source);
+
 	try {
 		await configuration.initialize();
 		configuration.bindDraft(draft);
@@ -27,7 +28,7 @@ void test('editor configuration activates only declared preferences and preserve
 		);
 		const events: string[] = [];
 		const listener = configuration.onDidChangeConfiguration((event) => {
-			if (event.affectsConfiguration('editor.fontSize')) events.push('font');
+			if (event.affectsConfiguration('editor.fontSize')) { events.push('font'); }
 		});
 		await configuration.updateValue('editor.fontSize', 18);
 		assert.match(draft.source, /keep this/);
@@ -53,6 +54,7 @@ void test('invalid edits retain last valid runtime settings, and excluded target
 	const source = '{"editor.fontSize":16}';
 	const draft = new SettingsDraft(source, 'revision');
 	const configuration = new SettingsEditorConfiguration(source);
+
 	try {
 		await configuration.initialize();
 		configuration.bindDraft(draft);
@@ -60,6 +62,7 @@ void test('invalid edits retain last valid runtime settings, and excluded target
 		await configuration.refresh();
 		assert.equal(configuration.getValue('editor.fontSize'), 16);
 		draft.replaceSource(source);
+
 		for (const target of [
 			ConfigurationTarget.WORKSPACE,
 			ConfigurationTarget.WORKSPACE_FOLDER,
@@ -67,6 +70,7 @@ void test('invalid edits retain last valid runtime settings, and excluded target
 		]) {
 			await assert.rejects(configuration.updateValue('editor.fontSize', 20, target));
 		}
+
 		await assert.rejects(configuration.updateValue('unregistered.flag', true));
 		assert.equal(draft.source, source);
 		configuration.bindDraft(undefined);

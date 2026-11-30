@@ -38,11 +38,11 @@ export interface ButtonOptions extends ButtonState {
 
 export class ButtonControl extends Disposable {
 	readonly element: HTMLButtonElement;
-	readonly #intent = this._register(new Emitter<void>());
-	readonly onDidRequest: Event<void> = this.#intent.event;
-	#icon: ButtonIcon | undefined;
-	#trailing: ButtonIcon | undefined;
-	#disposed = false;
+	private readonly intent = this._register(new Emitter<void>());
+	readonly onDidRequest: Event<void> = this.intent.event;
+	private icon: ButtonIcon | undefined;
+	private trailing: ButtonIcon | undefined;
+	private disposed = false;
 
 	constructor(host: HTMLElement, options: ButtonOptions) {
 		super();
@@ -56,9 +56,11 @@ export class ButtonControl extends Disposable {
 			addDisposableListener(this.element, 'click', (event) => {
 				if (this.element.disabled || this.element.dataset.busy === 'true') {
 					event.preventDefault();
+
 					return;
 				}
-				this.#intent.fire();
+
+				this.intent.fire();
 			})
 		);
 		host.append(this.element);
@@ -66,48 +68,54 @@ export class ButtonControl extends Disposable {
 	}
 
 	setState(state: ButtonState): void {
-		if (this.#disposed) throw new Error('ButtonControl is disposed');
+		if (this.disposed) { throw new Error('ButtonControl is disposed'); }
 		const document = this.element.ownerDocument;
 		const nextIcon = state.icon?.(document);
 		const content = document.createDocumentFragment();
-		if (nextIcon !== undefined) content.append(nextIcon.element);
+		if (nextIcon !== undefined) { content.append(nextIcon.element); }
 		const label = document.createElement('span');
 		label.className = 'prctr-button__label';
 		label.textContent = state.label;
 		content.append(label);
 		const nextTrailing = state.trailingIcon?.(document);
+
 		if (nextTrailing !== undefined) {
 			nextTrailing.element.classList.add('prctr-button__trailing');
 			nextTrailing.element.setAttribute('aria-hidden', 'true');
 			content.append(nextTrailing.element);
 		}
+
 		const busy = state.busy === true;
 		this.element.disabled = state.disabled === true || busy;
 		this.element.dataset.busy = String(busy);
 		this.element.setAttribute('aria-busy', String(busy));
-		if (state.accessibleLabel === undefined) this.element.removeAttribute('aria-label');
-		else this.element.setAttribute('aria-label', state.accessibleLabel);
+
+		if (state.accessibleLabel === undefined) { this.element.removeAttribute('aria-label'); }
+		else { this.element.setAttribute('aria-label', state.accessibleLabel); }
+
 		if (busy) {
 			const progress = document.createElement('span');
 			progress.className = 'prctr-button__busy';
 			progress.setAttribute('aria-hidden', 'true');
 			content.append(progress);
 		}
-		this.#icon?.dispose();
-		this.#icon = nextIcon;
-		this.#trailing?.dispose();
-		this.#trailing = nextTrailing;
+
+		this.icon?.dispose();
+		this.icon = nextIcon;
+		this.trailing?.dispose();
+		this.trailing = nextTrailing;
 		this.element.replaceChildren(content);
 	}
 
 	focus(): void {
 		this.element.focus();
 	}
+
 	override dispose(): void {
-		if (this.#disposed) return;
-		this.#disposed = true;
-		this.#icon?.dispose();
-		this.#trailing?.dispose();
+		if (this.disposed) { return; }
+		this.disposed = true;
+		this.icon?.dispose();
+		this.trailing?.dispose();
 		super.dispose();
 		this.element.remove();
 	}

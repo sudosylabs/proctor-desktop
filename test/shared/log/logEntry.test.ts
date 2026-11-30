@@ -25,6 +25,7 @@ suite('Window log entries', () => {
 			}),
 			{ level: 'info', area: 'administration', message: 'read users 120 ms' }
 		);
+
 		for (const refused of [
 			{ level: 'verbose', area: 'workbench', message: 'x' },
 			{ level: 'info', area: 'anywhere', message: 'x' },
@@ -33,8 +34,7 @@ suite('Window log entries', () => {
 			{ level: 'info', area: 'workbench', message: 'x', extra: true },
 			'info: x',
 			null
-		])
-			assert.throws(() => validateLogEntry(refused), TypeError);
+		]) { assert.throws(() => validateLogEntry(refused), TypeError); }
 	});
 
 	test('the window logger forwards at its level and keeps only safe arguments', () => {

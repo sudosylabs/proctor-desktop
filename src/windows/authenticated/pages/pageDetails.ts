@@ -55,11 +55,11 @@ export function renderDetails(
 						...(detail.note === undefined
 							? []
 							: [
-									$('span.prctr-page-details__note', {
-										textContent: detail.note.text,
-										data: { tone: detail.note.tone }
-									})
-								])
+								$('span.prctr-page-details__note', {
+									textContent: detail.note.text,
+									data: { tone: detail.note.tone }
+								})
+							])
 					)
 				)
 			)

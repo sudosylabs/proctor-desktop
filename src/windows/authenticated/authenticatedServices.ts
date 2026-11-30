@@ -94,13 +94,16 @@ export function authenticatedWindowServices(
 		services.set(INotificationCenterService, new SyncDescriptor(NotificationCenterService));
 		services.set(IAccountFormatService, new SyncDescriptor(AccountFormatService));
 		services.set(IAdministrationFormatService, new SyncDescriptor(AdministrationFormatService));
+
 		if (preload.examActivity !== undefined) {
 			services.set(IExamActivityService, new ExamActivityService(preload.examActivity));
 		}
+
 		services.set(IUserSettingsService, new UserSettingsService(preload.settings));
 		services.set(IAdministrationListsService, new SyncDescriptor(AdministrationListsService));
 		services.set(IClipboardService, new NativeClipboardService(preload.clipboard));
 		services.set(IAuthenticatedNavigationService, new SyncDescriptor(AuthenticatedFrame));
 	};
+
 	return [registerPreloadServices, installAuthenticatedWindowServices];
 }

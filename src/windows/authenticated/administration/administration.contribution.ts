@@ -53,27 +53,32 @@ class AdministrationContribution extends Disposable {
 	) {
 		super();
 		const models = new WeakMap<WorkbenchItem, AdministrationLocation>();
+
 		this.itemFor = (location) => {
 			const identity =
 				location.subject === undefined
 					? location.page
 					: `${location.page}/${location.subject}`;
 			let item = this.items.get(identity);
+
 			if (item === undefined) {
 				item = this.createItem(identity, location);
 				models.set(item, location);
 				this.items.set(identity, item);
 			}
+
 			return item;
 		};
+
 		this._register(
 			registry.register({
 				typeId: ADMINISTRATION_ITEM_TYPE,
 				async resolve(item): Promise<AdministrationModel> {
 					const location = models.get(item);
-					if (location === undefined || !administrationPages.includes(location.page))
-						throw new Error('Unknown administration item');
-					return { item, page: location.page, subject: location.subject, dispose() {} };
+
+					if (location === undefined || !administrationPages.includes(location.page)) { throw new Error('Unknown administration item'); }
+
+					return { item, page: location.page, subject: location.subject, dispose() { } };
 				},
 				createPane(document) {
 					return instantiationService.createInstance(AdministrationPane, document);
@@ -99,16 +104,20 @@ class AdministrationContribution extends Disposable {
 	private watchCounts(): void {
 		let subscription: IDisposable | undefined;
 		let stopped = false;
+
 		const deliver = (response: AdministrationResponse): void => {
-			if (this.disposed || stopped) return;
+			if (this.disposed || stopped) { return; }
+
 			if (response.kind === 'error') {
 				if (response.reason === 'noAccess' || response.reason === 'sessionEnded') {
 					stopped = true;
 					subscription?.dispose();
 				}
+
 				return;
 			}
-			if (response.kind !== 'data' || response.data.resource !== 'counts') return;
+
+			if (response.kind !== 'data' || response.data.resource !== 'counts') { return; }
 			const counts = response.data.value;
 			const plural = new Intl.PluralRules(
 				this.localization.locale === 'pseudo' ? 'en' : this.localization.locale
@@ -140,6 +149,7 @@ class AdministrationContribution extends Disposable {
 				labelled(counts.failedJobs, 'countJobsOne', 'countJobs', true)
 			);
 		};
+
 		subscription = this._register(
 			serverDataSource(this.serverData, 'administration', { kind: 'counts' }).observe(deliver)
 		);
@@ -148,23 +158,25 @@ class AdministrationContribution extends Disposable {
 	private readonly itemFor: (location: AdministrationLocation) => WorkbenchItem;
 
 	private show(focus: boolean): void {
-		if (this.navigation.current === 'administration') void this.open(focus);
-		else this.sequence++;
+		if (this.navigation.current === 'administration') { void this.open(focus); }
+		else { this.sequence++; }
 	}
 
 	private async open(focus: boolean): Promise<void> {
 		const serial = ++this.sequence;
 		const item = this.itemFor(this.navigation.administration);
+
 		try {
 			this.host.element.hidden = false;
 			const assigned = await this.host.assign(item);
-			if (assigned && !this.disposed && serial === this.sequence && focus) this.host.focus();
+			if (assigned && !this.disposed && serial === this.sequence && focus) { this.host.focus(); }
 		} catch {
-			if (!this.disposed && serial === this.sequence)
+			if (!this.disposed && serial === this.sequence) {
 				this.navigation.setProductStatus({
 					tone: 'problem',
 					title: this.localization.format(messages.pageUnavailable)
 				});
+			}
 		}
 	}
 
@@ -172,6 +184,7 @@ class AdministrationContribution extends Disposable {
 		const title = this.localization.format(
 			messages[administrationPageRegistry[location.page].title]
 		);
+
 		return {
 			typeId: ADMINISTRATION_ITEM_TYPE,
 			logicalIdentity: identity,

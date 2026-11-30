@@ -97,7 +97,7 @@ test('an Exam Resource read cannot complete after catalog disposal', async () =>
 		byteSize: 1,
 		title: 'Reference'
 	});
-	let release = () => {};
+	let release = () => { };
 	const barrier = new Promise<void>((resolve) => {
 		release = resolve;
 	});
@@ -107,12 +107,13 @@ test('an Exam Resource read cannot complete after catalog disposal', async () =>
 		read: async () => {
 			reading = true;
 			await barrier;
+
 			return { ...entry, content: new Uint8Array([65]) };
 		}
 	};
 	const catalog = await createExamResourceCatalog(port);
 	const pending = catalog.read(entry.reference);
-	while (!reading) await Promise.resolve();
+	while (!reading) { await Promise.resolve(); }
 	catalog.dispose();
 	release();
 	await assert.rejects(pending, /disposed/u);

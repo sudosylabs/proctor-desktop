@@ -47,6 +47,7 @@ export function progressionName(
 	}
 ): string {
 	const unknown = format.text('progressionUnknownClass');
+
 	return format.text('progressionPair', {
 		source: progression.sourceClassName ?? unknown,
 		destination: progression.destinationClassName ?? unknown
@@ -128,6 +129,7 @@ export class ProgressionPage extends Disposable implements PageView {
 							width: '130px',
 							cell: (progression) => {
 								const state = PROGRESSION_STATE[progression.state];
+
 								return {
 									kind: 'status',
 									text: format.text(state.text),
@@ -142,11 +144,11 @@ export class ProgressionPage extends Disposable implements PageView {
 							cell: (progression) =>
 								progression.state === 'preview_ready'
 									? {
-											kind: 'button',
-											label: format.text('progressionReview'),
-											icon: 'action.continue',
-											run: () => review(progression)
-										}
+										kind: 'button',
+										label: format.text('progressionReview'),
+										icon: 'action.continue',
+										run: () => review(progression)
+									}
 									: { kind: 'empty' }
 						}
 					],

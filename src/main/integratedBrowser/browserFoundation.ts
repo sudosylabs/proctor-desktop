@@ -65,8 +65,9 @@ export class BrowserFoundation {
 	) {
 		this.delivery = delivery;
 		this.pump = new BrowserDeliveryPump(delivery, options.deliveryFailed);
-		for (const source of delivery.inventory()) this.pump.notify(source.sourceInstanceId);
+		for (const source of delivery.inventory()) { this.pump.notify(source.sourceInstanceId); }
 	}
+
 	static async create(options: BrowserFoundationOptions): Promise<BrowserFoundation> {
 		return new BrowserFoundation(
 			options,
@@ -78,15 +79,18 @@ export class BrowserFoundation {
 			)
 		);
 	}
+
 	setOnline(online: boolean): void {
 		this.pump.setOnline(online);
 	}
+
 	async createSession(options: BrowserSessionOptions): Promise<SupervisedBrowserSession> {
-		if (this.disposed || this.creating || this.active)
-			throw new Error('Browser session already owned or unavailable');
+		if (this.disposed || this.creating || this.active) { throw new Error('Browser session already owned or unavailable'); }
+
 		this.creating = true;
 		let host: BrowserHostSupervisor | undefined;
 		let coordinator: IntegratedBrowserCoordinator | undefined;
+
 		try {
 			const mapped = mapServerBrowserPolicy(
 				options.candidatePolicy,
@@ -96,10 +100,12 @@ export class BrowserFoundation {
 				},
 				options.institutionOrigin
 			);
-			if (!mapped.policy || !mapped.startRuleId)
-				throw new Error('Integrated browser is disabled');
+
+			if (!mapped.policy || !mapped.startRuleId) { throw new Error('Integrated browser is disabled'); }
+
 			const key = `${options.participationId}:${options.generation}`;
 			let factory = this.factories.get(key);
+
 			if (!factory) {
 				factory = new ServerBrowserActivitySinkFactory(this.delivery, {
 					participationId: options.participationId,
@@ -109,16 +115,20 @@ export class BrowserFoundation {
 				});
 				this.factories.set(key, factory);
 			}
+
 			const sink = await factory.create(mapped.policy);
+
 			if (this.disposed) {
 				sink.dispose();
 				throw new Error('Browser foundation disposed during source creation');
 			}
+
 			host = new BrowserHostSupervisor(
 				options.hostFactory,
 				{
 					checkTopLevel: (...args) => {
-						if (!coordinator) throw new Error('Browser coordinator is not initialized');
+						if (!coordinator) { throw new Error('Browser coordinator is not initialized'); }
+
 						return coordinator.checkTopLevel(...args);
 					},
 					checkSubresource: (url) => coordinator?.checkSubresource(url) ?? false,
@@ -127,6 +137,7 @@ export class BrowserFoundation {
 				},
 				this.options.unavailable
 			);
+
 			try {
 				coordinator = new IntegratedBrowserCoordinator(
 					mapped.policy,
@@ -140,6 +151,7 @@ export class BrowserFoundation {
 				sink.dispose();
 				throw error;
 			}
+
 			const ownedCoordinator = coordinator;
 			const session: SupervisedBrowserSession = {
 				coordinator: ownedCoordinator,
@@ -147,6 +159,7 @@ export class BrowserFoundation {
 				startRuleId: mapped.startRuleId,
 				dispose: async () => {
 					await ownedCoordinator.dispose();
+
 					if (this.active === session) {
 						this.active = undefined;
 						this.activeScope = undefined;
@@ -158,43 +171,48 @@ export class BrowserFoundation {
 				participationId: options.participationId,
 				generation: options.generation
 			};
+
 			return Object.freeze(session);
 		} catch (error) {
-			if (host) await host.close();
+			if (host) { await host.close(); }
 			throw error;
 		} finally {
 			this.creating = false;
 		}
 	}
+
 	/** Final declaration belongs to the authoritative Attempt lifecycle, not panel close. */
 	async sealParticipation(participationId: string, generation: number): Promise<void> {
-		if (this.disposed || this.creating)
-			throw new Error('Browser lifecycle transition is in progress');
+		if (this.disposed || this.creating) { throw new Error('Browser lifecycle transition is in progress'); }
+
 		if (
 			this.activeScope?.participationId === participationId &&
 			this.activeScope.generation === generation
-		)
-			await this.active?.dispose();
+		) { await this.active?.dispose(); }
+
 		for (const binding of this.delivery.inventory()) {
 			if (
 				binding.participationId !== participationId ||
 				binding.participationGeneration !== generation
-			)
-				continue;
-			if (!this.delivery.status(binding.sourceInstanceId)) continue;
+			) { continue; }
+
+			if (!this.delivery.status(binding.sourceInstanceId)) { continue; }
 			await this.delivery.seal(binding.sourceInstanceId);
 			this.pump.notify(binding.sourceInstanceId);
 		}
 	}
+
 	async dispose(): Promise<void> {
-		if (this.disposed) return;
+		if (this.disposed) { return; }
 		this.disposed = true;
+
 		try {
 			await this.active?.dispose();
 		} catch (error) {
 			this.disposed = false;
 			throw error;
 		}
+
 		this.pump.dispose();
 		this.delivery.dispose();
 		this.factories.clear();

@@ -61,24 +61,25 @@ export class PageSettings extends Disposable {
 							$('span.prctr-page-settings__title', { id, textContent: row.title }),
 							row.changed === true
 								? $('span.prctr-page-settings__changed', {
-										textContent: this.changedLabel
-									})
+									textContent: this.changedLabel
+								})
 								: ''
 						),
 						row.error !== undefined
 							? $('span.prctr-page-settings__description', {
-									textContent: row.error,
-									data: { tone: 'failure' }
-								})
+								textContent: row.error,
+								data: { tone: 'failure' }
+							})
 							: row.description === undefined
 								? ''
 								: $('span.prctr-page-settings__description', {
-										textContent: row.description
-									})
+									textContent: row.description
+								})
 					),
 					host
 				);
 				row.control(host, this.controls);
+
 				return element;
 			})
 		);

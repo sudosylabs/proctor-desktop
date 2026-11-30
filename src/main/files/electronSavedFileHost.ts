@@ -23,19 +23,22 @@ const formatNames: Readonly<Record<SavedFileKind, string>> = {
  */
 export function createElectronSavedFileHost(window: BrowserWindow): SavedFileHost {
 	let lastSaved: string | undefined;
+
 	return {
 		async chooseSavePath(fileName, extension) {
-			if (window.isDestroyed()) return undefined;
+			if (window.isDestroyed()) { return undefined; }
 			const result = await dialog.showSaveDialog(window, {
 				defaultPath: join(app.getPath('downloads'), fileName),
 				filters: [{ name: formatNames[extension], extensions: [extension] }],
 				properties: ['createDirectory', 'showOverwriteConfirmation']
 			});
+
 			return result.canceled || !result.filePath ? undefined : result.filePath;
 		},
 		async writeFile(path, bytes) {
 			// Written beside the target first, so a failure leaves the chosen file as it was.
 			const partial = `${path}.${randomBytes(6).toString('hex')}.partial`;
+
 			try {
 				await writeFile(partial, bytes, { mode: 0o600, flag: 'wx' });
 				await rename(partial, path);
@@ -43,11 +46,13 @@ export function createElectronSavedFileHost(window: BrowserWindow): SavedFileHos
 				await rm(partial, { force: true });
 				throw error;
 			}
+
 			lastSaved = path;
 		},
 		revealLastSaved() {
-			if (lastSaved === undefined || window.isDestroyed()) return false;
+			if (lastSaved === undefined || window.isDestroyed()) { return false; }
 			shell.showItemInFolder(lastSaved);
+
 			return true;
 		}
 	};

@@ -36,37 +36,41 @@ export class CandidatePrintCommandGateError extends Error {
  * reduced to a bounded origin plus local sequence, without content metadata.
  */
 export class CandidatePrintCommandGate {
-	readonly #onDenied: (attempt: CandidatePrintCommandDenied) => void;
-	#sequence = 0;
-	#disposed = false;
+	private readonly onDenied: (attempt: CandidatePrintCommandDenied) => void;
+	private sequence = 0;
+	private disposed = false;
 
 	constructor(onDenied: (attempt: CandidatePrintCommandDenied) => void) {
-		this.#onDenied = onDenied;
+		this.onDenied = onDenied;
 	}
 
 	deny(origin: CandidatePrintCommandOrigin): CandidatePrintCommandDenied {
-		this.#assertActive();
-		if (this.#sequence === MAX_CANDIDATE_PRINT_ATTEMPTS) {
+		this.assertActive();
+
+		if (this.sequence === MAX_CANDIDATE_PRINT_ATTEMPTS) {
 			this.dispose();
 			throw new CandidatePrintCommandGateError('print_sequence_exhausted');
 		}
-		const attempt = { sequence: ++this.#sequence, origin } as const;
+
+		const attempt = { sequence: ++this.sequence, origin } as const;
+
 		try {
-			this.#onDenied(attempt);
+			this.onDenied(attempt);
 		} catch (error) {
 			this.dispose();
 			throw new CandidatePrintCommandGateError('print_denial_delivery_failed', {
 				cause: error
 			});
 		}
+
 		return attempt;
 	}
 
 	dispose(): void {
-		this.#disposed = true;
+		this.disposed = true;
 	}
 
-	#assertActive(): void {
-		if (this.#disposed) throw new CandidatePrintCommandGateError('print_gate_disposed');
+	private assertActive(): void {
+		if (this.disposed) { throw new CandidatePrintCommandGateError('print_gate_disposed'); }
 	}
 }

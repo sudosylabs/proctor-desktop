@@ -232,8 +232,9 @@ export class ExamSecurityContribution extends Disposable {
 		let gate: IDisposable | undefined;
 		let gateKey = '';
 		let latestRevision = -1;
+
 		const apply = (value: CandidateSecurityProjection): void => {
-			if (value.revision < latestRevision) return;
+			if (value.revision < latestRevision) { return; }
 			latestRevision = value.revision;
 			candidateInteractionAllowed.set(
 				value.canWorkspaceMutate || value.canUseBrowser || value.canSubmit
@@ -263,8 +264,9 @@ export class ExamSecurityContribution extends Disposable {
 			const activeAcknowledgementKeys = new Set(
 				acknowledgements.map((item) => correctionKey(item.correctionId, item.revision))
 			);
-			for (const key of pendingAcknowledgements.keys())
-				if (!activeAcknowledgementKeys.has(key)) pendingAcknowledgements.delete(key);
+
+			for (const key of pendingAcknowledgements.keys()) { if (!activeAcknowledgementKeys.has(key)) { pendingAcknowledgements.delete(key); } }
+
 			for (const [index, item] of acknowledgements.entries()) {
 				const button = document.createElement('button');
 				button.type = 'button';
@@ -290,7 +292,7 @@ export class ExamSecurityContribution extends Disposable {
 				actions.append(button);
 				actionListeners.add(
 					addDisposableListener(button, 'click', () => {
-						if (pendingAcknowledgements.has(key)) return;
+						if (pendingAcknowledgements.has(key)) { return; }
 						button.disabled = true;
 						pendingAcknowledgements.set(key, value.revision);
 						const intent: CandidateSecurityIntent = {
@@ -301,11 +303,10 @@ export class ExamSecurityContribution extends Disposable {
 						};
 						void this.client.intent(intent).then(
 							() => {
-								if (pendingAcknowledgements.get(key) === value.revision)
-									pendingAcknowledgements.delete(key);
+								if (pendingAcknowledgements.get(key) === value.revision) { pendingAcknowledgements.delete(key); }
 							},
 							() => {
-								if (pendingAcknowledgements.get(key) !== value.revision) return;
+								if (pendingAcknowledgements.get(key) !== value.revision) { return; }
 								pendingAcknowledgements.delete(key);
 								const current = [
 									...actions.querySelectorAll<HTMLButtonElement>(
@@ -315,44 +316,48 @@ export class ExamSecurityContribution extends Disposable {
 									(candidate) =>
 										candidate.dataset.correctionId === item.correctionId &&
 										candidate.dataset.correctionRevision ===
-											String(item.revision)
+										String(item.revision)
 								);
-								if (current !== undefined) current.disabled = false;
-								if (latestRevision === value.revision)
-									text.textContent = localization.format(messages.requestFailed);
+								if (current !== undefined) { current.disabled = false; }
+
+								if (latestRevision === value.revision) { text.textContent = localization.format(messages.requestFailed); }
 							}
 						);
 					})
 				);
 			}
+
 			if (hadBannerFocus) {
 				const replacement =
 					(focusedCorrectionId === undefined
 						? undefined
 						: [
-								...actions.querySelectorAll<HTMLButtonElement>(
-									'button:not(:disabled)'
-								)
-							].find(
-								(button) => button.dataset.correctionId === focusedCorrectionId
-							)) ?? actions.querySelector<HTMLButtonElement>('button:not(:disabled)');
-				if (replacement !== null && replacement !== undefined) replacement.focus();
-				else if (visible) text.focus();
-				else shell.focusVisiblePart(['content', 'panel', 'sidebar', 'titlebar']);
+							...actions.querySelectorAll<HTMLButtonElement>(
+								'button:not(:disabled)'
+							)
+						].find(
+							(button) => button.dataset.correctionId === focusedCorrectionId
+						)) ?? actions.querySelector<HTMLButtonElement>('button:not(:disabled)');
+
+				if (replacement !== null && replacement !== undefined) { replacement.focus(); }
+				else if (visible) { text.focus(); }
+				else { shell.focusVisiblePart(['content', 'panel', 'sidebar', 'titlebar']); }
 			}
+
 			const nextGate = value.paused
 				? 'paused'
 				: value.attemptState === 'active' &&
-					  (value.posture === 'checking' || value.posture === 'uninitialized')
+					(value.posture === 'checking' || value.posture === 'uninitialized')
 					? 'checking'
 					: value.attemptState === 'active' &&
-						  (value.posture === 'contained' || value.posture === 'failed')
+						(value.posture === 'contained' || value.posture === 'failed')
 						? 'failed'
 						: '';
-			if (nextGate === gateKey) return;
+			if (nextGate === gateKey) { return; }
 			gate?.dispose();
 			gate = undefined;
 			gateKey = nextGate;
+
 			if (nextGate !== '') {
 				const checking = nextGate === 'checking';
 				const paused = nextGate === 'paused';
@@ -383,11 +388,12 @@ export class ExamSecurityContribution extends Disposable {
 				});
 			}
 		};
+
 		const failClosed = (): void => {
 			candidateInteractionAllowed.set(false);
 			text.textContent = localization.format(messages.failedMessage);
 			shell.setPartVisible('banner', true);
-			if (gateKey === 'failed') return;
+			if (gateKey === 'failed') { return; }
 			gate?.dispose();
 			gateKey = 'failed';
 			gate = shell.overlayHost.show({
@@ -398,6 +404,7 @@ export class ExamSecurityContribution extends Disposable {
 				actions: Object.freeze([])
 			});
 		};
+
 		failClosed();
 		const disposeChange = this.client.onDidChange(apply);
 		this._register({
@@ -406,10 +413,11 @@ export class ExamSecurityContribution extends Disposable {
 				gate?.dispose();
 			}
 		});
+
 		try {
 			apply(await this.client.projection());
 		} catch {
-			if (latestRevision < 0) failClosed();
+			if (latestRevision < 0) { failClosed(); }
 		}
 	}
 }
@@ -433,6 +441,7 @@ function localizedList(locale: string, values: readonly string[]): string {
 		return values.join(', ');
 	}
 }
+
 function correctionKey(correctionId: string, revision: number): string {
 	return `${correctionId}:${revision}`;
 }

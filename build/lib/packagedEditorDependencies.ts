@@ -30,11 +30,12 @@ export function packagedEditorDependencies(): Plugin {
 				{ filter: /[\\/]resources[\\/]file-icons[\\/]seti[\\/]seti\.woff$/ },
 				(args) => {
 					const bytes = readFileSync(args.path);
+
 					if (
 						createHash('sha256').update(bytes).digest('hex') !==
 						'b127762058f89b37b08d76185e3b0558f5c28859e39a3840a27cb28b9739d6e2'
-					)
-						throw new Error('Pinned Seti font changed.');
+					) { throw new Error('Pinned Seti font changed.'); }
+
 					return { contents: bytes, loader: 'file' };
 				}
 			);
@@ -49,8 +50,9 @@ export function packagedEditorDependencies(): Plugin {
 						args.path,
 						readFileSync(args.path, 'utf8')
 					);
-					if (parsed.error)
-						throw new Error('The packaged JSON language configuration is invalid.');
+
+					if (parsed.error) { throw new Error('The packaged JSON language configuration is invalid.'); }
+
 					return { contents: JSON.stringify(parsed.config), loader: 'json' };
 				}
 			);
@@ -69,8 +71,9 @@ export function packagedEditorDependencies(): Plugin {
 						'vscode-oniguruma/release/onig.wasm':
 							'fd885c2d12e5951e59d761ebd4a006e06254b1491fd6f530c92b69fb4d8d77d9'
 					};
-					if (createHash('sha256').update(bytes).digest('hex') !== hashes[key])
-						throw new Error('Unadmitted TextMate asset or changed package bytes.');
+
+					if (createHash('sha256').update(bytes).digest('hex') !== hashes[key]) { throw new Error('Unadmitted TextMate asset or changed package bytes.'); }
+
 					return {
 						contents: bytes,
 						loader: key.endsWith('.wasm') ? 'binary' : 'js',
@@ -84,26 +87,31 @@ export function packagedEditorDependencies(): Plugin {
 				(args) => {
 					const bytes = readFileSync(args.path);
 					const name = basename(args.path);
-					if (createHash('sha256').update(bytes).digest('hex') !== treeSitterAssets[name])
-						throw new Error('Unadmitted Tree-sitter asset or changed package bytes.');
-					if (name.endsWith('.wasm')) return { contents: bytes, loader: 'binary' };
+
+					if (createHash('sha256').update(bytes).digest('hex') !== treeSitterAssets[name]) { throw new Error('Unadmitted Tree-sitter asset or changed package bytes.'); }
+
+					if (name.endsWith('.wasm')) { return { contents: bytes, loader: 'binary' }; }
 					let contents = bytes.toString('utf8');
 					const guards = [
 						"typeof __filename !== 'undefined'",
 						'globalThis.process?.versions.node'
 					];
+
 					for (const guard of guards) {
-						if (contents.split(guard).length !== 2)
-							throw new Error('Pinned Tree-sitter platform guard changed.');
+						if (contents.split(guard).length !== 2) { throw new Error('Pinned Tree-sitter platform guard changed.'); }
+
 						contents = contents.replace(guard, 'false');
 					}
+
 					const nodeFlag =
 						'var ENVIRONMENT_IS_NODE = typeof process == "object" && typeof process.versions == "object" && typeof process.versions.node == "string";';
-					if (contents.split(nodeFlag).length !== 2)
-						throw new Error('Pinned Tree-sitter environment flag changed.');
+
+					if (contents.split(nodeFlag).length !== 2) { throw new Error('Pinned Tree-sitter environment flag changed.'); }
+
 					contents = contents
 						.replace(nodeFlag, '')
 						.replace(/\bENVIRONMENT_IS_NODE\b/g, 'false');
+
 					return { contents, loader: 'js', resolveDir: dirname(args.path) };
 				}
 			);
@@ -119,32 +127,37 @@ export function packagedEditorDependencies(): Plugin {
 
 			build.onLoad({ filter: /[\\/]@vscode[\\/]diff[\\/]dist[\\/]wire\.js$/ }, (args) => {
 				const source = readFileSync(args.path, 'utf8');
+
 				if (
 					createHash('sha256').update(source).digest('hex') !==
 					'f92a8e248f5d5777e9a534f7ce3917cd0888d0d4c4244efb16eac7a9d7a22518'
-				)
-					throw new Error('Pinned diff package loader changed.');
+				) { throw new Error('Pinned diff package loader changed.'); }
+
 				const asset =
 					"new URL(new URL('diff_wasm_bg-c6YkaZRL.wasm', import.meta.url).href)";
-				if (source.split(asset).length !== 3)
-					throw new Error('Pinned diff WASM loader changed.');
+
+				if (source.split(asset).length !== 3) { throw new Error('Pinned diff WASM loader changed.'); }
+
 				const nodeCondition = "typeof process !== 'undefined' && process.versions?.node";
-				if (source.split(nodeCondition).length !== 2)
-					throw new Error('Pinned diff platform loader changed.');
+
+				if (source.split(nodeCondition).length !== 2) { throw new Error('Pinned diff platform loader changed.'); }
+
 				const contents =
 					"import prctrDiffWasm from './diff_wasm_bg-c6YkaZRL.wasm';\n" +
 					source.replaceAll(asset, 'prctrDiffWasm').replace(nodeCondition, 'false');
+
 				return { contents, loader: 'js', resolveDir: dirname(args.path) };
 			});
 			build.onLoad(
 				{ filter: /[\\/]@vscode[\\/]diff[\\/]dist[\\/]diff_wasm_bg-c6YkaZRL\.wasm$/ },
 				(args) => {
 					const bytes = readFileSync(args.path);
+
 					if (
 						createHash('sha256').update(bytes).digest('hex') !==
 						'cf44cc0cfb929a2cb714e181b73d3c8964af74593ce07dfdfaf0fb1d4824d241'
-					)
-						throw new Error('Pinned diff WASM bytes changed.');
+					) { throw new Error('Pinned diff WASM bytes changed.'); }
+
 					return { contents: bytes, loader: 'binary' };
 				}
 			);

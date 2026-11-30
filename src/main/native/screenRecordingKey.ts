@@ -34,7 +34,7 @@ export class ScreenRecordingKeys {
 	public constructor(
 		private readonly root: string,
 		private readonly seal: RecordingKeySeal
-	) {}
+	) { }
 
 	private paths(attemptId: string): {
 		readonly id: string;
@@ -43,25 +43,29 @@ export class ScreenRecordingKeys {
 	} {
 		const id = `recording-${createHash('sha256').update(attemptId).digest('base64url').slice(0, 32)}`;
 		const base = join(this.root, id);
+
 		return { id, directory: join(base, 'recording'), key: join(base, 'recording.key') };
 	}
 
 	/** The Attempt's recording, created on first use and reopened afterwards. */
 	public async open(attemptId: string): Promise<RecordingStart> {
-		if (!this.seal.isEncryptionAvailable())
-			throw new ScreenRecordingKeyError('keystore_unavailable');
+		if (!this.seal.isEncryptionAvailable()) { throw new ScreenRecordingKeyError('keystore_unavailable'); }
+
 		const paths = this.paths(attemptId);
 		let key: string;
+
 		try {
 			key = this.seal.decryptString(await readFile(paths.key));
 		} catch (error) {
-			if ((error as NodeJS.ErrnoException).code !== 'ENOENT')
-				throw new ScreenRecordingKeyError('key_unreadable');
+			if ((error as NodeJS.ErrnoException).code !== 'ENOENT') { throw new ScreenRecordingKeyError('key_unreadable'); }
+
 			key = randomBytes(32).toString('base64url');
 			await mkdir(join(paths.key, '..'), { recursive: true, mode: 0o700 });
 			await writeFile(paths.key, this.seal.encryptString(key), { mode: 0o600, flag: 'wx' });
 		}
-		if (!/^[A-Za-z0-9_-]{43}$/.test(key)) throw new ScreenRecordingKeyError('key_unreadable');
+
+		if (!/^[A-Za-z0-9_-]{43}$/.test(key)) { throw new ScreenRecordingKeyError('key_unreadable'); }
+
 		return { recording_id: paths.id, key, directory: paths.directory };
 	}
 

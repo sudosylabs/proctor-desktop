@@ -30,8 +30,8 @@ export class HttpServerReadinessTransport implements ServerReadinessTransport {
 	) {
 		this.transport =
 			request instanceof ServerHttpTransport ? request : new ServerHttpTransport(request);
-		if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 60_000)
-			throw new TypeError('Invalid readiness deadline');
+
+		if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 60_000) { throw new TypeError('Invalid readiness deadline'); }
 	}
 
 	async probe(
@@ -39,8 +39,8 @@ export class HttpServerReadinessTransport implements ServerReadinessTransport {
 		target: DesktopReleaseTarget,
 		token: CancellationToken
 	): Promise<ServerReadinessProbe> {
-		if (normalizeServerOrigin(origin, true) !== origin)
-			throw new TypeError('Readiness requires a normalized origin');
+		if (normalizeServerOrigin(origin, true) !== origin) { throw new TypeError('Readiness requires a normalized origin'); }
+
 		validateDesktopReleaseTarget(target);
 		const ping = new URL('/api/v1/system/ping', origin);
 		ping.searchParams.set('desktop_release', target.release);
@@ -49,16 +49,18 @@ export class HttpServerReadinessTransport implements ServerReadinessTransport {
 		ping.searchParams.set('architecture', target.architecture);
 		ping.searchParams.set('realtime_protocol', String(target.realtimeProtocol));
 		const [system, discovery] = await Promise.all([
-			this.#read(ping.href, token),
-			this.#read(new URL('/api/v1/discovery', origin).href, token)
+			this.read(ping.href, token),
+			this.read(new URL('/api/v1/discovery', origin).href, token)
 		]);
+
 		return { system, discovery };
 	}
 
-	async #read(url: string, token: CancellationToken): Promise<PublicReadinessResponse> {
+	private async read(url: string, token: CancellationToken): Promise<PublicReadinessResponse> {
 		const controller = new AbortController();
 		const subscription = token.onCancellationRequested(() => controller.abort());
-		if (token.isCancellationRequested) controller.abort();
+		if (token.isCancellationRequested) { controller.abort(); }
+
 		try {
 			const response = await this.transport.send({
 				url,
@@ -68,7 +70,8 @@ export class HttpServerReadinessTransport implements ServerReadinessTransport {
 				timeoutMs: this.timeoutMs,
 				maxResponseBytes: MAX_RESPONSE_BYTES
 			});
-			if (response.status !== 200) return failure('unreachable');
+			if (response.status !== 200) { return failure('unreachable'); }
+
 			return { ok: true, value: decodeJsonBody(response) };
 		} catch (error) {
 			return failure(

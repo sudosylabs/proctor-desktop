@@ -53,10 +53,11 @@ export type ProductWindowIntent =
 	| { readonly kind: 'candidate.requestDeparture' };
 
 export function validateWindowDescriptor(value: unknown): ProductWindowDescriptor {
-	if (!isRecord(value) || !isIdentifier(value.windowId) || !isWindowKind(value.kind))
-		throw new TypeError('Invalid product window descriptor');
+	if (!isRecord(value) || !isIdentifier(value.windowId) || !isWindowKind(value.kind)) { throw new TypeError('Invalid product window descriptor'); }
+
 	if (value.kind === 'launch') {
-		if (value.institutionOrigin !== undefined) validateOrigin(value.institutionOrigin);
+		if (value.institutionOrigin !== undefined) { validateOrigin(value.institutionOrigin); }
+
 		return Object.freeze({
 			kind: 'launch',
 			windowId: value.windowId,
@@ -65,6 +66,7 @@ export function validateWindowDescriptor(value: unknown): ProductWindowDescripto
 				: { institutionOrigin: validateOrigin(value.institutionOrigin) })
 		});
 	}
+
 	const common = {
 		kind: value.kind,
 		windowId: value.windowId,
@@ -75,7 +77,8 @@ export function validateWindowDescriptor(value: unknown): ProductWindowDescripto
 		principalId: requireIdentifier(value.principalId),
 		sessionId: requireIdentifier(value.sessionId)
 	};
-	if (value.kind === 'authenticated')
+
+	if (value.kind === 'authenticated') {
 		return Object.freeze({
 			...common,
 			kind: 'authenticated',
@@ -85,6 +88,8 @@ export function validateWindowDescriptor(value: unknown): ProductWindowDescripto
 				? {}
 				: { identity: validateBoundIdentity(value.identity, common) })
 		});
+	}
+
 	return Object.freeze({
 		...common,
 		kind: 'candidate',
@@ -98,50 +103,61 @@ export function validateWindowIntent(
 	expected: ProductWindowKind,
 	value: unknown
 ): ProductWindowIntent {
-	if (!isRecord(value) || typeof value.kind !== 'string')
-		throw new TypeError('Invalid product window intent');
+	if (!isRecord(value) || typeof value.kind !== 'string') { throw new TypeError('Invalid product window intent'); }
+
 	switch (value.kind) {
 		case 'launch.exit':
-			if (expected !== 'launch' || Object.keys(value).length !== 1) break;
+			if (expected !== 'launch' || Object.keys(value).length !== 1) { break; }
+
 			return Object.freeze({ kind: value.kind });
 		case 'authenticated.signOut':
 		case 'authenticated.close':
-			if (expected !== 'authenticated' || Object.keys(value).length !== 1) break;
+			if (expected !== 'authenticated' || Object.keys(value).length !== 1) { break; }
+
 			return Object.freeze({ kind: value.kind });
 		case 'authenticated.joinAttempt':
-			if (expected !== 'authenticated' || Object.keys(value).length !== 2) break;
+			if (expected !== 'authenticated' || Object.keys(value).length !== 2) { break; }
+
 			return Object.freeze({
 				kind: value.kind,
 				attemptId: requireIdentifier(value.attemptId)
 			});
 		case 'candidate.requestDeparture':
-			if (expected !== 'candidate' || Object.keys(value).length !== 1) break;
+			if (expected !== 'candidate' || Object.keys(value).length !== 1) { break; }
+
 			return Object.freeze({ kind: value.kind });
 	}
+
 	throw new TypeError(`Intent is not allowed for ${expected} window`);
 }
 
 function isWindowKind(value: unknown): value is ProductWindowKind {
 	return value === 'launch' || value === 'authenticated' || value === 'candidate';
 }
+
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
+
 function isIdentifier(value: unknown): value is string {
 	return typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(value);
 }
+
 function requireIdentifier(value: unknown): string {
-	if (!isIdentifier(value)) throw new TypeError('Invalid bounded identifier');
+	if (!isIdentifier(value)) { throw new TypeError('Invalid bounded identifier'); }
+
 	return value;
 }
+
 function requireDigest(value: unknown): string {
-	if (typeof value !== 'string' || !/^[a-z0-9]+:[A-Za-z0-9_-]{8,256}$/i.test(value))
-		throw new TypeError('Invalid digest');
+	if (typeof value !== 'string' || !/^[a-z0-9]+:[A-Za-z0-9_-]{8,256}$/i.test(value)) { throw new TypeError('Invalid digest'); }
+
 	return value;
 }
+
 function validateOrigin(value: unknown, development = false): string {
-	if (typeof value !== 'string' || value.length > 2048)
-		throw new TypeError('Invalid Institution origin');
+	if (typeof value !== 'string' || value.length > 2048) { throw new TypeError('Invalid Institution origin'); }
+
 	const URLConstructor = (
 		globalThis as unknown as {
 			readonly URL: new (input: string) => {
@@ -157,6 +173,7 @@ function validateOrigin(value: unknown, development = false): string {
 		}
 	).URL;
 	const url = new URLConstructor(value);
+
 	if (
 		(url.protocol !== 'https:' &&
 			!(
@@ -169,8 +186,8 @@ function validateOrigin(value: unknown, development = false): string {
 		url.pathname !== '/' ||
 		url.search !== '' ||
 		url.hash !== ''
-	)
-		throw new TypeError('Institution origin must be an HTTPS origin');
+	) { throw new TypeError('Institution origin must be an HTTPS origin'); }
+
 	return url.origin;
 }
 
@@ -179,11 +196,12 @@ function validateBoundIdentity(
 	binding: { principalId: string; sessionId: string; institutionOrigin: string }
 ): AuthenticatedIdentity {
 	const identity = validateAuthenticatedIdentity(value);
+
 	if (
 		identity.principalId !== binding.principalId ||
 		identity.sessionId !== binding.sessionId ||
 		identity.institutionOrigin !== binding.institutionOrigin
-	)
-		throw new TypeError('Authenticated identity binding mismatch');
+	) { throw new TypeError('Authenticated identity binding mismatch'); }
+
 	return identity;
 }

@@ -197,11 +197,14 @@ export class JobPage extends Disposable implements PageView {
 		const status = this.read.data?.status;
 		const working =
 			status === 'queued' || status === 'running' || status === 'cancel_requested';
+
 		if (!this.visible || !working) {
 			this.poll.clear();
+
 			return;
 		}
-		if (this.poll.value !== undefined) return;
+
+		if (this.poll.value !== undefined) { return; }
 		const timer = setInterval(() => {
 			void this.read.refresh();
 			void this.attempts.refresh();
@@ -219,12 +222,15 @@ export class JobPage extends Disposable implements PageView {
 				open: () => this.navigation.selectAdministrationPage('jobs')
 			}
 		];
+
 		if (job === undefined) {
 			this.pane.setHeading({ title: this.format.text('jobTitle'), description: '', trail });
 			this.retry.element.hidden = true;
 			this.cancel.element.hidden = true;
+
 			return;
 		}
+
 		const state = JOB_STATE[job.status];
 		const attempts = this.format.text('jobAttemptsUsed', {
 			attempt: job.attempts,
@@ -237,10 +243,10 @@ export class JobPage extends Disposable implements PageView {
 				job.createdByName === undefined
 					? this.format.text('jobDescription', { when, attempts })
 					: this.format.text('jobDescriptionBy', {
-							name: job.createdByName,
-							when,
-							attempts
-						}),
+						name: job.createdByName,
+						when,
+						attempts
+					}),
 			trail,
 			status: {
 				text: this.format.text(state.text),
@@ -270,10 +276,10 @@ export class JobPage extends Disposable implements PageView {
 					job.progress === undefined
 						? none
 						: this.format.text('jobsStage', {
-								stage: this.format.code('jobStage', job.progress.stage),
-								current: this.format.count(job.progress.current),
-								total: this.format.count(job.progress.total)
-							}),
+							stage: this.format.code('jobStage', job.progress.stage),
+							current: this.format.count(job.progress.current),
+							total: this.format.count(job.progress.total)
+						}),
 				empty: job.progress === undefined
 			},
 			{
@@ -289,22 +295,22 @@ export class JobPage extends Disposable implements PageView {
 
 	private async sendRetry(): Promise<void> {
 		const job = this.read.data;
-		if (job === undefined) return;
+		if (job === undefined) { return; }
 		const result = await this.changes.send({ kind: 'retryJob', id: job.id }, [
 			this.format.code('jobType', job.type)
 		]);
-		if (this._store.isDisposed) return;
-		if (result !== 'busy' && result.kind !== 'error')
-			this.pane.toast(this.format.text('jobRetried'));
-		else if (result === 'busy' || result.reason !== 'cancelled')
-			this.pane.toast(this.changes.describe(result), { retry: () => void this.sendRetry() });
+		if (this._store.isDisposed) { return; }
+
+		if (result !== 'busy' && result.kind !== 'error') { this.pane.toast(this.format.text('jobRetried')); }
+		else if (result === 'busy' || result.reason !== 'cancelled') { this.pane.toast(this.changes.describe(result), { retry: () => void this.sendRetry() }); }
+
 		void this.read.refresh();
 		void this.attempts.refresh();
 	}
 
 	private confirmCancel(): void {
 		const job = this.read.data;
-		if (job === undefined) return;
+		if (job === undefined) { return; }
 		this.dialog.value = this.instantiationService.createInstance(
 			AdminConfirmation,
 			{

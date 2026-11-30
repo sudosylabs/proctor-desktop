@@ -16,12 +16,15 @@ import type { ControlFixtureResult } from './manifest.ts';
 export function controlsFixture(host: HTMLElement): ControlFixtureResult {
 	const store = new DisposableStore();
 	const document = host.ownerDocument;
+
 	const group = (name: string): HTMLElement => {
 		const section = document.createElement('div');
 		section.dataset.stateGroup = name;
 		host.append(section);
+
 		return section;
 	};
+
 	const buttons = group('buttons');
 	const primary = store.add(
 		new ButtonControl(buttons, {
@@ -31,6 +34,7 @@ export function controlsFixture(host: HTMLElement): ControlFixtureResult {
 		})
 	);
 	store.add(new ButtonControl(buttons, { variant: 'secondary', label: 'Change server' }));
+
 	for (const variant of ['primary', 'secondary'] as const) {
 		store.add(
 			new ButtonControl(buttons, {
@@ -40,6 +44,7 @@ export function controlsFixture(host: HTMLElement): ControlFixtureResult {
 			})
 		);
 	}
+
 	const disabled = store.add(
 		new ButtonControl(buttons, {
 			variant: 'secondary',
@@ -121,29 +126,31 @@ export function controlsFixture(host: HTMLElement): ControlFixtureResult {
 	store.add(primary.onDidRequest(() => primaryRequests++));
 	store.add(disabled.onDidRequest(() => disabledRequests++));
 	store.add(toggle.onDidRequestChange(() => toggleRequests++));
+
 	return {
 		states: 15,
 		disposable: {
 			dispose: () => {
 				store.dispose();
-				for (const section of host.querySelectorAll('[data-state-group]')) section.remove();
+				for (const section of host.querySelectorAll('[data-state-group]')) { section.remove(); }
 			}
 		},
 		verify(): number {
 			primary.element.click();
 			disabled.element.click();
 			toggle.input.click();
-			if (primaryRequests !== 1 || disabledRequests !== 0 || toggleRequests !== 1)
-				throw new Error('Shared control intent contract failed');
-			if (toggle.input.checked !== false)
-				throw new Error('Toggle intent mutated authoritative checked state');
-			if (host.querySelector('input[aria-invalid="true"]') === null)
-				throw new Error('Invalid field lacks accessible state');
+
+			if (primaryRequests !== 1 || disabledRequests !== 0 || toggleRequests !== 1) { throw new Error('Shared control intent contract failed'); }
+
+			if (toggle.input.checked !== false) { throw new Error('Toggle intent mutated authoritative checked state'); }
+
+			if (host.querySelector('input[aria-invalid="true"]') === null) { throw new Error('Invalid field lacks accessible state'); }
+
 			if (
 				host.querySelector('progress:not([value])') === null ||
 				host.querySelector('progress[value]') === null
-			)
-				throw new Error('Progress states are incomplete');
+			) { throw new Error('Progress states are incomplete'); }
+
 			return 5;
 		}
 	};

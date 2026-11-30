@@ -37,11 +37,14 @@ void app
 			transport: {
 				probe: async (selectedOrigin): Promise<ServerReadinessProbe> => {
 					await new Promise((resolve) => setTimeout(resolve, 500));
-					if (!reachable)
+
+					if (!reachable) {
 						return {
 							system: { ok: false, reason: 'unreachable' },
 							discovery: { ok: false, reason: 'unreachable' }
 						};
+					}
+
 					return {
 						system: {
 							ok: true,
@@ -57,9 +60,9 @@ void app
 										: 'release_too_old',
 								...(availability === 'maintenance'
 									? {
-											administrator_message:
-												'Scheduled maintenance. Please try again later.'
-										}
+										administrator_message:
+											'Scheduled maintenance. Please try again later.'
+									}
 									: {})
 							}
 						},
@@ -94,7 +97,7 @@ void app
 							resolve();
 						});
 					}),
-				reopenBrowser: async () => {}
+				reopenBrowser: async () => { }
 			}
 		});
 		const renderer = join(root, 'launch.html');
@@ -119,6 +122,7 @@ void app
 		});
 		await identity.handleIntent({ kind: 'selectServer', address: origin });
 		const window = BrowserWindow.getAllWindows()[0]!;
+
 		const showState = async (state: string): Promise<void> => {
 			await identity.handleIntent({ kind: 'changeServer' });
 			availability = state === 'maintenance' ? 'maintenance' : 'ready';
@@ -128,9 +132,10 @@ void app
 				state === 'long'
 					? 'Northbridge University — School of Engineering and Applied Computer Science'
 					: 'Northbridge University';
-			if (state !== 'selecting')
-				await identity.handleIntent({ kind: 'selectServer', address: origin });
+
+			if (state !== 'selecting') { await identity.handleIntent({ kind: 'selectServer', address: origin }); }
 		};
+
 		const menu = Menu.getApplicationMenu() ?? Menu.buildFromTemplate([]);
 		menu.append(
 			new MenuItem({
@@ -185,17 +190,20 @@ void app
 				]
 			})
 		);
-		if (process.platform === 'darwin') Menu.setApplicationMenu(menu);
-		else window.setMenu(menu);
+
+		if (process.platform === 'darwin') { Menu.setApplicationMenu(menu); }
+		else { window.setMenu(menu); }
+
 		managed.show();
 		setTimeout(() => {
-			if (!window.isDestroyed())
+			if (!window.isDestroyed()) {
 				void window.webContents.capturePage().then((image) => {
 					writeFileSync(join(root, 'launch-preview.png'), image.toPNG());
 					process.stdout.write(
 						'Launch preview ready. Use the Preview menu to switch states and themes.\n'
 					);
 				});
+			}
 		}, 1000);
 	})
 	.catch((error) => {

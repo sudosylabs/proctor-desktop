@@ -135,12 +135,14 @@ export class LaunchTelemetry extends Disposable {
 	) {
 		super();
 		this.state = identity.projection?.state;
+
 		// The window can open while main is already checking the remembered server.
 		if (this.state === 'checking') {
 			this.checkStartedAt = now();
 			this.checks = 1;
 		}
-		if (this.state === 'authorizing') this.signInStartedAt = now();
+
+		if (this.state === 'authorizing') { this.signInStartedAt = now(); }
 		this._register(identity.onDidChange((projection) => this.accept(projection)));
 		this._register(
 			identity.onDidFailAction(() => {
@@ -155,7 +157,8 @@ export class LaunchTelemetry extends Disposable {
 	/** Records what the person asked for, so the result can be traced to it. */
 	intent(intent: LaunchIntent): void {
 		this.lastIntent = intent;
-		if (intent === 'reopenBrowser' && this.state === 'authorizing') this.reopened++;
+		if (intent === 'reopenBrowser' && this.state === 'authorizing') { this.reopened++; }
+
 		if (intent === 'changeServer') {
 			this.checks = 0;
 			this.invalidAddresses = 0;
@@ -165,6 +168,7 @@ export class LaunchTelemetry extends Disposable {
 	private accept(projection: LaunchIdentityProjection): void {
 		const previous = this.state;
 		const state = projection.state;
+
 		// Each projection is a new result, so the same wrong address submitted twice counts twice.
 		if (state === 'invalidServer') {
 			this.invalidAddresses++;
@@ -173,7 +177,8 @@ export class LaunchTelemetry extends Disposable {
 				{ attempt: this.invalidAddresses }
 			);
 		}
-		if (state === previous) return;
+
+		if (state === previous) { return; }
 		this.state = state;
 		const time = this.now();
 
@@ -183,13 +188,16 @@ export class LaunchTelemetry extends Disposable {
 				trigger === 'continue' || trigger === 'retry' || trigger === 'signIn'
 					? trigger
 					: 'opened';
+
 			// A new address starts the count again; Try again and Sign in check the same server.
 			if (this.checkTrigger === 'continue' || this.checkTrigger === 'opened') {
 				this.checks = 0;
 				this.invalidAddresses = 0;
 			}
+
 			this.checks++;
 			this.checkStartedAt = time;
+
 			return;
 		}
 
@@ -208,12 +216,14 @@ export class LaunchTelemetry extends Disposable {
 					}
 				);
 			}
+
 			this.checkStartedAt = undefined;
 		}
 
 		if (state === 'authorizing') {
 			this.signInStartedAt = time;
 			this.reopened = 0;
+
 			return;
 		}
 
@@ -235,6 +245,7 @@ function signInOutcome(projection: LaunchIdentityProjection): SignInOutcome {
 	if (projection.state === 'authorizationFailed') {
 		return projection.authorizationFailure ?? 'unavailable';
 	}
+
 	// Main reports the checked server as ready again once the browser sign-in is accepted.
 	return projection.state === 'ready' ? 'completed' : 'abandoned';
 }

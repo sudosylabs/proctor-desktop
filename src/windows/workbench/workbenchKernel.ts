@@ -194,12 +194,14 @@ export class WorkbenchKernelContribution extends Disposable {
 		const titleMenu = this._register(
 			menuService.createMenu(MenuId.WorkbenchTitle, this.contextKeyService)
 		);
+
 		const updateResetAction = (): void => {
 			const action = findAction(titleMenu, RESET_LAYOUT_COMMAND_ID);
 			this.shell.setResetLayoutAction(async () => {
 				await action?.run();
 			}, action?.enabled === true);
 		};
+
 		updateResetAction();
 		this._register(titleMenu.onDidChange(updateResetAction));
 		// Modal gating remains synchronous; ordinary menu invalidation is deliberately batched.
@@ -237,6 +239,7 @@ interface BoundWorkbenchContextKeys {
 	readonly reducedMotion: IContextKey<boolean>;
 	readonly direction: IContextKey<'ltr' | 'rtl'>;
 }
+
 function bindWorkbenchContextKeys(service: IContextKeyService): BoundWorkbenchContextKeys {
 	return Object.freeze({
 		windowKind: WorkbenchWindowKindContext.bindTo(service),
@@ -249,18 +252,22 @@ function bindWorkbenchContextKeys(service: IContextKeyService): BoundWorkbenchCo
 		direction: WorkbenchDirectionContext.bindTo(service)
 	});
 }
+
 function focusedPart(
 	document: Document,
 	shell: WorkbenchShell,
 	target: EventTarget | null
 ): WorkbenchPartId | '' {
 	const HTMLElementConstructor = document.defaultView?.HTMLElement;
-	if (HTMLElementConstructor === undefined || !(target instanceof HTMLElementConstructor))
-		return '';
-	if (shell.overlayHost.element.contains(target)) return 'overlay';
+
+	if (HTMLElementConstructor === undefined || !(target instanceof HTMLElementConstructor)) { return ''; }
+
+	if (shell.overlayHost.element.contains(target)) { return 'overlay'; }
 	const part = target.closest<HTMLElement>('[data-part]')?.dataset.part;
+
 	return isWorkbenchPart(part) ? part : '';
 }
+
 function isWorkbenchPart(value: string | undefined): value is Exclude<WorkbenchPartId, 'overlay'> {
 	return (
 		value !== undefined &&
@@ -269,9 +276,11 @@ function isWorkbenchPart(value: string | undefined): value is Exclude<WorkbenchP
 		)
 	);
 }
+
 function findAction(menu: Menu, id: string): ResolvedMenuAction | undefined {
-	for (const [, actions] of menu.getActions())
-		for (const action of actions)
-			if (action.id === id && 'run' in action) return action as ResolvedMenuAction;
+	for (const [, actions] of menu.getActions()) {
+		for (const action of actions) { if (action.id === id && 'run' in action) { return action as ResolvedMenuAction; } }
+	}
+
 	return undefined;
 }

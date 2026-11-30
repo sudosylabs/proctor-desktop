@@ -94,8 +94,8 @@ export class PagePeoplePicker extends Disposable {
 				this.changeEmitter.fire(this.people);
 				// The form around it follows its fields' change events.
 				const view = this.element.ownerDocument.defaultView;
-				if (view !== null)
-					this.element.dispatchEvent(new view.Event('change', { bubbles: true }));
+
+				if (view !== null) { this.element.dispatchEvent(new view.Event('change', { bubbles: true })); }
 			})
 		);
 		let timer: ReturnType<typeof setTimeout> | undefined;
@@ -113,7 +113,7 @@ export class PagePeoplePicker extends Disposable {
 			addDisposableListener(this.input, 'blur', () => {
 				// A choice made with the pointer lands before the list closes.
 				setTimeout(() => {
-					if (this.element.ownerDocument.activeElement !== this.input) this.close();
+					if (this.element.ownerDocument.activeElement !== this.input) { this.close(); }
 				}, 150);
 			})
 		);
@@ -124,7 +124,7 @@ export class PagePeoplePicker extends Disposable {
 	}
 
 	set(people: readonly PagePerson[]): void {
-		for (const person of people) this.known.set(person.id, person);
+		for (const person of people) { this.known.set(person.id, person); }
 		this.chips.set(people.map((person) => this.chipOf(person)));
 	}
 
@@ -152,12 +152,15 @@ export class PagePeoplePicker extends Disposable {
 
 	private async search(text: string): Promise<void> {
 		const serial = ++this.serial;
+
 		if (text.length < 2) {
 			this.close();
+
 			return;
 		}
+
 		const found = await this.options.search(text);
-		if (serial !== this.serial || this._store.isDisposed) return;
+		if (serial !== this.serial || this._store.isDisposed) { return; }
 		const chosen = new Set(this.chips.chips.map((chip) => chip.id));
 		this.offered = found.filter((person) => !chosen.has(person.id));
 		this.render();
@@ -167,6 +170,7 @@ export class PagePeoplePicker extends Disposable {
 		this.resultStore.clear();
 		const $ = createElementFactory(this.results.ownerDocument);
 		this.active = this.offered.length > 0 ? 0 : -1;
+
 		if (this.offered.length === 0) {
 			this.results.replaceChildren(
 				$('li.prctr-page-people__empty', {
@@ -197,10 +201,10 @@ export class PagePeoplePicker extends Disposable {
 							...(person.detail === undefined
 								? []
 								: [
-										$('span.prctr-page-people__detail', {
-											textContent: person.detail
-										})
-									])
+									$('span.prctr-page-people__detail', {
+										textContent: person.detail
+									})
+								])
 						),
 						...(person.note === undefined
 							? []
@@ -213,10 +217,12 @@ export class PagePeoplePicker extends Disposable {
 							this.pick(index);
 						})
 					);
+
 					return option;
 				})
 			);
 		}
+
 		this.results.hidden = false;
 		this.input.setAttribute('aria-expanded', 'true');
 		this.highlight();
@@ -228,7 +234,8 @@ export class PagePeoplePicker extends Disposable {
 			option.setAttribute('aria-selected', String(index === this.active))
 		);
 		const current = options[this.active];
-		if (current === undefined) this.input.removeAttribute('aria-activedescendant');
+
+		if (current === undefined) { this.input.removeAttribute('aria-activedescendant'); }
 		else {
 			this.input.setAttribute('aria-activedescendant', current.id);
 			current.scrollIntoView({ block: 'nearest' });
@@ -237,7 +244,7 @@ export class PagePeoplePicker extends Disposable {
 
 	private pick(index: number): void {
 		const person = this.offered[index];
-		if (person === undefined) return;
+		if (person === undefined) { return; }
 		this.known.set(person.id, person);
 		this.input.value = '';
 		this.close();
@@ -258,18 +265,19 @@ export class PagePeoplePicker extends Disposable {
 
 	private onKeyDown(event: KeyboardEvent): void {
 		const open = !this.results.hidden && this.offered.length > 0;
+
 		if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-			if (!open) return;
+			if (!open) { return; }
 			event.preventDefault();
 			const step = event.key === 'ArrowDown' ? 1 : -1;
 			this.active = (this.active + step + this.offered.length) % this.offered.length;
 			this.highlight();
 		} else if (event.key === 'Enter') {
 			// Enter picks; it never submits the dialog with a half-typed name.
-			if (this.input.value.trim() === '') return;
+			if (this.input.value.trim() === '') { return; }
 			event.preventDefault();
 			event.stopPropagation();
-			if (open) this.pick(this.active);
+			if (open) { this.pick(this.active); }
 		} else if (event.key === 'Escape' && !this.results.hidden) {
 			// The first Escape closes the list; the next closes the dialog.
 			event.preventDefault();

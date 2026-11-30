@@ -102,6 +102,7 @@ export class LaunchIdentityService extends Disposable implements ILaunchIdentity
 		if (this._store.isDisposed) {
 			return;
 		}
+
 		this.client.reopenBrowser().catch(() => {
 			if (!this._store.isDisposed) {
 				this.failureEmitter.fire();
@@ -121,10 +122,13 @@ export class LaunchIdentityService extends Disposable implements ILaunchIdentity
 		if (this._store.isDisposed) {
 			return;
 		}
+
 		const next = validateLaunchIdentityProjection(value);
+
 		if (this.current !== undefined && next.revision <= this.current.revision) {
 			return;
 		}
+
 		this.current = next;
 		this.changeEmitter.fire(next);
 	}
@@ -133,8 +137,10 @@ export class LaunchIdentityService extends Disposable implements ILaunchIdentity
 		if (this._store.isDisposed || (this.pendingAction !== undefined && !interrupt)) {
 			return;
 		}
+
 		const sequence = ++this.actionSequence;
 		this.setPending(sequence);
+
 		try {
 			await operation();
 		} catch {
@@ -151,6 +157,7 @@ export class LaunchIdentityService extends Disposable implements ILaunchIdentity
 	private setPending(sequence: number | undefined): void {
 		const wasBusy = this.isBusy;
 		this.pendingAction = sequence;
+
 		if (wasBusy !== this.isBusy) {
 			this.busyEmitter.fire(this.isBusy);
 		}

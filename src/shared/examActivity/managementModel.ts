@@ -33,19 +33,25 @@ export function sittingClock(
 			return { kind: 'paused' };
 		case 'closing':
 			return { kind: 'closing' };
+
 		case 'scheduled': {
 			const start = Date.parse(sitting.startsAt);
 			const until = Math.max(0, start - now);
 			const day = dayOf(start, now);
-			if (day === 'today' || until < 12 * HOUR)
+
+			if (day === 'today' || until < 12 * HOUR) {
 				return {
 					kind: 'opensIn',
 					hours: Math.floor(until / HOUR),
 					minutes: Math.floor((until % HOUR) / MINUTE)
 				};
-			if (day === 'tomorrow') return { kind: 'opensTomorrow' };
+			}
+
+			if (day === 'tomorrow') { return { kind: 'opensTomorrow' }; }
+
 			return { kind: 'inDays', days: Math.max(1, Math.round(until / DAY)) };
 		}
+
 		default:
 			return { kind: 'ended' };
 	}
@@ -58,10 +64,10 @@ export type ExamNeed =
 	| { readonly kind: 'nothing' };
 
 export function examNeed(exam: Pick<ManagedExam, 'needsAttention' | 'toReview'>): ExamNeed {
-	if (exam.needsAttention !== null && exam.needsAttention.count > 0)
-		return { kind: 'lookAt', ...exam.needsAttention };
-	if (exam.toReview !== null && exam.toReview.count > 0)
-		return { kind: 'review', ...exam.toReview };
+	if (exam.needsAttention !== null && exam.needsAttention.count > 0) { return { kind: 'lookAt', ...exam.needsAttention }; }
+
+	if (exam.toReview !== null && exam.toReview.count > 0) { return { kind: 'review', ...exam.toReview }; }
+
 	return { kind: 'nothing' };
 }
 
@@ -70,6 +76,7 @@ export function sittingsByDay(
 	sittings: readonly ManagedSitting[]
 ): { readonly day: number; readonly sittings: readonly ManagedSitting[] }[] {
 	const days = new Map<number, ManagedSitting[]>();
+
 	for (const sitting of [...sittings].sort(
 		(a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt)
 	)) {
@@ -79,6 +86,7 @@ export function sittingsByDay(
 		list.push(sitting);
 		days.set(day, list);
 	}
+
 	return [...days].map(([day, list]) => ({ day, sittings: list }));
 }
 
@@ -89,6 +97,7 @@ export function submissionsByExam(submissions: readonly SubmissionToReview[]): {
 	readonly items: readonly SubmissionToReview[];
 }[] {
 	const groups = new Map<string, { examTitle: string; items: SubmissionToReview[] }>();
+
 	for (const submission of submissions) {
 		const group = groups.get(submission.examId) ?? {
 			examTitle: submission.examTitle,
@@ -97,5 +106,6 @@ export function submissionsByExam(submissions: readonly SubmissionToReview[]): {
 		group.items.push(submission);
 		groups.set(submission.examId, group);
 	}
+
 	return [...groups].map(([examId, group]) => ({ examId, ...group }));
 }

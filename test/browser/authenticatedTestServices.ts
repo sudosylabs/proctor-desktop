@@ -43,7 +43,7 @@ async function refuse(): Promise<never> {
 	throw new Error('The clipboard is not part of this test');
 }
 
-class InertContribution extends Disposable {}
+class InertContribution extends Disposable { }
 
 /** Stands in for a packaged contribution the test does not exercise. */
 export function inertContribution(

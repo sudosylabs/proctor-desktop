@@ -105,28 +105,33 @@ const operations = new Map<string, ApiOperationContract>(
 		})
 	])
 );
-for (const id of strictIntegerOperations)
-	if (!operations.has(id)) throw new Error(`Unknown strict-integer operation ${id}`);
+
+for (const id of strictIntegerOperations) { if (!operations.has(id)) { throw new Error(`Unknown strict-integer operation ${id}`); } }
 
 /** The packaged contract of one operation. An unknown ID is refused before anything is sent. */
 export function operationContract(id: ApiOperationId): ApiOperationContract {
 	const operation = operations.get(id);
-	if (!operation) throw new ServerApiError('invalidRequest');
+	if (!operation) { throw new ServerApiError('invalidRequest'); }
+
 	return operation;
 }
+
 export function operationContracts(): Iterable<ApiOperationContract> {
 	return operations.values();
 }
 
 /** Follows a schema reference to the named schema it points at. */
 export function resolveSchema(schema: ApiSchema): ApiSchema {
-	if (schema.$ref === undefined) return schema;
-	if (!schema.$ref.startsWith(schemaPrefix))
-		throw new Error('Only packaged schema references are allowed');
+	if (schema.$ref === undefined) { return schema; }
+
+	if (!schema.$ref.startsWith(schemaPrefix)) { throw new Error('Only packaged schema references are allowed'); }
+
 	const named = serverContract.schemas[schema.$ref.slice(schemaPrefix.length)];
-	if (!named) throw new Error('Invalid packaged schema reference');
+	if (!named) { throw new Error('Invalid packaged schema reference'); }
+
 	return resolveSchema(named);
 }
+
 export function namedSchema(name: ApiSchemaName): ApiSchema {
 	return { $ref: schemaPrefix + name };
 }
@@ -141,29 +146,32 @@ export function validateSchema(
 	value: unknown,
 	direction: 'request' | 'response' = 'request'
 ): void {
-	if (!validator(schema, direction)(value))
-		throw new ServerApiError(direction === 'response' ? 'invalidResponse' : 'invalidRequest');
+	if (!validator(schema, direction)(value)) { throw new ServerApiError(direction === 'response' ? 'invalidResponse' : 'invalidRequest'); }
 }
+
 export function validateNamedSchema(
 	name: ApiSchemaName,
 	value: unknown,
 	direction: 'request' | 'response' = 'request'
 ): void {
 	let schema = namedSchemas.get(name);
-	if (!schema) namedSchemas.set(name, (schema = namedSchema(name)));
+	if (!schema) { namedSchemas.set(name, (schema = namedSchema(name))); }
 	validateSchema(schema, value, direction);
 }
+
 const namedSchemas = new Map<string, ApiSchema>();
 
 function openSchema(schema: unknown): unknown {
-	if (Array.isArray(schema)) return schema.map(openSchema);
-	if (typeof schema !== 'object' || schema === null) return schema;
+	if (Array.isArray(schema)) { return schema.map(openSchema); }
+	if (typeof schema !== 'object' || schema === null) { return schema; }
+
 	return Object.fromEntries(
 		Object.entries(schema)
 			.filter(([key, value]) => !(key === 'additionalProperties' && value === false))
 			.map(([key, value]) => [key, openSchema(value)])
 	);
 }
+
 function createAjv(direction: 'request' | 'response'): Ajv2020 {
 	const ajv = new Ajv2020({ strict: false, allErrors: false, validateFormats: true });
 	addFormats.default(ajv);
@@ -173,8 +181,10 @@ function createAjv(direction: 'request' | 'response'): Ajv2020 {
 	const schemas =
 		direction === 'response' ? openSchema(serverContract.schemas) : serverContract.schemas;
 	ajv.addSchema({ $id: schemaBase, components: { schemas } });
+
 	return ajv;
 }
+
 const compilers = {
 	request: lazy(() => createAjv('request')),
 	response: lazy(() => createAjv('response'))
@@ -183,16 +193,21 @@ const compiled = {
 	request: new WeakMap<object, ValidateFunction>(),
 	response: new WeakMap<object, ValidateFunction>()
 };
+
 function validator(schema: ApiSchema, direction: 'request' | 'response'): ValidateFunction {
 	let validate = compiled[direction].get(schema);
+
 	if (!validate) {
 		const source = (direction === 'response' ? openSchema(schema) : schema) as AnySchema;
 		validate = compilers[direction]().compile(source);
 		compiled[direction].set(schema, validate);
 	}
+
 	return validate;
 }
+
 function lazy<T>(create: () => T): () => T {
 	let value: T | undefined;
+
 	return () => (value ??= create());
 }

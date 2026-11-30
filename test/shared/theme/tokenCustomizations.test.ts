@@ -64,13 +64,14 @@ void test('malformed, executable, recursive and oversized token customization da
 		},
 		JSON.parse('{"__proto__":{"comments":"#123456"}}')
 	];
-	for (const value of invalid) assert.equal(normalizeTokenColorCustomizations(value), undefined);
+	for (const value of invalid) { assert.equal(normalizeTokenColorCustomizations(value), undefined); }
+
 	for (const value of [
 		{ enabled: 'yes' },
 		{ rules: { variable: { bold: 'yes' } } },
 		{ rules: { variable: 'url(x)' } }
-	])
-		assert.equal(normalizeSemanticTokenColorCustomizations(value), undefined);
+	]) { assert.equal(normalizeSemanticTokenColorCustomizations(value), undefined); }
+
 	const recursive: Record<string, unknown> = {};
 	recursive.comments = recursive;
 	assert.equal(normalizeTokenColorCustomizations(recursive), undefined);

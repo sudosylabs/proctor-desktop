@@ -18,7 +18,7 @@ import { TextMateWorkerHost } from '../../../src/vs/workbench/services/textMate/
 import { ContiguousMultilineTokensBuilder } from '../../../src/vs/editor/common/tokens/contiguousMultilineTokensBuilder.js';
 
 function check(value: unknown, message: string): asserts value {
-	if (!value) throw new Error(message);
+	if (!value) { throw new Error(message); }
 }
 
 export async function exerciseTextMateAssets(): Promise<void> {
@@ -29,15 +29,17 @@ export async function exerciseTextMateAssets(): Promise<void> {
 	]);
 	check((await assets.loadOniguruma()) === oniguruma, 'Oniguruma runtime lost identity.');
 	let denied = false;
+
 	try {
 		await assets.readGrammar(URI.parse('https://example.invalid/grammar'));
 	} catch {
 		denied = true;
 	}
+
 	check(denied, 'Grammar resolution admitted a nonpackaged resource.');
 	const factory = new TMGrammarFactory(
 		{
-			logTrace: () => {},
+			logTrace: () => { },
 			logError: () => {
 				throw new Error('Packaged grammar failed to parse.');
 			},
@@ -47,6 +49,7 @@ export async function exerciseTextMateAssets(): Promise<void> {
 		textMate,
 		Promise.resolve(oniguruma)
 	);
+
 	try {
 		const result = await factory.createGrammar('jsonc', 2);
 		const grammar = result.grammar;
@@ -62,6 +65,7 @@ export async function exerciseTextMateAssets(): Promise<void> {
 			'JSONC comments were not tokenized.'
 		);
 		let previous: string | undefined;
+
 		for (const name of ['GitHub Dark Default', 'GitHub Light Default']) {
 			const theme = restorePackagedTheme(bundledThemeSnapshots[name]!);
 			factory.setTheme({ name, settings: theme.tokenColors }, theme.tokenColorMap);
@@ -74,6 +78,7 @@ export async function exerciseTextMateAssets(): Promise<void> {
 			check(colors !== previous, 'Theme change retained stale token colors.');
 			previous = colors;
 		}
+
 		const commentStart = grammar.tokenizeLine('/* start', result.initialState);
 		const commentEnd = grammar.tokenizeLine('end */', commentStart.ruleStack);
 		check(
@@ -88,6 +93,7 @@ export async function exerciseTextMateAssets(): Promise<void> {
 	const service = new PackagedEditorWorkerService(document);
 	const codec = new LanguageIdCodec();
 	codec.register('jsonc');
+
 	for (let iteration = 0; iteration < 3; iteration++) {
 		const worker = service.createWorkerClient<ITextMateTokenizationWorker>(
 			ThreadedBackgroundTokenizerFactory.workerDescriptor
@@ -100,15 +106,17 @@ export async function exerciseTextMateAssets(): Promise<void> {
 				batches.push({ id, version, tokens });
 				changed?.();
 			},
-			$reportTokenizationTime: () => {}
+			$reportTokenizationTime: () => { }
 		});
+
 		const waitVersion = async (version: number): Promise<void> => {
-			if (batches.some((batch) => batch.version === version)) return;
+			if (batches.some((batch) => batch.version === version)) { return; }
 			await new Promise<void>((resolve, reject) => {
 				const timeout = setTimeout(() => {
 					changed = undefined;
 					reject(new Error('TextMate worker did not publish the model version.'));
 				}, 5000);
+
 				changed = () => {
 					if (batches.some((batch) => batch.version === version)) {
 						clearTimeout(timeout);
@@ -118,6 +126,7 @@ export async function exerciseTextMateAssets(): Promise<void> {
 				};
 			});
 		};
+
 		try {
 			await worker.proxy.$init({ grammarDefinitions: [...assets.grammars] });
 			const theme = restorePackagedTheme(bundledThemeSnapshots['GitHub Dark Default']!);
@@ -139,7 +148,7 @@ export async function exerciseTextMateAssets(): Promise<void> {
 			const batch = batches.find((value) => value.version === 1)!;
 			check(
 				batch.id === iteration &&
-					ContiguousMultilineTokensBuilder.deserialize(batch.tokens).length > 0,
+				ContiguousMultilineTokensBuilder.deserialize(batch.tokens).length > 0,
 				'Worker lost its controller or encoded tokens.'
 			);
 			await worker.proxy.$acceptModelChanged(iteration, {
@@ -200,13 +209,17 @@ export async function exerciseTextMateDisposal(): Promise<void> {
 		override async loadTextMate() {
 			const runtime = await super.loadTextMate();
 			await gate.p;
+
 			return runtime;
 		}
+
 		override readGrammar(resource: URI) {
 			grammarReads++;
+
 			return super.readGrammar(resource);
 		}
 	}
+
 	try {
 		const assets = new DelayedAssets();
 		await assets.loadOniguruma();
@@ -247,11 +260,13 @@ export async function exerciseTextMateDisposal(): Promise<void> {
 		feature.dispose();
 		await gate.complete();
 		let cancelled = false;
+
 		try {
 			await pending;
 		} catch {
 			cancelled = true;
 		}
+
 		check(cancelled, 'A disposed TextMate feature published an asynchronous grammar factory.');
 		check(
 			grammarReads === 0,

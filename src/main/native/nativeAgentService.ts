@@ -128,7 +128,8 @@ export class NativeAgentService extends Disposable implements INativeAgentServic
 
 	public async query(capability: string): Promise<Fact> {
 		const response = await this.request({ kind: 'query', capability });
-		if (response.kind !== 'queried') throw unexpected(response);
+		if (response.kind !== 'queried') { throw unexpected(response); }
+
 		return response.fact;
 	}
 
@@ -142,14 +143,16 @@ export class NativeAgentService extends Disposable implements INativeAgentServic
 		this.setContained(false);
 		const snapshot = await this.open();
 		this._phase = 'readiness';
+
 		return snapshot;
 	}
 
 	public async beginParticipation(): Promise<NativeAgentSnapshot> {
 		this.requirePhase('readiness');
 		const response = await this.request({ kind: 'begin_participation' });
-		if (response.kind !== 'participation_begun') throw unexpected(response);
+		if (response.kind !== 'participation_begun') { throw unexpected(response); }
 		this._phase = 'binding';
+
 		return { facts: response.facts, rules: response.rules };
 	}
 
@@ -161,17 +164,19 @@ export class NativeAgentService extends Disposable implements INativeAgentServic
 				? { kind: 'confirm_participation' }
 				: { kind: 'confirm_participation', recording }
 		);
-		if (response.kind !== 'participation_confirmed') throw unexpected(response);
+		if (response.kind !== 'participation_confirmed') { throw unexpected(response); }
 		this._phase = 'participation';
 		this.applyStatuses(response.rules, true);
+
 		return response.rules;
 	}
 
 	public async abandonParticipation(): Promise<readonly RuleStatus[]> {
 		this.requirePhase('binding');
 		const response = await this.request({ kind: 'abandon_participation' });
-		if (response.kind !== 'participation_abandoned') throw unexpected(response);
+		if (response.kind !== 'participation_abandoned') { throw unexpected(response); }
 		this._phase = 'readiness';
+
 		return response.rules;
 	}
 
@@ -182,7 +187,7 @@ export class NativeAgentService extends Disposable implements INativeAgentServic
 			clip_request_id: clipRequestId,
 			range
 		});
-		if (response.kind !== 'recorder_save_accepted') throw unexpected(response);
+		if (response.kind !== 'recorder_save_accepted') { throw unexpected(response); }
 	}
 
 	public async recorderRelease(clipRequestId: string): Promise<void> {
@@ -190,7 +195,7 @@ export class NativeAgentService extends Disposable implements INativeAgentServic
 			kind: 'recorder_release',
 			clip_request_id: clipRequestId
 		});
-		if (response.kind !== 'recorder_released') throw unexpected(response);
+		if (response.kind !== 'recorder_released') { throw unexpected(response); }
 	}
 
 	public sendHostEvent(capability: string, event: unknown): void {
@@ -204,9 +209,10 @@ export class NativeAgentService extends Disposable implements INativeAgentServic
 		this.recording = undefined;
 		this._phase = 'idle';
 		this.setContained(false);
-		if (connection === undefined) return undefined;
+		if (connection === undefined) { return undefined; }
 		const response = await connection.close(disposition);
 		connection.dispose();
+
 		return response?.kind === 'closed'
 			? { facts: response.facts, rules: response.rules }
 			: undefined;
@@ -221,28 +227,30 @@ export class NativeAgentService extends Disposable implements INativeAgentServic
 
 	private async open(): Promise<NativeAgentSnapshot> {
 		const session = this.session;
-		if (session === undefined) throw new NativeAgentStateError(this._phase);
+		if (session === undefined) { throw new NativeAgentStateError(this._phase); }
 		await this.launch();
 		const response = await this.request({
 			kind: 'open_readiness',
 			collection_session_id: session.collectionSessionId,
 			policy: session.policy
 		});
-		if (response.kind !== 'readiness_opened') throw unexpected(response);
+		if (response.kind !== 'readiness_opened') { throw unexpected(response); }
+
 		return { facts: response.facts, rules: response.rules };
 	}
 
 	/** Only opening readiness starts an agent; any other request needs the running one. */
 	private async request(request: Request): Promise<Response> {
 		const connection = this.connection;
-		if (connection === undefined) throw new NativeAgentStateError(this._phase);
+		if (connection === undefined) { throw new NativeAgentStateError(this._phase); }
 		const response = await connection.request(request);
-		if (response.kind === 'refused') throw new NativeAgentRefusedError(response.code);
+		if (response.kind === 'refused') { throw new NativeAgentRefusedError(response.code); }
+
 		return response;
 	}
 
 	private async launch(): Promise<void> {
-		if (this.connection !== undefined) return;
+		if (this.connection !== undefined) { return; }
 		const connection = await NativeAgentConnection.launch(this.options.launch);
 		this.connection = connection;
 		this.connectionListeners = [
@@ -252,20 +260,23 @@ export class NativeAgentService extends Disposable implements INativeAgentServic
 	}
 
 	private receive(notification: Notification): void {
-		if (notification.kind === 'rules') this.applyStatuses(notification.statuses, false);
-		if (notification.kind === 'clip')
+		if (notification.kind === 'rules') { this.applyStatuses(notification.statuses, false); }
+
+		if (notification.kind === 'clip') {
 			this._onDidClip.fire({
 				clipRequestId: notification.clip_request_id,
 				outcome: notification.outcome
 			});
+		}
+
 		this._onDidNotify.fire(notification);
 	}
 
 	private applyStatuses(statuses: readonly RuleStatus[], initial: boolean): void {
-		if (this._phase !== 'participation') return;
-		if (statuses.some((status) => status.local_effect === 'contained')) this.setContained(true);
-		else if (statuses.some((status) => status.local_effect === 'released'))
-			this.setContained(false);
+		if (this._phase !== 'participation') { return; }
+
+		if (statuses.some((status) => status.local_effect === 'contained')) { this.setContained(true); }
+		else if (statuses.some((status) => status.local_effect === 'released')) { this.setContained(false); }
 		else if (initial) {
 			const enforced = new Set(
 				(this.session?.policy.rules ?? [])
@@ -282,22 +293,27 @@ export class NativeAgentService extends Disposable implements INativeAgentServic
 		connection: NativeAgentConnection,
 		failure: NativeAgentFailure
 	): Promise<void> {
-		if (connection !== this.connection) return;
+		if (connection !== this.connection) { return; }
 		this.detach();
 		connection.dispose();
 		const phase = this._phase;
-		if (phase === 'participation') this.setContained(true);
+		if (phase === 'participation') { this.setContained(true); }
 		const resumable =
 			(phase === 'readiness' || phase === 'participation') && this.restarts === 0;
+
 		if (!resumable) {
 			this._phase = 'failed';
 			this._onDidFail.fire(failure);
+
 			return;
 		}
+
 		this.restarts += 1;
+
 		try {
 			const opened = await this.open();
 			let snapshot = opened;
+
 			if (phase === 'participation') {
 				this._phase = 'readiness';
 				snapshot = await this.beginParticipation();
@@ -306,6 +322,7 @@ export class NativeAgentService extends Disposable implements INativeAgentServic
 			} else {
 				this._phase = 'readiness';
 			}
+
 			this._onDidRestart.fire(snapshot);
 		} catch {
 			const current = this.connection;
@@ -317,19 +334,19 @@ export class NativeAgentService extends Disposable implements INativeAgentServic
 	}
 
 	private detach(): void {
-		for (const listener of this.connectionListeners) listener.dispose();
+		for (const listener of this.connectionListeners) { listener.dispose(); }
 		this.connectionListeners = [];
 		this.connection = undefined;
 	}
 
 	private setContained(contained: boolean): void {
-		if (this._contained === contained) return;
+		if (this._contained === contained) { return; }
 		this._contained = contained;
 		this._onDidChangeContainment.fire(contained);
 	}
 
 	private requirePhase(...phases: readonly NativeAgentPhase[]): void {
-		if (!phases.includes(this._phase)) throw new NativeAgentStateError(this._phase);
+		if (!phases.includes(this._phase)) { throw new NativeAgentStateError(this._phase); }
 	}
 }
 

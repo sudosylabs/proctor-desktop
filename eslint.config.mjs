@@ -183,6 +183,30 @@ export default [
 			]
 		}
 	},
+	{
+		// Proctor code reads like VS Code's: braces on every if, a blank line between class
+		// members, before a closing return and around multi-line statements, and private members
+		// written with the private keyword. Code copied from VS Code keeps its own style.
+		files: ['**/*.{ts,mjs}'],
+		ignores: transferred,
+		rules: {
+			curly: ['error', 'all'],
+			'lines-between-class-members': ['error', 'always', { exceptAfterSingleLine: true }],
+			'padding-line-between-statements': [
+				'error',
+				{ blankLine: 'always', prev: '*', next: 'return' },
+				{ blankLine: 'always', prev: '*', next: 'multiline-block-like' },
+				{ blankLine: 'always', prev: 'multiline-block-like', next: '*' }
+			],
+			'no-restricted-syntax': [
+				'error',
+				{
+					selector: ':matches(PropertyDefinition, MethodDefinition, AccessorProperty) > PrivateIdentifier.key',
+					message: 'Write private members with the private keyword, not #.'
+				}
+			]
+		}
+	},
 	{ files: ['test/**/*.ts'], rules: { 'proctor/no-focused-tests': 'error' } },
 	{
 		// Chromium-harness and real-Electron suites run outside the Node runner; checks test build tooling.

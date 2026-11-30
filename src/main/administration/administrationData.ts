@@ -40,8 +40,8 @@ interface ReadTags<K extends ReadKind> {
 }
 const fixed =
 	(...tags: readonly ServerDataTag[]) =>
-	(): readonly ServerDataTag[] =>
-		tags;
+		(): readonly ServerDataTag[] =>
+			tags;
 
 const reads: { readonly [K in ReadKind]: ReadTags<K> } = {
 	users: { tags: fixed('user'), rows: 'user' },
@@ -103,12 +103,12 @@ const reads: { readonly [K in ReadKind]: ReadTags<K> } = {
 type ChangeTagsOf<K extends ChangeKind> = (intent: AdministrationIntentOf<K>) => ServerChangeTags;
 const all =
 	(...tags: readonly ServerDataTag[]) =>
-	(): ServerChangeTags =>
-		changeTags(...tags);
+		(): ServerChangeTags =>
+			changeTags(...tags);
 /** A change that only checks something: it waits for writers of `tags` but fences nothing. */
 const checks =
 	(...tags: readonly ServerDataTag[]) =>
-	(): ServerChangeTags => ({ writes: [], locks: tags });
+		(): ServerChangeTags => ({ writes: [], locks: tags });
 
 /** Everything an academic batch, preview or import can touch. */
 const academic = ['user', 'structure', 'role', 'invitation', 'preview', 'job', 'mail'] as const;
@@ -210,10 +210,12 @@ export function administrationValueTags(
 	intent: AdministrationReadIntent
 ): ((value: unknown) => readonly ServerDataTag[]) | undefined {
 	const collection = reads[intent.kind].rows;
-	if (collection === undefined) return undefined;
+	if (collection === undefined) { return undefined; }
+
 	return (value) => {
 		const response = value as AdministrationResponse;
-		if (response.kind !== 'data' || !('items' in response.data.value)) return [];
+		if (response.kind !== 'data' || !('items' in response.data.value)) { return []; }
+
 		return (response.data.value.items as readonly { readonly id?: unknown }[]).flatMap(
 			(item) => (typeof item.id === 'string' ? [`${collection}/${item.id}`] : [])
 		);
@@ -229,8 +231,9 @@ export function administrationChangeTags(
 	principalId: string
 ): ServerChangeTags {
 	const tags = (changes[intent.kind] as ChangeTagsOf<ChangeKind>)(intent as never);
-	if (intent.kind === 'reauthenticate' || intent.kind === 'cancelReauthentication') return tags;
+	if (intent.kind === 'reauthenticate' || intent.kind === 'cancelReauthentication') { return tags; }
 	const own = tags.writes.some((tag) => tagCovers(tag, `user/${principalId}`));
+
 	return {
 		writes: [...tags.writes, 'audit', ...(own ? ['account'] : [])],
 		locks: tags.locks

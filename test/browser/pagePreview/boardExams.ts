@@ -466,10 +466,10 @@ const REVIEW: SubmissionReviewDetail = {
 			outcome === null
 				? null
 				: {
-						outcome: outcome as 'dismissed' | 'inconclusive',
-						revision: 1,
-						rationale: 'Checked against the recording.'
-					}
+					outcome: outcome as 'dismissed' | 'inconclusive',
+					revision: 1,
+					rationale: 'Checked against the recording.'
+				}
 	}))
 };
 

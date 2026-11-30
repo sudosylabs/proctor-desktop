@@ -30,8 +30,9 @@ export async function readOnce<K extends AdministrationReadKind>(
 ): Promise<AdminReadResult<AdministrationValue<K>>> {
 	const kind: string = (intent as { readonly kind: string }).kind;
 	const response = await serverData.read('administration', intent);
-	if (response.kind === 'data' && response.data.resource === kind)
-		return { kind: 'data', value: response.data.value as AdministrationValue<K> };
+
+	if (response.kind === 'data' && response.data.resource === kind) { return { kind: 'data', value: response.data.value as AdministrationValue<K> }; }
+
 	return { kind: 'failure', reason: response.kind === 'error' ? response.reason : 'invalid' };
 }
 
@@ -49,6 +50,7 @@ export async function readPages<K extends AdminListKind>(
 > {
 	const items: AdminListItem<K>[] = [];
 	let cursor: string | undefined;
+
 	do {
 		const intent = {
 			...query,
@@ -58,7 +60,7 @@ export async function readPages<K extends AdminListKind>(
 			...(cursor === undefined ? {} : { cursor })
 		} as unknown as AdministrationIntentOf<K>;
 		const result = await readOnce(serverData, intent);
-		if (result.kind === 'failure') return result;
+		if (result.kind === 'failure') { return result; }
 		const page = result.value as unknown as {
 			readonly items: readonly AdminListItem<K>[];
 			readonly cursor?: string;
@@ -66,6 +68,7 @@ export async function readPages<K extends AdminListKind>(
 		items.push(...page.items);
 		cursor = page.cursor;
 	} while (cursor !== undefined && items.length < maximum);
+
 	return { kind: 'data', value: { items, more: cursor !== undefined } };
 }
 
@@ -75,15 +78,16 @@ export function adminRead<K extends AdministrationReadKind>(
 	intent: AdministrationIntentOf<K>
 ): PageRead<AdministrationValue<K>, AdministrationFailure, AdministrationResponse> {
 	const kind: string = (intent as { readonly kind: string }).kind;
+
 	return new PageRead({
 		source: serverDataSource(serverData, 'administration', intent),
 		interpret: (response) =>
 			response.kind === 'data' && response.data.resource === kind
 				? { kind: 'data', data: response.data.value as AdministrationValue<K> }
 				: {
-						kind: 'failure',
-						reason: response.kind === 'error' ? response.reason : 'invalid'
-					},
+					kind: 'failure',
+					reason: response.kind === 'error' ? response.reason : 'invalid'
+				},
 		withdraws: administrationFailureWithdraws,
 		timeout: 'unavailable'
 	});
@@ -105,8 +109,9 @@ export async function readUnitTree(
 	maximum = 100
 ): Promise<AdminReadResult<readonly AdminUnitChoice[]>> {
 	const roots = await readPages(serverData, 'academicUnits', {}, maximum);
-	if (roots.kind === 'failure') return roots;
+	if (roots.kind === 'failure') { return roots; }
 	const result: AdminUnitChoice[] = [];
+
 	const visit = async (
 		units: readonly {
 			readonly id: string;
@@ -116,7 +121,7 @@ export async function readUnitTree(
 		depth: number
 	): Promise<void> => {
 		for (const unit of units) {
-			if (unit.archivedAt !== undefined || result.length >= maximum) continue;
+			if (unit.archivedAt !== undefined || result.length >= maximum) { continue; }
 			result.push({ id: unit.id, name: unit.displayName, depth });
 			const children = await readPages(
 				serverData,
@@ -124,10 +129,12 @@ export async function readUnitTree(
 				{ unitId: unit.id },
 				maximum
 			);
-			if (children.kind === 'data') await visit(children.value.items, depth + 1);
+			if (children.kind === 'data') { await visit(children.value.items, depth + 1); }
 		}
 	};
+
 	await visit(roots.value.items, 0);
+
 	return { kind: 'data', value: result };
 }
 
@@ -155,7 +162,7 @@ export async function readClassChoices(
 		readUnitTree(serverData),
 		readPages(serverData, 'academicPeriods', {}, maximum)
 	]);
-	if (units.kind === 'failure') return units;
+	if (units.kind === 'failure') { return units; }
 	const periodById = new Map(
 		periods.kind === 'data' ? periods.value.items.map((p) => [p.id, p]) : []
 	);
@@ -165,17 +172,20 @@ export async function readClassChoices(
 		)
 	);
 	const failed = lists.find((list) => list.kind === 'failure');
+
 	if (
 		failed !== undefined &&
 		failed.kind === 'failure' &&
 		lists.every((l) => l.kind === 'failure')
-	)
-		return failed;
+	) { return failed; }
+
 	const choices = new Map<string, AdminClassChoice>();
+
 	for (const list of lists) {
-		if (list.kind !== 'data') continue;
+		if (list.kind !== 'data') { continue; }
+
 		for (const klass of list.value.items) {
-			if (klass.archivedAt !== undefined || choices.has(klass.id)) continue;
+			if (klass.archivedAt !== undefined || choices.has(klass.id)) { continue; }
 			const period = periodById.get(klass.academicPeriodId);
 			choices.set(klass.id, {
 				id: klass.id,
@@ -185,9 +195,10 @@ export async function readClassChoices(
 				periodStart: period?.startAt,
 				students: klass.studentCount
 			});
-			if (choices.size >= maximum) break;
+			if (choices.size >= maximum) { break; }
 		}
 	}
+
 	return {
 		kind: 'data',
 		value: [...choices.values()].sort((a, b) => a.name.localeCompare(b.name))
@@ -208,6 +219,7 @@ export function administrationRead<K extends AdministrationReadKind>(
 	intent: AdministrationIntentOf<K>
 ): ServerRead<'administration', AdministrationValue<K>> {
 	const kind: string = (intent as { readonly kind: string }).kind;
+
 	return new ServerRead(serverData, 'administration', intent, (answer) =>
 		answer.kind === 'data' && answer.data.resource === kind
 			? (answer.data.value as AdministrationValue<K>)

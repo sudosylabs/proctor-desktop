@@ -45,7 +45,7 @@ export class AdministrationPane extends Disposable implements WorkbenchPane {
 
 	setItem(model: ResolvedWorkbenchItem, token: CancellationToken): void {
 		this.pane.clear();
-		if (token.isCancellationRequested) return;
+		if (token.isCancellationRequested) { return; }
 		const { page, subject } = model as AdministrationModel;
 		const descriptor = administrationPageRegistry[page];
 		this.pane.show({

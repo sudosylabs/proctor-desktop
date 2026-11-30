@@ -150,7 +150,7 @@ export class PeriodsPage extends Disposable implements PageView {
 									period.classCount === undefined
 										? '—'
 										: format.count(period.classCount) +
-											(period.classCountAtLeast === true ? '+' : '')
+										(period.classCountAtLeast === true ? '+' : '')
 							})
 						},
 						{
@@ -165,18 +165,18 @@ export class PeriodsPage extends Disposable implements PageView {
 						period.archivedAt !== undefined
 							? []
 							: [
-									{
-										label: this.format.text('structureEdit'),
-										icon: 'action.edit',
-										run: () => void this.edit(period)
-									},
-									{
-										label: this.format.text('structureArchive'),
-										icon: 'action.delete',
-										destructive: true,
-										run: () => this.archive(period)
-									}
-								],
+								{
+									label: this.format.text('structureEdit'),
+									icon: 'action.edit',
+									run: () => void this.edit(period)
+								},
+								{
+									label: this.format.text('structureArchive'),
+									icon: 'action.delete',
+									destructive: true,
+									run: () => this.archive(period)
+								}
+							],
 					icon: 'admin.periods',
 					empty: {
 						title: format.text('periodsEmpty'),
@@ -199,7 +199,7 @@ export class PeriodsPage extends Disposable implements PageView {
 					.filter((period) => period.archivedAt === undefined && period.startAt > now)
 					.sort((a, b) => a.startAt - b.startAt);
 				const next = upcoming[0]?.id;
-				if (next === this.nextId) return;
+				if (next === this.nextId) { return; }
 				this.nextId = next;
 				this.list.redraw();
 			})
@@ -213,20 +213,23 @@ export class PeriodsPage extends Disposable implements PageView {
 
 	private async loadUnits(): Promise<void> {
 		const units = await readUnitTree(this.serverData);
-		if (this._store.isDisposed || units.kind === 'failure') return;
-		for (const unit of units.value) this.unitNames.set(unit.id, unit.name);
+		if (this._store.isDisposed || units.kind === 'failure') { return; }
+		for (const unit of units.value) { this.unitNames.set(unit.id, unit.name); }
 		this.list.redraw();
 	}
 
 	private status(period: Period): { kind: 'status'; text: string; tone: AdminTone } {
 		const now = this.format.now();
-		if (period.archivedAt !== undefined)
+
+		if (period.archivedAt !== undefined) {
 			return {
 				kind: 'status',
 				text: this.format.text('periodsArchivedState'),
 				tone: 'neutral'
 			};
-		if (period.startAt > now)
+		}
+
+		if (period.startAt > now) {
 			return {
 				kind: 'status',
 				text: this.format.text(
@@ -234,8 +237,10 @@ export class PeriodsPage extends Disposable implements PageView {
 				),
 				tone: 'neutral'
 			};
-		if (period.endAt < now)
-			return { kind: 'status', text: this.format.text('periodsPast'), tone: 'neutral' };
+		}
+
+		if (period.endAt < now) { return { kind: 'status', text: this.format.text('periodsPast'), tone: 'neutral' }; }
+
 		return { kind: 'status', text: this.format.text('periodsCurrent'), tone: 'neutral' };
 	}
 
@@ -244,32 +249,35 @@ export class PeriodsPage extends Disposable implements PageView {
 			readUnitTree(this.serverData),
 			readOnce(this.serverData, { kind: 'institution' })
 		]);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		const owners = [
 			...(institution.kind === 'data'
 				? [
-						{
-							value: `institution:${institution.value.id}`,
-							label: this.format.text('periodsAllOf', {
-								institution: institution.value.displayName
-							})
-						}
-					]
+					{
+						value: `institution:${institution.value.id}`,
+						label: this.format.text('periodsAllOf', {
+							institution: institution.value.displayName
+						})
+					}
+				]
 				: []),
 			...(units.kind === 'data'
 				? units.value.map((unit) => ({
-						value: `academic_unit:${unit.id}`,
-						label: unitLabel(unit)
-					}))
+					value: `academic_unit:${unit.id}`,
+					label: unitLabel(unit)
+				}))
 				: [])
 		];
+
 		const dates = (values: AdminFormValues) => {
 			const startAt = values.startAt as number | undefined;
 			const endAt = values.endAt as number | undefined;
+
 			return startAt !== undefined && endAt !== undefined && endAt <= startAt
 				? undefined
 				: { startAt, endAt };
 		};
+
 		const name = period?.displayName ?? '';
 		this.dialog.value = this.instantiationService.createInstance(AdminFormDialog, {
 			title:
@@ -310,22 +318,23 @@ export class PeriodsPage extends Disposable implements PageView {
 				},
 				...(period === undefined
 					? [
-							{
-								kind: 'select' as const,
-								id: 'owner',
-								label: this.format.text('periodsOwnerField'),
-								choices: owners,
-								value: owners[0]?.value ?? '',
-								icon: 'object.institution' as const,
-								hint: this.format.text('periodsForHint')
-							}
-						]
+						{
+							kind: 'select' as const,
+							id: 'owner',
+							label: this.format.text('periodsOwnerField'),
+							choices: owners,
+							value: owners[0]?.value ?? '',
+							icon: 'object.institution' as const,
+							hint: this.format.text('periodsForHint')
+						}
+					]
 					: [])
 			],
 			submit: (values) => {
 				const range = dates(values);
-				if (range === undefined)
-					return { field: 'endAt', error: this.format.text('userEndsBeforeStart') };
+
+				if (range === undefined) { return { field: 'endAt', error: this.format.text('userEndsBeforeStart') }; }
+
 				// The period's short name is its name; an edit keeps the one it has.
 				const naming = {
 					name: period?.name ?? (values.displayName as string),
@@ -334,7 +343,8 @@ export class PeriodsPage extends Disposable implements PageView {
 						? {}
 						: { description: period.description })
 				};
-				if (period !== undefined)
+
+				if (period !== undefined) {
 					return {
 						kind: 'updateAcademicPeriod',
 						id: period.id,
@@ -343,12 +353,15 @@ export class PeriodsPage extends Disposable implements PageView {
 						...(range.startAt === undefined ? {} : { startAt: range.startAt }),
 						...(range.endAt === undefined ? {} : { endAt: range.endAt })
 					};
+				}
+
 				const [ownerType, ownerId] = String(values.owner ?? '').split(':');
+
 				if (
 					(ownerType !== 'institution' && ownerType !== 'academic_unit') ||
 					ownerId === undefined
-				)
-					return { field: 'owner', error: this.format.text('fieldRequired') };
+				) { return { field: 'owner', error: this.format.text('fieldRequired') }; }
+
 				return {
 					kind: 'createAcademicPeriod',
 					ownerType,
@@ -364,8 +377,8 @@ export class PeriodsPage extends Disposable implements PageView {
 					result.kind === 'error'
 						? this.format.failure(result.reason)
 						: this.format.text('structureSaved', {
-								name: name || this.format.text('periodsTable')
-							})
+							name: name || this.format.text('periodsTable')
+						})
 				);
 				void this.list.refresh();
 			}

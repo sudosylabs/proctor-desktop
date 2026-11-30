@@ -127,32 +127,32 @@ export type ExamActivityResponse =
 	| { readonly kind: 'created'; readonly id: string }
 	| { readonly kind: 'context'; readonly context: ProductContext }
 	| {
-			readonly kind: 'activity';
-			readonly serverTime: string;
-			readonly items: readonly ExamActivity[];
-			readonly nextCursor?: string;
-	  }
+		readonly kind: 'activity';
+		readonly serverTime: string;
+		readonly items: readonly ExamActivity[];
+		readonly nextCursor?: string;
+	}
 	| {
-			readonly kind: 'result';
-			readonly attemptId: string;
-			readonly releasedAt: string;
-			readonly remarks: string;
-	  }
+		readonly kind: 'result';
+		readonly attemptId: string;
+		readonly releasedAt: string;
+		readonly remarks: string;
+	}
 	| {
-			readonly kind: 'error';
-			readonly reason:
-				| 'unavailable'
-				| 'restricted'
-				| 'sessionEnded'
-				| 'notFound'
-				| 'invalidCursor'
-				/** A change met a newer revision, or a state that no longer allows it. */
-				| 'conflict'
-				| 'invalid'
-				/** A change's reply was lost; whether it happened is not known. */
-				| 'unconfirmed'
-				| 'cancelled';
-	  };
+		readonly kind: 'error';
+		readonly reason:
+		| 'unavailable'
+		| 'restricted'
+		| 'sessionEnded'
+		| 'notFound'
+		| 'invalidCursor'
+		/** A change met a newer revision, or a state that no longer allows it. */
+		| 'conflict'
+		| 'invalid'
+		/** A change's reply was lost; whether it happened is not known. */
+		| 'unconfirmed'
+		| 'cancelled';
+	};
 export interface ExamActivityClient extends ObservableCapability<
 	ExamActivityIntent,
 	ExamActivityResponse
@@ -161,57 +161,70 @@ export interface ExamActivityClient extends ObservableCapability<
 }
 
 export function object(value: unknown): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value))
-		throw new TypeError('Expected an object');
+	if (!value || typeof value !== 'object' || Array.isArray(value)) { throw new TypeError('Expected an object'); }
+
 	return value as Record<string, unknown>;
 }
+
 export function text(value: unknown, max = 2048): string {
 	if (
 		typeof value !== 'string' ||
 		value.length > max ||
 		/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/u.test(value)
-	)
-		throw new TypeError('Invalid text');
+	) { throw new TypeError('Invalid text'); }
+
 	return value;
 }
+
 export function id(value: unknown): string {
-	if (typeof value !== 'string' || !/^[ybndrfg8ejkmcpqxot1uwisza345h769]{26}$/u.test(value))
-		throw new TypeError('Invalid ID');
+	if (typeof value !== 'string' || !/^[ybndrfg8ejkmcpqxot1uwisza345h769]{26}$/u.test(value)) { throw new TypeError('Invalid ID'); }
+
 	return value;
 }
+
 export function date(value: unknown): string {
 	const result = text(value, 64);
-	if (!/^\d{4}-\d\d-\d\dT/u.test(result) || !Number.isFinite(Date.parse(result)))
-		throw new TypeError('Invalid date');
+
+	if (!/^\d{4}-\d\d-\d\dT/u.test(result) || !Number.isFinite(Date.parse(result))) { throw new TypeError('Invalid date'); }
+
 	return result;
 }
+
 export function member<const T extends string>(value: unknown, values: readonly T[]): T {
-	if (!values.includes(value as T)) throw new TypeError('Invalid enum');
+	if (!values.includes(value as T)) { throw new TypeError('Invalid enum'); }
+
 	return value as T;
 }
+
 export function list<T>(value: unknown, max: number, parse: (entry: unknown) => T): readonly T[] {
-	if (!Array.isArray(value) || value.length > max) throw new TypeError('Invalid collection');
+	if (!Array.isArray(value) || value.length > max) { throw new TypeError('Invalid collection'); }
+
 	return Object.freeze(value.map(parse));
 }
+
 function receipt(value: unknown): string {
 	if (
 		typeof value !== 'string' ||
 		!/^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){3}$/u.test(value)
-	)
-		throw new TypeError('Invalid receipt');
+	) { throw new TypeError('Invalid receipt'); }
+
 	return value;
 }
+
 function bool(value: unknown): boolean {
-	if (typeof value !== 'boolean') throw new TypeError('Invalid boolean');
+	if (typeof value !== 'boolean') { throw new TypeError('Invalid boolean'); }
+
 	return value;
 }
+
 export function validateExamActivityIntent(value: unknown): ExamActivityIntent {
 	const v = object(value);
-	if (isExamManagementKind(v.kind)) return validateExamManagementIntent(v);
-	if (typeof v.kind === 'string' && isExamChangeIntent({ kind: v.kind }))
-		return validateExamChangeIntent(v);
-	if (isExamRecordsReadKind(v.kind)) return validateExamRecordsReadIntent(v);
-	if (isExamRecordsChangeKind(v.kind)) return validateExamRecordsChangeIntent(v);
+	if (isExamManagementKind(v.kind)) { return validateExamManagementIntent(v); }
+
+	if (typeof v.kind === 'string' && isExamChangeIntent({ kind: v.kind })) { return validateExamChangeIntent(v); }
+
+	if (isExamRecordsReadKind(v.kind)) { return validateExamRecordsReadIntent(v); }
+	if (isExamRecordsChangeKind(v.kind)) { return validateExamRecordsChangeIntent(v); }
 	const kind = member(v.kind, ['context', 'activity', 'result']);
 	const keys =
 		kind === 'context'
@@ -219,30 +232,38 @@ export function validateExamActivityIntent(value: unknown): ExamActivityIntent {
 			: kind === 'activity'
 				? ['kind', 'cursor']
 				: ['kind', 'attemptId'];
-	if (Object.keys(v).some((key) => !keys.includes(key)))
-		throw new TypeError('Unexpected intent field');
-	if (kind === 'context') return { kind };
-	if (kind === 'result') return { kind, attemptId: id(v.attemptId) };
+
+	if (Object.keys(v).some((key) => !keys.includes(key))) { throw new TypeError('Unexpected intent field'); }
+
+	if (kind === 'context') { return { kind }; }
+	if (kind === 'result') { return { kind, attemptId: id(v.attemptId) }; }
 	const cursor = v.cursor === undefined ? undefined : text(v.cursor);
-	if (cursor === '') throw new TypeError('Empty cursor');
+	if (cursor === '') { throw new TypeError('Empty cursor'); }
+
 	return { kind, ...(cursor === undefined ? {} : { cursor }) };
 }
+
 export function validateExamActivityResponse(value: unknown): ExamActivityResponse {
 	const v = object(value);
-	if (isExamManagementKind(v.kind)) return validateExamManagementResponse(v);
-	if (isExamRecordsResponseKind(v.kind)) return validateExamRecordsResponse(v);
+	if (isExamManagementKind(v.kind)) { return validateExamManagementResponse(v); }
+	if (isExamRecordsResponseKind(v.kind)) { return validateExamRecordsResponse(v); }
+
 	if (v.kind === 'changed') {
-		if (Object.keys(v).length !== 1) throw new TypeError('Unexpected response field');
+		if (Object.keys(v).length !== 1) { throw new TypeError('Unexpected response field'); }
+
 		return { kind: 'changed' };
 	}
+
 	if (v.kind === 'created') {
-		if (Object.keys(v).sort().join() !== 'id,kind')
-			throw new TypeError('Unexpected response field');
+		if (Object.keys(v).sort().join() !== 'id,kind') { throw new TypeError('Unexpected response field'); }
+
 		return { kind: 'created', id: id(v.id) };
 	}
+
 	switch (v.kind) {
 		case 'context': {
 			const c = object(v.context);
+
 			return {
 				kind: 'context',
 				context: Object.freeze({
@@ -251,6 +272,7 @@ export function validateExamActivityResponse(value: unknown): ExamActivityRespon
 					noAccess: bool(c.noAccess),
 					scopes: list(c.scopes, 20, (value) => {
 						const s = object(value);
+
 						return Object.freeze({
 							id: id(s.id),
 							name: text(s.name),
@@ -261,6 +283,7 @@ export function validateExamActivityResponse(value: unknown): ExamActivityRespon
 				})
 			};
 		}
+
 		case 'activity':
 			return {
 				kind: 'activity',
@@ -271,13 +294,15 @@ export function validateExamActivityResponse(value: unknown): ExamActivityRespon
 						member(action, ['enter', 'resume', 'view_result'])
 					);
 					const attemptId = e.attemptId === null ? null : id(e.attemptId);
-					if (actions.some((action) => action !== 'enter') && !attemptId)
-						throw new TypeError('Missing attempt');
+
+					if (actions.some((action) => action !== 'enter') && !attemptId) { throw new TypeError('Missing attempt'); }
+
 					const optionalDate = (value: unknown): string | null =>
 						value === null ? null : date(value);
 					const attempt = e.attempt === null ? null : object(e.attempt);
-					if ((attempt === null) !== (attemptId === null))
-						throw new TypeError('Attempt mismatch');
+
+					if ((attempt === null) !== (attemptId === null)) { throw new TypeError('Attempt mismatch'); }
+
 					return Object.freeze({
 						sittingId: id(e.sittingId),
 						title: text(e.title, 200),
@@ -296,18 +321,18 @@ export function validateExamActivityResponse(value: unknown): ExamActivityRespon
 							attempt === null
 								? null
 								: Object.freeze({
-										state: member(attempt.state, attemptStates),
-										savedAt: optionalDate(attempt.savedAt),
-										suspendedAt: optionalDate(attempt.suspendedAt),
-										reallowedAt: optionalDate(attempt.reallowedAt),
-										suspensionReason:
-											attempt.suspensionReason === null
-												? null
-												: member(
-														attempt.suspensionReason,
-														suspensionReasons
-													)
-									}),
+									state: member(attempt.state, attemptStates),
+									savedAt: optionalDate(attempt.savedAt),
+									suspendedAt: optionalDate(attempt.suspendedAt),
+									reallowedAt: optionalDate(attempt.reallowedAt),
+									suspensionReason:
+										attempt.suspensionReason === null
+											? null
+											: member(
+												attempt.suspensionReason,
+												suspensionReasons
+											)
+								}),
 						submittedAt: optionalDate(e.submittedAt),
 						receiptCode: e.receiptCode === null ? null : receipt(e.receiptCode),
 						handedIn:

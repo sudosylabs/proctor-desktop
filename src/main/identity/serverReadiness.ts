@@ -57,11 +57,13 @@ export interface ReadinessEvaluation {
 
 export function normalizeServerOrigin(address: string, allowDevelopmentLoopback: boolean): string {
 	const trimmed = address.trim();
-	if (!trimmed || trimmed.length > 2048 || /[\s\\\u0000-\u001f\u007f]/u.test(trimmed))
-		throw new TypeError('Invalid server address');
+
+	if (!trimmed || trimmed.length > 2048 || /[\s\\\u0000-\u001f\u007f]/u.test(trimmed)) { throw new TypeError('Invalid server address'); }
+
 	const url = new URL(/^[a-z][a-z\d+.-]*:\/\//iu.test(trimmed) ? trimmed : `https://${trimmed}`);
 	const development =
 		allowDevelopmentLoopback && url.protocol === 'http:' && isLoopback(url.hostname);
+
 	if (
 		(url.protocol !== 'https:' && !development) ||
 		url.username ||
@@ -73,6 +75,7 @@ export function normalizeServerOrigin(address: string, allowDevelopmentLoopback:
 	) {
 		throw new TypeError('Server address must be a secure origin');
 	}
+
 	return url.origin;
 }
 
@@ -90,6 +93,7 @@ export function validateDesktopReleaseTarget(target: DesktopReleaseTarget): Desk
 	) {
 		throw new TypeError('Invalid trusted Desktop release target');
 	}
+
 	return Object.freeze({ ...target });
 }
 
@@ -100,17 +104,19 @@ export function evaluateServerReadiness(
 	probe: ServerReadinessProbe,
 	now: number
 ): ReadinessEvaluation {
-	if (!probe.discovery.ok) return { state: probe.discovery.reason };
+	if (!probe.discovery.ok) { return { state: probe.discovery.reason }; }
 	let discovery: Record<string, unknown>;
 	let identity: VerifiedServerIdentity | undefined;
+
 	try {
 		discovery = record(probe.discovery.value);
-		if (discovery.discovery_version !== 1) return { state: 'serverIncompatible' };
+		if (discovery.discovery_version !== 1) { return { state: 'serverIncompatible' }; }
 		const canonical = text(discovery.canonical_origin, 2048);
-		if (normalizeServerOrigin(canonical, origin.startsWith('http:')) !== origin)
-			return { state: 'originMismatch' };
-		if (discovery.initialized === false) return { state: 'unavailable' };
-		if (discovery.initialized !== true) return { state: 'invalidResponse' };
+
+		if (normalizeServerOrigin(canonical, origin.startsWith('http:')) !== origin) { return { state: 'originMismatch' }; }
+
+		if (discovery.initialized === false) { return { state: 'unavailable' }; }
+		if (discovery.initialized !== true) { return { state: 'invalidResponse' }; }
 		const institution = record(discovery.institution);
 		const institutionId = identifier(institution.id);
 		const installationId = identifier(discovery.installation_id);
@@ -125,11 +131,13 @@ export function evaluateServerReadiness(
 	} catch {
 		return { state: 'invalidResponse' };
 	}
+
 	const presentation = { institutionName: identity.institutionName };
-	if (!probe.system.ok) return { ...presentation, state: probe.system.reason };
+	if (!probe.system.ok) { return { ...presentation, state: probe.system.reason }; }
+
 	try {
 		const system = record(probe.system.value);
-		if (system.schema_version !== 1) return { ...presentation, state: 'serverIncompatible' };
+		if (system.schema_version !== 1) { return { ...presentation, state: 'serverIncompatible' }; }
 		const serverTime = timestamp(system.server_time);
 		const administratorMessage =
 			system.administrator_message === undefined
@@ -140,21 +148,24 @@ export function evaluateServerReadiness(
 			retryTime !== undefined && retryTime > serverTime
 				? Math.trunc(now + retryTime - serverTime)
 				: undefined;
+
 		if (
 			retryAt !== undefined &&
 			(!Number.isSafeInteger(retryAt) || retryAt < 0 || retryAt > 8.64e15)
-		)
-			return { ...presentation, state: 'invalidResponse' };
+		) { return { ...presentation, state: 'invalidResponse' }; }
+
 		const details = {
 			...presentation,
 			...(administratorMessage ? { administratorMessage } : {}),
 			...(retryAt === undefined ? {} : { retryAt })
 		};
-		if (system.availability === 'maintenance') return { ...details, state: 'maintenance' };
-		if (system.availability === 'temporarily_unavailable')
-			return { ...details, state: 'unavailable' };
-		if (system.availability !== 'ready') return { ...details, state: 'serverIncompatible' };
+		if (system.availability === 'maintenance') { return { ...details, state: 'maintenance' }; }
+
+		if (system.availability === 'temporarily_unavailable') { return { ...details, state: 'unavailable' }; }
+
+		if (system.availability !== 'ready') { return { ...details, state: 'serverIncompatible' }; }
 		const compatibilityReason = compatibilityReasonFromWire(system.compatibility_reason);
+
 		switch (system.compatibility) {
 			case 'update_required':
 				return { ...details, state: 'updateRequired', compatibilityReason };
@@ -167,7 +178,9 @@ export function evaluateServerReadiness(
 			default:
 				return { ...details, state: 'serverIncompatible', compatibilityReason: 'unknown' };
 		}
+
 		const authorization = record(discovery.desktop_authorization);
+
 		if (
 			authorization.protocol !== 'proctor-desktop-authorization' ||
 			!Number.isSafeInteger(authorization.minimum_version) ||
@@ -178,11 +191,13 @@ export function evaluateServerReadiness(
 		) {
 			return { ...details, state: 'authorizationUnsupported' };
 		}
+
 		const capabilities = record(discovery.capabilities);
-		if (capabilities.desktop_authorization === false)
-			return { ...details, state: 'authorizationDisabled' };
-		if (capabilities.desktop_authorization !== true)
-			return { ...details, state: 'invalidResponse' };
+
+		if (capabilities.desktop_authorization === false) { return { ...details, state: 'authorizationDisabled' }; }
+
+		if (capabilities.desktop_authorization !== true) { return { ...details, state: 'invalidResponse' }; }
+
 		return { ...details, state: 'ready', identity };
 	} catch {
 		return { ...presentation, state: 'invalidResponse' };
@@ -209,32 +224,39 @@ function compatibilityReasonFromWire(
 			return 'unknown';
 	}
 }
+
 function isLoopback(host: string): boolean {
 	return host === '127.0.0.1' || host === '[::1]' || host === 'localhost';
 }
+
 function record(value: unknown): Record<string, unknown> {
-	if (typeof value !== 'object' || value === null || Array.isArray(value))
-		throw new TypeError('Invalid readiness response');
+	if (typeof value !== 'object' || value === null || Array.isArray(value)) { throw new TypeError('Invalid readiness response'); }
+
 	return value as Record<string, unknown>;
 }
+
 function text(value: unknown, maximum: number, allowEmpty = false): string {
 	if (
 		typeof value !== 'string' ||
 		(!allowEmpty && !value.trim()) ||
 		value.length > maximum ||
 		/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(value)
-	)
-		throw new TypeError('Invalid public text');
+	) { throw new TypeError('Invalid public text'); }
+
 	return value;
 }
+
 function identifier(value: unknown): string {
 	const result = text(value, 128);
-	if (!/^[A-Za-z0-9][A-Za-z0-9._:-]*$/u.test(result))
-		throw new TypeError('Invalid public identity');
+
+	if (!/^[A-Za-z0-9][A-Za-z0-9._:-]*$/u.test(result)) { throw new TypeError('Invalid public identity'); }
+
 	return result;
 }
+
 function timestamp(value: unknown): number {
 	const result = Date.parse(text(value, 64));
-	if (!Number.isFinite(result)) throw new TypeError('Invalid server timestamp');
+	if (!Number.isFinite(result)) { throw new TypeError('Invalid server timestamp'); }
+
 	return result;
 }

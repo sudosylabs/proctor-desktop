@@ -181,6 +181,7 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 	private readonly administrationEmitter = this._register(new Emitter<AdministrationLocation>());
 	readonly onDidChangeAdministration: Event<AdministrationLocation> =
 		this.administrationEmitter.event;
+
 	private readonly sidebarVisibilityEmitter = this._register(new Emitter<boolean>());
 	readonly onDidChangeSidebarVisibility: Event<boolean> = this.sidebarVisibilityEmitter.event;
 
@@ -216,9 +217,11 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 	) {
 		super();
 		const binding = window.binding;
+
 		if (binding.kind !== 'authenticated') {
 			throw new Error('The authenticated frame requires an authenticated window binding');
 		}
+
 		this.productPages = host.hasProductPages;
 		const hover = (target: HTMLElement, label: string, command?: string): IDisposable =>
 			hoverService.setupHover(target, label, command);
@@ -266,11 +269,13 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 			)
 		);
 		this.unavailable = this._register(new UnavailablePage(content, this.text('waiting')));
+
 		if (chrome.configuration.mode === 'nativeOverlay') {
 			this._register(
 				new WindowTitle(chrome.element, chrome.actions, this.text('productName'))
 			);
 		}
+
 		this.registerActions();
 		this.registerListeners(document);
 		this.observeWidth();
@@ -314,19 +319,22 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 
 	get administration(): AdministrationLocation {
 		const { administrationPage: page, administrationSubject: subject } = this.model.location;
+
 		return { page, subject };
 	}
 
 	select(destination: string): void {
 		if (destination === 'settings') {
 			this.selectAccountPage('settings');
+
 			return;
 		}
+
 		this.model.navigate({ destination: destination as AuthenticatedDestination });
 	}
 
 	selectActivityView(view: ActivityView, subject?: string): void {
-		if (!activityViews.includes(view) || !this.model.isAvailable('activity')) return;
+		if (!activityViews.includes(view) || !this.model.isAvailable('activity')) { return; }
 		this.model.navigate({
 			destination: 'activity',
 			activityView: view,
@@ -335,7 +343,7 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 	}
 
 	selectManagementView(view: ManagementView, subject?: string): void {
-		if (!managementViews.includes(view) || !this.model.isAvailable('management')) return;
+		if (!managementViews.includes(view) || !this.model.isAvailable('management')) { return; }
 		this.model.navigate({
 			destination: 'management',
 			managementView: view,
@@ -348,8 +356,8 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 	}
 
 	selectAdministrationPage(page: AdministrationPage, subject?: string): void {
-		if (!administrationPages.includes(page) || !this.model.isAvailable('administration'))
-			return;
+		if (!administrationPages.includes(page) || !this.model.isAvailable('administration')) { return; }
+
 		this.model.navigate({
 			destination: 'administration',
 			administrationPage: page,
@@ -380,13 +388,13 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 			status === undefined
 				? undefined
 				: {
-						tone: status.tone,
-						title: status.title,
-						...(status.detail === undefined ? {} : { detail: status.detail }),
-						...(retry === undefined
-							? {}
-							: { retry: { label: this.text('retry'), run: retry } })
-					}
+					tone: status.tone,
+					title: status.title,
+					...(status.detail === undefined ? {} : { detail: status.detail }),
+					...(retry === undefined
+						? {}
+						: { retry: { label: this.text('retry'), run: retry } })
+				}
 		);
 	}
 
@@ -395,8 +403,8 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 			count === undefined || count <= 0
 				? undefined
 				: new Intl.NumberFormat(
-						this.localization.locale === 'pseudo' ? 'en' : this.localization.locale
-					).format(count);
+					this.localization.locale === 'pseudo' ? 'en' : this.localization.locale
+				).format(count);
 		this.sidebar.setBadge('account', page, text);
 	}
 
@@ -417,8 +425,8 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 			count === undefined || count.count <= 0
 				? undefined
 				: new Intl.NumberFormat(
-						this.localization.locale === 'pseudo' ? 'en' : this.localization.locale
-					).format(count.count) + (count.atLeast ? '+' : '');
+					this.localization.locale === 'pseudo' ? 'en' : this.localization.locale
+				).format(count.count) + (count.atLeast ? '+' : '');
 		this.sidebar.setBadge(destination, entry, text, count?.attention === true, count?.label);
 	}
 
@@ -431,11 +439,12 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 	}
 
 	setSidebarVisible(visible: boolean): void {
-		if (this.compact) this.overlayOpen = visible;
+		if (this.compact) { this.overlayOpen = visible; }
 		else {
 			this.sidebarPreferred = visible;
 			this.preferences.sidebarVisible = visible;
 		}
+
 		this.layoutSidebar();
 	}
 
@@ -565,7 +574,8 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 			})
 		);
 		const window = document.defaultView;
-		if (window !== null)
+
+		if (window !== null) {
 			this._register(
 				// Window capture runs before the keybinding service, so the shortcut never starts a chord.
 				addDisposableListener(
@@ -575,9 +585,11 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 					true
 				)
 			);
+		}
+
 		this._register(
 			addDisposableListener(this.shell.part('sidebar'), 'keydown', (event) => {
-				if (event.key !== 'Escape' || !this.overlayOpen) return;
+				if (event.key !== 'Escape' || !this.overlayOpen) { return; }
 				event.preventDefault();
 				this.hideSidebar();
 			})
@@ -599,14 +611,16 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 
 	private observeWidth(): void {
 		const element = this.shell.element;
+
 		const update = (): void => {
 			const width = element.clientWidth;
 			const compact = width > 0 && width < DOCKED_SIDEBAR_MIN_WINDOW_WIDTH;
-			if (compact === this.compact) return;
+			if (compact === this.compact) { return; }
 			this.compact = compact;
 			this.overlayOpen = false;
 			this.layoutSidebar();
 		};
+
 		const observer = new ResizeObserver(update);
 		observer.observe(element);
 		this._register({ dispose: () => observer.disconnect() });
@@ -615,33 +629,29 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 
 	private onLocationChange({ previous, current }: AuthenticatedLocationChange): void {
 		this.render();
-		if (previous.destination !== current.destination)
-			this.destinationEmitter.fire(current.destination);
+
+		if (previous.destination !== current.destination) { this.destinationEmitter.fire(current.destination); }
 		else if (
 			current.destination === 'activity' &&
 			(previous.activityView !== current.activityView ||
 				previous.activitySubject !== current.activitySubject)
-		)
-			this.activityViewEmitter.fire(current.activityView);
-		else if (current.destination === 'account' && previous.accountPage !== current.accountPage)
-			this.accountPageEmitter.fire(current.accountPage);
+		) { this.activityViewEmitter.fire(current.activityView); }
+		else if (current.destination === 'account' && previous.accountPage !== current.accountPage) { this.accountPageEmitter.fire(current.accountPage); }
 		else if (
 			current.destination === 'management' &&
 			(previous.managementView !== current.managementView ||
 				previous.managementSubject !== current.managementSubject)
-		)
-			this.managementViewEmitter.fire(current.managementView);
-		else if (current.destination === 'administration')
-			this.administrationEmitter.fire(this.administration);
+		) { this.managementViewEmitter.fire(current.managementView); }
+		else if (current.destination === 'administration') { this.administrationEmitter.fire(this.administration); }
 	}
 
 	private onSidebarSelect({ destination, entry }: SidebarSelection): void {
-		if (destination === 'activity') this.selectActivityView(entry as ActivityView);
-		else if (destination === 'account') this.selectAccountPage(entry as AccountPage);
-		else if (destination === 'management') this.selectManagementView(entry as ManagementView);
-		else if (destination === 'administration')
-			this.selectAdministrationPage(entry as AdministrationPage);
-		else this.select(destination);
+		if (destination === 'activity') { this.selectActivityView(entry as ActivityView); }
+		else if (destination === 'account') { this.selectAccountPage(entry as AccountPage); }
+		else if (destination === 'management') { this.selectManagementView(entry as ManagementView); }
+		else if (destination === 'administration') { this.selectAdministrationPage(entry as AdministrationPage); }
+		else { this.select(destination); }
+
 		if (this.overlayOpen) {
 			this.overlayOpen = false;
 			this.layoutSidebar();
@@ -650,17 +660,17 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 	}
 
 	private onTopBarAction(action: TopBarAction): void {
-		if (action === 'back') this.model.back();
-		else if (action === 'forward') this.model.forward();
-		else this.showSidebar();
+		if (action === 'back') { this.model.back(); }
+		else if (action === 'forward') { this.model.forward(); }
+		else { this.showSidebar(); }
 	}
 
 	private onWindowKeyDown(event: KeyboardEvent): void {
-		if (event.code !== 'KeyK' || event.altKey || event.shiftKey) return;
+		if (event.code !== 'KeyK' || event.altKey || event.shiftKey) { return; }
 		const primary = isMacintosh
 			? event.metaKey && !event.ctrlKey
 			: event.ctrlKey && !event.metaKey;
-		if (!primary || this.shell.overlayHost.visible) return;
+		if (!primary || this.shell.overlayHost.visible) { return; }
 		event.preventDefault();
 		event.stopPropagation();
 		this.topBar.focusSearch();
@@ -668,17 +678,19 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 
 	/** The overlaid sidebar closes when the person works anywhere else. */
 	private dismissOverlayFrom(target: EventTarget | null): void {
-		if (!this.overlayOpen || !(target instanceof Node)) return;
-		if (this.shell.part('sidebar').contains(target) || this.topBar.isShowSidebar(target))
-			return;
+		if (!this.overlayOpen || !(target instanceof Node)) { return; }
+
+		if (this.shell.part('sidebar').contains(target) || this.topBar.isShowSidebar(target)) { return; }
+
 		this.overlayOpen = false;
 		this.layoutSidebar();
 	}
 
 	private toggleSidebar(): void {
-		if (this.shell.overlayHost.visible) return;
-		if (this.sidebarVisible) this.hideSidebar();
-		else this.showSidebar();
+		if (this.shell.overlayHost.visible) { return; }
+
+		if (this.sidebarVisible) { this.hideSidebar(); }
+		else { this.showSidebar(); }
 	}
 
 	private showSidebar(): void {
@@ -692,12 +704,12 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		const hadFocus = sidebarPart.contains(sidebarPart.ownerDocument.activeElement);
 		this.setSidebarVisible(false);
 		alert(this.text('sidebarHidden'));
-		if (hadFocus && !this.topBar.focusShowSidebar()) this.shell.focusVisiblePart(['content']);
+		if (hadFocus && !this.topBar.focusShowSidebar()) { this.shell.focusVisiblePart(['content']); }
 	}
 
 	/** Asks first; signing out ends this computer's session and returns to LaunchWindow. */
 	signOut(): void {
-		if (this.signingOut || this.shell.overlayHost.visible) return;
+		if (this.signingOut || this.shell.overlayHost.visible) { return; }
 		this.sidebar.setSignOutOpen(true);
 		const closed = Event.once(
 			Event.filter(this.shell.overlayHost.onDidChangeVisibility, (visible) => !visible)
@@ -721,7 +733,7 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 					id: 'cancel',
 					label: this.text('cancel'),
 					variant: 'secondary',
-					onRequest: () => {}
+					onRequest: () => { }
 				},
 				{
 					id: 'signOut',
@@ -735,11 +747,11 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 	}
 
 	private signOutNow(): void {
-		if (this.signingOut) return;
+		if (this.signingOut) { return; }
 		this.signingOut = true;
 		this.sidebar.setSigningOut(true);
 		this.host.signOut().catch(() => {
-			if (this._store.isDisposed) return;
+			if (this._store.isDisposed) { return; }
 			this.signingOut = false;
 			this.sidebar.setSigningOut(false, this.text('signOutFailed'));
 		});
@@ -751,18 +763,19 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		this._register(
 			autorun((reader) => {
 				const answer = photo.data.read(reader);
-				if (answer?.kind === 'photo') this.rail.setPhoto(answer.dataUrl);
+				if (answer?.kind === 'photo') { this.rail.setPhoto(answer.dataUrl); }
 			})
 		);
 	}
 
 	private presentation(): 'docked' | 'overlay' | 'hidden' {
-		if (this.compact) return this.overlayOpen ? 'overlay' : 'hidden';
+		if (this.compact) { return this.overlayOpen ? 'overlay' : 'hidden'; }
+
 		return this.sidebarPreferred ? 'docked' : 'hidden';
 	}
 
 	private layoutSidebar(): void {
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		const presentation = this.presentation();
 		this.shell.setSidebarPresentation(presentation, this.sidebarWidth);
 		this.sash.element.hidden = presentation !== 'docked';
@@ -770,10 +783,11 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		this.sidebar.setExpanded(presentation !== 'hidden');
 		this.renderTopBar();
 		const shown = presentation !== 'hidden';
+
 		if (this.shownSidebar !== shown) {
 			const initial = this.shownSidebar === undefined;
 			this.shownSidebar = shown;
-			if (!initial) this.sidebarVisibilityEmitter.fire(shown);
+			if (!initial) { this.sidebarVisibilityEmitter.fire(shown); }
 		}
 	}
 
@@ -801,17 +815,18 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 			!this.productPages && destination !== 'account' && destination !== 'administration';
 		this.unavailable.show(unavailable ? this.text(destinationTitles[destination]) : undefined);
 		this.paneHost.element.hidden = unavailable;
-		if (unavailable) void this.paneHost.clear().catch(() => undefined);
+		if (unavailable) { void this.paneHost.clear().catch(() => undefined); }
 	}
 }
 
 function entryOf(location: AuthenticatedLocation): string {
-	if (location.destination === 'activity')
-		return activityParents[location.activityView] ?? location.activityView;
-	if (location.destination === 'account') return location.accountPage;
-	if (location.destination === 'management') return location.managementList;
-	if (location.destination === 'administration')
-		return administrationParents[location.administrationPage] ?? location.administrationPage;
+	if (location.destination === 'activity') { return activityParents[location.activityView] ?? location.activityView; }
+
+	if (location.destination === 'account') { return location.accountPage; }
+	if (location.destination === 'management') { return location.managementList; }
+
+	if (location.destination === 'administration') { return administrationParents[location.administrationPage] ?? location.administrationPage; }
+
 	return 'overview';
 }
 

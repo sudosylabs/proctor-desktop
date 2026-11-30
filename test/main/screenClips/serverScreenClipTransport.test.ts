@@ -24,6 +24,7 @@ function fakeApi(seen: Seen[], value: unknown): Pick<SessionApi, 'request'> {
 	return {
 		request: (async (operation: string, input: Record<string, unknown>) => {
 			seen.push({ operation, input });
+
 			return { status: 200, value, headers: {} };
 		}) as unknown as SessionApi['request']
 	};

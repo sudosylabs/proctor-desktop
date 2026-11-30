@@ -23,6 +23,7 @@ export interface DesktopKeyCustody {
 	loadOrCreate(scope: string): Promise<DesktopSigningKey>;
 	delete(scope: string): Promise<void>;
 }
+
 /**
  * The custody scope of one installation key. It includes the application identity, so a
  * development build and an installed release on one computer never share a key.
@@ -36,6 +37,7 @@ export function installationKeyScope(
 		.update(JSON.stringify([applicationId, origin, institutionId]))
 		.digest('hex');
 }
+
 export async function createDPoPProof(
 	key: DesktopSigningKey,
 	method: string,
@@ -44,24 +46,26 @@ export async function createDPoPProof(
 	accessToken?: string
 ): Promise<string> {
 	const url = new URL(target);
+
 	if (
 		!/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|TRACE)$/u.test(method) ||
 		url.username ||
 		url.password ||
 		url.hash ||
 		!/^[A-Za-z0-9_-]{43}$/.test(nonce)
-	)
-		throw new DesktopAuthorizationError('rejected');
+	) { throw new DesktopAuthorizationError('rejected'); }
+
 	url.search = '';
 	const publicJwk = key.publicJwk;
+
 	if (
 		publicJwk.kty !== 'EC' ||
 		publicJwk.crv !== 'P-256' ||
 		!/^[A-Za-z0-9_-]{43}$/.test(publicJwk.x) ||
 		!/^[A-Za-z0-9_-]{43}$/.test(publicJwk.y) ||
 		Object.keys(publicJwk).length !== 4
-	)
-		throw new DesktopAuthorizationError('storageUnavailable');
+	) { throw new DesktopAuthorizationError('storageUnavailable'); }
+
 	const header = Buffer.from(
 		JSON.stringify({ typ: 'dpop+jwt', alg: 'ES256', jwk: publicJwk })
 	).toString('base64url');
@@ -79,6 +83,7 @@ export async function createDPoPProof(
 	).toString('base64url');
 	const input = `${header}.${claims}`;
 	const signature = Buffer.from(await key.sign(Buffer.from(input)));
+
 	if (
 		signature.length !== 64 ||
 		!verify(
@@ -90,7 +95,7 @@ export async function createDPoPProof(
 			},
 			signature
 		)
-	)
-		throw new DesktopAuthorizationError('storageUnavailable');
+	) { throw new DesktopAuthorizationError('storageUnavailable'); }
+
 	return `${input}.${signature.toString('base64url')}`;
 }

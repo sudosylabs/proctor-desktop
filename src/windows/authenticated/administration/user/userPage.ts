@@ -112,7 +112,7 @@ export class UserPage extends Disposable implements PageView {
 		this._register(
 			this.enableButton.onDidRequest(() => {
 				const user = this.user.data;
-				if (user !== undefined) void this.actions.enable(user);
+				if (user !== undefined) { void this.actions.enable(user); }
 			})
 		);
 		this.resetButton = this._register(
@@ -168,7 +168,7 @@ export class UserPage extends Disposable implements PageView {
 		this._register(
 			this.sessionSection.onDidRequestAction(() => {
 				const user = this.user.data;
-				if (user !== undefined) this.actions.signOutEverywhere(user);
+				if (user !== undefined) { this.actions.signOutEverywhere(user); }
 			})
 		);
 
@@ -210,12 +210,13 @@ export class UserPage extends Disposable implements PageView {
 			})
 		);
 		section.setAction(false);
+
 		return section;
 	}
 
 	setVisible(visible: boolean): void {
-		for (const read of [this.user, this.affiliations, this.bindings, this.sessions])
-			read.setActive(visible);
+		for (const read of [this.user, this.affiliations, this.bindings, this.sessions]) { read.setActive(visible); }
+
 		this.photo.setActive(visible);
 	}
 
@@ -236,17 +237,19 @@ export class UserPage extends Disposable implements PageView {
 			readUnitTree(this.serverData),
 			this.serverData.read('administration', { kind: 'institution' })
 		]);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
+
 		if (roles.kind === 'data') {
 			this.roleNames = new Map(roles.value.items.map((role) => [role.id, role.displayName]));
 			this.roleChoices = roles.value.items
 				.filter((role) => role.archivedAt === undefined)
 				.map((role) => ({ value: role.id, label: role.displayName }));
 		}
-		if (units.kind === 'data')
-			this.unitNames = new Map(units.value.map((unit) => [unit.id, unit.name]));
-		if (institution.kind === 'data' && institution.data.resource === 'institution')
-			this.institutionId = institution.data.value.id;
+
+		if (units.kind === 'data') { this.unitNames = new Map(units.value.map((unit) => [unit.id, unit.name])); }
+
+		if (institution.kind === 'data' && institution.data.resource === 'institution') { this.institutionId = institution.data.value.id; }
+
 		this.renderRoles();
 	}
 
@@ -255,7 +258,7 @@ export class UserPage extends Disposable implements PageView {
 	/** Locks mark the changes that need two-step verification this sign-in can't reach. */
 	private async readSignIn(): Promise<void> {
 		const standing = await readSignIn(this.serverData);
-		if (this._store.isDisposed || standing === undefined) return;
+		if (this._store.isDisposed || standing === undefined) { return; }
 		const step = strongSignInStep(standing);
 		this.twoStepLocked = step === 'turnOn' || step === 'unavailable';
 		this.renderResetButton(this.user.data !== undefined);
@@ -269,9 +272,9 @@ export class UserPage extends Disposable implements PageView {
 			disabled: !ready,
 			...(this.twoStepLocked
 				? {
-						trailingIcon: proctorIconFactory('status.locked', 14),
-						accessibleLabel: this.lockedLabel(label)
-					}
+					trailingIcon: proctorIconFactory('status.locked', 14),
+					accessibleLabel: this.lockedLabel(label)
+				}
 				: {})
 		});
 	}
@@ -283,6 +286,7 @@ export class UserPage extends Disposable implements PageView {
 	/** Affiliations and roles are offered only to an account that can sign in. */
 	private get canGiveAccess(): boolean {
 		const user = this.user.data;
+
 		return user !== undefined && user.disabledAt === undefined;
 	}
 
@@ -297,14 +301,17 @@ export class UserPage extends Disposable implements PageView {
 		this.roleSection.setAction(this.canGiveAccess);
 		this.sessionSection.setAction(ready && user.disabledAt === undefined);
 		this.enableButton.element.hidden = user?.disabledAt === undefined;
+
 		if (user === undefined) {
 			this.pane.setHeading({
 				title: this.format.text('userTitle'),
 				description: '',
 				trail: [this.usersStep()]
 			});
+
 			return;
 		}
+
 		const current = this.affiliations.data?.items.find(
 			(affiliation) =>
 				affiliation.endAt === undefined || affiliation.endAt > this.format.now()
@@ -346,17 +353,17 @@ export class UserPage extends Disposable implements PageView {
 				...(user.email === undefined
 					? {}
 					: {
-							note:
-								user.emailVerified === true
-									? {
-											text: this.format.text('userEmailVerified'),
-											tone: 'neutral' as const
-										}
-									: {
-											text: this.format.text('userEmailUnverified'),
-											tone: 'attention' as const
-										}
-						})
+						note:
+							user.emailVerified === true
+								? {
+									text: this.format.text('userEmailVerified'),
+									tone: 'neutral' as const
+								}
+								: {
+									text: this.format.text('userEmailUnverified'),
+									tone: 'attention' as const
+								}
+					})
 			},
 			{
 				label: this.format.text('userLanguage'),
@@ -393,29 +400,30 @@ export class UserPage extends Disposable implements PageView {
 			data !== undefined && data.items.length > 0
 				? false
 				: {
-						title: this.format.text('userAffiliationsEmptyTitle'),
-						text: this.format.text(
-							this.user.data?.disabledAt === undefined
-								? 'userAffiliationsEmpty'
-								: 'userAffiliationsEmptyDisabled'
-						),
-						...(!this.canGiveAccess
-							? {}
-							: {
-									secondary: {
-										label: this.format.text('userAddAffiliation'),
-										icon: 'action.add' as const,
-										run: () => this.addAffiliation()
-									}
-								})
-					},
+					title: this.format.text('userAffiliationsEmptyTitle'),
+					text: this.format.text(
+						this.user.data?.disabledAt === undefined
+							? 'userAffiliationsEmpty'
+							: 'userAffiliationsEmptyDisabled'
+					),
+					...(!this.canGiveAccess
+						? {}
+						: {
+							secondary: {
+								label: this.format.text('userAddAffiliation'),
+								icon: 'action.add' as const,
+								run: () => this.addAffiliation()
+							}
+						})
+				},
 			() => void this.affiliations.refresh()
 		);
-		if (data === undefined) return;
+		if (data === undefined) { return; }
 		const now = this.format.now();
 		this.affiliationSection.setRows(
 			data.items.map((affiliation): PageRowModel => {
 				const ended = affiliation.endAt !== undefined && affiliation.endAt <= now;
+
 				return {
 					id: affiliation.id,
 					glyph: 'object.institution',
@@ -425,35 +433,35 @@ export class UserPage extends Disposable implements PageView {
 					actions: ended
 						? []
 						: [
-								{
-									label: this.format.text('userEndAffiliation'),
-									icon: 'action.end',
-									destructive: true,
-									run: () =>
-										this.confirmEnd(
-											this.affiliationSection,
-											affiliation.id,
-											{
-												title: this.format.text('userEndAffiliationTitle'),
-												message: this.format.text('userEndAffiliationBody'),
-												confirmLabel: this.format.text(
-													'userEndAffiliationConfirm'
-												),
-												toast: this.format.text('userAffiliationEnded')
-											},
-											() =>
-												this.changes.send(
-													{ kind: 'endAffiliation', id: affiliation.id },
-													[
-														this.format.text(
-															AFFILIATION_TEXT[affiliation.kind]
-														)
-													]
-												),
-											() => void this.affiliations.refresh()
-										)
-								}
-							]
+							{
+								label: this.format.text('userEndAffiliation'),
+								icon: 'action.end',
+								destructive: true,
+								run: () =>
+									this.confirmEnd(
+										this.affiliationSection,
+										affiliation.id,
+										{
+											title: this.format.text('userEndAffiliationTitle'),
+											message: this.format.text('userEndAffiliationBody'),
+											confirmLabel: this.format.text(
+												'userEndAffiliationConfirm'
+											),
+											toast: this.format.text('userAffiliationEnded')
+										},
+										() =>
+											this.changes.send(
+												{ kind: 'endAffiliation', id: affiliation.id },
+												[
+													this.format.text(
+														AFFILIATION_TEXT[affiliation.kind]
+													)
+												]
+											),
+										() => void this.affiliations.refresh()
+									)
+							}
+						]
 				};
 			})
 		);
@@ -466,25 +474,25 @@ export class UserPage extends Disposable implements PageView {
 			data !== undefined && data.items.length > 0
 				? false
 				: {
-						title: this.format.text('userRolesEmptyTitle'),
-						text: this.format.text(
-							this.user.data?.disabledAt === undefined
-								? 'userRolesEmpty'
-								: 'userRolesEmptyDisabled'
-						),
-						...(!this.canGiveAccess
-							? {}
-							: {
-									secondary: {
-										label: this.format.text('userGrantRole'),
-										icon: 'admin.roles' as const,
-										run: () => this.grantRole()
-									}
-								})
-					},
+					title: this.format.text('userRolesEmptyTitle'),
+					text: this.format.text(
+						this.user.data?.disabledAt === undefined
+							? 'userRolesEmpty'
+							: 'userRolesEmptyDisabled'
+					),
+					...(!this.canGiveAccess
+						? {}
+						: {
+							secondary: {
+								label: this.format.text('userGrantRole'),
+								icon: 'admin.roles' as const,
+								run: () => this.grantRole()
+							}
+						})
+				},
 			() => void this.bindings.refresh()
 		);
-		if (data === undefined) return;
+		if (data === undefined) { return; }
 		const now = this.format.now();
 		this.roleSection.setRows(
 			data.items.map((binding): PageRowModel => {
@@ -494,29 +502,30 @@ export class UserPage extends Disposable implements PageView {
 				const actions: PageRowAction[] = ended
 					? []
 					: [
-							{
-								label: this.format.text('userEndRole'),
-								icon: 'action.end',
-								destructive: true,
-								run: () =>
-									this.confirmEnd(
-										this.roleSection,
-										binding.id,
-										{
-											title: this.format.text('userEndRoleTitle', { role }),
-											message: this.format.text('userEndRoleBody'),
-											confirmLabel: this.format.text('userEndRoleConfirm'),
-											toast: this.format.text('userRoleEnded')
-										},
-										() =>
-											this.changes.send(
-												{ kind: 'endRoleBinding', id: binding.id },
-												[role]
-											),
-										() => void this.bindings.refresh()
-									)
-							}
-						];
+						{
+							label: this.format.text('userEndRole'),
+							icon: 'action.end',
+							destructive: true,
+							run: () =>
+								this.confirmEnd(
+									this.roleSection,
+									binding.id,
+									{
+										title: this.format.text('userEndRoleTitle', { role }),
+										message: this.format.text('userEndRoleBody'),
+										confirmLabel: this.format.text('userEndRoleConfirm'),
+										toast: this.format.text('userRoleEnded')
+									},
+									() =>
+										this.changes.send(
+											{ kind: 'endRoleBinding', id: binding.id },
+											[role]
+										),
+									() => void this.bindings.refresh()
+								)
+						}
+					];
+
 				return {
 					id: binding.id,
 					glyph: 'object.role',
@@ -541,7 +550,7 @@ export class UserPage extends Disposable implements PageView {
 				: this.sessionsEmpty(),
 			() => void this.sessions.refresh()
 		);
-		if (data === undefined) return;
+		if (data === undefined) { return; }
 		const open = data.items.filter((session) => session.revokedAt === undefined);
 		this.sessionSection.setRows(
 			open.map((session): PageRowModel => {
@@ -557,6 +566,7 @@ export class UserPage extends Disposable implements PageView {
 									? 'userSessionCli'
 									: 'userSessionOther'
 					);
+
 				return {
 					id: session.id,
 					glyph: desktop
@@ -577,8 +587,8 @@ export class UserPage extends Disposable implements PageView {
 				};
 			})
 		);
-		if (open.length === 0 && this.sessions.state.kind === 'ready')
-			this.sessionSection.setState(this.sessions.state, this.sessionsEmpty());
+
+		if (open.length === 0 && this.sessions.state.kind === 'ready') { this.sessionSection.setState(this.sessions.state, this.sessionsEmpty()); }
 	}
 
 	private sessionsEmpty(): PageEmpty {
@@ -590,6 +600,7 @@ export class UserPage extends Disposable implements PageView {
 
 	private period(start: number, end: number | undefined): string {
 		const from = this.format.date(start);
+
 		return end === undefined
 			? this.format.text('userPeriodOpen', { start: from })
 			: this.format.text('userPeriod', { start: from, end: this.format.date(end) });
@@ -597,16 +608,19 @@ export class UserPage extends Disposable implements PageView {
 
 	private periodStatus(start: number, end: number | undefined): PageRowModel['status'] {
 		const now = this.format.now();
-		if (end !== undefined && end <= now)
-			return { text: this.format.text('userEnded'), tone: 'neutral' };
-		if (start > now) return { text: this.format.text('userUpcoming'), tone: 'neutral' };
+
+		if (end !== undefined && end <= now) { return { text: this.format.text('userEnded'), tone: 'neutral' }; }
+
+		if (start > now) { return { text: this.format.text('userUpcoming'), tone: 'neutral' }; }
+
 		return { text: this.format.text('userCurrent'), tone: 'neutral' };
 	}
 
 	private scopeName(type: string, id: string): string {
-		if (type === 'institution') return this.format.text('userScopeInstitution');
-		if (type === 'academic_unit')
-			return this.unitNames.get(id) ?? this.format.text('userScopeUnit');
+		if (type === 'institution') { return this.format.text('userScopeInstitution'); }
+
+		if (type === 'academic_unit') { return this.unitNames.get(id) ?? this.format.text('userScopeUnit'); }
+
 		return this.format.text('userScopeClass');
 	}
 
@@ -616,7 +630,7 @@ export class UserPage extends Disposable implements PageView {
 
 	private menuActions(): readonly PageRowAction[] {
 		const user = this.user.data;
-		if (user === undefined) return [];
+		if (user === undefined) { return []; }
 		const actions: PageRowAction[] = [
 			{
 				label: this.format.text('userChangeEmail'),
@@ -625,25 +639,32 @@ export class UserPage extends Disposable implements PageView {
 				run: () => this.changeEmail(user)
 			}
 		];
-		if (user.email !== undefined && user.emailVerified !== true)
+
+		if (user.email !== undefined && user.emailVerified !== true) {
 			actions.push({
 				label: this.format.text('userMarkVerified'),
 				icon: 'status.verified',
 				locked: this.lockedLabel(this.format.text('userMarkVerified')),
 				run: () => void this.markVerified(user)
 			});
+		}
+
 		actions.push({
 			label: this.format.text('userReplacePhoto'),
 			icon: 'object.image',
 			run: () => this.actions.replacePhoto(user)
 		});
-		if (user.photoKind === 'custom')
+
+		if (user.photoKind === 'custom') {
 			actions.push({
 				label: this.format.text('userRemovePhoto'),
 				icon: 'action.delete',
 				run: () => this.actions.removePhoto(user)
 			});
+		}
+
 		actions.push(...this.actions.for(user, false));
+
 		return actions;
 	}
 
@@ -655,13 +676,14 @@ export class UserPage extends Disposable implements PageView {
 			readonly twoStep?: boolean;
 		}
 	): Promise<void> {
-		if (options.twoStep === true && !(await this.changes.beforeTwoStep())) return;
-		if (this._store.isDisposed) return;
+		if (options.twoStep === true && !(await this.changes.beforeTwoStep())) { return; }
+		if (this._store.isDisposed) { return; }
 		this.dialog.value = this.instantiationService.createInstance(AdminFormDialog, {
 			...options,
 			onDidComplete: (result) => {
-				if (result.kind === 'error') this.pane.toast(this.format.failure(result.reason));
-				else this.pane.toast(options.toast);
+				if (result.kind === 'error') { this.pane.toast(this.format.failure(result.reason)); }
+				else { this.pane.toast(options.toast); }
+
 				options.after();
 			}
 		});
@@ -669,7 +691,7 @@ export class UserPage extends Disposable implements PageView {
 
 	private edit(): void {
 		const user = this.user.data;
-		if (user === undefined) return;
+		if (user === undefined) { return; }
 		const name = user.displayName;
 		const first = user.firstName ?? name;
 		void this.openForm({
@@ -727,6 +749,7 @@ export class UserPage extends Disposable implements PageView {
 				const joined = (a?: string, b?: string) => [a, b].filter(Boolean).join(' ');
 				const followsNames = user.displayName === joined(user.firstName, user.lastName);
 				const nextName = joined(text('firstName'), text('lastName'));
+
 				return {
 					kind: 'updateUser',
 					id: user.id,
@@ -753,6 +776,7 @@ export class UserPage extends Disposable implements PageView {
 		const named = tags
 			.map((tag) => ({ value: tag, label: safeName(names, tag) }))
 			.sort((a, b) => a.label.localeCompare(b.label));
+
 		return [{ value: '', label: this.format.text('userLanguageDefault') }, ...named];
 	}
 
@@ -760,6 +784,7 @@ export class UserPage extends Disposable implements PageView {
 	private timezoneChoices(current: string | undefined): readonly SelectChoice<string>[] {
 		const zones = Intl.supportedValuesOf('timeZone');
 		const all = current && !zones.includes(current) ? [current, ...zones] : zones;
+
 		return [
 			{ value: '', label: this.format.text('userTimezoneDefault') },
 			...all.map((zone) => ({ value: zone, label: zone }))
@@ -769,12 +794,13 @@ export class UserPage extends Disposable implements PageView {
 	/** Today, at local midnight, as a date menu offers it. */
 	private today(): number {
 		const now = new Date(this.format.now());
+
 		return new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
 	}
 
 	private addAffiliation(): void {
 		const user = this.user.data;
-		if (user === undefined) return;
+		if (user === undefined) { return; }
 		const first = user.firstName ?? user.displayName;
 		void this.openForm({
 			title: this.format.text('userAddAffiliationTitle'),
@@ -816,7 +842,8 @@ export class UserPage extends Disposable implements PageView {
 					: undefined,
 			submit: (values) => {
 				const period = this.periodOf(values);
-				if ('field' in period) return period;
+				if ('field' in period) { return period; }
+
 				return {
 					kind: 'createAffiliation',
 					userId: user.id,
@@ -832,17 +859,17 @@ export class UserPage extends Disposable implements PageView {
 
 	private grantRole(): void {
 		const user = this.user.data;
-		if (user === undefined) return;
+		if (user === undefined) { return; }
 		const institution = this.institutionId;
 		const places = [
 			...(institution === undefined
 				? []
 				: [
-						{
-							value: `institution:${institution}`,
-							label: this.format.text('userWhereInstitution')
-						}
-					]),
+					{
+						value: `institution:${institution}`,
+						label: this.format.text('userWhereInstitution')
+					}
+				]),
 			...[...this.unitNames].map(([id, name]) => ({
 				value: `academic_unit:${id}`,
 				label: name
@@ -887,12 +914,13 @@ export class UserPage extends Disposable implements PageView {
 			],
 			submit: (values) => {
 				const period = this.periodOf(values);
-				if ('field' in period) return period;
+				if ('field' in period) { return period; }
 				const [scopeType, scopeId] = String(values.where ?? '').split(':');
-				if (values.roleId === undefined)
-					return { field: 'roleId', error: this.format.text('fieldRequired') };
-				if (scopeType === undefined || scopeId === undefined || scopeId === '')
-					return { field: 'where', error: this.format.text('fieldRequired') };
+
+				if (values.roleId === undefined) { return { field: 'roleId', error: this.format.text('fieldRequired') }; }
+
+				if (scopeType === undefined || scopeId === undefined || scopeId === '') { return { field: 'where', error: this.format.text('fieldRequired') }; }
+
 				return {
 					kind: 'createRoleBinding',
 					userId: user.id,
@@ -914,7 +942,7 @@ export class UserPage extends Disposable implements PageView {
 
 	private resetTwoStep(): void {
 		const user = this.user.data;
-		if (user === undefined) return;
+		if (user === undefined) { return; }
 		const name = user.displayName;
 		const first = user.firstName ?? name;
 		void this.openForm({
@@ -949,12 +977,12 @@ export class UserPage extends Disposable implements PageView {
 				values.identityVerified !== true
 					? { field: 'identityVerified', error: this.format.text('userIdentityRequired') }
 					: {
-							kind: 'resetUserMfa',
-							userId: user.id,
-							identityVerified: true,
-							reason: values.reason as string,
-							verificationReference: values.verificationReference as string
-						},
+						kind: 'resetUserMfa',
+						userId: user.id,
+						identityVerified: true,
+						reason: values.reason as string,
+						verificationReference: values.verificationReference as string
+					},
 			summary: () => [name, this.format.text('userResetConfirm')],
 			twoStep: true,
 			toast: this.format.text('userTwoStepReset', { name }),
@@ -974,14 +1002,14 @@ export class UserPage extends Disposable implements PageView {
 				...(user.email === undefined
 					? []
 					: [
-							{
-								kind: 'text' as const,
-								id: 'current',
-								label: this.format.text('userCurrentEmail'),
-								value: user.email,
-								readOnly: true
-							}
-						]),
+						{
+							kind: 'text' as const,
+							id: 'current',
+							label: this.format.text('userCurrentEmail'),
+							value: user.email,
+							readOnly: true
+						}
+					]),
 				{
 					kind: 'text',
 					id: 'email',
@@ -1002,18 +1030,20 @@ export class UserPage extends Disposable implements PageView {
 	}
 
 	private async markVerified(user: AdminUser): Promise<void> {
-		if (!(await this.changes.beforeTwoStep())) return;
-		if (this._store.isDisposed) return;
+		if (!(await this.changes.beforeTwoStep())) { return; }
+		if (this._store.isDisposed) { return; }
 		const result = await this.changes.send({ kind: 'verifyUserEmail', userId: user.id }, [
 			user.displayName
 		]);
-		if (this._store.isDisposed) return;
-		if (result !== 'busy' && result.kind !== 'error')
-			this.pane.toast(this.format.text('userEmailMarked', { name: user.displayName }));
-		else if (result === 'busy' || result.reason !== 'cancelled')
+		if (this._store.isDisposed) { return; }
+
+		if (result !== 'busy' && result.kind !== 'error') { this.pane.toast(this.format.text('userEmailMarked', { name: user.displayName })); }
+		else if (result === 'busy' || result.reason !== 'cancelled') {
 			this.pane.toast(this.changes.describe(result), {
 				retry: () => void this.markVerified(user)
 			});
+		}
+
 		void this.user.refresh();
 	}
 
@@ -1022,11 +1052,11 @@ export class UserPage extends Disposable implements PageView {
 			{ kind: 'revokeUserSession', userId: this.userId, sessionId },
 			[title]
 		);
-		if (this._store.isDisposed) return;
-		if (result !== 'busy' && result.kind !== 'error')
-			this.pane.toast(this.format.text('userSessionEnded'));
-		else if (result === 'busy' || result.reason !== 'cancelled')
-			this.pane.toast(this.changes.describe(result));
+		if (this._store.isDisposed) { return; }
+
+		if (result !== 'busy' && result.kind !== 'error') { this.pane.toast(this.format.text('userSessionEnded')); }
+		else if (result === 'busy' || result.reason !== 'cancelled') { this.pane.toast(this.changes.describe(result)); }
+
 		void this.sessions.refresh();
 	}
 
@@ -1052,14 +1082,14 @@ export class UserPage extends Disposable implements PageView {
 				destructive: true,
 				run,
 				onDidComplete: (result) => {
-					if (result.kind === 'error')
-						this.pane.toast(this.format.failure(result.reason));
-					else this.pane.toast(text.toast);
+					if (result.kind === 'error') { this.pane.toast(this.format.failure(result.reason)); }
+					else { this.pane.toast(text.toast); }
+
 					after();
 				}
 			},
 			() => {
-				if (!section.focusRow(rowId)) section.focusHeading();
+				if (!section.focusRow(rowId)) { section.focusHeading(); }
 			}
 		);
 	}
@@ -1073,8 +1103,9 @@ export class UserPage extends Disposable implements PageView {
 		const chosen = values.startAt as number | undefined;
 		const startAt = chosen === this.today() ? undefined : chosen;
 		const endAt = values.endAt as number | undefined;
-		if (endAt !== undefined && endAt <= (chosen ?? this.today()))
-			return { field: 'endAt', error: this.format.text('userEndsBeforeStart') };
+
+		if (endAt !== undefined && endAt <= (chosen ?? this.today())) { return { field: 'endAt', error: this.format.text('userEndsBeforeStart') }; }
+
 		return {
 			...(startAt === undefined ? {} : { startAt }),
 			...(endAt === undefined ? {} : { endAt })
@@ -1090,7 +1121,8 @@ function changed<K extends string>(
 	next: string | undefined,
 	current: string | undefined
 ): Partial<Record<K, string>> {
-	if (next === undefined || next === (current ?? '')) return {};
+	if (next === undefined || next === (current ?? '')) { return {}; }
+
 	return { [key]: next } as Partial<Record<K, string>>;
 }
 

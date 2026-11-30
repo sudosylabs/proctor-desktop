@@ -35,6 +35,7 @@ test('real FileService reads and mutates the remote workspace through the sessio
 	const files = new FileService(new NullLogService());
 	const registration = files.registerProvider('prctr-workspace', provider);
 	const resource = URI.parse('prctr-workspace://attempt-one/answer.txt');
+
 	try {
 		assert.equal((await files.readFile(resource)).value.toString(), 'first');
 		await files.writeFile(resource, VSBuffer.fromString('second'));
@@ -87,6 +88,7 @@ test('preview leases read through FileService and reject cross-root, changed aut
 		}
 	});
 	const source = 'prctr-workspace://attempt-one/docs/readme.md';
+
 	try {
 		const lease = await access.readRelative(source, 'image.png', CancellationToken.None);
 		assert.equal(new TextDecoder().decode(lease.bytes), 'image bytes');
@@ -109,7 +111,7 @@ test('preview leases read through FileService and reject cross-root, changed aut
 		cancellation.cancel();
 		await assert.rejects(access.readRelative(source, 'image.png', cancellation.token));
 		cancellation.dispose();
-		let release = () => {};
+		let release = () => { };
 		authority.readBarrier = new Promise<void>((resolve) => {
 			release = resolve;
 		});
@@ -158,6 +160,7 @@ test('Exam Resource metadata and content are fenced immediately with the catalog
 	);
 	const provider = new ExamResourceFileServiceProvider('attempt-one', catalog);
 	const uri = URI.parse('prctr-exam-resource://attempt-one/instructions.pdf');
+
 	try {
 		assert.equal((await provider.stat(uri)).size, 1);
 		allowed = false;
@@ -187,6 +190,7 @@ test('conditional FileService reads see same-size remote changes after reconcili
 	const files = new FileService(new NullLogService());
 	const registration = files.registerProvider('prctr-workspace', provider);
 	const uri = URI.parse('prctr-workspace://attempt-one/answer.txt');
+
 	try {
 		const before = await files.readFile(uri);
 		authority.replaceExternally('file-one', 'other');

@@ -19,10 +19,12 @@ export class PackagedEditorWorkerService extends WebWorkerService {
 		this.workerUrl = new URL('./editorWorker.js', document.location.href).href;
 		this.textMateWorkerUrl = new URL('./textMateWorker.js', document.location.href).href;
 	}
+
 	override getWorkerUrl(descriptor: WebWorkerDescriptor): string {
-		if (descriptor === EditorWorkerService.workerDescriptor) return this.workerUrl;
-		if (descriptor === ThreadedBackgroundTokenizerFactory.workerDescriptor)
-			return this.textMateWorkerUrl;
+		if (descriptor === EditorWorkerService.workerDescriptor) { return this.workerUrl; }
+
+		if (descriptor === ThreadedBackgroundTokenizerFactory.workerDescriptor) { return this.textMateWorkerUrl; }
+
 		throw new Error('Worker descriptor is not packaged for this window.');
 	}
 }

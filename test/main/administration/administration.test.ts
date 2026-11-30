@@ -47,6 +47,7 @@ function json(value: unknown, status = 200): HttpResponse {
 		bytes: new TextEncoder().encode(JSON.stringify(value))
 	};
 }
+
 function problem(status: number, code: string, fields?: Record<string, string>): HttpResponse {
 	return json(
 		{
@@ -59,6 +60,7 @@ function problem(status: number, code: string, fields?: Record<string, string>):
 		status
 	);
 }
+
 function userDto(overrides: Record<string, unknown> = {}) {
 	return {
 		id,
@@ -75,6 +77,7 @@ function userDto(overrides: Record<string, unknown> = {}) {
 		...overrides
 	};
 }
+
 const retentionPolicyDto = {
 	revision: 3,
 	audit_retention_days: 365,
@@ -95,6 +98,7 @@ interface Harness {
 	readonly requests: EncodedApiRequest[];
 	readonly dispose: () => void;
 }
+
 function harness(
 	answer: (request: EncodedApiRequest, index: number) => HttpResponse | Promise<HttpResponse>,
 	port: Partial<AdministrationSessionPort> = {}
@@ -105,22 +109,24 @@ function harness(
 		origin: origin,
 		execute: async (request) => {
 			requests.push(request);
+
 			return answer(request, requests.length - 1);
 		}
 	});
 	const service = new AdministrationService({
 		apiForSession(value) {
-			if (value.principalId !== binding.principalId || value.sessionId !== binding.sessionId)
-				throw new ServerApiError('sessionEnded');
+			if (value.principalId !== binding.principalId || value.sessionId !== binding.sessionId) { throw new ServerApiError('sessionEnded'); }
+
 			return api;
 		},
 		institutionId: () => id,
 		async reauthenticate() {
 			return 'success';
 		},
-		cancelReauthentication() {},
+		cancelReauthentication() { },
 		...port
 	});
+
 	return {
 		service,
 		requests,
@@ -130,8 +136,10 @@ function harness(
 		}
 	};
 }
+
 const path = (request: EncodedApiRequest) => {
 	const url = new URL(request.url);
+
 	return `${request.method} ${url.pathname}${url.search}`;
 };
 
@@ -165,11 +173,13 @@ void test('administration boundary accepts only exact, bounded intents and freez
 		},
 		{ kind: 'startMfaRekey', retiringKeyId: 'not-hex' },
 		{ kind: 'reauthenticate', binding }
-	])
+	]) {
 		assert.throws(
 			() => validateAdministrationIntent(value),
 			JSON.stringify(value).slice(0, 80)
 		);
+	}
+
 	const csv = new Uint8Array([97, 44, 98]);
 	const intent = validateAdministrationIntent({
 		kind: 'uploadImport',
@@ -185,9 +195,9 @@ void test('administration boundary accepts only exact, bounded intents and freez
 		kind: 'users',
 		limit: 10
 	});
+
 	// Read and change kinds never overlap, so every intent is one or the other.
-	for (const kind of Object.keys(administrationReads))
-		assert.ok(!Object.hasOwn(administrationChanges, kind), kind);
+	for (const kind of Object.keys(administrationReads)) { assert.ok(!Object.hasOwn(administrationChanges, kind), kind); }
 });
 
 void test('administration replies are closed shapes with at most one page of items', () => {
@@ -198,6 +208,7 @@ void test('administration replies are closed shapes with at most one page of ite
 			data: { resource: 'affiliations', value: { items: [item] } }
 		})
 	);
+
 	for (const value of [
 		{ kind: 'data', data: { resource: 'operation', value: {} } },
 		{ kind: 'data', data: { resource: 'affiliations', value: { items: [item], count: 1 } } },
@@ -214,8 +225,7 @@ void test('administration replies are closed shapes with at most one page of ite
 		{ kind: 'error', reason: 'invalid', fields: ['email address<script>'] },
 		{ kind: 'created', id: 'not-an-id' },
 		{ kind: 'success', detail: 'extra' }
-	])
-		assert.throws(() => validateAdministrationResponse(value));
+	]) { assert.throws(() => validateAdministrationResponse(value)); }
 });
 
 void test('only allow-listed operations can be sent, and every route is on the list', async () => {
@@ -226,17 +236,21 @@ void test('only allow-listed operations can be sent, and every route is on the l
 			throw new Error('reached');
 		}) as SessionApi['request']
 	});
+
 	for (const operation of [
 		'replaceCurrentUserSettings',
 		'connectWebSocket',
 		'createPersonalAccessToken',
 		'refreshSession'
-	] as ApiOperationId[])
+	] as ApiOperationId[]) {
 		await assert.rejects(
 			guarded.request(operation, {} as never),
 			(error: unknown) => error instanceof ServerApiError && error.kind === 'invalidRequest'
 		);
+	}
+
 	assert.equal(calls, 0);
+
 	for (const kind of [
 		...Object.keys(administrationReads),
 		...Object.keys(administrationChanges)
@@ -248,11 +262,12 @@ void test('only allow-listed operations can be sent, and every route is on the l
 			kind === 'saveAuditExport' ||
 			kind === 'saveRetentionRecords' ||
 			kind === 'revealSavedFile'
-		)
-			continue;
+		) { continue; }
+
 		const operation = administrationOperationOf(kind as never);
 		assert.ok(administrationOperations.has(operation), `${kind} → ${operation}`);
 	}
+
 	for (const operation of administrationOperations) {
 		const declared = operationContract(operation);
 		assert.notEqual(declared.auth, 'public', operation);
@@ -266,11 +281,13 @@ void test('reads are whitelist projections bound to one page and one cached quer
 			path(request),
 			'GET /api/v1/users?q=ada&include_disabled=true&limit=10&cursor=next'
 		);
+
 		return json({
 			items: [userDto({ last_login_at: at, archived_at: at })],
 			next_cursor: 'after'
 		});
 	});
+
 	try {
 		const intent: AdministrationIntent = {
 			kind: 'users',
@@ -319,7 +336,8 @@ void test('the directory carries summaries and totals, and counts leave out what
 	const unit = 'u'.repeat(26);
 	const h = harness((request) => {
 		const route = path(request);
-		if (route.startsWith('GET /api/v1/users?'))
+
+		if (route.startsWith('GET /api/v1/users?')) {
 			return json({
 				items: [
 					userDto({
@@ -348,10 +366,13 @@ void test('the directory carries summaries and totals, and counts leave out what
 				total: 10000,
 				total_is_lower_bound: true
 			});
-		if (route === 'GET /api/v1/administration/counts')
-			return json({ failed_jobs: 2, failed_jobs_is_lower_bound: false });
+		}
+
+		if (route === 'GET /api/v1/administration/counts') { return json({ failed_jobs: 2, failed_jobs_is_lower_bound: false }); }
+
 		throw new Error(`Unexpected ${route}`);
 	});
+
 	try {
 		const users = await h.service.administration(binding, {
 			kind: 'users',
@@ -397,8 +418,9 @@ void test('the directory carries summaries and totals, and counts leave out what
 void test('a disable sends its reason, and academic batches carry a key and per-item results', async () => {
 	const h = harness((request) => {
 		const route = path(request);
-		if (route === `POST /api/v1/users/${id}/disable`) return json(userDto({ disabled_at: at }));
-		if (route === 'POST /api/v1/academic-administration-batches')
+		if (route === `POST /api/v1/users/${id}/disable`) { return json(userDto({ disabled_at: at })); }
+
+		if (route === 'POST /api/v1/academic-administration-batches') {
 			return json({
 				operation: 'class.enroll',
 				succeeded: 1,
@@ -413,8 +435,11 @@ void test('a disable sends its reason, and academic batches carry a key and per-
 					}
 				]
 			});
+		}
+
 		throw new Error(`Unexpected ${route}`);
 	});
+
 	try {
 		assert.deepEqual(
 			await h.service.administration(binding, {
@@ -466,12 +491,14 @@ void test('a disable sends its reason, and academic batches carry a key and per-
 void test('the access policy sends the two-step rule and session lengths, null keeping a default', async () => {
 	const h = harness((request) => {
 		assert.equal(path(request), 'POST /api/v1/access-policy/preflight');
+
 		return json({
 			blockers: [{ code: 'mfa_unavailable' }],
 			role_holders_without_mfa_count: 14,
 			role_holder_single_factor_session_count: 41
 		});
 	});
+
 	try {
 		const result = await h.service.administration(binding, {
 			kind: 'preflightAccessPolicy',
@@ -512,13 +539,17 @@ void test('changes that the contract deduplicates send a fresh key and reuse it 
 		if (request.method === 'PUT') {
 			if (failFirst) {
 				failFirst = false;
+
 				return problem(503, 'service.unavailable');
 			}
+
 			return json(retentionPolicyDto);
 		}
-		if (path(request) === `POST /api/v1/users/${id}/disable`) return problem(503, 'down');
+
+		if (path(request) === `POST /api/v1/users/${id}/disable`) { return problem(503, 'down'); }
 		throw new Error(`Unexpected ${path(request)}`);
 	});
+
 	try {
 		assert.ok(requiresIdempotencyKey('replaceRetentionPolicy'));
 		assert.ok(!requiresIdempotencyKey('disableUser'));
@@ -584,9 +615,11 @@ void test('server refusals become closed reasons, and a rejected credential ends
 	]);
 	const h = harness((request) => {
 		const answer = answers.get(path(request));
-		if (!answer) throw new Error(`Unexpected ${path(request)}`);
+		if (!answer) { throw new Error(`Unexpected ${path(request)}`); }
+
 		return answer;
 	});
+
 	try {
 		const expect = async (intent: AdministrationIntent, expected: unknown) =>
 			assert.deepEqual(
@@ -634,6 +667,7 @@ void test('changes to the same data queue, others run together, confirmation map
 	const h = harness(
 		async () => {
 			await new Promise<void>((resolve) => releases.push(resolve));
+
 			return json({
 				id,
 				type: 'onboarding_import.execute',
@@ -655,6 +689,7 @@ void test('changes to the same data queue, others run together, confirmation map
 			}
 		}
 	);
+
 	try {
 		const settle = () => new Promise((resolve) => setImmediate(resolve));
 		const first = h.service.administration(binding, { kind: 'cancelJob', id });
@@ -666,14 +701,14 @@ void test('changes to the same data queue, others run together, confirmation map
 			{ kind: 'success' }
 		);
 		assert.equal(cancelled, 1);
-		while (releases.length < 2) await settle();
-		for (let tick = 0; tick < 5; tick++) await settle();
+		while (releases.length < 2) { await settle(); }
+		for (let tick = 0; tick < 5; tick++) { await settle(); }
 		assert.equal(releases.length, 2, 'the second change to the same job is still waiting');
 		releases.shift()!();
 		releases.shift()!();
 		assert.deepEqual(await first, { kind: 'success' });
 		assert.deepEqual(await other, { kind: 'success' });
-		while (releases.length < 1) await settle();
+		while (releases.length < 1) { await settle(); }
 		releases.shift()!();
 		assert.deepEqual(await second, { kind: 'success' });
 		assert.deepEqual(await h.service.administration(binding, { kind: 'reauthenticate' }), {
@@ -695,7 +730,7 @@ void test('changes to the same data queue, others run together, confirmation map
 			reason: 'sessionEnded'
 		});
 		assert.throws(() =>
-			h.service.observeAdministration(binding, { kind: 'institution' }, () => {})
+			h.service.observeAdministration(binding, { kind: 'institution' }, () => { })
 		);
 	} finally {
 		h.dispose();
@@ -711,7 +746,7 @@ void test('administration IPC binds identity, rejects extra arguments, rechecks 
 	const bridge = new AdministrationIpcBridge(
 		{
 			handle(channel, listener) {
-				if (channel === 'prctr:authenticated:administration') handler = listener;
+				if (channel === 'prctr:authenticated:administration') { handler = listener; }
 			},
 			removeHandler(channel) {
 				removed.push(channel);
@@ -723,16 +758,17 @@ void test('administration IPC binds identity, rejects extra arguments, rechecks 
 				assert.deepEqual(value, { principalId: id, sessionId: other });
 				assert.deepEqual(intent, { kind: 'disableUser', id });
 				calls++;
+
 				return new Promise((resolve) => {
 					finish = resolve;
 				});
 			},
 			observeAdministration() {
-				return { dispose() {} };
+				return { dispose() { } };
 			}
 		},
 		() => {
-			if (!authorized) throw new Error('Unauthorized sender');
+			if (!authorized) { throw new Error('Unauthorized sender'); }
 		}
 	);
 	const event = {} as IpcMainInvokeEvent;
@@ -777,7 +813,8 @@ void test('pages a server event keeps current subscribe on the Institution and p
 				options: { pollIntervalMs: number }
 			) => {
 				polls.push(options.pollIntervalMs);
-				return { dispose() {} };
+
+				return { dispose() { } };
 			},
 			refresh: (key: unknown) => void refreshed.push(key),
 			refreshTags: (tags: unknown) => void refreshed.push(tags)
@@ -786,7 +823,8 @@ void test('pages a server event keeps current subscribe on the Institution and p
 			on: (name: string, scope: unknown, listener: () => void) => {
 				subscriptions.push({ name, scope });
 				listeners.push(listener);
-				return { accepted: Promise.resolve(scope === undefined || accept), dispose() {} };
+
+				return { accepted: Promise.resolve(scope === undefined || accept), dispose() { } };
 			}
 		}
 	};
@@ -796,15 +834,16 @@ void test('pages a server event keeps current subscribe on the Institution and p
 		async reauthenticate() {
 			return 'success';
 		},
-		cancelReauthentication() {}
+		cancelReauthentication() { }
 	});
+
 	try {
 		const institution = (action: string) => ({
 			action,
 			resourceType: 'institution',
 			resourceId: id
 		});
-		const jobs = service.observeAdministration(binding, { kind: 'jobs', limit: 10 }, () => {});
+		const jobs = service.observeAdministration(binding, { kind: 'jobs', limit: 10 }, () => { });
 		assert.deepEqual(subscriptions, [{ name: 'job.changed', scope: institution('job.view') }]);
 		assert.deepEqual(polls, [300_000]);
 		listeners[0]!();
@@ -814,7 +853,7 @@ void test('pages a server event keeps current subscribe on the Institution and p
 		subscriptions.length = 0;
 		polls.length = 0;
 		service
-			.observeAdministration(binding, { kind: 'onboardingImports', limit: 10 }, () => {})
+			.observeAdministration(binding, { kind: 'onboardingImports', limit: 10 }, () => { })
 			.dispose();
 		assert.deepEqual(subscriptions, [
 			{ name: 'onboarding_import.changed', scope: institution('onboarding_batch.view') },
@@ -825,7 +864,7 @@ void test('pages a server event keeps current subscribe on the Institution and p
 		subscriptions.length = 0;
 		polls.length = 0;
 		service
-			.observeAdministration(binding, { kind: 'invitations', limit: 10 }, () => {})
+			.observeAdministration(binding, { kind: 'invitations', limit: 10 }, () => { })
 			.dispose();
 		assert.deepEqual(subscriptions, [
 			{ name: 'invitation.changed', scope: institution('invitation.view') }
@@ -834,7 +873,7 @@ void test('pages a server event keeps current subscribe on the Institution and p
 
 		subscriptions.length = 0;
 		polls.length = 0;
-		service.observeAdministration(binding, { kind: 'users', limit: 10 }, () => {}).dispose();
+		service.observeAdministration(binding, { kind: 'users', limit: 10 }, () => { }).dispose();
 		assert.deepEqual(subscriptions, []);
 		assert.deepEqual(polls, [60_000]);
 	} finally {
@@ -861,16 +900,20 @@ void test('list orders, page sizes and filters are closed sets from the contract
 		{ kind: 'audits', limit: 10, actions: Array(33).fill('user.disable') },
 		{ kind: 'audits', limit: 10, createdAfter: 10, createdBefore: 10 },
 		{ kind: 'jobs', limit: 10, sort: 'created' }
-	])
+	]) {
 		assert.throws(
 			() => validateAdministrationIntent(value),
 			JSON.stringify(value).slice(0, 90)
 		);
-	for (const limit of [10, 25, 50])
+	}
+
+	for (const limit of [10, 25, 50]) {
 		assert.equal(
 			(validateAdministrationIntent({ kind: 'users', limit }) as { limit: number }).limit,
 			limit
 		);
+	}
+
 	assert.deepEqual(
 		validateAdministrationIntent({
 			kind: 'users',
@@ -895,11 +938,14 @@ void test('list orders, page sizes and filters are closed sets from the contract
 
 void test('lists send their order and filters in the server names', async () => {
 	const h = harness(() => json({ items: [] }));
+
 	try {
 		const sent = async (intent: AdministrationIntent) => {
 			await h.service.administration(binding, intent);
+
 			return path(h.requests.at(-1)!);
 		};
+
 		const after = Date.parse('2026-01-01T00:00:00Z');
 		const before = Date.parse('2026-02-01T00:00:00Z');
 		const iso = (value: number) => encodeURIComponent(new Date(value).toISOString());
@@ -916,8 +962,8 @@ void test('lists send their order and filters in the server names', async () => 
 				dir: 'desc'
 			}),
 			`GET /api/v1/users?role_id=${id}&role_id=${other}&state=disabled&never_signed_in=true` +
-				`&last_active_after=${iso(after)}&last_active_before=${iso(before)}` +
-				'&sort=last_active&dir=desc&limit=50'
+			`&last_active_after=${iso(after)}&last_active_before=${iso(before)}` +
+			'&sort=last_active&dir=desc&limit=50'
 		);
 		assert.equal(
 			await sent({
@@ -930,7 +976,7 @@ void test('lists send their order and filters in the server names', async () => 
 				order: 'asc'
 			}),
 			`GET /api/v1/audits?limit=25&subject_user_id=${id}&action=user.manage&action=user.mfa.reset` +
-				`&status=fail&created_before=${iso(before)}&order=asc`
+			`&status=fail&created_before=${iso(before)}&order=asc`
 		);
 		assert.equal(
 			await sent({
@@ -942,7 +988,7 @@ void test('lists send their order and filters in the server names', async () => 
 				dir: 'asc'
 			}),
 			`GET /api/v1/mail/deliveries?limit=10&recipient_user_id=${id}` +
-				`&created_before=${iso(before)}&sort=created&dir=asc`
+			`&created_before=${iso(before)}&sort=created&dir=asc`
 		);
 		assert.equal(
 			await sent({ kind: 'classMembers', classId: id, limit: 10, sort: 'name', dir: 'desc' }),
@@ -960,7 +1006,7 @@ void test('lists send their order and filters in the server names', async () => 
 				overlapsUntil: before
 			}),
 			`GET /api/v1/academic-periods?overlaps_from=${iso(after)}` +
-				`&overlaps_until=${iso(before)}&limit=10`
+			`&overlaps_until=${iso(before)}&limit=10`
 		);
 		assert.equal(
 			await sent({ kind: 'unitClasses', unitId: id, limit: 10, dir: 'desc' }),
@@ -1019,7 +1065,8 @@ void test('roles count who holds them, and mail names its recipient when the vie
 	};
 	const h = harness((request) => {
 		const route = path(request);
-		if (route.startsWith('GET /api/v1/permissions'))
+
+		if (route.startsWith('GET /api/v1/permissions')) {
 			return json({
 				permissions: [
 					{
@@ -1043,7 +1090,9 @@ void test('roles count who holds them, and mail names its recipient when the vie
 					{ area: 'people', title: 'People' }
 				]
 			});
-		if (route.startsWith('GET /api/v1/roles'))
+		}
+
+		if (route.startsWith('GET /api/v1/roles')) {
 			return json({
 				items: [
 					{
@@ -1060,15 +1109,20 @@ void test('roles count who holds them, and mail names its recipient when the vie
 					{ ...role, id: other, name: 'auditor', display_name: 'Auditor' }
 				]
 			});
-		if (route.startsWith('GET /api/v1/mail/deliveries'))
+		}
+
+		if (route.startsWith('GET /api/v1/mail/deliveries')) {
 			return json({
 				items: [
 					{ ...delivery, target_user_id: other, recipient_display_name: 'Ada Lovelace' },
 					{ ...delivery, id: other, target_invitation_id: id }
 				]
 			});
+		}
+
 		throw new Error(`Unexpected ${route}`);
 	});
+
 	try {
 		const roles = await h.service.administration(binding, { kind: 'roles', limit: 10 });
 		assert.ok(roles.kind === 'data' && roles.data.resource === 'roles');
@@ -1137,7 +1191,8 @@ void test('audits carry their summary, classes their student count, and first pa
 	});
 	const h = harness((request) => {
 		const route = path(request);
-		if (route.startsWith('GET /api/v1/audits'))
+
+		if (route.startsWith('GET /api/v1/audits')) {
 			return json({
 				items: [
 					{
@@ -1154,7 +1209,9 @@ void test('audits carry their summary, classes their student count, and first pa
 					}
 				]
 			});
-		if (route.startsWith(`GET /api/v1/academic-units/${unit}/classes`))
+		}
+
+		if (route.startsWith(`GET /api/v1/academic-units/${unit}/classes`)) {
 			return json({
 				items: [
 					{ ...classDto(0), student_count: 10000, student_count_is_lower_bound: true },
@@ -1164,7 +1221,9 @@ void test('audits carry their summary, classes their student count, and first pa
 				total: 3,
 				total_is_lower_bound: false
 			});
-		if (route.startsWith(`GET /api/v1/classes/${unit}/members`))
+		}
+
+		if (route.startsWith(`GET /api/v1/classes/${unit}/members`)) {
 			return json({
 				items: Array.from({ length: 11 }, (_, n) => ({
 					id: `${String.fromCharCode(97 + n)}`.repeat(26),
@@ -1179,10 +1238,13 @@ void test('audits carry their summary, classes their student count, and first pa
 				})),
 				total: 11
 			});
-		if (route.startsWith('GET /api/v1/role-bindings'))
-			return json({ items: [], total: 0, total_is_lower_bound: false });
+		}
+
+		if (route.startsWith('GET /api/v1/role-bindings')) { return json({ items: [], total: 0, total_is_lower_bound: false }); }
+
 		throw new Error(`Unexpected ${route}`);
 	});
+
 	try {
 		const audits = await h.service.administration(binding, { kind: 'audits', limit: 10 });
 		assert.ok(audits.kind === 'data' && audits.data.resource === 'audits');
@@ -1274,6 +1336,7 @@ void test('a filter preview is created, read, listed by group, committed once an
 	};
 	const answers: HttpResponse[] = [];
 	const h = harness(() => answers.shift()!);
+
 	try {
 		for (const value of [
 			{
@@ -1306,8 +1369,7 @@ void test('a filter preview is created, read, listed by group, committed once an
 			},
 			{ kind: 'academicPreviewRows', id: preview, group: 'all', limit: 10 },
 			{ kind: 'commitAcademicPreview', id: preview, expectedRevision: 2 }
-		])
-			assert.throws(() => validateAdministrationIntent(value), JSON.stringify(value));
+		]) { assert.throws(() => validateAdministrationIntent(value), JSON.stringify(value)); }
 
 		answers.push(json(previewDto, 202));
 		assert.deepEqual(
@@ -1408,7 +1470,7 @@ void test('a filter preview is created, read, listed by group, committed once an
 		assert.equal(
 			path(h.requests[2]!),
 			`GET /api/v1/academic-administration-previews/${preview}/rows` +
-				'?group=skipped&reason=academic_administration_preview.self&limit=25'
+			'?group=skipped&reason=academic_administration_preview.self&limit=25'
 		);
 		assert.deepEqual(rows, {
 			kind: 'data',
@@ -1474,6 +1536,7 @@ void test('an expired preview and lost access to its filter have reasons of thei
 	const preview = 'p'.repeat(26);
 	const answers: HttpResponse[] = [];
 	const h = harness(() => answers.shift()!);
+
 	try {
 		const commit: AdministrationIntent = {
 			kind: 'commitAcademicPreview',
@@ -1547,6 +1610,7 @@ void test('Administration reads and changes name the server data they hold and w
 });
 
 const exportCsv = new TextEncoder().encode('id,action\nx,user.view\n');
+
 function exportDto(overrides: Record<string, unknown> = {}) {
 	return {
 		id,
@@ -1563,12 +1627,14 @@ function exportDto(overrides: Record<string, unknown> = {}) {
 		...overrides
 	};
 }
+
 function files(choice: string | undefined) {
 	const written: { path: string; bytes: Uint8Array }[] = [];
 	const asked: string[] = [];
 	const host: AdministrationFileHost = {
 		async chooseSavePath(fileName) {
 			asked.push(fileName);
+
 			return choice;
 		},
 		async writeFile(path, bytes) {
@@ -1576,14 +1642,17 @@ function files(choice: string | undefined) {
 		},
 		revealLastSaved: () => written.length > 0
 	};
+
 	return { host, written, asked };
 }
+
 function exportHarness(ready: Record<string, unknown> = {}, download = exportCsv) {
 	return harness((request) => {
 		const route = path(request);
-		if (route.endsWith('/download'))
-			return { status: 200, headers: { 'content-type': 'text/csv' }, bytes: download };
-		if (route.startsWith('GET /api/v1/audits/exports/')) return json(exportDto(ready));
+
+		if (route.endsWith('/download')) { return { status: 200, headers: { 'content-type': 'text/csv' }, bytes: download }; }
+
+		if (route.startsWith('GET /api/v1/audits/exports/')) { return json(exportDto(ready)); }
 		throw new Error(`Unexpected ${route}`);
 	});
 }
@@ -1592,8 +1661,10 @@ void test('an export being prepared is read from the server each time it is foll
 	let state = 'queued';
 	const h = harness((request) => {
 		assert.equal(path(request), `GET /api/v1/audits/exports/${id}`);
+
 		return json(exportDto({ state }));
 	});
+
 	try {
 		const read = () => h.service.administration(binding, { kind: 'auditExport', id });
 		const queued = await read();
@@ -1623,6 +1694,7 @@ void test("an export file name is a plain name with the export's extension", () 
 void test('a ready export is saved where the person chose, after its hash is checked', async () => {
 	const h = exportHarness();
 	const saved = files(join('Downloads', 'Audits 26 Nov.csv'));
+
 	try {
 		const result = await h.service.administration(
 			binding,
@@ -1649,6 +1721,7 @@ void test('a ready export is saved where the person chose, after its hash is che
 void test("a saved export is never written when its bytes differ from the server's hash", async () => {
 	const h = exportHarness({}, new TextEncoder().encode('id,action\nx,user.edit\n'));
 	const saved = files('Audits.csv');
+
 	try {
 		const result = await h.service.administration(
 			binding,
@@ -1665,6 +1738,7 @@ void test("a saved export is never written when its bytes differ from the server
 void test('cancelling the save dialog downloads nothing; an expired export is said so', async () => {
 	const h = exportHarness();
 	const cancelled = files(undefined);
+
 	try {
 		assert.deepEqual(
 			await h.service.administration(
@@ -1687,12 +1761,14 @@ void test('cancelling the save dialog downloads nothing; an expired export is sa
 	} finally {
 		h.dispose();
 	}
+
 	const gone = exportHarness({
 		state: 'expired',
 		sha256: undefined,
 		size_bytes: undefined,
 		ready_at: undefined
 	});
+
 	try {
 		assert.deepEqual(
 			await gone.service.administration(
@@ -1709,6 +1785,7 @@ void test('cancelling the save dialog downloads nothing; an expired export is sa
 
 void test("an export over the limit is refused as too many, with the list's filters sent", async () => {
 	const h = harness(() => problem(409, 'audit.export.limit'));
+
 	try {
 		const result = await h.service.administration(binding, {
 			kind: 'createAuditExport',
@@ -1733,10 +1810,12 @@ void test('the retention records are saved as CSV where the person chose; cancel
 	const csv = new TextEncoder().encode('exam_id,category\n');
 	const h = harness((request) => {
 		assert.equal(path(request), 'GET /api/v1/retention/records/export');
+
 		return { status: 200, headers: { 'content-type': 'text/csv' }, bytes: csv };
 	});
 	const saved = files(join('Downloads', 'Records by exam.csv'));
 	const cancelled = files(undefined);
+
 	try {
 		assert.deepEqual(
 			await h.service.administration(
@@ -1786,7 +1865,8 @@ void test('assistant profiles, environments, plugins and records by exam are rea
 	};
 	const h = harness((request) => {
 		const route = path(request);
-		if (route.startsWith('GET /api/v1/assistant-profiles?'))
+
+		if (route.startsWith('GET /api/v1/assistant-profiles?')) {
 			return json({
 				items: [
 					{
@@ -1804,7 +1884,9 @@ void test('assistant profiles, environments, plugins and records by exam are rea
 					}
 				]
 			});
-		if (route.startsWith('GET /api/v1/environment-profiles?'))
+		}
+
+		if (route.startsWith('GET /api/v1/environment-profiles?')) {
 			return json({
 				items: [
 					{
@@ -1822,7 +1904,9 @@ void test('assistant profiles, environments, plugins and records by exam are rea
 					}
 				]
 			});
-		if (route.startsWith('GET /api/v1/plugins?'))
+		}
+
+		if (route.startsWith('GET /api/v1/plugins?')) {
 			return json({
 				items: [
 					{
@@ -1839,7 +1923,9 @@ void test('assistant profiles, environments, plugins and records by exam are rea
 					}
 				]
 			});
-		if (route.startsWith('GET /api/v1/retention/records?'))
+		}
+
+		if (route.startsWith('GET /api/v1/retention/records?')) {
 			return json({
 				as_of: '2026-11-28T10:00:00Z',
 				policy_revision: 3,
@@ -1853,8 +1939,11 @@ void test('assistant profiles, environments, plugins and records by exam are rea
 					}
 				]
 			});
+		}
+
 		throw new Error(`Unexpected ${route}`);
 	});
+
 	try {
 		const profiles = await h.service.administration(binding, {
 			kind: 'assistantProfiles',
@@ -1899,8 +1988,10 @@ void test('a plugin save sends its revision and settings; a refused setting is n
 			expected_revision: 0,
 			settings: '{"issuer":"x"}'
 		});
+
 		return problem(400, 'plugin.invalid', { 'settings.issuer': 'refused' });
 	});
+
 	try {
 		assert.deepEqual(
 			await h.service.administration(binding, {

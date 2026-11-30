@@ -115,13 +115,13 @@ export const noSynchronousFileSystem: Rule.RuleModule = {
 					callee.type === 'Identifier'
 						? callee.name
 						: callee.type === 'MemberExpression' &&
-							  callee.object.type === 'Identifier' &&
-							  /^(?:fs|fsSync|nodeFs)$/.test(callee.object.name) &&
-							  callee.property.type === 'Identifier'
+							callee.object.type === 'Identifier' &&
+							/^(?:fs|fsSync|nodeFs)$/.test(callee.object.name) &&
+							callee.property.type === 'Identifier'
 							? callee.property.name
 							: undefined;
-				if (name !== undefined && SYNCHRONOUS_FILE_SYSTEM_CALLS.has(name))
-					context.report({ node, messageId: 'synchronous' });
+
+				if (name !== undefined && SYNCHRONOUS_FILE_SYSTEM_CALLS.has(name)) { context.report({ node, messageId: 'synchronous' }); }
 			}
 		};
 	}
@@ -141,25 +141,23 @@ export const requireLeakCheckedTests: Rule.RuleModule = {
 	create(context) {
 		let importsLifecycle = false;
 		let checksLeaks = false;
+
 		return {
 			ImportDeclaration(node) {
 				if (
 					(node as { importKind?: string }).importKind !== 'type' &&
 					typeof node.source.value === 'string' &&
 					LIFECYCLE_MODULE.test(node.source.value)
-				)
-					importsLifecycle = true;
+				) { importsLifecycle = true; }
 			},
 			CallExpression(node) {
 				if (
 					node.callee.type === 'Identifier' &&
 					node.callee.name === 'ensureNoDisposablesAreLeakedInTestSuite'
-				)
-					checksLeaks = true;
+				) { checksLeaks = true; }
 			},
 			'Program:exit'(node) {
-				if (importsLifecycle && !checksLeaks)
-					context.report({ node, messageId: 'missing' });
+				if (importsLifecycle && !checksLeaks) { context.report({ node, messageId: 'missing' }); }
 			}
 		};
 	}
@@ -181,9 +179,9 @@ export const preferDomHelpers: Rule.RuleModule = {
 				const reference = context.sourceCode
 					.getScope(node)
 					.references.find((candidate) => candidate.identifier.name === 'document');
+
 				// A parameter or local named document is a caller-provided Document; only the global is flagged.
-				if (reference && reference.resolved === null)
-					context.report({ node, messageId: 'global' });
+				if (reference && reference.resolved === null) { context.report({ node, messageId: 'global' }); }
 			}
 		};
 	}
@@ -215,8 +213,9 @@ interface TypedParserServices {
 
 /** Whether a class's own constructor declares a parameter decorator, i.e. injected services. */
 function hasInjectedConstructor(declaration: ts.Declaration): boolean {
-	if (!ts.isClassDeclaration(declaration) && !ts.isClassExpression(declaration)) return false;
+	if (!ts.isClassDeclaration(declaration) && !ts.isClassExpression(declaration)) { return false; }
 	const constructor = declaration.members.find(ts.isConstructorDeclaration);
+
 	return (
 		constructor?.parameters.some(
 			(parameter) => (ts.getDecorators(parameter)?.length ?? 0) > 0
@@ -237,6 +236,7 @@ export const noNewInjectable: Rule.RuleModule = {
 		const services = context.sourceCode.parserServices as TypedParserServices | undefined;
 		const checker = services?.program?.getTypeChecker();
 		const local = new Set<string>();
+
 		return {
 			'ClassDeclaration MethodDefinition[kind="constructor"] > FunctionExpression > TSParameterProperty[decorators.length>0], ClassDeclaration MethodDefinition[kind="constructor"] > FunctionExpression > Identifier[decorators.length>0]'(
 				node: Rule.Node
@@ -245,21 +245,24 @@ export const noNewInjectable: Rule.RuleModule = {
 					.getAncestors(node)
 					.reverse()
 					.find((ancestor) => ancestor.type === 'ClassDeclaration');
-				if (owner?.type === 'ClassDeclaration' && owner.id) local.add(owner.id.name);
+				if (owner?.type === 'ClassDeclaration' && owner.id) { local.add(owner.id.name); }
 			},
 			'NewExpression[callee.type="Identifier"]:exit'(node: Rule.Node) {
-				if (node.type !== 'NewExpression' || node.callee.type !== 'Identifier') return;
+				if (node.type !== 'NewExpression' || node.callee.type !== 'Identifier') { return; }
 				const name = node.callee.name;
 				let injected = local.has(name);
+
 				if (!injected && checker !== undefined && services?.esTreeNodeToTSNodeMap) {
 					let symbol = checker.getSymbolAtLocation(
 						services.esTreeNodeToTSNodeMap.get(node.callee)
 					);
-					if (symbol !== undefined && symbol.flags & ts.SymbolFlags.Alias)
-						symbol = checker.getAliasedSymbol(symbol);
+
+					if (symbol !== undefined && symbol.flags & ts.SymbolFlags.Alias) { symbol = checker.getAliasedSymbol(symbol); }
+
 					injected = (symbol?.declarations ?? []).some(hasInjectedConstructor);
 				}
-				if (injected) context.report({ node, messageId: 'injectable', data: { name } });
+
+				if (injected) { context.report({ node, messageId: 'injectable', data: { name } }); }
 			}
 		};
 	}
@@ -277,8 +280,8 @@ export const declareServiceBrand: Rule.RuleModule = {
 		return {
 			'PropertyDefinition[key.name="_serviceBrand"]'(node: Rule.Node) {
 				const definition = node as Rule.Node & { declare?: boolean; readonly?: boolean };
-				if (definition.declare !== true || definition.readonly !== true)
-					context.report({ node, messageId: 'brand' });
+
+				if (definition.declare !== true || definition.readonly !== true) { context.report({ node, messageId: 'brand' }); }
 			}
 		};
 	}

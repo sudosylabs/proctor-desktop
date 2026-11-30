@@ -43,13 +43,16 @@ const denied: WorkspaceAccess = Object.freeze({
 	move: false,
 	delete: false
 });
+
 /** A privileged reusable foundation. Its caller owns admission, API credentials and storage lifetime. */
 export async function createWorkspaceFoundation(options: WorkspaceFoundationOptions) {
 	validateNamedSchema('CandidateExamPresentationResponse', options.presentation);
 	const lifetime = new DisposableStore();
 	const initial = { ...options.current() };
+
 	const sameBinding = () => {
 		const value = options.current();
+
 		return (
 			!lifetime.isDisposed &&
 			value.attemptId === initial.attemptId &&
@@ -60,13 +63,16 @@ export async function createWorkspaceFoundation(options: WorkspaceFoundationOpti
 			value.connectionId === initial.connectionId
 		);
 	};
+
 	const current = (): WorkspaceServerBinding => {
 		const value = options.current();
+
 		return {
 			...value,
 			access: sameBinding() && options.revisionIsCurrent() ? { ...value.access } : denied
 		};
 	};
+
 	try {
 		const limits = workspaceLimitsFromCapacity(options.presentation.capacity);
 		const authority = lifetime.add(
@@ -103,6 +109,7 @@ export async function createWorkspaceFoundation(options: WorkspaceFoundationOpti
 				onDidChange: options.onDidChangeAccess
 			})
 		);
+
 		return Object.freeze({ session, resources, limits, dispose: () => lifetime.dispose() });
 	} catch (error) {
 		lifetime.dispose();

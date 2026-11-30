@@ -22,7 +22,7 @@ export class NativeClipboardService implements IClipboardService {
 	private findText = '';
 	private resources: URI[] = [];
 
-	constructor(private readonly client: SettingsClipboardClient) {}
+	constructor(private readonly client: SettingsClipboardClient) { }
 
 	triggerPaste(): Promise<void> | undefined {
 		return undefined;

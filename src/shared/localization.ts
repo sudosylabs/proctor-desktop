@@ -64,10 +64,13 @@ export function defineMessage(definition: MessageDefinition): MessageDescriptor 
 	if (!MESSAGE_ID.test(definition.id)) {
 		throw new TypeError(`Invalid localization message identifier: ${definition.id}`);
 	}
+
 	if (definition.description.trim() === '') {
 		throw new TypeError(`Localization message ${definition.id} requires a description`);
 	}
+
 	const compiled = compileTemplate(definition.defaultMessage, definition.id);
+
 	return Object.freeze({
 		id: definition.id,
 		defaultMessage: definition.defaultMessage,
@@ -88,16 +91,20 @@ export function createLocalization(options: LocalizationOptions): LocalizationCo
 			readonly template: CompiledTemplate;
 		}
 	>();
+
 	for (const descriptor of options.messages) {
 		if (descriptors.has(descriptor.id)) {
 			throw new TypeError(`Duplicate localization message identifier: ${descriptor.id}`);
 		}
+
 		const normalized = defineMessage(descriptor);
+
 		if (!sameStrings(normalized.placeholders, descriptor.placeholders)) {
 			throw new TypeError(
 				`Localization message ${descriptor.id} has stale placeholder metadata`
 			);
 		}
+
 		descriptors.set(descriptor.id, {
 			descriptor: normalized,
 			template: compileTemplate(normalized.defaultMessage, normalized.id)
@@ -110,26 +117,30 @@ export function createLocalization(options: LocalizationOptions): LocalizationCo
 	const fallbackChain = pseudo
 		? []
 		: localeFallbacks(requestedLocale)
-				.map((locale) => catalogs.get(locale.toLowerCase()))
-				.filter((catalog): catalog is PreparedCatalog => catalog !== undefined);
+			.map((locale) => catalogs.get(locale.toLowerCase()))
+			.filter((catalog): catalog is PreparedCatalog => catalog !== undefined);
 	const resolvedCatalog = fallbackChain[0];
 	const context: LocalizationContext = {
 		locale: pseudo ? 'pseudo' : (resolvedCatalog?.locale ?? 'en'),
 		direction: pseudo ? 'ltr' : (resolvedCatalog?.direction ?? 'ltr'),
 		format: (descriptor, values = {}) => {
 			const registered = descriptors.get(descriptor.id);
+
 			if (registered === undefined) {
 				throw new TypeError(`Localization message is not registered: ${descriptor.id}`);
 			}
+
 			const template =
 				fallbackChain
 					.map((catalog) => catalog.messages.get(descriptor.id))
 					.find((candidate): candidate is CompiledTemplate => candidate !== undefined) ??
 				registered.template;
 			const formatted = formatTemplate(template, values, descriptor.id);
+
 			return pseudo ? pseudoTranslate(formatted) : formatted;
 		}
 	};
+
 	return Object.freeze(context);
 }
 
@@ -138,36 +149,48 @@ function prepareCatalogs(
 	descriptors: ReadonlyMap<string, { readonly descriptor: MessageDescriptor }>
 ): ReadonlyMap<string, PreparedCatalog> {
 	const result = new Map<string, PreparedCatalog>();
+
 	for (const input of inputs) {
 		const locale = canonicalizeLocale(input.locale);
 		const key = locale.toLowerCase();
+
 		if (result.has(key)) {
 			throw new TypeError(`Duplicate localization catalog: ${locale}`);
 		}
+
 		if (input.direction !== 'ltr' && input.direction !== 'rtl') {
 			throw new TypeError(`Invalid localization direction for ${locale}`);
 		}
+
 		const messages = new Map<string, CompiledTemplate>();
+
 		for (const [id, value] of Object.entries(input.messages)) {
 			const descriptor = descriptors.get(id)?.descriptor;
+
 			if (descriptor === undefined) {
 				throw new TypeError(
 					`Localization catalog ${locale} contains unknown message: ${id}`
 				);
 			}
+
 			if (typeof value !== 'string') {
 				throw new TypeError(`Localization catalog ${locale} message ${id} is not a string`);
 			}
+
 			const compiled = compileTemplate(value, `${locale}:${id}`);
+
 			if (!sameStrings(compiled.placeholders, descriptor.placeholders)) {
 				throw new TypeError(
 					`Localization catalog ${locale} message ${id} has different placeholders`
 				);
 			}
+
 			messages.set(id, compiled);
 		}
+
 		result.set(key, Object.freeze({ locale, direction: input.direction, messages }));
 	}
+
 	return result;
 }
 
@@ -176,6 +199,7 @@ function compileTemplate(message: string, owner: string): CompiledTemplate {
 	const placeholders: string[] = [];
 	const seen = new Set<string>();
 	let literal = '';
+
 	const pushLiteral = (): void => {
 		if (literal !== '') {
 			tokens.push(literal);
@@ -185,47 +209,60 @@ function compileTemplate(message: string, owner: string): CompiledTemplate {
 
 	for (let index = 0; index < message.length;) {
 		const character = message[index];
+
 		if (character === '{') {
 			if (message[index + 1] === '{') {
 				literal += '{';
 				index += 2;
 				continue;
 			}
+
 			const end = message.indexOf('}', index + 1);
+
 			if (end < 0) {
 				throw new TypeError(
 					`Localization template ${owner} contains an unmatched opening brace`
 				);
 			}
+
 			const placeholder = message.slice(index + 1, end);
+
 			if (!PLACEHOLDER_NAME.test(placeholder)) {
 				throw new TypeError(
 					`Localization template ${owner} contains invalid placeholder {${placeholder}}`
 				);
 			}
+
 			pushLiteral();
 			tokens.push(Object.freeze({ placeholder }));
+
 			if (!seen.has(placeholder)) {
 				seen.add(placeholder);
 				placeholders.push(placeholder);
 			}
+
 			index = end + 1;
 			continue;
 		}
+
 		if (character === '}') {
 			if (message[index + 1] !== '}') {
 				throw new TypeError(
 					`Localization template ${owner} contains an unmatched closing brace`
 				);
 			}
+
 			literal += '}';
 			index += 2;
 			continue;
 		}
+
 		literal += character;
 		index++;
 	}
+
 	pushLiteral();
+
 	return Object.freeze({
 		placeholders: Object.freeze(placeholders),
 		tokens: Object.freeze(tokens)
@@ -238,6 +275,7 @@ function formatTemplate(
 	id: string
 ): string {
 	const keys = Object.keys(values);
+
 	for (const placeholder of template.placeholders) {
 		if (!Object.hasOwn(values, placeholder)) {
 			throw new TypeError(
@@ -245,15 +283,18 @@ function formatTemplate(
 			);
 		}
 	}
+
 	for (const key of keys) {
 		if (!template.placeholders.includes(key)) {
 			throw new TypeError(`Localization message ${id} received unknown placeholder: ${key}`);
 		}
 	}
+
 	return template.tokens
 		.map((token) => {
-			if (typeof token === 'string') return token;
+			if (typeof token === 'string') { return token; }
 			const value: unknown = values[token.placeholder];
+
 			if (
 				typeof value === 'string' ||
 				typeof value === 'number' ||
@@ -263,6 +304,7 @@ function formatTemplate(
 			) {
 				return String(value);
 			}
+
 			throw new TypeError(
 				`Localization message ${id} received an invalid placeholder value: ${token.placeholder}`
 			);
@@ -273,7 +315,8 @@ function formatTemplate(
 function canonicalizeLocale(locale: string): string {
 	try {
 		const canonical = Intl.getCanonicalLocales(locale.trim())[0];
-		if (canonical === undefined) throw new RangeError('empty locale');
+		if (canonical === undefined) { throw new RangeError('empty locale'); }
+
 		return canonical;
 	} catch {
 		throw new TypeError(`Invalid localization locale: ${locale}`);
@@ -283,14 +326,16 @@ function canonicalizeLocale(locale: string): string {
 function localeFallbacks(locale: string): readonly string[] {
 	const result: string[] = [];
 	let candidate = locale;
+
 	while (candidate !== '') {
 		result.push(candidate);
 		const separator = candidate.lastIndexOf('-');
-		if (separator < 0) break;
+		if (separator < 0) { break; }
 		candidate = candidate.slice(0, separator);
 	}
-	if (!result.some((candidateLocale) => candidateLocale.toLowerCase() === 'en'))
-		result.push('en');
+
+	if (!result.some((candidateLocale) => candidateLocale.toLowerCase() === 'en')) { result.push('en'); }
+
 	return result;
 }
 

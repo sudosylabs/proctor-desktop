@@ -45,27 +45,33 @@ export class SettingsResourceFileService extends Disposable implements IFileServ
 			)
 		);
 	}
+
 	watch(_resource: URI) {
 		return Disposable.None;
 	}
+
 	async readFile(resource: URI) {
 		this.assertResource(resource);
+
 		return { value: VSBuffer.fromString(await this.storage.read()) };
 	}
+
 	async writeFile(resource: URI, value: VSBuffer): Promise<void> {
 		this.assertResource(resource);
 		await this.storage.write(value.toString());
 	}
+
 	async writeEdits(resource: URI, source: string, edits: readonly Edit[]): Promise<void> {
 		this.assertResource(resource);
-		if ((await this.storage.read()) !== source)
-			throw new Error('Settings changed during the edit.');
-		if (this.storage.applyEdits) this.storage.applyEdits(edits);
-		else await this.storage.write(applyEdits(source, [...edits]));
+
+		if ((await this.storage.read()) !== source) { throw new Error('Settings changed during the edit.'); }
+
+		if (this.storage.applyEdits) { this.storage.applyEdits(edits); }
+		else { await this.storage.write(applyEdits(source, [...edits])); }
 	}
+
 	private assertResource(resource: URI): void {
-		if (resource.toString() !== this.resource.toString())
-			throw new Error('Unknown settings resource');
+		if (resource.toString() !== this.resource.toString()) { throw new Error('Unknown settings resource'); }
 	}
 }
 
@@ -85,21 +91,26 @@ export class SettingsDraftStorage extends Disposable implements SettingsWorkingD
 	constructor(private source: string) {
 		super();
 	}
+
 	get value(): string {
 		return this.source;
 	}
+
 	replace(source: string): void {
-		if (source === this.source) return;
+		if (source === this.source) { return; }
 		this.source = source;
 		this.changed.fire();
 	}
+
 	applyEdits(edits: readonly Edit[]): void {
 		this.replace(applyEdits(this.source, [...edits]));
 		this.edited.fire(edits);
 	}
+
 	async read(): Promise<string> {
 		return this.source;
 	}
+
 	async write(source: string): Promise<void> {
 		this.replace(source);
 	}

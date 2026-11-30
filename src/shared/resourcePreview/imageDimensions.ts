@@ -14,22 +14,26 @@ const startsWith = (bytes: Uint8Array, signature: readonly number[]): boolean =>
 	signature.every((value, index) => bytes[index] === value);
 
 function hasAvifBrand(bytes: Uint8Array): boolean {
-	if (bytes.byteLength < 16 || !ascii(bytes, 4, 'ftyp')) return false;
+	if (bytes.byteLength < 16 || !ascii(bytes, 4, 'ftyp')) { return false; }
 	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 	let headerLength = 8;
 	let boxLength = view.getUint32(0);
+
 	if (boxLength === 1) {
-		if (bytes.byteLength < 24 || view.getUint32(8) !== 0) return false;
+		if (bytes.byteLength < 24 || view.getUint32(8) !== 0) { return false; }
 		headerLength = 16;
 		boxLength = view.getUint32(12);
 	} else if (boxLength === 0) {
 		boxLength = bytes.byteLength;
 	}
-	if (boxLength < headerLength + 8 || boxLength > bytes.byteLength) return false;
-	if (ascii(bytes, headerLength, 'avif') || ascii(bytes, headerLength, 'avis')) return true;
+
+	if (boxLength < headerLength + 8 || boxLength > bytes.byteLength) { return false; }
+	if (ascii(bytes, headerLength, 'avif') || ascii(bytes, headerLength, 'avis')) { return true; }
+
 	for (let offset = headerLength + 8; offset + 4 <= boxLength; offset += 4) {
-		if (ascii(bytes, offset, 'avif') || ascii(bytes, offset, 'avis')) return true;
+		if (ascii(bytes, offset, 'avif') || ascii(bytes, offset, 'avis')) { return true; }
 	}
+
 	return false;
 }
 

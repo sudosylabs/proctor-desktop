@@ -113,11 +113,14 @@ export class ProgressionReviewPage extends Disposable implements PageView {
 	private schedule(): void {
 		const state = this.read.data?.state;
 		const working = state === 'uploading' || state === 'parsing' || state === 'executing';
+
 		if (!this.visible || !working) {
 			this.poll.clear();
+
 			return;
 		}
-		if (this.poll.value !== undefined) return;
+
+		if (this.poll.value !== undefined) { return; }
 		const timer = setInterval(() => void this.read.refresh(), WORKING_REFRESH_MS);
 		this.poll.value = toDisposable(() => clearInterval(timer));
 	}
@@ -134,6 +137,7 @@ export class ProgressionReviewPage extends Disposable implements PageView {
 				open: () => this.navigation.selectAdministrationPage('progression')
 			}
 		];
+
 		if (data === undefined) {
 			this.pane.setHeading({
 				title: this.format.text('reviewTitle'),
@@ -141,8 +145,10 @@ export class ProgressionReviewPage extends Disposable implements PageView {
 				trail
 			});
 			this.setButtons(undefined);
+
 			return;
 		}
+
 		const shown = PROGRESSION_STATE[data.state];
 		this.pane.setHeading({
 			title: progressionName(this.format, data),
@@ -168,48 +174,51 @@ export class ProgressionReviewPage extends Disposable implements PageView {
 			this.summary.content,
 			done
 				? [
-						{
-							label: this.format.text('reviewMoved'),
-							value: this.format.count(data.succeededRows)
-						},
-						{
-							label: this.format.text('reviewNotMoved'),
-							value: this.format.count(data.failedRows + data.skippedRows)
-						}
-					]
+					{
+						label: this.format.text('reviewMoved'),
+						value: this.format.count(data.succeededRows)
+					},
+					{
+						label: this.format.text('reviewNotMoved'),
+						value: this.format.count(data.failedRows + data.skippedRows)
+					}
+				]
 				: [
-						{
-							label: this.format.text('reviewMoving'),
-							value: this.format.count(data.validRows)
-						},
-						{
-							label: this.format.text('reviewStaying'),
-							value: this.format.count(staying),
-							...(staying > 0
-								? {
-										note: {
-											text: this.format.text('reviewLeftOut'),
-											tone: 'neutral' as const
-										}
-									}
-								: {})
-						}
-					]
+					{
+						label: this.format.text('reviewMoving'),
+						value: this.format.count(data.validRows)
+					},
+					{
+						label: this.format.text('reviewStaying'),
+						value: this.format.count(staying),
+						...(staying > 0
+							? {
+								note: {
+									text: this.format.text('reviewLeftOut'),
+									tone: 'neutral' as const
+								}
+							}
+							: {})
+					}
+				]
 		);
 		const working = data.state === 'uploading' || data.state === 'parsing';
-		if (working)
+
+		if (working) {
 			this.banner.show({
 				tone: 'info',
 				text: this.format.text('reviewChecking'),
 				icon: proctorIconFactory('status.busy', 18)
 			});
-		else if (data.state === 'executing')
+		}
+		else if (data.state === 'executing') {
 			this.banner.show({
 				tone: 'info',
 				text: this.format.text('reviewMovingBanner'),
 				icon: proctorIconFactory('status.busy', 18)
 			});
-		else if (data.state === 'preview_ready' && data.invalidRows > 0)
+		}
+		else if (data.state === 'preview_ready' && data.invalidRows > 0) {
 			this.banner.show({
 				tone: 'warning',
 				text: this.format.text('reviewStayBanner', {
@@ -217,7 +226,9 @@ export class ProgressionReviewPage extends Disposable implements PageView {
 				}),
 				icon: proctorIconFactory('status.attention', 18)
 			});
-		else this.banner.hide();
+		}
+		else { this.banner.hide(); }
+
 		const problems = data.rows
 			.filter(
 				(row) =>
@@ -230,6 +241,7 @@ export class ProgressionReviewPage extends Disposable implements PageView {
 					row.status === 'invalid' ||
 					row.status === 'failed' ||
 					row.status === 'duplicate';
+
 				return {
 					id: String(row.row),
 					glyph: 'object.student',
@@ -245,8 +257,9 @@ export class ProgressionReviewPage extends Disposable implements PageView {
 				};
 			})
 		);
-		if (problems.length === 0 && state.kind === 'ready')
-			this.rows.setState(state, this.format.text('reviewRowsNone'));
+
+		if (problems.length === 0 && state.kind === 'ready') { this.rows.setState(state, this.format.text('reviewRowsNone')); }
+
 		this.setButtons(data);
 	}
 
@@ -261,8 +274,8 @@ export class ProgressionReviewPage extends Disposable implements PageView {
 			label:
 				later === undefined
 					? this.format.text('reviewCommit', {
-							count: this.format.count(data?.validRows ?? 0)
-						})
+						count: this.format.count(data?.validRows ?? 0)
+					})
 					: this.format.text('reviewSchedule', { date: this.format.date(later) }),
 			icon: proctorIconFactory('action.continue'),
 			disabled: !ready
@@ -274,7 +287,7 @@ export class ProgressionReviewPage extends Disposable implements PageView {
 
 	private confirmCommit(): void {
 		const data = this.read.data;
-		if (data === undefined || data.previewDigest === undefined) return;
+		if (data === undefined || data.previewDigest === undefined) { return; }
 		const digest = data.previewDigest;
 		const label = this.commit.element.textContent ?? '';
 		this.dialog.value = this.instantiationService.createInstance(
@@ -310,7 +323,7 @@ export class ProgressionReviewPage extends Disposable implements PageView {
 
 	private confirmCancel(): void {
 		const data = this.read.data;
-		if (data === undefined) return;
+		if (data === undefined) { return; }
 		this.dialog.value = this.instantiationService.createInstance(
 			AdminConfirmation,
 			{

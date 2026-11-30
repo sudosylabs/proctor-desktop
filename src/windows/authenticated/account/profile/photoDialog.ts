@@ -159,7 +159,7 @@ export class AccountPhotoDialog extends Disposable {
 			addDisposableListener(this.input, 'change', () => {
 				const next = this.input.files?.[0];
 				this.input.value = '';
-				if (next) void this.load(next);
+				if (next) { void this.load(next); }
 			})
 		);
 		this._register(
@@ -174,12 +174,15 @@ export class AccountPhotoDialog extends Disposable {
 		this._register(
 			addDisposableListener(this.stage, 'pointermove', (event) => this.onPointerMove(event))
 		);
-		for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
+
+		for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
 			this._register(
 				addDisposableListener(this.stage, type, () => {
 					this.pointer = undefined;
 				})
 			);
+		}
+
 		this._register(
 			addDisposableListener(this.stage, 'keydown', (event) => this.onKeyDown(event))
 		);
@@ -189,7 +192,7 @@ export class AccountPhotoDialog extends Disposable {
 	}
 
 	private onPointerDown(event: PointerEvent): void {
-		if (this.busy || !this.bitmap) return;
+		if (this.busy || !this.bitmap) { return; }
 		this.stage.focus();
 		this.stage.setPointerCapture(event.pointerId);
 		this.pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
@@ -197,7 +200,7 @@ export class AccountPhotoDialog extends Disposable {
 
 	private onPointerMove(event: PointerEvent): void {
 		const pointer = this.pointer;
-		if (pointer === undefined || pointer.id !== event.pointerId || this.busy) return;
+		if (pointer === undefined || pointer.id !== event.pointerId || this.busy) { return; }
 		this.move((pointer.x - event.clientX) / CIRCLE, (pointer.y - event.clientY) / CIRCLE);
 		pointer.x = event.clientX;
 		pointer.y = event.clientY;
@@ -211,7 +214,7 @@ export class AccountPhotoDialog extends Disposable {
 			ArrowDown: [0, -1]
 		};
 		const direction = directions[event.key];
-		if (direction === undefined || this.busy) return;
+		if (direction === undefined || this.busy) { return; }
 		event.preventDefault();
 		event.stopPropagation();
 		const step = event.shiftKey ? 0.1 : 0.02;
@@ -219,7 +222,7 @@ export class AccountPhotoDialog extends Disposable {
 	}
 
 	private close(): void {
-		if (this.busy) return;
+		if (this.busy) { return; }
 		this.dispose();
 	}
 
@@ -251,17 +254,21 @@ export class AccountPhotoDialog extends Disposable {
 	}
 
 	private async load(file: File): Promise<void> {
-		if (this.busy) return;
+		if (this.busy) { return; }
 		const generation = ++this.generation;
 		this.busy = true;
 		this.feedback.set(this.format.text('photoPreparing'), 'loading');
 		this.update();
+
 		try {
 			const bitmap = await decodePhoto(file);
+
 			if (this._store.isDisposed || generation !== this.generation) {
 				bitmap.close();
+
 				return;
 			}
+
 			this.bitmap?.close();
 			this.bitmap = bitmap;
 			this.crop = { x: 0.5, y: 0.5, zoom: 1 };
@@ -269,13 +276,14 @@ export class AccountPhotoDialog extends Disposable {
 			this.feedback.set();
 			this.draw();
 		} catch (error) {
-			if (!this._store.isDisposed && generation === this.generation)
+			if (!this._store.isDisposed && generation === this.generation) {
 				this.feedback.set(
 					this.format.text(
 						error instanceof PhotoImportError ? error.reason : 'photoInvalid'
 					),
 					'error'
 				);
+			}
 		} finally {
 			if (!this._store.isDisposed && generation === this.generation) {
 				this.busy = false;
@@ -286,7 +294,7 @@ export class AccountPhotoDialog extends Disposable {
 	}
 
 	private move(x: number, y: number): void {
-		if (!this.bitmap) return;
+		if (!this.bitmap) { return; }
 		const rect = photoCropRect(this.bitmap.width, this.bitmap.height, this.crop);
 		this.crop = {
 			zoom: this.crop.zoom,
@@ -299,7 +307,7 @@ export class AccountPhotoDialog extends Disposable {
 	/** Draws the whole image so the crop square fills the circle; the rest shows dimmed around it. */
 	private draw(): void {
 		const bitmap = this.bitmap;
-		if (!bitmap) return;
+		if (!bitmap) { return; }
 		const rect = photoCropRect(bitmap.width, bitmap.height, this.crop);
 		this.crop = {
 			zoom: this.crop.zoom,
@@ -312,7 +320,7 @@ export class AccountPhotoDialog extends Disposable {
 		this.canvas.width = Math.max(1, Math.round(width * ratio));
 		this.canvas.height = Math.max(1, Math.round(height * ratio));
 		const context = this.canvas.getContext('2d');
-		if (!context) return;
+		if (!context) { return; }
 		const scale = CIRCLE / rect.size;
 		context.setTransform(ratio, 0, 0, ratio, 0, 0);
 		context.clearRect(0, 0, width, height);
@@ -335,33 +343,39 @@ export class AccountPhotoDialog extends Disposable {
 
 	private async upload(): Promise<void> {
 		const bitmap = this.bitmap;
-		if (this.busy || !bitmap || this.needsCheck) return;
+		if (this.busy || !bitmap || this.needsCheck) { return; }
 		this.busy = true;
 		this.feedback.set(this.format.text('photoSaving'), 'loading');
 		this.update();
 		let bytes: Uint8Array;
+
 		try {
 			bytes = await encodePhoto(this.pane.document, bitmap, this.crop);
 		} catch {
-			if (this._store.isDisposed) return;
+			if (this._store.isDisposed) { return; }
 			this.busy = false;
 			this.feedback.set(this.format.text('photoInvalid'), 'error');
 			this.update();
+
 			return;
 		}
-		if (this._store.isDisposed) return;
+
+		if (this._store.isDisposed) { return; }
 		const result = await this.serverData.change('account', {
 			kind: 'uploadPhoto',
 			bytes,
 			mediaType: 'image/png',
 			etag: this.etag
 		});
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		this.busy = false;
+
 		if (result.kind === 'success') {
 			await this.reconcile(true);
+
 			return;
 		}
+
 		if (
 			result.kind === 'error' &&
 			result.reason !== 'unconfirmed' &&
@@ -370,21 +384,24 @@ export class AccountPhotoDialog extends Disposable {
 			this.feedback.set(this.format.failure(result.reason), 'error');
 			this.update();
 			this.save.focus();
+
 			return;
 		}
+
 		this.needsCheck = true;
 		await this.reconcile(false);
 	}
 
 	/** Reads the saved photo: after a save it completes the dialog; otherwise it decides whether Save is safe again. */
 	private async reconcile(saved: boolean): Promise<void> {
-		if (this.busy) return;
+		if (this.busy) { return; }
 		this.busy = true;
 		this.feedback.set(this.format.text('photoChecking'), 'loading');
 		this.update();
 		const result = await this.serverData.read('account', { kind: 'readPhoto' });
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		this.busy = false;
+
 		if (result.kind !== 'photo') {
 			this.needsCheck = true;
 			this.feedback.set(
@@ -393,13 +410,17 @@ export class AccountPhotoDialog extends Disposable {
 			);
 			this.update();
 			this.check.focus();
+
 			return;
 		}
+
 		if (saved) {
 			this.onDidSave(result);
 			this.dispose();
+
 			return;
 		}
+
 		this.needsCheck = false;
 		const changedElsewhere = result.etag !== this.etag;
 		this.etag = result.etag;
@@ -409,7 +430,7 @@ export class AccountPhotoDialog extends Disposable {
 	}
 
 	override dispose(): void {
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		this.generation++;
 		this.bitmap?.close();
 		this.bitmap = undefined;

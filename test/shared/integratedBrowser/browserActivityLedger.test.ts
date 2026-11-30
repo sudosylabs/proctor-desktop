@@ -37,6 +37,7 @@ class Store implements ProtectedBrowserActivityPort {
 	readonly appliedBatches: Array<readonly ProtectedBrowserActivityMutation[]> = [];
 	async load(requested: BrowserActivityScope): Promise<ProtectedBrowserActivityLoad> {
 		assert.deepStrictEqual(requested, scope);
+
 		return (
 			this.loadResult ?? {
 				kind: 'available',
@@ -44,13 +45,15 @@ class Store implements ProtectedBrowserActivityPort {
 			}
 		);
 	}
+
 	async replace(state: BrowserActivityState): Promise<void> {
 		this.replaceWrites++;
 		this.snapshots.push(state);
-		await this.#write(() => {
+		await this.write(() => {
 			this.state = state;
 		});
 	}
+
 	async apply(
 		requestedScope: BrowserActivityScope,
 		sourceInstanceId: string,
@@ -58,18 +61,20 @@ class Store implements ProtectedBrowserActivityPort {
 	): Promise<void> {
 		this.applyWrites++;
 		this.appliedBatches.push(mutations);
-		await this.#write(() => {
+		await this.write(() => {
 			this.state = applyMutations(this.state, requestedScope, sourceInstanceId, mutations);
 		});
 	}
-	async #write(commit: () => void): Promise<void> {
+
+	private async write(commit: () => void): Promise<void> {
 		this.writes++;
 		this.activeWrites++;
 		this.maximumConcurrentWrites = Math.max(this.maximumConcurrentWrites, this.activeWrites);
+
 		try {
 			const barrier = this.barriers.shift();
-			if (barrier !== undefined) await barrier;
-			if (this.failWrites) throw new Error('store unavailable');
+			if (barrier !== undefined) { await barrier; }
+			if (this.failWrites) { throw new Error('store unavailable'); }
 			commit();
 		} finally {
 			this.activeWrites--;
@@ -103,6 +108,7 @@ test('activity ledger persists ordered minimized records, replays at least once 
 	const delivery: BrowserActivityDeliveryPort = {
 		async deliver(_scope, source, records) {
 			deliveries++;
+
 			return {
 				sourceInstanceId: source,
 				highestContiguousSequence: records.at(-1)!.sequence,
@@ -130,21 +136,24 @@ test('activity ledger preserves source identity across reload and reports overfl
 		identity,
 		clock
 	});
-	for (let index = 0; index < 17; index++)
+
+	for (let index = 0; index < 17; index++) {
 		first.append(
 			index === 0 ? 'browserOpened' : 'topLevelNavigation',
 			index === 0
 				? {}
 				: {
-						location: {
-							scheme: 'https',
-							host: 'docs.example.test',
-							port: '',
-							path: `/${index}`
-						},
-						matchedRuleId: 'docs'
-					}
+					location: {
+						scheme: 'https',
+						host: 'docs.example.test',
+						port: '',
+						path: `/${index}`
+					},
+					matchedRuleId: 'docs'
+				}
 		);
+	}
+
 	await first.flush();
 	assert.strictEqual(first.health, 'overflow');
 	assert.deepStrictEqual(first.seal().gaps, [{ from: 17, to: 17, reason: 'overflow' }]);
@@ -226,6 +235,7 @@ test('activity ledger rejects unexpected restored fields and invalid blocked con
 		participationGeneration: scope.participationGeneration,
 		clientOccurredAtMs: 1
 	};
+
 	for (const record of [
 		{ ...base, kind: 'browserOpened', secret: 'must-not-survive' },
 		{
@@ -301,6 +311,7 @@ test('activity ledger converts sequence holes and record-gap overlap into an exp
 		kind: 'browserOpened' as const,
 		clientOccurredAtMs: 1
 	});
+
 	for (const state of [
 		{
 			scope,
@@ -358,7 +369,7 @@ test('activity flush rejects persistent protected-store failure and retries the 
 
 test('activity persistence keeps one write in flight and coalesces a burst to the latest state', async () => {
 	const store = new Store();
-	let releaseFirstWrite = () => {};
+	let releaseFirstWrite = () => { };
 	store.barriers.push(
 		new Promise<void>((resolve) => {
 			releaseFirstWrite = resolve;
@@ -371,21 +382,24 @@ test('activity persistence keeps one write in flight and coalesces a burst to th
 		identity,
 		clock
 	});
-	for (let index = 0; index < 256; index++)
+
+	for (let index = 0; index < 256; index++) {
 		ledger.append(
 			index === 0 ? 'browserOpened' : 'topLevelNavigation',
 			index === 0
 				? {}
 				: {
-						location: {
-							scheme: 'https',
-							host: 'docs.example.test',
-							port: '',
-							path: `/${index}`
-						},
-						matchedRuleId: 'docs'
-					}
+					location: {
+						scheme: 'https',
+						host: 'docs.example.test',
+						port: '',
+						path: `/${index}`
+					},
+					matchedRuleId: 'docs'
+				}
 		);
+	}
+
 	assert.strictEqual(store.writes, 1);
 	assert.strictEqual(store.maximumConcurrentWrites, 1);
 	assert.strictEqual(store.appliedBatches[0]?.[0]?.kind, 'appendRecord');
@@ -408,23 +422,25 @@ test('paced high-volume activity uses incremental protected mutations instead of
 		identity,
 		clock
 	});
+
 	for (let index = 0; index < 1_024; index++) {
 		ledger.append(
 			index === 0 ? 'browserOpened' : 'topLevelNavigation',
 			index === 0
 				? {}
 				: {
-						location: {
-							scheme: 'https',
-							host: 'docs.example.test',
-							port: '',
-							path: `/${index}`
-						},
-						matchedRuleId: 'docs'
-					}
+					location: {
+						scheme: 'https',
+						host: 'docs.example.test',
+						port: '',
+						path: `/${index}`
+					},
+					matchedRuleId: 'docs'
+				}
 		);
 		await ledger.flush();
 	}
+
 	assert.strictEqual(store.replaceWrites, 0);
 	assert.strictEqual(store.applyWrites, 1_024);
 	assert.strictEqual(
@@ -583,6 +599,7 @@ function applyMutations(
 	let highestAcknowledged = state.highestAcknowledged;
 	let lastSequence = state.lastSequence;
 	let sealed = state.sealed;
+
 	for (const mutation of mutations) {
 		if (mutation.kind === 'appendRecord') {
 			assert.strictEqual(sealed, false);
@@ -593,14 +610,15 @@ function applyMutations(
 			assert.strictEqual(sealed, false);
 			assert.strictEqual(mutation.gap.from, lastSequence + 1);
 			const prior = gaps.at(-1);
-			if (prior?.reason === mutation.gap.reason && prior.to + 1 === mutation.gap.from)
-				gaps[gaps.length - 1] = Object.freeze({ ...prior, to: mutation.gap.to });
-			else gaps.push(mutation.gap);
+
+			if (prior?.reason === mutation.gap.reason && prior.to + 1 === mutation.gap.from) { gaps[gaps.length - 1] = Object.freeze({ ...prior, to: mutation.gap.to }); }
+			else { gaps.push(mutation.gap); }
+
 			lastSequence = mutation.gap.to;
 		} else if (mutation.kind === 'acknowledge') {
 			assert.strictEqual(
 				mutation.highestContiguousSequence >= highestAcknowledged &&
-					mutation.highestContiguousSequence <= lastSequence,
+				mutation.highestContiguousSequence <= lastSequence,
 				true
 			);
 			const requested = new Set(mutation.requestedGaps);
@@ -615,6 +633,7 @@ function applyMutations(
 			sealed = true;
 		}
 	}
+
 	return Object.freeze({
 		scope: state.scope,
 		sourceInstanceId,

@@ -17,6 +17,7 @@ void test('every Proctor icon resolves to path data on the 256 grid', () => {
 	const ids = getProctorIconIds();
 	assert.ok(ids.length > 40);
 	assert.equal(new Set(ids).size, ids.length);
+
 	for (const id of ids) {
 		const glyph = resolveProctorIcon(id);
 		assert.equal(glyph.id, id);
@@ -39,5 +40,6 @@ void test('navigation icons have a fill weight and others fall back to regular',
 		assert.ok(hasFilledProctorIcon(id), id);
 		assert.ok(resolveProctorIcon(id, true).d !== resolveProctorIcon(id).d, id);
 	}
+
 	assert.equal(resolveProctorIcon('action.more', true).d, resolveProctorIcon('action.more').d);
 });

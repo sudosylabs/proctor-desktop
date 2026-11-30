@@ -78,8 +78,10 @@ export class SidebarSash extends Disposable {
 		if (event.key === 'Home') {
 			event.preventDefault();
 			this.commit(SIDEBAR_DEFAULT_WIDTH);
+
 			return;
 		}
+
 		const direction = this.isRightToLeft() ? -1 : 1;
 		const step = event.shiftKey ? KEYBOARD_LARGE_STEP : KEYBOARD_STEP;
 		const delta =
@@ -88,13 +90,13 @@ export class SidebarSash extends Disposable {
 				: event.key === 'ArrowLeft'
 					? -step * direction
 					: 0;
-		if (delta === 0) return;
+		if (delta === 0) { return; }
 		event.preventDefault();
 		this.commit(this.width + delta);
 	}
 
 	private onPointerDown(event: PointerEvent): void {
-		if (event.button !== 0) return;
+		if (event.button !== 0) { return; }
 		event.preventDefault();
 		const start = event.clientX;
 		const initial = this.width;
@@ -106,8 +108,8 @@ export class SidebarSash extends Disposable {
 		listeners.add({
 			dispose: () => {
 				delete this.element.dataset.dragging;
-				if (this.element.hasPointerCapture(event.pointerId))
-					this.element.releasePointerCapture(event.pointerId);
+
+				if (this.element.hasPointerCapture(event.pointerId)) { this.element.releasePointerCapture(event.pointerId); }
 			}
 		});
 		listeners.add(
@@ -115,11 +117,13 @@ export class SidebarSash extends Disposable {
 				this.resize(initial + (move.clientX - start) * direction);
 			})
 		);
+
 		const finish = (): void => {
-			if (this.drag.value !== listeners) return;
+			if (this.drag.value !== listeners) { return; }
 			this.drag.clear();
 			this.endEmitter.fire(this.width);
 		};
+
 		listeners.add(addDisposableListener(this.element, 'pointerup', finish));
 		listeners.add(addDisposableListener(this.element, 'pointercancel', finish));
 		listeners.add(addDisposableListener(this.element, 'lostpointercapture', finish));
@@ -127,7 +131,7 @@ export class SidebarSash extends Disposable {
 
 	private resize(width: number): void {
 		const bounded = clampSidebarWidth(width);
-		if (bounded === this.width) return;
+		if (bounded === this.width) { return; }
 		this.setWidth(bounded);
 		this.resizeEmitter.fire(bounded);
 	}

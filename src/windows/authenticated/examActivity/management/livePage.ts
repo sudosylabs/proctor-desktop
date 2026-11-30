@@ -85,19 +85,20 @@ export class LivePage extends Disposable implements PageView {
 						width: '190px',
 						cell: (sitting) => {
 							const c = sitting.candidates;
-							if (c === null) return { kind: 'text', primary: '—', quiet: true };
+							if (c === null) { return { kind: 'text', primary: '—', quiet: true }; }
+
 							return {
 								kind: 'text',
 								primary: f.m('working', { count: f.page.count(c.working) }),
 								secondary:
 									c.notStarted > 0
 										? f.m('submittedAndNotStarted', {
-												submitted: f.page.count(c.submitted),
-												notStarted: f.page.count(c.notStarted)
-											})
+											submitted: f.page.count(c.submitted),
+											notStarted: f.page.count(c.notStarted)
+										})
 										: f.m('submittedOnly', {
-												submitted: f.page.count(c.submitted)
-											})
+											submitted: f.page.count(c.submitted)
+										})
 							};
 						}
 					},
@@ -107,12 +108,12 @@ export class LivePage extends Disposable implements PageView {
 						cell: (sitting) =>
 							sitting.needsAttention !== null && sitting.needsAttention > 0
 								? {
-										kind: 'word',
-										text: f.m('needsLookAt', {
-											count: f.page.count(sitting.needsAttention)
-										}),
-										tone: 'attention'
-									}
+									kind: 'word',
+									text: f.m('needsLookAt', {
+										count: f.page.count(sitting.needsAttention)
+									}),
+									tone: 'attention'
+								}
 								: { kind: 'word', text: '—', tone: 'neutral' }
 					}
 				],
@@ -144,22 +145,27 @@ export class LivePage extends Disposable implements PageView {
 
 	private now(): number {
 		const state = this.lists.live.state;
+
 		return this.format.now() + (state.kind === 'ready' ? state.skew : 0);
 	}
 
 	setVisible(visible: boolean): void {
 		if (!visible) {
 			this.reading.clear();
+
 			return;
 		}
+
 		const store = new DisposableStore();
 		store.add(this.lists.live.use());
 		// The clocks count each second while the page is shown.
 		const window = this.section.element.ownerDocument.defaultView;
+
 		if (window !== null) {
 			const handle = window.setInterval(() => this.render(), 1000);
 			store.add({ dispose: () => window.clearInterval(handle) });
 		}
+
 		this.reading.value = store;
 	}
 

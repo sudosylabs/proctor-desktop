@@ -31,14 +31,15 @@ export class ServerScreenClipTransport implements ScreenClipTransport {
 		private readonly api: Pick<SessionApi, 'request'>,
 		private readonly attemptId: string,
 		private readonly access: () => ScreenClipAccess | undefined
-	) {}
+	) { }
 
 	private live(): {
 		readonly 'X-Proctor-Attempt-Credential': string;
 		readonly 'X-Proctor-Attempt-Connection-ID': string;
 	} {
 		const access = this.access();
-		if (access === undefined) throw new ServerApiError('invalidRequest');
+		if (access === undefined) { throw new ServerApiError('invalidRequest'); }
+
 		return {
 			'X-Proctor-Attempt-Credential': access.continuityCredential,
 			'X-Proctor-Attempt-Connection-ID': access.connectionId
@@ -57,7 +58,8 @@ export class ServerScreenClipTransport implements ScreenClipTransport {
 			header: this.live(),
 			query: { limit: PAGE, ...(cursor === undefined ? {} : { cursor }) }
 		});
-		if (result.status !== 200) throw new ServerApiError('server', { status: result.status });
+		if (result.status !== 200) { throw new ServerApiError('server', { status: result.status }); }
+
 		return result.value;
 	}
 
@@ -66,7 +68,7 @@ export class ServerScreenClipTransport implements ScreenClipTransport {
 			path: { exam_attempt_id: this.attemptId, screen_clip_id: clipId },
 			header: this.live()
 		});
-		if (result.status !== 200) throw new ServerApiError('server', { status: result.status });
+		if (result.status !== 200) { throw new ServerApiError('server', { status: result.status }); }
 	}
 
 	public async declare(clipId: string, manifest: ScreenClipManifest): Promise<readonly number[]> {
@@ -79,7 +81,8 @@ export class ServerScreenClipTransport implements ScreenClipTransport {
 				chunk_sha256: [...manifest.chunk_sha256]
 			}
 		});
-		if (result.status !== 200) throw new ServerApiError('server', { status: result.status });
+		if (result.status !== 200) { throw new ServerApiError('server', { status: result.status }); }
+
 		return result.value.received_chunks;
 	}
 
@@ -90,7 +93,7 @@ export class ServerScreenClipTransport implements ScreenClipTransport {
 			mediaType: 'application/octet-stream',
 			body: bytes
 		});
-		if (result.status !== 200) throw new ServerApiError('server', { status: result.status });
+		if (result.status !== 200) { throw new ServerApiError('server', { status: result.status }); }
 	}
 
 	public async complete(
@@ -102,6 +105,6 @@ export class ServerScreenClipTransport implements ScreenClipTransport {
 			header: this.optional(),
 			body: { content_digest: completion.content_digest, signature: completion.signature }
 		});
-		if (result.status !== 200) throw new ServerApiError('server', { status: result.status });
+		if (result.status !== 200) { throw new ServerApiError('server', { status: result.status }); }
 	}
 }

@@ -73,7 +73,7 @@ export const ILogService = createDecorator<ILogService>('settingsLogService');
 
 /** Settings values and source must never enter ordinary diagnostics. */
 export class NullLogService implements ILogService {
-	error(..._args: unknown[]): void {}
-	warn(..._args: unknown[]): void {}
-	trace(..._args: unknown[]): void {}
+	error(..._args: unknown[]): void { }
+	warn(..._args: unknown[]): void { }
+	trace(..._args: unknown[]): void { }
 }

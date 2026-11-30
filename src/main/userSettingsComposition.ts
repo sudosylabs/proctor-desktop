@@ -24,6 +24,7 @@ export async function createUserSettingsComposition(
 }> {
 	const coordinator = await UserSettingsCoordinator.create(options);
 	let bridge: UserSettingsIpcBridge;
+
 	try {
 		bridge = new UserSettingsIpcBridge(ipcMain, authenticatedContents, coordinator);
 	} catch (error) {
@@ -35,25 +36,29 @@ export async function createUserSettingsComposition(
 				'User Settings composition and rollback failed'
 			);
 		}
+
 		throw error;
 	}
+
 	return Object.freeze({
 		coordinator,
 		bridge,
 		async dispose(): Promise<void> {
 			const errors: unknown[] = [];
+
 			try {
 				bridge.dispose();
 			} catch (error) {
 				errors.push(error);
 			}
+
 			try {
 				await coordinator.dispose();
 			} catch (error) {
 				errors.push(error);
 			}
-			if (errors.length > 0)
-				throw new AggregateError(errors, 'User Settings composition disposal failed');
+
+			if (errors.length > 0) { throw new AggregateError(errors, 'User Settings composition disposal failed'); }
 		}
 	});
 }

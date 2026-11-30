@@ -71,21 +71,26 @@ export class SchedulePage extends Disposable implements PageView {
 	setVisible(visible: boolean): void {
 		if (!visible) {
 			this.reading.clear();
+
 			return;
 		}
+
 		const store = new DisposableStore();
 		store.add(this.lists.live.use());
 		store.add(this.lists.upcoming.use());
 		const window = this.body.ownerDocument.defaultView;
+
 		if (window !== null) {
 			const handle = window.setInterval(() => this.render(), 1000);
 			store.add({ dispose: () => window.clearInterval(handle) });
 		}
+
 		this.reading.value = store;
 	}
 
 	private now(): number {
 		const state = this.lists.upcoming.state;
+
 		return this.format.now() + (state.kind === 'ready' ? state.skew : 0);
 	}
 
@@ -96,11 +101,13 @@ export class SchedulePage extends Disposable implements PageView {
 		const failed = [this.lists.live, this.lists.upcoming].find(
 			(list: ExamList<ManagedSitting>) => list.state.kind === 'failed'
 		);
+
 		if (live.kind === 'loading' || upcoming.kind === 'loading' || failed !== undefined) {
 			this.clearDays();
 			this.status.element.hidden = false;
 			const state = failed?.state;
-			if (state?.kind === 'failed')
+
+			if (state?.kind === 'failed') {
 				this.status.setState(
 					{ kind: 'failed', reason: state.reason },
 					false,
@@ -108,33 +115,38 @@ export class SchedulePage extends Disposable implements PageView {
 						? undefined
 						: () => failed!.retry()
 				);
-			else this.status.setState({ kind: 'loading' }, false);
+			}
+			else { this.status.setState({ kind: 'loading' }, false); }
+
 			return;
 		}
-		if (live.kind !== 'ready' || upcoming.kind !== 'ready') return;
+
+		if (live.kind !== 'ready' || upcoming.kind !== 'ready') { return; }
 		const sittings = [...live.items, ...upcoming.items];
 		this.status.element.hidden = sittings.length > 0;
 		this.status.setState(
 			{ kind: 'ready' },
 			sittings.length === 0
 				? {
-						icon: 'area.activity',
-						title: f.m('nothingScheduled'),
-						text: f.m('nothingScheduledDetail')
-					}
+					icon: 'area.activity',
+					title: f.m('nothingScheduled'),
+					text: f.m('nothingScheduledDetail')
+				}
 				: false
 		);
 		const groups = sittingsByDay(sittings);
 		const key = JSON.stringify(
 			groups.map((group) => [group.day, group.sittings.map((s) => s.id)])
 		);
+
 		if (key !== this.shown) {
 			this.shown = key;
 			this.clearDays();
-			for (const group of groups) this.tables.set(group.day, this.createDay(group.day));
+			for (const group of groups) { this.tables.set(group.day, this.createDay(group.day)); }
 		}
+
 		// Same days and sittings: only the clocks and counts change.
-		for (const group of groups) this.tables.get(group.day)?.setItems(group.sittings);
+		for (const group of groups) { this.tables.get(group.day)?.setItems(group.sittings); }
 	}
 
 	private clearDays(): void {
@@ -155,6 +167,7 @@ export class SchedulePage extends Disposable implements PageView {
 		this.days.add({ dispose: () => section.element.remove() });
 		section.setState({ kind: 'ready' }, false);
 		const pager = f.page.pagerLabels(title);
+
 		return this.days.add(
 			new PageTable<ManagedSitting>(section.content, {
 				label: title,

@@ -77,13 +77,15 @@ export function packageScripts(): string[] {
 	const manifest = JSON.parse(readFileSync(repositoryPath('package.json'), 'utf8')) as {
 		scripts: Record<string, string>;
 	};
+
 	return Object.keys(manifest.scripts);
 }
 
 export function renderTaskIndex(): string {
 	const groups = new Map<string, string[]>();
-	for (const [name, task] of Object.entries(tasks))
-		groups.set(task.group, [...(groups.get(task.group) ?? []), name]);
+
+	for (const [name, task] of Object.entries(tasks)) { groups.set(task.group, [...(groups.get(task.group) ?? []), name]); }
+
 	return [...groups]
 		.map(
 			([group, names]) =>
@@ -93,7 +95,7 @@ export function renderTaskIndex(): string {
 }
 
 if (import.meta.main) {
-	if (process.argv.length > 3 || (process.argv[2] && process.argv[2] !== '--list'))
-		throw new Error('Usage: npm run tasks');
+	if (process.argv.length > 3 || (process.argv[2] && process.argv[2] !== '--list')) { throw new Error('Usage: npm run tasks'); }
+
 	console.log(renderTaskIndex());
 }

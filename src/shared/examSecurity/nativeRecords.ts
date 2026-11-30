@@ -18,7 +18,7 @@ export type NativeRecord = components['schemas']['NativeRecord'];
 export class AgentClock {
 	private offset: number | undefined;
 
-	public constructor(private readonly now: () => number = Date.now) {}
+	public constructor(private readonly now: () => number = Date.now) { }
 
 	public heartbeat(monotonicMs: number): void {
 		this.offset = this.now() - monotonicMs;
@@ -40,8 +40,8 @@ type FactBody = components['schemas']['NativeCapabilityFact']['state'];
  * against the registry's fact schemas, so only their object shape is checked on this side.
  */
 function object(value: unknown): FactBody {
-	if (typeof value !== 'object' || value === null || Array.isArray(value))
-		throw new TypeError('a native fact state or summary is not an object');
+	if (typeof value !== 'object' || value === null || Array.isArray(value)) { throw new TypeError('a native fact state or summary is not an object'); }
+
 	return value as FactBody;
 }
 
@@ -74,6 +74,7 @@ export class NativeRecordMapper {
 			instance: fact.source_instance_id,
 			sequence: fact.sequence
 		});
+
 		return {
 			kind: 'capability_fact',
 			observed_at: iso(this.clock.wall(fact.captured_at_ms)),
@@ -107,9 +108,11 @@ export class NativeRecordMapper {
 	 */
 	public restarted(facts: readonly Fact[], resetId: () => string): NativeRecord[] {
 		const records: NativeRecord[] = [];
+
 		for (const fact of facts) {
 			const previous = this.streams.get(fact.capability);
-			if (previous !== undefined && previous.instance !== fact.source_instance_id)
+
+			if (previous !== undefined && previous.instance !== fact.source_instance_id) {
 				records.push({
 					kind: 'source_reset',
 					reset_id: resetId(),
@@ -120,26 +123,31 @@ export class NativeRecordMapper {
 					reason: 'restart',
 					occurred_at: iso(this.now())
 				});
+			}
+
 			records.push(this.fact(fact));
 		}
+
 		return records;
 	}
 
 	/** Participation is confirmed; from here on participation rules are reported. */
 	public participationConfirmed(): NativeRecord {
 		this.confirmed = true;
+
 		return { kind: 'participation_confirmed', observed_at: iso(this.now()) };
 	}
 
 	public rules(statuses: readonly RuleStatus[], contained: boolean): readonly NativeRecord[] {
-		if (!this.confirmed) return [];
+		if (!this.confirmed) { return []; }
 		const records: NativeRecord[] = [];
+
 		for (const status of statuses) {
-			if (!this.participationRules.has(status.rule_id)) continue;
+			if (!this.participationRules.has(status.rule_id)) { continue; }
 			const cause =
 				status.status === 'unknown' ? (status.unknown_cause ?? undefined) : undefined;
 			const key = `${status.status}|${cause ?? ''}|${contained ? 1 : 0}`;
-			if (this.sent.get(status.rule_id) === key) continue;
+			if (this.sent.get(status.rule_id) === key) { continue; }
 			this.sent.set(status.rule_id, key);
 			records.push({
 				kind: 'rule_status',
@@ -150,6 +158,7 @@ export class NativeRecordMapper {
 				observed_at: iso(this.now())
 			});
 		}
+
 		return records;
 	}
 }

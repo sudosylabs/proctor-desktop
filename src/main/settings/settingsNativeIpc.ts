@@ -44,13 +44,15 @@ export class SettingsNativeIpcBridge extends Disposable {
 		super();
 		ipc.handle(SETTINGS_NATIVE_CHANNEL, async (event, ...args: unknown[]) => {
 			const assertCurrent = (): void => {
-				if (this.closed) throw new Error('Settings native host is closed');
+				if (this.closed) { throw new Error('Settings native host is closed'); }
 				authorize(event);
 			};
+
 			assertCurrent();
-			if (args.length !== 1) throw new TypeError('Expected one Settings native intent');
+			if (args.length !== 1) { throw new TypeError('Expected one Settings native intent'); }
 			const intent = validateSettingsNativeIntent(args[0]);
 			let result: unknown;
+
 			switch (intent.kind) {
 				case 'focusWindow':
 					await host.window.focus();
@@ -66,7 +68,7 @@ export class SettingsNativeIpcBridge extends Disposable {
 				case 'menu':
 					return this.showMenu(host, intent.menu, assertCurrent);
 				case 'cancelMenu':
-					if (this.menuId === intent.requestId) this.closeMenu?.();
+					if (this.menuId === intent.requestId) { this.closeMenu?.(); }
 					break;
 				case 'readText':
 					result = validateSettingsClipboardText(
@@ -103,11 +105,14 @@ export class SettingsNativeIpcBridge extends Disposable {
 					await host.clipboard.paste();
 					break;
 			}
+
 			assertCurrent();
+
 			return result;
 		});
 		this._register(toDisposable(() => ipc.removeHandler(SETTINGS_NATIVE_CHANNEL)));
 	}
+
 	private showMenu(
 		host: SettingsNativeHost,
 		request: SettingsMenuRequest,
@@ -115,33 +120,42 @@ export class SettingsNativeIpcBridge extends Disposable {
 	): Promise<SettingsMenuSelection | undefined> {
 		this.closeMenu?.();
 		this.menuId = request.requestId;
+
 		return new Promise((resolve, reject) => {
 			let popup: IDisposable | undefined;
 			let finished = false;
+
 			const finish = (value?: SettingsMenuSelection): void => {
-				if (finished) return;
+				if (finished) { return; }
 				finished = true;
 				this.closeMenu = undefined;
 				this.menuId = undefined;
+
 				try {
 					popup?.dispose();
+
 					if (this.closed) {
 						resolve(undefined);
+
 						return;
 					}
+
 					authorize();
 					const selection = validateSettingsMenuSelection(value);
-					if (selection && !selectable(request.items, selection.id))
-						throw new TypeError('Settings menu returned an unavailable action');
+
+					if (selection && !selectable(request.items, selection.id)) { throw new TypeError('Settings menu returned an unavailable action'); }
+
 					resolve(selection);
 				} catch (error) {
 					reject(error);
 				}
 			};
+
 			this.closeMenu = () => finish();
+
 			try {
 				popup = host.popup(request, finish, () => finish());
-				if (finished) popup.dispose();
+				if (finished) { popup.dispose(); }
 			} catch (error) {
 				finished = true;
 				this.closeMenu = undefined;
@@ -150,9 +164,11 @@ export class SettingsNativeIpcBridge extends Disposable {
 			}
 		});
 	}
+
 	override dispose(): void {
-		if (this.closed) return;
+		if (this.closed) { return; }
 		this.closed = true;
+
 		try {
 			this.closeMenu?.();
 		} finally {
@@ -160,12 +176,15 @@ export class SettingsNativeIpcBridge extends Disposable {
 		}
 	}
 }
+
 function selectable(items: SettingsMenuRequest['items'], id: number): boolean {
 	for (const item of items) {
-		if (item.enabled === false || item.visible === false || item.type === 'separator') continue;
+		if (item.enabled === false || item.visible === false || item.type === 'separator') { continue; }
+
 		if (item.submenu) {
-			if (selectable(item.submenu, id)) return true;
-		} else if (item.id === id) return true;
+			if (selectable(item.submenu, id)) { return true; }
+		} else if (item.id === id) { return true; }
 	}
+
 	return false;
 }

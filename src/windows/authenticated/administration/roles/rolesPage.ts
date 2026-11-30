@@ -143,16 +143,20 @@ export class RolesPage extends Disposable implements PageView {
 			readPages(this.serverData, 'roles', {}, 200),
 			readOnce(this.serverData, { kind: 'permissions' })
 		]);
-		if (this._store.isDisposed) return;
-		if (catalogue.kind === 'data') this.catalogue = catalogue.value;
+		if (this._store.isDisposed) { return; }
+		if (catalogue.kind === 'data') { this.catalogue = catalogue.value; }
+
 		if (roles.kind === 'failure') {
 			this.note(this.format.failure(roles.reason));
+
 			return;
 		}
+
 		this.roles = roles.value.items.filter((role) => role.archivedAt === undefined);
-		if (this.roles.length === 0) this.note(this.format.text('rolesNone'));
-		if (this.chosen === undefined || !this.roles.some((role) => role.id === this.chosen))
-			this.chosen = this.roles[0]?.id;
+		if (this.roles.length === 0) { this.note(this.format.text('rolesNone')); }
+
+		if (this.chosen === undefined || !this.roles.some((role) => role.id === this.chosen)) { this.chosen = this.roles[0]?.id; }
+
 		this.renderList();
 		this.renderRole();
 	}
@@ -168,9 +172,11 @@ export class RolesPage extends Disposable implements PageView {
 	 */
 	private groups(held: readonly string[]): readonly PermissionGroup[] {
 		const other = this.format.text('rolesOther');
-		if (this.catalogue !== undefined)
-			return permissionGroups(this.catalogue.areas, this.catalogue.permissions, held, other);
+
+		if (this.catalogue !== undefined) { return permissionGroups(this.catalogue.areas, this.catalogue.permissions, held, other); }
+
 		const known = [...new Set(this.roles.flatMap((role) => role.permissions))].sort();
+
 		return permissionGroups(
 			[{ area: '', title: other }],
 			known.map((name) => ({ name, title: readableCode(name), area: '' })),
@@ -211,13 +217,13 @@ export class RolesPage extends Disposable implements PageView {
 						role.builtIn ? { title: this.format.text('rolesBuiltIn') } : {},
 						...(role.builtIn
 							? [
-									this.listStore.add(
-										createProctorIcon(this.list.ownerDocument, {
-											id: 'status.locked',
-											size: 14
-										})
-									).element
-								]
+								this.listStore.add(
+									createProctorIcon(this.list.ownerDocument, {
+										id: 'status.locked',
+										size: 14
+									})
+								).element
+							]
 							: [])
 					),
 					$('span.prctr-admin-roles__item-name', { textContent: role.displayName }),
@@ -225,18 +231,19 @@ export class RolesPage extends Disposable implements PageView {
 					...(holders === undefined
 						? []
 						: [
-								$('span.prctr-admin-roles__item-count', {
-									textContent: this.amount(
-										holders.users,
-										holders.usersIsLowerBound
-									),
-									attrs: { 'aria-hidden': 'true' }
-								})
-							])
+							$('span.prctr-admin-roles__item-count', {
+								textContent: this.amount(
+									holders.users,
+									holders.usersIsLowerBound
+								),
+								attrs: { 'aria-hidden': 'true' }
+							})
+						])
 				);
 				this.listStore.add(
 					addDisposableListener(item, 'click', () => this.choose(role.id))
 				);
+
 				return item;
 			})
 		);
@@ -261,22 +268,25 @@ export class RolesPage extends Disposable implements PageView {
 						: event.key === 'End'
 							? this.roles.length - 1
 							: undefined;
-		if (next === undefined) return;
+		if (next === undefined) { return; }
 		event.preventDefault();
 		const role = this.roles[Math.max(0, Math.min(this.roles.length - 1, next))];
-		if (role !== undefined) this.choose(role.id);
+		if (role !== undefined) { this.choose(role.id); }
 	}
 
 	private renderRole(): void {
 		const role = this.roles.find((candidate) => candidate.id === this.chosen);
 		this.menu.element.hidden = role === undefined || role.builtIn;
 		this.permissions.hidden = role === undefined;
+
 		if (role === undefined) {
 			this.details.setActions([]);
 			this.details.setHeading(this.format.text('rolesChoose'));
 			this.details.content.replaceChildren();
+
 			return;
 		}
+
 		this.details.setHeading(
 			role.displayName,
 			role.description || (role.builtIn ? this.format.text('rolesBuiltInNote') : undefined)
@@ -285,12 +295,12 @@ export class RolesPage extends Disposable implements PageView {
 			...(role.builtIn
 				? []
 				: [
-						{
-							label: this.format.text('rolesEdit'),
-							icon: 'action.edit' as const,
-							run: () => this.edit(role)
-						}
-					]),
+					{
+						label: this.format.text('rolesEdit'),
+						icon: 'action.edit' as const,
+						run: () => this.edit(role)
+					}
+				]),
 			{
 				label: this.format.text('rolesDuplicate'),
 				icon: 'action.copy',
@@ -299,16 +309,16 @@ export class RolesPage extends Disposable implements PageView {
 			...(role.holders === undefined
 				? []
 				: [
-						{
-							label: this.format.text('rolesSeeWho'),
-							icon: 'admin.users' as const,
-							run: () =>
-								this.navigation.selectAdministrationPage(
-									'users',
-									`${ROLE_SUBJECT}${role.id}`
-								)
-						}
-					])
+					{
+						label: this.format.text('rolesSeeWho'),
+						icon: 'admin.users' as const,
+						run: () =>
+							this.navigation.selectAdministrationPage(
+								'users',
+								`${ROLE_SUBJECT}${role.id}`
+							)
+					}
+				])
 		]);
 		renderDetails(this.details.content, [
 			{
@@ -322,44 +332,45 @@ export class RolesPage extends Disposable implements PageView {
 			...(role.holders === undefined
 				? []
 				: [
-						{
-							label: this.format.text('rolesGivenTo'),
-							value:
-								role.holders.users === 0
-									? this.format.text('rolesGivenToNobody')
-									: this.format.text('rolesGivenToPeople', {
-											people: this.people(
-												role.holders.users,
-												role.holders.usersIsLowerBound
-											),
-											places: this.places(
-												role.holders.scopes,
-												role.holders.scopesIsLowerBound
-											)
-										})
-						}
-					]),
+					{
+						label: this.format.text('rolesGivenTo'),
+						value:
+							role.holders.users === 0
+								? this.format.text('rolesGivenToNobody')
+								: this.format.text('rolesGivenToPeople', {
+									people: this.people(
+										role.holders.users,
+										role.holders.usersIsLowerBound
+									),
+									places: this.places(
+										role.holders.scopes,
+										role.holders.scopesIsLowerBound
+									)
+								})
+					}
+				]),
 			role.builtIn
 				? {
-						label: this.format.text('rolesChanges'),
-						value: this.format.text('rolesChangesBuiltIn')
-					}
+					label: this.format.text('rolesChanges'),
+					value: this.format.text('rolesChangesBuiltIn')
+				}
 				: {
-						label: this.format.text('rolesLastChanged'),
-						value: this.format.text('rolesLastChangedBy', {
-							when: this.format.date(role.updatedAt),
-							name: role.updatedBy?.displayName ?? this.format.text('rolesFormerUser')
-						})
-					}
+					label: this.format.text('rolesLastChanged'),
+					value: this.format.text('rolesLastChangedBy', {
+						when: this.format.date(role.updatedAt),
+						name: role.updatedBy?.displayName ?? this.format.text('rolesFormerUser')
+					})
+				}
 		]);
 		this.renderGrid(role);
 	}
 
 	/** Where the role may be granted, as the board says it. */
 	private grantedIn(scopes: readonly string[]): string {
-		if (scopes.length === 1 && scopes[0] === 'institution')
-			return this.format.text('rolesGrantedInstitution');
-		if (scopes.length === GRANT_SCOPES.length) return this.format.text('rolesGrantedAnywhere');
+		if (scopes.length === 1 && scopes[0] === 'institution') { return this.format.text('rolesGrantedInstitution'); }
+
+		if (scopes.length === GRANT_SCOPES.length) { return this.format.text('rolesGrantedAnywhere'); }
+
 		// Any other set the server may add later, as a plain list of choices.
 		return this.format.listOr(
 			GRANT_SCOPES.filter((scope) => scopes.includes(scope.type)).map((scope) =>
@@ -372,7 +383,7 @@ export class RolesPage extends Disposable implements PageView {
 	private permissionNote(chosen: readonly string[]): string {
 		const count = this.format.counted('rolesPermissionCount', chosen.length);
 		const catalogue = this.catalogue;
-		if (catalogue === undefined || chosen.length === 0) return count;
+		if (catalogue === undefined || chosen.length === 0) { return count; }
 		const scopes = GRANT_SCOPES.map((scope) => scope.type).filter((type) =>
 			chosen.every(
 				(name) =>
@@ -381,8 +392,9 @@ export class RolesPage extends Disposable implements PageView {
 						?.scopeTypes.includes(type as never) ?? true
 			)
 		);
-		if (scopes.length === 0) return count;
+		if (scopes.length === 0) { return count; }
 		const where = this.grantedIn(scopes);
+
 		return this.format.text('rolesFootnote', {
 			count,
 			where: where.toLocaleLowerCase()
@@ -431,15 +443,16 @@ export class RolesPage extends Disposable implements PageView {
 					...group.items.map((item) => {
 						const mark = item.held
 							? this.gridStore.add(
-									createProctorIcon(this.permissions.content.ownerDocument, {
-										id: 'action.confirm',
-										size: 14
-									})
-								).element
+								createProctorIcon(this.permissions.content.ownerDocument, {
+									id: 'action.confirm',
+									size: 14
+								})
+							).element
 							: $('span', { textContent: '—' });
 						mark.classList.add('prctr-admin-roles__perm-mark');
 						mark.setAttribute('role', 'img');
 						mark.setAttribute('aria-label', item.held ? allowed : notAllowed);
+
 						return $(
 							'li.prctr-admin-roles__perm',
 							{
@@ -460,7 +473,8 @@ export class RolesPage extends Disposable implements PageView {
 
 	private menuActions(): readonly PageRowAction[] {
 		const role = this.roles.find((candidate) => candidate.id === this.chosen);
-		if (role === undefined || role.builtIn) return [];
+		if (role === undefined || role.builtIn) { return []; }
+
 		return [
 			{
 				label: this.format.text('rolesDelete'),
@@ -519,25 +533,26 @@ export class RolesPage extends Disposable implements PageView {
 			submit: (values) => {
 				const permissions = (values.permissions as readonly string[] | undefined) ?? [];
 				const description = values.description as string | undefined;
+
 				return role === undefined
 					? {
-							kind: 'createRole',
-							// The identifier follows the name; it can't change later.
-							name: codeName(
-								values.displayName as string,
-								`role-${Date.now().toString(36)}`
-							),
-							displayName: values.displayName as string,
-							permissions,
-							...(description === undefined ? {} : { description })
-						}
+						kind: 'createRole',
+						// The identifier follows the name; it can't change later.
+						name: codeName(
+							values.displayName as string,
+							`role-${Date.now().toString(36)}`
+						),
+						displayName: values.displayName as string,
+						permissions,
+						...(description === undefined ? {} : { description })
+					}
 					: {
-							kind: 'updateRole',
-							id: role.id,
-							displayName: values.displayName as string,
-							permissions,
-							...(description === undefined ? {} : { description })
-						};
+						kind: 'updateRole',
+						id: role.id,
+						displayName: values.displayName as string,
+						permissions,
+						...(description === undefined ? {} : { description })
+					};
 			},
 			summary: (values) => [String(values.displayName ?? '')],
 			onDidComplete: (result) => {
@@ -545,10 +560,10 @@ export class RolesPage extends Disposable implements PageView {
 					result.kind === 'error'
 						? this.format.failure(result.reason)
 						: this.format.text('rolesSaved', {
-								name: name || this.format.text('rolesNewTitle')
-							})
+							name: name || this.format.text('rolesNewTitle')
+						})
 				);
-				if (result.kind === 'created') this.chosen = result.id;
+				if (result.kind === 'created') { this.chosen = result.id; }
 				void this.load();
 			}
 		});

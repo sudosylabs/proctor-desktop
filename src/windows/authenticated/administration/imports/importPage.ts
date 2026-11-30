@@ -187,15 +187,15 @@ export class ImportPage extends Disposable implements PageView {
 						cell: (row) =>
 							row.status === 'invalid' || row.status === 'failed'
 								? {
-										kind: 'word',
-										text: format.text('importOutcomeLeftOut'),
-										tone: 'failure'
-									}
+									kind: 'word',
+									text: format.text('importOutcomeLeftOut'),
+									tone: 'failure'
+								}
 								: {
-										kind: 'word',
-										text: format.text('importOutcomeSkipped'),
-										tone: 'neutral'
-									}
+									kind: 'word',
+									text: format.text('importOutcomeSkipped'),
+									tone: 'neutral'
+								}
 					}
 				]
 			})
@@ -262,18 +262,22 @@ export class ImportPage extends Disposable implements PageView {
 	private schedule(): void {
 		const state = this.read.data?.state;
 		const working = state === 'uploading' || state === 'parsing' || state === 'executing';
+
 		if (!this.visible || !working) {
 			this.poll.clear();
+
 			return;
 		}
-		if (this.poll.value !== undefined) return;
+
+		if (this.poll.value !== undefined) { return; }
 		const timer = setInterval(() => void this.read.refresh(), WORKING_REFRESH_MS);
 		this.poll.value = toDisposable(() => clearInterval(timer));
 	}
 
 	/** What Proctor found in a row, in words. */
 	private found(row: Row): string {
-		if (row.code !== undefined) return this.format.code('problem', row.code);
+		if (row.code !== undefined) { return this.format.code('problem', row.code); }
+
 		return this.format.text(
 			row.status === 'no_op' || row.status === 'skipped' || row.status === 'duplicate'
 				? 'importFoundAlready'
@@ -291,10 +295,12 @@ export class ImportPage extends Disposable implements PageView {
 				open: () => this.navigation.selectAdministrationPage('imports')
 			}
 		];
+
 		const showAll = (shown: boolean): void => {
 			this.steps.element.hidden = !shown;
 			this.stats.element.hidden = !shown;
 		};
+
 		if (data === undefined) {
 			this.pane.setHeading({
 				title: this.format.text('importTitle'),
@@ -307,8 +313,10 @@ export class ImportPage extends Disposable implements PageView {
 			this.banner.hide();
 			showAll(false);
 			this.setButtons(undefined);
+
 			return;
 		}
+
 		showAll(true);
 		this.pane.setHeading(this.heading(data, trail));
 		this.steps.set(stepOf(data));
@@ -357,11 +365,11 @@ export class ImportPage extends Disposable implements PageView {
 					return missed === 0
 						? { text: this.format.text('importStateCompleted'), tone: 'neutral' }
 						: {
-								text: this.format.text('importsImportedMissed', {
-									count: this.format.count(missed)
-								}),
-								tone: 'attention'
-							};
+							text: this.format.text('importsImportedMissed', {
+								count: this.format.count(missed)
+							}),
+							tone: 'attention'
+						};
 				case 'failed':
 					return {
 						text:
@@ -375,7 +383,8 @@ export class ImportPage extends Disposable implements PageView {
 			}
 		})();
 		const record = [this.format.text(IMPORT_MODE_TEXT[data.mode])];
-		if (data.state === 'executing')
+
+		if (data.state === 'executing') {
 			record.push(
 				this.format.counted('importRecordPeople', data.validRows, {
 					count: this.format.count(data.validRows)
@@ -384,23 +393,27 @@ export class ImportPage extends Disposable implements PageView {
 					when: this.format.relative(data.updatedAt)
 				})
 			);
+		}
 		else {
-			if (!(data.state === 'failed' && data.totalRows === 0))
+			if (!(data.state === 'failed' && data.totalRows === 0)) {
 				record.push(
 					this.format.counted('importRecordRows', data.totalRows, {
 						count: this.format.count(data.totalRows)
 					})
 				);
+			}
+
 			record.push(
 				finished
 					? this.format.text('importRecordFinished', {
-							when: this.format.relative(data.updatedAt)
-						})
+						when: this.format.relative(data.updatedAt)
+					})
 					: this.format.text('importRecordUploaded', {
-							when: this.format.relative(data.createdAt)
-						})
+						when: this.format.relative(data.createdAt)
+					})
 			);
 		}
+
 		return {
 			title: data.fileName ?? this.format.text(IMPORT_MODE_TEXT[data.mode]),
 			description: '',
@@ -426,6 +439,7 @@ export class ImportPage extends Disposable implements PageView {
 			...(tone === undefined ? {} : { tone })
 		});
 		const skipped = data.skippedRows + data.noOpRows;
+
 		switch (data.state) {
 			case 'uploading':
 			case 'parsing':
@@ -511,11 +525,14 @@ export class ImportPage extends Disposable implements PageView {
 			this.banner.show({ tone, text, icon: proctorIconFactory(icon, 18) });
 			this.bannerAction.element.hidden = !upload;
 		};
+
 		const missed = data.invalidRows + data.failedRows;
+
 		switch (data.state) {
 			case 'uploading':
 			case 'parsing':
 				show('info', this.format.text('importCheckingBanner'), 'status.busy', false);
+
 				return;
 			case 'executing':
 				show(
@@ -527,9 +544,10 @@ export class ImportPage extends Disposable implements PageView {
 					'status.busy',
 					false
 				);
+
 				return;
 			case 'preview_ready':
-				if (data.invalidRows > 0)
+				if (data.invalidRows > 0) {
 					show(
 						'warning',
 						this.format.counted('importLeftOutBanner', data.invalidRows, {
@@ -538,11 +556,13 @@ export class ImportPage extends Disposable implements PageView {
 						'status.attention',
 						true
 					);
-				else this.banner.hide();
+				}
+				else { this.banner.hide(); }
+
 				return;
 			case 'completed':
 			case 'completed_with_errors':
-				if (missed > 0)
+				if (missed > 0) {
 					show(
 						'warning',
 						this.format.text('importDoneBanner', {
@@ -554,7 +574,9 @@ export class ImportPage extends Disposable implements PageView {
 						'status.attention',
 						true
 					);
-				else this.banner.hide();
+				}
+				else { this.banner.hide(); }
+
 				return;
 			case 'failed':
 				show(
@@ -567,9 +589,11 @@ export class ImportPage extends Disposable implements PageView {
 					'status.attention',
 					false
 				);
+
 				return;
 			case 'canceled':
 				this.banner.hide();
+
 				return;
 		}
 	}
@@ -599,7 +623,7 @@ export class ImportPage extends Disposable implements PageView {
 
 	private confirmCommit(): void {
 		const data = this.read.data;
-		if (data === undefined || data.previewDigest === undefined) return;
+		if (data === undefined || data.previewDigest === undefined) { return; }
 		const digest = data.previewDigest;
 		const policy = data.invalidRows > 0 ? 'valid_rows_only' : 'require_all_valid';
 		const label = this.commit.element.textContent ?? '';
@@ -637,7 +661,7 @@ export class ImportPage extends Disposable implements PageView {
 
 	private confirmCancel(): void {
 		const data = this.read.data;
-		if (data === undefined) return;
+		if (data === undefined) { return; }
 		this.dialog.value = this.instantiationService.createInstance(
 			AdminConfirmation,
 			{

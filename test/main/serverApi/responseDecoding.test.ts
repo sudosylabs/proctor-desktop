@@ -68,6 +68,7 @@ void test('binary and 304 responses preserve their transport meaning', () => {
 
 void test('gateway failures retain HTTP status and backoff without exposing HTML or inconsistent problem details', () => {
 	const operation = operationContract('getCurrentUserProfile');
+
 	for (const response of [
 		{
 			status: 503,

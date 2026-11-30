@@ -38,8 +38,9 @@ export class StyleSheetHandle extends Disposable {
 	get textContent(): string {
 		return this.value;
 	}
+
 	set textContent(value: string | null) {
-		if (this.disposed) throw new Error('Stylesheet has been disposed.');
+		if (this.disposed) { throw new Error('Stylesheet has been disposed.'); }
 		this.value = value ?? '';
 		this.sheet.replaceSync(this.value);
 		this.changed.fire(this.value);
@@ -50,7 +51,7 @@ export class StyleSheetHandle extends Disposable {
 	}
 
 	override dispose(): void {
-		if (this.disposed) return;
+		if (this.disposed) { return; }
 		this.disposed = true;
 		this.root.adoptedStyleSheets = this.root.adoptedStyleSheets.filter(
 			(sheet) => sheet !== this.sheet

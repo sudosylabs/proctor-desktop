@@ -20,6 +20,7 @@ import type { ActivityFormat } from '../activityFormat.js';
 /** "processes" or "blocked_app" as "Processes" or "Blocked app". */
 function readable(code: string): string {
 	const words = code.replace(/[_.-]+/gu, ' ').trim();
+
 	return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
@@ -31,6 +32,7 @@ function line(format: ActivityFormat, entry: TimelineEntry): PageDetail {
 		minute: '2-digit',
 		second: '2-digit'
 	});
+
 	switch (entry.kind) {
 		case 'flag':
 			return {
@@ -44,20 +46,22 @@ function line(format: ActivityFormat, entry: TimelineEntry): PageDetail {
 				value:
 					entry.policy === 'focus_loss'
 						? f.m('timelineFocus', {
-								duration: f.m('seconds', {
-									count: f.page.count(
-										Math.max(1, Math.round(entry.durationMs / 1000))
-									)
-								})
+							duration: f.m('seconds', {
+								count: f.page.count(
+									Math.max(1, Math.round(entry.durationMs / 1000))
+								)
 							})
+						})
 						: entry.policy === 'connection_loss'
 							? f.m('timelineConnection')
 							: entry.policy === 'browser_navigation'
 								? f.m('timelineBrowser')
 								: f.m('timelineEvidence')
 			};
+
 		case 'condition': {
 			const check = readable(entry.reason || entry.capability);
+
 			return {
 				label,
 				value: f.m(
@@ -117,8 +121,10 @@ export function showCandidateTimeline(
 			let disposed = false;
 			store.add({ dispose: () => (disposed = true) });
 			draw(host, store, [{ label: '', value: '…', empty: true }]);
+
 			void (async () => {
 				let response: ExamActivityResponse;
+
 				try {
 					response = validateExamActivityResponse(
 						await client.request({ kind: 'timeline', ...attempt })
@@ -126,12 +132,16 @@ export function showCandidateTimeline(
 				} catch {
 					response = { kind: 'error', reason: 'unavailable' };
 				}
-				if (disposed) return;
+
+				if (disposed) { return; }
 				host.replaceChildren();
+
 				if (response.kind !== 'timeline') {
 					draw(host, store, undefined);
+
 					return;
 				}
+
 				const rows = [...response.items].reverse().map((entry) => line(f, entry));
 				draw(
 					host,

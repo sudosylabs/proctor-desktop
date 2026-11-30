@@ -16,10 +16,13 @@ const id = 'y'.repeat(26);
 void test('operation inputs reject unknown routes/parameters, traversal and renderer-supplied authentication', () => {
 	const request = encodeRequest(origin, 'getUserProfilePicture', { path: { user_id: id } });
 	assert.equal(request.url, `${origin}/api/v1/users/${id}/profile-picture`);
-	for (const value of ['..', '../me', 'l'.repeat(26)])
+
+	for (const value of ['..', '../me', 'l'.repeat(26)]) {
 		assert.throws(() =>
 			encodeRequest(origin, 'getUserProfilePicture', { path: { user_id: value } })
 		);
+	}
+
 	assert.throws(() =>
 		encodeRequest(origin, 'getUserProfilePicture', {
 			path: { user_id: id },

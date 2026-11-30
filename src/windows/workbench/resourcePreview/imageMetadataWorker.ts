@@ -16,13 +16,15 @@ self.onmessage = async (event: MessageEvent<unknown>): Promise<void> => {
 	const input = event.data;
 	let valid = false;
 	let bitmap: ImageBitmap | undefined;
+
 	try {
-		if (!input || typeof input !== 'object') throw new Error('Invalid request');
+		if (!input || typeof input !== 'object') { throw new Error('Invalid request'); }
 		const { bytes, mediaType } = input as { bytes?: unknown; mediaType?: unknown };
-		if (!(bytes instanceof Uint8Array) || typeof mediaType !== 'string')
-			throw new Error('Invalid request');
-		if (!matchesPreviewImageMediaType(bytes, mediaType))
-			throw new Error('Image type does not match content');
+
+		if (!(bytes instanceof Uint8Array) || typeof mediaType !== 'string') { throw new Error('Invalid request'); }
+
+		if (!matchesPreviewImageMediaType(bytes, mediaType)) { throw new Error('Image type does not match content'); }
+
 		const content = new Uint8Array(bytes);
 		bitmap = await createImageBitmap(new Blob([content.buffer], { type: mediaType }));
 		valid = isPreviewImageDimensionAllowed(bitmap.width, bitmap.height);
@@ -31,5 +33,6 @@ self.onmessage = async (event: MessageEvent<unknown>): Promise<void> => {
 	} finally {
 		bitmap?.close();
 	}
+
 	self.postMessage({ valid });
 };

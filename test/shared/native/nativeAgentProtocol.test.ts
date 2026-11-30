@@ -31,7 +31,7 @@ void test('the digest is the committed hash of the Rust protocol schema', () => 
 });
 
 void test('every conformance policy has the wire shape the agent accepts', () => {
-	for (const vector of vectors.cases) assert.ok(isPolicy(vector.policy), vector.name);
+	for (const vector of vectors.cases) { assert.ok(isPolicy(vector.policy), vector.name); }
 });
 
 void test('main messages accept their documented shape and refuse anything else', () => {

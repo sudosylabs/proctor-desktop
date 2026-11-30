@@ -31,7 +31,7 @@ export class AccountFormatService implements IAccountFormatService {
 	constructor(
 		@ILocalizationService private readonly localization: ILocalizationService,
 		@IPageFormatService private readonly page: IPageFormatService
-	) {}
+	) { }
 
 	get institution(): string | undefined {
 		return this.page.institution;
@@ -47,6 +47,7 @@ export class AccountFormatService implements IAccountFormatService {
 
 	institutionText(named: AccountMessage, generic: AccountMessage): string {
 		const institution = this.institution;
+
 		return institution === undefined ? this.text(generic) : this.text(named, { institution });
 	}
 

@@ -54,26 +54,26 @@ export interface BrowserActivityLocation {
 }
 export type BrowserNavigationDecision =
 	| {
-			readonly allowed: true;
-			readonly navigationUrl: string;
-			readonly location: BrowserActivityLocation;
-			readonly rule: BrowserPolicyRule;
-	  }
+		readonly allowed: true;
+		readonly navigationUrl: string;
+		readonly location: BrowserActivityLocation;
+		readonly rule: BrowserPolicyRule;
+	}
 	| {
-			readonly allowed: false;
-			readonly location: BrowserActivityLocation;
-			readonly reason:
-				| 'credentials'
-				| 'fragmentSelector'
-				| 'invalidUrl'
-				| 'path'
-				| 'port'
-				| 'redirectDenied'
-				| 'scheme'
-				| 'unlistedOrigin';
-			readonly consequence: BrowserBlockedConsequence;
-			readonly matchedRuleId?: string;
-	  };
+		readonly allowed: false;
+		readonly location: BrowserActivityLocation;
+		readonly reason:
+		| 'credentials'
+		| 'fragmentSelector'
+		| 'invalidUrl'
+		| 'path'
+		| 'port'
+		| 'redirectDenied'
+		| 'scheme'
+		| 'unlistedOrigin';
+		readonly consequence: BrowserBlockedConsequence;
+		readonly matchedRuleId?: string;
+	};
 
 const identifierPattern = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u;
 const digestPattern = /^[a-z0-9]+:[A-Za-z0-9_-]{8,256}$/iu;
@@ -92,8 +92,8 @@ export function validateBrowserPolicy(
 			'digest',
 			'rules'
 		])
-	)
-		throw new TypeError('Browser Policy must use the exact supported schema');
+	) { throw new TypeError('Browser Policy must use the exact supported schema'); }
+
 	if (
 		typeof input.attemptId !== 'string' ||
 		!identifierPattern.test(input.attemptId) ||
@@ -101,20 +101,21 @@ export function validateBrowserPolicy(
 		!identifierPattern.test(input.revision) ||
 		typeof input.digest !== 'string' ||
 		!digestPattern.test(input.digest)
-	)
-		throw new TypeError('Browser Policy identity is invalid');
+	) { throw new TypeError('Browser Policy identity is invalid'); }
+
 	if (
 		!Number.isSafeInteger(input.participationGeneration) ||
 		(input.participationGeneration as number) <= 0 ||
 		!Number.isSafeInteger(input.ordinal) ||
 		(input.ordinal as number) <= 0
-	)
-		throw new TypeError('Browser Policy generation is invalid');
-	if (!Array.isArray(input.rules) || input.rules.length === 0 || input.rules.length > 128)
-		throw new TypeError('Browser Policy must contain 1 to 128 rules');
+	) { throw new TypeError('Browser Policy generation is invalid'); }
+
+	if (!Array.isArray(input.rules) || input.rules.length === 0 || input.rules.length > 128) { throw new TypeError('Browser Policy must contain 1 to 128 rules'); }
+
 	const ids = new Set<string>();
 	const signatures = new Set<string>();
 	const rules: BrowserPolicyRule[] = [];
+
 	for (const inputRule of input.rules) {
 		if (
 			!isRecord(inputRule) ||
@@ -123,44 +124,47 @@ export function validateBrowserPolicy(
 				['id', 'origin', 'allowRedirects', 'blockedConsequence'],
 				['pathPrefix', 'includeSubdomains', 'institutionHttpException']
 			)
-		)
-			throw new TypeError('Browser Policy rule must use the exact supported schema');
+		) { throw new TypeError('Browser Policy rule must use the exact supported schema'); }
+
 		if (
 			typeof inputRule.id !== 'string' ||
 			!identifierPattern.test(inputRule.id) ||
 			ids.has(inputRule.id)
-		)
-			throw new TypeError('Browser Policy rule ID is invalid or duplicated');
+		) { throw new TypeError('Browser Policy rule ID is invalid or duplicated'); }
+
 		ids.add(inputRule.id);
+
 		if (
 			typeof inputRule.allowRedirects !== 'boolean' ||
 			(inputRule.blockedConsequence !== 'activity' &&
 				inputRule.blockedConsequence !== 'integrityEvidence')
-		)
-			throw new TypeError('Browser Policy rule behavior is invalid');
+		) { throw new TypeError('Browser Policy rule behavior is invalid'); }
+
 		if (
 			('pathPrefix' in inputRule && typeof inputRule.pathPrefix !== 'string') ||
 			('includeSubdomains' in inputRule &&
 				typeof inputRule.includeSubdomains !== 'boolean') ||
 			('institutionHttpException' in inputRule &&
 				typeof inputRule.institutionHttpException !== 'boolean')
-		)
-			throw new TypeError('Browser Policy optional rule fields are invalid');
-		if (typeof inputRule.origin !== 'string')
-			throw new TypeError('Browser Policy origin is invalid');
+		) { throw new TypeError('Browser Policy optional rule fields are invalid'); }
+
+		if (typeof inputRule.origin !== 'string') { throw new TypeError('Browser Policy origin is invalid'); }
+
 		const institutionHttpException = inputRule.institutionHttpException === true;
 		const origin = canonicalOrigin(inputRule.origin, institutionHttpException);
 		const pathPrefix = canonicalPolicyPath(
 			typeof inputRule.pathPrefix === 'string' ? inputRule.pathPrefix : '/'
 		);
-		if (institutionHttpException && origin.scheme !== 'http')
-			throw new TypeError('Browser Policy HTTP exception must identify an HTTP origin');
-		if (origin.scheme === 'http')
-			assertInstitutionHttpOrigin(origin, options.institutionOrigin);
+
+		if (institutionHttpException && origin.scheme !== 'http') { throw new TypeError('Browser Policy HTTP exception must identify an HTTP origin'); }
+
+		if (origin.scheme === 'http') { assertInstitutionHttpOrigin(origin, options.institutionOrigin); }
+
 		const includeSubdomains = inputRule.includeSubdomains === true;
 		const signature = `${origin.scheme}|${origin.host}|${origin.port}|${pathPrefix}|${includeSubdomains}`;
-		if (signatures.has(signature))
-			throw new TypeError('Browser Policy contains an ambiguous duplicate rule');
+
+		if (signatures.has(signature)) { throw new TypeError('Browser Policy contains an ambiguous duplicate rule'); }
+
 		signatures.add(signature);
 		rules.push(
 			Object.freeze({
@@ -177,6 +181,7 @@ export function validateBrowserPolicy(
 			})
 		);
 	}
+
 	return Object.freeze({
 		attemptId: input.attemptId,
 		participationGeneration: input.participationGeneration as number,
@@ -193,31 +198,37 @@ export function decideBrowserNavigation(
 	options: { readonly redirectFromRuleId?: string; readonly rejectFragment?: boolean } = {}
 ): BrowserNavigationDecision {
 	const parsed = parseNavigationUrl(rawUrl);
-	if (parsed.kind === 'blocked') return parsed.decision;
-	if (options.rejectFragment === true && parsed.url.hash !== '')
-		return blocked(parsed.location, 'fragmentSelector');
+	if (parsed.kind === 'blocked') { return parsed.decision; }
+
+	if (options.rejectFragment === true && parsed.url.hash !== '') { return blocked(parsed.location, 'fragmentSelector'); }
+
 	const originRules = policy.rules.filter((candidate) => originMatches(candidate, parsed.url));
 	const rule = originRules.find((candidate) =>
 		pathMatches(candidate.pathPrefix, parsed.location.path)
 	);
-	if (rule === undefined)
+
+	if (rule === undefined) {
 		return blocked(
 			parsed.location,
 			originRules.length === 0 ? 'unlistedOrigin' : 'path',
 			originRules[0]
 		);
-	if (parsed.url.protocol === 'http:' && !rule.institutionHttpException)
-		return blocked(parsed.location, 'scheme', rule);
+	}
+
+	if (parsed.url.protocol === 'http:' && !rule.institutionHttpException) { return blocked(parsed.location, 'scheme', rule); }
+
 	if (options.redirectFromRuleId !== undefined) {
 		const source = policy.rules.find(
 			(candidate) => candidate.id === options.redirectFromRuleId
 		);
-		if (source === undefined || !source.allowRedirects)
-			return blocked(parsed.location, 'redirectDenied', source);
+
+		if (source === undefined || !source.allowRedirects) { return blocked(parsed.location, 'redirectDenied', source); }
 	}
+
 	parsed.url.username = '';
 	parsed.url.password = '';
 	parsed.url.hash = '';
+
 	return Object.freeze({
 		allowed: true,
 		navigationUrl: parsed.url.toString(),
@@ -228,6 +239,7 @@ export function decideBrowserNavigation(
 
 export function redactedBrowserLocation(rawUrl: string): BrowserActivityLocation {
 	const parsed = parseNavigationUrl(rawUrl);
+
 	return parsed.kind === 'allowed' ? parsed.location : parsed.decision.location;
 }
 
@@ -249,19 +261,22 @@ export function validateBrowserActivityLocation(
 		value.path.includes('?') ||
 		value.path.includes('#') ||
 		/[\u0000-\u001f\u007f]/u.test(value.path)
-	)
-		throw new TypeError('Browser Activity location is invalid');
-	if (value.host !== '') validateHost(value.host);
-	if (value.host === '' && value.port !== '')
-		throw new TypeError('Browser Activity location port requires a host');
+	) { throw new TypeError('Browser Activity location is invalid'); }
+
+	if (value.host !== '') { validateHost(value.host); }
+
+	if (value.host === '' && value.port !== '') { throw new TypeError('Browser Activity location port requires a host'); }
+
 	validatePort(value.port);
+
 	if (
 		requireWebOrigin &&
 		((value.scheme !== 'http' && value.scheme !== 'https') || value.host === '')
-	)
-		throw new TypeError('Successful Browser Activity requires an HTTP(S) origin');
+	) { throw new TypeError('Successful Browser Activity requires an HTTP(S) origin'); }
+
 	if ((value.scheme === 'http' || value.scheme === 'https') && value.host !== '') {
 		let canonical: URL;
+
 		try {
 			canonical = new URL(
 				`${value.scheme}://${value.host}${value.port === '' ? '' : `:${value.port}`}${value.path}`
@@ -269,6 +284,7 @@ export function validateBrowserActivityLocation(
 		} catch {
 			throw new TypeError('Browser Activity web location is not canonical');
 		}
+
 		if (
 			canonical.protocol !== `${value.scheme}:` ||
 			canonical.hostname !== value.host ||
@@ -276,9 +292,9 @@ export function validateBrowserActivityLocation(
 			canonical.pathname !== value.path ||
 			canonical.search !== '' ||
 			canonical.hash !== ''
-		)
-			throw new TypeError('Browser Activity web location is not canonical');
+		) { throw new TypeError('Browser Activity web location is not canonical'); }
 	}
+
 	return Object.freeze({
 		scheme: value.scheme,
 		host: value.host,
@@ -291,31 +307,38 @@ function canonicalOrigin(
 	raw: string,
 	httpException: boolean
 ): Pick<BrowserPolicyRule, 'host' | 'origin' | 'port' | 'scheme'> {
-	if (raw.length > 2048 || /[^\x20-\x7e]/u.test(raw))
-		throw new TypeError('Browser Policy origin must be bounded ASCII');
+	if (raw.length > 2048 || /[^\x20-\x7e]/u.test(raw)) { throw new TypeError('Browser Policy origin must be bounded ASCII'); }
+
 	let url: URL;
+
 	try {
 		url = new URL(raw);
 	} catch {
 		throw new TypeError('Browser Policy origin is invalid');
 	}
+
 	if (
 		url.username !== '' ||
 		url.password !== '' ||
 		url.pathname !== '/' ||
 		url.search !== '' ||
 		url.hash !== ''
-	)
+	) {
 		throw new TypeError(
 			'Browser Policy origin must not contain credentials, path, query, or fragment'
 		);
-	if (url.protocol !== 'https:' && !(url.protocol === 'http:' && httpException))
+	}
+
+	if (url.protocol !== 'https:' && !(url.protocol === 'http:' && httpException)) {
 		throw new TypeError(
 			'Browser Policy origin must use HTTPS unless its HTTP exception is explicit'
 		);
+	}
+
 	validateHost(url.hostname);
 	validatePort(url.port);
 	const scheme = url.protocol.slice(0, -1) as 'http' | 'https';
+
 	return Object.freeze({
 		scheme,
 		host: url.hostname.toLowerCase(),
@@ -328,14 +351,16 @@ function assertInstitutionHttpOrigin(
 	origin: Pick<BrowserPolicyRule, 'host' | 'port' | 'scheme'>,
 	institutionOrigin: string | undefined
 ): void {
-	if (institutionOrigin === undefined)
-		throw new TypeError('Browser Policy HTTP exception requires an Institution origin binding');
+	if (institutionOrigin === undefined) { throw new TypeError('Browser Policy HTTP exception requires an Institution origin binding'); }
+
 	let institution: URL;
+
 	try {
 		institution = new URL(institutionOrigin);
 	} catch {
 		throw new TypeError('Institution origin binding is invalid');
 	}
+
 	if (
 		institution.protocol !== 'https:' ||
 		institution.username !== '' ||
@@ -343,18 +368,20 @@ function assertInstitutionHttpOrigin(
 		institution.pathname !== '/' ||
 		institution.search !== '' ||
 		institution.hash !== ''
-	)
-		throw new TypeError('Institution origin binding must be an exact HTTPS origin');
+	) { throw new TypeError('Institution origin binding must be an exact HTTPS origin'); }
+
 	validateHost(institution.hostname);
 	validatePort(institution.port);
+
 	if (
 		origin.scheme !== 'http' ||
 		origin.host !== institution.hostname.toLowerCase() ||
 		origin.port !== institution.port
-	)
+	) {
 		throw new TypeError(
 			'Browser Policy HTTP exception is outside the bound Institution origin'
 		);
+	}
 }
 
 function canonicalPolicyPath(raw: string): string {
@@ -366,34 +393,36 @@ function canonicalPolicyPath(raw: string): string {
 		raw.includes('#') ||
 		raw.includes('\\') ||
 		/%2f|%5c/iu.test(raw)
-	)
-		throw new TypeError('Browser Policy path prefix is invalid');
+	) { throw new TypeError('Browser Policy path prefix is invalid'); }
+
 	let url: URL;
+
 	try {
 		url = new URL(raw, 'https://policy.invalid');
 	} catch {
 		throw new TypeError('Browser Policy path prefix is invalid');
 	}
+
 	if (
 		url.pathname !== raw ||
 		url.pathname.split('/').some((segment) => segment === '.' || segment === '..')
-	)
-		throw new TypeError('Browser Policy path prefix must already be normalized');
+	) { throw new TypeError('Browser Policy path prefix must already be normalized'); }
+
 	return raw.length > 1 && raw.endsWith('/') ? raw.slice(0, -1) : raw;
 }
 
 function parseNavigationUrl(raw: string):
 	| { readonly kind: 'allowed'; readonly url: URL; readonly location: BrowserActivityLocation }
 	| {
-			readonly kind: 'blocked';
-			readonly decision: Extract<BrowserNavigationDecision, { allowed: false }>;
-	  } {
+		readonly kind: 'blocked';
+		readonly decision: Extract<BrowserNavigationDecision, { allowed: false }>;
+	} {
 	if (
 		typeof raw !== 'string' ||
 		raw.length === 0 ||
 		raw.length > 8192 ||
 		/[\u0000-\u001f\u007f]/u.test(raw)
-	)
+	) {
 		return {
 			kind: 'blocked',
 			decision: blocked(
@@ -401,7 +430,10 @@ function parseNavigationUrl(raw: string):
 				'invalidUrl'
 			)
 		};
+	}
+
 	let url: URL;
+
 	try {
 		url = new URL(raw);
 	} catch {
@@ -413,9 +445,12 @@ function parseNavigationUrl(raw: string):
 			)
 		};
 	}
+
 	const scheme = url.protocol.slice(0, -1).toLowerCase();
+
 	if (url.username !== '' || url.password !== '') {
 		const authority = safeAuthority(url.hostname, url.port);
+
 		return {
 			kind: 'blocked',
 			decision: blocked(
@@ -424,11 +459,14 @@ function parseNavigationUrl(raw: string):
 			)
 		};
 	}
-	if (url.protocol !== 'https:' && url.protocol !== 'http:')
+
+	if (url.protocol !== 'https:' && url.protocol !== 'http:') {
 		return {
 			kind: 'blocked',
 			decision: blocked(Object.freeze({ scheme, host: '', port: '', path: '/' }), 'scheme')
 		};
+	}
+
 	try {
 		validateHost(url.hostname);
 		validatePort(url.port);
@@ -446,7 +484,9 @@ function parseNavigationUrl(raw: string):
 			)
 		};
 	}
+
 	const path = safePath(url.pathname);
+
 	return {
 		kind: 'allowed',
 		url,
@@ -469,24 +509,27 @@ function validateHost(host: string): void {
 					!/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/iu.test(label) ||
 					label.toLowerCase().startsWith('xn--')
 			)
-	)
-		throw new TypeError('Browser host is invalid or uses unsupported IDN form');
+	) { throw new TypeError('Browser host is invalid or uses unsupported IDN form'); }
 }
+
 function validatePort(port: string): void {
-	if (port !== '' && (!/^\d{1,5}$/u.test(port) || Number(port) < 1 || Number(port) > 65535))
-		throw new TypeError('Browser port is invalid');
+	if (port !== '' && (!/^\d{1,5}$/u.test(port) || Number(port) < 1 || Number(port) > 65535)) { throw new TypeError('Browser port is invalid'); }
 }
+
 function originMatches(rule: BrowserPolicyRule, url: URL): boolean {
 	const host = url.hostname.toLowerCase();
+
 	return (
 		rule.scheme === url.protocol.slice(0, -1) &&
 		rule.port === url.port &&
 		(host === rule.host || (rule.includeSubdomains && host.endsWith(`.${rule.host}`)))
 	);
 }
+
 function pathMatches(prefix: string, path: string): boolean {
 	return prefix === '/' || path === prefix || path.startsWith(`${prefix}/`);
 }
+
 function blocked(
 	location: BrowserActivityLocation,
 	reason: Extract<BrowserNavigationDecision, { allowed: false }>['reason'],
@@ -500,49 +543,63 @@ function blocked(
 		...(rule === undefined ? {} : { matchedRuleId: rule.id })
 	});
 }
+
 function safeScheme(raw: string): string {
 	const match = /^([A-Za-z][A-Za-z0-9+.-]{0,31}):/u.exec(raw);
+
 	return match?.[1]?.toLowerCase() ?? 'invalid';
 }
+
 function safeHost(host: string): string {
 	try {
 		validateHost(host);
+
 		return host.toLowerCase();
 	} catch {
 		return '';
 	}
 }
+
 function safePort(port: string): string {
 	try {
 		validatePort(port);
+
 		return port;
 	} catch {
 		return '';
 	}
 }
+
 function safeAuthority(host: string, port: string): Pick<BrowserActivityLocation, 'host' | 'port'> {
 	const safe = safeHost(host);
+
 	return Object.freeze({ host: safe, port: safe === '' ? '' : safePort(port) });
 }
+
 function safePath(path: string): string {
-	if (path.length === 0) return '/';
+	if (path.length === 0) { return '/'; }
 	const value = path.replace(/[\u0000-\u001f\u007f]/gu, '').slice(0, 2048);
+
 	return value.startsWith('/') ? value : '/';
 }
+
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
+
 function hasExactKeys(value: Record<string, unknown>, keys: readonly string[]): boolean {
 	return (
 		Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key))
 	);
 }
+
 function hasRequiredAndOptionalKeys(
 	value: Record<string, unknown>,
 	required: readonly string[],
 	optional: readonly string[]
 ): boolean {
 	const allowed = new Set([...required, ...optional]);
+
 	return (
 		required.every((key) => Object.hasOwn(value, key)) &&
 		Object.keys(value).every((key) => allowed.has(key))

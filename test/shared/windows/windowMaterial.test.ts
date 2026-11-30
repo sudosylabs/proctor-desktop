@@ -51,9 +51,8 @@ suite('Window material', () => {
 	});
 
 	test('only the three materials validate', () => {
-		for (const value of ['none', 'vibrancy', 'mica'])
-			assert.ok(isWindowBackgroundMaterial(value));
-		for (const value of ['glass', 'acrylic', '', undefined, 1])
-			assert.ok(!isWindowBackgroundMaterial(value));
+		for (const value of ['none', 'vibrancy', 'mica']) { assert.ok(isWindowBackgroundMaterial(value)); }
+
+		for (const value of ['glass', 'acrylic', '', undefined, 1]) { assert.ok(!isWindowBackgroundMaterial(value)); }
 	});
 });

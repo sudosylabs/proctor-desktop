@@ -19,6 +19,7 @@ void test('every packaged operation has executable request/response schemas, inc
 	const operations = [...operationContracts()];
 	assert.equal(operations.length, 373);
 	assert.equal(new Set(operations.map((operation) => operation.path)).size, 314);
+
 	const compiles = (operation: string, run: () => void) => {
 		try {
 			run();
@@ -26,29 +27,36 @@ void test('every packaged operation has executable request/response schemas, inc
 			assert.ok(error instanceof ServerApiError, `${operation}: ${String(error)}`);
 		}
 	};
+
 	for (const operation of operations) {
-		for (const parameter of operation.parameters)
-			compiles(operation.id, () => validateSchema(parameter.schema, undefined));
-		for (const media of Object.values(operation.requestBody?.content ?? {}))
-			if (media.schema)
-				compiles(operation.id, () => validateSchema(media.schema!, undefined));
-		for (const response of Object.values(operation.responses))
-			for (const media of Object.values(response.content ?? {}))
-				if (media.schema)
+		for (const parameter of operation.parameters) { compiles(operation.id, () => validateSchema(parameter.schema, undefined)); }
+
+		for (const media of Object.values(operation.requestBody?.content ?? {})) {
+			if (media.schema) { compiles(operation.id, () => validateSchema(media.schema!, undefined)); }
+		}
+
+		for (const response of Object.values(operation.responses)) {
+			for (const media of Object.values(response.content ?? {})) {
+				if (media.schema) {
 					compiles(operation.id, () =>
 						validateSchema(media.schema!, undefined, 'response')
 					);
+				}
+			}
+		}
 	}
 });
 
 void test('the runtime contract carries no prose and names strict-integer operations', () => {
 	assert.equal(operationContract('appendNativeDelivery').strictIntegers, true);
 	assert.equal(operationContract('getCurrentUserProfile').strictIntegers, false);
-	for (const operation of operationContracts())
+
+	for (const operation of operationContracts()) {
 		assert.ok(
 			!('description' in operation) && !('summary' in operation),
 			`${operation.id} keeps prose`
 		);
+	}
 });
 
 void test('runtime schemas retain DTO properties named like schema annotations', () => {

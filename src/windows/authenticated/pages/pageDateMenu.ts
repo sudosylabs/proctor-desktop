@@ -79,7 +79,7 @@ export class PageDateMenu extends Disposable {
 		this._register(
 			addDisposableListener(this.picker, 'change', () => {
 				const chosen = fromDateValue(this.picker.value);
-				if (chosen === undefined) return;
+				if (chosen === undefined) { return; }
 				this.set(chosen);
 				this.select.focus();
 			})
@@ -109,10 +109,13 @@ export class PageDateMenu extends Disposable {
 	private choose(next: string): void {
 		if (next !== PICK) {
 			this.set(next === NONE || next === UNSET ? undefined : Number(next));
+
 			return;
 		}
+
 		this.select.setChoices(this.choices(), this.selected());
 		this.picker.value = this.current === undefined ? '' : toDateValue(this.current);
+
 		try {
 			this.picker.showPicker();
 		} catch {
@@ -141,7 +144,8 @@ export class PageDateMenu extends Disposable {
 
 	private label(time: number): string {
 		const preset = this.presets.find((candidate) => candidate.time === time);
-		if (preset !== undefined) return preset.label;
+		if (preset !== undefined) { return preset.label; }
+
 		return new Date(time).toDateString() === new Date(this.format.now()).toDateString()
 			? this.format.text('dateToday', { date: this.format.date(time) })
 			: this.format.date(time);
@@ -150,18 +154,22 @@ export class PageDateMenu extends Disposable {
 	private choices(): SelectChoice<string>[] {
 		const list: SelectChoice<string>[] = [];
 		const seen = new Set<string>();
+
 		const add = (value: string, label: string): void => {
-			if (seen.has(value)) return;
+			if (seen.has(value)) { return; }
 			seen.add(value);
 			list.push({ value, label });
 		};
-		if (this.current === undefined && this.options.required === true)
-			add(UNSET, this.format.text('datePlaceholder'));
-		if (this.current !== undefined) add(String(this.current), this.label(this.current));
-		for (const preset of this.presets) add(String(preset.time), preset.label);
-		if (this.options.required !== true)
-			add(NONE, this.options.emptyLabel ?? this.format.text('dateNone'));
+
+		if (this.current === undefined && this.options.required === true) { add(UNSET, this.format.text('datePlaceholder')); }
+
+		if (this.current !== undefined) { add(String(this.current), this.label(this.current)); }
+		for (const preset of this.presets) { add(String(preset.time), preset.label); }
+
+		if (this.options.required !== true) { add(NONE, this.options.emptyLabel ?? this.format.text('dateNone')); }
+
 		add(PICK, this.format.text('dateChoose'));
+
 		return list;
 	}
 }
@@ -170,12 +178,14 @@ export class PageDateMenu extends Disposable {
 function toDateValue(time: number): string {
 	const date = new Date(time);
 	const pad = (value: number): string => String(value).padStart(2, '0');
+
 	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 /** The local midnight of a yyyy-mm-dd day, or nothing for anything else. */
 function fromDateValue(value: string): number | undefined {
 	const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
-	if (match === null) return undefined;
+	if (match === null) { return undefined; }
+
 	return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])).getTime();
 }

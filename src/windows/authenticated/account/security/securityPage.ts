@@ -138,11 +138,12 @@ export class SecurityPage extends Disposable implements PageView {
 		const changed = security.mfa?.passwordChangedAt;
 		const provider = security.providers[0]?.name;
 		const parts: string[] = [];
-		if (security.password && provider !== undefined)
-			parts.push(this.format.text('passwordWithout', { provider }));
-		if (!security.password) parts.push(this.format.text('passwordNotSet'));
-		else if (changed !== undefined)
-			parts.push(this.format.text('passwordChangedOn', { date: this.format.date(changed) }));
+
+		if (security.password && provider !== undefined) { parts.push(this.format.text('passwordWithout', { provider })); }
+
+		if (!security.password) { parts.push(this.format.text('passwordNotSet')); }
+		else if (changed !== undefined) { parts.push(this.format.text('passwordChangedOn', { date: this.format.date(changed) })); }
+
 		rows.push({
 			id: 'password',
 			glyph: 'object.password',
@@ -155,8 +156,9 @@ export class SecurityPage extends Disposable implements PageView {
 				? { text: this.format.text('statusSet'), tone: 'safeguard' }
 				: { text: this.format.text('statusNotSet'), tone: 'neutral' }
 		});
+
 		// Sign-ins the server offers that aren't linked yet, each with Link.
-		for (const provider of security.linkable)
+		for (const provider of security.linkable) {
 			rows.push({
 				id: `link-${provider.id}`,
 				glyph: 'object.link',
@@ -168,6 +170,8 @@ export class SecurityPage extends Disposable implements PageView {
 					run: () => this.link(provider)
 				}
 			});
+		}
+
 		return rows;
 	}
 
@@ -193,7 +197,7 @@ export class SecurityPage extends Disposable implements PageView {
 						f.text('linkTitle', { name: provider.name })
 					]),
 				onDidComplete: (result) => {
-					if (result.kind !== 'error') this.pane.toast(f.text('linkOpened'));
+					if (result.kind !== 'error') { this.pane.toast(f.text('linkOpened')); }
 					void this.security.refresh();
 				},
 				wording: accountChangeWording(f)
@@ -204,10 +208,11 @@ export class SecurityPage extends Disposable implements PageView {
 
 	private twoStepDetail(security: AccountSecurity, status: TwoStepStatus): string {
 		const mfa = security.mfa;
-		if (status === 'off')
-			return this.format.text(security.password ? 'twoStepOffPassword' : 'twoStepOffOnly');
-		if (status !== 'on' || mfa?.method !== 'authenticatorApp')
-			return this.format.text(twoStepMessages[status]);
+
+		if (status === 'off') { return this.format.text(security.password ? 'twoStepOffPassword' : 'twoStepOffOnly'); }
+
+		if (status !== 'on' || mfa?.method !== 'authenticatorApp') { return this.format.text(twoStepMessages[status]); }
+
 		return mfa.enabledAt === undefined
 			? this.format.text('twoStepApp')
 			: this.format.text('twoStepAppSince', { date: this.format.date(mfa.enabledAt) });
@@ -225,9 +230,9 @@ export class SecurityPage extends Disposable implements PageView {
 					: presentation.status === 'notOffered'
 						? undefined
 						: {
-								text: this.format.text('statusNeedsAttention'),
-								tone: 'attention'
-							};
+							text: this.format.text('statusNeedsAttention'),
+							tone: 'attention'
+						};
 		const rows: PageRowModel[] = [
 			{
 				id: 'two-step',
@@ -237,25 +242,27 @@ export class SecurityPage extends Disposable implements PageView {
 				...(status === undefined ? {} : { status }),
 				...(off
 					? {
-							button: {
-								label: this.format.text('turnOnTwoStep'),
-								icon: 'action.openExternal' as const,
-								run: () => void this.openSecurityPage()
-							}
+						button: {
+							label: this.format.text('turnOnTwoStep'),
+							icon: 'action.openExternal' as const,
+							run: () => void this.openSecurityPage()
 						}
+					}
 					: {})
 			}
 		];
 		const recovery = presentation.recovery;
 		const mfa = security.mfa;
-		if (off)
+
+		if (off) {
 			rows.push({
 				id: 'recovery-codes',
 				glyph: 'object.key',
 				title: this.format.text('recoveryCodes'),
 				detail: this.format.text('recoveryCodesWithTwoStep')
 			});
-		else if (recovery !== undefined)
+		}
+		else if (recovery !== undefined) {
 			rows.push({
 				id: 'recovery-codes',
 				glyph: 'object.key',
@@ -264,21 +271,23 @@ export class SecurityPage extends Disposable implements PageView {
 					mfa?.recoveryCodesGeneratedAt === undefined
 						? this.format.text('recoveryCodesOnce')
 						: this.format.text('recoveryCodesIssued', {
-								date: this.format.date(mfa.recoveryCodesGeneratedAt)
-							}),
+							date: this.format.date(mfa.recoveryCodesGeneratedAt)
+						}),
 				status: {
 					text:
 						recovery.total > 0
 							? this.format.text('recoveryCodesLeftOf', {
-									count: recovery.remaining,
-									total: recovery.total
-								})
+								count: recovery.remaining,
+								total: recovery.total
+							})
 							: this.format.text('recoveryCodesLeft', {
-									count: recovery.remaining
-								}),
+								count: recovery.remaining
+							}),
 					tone: recovery.low ? 'attention' : 'neutral'
 				}
 			});
+		}
+
 		return rows;
 	}
 
@@ -286,12 +295,14 @@ export class SecurityPage extends Disposable implements PageView {
 		const icon = proctorIconFactory('action.openExternal');
 		this.open.setState({ label: this.format.text('openSecurity'), busy: true, icon });
 		const result = await this.serverData.change('account', { kind: 'openSecurity' });
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		this.open.setState({ label: this.format.text('openSecurity'), icon });
-		if (result.kind === 'error')
+
+		if (result.kind === 'error') {
 			this.pane.toast(this.format.failure(result.reason), {
 				retry: () => void this.openSecurityPage()
 			});
-		else this.pane.toast(this.format.text('securityOpened'));
+		}
+		else { this.pane.toast(this.format.text('securityOpened')); }
 	}
 }

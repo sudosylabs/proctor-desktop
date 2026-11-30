@@ -32,6 +32,7 @@ export class ExamActivityService implements IExamActivityService {
 
 	constructor(private readonly client: ExamActivityClient) {
 		const observe = client.observe;
+
 		if (observe !== undefined) {
 			this.observe = (intent, listener) => observe.call(client, intent, listener);
 		}

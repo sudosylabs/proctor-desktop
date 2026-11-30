@@ -40,11 +40,13 @@ export class PerformanceBudgetRegistry {
 		if (this.budgets.has(budget.id)) {
 			throw new Error(`Performance budget ${budget.id} is already registered`);
 		}
+
 		if (!Number.isFinite(budget.maximumDurationMs) || budget.maximumDurationMs <= 0) {
 			throw new TypeError(
 				`Performance budget ${budget.id} must have a positive finite duration`
 			);
 		}
+
 		this.budgets.set(budget.id, Object.freeze({ ...budget }));
 	}
 
@@ -54,7 +56,7 @@ export class PerformanceBudgetRegistry {
 }
 
 export class PerformanceService {
-	constructor(private readonly registry: PerformanceBudgetRegistry) {}
+	constructor(private readonly registry: PerformanceBudgetRegistry) { }
 
 	mark(name: `prctr/${string}`, startTime?: number): void {
 		mark(name, startTime === undefined ? undefined : { startTime });
@@ -71,18 +73,23 @@ export class PerformanceService {
 				.sort((left, right) => left.startTime - right.startTime)
 		);
 		const byName = new Map<string, PerformanceMark>();
+
 		for (const entry of marks) {
 			byName.set(entry.name, entry);
 		}
+
 		const measurements: PerformanceMeasurement[] = [];
 		const missingBudgets: PerformanceBudget[] = [];
+
 		for (const budget of this.registry.all()) {
 			const start = byName.get(budget.startMark);
 			const end = byName.get(budget.endMark);
+
 			if (start === undefined || end === undefined || end.startTime < start.startTime) {
 				missingBudgets.push(budget);
 				continue;
 			}
+
 			const durationMs = end.startTime - start.startTime;
 			measurements.push(
 				Object.freeze({
@@ -94,6 +101,7 @@ export class PerformanceService {
 				})
 			);
 		}
+
 		return Object.freeze({
 			marks,
 			measurements: Object.freeze(measurements),

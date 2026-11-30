@@ -31,9 +31,11 @@ export const checks: readonly Check[] = [
 
 export function checkMap(entries: readonly Check[] = checks): ReadonlyMap<string, Check> {
 	const result = new Map<string, Check>();
+
 	for (const entry of entries) {
-		if (result.has(entry.id)) throw new Error(`Duplicate check id ${entry.id}`);
+		if (result.has(entry.id)) { throw new Error(`Duplicate check id ${entry.id}`); }
 		result.set(entry.id, entry);
 	}
+
 	return result;
 }

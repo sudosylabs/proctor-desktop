@@ -28,6 +28,7 @@ void test('four immutable packaged themes resolve every static semantic token', 
 		new Set(definitions.map((definition) => definition.id)).size,
 		definitions.length
 	);
+
 	for (const definition of definitions) {
 		assert.ok(/^[a-z]+(?:\.[a-z][A-Za-z]*)+$/u.test(definition.id));
 		assert.ok(/^--prctr-/u.test(asCssVariableName(definition.id)));
@@ -36,6 +37,7 @@ void test('four immutable packaged themes resolve every static semantic token', 
 			`var(${asCssVariableName(definition.id)})`
 		);
 	}
+
 	for (const theme of themes) {
 		assert.ok(Object.isFrozen(theme));
 		assert.ok(Object.isFrozen(theme.values));
@@ -55,6 +57,7 @@ void test('theme foregrounds meet ordinary text contrast against their canvases'
 			background.getContrastRatio(foreground) >= 4.5,
 			`${theme.id} primary text contrast`
 		);
+
 		if (theme.isHighContrast) {
 			assert.strictEqual(theme.values['elevation.modal'], 'none');
 		}
@@ -77,16 +80,20 @@ void test('Proctor high contrast keeps every text 7:1 and edges its tints, and o
 		'color.status.attention',
 		'color.status.safeguard'
 	] as const;
+
 	for (const name of ['Proctor High Contrast Light', 'Proctor High Contrast Dark']) {
 		const theme = getTheme(name);
 		assert.ok(theme.isHighContrast, name);
-		for (const surface of surfaces)
+
+		for (const surface of surfaces) {
 			for (const text of texts) {
 				const ratio = Color.Format.CSS.parseHex(theme.values[surface])!.getContrastRatio(
 					Color.Format.CSS.parseHex(theme.values[text])!
 				);
 				assert.ok(ratio >= 7, `${name}: ${text} on ${surface} is ${ratio.toFixed(2)}:1`);
 			}
+		}
+
 		assert.strictEqual(
 			theme.values['outline.surface'],
 			`1px solid ${theme.values['color.border.default']}`
@@ -100,15 +107,16 @@ void test('Proctor high contrast keeps every text 7:1 and edges its tints, and o
 			`2px solid ${theme.values['color.text.primary']}`
 		);
 	}
+
 	for (const name of ['Proctor Light', 'Proctor Dark']) {
 		const theme = getTheme(name);
+
 		for (const outline of [
 			'outline.surface',
 			'outline.selected',
 			'outline.hover',
 			'outline.overlay'
-		] as const)
-			assert.strictEqual(theme.values[outline], 'none', `${name} ${outline}`);
+		] as const) { assert.strictEqual(theme.values[outline], 'none', `${name} ${outline}`); }
 	}
 });
 
@@ -129,11 +137,13 @@ void test('compact density uses explicit scale mappings without changing hit-are
 void test('hover and pressed aliases preserve absent high-contrast fills and explicit overrides', () => {
 	for (const entry of BUNDLED_THEMES) {
 		const theme = getTheme(entry.name);
+
 		for (const [token, role] of [
 			['color.interaction.hover', 'toolbar.hoverBackground'],
 			['color.interaction.active', 'toolbar.activeBackground']
 		] as const) {
 			assert.strictEqual(theme.values[token], theme.colors[role] ?? 'transparent');
+
 			// Upstream high-contrast themes leave these fills unset; Proctor's draw a faint fill
 			// with an edge (`outline.hover`), as the high-contrast boards do.
 			if (theme.isHighContrast && !entry.name.startsWith('Proctor ')) {
@@ -155,12 +165,14 @@ void test('hover and pressed aliases preserve absent high-contrast fills and exp
 void test('bundled button contrast tracks the documented upstream hover exception', () => {
 	for (const theme of getThemes()) {
 		const foreground = Color.Format.CSS.parseHex(theme.values['color.text.inverse'])!;
+
 		for (const token of [
 			'color.interaction.accent',
 			'color.interaction.accentHover',
 			'color.interaction.accentActive'
 		] as const) {
 			const background = Color.Format.CSS.parseHex(theme.values[token])!;
+
 			if (
 				theme.settingsId === 'GitHub Dark Default' &&
 				token !== 'color.interaction.accent'
@@ -173,6 +185,7 @@ void test('bundled button contrast tracks the documented upstream hover exceptio
 				);
 				continue;
 			}
+
 			assert.ok(
 				background.getContrastRatio(foreground) >= 4.5,
 				`${theme.id} ${token} text contrast`

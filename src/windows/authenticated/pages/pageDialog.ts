@@ -124,7 +124,7 @@ export class PageDialog extends Disposable {
 		this._register(
 			addDisposableListener(this.element, 'cancel', (event) => {
 				event.preventDefault();
-				if (!this.close.hidden) this.cancelEmitter.fire();
+				if (!this.close.hidden) { this.cancelEmitter.fire(); }
 			})
 		);
 		this._register(addDisposableListener(this.close, 'click', () => this.cancelEmitter.fire()));
@@ -133,21 +133,24 @@ export class PageDialog extends Disposable {
 		// keeps opens again rather than staying shut but alive.
 		this._register(
 			addDisposableListener(this.element, 'close', () => {
-				if (this._store.isDisposed) return;
+				if (this._store.isDisposed) { return; }
+
 				if (this.hiding) {
 					// The close event arrives after the close it reports.
 					this.hiding = false;
+
 					return;
 				}
-				if (!this.close.hidden) this.cancelEmitter.fire();
-				if (!this._store.isDisposed && !this.element.open) this.element.showModal();
+
+				if (!this.close.hidden) { this.cancelEmitter.fire(); }
+				if (!this._store.isDisposed && !this.element.open) { this.element.showModal(); }
 			})
 		);
 	}
 
 	/** Steps aside for another dialog, such as Confirm it's you; {@link show} brings it back. */
 	hide(): void {
-		if (!this.element.open) return;
+		if (!this.element.open) { return; }
 		this.hiding = true;
 		this.element.close();
 	}
@@ -158,11 +161,13 @@ export class PageDialog extends Disposable {
 		// The body hides its scrollbar, so a body taller than the dialog takes focus and the
 		// arrow keys instead.
 		const view = this.element.ownerDocument.defaultView;
-		if (view?.ResizeObserver === undefined) return;
+		if (view?.ResizeObserver === undefined) { return; }
 		const observer = new view.ResizeObserver(() => {
 			const scrolls = this.body.scrollHeight > this.body.clientHeight + 1;
-			if (scrolls) this.body.tabIndex = 0;
-			else this.body.removeAttribute('tabindex');
+
+			if (scrolls) { this.body.tabIndex = 0; }
+			else { this.body.removeAttribute('tabindex'); }
+
 			// The footer is ruled off only while content passes behind it.
 			this.element.dataset.scrolls = String(scrolls);
 		});
@@ -189,14 +194,14 @@ export class PageDialog extends Disposable {
 	}
 
 	override dispose(): void {
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		const hadFocus = this.element.contains(this.element.ownerDocument.activeElement);
 		this.hide();
 		this.element.remove();
 		super.dispose();
-		if (!hadFocus) return;
-		if (this.returnFocus?.isConnected && !this.returnFocus.closest('[inert],[hidden]'))
-			this.returnFocus.focus();
-		else this.fallbackFocus();
+		if (!hadFocus) { return; }
+
+		if (this.returnFocus?.isConnected && !this.returnFocus.closest('[inert],[hidden]')) { this.returnFocus.focus(); }
+		else { this.fallbackFocus(); }
 	}
 }

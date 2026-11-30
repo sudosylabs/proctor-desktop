@@ -14,6 +14,7 @@ import { FileServerOriginStore } from '../../../src/main/identity/serverOriginSt
 
 void test('the remembered server survives a restart, is forgotten on request, and ignores damage', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'prctr-server-origin-'));
+
 	try {
 		const path = join(directory, 'nested', 'institution-server.json');
 		const first = await FileServerOriginStore.open(path);
@@ -30,6 +31,7 @@ void test('the remembered server survives a restart, is forgotten on request, an
 		await second.flush();
 		await assert.rejects(access(path), 'forgetting removes the file');
 		assert.strictEqual((await FileServerOriginStore.open(path)).read(), undefined);
+
 		for (const content of [
 			'not json',
 			'{"origin":7}',

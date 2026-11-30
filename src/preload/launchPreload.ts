@@ -28,6 +28,7 @@ const identity: LaunchIdentityClient = Object.freeze({
 		const receive = (_event: unknown, value: unknown): void =>
 			listener(validateLaunchIdentityProjection(value));
 		ipcRenderer.on(LAUNCH_IDENTITY_CHANNELS.changed, receive);
+
 		return Object.freeze({
 			dispose: () => {
 				ipcRenderer.removeListener(LAUNCH_IDENTITY_CHANNELS.changed, receive);
@@ -64,8 +65,9 @@ contextBridge.exposeInMainWorld(
 			const descriptor = validateWindowDescriptor(
 				await ipcRenderer.invoke(WINDOW_CHANNELS.launch.bootstrap)
 			);
-			if (descriptor.kind !== 'launch')
-				throw new TypeError('Launch bootstrap returned the wrong window kind');
+
+			if (descriptor.kind !== 'launch') { throw new TypeError('Launch bootstrap returned the wrong window kind'); }
+
 			return descriptor;
 		},
 		windowChrome: createWindowChromePreloadClient('launch'),

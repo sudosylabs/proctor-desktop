@@ -63,9 +63,11 @@ export class ServerSummary extends Disposable {
 
 	render(server: LaunchServer | undefined): void {
 		this.element.hidden = server === undefined;
+
 		if (server === undefined) {
 			return;
 		}
+
 		this.title.textContent = server.title;
 		this.subtitle.textContent = formatLaunchText(this.localization, server.subtitle);
 		this.subtitle.dataset.kind = 'literal' in server.subtitle ? 'address' : 'note';

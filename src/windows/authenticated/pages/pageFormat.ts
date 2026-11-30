@@ -87,6 +87,7 @@ export class PageFormatService implements IPageFormatService {
 
 	institutionText(named: PageMessage, generic: PageMessage): string {
 		const institution = this.institution;
+
 		return institution === undefined ? this.text(generic) : this.text(named, { institution });
 	}
 
@@ -136,6 +137,7 @@ export class PageFormatService implements IPageFormatService {
 				type: 'language',
 				languageDisplay: 'standard'
 			});
+
 			return names.of(locale) ?? locale;
 		} catch {
 			return locale;
@@ -152,10 +154,10 @@ export class PageFormatService implements IPageFormatService {
 				total === undefined
 					? this.text('pagerRangeOpen', { first, last })
 					: this.text(atLeast ? 'pagerRangeAtLeast' : 'pagerRange', {
-							first,
-							last,
-							total: this.count(total)
-						}),
+						first,
+						last,
+						total: this.count(total)
+					}),
 			compact: (page, count) =>
 				count === undefined
 					? this.text('pagerCompactOpen', { page })
@@ -168,12 +170,13 @@ export class PageFormatService implements IPageFormatService {
 	}
 
 	stamp(time: number): string {
-		if (this.isToday(time)) return this.time(time);
+		if (this.isToday(time)) { return this.time(time); }
 		const today = new Date(this.now());
 		today.setHours(0, 0, 0, 0);
 		const days = (today.getTime() - time) / 86_400_000;
-		if (days >= 0 && days < 6)
-			return new Intl.DateTimeFormat(this.locale, { weekday: 'short' }).format(time);
+
+		if (days >= 0 && days < 6) { return new Intl.DateTimeFormat(this.locale, { weekday: 'short' }).format(time); }
+
 		return this.shortDate(time);
 	}
 
@@ -199,6 +202,7 @@ export class PageFormatService implements IPageFormatService {
 
 	shortDate(time: number): string {
 		const sameYear = new Date(time).getFullYear() === new Date(this.now()).getFullYear();
+
 		return sameYear
 			? new Intl.DateTimeFormat(this.locale, { day: 'numeric', month: 'short' }).format(time)
 			: this.date(time);
@@ -210,8 +214,9 @@ export class PageFormatService implements IPageFormatService {
 		yesterday: 'relativeYesterday' | 'relativeYesterdayStandalone'
 	): string {
 		const day = relativeDay(time, this.now());
-		if (day === 'other') return this.shortDate(time);
+		if (day === 'other') { return this.shortDate(time); }
 		const clock = new Intl.DateTimeFormat(this.locale, { timeStyle: 'short' }).format(time);
+
 		return this.text(day === 'today' ? today : yesterday, { time: clock });
 	}
 
@@ -221,8 +226,9 @@ export class PageFormatService implements IPageFormatService {
 	 */
 	private get locale(): string {
 		const language = this.localization.locale === 'pseudo' ? 'en' : this.localization.locale;
-		if (language.includes('-')) return language;
+		if (language.includes('-')) { return language; }
 		const regional = new Intl.DateTimeFormat().resolvedOptions().locale;
+
 		return regional.split('-')[0] === language ? regional : language;
 	}
 }
@@ -233,9 +239,10 @@ export class PageFormatService implements IPageFormatService {
  */
 export function capitalize(text: string, locale?: string): string {
 	const first = text.codePointAt(0);
-	if (first === undefined) return text;
+	if (first === undefined) { return text; }
 	const word = text.split(/\s/u, 1)[0] ?? '';
-	if (/\p{Lu}/u.test(word.slice(String.fromCodePoint(first).length))) return text;
+	if (/\p{Lu}/u.test(word.slice(String.fromCodePoint(first).length))) { return text; }
 	const letter = String.fromCodePoint(first);
+
 	return letter.toLocaleUpperCase(locale) + text.slice(letter.length);
 }

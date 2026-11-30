@@ -45,81 +45,92 @@ export interface AdministrationLists {
  * of the wrong kind. Nothing outside the shapes above is kept.
  */
 export function normalizeAdministrationLists(value: unknown): AdministrationLists | undefined {
-	if (!isRecord(value)) return undefined;
-	if (Object.keys(value).some((key) => key !== 'pageSizes' && key !== 'userViews'))
-		return undefined;
+	if (!isRecord(value)) { return undefined; }
+
+	if (Object.keys(value).some((key) => key !== 'pageSizes' && key !== 'userViews')) { return undefined; }
+
 	const result: {
 		pageSizes?: Record<string, AdministrationListPageSize>;
 		userViews?: SavedUserView[];
 	} = {};
+
 	if (value.pageSizes !== undefined) {
-		if (!isRecord(value.pageSizes)) return undefined;
+		if (!isRecord(value.pageSizes)) { return undefined; }
 		const entries = Object.entries(value.pageSizes);
-		if (entries.length > MAX_LISTS) return undefined;
+		if (entries.length > MAX_LISTS) { return undefined; }
 		const sizes: Record<string, AdministrationListPageSize> = {};
+
 		for (const [list, size] of entries) {
-			if (!LIST_ID.test(list)) return undefined;
-			if (!ADMINISTRATION_LIST_PAGE_SIZES.includes(size as AdministrationListPageSize))
-				return undefined;
+			if (!LIST_ID.test(list)) { return undefined; }
+
+			if (!ADMINISTRATION_LIST_PAGE_SIZES.includes(size as AdministrationListPageSize)) { return undefined; }
+
 			sizes[list] = size as AdministrationListPageSize;
 		}
+
 		result.pageSizes = sizes;
 	}
+
 	if (value.userViews !== undefined) {
-		if (!Array.isArray(value.userViews) || value.userViews.length > MAX_SAVED_USER_VIEWS)
-			return undefined;
+		if (!Array.isArray(value.userViews) || value.userViews.length > MAX_SAVED_USER_VIEWS) { return undefined; }
+
 		const views: SavedUserView[] = [];
+
 		for (const view of value.userViews) {
 			const normalized = normalizeView(view);
-			if (normalized === undefined) return undefined;
+			if (normalized === undefined) { return undefined; }
 			views.push(normalized);
 		}
+
 		result.userViews = views;
 	}
+
 	return Object.freeze(result);
 }
 
 function normalizeView(value: unknown): SavedUserView | undefined {
-	if (!isRecord(value) || Object.keys(value).some((key) => key !== 'name' && key !== 'filter'))
-		return undefined;
+	if (!isRecord(value) || Object.keys(value).some((key) => key !== 'name' && key !== 'filter')) { return undefined; }
+
 	const name = value.name;
-	if (typeof name !== 'string' || name.trim() === '' || name.length > NAME_LIMIT)
-		return undefined;
+
+	if (typeof name !== 'string' || name.trim() === '' || name.length > NAME_LIMIT) { return undefined; }
+
 	const filter = value.filter;
-	if (!isRecord(filter)) return undefined;
+	if (!isRecord(filter)) { return undefined; }
 	const known = ['q', 'affiliation', 'academicUnitId', 'roleIds', 'status', 'lastActive'];
-	if (Object.keys(filter).some((key) => !known.includes(key))) return undefined;
-	if (filter.q !== undefined && (typeof filter.q !== 'string' || filter.q.length > 100))
-		return undefined;
+	if (Object.keys(filter).some((key) => !known.includes(key))) { return undefined; }
+
+	if (filter.q !== undefined && (typeof filter.q !== 'string' || filter.q.length > 100)) { return undefined; }
+
 	if (
 		filter.affiliation !== undefined &&
 		(!Array.isArray(filter.affiliation) ||
 			filter.affiliation.length > AFFILIATIONS.length ||
 			filter.affiliation.some((kind) => !AFFILIATIONS.includes(kind)))
-	)
-		return undefined;
+	) { return undefined; }
+
 	if (
 		filter.academicUnitId !== undefined &&
 		(typeof filter.academicUnitId !== 'string' || !ID.test(filter.academicUnitId))
-	)
-		return undefined;
+	) { return undefined; }
+
 	if (
 		filter.roleIds !== undefined &&
 		(!Array.isArray(filter.roleIds) ||
 			filter.roleIds.length > 16 ||
 			filter.roleIds.some((id) => typeof id !== 'string' || !ID.test(id)))
-	)
-		return undefined;
+	) { return undefined; }
+
 	if (
 		filter.status !== undefined &&
 		!['active', 'disabled', 'any'].includes(filter.status as string)
-	)
-		return undefined;
+	) { return undefined; }
+
 	if (
 		filter.lastActive !== undefined &&
 		!['never', 'recent', 'idle'].includes(filter.lastActive as string)
-	)
-		return undefined;
+	) { return undefined; }
+
 	return Object.freeze({
 		name: name.trim(),
 		filter: Object.freeze({ ...filter }) as SavedUserFilter

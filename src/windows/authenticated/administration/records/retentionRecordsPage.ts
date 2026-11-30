@@ -35,12 +35,13 @@ function standing(counts: Counts): {
 	readonly word: AdministrationMessage;
 	readonly tone: AdminTone;
 } {
-	if (counts.total > 0 && counts.retired === counts.total)
-		return { word: 'wordDeleted', tone: 'neutral' };
-	if (counts.eligible > 0) return { word: 'wordDue', tone: 'attention' };
-	if (counts.held > 0) return { word: 'wordHeld', tone: 'neutral' };
-	if (counts.unconfigured > 0 && counts.unconfigured === counts.total - counts.retired)
-		return { word: 'wordNotSet', tone: 'neutral' };
+	if (counts.total > 0 && counts.retired === counts.total) { return { word: 'wordDeleted', tone: 'neutral' }; }
+
+	if (counts.eligible > 0) { return { word: 'wordDue', tone: 'attention' }; }
+	if (counts.held > 0) { return { word: 'wordHeld', tone: 'neutral' }; }
+
+	if (counts.unconfigured > 0 && counts.unconfigured === counts.total - counts.retired) { return { word: 'wordNotSet', tone: 'neutral' }; }
+
 	return { word: 'wordKept', tone: 'neutral' };
 }
 
@@ -156,6 +157,7 @@ export class RetentionRecordsPage extends Disposable implements PageView {
 	setVisible(visible: boolean): void {
 		this.visible = visible;
 		this.list.setActive(visible);
+
 		if (visible && !this.loaded) {
 			this.loaded = true;
 			void this.load();
@@ -164,6 +166,7 @@ export class RetentionRecordsPage extends Disposable implements PageView {
 
 	private word(counts: Counts): { kind: 'status'; text: string; tone: AdminTone } {
 		const { word, tone } = standing(counts);
+
 		return { kind: 'status', text: this.format.text(word), tone };
 	}
 
@@ -177,19 +180,22 @@ export class RetentionRecordsPage extends Disposable implements PageView {
 		const all = [exam.work, exam.integrity, exam.browserActivity, exam.securityOperational];
 		const sum = (key: keyof Counts) => all.reduce((total, counts) => total + counts[key], 0);
 		const text = (key: AdministrationMessage) => this.format.text(key);
-		if (sum('incomplete') > 0) return { kind: 'text', primary: text('nextIncomplete') };
-		if (sum('held') > 0) return { kind: 'text', primary: text('nextHeld'), quiet: true };
-		if (sum('exportProtected') > 0)
-			return { kind: 'text', primary: text('nextExporting'), quiet: true };
-		if (sum('eligible') > 0)
+		if (sum('incomplete') > 0) { return { kind: 'text', primary: text('nextIncomplete') }; }
+		if (sum('held') > 0) { return { kind: 'text', primary: text('nextHeld'), quiet: true }; }
+
+		if (sum('exportProtected') > 0) { return { kind: 'text', primary: text('nextExporting'), quiet: true }; }
+
+		if (sum('eligible') > 0) {
 			return {
 				kind: 'text',
 				primary: text(this.control?.state === 'enabled' ? 'nextCleanup' : 'nextApproval')
 			};
-		if (sum('total') > 0 && sum('retired') === sum('total'))
-			return { kind: 'text', primary: text('nextDeleted'), quiet: true };
-		if (sum('unconfigured') > 0)
-			return { kind: 'text', primary: text('nextUnconfigured'), quiet: true };
+		}
+
+		if (sum('total') > 0 && sum('retired') === sum('total')) { return { kind: 'text', primary: text('nextDeleted'), quiet: true }; }
+
+		if (sum('unconfigured') > 0) { return { kind: 'text', primary: text('nextUnconfigured'), quiet: true }; }
+
 		return { kind: 'text', primary: text('nextKept'), quiet: true };
 	}
 
@@ -199,18 +205,22 @@ export class RetentionRecordsPage extends Disposable implements PageView {
 			readOnce(this.serverData, { kind: 'retentionControl' }),
 			readPages(this.serverData, 'retentionExams', {}, TOTALS_EXAMS)
 		]);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
+
 		if (control.kind === 'data') {
 			this.control = control.value;
 			this.list.redraw();
 		}
+
 		if (exams.kind === 'failure') {
 			this.totals.setState({ kind: 'failed', reason: exams.reason }, false, () => {
 				this.loaded = false;
-				if (this.visible) this.setVisible(true);
+				if (this.visible) { this.setVisible(true); }
 			});
+
 			return;
 		}
+
 		this.totals.setState({ kind: 'ready' }, false);
 		const sum = (pick: (counts: Counts) => number) =>
 			exams.value.items.reduce((total, exam) => total + pick(exam.work), 0);
@@ -218,9 +228,9 @@ export class RetentionRecordsPage extends Disposable implements PageView {
 		this.totals.setTitle(
 			exams.value.more
 				? this.format.text('retentionRecordsAllMore', {
-						count: this.format.count(exams.value.items.length),
-						time
-					})
+					count: this.format.count(exams.value.items.length),
+					time
+				})
 				: this.format.text('retentionRecordsAll', { time })
 		);
 		const due = sum((counts) => counts.eligible);
@@ -268,12 +278,13 @@ export class RetentionRecordsPage extends Disposable implements PageView {
 			},
 			[this.format.text('retentionRecordsDownload')]
 		);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		button.setState({
 			label: this.format.text('retentionRecordsDownload'),
 			icon: proctorIconFactory('action.download'),
 			busy: false
 		});
+
 		if (result !== 'busy' && result.kind === 'saved') {
 			this.pane.notify({
 				tone: 'success',
@@ -292,9 +303,11 @@ export class RetentionRecordsPage extends Disposable implements PageView {
 						void this.serverData.change('administration', { kind: 'revealSavedFile' })
 				}
 			});
+
 			return;
 		}
-		if (result !== 'busy' && result.kind === 'error' && result.reason === 'cancelled') return;
+
+		if (result !== 'busy' && result.kind === 'error' && result.reason === 'cancelled') { return; }
 		this.pane.toast(this.format.text('retentionRecordsDownload'), {
 			body:
 				result !== 'busy' && result.kind === 'error' && result.reason === 'tooMany'

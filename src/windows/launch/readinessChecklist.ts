@@ -74,6 +74,7 @@ export class ReadinessChecklist extends Disposable {
 			const glyph = $('span.prctr-launch-checks__glyph', {}, icon.element);
 			const element = $('li.prctr-launch-checks__row', {}, glyph, label, status, detail);
 			list.append(element);
+
 			return { element, glyph, icon, label, status, detail };
 		});
 		this.element = $(
@@ -99,13 +100,15 @@ export class ReadinessChecklist extends Disposable {
 		steps.forEach((step, index) => {
 			const row = this.rows[index]!;
 			this.renderRow(row, step);
-			if (previous[index] === step.status) return;
+			if (previous[index] === step.status) { return; }
+
 			// A spinner always waits before showing, even as its step arrives, so quick checks never flash one.
-			if (step.status === 'active') this.motion.appear(row.glyph);
-			else if (animate && isResult(step.status)) this.motion.mark(row.glyph, arrived++);
-			else this.motion.stop(row.glyph);
+			if (step.status === 'active') { this.motion.appear(row.glyph); }
+			else if (animate && isResult(step.status)) { this.motion.mark(row.glyph, arrived++); }
+			else { this.motion.stop(row.glyph); }
 		});
 		this.statuses = steps.map((step) => step.status);
+
 		return arrived;
 	}
 

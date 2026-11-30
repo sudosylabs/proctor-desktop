@@ -29,6 +29,7 @@ function fixture(source: string) {
 		new SettingsModelDocument(model, models, services.get(IUndoRedoService), source)
 	);
 	const draft = store.add(new SettingsDraft(source, 'revision-1', document));
+
 	return { store, models, model, document, draft };
 }
 
@@ -36,6 +37,7 @@ void test('Settings controls and JSON typing share the original model and undo s
 	const source =
 		'{\n\t// retain this comment\n\t"editor.fontSize": 14,\n\t"unknown.setting": "preserve"\n}\n';
 	const f = fixture(source);
+
 	try {
 		const identity = f.model.id;
 		await f.draft.set('editor.fontSize', 18);
@@ -65,6 +67,7 @@ void test('Settings controls and JSON typing share the original model and undo s
 
 void test('JSON typing fences a queued structured edit instead of overwriting it', async () => {
 	const f = fixture('{"editor.fontSize":14}');
+
 	try {
 		const pending = f.draft.set('editor.fontSize', 18);
 		f.model.pushEditOperations(
@@ -84,9 +87,10 @@ for (const [before, after] of [
 	['{"unknown":"😀"}', '{"unknown":"😁"}'],
 	['{\r\n"unknown": 1\r\n}', '{\r\n"unknown": 2\r\n}'],
 	['{\n"unknown": 1\n}', '{\r\n"unknown": 2\r\n}']
-])
+]) {
 	void test(`Model updates preserve exact source and undo across Unicode and EOL: ${JSON.stringify(before)}`, async () => {
 		const f = fixture(before!);
+
 		try {
 			f.draft.replaceSource(after!);
 			assert.equal(f.draft.source, after);
@@ -96,9 +100,11 @@ for (const [before, after] of [
 			f.store.dispose();
 		}
 	});
+}
 
 void test('Disposal makes a model document unreadable and does not destroy a borrowed model', async () => {
 	const f = fixture('{}');
+
 	try {
 		f.document.dispose();
 		assert.throws(() => f.document.value, /disposed/);
@@ -111,6 +117,7 @@ void test('Disposal makes a model document unreadable and does not destroy a bor
 
 void test('A mismatched base cannot attach to a working document', () => {
 	const f = fixture('{}');
+
 	try {
 		assert.throws(
 			() => new SettingsDraft('{"unknown":true}', 'other', f.document),
@@ -127,9 +134,10 @@ for (const source of [
 ]) {
 	void test(
 		'Opening and editing retains original mixed line endings and BOM: ' +
-			JSON.stringify(source),
+		JSON.stringify(source),
 		async () => {
 			const f = fixture(source);
+
 			try {
 				assert.equal(f.document.value, source);
 				const firstLine = f.model.getLineContent(1);
@@ -159,6 +167,7 @@ for (const source of [
 void test('A structured edit preserves untouched mixed endings and undo/redo serialization', async () => {
 	const source = '{\r\n\t"editor.fontSize": 14,\n\t"unknown": true\r\n}\n';
 	const f = fixture(source);
+
 	try {
 		await f.draft.set('editor.fontSize', 18);
 		assert.equal(f.document.value, source.replace('14', '18'));
@@ -175,6 +184,7 @@ void test('Serialization-only changes participate in the same model undo stack',
 	const source = '{\r\n"unknown": true\n}\n';
 	const next = '{\n"unknown": true\n}\n';
 	const f = fixture(source);
+
 	try {
 		f.document.replace(next);
 		assert.equal(f.document.value, next);
@@ -193,9 +203,10 @@ for (const [before, after] of [
 ]) {
 	void test(
 		'EOL change retains independently edited BOM and its undo history: ' +
-			JSON.stringify(before),
+		JSON.stringify(before),
 		async () => {
 			const f = fixture(before!);
+
 			try {
 				f.document.replace(after!);
 				f.model.pushStackElement();
@@ -221,6 +232,7 @@ for (const [before, after] of [
 void test('Structured changes preserve exact value ranges and neighbouring model decorations', async () => {
 	const source = '{"editor.fontSize":14,"unknown":"preserve"}';
 	const f = fixture(source);
+
 	try {
 		const events: { rangeOffset: number; rangeLength: number; text: string }[] = [];
 		f.store.add(f.model.onDidChangeContent((event) => events.push(...event.changes)));
@@ -242,6 +254,7 @@ void test('Structured changes preserve exact value ranges and neighbouring model
 
 void test('Acknowledging captured A retains later B as dirty without splitting model undo history', async () => {
 	const f = fixture('{"editor.fontSize":14}');
+
 	try {
 		await f.draft.set('editor.fontSize', 18);
 		const submitted = f.draft.source;
@@ -263,6 +276,7 @@ void test('Acknowledging captured A retains later B as dirty without splitting m
 void test('Discarded undo branches do not resurrect their mixed-EOL serialization', async () => {
 	const source = '{\r\n"unknown":true\n}\n';
 	const f = fixture(source);
+
 	try {
 		f.document.replace(source.replace('true', 'false').replace('\r\n', '\n'));
 		await Promise.resolve();

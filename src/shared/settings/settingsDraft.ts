@@ -28,7 +28,7 @@ import type { Edit } from '../../vs/base/common/jsonFormatter.js';
 export interface SettingsMergeConflict {
 	readonly path: readonly string[];
 	readonly reason:
-		'same-path' | 'delete-modify' | 'syntax-trivia' | 'unknown-property' | 'invalid-source';
+	'same-path' | 'delete-modify' | 'syntax-trivia' | 'unknown-property' | 'invalid-source';
 }
 
 export interface SettingsMergeResult {
@@ -38,10 +38,10 @@ export interface SettingsMergeResult {
 
 export class SettingsDraft extends Disposable {
 	private base: { readonly source: string; readonly revision: string };
-	readonly #document: SettingsWorkingDocument;
-	#sourceVersion = 0;
-	readonly #edits = this._register(new Queue<void>());
-	#disposed = false;
+	private readonly document: SettingsWorkingDocument;
+	private sourceVersion = 0;
+	private readonly edits = this._register(new Queue<void>());
+	private disposed = false;
 
 	constructor(
 		source: string,
@@ -51,52 +51,60 @@ export class SettingsDraft extends Disposable {
 	) {
 		super();
 		this.base = { source, revision };
-		this.#document = document ?? this._register(new SettingsDraftStorage(source));
-		if (this.#document.value !== source) {
+		this.document = document ?? this._register(new SettingsDraftStorage(source));
+
+		if (this.document.value !== source) {
 			this.dispose();
 			throw new Error('Settings document does not match its base source');
 		}
-		this._register(this.#document.onDidChange(() => this.#sourceVersion++));
+
+		this._register(this.document.onDidChange(() => this.sourceVersion++));
 	}
 
 	get source(): string {
-		return this.#document.value;
+		return this.document.value;
 	}
+
 	get baseSource(): string {
 		return this.base.source;
 	}
+
 	get baseRevision(): string {
 		return this.base.revision;
 	}
+
 	/** Advance only the acknowledged base; edits made while saving remain in the same working document. */
 	acknowledge(source: string, revision: string): void {
-		if (this.#disposed) throw new Error('Settings draft is disposed');
+		if (this.disposed) { throw new Error('Settings draft is disposed'); }
 		this.base = { source, revision };
 	}
+
 	get validation() {
-		return parseSettingsDocument(this.#document.value);
+		return parseSettingsDocument(this.document.value);
 	}
 
 	replaceSource(source: string): void {
-		if (this.#disposed) throw new Error('Settings draft is disposed');
-		this.#document.replace(source);
+		if (this.disposed) { throw new Error('Settings draft is disposed'); }
+		this.document.replace(source);
 	}
 
 	async set(id: string, value: unknown, language?: string): Promise<void> {
 		const declaration = settingsRegistry.declaration(id);
-		if (declaration === undefined || declaration.candidate === 'prohibited')
-			throw new Error(`Setting ${id} is not editable`);
-		if (language !== undefined && !declaration.languageOverride)
-			throw new Error(`Setting ${id} has no language override`);
-		if (value !== undefined && settingsRegistry.normalize(id as never, value) === undefined)
-			throw new Error(`Invalid value for ${id}`);
-		return this.#edits.queue(async () => {
-			if (this.#disposed) throw new Error('Settings draft is disposed');
-			if (this.isReadonly()) throw new Error('Settings draft is read-only');
+
+		if (declaration === undefined || declaration.candidate === 'prohibited') { throw new Error(`Setting ${id} is not editable`); }
+
+		if (language !== undefined && !declaration.languageOverride) { throw new Error(`Setting ${id} has no language override`); }
+
+		if (value !== undefined && settingsRegistry.normalize(id as never, value) === undefined) { throw new Error(`Invalid value for ${id}`); }
+
+		return this.edits.queue(async () => {
+			if (this.disposed) { throw new Error('Settings draft is disposed'); }
+			if (this.isReadonly()) { throw new Error('Settings draft is read-only'); }
 			registerSettingsConfiguration();
-			const source = this.#document.value;
-			const sourceVersion = this.#sourceVersion;
+			const source = this.document.value;
+			const sourceVersion = this.sourceVersion;
 			const disposables = new DisposableStore();
+
 			try {
 				const storage = disposables.add(new SettingsDraftStorage(source));
 				const transactions: (readonly Edit[])[] = [];
@@ -116,11 +124,12 @@ export class SettingsDraft extends Disposable {
 					value,
 					language === undefined ? {} : { overrideIdentifiers: [language.toLowerCase()] }
 				);
-				if (this.#disposed) throw new Error('Settings draft is disposed');
-				if (this.isReadonly()) throw new Error('Settings draft is read-only');
-				if (this.#sourceVersion !== sourceVersion)
-					throw new Error('Settings draft changed during the edit');
-				for (const edits of transactions) this.#document.applyEdits(edits);
+				if (this.disposed) { throw new Error('Settings draft is disposed'); }
+				if (this.isReadonly()) { throw new Error('Settings draft is read-only'); }
+
+				if (this.sourceVersion !== sourceVersion) { throw new Error('Settings draft changed during the edit'); }
+
+				for (const edits of transactions) { this.document.applyEdits(edits); }
 			} finally {
 				disposables.dispose();
 			}
@@ -128,11 +137,11 @@ export class SettingsDraft extends Disposable {
 	}
 
 	mergeLatest(latestSource: string): SettingsMergeResult {
-		return mergeSettingsSources(this.baseSource, this.#document.value, latestSource);
+		return mergeSettingsSources(this.baseSource, this.document.value, latestSource);
 	}
 
 	override dispose(): void {
-		this.#disposed = true;
+		this.disposed = true;
 		super.dispose();
 	}
 }
@@ -145,6 +154,7 @@ export function mergeSettingsSources(
 	const base = parseSettingsDocument(baseSource);
 	const draft = parseSettingsDocument(draftSource);
 	const latest = parseSettingsDocument(latestSource);
+
 	if (
 		!base.valid ||
 		!draft.valid ||
@@ -157,6 +167,7 @@ export function mergeSettingsSources(
 			conflicts: Object.freeze([{ path: [], reason: 'invalid-source' as const }])
 		});
 	}
+
 	const draftTriviaChanged =
 		jsonWithoutTrivia(baseSource) === jsonWithoutTrivia(draftSource) &&
 		baseSource !== draftSource;
@@ -177,24 +188,31 @@ export function mergeSettingsSources(
 		base.root,
 		latest.root
 	);
+
 	if (
 		draftTriviaChanged &&
 		latestTriviaChanged &&
 		draftTriviaChanges.size === 0 &&
 		latestTriviaChanges.size === 0
-	)
+	) {
 		return Object.freeze({
 			conflicts: Object.freeze([{ path: [], reason: 'syntax-trivia' as const }])
 		});
+	}
+
 	const conflicts: SettingsMergeConflict[] = [];
+
 	for (const [path, draftChange] of draftChanges) {
 		const segments = path.split('/');
 		const declarationKey = segments.length === 1 ? segments[0]! : segments[1]!;
+
 		if (!settingsRegistry.isKnown(declarationKey)) {
 			conflicts.push({ path: path.split('/'), reason: 'unknown-property' });
 			continue;
 		}
+
 		const latestChange = latestChanges.get(path);
+
 		if (latestChange !== undefined && !equal(draftChange.after, latestChange.after)) {
 			conflicts.push({
 				path: segments,
@@ -206,15 +224,18 @@ export function mergeSettingsSources(
 			continue;
 		}
 	}
+
 	for (const [path, draftTrivia] of draftTriviaChanges) {
 		const latestTrivia = latestTriviaChanges.get(path);
-		if (latestTrivia !== undefined && latestTrivia !== draftTrivia)
-			conflicts.push({ path: path.split('/'), reason: 'syntax-trivia' });
+
+		if (latestTrivia !== undefined && latestTrivia !== draftTrivia) { conflicts.push({ path: path.split('/'), reason: 'syntax-trivia' }); }
 	}
-	if (conflicts.length > 0) return Object.freeze({ conflicts: Object.freeze(conflicts) });
+
+	if (conflicts.length > 0) { return Object.freeze({ conflicts: Object.freeze(conflicts) }); }
 	let merged = draftTriviaChanged && draftChanges.size === 0 ? draftSource : latestSource;
 	const changesToApply =
 		draftTriviaChanged && draftChanges.size === 0 ? latestChanges : draftChanges;
+
 	for (const [path, change] of changesToApply) {
 		const segments = path.split('/');
 		merged = applyEdits(
@@ -226,10 +247,13 @@ export function mergeSettingsSources(
 			})
 		);
 	}
-	if (changesToApply === draftChanges)
-		for (const [path, trivia] of draftTriviaChanges)
-			if (trivia !== undefined)
-				merged = replaceLeadingPropertyTrivia(merged, path.split('/'), trivia);
+
+	if (changesToApply === draftChanges) {
+		for (const [path, trivia] of draftTriviaChanges) {
+			if (trivia !== undefined) { merged = replaceLeadingPropertyTrivia(merged, path.split('/'), trivia); }
+		}
+	}
+
 	return Object.freeze({ merged, conflicts: Object.freeze([]) });
 }
 
@@ -243,12 +267,15 @@ function changes(
 	next: Readonly<Record<string, unknown>>
 ): Map<string, Change> {
 	const result = new Map<string, Change>();
+
 	for (const key of new Set([...Object.keys(base), ...Object.keys(next)])) {
 		const before = Object.hasOwn(base, key) ? base[key] : missing;
 		const after = Object.hasOwn(next, key) ? next[key] : missing;
+
 		if (isLanguageObject(key, before) || isLanguageObject(key, after)) {
 			const beforeRecord = recordOrEmpty(before);
 			const afterRecord = recordOrEmpty(after);
+
 			for (const nested of new Set([
 				...Object.keys(beforeRecord),
 				...Object.keys(afterRecord)
@@ -259,11 +286,12 @@ function changes(
 				const nestedAfter = Object.hasOwn(afterRecord, nested)
 					? afterRecord[nested]
 					: missing;
-				if (!equal(nestedBefore, nestedAfter))
-					result.set(`${key}/${nested}`, { after: nestedAfter });
+
+				if (!equal(nestedBefore, nestedAfter)) { result.set(`${key}/${nested}`, { after: nestedAfter }); }
 			}
-		} else if (!equal(before, after)) result.set(key, { after });
+		} else if (!equal(before, after)) { result.set(key, { after }); }
 	}
+
 	return result;
 }
 
@@ -274,46 +302,55 @@ function propertyTriviaChanges(
 	next: Readonly<Record<string, unknown>>
 ): Map<string, string | undefined> {
 	const result = new Map<string, string | undefined>();
+
 	for (const path of propertyPaths(base, next)) {
 		const segments = path.split('/');
 		const before = leadingPropertyTrivia(baseSource, segments);
 		const after = leadingPropertyTrivia(nextSource, segments);
-		if (before !== after) result.set(path, after);
+		if (before !== after) { result.set(path, after); }
 	}
+
 	return result;
 }
+
 function propertyPaths(
 	left: Readonly<Record<string, unknown>>,
 	right: Readonly<Record<string, unknown>>
 ): readonly string[] {
 	const result: string[] = [];
+
 	for (const key of new Set([...Object.keys(left), ...Object.keys(right)])) {
 		const leftValue = left[key];
 		const rightValue = right[key];
-		if (isLanguageObject(key, leftValue) || isLanguageObject(key, rightValue))
+
+		if (isLanguageObject(key, leftValue) || isLanguageObject(key, rightValue)) {
 			for (const nested of new Set([
 				...Object.keys(recordOrEmpty(leftValue)),
 				...Object.keys(recordOrEmpty(rightValue))
-			]))
-				result.push(`${key}/${nested}`);
-		else result.push(key);
+			])) { result.push(`${key}/${nested}`); }
+		}
+		else { result.push(key); }
 	}
+
 	return result;
 }
 
 function isLanguageObject(key: string, value: unknown): boolean {
 	return /^\[[^\]]+\]$/.test(key) && typeof value === 'object' && value !== null;
 }
+
 function recordOrEmpty(value: unknown): Readonly<Record<string, unknown>> {
 	return typeof value === 'object' && value !== null
 		? (value as Readonly<Record<string, unknown>>)
 		: {};
 }
+
 function equal(left: unknown, right: unknown): boolean {
 	return left === missing || right === missing
 		? left === right
 		: JSON.stringify(left) === JSON.stringify(right);
 }
+
 function jsonWithoutTrivia(source: string): string {
 	try {
 		return JSON.stringify(JSON.parse(stripComments(source)));
@@ -321,22 +358,27 @@ function jsonWithoutTrivia(source: string): string {
 		return '';
 	}
 }
+
 function leadingPropertyTrivia(source: string, path: readonly string[]): string | undefined {
 	const range = leadingPropertyTriviaRange(source, path);
+
 	return range === undefined
 		? undefined
 		: source.slice(range.offset, range.offset + range.length);
 }
+
 function replaceLeadingPropertyTrivia(
 	source: string,
 	path: readonly string[],
 	trivia: string
 ): string {
 	const range = leadingPropertyTriviaRange(source, path);
+
 	return range === undefined
 		? source
 		: source.slice(0, range.offset) + trivia + source.slice(range.offset + range.length);
 }
+
 function leadingPropertyTriviaRange(
 	source: string,
 	path: readonly string[]
@@ -345,10 +387,11 @@ function leadingPropertyTriviaRange(
 	const value = findNodeAtLocation(root, [...path]);
 	const property = value?.parent;
 	const parent = property?.parent;
-	if (property?.type !== 'property' || parent?.type !== 'object' || parent.children === undefined)
-		return undefined;
+
+	if (property?.type !== 'property' || parent?.type !== 'object' || parent.children === undefined) { return undefined; }
+
 	const index = parent.children.indexOf(property);
-	if (index < 0) return undefined;
+	if (index < 0) { return undefined; }
 	const start =
 		index === 0
 			? parent.offset + 1
@@ -356,5 +399,6 @@ function leadingPropertyTriviaRange(
 	const raw = source.slice(start, property.offset);
 	const comma = raw.indexOf(',');
 	const offset = comma < 0 ? start : start + comma + 1;
+
 	return { offset, length: property.offset - offset };
 }

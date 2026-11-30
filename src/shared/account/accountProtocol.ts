@@ -118,11 +118,11 @@ export type AccountIntent =
 	| { readonly kind: 'openSecurity' }
 	| { readonly kind: 'readPhoto' }
 	| {
-			readonly kind: 'uploadPhoto';
-			readonly bytes: Uint8Array;
-			readonly mediaType: 'image/png' | 'image/jpeg' | 'image/webp';
-			readonly etag: string;
-	  }
+		readonly kind: 'uploadPhoto';
+		readonly bytes: Uint8Array;
+		readonly mediaType: 'image/png' | 'image/jpeg' | 'image/webp';
+		readonly etag: string;
+	}
 	| { readonly kind: 'removePhoto'; readonly etag: string }
 	| { readonly kind: 'revokeSession'; readonly id: string }
 	| { readonly kind: 'revokeOtherSessions' }
@@ -131,13 +131,13 @@ export type AccountIntent =
 	| { readonly kind: 'renameSession'; readonly id: string; readonly name: string }
 	| { readonly kind: 'renameDesktop'; readonly id: string; readonly name: string }
 	| {
-			readonly kind: 'createToken';
-			readonly description: string;
-			readonly scopes: readonly string[];
-			readonly academicUnitId?: string;
-			/** Absolute expiry in epoch milliseconds, as the server contract declares. */
-			readonly expiresAt: number;
-	  }
+		readonly kind: 'createToken';
+		readonly description: string;
+		readonly scopes: readonly string[];
+		readonly academicUnitId?: string;
+		/** Absolute expiry in epoch milliseconds, as the server contract declares. */
+		readonly expiresAt: number;
+	}
 	| { readonly kind: 'disableToken'; readonly id: string }
 	| { readonly kind: 'enableToken'; readonly id: string }
 	| { readonly kind: 'revokeToken'; readonly id: string }
@@ -175,20 +175,20 @@ export interface AccountSecurity {
 		readonly type: string;
 	}[];
 	readonly mfa:
-		| {
-				readonly available: boolean;
-				readonly enabled: boolean;
-				readonly pending: boolean;
-				readonly recoveryRequired: boolean;
-				readonly recoveryCodesRemaining: number;
-				/** Size of the live recovery-code set; 0 unless two-step verification is on. */
-				readonly recoveryCodesTotal: number;
-				readonly recoveryCodesGeneratedAt?: number;
-				readonly method?: 'authenticatorApp';
-				readonly enabledAt?: number;
-				readonly passwordChangedAt?: number;
-		  }
-		| undefined;
+	| {
+		readonly available: boolean;
+		readonly enabled: boolean;
+		readonly pending: boolean;
+		readonly recoveryRequired: boolean;
+		readonly recoveryCodesRemaining: number;
+		/** Size of the live recovery-code set; 0 unless two-step verification is on. */
+		readonly recoveryCodesTotal: number;
+		readonly recoveryCodesGeneratedAt?: number;
+		readonly method?: 'authenticatorApp';
+		readonly enabledAt?: number;
+		readonly passwordChangedAt?: number;
+	}
+	| undefined;
 }
 export interface AccountSession {
 	readonly id: string;
@@ -291,23 +291,23 @@ export type AccountData =
 	/** How this Session stands for changes the institution guards. */
 	| { readonly section: 'signIn'; readonly signIn: SignInStanding }
 	| {
-			readonly section: 'history';
-			readonly entries: readonly AccountHistoryEntry[];
-			/** Stretches of entries on this page that read as one line, in order, never overlapping. */
-			readonly runs: readonly AccountHistoryRun[];
-			/** Continues the same query; absent after the final page. */
-			readonly cursor?: string;
-			/** How many events match the query; only the first page of a query carries it. */
-			readonly total?: number;
-			/** The count stopped at its ceiling, so there are at least {@link total}. */
-			readonly totalIsLowerBound?: boolean;
-	  }
+		readonly section: 'history';
+		readonly entries: readonly AccountHistoryEntry[];
+		/** Stretches of entries on this page that read as one line, in order, never overlapping. */
+		readonly runs: readonly AccountHistoryRun[];
+		/** Continues the same query; absent after the final page. */
+		readonly cursor?: string;
+		/** How many events match the query; only the first page of a query carries it. */
+		readonly total?: number;
+		/** The count stopped at its ceiling, so there are at least {@link total}. */
+		readonly totalIsLowerBound?: boolean;
+	}
 	| {
-			readonly section: 'notices';
-			readonly notices: readonly AccountRetentionNotice[];
-			/** The server holds further notices beyond this bounded first page. */
-			readonly more: boolean;
-	  };
+		readonly section: 'notices';
+		readonly notices: readonly AccountRetentionNotice[];
+		/** The server holds further notices beyond this bounded first page. */
+		readonly more: boolean;
+	};
 /** Two or more neighbouring entries of the same change, with the server's one sentence for them. */
 export interface AccountHistoryRun {
 	/** Index in the page's entries of the run's first entry. */
@@ -345,19 +345,21 @@ export type AccountResponse =
 export interface AccountClient extends ObservableCapability<AccountIntent, AccountResponse> {
 	request(intent: AccountIntent): Promise<AccountResponse>;
 }
+
 export function validateAccountIntent(value: unknown): AccountIntent {
 	const input = projectionRecord(value);
-	if (input.kind === 'readPhoto' && Object.keys(input).length === 1) return { kind: 'readPhoto' };
-	if (input.kind === 'removePhoto' && Object.keys(input).length === 2)
-		return { kind: 'removePhoto', etag: accountPhotoEtag(input.etag) };
+	if (input.kind === 'readPhoto' && Object.keys(input).length === 1) { return { kind: 'readPhoto' }; }
+
+	if (input.kind === 'removePhoto' && Object.keys(input).length === 2) { return { kind: 'removePhoto', etag: accountPhotoEtag(input.etag) }; }
+
 	if (input.kind === 'uploadPhoto' && Object.keys(input).length === 4) {
 		if (
 			!(input.bytes instanceof Uint8Array) ||
 			input.bytes.byteLength < 1 ||
 			input.bytes.byteLength > 5 * 1024 * 1024 ||
 			!['image/png', 'image/jpeg', 'image/webp'].includes(input.mediaType as string)
-		)
-			throw new TypeError('Invalid profile photo');
+		) { throw new TypeError('Invalid profile photo'); }
+
 		return {
 			kind: 'uploadPhoto',
 			bytes: input.bytes.slice(),
@@ -365,6 +367,7 @@ export function validateAccountIntent(value: unknown): AccountIntent {
 			etag: accountPhotoEtag(input.etag)
 		};
 	}
+
 	if (
 		(input.kind === 'openSecurity' ||
 			input.kind === 'requestEmailVerification' ||
@@ -372,40 +375,47 @@ export function validateAccountIntent(value: unknown): AccountIntent {
 			input.kind === 'reauthenticate' ||
 			input.kind === 'cancelReauthentication') &&
 		Object.keys(input).length === 1
-	)
-		return Object.freeze({ kind: input.kind });
-	if (input.kind === 'createToken') return validateCreateToken(input);
+	) { return Object.freeze({ kind: input.kind }); }
+
+	if (input.kind === 'createToken') { return validateCreateToken(input); }
+
 	if (
 		(input.kind === 'renameSession' || input.kind === 'renameDesktop') &&
 		Object.keys(input).sort().join() === 'id,kind,name'
-	)
+	) {
 		return Object.freeze({
 			kind: input.kind,
 			id: projectionId(input.id),
 			name: accountDeviceName(input.name)
 		});
-	if (input.kind === 'readHistory') return validateHistoryQuery(input);
-	if (input.kind === 'linkProvider' && Object.keys(input).sort().join() === 'kind,providerId')
-		return Object.freeze({ kind: 'linkProvider', providerId: providerId(input.providerId) });
-	if (Object.keys(input).length !== 2) throw new TypeError('Invalid account action');
-	if (input.kind === 'read' && accountReadSections.includes(input.section as AccountReadSection))
-		return Object.freeze({ kind: 'read', section: input.section as AccountReadSection });
+	}
+
+	if (input.kind === 'readHistory') { return validateHistoryQuery(input); }
+
+	if (input.kind === 'linkProvider' && Object.keys(input).sort().join() === 'kind,providerId') { return Object.freeze({ kind: 'linkProvider', providerId: providerId(input.providerId) }); }
+
+	if (Object.keys(input).length !== 2) { throw new TypeError('Invalid account action'); }
+
+	if (input.kind === 'read' && accountReadSections.includes(input.section as AccountReadSection)) { return Object.freeze({ kind: 'read', section: input.section as AccountReadSection }); }
+
 	if (
 		input.kind === 'revokeSession' ||
 		input.kind === 'revokeDesktop' ||
 		input.kind === 'disableToken' ||
 		input.kind === 'enableToken' ||
 		input.kind === 'revokeToken'
-	)
-		return Object.freeze({ kind: input.kind, id: projectionId(input.id) });
+	) { return Object.freeze({ kind: input.kind, id: projectionId(input.id) }); }
+
 	throw new TypeError('Invalid account action');
 }
+
 /** A configured provider's id, such as campus-sso. */
 function providerId(value: unknown): string {
-	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/u.test(value))
-		throw new TypeError('Invalid provider');
+	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/u.test(value)) { throw new TypeError('Invalid provider'); }
+
 	return value;
 }
+
 /** A name the person typed for a Session or desktop: 1 to 128 characters, no control characters. */
 function accountDeviceName(value: unknown): string {
 	if (
@@ -413,16 +423,19 @@ function accountDeviceName(value: unknown): string {
 		value.length > 128 ||
 		value.trim().length === 0 ||
 		/[\u0000-\u001f\u007f]/u.test(value)
-	)
-		throw new TypeError('Invalid device name');
+	) { throw new TypeError('Invalid device name'); }
+
 	return value;
 }
+
 function historyEventName(value: unknown): string {
-	if (typeof value !== 'string' || !/^[a-z][a-z0-9_.]{0,127}$/u.test(value))
-		throw new TypeError('Invalid history event');
+	if (typeof value !== 'string' || !/^[a-z][a-z0-9_.]{0,127}$/u.test(value)) { throw new TypeError('Invalid history event'); }
+
 	return value;
 }
+
 const historyCursor = /^[\x21-\x7e]{1,2048}$/u;
+
 function validateHistoryQuery(input: Record<string, unknown>): AccountIntent {
 	const allowed = [
 		'kind',
@@ -435,74 +448,86 @@ function validateHistoryQuery(input: Record<string, unknown>): AccountIntent {
 		'limit',
 		'cursor'
 	];
-	if (!Object.keys(input).every((key) => allowed.includes(key)))
-		throw new TypeError('Invalid account action');
+
+	if (!Object.keys(input).every((key) => allowed.includes(key))) { throw new TypeError('Invalid account action'); }
+
 	const query: Record<string, unknown> = { kind: 'readHistory' };
-	if (input.createdAfter !== undefined) query.createdAfter = projectionTime(input.createdAfter);
-	if (input.createdBefore !== undefined)
-		query.createdBefore = projectionTime(input.createdBefore);
+	if (input.createdAfter !== undefined) { query.createdAfter = projectionTime(input.createdAfter); }
+
+	if (input.createdBefore !== undefined) { query.createdBefore = projectionTime(input.createdBefore); }
+
 	if (
 		query.createdAfter !== undefined &&
 		query.createdBefore !== undefined &&
 		(query.createdBefore as number) <= (query.createdAfter as number)
-	)
-		throw new TypeError('Invalid history range');
+	) { throw new TypeError('Invalid history range'); }
+
 	if (input.events !== undefined) {
 		const events = projectionList(input.events, 64);
+
 		if (
 			events.length === 0 ||
 			new Set(events).size !== events.length ||
 			!events.every((event) => accountHistoryEvents.includes(event as AccountHistoryEvent))
-		)
-			throw new TypeError('Invalid history events');
+		) { throw new TypeError('Invalid history events'); }
+
 		query.events = Object.freeze([...(events as AccountHistoryEvent[])]);
 	}
-	if (input.status !== undefined)
-		query.status = projectionMember(input.status, ['success', 'fail']);
-	if (input.relation !== undefined)
-		query.relation = projectionMember(input.relation, ['subject', 'actor']);
-	if (input.order !== undefined) query.order = projectionMember(input.order, ['asc', 'desc']);
+
+	if (input.status !== undefined) { query.status = projectionMember(input.status, ['success', 'fail']); }
+
+	if (input.relation !== undefined) { query.relation = projectionMember(input.relation, ['subject', 'actor']); }
+
+	if (input.order !== undefined) { query.order = projectionMember(input.order, ['asc', 'desc']); }
+
 	if (input.limit !== undefined) {
 		if (
 			typeof input.limit !== 'number' ||
 			!Number.isInteger(input.limit) ||
 			input.limit < 1 ||
 			input.limit > ACCOUNT_HISTORY_MAX_PAGE_SIZE
-		)
-			throw new TypeError('Invalid history page size');
+		) { throw new TypeError('Invalid history page size'); }
+
 		query.limit = input.limit;
 	}
+
 	if (input.cursor !== undefined) {
-		if (typeof input.cursor !== 'string' || !historyCursor.test(input.cursor))
-			throw new TypeError('Invalid history cursor');
+		if (typeof input.cursor !== 'string' || !historyCursor.test(input.cursor)) { throw new TypeError('Invalid history cursor'); }
+
 		query.cursor = input.cursor;
 	}
+
 	return Object.freeze(query) as AccountIntent;
 }
+
 const tokenScope = /^[a-z][a-z0-9_.:-]{0,127}$/u;
+
 function validateCreateToken(input: Record<string, unknown>): AccountIntent {
 	const keys = Object.keys(input).sort().join();
+
 	if (
 		keys !== 'description,expiresAt,kind,scopes' &&
 		keys !== 'academicUnitId,description,expiresAt,kind,scopes'
-	)
-		throw new TypeError('Invalid account action');
+	) { throw new TypeError('Invalid account action'); }
+
 	if (
 		typeof input.description !== 'string' ||
 		input.description.length > 256 ||
 		input.description.trim().length === 0 ||
 		/[\u0000-\u001f\u007f]/u.test(input.description)
-	)
-		throw new TypeError('Invalid token description');
+	) { throw new TypeError('Invalid token description'); }
+
 	const scopes = projectionList(input.scopes, 64);
+
 	if (
 		scopes.length === 0 ||
 		new Set(scopes).size !== scopes.length ||
 		!scopes.every((scope) => typeof scope === 'string' && tokenScope.test(scope))
-	)
-		throw new TypeError('Invalid token scopes');
+	) { throw new TypeError('Invalid token scopes'); }
+
 	const expiresAt = projectionTime(input.expiresAt);
-	if (expiresAt === 0) throw new TypeError('Invalid token expiry');
+	if (expiresAt === 0) { throw new TypeError('Invalid token expiry'); }
+
 	return Object.freeze({
 		kind: 'createToken',
 		description: input.description,
@@ -513,15 +538,17 @@ function validateCreateToken(input: Record<string, unknown>): AccountIntent {
 		expiresAt
 	});
 }
+
 function validateToken(value: unknown): AccountToken {
 	const t = projectionRecord(value);
 	const scopes = projectionList(t.scopes, 64).map((scope) => {
-		if (typeof scope !== 'string' || !tokenScope.test(scope))
-			throw new TypeError('Invalid token scope');
+		if (typeof scope !== 'string' || !tokenScope.test(scope)) { throw new TypeError('Invalid token scope'); }
+
 		return scope;
 	});
 	const optionalTime = (key: string) =>
 		t[key] === undefined ? {} : { [key]: projectionTime(t[key]) };
+
 	return Object.freeze({
 		id: projectionId(t.id),
 		description: projectionText(t.description, 512),
@@ -536,45 +563,54 @@ function validateToken(value: unknown): AccountToken {
 		createdAt: projectionTime(t.createdAt)
 	});
 }
+
 function optionalTimes(
 	record: Record<string, unknown>,
 	keys: readonly string[]
 ): Record<string, number> {
 	const times: Record<string, number> = {};
-	for (const key of keys) if (record[key] !== undefined) times[key] = projectionTime(record[key]);
+	for (const key of keys) { if (record[key] !== undefined) { times[key] = projectionTime(record[key]); } }
+
 	return times;
 }
+
 export function validateAccountResponse(value: unknown): AccountResponse {
 	const input = projectionRecord(value);
+
 	if (input.kind === 'tokenCreated') {
 		if (
 			typeof input.credential !== 'string' ||
 			!/^[\x21-\x7e]{16,1024}$/u.test(input.credential)
-		)
-			throw new TypeError('Invalid token credential');
+		) { throw new TypeError('Invalid token credential'); }
+
 		return Object.freeze({
 			kind: 'tokenCreated',
 			token: validateToken(input.token),
 			credential: input.credential
 		});
 	}
+
 	if (input.kind === 'photo') {
 		if (
 			typeof input.dataUrl !== 'string' ||
 			input.dataUrl.length > 3 * 1024 * 1024 ||
 			!/^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/u.test(input.dataUrl)
-		)
-			throw new TypeError('Invalid profile photo');
+		) { throw new TypeError('Invalid profile photo'); }
+
 		return { kind: 'photo', dataUrl: input.dataUrl, etag: accountPhotoEtag(input.etag) };
 	}
-	if (input.kind === 'success') return Object.freeze({ kind: 'success' });
-	if (input.kind === 'sessionsEnded' && Object.keys(input).length === 2)
-		return Object.freeze({ kind: 'sessionsEnded', count: projectionTime(input.count) });
-	if (input.kind === 'namedByDesktop' && Object.keys(input).length === 2)
+
+	if (input.kind === 'success') { return Object.freeze({ kind: 'success' }); }
+
+	if (input.kind === 'sessionsEnded' && Object.keys(input).length === 2) { return Object.freeze({ kind: 'sessionsEnded', count: projectionTime(input.count) }); }
+
+	if (input.kind === 'namedByDesktop' && Object.keys(input).length === 2) {
 		return Object.freeze({
 			kind: 'namedByDesktop',
 			desktopRegistrationId: projectionId(input.desktopRegistrationId)
 		});
+	}
+
 	if (
 		input.kind === 'error' &&
 		[
@@ -590,11 +626,12 @@ export function validateAccountResponse(value: unknown): AccountResponse {
 			'cancelled',
 			'expired'
 		].includes(input.reason as string)
-	)
-		return Object.freeze({ kind: 'error', reason: input.reason as AccountFailure });
-	if (input.kind !== 'data') throw new TypeError('Invalid account response');
+	) { return Object.freeze({ kind: 'error', reason: input.reason as AccountFailure }); }
+
+	if (input.kind !== 'data') { throw new TypeError('Invalid account response'); }
 	const data = projectionRecord(input.data);
 	let result: AccountData;
+
 	if (data.section === 'profile') {
 		const p = projectionRecord(data.profile);
 		result = {
@@ -626,6 +663,7 @@ export function validateAccountResponse(value: unknown): AccountResponse {
 				providers: Object.freeze(
 					projectionList(s.providers, 64).map((value) => {
 						const p = projectionRecord(value);
+
 						return Object.freeze({
 							name: projectionText(p.name),
 							type: projectionText(p.type, 64)
@@ -635,6 +673,7 @@ export function validateAccountResponse(value: unknown): AccountResponse {
 				linkable: Object.freeze(
 					projectionList(s.linkable, 64).map((value) => {
 						const p = projectionRecord(value);
+
 						return Object.freeze({
 							id: providerId(p.id),
 							name: projectionText(p.name),
@@ -646,21 +685,21 @@ export function validateAccountResponse(value: unknown): AccountResponse {
 					m === undefined
 						? undefined
 						: Object.freeze({
-								available: projectionFlag(m.available),
-								enabled: projectionFlag(m.enabled),
-								pending: projectionFlag(m.pending),
-								recoveryRequired: projectionFlag(m.recoveryRequired),
-								recoveryCodesRemaining: projectionTime(m.recoveryCodesRemaining),
-								recoveryCodesTotal: projectionTime(m.recoveryCodesTotal),
-								...optionalTimes(m, [
-									'recoveryCodesGeneratedAt',
-									'enabledAt',
-									'passwordChangedAt'
-								]),
-								...(m.method === undefined
-									? {}
-									: { method: projectionMember(m.method, ['authenticatorApp']) })
-							})
+							available: projectionFlag(m.available),
+							enabled: projectionFlag(m.enabled),
+							pending: projectionFlag(m.pending),
+							recoveryRequired: projectionFlag(m.recoveryRequired),
+							recoveryCodesRemaining: projectionTime(m.recoveryCodesRemaining),
+							recoveryCodesTotal: projectionTime(m.recoveryCodesTotal),
+							...optionalTimes(m, [
+								'recoveryCodesGeneratedAt',
+								'enabledAt',
+								'passwordChangedAt'
+							]),
+							...(m.method === undefined
+								? {}
+								: { method: projectionMember(m.method, ['authenticatorApp']) })
+						})
 			})
 		};
 	} else if (data.section === 'sessions') {
@@ -669,6 +708,7 @@ export function validateAccountResponse(value: unknown): AccountResponse {
 			sessions: Object.freeze(
 				projectionList(data.sessions).map((value) => {
 					const s = projectionRecord(value);
+
 					return Object.freeze({
 						id: projectionId(s.id),
 						current: projectionFlag(s.current),
@@ -684,10 +724,10 @@ export function validateAccountResponse(value: unknown): AccountResponse {
 						...(s.desktopRegistrationName === undefined
 							? {}
 							: {
-									desktopRegistrationName: projectionText(
-										s.desktopRegistrationName
-									)
-								}),
+								desktopRegistrationName: projectionText(
+									s.desktopRegistrationName
+								)
+							}),
 						createdAt: projectionTime(s.createdAt),
 						lastActivityAt: projectionTime(s.lastActivityAt),
 						expiresAt: projectionTime(s.expiresAt)
@@ -701,6 +741,7 @@ export function validateAccountResponse(value: unknown): AccountResponse {
 			desktops: Object.freeze(
 				projectionList(data.desktops).map((value) => {
 					const d = projectionRecord(value);
+
 					return Object.freeze({
 						id: projectionId(d.id),
 						current: projectionFlag(d.current),
@@ -719,21 +760,24 @@ export function validateAccountResponse(value: unknown): AccountResponse {
 			section: 'tokens',
 			tokens: Object.freeze(projectionList(data.tokens).map(validateToken))
 		};
-		if (new Set(result.tokens.map((token) => token.id)).size !== result.tokens.length)
-			throw new TypeError('Ambiguous account resource list');
+
+		if (new Set(result.tokens.map((token) => token.id)).size !== result.tokens.length) { throw new TypeError('Ambiguous account resource list'); }
 	} else if (data.section === 'grantableScopes') {
 		const g = projectionRecord(data.grantable);
 		const academicUnits = projectionList(g.academicUnits, 50).map((value) => {
 			const u = projectionRecord(value);
+
 			return Object.freeze({ id: projectionId(u.id), name: projectionText(u.name, 256) });
 		});
 		const unitIds = new Set(academicUnits.map((unit) => unit.id));
 		const scopes = projectionList(g.scopes, 128).map((value) => {
 			const c = projectionRecord(value);
-			if (typeof c.name !== 'string' || !tokenScope.test(c.name))
-				throw new TypeError('Invalid token scope');
+
+			if (typeof c.name !== 'string' || !tokenScope.test(c.name)) { throw new TypeError('Invalid token scope'); }
+
 			const ids = projectionList(c.academicUnitIds, 50).map(projectionId);
-			if (!ids.every((id) => unitIds.has(id))) throw new TypeError('Invalid token scope');
+			if (!ids.every((id) => unitIds.has(id))) { throw new TypeError('Invalid token scope'); }
+
 			return Object.freeze({
 				name: c.name,
 				title: projectionText(c.title, 256),
@@ -742,11 +786,12 @@ export function validateAccountResponse(value: unknown): AccountResponse {
 				academicUnitIds: Object.freeze(ids)
 			});
 		});
+
 		if (
 			unitIds.size !== academicUnits.length ||
 			new Set(scopes.map((scope) => scope.name)).size !== scopes.length
-		)
-			throw new TypeError('Ambiguous account resource list');
+		) { throw new TypeError('Ambiguous account resource list'); }
+
 		result = {
 			section: 'grantableScopes',
 			grantable: Object.freeze({
@@ -760,6 +805,7 @@ export function validateAccountResponse(value: unknown): AccountResponse {
 			const e = projectionRecord(value);
 			const optional = (key: string, limit: number) =>
 				e[key] === undefined ? {} : { [key]: projectionText(e[key], limit) };
+
 			return Object.freeze({
 				id: projectionId(e.id),
 				createdAt: projectionTime(e.createdAt),
@@ -773,23 +819,25 @@ export function validateAccountResponse(value: unknown): AccountResponse {
 				...optional('userAgent', 512)
 			}) as AccountHistoryEntry;
 		});
-		if (new Set(entries.map((entry) => entry.id)).size !== entries.length)
-			throw new TypeError('Ambiguous account resource list');
+
+		if (new Set(entries.map((entry) => entry.id)).size !== entries.length) { throw new TypeError('Ambiguous account resource list'); }
+
 		if (
 			data.cursor !== undefined &&
 			(typeof data.cursor !== 'string' || !historyCursor.test(data.cursor))
-		)
-			throw new TypeError('Invalid history cursor');
+		) { throw new TypeError('Invalid history cursor'); }
+
 		if (
 			data.total !== undefined &&
 			(typeof data.total !== 'number' || !Number.isSafeInteger(data.total) || data.total < 0)
-		)
-			throw new TypeError('Invalid history total');
+		) { throw new TypeError('Invalid history total'); }
+
 		let next = 0;
 		const runs = projectionList(data.runs ?? [], 100).map((value) => {
 			const r = projectionRecord(value);
 			const start = r.start;
 			const length = r.length;
+
 			if (
 				typeof start !== 'number' ||
 				typeof length !== 'number' ||
@@ -798,9 +846,10 @@ export function validateAccountResponse(value: unknown): AccountResponse {
 				start < next ||
 				length < 2 ||
 				start + length > entries.length
-			)
-				throw new TypeError('Invalid history run');
+			) { throw new TypeError('Invalid history run'); }
+
 			next = start + length;
+
 			return Object.freeze({ start, length, summary: projectionText(r.summary, 500) });
 		});
 		result = {
@@ -811,13 +860,14 @@ export function validateAccountResponse(value: unknown): AccountResponse {
 			...(data.total === undefined
 				? {}
 				: {
-						total: data.total as number,
-						totalIsLowerBound: projectionFlag(data.totalIsLowerBound ?? false)
-					})
+					total: data.total as number,
+					totalIsLowerBound: projectionFlag(data.totalIsLowerBound ?? false)
+				})
 		};
 	} else if (data.section === 'notices') {
 		const notices = projectionList(data.notices, 200).map((value) => {
 			const n = projectionRecord(value);
+
 			return Object.freeze({
 				retirementId: projectionId(n.retirementId),
 				examId: projectionId(n.examId),
@@ -834,27 +884,30 @@ export function validateAccountResponse(value: unknown): AccountResponse {
 				...(n.canceledAt === undefined ? {} : { canceledAt: projectionTime(n.canceledAt) })
 			});
 		});
-		if (new Set(notices.map((notice) => notice.retirementId)).size !== notices.length)
-			throw new TypeError('Ambiguous account resource list');
+
+		if (new Set(notices.map((notice) => notice.retirementId)).size !== notices.length) { throw new TypeError('Ambiguous account resource list'); }
+
 		result = {
 			section: 'notices',
 			notices: Object.freeze(notices),
 			more: projectionFlag(data.more)
 		};
-	} else throw new TypeError('Invalid account section');
+	} else { throw new TypeError('Invalid account section'); }
+
 	if (result.section === 'sessions' || result.section === 'desktops') {
 		const items = result.section === 'sessions' ? result.sessions : result.desktops;
+
 		if (
 			new Set(items.map((item) => item.id)).size !== items.length ||
 			items.filter((item) => item.current).length > 1
-		)
-			throw new TypeError('Ambiguous account resource list');
+		) { throw new TypeError('Ambiguous account resource list'); }
 	}
+
 	return Object.freeze({ kind: 'data', data: Object.freeze(result) });
 }
 
 export function accountPhotoEtag(value: unknown): string {
-	if (typeof value !== 'string' || !/^"[a-f0-9]{64}"$/u.test(value))
-		throw new TypeError('Invalid profile photo revision');
+	if (typeof value !== 'string' || !/^"[a-f0-9]{64}"$/u.test(value)) { throw new TypeError('Invalid profile photo revision'); }
+
 	return value;
 }

@@ -106,7 +106,7 @@ export class TranscriptPage extends Disposable implements PageView {
 	}
 
 	setVisible(visible: boolean): void {
-		if (!visible || this.started || this.submissionId === undefined) return;
+		if (!visible || this.started || this.submissionId === undefined) { return; }
 		this.started = true;
 		this.entries.setState({ kind: 'loading' }, false);
 		this.read().catch(onUnexpectedError);
@@ -114,6 +114,7 @@ export class TranscriptPage extends Disposable implements PageView {
 
 	private candidateName(): string | undefined {
 		const state = this.lists.review.state;
+
 		return state.kind === 'ready'
 			? state.items.find((item) => item.id === this.submissionId)?.candidate.name
 			: undefined;
@@ -139,17 +140,18 @@ export class TranscriptPage extends Disposable implements PageView {
 			...(this.first === undefined
 				? {}
 				: {
-						record: [{ text: this.first.digest, mono: true }]
-					})
+					record: [{ text: this.first.digest, mono: true }]
+				})
 		});
 	}
 
 	/** Reads the next page and appends it. */
 	private async read(): Promise<void> {
-		if (this.reading || this.submissionId === undefined) return;
+		if (this.reading || this.submissionId === undefined) { return; }
 		this.reading = true;
 		this.more.setState({ label: this.format.m('showMore'), busy: true });
 		let response;
+
 		try {
 			response = validateExamActivityResponse(
 				await this.lists.review.client.request({
@@ -161,16 +163,20 @@ export class TranscriptPage extends Disposable implements PageView {
 		} catch {
 			response = { kind: 'error', reason: 'unavailable' } as const;
 		}
-		if (this._store.isDisposed) return;
+
+		if (this._store.isDisposed) { return; }
 		this.reading = false;
 		this.more.setState({ label: this.format.m('showMore'), busy: false });
+
 		if (response.kind !== 'transcript') {
 			const reason = response.kind === 'error' ? response.reason : 'unavailable';
-			if (this.items.length === 0)
-				this.entries.setState({ kind: 'failed', reason }, false, () => void this.read());
-			else this.pane.toast(this.pane.describeFailure(reason));
+
+			if (this.items.length === 0) { this.entries.setState({ kind: 'failed', reason }, false, () => void this.read()); }
+			else { this.pane.toast(this.pane.describeFailure(reason)); }
+
 			return;
 		}
+
 		this.first ??= response;
 		this.items.push(...response.items);
 		this.cursor = response.nextCursor;
@@ -191,7 +197,7 @@ export class TranscriptPage extends Disposable implements PageView {
 		this.entries.content.append(this.more.element);
 		this.more.element.hidden = this.cursor === undefined;
 		const first = this.first;
-		if (first === undefined) return;
+		if (first === undefined) { return; }
 		this.sealed.element.hidden = false;
 		this.sealed.setState({ kind: 'ready' }, false);
 		const host = createElementFactory(this.sealed.content.ownerDocument)(
@@ -205,14 +211,14 @@ export class TranscriptPage extends Disposable implements PageView {
 				value: f.page.count(first.gaps),
 				...(first.gaps > 0
 					? {
-							note: {
-								text:
-									first.gaps === 1
-										? f.m('lateMissingOne')
-										: f.m('lateMissing', { count: f.page.count(first.gaps) }),
-								tone: 'attention' as const
-							}
+						note: {
+							text:
+								first.gaps === 1
+									? f.m('lateMissingOne')
+									: f.m('lateMissing', { count: f.page.count(first.gaps) }),
+							tone: 'attention' as const
 						}
+					}
 					: {})
 			},
 			{ label: f.m('sealedDigest'), value: first.digest, mono: true }
@@ -222,8 +228,9 @@ export class TranscriptPage extends Disposable implements PageView {
 	private row(entry: TranscriptEntry): PageRowModel {
 		const f = this.format;
 		const time = f.page.time(Date.parse(entry.at));
+
 		if (entry.kind === 'turn') {
-			if (entry.gap && entry.text === '')
+			if (entry.gap && entry.text === '') {
 				return {
 					id: String(entry.sequence),
 					glyph: 'status.attention',
@@ -231,15 +238,17 @@ export class TranscriptPage extends Disposable implements PageView {
 					title: f.m('transcriptMissing'),
 					detail: `${time} · ${f.m('transcriptMissingDetail')}`
 				};
+			}
+
 			return {
 				id: String(entry.sequence),
 				glyph: entry.role === 'candidate' ? 'object.conversation' : 'admin.assistant',
 				title:
 					entry.role === 'candidate'
 						? f.m('transcriptCandidate', {
-								name: this.candidateName() ?? f.m('transcriptYou'),
-								text: entry.text
-							})
+							name: this.candidateName() ?? f.m('transcriptYou'),
+							text: entry.text
+						})
 						: f.m('transcriptAssistant', { text: entry.text }),
 				detail: [
 					time,
@@ -249,6 +258,7 @@ export class TranscriptPage extends Disposable implements PageView {
 				].join(' · ')
 			};
 		}
+
 		const approval =
 			entry.approval === 'accept'
 				? [f.m('callApproved')]
@@ -261,18 +271,19 @@ export class TranscriptPage extends Disposable implements PageView {
 			entry.durationMs === null
 				? []
 				: [
-						f.m('callFinished', {
-							duration: f.m('seconds', {
-								count: new Intl.NumberFormat(undefined, {
-									maximumFractionDigits: 1
-								}).format(entry.durationMs / 1000)
-							})
+					f.m('callFinished', {
+						duration: f.m('seconds', {
+							count: new Intl.NumberFormat(undefined, {
+								maximumFractionDigits: 1
+							}).format(entry.durationMs / 1000)
 						})
-					];
+					})
+				];
 		const exited =
 			entry.exitCode !== null && entry.exitCode !== 0
 				? [f.m('callExited', { code: String(entry.exitCode) })]
 				: [];
+
 		return {
 			id: String(entry.sequence),
 			glyph: entry.gap ? 'status.attention' : 'device.cli',

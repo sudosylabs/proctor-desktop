@@ -40,17 +40,17 @@ export class WorkbenchOverlayHost extends Disposable {
 	declare readonly _serviceBrand: undefined;
 	readonly element: HTMLDivElement;
 	readonly notificationLayer: HTMLDivElement;
-	readonly #visibility = this._register(new Emitter<boolean>());
-	readonly onDidChangeVisibility: Event<boolean> = this.#visibility.event;
-	#active: IDisposable | undefined;
-	#visible = false;
-	#externalModals = 0;
-	#replacing = false;
-	readonly #inertRoot: HTMLElement;
+	private readonly visibility = this._register(new Emitter<boolean>());
+	readonly onDidChangeVisibility: Event<boolean> = this.visibility.event;
+	private active: IDisposable | undefined;
+	private _visible = false;
+	private externalModals = 0;
+	private replacing = false;
+	private readonly inertRoot: HTMLElement;
 	constructor(host: HTMLElement, inertRoot: HTMLElement) {
 		super();
-		this.#inertRoot = inertRoot;
-		this.#inertRoot.tabIndex = -1;
+		this.inertRoot = inertRoot;
+		this.inertRoot.tabIndex = -1;
 		this.element = host.ownerDocument.createElement('div');
 		this.element.className = 'prctr-overlay-host';
 		this.element.hidden = true;
@@ -59,31 +59,37 @@ export class WorkbenchOverlayHost extends Disposable {
 		this.notificationLayer.className = 'prctr-notification-layer';
 		host.append(this.notificationLayer);
 	}
+
 	get visible(): boolean {
-		return this.#visible || this.#externalModals > 0;
+		return this._visible || this.externalModals > 0;
 	}
+
 	/** A source-owned modal shares global gating without replacing its DOM or focus owner. */
 	acquireExternalModal(): IDisposable {
-		this.#externalModals++;
+		this.externalModals++;
 		this.notificationLayer.inert = true;
-		this.#visibility.fire(this.visible);
+		this.visibility.fire(this.visible);
+
 		return toDisposable(() => {
-			this.#externalModals--;
+			this.externalModals--;
 			this.notificationLayer.inert = this.visible;
-			this.#visibility.fire(this.visible);
+			this.visibility.fire(this.visible);
 		});
 	}
+
 	show(options: ModalOverlayOptions): IDisposable {
-		if (options.actions.length === 0 && options.kind === 'dialog')
-			throw new Error('A dialog requires at least one bounded action');
-		if (this.#active !== undefined) {
-			this.#replacing = true;
+		if (options.actions.length === 0 && options.kind === 'dialog') { throw new Error('A dialog requires at least one bounded action'); }
+
+		if (this.active !== undefined) {
+			this.replacing = true;
+
 			try {
-				this.#active.dispose();
+				this.active.dispose();
 			} finally {
-				this.#replacing = false;
+				this.replacing = false;
 			}
 		}
+
 		const store = new DisposableStore();
 		const document = this.element.ownerDocument;
 		const priorFocus =
@@ -103,6 +109,7 @@ export class WorkbenchOverlayHost extends Disposable {
 		const actions = document.createElement('div');
 		actions.className = 'prctr-overlay-host__actions';
 		const close = (): void => disposable.dispose();
+
 		for (const action of options.actions) {
 			const button = store.add(
 				new ButtonControl(actions, {
@@ -114,11 +121,13 @@ export class WorkbenchOverlayHost extends Disposable {
 			store.add(
 				button.onDidRequest(() => {
 					action.onRequest();
-					if (options.kind === 'dialog') close();
+					if (options.kind === 'dialog') { close(); }
 				})
 			);
 		}
+
 		surface.dataset.kind = options.kind;
+
 		if (options.kind === 'dialog') {
 			// A dialog reads as a page dialog: a header with ×, then its actions.
 			const heading = document.createElement('div');
@@ -127,6 +136,7 @@ export class WorkbenchOverlayHost extends Disposable {
 			const header = document.createElement('div');
 			header.className = 'prctr-overlay-host__header';
 			header.append(heading);
+
 			if (options.close !== undefined) {
 				const closeButton = document.createElement('button');
 				closeButton.type = 'button';
@@ -138,13 +148,15 @@ export class WorkbenchOverlayHost extends Disposable {
 				store.add(addDisposableListener(closeButton, 'click', () => close()));
 				header.append(closeButton);
 			}
+
 			surface.append(header, actions);
-		} else surface.append(title, message, actions);
+		} else { surface.append(title, message, actions); }
+
 		this.element.replaceChildren(surface);
 		this.element.hidden = false;
-		this.#inertRoot.inert = true;
+		this.inertRoot.inert = true;
 		this.notificationLayer.inert = true;
-		this.#setVisible(true);
+		this.setVisible(true);
 		store.add(
 			addDisposableListener(document, 'keydown', (event) => {
 				if (
@@ -154,21 +166,27 @@ export class WorkbenchOverlayHost extends Disposable {
 				) {
 					event.preventDefault();
 					close();
+
 					return;
 				}
-				if (event.key !== 'Tab') return;
+
+				if (event.key !== 'Tab') { return; }
 				const focusable = [
 					...surface.querySelectorAll<HTMLElement>(
 						'button:not(:disabled),[href],input:not(:disabled),[tabindex]:not([tabindex="-1"])'
 					)
 				];
+
 				if (focusable.length === 0) {
 					event.preventDefault();
 					surface.focus();
+
 					return;
 				}
+
 				const first = focusable[0] as HTMLElement;
 				const last = focusable.at(-1) as HTMLElement;
+
 				if (event.shiftKey && document.activeElement === first) {
 					event.preventDefault();
 					last.focus();
@@ -180,18 +198,18 @@ export class WorkbenchOverlayHost extends Disposable {
 		);
 		const disposable: IDisposable = {
 			dispose: () => {
-				if (this.#active !== disposable) return;
-				this.#active = undefined;
+				if (this.active !== disposable) { return; }
+				this.active = undefined;
 				store.dispose();
 				this.element.replaceChildren();
 				this.element.hidden = true;
-				this.#inertRoot.inert = false;
-				this.notificationLayer.inert = this.#externalModals > 0;
-				if (!this.#replacing) this.#setVisible(false);
-				this.#restoreFocus(priorFocus);
+				this.inertRoot.inert = false;
+				this.notificationLayer.inert = this.externalModals > 0;
+				if (!this.replacing) { this.setVisible(false); }
+				this.restoreFocus(priorFocus);
 			}
 		};
-		this.#active = disposable;
+		this.active = disposable;
 		queueMicrotask(() => {
 			(
 				actions.querySelector<HTMLElement>('button:not(:disabled)') ??
@@ -199,40 +217,48 @@ export class WorkbenchOverlayHost extends Disposable {
 				surface
 			).focus();
 		});
+
 		return disposable;
 	}
-	#restoreFocus(priorFocus: HTMLElement | undefined): void {
+
+	private restoreFocus(priorFocus: HTMLElement | undefined): void {
 		if (priorFocus !== undefined && isRestorableFocusTarget(priorFocus)) {
 			priorFocus.focus();
+
 			return;
 		}
+
 		const fallback = [
-			...this.#inertRoot.querySelectorAll<HTMLElement>(
+			...this.inertRoot.querySelectorAll<HTMLElement>(
 				'button:not(:disabled),[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])'
 			)
 		].find(isRestorableFocusTarget);
-		(fallback ?? this.#inertRoot).focus();
+		(fallback ?? this.inertRoot).focus();
 	}
-	#setVisible(visible: boolean): void {
-		if (this.#visible === visible) return;
-		this.#visible = visible;
-		this.#visibility.fire(this.visible);
+
+	private setVisible(visible: boolean): void {
+		if (this._visible === visible) { return; }
+		this._visible = visible;
+		this.visibility.fire(this.visible);
 	}
+
 	override dispose(): void {
-		this.#active?.dispose();
+		this.active?.dispose();
 		super.dispose();
 		this.element.remove();
 		this.notificationLayer.remove();
 	}
 }
+
 function isRestorableFocusTarget(element: HTMLElement): boolean {
 	if (
 		!element.isConnected ||
 		element.matches(':disabled,[aria-disabled="true"]') ||
 		element.closest('[hidden],[inert],[aria-hidden="true"]') !== null ||
 		element.getClientRects().length === 0
-	)
-		return false;
+	) { return false; }
+
 	const style = element.ownerDocument.defaultView?.getComputedStyle(element);
+
 	return style === undefined || (style.display !== 'none' && style.visibility !== 'hidden');
 }

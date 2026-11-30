@@ -26,15 +26,15 @@ export type ExamListFailure = Extract<ExamActivityResponse, { kind: 'error' }>['
 export type ExamListState<T> =
 	| { readonly kind: 'loading' }
 	| {
-			readonly kind: 'ready';
-			readonly items: readonly T[];
-			/** The server's clock less this window's, whole seconds; 0 when it gives none. */
-			readonly skew: number;
-			/** More items exist than were read. */
-			readonly partial: boolean;
-			/** How many items the server counts in all, when it counts them. */
-			readonly total: number | undefined;
-	  }
+		readonly kind: 'ready';
+		readonly items: readonly T[];
+		/** The server's clock less this window's, whole seconds; 0 when it gives none. */
+		readonly skew: number;
+		/** More items exist than were read. */
+		readonly partial: boolean;
+		/** How many items the server counts in all, when it counts them. */
+		readonly total: number | undefined;
+	}
 	| { readonly kind: 'failed'; readonly reason: ExamListFailure };
 
 /** One page of a list, as the list's own response kind gives it. */
@@ -84,13 +84,14 @@ export class ExamList<T> extends Disposable {
 
 	/** Reads while the returned handle is held; the last release stops reading. */
 	use(): IDisposable {
-		if (this.users++ === 0) this.start();
+		if (this.users++ === 0) { this.start(); }
 		let released = false;
+
 		return {
 			dispose: () => {
-				if (released) return;
+				if (released) { return; }
 				released = true;
-				if (--this.users === 0) this.stop();
+				if (--this.users === 0) { this.stop(); }
 			}
 		};
 	}
@@ -98,7 +99,7 @@ export class ExamList<T> extends Disposable {
 	/** Reads everything again, as Try again does. */
 	retry(): void {
 		this.stop();
-		if (this.users > 0) this.start();
+		if (this.users > 0) { this.start(); }
 	}
 
 	private start(): void {
@@ -116,15 +117,19 @@ export class ExamList<T> extends Disposable {
 	private read(index: number, cursor: string | undefined): void {
 		const epoch = this.epoch;
 		const intent = this.source.intent(cursor);
+
 		const accept = (result: ExamActivityResponse): void => {
-			if (epoch === this.epoch) this.accept(index, result);
+			if (epoch === this.epoch) { this.accept(index, result); }
 		};
+
 		if (this.client.observe) {
 			const subscription = this.client.observe(intent, (result) => accept(validate(result)));
 			this.subscriptions[index] = subscription;
 			this.reads.add(subscription);
+
 			return;
 		}
+
 		void this.client.request(intent).then(
 			(result) => accept(validate(result)),
 			() => accept({ kind: 'error', reason: 'unavailable' })
@@ -135,37 +140,45 @@ export class ExamList<T> extends Disposable {
 		if (result.kind === 'error' && result.reason === 'invalidCursor') {
 			// The list moved under the cursor: read it again from the start.
 			this.retry();
+
 			return;
 		}
+
 		const page = this.source.page(result);
+
 		if (page === undefined) {
 			this.set({
 				kind: 'failed',
 				reason: result.kind === 'error' ? result.reason : 'unavailable'
 			});
+
 			return;
 		}
+
 		const previous = this.pages[index];
 		this.pages[index] = page;
+
 		if (previous === undefined || previous.nextCursor !== page.nextCursor) {
 			// A changed boundary makes every following page stale.
 			for (let later = index + 1; later < this.subscriptions.length; later++) {
 				const subscription = this.subscriptions[later];
-				if (subscription) this.reads.delete(subscription);
+				if (subscription) { this.reads.delete(subscription); }
 			}
+
 			this.pages.length = index + 1;
 			this.subscriptions.length = index + 1;
-			if (page.nextCursor !== undefined && index + 1 < MAX_PAGES)
-				this.read(index + 1, page.nextCursor);
+
+			if (page.nextCursor !== undefined && index + 1 < MAX_PAGES) { this.read(index + 1, page.nextCursor); }
 		}
+
 		this.publish();
 	}
 
 	private publish(): void {
 		const pages = this.pages;
-		if (pages.some((page) => page === undefined)) return;
+		if (pages.some((page) => page === undefined)) { return; }
 		const last = pages.at(-1)!;
-		if (last.nextCursor !== undefined && pages.length < MAX_PAGES) return;
+		if (last.nextCursor !== undefined && pages.length < MAX_PAGES) { return; }
 		const items = [
 			...new Map(
 				pages.flatMap((page) => page!.items).map((item) => [this.source.key(item), item])
@@ -186,7 +199,7 @@ export class ExamList<T> extends Disposable {
 	}
 
 	private set(state: ExamListState<T>): void {
-		if (JSON.stringify(state) === JSON.stringify(this.current)) return;
+		if (JSON.stringify(state) === JSON.stringify(this.current)) { return; }
 		this.current = state;
 		this.changeEmitter.fire();
 	}

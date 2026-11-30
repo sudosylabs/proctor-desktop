@@ -29,6 +29,7 @@ suite('administration lists setting', () => {
 			]
 		});
 		assert.deepStrictEqual(normalizeAdministrationLists({}), {});
+
 		for (const invalid of [
 			{ pageSizes: { users: 30 } },
 			{ pageSizes: { 'Users!': 10 } },
@@ -44,17 +45,18 @@ suite('administration lists setting', () => {
 			},
 			[],
 			'users'
-		])
+		]) {
 			assert.strictEqual(
 				normalizeAdministrationLists(invalid),
 				undefined,
 				JSON.stringify(invalid)
 			);
+		}
 	});
 
 	test('the setting is declared for AuthenticatedWindow only and never reaches an exam', () => {
 		const declaration = settingsRegistry.declaration('administration.lists');
-		if (declaration === undefined) throw new Error('administration.lists is declared');
+		if (declaration === undefined) { throw new Error('administration.lists is declared'); }
 		assert.deepStrictEqual(declaration.windows, ['authenticated']);
 		assert.strictEqual(declaration.candidate, 'nonCandidateOnly');
 		assert.strictEqual(

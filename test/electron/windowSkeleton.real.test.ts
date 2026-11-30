@@ -13,8 +13,9 @@ import test from 'node:test';
 
 void test('three product windows use isolated capability-specific preloads and locked production preferences', () => {
 	const electron: unknown = preparedElectron();
-	if (typeof electron !== 'string')
-		throw new TypeError('Electron did not resolve to an executable');
+
+	if (typeof electron !== 'string') { throw new TypeError('Electron did not resolve to an executable'); }
+
 	const result = JSON.parse(
 		execFileSync(electron, ['.build/window-skeleton'], {
 			encoding: 'utf8',
@@ -53,6 +54,7 @@ void test('three product windows use isolated capability-specific preloads and l
 			}
 		]
 	);
+
 	for (const item of result.results) {
 		assert.equal(item.renderer.bootstrap.kind, item.kind);
 		assert.equal(item.renderer.hasNodeProcess, false);
@@ -71,7 +73,8 @@ void test('three product windows use isolated capability-specific preloads and l
 			webSecurity: true,
 			webviewTag: false
 		});
-		if (item.kind === 'candidate') assert.equal(item.renderer.windowChrome, undefined);
+
+		if (item.kind === 'candidate') { assert.equal(item.renderer.windowChrome, undefined); }
 		else {
 			assert.equal(
 				item.renderer.windowChrome.platform,
@@ -87,6 +90,7 @@ void test('three product windows use isolated capability-specific preloads and l
 			assert.ok(item.renderer.windowChrome.titlebarHeight >= 24);
 		}
 	}
+
 	const launchFrame = {
 		width: 440,
 		height: 600,
@@ -123,6 +127,7 @@ void test('three product windows use isolated capability-specific preloads and l
 		titleBarOverlay: true,
 		acceptFirstMouse: true
 	});
+
 	for (const platform of ['win32', 'linux']) {
 		const options = result.windowChromeOptions[platform]!;
 		assert.equal(options.frame, false);
@@ -136,6 +141,7 @@ void test('three product windows use isolated capability-specific preloads and l
 			height: 31
 		});
 	}
+
 	// Windows 11 shows Mica, with the caption buttons on the material.
 	assert.equal(result.windowChromeOptions.win32Mica!.backgroundMaterial, 'mica');
 	assert.equal(result.windowChromeOptions.win32Mica!.backgroundColor, '#00000000');

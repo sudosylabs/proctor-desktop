@@ -38,12 +38,15 @@ export function createSemanticIcon(
 	element.className = 'prctr-semantic-icon';
 
 	let disposed = false;
+
 	const setState = (next: SemanticIconState): void => {
 		if (disposed) {
 			throw new Error('Cannot update a disposed semantic icon.');
 		}
+
 		const glyph = resolveSemanticIcon(next.id);
 		element.replaceChildren();
+
 		if ('shapes' in glyph) {
 			element.append(createStatusSvg(document, glyph.shapes));
 		} else if ('paths' in glyph) {
@@ -51,8 +54,10 @@ export function createSemanticIcon(
 		} else {
 			element.textContent = String.fromCodePoint(glyph.fontCharacter);
 		}
+
 		element.dataset.prctrSemanticIcon = next.id;
 		element.dataset.prctrIconSize = String(next.size ?? 16);
+
 		if (next.modifier === undefined) {
 			delete element.dataset.prctrIconModifier;
 		} else {
@@ -60,6 +65,7 @@ export function createSemanticIcon(
 		}
 
 		const accessibleLabel = next.accessibleLabel?.trim();
+
 		if (accessibleLabel === undefined || accessibleLabel.length === 0) {
 			element.setAttribute('aria-hidden', 'true');
 			element.removeAttribute('aria-label');
@@ -72,6 +78,7 @@ export function createSemanticIcon(
 	};
 
 	setState(state);
+
 	return {
 		element,
 		setState,
@@ -79,6 +86,7 @@ export function createSemanticIcon(
 			if (disposed) {
 				return;
 			}
+
 			disposed = true;
 			element.remove();
 		}
@@ -94,6 +102,7 @@ function createSvg(document: Document, viewBox: string): SVGSVGElement {
 	svg.setAttribute('height', '100%');
 	svg.setAttribute('aria-hidden', 'true');
 	svg.setAttribute('focusable', 'false');
+
 	return svg;
 }
 
@@ -105,20 +114,24 @@ function createLineSvg(document: Document, paths: readonly string[]): SVGSVGElem
 	svg.setAttribute('stroke-width', '1.6');
 	svg.setAttribute('stroke-linecap', 'round');
 	svg.setAttribute('stroke-linejoin', 'round');
+
 	for (const d of paths) {
 		const path = document.createElementNS(SVG_NAMESPACE, 'path');
 		path.setAttribute('d', d);
 		svg.append(path);
 	}
+
 	return svg;
 }
 
 /** A status glyph on the 16-unit grid; track shapes take their color from CSS. */
 function createStatusSvg(document: Document, shapes: readonly StatusGlyphShape[]): SVGSVGElement {
 	const svg = createSvg(document, '0 0 16 16');
+
 	for (const shape of shapes) {
 		const path = document.createElementNS(SVG_NAMESPACE, 'path');
 		path.setAttribute('d', shape.d);
+
 		if (shape.paint === 'fill') {
 			path.setAttribute('fill', 'currentColor');
 			path.setAttribute('fill-rule', 'evenodd');
@@ -129,13 +142,17 @@ function createStatusSvg(document: Document, shapes: readonly StatusGlyphShape[]
 			path.setAttribute('stroke-linecap', 'round');
 			path.setAttribute('stroke-linejoin', 'round');
 		}
+
 		if (shape.dash !== undefined) {
 			path.setAttribute('stroke-dasharray', shape.dash);
 		}
+
 		if (shape.track === true) {
 			path.classList.add('prctr-semantic-icon__track');
 		}
+
 		svg.append(path);
 	}
+
 	return svg;
 }

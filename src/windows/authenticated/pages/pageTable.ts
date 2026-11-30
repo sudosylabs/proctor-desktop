@@ -23,21 +23,21 @@ import './media/pageTable.css';
 /** What one cell shows, in the forms the boards draw. */
 export type PageTableCell =
 	| {
-			readonly kind: 'text';
-			readonly primary: string;
-			/** A quieter second line, such as an email under a name. */
-			readonly secondary?: string;
-			readonly strong?: boolean;
-			/** Identifiers, counts and times. */
-			readonly mono?: boolean;
-			/** A live clock or code, set in the monospace face. */
-			readonly code?: boolean;
-			/** Colours the first line, as a running clock in the accent. */
-			readonly tone?: StatusBadgeTone;
-			readonly quiet?: boolean;
-			/** Long text wraps instead of ending in "…". */
-			readonly wrap?: boolean;
-	  }
+		readonly kind: 'text';
+		readonly primary: string;
+		/** A quieter second line, such as an email under a name. */
+		readonly secondary?: string;
+		readonly strong?: boolean;
+		/** Identifiers, counts and times. */
+		readonly mono?: boolean;
+		/** A live clock or code, set in the monospace face. */
+		readonly code?: boolean;
+		/** Colours the first line, as a running clock in the accent. */
+		readonly tone?: StatusBadgeTone;
+		readonly quiet?: boolean;
+		/** Long text wraps instead of ending in "…". */
+		readonly wrap?: boolean;
+	}
 	| { readonly kind: 'word'; readonly text: string; readonly tone: StatusBadgeTone }
 	/** A small button for the row's one action, such as View result; empty when undefined. */
 	| { readonly kind: 'button'; readonly label?: string; readonly run?: () => void };
@@ -123,7 +123,8 @@ export class PageTable<T> extends Disposable {
 				{},
 				...options.columns.map((column) => {
 					const col = $('col');
-					if (column.width !== undefined) col.style.width = column.width;
+					if (column.width !== undefined) { col.style.width = column.width; }
+
 					return col;
 				}),
 				// The ⋯ column keeps its own width; without it, it shares what is left.
@@ -175,10 +176,13 @@ export class PageTable<T> extends Disposable {
 		const $ = createElementFactory(this.body.ownerDocument);
 		const th = $('th', { attrs: { scope: 'col' }, data: { align: column.align ?? 'start' } });
 		const sort = column.sort;
+
 		if (sort === undefined) {
 			th.textContent = column.label;
+
 			return th;
 		}
+
 		const icon = this._register(
 			createProctorIcon(this.body.ownerDocument, { id: 'action.sortAscending', size: 14 })
 		);
@@ -204,6 +208,7 @@ export class PageTable<T> extends Disposable {
 		th.append(button);
 		this.sortHeaders.push({ column: index, th, button, icon });
 		this.updateSortHeaders();
+
 		return th;
 	}
 
@@ -216,11 +221,13 @@ export class PageTable<T> extends Disposable {
 			);
 			header.button.dataset.sorted = String(dir !== undefined);
 			header.icon.element.hidden = dir === undefined;
-			if (dir !== undefined)
+
+			if (dir !== undefined) {
 				header.icon.setState({
 					id: dir === 'asc' ? 'action.sortAscending' : 'action.sortDescending',
 					size: 14
 				});
+			}
 		}
 	}
 
@@ -228,8 +235,9 @@ export class PageTable<T> extends Disposable {
 	private ordered(): readonly T[] {
 		const sort = this.sort;
 		const compare = sort === undefined ? undefined : this.options.columns[sort.column]?.sort;
-		if (sort === undefined || compare === undefined) return this.items;
+		if (sort === undefined || compare === undefined) { return this.items; }
 		const sign = sort.dir === 'asc' ? 1 : -1;
+
 		return [...this.items].sort((a, b) => sign * compare.compare(a, b));
 	}
 
@@ -251,6 +259,7 @@ export class PageTable<T> extends Disposable {
 		this.body.dataset.lines = shown.some((item) =>
 			this.options.columns.some((column) => {
 				const cell = column.cell(item);
+
 				return (
 					cell.kind === 'text' && cell.secondary !== undefined && cell.secondary !== ''
 				);
@@ -296,20 +305,22 @@ export class PageTable<T> extends Disposable {
 	/** The first cell of a row that opens a record, as the button that opens it. */
 	private openable(item: T, index: number, content: HTMLElement): HTMLElement {
 		const open = this.options.open;
-		if (index !== 0 || open === undefined) return content;
+		if (index !== 0 || open === undefined) { return content; }
 		const $ = createElementFactory(this.element.ownerDocument);
 		const button = $('button.prctr-page-table__open', { type: 'button' }, content);
 		this.rowStore.add(addDisposableListener(button, 'click', () => open(item)));
+
 		return button;
 	}
 
 	private menuCell(item: T): HTMLElement[] {
 		const menu = this.options.actions;
-		if (menu === undefined) return [];
+		if (menu === undefined) { return []; }
 		const $ = createElementFactory(this.element.ownerDocument);
 		const td = $('td', { data: { kind: 'more' } });
 		const actions = menu.actions(item);
-		if (actions.length > 0)
+
+		if (actions.length > 0) {
 			td.append(
 				createRowMenuButton(this.rowStore, menu.menu, this.element.ownerDocument, {
 					label: menu.label(item),
@@ -317,14 +328,18 @@ export class PageTable<T> extends Disposable {
 					className: 'prctr-page-table__more'
 				})
 			);
+		}
+
 		return [td];
 	}
 
 	private cell(cell: PageTableCell): HTMLElement {
 		const $ = createElementFactory(this.element.ownerDocument);
+
 		if (cell.kind === 'button') {
 			const host = $('div.prctr-page-table__action');
 			const run = cell.run;
+
 			if (cell.label !== undefined && run !== undefined) {
 				const button = this.rowStore.add(
 					new ButtonControl(host, {
@@ -335,13 +350,17 @@ export class PageTable<T> extends Disposable {
 				);
 				this.rowStore.add(button.onDidRequest(() => run()));
 			}
+
 			return host;
 		}
-		if (cell.kind === 'word')
+
+		if (cell.kind === 'word') {
 			return $('span.prctr-page-table__word', {
 				textContent: cell.text,
 				data: { tone: cell.tone }
 			});
+		}
+
 		return $(
 			'div.prctr-page-table__text',
 			{

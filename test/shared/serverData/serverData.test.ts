@@ -31,26 +31,29 @@ function fakeClients(options: { observable?: boolean } = {}) {
 	const administration = {
 		request: (intent: unknown) => {
 			requests.push(intent);
+
 			return answer(intent);
 		},
 		...(options.observable === false
 			? {}
 			: {
-					observe: (
-						intent: unknown,
-						listener: (response: AdministrationResponse) => void
-					) => {
-						const observation = { intent, listener, disposed: false };
-						observations.push(observation);
-						return {
-							dispose: () => {
-								observation.disposed = true;
-							}
-						};
-					}
-				})
+				observe: (
+					intent: unknown,
+					listener: (response: AdministrationResponse) => void
+				) => {
+					const observation = { intent, listener, disposed: false };
+					observations.push(observation);
+
+					return {
+						dispose: () => {
+							observation.disposed = true;
+						}
+					};
+				}
+			})
 	};
 	const clients = { administration, account: administration } as unknown as ServerDataClients;
+
 	return {
 		clients,
 		observations,
@@ -58,6 +61,7 @@ function fakeClients(options: { observable?: boolean } = {}) {
 		answerWith: (next: typeof answer) => (answer = next)
 	};
 }
+
 const page = (items: readonly { id: string; name: string }[]): AdministrationResponse =>
 	({
 		kind: 'data',
@@ -205,7 +209,7 @@ void test('changes run together and a lost reply is unconfirmed', async () => {
 	const one = service.change('administration', { kind: 'enableUser', id: 'a' });
 	const two = service.change('administration', { kind: 'enableUser', id: 'b' });
 	assert.strictEqual(fake.requests.length, 2, 'the second change is not held back here');
-	for (const resolve of pending) resolve();
+	for (const resolve of pending) { resolve(); }
 	assert.deepStrictEqual(await Promise.all([one, two]), [
 		{ kind: 'success' },
 		{ kind: 'success' }

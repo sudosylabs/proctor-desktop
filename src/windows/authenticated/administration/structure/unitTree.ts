@@ -70,19 +70,22 @@ export class UnitTree extends Disposable {
 	/** Reads the root units again, keeping what was expanded and chosen when it still exists. */
 	async load(): Promise<'ready' | 'empty' | { readonly failure: string }> {
 		const roots = await readPages(this.serverData, 'academicUnits', {}, 200);
-		if (this._store.isDisposed) return 'empty';
-		if (roots.kind === 'failure') return { failure: roots.reason };
+		if (this._store.isDisposed) { return 'empty'; }
+		if (roots.kind === 'failure') { return { failure: roots.reason }; }
 		const previous = this.roots;
 		this.roots = roots.value.items
 			.filter((unit) => unit.archivedAt === undefined)
 			.map((unit) => ({ unit, depth: 0, children: undefined, expanded: false }));
+
 		for (const node of this.roots) {
 			const before = previous.find((candidate) => candidate.unit.id === node.unit.id);
+
 			// One root, usually the institution itself, starts open so its units show at once.
-			if (before?.expanded || (before === undefined && this.roots.length === 1))
-				await this.expand(node, false);
+			if (before?.expanded || (before === undefined && this.roots.length === 1)) { await this.expand(node, false); }
 		}
+
 		this.render();
+
 		return this.roots.length === 0 ? 'empty' : 'ready';
 	}
 
@@ -90,10 +93,12 @@ export class UnitTree extends Disposable {
 	async reloadChildren(unitId: string | undefined): Promise<void> {
 		if (unitId === undefined) {
 			await this.load();
+
 			return;
 		}
+
 		const node = this.find(this.roots, unitId);
-		if (node === undefined) return;
+		if (node === undefined) { return; }
 		node.children = undefined;
 		await this.expand(node, true);
 	}
@@ -103,11 +108,12 @@ export class UnitTree extends Disposable {
 		this.focused = unitId;
 		this.render();
 		const node = this.find(this.roots, unitId);
-		if (node !== undefined) this.selectEmitter.fire(node.unit);
+		if (node !== undefined) { this.selectEmitter.fire(node.unit); }
 	}
 
 	private async expand(node: Node, render: boolean): Promise<void> {
 		node.expanded = true;
+
 		if (node.children === undefined) {
 			const children = await readPages(
 				this.serverData,
@@ -115,41 +121,47 @@ export class UnitTree extends Disposable {
 				{ unitId: node.unit.id },
 				200
 			);
-			if (this._store.isDisposed) return;
+			if (this._store.isDisposed) { return; }
 			node.children =
 				children.kind === 'data'
 					? children.value.items
-							.filter((unit) => unit.archivedAt === undefined)
-							.map((unit) => ({
-								unit,
-								depth: node.depth + 1,
-								children: undefined,
-								expanded: false
-							}))
+						.filter((unit) => unit.archivedAt === undefined)
+						.map((unit) => ({
+							unit,
+							depth: node.depth + 1,
+							children: undefined,
+							expanded: false
+						}))
 					: [];
 		}
-		if (render) this.render();
+
+		if (render) { this.render(); }
 	}
 
 	private visible(): Node[] {
 		const result: Node[] = [];
+
 		const walk = (nodes: readonly Node[]) => {
 			for (const node of nodes) {
 				result.push(node);
-				if (node.expanded && node.children !== undefined) walk(node.children);
+				if (node.expanded && node.children !== undefined) { walk(node.children); }
 			}
 		};
+
 		walk(this.roots);
+
 		return result;
 	}
 
 	private find(nodes: readonly Node[], id: string | undefined): Node | undefined {
-		if (id === undefined) return undefined;
+		if (id === undefined) { return undefined; }
+
 		for (const node of nodes) {
-			if (node.unit.id === id) return node;
+			if (node.unit.id === id) { return node; }
 			const inner = node.children === undefined ? undefined : this.find(node.children, id);
-			if (inner !== undefined) return inner;
+			if (inner !== undefined) { return inner; }
 		}
+
 		return undefined;
 	}
 
@@ -186,8 +198,9 @@ export class UnitTree extends Disposable {
 					$('span.prctr-admin-unit-tree__label', { textContent: node.unit.displayName })
 				);
 				const people = this.people(node.unit);
-				if (people !== undefined)
-					item.append($('span.prctr-admin-unit-tree__meta', { textContent: people }));
+
+				if (people !== undefined) { item.append($('span.prctr-admin-unit-tree__meta', { textContent: people })); }
+
 				item.style.paddingInlineStart = `${4 + node.depth * 14}px`;
 				this.rowStore.add(
 					addDisposableListener(caret.element, 'click', (event) => {
@@ -199,29 +212,31 @@ export class UnitTree extends Disposable {
 					// Choosing a unit also opens it, so its sub-units show beside its details.
 					addDisposableListener(item, 'click', () => {
 						this.select(node.unit.id);
-						if (!node.expanded) void this.expand(node, true);
+						if (!node.expanded) { void this.expand(node, true); }
 					})
 				);
+
 				return item;
 			})
 		);
-		if (hadFocus) this.focusItem(focus);
+		if (hadFocus) { this.focusItem(focus); }
 	}
 
 	private async toggle(node: Node): Promise<void> {
 		if (node.expanded) {
 			node.expanded = false;
 			this.render();
-		} else await this.expand(node, true);
+		} else { await this.expand(node, true); }
 	}
 
 	private focusItem(id: string | undefined): void {
-		if (id === undefined) return;
+		if (id === undefined) { return; }
 		this.focused = id;
+
 		for (const item of this.list.querySelectorAll<HTMLElement>('[role="treeitem"]')) {
 			const match = item.dataset.unitId === id;
 			item.tabIndex = match ? 0 : -1;
-			if (match) item.focus();
+			if (match) { item.focus(); }
 		}
 	}
 
@@ -229,17 +244,16 @@ export class UnitTree extends Disposable {
 		const nodes = this.visible();
 		const index = nodes.findIndex((node) => node.unit.id === this.focused);
 		const node = nodes[index];
-		if (node === undefined) return;
+		if (node === undefined) { return; }
 		let handled = true;
-		if (event.key === 'ArrowDown')
-			this.focusItem(nodes[Math.min(index + 1, nodes.length - 1)]?.unit.id);
-		else if (event.key === 'ArrowUp') this.focusItem(nodes[Math.max(index - 1, 0)]?.unit.id);
-		else if (event.key === 'Home') this.focusItem(nodes[0]?.unit.id);
-		else if (event.key === 'End') this.focusItem(nodes.at(-1)?.unit.id);
+
+		if (event.key === 'ArrowDown') { this.focusItem(nodes[Math.min(index + 1, nodes.length - 1)]?.unit.id); }
+		else if (event.key === 'ArrowUp') { this.focusItem(nodes[Math.max(index - 1, 0)]?.unit.id); }
+		else if (event.key === 'Home') { this.focusItem(nodes[0]?.unit.id); }
+		else if (event.key === 'End') { this.focusItem(nodes.at(-1)?.unit.id); }
 		else if (event.key === 'ArrowRight') {
-			if (!node.expanded)
-				void this.expand(node, true).then(() => this.focusItem(node.unit.id));
-			else this.focusItem(node.children?.[0]?.unit.id ?? node.unit.id);
+			if (!node.expanded) { void this.expand(node, true).then(() => this.focusItem(node.unit.id)); }
+			else { this.focusItem(node.children?.[0]?.unit.id ?? node.unit.id); }
 		} else if (event.key === 'ArrowLeft') {
 			if (node.expanded) {
 				node.expanded = false;
@@ -252,8 +266,9 @@ export class UnitTree extends Disposable {
 					.find((candidate) => candidate.depth < node.depth);
 				this.focusItem(parent?.unit.id);
 			}
-		} else if (event.key === 'Enter' || event.key === ' ') this.select(node.unit.id);
-		else handled = false;
-		if (handled) event.preventDefault();
+		} else if (event.key === 'Enter' || event.key === ' ') { this.select(node.unit.id); }
+		else { handled = false; }
+
+		if (handled) { event.preventDefault(); }
 	}
 }

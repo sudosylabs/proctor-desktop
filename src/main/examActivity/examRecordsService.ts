@@ -37,9 +37,10 @@ async function optionalPart<T>(read: () => Promise<T>): Promise<T | null> {
 function subjectOf(argumentsValue: Readonly<Record<string, unknown>> | undefined): string {
 	for (const key of ['command', 'path', 'query', 'input', 'pattern']) {
 		const value = argumentsValue?.[key];
-		if (typeof value === 'string' && value.trim() !== '')
-			return value.replace(/\s+/gu, ' ').trim().slice(0, 512);
+
+		if (typeof value === 'string' && value.trim() !== '') { return value.replace(/\s+/gu, ' ').trim().slice(0, 512); }
 	}
+
 	return '';
 }
 
@@ -53,12 +54,15 @@ export function readTranscriptPage(
 	const items: TranscriptEntry[] = [];
 	const turns = new Map<string, number>();
 	const calls = new Map<string, number>();
+
 	for (const record of page.items) {
 		const base = { sequence: record.sequence, at: record.created_at, gap: record.gap };
+
 		if (record.turn !== undefined) {
 			const turn = record.turn;
 			const known = turns.get(turn.turn_id);
 			const entry = known === undefined ? undefined : items[known];
+
 			if (entry?.kind === 'turn' && entry.role === turn.role) {
 				items[known!] = {
 					...entry,
@@ -68,6 +72,7 @@ export function readTranscriptPage(
 				};
 				continue;
 			}
+
 			turns.set(turn.turn_id, items.length);
 			items.push({
 				kind: 'turn',
@@ -78,10 +83,12 @@ export function readTranscriptPage(
 			});
 			continue;
 		}
+
 		const call = record.call;
-		if (call === undefined) continue;
+		if (call === undefined) { continue; }
 		const known = calls.get(call.call_id);
 		const entry = known === undefined ? undefined : items[known];
+
 		if (entry?.kind === 'call') {
 			items[known!] = {
 				...entry,
@@ -97,6 +104,7 @@ export function readTranscriptPage(
 			};
 			continue;
 		}
+
 		calls.set(call.call_id, items.length);
 		items.push({
 			kind: 'call',
@@ -111,6 +119,7 @@ export function readTranscriptPage(
 			durationMs: call.duration_milliseconds > 0 ? call.duration_milliseconds : null
 		});
 	}
+
 	return validateExamRecordsResponse({
 		kind: 'transcript',
 		records: page.inventory.records,
@@ -123,21 +132,24 @@ export function readTranscriptPage(
 
 export function readTimelinePage(page: Schema<'LiveAttemptTimelineResponse'>): ExamRecordsResponse {
 	const items: TimelineEntry[] = [];
+
 	for (const item of page.items) {
-		if (item.kind === 'flag' && item.flag !== undefined)
+		if (item.kind === 'flag' && item.flag !== undefined) {
 			items.push({
 				kind: 'flag',
 				at: item.at,
 				summary: item.flag.summary,
 				open: item.flag.state === 'open'
 			});
-		else if (item.kind === 'evidence' && item.evidence !== undefined)
+		}
+		else if (item.kind === 'evidence' && item.evidence !== undefined) {
 			items.push({
 				kind: 'evidence',
 				at: item.at,
 				policy: item.evidence.policy_kind,
 				durationMs: item.evidence.duration_milliseconds
 			});
+		}
 		else if (item.kind === 'native_condition' && item.native_condition !== undefined) {
 			const transition = item.native_condition.transition;
 			items.push({
@@ -149,6 +161,7 @@ export function readTimelinePage(page: Schema<'LiveAttemptTimelineResponse'>): E
 			});
 		}
 	}
+
 	return validateExamRecordsResponse({
 		kind: 'timeline',
 		complete: page.complete,
@@ -163,6 +176,7 @@ export async function readExamRecords(
 	signal: AbortSignal
 ): Promise<ExamRecordsResponse> {
 	const options = { signal };
+
 	switch (intent.kind) {
 		case 'reviewUse': {
 			const path = { submission_id: intent.submissionId };
@@ -181,6 +195,7 @@ export async function readExamRecords(
 					// Every late record is read, so a waiver names exactly how many were looked at.
 					const records: Schema<'ExamIntegrityDiscrepancyResponse'>[] = [];
 					let cursor: string | undefined;
+
 					do {
 						const page = (
 							await api.request(
@@ -198,6 +213,7 @@ export async function readExamRecords(
 						records.push(...page.items);
 						cursor = page.next_cursor;
 					} while (cursor !== undefined && records.length < LATE_RECORDS_MAX);
+
 					return records.slice(0, LATE_RECORDS_MAX);
 				}),
 				optionalPart(
@@ -218,59 +234,61 @@ export async function readExamRecords(
 				)
 			]);
 			const current = waiver?.waiver ?? null;
+
 			return validateExamRecordsResponse({
 				kind: 'reviewUse',
 				assistant:
 					usage === null
 						? null
 						: {
-								messages: usage.messages,
-								replies: usage.replies,
-								commands: (usage.tools as Record<string, number>).run_command ?? 0,
-								approved: usage.approved,
-								declined: usage.declined,
-								editsProposed: usage.edits_proposed,
-								editsApplied: usage.edits_applied,
-								gaps: usage.gaps,
-								tokens: usage.input_tokens + usage.output_tokens
-							},
+							messages: usage.messages,
+							replies: usage.replies,
+							commands: (usage.tools as Record<string, number>).run_command ?? 0,
+							approved: usage.approved,
+							declined: usage.declined,
+							editsProposed: usage.edits_proposed,
+							editsApplied: usage.edits_applied,
+							gaps: usage.gaps,
+							tokens: usage.input_tokens + usage.output_tokens
+						},
 				previews:
 					previews === null
 						? null
 						: previews.ports.map((port) => ({
-								port: port.port,
-								connections: port.connections,
-								bytes: port.bytes_in + port.bytes_out,
-								firstUsedAt: port.first_used_at,
-								lastUsedAt: port.last_used_at
-							})),
+							port: port.port,
+							connections: port.connections,
+							bytes: port.bytes_in + port.bytes_out,
+							firstUsedAt: port.first_used_at,
+							lastUsedAt: port.last_used_at
+						})),
 				lateRecords:
 					late === null
 						? null
 						: late.map((record) => ({
-								id: record.id,
-								kind: record.kind,
-								receivedAt: record.received_at,
-								durationMs: record.duration_milliseconds ?? null,
-								missing: record.missing_before ?? record.unresolved_count ?? 0
-							})),
+							id: record.id,
+							kind: record.kind,
+							receivedAt: record.received_at,
+							durationMs: record.duration_milliseconds ?? null,
+							missing: record.missing_before ?? record.unresolved_count ?? 0
+						})),
 				waiver:
 					waiver === null
 						? null
 						: {
-								current:
-									current === null
-										? null
-										: {
-												revision: current.revision,
-												reason: current.reason_code,
-												privateReason: current.private_reason,
-												recordedAt: current.recorded_at,
-												invalidated: current.inventory_invalidated
-											}
-							}
+							current:
+								current === null
+									? null
+									: {
+										revision: current.revision,
+										reason: current.reason_code,
+										privateReason: current.private_reason,
+										recordedAt: current.recorded_at,
+										invalidated: current.inventory_invalidated
+									}
+						}
 			});
 		}
+
 		case 'transcript':
 			return readTranscriptPage(
 				(
@@ -307,6 +325,7 @@ export async function readExamRecords(
 					)
 				).value as Schema<'LiveAttemptTimelineResponse'>
 			);
+
 		case 'submissionExport': {
 			const exported = (
 				await api.request(
@@ -315,6 +334,7 @@ export async function readExamRecords(
 					options
 				)
 			).value as Schema<'ExamExportResponse'>;
+
 			return validateExamRecordsResponse({
 				kind: 'submissionExport',
 				id: exported.id,
@@ -360,6 +380,7 @@ export async function changeExamRecords(
 		submission_id: intent.submissionId
 	};
 	const header = { 'Idempotency-Key': idempotencyKey };
+
 	switch (intent.kind) {
 		case 'waiveReview':
 			await api.request('waiveSubmissionReview', {
@@ -374,7 +395,9 @@ export async function changeExamRecords(
 					private_reason: intent.privateReason
 				}
 			});
+
 			return { kind: 'done' };
+
 		case 'exportSubmission': {
 			const created = (
 				await api.request('createSubmissionExport', {
@@ -383,35 +406,40 @@ export async function changeExamRecords(
 					body: { categories: [...intent.categories] }
 				})
 			).value as Schema<'ExamExportResponse'>;
+
 			return { kind: 'created', id: created.id };
 		}
+
 		case 'saveSubmissionExport': {
-			if (files === undefined) return { kind: 'error', reason: 'unavailable' };
+			if (files === undefined) { return { kind: 'error', reason: 'unavailable' }; }
 			const exported = (
 				await api.request('getSubmissionExport', {
 					path: exportPath(intent, intent.exportId)
 				})
 			).value as Schema<'ExamExportResponse'>;
-			if (exported.state !== 'ready' || exported.archive_sha256 === undefined)
-				return { kind: 'error', reason: 'conflict' };
+
+			if (exported.state !== 'ready' || exported.archive_sha256 === undefined) { return { kind: 'error', reason: 'conflict' }; }
+
 			const target = await files.chooseSavePath(
 				savedFileName(intent.fileName, 'zip', 'Submission'),
 				'zip'
 			);
-			if (target === undefined) return { kind: 'error', reason: 'cancelled' };
+			if (target === undefined) { return { kind: 'error', reason: 'cancelled' }; }
 			const download = (
 				await api.request('downloadSubmissionExport', {
 					path: exportPath(intent, intent.exportId)
 				})
 			).value as unknown;
+
 			if (
 				!(download instanceof Uint8Array) ||
 				(exported.archive_size_bytes !== undefined &&
 					download.byteLength !== exported.archive_size_bytes) ||
 				createHash('sha256').update(download).digest('hex') !== exported.archive_sha256
-			)
-				return { kind: 'error', reason: 'unavailable' };
+			) { return { kind: 'error', reason: 'unavailable' }; }
+
 			await files.writeFile(target, download);
+
 			return validateExamRecordsResponse({
 				kind: 'saved',
 				fileName: basename(target),

@@ -16,9 +16,10 @@ export function workspacePath(value: string): WorkspacePath {
 		value.endsWith('/') ||
 		value.includes('\\') ||
 		/[\p{Cc}]/u.test(value)
-	)
-		throw new Error('Workspace path is invalid');
+	) { throw new Error('Workspace path is invalid'); }
+
 	const segments = value.split('/');
+
 	if (
 		segments.length > 16 ||
 		segments[0] === '.proctor' ||
@@ -29,10 +30,11 @@ export function workspacePath(value: string): WorkspacePath {
 				segment === '..' ||
 				new TextEncoder().encode(segment).byteLength > 255
 		)
-	)
-		throw new Error('Workspace path is invalid');
+	) { throw new Error('Workspace path is invalid'); }
+
 	return value as WorkspacePath;
 }
+
 export function pathsOverlap(left: WorkspacePath, right: WorkspacePath): boolean {
 	return left === right || left.startsWith(`${right}/`) || right.startsWith(`${left}/`);
 }

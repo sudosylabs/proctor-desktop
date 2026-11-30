@@ -60,6 +60,7 @@ function naming(values: AdminFormValues): {
 	readonly description?: string;
 } {
 	const description = values.description as string | undefined;
+
 	return {
 		name: values.name as string,
 		displayName: values.displayName as string,
@@ -255,7 +256,7 @@ export class StructurePage extends Disposable implements PageView {
 		this.visible = visible;
 		this.classes.value?.setActive(visible && this.views.value === 'contents');
 		this.members.value?.setActive(visible && this.views.value === 'members');
-		if (first) void this.loadTree();
+		if (first) { void this.loadTree(); }
 	}
 
 	private async loadTree(): Promise<void> {
@@ -264,7 +265,8 @@ export class StructurePage extends Disposable implements PageView {
 			this.tree.load(),
 			readPages(this.serverData, 'academicPeriods', {}, 100)
 		]);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
+
 		if (periods.kind === 'data') {
 			const live = periods.value.items.filter((period) => period.archivedAt === undefined);
 			this.periodNames = new Map(
@@ -275,11 +277,12 @@ export class StructurePage extends Disposable implements PageView {
 				label: period.displayName
 			}));
 		}
-		if (result === 'empty') this.note(this.format.text('structureNoUnits'));
-		else if (result !== 'ready') this.note(this.format.failure(result.failure));
+
+		if (result === 'empty') { this.note(this.format.text('structureNoUnits')); }
+		else if (result !== 'ready') { this.note(this.format.failure(result.failure)); }
 		else if (this.unit === undefined) {
 			const first = this.tree.element.querySelector<HTMLElement>('[role="treeitem"]');
-			if (first?.dataset.unitId !== undefined) this.tree.select(first.dataset.unitId);
+			if (first?.dataset.unitId !== undefined) { this.tree.select(first.dataset.unitId); }
 		}
 	}
 
@@ -294,6 +297,7 @@ export class StructurePage extends Disposable implements PageView {
 	private async loadCounts(unit: AdminUnit, serial: number): Promise<void> {
 		this.views.setCount('contents', undefined);
 		this.views.setCount('members', undefined);
+
 		const total = async (
 			intent:
 				| AdministrationIntentOf<'unitMembers'>
@@ -301,37 +305,40 @@ export class StructurePage extends Disposable implements PageView {
 				| AdministrationIntentOf<'unitProgrammes'>
 		) => {
 			const result = await readOnce(this.serverData, intent);
-			if (result.kind !== 'data') return undefined;
+			if (result.kind !== 'data') { return undefined; }
 			const page = result.value as {
 				readonly total?: number;
 				readonly totalAtLeast?: boolean;
 			};
+
 			return page.total === undefined
 				? undefined
 				: { count: page.total, atLeast: page.totalAtLeast === true };
 		};
+
 		const limit = ADMINISTRATION_PAGE_SIZE;
 		const [members, classes, programmes] = await Promise.all([
 			total({ kind: 'unitMembers', unitId: unit.id, limit }),
 			total({ kind: 'unitClasses', unitId: unit.id, limit }),
 			total({ kind: 'unitProgrammes', unitId: unit.id, limit })
 		]);
-		if (this._store.isDisposed || serial !== this.sequence) return;
+		if (this._store.isDisposed || serial !== this.sequence) { return; }
 		const text = (count: { count: number; atLeast: boolean } | undefined) =>
 			count === undefined
 				? undefined
 				: this.format.count(count.count) + (count.atLeast ? '+' : '');
 		this.views.setCount('members', text(members));
-		if (classes !== undefined && programmes !== undefined)
-			this.renderUnitDetails(unit, { classes, programmes });
+
+		if (classes !== undefined && programmes !== undefined) { this.renderUnitDetails(unit, { classes, programmes }); }
+
 		this.views.setCount(
 			'contents',
 			classes === undefined || programmes === undefined
 				? undefined
 				: text({
-						count: classes.count + programmes.count,
-						atLeast: classes.atLeast || programmes.atLeast
-					})
+					count: classes.count + programmes.count,
+					atLeast: classes.atLeast || programmes.atLeast
+				})
 		);
 	}
 
@@ -343,6 +350,7 @@ export class StructurePage extends Disposable implements PageView {
 		this.views.element.hidden = !chosen;
 		this.levels.hidden = true;
 		this.menu.element.hidden = !chosen;
+
 		if (unit === undefined) {
 			this.details.setActions([]);
 			this.details.setHeading(this.format.text('structureChooseUnit'));
@@ -352,8 +360,10 @@ export class StructurePage extends Disposable implements PageView {
 			this.programmes.hidden = true;
 			this.classesHost.hidden = true;
 			this.membersHost.hidden = true;
+
 			return;
 		}
+
 		this.showMembers(unit);
 		void this.loadCounts(unit, serial);
 		this.details.setHeading(unit.displayName, unit.description || undefined);
@@ -414,13 +424,13 @@ export class StructurePage extends Disposable implements PageView {
 							klass.studentCount === undefined
 								? { kind: 'empty' }
 								: {
-										kind: 'text',
-										primary:
-											this.format.count(klass.studentCount) +
-											(klass.studentCountAtLeast === true ? '+' : ''),
-										mono: true,
-										quiet: true
-									}
+									kind: 'text',
+									primary:
+										this.format.count(klass.studentCount) +
+										(klass.studentCountAtLeast === true ? '+' : ''),
+									mono: true,
+									quiet: true
+								}
 					}
 				],
 				rowId: (klass) => klass.id,
@@ -504,6 +514,7 @@ export class StructurePage extends Disposable implements PageView {
 								member.disabledAt === undefined
 									? undefined
 									: this.format.text('userDisabled');
+
 							return {
 								kind: 'person',
 								name: this.unitMemberName(member),
@@ -513,9 +524,9 @@ export class StructurePage extends Disposable implements PageView {
 										: disabled === undefined
 											? contact
 											: this.format.text('unitMemberDetailDisabled', {
-													contact,
-													disabled
-												})
+												contact,
+												disabled
+											})
 							};
 						}
 					},
@@ -531,11 +542,11 @@ export class StructurePage extends Disposable implements PageView {
 									: member.rolesHere.length === 0
 										? this.format.text('unitNoRoleHere')
 										: member.rolesHere
-												.map((role) => role.displayName)
-												.join(', ') +
-											((member.rolesHereMore ?? 0) > 0
-												? ` +${this.format.count(member.rolesHereMore!)}`
-												: ''),
+											.map((role) => role.displayName)
+											.join(', ') +
+										((member.rolesHereMore ?? 0) > 0
+											? ` +${this.format.count(member.rolesHereMore!)}`
+											: ''),
 							quiet: true
 						})
 					},
@@ -612,14 +623,16 @@ export class StructurePage extends Disposable implements PageView {
 				const user =
 					found.kind === 'data'
 						? found.value.items.find(
-								(candidate) =>
-									candidate.username.toLowerCase() === wanted.toLowerCase() ||
-									candidate.email?.toLowerCase() === wanted.toLowerCase()
-							)
+							(candidate) =>
+								candidate.username.toLowerCase() === wanted.toLowerCase() ||
+								candidate.email?.toLowerCase() === wanted.toLowerCase()
+						)
 						: undefined;
-				if (user === undefined)
-					return { field: 'person', error: this.format.text('unitAddMemberNotFound') };
+
+				if (user === undefined) { return { field: 'person', error: this.format.text('unitAddMemberNotFound') }; }
+
 				this.memberName = user.displayName;
+
 				return { kind: 'addUnitMember', unitId: unit.id, userId: user.id };
 			},
 			summary: () => [this.format.text('unitAddMember'), unit.displayName],
@@ -675,9 +688,9 @@ export class StructurePage extends Disposable implements PageView {
 		unit: AdminUnit,
 		owns:
 			| {
-					readonly classes: { readonly count: number; readonly atLeast: boolean };
-					readonly programmes: { readonly count: number; readonly atLeast: boolean };
-			  }
+				readonly classes: { readonly count: number; readonly atLeast: boolean };
+				readonly programmes: { readonly count: number; readonly atLeast: boolean };
+			}
 			| undefined
 	): void {
 		const counted = (
@@ -708,84 +721,85 @@ export class StructurePage extends Disposable implements PageView {
 			...(people === undefined
 				? []
 				: [
-						{
-							label: this.format.text('structurePeople'),
-							value:
-								people.members === 0
-									? this.format.text('structurePeopleNone')
-									: this.format.text('structurePeopleValue', {
-											count:
-												this.format.count(people.members) +
-												(people.membersAtLeast ? '+' : ''),
-											// Each group that has anyone, as people say it; some are in several.
-											groups: this.format.list(
-												(
-													[
-														[
-															'structureStudents',
-															people.students,
-															people.studentsAtLeast
-														],
-														[
-															'structureTeachers',
-															people.teachers,
-															people.teachersAtLeast
-														],
-														[
-															'structureStaffCount',
-															people.staff,
-															people.staffAtLeast
-														]
-													] as const
-												)
-													.filter(([, count]) => count > 0)
-													.map(([key, count, atLeast]) =>
-														counted(key, { count, atLeast })
-													)
+					{
+						label: this.format.text('structurePeople'),
+						value:
+							people.members === 0
+								? this.format.text('structurePeopleNone')
+								: this.format.text('structurePeopleValue', {
+									count:
+										this.format.count(people.members) +
+										(people.membersAtLeast ? '+' : ''),
+									// Each group that has anyone, as people say it; some are in several.
+									groups: this.format.list(
+										(
+											[
+												[
+													'structureStudents',
+													people.students,
+													people.studentsAtLeast
+												],
+												[
+													'structureTeachers',
+													people.teachers,
+													people.teachersAtLeast
+												],
+												[
+													'structureStaffCount',
+													people.staff,
+													people.staffAtLeast
+												]
+											] as const
+										)
+											.filter(([, count]) => count > 0)
+											.map(([key, count, atLeast]) =>
+												counted(key, { count, atLeast })
 											)
-										})
-						}
-					]),
+									)
+								})
+					}
+				]),
 			...(owns === undefined
 				? []
 				: [
-						{
-							label: this.format.text('structureOwns'),
-							value:
-								owns.programmes.count === 0 && owns.classes.count === 0
-									? this.format.text('structureOwnsNone')
-									: this.format.text('structureOwnsValue', {
-											programmes: counted(
-												'structureProgrammeCount',
-												owns.programmes
-											),
-											classes: counted('structureClassCount', owns.classes)
-										})
-						}
-					]),
+					{
+						label: this.format.text('structureOwns'),
+						value:
+							owns.programmes.count === 0 && owns.classes.count === 0
+								? this.format.text('structureOwnsNone')
+								: this.format.text('structureOwnsValue', {
+									programmes: counted(
+										'structureProgrammeCount',
+										owns.programmes
+									),
+									classes: counted('structureClassCount', owns.classes)
+								})
+					}
+				]),
 			...(administrators === undefined || names === undefined
 				? []
 				: [
-						{
-							label: this.format.text('structureAdministrators'),
-							value:
-								names.length === 0
-									? this.format.text('structureAdministratorsNone')
-									: administrators.more > 0
-										? this.format.text('structureAdministratorsMore', {
-												names: this.format.list(names),
-												count: this.format.count(administrators.more)
-											})
-										: this.format.list(names)
-						}
-					])
+					{
+						label: this.format.text('structureAdministrators'),
+						value:
+							names.length === 0
+								? this.format.text('structureAdministratorsNone')
+								: administrators.more > 0
+									? this.format.text('structureAdministratorsMore', {
+										names: this.format.list(names),
+										count: this.format.count(administrators.more)
+									})
+									: this.format.list(names)
+					}
+				])
 		]);
 	}
 
 	/** The chosen unit's less common actions, in the page header's menu. */
 	private unitActions(): readonly PageRowAction[] {
 		const unit = this.unit;
-		if (unit === undefined) return [];
+		if (unit === undefined) { return []; }
+
 		return [
 			{
 				label: this.format.text('structureArchiveUnit'),
@@ -806,7 +820,7 @@ export class StructurePage extends Disposable implements PageView {
 
 	private async loadProgrammes(serial = this.sequence): Promise<void> {
 		const unit = this.unit;
-		if (unit === undefined) return;
+		if (unit === undefined) { return; }
 		this.programmes.setState({ kind: 'loading' }, false);
 		const programmes = await readPages(
 			this.serverData,
@@ -814,15 +828,18 @@ export class StructurePage extends Disposable implements PageView {
 			{ unitId: unit.id },
 			100
 		);
-		if (this._store.isDisposed || serial !== this.sequence) return;
+		if (this._store.isDisposed || serial !== this.sequence) { return; }
+
 		if (programmes.kind === 'failure') {
 			this.programmes.setState(
 				{ kind: 'failed', reason: programmes.reason },
 				false,
 				() => void this.loadProgrammes()
 			);
+
 			return;
 		}
+
 		this.programmeList = programmes.value.items.filter(
 			(programme) => programme.archivedAt === undefined
 		);
@@ -831,10 +848,11 @@ export class StructurePage extends Disposable implements PageView {
 				readPages(this.serverData, 'programmeLevels', { programmeId: programme.id }, 100)
 			)
 		);
-		if (this._store.isDisposed || serial !== this.sequence) return;
+		if (this._store.isDisposed || serial !== this.sequence) { return; }
 		this.levelsByProgramme = new Map(
 			this.programmeList.map((programme, index) => {
 				const result = levels[index]!;
+
 				return [
 					programme.id,
 					result.kind === 'data'
@@ -853,22 +871,22 @@ export class StructurePage extends Disposable implements PageView {
 			{ kind: 'ready' },
 			this.programmeList.length === 0
 				? {
-						title: this.format.text('structureProgrammesEmptyTitle', {
-							unit: this.unit?.displayName ?? ''
-						}),
-						text: this.format.text('structureProgrammesEmpty'),
-						secondary: {
-							label: this.format.text('structureNewProgramme'),
-							icon: 'action.add',
-							run: () => this.createProgramme()
-						}
+					title: this.format.text('structureProgrammesEmptyTitle', {
+						unit: this.unit?.displayName ?? ''
+					}),
+					text: this.format.text('structureProgrammesEmpty'),
+					secondary: {
+						label: this.format.text('structureNewProgramme'),
+						icon: 'action.add',
+						run: () => this.createProgramme()
 					}
+				}
 				: false
 		);
 		this.programmeTable.setItems(this.programmeList);
 		this.programmeTable.element.hidden = this.programmeList.length === 0;
-		if (this.programme !== undefined)
-			this.showLevels(this.programmeList.find((p) => p.id === this.programme!.id));
+
+		if (this.programme !== undefined) { this.showLevels(this.programmeList.find((p) => p.id === this.programme!.id)); }
 	}
 
 	private programmeActions(programme: Programme): PageRowAction[] {
@@ -904,7 +922,7 @@ export class StructurePage extends Disposable implements PageView {
 	private showLevels(programme: Programme | undefined): void {
 		this.programme = programme;
 		this.levels.hidden = programme === undefined;
-		if (programme === undefined) return;
+		if (programme === undefined) { return; }
 		const levels = this.levelsByProgramme.get(programme.id) ?? [];
 		this.levels.setHeading(
 			this.format.text('structureLevelsTitle', { programme: programme.displayName })
@@ -914,14 +932,14 @@ export class StructurePage extends Disposable implements PageView {
 			{ kind: 'ready' },
 			levels.length === 0
 				? {
-						title: this.format.text('structureLevelsEmptyTitle'),
-						text: this.format.text('structureLevelsEmpty'),
-						secondary: {
-							label: this.format.text('structureNewLevel'),
-							icon: 'action.add',
-							run: () => this.createLevel()
-						}
+					title: this.format.text('structureLevelsEmptyTitle'),
+					text: this.format.text('structureLevelsEmpty'),
+					secondary: {
+						label: this.format.text('structureNewLevel'),
+						icon: 'action.add',
+						run: () => this.createLevel()
 					}
+				}
 				: false
 		);
 		this.levels.setRows(
@@ -960,15 +978,18 @@ export class StructurePage extends Disposable implements PageView {
 	private levelName(levelId: string): string {
 		for (const [programmeId, levels] of this.levelsByProgramme) {
 			const level = levels.find((candidate) => candidate.id === levelId);
+
 			if (level !== undefined) {
 				const programme = this.programmeList.find(
 					(candidate) => candidate.id === programmeId
 				);
+
 				return programme === undefined
 					? level.displayName
 					: this.format.join(programme.displayName, level.displayName);
 			}
 		}
+
 		return '';
 	}
 
@@ -1071,7 +1092,7 @@ export class StructurePage extends Disposable implements PageView {
 
 	private createProgramme(): void {
 		const unit = this.unit;
-		if (unit === undefined) return;
+		if (unit === undefined) { return; }
 		this.form(
 			this.format.text('structureNewProgrammeTitle', { name: unit.displayName }),
 			'structureCreate',
@@ -1083,7 +1104,7 @@ export class StructurePage extends Disposable implements PageView {
 
 	private createLevel(): void {
 		const programme = this.programme;
-		if (programme === undefined) return;
+		if (programme === undefined) { return; }
 		this.form(
 			this.format.text('structureNewLevelTitle', { name: programme.displayName }),
 			'structureCreate',
@@ -1110,17 +1131,20 @@ export class StructurePage extends Disposable implements PageView {
 
 	private createClass(): void {
 		const unit = this.unit;
-		if (unit === undefined) return;
+		if (unit === undefined) { return; }
 		const levels = this.programmeList.flatMap((programme) =>
 			(this.levelsByProgramme.get(programme.id) ?? []).map((level) => ({
 				value: level.id,
 				label: this.format.join(programme.displayName, level.displayName)
 			}))
 		);
+
 		if (levels.length === 0 || this.periodChoices.length === 0) {
 			this.pane.toast(this.format.text('structureNeedsLevel'));
+
 			return;
 		}
+
 		this.form(
 			this.format.text('structureNewClassTitle', { name: unit.displayName }),
 			'structureCreate',

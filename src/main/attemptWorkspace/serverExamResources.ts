@@ -15,17 +15,17 @@ import { digest, headers, type WorkspaceServerBinding } from './serverWorkspaceA
 type Presentation = components['schemas']['CandidateExamPresentationResponse'];
 /** Immutable revision catalog. A correction replaces this object and disposes the old catalog. */
 export class ServerExamResources implements ExamResourcePort {
-	readonly #entries: readonly ExamResourceEntry[];
-	readonly #lifetime = new AbortController();
+	private readonly entries: readonly ExamResourceEntry[];
+	private readonly lifetime = new AbortController();
 	constructor(
 		private readonly api: Pick<SessionApi, 'request'>,
 		private readonly current: () => WorkspaceServerBinding,
 		private readonly presentation: Presentation,
 		private readonly revisionIsCurrent: () => boolean
 	) {
-		if (current().attemptId !== presentation.attempt_id)
-			throw new ServerApiError('invalidResponse');
-		this.#entries = Object.freeze(
+		if (current().attemptId !== presentation.attempt_id) { throw new ServerApiError('invalidResponse'); }
+
+		this.entries = Object.freeze(
 			presentation.resources.map((resource) =>
 				Object.freeze({
 					reference: resource.id,
@@ -39,14 +39,17 @@ export class ServerExamResources implements ExamResourcePort {
 			)
 		);
 	}
+
 	async list(): Promise<readonly ExamResourceEntry[]> {
-		this.#scope();
-		return this.#entries;
+		this.scope();
+
+		return this.entries;
 	}
+
 	async read(reference: string): Promise<ExamResourceEntry & { readonly content: Uint8Array }> {
-		const scope = this.#scope();
-		const entry = this.#entries.find((value) => value.reference === reference);
-		if (!entry) throw new ServerApiError('invalidRequest');
+		const scope = this.scope();
+		const entry = this.entries.find((value) => value.reference === reference);
+		if (!entry) { throw new ServerApiError('invalidRequest'); }
 		const response = await this.api.request(
 			'getCandidateExamResourceContent',
 			{
@@ -54,40 +57,44 @@ export class ServerExamResources implements ExamResourcePort {
 				header: headers(scope)
 			},
 			{
-				signal: this.#lifetime.signal,
+				signal: this.lifetime.signal,
 				maxResponseBytes: Math.max(1, Math.min(100 * 1024 * 1024, entry.byteSize))
 			}
 		);
-		const current = this.#scope();
+		const current = this.scope();
+
 		if (
 			current.epoch !== scope.epoch ||
 			current.connectionId !== scope.connectionId ||
 			current.generation !== scope.generation ||
 			current.participationId !== scope.participationId
-		)
-			throw new ServerApiError('sessionEnded');
+		) { throw new ServerApiError('sessionEnded'); }
+
 		if (
 			response.status !== 200 ||
 			!(response.value instanceof Uint8Array) ||
 			response.value.byteLength !== entry.byteSize ||
 			response.headers.etag !== `"${entry.version}"` ||
 			digest(response.value) !== entry.version
-		)
-			throw new ServerApiError('invalidResponse');
+		) { throw new ServerApiError('invalidResponse'); }
+
 		return { ...entry, content: response.value };
 	}
+
 	dispose(): void {
-		this.#lifetime.abort();
+		this.lifetime.abort();
 	}
-	#scope(): WorkspaceServerBinding {
+
+	private scope(): WorkspaceServerBinding {
 		const scope = this.current();
+
 		if (
-			this.#lifetime.signal.aborted ||
+			this.lifetime.signal.aborted ||
 			!scope.access.read ||
 			scope.attemptId !== this.presentation.attempt_id ||
 			!this.revisionIsCurrent()
-		)
-			throw new ServerApiError('sessionEnded');
+		) { throw new ServerApiError('sessionEnded'); }
+
 		return { ...scope, access: { ...scope.access } };
 	}
 }

@@ -30,6 +30,7 @@ const menu: SettingsMenuRequest = {
 	],
 	options: { x: 10, y: 20 }
 };
+
 function fixture() {
 	let handler!: (event: IpcMainInvokeEvent, ...args: unknown[]) => unknown;
 	let authorized = true,
@@ -42,8 +43,8 @@ function fixture() {
 	let removed = false;
 	const host: SettingsNativeHost = {
 		window: {
-			async focus() {},
-			async moveTop() {},
+			async focus() { },
+			async moveTop() { },
 			async getCursorScreenPoint() {
 				return { point: { x: 0, y: 0 }, display: { x: 0, y: 0, width: 800, height: 600 } };
 			}
@@ -80,6 +81,7 @@ function fixture() {
 		popup(_request, selected, onClose) {
 			choose = selected;
 			closed = onClose;
+
 			return {
 				dispose() {
 					disposals++;
@@ -100,9 +102,10 @@ function fixture() {
 		},
 		host,
 		() => {
-			if (!authorized) throw new Error('Unauthorized');
+			if (!authorized) { throw new Error('Unauthorized'); }
 		}
 	);
+
 	return {
 		bridge,
 		host,
@@ -123,6 +126,7 @@ function fixture() {
 		}
 	};
 }
+
 void test('Settings native validation rejects executable fields, malformed trees and oversized clipboard data', () => {
 	for (const value of [
 		null,
@@ -134,10 +138,10 @@ void test('Settings native validation rejects executable fields, malformed trees
 		{ kind: 'menu', menu: { ...menu, items: [{ id: 0, role: 'quit' }] } },
 		{ kind: 'menu', menu: { ...menu, items: [{ id: 0, submenu: [{ id: 0 }] }] } },
 		{ kind: 'menu', menu: { ...menu, options: { x: Infinity } } }
-	])
-		assert.throws(() => validateSettingsNativeIntent(value));
+	]) { assert.throws(() => validateSettingsNativeIntent(value)); }
+
 	let item: Record<string, unknown> = { id: 0 };
-	for (let i = 1; i < 11; i++) item = { id: i, submenu: [item] };
+	for (let i = 1; i < 11; i++) { item = { id: i, submenu: [item] }; }
 	assert.throws(() =>
 		validateSettingsNativeIntent({ kind: 'menu', menu: { ...menu, items: [item] } })
 	);
@@ -145,6 +149,7 @@ void test('Settings native validation rejects executable fields, malformed trees
 });
 void test('Settings native menus reauthorize selection and cancel exactly the owning request', async () => {
 	const f = fixture();
+
 	try {
 		const first = f.invoke({ kind: 'menu', menu });
 		const second = f.invoke({ kind: 'menu', menu: { ...menu, requestId: 2 } });
@@ -180,6 +185,7 @@ void test('Settings native teardown closes menus and cannot deliver a late selec
 });
 void test('Settings clipboard round trips bounded data and fences deferred paste', async () => {
 	const f = fixture();
+
 	try {
 		await f.invoke({ kind: 'writeText', type: 'clipboard', text: 'settings text' });
 		assert.equal(await f.invoke({ kind: 'readText', type: 'clipboard' }), 'settings text');
@@ -204,17 +210,21 @@ void test('Settings window effects target only the authorized owning window and 
 	const f = fixture();
 	let focused = 0,
 		raised = 0;
+
 	f.host.window.focus = async () => {
 		focused++;
 	};
+
 	f.host.window.moveTop = async () => {
 		raised++;
 	};
+
 	try {
 		for (const kind of ['focusWindow', 'moveWindowTop', 'cursorScreenPoint']) {
 			assert.throws(() => validateSettingsNativeIntent({ kind, windowId: 2 }));
 			assert.throws(() => validateSettingsNativeIntent({ kind, targetWindowId: 2 }));
 		}
+
 		await f.invoke({ kind: 'focusWindow' });
 		await f.invoke({ kind: 'moveWindowTop' });
 		assert.equal(focused, 1);
@@ -247,6 +257,7 @@ void test('Settings cursor responses reject malformed geometry and unexpected da
 		display: { x: -1920, y: 0, width: 1920, height: 1080 }
 	};
 	assert.deepEqual(validateSettingsCursorScreenPoint(valid), valid);
+
 	for (const value of [
 		undefined,
 		null,
@@ -254,6 +265,5 @@ void test('Settings cursor responses reject malformed geometry and unexpected da
 		{ ...valid, point: { x: NaN, y: 0 } },
 		{ ...valid, point: { x: 1_000_001, y: 0 } },
 		{ ...valid, display: { ...valid.display, width: -1 } }
-	])
-		assert.throws(() => validateSettingsCursorScreenPoint(value));
+	]) { assert.throws(() => validateSettingsCursorScreenPoint(value)); }
 });

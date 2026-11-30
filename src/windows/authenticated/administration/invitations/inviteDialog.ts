@@ -115,6 +115,7 @@ export class InviteDialog extends Disposable {
 					placeholder: format.text('inviteAddAddress'),
 					parse: (text) => {
 						const parsed = parseEmails(text);
+
 						return [
 							...parsed.valid.map((email) => ({
 								id: email.toLowerCase(),
@@ -228,8 +229,8 @@ export class InviteDialog extends Disposable {
 				kind: 'institution'
 			} as AdministrationIntentOf<'institution'>)
 		]);
-		if (this._store.isDisposed) return;
-		if (institution.kind === 'data') this.institutionId = institution.value.id;
+		if (this._store.isDisposed) { return; }
+		if (institution.kind === 'data') { this.institutionId = institution.value.id; }
 		this.fill(
 			this.unit,
 			units.kind === 'data'
@@ -241,23 +242,23 @@ export class InviteDialog extends Disposable {
 			this.role,
 			roles.kind === 'data'
 				? roles.value.items
-						.filter((role) => role.archivedAt === undefined)
-						.map((role) => ({ value: role.id, label: role.displayName }))
+					.filter((role) => role.archivedAt === undefined)
+					.map((role) => ({ value: role.id, label: role.displayName }))
 				: undefined,
 			roles.kind === 'failure' ? roles.reason : undefined
 		);
 		const classChoices =
 			classes.kind === 'data'
 				? classes.value.map((klass) => ({
-						value: klass.id,
-						label:
-							klass.period === undefined
-								? klass.name
-								: this.format.text('classChoice', {
-										name: klass.name,
-										period: klass.period
-									})
-					}))
+					value: klass.id,
+					label:
+						klass.period === undefined
+							? klass.name
+							: this.format.text('classChoice', {
+								name: klass.name,
+								period: klass.period
+							})
+				}))
 				: undefined;
 		this.fill(
 			this.klass,
@@ -283,8 +284,10 @@ export class InviteDialog extends Disposable {
 				NONE
 			);
 			select.setDisabled(true);
+
 			return;
 		}
+
 		select.setChoices(
 			[{ value: NONE, label: this.format.text('inviteChoose') }, ...choices],
 			NONE
@@ -300,8 +303,9 @@ export class InviteDialog extends Disposable {
 		const parsed = { valid };
 		// An address that can't be used stays in the box to fix; the others are still sent.
 		let error: string | undefined;
-		if (valid.length > MAXIMUM_ADDRESSES)
-			error = this.format.text('inviteEmailsTooMany', { count: valid.length });
+
+		if (valid.length > MAXIMUM_ADDRESSES) { error = this.format.text('inviteEmailsTooMany', { count: valid.length }); }
+
 		this.emailHint.textContent = error ?? this.format.text('inviteChipsHint');
 		this.emailHint.dataset.error = String(error !== undefined);
 		this.emails.setInvalid(error !== undefined);
@@ -314,13 +318,13 @@ export class InviteDialog extends Disposable {
 					? addresses
 					: invalid === 1
 						? this.format.text('inviteFootnoteFixOne', {
-								address: unusable[0]!.label,
-								count: this.format.count(valid.length)
-							})
+							address: unusable[0]!.label,
+							count: this.format.count(valid.length)
+						})
 						: this.format.text('inviteFootnoteFixMany', {
-								fix: this.format.count(invalid),
-								count: this.format.count(valid.length)
-							})
+							fix: this.format.count(invalid),
+							count: this.format.count(valid.length)
+						})
 		);
 		const target =
 			this.kind === 'students'
@@ -344,6 +348,7 @@ export class InviteDialog extends Disposable {
 			disabled: !ready,
 			busy: this.working
 		});
+
 		return { addresses: parsed.valid, ready };
 	}
 
@@ -354,7 +359,8 @@ export class InviteDialog extends Disposable {
 			email,
 			expiresInDays
 		}));
-		if (this.kind === 'students')
+
+		if (this.kind === 'students') {
 			return {
 				kind: 'runInvitationBatch',
 				operation: 'student_class.create',
@@ -362,8 +368,11 @@ export class InviteDialog extends Disposable {
 				scopeId: this.klass.select.value,
 				items
 			};
+		}
+
 		const roleId = this.role.select.value;
-		if (this.kind === 'teachers')
+
+		if (this.kind === 'teachers') {
 			return {
 				kind: 'runInvitationBatch',
 				operation: 'teacher_academic_unit.create',
@@ -371,6 +380,8 @@ export class InviteDialog extends Disposable {
 				scopeId: this.unit.select.value,
 				items: items.map((item) => ({ ...item, roleId }))
 			};
+		}
+
 		return {
 			kind: 'runInvitationBatch',
 			operation: 'institution_role.create',
@@ -383,6 +394,7 @@ export class InviteDialog extends Disposable {
 	private async submit(): Promise<void> {
 		this.emails.commit();
 		const { addresses, ready } = this.update();
+
 		if (!ready) {
 			if (addresses.length === 0) {
 				this.emailHint.textContent = this.format.text('inviteEmailsRequired');
@@ -390,8 +402,10 @@ export class InviteDialog extends Disposable {
 				this.emails.setInvalid(true);
 				this.emails.focus();
 			}
+
 			return;
 		}
+
 		this.working = true;
 		this.dialog.setClosable(false);
 		this.feedback.set();
@@ -408,37 +422,46 @@ export class InviteDialog extends Disposable {
 			this.send.element.textContent ?? '',
 			target ?? ''
 		]);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		this.working = false;
 		this.dialog.setClosable(true);
 		this.cancel.setState({
 			label: this.format.text('cancel')
 		});
+
 		if (result === 'busy' || result.kind === 'error') {
 			this.update();
-			if (result === 'busy' || result.reason !== 'cancelled')
-				this.feedback.set(this.changes.describe(result), 'error');
+
+			if (result === 'busy' || result.reason !== 'cancelled') { this.feedback.set(this.changes.describe(result), 'error'); }
+
 			return;
 		}
+
 		const failed =
 			result.kind === 'batchResult'
 				? result.result.items
-						.filter((item) => item.status === 'failed')
-						.map((item) => addresses[item.index] ?? '')
+					.filter((item) => item.status === 'failed')
+					.map((item) => addresses[item.index] ?? '')
 				: [];
 		const sent = addresses.length - failed.length;
 		const toFix = this.emails.chips.filter((chip) => chip.problem !== undefined);
+
 		if (failed.length === 0) {
 			this.pane.toast(this.format.counted('inviteSent', sent));
+
 			// Addresses still to fix keep the dialog open with only them.
 			if (toFix.length === 0) {
 				this.dispose();
+
 				return;
 			}
+
 			this.emails.set(toFix);
 			this.update();
+
 			return;
 		}
+
 		// Keep only the addresses that still need sending, and the ones still to fix.
 		this.emails.set([
 			...failed.map((email) => ({ id: email.toLowerCase(), label: email })),
@@ -452,7 +475,7 @@ export class InviteDialog extends Disposable {
 	}
 
 	private close(): void {
-		if (this.working) return;
+		if (this.working) { return; }
 		this.dispose();
 	}
 }

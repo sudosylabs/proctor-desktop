@@ -19,6 +19,7 @@ import { Color } from '../../../src/vs/base/common/color.ts';
 
 const hex = (theme: ColorThemeData, id: string) => {
 	const value = theme.getColor(id);
+
 	return value && Color.Format.CSS.formatHexA(value, true);
 };
 
@@ -94,6 +95,7 @@ void test('all GitHub palettes load with independent workbench roles and no exte
 		assert.ok(theme.colors['editor.background']);
 		assert.ok(theme.colors['button.background']);
 	}
+
 	assert.equal(getTheme('dark').settingsId, 'GitHub Dark Default');
 	const base = getTheme('dark');
 	const changed = getTheme('dark', {
@@ -121,6 +123,7 @@ void test('settings accepts immutable bounded color data and keeps overrides out
 	assert.throws(() =>
 		new EffectiveSettings(parsed, { window: 'candidate' }).get('workbench.colorCustomizations')
 	);
+
 	for (const bad of [
 		{ 'button.background': 'url(https://example.test)' },
 		{ '[X]': { '[Y]': {} } },
@@ -130,6 +133,7 @@ void test('settings accepts immutable bounded color data and keeps overrides out
 	]) {
 		assert.equal(normalizeColorCustomizations(bad), undefined);
 	}
+
 	const normalized = normalizeColorCustomizations({ '[X]': { foreground: '#fff' } })!;
 	assert.ok(Object.isFrozen(normalized));
 	assert.ok(Object.isFrozen(normalized['[X]']));
@@ -145,12 +149,13 @@ void test('native chrome accepts bounded resolved colors and rejects arbitrary s
 	};
 	assert.deepStrictEqual(validateProductWindowChromeUpdate(update), update);
 	assert.ok(Object.isFrozen(validateProductWindowChromeUpdate(update).colors));
+
 	for (const colors of [
 		{ background: 'red', foreground: '#ffffff' },
 		{ background: '#123456', foreground: 'url(x)' },
 		{ ...update.colors, css: 'body {}' }
-	])
-		assert.throws(() => validateProductWindowChromeUpdate({ ...update, colors }));
+	]) { assert.throws(() => validateProductWindowChromeUpdate({ ...update, colors })); }
+
 	const { followsSystemScheme: _omitted, ...withoutScheme } = update;
 	assert.throws(() => validateProductWindowChromeUpdate(withoutScheme));
 	assert.throws(() =>

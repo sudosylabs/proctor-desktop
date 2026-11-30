@@ -45,15 +45,15 @@ export class PackagedFileIconTheme extends Disposable {
 		const loader = new FileIconThemeLoader(
 			{
 				readExtensionResource: async (resource) => {
-					if (resource.toString() !== location.toString())
-						throw new Error('Unknown packaged file icon resource.');
+					if (resource.toString() !== location.toString()) { throw new Error('Unknown packaged file icon resource.'); }
+
 					return JSON.stringify(packaged);
 				}
 			},
 			languages
 		);
 		const css = await this.data.ensureLoaded(loader);
-		if (this.disposed) return;
+		if (this.disposed) { return; }
 		// Keep the source stylesheet intact; contain its selectors within the
 		// existing editor scope. Font faces remain available to its file labels.
 		this.sheet.replaceSync(`@scope (.prctr-editor-scope) { ${css ?? ''} }`);

@@ -26,6 +26,7 @@ void test('security tuple type refinement preserves the raw contract and include
 		capabilities && 'prefixItems' in capabilities && Array.isArray(capabilities.prefixItems)
 	);
 	assert.equal(capabilities.prefixItems.length, 10);
+
 	for (const family of capabilities.prefixItems) {
 		assert.ok(family && typeof family === 'object' && 'properties' in family);
 		assert.ok(Object.keys(family.properties ?? {}).length > 1);

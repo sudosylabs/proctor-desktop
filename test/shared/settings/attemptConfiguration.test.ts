@@ -215,6 +215,7 @@ suite('Attempt Configuration', () => {
 			attemptConfigurationRevision: 'a1',
 			digest: 'sha256:server'
 		} as FrozenAttemptConfiguration;
+
 		for (const invalid of [
 			{ ...frozen, unexpected: true },
 			{ ...frozen, presentation: { ...frozen.presentation, zoomPercent: Number.NaN } },
@@ -222,7 +223,6 @@ suite('Attempt Configuration', () => {
 			{ ...frozen, approvedCommands: ['bad value'] },
 			{ ...frozen, approvedCommands: Array(129).fill('candidate.submit') },
 			{ ...frozen, approvedKeybindings: ['ctrl+enter', 'ctrl+enter'] }
-		])
-			assert.throws(() => validateFrozenAttemptConfiguration(invalid));
+		]) { assert.throws(() => validateFrozenAttemptConfiguration(invalid)); }
 	});
 });

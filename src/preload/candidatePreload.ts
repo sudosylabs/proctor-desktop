@@ -35,8 +35,9 @@ contextBridge.exposeInMainWorld(
 			const descriptor = validateWindowDescriptor(
 				await ipcRenderer.invoke(WINDOW_CHANNELS.candidate.bootstrap)
 			);
-			if (descriptor.kind !== 'candidate')
-				throw new TypeError('Candidate bootstrap returned the wrong window kind');
+
+			if (descriptor.kind !== 'candidate') { throw new TypeError('Candidate bootstrap returned the wrong window kind'); }
+
 			return descriptor;
 		},
 		requestDeparture: (): Promise<void> =>
@@ -56,6 +57,7 @@ contextBridge.exposeInMainWorld(
 				const handler = (_event: IpcRendererEvent, value: unknown): void =>
 					listener(validateCandidateSecurityProjection(value));
 				ipcRenderer.on(CANDIDATE_SECURITY_CHANNELS.changed, handler);
+
 				return () => ipcRenderer.off(CANDIDATE_SECURITY_CHANNELS.changed, handler);
 			}
 		}),
@@ -75,8 +77,9 @@ contextBridge.exposeInMainWorld(
 				const focused: unknown = await ipcRenderer.invoke(
 					CANDIDATE_BROWSER_CHANNELS.surfaceFocus
 				);
-				if (typeof focused !== 'boolean')
-					throw new TypeError('Integrated browser surface focus is invalid');
+
+				if (typeof focused !== 'boolean') { throw new TypeError('Integrated browser surface focus is invalid'); }
+
 				return focused;
 			},
 			onDidChange: (
@@ -85,15 +88,18 @@ contextBridge.exposeInMainWorld(
 				const handler = (_event: IpcRendererEvent, value: unknown): void =>
 					listener(validateIntegratedBrowserProjection(value));
 				ipcRenderer.on(CANDIDATE_BROWSER_CHANNELS.changed, handler);
+
 				return () => ipcRenderer.off(CANDIDATE_BROWSER_CHANNELS.changed, handler);
 			},
 			onDidChangeSurfaceFocus: (listener: (focused: boolean) => void): (() => void) => {
 				const handler = (_event: IpcRendererEvent, value: unknown): void => {
-					if (typeof value !== 'boolean')
-						throw new TypeError('Integrated browser surface focus event is invalid');
+					if (typeof value !== 'boolean') { throw new TypeError('Integrated browser surface focus event is invalid'); }
+
 					listener(value);
 				};
+
 				ipcRenderer.on(CANDIDATE_BROWSER_CHANNELS.surfaceFocusChanged, handler);
+
 				return () =>
 					ipcRenderer.off(CANDIDATE_BROWSER_CHANNELS.surfaceFocusChanged, handler);
 			}

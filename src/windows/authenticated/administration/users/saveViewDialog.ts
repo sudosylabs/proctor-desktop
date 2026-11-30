@@ -77,7 +77,7 @@ export class SaveViewDialog extends Disposable {
 		this._register(addDisposableListener(this.input, 'input', () => this.update()));
 		this._register(
 			addDisposableListener(this.input, 'keydown', (event) => {
-				if (event.key !== 'Enter') return;
+				if (event.key !== 'Enter') { return; }
 				event.preventDefault();
 				void this.submit();
 			})
@@ -96,21 +96,24 @@ export class SaveViewDialog extends Disposable {
 
 	private async submit(): Promise<void> {
 		const name = this.input.value.trim();
-		if (name === '' || this.working) return;
+		if (name === '' || this.working) { return; }
 		this.working = true;
 		this.update();
 		const saved = await this.onSave(name);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		this.working = false;
+
 		if (saved) {
 			this.dispose();
+
 			return;
 		}
+
 		this.update();
 		this.feedback.set(this.format.text('viewsNotSaved'), 'error');
 	}
 
 	private close(): void {
-		if (!this.working) this.dispose();
+		if (!this.working) { this.dispose(); }
 	}
 }

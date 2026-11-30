@@ -56,6 +56,7 @@ export function accountSignInCheck(
 	format: IAccountFormatService
 ): SignInCheckPort {
 	const port = accountChangePort(serverData, format);
+
 	return {
 		...reauthenticationPort(port),
 		standing: () => port.standing(),

@@ -65,6 +65,7 @@ export class PageChips extends Disposable {
 		const $ = createElementFactory(host.ownerDocument);
 		this.list = $('ul.prctr-page-chips__list', { attrs: { 'aria-label': options.label } });
 		this.element = $('div.prctr-page-chips', {}, this.list);
+
 		if (options.input !== undefined) {
 			const input = $('input.prctr-page-chips__input', {
 				type: 'text',
@@ -83,7 +84,7 @@ export class PageChips extends Disposable {
 			const search = options.input.mode === 'search';
 			this._register(
 				addDisposableListener(this.element, 'click', (event) => {
-					if (event.target === this.element || event.target === this.list) input.focus();
+					if (event.target === this.element || event.target === this.list) { input.focus(); }
 				})
 			);
 			this._register(
@@ -93,13 +94,16 @@ export class PageChips extends Disposable {
 						(event.key === 'Enter' || event.key === ',' || event.key === ' ')
 					) {
 						if (input.value.trim() === '') {
-							if (event.key !== 'Enter') event.preventDefault();
+							if (event.key !== 'Enter') { event.preventDefault(); }
+
 							return;
 						}
+
 						event.preventDefault();
 						this.commit();
 					} else if (event.key === 'Backspace' && input.value === '') {
 						const last = this.entries.at(-1);
+
 						if (last !== undefined) {
 							event.preventDefault();
 							this.remove(last.id, false);
@@ -110,13 +114,14 @@ export class PageChips extends Disposable {
 			this._register(
 				addDisposableListener(input, 'paste', (event) => {
 					const text = event.clipboardData?.getData('text') ?? '';
-					if (search || !/[\s,;]/u.test(text)) return;
+					if (search || !/[\s,;]/u.test(text)) { return; }
 					event.preventDefault();
 					this.add(options.input!.parse(text));
 				})
 			);
-			if (!search) this._register(addDisposableListener(input, 'blur', () => this.commit()));
+			if (!search) { this._register(addDisposableListener(input, 'blur', () => this.commit())); }
 		}
+
 		host.append(this.element);
 	}
 
@@ -137,15 +142,15 @@ export class PageChips extends Disposable {
 
 	/** Turns the typed text into chips. */
 	commit(): void {
-		if (this.input === undefined || this.input.value.trim() === '') return;
+		if (this.input === undefined || this.input.value.trim() === '') { return; }
 		const text = this.input.value;
 		this.input.value = '';
 		this.add(this.options.input!.parse(text));
 	}
 
 	focus(): void {
-		if (this.input !== undefined) this.input.focus();
-		else this.list.querySelector<HTMLElement>('.prctr-page-chips__remove')?.focus();
+		if (this.input !== undefined) { this.input.focus(); }
+		else { this.list.querySelector<HTMLElement>('.prctr-page-chips__remove')?.focus(); }
 	}
 
 	setInvalid(invalid: boolean): void {
@@ -161,7 +166,7 @@ export class PageChips extends Disposable {
 	private add(chips: readonly PageChip[]): void {
 		const known = new Set(this.entries.map((chip) => chip.id));
 		const added = chips.filter((chip) => !known.has(chip.id) && known.add(chip.id));
-		if (added.length === 0) return;
+		if (added.length === 0) { return; }
 		this.entries.push(...added);
 		this.render();
 		this.changeEmitter.fire(this.entries);
@@ -169,16 +174,17 @@ export class PageChips extends Disposable {
 
 	private remove(id: string, keepFocus: boolean): void {
 		const index = this.entries.findIndex((chip) => chip.id === id);
-		if (index < 0) return;
+		if (index < 0) { return; }
 		this.entries.splice(index, 1);
 		this.render();
 		this.changeEmitter.fire(this.entries);
-		if (!keepFocus) return;
+		if (!keepFocus) { return; }
 		// Focus moves to the chip that took its place, or to the input.
 		const removes = this.list.querySelectorAll<HTMLElement>('.prctr-page-chips__remove');
 		const next = removes[Math.min(index, removes.length - 1)];
-		if (next !== undefined) next.focus();
-		else this.focus();
+
+		if (next !== undefined) { next.focus(); }
+		else { this.focus(); }
 	}
 
 	private render(): void {
@@ -200,6 +206,7 @@ export class PageChips extends Disposable {
 				this.chipStore.add(
 					addDisposableListener(remove, 'click', () => this.remove(chip.id, true))
 				);
+
 				return $(
 					'li.prctr-page-chips__chip',
 					{
@@ -213,18 +220,18 @@ export class PageChips extends Disposable {
 					...(chip.photo === undefined
 						? []
 						: [
-								$(
-									'span.prctr-page-chips__photo',
-									{ attrs: { 'aria-hidden': 'true' } },
-									chip.photo.src === undefined
-										? chip.photo.initials
-										: $('img', {
-												alt: '',
-												src: chip.photo.src,
-												draggable: false
-											})
-								)
-							]),
+							$(
+								'span.prctr-page-chips__photo',
+								{ attrs: { 'aria-hidden': 'true' } },
+								chip.photo.src === undefined
+									? chip.photo.initials
+									: $('img', {
+										alt: '',
+										src: chip.photo.src,
+										draggable: false
+									})
+							)
+						]),
 					$('span.prctr-page-chips__label', {
 						textContent:
 							chip.note === undefined ? chip.label : `${chip.label} · ${chip.note}`

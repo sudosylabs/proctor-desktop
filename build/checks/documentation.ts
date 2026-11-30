@@ -22,11 +22,12 @@ type MarkdownNode = {
 
 function visit(node: MarkdownNode, callback: (node: MarkdownNode) => void): void {
 	callback(node);
-	for (const child of node.children ?? []) visit(child, callback);
+	for (const child of node.children ?? []) { visit(child, callback); }
 }
 
 function linkTarget(url: string): string {
 	const withoutFragment = url.split('#', 1)[0] ?? '';
+
 	try {
 		return decodeURIComponent(withoutFragment);
 	} catch {
@@ -40,12 +41,14 @@ export const documentationCheck: Check = {
 	contractRequired: true,
 	run: ({ repository }) => {
 		const diagnostics: Diagnostic[] = [];
+
 		for (const path of repository
 			.files()
 			.filter(
 				(candidate) => candidate.endsWith('.md') && repository.kind(candidate) !== 'symlink'
 			)) {
 			let tree: MarkdownNode;
+
 			try {
 				tree = fromMarkdown(repository.read(path)) as MarkdownNode;
 			} catch (error) {
@@ -59,19 +62,21 @@ export const documentationCheck: Check = {
 				);
 				continue;
 			}
+
 			visit(tree, (node) => {
 				if (
 					!['link', 'image', 'definition'].includes(node.type ?? '') ||
 					node.url === undefined
-				)
-					return;
+				) { return; }
+
 				const target = linkTarget(node.url);
-				if (target === '' || /^(?:https?:|mailto:)/.test(target)) return;
+				if (target === '' || /^(?:https?:|mailto:)/.test(target)) { return; }
+
 				if (
 					target.startsWith('/') ||
 					target.startsWith('file:') ||
 					/^[A-Za-z]:[\\/]/.test(target)
-				)
+				) {
 					diagnostics.push(
 						diagnostic(
 							'repository.documentation',
@@ -80,9 +85,11 @@ export const documentationCheck: Check = {
 							'Use a repository-relative link.'
 						)
 					);
+				}
 				else {
 					const resolved = resolveRepositoryPath(path, target);
-					if (resolved === '.scratch' || resolved.startsWith('.scratch/'))
+
+					if (resolved === '.scratch' || resolved.startsWith('.scratch/')) {
 						diagnostics.push(
 							diagnostic(
 								'repository.documentation',
@@ -91,7 +98,8 @@ export const documentationCheck: Check = {
 								'Promote accepted knowledge to tracked documentation before linking it.'
 							)
 						);
-					else if (!repository.exists(resolved))
+					}
+					else if (!repository.exists(resolved)) {
 						diagnostics.push(
 							diagnostic(
 								'repository.documentation',
@@ -100,16 +108,19 @@ export const documentationCheck: Check = {
 								'Correct the relative link or add its tracked target.'
 							)
 						);
+					}
 				}
 			});
 		}
+
 		const expectedLinks: Readonly<Record<string, string>> = {
 			'.github/copilot-instructions.md': '../AGENTS.md',
 			'.github/skills': '../.agents/skills',
 			'.claude/skills': '../.agents/skills'
 		};
-		for (const [path, target] of Object.entries(expectedLinks))
-			if (repository.readLink(path) !== target)
+
+		for (const [path, target] of Object.entries(expectedLinks)) {
+			if (repository.readLink(path) !== target) {
 				diagnostics.push(
 					diagnostic(
 						'repository.documentation',
@@ -118,11 +129,15 @@ export const documentationCheck: Check = {
 						'Restore the canonical symlink instead of maintaining a copy.'
 					)
 				);
+			}
+		}
+
 		for (const path of repository
 			.files()
 			.filter((candidate) => /^\.agents\/skills\/[^/]+\/SKILL\.md$/.test(candidate))) {
 			const text = repository.read(path);
 			const match = /^---\n([\s\S]*?)\n---\n/.exec(text);
+
 			if (match === null) {
 				diagnostics.push(
 					diagnostic(
@@ -134,13 +149,15 @@ export const documentationCheck: Check = {
 				);
 				continue;
 			}
+
 			try {
 				const value = parseYaml(match[1] as string) as {
 					name?: unknown;
 					description?: unknown;
 				};
 				const expected = path.split('/')[2];
-				if (value.name !== expected)
+
+				if (value.name !== expected) {
 					diagnostics.push(
 						diagnostic(
 							'repository.documentation',
@@ -149,7 +166,9 @@ export const documentationCheck: Check = {
 							'Keep the canonical skill name equal to its directory.'
 						)
 					);
-				if (typeof value.description !== 'string' || value.description.trim() === '')
+				}
+
+				if (typeof value.description !== 'string' || value.description.trim() === '') {
 					diagnostics.push(
 						diagnostic(
 							'repository.documentation',
@@ -158,6 +177,7 @@ export const documentationCheck: Check = {
 							'Describe the trigger in YAML frontmatter.'
 						)
 					);
+				}
 			} catch (error) {
 				diagnostics.push(
 					diagnostic(
@@ -168,8 +188,10 @@ export const documentationCheck: Check = {
 					)
 				);
 			}
+
 			const uiPath = posix.join(posix.dirname(path), 'agents/openai.yaml');
-			if (!repository.exists(uiPath))
+
+			if (!repository.exists(uiPath)) {
 				diagnostics.push(
 					diagnostic(
 						'repository.documentation',
@@ -178,7 +200,8 @@ export const documentationCheck: Check = {
 						'Add agents/openai.yaml for the canonical skill.'
 					)
 				);
-			else
+			}
+			else {
 				try {
 					const ui = parseYaml(repository.read(uiPath)) as {
 						interface?: {
@@ -187,11 +210,12 @@ export const documentationCheck: Check = {
 							default_prompt?: unknown;
 						};
 					};
+
 					if (
 						typeof ui.interface?.display_name !== 'string' ||
 						typeof ui.interface.short_description !== 'string' ||
 						typeof ui.interface.default_prompt !== 'string'
-					)
+					) {
 						diagnostics.push(
 							diagnostic(
 								'repository.documentation',
@@ -200,6 +224,7 @@ export const documentationCheck: Check = {
 								'Declare display_name, short_description, and default_prompt.'
 							)
 						);
+					}
 				} catch (error) {
 					diagnostics.push(
 						diagnostic(
@@ -210,9 +235,12 @@ export const documentationCheck: Check = {
 						)
 					);
 				}
+			}
 		}
+
 		const ignorePath = '.gitignore';
-		if (!repository.exists(ignorePath))
+
+		if (!repository.exists(ignorePath)) {
 			diagnostics.push(
 				diagnostic(
 					'repository.documentation',
@@ -221,6 +249,7 @@ export const documentationCheck: Check = {
 					'Add the canonical root .gitignore.'
 				)
 			);
+		}
 		else {
 			const patterns = new Set(
 				repository
@@ -229,6 +258,7 @@ export const documentationCheck: Check = {
 					.map((line) => line.trim())
 					.filter((line) => line !== '' && !line.startsWith('#'))
 			);
+
 			for (const required of [
 				'.scratch/',
 				'node_modules/',
@@ -237,8 +267,8 @@ export const documentationCheck: Check = {
 				'coverage/',
 				'artifacts/',
 				'.generated-check/'
-			])
-				if (!patterns.has(required))
+			]) {
+				if (!patterns.has(required)) {
 					diagnostics.push(
 						diagnostic(
 							'repository.documentation',
@@ -247,7 +277,10 @@ export const documentationCheck: Check = {
 							'Restore the foundation ignore policy.'
 						)
 					);
-			if (patterns.has('target/'))
+				}
+			}
+
+			if (patterns.has('target/')) {
 				diagnostics.push(
 					diagnostic(
 						'repository.documentation',
@@ -256,7 +289,9 @@ export const documentationCheck: Check = {
 						'Ignore only the native Cargo output at /native/target/.'
 					)
 				);
+			}
 		}
+
 		return diagnostics;
 	}
 };
@@ -276,6 +311,7 @@ const TEXT_EXTENSIONS = new Set([
 	'.yaml',
 	'.yml'
 ]);
+
 /** Copied VS Code data assets keep their exact whitespace and JSONC dialect. */
 function copiedJsonAssets(repository: Repository): ReadonlySet<string> {
 	return new Set(
@@ -294,9 +330,11 @@ export const hygieneCheck: Check = {
 		const diagnostics: Diagnostic[] = [];
 		const copiedAssets = copiedJsonAssets(repository);
 		const copied = transferredFiles(repository);
+
 		for (const path of repository.files()) {
-			if (repository.kind(path) === 'symlink') continue;
+			if (repository.kind(path) === 'symlink') { continue; }
 			const extension = posix.extname(path);
+
 			if (
 				!TEXT_EXTENSIONS.has(extension) &&
 				posix.basename(path) !== 'Cargo.lock' &&
@@ -312,14 +350,15 @@ export const hygieneCheck: Check = {
 					'AGENTS.md',
 					'package.json'
 				].includes(path)
-			)
-				continue;
+			) { continue; }
+
 			const text = repository.read(path);
+
 			if (
 				text.includes('\u0000') ||
 				new TextDecoder('utf-8', { fatal: true }).decode(repository.readBytes(path)) !==
-					text
-			)
+				text
+			) {
 				diagnostics.push(
 					diagnostic(
 						'repository.hygiene',
@@ -328,7 +367,9 @@ export const hygieneCheck: Check = {
 						'Encode repository text as UTF-8.'
 					)
 				);
-			if (!copiedAssets.has(path) && !text.endsWith('\n'))
+			}
+
+			if (!copiedAssets.has(path) && !text.endsWith('\n')) {
 				diagnostics.push(
 					diagnostic(
 						'repository.hygiene',
@@ -337,9 +378,11 @@ export const hygieneCheck: Check = {
 						'End text files with one newline.'
 					)
 				);
+			}
+
 			const lines = text.split('\n');
 			lines.forEach((line, index) => {
-				if (!copiedAssets.has(path) && /[ \t]+$/.test(line))
+				if (!copiedAssets.has(path) && /[ \t]+$/.test(line)) {
 					diagnostics.push(
 						diagnostic(
 							'repository.hygiene',
@@ -349,16 +392,20 @@ export const hygieneCheck: Check = {
 							index + 1
 						)
 					);
+				}
 			});
-			if (extension === '.json')
+
+			if (extension === '.json') {
 				try {
 					if (copiedAssets.has(path)) {
 						const result = ts.parseConfigFileTextToJson(path, text);
-						if (result.error)
+
+						if (result.error) {
 							throw new Error(
 								ts.flattenDiagnosticMessageText(result.error.messageText, '\n')
 							);
-					} else JSON.parse(text);
+						}
+					} else { JSON.parse(text); }
 				} catch (error) {
 					diagnostics.push(
 						diagnostic(
@@ -369,7 +416,9 @@ export const hygieneCheck: Check = {
 						)
 					);
 				}
-			if (extension === '.yaml' || extension === '.yml')
+			}
+
+			if (extension === '.yaml' || extension === '.yml') {
 				try {
 					parseYaml(text);
 				} catch (error) {
@@ -382,11 +431,14 @@ export const hygieneCheck: Check = {
 						)
 					);
 				}
+			}
+
 			const admittedUpstreamFixture = copied.has(path);
+
 			if (
 				!admittedUpstreamFixture &&
 				(/\/Users\/[^/]+\//.test(text) || /file:\/\//.test(text))
-			)
+			) {
 				diagnostics.push(
 					diagnostic(
 						'repository.hygiene',
@@ -395,9 +447,11 @@ export const hygieneCheck: Check = {
 						'Use repository-relative paths or portable placeholders.'
 					)
 				);
-			if (!admittedUpstreamFixture && path.startsWith('src/') && extension === '.ts')
+			}
+
+			if (!admittedUpstreamFixture && path.startsWith('src/') && extension === '.ts') {
 				lines.forEach((line, index) => {
-					if (COMMENT_CITING_GUIDANCE.test(line))
+					if (COMMENT_CITING_GUIDANCE.test(line)) {
 						diagnostics.push(
 							diagnostic(
 								'repository.hygiene',
@@ -407,8 +461,11 @@ export const hygieneCheck: Check = {
 								index + 1
 							)
 						);
+					}
 				});
+			}
 		}
+
 		return diagnostics;
 	}
 };
@@ -419,6 +476,7 @@ export const pinnedActionsCheck: Check = {
 	contractRequired: true,
 	run: ({ repository }) => {
 		const diagnostics: Diagnostic[] = [];
+
 		for (const path of repository
 			.files()
 			.filter(
@@ -433,12 +491,14 @@ export const pinnedActionsCheck: Check = {
 				);
 				continue;
 			}
+
 			repository
 				.read(path)
 				.split('\n')
 				.forEach((line, index) => {
 					const match = /\buses:\s*([^\s#]+)@([^\s#]+)/.exec(line);
-					if (match !== null && !/^[0-9a-f]{40}$/.test(match[2] as string))
+
+					if (match !== null && !/^[0-9a-f]{40}$/.test(match[2] as string)) {
 						diagnostics.push(
 							diagnostic(
 								'ci.actions-pinned',
@@ -448,8 +508,10 @@ export const pinnedActionsCheck: Check = {
 								index + 1
 							)
 						);
+					}
 				});
 		}
+
 		return diagnostics;
 	}
 };

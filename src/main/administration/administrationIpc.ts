@@ -33,9 +33,10 @@ export interface AdministrationIpcService {
 
 /** One capability owned by one authenticated main frame and immutable Session Binding. */
 export class AdministrationIpcBridge {
-	#disposed = false;
+	private disposed = false;
 	private readonly observation:
 		CapabilityObservationChannel<AdministrationIntent, AdministrationResponse> | undefined;
+
 	constructor(
 		private readonly ipc: Pick<IpcMain, 'handle' | 'removeHandler'>,
 		binding: SessionBinding,
@@ -48,7 +49,8 @@ export class AdministrationIpcBridge {
 			principalId: binding.principalId,
 			sessionId: binding.sessionId
 		});
-		if (service.observeAdministration)
+
+		if (service.observeAdministration) {
 			this.observation = new CapabilityObservationChannel(ipc, {
 				channel: `${ADMINISTRATION_CHANNEL}:observe`,
 				validateIntent: validateAdministrationIntent,
@@ -58,23 +60,27 @@ export class AdministrationIpcBridge {
 					service.observeAdministration!(bound, intent, listener),
 				failure: { kind: 'error', reason: 'unavailable' }
 			});
+		}
+
 		ipc.handle(ADMINISTRATION_CHANNEL, async (event, ...args: unknown[]) => {
-			if (this.#disposed) throw new Error('Administration capability is closed');
+			if (this.disposed) { throw new Error('Administration capability is closed'); }
 			authorize(event);
-			if (args.length !== 1) throw new TypeError('Expected one administration intent');
+			if (args.length !== 1) { throw new TypeError('Expected one administration intent'); }
 			const result = await service.administration(
 				bound,
 				validateAdministrationIntent(args[0]),
 				files
 			);
-			if (this.#disposed) return { kind: 'error', reason: 'sessionEnded' };
+			if (this.disposed) { return { kind: 'error', reason: 'sessionEnded' }; }
 			authorize(event);
+
 			return validateAdministrationResponse(result);
 		});
 	}
+
 	dispose(): void {
-		if (this.#disposed) return;
-		this.#disposed = true;
+		if (this.disposed) { return; }
+		this.disposed = true;
 		this.observation?.dispose();
 		this.ipc.removeHandler(ADMINISTRATION_CHANNEL);
 	}

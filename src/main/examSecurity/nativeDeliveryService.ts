@@ -94,7 +94,7 @@ export class NativeDeliveryService {
 		private readonly store: ProtectedRecordStore,
 		private readonly transport: NativeDeliveryTransport,
 		private snapshot: Snapshot
-	) {}
+	) { }
 
 	/** Opens the stream's spool, restoring what a previous run left behind. */
 	public static async open(
@@ -111,14 +111,17 @@ export class NativeDeliveryService {
 			pending: [],
 			declaredLost: []
 		};
+
 		if (stored !== undefined) {
 			const restored = parseStrictContractJson(stored, {
 				maxBytes: SNAPSHOT_BYTES
 			}) as Snapshot;
-			if (canonicalContractDigest(restored.binding) !== canonicalContractDigest(binding))
-				throw new TypeError('the protected native spool belongs to another stream');
+
+			if (canonicalContractDigest(restored.binding) !== canonicalContractDigest(binding)) { throw new TypeError('the protected native spool belongs to another stream'); }
+
 			snapshot = restored;
 		}
+
 		return new NativeDeliveryService(store, transport, snapshot);
 	}
 
@@ -146,11 +149,13 @@ export class NativeDeliveryService {
 
 	/** Spools records in order. Refuses when the spool is full: the caller must contain. */
 	public enqueue(records: readonly NativeRecord[]): Promise<void> {
-		if (records.length === 0) return Promise.resolve();
+		if (records.length === 0) { return Promise.resolve(); }
+
 		return this.exclusive(async () => {
 			const next = { ...this.snapshot, pending: [...this.snapshot.pending, ...records] };
-			if (bytes(next.pending) + bytes(next.batches) > SPOOL_BYTES)
-				throw new NativeSpoolCapacityError();
+
+			if (bytes(next.pending) + bytes(next.batches) > SPOOL_BYTES) { throw new NativeSpoolCapacityError(); }
+
 			await this.persist(next);
 		});
 	}
@@ -163,20 +168,23 @@ export class NativeDeliveryService {
 		return this.exclusive(async () => {
 			await this.cut();
 			let acknowledged = 0;
+
 			for (const batch of [...this.snapshot.batches]) {
-				if (batch.body.batch_sequence <= this.snapshot.acknowledged) continue;
+				if (batch.body.batch_sequence <= this.snapshot.acknowledged) { continue; }
 				const answer = await this.transport.append(
 					this.snapshot.binding.attemptId,
 					batch.body,
 					batch.digest,
 					access
 				);
-				if (answer.receipt.request_digest !== batch.digest)
-					throw new ServerApiError('invalidResponse');
+
+				if (answer.receipt.request_digest !== batch.digest) { throw new ServerApiError('invalidResponse'); }
+
 				acknowledged++;
 				await this.settle(answer.highest_contiguous_batch_sequence);
 				await this.declareLost(answer.missing_batch_ranges, access);
 			}
+
 			return acknowledged;
 		});
 	}
@@ -209,12 +217,13 @@ export class NativeDeliveryService {
 	}
 
 	private async cut(): Promise<void> {
-		if (this.snapshot.pending.length === 0) return;
+		if (this.snapshot.pending.length === 0) { return; }
 		const batches = [...this.snapshot.batches];
 		let allocated = this.snapshot.allocated;
 		let records: NativeRecord[] = [];
+
 		const close = () => {
-			if (records.length === 0) return;
+			if (records.length === 0) { return; }
 			allocated++;
 			const body: NativeSecurityBatch = {
 				stream_id: this.snapshot.binding.streamId,
@@ -231,17 +240,19 @@ export class NativeDeliveryService {
 			batches.push({ body, digest: canonicalContractDigest(body) });
 			records = [];
 		};
+
 		for (const record of this.snapshot.pending) {
-			if (records.length > 0 && bytes([...records, record]) > BATCH_BYTES) close();
+			if (records.length > 0 && bytes([...records, record]) > BATCH_BYTES) { close(); }
 			records.push(record);
-			if (records.length === BATCH_RECORDS) close();
+			if (records.length === BATCH_RECORDS) { close(); }
 		}
+
 		close();
 		await this.persist({ ...this.snapshot, allocated, batches, pending: [] });
 	}
 
 	private async settle(contiguous: number): Promise<void> {
-		if (contiguous <= this.snapshot.acknowledged) return;
+		if (contiguous <= this.snapshot.acknowledged) { return; }
 		const acknowledged = Math.min(contiguous, this.snapshot.allocated);
 		await this.persist({
 			...this.snapshot,
@@ -259,20 +270,23 @@ export class NativeDeliveryService {
 		const held = new Set(this.snapshot.batches.map((batch) => batch.body.batch_sequence));
 		const declared = new Set(this.snapshot.declaredLost);
 		const lost: number[] = [];
-		for (const range of ranges)
+
+		for (const range of ranges) {
 			for (
 				let sequence = range.first;
 				sequence <= range.last && lost.length < DECLARED_LOST;
 				sequence++
-			)
+			) {
 				if (
 					sequence > this.snapshot.acknowledged &&
 					sequence <= this.snapshot.allocated &&
 					!held.has(sequence) &&
 					!declared.has(sequence)
-				)
-					lost.push(sequence);
-		if (lost.length === 0) return;
+				) { lost.push(sequence); }
+			}
+		}
+
+		if (lost.length === 0) { return; }
 		// One declaration carries at most 32 ranges; the rest stay undeclared for the next one.
 		const merged = mergeRanges(lost).slice(0, 32);
 		const sent = lost.filter((sequence) =>
@@ -310,9 +324,10 @@ export class NativeDeliveryService {
 	}
 
 	private exclusive<T>(work: () => Promise<T>): Promise<T> {
-		if (this.disposed) return Promise.reject(new Error('the native delivery stream is closed'));
+		if (this.disposed) { return Promise.reject(new Error('the native delivery stream is closed')); }
 		const run = this.serial.then(work, work);
 		this.serial = run.catch(() => undefined);
+
 		return run;
 	}
 }
@@ -320,11 +335,13 @@ export class NativeDeliveryService {
 function mergeRanges(sequences: readonly number[]): components['schemas']['SequenceRange'][] {
 	const sorted = [...new Set(sequences)].sort((a, b) => a - b);
 	const ranges: components['schemas']['SequenceRange'][] = [];
+
 	for (const sequence of sorted) {
 		const last = ranges.at(-1);
-		if (last && last.last + 1 === sequence)
-			ranges[ranges.length - 1] = { ...last, last: sequence };
-		else ranges.push({ first: sequence, last: sequence });
+
+		if (last && last.last + 1 === sequence) { ranges[ranges.length - 1] = { ...last, last: sequence }; }
+		else { ranges.push({ first: sequence, last: sequence }); }
 	}
+
 	return ranges;
 }

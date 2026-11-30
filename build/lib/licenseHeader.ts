@@ -51,11 +51,14 @@ export function licenseHeaderFor(path: string): string | undefined {
 	if (/\.(?:[cm]?[jt]s|css|c)$/u.test(path)) {
 		return blockLicenseHeader;
 	}
+
 	if (path.endsWith('.rs')) {
 		return lineLicenseHeader;
 	}
+
 	if (path.endsWith('.html')) {
 		return htmlLicenseHeader;
 	}
+
 	return undefined;
 }

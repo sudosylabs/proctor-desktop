@@ -26,7 +26,8 @@ export async function verifyLaunchWindowScenario(root: string): Promise<void> {
 		assert.equal(request.headers.cookie, undefined);
 		response.setHeader('Content-Type', 'application/json');
 		response.setHeader('Cache-Control', 'no-store');
-		if (url.pathname === '/api/v1/system/ping')
+
+		if (url.pathname === '/api/v1/system/ping') {
 			response.end(
 				JSON.stringify({
 					schema_version: 1,
@@ -37,13 +38,14 @@ export async function verifyLaunchWindowScenario(root: string): Promise<void> {
 					compatibility_reason: 'compatible',
 					...(availability === 'maintenance'
 						? {
-								administrator_message:
-									'Scheduled maintenance. Please try again later.'
-							}
+							administrator_message:
+								'Scheduled maintenance. Please try again later.'
+						}
 						: {})
 				})
 			);
-		else if (url.pathname === '/api/v1/discovery')
+		}
+		else if (url.pathname === '/api/v1/discovery') {
 			response.end(
 				JSON.stringify({
 					discovery_version: 1,
@@ -64,6 +66,7 @@ export async function verifyLaunchWindowScenario(root: string): Promise<void> {
 					}
 				})
 			);
+		}
 		else {
 			response.statusCode = 404;
 			response.end('{}');
@@ -76,6 +79,7 @@ export async function verifyLaunchWindowScenario(root: string): Promise<void> {
 	serverOrigin = 'http://127.0.0.1:' + address.port;
 	let composition: ReturnType<typeof createLaunchWindowComposition> | undefined;
 	const previousTheme = nativeTheme.themeSource;
+
 	try {
 		const html = join(root, 'launch.html');
 		const preloads = {
@@ -101,7 +105,7 @@ export async function verifyLaunchWindowScenario(root: string): Promise<void> {
 					authorizationProtocol: 1
 				},
 				allowDevelopmentLoopback: true,
-				onExit() {}
+				onExit() { }
 			})
 		);
 		nativeTheme.themeSource = 'light';
@@ -117,10 +121,11 @@ export async function verifyLaunchWindowScenario(root: string): Promise<void> {
 				authorizationProtocol: 1
 			},
 			allowDevelopmentLoopback: true,
-			onExit() {}
+			onExit() { }
 		});
 		const contents = BrowserWindow.getAllWindows()[0]!.webContents;
-		if (contents.isLoading()) await once(contents, 'did-finish-load');
+		if (contents.isLoading()) { await once(contents, 'did-finish-load'); }
+
 		const waitForState = async (state: string): Promise<void> => {
 			await contents.executeJavaScript(`(async () => {
 				for (let count = 0; count < 100; count++) {
@@ -130,6 +135,7 @@ export async function verifyLaunchWindowScenario(root: string): Promise<void> {
 				throw new Error('Launch UI state did not settle at ${state}; current state: ' + (document.querySelector('.prctr-launch-window')?.dataset.state ?? 'missing'));
 			})()`);
 		};
+
 		await waitForState('selectingServer');
 		// LaunchWindow releases any pinned scheme and follows the operating system.
 		assert.equal(nativeTheme.themeSource, 'system');
@@ -168,6 +174,7 @@ export async function verifyLaunchWindowScenario(root: string): Promise<void> {
 		assert.equal(requests.length, 2);
 		// Exercise the production theme owner against Chromium's real media-query changes.
 		contents.debugger.attach('1.3');
+
 		try {
 			for (const scheme of ['light', 'dark']) {
 				for (const contrast of ['none', 'active']) {
@@ -194,6 +201,7 @@ export async function verifyLaunchWindowScenario(root: string): Promise<void> {
 			await contents.debugger.sendCommand('Emulation.setEmulatedMedia', { features: [] });
 			contents.debugger.detach();
 		}
+
 		assert.deepEqual(
 			Object.fromEntries(
 				requests.find((value) => value.pathname.endsWith('/ping'))!.searchParams
@@ -234,6 +242,7 @@ export async function verifyLaunchWindowScenario(root: string): Promise<void> {
 
 async function verifyPrimaryButtonInteractionColors(contents: WebContents): Promise<void> {
 	contents.debugger.attach('1.3');
+
 	try {
 		await contents.debugger.sendCommand('DOM.enable');
 		await contents.debugger.sendCommand('CSS.enable');
@@ -243,10 +252,12 @@ async function verifyPrimaryButtonInteractionColors(contents: WebContents): Prom
 			selector: '.prctr-launch-actions__primary:not([hidden])'
 		});
 		assert.ok(nodeId > 0, 'A retryable state must have a visible primary action');
+
 		for (const scheme of ['light', 'dark'] as const) {
 			await contents.debugger.sendCommand('Emulation.setEmulatedMedia', {
 				features: [{ name: 'prefers-color-scheme', value: scheme }]
 			});
+
 			for (const state of [
 				{ pseudo: [], token: 'color.brand.accent' },
 				{ pseudo: ['hover'], token: 'color.brand.accentHover' },
@@ -280,6 +291,7 @@ async function verifyPrimaryButtonInteractionColors(contents: WebContents): Prom
 				);
 			}
 		}
+
 		await contents.debugger.sendCommand('CSS.forcePseudoState', {
 			nodeId,
 			forcedPseudoClasses: []
@@ -324,7 +336,8 @@ async function verifyWindowChromeGeometry(contents: WebContents): Promise<void> 
 	);
 	assert.equal(geometry.overflow, false);
 	assert.ok((geometry.location === 'left' ? geometry.leftGap : geometry.rightGap) <= 1);
-	if (expectedPlatform === 'darwin') assert.ok(Math.abs(geometry.insetWidth - 70) <= 1);
+	if (expectedPlatform === 'darwin') { assert.ok(Math.abs(geometry.insetWidth - 70) <= 1); }
+
 	if (expectedPlatform === 'win32') {
 		assert.ok(Math.abs(geometry.insetWidth - 138) <= 1);
 		contents.setZoomFactor(2);

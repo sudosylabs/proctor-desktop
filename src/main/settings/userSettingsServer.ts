@@ -34,13 +34,14 @@ export interface UserSettingsSessionPort {
  * can reconcile; it is never retried here.
  */
 export class UserSettingsServer implements UserSettingsSessionService {
-	constructor(private readonly session: UserSettingsSessionPort) {}
+	constructor(private readonly session: UserSettingsSessionPort) { }
 
 	async readSettings(binding: SettingsSessionBinding): Promise<UserSettingsSnapshot | undefined> {
 		try {
 			const result = await this.session
 				.apiForSession(binding)
 				.request('getCurrentUserSettings', {});
+
 			return readUserSettingsWire(result.value);
 		} catch {
 			return undefined;
@@ -52,12 +53,14 @@ export class UserSettingsServer implements UserSettingsSessionService {
 		listener: (revision: string | undefined) => void
 	): IDisposable {
 		let events: SessionApi['events'];
+
 		try {
 			events = this.session.apiForSession(binding).events;
 		} catch {
 			// The Session already ended; the window bound to it is closing.
-			return { dispose() {} };
+			return { dispose() { } };
 		}
+
 		return combinedDisposable(
 			events.on('user_settings_changed', undefined, (event) => listener(event.data.revision)),
 			events.onDidLoseContinuity(() => listener(undefined))
@@ -70,11 +73,13 @@ export class UserSettingsServer implements UserSettingsSessionService {
 	): Promise<SettingsCommitResult> {
 		const request = validateUserSettingsCommitIntent(raw);
 		let api: Pick<SessionApi, 'request'>;
+
 		try {
 			api = this.session.apiForSession(binding);
 		} catch {
 			return { kind: 'unavailable' };
 		}
+
 		try {
 			const result = await api.request('replaceCurrentUserSettings', {
 				header: {
@@ -89,18 +94,23 @@ export class UserSettingsServer implements UserSettingsSessionService {
 					expected_revision: request.expectedRevision
 				}
 			} as never);
+
 			return { kind: 'success', revision: readUserSettingsRevision(result.value) };
 		} catch (error) {
-			if (!(error instanceof ServerApiError)) return { kind: 'ambiguous' };
-			if (error.kind === 'sessionEnded' || error.kind === 'invalidRequest')
-				return { kind: 'unavailable' };
-			if (error.kind !== 'server') return { kind: 'ambiguous' };
+			if (!(error instanceof ServerApiError)) { return { kind: 'ambiguous' }; }
+
+			if (error.kind === 'sessionEnded' || error.kind === 'invalidRequest') { return { kind: 'unavailable' }; }
+
+			if (error.kind !== 'server') { return { kind: 'ambiguous' }; }
+
 			if (error.status === 409 && error.code === 'user_settings.revision_conflict') {
 				const latest = await this.readSettings(binding);
+
 				return latest
 					? { kind: 'conflict', latest: latest.acknowledged }
 					: { kind: 'unavailable' };
 			}
+
 			return {
 				kind:
 					(error.status ?? 0) >= 500 || error.code === 'idempotency.in_progress'

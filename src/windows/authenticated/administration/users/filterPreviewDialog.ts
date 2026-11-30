@@ -125,19 +125,24 @@ export class FilterPreviewDialog extends Disposable {
 		this.setStage({ kind: 'checking' });
 		this.feedback.set();
 		const created = await this.changes.send(this.options.create, [this.options.title]);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
+
 		if (created === 'busy' || created.kind !== 'created') {
 			if (created !== 'busy' && created.kind === 'error' && created.reason === 'cancelled') {
 				this.dispose();
+
 				return;
 			}
+
 			this.setStage({
 				kind: 'failed',
 				reason:
 					created === 'busy' || created.kind !== 'error' ? 'unavailable' : created.reason
 			});
+
 			return;
 		}
+
 		this.previewId = created.id;
 		this.checkedAt = this.format.now();
 		void this.follow();
@@ -145,41 +150,51 @@ export class FilterPreviewDialog extends Disposable {
 
 	private async follow(): Promise<void> {
 		const id = this.previewId;
-		if (id === undefined) return;
+		if (id === undefined) { return; }
 		const read = await readOnce(this.serverData, { kind: 'academicPreview', id });
-		if (this._store.isDisposed || id !== this.previewId) return;
+		if (this._store.isDisposed || id !== this.previewId) { return; }
+
 		if (read.kind === 'failure') {
 			this.fail(read.reason);
+
 			return;
 		}
+
 		const preview = read.value;
+
 		if (preview.state === 'parsing') {
 			this.poll = setTimeout(() => void this.follow(), POLL_MS);
+
 			return;
 		}
+
 		if (preview.state !== 'preview_ready') {
 			this.setStage({ kind: 'failed', reason: 'unavailable' });
+
 			return;
 		}
+
 		this.setStage({ kind: 'ready', preview });
 	}
 
 	/** An expired or refused check is a state of its own; anything else is a failure. */
 	private fail(reason: AdministrationFailure): void {
-		if (reason === 'expired' || reason === 'accessChanged')
-			this.setStage({ kind: reason, checkedAt: this.checkedAt });
-		else this.setStage({ kind: 'failed', reason });
+		if (reason === 'expired' || reason === 'accessChanged') { this.setStage({ kind: reason, checkedAt: this.checkedAt }); }
+		else { this.setStage({ kind: 'failed', reason }); }
 	}
 
 	private async act(): Promise<void> {
 		const stage = this.stage;
-		if (this.working) return;
+		if (this.working) { return; }
+
 		if (stage.kind !== 'ready') {
 			void this.check();
+
 			return;
 		}
+
 		const digest = stage.preview.previewDigest;
-		if (digest === undefined) return;
+		if (digest === undefined) { return; }
 		this.working = true;
 		this.render();
 		const result = await this.changes.send(
@@ -191,23 +206,30 @@ export class FilterPreviewDialog extends Disposable {
 			},
 			[this.options.confirmLabel(stage.preview.summary?.willChange ?? 0)]
 		);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		this.working = false;
+
 		if (result !== 'busy' && result.kind !== 'error') {
 			this.committed = true;
 			this.pane.toast(this.format.text('previewRunning'));
 			this.options.onDidCommit();
 			this.dispose();
+
 			return;
 		}
+
 		if (result !== 'busy' && result.reason === 'cancelled') {
 			this.render();
+
 			return;
 		}
+
 		if (result !== 'busy') {
 			this.fail(result.reason);
+
 			return;
 		}
+
 		this.render();
 		this.feedback.set(this.format.text('busy'), 'error');
 	}
@@ -223,6 +245,7 @@ export class FilterPreviewDialog extends Disposable {
 		const $ = createElementFactory(this.content.ownerDocument);
 		const text = (key: AdministrationText, values?: Record<string, string>) =>
 			this.format.text(key, values);
+
 		if (stage.kind === 'expired' || stage.kind === 'accessChanged') {
 			this.dialog.setHeading(
 				text(stage.kind === 'expired' ? 'previewExpiredTitle' : 'previewLostTitle'),
@@ -244,14 +267,17 @@ export class FilterPreviewDialog extends Disposable {
 				text(stage.kind === 'expired' ? 'previewExpiredNote' : 'previewLostNote')
 			);
 			this.setConfirm(text('previewCheckAgain'), 'action.retry', false);
+
 			return;
 		}
+
 		this.dialog.setHeading(
 			this.options.title,
 			text('previewBody', {
 				count: this.format.count(this.options.matching)
 			})
 		);
+
 		if (stage.kind === 'checking') {
 			this.content.replaceChildren(
 				$('p.prctr-admin-filter-preview__checking', {
@@ -262,15 +288,19 @@ export class FilterPreviewDialog extends Disposable {
 			);
 			this.dialog.setFootnote(undefined);
 			this.setConfirm(text('previewChecking'), this.options.confirmIcon, true);
+
 			return;
 		}
+
 		if (stage.kind === 'failed') {
 			this.content.replaceChildren();
 			this.feedback.set(this.format.failure(stage.reason), 'error');
 			this.setConfirm(text('previewCheckAgain'), 'action.retry', false);
+
 			return;
 		}
-		if (stage.kind !== 'ready') return;
+
+		if (stage.kind !== 'ready') { return; }
 		const summary = stage.preview.summary;
 		const willChange = summary?.willChange ?? 0;
 		const rows: HTMLElement[] = [
@@ -280,7 +310,8 @@ export class FilterPreviewDialog extends Disposable {
 				text('previewWillChangeDetail')
 			)
 		];
-		if ((summary?.noOp ?? 0) > 0)
+
+		if ((summary?.noOp ?? 0) > 0) {
 			rows.push(
 				this.resultRow(
 					'skip',
@@ -289,6 +320,8 @@ export class FilterPreviewDialog extends Disposable {
 					{ group: 'no_op' }
 				)
 			);
+		}
+
 		for (const reason of summary?.skipReasons ?? []) {
 			const words = skipWords(reason.reason);
 			rows.push(
@@ -304,6 +337,7 @@ export class FilterPreviewDialog extends Disposable {
 				)
 			);
 		}
+
 		this.content.replaceChildren($('ul.prctr-admin-filter-preview__results', {}, ...rows));
 		this.dialog.setFootnote(text('previewHolds'));
 		this.setConfirm(
@@ -356,6 +390,7 @@ export class FilterPreviewDialog extends Disposable {
 				names
 			)
 		);
+
 		if (who !== undefined) {
 			const show = this.stageStore.add(
 				new ButtonControl(row, {
@@ -370,6 +405,7 @@ export class FilterPreviewDialog extends Disposable {
 				show.onDidRequest(() => void this.showWho(show.element, names, who))
 			);
 		}
+
 		return row;
 	}
 
@@ -382,7 +418,7 @@ export class FilterPreviewDialog extends Disposable {
 		const open = !list.hidden;
 		list.hidden = open;
 		button.setAttribute('aria-expanded', String(!open));
-		if (open || list.childElementCount > 0 || this.previewId === undefined) return;
+		if (open || list.childElementCount > 0 || this.previewId === undefined) { return; }
 		const rows = await readOnce(this.serverData, {
 			kind: 'academicPreviewRows',
 			id: this.previewId,
@@ -390,12 +426,15 @@ export class FilterPreviewDialog extends Disposable {
 			...(who.reason === undefined ? {} : { reason: who.reason }),
 			limit: SHOW_WHO
 		} as AdministrationIntentOf<'academicPreviewRows'>);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		const $ = createElementFactory(list.ownerDocument);
+
 		if (rows.kind === 'failure') {
 			list.replaceChildren($('li', { textContent: this.format.failure(rows.reason) }));
+
 			return;
 		}
+
 		list.replaceChildren(
 			...rows.value.items.map((row) => $('li', { textContent: row.displayName })),
 			...(rows.value.cursor === undefined
@@ -405,18 +444,21 @@ export class FilterPreviewDialog extends Disposable {
 	}
 
 	private close(): void {
-		if (this.working) return;
+		if (this.working) { return; }
 		this.dispose();
 	}
 
 	override dispose(): void {
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
+
 		// A check nobody committed is withdrawn rather than left to expire.
-		if (!this.committed && this.previewId !== undefined && this.stage.kind === 'ready')
+		if (!this.committed && this.previewId !== undefined && this.stage.kind === 'ready') {
 			void this.serverData.change('administration', {
 				kind: 'cancelAcademicPreview',
 				id: this.previewId
 			});
+		}
+
 		super.dispose();
 		this.pane.focusPage();
 	}

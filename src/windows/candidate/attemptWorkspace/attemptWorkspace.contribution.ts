@@ -70,19 +70,22 @@ class AttemptWorkspaceContribution extends Disposable {
 			}
 		});
 		const buttons = new Map<string, HTMLButtonElement>();
+
 		const select = (id: keyof typeof destinations): void => {
-			for (const [candidate, button] of buttons)
-				button.setAttribute('aria-current', candidate === id ? 'page' : 'false');
+			for (const [candidate, button] of buttons) { button.setAttribute('aria-current', candidate === id ? 'page' : 'false'); }
+
 			heading.textContent = localization.format(destinations[id]);
 			status.textContent = localization.format(
 				id === 'workspace' ? messages.workspaceWaiting : messages.materialsWaiting
 			);
 			sidebar.dataset.destination = id;
 		};
+
 		for (const id of window.composition.destinations) {
 			const descriptor = destinations[id as keyof typeof destinations];
-			if (descriptor === undefined)
-				throw new Error(`Candidate destination ${id} has no packaged registration`);
+
+			if (descriptor === undefined) { throw new Error(`Candidate destination ${id} has no packaged registration`); }
+
 			const button = document.createElement('button');
 			button.type = 'button';
 			button.textContent = localization.format(descriptor);
@@ -94,6 +97,7 @@ class AttemptWorkspaceContribution extends Disposable {
 				)
 			);
 		}
+
 		select('workspace');
 	}
 }

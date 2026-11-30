@@ -152,10 +152,11 @@ export class ManagedExamPage extends Disposable implements PageView {
 			}
 		];
 		const key = `${this.tabs.value}:${JSON.stringify(state)}`;
-		if (key === this.shown && !tabChanged) return;
+		if (key === this.shown && !tabChanged) { return; }
 		this.shown = key;
 		this.content.clear();
 		this.panel.replaceChildren();
+
 		if (state.kind !== 'ready') {
 			// Nothing here acts on a record that hasn't been read.
 			this.headerActions.hidden = true;
@@ -167,8 +168,9 @@ export class ManagedExamPage extends Disposable implements PageView {
 			this.tabs.element.hidden = true;
 			this.banner.hide();
 			const section = this.section('');
-			if (state.kind === 'loading') section.setState({ kind: 'loading' }, false);
-			else
+
+			if (state.kind === 'loading') { section.setState({ kind: 'loading' }, false); }
+			else {
 				section.setState(
 					{ kind: 'failed', reason: state.reason },
 					false,
@@ -176,8 +178,11 @@ export class ManagedExamPage extends Disposable implements PageView {
 						? undefined
 						: () => this.record.retry()
 				);
+			}
+
 			return;
 		}
+
 		const exam = state.value;
 		this.headerActions.hidden = false;
 		this.tabs.element.hidden = false;
@@ -194,19 +199,22 @@ export class ManagedExamPage extends Disposable implements PageView {
 					: f.m('version', { number: f.page.count(exam.version) }),
 				exam.changedSinceVersion && exam.version !== null
 					? {
-							text: f.m('changedSince', { number: f.page.count(exam.version) }),
-							tone: 'attention'
-						}
+						text: f.m('changedSince', { number: f.page.count(exam.version) }),
+						tone: 'attention'
+					}
 					: { text: f.m('saved'), tone: 'neutral' }
 			]
 		});
-		if (exam.changedSinceVersion && exam.version !== null)
+
+		if (exam.changedSinceVersion && exam.version !== null) {
 			this.banner.show({
 				tone: 'warning',
 				icon: proctorIconFactory('account.history', 16),
 				text: f.m('changedBanner', { number: f.page.count(exam.version) })
 			});
-		else this.banner.hide();
+		}
+		else { this.banner.hide(); }
+
 		switch (this.tabs.value) {
 			case 'content':
 				return this.renderContent(exam);
@@ -227,6 +235,7 @@ export class ManagedExamPage extends Disposable implements PageView {
 				...(description === undefined ? {} : { description })
 			})
 		);
+
 		return section;
 	}
 
@@ -262,10 +271,12 @@ export class ManagedExamPage extends Disposable implements PageView {
 		const units = ['byte', 'kilobyte', 'megabyte', 'gigabyte'] as const;
 		let value = bytes;
 		let unit = 0;
+
 		while (value >= 1000 && unit < units.length - 1) {
 			value /= 1000;
 			unit++;
 		}
+
 		return new Intl.NumberFormat(undefined, {
 			style: 'unit',
 			unit: units[unit],
@@ -277,6 +288,7 @@ export class ManagedExamPage extends Disposable implements PageView {
 	private renderContent(exam: Detail): void {
 		const f = this.format;
 		const instructions = this.section(f.m('instructions'), f.m('instructionsDescription'));
+
 		if (exam.instructions.trim()) {
 			const prose = createElementFactory(this.panel.ownerDocument)(
 				'div.prctr-management-exam__prose'
@@ -284,7 +296,7 @@ export class ManagedExamPage extends Disposable implements PageView {
 			prose.append(this.content.add(renderRemarks(exam.instructions)).element);
 			instructions.content.append(prose);
 			instructions.setState({ kind: 'ready' }, false);
-		} else instructions.setState({ kind: 'ready' }, f.m('noInstructions'));
+		} else { instructions.setState({ kind: 'ready' }, f.m('noInstructions')); }
 
 		const files = this.section(f.m('files'), f.m('filesDescription'));
 		files.setState({ kind: 'ready' }, exam.files.length === 0 ? f.m('noFiles') : false);
@@ -349,6 +361,7 @@ export class ManagedExamPage extends Disposable implements PageView {
 	private renderRules(exam: Detail): void {
 		const f = this.format;
 		const rules = exam.rules;
+
 		const details = (section: PageSection, rows: Parameters<typeof renderDetails>[1]): void => {
 			const host = createElementFactory(this.panel.ownerDocument)(
 				'div.prctr-management-exam__details'
@@ -357,12 +370,14 @@ export class ManagedExamPage extends Disposable implements PageView {
 			renderDetails(host, rows);
 			section.setState({ kind: 'ready' }, false);
 		};
+
 		const browser = this.section(
 			f.m('ruleBrowser'),
 			rules.browser.enabled ? f.m('ruleBrowserOn') : f.m('ruleBrowserOff')
 		);
 		browser.setState({ kind: 'ready' }, false);
-		if (rules.browser.enabled)
+
+		if (rules.browser.enabled) {
 			this.table(
 				browser,
 				f.m('ruleBrowser'),
@@ -397,25 +412,26 @@ export class ManagedExamPage extends Disposable implements PageView {
 				],
 				rules.browser.sites
 			);
+		}
 
 		const focus = rules.focus;
 		details(this.section(f.m('ruleLeaving')), [
 			{ label: f.m('ruleLeaving'), value: f.m(focus.enabled ? 'leavingOn' : 'leavingOff') },
 			...(focus.enabled
 				? [
-						{
-							label: f.m('leavingCounts'),
-							value: f.m('seconds', { count: f.page.count(focus.minimumSeconds) })
-						},
-						{
-							label: f.m('leavingActs'),
-							value: f.m('timesWithin', {
-								count: f.page.count(focus.count),
-								minutes: f.page.count(focus.windowMinutes)
-							})
-						},
-						{ label: f.m('then'), value: f.m(outcomeText[focus.outcome]!) }
-					]
+					{
+						label: f.m('leavingCounts'),
+						value: f.m('seconds', { count: f.page.count(focus.minimumSeconds) })
+					},
+					{
+						label: f.m('leavingActs'),
+						value: f.m('timesWithin', {
+							count: f.page.count(focus.count),
+							minutes: f.page.count(focus.windowMinutes)
+						})
+					},
+					{ label: f.m('then'), value: f.m(outcomeText[focus.outcome]!) }
+				]
 				: [])
 		]);
 
@@ -430,6 +446,7 @@ export class ManagedExamPage extends Disposable implements PageView {
 					label: f.m('columnCheck'),
 					cell: (check) => {
 						const name = checkText[check.id];
+
 						return {
 							kind: 'text',
 							primary: name === undefined ? check.id : f.m(name),
@@ -502,8 +519,8 @@ export class ManagedExamPage extends Disposable implements PageView {
 							sitting.candidates === null
 								? ''
 								: f.m('candidatesCount', {
-										count: f.page.count(sitting.candidates)
-									}),
+									count: f.page.count(sitting.candidates)
+								}),
 						strong: true
 					})
 				},
@@ -538,22 +555,22 @@ export class ManagedExamPage extends Disposable implements PageView {
 					cell: (sitting) =>
 						sitting.state === 'closed' || sitting.state === 'canceled'
 							? {
-									kind: 'word',
-									text: f.m(
-										sitting.state === 'closed'
-											? 'sittingClosed'
-											: 'sittingCanceled',
-										{ date: f.page.shortDate(Date.parse(sitting.endsAt)) }
-									),
-									tone: 'neutral'
-								}
+								kind: 'word',
+								text: f.m(
+									sitting.state === 'closed'
+										? 'sittingClosed'
+										: 'sittingCanceled',
+									{ date: f.page.shortDate(Date.parse(sitting.endsAt)) }
+								),
+								tone: 'neutral'
+							}
 							: {
-									kind: 'text',
-									primary: f.clock(sitting, now),
-									...(sitting.state === 'scheduled'
-										? { mono: true, quiet: true }
-										: { code: true, tone: 'progress' as const })
-								}
+								kind: 'text',
+								primary: f.clock(sitting, now),
+								...(sitting.state === 'scheduled'
+									? { mono: true, quiet: true }
+									: { code: true, tone: 'progress' as const })
+							}
 				}
 			],
 			[...exam.sittings].sort((a, b) => Date.parse(b.startsAt) - Date.parse(a.startsAt)),
@@ -581,9 +598,9 @@ export class ManagedExamPage extends Disposable implements PageView {
 					: manager.addedBy === null
 						? f.m('addedOn', { date: f.page.date(Date.parse(manager.addedAt)) })
 						: f.m('addedBy', {
-								name: manager.addedBy,
-								date: f.page.date(Date.parse(manager.addedAt))
-							}),
+							name: manager.addedBy,
+							date: f.page.date(Date.parse(manager.addedAt))
+						}),
 				...(manager.owner
 					? { status: { text: f.m('owner'), tone: 'neutral' as const } }
 					: {})
@@ -594,7 +611,7 @@ export class ManagedExamPage extends Disposable implements PageView {
 	/** The published versions, newest first, in a dialog over the page. */
 	private openVersions(): void {
 		const state = this.record.state;
-		if (state.kind !== 'ready') return;
+		if (state.kind !== 'ready') { return; }
 		const f = this.format;
 		const store = new DisposableStore();
 		const dialog = store.add(
@@ -615,12 +632,12 @@ export class ManagedExamPage extends Disposable implements PageView {
 					value:
 						version.publishedBy === null
 							? f.m('publishedOn', {
-									date: f.page.date(Date.parse(version.publishedAt))
-								})
+								date: f.page.date(Date.parse(version.publishedAt))
+							})
 							: f.m('publishedBy', {
-									name: version.publishedBy,
-									date: f.page.date(Date.parse(version.publishedAt))
-								}),
+								name: version.publishedBy,
+								date: f.page.date(Date.parse(version.publishedAt))
+							}),
 					...(version.correction
 						? { note: { text: f.m('correction'), tone: 'attention' as const } }
 						: {})
@@ -629,9 +646,11 @@ export class ManagedExamPage extends Disposable implements PageView {
 		const close = store.add(
 			new ButtonControl(dialog.actions, { variant: 'secondary', label: f.m('close') })
 		);
+
 		const dismiss = (): void => {
-			if (this.dialog.value === store) this.dialog.clear();
+			if (this.dialog.value === store) { this.dialog.clear(); }
 		};
+
 		store.add(close.onDidRequest(dismiss));
 		store.add(dialog.onDidRequestCancel(dismiss));
 		this.dialog.value = store;

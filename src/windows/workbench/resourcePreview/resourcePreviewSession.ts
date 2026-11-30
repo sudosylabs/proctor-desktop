@@ -36,22 +36,28 @@ export class ResourcePreviewSession extends Disposable {
 	) {
 		super();
 		this._register(images);
+
 		if (access.onDidRevoke) {
 			this._register(access.onDidRevoke(() => this.dispose()));
 		}
+
 		this._register(
 			host.onDidReceiveMessage((message) => {
 				if (this.ended || !message || typeof message !== 'object') {
 					return;
 				}
+
 				const data = message as Record<string, unknown>;
 				this.receiveInformation(data);
+
 				if (data['type'] === 'size' || data['type'] === 'ready') {
 					this.changed.fire({ kind: 'ready' });
 				}
+
 				if (data['type'] === 'error') {
 					this.changed.fire({ kind: 'error', reason: 'invalid' });
 				}
+
 				if (
 					data['type'] === 'openLink' &&
 					this.lease &&
@@ -66,14 +72,17 @@ export class ResourcePreviewSession extends Disposable {
 			})
 		);
 	}
+
 	private receiveInformation(data: Record<string, unknown>): void {
 		const integer = (value: unknown, maximum: number): value is number =>
 			typeof value === 'number' &&
 			Number.isSafeInteger(value) &&
 			value >= 0 &&
 			value <= maximum;
+
 		if (data['type'] === 'size' && typeof data['value'] === 'string') {
 			const match = /^(\d{1,5})x(\d{1,5})$/.exec(data['value']);
+
 			if (match) {
 				this.information.fire({
 					kind: 'imageSize',
@@ -97,6 +106,7 @@ export class ResourcePreviewSession extends Disposable {
 			typeof data['matches'] === 'object'
 		) {
 			const matches = data['matches'] as Record<string, unknown>;
+
 			if (integer(matches['current'], 1000000) && integer(matches['total'], 1000000)) {
 				this.information.fire({
 					kind: 'findMatches',
@@ -106,26 +116,30 @@ export class ResourcePreviewSession extends Disposable {
 			}
 		}
 	}
+
 	async open(lease: PreviewDocumentLease, title: string): Promise<void> {
 		if (this.ended) {
 			lease.dispose();
 			throw new Error('Preview disposed');
 		}
+
 		this.release();
 		this.host.clear();
 		this.lease = lease;
 		const generation = ++this.generation;
 		const validation = (this.validation = new CancellationTokenSource());
 		this.changed.fire({ kind: 'loading' });
+
 		try {
 			if (lease.mediaType.startsWith('image/')) {
 				await this.images.validate(lease.bytes, lease.mediaType, validation.token);
+
 				if (
 					this.ended ||
 					generation !== this.generation ||
 					validation.token.isCancellationRequested
-				)
-					return;
+				) { return; }
+
 				this.url = previewImageData(lease.bytes, lease.mediaType);
 				this.host.setDocument({
 					kind: 'image',
@@ -142,6 +156,7 @@ export class ResourcePreviewSession extends Disposable {
 				) {
 					throw new Error('Invalid PDF');
 				}
+
 				this.host.setDocument({ kind: 'pdf', title, settings: {}, content: '' });
 				this.host.postMessage({
 					type: 'openPdf',
@@ -152,6 +167,7 @@ export class ResourcePreviewSession extends Disposable {
 				if (lease.bytes.length > 10 * 1024 * 1024) {
 					throw new Error('Text too large');
 				}
+
 				const content = new TextDecoder('utf-8', { fatal: true }).decode(lease.bytes);
 				this.host.setDocument({ kind: 'text', title, settings: {}, content });
 				this.changed.fire({ kind: 'ready' });
@@ -160,11 +176,12 @@ export class ResourcePreviewSession extends Disposable {
 				this.changed.fire({ kind: 'error', reason: 'unsupported' });
 			}
 		} catch {
-			if (this.ended || generation !== this.generation) return;
+			if (this.ended || generation !== this.generation) { return; }
 			this.release();
 			this.changed.fire({ kind: 'error', reason: 'invalid' });
 		}
 	}
+
 	zoom(direction: 'in' | 'out' | 'fit'): void {
 		this.host.postMessage(
 			direction === 'fit'
@@ -172,26 +189,32 @@ export class ResourcePreviewSession extends Disposable {
 				: { type: direction === 'in' ? 'zoomIn' : 'zoomOut' }
 		);
 	}
+
 	find(query: string, previous = false): void {
 		if (query.length <= 1024) {
 			this.host.postMessage({ type: 'find', query, previous });
 		}
 	}
+
 	goToPage(page: number): void {
 		if (Number.isSafeInteger(page) && page > 0) {
 			this.host.postMessage({ type: 'page', page });
 		}
 	}
+
 	private release(): void {
 		this.validation?.dispose(true);
 		this.validation = undefined;
+
 		if (this.url) {
 			URL.revokeObjectURL(this.url);
 			this.url = undefined;
 		}
+
 		this.lease?.dispose();
 		this.lease = undefined;
 	}
+
 	override dispose(): void {
 		if (!this.ended) {
 			this.ended = true;

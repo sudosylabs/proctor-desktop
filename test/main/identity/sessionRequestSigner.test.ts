@@ -19,9 +19,11 @@ import type { DesktopSigningKey } from '../../../src/main/identity/desktopSignin
 
 const origin = 'https://example.edu';
 const random = (): string => randomBytes(32).toString('base64url');
+
 function testKey(): DesktopSigningKey {
 	const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
 	const jwk = publicKey.export({ format: 'jwk' });
+
 	return {
 		publicJwk: { kty: 'EC', crv: 'P-256', x: jwk.x!, y: jwk.y! },
 		async sign(message) {
@@ -29,6 +31,7 @@ function testKey(): DesktopSigningKey {
 		}
 	};
 }
+
 const problem = (status: number, code: string, nonce?: string) =>
 	new Response(JSON.stringify({ type: 'about:blank', title: 'Refused', status, code }), {
 		status,
@@ -52,6 +55,7 @@ function harness(answer: (headers: Headers, count: number) => Response) {
 		new ServerHttpTransport(async (_input, init) => {
 			const headers = new Headers(init?.headers);
 			sent.push(headers);
+
 			return answer(headers, sent.length);
 		}),
 		{
@@ -70,6 +74,7 @@ function harness(answer: (headers: Headers, count: number) => Response) {
 			}
 		}
 	);
+
 	return {
 		signer,
 		sent,
@@ -84,6 +89,7 @@ function harness(answer: (headers: Headers, count: number) => Response) {
 		}
 	};
 }
+
 const profile = () => encodeRequest(origin, 'getCurrentUserProfile', {});
 
 void test('a nonce challenge is answered once with a fresh proof and the new nonce is kept', async () => {

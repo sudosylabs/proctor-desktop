@@ -24,6 +24,7 @@ const refused = refusedDebuggingSwitch({
 	argv: process.argv,
 	hasSwitch: (name) => app.commandLine.hasSwitch(name)
 });
+
 if (refused !== undefined) {
 	console.error(`Proctor does not accept ${refused}.`);
 	// Synchronously, so nothing below runs and Electron never becomes ready.
@@ -35,30 +36,34 @@ const args = process.argv.slice(2);
 let release = '0.0.0-private';
 let buildId = 'development';
 let allowHttp = false;
+
 for (let i = 0; i < args.length; i++) {
-	if (args[i] === '--release' && args[i + 1]) release = args[++i]!;
-	else if (args[i] === '--build-id' && args[i + 1]) buildId = args[++i]!;
-	else if (args[i] === '--allow-http-loopback') allowHttp = true;
+	if (args[i] === '--release' && args[i + 1]) { release = args[++i]!; }
+	else if (args[i] === '--build-id' && args[i + 1]) { buildId = args[++i]!; }
+	else if (args[i] === '--allow-http-loopback') { allowHttp = true; }
 	// A checkout keeps its debugging switches (see above); Chromium and Node read them, not us.
-	else if (isDebuggingArgument(args[i]!)) continue;
-	else throw new Error('Unknown Desktop development argument');
+	else if (isDebuggingArgument(args[i]!)) { continue; }
+	else { throw new Error('Unknown Desktop development argument'); }
 }
+
 app.setName('Proctor Development');
 // Windows groups taskbar buttons and notifications by this id, apart from an installed release.
-if (process.platform === 'win32') app.setAppUserModelId(developmentApplicationId);
+if (process.platform === 'win32') { app.setAppUserModelId(developmentApplicationId); }
 // The coordinator owns closure; a secure replacement briefly has no window.
-app.on('window-all-closed', () => {});
+app.on('window-all-closed', () => { });
 app.setPath('userData', join(app.getPath('appData'), 'Proctor Development'));
 // One process owns this userData directory and its rotating refresh credentials.
 const instanceLock = acquireDesktopInstanceLock(() => {
 	const window = BrowserWindow.getAllWindows()[0];
+
 	if (window) {
-		if (window.isMinimized()) window.restore();
+		if (window.isMinimized()) { window.restore(); }
 		window.show();
 		window.focus();
 	}
 });
-if (!instanceLock) app.exit(0);
+
+if (!instanceLock) { app.exit(0); }
 else {
 	app.once('will-quit', () => instanceLock.dispose());
 	void app
@@ -107,7 +112,7 @@ else {
 			});
 			let drained = false;
 			app.on('before-quit', (event) => {
-				if (drained) return;
+				if (drained) { return; }
 				event.preventDefault();
 				void desktop.shutdown().then(() => {
 					drained = true;

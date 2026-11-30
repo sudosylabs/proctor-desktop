@@ -24,9 +24,9 @@ export function parseStrictContractJson(
 	options: StrictContractJsonOptions = {}
 ): unknown {
 	const maximum = byteLimit(options.maxBytes);
-	if (bytes.byteLength > maximum) invalid();
+	if (bytes.byteLength > maximum) { invalid(); }
 	const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
-	if (findJsonDepthOverflow(text, MAX_DEPTH) !== undefined) invalid();
+	if (findJsonDepthOverflow(text, MAX_DEPTH) !== undefined) { invalid(); }
 	const objects: Set<string>[] = [];
 	visit(
 		text,
@@ -36,34 +36,35 @@ export function parseStrictContractJson(
 			},
 			onObjectProperty: (key) => {
 				validString(key);
-				if ((options.integerNumbersOnly ?? true) && !/^[\x00-\x7f]*$/u.test(key)) invalid();
+				if ((options.integerNumbersOnly ?? true) && !/^[\x00-\x7f]*$/u.test(key)) { invalid(); }
 				const current = objects.at(-1);
-				if (current === undefined || current.has(key)) invalid();
+				if (current === undefined || current.has(key)) { invalid(); }
 				current.add(key);
 			},
 			onObjectEnd: () => {
 				objects.pop();
 			},
 			onLiteralValue: (value: unknown, offset, length) => {
-				if (typeof value === 'string') validString(value);
+				if (typeof value === 'string') { validString(value); }
+
 				if (typeof value === 'number') {
 					if (
 						!Number.isFinite(value) ||
 						(Number.isInteger(value) && !Number.isSafeInteger(value))
-					)
-						invalid();
+					) { invalid(); }
+
 					if (
 						(options.integerNumbersOnly ?? true) &&
 						(!Number.isSafeInteger(value) ||
 							!/^-?(?:0|[1-9][0-9]*)$/u.test(text.slice(offset, offset + length)))
-					)
-						invalid();
+					) { invalid(); }
 				}
 			},
 			onError: () => invalid()
 		},
 		{ disallowComments: true, allowTrailingComma: false, allowEmptyContent: false }
 	);
+
 	try {
 		return JSON.parse(text) as unknown;
 	} catch {
@@ -77,69 +78,90 @@ export function canonicalContractBytes(value: unknown, maxBytes = DEFAULT_MAX_BY
 	const ancestors = new Set<object>();
 	let bytes = 0;
 	const output: string[] = [];
+
 	const append = (text: string): void => {
 		bytes += Buffer.byteLength(text, 'utf8');
-		if (bytes > maximum) invalid();
+		if (bytes > maximum) { invalid(); }
 		output.push(text);
 	};
+
 	const encode = (item: unknown, depth: number): void => {
-		if (depth > MAX_DEPTH) invalid();
+		if (depth > MAX_DEPTH) { invalid(); }
+
 		if (item === null) {
 			append('null');
+
 			return;
 		}
+
 		if (typeof item === 'string') {
 			validString(item);
 			append(JSON.stringify(item));
+
 			return;
 		}
+
 		if (typeof item === 'boolean') {
 			append(item ? 'true' : 'false');
+
 			return;
 		}
+
 		if (typeof item === 'number') {
-			if (!Number.isSafeInteger(item)) invalid();
+			if (!Number.isSafeInteger(item)) { invalid(); }
 			append(String(item));
+
 			return;
 		}
-		if (typeof item !== 'object' || ancestors.has(item) || depth >= MAX_DEPTH) invalid();
+
+		if (typeof item !== 'object' || ancestors.has(item) || depth >= MAX_DEPTH) { invalid(); }
 		ancestors.add(item);
+
 		try {
 			if (Array.isArray(item)) {
-				if (item.length > maximum) invalid();
+				if (item.length > maximum) { invalid(); }
 				append('[');
+
 				for (let index = 0; index < item.length; index++) {
-					if (index > 0) append(',');
+					if (index > 0) { append(','); }
 					encode(item[index], depth + 1);
 				}
+
 				append(']');
+
 				return;
 			}
+
 			if (
 				Object.getPrototypeOf(item) !== Object.prototype &&
 				Object.getPrototypeOf(item) !== null
-			)
-				invalid();
+			) { invalid(); }
+
 			const keys = Reflect.ownKeys(item);
-			if (keys.length > maximum || keys.some((key) => typeof key !== 'string')) invalid();
+			if (keys.length > maximum || keys.some((key) => typeof key !== 'string')) { invalid(); }
 			append('{');
 			let first = true;
+
 			for (const key of (keys as string[]).sort()) {
-				if (!/^[\x00-\x7f]*$/u.test(key)) invalid();
+				if (!/^[\x00-\x7f]*$/u.test(key)) { invalid(); }
 				const descriptor = Object.getOwnPropertyDescriptor(item, key);
-				if (descriptor === undefined || !('value' in descriptor) || !descriptor.enumerable)
-					invalid();
-				if (!first) append(',');
+
+				if (descriptor === undefined || !('value' in descriptor) || !descriptor.enumerable) { invalid(); }
+
+				if (!first) { append(','); }
 				first = false;
 				append(`${JSON.stringify(key)}:`);
 				encode(descriptor.value, depth + 1);
 			}
+
 			append('}');
 		} finally {
 			ancestors.delete(item);
 		}
 	};
+
 	encode(value, 0);
+
 	return new TextEncoder().encode(output.join(''));
 }
 
@@ -148,12 +170,15 @@ export function canonicalContractDigest(value: unknown, maxBytes = DEFAULT_MAX_B
 }
 
 function byteLimit(value = DEFAULT_MAX_BYTES): number {
-	if (!Number.isSafeInteger(value) || value < 1 || value > 128 * 1024 * 1024) invalid();
+	if (!Number.isSafeInteger(value) || value < 1 || value > 128 * 1024 * 1024) { invalid(); }
+
 	return value;
 }
+
 function validString(value: string): void {
-	if (!value.isWellFormed()) invalid();
+	if (!value.isWellFormed()) { invalid(); }
 }
+
 function invalid(): never {
 	throw new TypeError('Invalid canonical contract JSON');
 }

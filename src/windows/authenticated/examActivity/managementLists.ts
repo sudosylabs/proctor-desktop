@@ -39,12 +39,12 @@ export function createExamsList(
 			page: (response) =>
 				response.kind === 'exams'
 					? {
-							items: response.items,
-							...(response.nextCursor === undefined
-								? {}
-								: { nextCursor: response.nextCursor }),
-							...(response.total === null ? {} : { total: response.total.count })
-						}
+						items: response.items,
+						...(response.nextCursor === undefined
+							? {}
+							: { nextCursor: response.nextCursor }),
+						...(response.total === null ? {} : { total: response.total.count })
+					}
 					: undefined,
 			key: (exam) => exam.id
 		},
@@ -65,12 +65,12 @@ export function createSittingsList(
 			page: (response) =>
 				response.kind === 'sittings'
 					? {
-							items: response.items,
-							serverTime: response.serverTime,
-							...(response.nextCursor === undefined
-								? {}
-								: { nextCursor: response.nextCursor })
-						}
+						items: response.items,
+						serverTime: response.serverTime,
+						...(response.nextCursor === undefined
+							? {}
+							: { nextCursor: response.nextCursor })
+					}
 					: undefined,
 			key: (sitting) => sitting.id
 		},
@@ -90,12 +90,12 @@ export function createReviewList(
 			page: (response) =>
 				response.kind === 'submissions'
 					? {
-							items: response.items,
-							...(response.nextCursor === undefined
-								? {}
-								: { nextCursor: response.nextCursor }),
-							...(response.total === null ? {} : { total: response.total })
-						}
+						items: response.items,
+						...(response.nextCursor === undefined
+							? {}
+							: { nextCursor: response.nextCursor }),
+						...(response.total === null ? {} : { total: response.total })
+					}
 					: undefined,
 			key: (submission) => submission.id
 		},
@@ -129,17 +129,16 @@ export class ManagementLists {
 
 	/** Narrows the Exams list's three tabs, reading each again from its first page. */
 	setExamFilters(filters: ExamListFilters): void {
-		if (filters.find === this.filters.find && filters.sittings === this.filters.sittings)
-			return;
+		if (filters.find === this.filters.find && filters.sittings === this.filters.sittings) { return; }
+
 		this.filters = Object.freeze({
 			...(filters.find === undefined ? {} : { find: filters.find }),
 			...(filters.sittings === undefined ? {} : { sittings: filters.sittings })
 		});
-		for (const list of Object.values(this.exams)) list.retry();
+		for (const list of Object.values(this.exams)) { list.retry(); }
 	}
 
 	dispose(): void {
-		for (const list of [...Object.values(this.exams), this.live, this.upcoming, this.review])
-			list.dispose();
+		for (const list of [...Object.values(this.exams), this.live, this.upcoming, this.review]) { list.dispose(); }
 	}
 }

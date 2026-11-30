@@ -56,10 +56,12 @@ const notifications = store.add(
 	})
 );
 notifications.start();
+
 const button = (label: string, run: () => void): void => {
 	const control = store.add(new ButtonControl(controls, { label, variant: 'secondary' }));
 	store.add(control.onDidRequest(run));
 };
+
 button('Toast', () => notifications.service.info('Your workspace is up to date.'));
 button('Sticky', () =>
 	notifications.service.prompt(

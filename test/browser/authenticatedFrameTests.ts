@@ -26,22 +26,27 @@ import {
 } from './authenticatedTestServices.js';
 
 function check(value: unknown, message: string): asserts value {
-	if (!value) throw new Error(`Authenticated frame: ${message}`);
+	if (!value) { throw new Error(`Authenticated frame: ${message}`); }
 }
+
 async function eventually(predicate: () => boolean, message: string): Promise<void> {
 	const deadline = performance.now() + 2000;
+
 	while (!predicate()) {
-		if (performance.now() > deadline) throw new Error(`Authenticated frame: ${message}`);
+		if (performance.now() > deadline) { throw new Error(`Authenticated frame: ${message}`); }
 		await new Promise((resolve) => setTimeout(resolve, 10));
 	}
 }
+
 /** Name the running step in the harness, so a stalled fixture reports where it stopped. */
 function step(name: string): void {
 	document.body.dataset.currentSuite = `authenticated-frame: ${name}`;
 }
+
 function close(actual: number, expected: number, message: string): void {
 	check(Math.abs(actual - expected) < 1.5, `${message}: ${actual} != ${expected}`);
 }
+
 function key(target: Element, key: string, init: KeyboardEventInit = {}): void {
 	target.dispatchEvent(
 		new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init })
@@ -59,17 +64,21 @@ export async function runAuthenticatedFrameTests(): Promise<void> {
 	frame.style.cssText = 'position:fixed;inset:0;width:1180px;height:760px;border:0';
 	document.body.append(frame);
 	const child = frame.contentDocument!;
-	for (const style of document.head.querySelectorAll('link[rel="stylesheet"], style'))
-		child.head.append(style.cloneNode(true));
+
+	for (const style of document.head.querySelectorAll('link[rel="stylesheet"], style')) { child.head.append(style.cloneNode(true)); }
+
 	const storage = child.defaultView!.localStorage;
 	const saved = LAYOUT_KEYS.map((name) => [name, storage.getItem(name)] as const);
-	for (const name of LAYOUT_KEYS) storage.removeItem(name);
+	for (const name of LAYOUT_KEYS) { storage.removeItem(name); }
+
 	try {
 		await exerciseFrame(child, frame);
 	} finally {
-		for (const [name, value] of saved)
-			if (value === null) storage.removeItem(name);
-			else storage.setItem(name, value);
+		for (const [name, value] of saved) {
+			if (value === null) { storage.removeItem(name); }
+			else { storage.setItem(name, value); }
+		}
+
 		frame.remove();
 	}
 }
@@ -98,13 +107,14 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			new Promise<UserSettingsProjection>((resolve) => {
 				resolveSnapshot = resolve;
 			}),
-		async preview() {},
-		async cancelPreview() {},
+		async preview() { },
+		async cancelPreview() { },
 		async commit() {
 			return { kind: 'unavailable' as const };
 		},
 		onDidChange(listener: (projection: UserSettingsProjection) => void) {
 			settingsListeners.add(listener);
+
 			return () => settingsListeners.delete(listener);
 		}
 	};
@@ -157,13 +167,13 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 						material: 'none' as const
 					};
 				},
-				onDidChangeMaterial: () => ({ dispose() {} }),
-				onDidChangeFullscreen: () => ({ dispose() {} }),
+				onDidChangeMaterial: () => ({ dispose() { } }),
+				onDidChangeFullscreen: () => ({ dispose() { } }),
 				zoomFactor: () => 1,
-				async update() {}
+				async update() { }
 			},
 			services: authenticatedWindowServices({
-				log() {},
+				log() { },
 				async signOut() {
 					signOuts++;
 					throw new Error('sign-out unavailable');
@@ -206,6 +216,7 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			requestAnimationFrame(() => resolve());
 			setTimeout(resolve, 50);
 		});
+
 	try {
 		check(!root.querySelector('[data-part="status"]'), 'AuthenticatedWindow has no status bar');
 		check(
@@ -227,13 +238,13 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 		);
 		check(
 			photo.textContent === 'AO' &&
-				photo.getAttribute('aria-label') === 'Account: Amara Okafor',
+			photo.getAttribute('aria-label') === 'Account: Amara Okafor',
 			'Photo shows initials and names the account'
 		);
 		check(visibleAreas[0]!.getAttribute('aria-current') === 'page', 'Initial area is current');
 		check(
 			document.getElementById(sidebar.getAttribute('aria-labelledby')!)?.textContent ===
-				'Activity',
+			'Activity',
 			'Sidebar title follows the area'
 		);
 		check(
@@ -293,7 +304,7 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 		);
 		check(
 			['profile', 'security', 'sessions', 'tokens', 'settings'].every((id) => !!entry(id)) &&
-				!!sidebar.querySelector('[data-action="signOut"]:not([hidden])'),
+			!!sidebar.querySelector('[data-action="signOut"]:not([hidden])'),
 			'Account sidebar lists its pages and Sign out'
 		);
 		entry('sessions')!.click();
@@ -329,7 +340,7 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 		nav().selectAdministrationPage('user', 'u'.repeat(26));
 		check(
 			entry('users')?.getAttribute('aria-current') === 'page' &&
-				nav().administration.subject === 'u'.repeat(26),
+			nav().administration.subject === 'u'.repeat(26),
 			'A user’s page keeps Users marked in the sidebar'
 		);
 
@@ -399,13 +410,15 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			sash.getAttribute('role') === 'separator' && sash.tabIndex === 0,
 			'Sash is a focusable separator'
 		);
-		for (let index = 0; index < 20; index++)
-			key(sash, rtl ? 'ArrowLeft' : 'ArrowRight', { shiftKey: true });
+
+		for (let index = 0; index < 20; index++) { key(sash, rtl ? 'ArrowLeft' : 'ArrowRight', { shiftKey: true }); }
+
 		check(sash.getAttribute('aria-valuenow') === '320', 'Sidebar width stops at its maximum');
 		await frameLayout();
 		close(sidebar.getBoundingClientRect().width, 320, 'resized sidebar width');
-		for (let index = 0; index < 20; index++)
-			key(sash, rtl ? 'ArrowRight' : 'ArrowLeft', { shiftKey: true });
+
+		for (let index = 0; index < 20; index++) { key(sash, rtl ? 'ArrowRight' : 'ArrowLeft', { shiftKey: true }); }
+
 		check(sash.getAttribute('aria-valuenow') === '200', 'Sidebar width stops at its minimum');
 		check(
 			document.defaultView!.localStorage.getItem(LAYOUT_KEYS[1]!) === '200',
@@ -450,16 +463,16 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 		const notice = document.querySelector<HTMLButtonElement>('.prctr-area-rail__notice')!;
 		check(
 			!notice.hidden &&
-				notice.getAttribute('aria-label') === 'No access assigned' &&
-				!sidebar.textContent?.includes('No access assigned'),
+			notice.getAttribute('aria-label') === 'No access assigned' &&
+			!sidebar.textContent?.includes('No access assigned'),
 			'An access fact sits in the rail above the account, not in the sidebar'
 		);
 		notice.click();
 		const note = document.querySelector<HTMLElement>('.prctr-area-rail__note')!;
 		check(
 			!note.hidden &&
-				notice.getAttribute('aria-expanded') === 'true' &&
-				note.querySelector<HTMLElement>('.prctr-area-rail__note-retry')!.hidden,
+			notice.getAttribute('aria-expanded') === 'true' &&
+			note.querySelector<HTMLElement>('.prctr-area-rail__note-retry')!.hidden,
 			'Its note opens beside the rail, with nothing to press'
 		);
 		key(note, 'Escape');
@@ -499,8 +512,8 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 		});
 		check(
 			!count.hidden &&
-				countText() === '2' &&
-				bell.getAttribute('aria-label') === 'Notifications, 2 unread',
+			countText() === '2' &&
+			bell.getAttribute('aria-label') === 'Notifications, 2 unread',
 			'The bell shows and names the unread count'
 		);
 		check(bell.nextElementSibling === photo, 'The bell sits just above the account photo');
@@ -512,7 +525,7 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 		);
 		check(
 			document.activeElement?.getAttribute('role') === 'tab' &&
-				document.activeElement.getAttribute('aria-selected') === 'true',
+			document.activeElement.getAttribute('aria-selected') === 'true',
 			'Focus starts on the chosen tab'
 		);
 		const rowTitles = () =>
@@ -525,8 +538,8 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			);
 		check(
 			rowTitles().join('|') ===
-				'Your quiz 4 result is out|Databases midterm opens at 17:50|Photo updated' &&
-				labels().join() === 'Today,Earlier',
+			'Your quiz 4 result is out|Databases midterm opens at 17:50|Photo updated' &&
+			labels().join() === 'Today,Earlier',
 			'Notifications are listed newest first under Today and Earlier'
 		);
 		const list = panel.querySelector<HTMLElement>('.prctr-notification-center__list')!;
@@ -581,7 +594,7 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			new PointerEvent('pointerdown', { button: 0, pointerId: 1, bubbles: true })
 		);
 		check(panel.hidden, 'A click outside closes the panel');
-		for (const id of ['result', 'opens', 'toast', 'more']) center.dismiss(`test.${id}:${run}`);
+		for (const id of ['result', 'opens', 'toast', 'more']) { center.dismiss(`test.${id}:${run}`); }
 
 		step('Cmd/Ctrl+K focuses search; a modal blocks frame shortcuts.');
 		key(document.body, 'k', { code: 'KeyK', metaKey: isMacintosh, ctrlKey: !isMacintosh });
@@ -597,8 +610,9 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 
 		step('The window follows the settings it is shown, and Ctrl/Cmd+, opens Settings.');
 		const motion = (): string => themes.presentationPreferences.motion;
-		for (const listener of settingsListeners)
-			listener(projection({ windowTheme: 'dark', reducedMotion: true }));
+
+		for (const listener of settingsListeners) { listener(projection({ windowTheme: 'dark', reducedMotion: true })); }
+
 		// The first read resolves after a newer change and must not replace it.
 		resolveSnapshot(projection({ windowTheme: 'light' }));
 		await new Promise((resolve) => setTimeout(resolve, 0));
@@ -607,8 +621,9 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			'A dark window theme pins the dark theme, and a stale read does not replace it'
 		);
 		check(motion() === 'reduced', 'Reduced motion applies');
-		for (const listener of settingsListeners)
-			listener(projection({ windowTheme: 'light', highContrast: true }));
+
+		for (const listener of settingsListeners) { listener(projection({ windowTheme: 'light', highContrast: true })); }
+
 		check(
 			!themes.theme.isDark && themes.theme.isHighContrast,
 			'High contrast uses the high-contrast theme of the chosen scheme'

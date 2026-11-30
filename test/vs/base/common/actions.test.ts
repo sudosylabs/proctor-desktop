@@ -78,8 +78,8 @@ suite('Actions', () => {
 	});
 
 	test('separator cleanup, joining, and submenu composition are deterministic', () => {
-		const first = toAction({ id: 'first', label: 'First', run() {} });
-		const second = toAction({ id: 'second', label: 'Second', run() {} });
+		const first = toAction({ id: 'first', label: 'First', run() { } });
+		const second = toAction({ id: 'second', label: 'Second', run() { } });
 		assert.deepStrictEqual(
 			Separator.join([], [first], [], [second]).map((action) => action.id),
 			['first', Separator.ID, 'second']

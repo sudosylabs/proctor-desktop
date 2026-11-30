@@ -33,22 +33,26 @@ void test('observations reauthorize every publication and fence stopped or synch
 		{
 			channel: 'closed-capability:observe',
 			validateIntent: (value) => {
-				if (value !== 'read') throw new TypeError('Invalid intent');
+				if (value !== 'read') { throw new TypeError('Invalid intent'); }
+
 				return value;
 			},
 			validateResponse: (value) => {
-				if (typeof value !== 'number') throw new TypeError('Invalid response');
+				if (typeof value !== 'number') { throw new TypeError('Invalid response'); }
+
 				return value;
 			},
 			authorize: () => {
-				if (!allowed) throw new Error('Unauthorized');
+				if (!allowed) { throw new Error('Unauthorized'); }
 			},
 			observe: (_intent, listener) => {
 				publish = listener;
+
 				if (revokeDuringStart) {
 					allowed = false;
 					publish(0);
 				}
+
 				return {
 					dispose: () => {
 						disposals++;
@@ -57,6 +61,7 @@ void test('observations reauthorize every publication and fence stopped or synch
 			}
 		}
 	);
+
 	try {
 		assert.throws(() => handler(event, { kind: 'start', id: 1, intent: 'arbitrary-route' }));
 		handler(event, { kind: 'start', id: 1, intent: 'read' });
@@ -79,6 +84,7 @@ void test('observations reauthorize every publication and fence stopped or synch
 	} finally {
 		bridge.dispose();
 	}
+
 	assert.equal(disposals, 3);
 	assert.equal(removed, true);
 });
@@ -98,12 +104,13 @@ void test('observations deliver to the frame that started them and turn undelive
 	} as unknown as IpcMainInvokeEvent;
 	const authorized: unknown[] = [];
 	const bridge = new CapabilityObservationChannel(
-		{ handle: (_channel, listener) => void (handler = listener), removeHandler: () => {} },
+		{ handle: (_channel, listener) => void (handler = listener), removeHandler: () => { } },
 		{
 			channel: 'closed-capability:observe',
 			validateIntent: (value) => value,
 			validateResponse: (value) => {
-				if (typeof value !== 'number') throw new TypeError('Invalid response');
+				if (typeof value !== 'number') { throw new TypeError('Invalid response'); }
+
 				return value;
 			},
 			authorize: (candidate) => {
@@ -111,11 +118,13 @@ void test('observations deliver to the frame that started them and turn undelive
 			},
 			observe: (_intent, listener) => {
 				publish = listener as (value: unknown) => void;
-				return { dispose: () => {} };
+
+				return { dispose: () => { } };
 			},
 			failure: -1
 		}
 	);
+
 	try {
 		handler(event, { kind: 'start', id: 1, intent: 'read' });
 		publish(5);
@@ -141,18 +150,19 @@ void test('a destroyed window ends every observation it started', () => {
 				destroyed = listener;
 			}
 		},
-		senderFrame: { send: () => {} }
+		senderFrame: { send: () => { } }
 	} as unknown as IpcMainInvokeEvent;
 	const channel = new CapabilityObservationChannel(
-		{ handle: (_channel, listener) => void (handler = listener), removeHandler: () => {} },
+		{ handle: (_channel, listener) => void (handler = listener), removeHandler: () => { } },
 		{
 			channel: 'closed-capability:observe',
 			validateIntent: (value) => value,
 			validateResponse: (value) => value,
-			authorize: () => {},
+			authorize: () => { },
 			observe: () => ({ dispose: () => void disposals++ })
 		}
 	);
+
 	try {
 		handler(event, { kind: 'start', id: 1, intent: 'a' });
 		handler(event, { kind: 'start', id: 2, intent: 'b' });
@@ -161,5 +171,6 @@ void test('a destroyed window ends every observation it started', () => {
 	} finally {
 		channel.dispose();
 	}
+
 	assert.equal(disposals, 2);
 });

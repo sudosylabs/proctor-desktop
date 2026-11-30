@@ -33,7 +33,7 @@ export interface ICandidateSecurityService extends CandidateSecurityRendererClie
 export class CandidateSecurityService implements ICandidateSecurityService {
 	declare readonly _serviceBrand: undefined;
 
-	constructor(private readonly client: CandidateSecurityRendererClient) {}
+	constructor(private readonly client: CandidateSecurityRendererClient) { }
 
 	projection(): Promise<CandidateSecurityProjection> {
 		return this.client.projection();

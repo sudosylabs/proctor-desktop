@@ -29,30 +29,30 @@ export class ForwardingLogService extends AbstractLogger implements ILogService 
 	}
 
 	trace(message: string, ...args: unknown[]): void {
-		if (this.canLog(LogLevel.Trace)) this.send('trace', message, args);
+		if (this.canLog(LogLevel.Trace)) { this.send('trace', message, args); }
 	}
 
 	debug(message: string, ...args: unknown[]): void {
-		if (this.canLog(LogLevel.Debug)) this.send('debug', message, args);
+		if (this.canLog(LogLevel.Debug)) { this.send('debug', message, args); }
 	}
 
 	info(message: string, ...args: unknown[]): void {
-		if (this.canLog(LogLevel.Info)) this.send('info', message, args);
+		if (this.canLog(LogLevel.Info)) { this.send('info', message, args); }
 	}
 
 	warn(message: string, ...args: unknown[]): void {
-		if (this.canLog(LogLevel.Warning)) this.send('warning', message, args);
+		if (this.canLog(LogLevel.Warning)) { this.send('warning', message, args); }
 	}
 
 	error(message: string | Error, ...args: unknown[]): void {
-		if (this.canLog(LogLevel.Error)) this.send('error', describe(message), args);
+		if (this.canLog(LogLevel.Error)) { this.send('error', describe(message), args); }
 	}
 
-	flush(): void {}
+	flush(): void { }
 
 	private send(level: LogEntryLevel, message: string, args: readonly unknown[]): void {
 		const text = [message, ...args.flatMap(safeArgument)].join(' ').slice(0, MAX_LOG_MESSAGE);
-		if (text.length > 0) this.forward(level, this.area, text);
+		if (text.length > 0) { this.forward(level, this.area, text); }
 	}
 }
 
@@ -62,7 +62,8 @@ function describe(value: unknown): string {
 
 /** Only values that can't carry personal text: errors by name and message, numbers, booleans. */
 function safeArgument(value: unknown): string[] {
-	if (value instanceof Error) return [describe(value)];
-	if (typeof value === 'number' || typeof value === 'boolean') return [String(value)];
+	if (value instanceof Error) { return [describe(value)]; }
+	if (typeof value === 'number' || typeof value === 'boolean') { return [String(value)]; }
+
 	return [];
 }

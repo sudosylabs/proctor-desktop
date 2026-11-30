@@ -23,6 +23,7 @@ export const toolingGraphCheck: Check = {
 			);
 		const diagnostics: Diagnostic[] = [];
 		const graph = new Map<string, string[]>();
+
 		for (const path of files) {
 			const source = ts.createSourceFile(
 				path,
@@ -31,6 +32,7 @@ export const toolingGraphCheck: Check = {
 				true
 			);
 			const dependencies: string[] = [];
+
 			function visit(node: ts.Node): void {
 				if (
 					(ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
@@ -41,12 +43,14 @@ export const toolingGraphCheck: Check = {
 					const onlyTypes = ts.isImportDeclaration(node)
 						? node.importClause?.isTypeOnly
 						: node.isTypeOnly;
+
 					if (specifier.startsWith('.')) {
 						const resolved = resolveRepositoryPath(path, specifier);
 						const target = repository.exists(resolved)
 							? resolved
 							: resolved.replace(/\.js$/, '.ts');
-						if (!repository.exists(target))
+
+						if (!repository.exists(target)) {
 							diagnostics.push(
 								diagnostic(
 									'tooling.graph',
@@ -55,8 +59,11 @@ export const toolingGraphCheck: Check = {
 									'Import an existing module with an explicit runtime extension.'
 								)
 							);
-						if (!onlyTypes && files.includes(target)) dependencies.push(target);
-						if (posix.extname(specifier) === '')
+						}
+
+						if (!onlyTypes && files.includes(target)) { dependencies.push(target); }
+
+						if (posix.extname(specifier) === '') {
 							diagnostics.push(
 								diagnostic(
 									'tooling.graph',
@@ -65,15 +72,20 @@ export const toolingGraphCheck: Check = {
 									'Use an explicit .ts extension for Node-stripped tooling.'
 								)
 							);
+						}
 					}
 				}
+
 				ts.forEachChild(node, visit);
 			}
+
 			visit(source);
 			graph.set(path, dependencies);
 		}
+
 		const visited = new Set<string>();
 		const active: string[] = [];
+
 		function visit(path: string): void {
 			if (active.includes(path)) {
 				diagnostics.push(
@@ -84,15 +96,19 @@ export const toolingGraphCheck: Check = {
 						'Move shared mechanics below their command callers.'
 					)
 				);
+
 				return;
 			}
-			if (visited.has(path)) return;
+
+			if (visited.has(path)) { return; }
 			active.push(path);
-			for (const target of graph.get(path) ?? []) visit(target);
+			for (const target of graph.get(path) ?? []) { visit(target); }
 			active.pop();
 			visited.add(path);
 		}
-		for (const path of files) visit(path);
+
+		for (const path of files) { visit(path); }
+
 		return diagnostics;
 	}
 };

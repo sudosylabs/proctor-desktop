@@ -82,6 +82,7 @@ class SettingsContribution extends Disposable {
 	private async readProjection(): Promise<void> {
 		try {
 			const snapshot = await this.settings.projection();
+
 			// A change that arrived during the read is newer than the snapshot.
 			if (!this.received) {
 				this.apply(snapshot);
@@ -97,6 +98,7 @@ class SettingsContribution extends Disposable {
 		if (this._store.isDisposed) {
 			return;
 		}
+
 		this.received = true;
 		applySettingsPresentation(this.presentation, next, this.windowService.document.defaultView);
 	}
@@ -127,9 +129,10 @@ export function applySettingsPresentation(
 	);
 	// A chosen window theme pins Proctor Light or Dark; otherwise the window follows the system.
 	const chosen = windowThemeName(next.presentation, view);
-	if (chosen !== undefined)
-		presentation.setTheme(chosen, next.presentation.colorCustomizations, tokens, semantic);
-	else presentation.followSystemTheme(next.presentation.colorCustomizations, tokens, semantic);
+
+	if (chosen !== undefined) { presentation.setTheme(chosen, next.presentation.colorCustomizations, tokens, semantic); }
+	else { presentation.followSystemTheme(next.presentation.colorCustomizations, tokens, semantic); }
+
 	presentation.setMotionPreference(next.presentation.reducedMotion ? 'reduced' : 'full');
 	presentation.setZoomPercent(next.presentation.zoomPercent);
 }
@@ -142,14 +145,17 @@ export function windowThemeName(
 	presentation: Pick<UserSettingsProjection['presentation'], 'windowTheme' | 'highContrast'>,
 	view: Pick<Window, 'matchMedia'> | null
 ): string | undefined {
-	if (!presentation.highContrast)
+	if (!presentation.highContrast) {
 		return presentation.windowTheme === 'system'
 			? undefined
 			: PROCTOR_SCHEME_THEME_NAMES[presentation.windowTheme];
+	}
+
 	const dark =
 		presentation.windowTheme === 'dark' ||
 		(presentation.windowTheme === 'system' &&
 			view?.matchMedia('(prefers-color-scheme: dark)').matches === true);
+
 	return dark
 		? PROCTOR_SCHEME_THEME_NAMES.highContrastDark
 		: PROCTOR_SCHEME_THEME_NAMES.highContrastLight;

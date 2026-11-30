@@ -19,13 +19,13 @@ export const IEditorWorkbenchLayoutService =
 /** Source editor part layout over Proctor's existing shell, without authority to rebuild the shell. */
 export interface IEditorWorkbenchLayoutService
 	extends
-		Omit<ILayoutService, 'getContainer'>,
-		IWorkbenchLayoutGeometry,
-		IWorkbenchPartLayoutService,
-		Pick<
-			IWorkbenchLayoutService,
-			'getContainer' | 'getMaximumEditorDimensions' | 'isRestored' | 'setPartHidden'
-		> {
+	Omit<ILayoutService, 'getContainer'>,
+	IWorkbenchLayoutGeometry,
+	IWorkbenchPartLayoutService,
+	Pick<
+		IWorkbenchLayoutService,
+		'getContainer' | 'getMaximumEditorDimensions' | 'isRestored' | 'setPartHidden'
+	> {
 	readonly onDidChangePresentation: Event<void>;
 	useUppercaseViewHeaders(): boolean;
 	layout(): void;

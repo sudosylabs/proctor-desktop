@@ -10,13 +10,13 @@ import { parseElementDescription } from '../../shared/elementDescription.js';
 type TagOf<TDescription extends string> = TDescription extends `${infer TTag}#${string}`
 	? TTag
 	: TDescription extends `${infer TTag}.${string}`
-		? TTag
-		: TDescription;
+	? TTag
+	: TDescription;
 
 type ElementOf<TDescription extends string> =
 	TagOf<TDescription> extends keyof HTMLElementTagNameMap
-		? HTMLElementTagNameMap[TagOf<TDescription>]
-		: HTMLElement;
+	? HTMLElementTagNameMap[TagOf<TDescription>]
+	: HTMLElement;
 
 /** Properties assigned directly, plus `data` for `dataset` entries and `attrs` for named attributes. */
 export type ElementProperties<TElement extends HTMLElement> = {
@@ -45,17 +45,21 @@ export function createElementFactory(document: Document): ElementFactory {
 	return (description, properties, ...children) => {
 		const parsed = parseElementDescription(description);
 		const element = document.createElement(parsed.tag);
-		if (parsed.id) element.id = parsed.id;
-		if (parsed.classes.length > 0) element.className = parsed.classes.join(' ');
+		if (parsed.id) { element.id = parsed.id; }
+		if (parsed.classes.length > 0) { element.className = parsed.classes.join(' '); }
+
 		if (properties) {
 			const { data, attrs, ...assignable } = properties;
 			Object.assign(element, assignable);
-			if (data) Object.assign(element.dataset, data);
-			if (attrs)
-				for (const [name, value] of Object.entries(attrs))
-					element.setAttribute(name, value);
+			if (data) { Object.assign(element.dataset, data); }
+
+			if (attrs) {
+				for (const [name, value] of Object.entries(attrs)) { element.setAttribute(name, value); }
+			}
 		}
+
 		element.append(...children);
+
 		return element as ElementOf<typeof description>;
 	};
 }

@@ -40,13 +40,14 @@ export interface UserSettingsSessionService {
 
 export function readUserSettingsWire(value: unknown): UserSettingsSnapshot {
 	const data = record(value);
+
 	if (
 		Object.keys(data).length !== 5 ||
 		typeof data.source !== 'string' ||
 		typeof data.writable !== 'boolean' ||
 		!parseSettingsDocument(data.source).valid
-	)
-		throw new TypeError('Invalid User Settings response');
+	) { throw new TypeError('Invalid User Settings response'); }
+
 	return Object.freeze({
 		acknowledged: Object.freeze({
 			source: data.source,
@@ -55,12 +56,15 @@ export function readUserSettingsWire(value: unknown): UserSettingsSnapshot {
 		writable: data.writable
 	});
 }
+
 export function readUserSettingsRevision(value: unknown): string {
 	const data = record(value);
-	if (Object.keys(data).length !== 4 || typeof data.changed !== 'boolean')
-		throw new TypeError('Invalid User Settings replacement');
+
+	if (Object.keys(data).length !== 4 || typeof data.changed !== 'boolean') { throw new TypeError('Invalid User Settings replacement'); }
+
 	return metadata(data);
 }
+
 function metadata(value: Record<string, unknown>): string {
 	if (
 		value.format_version !== 1 ||
@@ -69,12 +73,13 @@ function metadata(value: Record<string, unknown>): string {
 		typeof value.updated_at !== 'string' ||
 		!/Z$/u.test(value.updated_at) ||
 		!Number.isSafeInteger(Date.parse(value.updated_at))
-	)
-		throw new TypeError('Unsupported User Settings metadata');
+	) { throw new TypeError('Unsupported User Settings metadata'); }
+
 	return value.revision;
 }
+
 function record(value: unknown): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value))
-		throw new TypeError('Invalid User Settings response');
+	if (!value || typeof value !== 'object' || Array.isArray(value)) { throw new TypeError('Invalid User Settings response'); }
+
 	return value as Record<string, unknown>;
 }

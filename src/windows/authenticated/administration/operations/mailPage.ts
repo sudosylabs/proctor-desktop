@@ -68,7 +68,8 @@ function mailSince(
 	period: 'day' | 'week' | 'month' | 'any',
 	now: number
 ): AdminListQuery<'mailDeliveries'> {
-	if (period === 'any') return {};
+	if (period === 'any') { return {}; }
+
 	return { createdAfter: now - (period === 'day' ? 1 : period === 'week' ? 7 : 30) * DAY };
 }
 
@@ -220,6 +221,7 @@ export class MailPage extends Disposable implements PageView {
 									delivery.targetUserId === undefined
 										? undefined
 										: this.photos.get(delivery.targetUserId);
+
 								return {
 									kind: 'person',
 									name: delivery.recipientName ?? delivery.recipient,
@@ -321,13 +323,15 @@ export class MailPage extends Disposable implements PageView {
 		this.filters.element.hidden = keys;
 		this.list.section.element.hidden = keys;
 		this.keys.element.hidden = !keys;
-		if (keys) this.banner.hide();
-		else this.renderHealth();
+
+		if (keys) { this.banner.hide(); }
+		else { this.renderHealth(); }
 	}
 
 	setVisible(visible: boolean): void {
 		this.metrics.setActive(visible);
 		this.list.setActive(visible);
+
 		if (visible && !this.keysLoaded) {
 			this.keysLoaded = true;
 			void this.loadKeys();
@@ -342,7 +346,7 @@ export class MailPage extends Disposable implements PageView {
 		const metrics = this.metrics.data;
 		const keys = this.tabs.value === 'keys';
 		this.health.element.hidden = keys || metrics === undefined;
-		if (metrics === undefined || keys) return;
+		if (metrics === undefined || keys) { return; }
 		const health: Readonly<
 			Record<
 				Metrics['health'],
@@ -357,13 +361,16 @@ export class MailPage extends Disposable implements PageView {
 			'mail.queue_delayed': { text: 'mailDelayed', tone: 'warning' }
 		};
 		const current = health[metrics.health];
-		if (current === undefined) this.banner.hide();
-		else
+
+		if (current === undefined) { this.banner.hide(); }
+		else {
 			this.banner.show({
 				tone: current.tone,
 				icon: proctorIconFactory('status.attention', 18),
 				text: this.format.text(current.text)
 			});
+		}
+
 		const count = (...states: readonly State[]): number =>
 			metrics.deliveries
 				.filter((entry) => states.includes(entry.state))
@@ -381,10 +388,10 @@ export class MailPage extends Disposable implements PageView {
 					delivered === undefined
 						? '—'
 						: this.format.text('mailPercent', {
-								value: new Intl.NumberFormat(undefined, {
-									maximumFractionDigits: 1
-								}).format(delivered)
-							}),
+							value: new Intl.NumberFormat(undefined, {
+								maximumFractionDigits: 1
+							}).format(delivered)
+						}),
 				note: this.format.text('mailStatOfSent')
 			},
 			{
@@ -418,11 +425,12 @@ export class MailPage extends Disposable implements PageView {
 			icon: 'action.openExternal',
 			run: () => this.openDelivery(delivery)
 		};
+
 		return [open, ...this.changeActions(delivery)];
 	}
 
 	private changeActions(delivery: Delivery): readonly PageRowAction[] {
-		if (delivery.state === 'failed' || delivery.state === 'canceled')
+		if (delivery.state === 'failed' || delivery.state === 'canceled') {
 			return [
 				{
 					label: this.format.text('mailRetry'),
@@ -435,7 +443,9 @@ export class MailPage extends Disposable implements PageView {
 						)
 				}
 			];
-		if (delivery.state === 'queued')
+		}
+
+		if (delivery.state === 'queued') {
 			return [
 				{
 					label: this.format.text('mailCancel'),
@@ -449,6 +459,8 @@ export class MailPage extends Disposable implements PageView {
 						)
 				}
 			];
+		}
+
 		return [];
 	}
 
@@ -458,11 +470,11 @@ export class MailPage extends Disposable implements PageView {
 		success: AdministrationText
 	): Promise<void> {
 		const result = await this.changes.send(intent, [delivery.recipient]);
-		if (this._store.isDisposed) return;
-		if (result !== 'busy' && result.kind !== 'error')
-			this.pane.toast(this.format.text(success));
-		else if (result === 'busy' || result.reason !== 'cancelled')
-			this.pane.toast(this.changes.describe(result));
+		if (this._store.isDisposed) { return; }
+
+		if (result !== 'busy' && result.kind !== 'error') { this.pane.toast(this.format.text(success)); }
+		else if (result === 'busy' || result.reason !== 'cancelled') { this.pane.toast(this.changes.describe(result)); }
+
 		void this.list.refresh();
 		void this.metrics.refresh();
 	}
@@ -479,9 +491,9 @@ export class MailPage extends Disposable implements PageView {
 		const profile = ready
 			? await this.serverData.read('account', { kind: 'read', section: 'profile' })
 			: undefined;
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		button.setState(state);
-		if (!ready) return;
+		if (!ready) { return; }
 		const email =
 			profile?.kind === 'data' && profile.data.section === 'profile'
 				? profile.data.profile.email
@@ -524,22 +536,28 @@ export class MailPage extends Disposable implements PageView {
 			readOnce(this.serverData, { kind: 'mailKeys' }),
 			readOnce(this.serverData, { kind: 'mfaKeys' })
 		]);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
+
 		if (mail.kind === 'failure' && mfa.kind === 'failure') {
 			if (mail.reason === 'strongRequired' || mail.reason === 'reauthenticationRequired') {
 				await this.showKeysLocked(mail.reason === 'strongRequired' ? 'twoStep' : 'recent');
+
 				return;
 			}
+
 			this.keys.setState(
 				{ kind: 'failed', reason: mail.reason },
 				false,
 				mail.reason === 'noAccess' ? undefined : () => void this.loadKeys()
 			);
+
 			return;
 		}
+
 		const rows: PageRowModel[] = [];
-		if (mail.kind === 'data')
-			for (const key of mail.value.keys)
+
+		if (mail.kind === 'data') {
+			for (const key of mail.value.keys) {
 				rows.push(
 					this.keyRow(
 						key.keyId,
@@ -549,8 +567,11 @@ export class MailPage extends Disposable implements PageView {
 						'startMailRekey'
 					)
 				);
-		if (mfa.kind === 'data')
-			for (const key of mfa.value.keys)
+			}
+		}
+
+		if (mfa.kind === 'data') {
+			for (const key of mfa.value.keys) {
 				rows.push(
 					this.keyRow(
 						key.keyId,
@@ -560,13 +581,16 @@ export class MailPage extends Disposable implements PageView {
 						'startMfaRekey'
 					)
 				);
+			}
+		}
+
 		this.keys.setState(
 			{ kind: 'ready' },
 			rows.length === 0
 				? {
-						title: this.format.text('mailKeysEmptyTitle'),
-						text: this.format.text('mailKeysEmpty')
-					}
+					title: this.format.text('mailKeysEmptyTitle'),
+					text: this.format.text('mailKeysEmpty')
+				}
 				: false
 		);
 		this.keys.setRows(rows);
@@ -580,7 +604,7 @@ export class MailPage extends Disposable implements PageView {
 		const title = this.format.text('mailKeys');
 		const label = this.format.text('confirmItsYouTitle');
 		const standing = requirement === 'twoStep' ? await readSignIn(this.serverData) : undefined;
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		const step = standing === undefined ? 'confirm' : strongSignInStep(standing);
 		this.keys.setState({ kind: 'ready' }, false);
 		this.keys.setRows([
@@ -602,7 +626,7 @@ export class MailPage extends Disposable implements PageView {
 					icon: 'action.openExternal',
 					run: () =>
 						void this.changes.checkSignIn(requirement, [title]).then((confirmed) => {
-							if (confirmed && !this._store.isDisposed) void this.loadKeys();
+							if (confirmed && !this._store.isDisposed) { void this.loadKeys(); }
 						})
 				}
 			}
@@ -617,6 +641,7 @@ export class MailPage extends Disposable implements PageView {
 		kind: 'startMailRekey' | 'startMfaRekey'
 	): PageRowModel {
 		const short = keyId.slice(0, 8);
+
 		return {
 			id: `${kind}:${keyId}`,
 			glyph: 'object.key',
@@ -624,23 +649,23 @@ export class MailPage extends Disposable implements PageView {
 			detail: this.format.text('mailKeyUses', { count: this.format.count(uses) }),
 			...(primary
 				? {
-						status: {
-							text: this.format.text('mailKeyPrimary'),
-							tone: 'neutral' as const
-						}
+					status: {
+						text: this.format.text('mailKeyPrimary'),
+						tone: 'neutral' as const
 					}
+				}
 				: {}),
 			actions: primary
 				? []
 				: [
-						{
-							label: this.format.text('mailKeyRetire'),
-							icon: 'action.delete',
-							destructive: true,
-							run: () =>
-								this.retire(kind, keyId, this.format.text(title, { key: short }))
-						}
-					]
+					{
+						label: this.format.text('mailKeyRetire'),
+						icon: 'action.delete',
+						destructive: true,
+						run: () =>
+							this.retire(kind, keyId, this.format.text(title, { key: short }))
+					}
+				]
 		};
 	}
 

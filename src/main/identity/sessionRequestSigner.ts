@@ -41,24 +41,28 @@ export class SessionRequestSigner {
 	constructor(
 		private readonly transport: ServerHttpTransport,
 		private readonly session: SignedSessionPort
-	) {}
+	) { }
 
 	async execute(request: EncodedApiRequest): Promise<HttpResponse> {
 		this.current(request.signal);
-		if (request.operation.auth === 'public') return this.transport.send(request);
+		if (request.operation.auth === 'public') { return this.transport.send(request); }
+
 		// A refresh credential is sent only by the Session owner's own rotation.
-		if (request.operation.auth === 'refresh_credential_required')
-			throw new ServerApiError('invalidRequest');
+		if (request.operation.auth === 'refresh_credential_required') { throw new ServerApiError('invalidRequest'); }
+
 		await this.freshAccess();
 		let response = await this.send(request);
+
 		if (response.status === 401 && problemCode(response) === 'authentication.invalid_token') {
 			await this.refreshAccess();
 			response = await this.send(request);
 		}
+
 		if (response.status === 401) {
 			this.session.endSession();
 			throw new ServerApiError('sessionEnded');
 		}
+
 		return response;
 	}
 
@@ -68,7 +72,7 @@ export class SessionRequestSigner {
 		challenge?: { readonly nonce?: string }
 	): Promise<Readonly<Record<string, string>>> {
 		this.current();
-		if (challenge?.nonce) this.session.recordNonce(challenge.nonce);
+		if (challenge?.nonce) { this.session.recordNonce(challenge.nonce); }
 		await this.freshAccess();
 		const credentials = this.current();
 		const proof = await createDPoPProof(
@@ -79,6 +83,7 @@ export class SessionRequestSigner {
 			credentials.accessToken
 		);
 		this.current();
+
 		return { Authorization: `DPoP ${credentials.accessToken}`, DPoP: proof };
 	}
 
@@ -91,30 +96,36 @@ export class SessionRequestSigner {
 			credentials.nonce
 		);
 		this.current(request.signal);
-		if (exchange.nonce !== undefined && exchange.nonce !== credentials.nonce)
-			this.session.recordNonce(exchange.nonce);
+
+		if (exchange.nonce !== undefined && exchange.nonce !== credentials.nonce) { this.session.recordNonce(exchange.nonce); }
+
 		return exchange.response;
 	}
+
 	private async freshAccess(): Promise<void> {
 		const credentials = this.current();
+
 		if (
 			this.session.refreshing ||
 			credentials.accessExpiresAt <= Date.now() + REFRESH_MARGIN_MS
-		)
-			await this.refreshAccess();
+		) { await this.refreshAccess(); }
 	}
+
 	private async refreshAccess(): Promise<void> {
 		try {
 			await this.session.refresh();
 		} catch {
 			throw new ServerApiError('sessionEnded');
 		}
+
 		this.current();
 	}
+
 	private current(signal?: AbortSignal): SessionCredentials {
 		const credentials = this.session.credentials();
-		if (!credentials) throw new ServerApiError('sessionEnded');
-		if (signal?.aborted) throw new ServerApiError('cancelled');
+		if (!credentials) { throw new ServerApiError('sessionEnded'); }
+		if (signal?.aborted) { throw new ServerApiError('cancelled'); }
+
 		return credentials;
 	}
 }

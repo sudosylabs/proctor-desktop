@@ -127,6 +127,7 @@ export class ContentTopBar extends Disposable {
 				this.actionEmitter.fire(action);
 			})
 		);
+
 		return button;
 	}
 
@@ -154,8 +155,9 @@ export class ContentTopBar extends Disposable {
 	}
 
 	focusShowSidebar(): boolean {
-		if (this.showSidebar.hidden) return false;
+		if (this.showSidebar.hidden) { return false; }
 		this.showSidebar.focus();
+
 		return true;
 	}
 

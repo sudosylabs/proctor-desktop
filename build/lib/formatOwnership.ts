@@ -14,12 +14,14 @@ import type { Repository } from '../checks/types.ts';
  */
 export function transferredFiles(repository: Repository): Set<string> {
 	const paths = new Set<string>();
+
 	for (const path of repository.files()) {
 		if (!COPYABLE.test(path) || repository.kind(path) !== 'file') {
 			continue;
 		}
 
 		const head = repository.read(path).slice(0, 800);
+
 		if (path.startsWith('src/vs/') || path.startsWith('test/vs/')) {
 			if (!head.includes(PROCTOR_LICENSE)) {
 				paths.add(path);
@@ -28,6 +30,7 @@ export function transferredFiles(repository: Repository): Set<string> {
 			paths.add(path);
 		}
 	}
+
 	return paths;
 }
 
@@ -41,6 +44,7 @@ export function formattingIgnore(
 ): string {
 	// Exact source ownership, not a blanket src/ or test/ exemption.
 	const paths = [...new Set([...transferredFiles(repository), ...generatedPaths])].sort();
+
 	return [
 		`# ${'@generated'} by tooling.format-ownership; run npm run generate`,
 		'node_modules/',

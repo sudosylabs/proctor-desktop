@@ -74,6 +74,7 @@ export class SessionReads extends Disposable {
 			mutations: { retry: false, networkMode: 'always' }
 		}
 	});
+
 	private readonly observations = new Set<ReadObservation>();
 	private readonly refreshes = new Map<string, QueryFilters>();
 	/** The tags of each cached read, by query hash: its policy's, then its last answer's. */
@@ -91,13 +92,14 @@ export class SessionReads extends Disposable {
 			toDisposable(() => {
 				this.ended = true;
 				this.refreshes.clear();
-				for (const timer of this.hintTimers.values()) clearTimeout(timer);
+				for (const timer of this.hintTimers.values()) { clearTimeout(timer); }
 				this.hintTimers.clear();
-				for (const observation of [...this.observations]) observation.dispose();
+				for (const observation of [...this.observations]) { observation.dispose(); }
+
 				// A cancelled fetch can finish its Query Core finally block after clear(); keep that
 				// detached query from scheduling a fresh garbage-collection timer.
-				for (const query of this.queries.getQueryCache().getAll())
-					query.setOptions({ ...query.options, gcTime: Infinity });
+				for (const query of this.queries.getQueryCache().getAll()) { query.setOptions({ ...query.options, gcTime: Infinity }); }
+
 				this.queries.clear();
 				this.tags.clear();
 			})
@@ -105,7 +107,7 @@ export class SessionReads extends Disposable {
 		this._register(
 			toDisposable(
 				this.queries.getQueryCache().subscribe((event) => {
-					if (event.type === 'removed') this.tags.delete(event.query.queryHash);
+					if (event.type === 'removed') { this.tags.delete(event.query.queryHash); }
 				})
 			)
 		);
@@ -113,6 +115,7 @@ export class SessionReads extends Disposable {
 
 	read<T>(key: ReadKey, load: ReadLoader<T>, policy: ReadPolicy = {}): Promise<T> {
 		this.assertCurrent();
+
 		return this.queries.fetchQuery({
 			queryKey: key,
 			queryFn: this.tagged(key, load, policy),
@@ -128,11 +131,12 @@ export class SessionReads extends Disposable {
 	): ReadObservation {
 		this.assertCurrent();
 		const poll = policy.pollIntervalMs;
+
 		if (
 			poll !== undefined &&
 			(!Number.isSafeInteger(poll) || poll < 1000 || poll > MAX_TIMER_MS)
-		)
-			throw new ServerApiError('invalidRequest');
+		) { throw new ServerApiError('invalidRequest'); }
+
 		const observer = new QueryObserver<T, Error>(this.queries, {
 			queryKey: key,
 			queryFn: this.tagged(key, load, policy),
@@ -144,11 +148,11 @@ export class SessionReads extends Disposable {
 		const observation: ReadObservation = {
 			refresh: async () => {
 				this.assertCurrent();
-				if (!active) throw new ServerApiError('cancelled');
+				if (!active) { throw new ServerApiError('cancelled'); }
 				await observer.refetch({ cancelRefetch: false });
 			},
 			dispose: () => {
-				if (!active) return;
+				if (!active) { return; }
 				active = false;
 				clearInterval(timer);
 				observer.destroy();
@@ -156,9 +160,11 @@ export class SessionReads extends Disposable {
 			}
 		};
 		this.observations.add(observation);
+
 		const publish = () => {
-			if (subscribing || !active || this.ended) return;
+			if (subscribing || !active || this.ended) { return; }
 			const state = observer.getCurrentResult();
+
 			try {
 				listener({
 					value: state.data,
@@ -170,15 +176,16 @@ export class SessionReads extends Disposable {
 				observation.dispose();
 			}
 		};
+
 		try {
 			observer.subscribe(publish);
 			subscribing = false;
 			publish();
+
 			// Query Core's polling assumes a browser; Electron main owns the timer instead.
 			if (active && !this.ended && poll !== undefined) {
 				timer = setInterval(() => {
-					if (this.online && this.focused)
-						void observer.refetch({ cancelRefetch: false });
+					if (this.online && this.focused) { void observer.refetch({ cancelRefetch: false }); }
 				}, poll);
 				timer.unref();
 			}
@@ -186,6 +193,7 @@ export class SessionReads extends Disposable {
 			observation.dispose();
 			throw error;
 		}
+
 		return observation;
 	}
 
@@ -202,7 +210,7 @@ export class SessionReads extends Disposable {
 	 * one below it, are cancelled and re-read.
 	 */
 	async invalidateTags(written: readonly ServerDataTag[]): Promise<void> {
-		if (written.length) await this.fence({ predicate: this.covered(written) });
+		if (written.length) { await this.fence({ predicate: this.covered(written) }); }
 	}
 
 	/**
@@ -210,14 +218,17 @@ export class SessionReads extends Disposable {
 	 * {@link TAG_HINT_INTERVAL_MS}; a hint inside the window waits for its end and joins one pass.
 	 */
 	refreshTags(tags: readonly ServerDataTag[]): void {
-		if (this.ended) return;
+		if (this.ended) { return; }
+
 		for (const tag of tags) {
-			if (this.hintTimers.has(tag)) continue;
+			if (this.hintTimers.has(tag)) { continue; }
 			const wait = (this.hinted.get(tag) ?? -Infinity) + TAG_HINT_INTERVAL_MS - Date.now();
+
 			if (wait <= 0) {
 				this.hint(tag);
 				continue;
 			}
+
 			const timer = setTimeout(() => {
 				this.hintTimers.delete(tag);
 				this.hint(tag);
@@ -228,7 +239,7 @@ export class SessionReads extends Disposable {
 	}
 
 	private hint(tag: ServerDataTag): void {
-		if (this.ended) return;
+		if (this.ended) { return; }
 		this.hinted.set(tag, Date.now());
 		this.enqueue(`tag:${tag}`, { predicate: this.covered([tag]) });
 	}
@@ -245,20 +256,22 @@ export class SessionReads extends Disposable {
 	): (context: { signal: AbortSignal }) => Promise<T> {
 		const hash = hashKey(key);
 		const fixed = policy.tags ?? [];
-		if (fixed.length && !this.tags.has(hash)) this.tags.set(hash, new Set(fixed));
+		if (fixed.length && !this.tags.has(hash)) { this.tags.set(hash, new Set(fixed)); }
+
 		return async ({ signal }) => {
 			const value = await load(signal);
-			if (!this.ended)
-				this.tags.set(hash, new Set([...fixed, ...(policy.valueTags?.(value) ?? [])]));
+
+			if (!this.ended) { this.tags.set(hash, new Set([...fixed, ...(policy.valueTags?.(value) ?? [])])); }
+
 			return value;
 		};
 	}
 
 	private async fence(filter: QueryFilters): Promise<void> {
-		if (this.ended) return;
+		if (this.ended) { return; }
 		// Cancel first: Query Core otherwise reuses a pending initial fetch even with cancelRefetch.
 		await this.queries.cancelQueries(filter);
-		if (this.ended) return;
+		if (this.ended) { return; }
 		await this.queries.invalidateQueries({ ...filter, refetchType: 'active' });
 	}
 
@@ -268,31 +281,32 @@ export class SessionReads extends Disposable {
 	 * queues one following pass instead of repeatedly aborting a slow read.
 	 */
 	refresh(prefix?: ReadKey): void {
-		if (this.ended) return;
-		if (!prefix) this.refreshes.clear();
+		if (this.ended) { return; }
+		if (!prefix) { this.refreshes.clear(); }
 		this.enqueue(prefix ? hashKey(prefix) : '*', prefix ? { queryKey: prefix } : {});
 	}
 
 	private enqueue(id: string, filter: QueryFilters): void {
-		if (!this.refreshes.has('*')) this.refreshes.set(id, filter);
-		if (this.refreshing) return;
+		if (!this.refreshes.has('*')) { this.refreshes.set(id, filter); }
+		if (this.refreshing) { return; }
 		this.refreshing = true;
 		void this.drainRefreshes()
 			.finally(() => {
 				this.refreshing = false;
 			})
-			.catch(() => {});
+			.catch(() => { });
 	}
 
 	setFocused(value: boolean): void {
 		const changed = this.focused !== value;
 		this.focused = value;
-		if (changed && value && this.online) this.refetchStale();
+		if (changed && value && this.online) { this.refetchStale(); }
 	}
+
 	setOnline(value: boolean): void {
 		const changed = this.online !== value;
 		this.online = value;
-		if (changed && value) this.refetchStale();
+		if (changed && value) { this.refetchStale(); }
 	}
 
 	private async drainRefreshes(): Promise<void> {
@@ -307,8 +321,8 @@ export class SessionReads extends Disposable {
 						.map((query) => query.promise)
 				)
 			);
-			await Promise.all([...pending].map((promise) => promise?.catch(() => {})));
-			if (this.ended) return;
+			await Promise.all([...pending].map((promise) => promise?.catch(() => { })));
+			if (this.ended) { return; }
 			await Promise.all(
 				filters.map((filter) =>
 					this.queries.invalidateQueries(
@@ -319,15 +333,18 @@ export class SessionReads extends Disposable {
 			);
 		}
 	}
+
 	private refetchStale(): void {
-		if (!this.ended)
+		if (!this.ended) {
 			void this.queries.refetchQueries(
 				{ type: 'active', stale: true },
 				{ cancelRefetch: false }
 			);
+		}
 	}
+
 	private assertCurrent(): void {
-		if (this.ended) throw new ServerApiError('sessionEnded');
+		if (this.ended) { throw new ServerApiError('sessionEnded'); }
 	}
 }
 
@@ -337,6 +354,7 @@ function freshness(policy: ReadPolicy): { staleTime?: number; gcTime?: number } 
 		...(policy.gcTime === undefined ? {} : { gcTime: policy.gcTime })
 	};
 }
+
 function isTransient(error: unknown): boolean {
 	return (
 		error instanceof ServerApiError &&
@@ -345,6 +363,7 @@ function isTransient(error: unknown): boolean {
 			(error.kind === 'server' && transientStatuses.has(error.status ?? 0)))
 	);
 }
+
 /** A read that failed outside the server API, such as a projection that refused the data. */
 function asServerApiError(error: Error): ServerApiError {
 	return error instanceof ServerApiError ? error : new ServerApiError('invalidResponse');

@@ -107,15 +107,19 @@ export class AuditExport extends Disposable {
 		const result = await this.changes.send({ kind: 'createAuditExport', format, ...filters }, [
 			this.format.text('auditsExportTitle')
 		]);
-		if (this._store.isDisposed) return 'cancelled';
-		if (result === 'busy') return this.format.text('busy');
+		if (this._store.isDisposed) { return 'cancelled'; }
+		if (result === 'busy') { return this.format.text('busy'); }
+
 		if (result.kind === 'created') {
 			this.follow(result.id, filters, format, total);
+
 			return 'started';
 		}
-		if (result.kind !== 'error') return this.format.failure('unavailable');
-		if (result.reason === 'tooMany') return 'tooMany';
-		if (result.reason === 'cancelled') return 'cancelled';
+
+		if (result.kind !== 'error') { return this.format.failure('unavailable'); }
+		if (result.reason === 'tooMany') { return 'tooMany'; }
+		if (result.reason === 'cancelled') { return 'cancelled'; }
+
 		return this.format.failure(result.reason);
 	}
 
@@ -140,25 +144,34 @@ export class AuditExport extends Disposable {
 		});
 		const read = administrationRead(this.serverData, { kind: 'auditExport', id });
 		let timer: ReturnType<typeof setTimeout> | undefined;
+
 		const settle = () => {
 			const state = read.state;
+
 			if (state.kind === 'failed') {
 				this.following.clear();
 				this.failed(filters, format, total);
+
 				return;
 			}
+
 			const exported = read.data;
-			if (exported === undefined) return;
+			if (exported === undefined) { return; }
+
 			if (exported.state === 'queued') {
 				clearTimeout(timer);
 				timer = setTimeout(() => void read.refresh(), FOLLOW_MS);
+
 				return;
 			}
+
 			this.following.clear();
-			if (exported.state === 'ready') this.ready(exported);
-			else if (exported.state === 'expired') this.expired(filters, format, total);
-			else this.failed(filters, format, total);
+
+			if (exported.state === 'ready') { this.ready(exported); }
+			else if (exported.state === 'expired') { this.expired(filters, format, total); }
+			else { this.failed(filters, format, total); }
 		};
+
 		const listener = read.onDidChange(settle);
 		read.setActive(true);
 		this.following.value = toDisposable(() => {
@@ -192,7 +205,8 @@ export class AuditExport extends Disposable {
 			{ kind: 'saveAuditExport', id: exported.id, fileName: this.fileName() },
 			[this.format.text('auditsExportSave')]
 		);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
+
 		if (result !== 'busy' && result.kind === 'saved') {
 			this.pane.notify({
 				tone: 'success',
@@ -211,16 +225,22 @@ export class AuditExport extends Disposable {
 						void this.serverData.change('administration', { kind: 'revealSavedFile' })
 				}
 			});
+
 			return;
 		}
+
 		if (result !== 'busy' && result.kind === 'error' && result.reason === 'cancelled') {
 			this.ready(exported);
+
 			return;
 		}
+
 		if (result !== 'busy' && result.kind === 'error' && result.reason === 'expired') {
 			this.pane.notify(this.expiredToast());
+
 			return;
 		}
+
 		this.pane.toast(this.format.text('auditsExportSave'), {
 			body: this.changes.describe(result),
 			retry: () => void this.save(exported)
@@ -276,7 +296,7 @@ export class AuditExport extends Disposable {
 		total: AuditExportSummary['total']
 	): Promise<void> {
 		const outcome = await this.start(filters, format, total);
-		if (outcome === 'started' || outcome === 'cancelled' || this._store.isDisposed) return;
+		if (outcome === 'started' || outcome === 'cancelled' || this._store.isDisposed) { return; }
 		this.pane.toast(this.format.text('auditsExportFailed'), {
 			body: outcome === 'tooMany' ? this.format.failure('tooMany') : outcome
 		});
@@ -289,12 +309,13 @@ export class AuditExport extends Disposable {
 	 */
 	private expiryText(): string | undefined {
 		const days = this.retention.data?.exportDays;
-		if (days === 0) return undefined;
+		if (days === 0) { return undefined; }
+
 		return days === undefined
 			? this.format.text('auditsExportOnlyYou')
 			: this.format.text('auditsExportOnlyYouUntil', {
-					date: this.format.shortDate(this.format.now() + days * DAY)
-				});
+				date: this.format.shortDate(this.format.now() + days * DAY)
+			});
 	}
 
 	private formatName(format: Format): string {
@@ -304,12 +325,13 @@ export class AuditExport extends Disposable {
 	/** "Northbridge University audits 26 Nov"; main adds the extension and keeps it a name. */
 	private fileName(): string {
 		const date = this.format.shortDate(this.format.now());
+
 		return this.format.institution === undefined
 			? this.format.text('auditsExportFileNameGeneric', { date })
 			: this.format.text('auditsExportFileName', {
-					institution: this.format.institution,
-					date
-				});
+				institution: this.format.institution,
+				date
+			});
 	}
 }
 
@@ -416,19 +438,21 @@ class AuditExportDialog extends Disposable {
 				...(tooMany
 					? []
 					: [
-							{
-								label: this.format.text('auditsExportDownload'),
-								value: expiry ?? '—',
-								empty: expiry === undefined
-							}
-						])
+						{
+							label: this.format.text('auditsExportDownload'),
+							value: expiry ?? '—',
+							empty: expiry === undefined
+						}
+					])
 			],
 			'panel'
 		);
 		// Exports kept for 0 days can't be made: say so before the person tries.
-		if (tooMany || this.working) return;
-		if (expiry === undefined) this.feedback.set(this.format.failure('notConfigured'), 'error');
-		else this.feedback.set();
+		if (tooMany || this.working) { return; }
+
+		if (expiry === undefined) { this.feedback.set(this.format.failure('notConfigured'), 'error'); }
+		else { this.feedback.set(); }
+
 		this.setConfirm(false);
 	}
 
@@ -443,29 +467,35 @@ class AuditExportDialog extends Disposable {
 
 	private confirmLabel(): string {
 		const total = this.summary.total;
+
 		return total === undefined || total.atLeast
 			? this.format.text('auditsExportConfirmSome')
 			: this.format.counted('auditsExportConfirm', total.count);
 	}
 
 	private async export(): Promise<void> {
-		if (this.working) return;
+		if (this.working) { return; }
 		this.working = true;
 		this.feedback.set();
 		this.setConfirm(true);
 		const outcome = await this.run(this.chosen);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		this.working = false;
+
 		if (outcome === 'started') {
 			this.close();
+
 			return;
 		}
+
 		if (outcome === 'tooMany') {
 			this.showTooMany();
+
 			return;
 		}
+
 		this.setConfirm(false);
-		if (outcome !== 'cancelled') this.feedback.set(outcome, 'error');
+		if (outcome !== 'cancelled') { this.feedback.set(outcome, 'error'); }
 	}
 
 	/** Too many events for one file: the facts stay, the choice goes, and only Close is left. */
@@ -485,12 +515,12 @@ class AuditExportDialog extends Disposable {
 	}
 
 	private close(): void {
-		if (this.working) return;
+		if (this.working) { return; }
 		this.dispose();
 	}
 
 	override dispose(): void {
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		super.dispose();
 		this.onClose();
 	}

@@ -23,6 +23,7 @@ type Verify = (
 	request: IncomingMessage,
 	done: (ok: boolean, code?: number, message?: string, headers?: Record<string, string>) => void
 ) => void;
+
 async function server(onConnection: (socket: WebSocket) => void, verify?: Verify) {
 	const http = createServer();
 	const sockets = new WebSocketServer({
@@ -33,27 +34,31 @@ async function server(onConnection: (socket: WebSocket) => void, verify?: Verify
 	await new Promise<void>((resolve) => http.listen(0, '127.0.0.1', resolve));
 	const address = http.address();
 	assert.ok(address && typeof address !== 'string');
+
 	return {
 		url: `http://127.0.0.1:${address.port}/api/v1/websocket`,
 		async close() {
-			for (const socket of sockets.clients) socket.terminate();
+			for (const socket of sockets.clients) { socket.terminate(); }
 			await new Promise<void>((resolve) => sockets.close(() => http.close(() => resolve())));
 		}
 	};
 }
+
 function collector() {
 	const frames: RealtimeFrame[] = [];
 	let closed!: (reason: RealtimeClose) => void;
 	const reason = new Promise<RealtimeClose>((resolve) => (closed = resolve));
+
 	return {
 		frames,
 		reason,
 		sink: { frame: (frame: RealtimeFrame) => frames.push(frame), closed }
 	};
 }
+
 const until = async (condition: () => boolean) => {
-	for (let attempt = 0; attempt < 500 && !condition(); attempt++)
-		await new Promise((resolve) => setTimeout(resolve, 2));
+	for (let attempt = 0; attempt < 500 && !condition(); attempt++) { await new Promise((resolve) => setTimeout(resolve, 2)); }
+
 	assert.ok(condition());
 };
 
@@ -82,6 +87,7 @@ void test('a hello sent with the upgrade is received, and commands are bounded',
 		c.sink,
 		controller.signal
 	);
+
 	try {
 		await until(() => c.frames.length === 1);
 		assert.equal(c.frames[0]!.kind, 'event');
@@ -112,18 +118,20 @@ void test('a refused upgrade with a fresh nonce is signed again once; redirects 
 	let upgrades = 0;
 	const challenges: (string | undefined)[] = [];
 	const s = await server(
-		() => {},
+		() => { },
 		(_request, done) => {
 			upgrades++;
 			done(false, 401, 'Unauthorized', { 'DPoP-Nonce': nonce });
 		}
 	);
+
 	try {
 		await assert.rejects(
 			openRealtimeConnection(
 				s.url,
 				async (_url, challenge) => {
 					challenges.push(challenge?.nonce);
+
 					return {};
 				},
 				collector().sink,
@@ -136,10 +144,12 @@ void test('a refused upgrade with a fresh nonce is signed again once; redirects 
 	} finally {
 		await s.close();
 	}
+
 	const redirect = await server(
-		() => {},
+		() => { },
 		(_request, done) => done(false, 302, 'Found', { Location: 'https://elsewhere.test/' })
 	);
+
 	try {
 		await assert.rejects(
 			openRealtimeConnection(
@@ -170,6 +180,7 @@ void test('a malformed frame closes the connection without a resume', async () =
 			c.sink,
 			new AbortController().signal
 		);
+
 		try {
 			assert.equal(await c.reason, 'fresh');
 			assert.equal(c.frames.length, 0);
@@ -196,6 +207,7 @@ void test('server close codes decide whether and how to reconnect', async () => 
 			c.sink,
 			new AbortController().signal
 		);
+
 		try {
 			assert.equal(await c.reason, expected, `close ${code}`);
 		} finally {

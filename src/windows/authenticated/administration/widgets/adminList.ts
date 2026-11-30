@@ -52,15 +52,15 @@ export type AdminListKind = {
 	[K in AdministrationReadKind]: AdministrationValue<K> extends {
 		readonly items: readonly unknown[];
 	}
-		? K
-		: never;
+	? K
+	: never;
 }[AdministrationReadKind];
 export type AdminListItem<K extends AdminListKind> =
 	AdministrationValue<K> extends {
 		readonly items: readonly (infer T)[];
 	}
-		? T
-		: never;
+	? T
+	: never;
 /** A list's filters: its read without the kind and the page. */
 export type AdminListQuery<K extends AdminListKind> = Omit<
 	AdministrationIntentOf<K>,
@@ -70,45 +70,45 @@ export type AdminListQuery<K extends AdminListKind> = Omit<
 /** What one table cell shows, in the forms the Administration boards draw. */
 export type AdminCell =
 	| {
-			readonly kind: 'person';
-			readonly name: string;
-			/** The name in the quiet colour, as for an account that is turned off. */
-			readonly quiet?: boolean;
-			readonly detail?: string;
-			readonly detailTone?: 'fail' | 'attention';
-			/** The person's picture as a data URL, once read. */
-			readonly photo?: string;
-	  }
+		readonly kind: 'person';
+		readonly name: string;
+		/** The name in the quiet colour, as for an account that is turned off. */
+		readonly quiet?: boolean;
+		readonly detail?: string;
+		readonly detailTone?: 'fail' | 'attention';
+		/** The person's picture as a data URL, once read. */
+		readonly photo?: string;
+	}
 	| {
-			readonly kind: 'text';
-			readonly primary: string;
-			readonly secondary?: string;
-			/** Names the row, as an email does in a list of invitations. */
-			readonly strong?: boolean;
-			/** Dates and counts line up as tabular figures. */
-			readonly mono?: boolean;
-			/** Ordinary text reads in the primary colour; the rest of a row is quieter. */
-			readonly quiet?: boolean;
-			/** The second line names a problem, or something that lapses soon. */
-			readonly secondaryTone?: 'fail' | 'attention';
-			/** The second line is an identifier, such as an address, in the monospace face. */
-			readonly secondaryMono?: boolean;
-	  }
+		readonly kind: 'text';
+		readonly primary: string;
+		readonly secondary?: string;
+		/** Names the row, as an email does in a list of invitations. */
+		readonly strong?: boolean;
+		/** Dates and counts line up as tabular figures. */
+		readonly mono?: boolean;
+		/** Ordinary text reads in the primary colour; the rest of a row is quieter. */
+		readonly quiet?: boolean;
+		/** The second line names a problem, or something that lapses soon. */
+		readonly secondaryTone?: 'fail' | 'attention';
+		/** The second line is an identifier, such as an address, in the monospace face. */
+		readonly secondaryMono?: boolean;
+	}
 	/** A status word, shown as a badge without an icon. */
 	| {
-			readonly kind: 'status';
-			readonly text: string;
-			readonly tone: AdminTone;
-	  }
+		readonly kind: 'status';
+		readonly text: string;
+		readonly tone: AdminTone;
+	}
 	| { readonly kind: 'check'; readonly on: boolean; readonly label: string }
 	/** The row's one obvious action, such as Retry. */
 	| {
-			readonly kind: 'button';
-			readonly label: string;
-			/** Every button has an icon, except Cancel. */
-			readonly icon?: ProctorIconId;
-			readonly run: () => void;
-	  }
+		readonly kind: 'button';
+		readonly label: string;
+		/** Every button has an icon, except Cancel. */
+		readonly icon?: ProctorIconId;
+		readonly run: () => void;
+	}
 	| { readonly kind: 'empty' };
 
 export interface AdminColumn<T> extends AdminColumnLayout {
@@ -212,6 +212,7 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 			PageRead<AdministrationValue<K>, AdministrationFailure, AdministrationResponse>
 		>()
 	);
+
 	private readonly readListener = this._register(new MutableDisposable());
 	/** The person moved to the shown page, so its arrival is announced and focused. */
 	private announce = false;
@@ -256,8 +257,9 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 		this.pageSize = lists.pageSize(kind) ?? ADMINISTRATION_PAGE_SIZE;
 		void lists.ready.then(() => {
 			const remembered = lists.pageSize(kind);
-			if (this._store.isDisposed || remembered === undefined || remembered === this.pageSize)
-				return;
+
+			if (this._store.isDisposed || remembered === undefined || remembered === this.pageSize) { return; }
+
 			this.applyPageSize(remembered);
 		});
 		this.sort = options.sorting?.initial;
@@ -283,6 +285,7 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 			this.body
 		);
 		this.table.dataset.selectable = String(options.selectable === true);
+
 		if (options.selectable === true) {
 			this.pageAll = $('input.prctr-admin-list__select', {
 				type: 'checkbox',
@@ -291,14 +294,18 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 			this._register(
 				addDisposableListener(this.pageAll, 'change', () => {
 					const on = this.pageAll!.checked;
-					for (const item of this.shownItems())
-						if (on) this.chosen.add(options.rowId(item));
-						else this.chosen.delete(options.rowId(item));
+
+					for (const item of this.shownItems()) {
+						if (on) { this.chosen.add(options.rowId(item)); }
+						else { this.chosen.delete(options.rowId(item)); }
+					}
+
 					this.renderRows();
 					this.selectionEmitter.fire(this.selection);
 				})
 			);
 		}
+
 		this.frame = $('div.prctr-admin-list__frame', {}, this.table);
 		this.range = $('span.prctr-admin-list__range');
 		this.hint = $('span.prctr-admin-list__hint', {
@@ -332,6 +339,7 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 			})
 		);
 		this._register(this.pageSizeButton.onDidRequest(() => this.choosePageSize()));
+
 		if (options.dateJump !== undefined) {
 			// With a filter bar, the date ends it; otherwise it sits by the pager.
 			const input =
@@ -346,18 +354,20 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 					this.jumpTo = Number.isNaN(day)
 						? undefined
 						: new Date(
-								new Date(day).getUTCFullYear(),
-								new Date(day).getUTCMonth(),
-								new Date(day).getUTCDate() + 1
-							).getTime();
+							new Date(day).getUTCFullYear(),
+							new Date(day).getUTCMonth(),
+							new Date(day).getUTCDate() + 1
+						).getTime();
 					this.restart();
 				})
 			);
 		}
+
 		this._register(this.previous.onDidRequest(() => this.showPage(this.page - 1, true)));
 		this._register(this.next.onDidRequest(() => this.showPage(this.page + 1, true)));
 		const tools = $('div.prctr-admin-list__tools');
-		if (this.jump !== undefined && options.filters === undefined)
+
+		if (this.jump !== undefined && options.filters === undefined) {
 			tools.append(
 				$(
 					'label.prctr-admin-list__jump',
@@ -366,7 +376,9 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 					this.jump
 				)
 			);
-		if (options.fixedPageSize !== true) tools.append(this.pageSizeButton.element);
+		}
+
+		if (options.fixedPageSize !== true) { tools.append(this.pageSizeButton.element); }
 		this.foot = $(
 			'div.prctr-admin-list__foot',
 			{},
@@ -388,11 +400,13 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 			addDisposableListener(this.frame, 'scroll', () => this.updateFade(), { passive: true })
 		);
 		const view = document.defaultView;
+
 		if (view?.ResizeObserver !== undefined) {
 			const observer = new view.ResizeObserver(() => this.layout());
 			observer.observe(this.section.content);
 			this._register({ dispose: () => observer.disconnect() });
 		}
+
 		this.showPage(1, false);
 	}
 
@@ -428,8 +442,9 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 	 */
 	private noMatch(shown: string | PageEmpty): string | PageEmpty {
 		const filters = this.options.filters;
-		if (typeof shown !== 'string' || filters === undefined) return shown;
+		if (typeof shown !== 'string' || filters === undefined) { return shown; }
 		const looked = filters.describe();
+
 		return {
 			title: shown,
 			text:
@@ -456,7 +471,7 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 
 	/** Offers a gated order, as Last active for a viewer who sees the whole Institution. */
 	enableSort(key: string): void {
-		if (this.enabledSorts.has(key)) return;
+		if (this.enabledSorts.has(key)) { return; }
 		this.enabledSorts.add(key);
 		this.renderRows();
 	}
@@ -487,7 +502,7 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 					? { icon: proctorIconFactory('action.confirm', 16) }
 					: {}),
 				run: () => {
-					if (size === this.pageSize) return;
+					if (size === this.pageSize) { return; }
 					this.applyPageSize(size);
 					void this.lists.setPageSize(this.kind, size);
 				}
@@ -507,7 +522,7 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 	}
 
 	clearSelection(): void {
-		if (this.chosen.size === 0) return;
+		if (this.chosen.size === 0) { return; }
 		this.chosen.clear();
 		this.renderRows();
 		this.selectionEmitter.fire([]);
@@ -523,8 +538,8 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 
 	setCurrent(id: string | undefined): void {
 		this.current = id;
-		for (const row of this.body.querySelectorAll<HTMLElement>('tr[data-row-id]'))
-			row.dataset.current = String(row.dataset.rowId === id);
+
+		for (const row of this.body.querySelectorAll<HTMLElement>('tr[data-row-id]')) { row.dataset.current = String(row.dataset.rowId === id); }
 	}
 
 	/** Reads the shown page again, as after a change to one of its rows. */
@@ -538,16 +553,19 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 			`${row} .prctr-admin-list__more, ${row} .prctr-admin-list__open, ${row} .prctr-admin-list__select`
 		);
 		target?.focus();
+
 		return target !== null;
 	}
 
 	private showPage(page: number, announce: boolean): void {
-		if (page < 1 || page > this.cursors.length) return;
+		if (page < 1 || page > this.cursors.length) { return; }
 		this.page = page;
+
 		if (this.chosen.size > 0) {
 			this.chosen.clear();
 			this.selectionEmitter.fire([]);
 		}
+
 		const cursor = this.cursors[page - 1];
 		const intent = {
 			...this.query,
@@ -566,8 +584,8 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 				...serverDataSource(this.serverData, 'administration', intent)
 			},
 			interpret: (response) => {
-				if (response.kind === 'data' && response.data.resource === this.kind)
-					return { kind: 'data', data: response.data.value as AdministrationValue<K> };
+				if (response.kind === 'data' && response.data.resource === this.kind) { return { kind: 'data', data: response.data.value as AdministrationValue<K> }; }
+
 				return {
 					kind: 'failure',
 					reason: response.kind === 'error' ? response.reason : 'invalid'
@@ -580,20 +598,21 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 		this.read.value = read;
 		this.readListener.value = read.onDidChange(() => this.render());
 		this.render();
-		if (this.active) read.setActive(true);
-		else void read.refresh();
+
+		if (this.active) { read.setActive(true); }
+		else { void read.refresh(); }
 	}
 
 	private render(): void {
 		const read = this.read.value;
-		if (read === undefined) return;
+		if (read === undefined) { return; }
 		const data = read.data as
 			| {
-					readonly items: readonly AdminListItem<K>[];
-					readonly cursor?: string;
-					readonly total?: number;
-					readonly totalAtLeast?: boolean;
-			  }
+				readonly items: readonly AdminListItem<K>[];
+				readonly cursor?: string;
+				readonly total?: number;
+				readonly totalAtLeast?: boolean;
+			}
 			| undefined;
 		const state = read.state;
 		const retry =
@@ -609,33 +628,40 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 			data !== undefined && data.items.length > 0
 				? false
 				: {
-						icon: this.options.icon,
-						...(typeof shown === 'string' ? { text: shown } : shown)
-					};
+					icon: this.options.icon,
+					...(typeof shown === 'string' ? { text: shown } : shown)
+				};
 		this.section.setState(state, empty, retry);
 		const bare =
 			this.options.bareWhenEmpty === true &&
 			!filtered &&
 			data !== undefined &&
 			data.items.length === 0;
-		if (this.options.filters !== undefined)
+
+		if (this.options.filters !== undefined) {
 			this.options.filters.element.hidden =
 				bare ||
 				(state.kind === 'failed' &&
 					(state.reason === 'noAccess' || state.reason === 'denied'));
-		if (this.options.description !== undefined)
-			this.section.setDescription(bare ? '' : this.options.description);
+		}
+
+		if (this.options.description !== undefined) { this.section.setDescription(bare ? '' : this.options.description); }
+
 		if (data === undefined) {
 			this.items = [];
 			this.wrap.hidden = true;
 			this.foot.hidden = true;
+
 			return;
 		}
+
 		this.items = data.items;
-		if (this.page === 1 && data.total !== undefined)
-			this.total = { count: data.total, atLeast: data.totalAtLeast === true };
-		if (data.cursor !== undefined) this.cursors[this.page] = data.cursor;
-		else this.cursors.length = this.page;
+
+		if (this.page === 1 && data.total !== undefined) { this.total = { count: data.total, atLeast: data.totalAtLeast === true }; }
+
+		if (data.cursor !== undefined) { this.cursors[this.page] = data.cursor; }
+		else { this.cursors.length = this.page; }
+
 		this.renderRows();
 		const first = (this.page - 1) * this.pageSize + 1;
 		const last = first + data.items.length - 1;
@@ -646,14 +672,14 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 			data.items.length === 0
 				? ''
 				: this.format.text('listShowing', {
-						range: labels.range(
-							first,
-							last,
-							// A list on one page holds exactly what it shows.
-							this.total?.count ?? (paged ? undefined : last),
-							this.total?.atLeast === true
-						)
-					});
+					range: labels.range(
+						first,
+						last,
+						// A list on one page holds exactly what it shows.
+						this.total?.count ?? (paged ? undefined : last),
+						this.total?.atLeast === true
+					)
+				});
 		// Every list says how many it shows, and keeps its steps in place, disabled on one page.
 		this.range.hidden = data.items.length === 0;
 		this.steps.hidden = data.items.length === 0;
@@ -668,14 +694,15 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 			disabled: !hasNext
 		});
 		this.updateFoot();
-		if (state.kind === 'ready') this.loadEmitter.fire(data.items);
+		if (state.kind === 'ready') { this.loadEmitter.fire(data.items); }
+
 		if (this.announce && state.kind === 'ready') {
 			this.announce = false;
 			this.pane.announce(this.format.text('pageShownOpen', { page: this.page, first, last }));
 			const target = this.body.querySelector<HTMLElement>(
 				'.prctr-admin-list__open, .prctr-admin-list__more, .prctr-admin-list__select'
 			);
-			if (target !== null) target.focus();
+			if (target !== null) { target.focus(); }
 		}
 	}
 
@@ -686,12 +713,13 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 	/** Folds columns again when the table's width crosses a threshold. */
 	private layout(): void {
 		const width = this.section.content.clientWidth;
-		if (width === 0 || width === this.width) return;
+		if (width === 0 || width === this.width) { return; }
 		this.width = width;
 		const plan = this.plan();
 		const key = plan.hidden.join();
-		if (key !== this.folded) this.renderRows();
-		else this.applyOverflow(plan.minimum);
+
+		if (key !== this.folded) { this.renderRows(); }
+		else { this.applyOverflow(plan.minimum); }
 	}
 
 	/** The table is exactly as wide as its column. */
@@ -709,6 +737,7 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 
 	private sampleKinds(): readonly string[] {
 		const sample = this.shownItems()[0];
+
 		return this.options.columns.map((column) =>
 			sample === undefined ? 'text' : sampleKind(column.cell(sample))
 		);
@@ -728,29 +757,36 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 		// Columns and their header.
 		const cols: HTMLTableColElement[] = [];
 		const headers: HTMLTableCellElement[] = [];
+
 		if (this.pageAll !== undefined) {
 			cols.push($('col', { data: { kind: 'select' } }));
 			headers.push($('th', { data: { kind: 'select' } }, this.pageAll));
 		}
+
 		const lastShown = visible.lastIndexOf(true);
 		const menu = this.options.actions !== undefined;
 		columns.forEach((column, index) => {
-			if (!visible[index]) return;
+			if (!visible[index]) { return; }
 			const col = $('col');
 			const width = plan.widths[index];
+
 			// A column's width is its content's, as the boards give it; the cell adds the
 			// padding that makes the 16-pixel gap, only at its start when nothing follows.
-			if (width !== undefined)
+			if (width !== undefined) {
 				col.style.width = width.endsWith('px')
 					? `${Number.parseInt(width, 10) + (index === lastShown && !menu ? 8 : 16)}px`
 					: width;
+			}
+
 			cols.push(col);
 			headers.push(this.renderHeader($, column));
 		});
+
 		if (this.options.actions !== undefined) {
 			cols.push($('col', { data: { kind: 'more' } }));
 			headers.push($('th', { data: { kind: 'more' } }));
 		}
+
 		this.colgroup.replaceChildren(...cols);
 		this.headRow.replaceChildren(...headers);
 
@@ -767,6 +803,7 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 			const row = $('tr', {
 				data: { rowId: id, selected: String(on), current: String(id === this.current) }
 			});
+
 			if (this.pageAll !== undefined) {
 				const box = $('input.prctr-admin-list__select', {
 					type: 'checkbox',
@@ -775,8 +812,9 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 				box.checked = on;
 				this.rowStore.add(
 					addDisposableListener(box, 'change', () => {
-						if (box.checked) this.chosen.add(id);
-						else this.chosen.delete(id);
+						if (box.checked) { this.chosen.add(id); }
+						else { this.chosen.delete(id); }
+
 						row.dataset.selected = String(box.checked);
 						this.updatePageAll();
 						this.selectionEmitter.fire(this.selection);
@@ -784,15 +822,17 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 				);
 				row.append($('td', { data: { kind: 'select' } }, box));
 			}
+
 			columns.forEach((column, index) => {
-				if (!visible[index]) return;
+				if (!visible[index]) { return; }
 				let cell = cells[index]!;
-				if (index === target && extra.length > 0) cell = withSecondLine(cell, extra);
+				if (index === target && extra.length > 0) { cell = withSecondLine(cell, extra); }
+
 				if (
 					(cell.kind === 'text' && (cell.secondary ?? '') !== '') ||
 					(cell.kind === 'person' && (cell.detail ?? '') !== '')
-				)
-					twoLines = true;
+				) { twoLines = true; }
+
 				const td = $('td', {
 					data: {
 						align: column.align ?? 'start',
@@ -801,21 +841,25 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 					}
 				});
 				const content = this.renderCell($, cell);
+
 				if (index === plan.first && this.options.open !== undefined) {
 					const open = $('button.prctr-admin-list__open', { type: 'button' }, content);
 					this.rowStore.add(
 						addDisposableListener(open, 'click', () => this.options.open!(item))
 					);
 					td.append(open);
-				} else td.append(content);
+				} else { td.append(content); }
+
 				row.append(td);
 			});
+
 			if (this.options.actions !== undefined) {
 				const actions = this.options.actions(item);
 				const td = $('td', { data: { kind: 'more' } });
-				if (actions.length > 0) td.append(this.createMenuButton($, name, actions));
+				if (actions.length > 0) { td.append(this.createMenuButton($, name, actions)); }
 				row.append(td);
 			}
+
 			return row;
 		});
 		this.body.replaceChildren(...rows);
@@ -835,14 +879,17 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 			attrs: { scope: 'col' },
 			data: { align: column.align ?? 'start' }
 		});
+
 		if (
 			sort === undefined ||
 			this.options.sorting === undefined ||
 			(sort.gated === true && !this.enabledSorts.has(sort.key))
 		) {
 			th.textContent = column.label;
+
 			return th;
 		}
+
 		const sorted = this.sort?.key === sort.key ? this.sort.dir : undefined;
 		th.setAttribute(
 			'aria-sort',
@@ -856,7 +903,8 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 			},
 			$('span', { textContent: column.label })
 		);
-		if (sorted !== undefined)
+
+		if (sorted !== undefined) {
 			button.append(
 				this.rowStore.add(
 					createProctorIcon(button.ownerDocument, {
@@ -865,33 +913,38 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 					})
 				).element
 			);
+		}
+
 		this.rowStore.add(
 			addDisposableListener(button, 'click', () => this.setSort(sort.key, sort.first))
 		);
 		th.append(button);
+
 		return th;
 	}
 
 	/** Where keyboard focus is in the table, so a redraw can put it back. */
 	private focusedPlace(): { readonly row?: string; readonly selector: string } | undefined {
 		const active = this.root.ownerDocument.activeElement;
-		if (!(active instanceof HTMLElement) || !this.table.contains(active)) return undefined;
+		if (!(active instanceof HTMLElement) || !this.table.contains(active)) { return undefined; }
 		const sortKey = active.closest<HTMLElement>('.prctr-admin-list__sort')?.dataset.sortKey;
-		if (sortKey !== undefined)
-			return { selector: `.prctr-admin-list__sort[data-sort-key="${CSS.escape(sortKey)}"]` };
-		if (active === this.pageAll) return { selector: 'thead .prctr-admin-list__select' };
+
+		if (sortKey !== undefined) { return { selector: `.prctr-admin-list__sort[data-sort-key="${CSS.escape(sortKey)}"]` }; }
+
+		if (active === this.pageAll) { return { selector: 'thead .prctr-admin-list__select' }; }
 		const row = active.closest<HTMLElement>('tr[data-row-id]')?.dataset.rowId;
 		const kind = [
 			'prctr-admin-list__open',
 			'prctr-admin-list__more',
 			'prctr-admin-list__select'
 		].find((name) => active.classList.contains(name));
-		if (row === undefined || kind === undefined) return undefined;
+		if (row === undefined || kind === undefined) { return undefined; }
+
 		return { row, selector: `.${kind}` };
 	}
 
 	private restoreFocus(place: ReturnType<AdminList<K>['focusedPlace']>): void {
-		if (place === undefined) return;
+		if (place === undefined) { return; }
 		const scope =
 			place.row === undefined
 				? this.table
@@ -925,13 +978,15 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 		const choosing = String(this.chosen.size > 0);
 		const changed = this.table.dataset.choosing !== choosing;
 		this.table.dataset.choosing = choosing;
+
 		if (changed) {
 			this.width = 0;
 			// No fold matches, so the rows are drawn again with the new plan.
 			this.folded = '\u0000';
 			this.layout();
 		}
-		if (this.pageAll === undefined) return;
+
+		if (this.pageAll === undefined) { return; }
 		const ids = this.shownItems().map((item) => this.options.rowId(item));
 		const count = ids.filter((id) => this.chosen.has(id)).length;
 		this.pageAll.checked = count > 0 && count === ids.length;
@@ -946,9 +1001,10 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 				const avatar = $('span.prctr-admin-list__avatar', {
 					attrs: { 'aria-hidden': 'true' }
 				});
-				if (cell.photo !== undefined)
-					avatar.append($('img', { alt: '', src: cell.photo, draggable: false }));
-				else avatar.textContent = initialsOf(cell.name);
+
+				if (cell.photo !== undefined) { avatar.append($('img', { alt: '', src: cell.photo, draggable: false })); }
+				else { avatar.textContent = initialsOf(cell.name); }
+
 				return $(
 					'span.prctr-admin-list__person',
 					{},
@@ -964,15 +1020,16 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 						...(cell.detail === undefined || cell.detail === ''
 							? []
 							: [
-									$('span.prctr-admin-list__secondary', {
-										textContent: cell.detail,
-										title: cell.detail,
-										data: { tone: cell.detailTone ?? '' }
-									})
-								])
+								$('span.prctr-admin-list__secondary', {
+									textContent: cell.detail,
+									title: cell.detail,
+									data: { tone: cell.detailTone ?? '' }
+								})
+							])
 					)
 				);
 			}
+
 			case 'text':
 				return $(
 					'span.prctr-admin-list__text',
@@ -990,27 +1047,29 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 					...(cell.secondary === undefined || cell.secondary === ''
 						? []
 						: [
-								$('span.prctr-admin-list__secondary', {
-									textContent: cell.secondary,
-									title: cell.secondary,
-									data: {
-										tone: cell.secondaryTone ?? '',
-										mono: String(cell.secondaryMono === true)
-									}
-								})
-							])
+							$('span.prctr-admin-list__secondary', {
+								textContent: cell.secondary,
+								title: cell.secondary,
+								data: {
+									tone: cell.secondaryTone ?? '',
+									mono: String(cell.secondaryMono === true)
+								}
+							})
+						])
 				);
 			case 'status':
 				return $('span.prctr-admin-list__status', {
 					textContent: cell.text,
 					data: { tone: cell.tone }
 				});
+
 			case 'check': {
 				const element = $('span.prctr-admin-list__check', {
 					attrs: { role: 'img', 'aria-label': cell.label },
 					data: { on: String(cell.on) }
 				});
-				if (cell.on)
+
+				if (cell.on) {
 					element.append(
 						this.rowStore.add(
 							createProctorIcon(element.ownerDocument, {
@@ -1019,12 +1078,16 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 							})
 						).element
 					);
-				else
+				}
+				else {
 					element.append(
 						$('span', { textContent: '—', attrs: { 'aria-hidden': 'true' } })
 					);
+				}
+
 				return element;
 			}
+
 			case 'button': {
 				const holder = $('span.prctr-admin-list__button');
 				const button = this.rowStore.add(
@@ -1038,8 +1101,10 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 					})
 				);
 				this.rowStore.add(button.onDidRequest(cell.run));
+
 				return holder;
 			}
+
 			case 'empty':
 				return $('span');
 		}
@@ -1072,16 +1137,17 @@ function foldedText<T>(column: AdminColumn<T>, cell: AdminCell): string | undefi
 				: cell.kind === 'status'
 					? cell.text
 					: undefined;
-	if (value === undefined || value === '' || value === '—') return undefined;
+	if (value === undefined || value === '' || value === '—') { return undefined; }
 	const labelled = column.foldLabel ?? (cell.kind === 'text' && cell.mono === true);
+
 	return labelled ? `${column.label} ${value}` : value;
 }
 
 function withSecondLine(cell: AdminCell, extra: readonly string[]): AdminCell {
-	if (cell.kind === 'text')
-		return { ...cell, secondary: [cell.secondary, ...extra].filter(Boolean).join(' · ') };
-	if (cell.kind === 'person')
-		return { ...cell, detail: [cell.detail, ...extra].filter(Boolean).join(' · ') };
+	if (cell.kind === 'text') { return { ...cell, secondary: [cell.secondary, ...extra].filter(Boolean).join(' · ') }; }
+
+	if (cell.kind === 'person') { return { ...cell, detail: [cell.detail, ...extra].filter(Boolean).join(' · ') }; }
+
 	return cell;
 }
 

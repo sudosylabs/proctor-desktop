@@ -127,23 +127,24 @@ export class ProfilePage extends Disposable implements PageView {
 				title: this.format.text('accountDetails'),
 				description: administrator
 					? this.format.institutionText(
-							'detailsManagedAdministrator',
-							'detailsManagedAdministratorGeneric'
-						)
+						'detailsManagedAdministrator',
+						'detailsManagedAdministratorGeneric'
+					)
 					: this.format.institutionText('detailsManaged', 'detailsManagedGeneric'),
 				...(administrator
 					? {
-							action: {
-								label: this.format.text('editInAdministration'),
-								icon: 'action.edit' as const
-							}
+						action: {
+							label: this.format.text('editInAdministration'),
+							icon: 'action.edit' as const
 						}
+					}
 					: {}),
 				// Seven label and value pairs, as the details it loads.
 				skeleton: { kind: 'details', count: 7 }
 			})
 		);
 		const principalId = this.identity?.principalId;
+
 		if (administrator && principalId !== undefined) {
 			this.details.setAction(true);
 			this._register(
@@ -177,9 +178,9 @@ export class ProfilePage extends Disposable implements PageView {
 		identityBlock.before(this.unverified);
 
 		const identityContext = this.identity;
+
 		// Having no current affiliation is told once, by the rail's notice.
-		if (identityContext?.noAssignedAccess)
-			this.details.element.before(this.plainNotice($, this.format.text('noAccess')));
+		if (identityContext?.noAssignedAccess) { this.details.element.before(this.plainNotice($, this.format.text('noAccess'))); }
 
 		this.noticeSection = this._register(
 			this.instantiationService.createInstance(PageSection, body, {
@@ -206,7 +207,7 @@ export class ProfilePage extends Disposable implements PageView {
 		this.profile.setActive(visible);
 		this.sessions.setActive(visible);
 		this.notices.setActive(visible);
-		if (visible && this.photo === undefined) void this.loadPhoto();
+		if (visible && this.photo === undefined) { void this.loadPhoto(); }
 	}
 
 	private registerListeners(): void {
@@ -244,10 +245,13 @@ export class ProfilePage extends Disposable implements PageView {
 				...(this.format.institution === undefined ? [] : [this.format.institution])
 			]
 		});
+
 		if (data === undefined) {
 			this.unverified.hidden = true;
+
 			return;
 		}
+
 		this.renderDetails(data);
 	}
 
@@ -268,13 +272,13 @@ export class ProfilePage extends Disposable implements PageView {
 				...(profile.email === undefined || verified === undefined
 					? {}
 					: {
-							note: {
-								text: this.format.text(
-									verified ? 'emailVerified' : 'emailUnverified'
-								),
-								tone: verified ? ('safeguard' as const) : ('attention' as const)
-							}
-						})
+						note: {
+							text: this.format.text(
+								verified ? 'emailVerified' : 'emailUnverified'
+							),
+							tone: verified ? ('safeguard' as const) : ('attention' as const)
+						}
+					})
 			},
 			{
 				label: this.format.text('language'),
@@ -289,14 +293,14 @@ export class ProfilePage extends Disposable implements PageView {
 			...(current === undefined
 				? []
 				: [
-						{
-							label: this.format.text('lastSignIn'),
-							value: this.format.text('lastSignInValue', {
-								when: this.format.relativeStandalone(current.createdAt),
-								client: this.format.text(clientKind(current.client))
-							})
-						}
-					])
+					{
+						label: this.format.text('lastSignIn'),
+						value: this.format.text('lastSignInValue', {
+							when: this.format.relativeStandalone(current.createdAt),
+							client: this.format.text(clientKind(current.client))
+						})
+					}
+				])
 		]);
 		this.unverified.hidden = profile.email === undefined || verified !== false;
 	}
@@ -315,6 +319,7 @@ export class ProfilePage extends Disposable implements PageView {
 		const notices = [...(data?.notices ?? [])].sort((a, b) => order(a) - order(b));
 		const rows: PageRowModel[] = notices.map((notice) => {
 			const presentation = noticePresentation(notice);
+
 			return {
 				id: notice.retirementId,
 				glyph:
@@ -342,8 +347,9 @@ export class ProfilePage extends Disposable implements PageView {
 		when: 'noticeDeletedAfter' | 'noticeDeletionCanceled' | 'noticeDeleted',
 		date: number | undefined
 	): string {
-		if (when === 'noticeDeleted') return this.format.text('noticeDeleted');
-		if (date === undefined) return this.format.text('noticeDeletionCanceledUndated');
+		if (when === 'noticeDeleted') { return this.format.text('noticeDeleted'); }
+		if (date === undefined) { return this.format.text('noticeDeletionCanceledUndated'); }
+
 		return this.format.text(when, { date: this.format.date(date) });
 	}
 
@@ -352,11 +358,14 @@ export class ProfilePage extends Disposable implements PageView {
 	private async loadPhoto(): Promise<void> {
 		const read = ++this.photoRead;
 		const result = await this.serverData.read('account', { kind: 'readPhoto' });
-		if (this._store.isDisposed || read !== this.photoRead) return;
+		if (this._store.isDisposed || read !== this.photoRead) { return; }
+
 		if (result.kind === 'photo') {
 			this.applyPhoto(result);
+
 			return;
 		}
+
 		this.changePhoto.setState({
 			label: this.photoLabel(),
 			icon: CHANGE_PHOTO_ICON,
@@ -397,24 +406,26 @@ export class ProfilePage extends Disposable implements PageView {
 	private onFileChosen(): void {
 		const file = this.fileInput.files?.[0];
 		this.fileInput.value = '';
-		if (!file || !this.photo) return;
+		if (!file || !this.photo) { return; }
 		this.dialog.value = this.instantiationService.createInstance(
 			AccountPhotoDialog,
 			this.photo.etag,
 			file,
 			(photo) => {
-				if (this._store.isDisposed) return;
+				if (this._store.isDisposed) { return; }
 				this.applyPhoto(photo);
 				// The account now reports the upload as the person's own.
 				void this.profile.refresh();
 				this.pane.toast(this.format.text('photoUpdated'));
 			},
 			(needsRefresh) => {
-				if (this._store.isDisposed) return;
+				if (this._store.isDisposed) { return; }
+
 				if (needsRefresh) {
 					this.photo = undefined;
 					void this.loadPhoto();
 				}
+
 				this.changePhoto.focus();
 			}
 		);
@@ -422,7 +433,7 @@ export class ProfilePage extends Disposable implements PageView {
 
 	private confirmRemovePhoto(): void {
 		const photo = this.photo;
-		if (photo === undefined) return;
+		if (photo === undefined) { return; }
 		this.dialog.value = this.instantiationService.createInstance(
 			AccountConfirmation,
 			{
@@ -438,6 +449,7 @@ export class ProfilePage extends Disposable implements PageView {
 					} else if (result.kind === 'error') {
 						this.pane.toast(this.format.failure(result.reason), {});
 					}
+
 					this.photo = undefined;
 					void this.loadPhoto();
 					this.changePhoto.focus();
@@ -458,15 +470,17 @@ export class ProfilePage extends Disposable implements PageView {
 		const result = await this.serverData.change('account', {
 			kind: 'requestEmailVerification'
 		});
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		this.sendVerification.setState({
 			label: this.format.text('sendVerification'),
 			icon: SEND_EMAIL_ICON
 		});
-		if (result.kind === 'error')
+
+		if (result.kind === 'error') {
 			this.pane.toast(this.format.failure(result.reason), {
 				retry: () => void this.requestVerification()
 			});
-		else this.pane.toast(this.format.text('verificationSent'));
+		}
+		else { this.pane.toast(this.format.text('verificationSent')); }
 	}
 }

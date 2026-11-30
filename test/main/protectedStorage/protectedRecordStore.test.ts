@@ -29,6 +29,7 @@ void test('protected records survive reopen, encrypt bytes and authenticate key/
 		authorized: () => true
 	};
 	let store = new EncryptedRecordStore(options);
+
 	try {
 		await store.write('one', new TextEncoder().encode('sensitive exam content'));
 		await store.write('two', new Uint8Array([1, 2, 3]));
@@ -62,6 +63,7 @@ void test('protected record bounds serialize writers and revocation rejects queu
 		maximumRecords: 2,
 		authorized: () => authorized
 	});
+
 	try {
 		const results = await Promise.allSettled([
 			store.write('one', new Uint8Array(6)),

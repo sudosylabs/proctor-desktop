@@ -27,8 +27,9 @@ export const serverApiGenerator: Generator = {
 		const provenance = JSON.parse(repository.read('resources/server-api/source.json')) as {
 			sha256: string;
 		};
-		if (createHash('sha256').update(source).digest('hex') !== provenance.sha256)
-			throw new Error('Server API snapshot does not match its source digest');
+
+		if (createHash('sha256').update(source).digest('hex') !== provenance.sha256) { throw new Error('Server API snapshot does not match its source digest'); }
+
 		const document = JSON.parse(source) as OpenAPI3;
 		const entries = Object.entries(document.paths ?? {}).flatMap(([path, item]) =>
 			Object.entries(item)
@@ -44,8 +45,9 @@ export const serverApiGenerator: Generator = {
 				}))
 		);
 		const ids = entries.map((entry) => entry.operationId);
-		if (ids.some((id) => !id) || new Set(ids).size !== ids.length)
-			throw new Error('API operations require unique operation IDs');
+
+		if (ids.some((id) => !id) || new Set(ids).size !== ids.length) { throw new Error('API operations require unique operation IDs'); }
+
 		const header =
 			'// ' +
 			'@' +
@@ -53,8 +55,8 @@ export const serverApiGenerator: Generator = {
 		const generated = await openapiTS(refineSecurityPolicyTypes(document), {
 			immutable: true,
 			transform(schema) {
-				if (schema.format === 'binary')
-					return ts.factory.createTypeReferenceNode('Uint8Array');
+				if (schema.format === 'binary') { return ts.factory.createTypeReferenceNode('Uint8Array'); }
+
 				return undefined;
 			}
 		});
@@ -63,9 +65,9 @@ export const serverApiGenerator: Generator = {
 			[
 				contract,
 				header +
-					"import type { ApiRuntimeContract } from './serverContract.js';\nexport const serverContract = " +
-					JSON.stringify(runtimeContract(document)) +
-					' as unknown as ApiRuntimeContract;\n'
+				"import type { ApiRuntimeContract } from './serverContract.js';\nexport const serverContract = " +
+				JSON.stringify(runtimeContract(document)) +
+				' as unknown as ApiRuntimeContract;\n'
 			],
 			[
 				inventory,
@@ -87,6 +89,7 @@ export const serverApiGenerator: Generator = {
 				) + '\n'
 			]
 		]);
+
 		for (const [path, text] of outputs) {
 			const target = join(outputRoot, path);
 			mkdirSync(dirname(target), { recursive: true });
@@ -107,13 +110,13 @@ export function refineSecurityPolicyTypes(document: OpenAPI3): OpenAPI3 {
 	const root = copy as unknown as { components?: { schemas?: Record<string, unknown> } };
 	const policy = root.components?.schemas?.EffectiveExamSecurityPolicy as
 		| {
-				properties?: {
-					capabilities?: { prefixItems?: unknown[]; items?: { oneOf?: unknown[] } };
-				};
-		  }
+			properties?: {
+				capabilities?: { prefixItems?: unknown[]; items?: { oneOf?: unknown[] } };
+			};
+		}
 		| undefined;
 	const capabilities = policy?.properties?.capabilities;
-	if (!capabilities?.prefixItems || !capabilities.items?.oneOf) return copy;
+	if (!capabilities?.prefixItems || !capabilities.items?.oneOf) { return copy; }
 	const families = capabilities.items.oneOf;
 	capabilities.prefixItems = capabilities.prefixItems.map((prefix) => {
 		const id = (prefix as { properties?: { id?: { const?: unknown } } }).properties?.id?.const;
@@ -122,10 +125,12 @@ export function refineSecurityPolicyTypes(document: OpenAPI3): OpenAPI3 {
 				(family as { properties?: { id?: { const?: unknown } } }).properties?.id?.const ===
 				id
 		);
-		if (typeof id !== 'string' || matches.length !== 1)
-			throw new Error('Unrecognized security policy family tuple');
+
+		if (typeof id !== 'string' || matches.length !== 1) { throw new Error('Unrecognized security policy family tuple'); }
+
 		return matches[0];
 	});
+
 	return copy;
 }
 
@@ -162,74 +167,88 @@ const isObject = (value: unknown): value is JsonObject =>
  */
 export function runtimeContract(document: OpenAPI3): JsonObject {
 	const components = (document.components ?? {}) as Record<string, Record<string, unknown>>;
+
 	const component = <T>(value: T): T => {
-		if (!isObject(value) || typeof value.$ref !== 'string') return value;
+		if (!isObject(value) || typeof value.$ref !== 'string') { return value; }
 		const match = /^#\/components\/(parameters|requestBodies|responses)\/([^/]+)$/u.exec(
 			value.$ref
 		);
 		const resolved = match ? components[match[1]!]?.[match[2]!] : undefined;
-		if (!resolved) throw new Error(`Unsupported server API reference ${value.$ref}`);
+		if (!resolved) { throw new Error(`Unsupported server API reference ${value.$ref}`); }
+
 		return component(resolved as T);
 	};
+
 	const schema = (value: unknown): unknown => {
-		if (!isObject(value)) return value;
+		if (!isObject(value)) { return value; }
 		const result: JsonObject = {};
+
 		for (const [key, entry] of Object.entries(value)) {
-			if (schemaAnnotations.has(key)) continue;
+			if (schemaAnnotations.has(key)) { continue; }
+
 			if (key === '$ref') {
-				if (typeof entry !== 'string' || !entry.startsWith('#/components/schemas/'))
-					throw new Error(`Unsupported schema reference ${String(entry)}`);
+				if (typeof entry !== 'string' || !entry.startsWith('#/components/schemas/')) { throw new Error(`Unsupported schema reference ${String(entry)}`); }
+
 				result.$ref = schemaBase + entry;
-			} else if (schemaMaps.includes(key) && isObject(entry))
+			} else if (schemaMaps.includes(key) && isObject(entry)) {
 				result[key] = Object.fromEntries(
 					Object.entries(entry).map(([name, item]) => [name, schema(item)])
 				);
-			else if (schemaLists.includes(key) && Array.isArray(entry))
-				result[key] = entry.map(schema);
-			else if (schemaValues.includes(key)) result[key] = schema(entry);
-			else result[key] = entry;
+			}
+			else if (schemaLists.includes(key) && Array.isArray(entry)) { result[key] = entry.map(schema); }
+			else if (schemaValues.includes(key)) { result[key] = schema(entry); }
+			else { result[key] = entry; }
 		}
+
 		return result;
 	};
+
 	const media = (content: unknown): JsonObject | undefined => {
-		if (!isObject(content)) return undefined;
+		if (!isObject(content)) { return undefined; }
+
 		return Object.fromEntries(
 			Object.entries(content).map(([type, value]) => {
 				const entry = value as JsonObject;
+
 				return [
 					type,
 					{
 						...(entry.schema === undefined ? {} : { schema: schema(entry.schema) }),
 						...(isObject(entry.encoding)
 							? {
-									encoding: Object.fromEntries(
-										Object.entries(entry.encoding).map(([field, encoding]) => [
-											field,
-											isObject(encoding) &&
+								encoding: Object.fromEntries(
+									Object.entries(entry.encoding).map(([field, encoding]) => [
+										field,
+										isObject(encoding) &&
 											typeof encoding.contentType === 'string'
-												? { contentType: encoding.contentType }
-												: {}
-										])
-									)
-								}
+											? { contentType: encoding.contentType }
+											: {}
+									])
+								)
+							}
 							: {})
 					}
 				];
 			})
 		);
 	};
+
 	const operations: Record<string, JsonObject> = {};
+
 	for (const [path, item] of Object.entries(document.paths ?? {})) {
 		const shared = ((item as JsonObject).parameters ?? []) as unknown[];
+
 		for (const [method, raw] of Object.entries(item as JsonObject)) {
-			if (!operationMethods.includes(method)) continue;
+			if (!operationMethods.includes(method)) { continue; }
 			const operation = raw as JsonObject;
 			const parameters = new Map<string, JsonObject>();
+
 			for (const parameter of [...shared, ...((operation.parameters ?? []) as unknown[])]) {
 				const resolved = component(parameter) as JsonObject;
-				if (resolved.in === 'cookie') continue; // Desktop never authenticates with cookies.
-				if (!['path', 'query', 'header'].includes(String(resolved.in)))
-					throw new Error(`Unsupported parameter location ${String(resolved.in)}`);
+				if (resolved.in === 'cookie') { continue; } // Desktop never authenticates with cookies.
+
+				if (!['path', 'query', 'header'].includes(String(resolved.in))) { throw new Error(`Unsupported parameter location ${String(resolved.in)}`); }
+
 				parameters.set(`${String(resolved.in)}:${String(resolved.name)}`, {
 					name: resolved.name,
 					in: resolved.in,
@@ -239,6 +258,7 @@ export function runtimeContract(document: OpenAPI3): JsonObject {
 					...(resolved.explode === undefined ? {} : { explode: resolved.explode })
 				});
 			}
+
 			const body =
 				operation.requestBody === undefined
 					? undefined
@@ -254,11 +274,11 @@ export function runtimeContract(document: OpenAPI3): JsonObject {
 				parameters: [...parameters.values()],
 				...(body
 					? {
-							requestBody: {
-								required: body.required === true,
-								content: media(body.content)
-							}
+						requestBody: {
+							required: body.required === true,
+							content: media(body.content)
 						}
+					}
 					: {}),
 				// Failures are always Problem Details; only success bodies need their own schema.
 				responses: Object.fromEntries(
@@ -281,6 +301,7 @@ export function runtimeContract(document: OpenAPI3): JsonObject {
 			};
 		}
 	}
+
 	return {
 		operations,
 		schemas: Object.fromEntries(

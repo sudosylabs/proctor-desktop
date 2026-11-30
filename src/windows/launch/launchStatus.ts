@@ -111,19 +111,23 @@ export class LaunchStatus extends Disposable {
 		this.failure.hidden = !actionFailed;
 		this.element.hidden = status === undefined && !actionFailed;
 		this.headline.hidden = status === undefined;
+
 		if (status === undefined) {
 			this.element.dataset.tone = 'failed';
 			this.head.textContent = '';
 			this.body.hidden = true;
 			this.institution.hidden = true;
 			this.reopen.hidden = true;
+
 			return;
 		}
+
 		this.element.dataset.tone = status.tone;
 		this.icon.setState({ ...toneIcons[status.tone], size: 16 });
 		this.head.textContent = formatLaunchText(this.localization, status.head);
 		this.renderBody(status);
 		this.institution.hidden = status.institutionMessage === undefined;
+
 		if (status.institutionMessage !== undefined) {
 			this.institutionCaption.textContent = formatLaunchText(
 				this.localization,
@@ -131,6 +135,7 @@ export class LaunchStatus extends Disposable {
 			);
 			this.institutionText.textContent = status.institutionMessage.text;
 		}
+
 		this.reopen.hidden = !status.canReopenBrowser;
 	}
 
@@ -149,8 +154,10 @@ export class LaunchStatus extends Disposable {
 			const time = this.formatRetryTime(status.retryAt);
 			this.body.hidden = false;
 			this.body.textContent = this.localization.format(statusMessages.retryAfter, { time });
+
 			return;
 		}
+
 		this.body.hidden = status.body === undefined;
 		this.body.textContent =
 			status.body === undefined ? '' : formatLaunchText(this.localization, status.body);
@@ -163,6 +170,7 @@ export class LaunchStatus extends Disposable {
 			this.localization.locale,
 			isToday ? { timeStyle: 'short' } : { dateStyle: 'medium', timeStyle: 'short' }
 		);
+
 		return format.format(retryAt);
 	}
 

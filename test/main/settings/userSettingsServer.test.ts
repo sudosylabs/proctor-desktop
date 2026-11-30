@@ -25,10 +25,12 @@ function fakeEvents() {
 		) {
 			names.push(name);
 			listeners.add(listener);
+
 			return { accepted: Promise.resolve(true), dispose: () => listeners.delete(listener) };
 		},
 		onDidLoseContinuity: continuity.event
 	};
+
 	return {
 		names,
 		listeners,

@@ -28,6 +28,7 @@ void test('all packaged snapshots preserve the complete resource-loaded token an
 		assert.deepStrictEqual(restored.tokenColorMap, loaded.tokenColorMap);
 		assert.deepStrictEqual(restored.tokenFontMap, loaded.tokenFontMap);
 		assert.ok(loaded.tokenColors.length > 20, entry.name);
+
 		for (const scopes of [
 			['comment'],
 			['string.quoted.double.json'],
@@ -39,12 +40,14 @@ void test('all packaged snapshots preserve the complete resource-loaded token an
 				loaded.resolveScopes([scopes])
 			);
 		}
+
 		for (const type of ['variable', 'class', 'function', 'property']) {
 			assert.deepStrictEqual(
 				restored.getTokenStyleMetadata(type, ['readonly'], 'typescript'),
 				loaded.getTokenStyleMetadata(type, ['readonly'], 'typescript')
 			);
 		}
+
 		const storage = new ThemeSnapshotStorage();
 		loaded.toStorage(storage);
 		assert.strictEqual(storage.serialize(), bundledThemeSnapshots[entry.name]);
@@ -92,6 +95,7 @@ void test('theme snapshot and resource adapters enforce their bounded catalog', 
 	assert.throws(() => storage.store(ColorThemeData.STORAGE_KEY, '{}', 1, 0));
 	await assert.rejects(loadPackagedTheme('Unknown', bundledThemeResources));
 	const entry = BUNDLED_THEMES[0]!;
+
 	for (const include of [
 		'https://example.test/theme.json',
 		'../../outside.json',

@@ -19,9 +19,11 @@ interface NativeKeys {
 	signDigest(scope: string, digest: Buffer): Uint8Array;
 	deleteKey(scope: string): void;
 }
+
 /** Module location comes only from the trusted process composition, never IPC. */
 export function loadNativeDesktopKeyCustody(modulePath: string): DesktopKeyCustody {
 	const value: unknown = createRequire(import.meta.url)(modulePath);
+
 	if (
 		!value ||
 		typeof value !== 'object' ||
@@ -31,14 +33,15 @@ export function loadNativeDesktopKeyCustody(modulePath: string): DesktopKeyCusto
 		typeof value.signDigest !== 'function' ||
 		!('deleteKey' in value) ||
 		typeof value.deleteKey !== 'function'
-	)
-		throw new DesktopAuthorizationError('storageUnavailable');
+	) { throw new DesktopAuthorizationError('storageUnavailable'); }
+
 	const native = value as NativeKeys;
+
 	return {
 		async loadOrCreate(scope): Promise<DesktopSigningKey> {
 			try {
 				const point = Buffer.from(native.publicKey(scope));
-				if (point.length !== 65 || point[0] !== 4) throw new Error();
+				if (point.length !== 65 || point[0] !== 4) { throw new Error(); }
 				const publicJwk: DesktopPublicJwk = Object.freeze({
 					kty: 'EC',
 					crv: 'P-256',
@@ -46,6 +49,7 @@ export function loadNativeDesktopKeyCustody(modulePath: string): DesktopKeyCusto
 					y: point.subarray(33).toString('base64url')
 				});
 				createPublicKey({ key: { ...publicJwk }, format: 'jwk' });
+
 				return Object.freeze({
 					publicJwk,
 					async sign(message: Uint8Array) {

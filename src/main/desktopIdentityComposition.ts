@@ -48,13 +48,15 @@ export interface DesktopIdentityCompositionOptions {
 	readonly locale: string;
 	readonly onExit: () => void;
 }
+
 export function createDesktopIdentityComposition(options: DesktopIdentityCompositionOptions): {
 	dispose(): void;
 	shutdown(): Promise<void>;
 } {
-	if (options.window.production && options.allowDevelopmentLoopback)
-		throw new Error('Development HTTP is unavailable in production');
+	if (options.window.production && options.allowDevelopmentLoopback) { throw new Error('Development HTTP is unavailable in production'); }
+
 	const owned = new DisposableStore();
+
 	try {
 		const localization = createLocalization({
 			requestedLocale: options.locale,
@@ -131,9 +133,11 @@ export function createDesktopIdentityComposition(options: DesktopIdentityComposi
 		let shutdownPromise: Promise<void> | undefined;
 		const shutdown = (): Promise<void> =>
 			(shutdownPromise ??= authorization.shutdown().then(() => owned.dispose()));
+
 		const exit = (): void => {
 			void shutdown().then(options.onExit);
 		};
+
 		windows = new ProductWindowCoordinator(
 			new ElectronProductWindowFactory({
 				...options.window,
@@ -147,15 +151,20 @@ export function createDesktopIdentityComposition(options: DesktopIdentityComposi
 			}),
 			{
 				accept: (_descriptor, intent) => {
-					if (shutdownPromise) return;
+					if (shutdownPromise) { return; }
+
 					if (intent.kind === 'authenticated.signOut') {
 						void authorization.signOut();
+
 						return;
 					}
+
 					if (intent.kind === 'launch.exit' || intent.kind === 'authenticated.close') {
 						exit();
+
 						return;
 					}
+
 					throw new Error('Attempt entry requires the secure participation composition');
 				}
 			}
@@ -164,11 +173,12 @@ export function createDesktopIdentityComposition(options: DesktopIdentityComposi
 		owned.add(
 			authorization.onDidEndSession((outcome) => {
 				identity.acceptSessionOutcome(outcome);
-				if (windows.current?.kind === 'authenticated') windows.returnToLaunch(randomUUID());
+				if (windows.current?.kind === 'authenticated') { windows.returnToLaunch(randomUUID()); }
 			})
 		);
 		owned.add(windows.onDidTerminate(exit));
 		windows.openInitial({ kind: 'launch', windowId: randomUUID() });
+
 		return { dispose: () => owned.dispose(), shutdown };
 	} catch (error) {
 		owned.dispose();

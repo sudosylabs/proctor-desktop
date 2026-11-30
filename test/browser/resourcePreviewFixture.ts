@@ -33,10 +33,12 @@ const access = {
 	readRelative: async (_source: string, reference: string): Promise<PreviewDocumentLease> => {
 		if (reference === 'pending.png') {
 			document.body.dataset.pending = 'true';
+
 			return new Promise((resolve) => {
 				resolvePending = resolve;
 			});
 		}
+
 		throw new Error('No authorized image');
 	},
 	openLink: async (_source: string, href: string) => {
@@ -56,6 +58,7 @@ Object.assign(window, {
 			stat: async (uri) => (uri === resource ? { isDirectory: false } : undefined),
 			readDirectory: async () => []
 		});
+
 		try {
 			return await service.resolveLink(resource, fragment);
 		} finally {
@@ -74,6 +77,7 @@ Object.assign(window, {
 		document.body.style.cssText = 'height:100vh;margin:0';
 		document.body.dataset.state = 'loading';
 		const host = new SandboxPreviewHost(document.body, assets);
+
 		if (kind === 'markdown') {
 			const session = new MarkdownPreviewSession(
 				host,
@@ -91,7 +95,7 @@ Object.assign(window, {
 				revealLine: (line) => {
 					document.body.dataset.line = String(line);
 				},
-				dispose: () => {}
+				dispose: () => { }
 			});
 		} else {
 			const session = new ResourcePreviewSession(
@@ -105,9 +109,11 @@ Object.assign(window, {
 				if (information.kind === 'imageScale') {
 					document.body.dataset.scale = String(information.scale);
 				}
+
 				if (information.kind === 'pageCount') {
 					document.body.dataset.pageCount = String(information.count);
 				}
+
 				if (information.kind === 'findMatches') {
 					document.body.dataset.matches = String(information.total);
 				}
@@ -135,8 +141,9 @@ Object.assign(window, {
 		changes.fire(snapshot());
 	},
 	replacePreviewImage: (bytes: number[]) => {
-		if (!binary) throw new Error('No binary preview');
+		if (!binary) { throw new Error('No binary preview'); }
 		document.body.dataset.replacementReleased = 'false';
+
 		return binary.open(
 			{
 				resource,

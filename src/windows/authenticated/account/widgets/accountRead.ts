@@ -31,8 +31,8 @@ export class AccountRead<S extends AccountReadSection> extends PageRead<
 		super({
 			source: serverDataSource(serverData, 'account', { kind: 'read', section }),
 			interpret: (response) => {
-				if (response.kind === 'data' && response.data.section === section)
-					return { kind: 'data', data: response.data as AccountDataOf<S> };
+				if (response.kind === 'data' && response.data.section === section) { return { kind: 'data', data: response.data as AccountDataOf<S> }; }
+
 				return {
 					kind: 'failure',
 					reason: response.kind === 'error' ? response.reason : 'invalid'

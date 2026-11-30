@@ -49,47 +49,54 @@ export class ExamRecord<T> extends Disposable {
 	}
 
 	use(): IDisposable {
-		if (this.users++ === 0) this.start();
+		if (this.users++ === 0) { this.start(); }
 		let released = false;
+
 		return {
 			dispose: () => {
-				if (released) return;
+				if (released) { return; }
 				released = true;
-				if (--this.users === 0) this.stop();
+				if (--this.users === 0) { this.stop(); }
 			}
 		};
 	}
 
 	retry(): void {
 		this.stop();
-		if (this.users > 0) this.start();
+		if (this.users > 0) { this.start(); }
 	}
 
 	private start(): void {
 		const epoch = ++this.epoch;
 		this.set({ kind: 'loading' });
+
 		const accept = (result: unknown): void => {
-			if (epoch !== this.epoch) return;
+			if (epoch !== this.epoch) { return; }
 			let response: ExamActivityResponse;
+
 			try {
 				response = validateExamActivityResponse(result);
 			} catch {
 				response = { kind: 'error', reason: 'unavailable' };
 			}
+
 			const value = this.select(response);
 			this.set(
 				value !== undefined
 					? { kind: 'ready', value }
 					: {
-							kind: 'failed',
-							reason: response.kind === 'error' ? response.reason : 'unavailable'
-						}
+						kind: 'failed',
+						reason: response.kind === 'error' ? response.reason : 'unavailable'
+					}
 			);
 		};
+
 		if (this.client.observe) {
 			this.read.value = this.client.observe(this.intent, accept);
+
 			return;
 		}
+
 		void this.client
 			.request(this.intent)
 			.then(accept, () => accept({ kind: 'error', reason: 'unavailable' }));
@@ -101,7 +108,7 @@ export class ExamRecord<T> extends Disposable {
 	}
 
 	private set(state: ExamRecordState<T>): void {
-		if (JSON.stringify(state) === JSON.stringify(this.current)) return;
+		if (JSON.stringify(state) === JSON.stringify(this.current)) { return; }
 		this.current = state;
 		this.changeEmitter.fire();
 	}

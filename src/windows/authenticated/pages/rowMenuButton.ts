@@ -38,6 +38,7 @@ export function createRowMenuButton(
 		options.label
 	);
 	bindActionMenu(store, menu, button, options.label, () => options.actions);
+
 	return button;
 }
 
@@ -80,6 +81,7 @@ function createMenuButton(
 		attrs: { 'aria-label': label, 'aria-haspopup': 'menu', 'aria-expanded': 'false' }
 	});
 	button.append(store.add(createProctorIcon(document, { id: 'action.more', size: 18 })).element);
+
 	return button;
 }
 
@@ -93,21 +95,22 @@ function bindActionMenu(
 ): void {
 	const open = (): void => {
 		menu.show(button, menuEntries(actions()), label);
-		if (!menu.visible) return;
+		if (!menu.visible) { return; }
 		button.setAttribute('aria-expanded', 'true');
 		const visibility = store.add(new DisposableStore());
 		visibility.add(
 			menu.onDidChangeVisibility((visible) => {
-				if (visible) return;
+				if (visible) { return; }
 				button.setAttribute('aria-expanded', 'false');
 				store.delete(visibility);
 			})
 		);
 	};
+
 	store.add(addDisposableListener(button, 'click', open));
 	store.add(
 		addDisposableListener(button, 'keydown', (event) => {
-			if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+			if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') { return; }
 			event.preventDefault();
 			open();
 		})
@@ -121,6 +124,7 @@ function menuEntries(actions: readonly PageRowAction[]): MenuEntry[] {
 		...actions.filter((action) => action.destructive === true)
 	];
 	const firstDestructive = ordered.findIndex((action) => action.destructive === true);
+
 	return ordered.map((action, index) => ({
 		label: action.label,
 		icon: proctorIconFactory(action.icon, 16),
@@ -130,9 +134,9 @@ function menuEntries(actions: readonly PageRowAction[]): MenuEntry[] {
 		...(action.locked === undefined
 			? {}
 			: {
-					trailingIcon: proctorIconFactory('status.locked', 14),
-					accessibleLabel: action.locked
-				}),
+				trailingIcon: proctorIconFactory('status.locked', 14),
+				accessibleLabel: action.locked
+			}),
 		run: action.run
 	}));
 }

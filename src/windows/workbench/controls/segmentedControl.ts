@@ -52,11 +52,13 @@ export class SegmentedControl<T extends string> extends Disposable {
 				type: 'button',
 				attrs: { role: 'radio' }
 			});
-			if (option.icon !== undefined)
-				button.append(this.icons.add(option.icon(document)).element);
+
+			if (option.icon !== undefined) { button.append(this.icons.add(option.icon(document)).element); }
+
 			button.append($('span', { textContent: option.label }));
 			this.element.append(button);
 			this._register(addDisposableListener(button, 'click', () => this.choose(option.value)));
+
 			return { value: option.value, button };
 		});
 		this._register(
@@ -71,12 +73,12 @@ export class SegmentedControl<T extends string> extends Disposable {
 					ArrowRight: rtl ? -1 : 1
 				};
 				const step = steps[event.key];
-				if (step === undefined) return;
+				if (step === undefined) { return; }
 				event.preventDefault();
 				const index = this.buttons.findIndex((entry) => entry.value === this.current);
 				const count = this.buttons.length;
 				const next = this.buttons[(index + step + count) % count];
-				if (next === undefined) return;
+				if (next === undefined) { return; }
 				this.choose(next.value);
 				next.button.focus();
 			})
@@ -96,7 +98,7 @@ export class SegmentedControl<T extends string> extends Disposable {
 	}
 
 	setDisabled(disabled: boolean): void {
-		for (const entry of this.buttons) entry.button.disabled = disabled;
+		for (const entry of this.buttons) { entry.button.disabled = disabled; }
 	}
 
 	focus(): void {
@@ -104,7 +106,7 @@ export class SegmentedControl<T extends string> extends Disposable {
 	}
 
 	private choose(value: T): void {
-		if (value === this.current) return;
+		if (value === this.current) { return; }
 		this.current = value;
 		this.render();
 		this.changeEmitter.fire(value);

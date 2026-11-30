@@ -37,22 +37,27 @@ export function bindWindowUserSettings(
 				async load() {
 					return undefined;
 				},
-				async store() {}
+				async store() { }
 			},
 			...(snapshot ? { acknowledged: snapshot.acknowledged } : {}),
 			writable: snapshot?.writable ?? false
 		});
+
 		if (disposed) {
 			await coordinator.dispose();
+
 			return coordinator;
 		}
+
 		// Settings changed on another computer or in another Session reach this window live.
 		changes = service.onDidChangeSettings(binding, (revision) => {
 			void coordinator.reconcile(revision).catch(() => undefined);
 		});
+
 		return coordinator;
 	})();
 	let bridge: UserSettingsIpcBridge;
+
 	try {
 		bridge = new UserSettingsIpcBridge(ipc, contents, ready);
 	} catch (error) {
@@ -60,11 +65,13 @@ export function bindWindowUserSettings(
 		void ready.then((c) => c.dispose()).catch(() => undefined);
 		throw error;
 	}
+
 	return {
 		dispose() {
-			if (disposed) return;
+			if (disposed) { return; }
 			disposed = true;
 			changes?.dispose();
+
 			try {
 				bridge.dispose();
 			} finally {

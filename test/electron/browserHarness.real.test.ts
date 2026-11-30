@@ -13,9 +13,11 @@ import test from 'node:test';
 
 void test('sandboxed Chromium renderer runs deterministic browser fixtures', () => {
 	const electronExecutable: unknown = preparedElectron();
+
 	if (typeof electronExecutable !== 'string') {
 		throw new TypeError('Electron package did not resolve to an executable path');
 	}
+
 	const output = execFileSync(electronExecutable, ['.build/browser-harness'], {
 		encoding: 'utf8',
 		cwd: repositoryRoot,
@@ -42,9 +44,11 @@ void test('sandboxed Chromium renderer runs deterministic browser fixtures', () 
 	});
 	assert.ok(typeof result.renderer === 'object' && result.renderer !== null);
 	const { userAgent, ...renderer } = result.renderer as Record<string, unknown>;
+
 	if (typeof userAgent !== 'string') {
 		throw new TypeError('Renderer did not report a string user agent');
 	}
+
 	assert.match(userAgent, /\bChrome\/152\.0\.7977\.169\b/u);
 	assert.match(userAgent, /\bElectron\/44\.11\.3\b/u);
 	assert.deepEqual(renderer, {

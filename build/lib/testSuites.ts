@@ -80,10 +80,14 @@ export type TestSuiteName = keyof typeof testSuites;
 
 export function selectSuites(name: string): TestSuiteName[] {
 	const names = Object.keys(testSuites) as TestSuiteName[];
+
 	if (name === 'unit' || name === 'electron') {
 		const runtime = name === 'unit' ? 'node' : 'electron';
+
 		return names.filter((key) => testSuites[key].runtime === runtime);
 	}
-	if (!Object.hasOwn(testSuites, name)) throw new Error(`Unknown test suite: ${name}`);
+
+	if (!Object.hasOwn(testSuites, name)) { throw new Error(`Unknown test suite: ${name}`); }
+
 	return [name as TestSuiteName];
 }

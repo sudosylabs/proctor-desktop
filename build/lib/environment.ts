@@ -23,7 +23,8 @@ function version(command: string, arguments_: readonly string[]): string {
 		encoding: 'utf8',
 		timeout: 10_000
 	});
-	if (result.error || result.status !== 0) return 'unavailable';
+	if (result.error || result.status !== 0) { return 'unavailable'; }
+
 	return result.stdout.trim();
 }
 
@@ -99,6 +100,7 @@ export function inspectEnvironment(includeElectron = true): EnvironmentFact[] {
 			detail: 'Exact declared packages must be present; run npm ci when absent or stale.'
 		}
 	];
+
 	if (includeElectron) {
 		try {
 			facts.push({ name: 'Electron', ok: true, detail: stockElectronExecutable() });
@@ -106,18 +108,23 @@ export function inspectEnvironment(includeElectron = true): EnvironmentFact[] {
 			facts.push({ name: 'Electron', ok: false, detail: String(error) });
 		}
 	}
-	if (process.platform === 'linux')
+
+	if (process.platform === 'linux') {
 		facts.push({
 			name: 'Graphical session',
 			ok: Boolean(process.env.DISPLAY || process.env.WAYLAND_DISPLAY),
 			detail: 'Electron tests need DISPLAY/WAYLAND_DISPLAY; CI uses xvfb-run.'
 		});
-	if (process.platform === 'darwin')
+	}
+
+	if (process.platform === 'darwin') {
 		facts.push({
 			name: 'Native compiler',
 			ok: version('xcode-select', ['-p']) !== 'unavailable',
 			detail: 'Xcode command-line tools are required for native builds.'
 		});
+	}
+
 	if (process.platform === 'win32') {
 		const vswhere = join(
 			process.env['ProgramFiles(x86)'] ?? 'C:/Program Files (x86)',
@@ -138,11 +145,14 @@ export function inspectEnvironment(includeElectron = true): EnvironmentFact[] {
 			detail: 'Visual Studio C++ build tools are required by the Rust MSVC target.'
 		});
 	}
-	if (!existsSync(repositoryPath('.git')))
+
+	if (!existsSync(repositoryPath('.git'))) {
 		facts.push({
 			name: 'Git checkout',
 			ok: false,
 			detail: 'Repository checks require a Git checkout.'
 		});
+	}
+
 	return facts;
 }

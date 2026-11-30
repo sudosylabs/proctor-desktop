@@ -89,8 +89,10 @@ main.append(heading, button, decorativeIcon.element, labelledIcon.element);
 document.body.append(main);
 await document.fonts.ready;
 const failures: string[] = [];
+
 async function runGroup(name: string, run: () => Promise<void>): Promise<void> {
 	document.body.dataset.currentSuite = name;
+
 	try {
 		await run();
 	} catch (error) {
@@ -99,6 +101,7 @@ async function runGroup(name: string, run: () => Promise<void>): Promise<void> {
 		);
 	}
 }
+
 await runGroup('exam-activity', runExamActivityTests);
 await runGroup('authenticated-frame', runAuthenticatedFrameTests);
 await runGroup('browser-owner', async () => {
@@ -115,7 +118,7 @@ await runGroup('workbench-kernel', async () => {
 await runGroup('keybindings', async () => {
 	await runBrowserKeybindingServiceTests(document);
 });
-if (failures.length) document.body.dataset.browserOwnerError = failures.join('\n');
+if (failures.length) { document.body.dataset.browserOwnerError = failures.join('\n'); }
 delete document.body.dataset.currentSuite;
 document.body.dataset.themeChanges = String(themeChanges);
 document.body.dataset.ready = 'true';

@@ -16,34 +16,38 @@ const scopePattern = /^\[[^\]]+\](?:\s*\[[^\]]+\])*$/u;
 /** Bounded data-only override boundary. Unknown color IDs survive for future bundled controls. */
 export function normalizeColorCustomizations(value: unknown): IColorCustomizations | undefined {
 	let count = 0;
+
 	function normalize(input: unknown, scoped: true): Readonly<Record<string, string>> | undefined;
 	function normalize(input: unknown, scoped: false): IColorCustomizations | undefined;
 	function normalize(input: unknown, scoped: boolean): IColorCustomizations | undefined {
-		if (!input || typeof input !== 'object' || Array.isArray(input)) return undefined;
+		if (!input || typeof input !== 'object' || Array.isArray(input)) { return undefined; }
 		const output: Record<string, string | Readonly<Record<string, string>>> = {};
+
 		for (const [key, color] of Object.entries(input)) {
 			if (
 				++count > 512 ||
 				key.length > 256 ||
 				['__proto__', 'prototype', 'constructor'].includes(key)
-			)
-				return undefined;
+			) { return undefined; }
+
 			if (!scoped && scopePattern.test(key)) {
 				const nested = normalize(color, true);
-				if (!nested) return undefined;
+				if (!nested) { return undefined; }
 				output[key] = nested;
 			} else {
 				if (
 					!identifierPattern.test(key) ||
 					typeof color !== 'string' ||
 					!colorPattern.test(color)
-				)
-					return undefined;
+				) { return undefined; }
+
 				output[key] = color;
 			}
 		}
+
 		return Object.freeze(output);
 	}
+
 	return normalize(value, false);
 }
 

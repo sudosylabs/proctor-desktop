@@ -69,6 +69,7 @@ function policy(
 		outcome: 'flag',
 		...extra
 	});
+
 	return {
 		policy_id: 'policy-1',
 		revision: '1',
@@ -150,17 +151,22 @@ class FakeAgent implements INativeAgentService {
 
 	public async query(capability: string): Promise<Fact> {
 		this.calls.push(`query:${capability}`);
+
 		return fact(capability, { presence: 'present' }, 2);
 	}
+
 	public async openReadiness(_id: string, policy: Policy): Promise<NativeAgentSnapshot> {
 		this.calls.push('openReadiness');
 		this.opened = policy;
 		this.phase = 'readiness';
+
 		return { facts: [], rules: [status('baseline.single_display', 'met')] };
 	}
+
 	public async beginParticipation(): Promise<NativeAgentSnapshot> {
 		this.calls.push('beginParticipation');
 		this.phase = 'binding';
+
 		return {
 			facts: [
 				fact('candidate_window', { presence: 'absent' }),
@@ -169,27 +175,35 @@ class FakeAgent implements INativeAgentService {
 			rules: [...this.bindingRules, status('baseline.window', 'not_met')]
 		};
 	}
+
 	public async confirmParticipation(): Promise<readonly RuleStatus[]> {
 		this.calls.push('confirmParticipation');
 		this.phase = 'participation';
+
 		return [status('baseline.single_display', 'met'), status('baseline.window', 'met')];
 	}
-	public async recorderSave(): Promise<void> {}
-	public async recorderRelease(): Promise<void> {}
+
+	public async recorderSave(): Promise<void> { }
+	public async recorderRelease(): Promise<void> { }
 	public async abandonParticipation(): Promise<readonly RuleStatus[]> {
 		this.calls.push('abandonParticipation');
 		this.phase = 'readiness';
+
 		return [];
 	}
+
 	public sendHostEvent(capability: string, event: unknown): void {
 		this.hostEvents.push({ capability, event });
 	}
+
 	public async close(disposition: 'delete' | 'seal'): Promise<NativeAgentSnapshot | undefined> {
 		this.calls.push(`close:${disposition}`);
 		this.phase = 'idle';
+
 		return undefined;
 	}
-	public dispose(): void {}
+
+	public dispose(): void { }
 }
 
 class Store implements ProtectedRecordStore {
@@ -197,16 +211,20 @@ class Store implements ProtectedRecordStore {
 	public async read(key: string) {
 		return this.records.get(key);
 	}
+
 	public async write(key: string, bytes: Uint8Array) {
 		this.records.set(key, bytes);
 	}
+
 	public async delete(key: string) {
 		this.records.delete(key);
 	}
+
 	public async list(prefix = '') {
 		return [...this.records.keys()].filter((key) => key.startsWith(prefix));
 	}
-	public dispose() {}
+
+	public dispose() { }
 }
 
 interface Call {
@@ -228,6 +246,7 @@ class Server {
 		return {
 			request: (async (operation: string, input: Record<string, unknown>) => {
 				this.calls.push({ operation, input });
+
 				return {
 					status: operation === 'submitExamAttempt' ? 201 : 200,
 					value: this.answer(operation, input),
@@ -245,6 +264,7 @@ class Server {
 			capability_matrix_digest: DIGEST('e'),
 			server_time: '2026-11-13T09:00:00.000Z'
 		};
+
 		switch (operation) {
 			case 'getSecurityPolicyOverview':
 				return {
@@ -276,8 +296,10 @@ class Server {
 					server_time: '2026-11-13T09:00:00.000Z',
 					expires_at: new Date(Date.now() + 60_000).toISOString()
 				};
+
 			case 'appendNativeDelivery': {
 				const body = input['body'] as { stream_id: string; batch_sequence: number };
+
 				return {
 					receipt: {
 						stream_id: body.stream_id,
@@ -295,6 +317,7 @@ class Server {
 					server_time: '2026-11-13T09:00:00.000Z'
 				};
 			}
+
 			default:
 				return {};
 		}
@@ -304,6 +327,7 @@ class Server {
 		return {
 			on: ((name: string, _scope: unknown, listener: (event: { data: unknown }) => void) => {
 				this.listeners.set(name, listener);
+
 				return { accepted: Promise.resolve(), dispose: () => this.listeners.delete(name) };
 			}) as unknown as IServerEvents['on'],
 			openCommandChannel: () => this.channel(),
@@ -319,9 +343,10 @@ class Server {
 		return {
 			send: async (action, data) => {
 				this.commands.push({ action, data: data as Record<string, unknown> });
-				if (action === 'exam_attempt.connect')
-					return this.connectReply(data as Record<string, unknown>);
-				if (action === 'exam_attempt.renew')
+
+				if (action === 'exam_attempt.connect') { return this.connectReply(data as Record<string, unknown>); }
+
+				if (action === 'exam_attempt.renew') {
 					return {
 						generation: 1,
 						accepted_sequence: (data as { sequence: number }).sequence,
@@ -335,13 +360,17 @@ class Server {
 							delivery_watermark_rejections: []
 						}
 					};
-				if (action === 'exam_attempt.security.update')
+				}
+
+				if (action === 'exam_attempt.security.update') {
 					return {
 						processed_control_sequence: 2,
 						processed_control_digest: DIGEST('9'),
 						security_interaction_allowed: false,
 						delivery_watermark_rejections: []
 					};
+				}
+
 				return {};
 			},
 			needsResynchronization: false,
@@ -353,6 +382,7 @@ class Server {
 
 	private connectReply(data: Record<string, unknown>) {
 		const security = data['security'] as { report_digest: string };
+
 		return {
 			attempt_connection_id: 'nfemqtwz47ydgjcx1ia56br8kp',
 			attempt_id: ATTEMPT,
@@ -412,13 +442,14 @@ function setup() {
 		randomBytes: (length) => new Uint8Array(length).fill(++counter)
 	});
 	server.sessionId = Buffer.from(new Uint8Array(16).fill(1)).toString('hex');
+
 	return { server, agent, service, recordings };
 }
 
 async function settle(predicate: () => boolean): Promise<void> {
 	const deadline = Date.now() + 2_000;
-	while (!predicate() && Date.now() < deadline)
-		await new Promise((resolve) => setTimeout(resolve, 5));
+
+	while (!predicate() && Date.now() < deadline) { await new Promise((resolve) => setTimeout(resolve, 5)); }
 }
 
 void test('readiness, Start and Connect bind the agent, report in activation order and admit', async () => {

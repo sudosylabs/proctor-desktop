@@ -40,16 +40,18 @@ const PAGE = 25;
  */
 function sittingOrder(exam: ManagedExam): readonly [number, number] {
 	const sitting = exam.sitting;
-	if (sitting === null) return [3, 0];
-	if (sitting.state === 'scheduled') return [1, Date.parse(sitting.startsAt)];
-	if (sitting.state === 'closed' || sitting.state === 'canceled')
-		return [2, -Date.parse(sitting.endsAt)];
+	if (sitting === null) { return [3, 0]; }
+	if (sitting.state === 'scheduled') { return [1, Date.parse(sitting.startsAt)]; }
+
+	if (sitting.state === 'closed' || sitting.state === 'canceled') { return [2, -Date.parse(sitting.endsAt)]; }
+
 	return [0, Date.parse(sitting.startsAt)];
 }
 
 function compareSittings(a: ManagedExam, b: ManagedExam): number {
 	const [groupA, timeA] = sittingOrder(a);
 	const [groupB, timeB] = sittingOrder(b);
+
 	return groupA - groupB || timeA - timeB;
 }
 
@@ -95,9 +97,10 @@ export class ExamsListPage extends Disposable implements PageView {
 					pane,
 					navigation
 				);
-				if (dialog === undefined) return;
-				if (this._store.isDisposed) dialog.dispose();
-				else this.dialog.value = dialog;
+				if (dialog === undefined) { return; }
+
+				if (this._store.isDisposed) { dialog.dispose(); }
+				else { this.dialog.value = dialog; }
 			})
 		);
 		this.tabs = this._register(
@@ -194,6 +197,7 @@ export class ExamsListPage extends Disposable implements PageView {
 							width: '260px',
 							cell: (exam) => {
 								const sitting = f.examSitting(exam, this.now());
+
 								return {
 									kind: 'text',
 									primary: sitting.when,
@@ -267,29 +271,34 @@ export class ExamsListPage extends Disposable implements PageView {
 			)
 		};
 		this._register(this.tabs.onDidChange(() => this.render()));
-		for (const list of Object.values(lists.exams))
-			this._register(list.onDidChange(() => this.render()));
+
+		for (const list of Object.values(lists.exams)) { this._register(list.onDidChange(() => this.render())); }
+
 		this.render();
 	}
 
 	private now(): number {
 		const state = this.lists.exams.active.state;
+
 		return this.format.now() + (state.kind === 'ready' ? state.skew : 0);
 	}
 
 	setVisible(visible: boolean): void {
 		if (!visible) {
 			this.reading.clear();
+
 			return;
 		}
+
 		// All three tabs are read, so each shows its count.
 		const store = new DisposableStore();
-		for (const list of Object.values(this.lists.exams)) store.add(list.use());
+		for (const list of Object.values(this.lists.exams)) { store.add(list.use()); }
 		this.reading.value = store;
 	}
 
 	private render(): void {
 		const f = this.format;
+
 		for (const [tab, list] of Object.entries(this.lists.exams) as [
 			ExamTab,
 			typeof this.lists.exams.active
@@ -300,6 +309,7 @@ export class ExamsListPage extends Disposable implements PageView {
 				state.kind === 'ready' ? f.page.count(state.total ?? state.items.length) : undefined
 			);
 		}
+
 		const tab = this.tabs.value;
 		this.tabs.setPanel(tab, this.section.element);
 		const all = Object.values(this.lists.exams).map((list) => list.state);
@@ -319,14 +329,14 @@ export class ExamsListPage extends Disposable implements PageView {
 				? { title: f.m('noExams'), text: f.m('noExamsDetail') }
 				: filtered
 					? {
-							title: f.m('noExamsMatch'),
-							text: f.m('noExamsMatchDetail'),
-							secondary: {
-								label: f.m('clearFilters'),
-								icon: 'action.close',
-								run: () => this.filters.clear()
-							}
+						title: f.m('noExamsMatch'),
+						text: f.m('noExamsMatchDetail'),
+						secondary: {
+							label: f.m('clearFilters'),
+							icon: 'action.close',
+							run: () => this.filters.clear()
 						}
+					}
 					: f.m('noExamsInTab')
 		);
 		const table = tab === 'notScheduled' ? this.tables.notScheduled : this.tables.scheduled;

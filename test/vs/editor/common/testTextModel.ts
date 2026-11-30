@@ -20,6 +20,7 @@ export function createTextModel(value: string): TestTextModel {
 	const builder = new PieceTreeTextBufferBuilder();
 	builder.acceptChunk(value);
 	const created = builder.finish().create(DefaultEndOfLine.LF);
+
 	return new TestTextModel(created.textBuffer, created.disposable);
 }
 
@@ -29,7 +30,8 @@ export class TestTextModel {
 			ReturnType<PieceTreeTextBufferBuilder['finish']>['create']
 		>['textBuffer'],
 		private readonly owner: { dispose(): void }
-	) {}
+	) { }
+
 	applyEdits(operations: readonly IIdentifiedSingleEditOperation[]): void {
 		this.buffer.applyEdits(
 			operations.map(
@@ -47,15 +49,19 @@ export class TestTextModel {
 			false
 		);
 	}
+
 	createSnapshot(): ITextSnapshot {
 		return this.buffer.createSnapshot(false);
 	}
+
 	getEOL(): string {
 		return this.buffer.getEOL();
 	}
+
 	setEOL(sequence: EndOfLineSequence): void {
 		this.buffer.setEOL(sequence === EndOfLineSequence.CRLF ? '\r\n' : '\n');
 	}
+
 	getFullModelRange(): Range {
 		return new Range(
 			1,
@@ -64,27 +70,35 @@ export class TestTextModel {
 			this.buffer.getLineMaxColumn(this.buffer.getLineCount())
 		);
 	}
+
 	getLineContent(lineNumber: number): string {
 		return this.buffer.getLineContent(lineNumber);
 	}
+
 	getLineCount(): number {
 		return this.buffer.getLineCount();
 	}
+
 	getLineMaxColumn(lineNumber: number): number {
 		return this.buffer.getLineMaxColumn(lineNumber);
 	}
+
 	getOffsetAt(position: { readonly lineNumber: number; readonly column: number }): number {
 		return this.buffer.getOffsetAt(position.lineNumber, position.column);
 	}
+
 	getPositionAt(offset: number) {
 		return this.buffer.getPositionAt(offset);
 	}
+
 	getValueInRange(range: Range, eol: EndOfLinePreference): string {
 		return this.buffer.getValueInRange(range, eol);
 	}
+
 	getLinesContent(): string[] {
 		return this.buffer.getLinesContent();
 	}
+
 	dispose(): void {
 		this.owner.dispose();
 	}

@@ -45,9 +45,10 @@ const DONE_STATES: readonly State[] = ['succeeded', 'canceled'];
 /** A short duration, as in "48 s", "4 min" or "2 h". */
 export function duration(format: IAdministrationFormatService, ms: number): string {
 	const seconds = Math.max(0, Math.round(ms / 1000));
-	if (seconds < 60) return format.text('durationSeconds', { count: format.count(seconds) });
+	if (seconds < 60) { return format.text('durationSeconds', { count: format.count(seconds) }); }
 	const minutes = Math.round(seconds / 60);
-	if (minutes < 120) return format.text('durationMinutes', { count: format.count(minutes) });
+	if (minutes < 120) { return format.text('durationMinutes', { count: format.count(minutes) }); }
+
 	return format.text('durationHours', { count: format.count(Math.round(minutes / 60)) });
 }
 
@@ -133,8 +134,8 @@ export class JobsPage extends Disposable implements PageView {
 									: job.createdByName === undefined
 										? ''
 										: format.text('jobsStartedBy', {
-												name: job.createdByName
-											})),
+											name: job.createdByName
+										})),
 							strong: true
 						})
 					},
@@ -184,17 +185,17 @@ export class JobsPage extends Disposable implements PageView {
 						cell: (job) =>
 							job.status === 'failed' || job.status === 'canceled'
 								? {
-										kind: 'button',
-										label: format.text('jobRetry'),
-										icon: 'action.retry',
-										run: () => void this.retry(job)
-									}
+									kind: 'button',
+									label: format.text('jobRetry'),
+									icon: 'action.retry',
+									run: () => void this.retry(job)
+								}
 								: job.status === 'queued' || job.status === 'running'
 									? {
-											kind: 'button',
-											label: format.text('jobsCancelShort'),
-											run: () => this.cancel(job)
-										}
+										kind: 'button',
+										label: format.text('jobsCancelShort'),
+										run: () => this.cancel(job)
+									}
 									: { kind: 'empty' }
 					}
 				],
@@ -223,11 +224,11 @@ export class JobsPage extends Disposable implements PageView {
 		const result = await this.changes.send({ kind: 'retryJob', id: job.id }, [
 			this.format.code('jobType', job.type)
 		]);
-		if (this._store.isDisposed) return;
-		if (result !== 'busy' && result.kind !== 'error')
-			this.pane.toast(this.format.text('jobRetried'));
-		else if (result === 'busy' || result.reason !== 'cancelled')
-			this.pane.toast(this.changes.describe(result), { retry: () => void this.retry(job) });
+		if (this._store.isDisposed) { return; }
+
+		if (result !== 'busy' && result.kind !== 'error') { this.pane.toast(this.format.text('jobRetried')); }
+		else if (result === 'busy' || result.reason !== 'cancelled') { this.pane.toast(this.changes.describe(result), { retry: () => void this.retry(job) }); }
+
 		void this.list.refresh();
 	}
 

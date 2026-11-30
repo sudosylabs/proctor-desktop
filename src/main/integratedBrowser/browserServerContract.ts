@@ -26,10 +26,10 @@ export type BrowserStartTransition =
 	| { readonly kind: 'initial' }
 	| { readonly kind: 'policy_correction'; readonly predecessor_source_session_id: string }
 	| {
-			readonly kind: 'runtime_reset';
-			readonly predecessor_source_session_id: string;
-			readonly reason: 'coordinator_restarted' | 'spool_unavailable' | 'source_corrupt';
-	  };
+		readonly kind: 'runtime_reset';
+		readonly predecessor_source_session_id: string;
+		readonly reason: 'coordinator_restarted' | 'spool_unavailable' | 'source_corrupt';
+	};
 export interface BrowserSourceBinding extends BrowserActivityScope {
 	readonly participationId: string;
 	readonly sourceInstanceId: string;
@@ -41,6 +41,7 @@ export function readBrowserSchema<K extends keyof components['schemas']>(
 	value: unknown
 ): components['schemas'][K] {
 	validateNamedSchema(name, value, 'response');
+
 	return value as components['schemas'][K];
 }
 
@@ -60,11 +61,13 @@ export function mapServerBrowserPolicy(
 		...(rules === undefined ? {} : { rules }),
 		...(start_rule_id === undefined ? {} : { start_rule_id })
 	};
-	if (canonicalBrowserDigest(canonical) !== wire.policy_digest)
-		throw new TypeError('Browser Policy digest is invalid');
-	if (!enabled) return Object.freeze({ disclosure: wire.browser_activity_disclosure });
-	if (!rules || !start_rule_id || !rules.some((rule) => rule.rule_id === start_rule_id))
-		throw new TypeError('Browser start rule is unavailable');
+
+	if (canonicalBrowserDigest(canonical) !== wire.policy_digest) { throw new TypeError('Browser Policy digest is invalid'); }
+
+	if (!enabled) { return Object.freeze({ disclosure: wire.browser_activity_disclosure }); }
+
+	if (!rules || !start_rule_id || !rules.some((rule) => rule.rule_id === start_rule_id)) { throw new TypeError('Browser start rule is unavailable'); }
+
 	const policy = validateBrowserPolicy(
 		{
 			attemptId: scope.attemptId,
@@ -85,6 +88,7 @@ export function mapServerBrowserPolicy(
 		},
 		{ institutionOrigin }
 	);
+
 	return Object.freeze({
 		policy,
 		startRuleId: start_rule_id,
@@ -97,36 +101,41 @@ export function browserRecordToWire(
 	scope: BrowserSourceBinding
 ): BrowserWireRecord {
 	const record = validateBrowserActivityRecord(raw);
+
 	if (
 		record.sourceInstanceId !== scope.sourceInstanceId ||
 		record.participationGeneration !== scope.participationGeneration
-	)
-		throw new TypeError('Browser record source is invalid');
+	) { throw new TypeError('Browser record source is invalid'); }
+
 	const base = {
 		sequence: record.sequence,
 		policy_revision_id: scope.policyRevision,
 		client_occurred_at: new Date(record.clientOccurredAtMs).toISOString()
 	};
 	let result: BrowserWireRecord;
-	if (record.kind === 'browserOpened' || record.kind === 'browserClosed')
+
+	if (record.kind === 'browserOpened' || record.kind === 'browserClosed') {
 		result = {
 			...base,
 			kind: record.kind === 'browserOpened' ? 'browser_opened' : 'browser_closed'
 		};
+	}
 	else {
-		if (!record.location) throw new TypeError('Browser record location is missing');
+		if (!record.location) { throw new TypeError('Browser record location is missing'); }
 		const { scheme, host, path, port } = record.location;
 		const location = { scheme, host, path, ...(port ? { port } : {}) };
-		if (record.kind === 'topLevelNavigation')
+
+		if (record.kind === 'topLevelNavigation') {
 			result = {
 				...base,
 				kind: 'top_level_navigation',
 				location,
 				matched_rule_id: record.matchedRuleId!
 			};
+		}
 		else if (record.kind === 'topLevelRedirect') {
-			if (!record.redirectFromSequence)
-				throw new TypeError('Browser redirect provenance is missing');
+			if (!record.redirectFromSequence) { throw new TypeError('Browser redirect provenance is missing'); }
+
 			result = {
 				...base,
 				kind: 'top_level_redirect',
@@ -135,7 +144,7 @@ export function browserRecordToWire(
 				redirect_from_sequence: record.redirectFromSequence
 			};
 		} else {
-			if (!record.blockReason) throw new TypeError('Browser block reason is missing');
+			if (!record.blockReason) { throw new TypeError('Browser block reason is missing'); }
 			const minimized =
 				record.blockReason === 'invalid_url'
 					? { scheme: '', host: '', path: '' }
@@ -148,7 +157,7 @@ export function browserRecordToWire(
 				location: minimized,
 				block_reason: record.blockReason,
 				...(record.matchedRuleId &&
-				!['invalid_url', 'scheme_not_allowed'].includes(record.blockReason)
+					!['invalid_url', 'scheme_not_allowed'].includes(record.blockReason)
 					? { matched_rule_id: record.matchedRuleId }
 					: {}),
 				...(record.redirectFromSequence
@@ -157,6 +166,7 @@ export function browserRecordToWire(
 			};
 		}
 	}
+
 	return readBrowserSchema('BrowserDeliveryRecord', result);
 }
 
@@ -164,6 +174,7 @@ export function browserRecordToWire(
 export function canonicalBrowserBytes(value: unknown): Uint8Array {
 	return canonicalContractBytes(value, 4 * 1024 * 1024 + 64 * 1024);
 }
+
 export function canonicalBrowserDigest(value: unknown): string {
 	return canonicalContractDigest(value, 4 * 1024 * 1024 + 64 * 1024);
 }

@@ -97,8 +97,9 @@ export class BrowserThemeService extends Disposable {
 		this.themeStyleSheet = document.defaultView
 			? new document.defaultView.CSSStyleSheet()
 			: undefined;
-		if (this.themeStyleSheet)
-			document.adoptedStyleSheets = [...document.adoptedStyleSheets, this.themeStyleSheet];
+
+		if (this.themeStyleSheet) { document.adoptedStyleSheets = [...document.adoptedStyleSheets, this.themeStyleSheet]; }
+
 		this._register({
 			dispose: () => {
 				document.adoptedStyleSheets = document.adoptedStyleSheets.filter(
@@ -175,14 +176,17 @@ export class BrowserThemeService extends Disposable {
 		]);
 		const followed = this.followsSystem;
 		this.followsSystem = false;
+
 		if (
 			theme.settingsId === this.currentTheme.settingsId &&
 			customizationKey === this.customizationKey &&
 			JSON.stringify(theme.colors) === JSON.stringify(this.currentTheme.colors)
 		) {
-			if (followed) this.presentationChangeEmitter.fire();
+			if (followed) { this.presentationChangeEmitter.fire(); }
+
 			return;
 		}
+
 		this.currentTheme = theme;
 		this.customizations = customizations;
 		this.tokenCustomizations = tokenCustomizations;
@@ -209,8 +213,10 @@ export class BrowserThemeService extends Disposable {
 				tokenCustomizations,
 				semanticCustomizations
 			);
+
 			return;
 		}
+
 		const followed = this.followsSystem;
 		this.followsSystem = true;
 		this.customizations = customizations;
@@ -227,13 +233,16 @@ export class BrowserThemeService extends Disposable {
 			tokenCustomizations,
 			semanticCustomizations
 		);
+
 		if (
 			theme.settingsId === this.currentTheme.settingsId &&
 			JSON.stringify(theme.colors) === JSON.stringify(this.currentTheme.colors)
 		) {
-			if (!followed) this.presentationChangeEmitter.fire();
+			if (!followed) { this.presentationChangeEmitter.fire(); }
+
 			return;
 		}
+
 		this.currentTheme = theme;
 		this.apply();
 		this.changeEmitter.fire(theme);
@@ -245,8 +254,8 @@ export class BrowserThemeService extends Disposable {
 			preferences.density === this.preferences.density &&
 			preferences.motion === this.preferences.motion &&
 			preferences.transparency === this.preferences.transparency
-		)
-			return;
+		) { return; }
+
 		this.preferences = preferences;
 		this.applyPreferences();
 		this.presentationChangeEmitter.fire();
@@ -257,9 +266,9 @@ export class BrowserThemeService extends Disposable {
 	}
 
 	setZoomPercent(zoomPercent: number): void {
-		if (!Number.isSafeInteger(zoomPercent) || zoomPercent < 80 || zoomPercent > 200)
-			throw new RangeError('Presentation zoom is outside packaged bounds');
-		if (this.zoomPercent === zoomPercent) return;
+		if (!Number.isSafeInteger(zoomPercent) || zoomPercent < 80 || zoomPercent > 200) { throw new RangeError('Presentation zoom is outside packaged bounds'); }
+
+		if (this.zoomPercent === zoomPercent) { return; }
 		this.zoomPercent = zoomPercent;
 		this.document.documentElement.style.zoom = String(zoomPercent / 100);
 		this.presentationChangeEmitter.fire();
@@ -280,20 +289,24 @@ export class BrowserThemeService extends Disposable {
 		getColorRegistry().notifyThemeUpdate(this.currentTheme.colorTheme);
 		getSizeRegistry().notifyThemeUpdate(this.currentTheme.colorTheme);
 		const root = this.document.documentElement;
+
 		for (const definition of getDesignTokenDefinitions()) {
 			root.style.setProperty(
 				asCssVariableName(definition.id),
 				this.currentTheme.values[definition.id]
 			);
 		}
+
 		const nextVariables = new Set<string>();
+
 		for (const [id, color] of Object.entries(this.currentTheme.colors)) {
 			const variable = asThemeColorVariable(id);
 			root.style.setProperty(variable, color);
 			nextVariables.add(variable);
 		}
-		for (const variable of this.appliedColorVariables)
-			if (!nextVariables.has(variable)) root.style.removeProperty(variable);
+
+		for (const variable of this.appliedColorVariables) { if (!nextVariables.has(variable)) { root.style.removeProperty(variable); } }
+
 		this.appliedColorVariables = nextVariables;
 		root.dataset.prctrTheme = this.currentTheme.id;
 		root.dataset.prctrThemeName = this.currentTheme.settingsId;
@@ -311,41 +324,46 @@ export class BrowserThemeService extends Disposable {
 				: 'full';
 		const transparency =
 			this.preferences.transparency === 'reduced' ||
-			this.reducedTransparencyQuery?.matches === true
+				this.reducedTransparencyQuery?.matches === true
 				? 'reduced'
 				: 'full';
 		const densityOverrides = getDensityTokenOverrides(this.preferences.density);
+
 		for (const definition of getDesignTokenDefinitions()) {
 			let value = densityOverrides[definition.id] ?? this.currentTheme.values[definition.id];
+
 			if (
 				motion === 'reduced' &&
 				definition.kind === 'duration' &&
 				!keptWhenReduced.has(definition.id)
-			)
-				value = '0ms';
+			) { value = '0ms'; }
+
 			if (transparency === 'reduced' && definition.id === 'color.overlay.backdrop') {
 				value = this.currentTheme.isDark ? '#000000' : '#ffffff';
 			}
+
 			root.style.setProperty(asCssVariableName(definition.id), value);
 		}
+
 		root.dataset.prctrDensity = this.preferences.density;
 		root.dataset.prctrMotion = motion;
 		root.dataset.prctrTransparency = transparency;
 	}
 
 	private applySystemColorScheme(): void {
-		if (!this.followsSystem || this.colorSchemeQuery === undefined) return;
+		if (!this.followsSystem || this.colorSchemeQuery === undefined) { return; }
 		const theme = getTheme(
 			this.systemTheme(this.colorSchemeQuery),
 			this.customizations,
 			this.tokenCustomizations,
 			this.semanticCustomizations
 		);
+
 		if (
 			theme.settingsId === this.currentTheme.settingsId &&
 			JSON.stringify(theme.colors) === JSON.stringify(this.currentTheme.colors)
-		)
-			return;
+		) { return; }
+
 		this.currentTheme = theme;
 		this.apply();
 		this.changeEmitter.fire(theme);
@@ -355,12 +373,13 @@ export class BrowserThemeService extends Disposable {
 	private systemTheme(query: MediaQueryList): string {
 		const themes = this.systemThemes;
 		const high = this.contrastQuery?.matches === true;
-		if (query.matches) return (high ? themes.highContrastDark : undefined) ?? themes.dark;
+		if (query.matches) { return (high ? themes.highContrastDark : undefined) ?? themes.dark; }
+
 		return (high ? themes.highContrastLight : undefined) ?? themes.light;
 	}
 
 	private listen(query: MediaQueryList | undefined, listener: () => void): void {
-		if (query === undefined) return;
+		if (query === undefined) { return; }
 		query.addEventListener('change', listener);
 		this._register({ dispose: () => query.removeEventListener('change', listener) });
 	}
@@ -403,10 +422,12 @@ interface RootPresentation {
 
 function captureRootPresentation(root: HTMLElement): RootPresentation {
 	const style = new Map<string, string>();
+
 	for (let index = 0; index < root.style.length; index++) {
 		const property = root.style.item(index);
 		style.set(property, root.style.getPropertyValue(property));
 	}
+
 	return {
 		style,
 		attributes: new Map(
@@ -423,12 +444,14 @@ function restoreRootPresentation(
 ): void {
 	for (const property of ownedProperties) {
 		const value = previous.style.get(property);
+
 		if (value === undefined) {
 			root.style.removeProperty(property);
 		} else {
 			root.style.setProperty(property, value);
 		}
 	}
+
 	for (const [name, value] of previous.attributes) {
 		if (value === null) {
 			root.removeAttribute(name);

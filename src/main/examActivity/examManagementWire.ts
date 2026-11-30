@@ -12,10 +12,11 @@ import {
 } from '../../shared/examActivity/examManagementProtocol.js';
 
 function object(value: unknown): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value))
-		throw new TypeError('Expected an object');
+	if (!value || typeof value !== 'object' || Array.isArray(value)) { throw new TypeError('Expected an object'); }
+
 	return value as Record<string, unknown>;
 }
+
 const items = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 const name = (value: unknown): unknown =>
 	value === undefined || value === null ? null : (object(value).display_name ?? null);
@@ -33,6 +34,7 @@ export function examManagementRequest(
 	| { readonly operation: 'listExamSittingsAcrossExams'; readonly query: Record<string, unknown> }
 	| { readonly operation: 'listSubmissions'; readonly query: Record<string, unknown> } {
 	const page = { limit, ...(intent.cursor === undefined ? {} : { cursor: intent.cursor }) };
+
 	switch (intent.kind) {
 		case 'exams':
 			return {
@@ -45,13 +47,13 @@ export function examManagementRequest(
 					...(intent.sittings === undefined
 						? {}
 						: {
-								sitting_state:
-									intent.sittings === 'live'
-										? ['open', 'paused', 'closing']
-										: intent.sittings === 'upcoming'
-											? ['scheduled']
-											: ['closed']
-							})
+							sitting_state:
+								intent.sittings === 'live'
+									? ['open', 'paused', 'closing']
+									: intent.sittings === 'upcoming'
+										? ['scheduled']
+										: ['closed']
+						})
 				}
 			};
 		case 'sittings':
@@ -76,6 +78,7 @@ export function readExamManagementWire(
 	value: unknown
 ): ExamManagementResponse {
 	const v = object(value);
+
 	switch (intent.kind) {
 		case 'exams':
 			return validateExamManagementResponse({
@@ -86,6 +89,7 @@ export function readExamManagementWire(
 						e.sitting_summary === null || e.sitting_summary === undefined
 							? null
 							: object(e.sitting_summary);
+
 					return {
 						id: e.id,
 						title: e.title,
@@ -95,12 +99,12 @@ export function readExamManagementWire(
 							sitting === null
 								? null
 								: {
-										id: sitting.id,
-										className: sitting.class_display_name,
-										state: sitting.state,
-										startsAt: sitting.scheduled_start_at,
-										endsAt: sitting.scheduled_end_at
-									},
+									id: sitting.id,
+									className: sitting.class_display_name,
+									state: sitting.state,
+									startsAt: sitting.scheduled_start_at,
+									endsAt: sitting.scheduled_end_at
+								},
 						needsAttention: bounded(
 							e.needs_attention_count,
 							e.needs_attention_count_is_lower_bound
@@ -125,6 +129,7 @@ export function readExamManagementWire(
 					const counts =
 						e.counts === undefined || e.counts === null ? null : object(e.counts);
 					const presence = counts === null ? null : object(counts.by_presence_state);
+
 					return {
 						id: e.id,
 						examId: object(e.exam).id,
@@ -138,12 +143,12 @@ export function readExamManagementWire(
 							counts === null || presence === null
 								? null
 								: {
-										total: counts.total,
-										working: sum(presence.connected, presence.reconnecting),
-										notStarted: sum(presence.not_started, presence.ready),
-										submitted: sum(presence.submitted),
-										stopped: sum(presence.suspended, presence.lease_expired)
-									}
+									total: counts.total,
+									working: sum(presence.connected, presence.reconnecting),
+									notStarted: sum(presence.not_started, presence.ready),
+									submitted: sum(presence.submitted),
+									stopped: sum(presence.suspended, presence.lease_expired)
+								}
 					};
 				}),
 				nextCursor: v.next_cursor ?? undefined
@@ -156,6 +161,7 @@ export function readExamManagementWire(
 					const candidate = object(e.candidate);
 					const review =
 						e.review === undefined || e.review === null ? null : object(e.review);
+
 					return {
 						id: e.submission_id,
 						examId: e.exam_id,
@@ -212,6 +218,7 @@ export function readExamDetailWire(wire: ExamDetailWire): ExamManagementResponse
 			.map(object)
 			.map((sitting) => [sitting.id, object(sitting.class).display_name])
 	);
+
 	return validateExamManagementResponse({
 		kind: 'exam',
 		id: exam.id,
@@ -223,6 +230,7 @@ export function readExamDetailWire(wire: ExamDetailWire): ExamManagementResponse
 		instructions: draft.instructions_markdown,
 		files: items(object(wire.resources).items).map((entry) => {
 			const resource = object(entry);
+
 			return {
 				id: resource.id,
 				name: resource.display_name,
@@ -232,6 +240,7 @@ export function readExamDetailWire(wire: ExamDetailWire): ExamManagementResponse
 		}),
 		starterFiles: items(object(wire.starter).items).map((entry) => {
 			const file = object(entry);
+
 			return {
 				path: file.path,
 				directory: file.kind === 'directory',
@@ -243,6 +252,7 @@ export function readExamDetailWire(wire: ExamDetailWire): ExamManagementResponse
 				enabled: browser.enabled,
 				sites: items(browser.rules).map((entry) => {
 					const rule = object(entry);
+
 					return {
 						label: rule.label ?? null,
 						address: `${String(rule.origin)}${String(rule.path_prefix ?? '')}`,
@@ -260,6 +270,7 @@ export function readExamDetailWire(wire: ExamDetailWire): ExamManagementResponse
 			},
 			checks: items(native.families).map((entry) => {
 				const family = object(entry);
+
 				return { id: family.id, mode: family.mode, outcome: family.outcome ?? null };
 			}),
 			screenRecording: object(native.screen_recording).enabled,
@@ -268,6 +279,7 @@ export function readExamDetailWire(wire: ExamDetailWire): ExamManagementResponse
 		},
 		sittings: items(object(wire.sittings).items).map((entry) => {
 			const sitting = object(entry);
+
 			return {
 				id: sitting.id,
 				className: classNames.get(sitting.id) ?? null,
@@ -287,6 +299,7 @@ export function readExamDetailWire(wire: ExamDetailWire): ExamManagementResponse
 		managers: items(object(wire.managers).items).map((entry) => {
 			const manager = object(entry);
 			const user = manager.user === undefined ? {} : object(manager.user);
+
 			return {
 				name: user.display_name ?? user.username ?? '',
 				owner: manager.is_owner,
@@ -322,6 +335,7 @@ export function readSittingDetailWire(wire: SittingDetailWire): ExamManagementRe
 	const revision = items(object(wire.revisions).items)
 		.map(object)
 		.find((entry) => entry.id === sitting.exam_revision_id);
+
 	return validateExamManagementResponse({
 		kind: 'sitting',
 		id: sitting.id,
@@ -345,6 +359,7 @@ export function readSittingDetailWire(wire: SittingDetailWire): ExamManagementRe
 			const suspension =
 				c.suspension === null || c.suspension === undefined ? null : object(c.suspension);
 			const setup = c.desktop_setup === undefined ? null : object(c.desktop_setup);
+
 			return {
 				name: person.display_name ?? person.username ?? '',
 				username: person.username ?? null,
@@ -381,6 +396,7 @@ export function readReviewDetailWire(
 	);
 	const sealed = submission === null ? null : object(submission);
 	const evidence = r.attempt_evidence === undefined ? {} : object(r.attempt_evidence);
+
 	return validateExamManagementResponse({
 		kind: 'review',
 		submissionId: r.submission_id,
@@ -400,18 +416,19 @@ export function readReviewDetailWire(
 			current === null
 				? null
 				: {
-						id: current.id,
-						revision: current.revision,
-						state: current.state,
-						release: current.release_state,
-						notes: current.manager_notes,
-						remarks: current.student_remarks_markdown,
-						finalizedAt: current.finalized_at ?? null,
-						releasedAt: current.released_at ?? null
-					},
+					id: current.id,
+					revision: current.revision,
+					state: current.state,
+					release: current.release_state,
+					notes: current.manager_notes,
+					remarks: current.student_remarks_markdown,
+					finalizedAt: current.finalized_at ?? null,
+					releasedAt: current.released_at ?? null
+				},
 		flags: items(object(flags).items).map((entry) => {
 			const flag = object(entry);
 			const decision = decisions.get(flag.id);
+
 			return {
 				id: flag.id,
 				summary: flag.summary,
@@ -422,10 +439,10 @@ export function readReviewDetailWire(
 					decision === undefined
 						? null
 						: {
-								outcome: decision.outcome,
-								revision: decision.revision,
-								rationale: decision.private_rationale
-							}
+							outcome: decision.outcome,
+							revision: decision.revision,
+							rationale: decision.private_rationale
+						}
 			};
 		})
 	});

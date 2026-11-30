@@ -48,8 +48,9 @@ contextBridge.exposeInMainWorld(
 			const descriptor = validateWindowDescriptor(
 				await ipcRenderer.invoke(WINDOW_CHANNELS.authenticated.bootstrap)
 			);
-			if (descriptor.kind !== 'authenticated')
-				throw new TypeError('Authenticated bootstrap returned the wrong window kind');
+
+			if (descriptor.kind !== 'authenticated') { throw new TypeError('Authenticated bootstrap returned the wrong window kind'); }
+
 			return descriptor;
 		},
 		windowChrome: createWindowChromePreloadClient('authenticated'),
@@ -141,6 +142,7 @@ contextBridge.exposeInMainWorld(
 				const receive = (_event: unknown, value: unknown): void =>
 					listener(validateUserSettingsProjection(value));
 				ipcRenderer.on(AUTHENTICATED_SETTINGS_CHANNELS.changed, receive);
+
 				return () =>
 					ipcRenderer.removeListener(AUTHENTICATED_SETTINGS_CHANNELS.changed, receive);
 			}

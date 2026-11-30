@@ -30,8 +30,9 @@ const policy = JSON.parse(
 ) as DependencyPolicy;
 const allowedLicenseExpressions = new Set(policy.allowedLicenseExpressions);
 let checkedNpm = 0;
+
 for (const [path, dependency] of Object.entries(npmLock.packages)) {
-	if (path === '') continue;
+	if (path === '') { continue; }
 	checkedNpm += 1;
 	requireAllowedLicense(`npm ${path}`, dependency.license);
 }
@@ -44,8 +45,9 @@ const cargoMetadata = JSON.parse(
 	)
 ) as CargoMetadata;
 let checkedCargo = 0;
+
 for (const dependency of cargoMetadata.packages) {
-	if (dependency.source === null) continue;
+	if (dependency.source === null) { continue; }
 	checkedCargo += 1;
 	requireAllowedLicense(
 		`Cargo ${dependency.name}@${dependency.version}`,
@@ -59,6 +61,7 @@ for (const admission of policy.dependencies) {
 		requireExactDirectLicense('npm', admission, actual?.license, actual?.version);
 		continue;
 	}
+
 	// A crate can also appear at another version as a transitive dependency; the admission names
 	// the version Proctor's own manifests resolve.
 	const candidates = cargoMetadata.packages.filter(
@@ -72,10 +75,9 @@ for (const admission of policy.dependencies) {
 console.log(`Checked licenses for ${checkedNpm} npm packages and ${checkedCargo} Cargo packages.`);
 
 function requireAllowedLicense(dependency: string, license: string | undefined): void {
-	if (license === undefined)
-		throw new Error(`${dependency} does not declare an SPDX license expression.`);
-	if (!allowedLicenseExpressions.has(license))
-		throw new Error(`${dependency} uses unreviewed license expression ${license}.`);
+	if (license === undefined) { throw new Error(`${dependency} does not declare an SPDX license expression.`); }
+
+	if (!allowedLicenseExpressions.has(license)) { throw new Error(`${dependency} uses unreviewed license expression ${license}.`); }
 }
 
 function requireExactDirectLicense(
@@ -84,12 +86,15 @@ function requireExactDirectLicense(
 	actualLicense: string | undefined,
 	actualVersion: string | undefined
 ): void {
-	if (actualVersion !== admission.version)
+	if (actualVersion !== admission.version) {
 		throw new Error(
 			`${ecosystem} ${admission.package} resolves to ${actualVersion ?? 'nothing'}, not admitted version ${admission.version}.`
 		);
-	if (actualLicense !== admission.license)
+	}
+
+	if (actualLicense !== admission.license) {
 		throw new Error(
 			`${ecosystem} ${admission.package}@${admission.version} declares ${actualLicense ?? 'no license'}, not admitted license ${admission.license}.`
 		);
+	}
 }

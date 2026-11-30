@@ -53,10 +53,11 @@ export class SignInCheck extends Disposable {
 	 */
 	async beforeTwoStep(): Promise<boolean> {
 		const standing = await this.port.standing();
-		if (this._store.isDisposed) return false;
+		if (this._store.isDisposed) { return false; }
 		const step = standing === undefined ? 'ready' : strongSignInStep(standing);
-		if (step !== 'turnOn' && step !== 'unavailable') return true;
+		if (step !== 'turnOn' && step !== 'unavailable') { return true; }
 		await this.explain(step);
+
 		return false;
 	}
 
@@ -67,22 +68,27 @@ export class SignInCheck extends Disposable {
 	 */
 	async beforeRecent(summary: readonly string[]): Promise<boolean> {
 		const standing = await this.port.standing();
-		if (this._store.isDisposed) return false;
-		if (standing === undefined || standing.recent) return true;
+		if (this._store.isDisposed) { return false; }
+		if (standing === undefined || standing.recent) { return true; }
+
 		return this.resolve('recent', summary);
 	}
 
 	/** After the server refused a change: true when the sign-in is now fit to send it again. */
 	async resolve(requirement: SignInRequirement, summary: readonly string[]): Promise<boolean> {
 		const standing = await this.port.standing();
-		if (this._store.isDisposed) return false;
+		if (this._store.isDisposed) { return false; }
+
 		if (requirement === 'twoStep' && standing !== undefined) {
 			const step = strongSignInStep(standing);
+
 			if (step === 'turnOn' || step === 'unavailable') {
 				await this.explain(step);
+
 				return false;
 			}
 		}
+
 		const confirmed = await new Promise<boolean>((resolve) => {
 			this.dialog.value = this.instantiationService.createInstance(
 				ConfirmItsYouDialog,
@@ -92,6 +98,7 @@ export class SignInCheck extends Disposable {
 				this.port
 			);
 		});
+
 		return confirmed && !this._store.isDisposed;
 	}
 
@@ -131,13 +138,14 @@ export class TwoStepDialog extends Disposable {
 				description: turnOn
 					? this.format.text('twoStepNeededBody')
 					: this.format.institutionText(
-							'twoStepUnavailableBody',
-							'twoStepUnavailableBodyGeneric'
-						),
+						'twoStepUnavailableBody',
+						'twoStepUnavailableBodyGeneric'
+					),
 				size: turnOn ? 'medium' : 'small'
 			})
 		);
-		if (turnOn)
+
+		if (turnOn) {
 			dialog.body.append(
 				$(
 					'dl.prctr-page-two-step-steps',
@@ -153,7 +161,8 @@ export class TwoStepDialog extends Disposable {
 					$('dd', { textContent: this.format.text('twoStepNeededThen') })
 				)
 			);
-		else
+		}
+		else {
 			dialog.body.append(
 				$(
 					'p.prctr-page-two-step-note',
@@ -169,6 +178,8 @@ export class TwoStepDialog extends Disposable {
 					})
 				)
 			);
+		}
+
 		const close = this._register(
 			new ButtonControl(dialog.actions, {
 				variant: 'secondary',
@@ -177,6 +188,7 @@ export class TwoStepDialog extends Disposable {
 		);
 		this._register(close.onDidRequest(() => this.finish()));
 		this._register(dialog.onDidRequestCancel(() => this.finish()));
+
 		if (turnOn) {
 			const open = this._register(
 				new ButtonControl(dialog.actions, {
@@ -192,11 +204,11 @@ export class TwoStepDialog extends Disposable {
 				})
 			);
 			dialog.show(open.element);
-		} else dialog.show(close.element);
+		} else { dialog.show(close.element); }
 	}
 
 	private finish(): void {
-		if (this.finished) return;
+		if (this.finished) { return; }
 		this.finished = true;
 		this.dispose();
 		this.onDidFinish();

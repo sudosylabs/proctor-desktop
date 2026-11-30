@@ -157,7 +157,7 @@ export class ServerEvents extends Disposable implements IServerEvents {
 		this.heartbeatMs = bounded(options.heartbeatMs ?? 30_000);
 		this.timeoutMs = bounded(options.timeoutMs ?? 15_000);
 		this.idleMs = bounded(options.idleMs ?? 30_000);
-		if (this.retryMinMs > this.retryMaxMs) throw new ServerApiError('invalidRequest');
+		if (this.retryMinMs > this.retryMaxMs) { throw new ServerApiError('invalidRequest'); }
 		this._register(toDisposable(() => this.end()));
 	}
 
@@ -170,29 +170,33 @@ export class ServerEvents extends Disposable implements IServerEvents {
 		scope: S,
 		receive: (event: ServerEvent<N, ServerScopeDelivery<S> & ServerEventDelivery<N>>) => void
 	): ServerEventSubscription {
-		if (!isServerEventName(name)) throw new ServerApiError('invalidRequest');
+		if (!isServerEventName(name)) { throw new ServerApiError('invalidRequest'); }
 		const requested = scope as
 			{ action?: unknown; resourceType?: unknown; resourceId?: unknown } | undefined;
 		const delivery = requested === undefined ? USER_DELIVERY : requested.action;
-		if (typeof delivery !== 'string' || serverEventPayloadSchema(name, delivery) === undefined)
-			throw new ServerApiError('invalidRequest');
-		if (this.ended) return { accepted: Promise.resolve(false), dispose: () => {} };
+
+		if (typeof delivery !== 'string' || serverEventPayloadSchema(name, delivery) === undefined) { throw new ServerApiError('invalidRequest'); }
+
+		if (this.ended) { return { accepted: Promise.resolve(false), dispose: () => { } }; }
 		let subscription: ResourceSubscription | undefined;
 		let key: string | undefined;
+
 		if (requested !== undefined) {
 			const { resourceType, resourceId } = requested;
+
 			if (
 				typeof resourceType !== 'string' ||
 				!resourceTypePattern.test(resourceType) ||
 				typeof resourceId !== 'string' ||
 				!resourcePattern.test(resourceId)
-			)
-				throw new ServerApiError('invalidRequest');
+			) { throw new ServerApiError('invalidRequest'); }
+
 			key = `${delivery}\u0000${resourceType}\u0000${resourceId}`;
 			subscription = this.subscriptions.get(key);
+
 			if (!subscription) {
-				if (this.subscriptions.size >= MAX_SUBSCRIPTIONS)
-					return { accepted: Promise.resolve(false), dispose: () => {} };
+				if (this.subscriptions.size >= MAX_SUBSCRIPTIONS) { return { accepted: Promise.resolve(false), dispose: () => { } }; }
+
 				subscription = this.forgotten.get(key) ?? {
 					action: delivery,
 					type: resourceType,
@@ -205,14 +209,16 @@ export class ServerEvents extends Disposable implements IServerEvents {
 				this.forgotten.delete(key);
 				this.subscriptions.set(key, subscription);
 			}
+
 			subscription.refs++;
 		}
+
 		const listener: Listener = {
 			subscription,
 			receive: receive as unknown as (event: AnyServerEvent) => void
 		};
 		let set = this.listeners.get(name);
-		if (!set) this.listeners.set(name, (set = new Set()));
+		if (!set) { this.listeners.set(name, (set = new Set())); }
 		set.add(listener);
 		let active = true;
 		const accepted = !subscription
@@ -222,49 +228,55 @@ export class ServerEvents extends Disposable implements IServerEvents {
 				: subscription.status === 'denied'
 					? Promise.resolve(false)
 					: new Promise<boolean>((resolve) => subscription.waiters.push(resolve));
+
 		if (
 			subscription?.status === 'pending' &&
 			this.isLive() &&
 			subscription.sentOn !== this.connection?.epoch
-		)
-			void this.subscribe(subscription);
+		) { void this.subscribe(subscription); }
+
 		this.need();
+
 		return {
 			accepted,
 			dispose: () => {
-				if (!active) return;
+				if (!active) { return; }
 				active = false;
 				set.delete(listener);
-				if (subscription && key && --subscription.refs === 0)
-					this.release(key, subscription);
+
+				if (subscription && key && --subscription.refs === 0) { this.release(key, subscription); }
+
 				this.release();
 			}
 		};
 	}
 
 	openCommandChannel(): ServerCommandChannel {
-		if (this.ended || this.channel) throw new ServerApiError('invalidRequest');
+		if (this.ended || this.channel) { throw new ServerApiError('invalidRequest'); }
 		const channel = new AttemptCommandChannel(
 			(action, data, options) => this.request(action, data, options),
 			() => {
-				if (this.channel === channel) this.channel = undefined;
+				if (this.channel === channel) { this.channel = undefined; }
 				this.release();
 			}
 		);
 		this.channel = channel;
 		this.need();
+
 		return channel;
 	}
 
 	setOnline(online: boolean): void {
-		if (this.ended || this.online === online) return;
+		if (this.ended || this.online === online) { return; }
 		this.online = online;
+
 		if (!online) {
 			clearTimeout(this.retry);
 			this.retry = undefined;
-			if (this.connection) this.lost(this.connection.epoch, 'resume');
-			else if (this.needed()) this.publish('offline');
-		} else this.need();
+
+			if (this.connection) { this.lost(this.connection.epoch, 'resume'); }
+			else if (this.needed()) { this.publish('offline'); }
+		} else { this.need(); }
 	}
 
 	// #region Lifetime
@@ -272,36 +284,44 @@ export class ServerEvents extends Disposable implements IServerEvents {
 	private needed(): boolean {
 		return this.subscriptions.size > 0 || this.channel !== undefined || this.hasListeners();
 	}
+
 	private hasListeners(): boolean {
-		for (const set of this.listeners.values()) if (set.size) return true;
+		for (const set of this.listeners.values()) { if (set.size) { return true; } }
+
 		return false;
 	}
+
 	private need(): void {
-		if (this.ended) return;
+		if (this.ended) { return; }
 		clearTimeout(this.idle);
 		this.idle = undefined;
+
 		if (!this.online) {
 			this.publish('offline');
+
 			return;
 		}
-		if (!this.connection && !this.retry) this.connect();
+
+		if (!this.connection && !this.retry) { this.connect(); }
 	}
+
 	/** Drops a subscription nobody listens to, and closes an idle connection after a grace. */
 	private release(key?: string, subscription?: ResourceSubscription): void {
 		if (key && subscription) {
 			this.subscriptions.delete(key);
-			for (const resolve of subscription.waiters.splice(0)) resolve(false);
-			if (subscription.status === 'active' && this.isLive())
-				void this.request('unsubscribe', subscriptionBody(subscription)).catch(() => {});
-			else if (subscription.sentOn !== undefined) this.forgotten.set(key, subscription);
+			for (const resolve of subscription.waiters.splice(0)) { resolve(false); }
+
+			if (subscription.status === 'active' && this.isLive()) { void this.request('unsubscribe', subscriptionBody(subscription)).catch(() => { }); }
+			else if (subscription.sentOn !== undefined) { this.forgotten.set(key, subscription); }
 		}
-		if (this.ended || this.needed() || this.idle) return;
+
+		if (this.ended || this.needed() || this.idle) { return; }
 		this.idle = setTimeout(() => {
 			this.idle = undefined;
-			if (this.needed()) return;
+			if (this.needed()) { return; }
 			clearTimeout(this.retry);
 			this.retry = undefined;
-			if (this.connection) this.close(this.connection);
+			if (this.connection) { this.close(this.connection); }
 			// Nobody can have missed anything: nothing was listening.
 			this.checkpoint = undefined;
 			this.forgotten.clear();
@@ -339,8 +359,10 @@ export class ServerEvents extends Disposable implements IServerEvents {
 			(socket) => {
 				if (this.connection !== connection) {
 					socket.dispose();
+
 					return;
 				}
+
 				connection.socket = socket;
 				this.ready(connection);
 			},
@@ -349,37 +371,45 @@ export class ServerEvents extends Disposable implements IServerEvents {
 	}
 
 	private close(connection: Connection): void {
-		if (this.connection === connection) this.connection = undefined;
+		if (this.connection === connection) { this.connection = undefined; }
 		clearTimeout(connection.helloDeadline);
 		clearTimeout(connection.heartbeat);
 		connection.abort.abort();
 		connection.socket?.dispose();
+
 		for (const pending of [...this.pending.values()]) {
 			pending.cleanup();
 			pending.reject(new ServerCommandError('unconfirmed'));
 		}
-		for (const subscription of this.subscriptions.values())
-			if (subscription.status === 'active') subscription.status = 'pending';
+
+		for (const subscription of this.subscriptions.values()) { if (subscription.status === 'active') { subscription.status = 'pending'; } }
 	}
 
 	private lost(epoch: number, reason: RealtimeClose): void {
 		const connection = this.connection;
-		if (this.ended || !connection || connection.epoch !== epoch) return;
+		if (this.ended || !connection || connection.epoch !== epoch) { return; }
 		this.close(connection);
-		if (reason !== 'resume' && reason !== 'throttled') this.checkpoint = undefined;
-		if (reason === 'fresh' && this.wasLive) this.lossPending = true;
+		if (reason !== 'resume' && reason !== 'throttled') { this.checkpoint = undefined; }
+		if (reason === 'fresh' && this.wasLive) { this.lossPending = true; }
+
 		if (reason === 'ended') {
 			this.end();
+
 			return;
 		}
+
 		if (!this.online) {
 			this.publish('offline');
+
 			return;
 		}
+
 		if (!this.needed()) {
 			this.publish('idle');
+
 			return;
 		}
+
 		const base = Math.min(
 			this.retryMaxMs,
 			this.retryMinMs * 2 ** Math.min(this.failures++, 16)
@@ -389,19 +419,20 @@ export class ServerEvents extends Disposable implements IServerEvents {
 		this.publish('waiting');
 		this.retry = setTimeout(() => {
 			this.retry = undefined;
-			if (!this.ended && this.online && this.needed() && !this.connection) this.connect();
+			if (!this.ended && this.online && this.needed() && !this.connection) { this.connect(); }
 		}, delay);
 		this.retry.unref();
 	}
 
 	private end(): void {
-		if (this.ended) return;
+		if (this.ended) { return; }
 		this.ended = true;
 		clearTimeout(this.retry);
 		clearTimeout(this.idle);
-		if (this.connection) this.close(this.connection);
-		for (const subscription of this.subscriptions.values())
-			for (const resolve of subscription.waiters.splice(0)) resolve(false);
+		if (this.connection) { this.close(this.connection); }
+
+		for (const subscription of this.subscriptions.values()) { for (const resolve of subscription.waiters.splice(0)) { resolve(false); } }
+
 		this.channel?.end();
 		this.publish('ended');
 	}
@@ -411,26 +442,35 @@ export class ServerEvents extends Disposable implements IServerEvents {
 	// #region Frames
 
 	private receive(connection: Connection, frame: RealtimeFrame): void {
-		if (this.ended || this.connection !== connection) return;
+		if (this.ended || this.connection !== connection) { return; }
+
 		if (frame.kind === 'reply') {
 			const pending = this.pending.get(frame.sequence);
-			if (!pending) return;
+			if (!pending) { return; }
 			pending.cleanup();
-			if (frame.ok) pending.resolve(frame.data);
-			else pending.reject(new ServerCommandError('rejected', frame.problem));
+
+			if (frame.ok) { pending.resolve(frame.data); }
+			else { pending.reject(new ServerCommandError('rejected', frame.problem)); }
+
 			return;
 		}
+
 		if (connection.ready) {
 			this.accept(connection, frame);
+
 			return;
 		}
+
 		if (frame.name === 'hello' && !connection.hello) {
 			connection.hello = frame;
 			this.ready(connection);
+
 			return;
 		}
+
 		// Replay before a resumed hello, or events racing the socket handover: keep them, bounded.
 		connection.earlyBytes += Buffer.byteLength(JSON.stringify(frame));
+
 		if (
 			frame.name === 'hello' ||
 			(!connection.hello && !connection.requested) ||
@@ -438,16 +478,19 @@ export class ServerEvents extends Disposable implements IServerEvents {
 			connection.earlyBytes > MAX_EARLY_BYTES
 		) {
 			this.lost(connection.epoch, 'fresh');
+
 			return;
 		}
+
 		connection.early.push(frame);
 	}
 
 	/** Runs once both the socket and the hello have arrived, in whichever order. */
 	private ready(connection: Connection): void {
 		const hello = connection.hello;
-		if (connection.ready || !hello || !connection.socket) return;
+		if (connection.ready || !hello || !connection.socket) { return; }
 		const data = hello.data as Record<string, unknown> | undefined;
+
 		if (
 			!data ||
 			typeof data !== 'object' ||
@@ -458,8 +501,10 @@ export class ServerEvents extends Disposable implements IServerEvents {
 			typeof data.resumed !== 'boolean'
 		) {
 			this.lost(connection.epoch, 'fresh');
+
 			return;
 		}
+
 		const requested = connection.requested;
 		const resumed =
 			data.resumed &&
@@ -467,10 +512,13 @@ export class ServerEvents extends Disposable implements IServerEvents {
 			data.connection_id === requested.connectionId;
 		const replay = connection.early.filter((frame) => frame.sequence < hello.sequence);
 		const after = connection.early.filter((frame) => frame.sequence > hello.sequence);
+
 		if ((data.resumed && !resumed) || (!resumed && replay.length)) {
 			this.lost(connection.epoch, 'fresh');
+
 			return;
 		}
+
 		clearTimeout(connection.helloDeadline);
 		connection.helloDeadline = undefined;
 		connection.ready = true;
@@ -483,75 +531,94 @@ export class ServerEvents extends Disposable implements IServerEvents {
 		this.lossPending = false;
 		this.wasLive = true;
 		this.failures = 0;
-		for (const frame of [...replay, hello, ...after])
-			if (!this.accept(connection, frame)) return;
+
+		for (const frame of [...replay, hello, ...after]) { if (!this.accept(connection, frame)) { return; } }
+
 		// The server keeps subscriptions only across a resumed connection.
 		const restored = [...this.subscriptions.values()]
 			.filter((subscription) => !resumed || subscription.status !== 'active')
 			.map((subscription) => this.subscribe(subscription));
-		if (resumed)
-			for (const subscription of this.forgotten.values())
-				void this.request('unsubscribe', subscriptionBody(subscription)).catch(() => {});
+
+		if (resumed) {
+			for (const subscription of this.forgotten.values()) { void this.request('unsubscribe', subscriptionBody(subscription)).catch(() => { }); }
+		}
+
 		this.forgotten.clear();
 		this.publish('live');
 		this.scheduleHeartbeat(connection);
-		if (lostContinuity)
+
+		if (lostContinuity) {
 			void Promise.all(restored).then(() => {
-				if (this.connection === connection) this.loseContinuity();
+				if (this.connection === connection) { this.loseContinuity(); }
 			});
+		}
 	}
 
 	/** Applies one event in sequence; a gap reconnects fresh. Returns whether to continue. */
 	private accept(connection: Connection, frame: RealtimeEventFrame): boolean {
 		const checkpoint = this.checkpoint;
+
 		if (!checkpoint || frame.sequence !== checkpoint.sequence + 1) {
 			this.lossPending = true;
 			this.lost(connection.epoch, 'fresh');
+
 			return false;
 		}
+
 		this.checkpoint = { connectionId: checkpoint.connectionId, sequence: frame.sequence };
+
 		if (frame.name === 'hello') {
 			if (frame !== connection.hello) {
 				this.lost(connection.epoch, 'fresh');
+
 				return false;
 			}
+
 			return true;
 		}
+
 		if (frame.name === 'resync_required') {
 			this.loseContinuity();
+
 			return this.connection === connection;
 		}
+
 		this.deliver(frame);
+
 		return this.connection === connection;
 	}
 
 	private deliver(frame: RealtimeEventFrame): void {
 		// The server may add events; one Desktop doesn't know is ignored.
-		if (!isServerEventName(frame.name)) return;
+		if (!isServerEventName(frame.name)) { return; }
 		const name = frame.name;
 		const delivery = frame.action ?? USER_DELIVERY;
 		const schema = serverEventPayloadSchema(name, delivery);
-		if (schema === undefined) return;
+		if (schema === undefined) { return; }
 		const resource = frame.action === undefined ? undefined : frame.resource;
-		if (frame.action !== undefined && resource === undefined) return;
+		if (frame.action !== undefined && resource === undefined) { return; }
 		const listeners = [...(this.listeners.get(name) ?? [])].filter(({ subscription }) =>
 			subscription === undefined
 				? frame.action === undefined
 				: subscription.action === frame.action &&
-					subscription.type === resource?.type &&
-					subscription.id === resource.id
+				subscription.type === resource?.type &&
+				subscription.id === resource.id
 		);
-		if (!listeners.length) return;
+		if (!listeners.length) { return; }
+
 		if (!isValidServerEventPayload(schema, frame.data)) {
 			// The server sent something this build can't read: treat it as missed.
 			this.loseContinuity();
+
 			return;
 		}
+
 		const event: AnyServerEvent = Object.freeze({
 			name,
 			data: frame.data,
 			...(resource === undefined ? {} : { resourceId: resource.id })
 		});
+
 		for (const listener of listeners) {
 			try {
 				listener.receive(event);
@@ -573,17 +640,18 @@ export class ServerEvents extends Disposable implements IServerEvents {
 	private subscribe(subscription: ResourceSubscription): Promise<void> {
 		subscription.status = 'pending';
 		subscription.sentOn = this.connection?.epoch;
+
 		return this.request('subscribe', subscriptionBody(subscription)).then(
 			() => {
-				if (subscription.refs === 0) return;
+				if (subscription.refs === 0) { return; }
 				subscription.status = 'active';
-				for (const resolve of subscription.waiters.splice(0)) resolve(true);
+				for (const resolve of subscription.waiters.splice(0)) { resolve(true); }
 			},
 			(error: unknown) => {
 				// A refusal is final for this subscription; a lost reply is resent on the next connection.
 				if (error instanceof ServerCommandError && error.outcome === 'rejected') {
 					subscription.status = 'denied';
-					for (const resolve of subscription.waiters.splice(0)) resolve(false);
+					for (const resolve of subscription.waiters.splice(0)) { resolve(false); }
 				}
 			}
 		);
@@ -596,6 +664,7 @@ export class ServerEvents extends Disposable implements IServerEvents {
 	): Promise<unknown> {
 		const timeout = options.timeoutMs ?? this.timeoutMs;
 		const socket = this.connection?.ready ? this.connection.socket : undefined;
+
 		if (
 			!Number.isSafeInteger(timeout) ||
 			timeout < 1 ||
@@ -604,24 +673,29 @@ export class ServerEvents extends Disposable implements IServerEvents {
 			options.token?.isCancellationRequested ||
 			this.pending.size >= MAX_PENDING_COMMANDS ||
 			this.commandSequence >= Number.MAX_SAFE_INTEGER
-		)
-			return Promise.reject(new ServerCommandError('notSent'));
+		) { return Promise.reject(new ServerCommandError('notSent')); }
+
 		const sequence = ++this.commandSequence;
+
 		return new Promise((resolve, reject) => {
 			let cancellation: { dispose(): void } | undefined;
+
 			const cleanup = () => {
 				this.pending.delete(sequence);
 				clearTimeout(timer);
 				cancellation?.dispose();
 			};
+
 			const unconfirmed = () => {
 				cleanup();
 				reject(new ServerCommandError('unconfirmed'));
 			};
+
 			const timer = setTimeout(unconfirmed, timeout);
 			timer.unref();
 			cancellation = options.token?.onCancellationRequested(unconfirmed);
 			this.pending.set(sequence, { resolve, reject, cleanup });
+
 			try {
 				socket.send({ sequence, action, ...(data === undefined ? {} : { data }) });
 			} catch {
@@ -635,16 +709,15 @@ export class ServerEvents extends Disposable implements IServerEvents {
 	private scheduleHeartbeat(connection: Connection): void {
 		clearTimeout(connection.heartbeat);
 		connection.heartbeat = setTimeout(() => {
-			if (this.connection !== connection) return;
+			if (this.connection !== connection) { return; }
 			this.request('ping').then(
 				(reply) => {
 					if (
 						typeof reply !== 'object' ||
 						reply === null ||
 						(reply as { pong?: unknown }).pong !== true
-					)
-						this.lost(connection.epoch, 'resume');
-					else if (this.connection === connection) this.scheduleHeartbeat(connection);
+					) { this.lost(connection.epoch, 'resume'); }
+					else if (this.connection === connection) { this.scheduleHeartbeat(connection); }
 				},
 				() => this.lost(connection.epoch, 'resume')
 			);
@@ -655,8 +728,9 @@ export class ServerEvents extends Disposable implements IServerEvents {
 	private isLive(): boolean {
 		return this.connection?.ready === true;
 	}
+
 	private publish(state: ServerEventsState): void {
-		if (this.current === state || (this.current === 'ended' && state !== 'ended')) return;
+		if (this.current === state || (this.current === 'ended' && state !== 'ended')) { return; }
 		this.current = state;
 		this.stateChange.fire(state);
 	}
@@ -677,33 +751,39 @@ class AttemptCommandChannel implements ServerCommandChannel {
 			options?: ServerCommandOptions
 		) => Promise<unknown>,
 		private readonly released: () => void
-	) {}
+	) { }
 
 	get needsResynchronization(): boolean {
 		return this.needs;
 	}
+
 	send(
 		action: ServerCommandAction,
 		data: unknown,
 		options?: ServerCommandOptions
 	): Promise<unknown> {
-		if (this.closed || this.needs) return Promise.reject(new ServerCommandError('notSent'));
+		if (this.closed || this.needs) { return Promise.reject(new ServerCommandError('notSent')); }
+
 		return this.send_(action, data, options);
 	}
+
 	resynchronized(): void {
 		this.needs = false;
 	}
+
 	needResynchronization(): void {
-		if (this.closed) return;
+		if (this.closed) { return; }
 		this.needs = true;
 		this.resynchronization.fire();
 	}
+
 	end(): void {
 		this.closed = true;
 		this.resynchronization.dispose();
 	}
+
 	dispose(): void {
-		if (this.closed) return;
+		if (this.closed) { return; }
 		this.end();
 		this.released();
 	}
@@ -715,19 +795,23 @@ function subscriptionBody(subscription: ResourceSubscription) {
 		resource: { type: subscription.type, id: subscription.id }
 	};
 }
+
 /** How a refused or failed dial should be retried. */
 function refusal(error: unknown): RealtimeClose {
-	if (!(error instanceof ServerApiError)) return 'resume';
-	if (error.kind === 'sessionEnded' || error.kind === 'redirectBlocked') return 'ended';
+	if (!(error instanceof ServerApiError)) { return 'resume'; }
+	if (error.kind === 'sessionEnded' || error.kind === 'redirectBlocked') { return 'ended'; }
+
 	if (error.kind === 'server') {
 		const status = error.status ?? 0;
-		if (status === 401 || status === 403) return 'ended';
-		if (status === 429 || status === 503) return 'throttled';
+		if (status === 401 || status === 403) { return 'ended'; }
+		if (status === 429 || status === 503) { return 'throttled'; }
 	}
+
 	return 'resume';
 }
+
 function bounded(value: number): number {
-	if (!Number.isSafeInteger(value) || value < 1 || value > MAX_TIMER_MS)
-		throw new ServerApiError('invalidRequest');
+	if (!Number.isSafeInteger(value) || value < 1 || value > MAX_TIMER_MS) { throw new ServerApiError('invalidRequest'); }
+
 	return value;
 }

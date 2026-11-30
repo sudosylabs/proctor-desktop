@@ -26,7 +26,8 @@ import {
 
 export function readAccountProfile(raw: unknown, binding: SessionBinding): AccountData {
 	const p = record(raw);
-	if (accountId(p.id) !== binding.principalId) throw new TypeError('Account binding mismatch');
+	if (accountId(p.id) !== binding.principalId) { throw new TypeError('Account binding mismatch'); }
+
 	return checked({
 		section: 'profile',
 		profile: {
@@ -43,9 +44,11 @@ export function readAccountProfile(raw: unknown, binding: SessionBinding): Accou
 		}
 	});
 }
+
 export function readAccountSignIn(mfa: unknown): AccountData {
 	return checked({ section: 'signIn', signIn: signInStandingFromServer(mfa) });
 }
+
 export function readAccountSecurity(
 	methods: unknown,
 	mfa: unknown,
@@ -54,12 +57,14 @@ export function readAccountSecurity(
 	const s = record(methods);
 	const linked = new Set(accountList(s.providers, 64).map((value) => record(value).provider_id));
 	const m = mfa === undefined ? undefined : record(mfa);
+
 	return checked({
 		section: 'security',
 		security: {
 			password: s.password,
 			providers: accountList(s.providers, 64).map((value) => {
 				const p = record(value);
+
 				return { name: p.display_name, type: p.type };
 			}),
 			linkable: accountList(record(offered).items, 64)
@@ -70,35 +75,37 @@ export function readAccountSecurity(
 				m === undefined
 					? undefined
 					: {
-							available: m.service_enabled,
-							enabled: m.enabled,
-							pending: m.pending,
-							recoveryRequired: m.mfa_recovery_required,
-							recoveryCodesRemaining: m.recovery_codes_remaining,
-							recoveryCodesTotal: m.recovery_codes_total,
-							recoveryCodesGeneratedAt: accountInstant(m.recovery_codes_generated_at),
-							method:
-								m.method === undefined
-									? undefined
-									: m.method === 'authenticator_app'
-										? 'authenticatorApp'
-										: m.method,
-							enabledAt: accountInstant(m.enabled_at),
-							passwordChangedAt: accountInstant(m.password_changed_at)
-						}
+						available: m.service_enabled,
+						enabled: m.enabled,
+						pending: m.pending,
+						recoveryRequired: m.mfa_recovery_required,
+						recoveryCodesRemaining: m.recovery_codes_remaining,
+						recoveryCodesTotal: m.recovery_codes_total,
+						recoveryCodesGeneratedAt: accountInstant(m.recovery_codes_generated_at),
+						method:
+							m.method === undefined
+								? undefined
+								: m.method === 'authenticator_app'
+									? 'authenticatorApp'
+									: m.method,
+						enabledAt: accountInstant(m.enabled_at),
+						passwordChangedAt: accountInstant(m.password_changed_at)
+					}
 		}
 	});
 }
+
 export function readAccountSessions(raw: unknown, binding: SessionBinding): AccountData {
 	return checked({
 		section: 'sessions',
 		sessions: accountPage(raw).map((value) => {
 			const s = record(value);
-			if (accountId(s.user_id) !== binding.principalId)
-				throw new TypeError('Account binding mismatch');
+
+			if (accountId(s.user_id) !== binding.principalId) { throw new TypeError('Account binding mismatch'); }
+
 			// The server marks the Session that asked; it must be the one this window is bound to.
-			if (s.current !== (s.id === binding.sessionId))
-				throw new TypeError('Account binding mismatch');
+			if (s.current !== (s.id === binding.sessionId)) { throw new TypeError('Account binding mismatch'); }
+
 			const session: Record<string, unknown> = {
 				id: s.id,
 				current: s.current,
@@ -114,22 +121,25 @@ export function readAccountSessions(raw: unknown, binding: SessionBinding): Acco
 				lastActivityAt: accountInstant(s.last_activity_at),
 				expiresAt: accountInstant(s.expires_at)
 			};
-			for (const key of Object.keys(session))
-				if (session[key] === undefined) delete session[key];
+
+			for (const key of Object.keys(session)) { if (session[key] === undefined) { delete session[key]; } }
+
 			return session;
 		})
 	});
 }
+
 export function readAccountDesktops(raw: unknown, currentRegistrationId: string): AccountData {
 	return checked({
 		section: 'desktops',
 		desktops: accountPage(raw).map((value) => {
 			const d = record(value);
+
 			if (
 				d.current !== (d.id === currentRegistrationId) ||
 				!['active', 'revoked'].includes(d.status as string)
-			)
-				throw new TypeError('Invalid Desktop registration');
+			) { throw new TypeError('Invalid Desktop registration'); }
+
 			return {
 				id: d.id,
 				current: d.current,
@@ -143,10 +153,12 @@ export function readAccountDesktops(raw: unknown, currentRegistrationId: string)
 		})
 	});
 }
+
 function tokenProjection(raw: unknown, binding: SessionBinding): Record<string, unknown> {
 	const t = record(raw);
-	if (accountId(t.user_id) !== binding.principalId)
-		throw new TypeError('Account binding mismatch');
+
+	if (accountId(t.user_id) !== binding.principalId) { throw new TypeError('Account binding mismatch'); }
+
 	const projection: Record<string, unknown> = {
 		id: t.id,
 		description: t.description,
@@ -158,47 +170,57 @@ function tokenProjection(raw: unknown, binding: SessionBinding): Record<string, 
 		revokedAt: accountInstant(t.revoked_at),
 		createdAt: accountInstant(t.created_at)
 	};
-	for (const key of Object.keys(projection))
-		if (projection[key] === undefined) delete projection[key];
+
+	for (const key of Object.keys(projection)) { if (projection[key] === undefined) { delete projection[key]; } }
+
 	return projection;
 }
+
 export function readAccountTokens(raw: unknown, binding: SessionBinding): AccountData {
 	return checked({
 		section: 'tokens',
 		tokens: accountPage(raw).map((value) => tokenProjection(value, binding))
 	});
 }
+
 /** Parses one token returned by disable/enable and binds it to the requested record. */
 export function readAccountToken(raw: unknown, binding: SessionBinding, id: string): AccountToken {
 	const data = checked({ section: 'tokens', tokens: [tokenProjection(raw, binding)] });
-	if (data.section !== 'tokens' || data.tokens[0]?.id !== id)
-		throw new TypeError('Account token mismatch');
+
+	if (data.section !== 'tokens' || data.tokens[0]?.id !== id) { throw new TypeError('Account token mismatch'); }
+
 	return data.tokens[0];
 }
+
 /** The credential crosses only this one reply; callers must not cache, log or store it. */
 export function readAccountTokenCreation(raw: unknown, binding: SessionBinding): AccountResponse {
 	const c = record(raw);
-	if (Object.keys(c).sort().join() !== 'credential,token')
-		throw new TypeError('Invalid token creation');
+
+	if (Object.keys(c).sort().join() !== 'credential,token') { throw new TypeError('Invalid token creation'); }
+
 	const result = validateAccountResponse({
 		kind: 'tokenCreated',
 		token: tokenProjection(c.token, binding),
 		credential: c.credential
 	});
-	if (result.kind !== 'tokenCreated') throw new TypeError('Invalid token creation');
+	if (result.kind !== 'tokenCreated') { throw new TypeError('Invalid token creation'); }
+
 	return result;
 }
+
 export function readAccountNotices(raw: unknown): AccountData {
 	const page = record(raw);
+
 	if (
 		page.next_cursor !== undefined &&
 		(typeof page.next_cursor !== 'string' || page.next_cursor.length > 256)
-	)
-		throw new TypeError('Invalid notice cursor');
+	) { throw new TypeError('Invalid notice cursor'); }
+
 	return checked({
 		section: 'notices',
 		notices: accountList(page.items, 200).map((value) => {
 			const n = record(value);
+
 			return {
 				retirementId: n.retirement_id,
 				examId: n.exam_id,
@@ -218,13 +240,16 @@ export function readAccountNotices(raw: unknown): AccountData {
 		more: typeof page.next_cursor === 'string' && page.next_cursor.length > 0
 	});
 }
+
 export function readAccountGrantableScopes(raw: unknown): AccountData {
 	const g = record(raw);
+
 	return checked({
 		section: 'grantableScopes',
 		grantable: {
 			scopes: accountList(g.scopes, 128).map((value) => {
 				const c = record(value);
+
 				return {
 					name: c.name,
 					title: c.title,
@@ -235,20 +260,24 @@ export function readAccountGrantableScopes(raw: unknown): AccountData {
 			}),
 			academicUnits: accountList(g.academic_units, 50).map((value) => {
 				const u = record(value);
+
 				return { id: u.id, name: u.display_name };
 			}),
 			moreAcademicUnits: g.academic_units_has_more
 		}
 	});
 }
+
 export function readAccountHistory(raw: unknown): AccountData {
 	const page = record(raw);
+
 	return checked({
 		section: 'history',
 		entries: accountList(page.items, 200).map((value) => {
 			const e = record(value);
-			if (e.status !== 'success' && e.status !== 'fail')
-				throw new TypeError('Invalid history outcome');
+
+			if (e.status !== 'success' && e.status !== 'fail') { throw new TypeError('Invalid history outcome'); }
+
 			const entry: Record<string, unknown> = {
 				id: e.id,
 				createdAt: accountInstant(e.created_at),
@@ -261,11 +290,13 @@ export function readAccountHistory(raw: unknown): AccountData {
 				ipAddress: e.ip_address,
 				userAgent: e.user_agent
 			};
-			for (const key of Object.keys(entry)) if (entry[key] === undefined) delete entry[key];
+			for (const key of Object.keys(entry)) { if (entry[key] === undefined) { delete entry[key]; } }
+
 			return entry;
 		}),
 		runs: accountList(page.runs ?? [], 100).map((value) => {
 			const r = record(value);
+
 			return { start: r.start, length: r.length, summary: r.summary };
 		}),
 		...(page.next_cursor === undefined ? {} : { cursor: page.next_cursor }),
@@ -274,10 +305,12 @@ export function readAccountHistory(raw: unknown): AccountData {
 			: { total: page.total, totalIsLowerBound: page.total_is_lower_bound === true })
 	});
 }
+
 /** The history path for one query: the server's own filter names, encoded. */
 type AuditEventName = NonNullable<
 	NonNullable<ApiInput<'listCurrentUserAuditEvents'>['query']>['event']
 >[number];
+
 /** The `listCurrentUserAuditEvents` query for one history page, in the server's filter names. */
 export function accountHistoryQuery(
 	query: AccountHistoryQuery
@@ -297,14 +330,18 @@ export function accountHistoryQuery(
 		...(query.cursor === undefined ? {} : { cursor: query.cursor })
 	};
 }
+
 export function readRevokedSessionCount(raw: unknown): AccountResponse {
 	const r = record(raw);
-	if (Object.keys(r).join() !== 'revoked_session_count')
-		throw new TypeError('Invalid session revocation');
+
+	if (Object.keys(r).join() !== 'revoked_session_count') { throw new TypeError('Invalid session revocation'); }
+
 	return validateAccountResponse({ kind: 'sessionsEnded', count: r.revoked_session_count });
 }
+
 function checked(value: unknown): AccountData {
 	const result = validateAccountResponse({ kind: 'data', data: value });
-	if (result.kind !== 'data') throw new TypeError('Invalid account projection');
+	if (result.kind !== 'data') { throw new TypeError('Invalid account projection'); }
+
 	return result.data;
 }

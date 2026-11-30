@@ -74,7 +74,8 @@ export class ConfirmItsYouDialog extends Disposable {
 				size: 'medium'
 			})
 		);
-		if (summary.length > 0)
+
+		if (summary.length > 0) {
 			this.dialog.body.append(
 				$(
 					'div.prctr-page-confirm-summary',
@@ -84,6 +85,8 @@ export class ConfirmItsYouDialog extends Disposable {
 					)
 				)
 			);
+		}
+
 		this.feedback = this._register(new PageFeedback(this.dialog.body));
 		this.dialog.setFootnote(this.format.text('confirmItsYouFootnote'));
 		this.cancel = this._register(
@@ -106,16 +109,19 @@ export class ConfirmItsYouDialog extends Disposable {
 	}
 
 	private async continueInBrowser(): Promise<void> {
-		if (this.waiting) return;
+		if (this.waiting) { return; }
 		this.setWaiting(true);
 		this.feedback.set(this.format.text('confirmItsYouWaiting'), 'loading');
 		const result = await this.reauthentication.confirm();
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		this.setWaiting(false);
+
 		if (result.kind !== 'failed') {
 			this.finish(result.kind === 'confirmed');
+
 			return;
 		}
+
 		this.feedback.set(result.text, 'error');
 		this.confirm.focus();
 	}
@@ -124,8 +130,10 @@ export class ConfirmItsYouDialog extends Disposable {
 	private stop(): void {
 		if (this.waiting) {
 			this.reauthentication.cancel();
+
 			return;
 		}
+
 		this.finish(false);
 	}
 
@@ -144,7 +152,7 @@ export class ConfirmItsYouDialog extends Disposable {
 	}
 
 	private finish(confirmed: boolean): void {
-		if (this.finished) return;
+		if (this.finished) { return; }
 		this.finished = true;
 		this.dispose();
 		this.onDidFinish(confirmed);
@@ -160,9 +168,10 @@ function confirmStep(
 	| 'confirmItsYouStepPasswordCode'
 	| 'confirmItsYouStepProvider'
 	| 'confirmItsYouStepProviderCode' {
-	if (standing === undefined) return 'confirmItsYouStep';
+	if (standing === undefined) { return 'confirmItsYouStep'; }
 	const code = confirmAsksForCode(standing);
-	if (standing.method === 'password')
-		return code ? 'confirmItsYouStepPasswordCode' : 'confirmItsYouStepPassword';
+
+	if (standing.method === 'password') { return code ? 'confirmItsYouStepPasswordCode' : 'confirmItsYouStepPassword'; }
+
 	return code ? 'confirmItsYouStepProviderCode' : 'confirmItsYouStepProvider';
 }

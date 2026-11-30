@@ -35,18 +35,22 @@ export function parseEmails(text: string): {
 	const valid: string[] = [];
 	const invalid: string[] = [];
 	const seen = new Set<string>();
+
 	for (const part of text.split(/[\s,;]+/u)) {
 		const entry = part.trim();
-		if (entry === '') continue;
+		if (entry === '') { continue; }
+
 		if (!EMAIL.test(entry) || entry.length > 254) {
 			invalid.push(entry);
 			continue;
 		}
+
 		const key = entry.toLowerCase();
-		if (seen.has(key)) continue;
+		if (seen.has(key)) { continue; }
 		seen.add(key);
 		valid.push(entry);
 	}
+
 	return { valid, invalid };
 }
 
@@ -56,6 +60,7 @@ export function parseEmails(text: string): {
  */
 export function readableCode(code: string): string {
 	const words = code.replace(/[._:/-]+/gu, ' ').trim();
+
 	return words === '' ? code : words[0]!.toLocaleUpperCase() + words.slice(1);
 }
 
@@ -73,6 +78,7 @@ export function codeName(name: string, fallback: string): string {
 		.replace(/^_+|_+$/gu, '')
 		.slice(0, 64)
 		.replace(/_+$/u, '');
+
 	return code === '' ? fallback : code;
 }
 
@@ -119,7 +125,8 @@ export function permissionGroups(
 		.filter((name) => !listed.has(name))
 		.sort()
 		.map((name) => ({ name, title: readableCode(name), area: '', held: true }));
-	if (other.length > 0) groups.push({ area: undefined, title: otherTitle, items: other });
+	if (other.length > 0) { groups.push({ area: undefined, title: otherTitle, items: other }); }
+
 	return groups;
 }
 
@@ -128,6 +135,7 @@ function withOverrides(entries: readonly PermissionEntry[]): readonly Permission
 	const names = new Set(entries.map((entry) => entry.name));
 	const placed = (entry: PermissionEntry): boolean =>
 		entry.overrideOf !== undefined && names.has(entry.overrideOf);
+
 	return entries
 		.filter((entry) => !placed(entry))
 		.flatMap((entry) => [

@@ -29,22 +29,27 @@ const fixtures = JSON.parse(
 		'utf8'
 	)
 ) as Fixture[];
-for (const fixture of fixtures)
+
+for (const fixture of fixtures) {
 	void test(`server canonical agreement: ${fixture.name}`, () => {
 		const run = () => {
 			const value = parseStrictContractJson(Buffer.from(fixture.input_base64, 'base64'));
+
 			return {
 				bytes: Buffer.from(canonicalContractBytes(value)).toString('base64'),
 				digest: canonicalContractDigest(value)
 			};
 		};
-		if (fixture.reject) assert.throws(run);
-		else assert.deepEqual(run(), { bytes: fixture.canonical_base64, digest: fixture.sha256 });
+
+		if (fixture.reject) { assert.throws(run); }
+		else { assert.deepEqual(run(), { bytes: fixture.canonical_base64, digest: fixture.sha256 }); }
 	});
+}
 
 void test('canonical writer rejects coercion accessors cycles sparse arrays and byte/depth overflow', () => {
 	const cyclic: Record<string, unknown> = {};
 	cyclic.self = cyclic;
+
 	for (const value of [
 		undefined,
 		NaN,
@@ -64,6 +69,7 @@ void test('canonical writer rejects coercion accessors cycles sparse arrays and 
 	]) {
 		assert.throws(() => canonicalContractBytes(value), TypeError);
 	}
+
 	assert.throws(() => canonicalContractBytes({ value: 'large' }, 4), TypeError);
 	assert.throws(() => parseStrictContractJson(Buffer.from('{}'), { maxBytes: 1 }), TypeError);
 	assert.throws(() => parseStrictContractJson(Buffer.from('\ufeff{}')), TypeError);

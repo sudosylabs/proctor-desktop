@@ -65,7 +65,7 @@ type CreateRecord = (
 
 /** A record's page opened without its record shows nothing; navigation opens its list instead. */
 function emptyPage(): PageView {
-	return { setVisible() {}, dispose() {} };
+	return { setVisible() { }, dispose() { } };
 }
 
 function list(

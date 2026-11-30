@@ -19,6 +19,7 @@ import {
 suite('Notification service boundary', () => {
 	test('filters retain notifications and urgent messages bypass ordinary suppression', () => {
 		const service = new NotificationService(new NotificationStorage());
+
 		try {
 			service.setFilter(NotificationsFilter.ERROR);
 			service.notify({ message: 'Quiet', severity: Severity.Info });
@@ -37,6 +38,7 @@ suite('Notification service boundary', () => {
 	});
 	test('prompt keepOpen and onCancel preserve distinct outcomes', async () => {
 		const service = new NotificationService(new NotificationStorage());
+
 		try {
 			let calls = 0,
 				cancelled = 0;
@@ -52,7 +54,7 @@ suite('Notification service boundary', () => {
 			assert.equal(calls, 1);
 			assert.equal(cancelled, 0);
 			service
-				.prompt(Severity.Info, 'Dismiss', [{ label: 'Choose', run: () => {} }], {
+				.prompt(Severity.Info, 'Dismiss', [{ label: 'Choose', run: () => { } }], {
 					onCancel: () => cancelled++
 				})
 				.close();
@@ -64,6 +66,7 @@ suite('Notification service boundary', () => {
 	test('suppression persists and does not mutate caller-owned actions', async () => {
 		const storage = new NotificationStorage();
 		const service = new NotificationService(storage);
+
 		try {
 			const notification = {
 				severity: Severity.Info,
@@ -83,6 +86,7 @@ suite('Notification service boundary', () => {
 	test('fast delayed progress does not flash a notification', async () => {
 		const service = new NotificationService(new NotificationStorage());
 		const progress = new NotificationProgressService(service, 'Cancel');
+
 		try {
 			await progress.withProgress({ title: 'Fast', delay: 50 }, async (reporter) => {
 				reporter.report({ increment: 25 });
@@ -97,6 +101,7 @@ suite('Notification service boundary', () => {
 	test('cancellable progress invokes the operation owner and closes presentation', async () => {
 		const service = new NotificationService(new NotificationStorage());
 		const progress = new NotificationProgressService(service, 'Cancel');
+
 		try {
 			let cancel = 0;
 			let finish!: () => void;

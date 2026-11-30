@@ -109,7 +109,7 @@ export class NextExamBlock extends Disposable {
 
 	private render(): void {
 		const next = this.next;
-		if (next === undefined) return;
+		if (next === undefined) { return; }
 		const $ = createElementFactory(this.element.ownerDocument);
 		this.content.clear();
 		const exam = next.exam;
@@ -122,7 +122,7 @@ export class NextExamBlock extends Disposable {
 			this.format.text('nextLabel', { kicker, title: exam.title })
 		);
 		const record = [exam.className, this.format.when(exam)];
-		if (view.withLength) record.push(this.format.length(exam));
+		if (view.withLength) { record.push(this.format.length(exam)); }
 		this.clock = $('span.prctr-next-exam__time', { attrs: { role: 'timer' } });
 		const stateText = this.format.text(view.state);
 		const clockRow = $(
@@ -152,11 +152,11 @@ export class NextExamBlock extends Disposable {
 				...record.flatMap((part, index) => [
 					...(index > 0
 						? [
-								$('span.prctr-next-exam__separator', {
-									textContent: '·',
-									attrs: { 'aria-hidden': 'true' }
-								})
-							]
+							$('span.prctr-next-exam__separator', {
+								textContent: '·',
+								attrs: { 'aria-hidden': 'true' }
+							})
+						]
 						: []),
 					$('span', { textContent: part })
 				])
@@ -169,6 +169,7 @@ export class NextExamBlock extends Disposable {
 		this.clockLabel = stateText;
 		const action = view.action;
 		actions.hidden = action === undefined;
+
 		if (action !== undefined) {
 			const button = this.content.add(
 				new ButtonControl(actions, {
@@ -179,6 +180,7 @@ export class NextExamBlock extends Disposable {
 			);
 			this.content.add(button.onDidRequest(() => this.intentEmitter.fire(action.intent)));
 		}
+
 		this.tick();
 	}
 
@@ -188,11 +190,13 @@ export class NextExamBlock extends Disposable {
 		const at = (value: string | null | undefined): string =>
 			value === null || value === undefined ? '' : f.time(Date.parse(value));
 		const take = { kind: 'take' as const, exam };
+
 		switch (next.state) {
 			case 'scheduled': {
 				const opens = next.clockTarget;
 				const today = dayOf(opens, this.now()) === 'today';
 				const time = f.time(opens);
+
 				return {
 					kicker: 'kickerNext',
 					word: { text: f.day(Date.parse(exam.startsAt)), tone: 'neutral' },
@@ -210,6 +214,7 @@ export class NextExamBlock extends Disposable {
 					withLength: true
 				};
 			}
+
 			case 'waiting':
 				return {
 					kicker: 'kickerNow',
@@ -287,8 +292,10 @@ export class NextExamBlock extends Disposable {
 					message: f.text('messagePaused'),
 					withLength: false
 				};
+
 			case 'blocked': {
 				const other = next.blockedBy;
+
 				return {
 					kicker: 'kickerNow',
 					word: { text: f.text('wordBlocked'), tone: 'attention' },
@@ -305,13 +312,13 @@ export class NextExamBlock extends Disposable {
 					...(other === undefined
 						? {}
 						: {
-								action: {
-									label: f.text('openOther', { title: other.title }),
-									icon: 'action.continue' as const,
-									secondary: true,
-									intent: { kind: 'open' as const, exam: other }
-								}
-							}),
+							action: {
+								label: f.text('openOther', { title: other.title }),
+								icon: 'action.continue' as const,
+								secondary: true,
+								intent: { kind: 'open' as const, exam: other }
+							}
+						}),
 					withLength: true
 				};
 			}
@@ -321,11 +328,11 @@ export class NextExamBlock extends Disposable {
 	/** Writes the clock's figures; a paused or stopped clock holds still between reads. */
 	private tick(): void {
 		const next = this.next;
-		if (next === undefined || this.clock === undefined) return;
+		if (next === undefined || this.clock === undefined) { return; }
 		const figures = clockFigures(next.clockTarget - this.now());
 		const text =
 			figures.kind === 'clock' ? figures.text : this.format.counted('days', figures.days);
-		if (this.clock.textContent !== text) this.clock.textContent = text;
+		if (this.clock.textContent !== text) { this.clock.textContent = text; }
 		this.clock.setAttribute(
 			'aria-label',
 			this.format.text('clockLabel', { time: text, state: this.clockLabel })
@@ -343,8 +350,8 @@ export class NextExamBlock extends Disposable {
 			'reallowed',
 			'blocked'
 		];
-		if (!this.visible || window === null || this.next === undefined) return;
-		if (!running.includes(this.next.state)) return;
+		if (!this.visible || window === null || this.next === undefined) { return; }
+		if (!running.includes(this.next.state)) { return; }
 		const handle = window.setInterval(() => this.tick(), 1000);
 		this.ticker.add({ dispose: () => window.clearInterval(handle) });
 	}

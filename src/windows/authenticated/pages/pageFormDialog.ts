@@ -44,122 +44,122 @@ export interface PageFormChoice {
 export type PageFormField = PageFormPlacement &
 	(
 		| {
-				readonly kind: 'text';
-				readonly id: string;
-				readonly label: string;
-				readonly value?: string;
-				readonly hint?: string;
-				readonly required?: boolean;
-				readonly inputMode?: HTMLInputElement['inputMode'];
-				readonly placeholder?: string;
-				/** An identifier, such as a username, in the monospace face. */
-				readonly mono?: boolean;
-				/** Shown for reference and not sent, as a current address beside a new one. */
-				readonly readOnly?: boolean;
-		  }
+			readonly kind: 'text';
+			readonly id: string;
+			readonly label: string;
+			readonly value?: string;
+			readonly hint?: string;
+			readonly required?: boolean;
+			readonly inputMode?: HTMLInputElement['inputMode'];
+			readonly placeholder?: string;
+			/** An identifier, such as a username, in the monospace face. */
+			readonly mono?: boolean;
+			/** Shown for reference and not sent, as a current address beside a new one. */
+			readonly readOnly?: boolean;
+		}
 		| {
-				readonly kind: 'longText';
-				readonly id: string;
-				readonly label: string;
-				readonly value?: string;
-				readonly hint?: string;
-				readonly required?: boolean;
-				readonly placeholder?: string;
-				readonly rows?: number;
-		  }
+			readonly kind: 'longText';
+			readonly id: string;
+			readonly label: string;
+			readonly value?: string;
+			readonly hint?: string;
+			readonly required?: boolean;
+			readonly placeholder?: string;
+			readonly rows?: number;
+		}
 		| {
-				readonly kind: 'select';
-				readonly id: string;
-				readonly label: string;
-				readonly choices: readonly SelectChoice<string>[];
-				readonly value: string;
-				readonly hint?: string;
-				readonly icon?: ProctorIconId;
-		  }
+			readonly kind: 'select';
+			readonly id: string;
+			readonly label: string;
+			readonly choices: readonly SelectChoice<string>[];
+			readonly value: string;
+			readonly hint?: string;
+			readonly icon?: ProctorIconId;
+		}
 		/** A few short choices side by side, one chosen. */
 		| {
-				readonly kind: 'segmented';
-				readonly id: string;
-				readonly label: string;
-				readonly choices: readonly SelectChoice<string>[];
-				readonly value: string;
-		  }
+			readonly kind: 'segmented';
+			readonly id: string;
+			readonly label: string;
+			readonly choices: readonly SelectChoice<string>[];
+			readonly value: string;
+		}
 		/**
 		 * A calendar day, read as local midnight, chosen from a menu: the chosen day (Today · …),
 		 * any `presets`, No end date when it may be left open, and Choose a date…, which opens the
 		 * calendar.
 		 */
 		| {
-				readonly kind: 'date';
-				readonly id: string;
-				readonly label: string;
-				readonly value?: number;
-				readonly hint?: string;
-				readonly required?: boolean;
-				readonly presets?: readonly { readonly time: number; readonly label: string }[];
-				readonly emptyLabel?: string;
-		  }
+			readonly kind: 'date';
+			readonly id: string;
+			readonly label: string;
+			readonly value?: number;
+			readonly hint?: string;
+			readonly required?: boolean;
+			readonly presets?: readonly { readonly time: number; readonly label: string }[];
+			readonly emptyLabel?: string;
+		}
 		/** Facts the change keeps, on a tinted panel; nothing to edit. */
 		| {
-				readonly kind: 'details';
-				readonly id: string;
-				readonly rows: readonly PageDetail[];
-		  }
+			readonly kind: 'details';
+			readonly id: string;
+			readonly rows: readonly PageDetail[];
+		}
 		/** People found by name and kept as chips; the value is their ids. */
 		| {
-				readonly kind: 'people';
-				readonly id: string;
-				readonly label: string;
-				readonly placeholder: string;
-				readonly noMatch: string;
-				readonly search: (text: string) => Promise<readonly PagePerson[]>;
-				readonly value?: readonly PagePerson[];
-				readonly hint?: string;
-				readonly required?: boolean;
-		  }
+			readonly kind: 'people';
+			readonly id: string;
+			readonly label: string;
+			readonly placeholder: string;
+			readonly noMatch: string;
+			readonly search: (text: string) => Promise<readonly PagePerson[]>;
+			readonly value?: readonly PagePerson[];
+			readonly hint?: string;
+			readonly required?: boolean;
+		}
 		| {
-				readonly kind: 'check';
-				readonly id: string;
-				readonly label: string;
-				readonly value?: boolean;
-				readonly hint?: string;
-		  }
+			readonly kind: 'check';
+			readonly id: string;
+			readonly label: string;
+			readonly value?: boolean;
+			readonly hint?: string;
+		}
 		/**
 		 * One record chosen from a list the page finds, such as the exam to copy: a find box
 		 * above, each choice with a line under it.
 		 */
 		| {
-				readonly kind: 'choices';
-				readonly id: string;
-				readonly label: string;
-				readonly findLabel: string;
-				readonly hint?: string;
-				readonly required?: boolean;
-				/** Whatever matches the text, or everything for empty text; undefined if unread. */
-				find(text: string): Promise<readonly PageFormChoice[] | undefined>;
-				/** Said in the list when nothing matches, or the list couldn't be read. */
-				readonly empty: string;
-				readonly failed: string;
-		  }
+			readonly kind: 'choices';
+			readonly id: string;
+			readonly label: string;
+			readonly findLabel: string;
+			readonly hint?: string;
+			readonly required?: boolean;
+			/** Whatever matches the text, or everything for empty text; undefined if unread. */
+			find(text: string): Promise<readonly PageFormChoice[] | undefined>;
+			/** Said in the list when nothing matches, or the list couldn't be read. */
+			readonly empty: string;
+			readonly failed: string;
+		}
 		/** A sentence on a tint with an icon, such as what a copy brings with it. */
 		| {
-				readonly kind: 'note';
-				readonly id: string;
-				readonly text: string;
-				readonly icon: ProctorIconId;
-		  }
+			readonly kind: 'note';
+			readonly id: string;
+			readonly text: string;
+			readonly icon: ProctorIconId;
+		}
 		/** Several choices at once, such as a role's permissions, grouped under headings. */
 		| {
-				readonly kind: 'checklist';
-				readonly id: string;
+			readonly kind: 'checklist';
+			readonly id: string;
+			readonly label: string;
+			readonly groups: readonly {
 				readonly label: string;
-				readonly groups: readonly {
-					readonly label: string;
-					readonly choices: readonly SelectChoice<string>[];
-				}[];
-				readonly value: readonly string[];
-				readonly hint?: string;
-		  }
+				readonly choices: readonly SelectChoice<string>[];
+			}[];
+			readonly value: readonly string[];
+			readonly hint?: string;
+		}
 	);
 
 export type PageFormValues = Readonly<
@@ -245,12 +245,14 @@ export class PageFormDialog<
 				size: options.size ?? 'medium'
 			})
 		);
+
 		for (const spec of options.fields) {
 			const before = new Set(this.dialog.body.children);
 			const view = this.createField(spec);
 			view.elements = [...this.dialog.body.children].filter((child) => !before.has(child));
 			this.fields.push(view);
 		}
+
 		// A field that depends on another shows only while that one has its value.
 		if (this.fields.some((field) => field.spec.visibleWhen !== undefined)) {
 			const update = (): void => this.updateVisibility();
@@ -259,6 +261,7 @@ export class PageFormDialog<
 			this._register(addDisposableListener(this.dialog.body, 'click', update));
 			update();
 		}
+
 		this.feedback = this._register(new PageFeedback(this.dialog.body));
 		this.cancel = this._register(
 			new ButtonControl(this.dialog.actions, {
@@ -276,22 +279,28 @@ export class PageFormDialog<
 		this._register(this.cancel.onDidRequest(() => this.close()));
 		this._register(this.dialog.onDidRequestCancel(() => this.close()));
 		this._register(this.confirm.onDidRequest(() => void this.submit()));
+
 		if (options.footnote !== undefined || options.confirmLabelFor !== undefined) {
 			const { footnote, confirmLabelFor } = options;
+
 			const update = (): void => {
 				const values = this.values();
-				if (footnote !== undefined) this.dialog.setFootnote(footnote(values));
-				if (confirmLabelFor !== undefined && !this.working)
+				if (footnote !== undefined) { this.dialog.setFootnote(footnote(values)); }
+
+				if (confirmLabelFor !== undefined && !this.working) {
 					this.confirm.setState({
 						label: confirmLabelFor(values),
 						icon: proctorIconFactory(options.confirmIcon)
 					});
+				}
 			};
+
 			this._register(addDisposableListener(this.dialog.body, 'input', update));
 			this._register(addDisposableListener(this.dialog.body, 'change', update));
 			this._register(addDisposableListener(this.dialog.body, 'click', update));
 			update();
 		}
+
 		const first = this.fields[0];
 		this.dialog.show(this.confirm.element);
 		first?.focus();
@@ -300,23 +309,30 @@ export class PageFormDialog<
 	/** Where a field goes: the form, or beside the half field before it. */
 	private hostFor(spec: PageFormField): HTMLElement {
 		const $ = createElementFactory(this.dialog.body.ownerDocument);
+
 		if (spec.half !== true) {
 			this.row = undefined;
+
 			return this.dialog.body;
 		}
+
 		if (this.row !== undefined && this.row.childElementCount === 1) {
 			const row = this.row;
 			this.row = undefined;
+
 			return row;
 		}
+
 		this.row = $('div.prctr-page-form.prctr-page-form__row');
 		this.dialog.body.append(this.row);
+
 		return this.row;
 	}
 
 	private createField(spec: PageFormField): FieldView {
 		const host = this.hostFor(spec);
 		const $ = createElementFactory(host.ownerDocument);
+
 		switch (spec.kind) {
 			case 'text': {
 				const control = this._register(
@@ -328,10 +344,11 @@ export class PageFormDialog<
 						...(spec.inputMode === undefined ? {} : { inputMode: spec.inputMode })
 					})
 				);
-				if (spec.placeholder !== undefined) control.input.placeholder = spec.placeholder;
-				if (spec.mono === true) control.input.classList.add('prctr-page-form__mono');
-				if (spec.readOnly === true) control.input.readOnly = true;
+				if (spec.placeholder !== undefined) { control.input.placeholder = spec.placeholder; }
+				if (spec.mono === true) { control.input.classList.add('prctr-page-form__mono'); }
+				if (spec.readOnly === true) { control.input.readOnly = true; }
 				let error: string | undefined;
+
 				return {
 					spec,
 					value: () => control.input.value.trim() || undefined,
@@ -346,12 +363,14 @@ export class PageFormDialog<
 					focus: () => control.input.focus()
 				};
 			}
+
 			case 'longText': {
 				const field = pageField(host, spec.label, spec.hint);
 				const area = pageTextArea(field, spec.rows ?? 3);
 				area.value = spec.value ?? '';
-				if (spec.placeholder !== undefined) area.placeholder = spec.placeholder;
+				if (spec.placeholder !== undefined) { area.placeholder = spec.placeholder; }
 				area.required = spec.required === true;
+
 				return {
 					spec,
 					value: () => area.value.trim() || undefined,
@@ -359,6 +378,7 @@ export class PageFormDialog<
 					focus: () => area.focus()
 				};
 			}
+
 			case 'select': {
 				const field = pageField(host, spec.label, spec.hint);
 				const select = this._register(
@@ -373,6 +393,7 @@ export class PageFormDialog<
 					})
 				);
 				field.element.append(field.hint);
+
 				return {
 					spec,
 					value: () => select.select.value || undefined,
@@ -380,6 +401,7 @@ export class PageFormDialog<
 					focus: () => select.focus()
 				};
 			}
+
 			case 'segmented': {
 				const field = pageField(host, spec.label);
 				const control = this._register(
@@ -393,6 +415,7 @@ export class PageFormDialog<
 					})
 				);
 				control.element.classList.add('prctr-page-form__segmented');
+
 				return {
 					spec,
 					value: () => control.value,
@@ -400,12 +423,15 @@ export class PageFormDialog<
 					focus: () => control.element.querySelector<HTMLElement>('button')?.focus()
 				};
 			}
+
 			case 'date':
 				return this.createDate(host, spec);
+
 			case 'details': {
 				const panel = $('div.prctr-page-form');
 				renderDetails(panel, spec.rows, 'panel');
 				host.append(panel);
+
 				return {
 					spec,
 					value: () => undefined,
@@ -413,6 +439,7 @@ export class PageFormDialog<
 					focus: () => undefined
 				};
 			}
+
 			case 'people': {
 				const field = pageField(host, spec.label, spec.hint);
 				const picker = this._register(
@@ -426,8 +453,9 @@ export class PageFormDialog<
 						describedBy: field.hint.id
 					})
 				);
-				if (spec.value !== undefined) picker.set(spec.value);
+				if (spec.value !== undefined) { picker.set(spec.value); }
 				field.element.append(field.hint);
+
 				return {
 					spec,
 					value: () =>
@@ -441,6 +469,7 @@ export class PageFormDialog<
 					focus: () => picker.focus()
 				};
 			}
+
 			case 'checklist': {
 				const field = pageField(host, spec.label, spec.hint);
 				const boxes: HTMLInputElement[] = [];
@@ -456,6 +485,7 @@ export class PageFormDialog<
 						});
 						box.checked = spec.value.includes(choice.value);
 						boxes.push(box);
+
 						return $(
 							'label.prctr-page-form__check',
 							{},
@@ -479,6 +509,7 @@ export class PageFormDialog<
 					);
 				});
 				field.element.append(list, field.hint);
+
 				return {
 					spec,
 					value: () => boxes.filter((box) => box.checked).map((box) => box.value),
@@ -486,8 +517,10 @@ export class PageFormDialog<
 					focus: () => boxes[0]?.focus()
 				};
 			}
+
 			case 'choices':
 				return this.createChoices(host, spec);
+
 			case 'note': {
 				const note = $(
 					'div.prctr-page-form__note',
@@ -497,6 +530,7 @@ export class PageFormDialog<
 					$('span', { textContent: spec.text })
 				);
 				host.append($('div.prctr-page-form', {}, note));
+
 				return {
 					spec,
 					value: () => undefined,
@@ -504,6 +538,7 @@ export class PageFormDialog<
 					focus: () => undefined
 				};
 			}
+
 			case 'check': {
 				const input = $('input.prctr-page-form__checkbox', { type: 'checkbox' });
 				input.checked = spec.value === true;
@@ -522,12 +557,13 @@ export class PageFormDialog<
 				);
 				const holder = $('div.prctr-page-form', {}, label);
 				host.append(holder);
+
 				return {
 					spec,
 					value: () => input.checked,
 					setError: (error) => {
 						input.setAttribute('aria-invalid', String(error !== undefined));
-						if (error !== undefined) this.feedback.set(error, 'error');
+						if (error !== undefined) { this.feedback.set(error, 'error'); }
 					},
 					focus: () => input.focus()
 				};
@@ -555,6 +591,7 @@ export class PageFormDialog<
 			)
 		);
 		field.element.append(field.hint);
+
 		return {
 			spec,
 			value: () => menu.value,
@@ -601,6 +638,7 @@ export class PageFormDialog<
 		let sequence = 0;
 		const window = host.ownerDocument.defaultView;
 		let timer: number | undefined;
+
 		const show = (choices: readonly PageFormChoice[] | undefined): void => {
 			message.textContent =
 				choices === undefined ? spec.failed : choices.length === 0 ? spec.empty : '';
@@ -619,6 +657,7 @@ export class PageFormDialog<
 							chosen = choice.value;
 						})
 					);
+
 					return $(
 						'label.prctr-page-form__choice',
 						{},
@@ -630,41 +669,44 @@ export class PageFormDialog<
 							...(choice.detail === undefined
 								? []
 								: [
-										$('span.prctr-page-form__choice-detail', {
-											textContent: choice.detail
-										})
-									])
+									$('span.prctr-page-form__choice-detail', {
+										textContent: choice.detail
+									})
+								])
 						)
 					);
 				})
 			);
 			list.hidden = (choices ?? []).length === 0;
 		};
+
 		const load = (): void => {
 			const current = ++sequence;
 			void spec.find(input.value.trim()).then(
 				(choices) => {
-					if (current === sequence && !this._store.isDisposed) show(choices);
+					if (current === sequence && !this._store.isDisposed) { show(choices); }
 				},
 				(error: unknown) => {
 					onUnexpectedError(error);
-					if (current === sequence && !this._store.isDisposed) show(undefined);
+					if (current === sequence && !this._store.isDisposed) { show(undefined); }
 				}
 			);
 		};
+
 		this.store(
 			addDisposableListener(input, 'input', () => {
-				if (window === null) return load();
-				if (timer !== undefined) window.clearTimeout(timer);
+				if (window === null) { return load(); }
+				if (timer !== undefined) { window.clearTimeout(timer); }
 				timer = window.setTimeout(load, 250);
 			})
 		);
 		this.store({
 			dispose: () => {
-				if (timer !== undefined) window?.clearTimeout(timer);
+				if (timer !== undefined) { window?.clearTimeout(timer); }
 			}
 		});
 		load();
+
 		return {
 			spec,
 			value: () => chosen,
@@ -687,27 +729,29 @@ export class PageFormDialog<
 
 	private visible(field: FieldView): boolean {
 		const when = field.spec.visibleWhen;
-		if (when === undefined) return true;
+		if (when === undefined) { return true; }
+
 		return this.fields.find((other) => other.spec.id === when.field)?.value() === when.value;
 	}
 
 	private updateVisibility(): void {
-		for (const field of this.fields)
-			for (const element of field.elements ?? [])
-				(element as HTMLElement).hidden = !this.visible(field);
+		for (const field of this.fields) {
+			for (const element of field.elements ?? []) { (element as HTMLElement).hidden = !this.visible(field); }
+		}
 	}
 
 	private values(): PageFormValues {
 		const values: Record<string, string | number | boolean | readonly string[] | undefined> =
 			{};
-		for (const field of this.fields)
-			values[field.spec.id] = this.visible(field) ? field.value() : undefined;
+
+		for (const field of this.fields) { values[field.spec.id] = this.visible(field) ? field.value() : undefined; }
+
 		return values;
 	}
 
 	private async submit(): Promise<void> {
-		if (this.working) return;
-		for (const field of this.fields) field.setError(undefined);
+		if (this.working) { return; }
+		for (const field of this.fields) { field.setError(undefined); }
 		this.feedback.set();
 		const values = this.values();
 		// A field hidden by its condition is never required.
@@ -718,53 +762,71 @@ export class PageFormDialog<
 				field.spec.required === true &&
 				values[field.spec.id] === undefined
 		);
+
 		if (missing !== undefined) {
 			missing.setError(this.format.text('fieldRequired'));
 			missing.focus();
+
 			return;
 		}
+
 		this.setWorking(true);
 		const intent = await this.options.submit(values);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
+
 		if ('field' in intent) {
 			this.setWorking(false);
 			const field = this.fields.find((candidate) => candidate.spec.id === intent.field);
 			field?.setError(intent.error);
 			field?.focus();
+
 			return;
 		}
+
 		if (this.options.preview !== undefined) {
 			const preview = this.options.preview;
 			this.dispose();
 			preview(intent);
+
 			return;
 		}
+
 		const result = await this.changes.send(intent, this.options.summary(values));
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		this.setWorking(false);
+
 		if (result === 'busy') {
 			this.feedback.set(this.changes.describe(result), 'error');
 			this.confirm.focus();
+
 			return;
 		}
+
 		const failure = failureOf(result);
+
 		if (failure === undefined || changeFailureNeedsRead(failure.reason)) {
 			this.dispose();
 			this.options.onDidComplete(result);
+
 			return;
 		}
-		if (failure.reason === 'cancelled') return;
+
+		if (failure.reason === 'cancelled') { return; }
+
 		if (failure.reason === 'invalid' && failure.fields !== undefined) {
 			const fields = failure.fields;
 			const named = this.fields.find((field) =>
 				fields.some((name) => sameField(name, field.spec.id))
 			);
+
 			if (named !== undefined) {
 				named.setError(this.format.text('fieldRefused'));
 				named.focus();
+
 				return;
 			}
 		}
+
 		this.feedback.set(this.changes.describe(result), 'error');
 		this.confirm.focus();
 	}
@@ -784,7 +846,7 @@ export class PageFormDialog<
 	}
 
 	private close(): void {
-		if (this.working) return;
+		if (this.working) { return; }
 		this.dispose();
 	}
 }
@@ -793,12 +855,13 @@ export class PageFormDialog<
 function failureOf(result: {
 	readonly kind: string;
 }): { readonly reason: string; readonly fields?: readonly string[] } | undefined {
-	if (result.kind !== 'error' || !('reason' in result) || typeof result.reason !== 'string')
-		return undefined;
+	if (result.kind !== 'error' || !('reason' in result) || typeof result.reason !== 'string') { return undefined; }
+
 	const fields =
 		'fields' in result && Array.isArray(result.fields)
 			? (result.fields as readonly string[])
 			: undefined;
+
 	return fields === undefined ? { reason: result.reason } : { reason: result.reason, fields };
 }
 

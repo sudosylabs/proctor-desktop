@@ -12,21 +12,21 @@ export type ApiProblem = components['schemas']['ProblemDetails'];
 type ManagedHeader = 'Authorization' | 'DPoP' | 'X-Proctor-CSRF-Token';
 type PublicHeaders<P> = P extends { header?: infer H }
 	? [NonNullable<H>] extends [never]
-		? Record<never, never>
-		: Omit<NonNullable<H>, ManagedHeader>
+	? Record<never, never>
+	: Omit<NonNullable<H>, ManagedHeader>
 	: Record<never, never>;
 type Parameters<K extends ApiOperationId> = operations[K] extends { parameters: infer P }
 	? Omit<P, 'header' | 'cookie'> &
-			({} extends PublicHeaders<P>
-				? { readonly header?: PublicHeaders<P> }
-				: { readonly header: PublicHeaders<P> })
+	({} extends PublicHeaders<P>
+		? { readonly header?: PublicHeaders<P> }
+		: { readonly header: PublicHeaders<P> })
 	: never;
 type Content<T> = T extends { content: infer C } ? C[keyof C] : undefined;
 type Body<K extends ApiOperationId> = operations[K] extends { requestBody: infer B }
 	? { readonly body: Content<B> }
 	: operations[K] extends { requestBody?: infer B }
-		? { readonly body?: Content<B> }
-		: { readonly body?: never };
+	? { readonly body?: Content<B> }
+	: { readonly body?: never };
 export type ApiInput<K extends ApiOperationId> = Parameters<K> &
 	Body<K> & {
 		readonly mediaType?: string;
@@ -34,12 +34,12 @@ export type ApiInput<K extends ApiOperationId> = Parameters<K> &
 type Responses<K extends ApiOperationId> = operations[K]['responses'];
 export type ApiResponse<K extends ApiOperationId> = K extends ApiOperationId
 	? {
-			[S in keyof Responses<K>]: {
-				readonly status: S;
-				readonly value: Content<Responses<K>[S]>;
-				readonly headers: Readonly<Record<string, string>>;
-			};
-		}[keyof Responses<K>]
+		[S in keyof Responses<K>]: {
+			readonly status: S;
+			readonly value: Content<Responses<K>[S]>;
+			readonly headers: Readonly<Record<string, string>>;
+		};
+	}[keyof Responses<K>]
 	: never;
 
 export type ApiFailureKind =
@@ -76,6 +76,7 @@ export class ServerApiError extends Error {
 		this.problem = details.problem;
 		this.retryAfterMs = details.retryAfterMs;
 	}
+
 	/** The server's stable error code, when it answered with Problem Details. */
 	get code(): string | undefined {
 		return this.problem?.code;

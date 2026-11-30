@@ -29,10 +29,11 @@ const findTextFormat = 'electron application/findtext';
 
 async function readPayload(format: string, limit: number): Promise<Uint8Array> {
 	const item = (await clipboard.read()).find((item) => item.types.includes(format));
-	if (!item) return new Uint8Array();
+	if (!item) { return new Uint8Array(); }
 	const blob = await item.getType(format);
-	if (!('size' in blob)) throw new Error('Unexpected clipboard payload type');
-	if (blob.size > limit) throw new Error('Clipboard data exceeds the Settings limit');
+	if (!('size' in blob)) { throw new Error('Unexpected clipboard payload type'); }
+	if (blob.size > limit) { throw new Error('Clipboard data exceeds the Settings limit'); }
+
 	return validateSettingsClipboardBytes(new Uint8Array(await blob.arrayBuffer()), limit);
 }
 
@@ -41,16 +42,17 @@ export function createElectronSettingsNativeHost(window: BrowserWindow): Setting
 	return {
 		window: {
 			async focus() {
-				if (window.isDestroyed()) throw new Error('Settings window is closed');
+				if (window.isDestroyed()) { throw new Error('Settings window is closed'); }
 				window.focus();
 			},
 			async moveTop() {
-				if (window.isDestroyed()) throw new Error('Settings window is closed');
+				if (window.isDestroyed()) { throw new Error('Settings window is closed'); }
 				window.moveTop();
 			},
 			async getCursorScreenPoint() {
-				if (window.isDestroyed()) throw new Error('Settings window is closed');
+				if (window.isDestroyed()) { throw new Error('Settings window is closed'); }
 				const point = screen.getCursorScreenPoint();
+
 				return { point, display: screen.getDisplayNearestPoint(point).bounds };
 			}
 		},
@@ -60,6 +62,7 @@ export function createElectronSettingsNativeHost(window: BrowserWindow): Setting
 					type === 'selection' && process.platform === 'linux'
 						? clipboard.selection
 						: clipboard;
+
 				return validateSettingsClipboardText(await source.readText());
 			},
 			async writeText(text, type = 'clipboard') {
@@ -72,17 +75,18 @@ export function createElectronSettingsNativeHost(window: BrowserWindow): Setting
 			async readFindText() {
 				return process.platform === 'darwin'
 					? validateSettingsClipboardText(
-							new TextDecoder().decode(
-								await readPayload(findTextFormat, SETTINGS_CLIPBOARD_LIMIT)
-							)
+						new TextDecoder().decode(
+							await readPayload(findTextFormat, SETTINGS_CLIPBOARD_LIMIT)
 						)
+					)
 					: '';
 			},
 			async writeFindText(text) {
-				if (process.platform === 'darwin')
+				if (process.platform === 'darwin') {
 					await clipboard.write([
 						new ClipboardItem({ [findTextFormat]: validateSettingsClipboardText(text) })
 					]);
+				}
 			},
 			async readResources() {
 				return readPayload(resourceFormat, SETTINGS_CLIPBOARD_LIMIT);
@@ -100,20 +104,22 @@ export function createElectronSettingsNativeHost(window: BrowserWindow): Setting
 			async readImage() {
 				for (const format of ['image/png', 'image/jpeg']) {
 					const bytes = await readPayload(format, SETTINGS_CLIPBOARD_IMAGE_LIMIT);
-					if (!bytes.byteLength) continue;
+					if (!bytes.byteLength) { continue; }
 					const image = nativeImage.createFromBuffer(Buffer.from(bytes));
 					const size = image.getSize();
-					if (size.width * size.height > 16 * 1024 * 1024)
-						throw new Error('Clipboard image exceeds the Settings limit');
+
+					if (size.width * size.height > 16 * 1024 * 1024) { throw new Error('Clipboard image exceeds the Settings limit'); }
+
 					return validateSettingsClipboardBytes(
 						image.toPNG(),
 						SETTINGS_CLIPBOARD_IMAGE_LIMIT
 					);
 				}
+
 				return new Uint8Array();
 			},
 			async paste() {
-				if (window.isDestroyed()) throw new Error('Settings window is closed');
+				if (window.isDestroyed()) { throw new Error('Settings window is closed'); }
 				window.webContents.paste();
 			}
 		},
@@ -133,23 +139,24 @@ export function createElectronSettingsNativeHost(window: BrowserWindow): Setting
 					...(item.submenu
 						? { submenu: build(item.submenu) }
 						: {
-								click: (
-									_item: unknown,
-									_window: unknown,
-									event: Electron.KeyboardEvent
-								) => {
-									if (!disposed)
-										selected({
-											id: item.id,
-											event: {
-												shiftKey: event.shiftKey,
-												ctrlKey: event.ctrlKey,
-												altKey: event.altKey,
-												metaKey: event.metaKey
-											}
-										});
+							click: (
+								_item: unknown,
+								_window: unknown,
+								event: Electron.KeyboardEvent
+							) => {
+								if (!disposed) {
+									selected({
+										id: item.id,
+										event: {
+											shiftKey: event.shiftKey,
+											ctrlKey: event.ctrlKey,
+											altKey: event.altKey,
+											metaKey: event.metaKey
+										}
+									});
 								}
-							})
+							}
+						})
 				}));
 			const menu = Menu.buildFromTemplate(build(request.items));
 			const [width, height] = window.getContentSize();
@@ -164,16 +171,17 @@ export function createElectronSettingsNativeHost(window: BrowserWindow): Setting
 					: { y: Math.min(height, Math.max(0, request.options.y)) }),
 				callback: () => {
 					closeTimer = setTimeout(() => {
-						if (!disposed) closed();
+						if (!disposed) { closed(); }
 					}, 0);
 				}
 			});
+
 			return {
 				dispose() {
-					if (disposed) return;
+					if (disposed) { return; }
 					disposed = true;
-					if (closeTimer) clearTimeout(closeTimer);
-					if (!window.isDestroyed()) menu.closePopup(window);
+					if (closeTimer) { clearTimeout(closeTimer); }
+					if (!window.isDestroyed()) { menu.closePopup(window); }
 				}
 			};
 		}

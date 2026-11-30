@@ -28,6 +28,7 @@ type Item<R extends AdministrationResource> =
 function at(value: string): number {
 	return projectionInstant(value)!;
 }
+
 function optionalAt(value: string | undefined): number | undefined {
 	return value === undefined ? undefined : at(value);
 }
@@ -38,6 +39,7 @@ export function projectData<R extends AdministrationResource>(
 ): AdministrationResponse {
 	return validateAdministrationResponse({ kind: 'data', data: { resource, value } });
 }
+
 /**
  * One page; the server is asked for at most a page, and a longer answer is refused. The route
  * also refuses a page longer than the one asked for.
@@ -56,7 +58,8 @@ export function projectPage<R extends AdministrationResource, T>(
 		'items' | 'cursor'
 	>
 ): AdministrationResponse {
-	if (page.items.length > ADMINISTRATION_MAX_PAGE_SIZE) throw new TypeError('Oversized page');
+	if (page.items.length > ADMINISTRATION_MAX_PAGE_SIZE) { throw new TypeError('Oversized page'); }
+
 	return projectData(resource, {
 		...extra,
 		items: page.items.map(item),
@@ -87,19 +90,23 @@ export function user(
 		lastActivityAt: optionalAt(u.last_activity_at)
 	};
 }
+
 /** The photo the server rendered; anything but WebP is refused. */
 export function userPhoto(value: unknown, etag: string | undefined): AdministrationResponse {
-	if (!(value instanceof Uint8Array)) throw new TypeError('Invalid profile photo');
+	if (!(value instanceof Uint8Array)) { throw new TypeError('Invalid profile photo'); }
 	const bytes = Buffer.from(value);
-	if (bytes.toString('ascii', 0, 4) !== 'RIFF' || bytes.toString('ascii', 8, 12) !== 'WEBP')
-		throw new TypeError('Invalid profile photo');
+
+	if (bytes.toString('ascii', 0, 4) !== 'RIFF' || bytes.toString('ascii', 8, 12) !== 'WEBP') { throw new TypeError('Invalid profile photo'); }
+
 	return projectData('userPhoto', {
 		dataUrl: `data:image/webp;base64,${bytes.toString('base64')}`,
 		etag: etag ?? ''
 	});
 }
+
 export function userEntry(u: Schema<'UserDirectoryEntryResponse'>): Item<'users'> {
 	const summary = u.summary;
+
 	return {
 		...user(u),
 		summary: summary && {
@@ -119,6 +126,7 @@ export function userEntry(u: Schema<'UserDirectoryEntryResponse'>): Item<'users'
 		}
 	};
 }
+
 export function userSession(s: Schema<'SessionAdministrationResponse'>): Item<'userSessions'> {
 	return {
 		id: s.id,
@@ -135,9 +143,11 @@ export function userSession(s: Schema<'SessionAdministrationResponse'>): Item<'u
 		revocationCode: s.revocation_reason_code
 	};
 }
+
 export function affiliation(a: Schema<'AffiliationResponse'>): Item<'affiliations'> {
 	return { id: a.id, kind: a.kind, startAt: at(a.start_at), endAt: optionalAt(a.end_at) };
 }
+
 export function invitation(
 	i: Schema<'InvitationAdministrationResponse'>
 ): AdministrationValue<'invitation'> {
@@ -168,7 +178,9 @@ export function invitation(
 		}
 	};
 }
+
 const IMPORT_ROWS = 100;
+
 export function importSummary(i: Schema<'OnboardingImportResponse'>): Item<'onboardingImports'> {
 	return {
 		id: i.id,
@@ -201,10 +213,12 @@ export function importSummary(i: Schema<'OnboardingImportResponse'>): Item<'onbo
 		effectiveAt: optionalAt(i.effective_at)
 	};
 }
+
 export function onboardingImport(
 	i: Schema<'OnboardingImportResponse'>
 ): AdministrationValue<'onboardingImport'> {
 	const rows = i.rows ?? [];
+
 	return {
 		...importSummary(i),
 		rows: rows.slice(0, IMPORT_ROWS).map((row) => ({
@@ -217,6 +231,7 @@ export function onboardingImport(
 		moreRows: rows.length > IMPORT_ROWS
 	};
 }
+
 export function institution(i: Schema<'InstitutionResponse'>): AdministrationValue<'institution'> {
 	return {
 		id: i.id,
@@ -233,6 +248,7 @@ export function institution(i: Schema<'InstitutionResponse'>): AdministrationVal
 		archivedAt: optionalAt(i.archived_at)
 	};
 }
+
 function structured(s: {
 	readonly id: string;
 	readonly name: string;
@@ -250,8 +266,10 @@ function structured(s: {
 		archivedAt: optionalAt(s.archived_at)
 	};
 }
+
 export function academicUnit(u: Schema<'AcademicUnitResponse'>): Item<'academicUnits'> {
 	const byAffiliation = u.member_counts_by_affiliation;
+
 	return {
 		...structured(u),
 		parentId: u.parent_id,
@@ -260,39 +278,43 @@ export function academicUnit(u: Schema<'AcademicUnitResponse'>): Item<'academicU
 			u.member_count === undefined
 				? undefined
 				: {
-						members: u.member_count,
-						membersAtLeast: u.member_count_is_lower_bound === true,
-						students: byAffiliation?.student ?? 0,
-						studentsAtLeast: byAffiliation?.student_is_lower_bound === true,
-						teachers: byAffiliation?.teacher ?? 0,
-						teachersAtLeast: byAffiliation?.teacher_is_lower_bound === true,
-						staff: byAffiliation?.staff ?? 0,
-						staffAtLeast: byAffiliation?.staff_is_lower_bound === true
-					},
+					members: u.member_count,
+					membersAtLeast: u.member_count_is_lower_bound === true,
+					students: byAffiliation?.student ?? 0,
+					studentsAtLeast: byAffiliation?.student_is_lower_bound === true,
+					teachers: byAffiliation?.teacher ?? 0,
+					teachersAtLeast: byAffiliation?.teacher_is_lower_bound === true,
+					staff: byAffiliation?.staff ?? 0,
+					staffAtLeast: byAffiliation?.staff_is_lower_bound === true
+				},
 		administrators:
 			u.administrators === undefined
 				? undefined
 				: {
-						first: u.administrators.map((person) => ({
-							id: person.id,
-							...(person.display_name === undefined
-								? {}
-								: { displayName: person.display_name })
-						})),
-						more: u.administrators_more ?? 0
-					}
+					first: u.administrators.map((person) => ({
+						id: person.id,
+						...(person.display_name === undefined
+							? {}
+							: { displayName: person.display_name })
+					})),
+					more: u.administrators_more ?? 0
+				}
 	};
 }
+
 export function programme(p: Schema<'ProgrammeResponse'>): Item<'unitProgrammes'> {
 	return { ...structured(p), unitId: p.academic_unit_id };
 }
+
 export function programmeLevel(l: Schema<'ProgrammeLevelResponse'>): Item<'programmeLevels'> {
 	return { ...structured(l), programmeId: l.programme_id };
 }
+
 export function classOf(
 	c: Schema<'ClassResponse'> | Schema<'ClassListItemResponse'>
 ): AdministrationValue<'class'> {
 	const count = 'student_count' in c ? c.student_count : undefined;
+
 	return {
 		...structured(c),
 		levelId: c.programme_level_id,
@@ -300,13 +322,14 @@ export function classOf(
 		...(count === undefined
 			? {}
 			: {
-					studentCount: count,
-					studentCountAtLeast:
-						'student_count_is_lower_bound' in c &&
-						c.student_count_is_lower_bound === true
-				})
+				studentCount: count,
+				studentCountAtLeast:
+					'student_count_is_lower_bound' in c &&
+					c.student_count_is_lower_bound === true
+			})
 	};
 }
+
 export function classMember(m: Schema<'ClassMemberListItemResponse'>): Item<'classMembers'> {
 	return {
 		id: m.id,
@@ -318,6 +341,7 @@ export function classMember(m: Schema<'ClassMemberListItemResponse'>): Item<'cla
 		disabledAt: optionalAt(m.disabled_at)
 	};
 }
+
 export function unitMember(m: Schema<'AcademicUnitMemberListItemResponse'>): Item<'unitMembers'> {
 	return {
 		id: m.id,
@@ -338,6 +362,7 @@ export function unitMember(m: Schema<'AcademicUnitMemberListItemResponse'>): Ite
 		rolesHereMore: m.roles_here_more
 	};
 }
+
 export function academicPeriod(p: Schema<'AcademicPeriodResponse'>): Item<'academicPeriods'> {
 	return {
 		...structured(p),
@@ -351,6 +376,7 @@ export function academicPeriod(p: Schema<'AcademicPeriodResponse'>): Item<'acade
 			: { classCountAtLeast: p.class_count_is_lower_bound })
 	};
 }
+
 export function permissions(
 	c: Schema<'PermissionCatalogueResponse'>
 ): AdministrationValue<'permissions'> {
@@ -366,6 +392,7 @@ export function permissions(
 		areas: c.areas.map((a) => ({ area: a.area, title: a.title }))
 	};
 }
+
 export function role(r: Schema<'RoleResponse'>): Item<'roles'> {
 	return {
 		id: r.id,
@@ -393,6 +420,7 @@ export function role(r: Schema<'RoleResponse'>): Item<'roles'> {
 		}
 	};
 }
+
 export function roleBinding(b: Schema<'RoleBindingResponse'>): Item<'roleBindings'> {
 	return {
 		id: b.id,
@@ -404,6 +432,7 @@ export function roleBinding(b: Schema<'RoleBindingResponse'>): Item<'roleBinding
 		endAt: optionalAt(b.end_at)
 	};
 }
+
 export function accessPolicy(
 	p: Schema<'AccessPolicyResponse'>
 ): AdministrationValue<'accessPolicy'> {
@@ -443,6 +472,7 @@ export function accessPolicy(
 		updatedAt: at(p.updated_at)
 	};
 }
+
 export function accessPolicyPreflight(
 	p: Schema<'AccessPolicyPreflightResponse'>
 ): AdministrationValue<'accessPolicyPreflight'> {
@@ -455,6 +485,7 @@ export function accessPolicyPreflight(
 		singleFactorSessions: p.role_holder_single_factor_session_count
 	};
 }
+
 export function desktopCompatibility(
 	p: Schema<'DesktopCompatibilityPolicyResponse'>
 ): AdministrationValue<'desktopCompatibility'> {
@@ -475,6 +506,7 @@ export function desktopCompatibility(
 		updatedAt: at(p.updated_at)
 	};
 }
+
 export function desktopRelease(r: Schema<'DesktopRelease'>): Item<'desktopReleases'> {
 	return {
 		buildId: r.build_id,
@@ -485,6 +517,7 @@ export function desktopRelease(r: Schema<'DesktopRelease'>): Item<'desktopReleas
 		releasedAt: at(r.released_at)
 	};
 }
+
 export function auditExport(e: Schema<'AuditExportResponse'>): AdministrationValue<'auditExport'> {
 	return {
 		id: e.id,
@@ -495,9 +528,11 @@ export function auditExport(e: Schema<'AuditExportResponse'>): AdministrationVal
 		redacted: e.redacted
 	};
 }
+
 export function audit(a: Schema<'AuditEventResponse'>): Item<'audits'> {
 	// Who did it, by the name the reader may see; nothing when the server names nobody.
 	const actor = a.actor?.display_name ?? a.actor?.username;
+
 	return {
 		id: a.id,
 		action: a.action,
@@ -519,6 +554,7 @@ export function audit(a: Schema<'AuditEventResponse'>): Item<'audits'> {
 		reason: a.reason
 	};
 }
+
 export function retentionPolicy(
 	p: Schema<'RetentionPolicyResponse'>
 ): AdministrationValue<'retentionPolicy'> {
@@ -536,6 +572,7 @@ export function retentionPolicy(
 		updatedAt: at(p.updated_at)
 	};
 }
+
 export function retentionControl(
 	c: Schema<'RetentionControlResponse'>
 ): AdministrationValue<'retentionControl'> {
@@ -547,6 +584,7 @@ export function retentionControl(
 		updatedAt: at(c.updated_at)
 	};
 }
+
 function counts(c: {
 	readonly total: number;
 	readonly eligible: number;
@@ -562,6 +600,7 @@ function counts(c: {
 		unconfigured: c.unconfigured
 	};
 }
+
 export function retentionPreview(
 	p: Schema<'RetentionPreviewResponse'>
 ): AdministrationValue<'retentionPreview'> {
@@ -578,6 +617,7 @@ export function retentionPreview(
 		receipts: counts(p.receipts)
 	};
 }
+
 export function retentionRecords(p: Schema<'RetentionRecordsResponse'>): AdministrationResponse {
 	return projectPage(
 		'retentionRecords',
@@ -596,6 +636,7 @@ export function retentionRecords(p: Schema<'RetentionRecordsResponse'>): Adminis
 		{ asOf: at(p.as_of), policyRevision: p.policy_revision }
 	);
 }
+
 export function job(j: Schema<'JobResponse'>): AdministrationValue<'job'> {
 	return {
 		id: j.id,
@@ -620,6 +661,7 @@ export function job(j: Schema<'JobResponse'>): AdministrationValue<'job'> {
 		subject: j.subject
 	};
 }
+
 export function jobAttempt(a: Schema<'JobAttemptResponse'>): Item<'jobAttempts'> {
 	return {
 		id: a.id,
@@ -630,6 +672,7 @@ export function jobAttempt(a: Schema<'JobAttemptResponse'>): Item<'jobAttempts'>
 		errorCode: a.public_error_code
 	};
 }
+
 export function mailDelivery(d: Schema<'MailDeliveryResponse'>): Item<'mailDeliveries'> {
 	return {
 		id: d.id,
@@ -647,6 +690,7 @@ export function mailDelivery(d: Schema<'MailDeliveryResponse'>): Item<'mailDeliv
 		failureCode: d.public_failure_code
 	};
 }
+
 export function mailDeliveryDetail(
 	d: Schema<'MailDeliveryResponse'>
 ): AdministrationValue<'mailDelivery'> {
@@ -656,11 +700,13 @@ export function mailDeliveryDetail(
 		messageId: d.message_id
 	};
 }
+
 export function administrationCounts(
 	c: Schema<'AdministrationCountsResponse'>
 ): AdministrationValue<'counts'> {
 	const count = (value: number | undefined, atLeast: boolean | undefined) =>
 		value === undefined ? undefined : { count: value, atLeast: atLeast === true };
+
 	return {
 		pendingInvitations: count(c.pending_invitations, c.pending_invitations_is_lower_bound),
 		failedJobs: count(c.failed_jobs, c.failed_jobs_is_lower_bound),
@@ -671,7 +717,9 @@ export function administrationCounts(
 		openImports: count(c.open_onboarding_imports, c.open_onboarding_imports_is_lower_bound)
 	};
 }
+
 const METRICS = 64;
+
 export function mailMetrics(m: Schema<'MailMetricsResponse'>): AdministrationValue<'mailMetrics'> {
 	return {
 		health: m.health_code,
@@ -689,6 +737,7 @@ export function mailMetrics(m: Schema<'MailMetricsResponse'>): AdministrationVal
 		}))
 	};
 }
+
 export function mfaKeys(k: Schema<'MFAKeyStateResponse'>): AdministrationValue<'mfaKeys'> {
 	return {
 		primaryKeyId: k.primary_key_id,
@@ -701,6 +750,7 @@ export function mfaKeys(k: Schema<'MFAKeyStateResponse'>): AdministrationValue<'
 		}))
 	};
 }
+
 export function mailKeys(k: Schema<'MailKeyStateResponse'>): AdministrationValue<'mailKeys'> {
 	return {
 		primaryKeyId: k.primary_key_id,
@@ -708,6 +758,7 @@ export function mailKeys(k: Schema<'MailKeyStateResponse'>): AdministrationValue
 		keys: k.active.map((key) => ({ keyId: key.key_id, references: key.active_references }))
 	};
 }
+
 export function rekey(
 	s: Schema<'MFARekeyStatusResponse'> | Schema<'MailRekeyStatusResponse'>
 ): AdministrationValue<'mfaRekey'> {
@@ -724,6 +775,7 @@ export function rekey(
 		completedAt: optionalAt(s.completed_at)
 	};
 }
+
 function directoryFilter(f: Schema<'AcademicAdministrationPreviewFilter'>) {
 	return {
 		q: f.q,
@@ -736,6 +788,7 @@ function directoryFilter(f: Schema<'AcademicAdministrationPreviewFilter'>) {
 		lastActiveBefore: optionalAt(f.last_active_before)
 	};
 }
+
 export function academicPreview(
 	p: Schema<'AcademicAdministrationPreviewResponse'>
 ): AdministrationValue<'academicPreview'> {
@@ -775,6 +828,7 @@ export function academicPreview(
 		commitBy: optionalAt(p.preview_expires_at)
 	};
 }
+
 export function academicPreviewRow(
 	r: Schema<'AcademicAdministrationPreviewRowResponse'>
 ): Item<'academicPreviewRows'> {
@@ -790,6 +844,7 @@ export function academicPreviewRow(
 		resourceId: r.resource_id
 	};
 }
+
 export function invitationBatch(b: Schema<'InvitationBatchResponse'>): AdministrationResponse {
 	const result: AdministrationBatchResult = {
 		operation: b.operation,
@@ -803,8 +858,10 @@ export function invitationBatch(b: Schema<'InvitationBatchResponse'>): Administr
 			errorCode: item.error_code
 		}))
 	};
+
 	return validateAdministrationResponse({ kind: 'batchResult', result });
 }
+
 export function academicBatch(
 	b: Schema<'AcademicAdministrationBatchResponse'>
 ): AdministrationResponse {
@@ -820,6 +877,7 @@ export function academicBatch(
 			errorCode: item.error_code
 		}))
 	};
+
 	return validateAdministrationResponse({ kind: 'batchResult', result });
 }
 
@@ -836,6 +894,7 @@ function budgets(b: Schema<'AssistantBudgets'>) {
 		outputTokens: b.output_tokens
 	};
 }
+
 export function assistantProfile(p: Schema<'AssistantProfileResponse'>): Item<'assistantProfiles'> {
 	return {
 		id: p.id,
@@ -852,6 +911,7 @@ export function assistantProfile(p: Schema<'AssistantProfileResponse'>): Item<'a
 		revision: p.revision
 	};
 }
+
 export function assistantUsage(
 	u: Schema<'AssistantProfileUsageResponse'>
 ): AdministrationValue<'assistantUsage'> {
@@ -865,6 +925,7 @@ export function assistantUsage(
 		outputTokens: u.output_tokens
 	};
 }
+
 export function environmentProfile(
 	p: Schema<'EnvironmentProfileResponse'>
 ): Item<'environmentProfiles'> {
@@ -882,6 +943,7 @@ export function environmentProfile(
 		retiredAt: optionalAt(p.retired_at)
 	};
 }
+
 export function plugin(p: Schema<'PluginResponse'>): Item<'plugins'> {
 	return {
 		id: p.id,
@@ -895,6 +957,7 @@ export function plugin(p: Schema<'PluginResponse'>): Item<'plugins'> {
 		state: p.state
 	};
 }
+
 function examCounts(c: Schema<'RetentionPreviewCounts'>) {
 	return {
 		total: c.total,
@@ -908,6 +971,7 @@ function examCounts(c: Schema<'RetentionPreviewCounts'>) {
 		unconfigured: c.unconfigured
 	};
 }
+
 export function retentionExams(
 	p: Schema<'RetentionExamSummariesResponse'>
 ): AdministrationResponse {

@@ -15,13 +15,13 @@ import type { CandidateWindowHostEvent } from './candidateWindowState.js';
 export type CandidateHostEvent =
 	| { readonly attach: { readonly window: string } }
 	| {
-			readonly state: {
-				readonly presence: 'present' | 'absent';
-				readonly focus: 'focused' | 'not_focused' | 'unknown';
-				readonly visibility: 'visible' | 'hidden' | 'unknown';
-				readonly placement: 'maximized' | 'normal' | 'minimized' | 'fullscreen' | 'unknown';
-			};
-	  }
+		readonly state: {
+			readonly presence: 'present' | 'absent';
+			readonly focus: 'focused' | 'not_focused' | 'unknown';
+			readonly visibility: 'visible' | 'hidden' | 'unknown';
+			readonly placement: 'maximized' | 'normal' | 'minimized' | 'fullscreen' | 'unknown';
+		};
+	}
 	| { readonly close_attempted: Record<string, never> }
 	| { readonly detach: Record<string, never> };
 
@@ -37,6 +37,7 @@ export const DETACH: CandidateHostEvent = { detach: {} };
  */
 export function attachEvent(mediaSourceId: string): CandidateHostEvent | undefined {
 	const match = /^window:(\d{1,20}):\d+$/.exec(mediaSourceId);
+
 	return match?.[1] === undefined ? undefined : { attach: { window: match[1] } };
 }
 
@@ -45,9 +46,10 @@ export function attachEvent(mediaSourceId: string): CandidateHostEvent | undefin
  * window rule fails closed; `undefined` when the event carries no window state.
  */
 export function hostEvent(event: CandidateWindowHostEvent): CandidateHostEvent | undefined {
-	if (event.kind === 'close_attempt') return { close_attempted: {} };
+	if (event.kind === 'close_attempt') { return { close_attempted: {} }; }
 	const window = event.window;
-	if (window === undefined) return undefined;
+	if (window === undefined) { return undefined; }
+
 	return {
 		state: {
 			presence: window.presence === 'present' ? 'present' : 'absent',

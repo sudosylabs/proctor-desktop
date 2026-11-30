@@ -17,6 +17,7 @@ export function createStartupSurface(
 	const element = document.createElement('main');
 	element.className = 'prctr-startup-surface';
 	element.textContent = message;
+
 	if (kind === 'workbenchLoading') {
 		element.dataset.workbenchLoading = 'true';
 		element.role = 'status';
@@ -25,5 +26,6 @@ export function createStartupSurface(
 		element.dataset[kind] = 'true';
 		element.role = 'alert';
 	}
+
 	return element;
 }

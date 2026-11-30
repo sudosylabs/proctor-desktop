@@ -14,6 +14,7 @@ import { FileWindowAppearanceStore } from '../../../src/main/windows/windowAppea
 
 void test('the remembered window scheme survives a restart and falls back to System', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'prctr-appearance-'));
+
 	try {
 		const path = join(directory, 'nested', 'window-appearance.json');
 		const first = await FileWindowAppearanceStore.open(path);
@@ -23,6 +24,7 @@ void test('the remembered window scheme survives a restart and falls back to Sys
 		await first.flush();
 		assert.strictEqual((await FileWindowAppearanceStore.open(path)).read(), 'dark');
 		assert.deepStrictEqual(JSON.parse(await readFile(path, 'utf8')), { scheme: 'dark' });
+
 		for (const content of ['not json', '{"scheme":"sepia"}', '[]', 'null']) {
 			await writeFile(path, content);
 			assert.strictEqual(

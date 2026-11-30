@@ -24,6 +24,7 @@ void test('shared reads deduplicate, stay fresh, and invalidate observed data af
 	const client = new SessionApi({ binding: testBinding, origin: origin, execute: unanswered });
 	let calls = 0;
 	const read = async () => ({ value: ++calls });
+
 	try {
 		const values = await Promise.all([
 			client.reads.read(['profile'], read),
@@ -53,7 +54,7 @@ void test('stale focus/reconnection refetches active queries and disposal fences
 	const observation = client.reads.observe(
 		['list'],
 		async () => ++calls,
-		() => {},
+		() => { },
 		{ staleTime: 0 }
 	);
 	await tick();
@@ -111,6 +112,7 @@ void test('Attempt credentials never enter query keys or the shared cache; mutat
 			'X-Proctor-Attempt-Connection-ID': id
 		}
 	};
+
 	try {
 		await assert.rejects(
 			client.request('getCandidateExamWorkspaceContent', input),
@@ -139,9 +141,10 @@ void test('Node polling pauses when hidden and stops with its observation', asyn
 	const observer = client.reads.observe(
 		['poll'],
 		async () => ++calls,
-		() => {},
+		() => { },
 		{ pollIntervalMs: 1000 }
 	);
+
 	try {
 		await tick();
 		assert.equal(calls, 1);
@@ -171,6 +174,7 @@ void test('privileged executor failures expose only normalized API errors', asyn
 			throw new Error('private transport details');
 		}
 	});
+
 	try {
 		await assert.rejects(
 			client.request('getCurrentUserProfile', {}),
@@ -193,8 +197,9 @@ void test('invalidation fences pending initial and background reads before publi
 		});
 		const states: ReadState<number>[] = [];
 		const pending: ((value: number) => void)[] = [];
+
 		try {
-			if (cached) await client.reads.read(['race'], async () => 0);
+			if (cached) { await client.reads.read(['race'], async () => 0); }
 			const observer = client.reads.observe(
 				['race'],
 				() => new Promise<number>((resolve) => pending.push(resolve)),
@@ -221,6 +226,7 @@ void test('invalidation fences pending initial and background reads before publi
 
 void test('throwing or reentrant observation callbacks leave no polling timer or active observer', async (context) => {
 	context.mock.timers.enable({ apis: ['setInterval'] });
+
 	for (const reentrant of [false, true]) {
 		const client = new SessionApi({
 			binding: testBinding,
@@ -234,8 +240,9 @@ void test('throwing or reentrant observation callbacks leave no polling timer or
 			async () => ++calls,
 			() => {
 				publications++;
-				if (reentrant) client.dispose();
-				else throw new Error('listener failed');
+
+				if (reentrant) { client.dispose(); }
+				else { throw new Error('listener failed'); }
 			},
 			{ pollIntervalMs: 1000 }
 		);
@@ -266,13 +273,15 @@ void test('mutation completion is fenced when session ends during the awaited ca
 	const observer = client.reads.observe(
 		['late'],
 		async () => {
-			if (++reads > 1)
+			if (++reads > 1) {
 				await new Promise<void>((resolve) => {
 					finish = resolve;
 				});
+			}
+
 			return reads;
 		},
-		() => {}
+		() => { }
 	);
 	await tick();
 	const mutation = client.request('archiveAcademicUnit', { path: { academic_unit_id: id } });
@@ -301,12 +310,14 @@ void test('event hints refresh only the hinted reads and let slow reads finish b
 	const other = client.reads.observe(
 		['unrelated'],
 		async () => ++unrelated,
-		() => {}
+		() => { }
 	);
+
 	const burst = async () => {
-		for (let n = 0; n < 20; n++) client.reads.refresh(['affected']);
+		for (let n = 0; n < 20; n++) { client.reads.refresh(['affected']); }
 		await tick();
 	};
+
 	try {
 		await tick();
 		assert.equal(reads.length, 1);
@@ -364,24 +375,27 @@ void test('a server event refreshes the read it names; a fresh reconnect refresh
 	const photo = client.reads.observe(
 		['account', 'photo'],
 		async () => ++photos,
-		() => {}
+		() => { }
 	);
 	const other = client.reads.observe(
 		['account', 'other'],
 		async () => ++others,
-		() => {}
+		() => { }
 	);
 	const changes = client.events.on('user_profile_picture_changed', undefined, () =>
 		client.reads.refresh(['account', 'photo'])
 	);
+
 	const until = async (condition: () => boolean) => {
-		for (let attempt = 0; attempt < 500 && !condition(); attempt++)
-			await new Promise((resolve) => setTimeout(resolve, 5));
+		for (let attempt = 0; attempt < 500 && !condition(); attempt++) { await new Promise((resolve) => setTimeout(resolve, 5)); }
+
 		assert.ok(condition());
 	};
+
 	try {
 		await until(() => client.events.state === 'live' && photos === 1 && others === 1);
-		for (const socket of sockets.clients)
+
+		for (const socket of sockets.clients) {
 			socket.send(
 				JSON.stringify({
 					event: 'user_profile_picture_changed',
@@ -395,17 +409,19 @@ void test('a server event refreshes the read it names; a fresh reconnect refresh
 					}
 				})
 			);
+		}
+
 		await until(() => photos === 2);
 		assert.equal(others, 1, 'an event refreshes only the read it names');
 		// Authorization changed: the server drops the connection and the client cannot resume.
-		for (const socket of sockets.clients) socket.close(4003);
+		for (const socket of sockets.clients) { socket.close(4003); }
 		await until(() => connections === 2 && photos === 3 && others === 2);
 	} finally {
 		changes.dispose();
 		photo.dispose();
 		other.dispose();
 		client.dispose();
-		for (const socket of sockets.clients) socket.terminate();
+		for (const socket of sockets.clients) { socket.terminate(); }
 		await new Promise<void>((resolve) => sockets.close(() => http.close(() => resolve())));
 	}
 });
@@ -421,7 +437,7 @@ void test('a change that names its tags re-reads only the reads it covers, inclu
 		client.reads.observe(
 			[name],
 			async () => ({ items: [{ id: 'a' }], n: ++calls[name] }),
-			() => {},
+			() => { },
 			policy
 		);
 	const observations = [
@@ -434,6 +450,7 @@ void test('a change that names its tags re-reads only the reads it covers, inclu
 		observe('other', { tags: ['user/b', 'job'] }),
 		observe('untagged', {})
 	];
+
 	try {
 		await tick();
 		assert.deepEqual(calls, { list: 1, profile: 1, other: 1, untagged: 1 });
@@ -452,7 +469,7 @@ void test('a change that names its tags re-reads only the reads it covers, inclu
 		await client.request('archiveAcademicUnit', { path: { academic_unit_id: id } });
 		assert.deepEqual(calls, { list: 3, profile: 3, other: 2, untagged: 2 }, 'no tags: all');
 	} finally {
-		for (const observation of observations) observation.dispose();
+		for (const observation of observations) { observation.dispose(); }
 		client.dispose();
 	}
 });
@@ -466,26 +483,28 @@ void test('a server event hints each tag at most once per interval and joins hin
 		client.reads.observe(
 			['jobs'],
 			async () => ++jobs,
-			() => {},
+			() => { },
 			{ tags: ['job'] }
 		),
 		client.reads.observe(
 			['mail'],
 			async () => ++mail,
-			() => {},
+			() => { },
 			{ tags: ['mail'] }
 		)
 	];
+
 	const settle = async () => {
-		for (let n = 0; n < 5; n++) await tick();
+		for (let n = 0; n < 5; n++) { await tick(); }
 	};
+
 	try {
 		await settle();
 		assert.equal(jobs, 1);
 		client.reads.refreshTags(['job']);
 		await settle();
 		assert.equal(jobs, 2, 'the first hint refreshes at once');
-		for (let n = 0; n < 10; n++) client.reads.refreshTags(['job']);
+		for (let n = 0; n < 10; n++) { client.reads.refreshTags(['job']); }
 		client.reads.refreshTags(['mail']);
 		await settle();
 		assert.equal(jobs, 2, 'hints inside the interval wait');
@@ -497,7 +516,7 @@ void test('a server event hints each tag at most once per interval and joins hin
 		await settle();
 		assert.equal(jobs, 3);
 	} finally {
-		for (const observation of observations) observation.dispose();
+		for (const observation of observations) { observation.dispose(); }
 		client.dispose();
 	}
 });

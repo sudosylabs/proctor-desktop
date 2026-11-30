@@ -100,16 +100,17 @@ void test('server workspace validates frozen limits and verified current file re
 		execute: async (request) =>
 			request.url.endsWith('/content')
 				? {
-						status: 200,
-						headers: {
-							'content-type': 'application/octet-stream',
-							etag: `"${'a'.repeat(26)}"`
-						},
-						bytes: corrupt ? new Uint8Array(content.length) : content
-					}
+					status: 200,
+					headers: {
+						'content-type': 'application/octet-stream',
+						etag: `"${'a'.repeat(26)}"`
+					},
+					bytes: corrupt ? new Uint8Array(content.length) : content
+				}
 				: json(manifest)
 	});
 	const authority = new ServerWorkspaceAuthority({ api, current: () => binding, limits });
+
 	try {
 		await authority.getSnapshot();
 		assert.deepEqual(
@@ -139,8 +140,10 @@ void test('mutation uses exact metadata and retains acknowledgement independent 
 				assert.equal(bodies.length, 1);
 				assert.ok(bodies[0] instanceof Blob);
 				assert.deepEqual(new Uint8Array(await bodies[0].arrayBuffer()), content);
+
 				return json(batch(created));
 			}
+
 			return json({
 				...manifest,
 				workspace_cursor: 2,
@@ -153,6 +156,7 @@ void test('mutation uses exact metadata and retains acknowledgement independent 
 		current: () => binding,
 		limits: WORKSPACE_V1_DEFAULT_LIMITS
 	});
+
 	try {
 		const result = await authority.dispatch(
 			{
@@ -167,7 +171,7 @@ void test('mutation uses exact metadata and retains acknowledgement independent 
 			CancellationToken.None
 		);
 		assert.equal(result.kind, 'acknowledged');
-		if (result.kind !== 'acknowledged') return;
+		if (result.kind !== 'acknowledged') { return; }
 		assert.equal(result.acknowledgedEntry?.contentVersion, 'a'.repeat(26));
 		assert.equal(result.snapshot.entries[0]?.contentVersion, 'b'.repeat(26));
 		assert.equal(result.acknowledgedEntry?.sha256, digest(content));
@@ -222,6 +226,7 @@ void test('in-progress and unknown conflicts preserve uncertain outcome, includi
 		expectDestinationAbsent: true as const,
 		replayUntil: Date.now() + 60000
 	};
+
 	try {
 		assert.equal(
 			(await authority.dispatch(command, CancellationToken.None)).kind,
@@ -282,7 +287,7 @@ void test('workspace foundation composes real server reads and recovery behind a
 			records.delete(key);
 		},
 		list: async () => [...records.keys()],
-		dispose: () => {}
+		dispose: () => { }
 	};
 	const api = new SessionApi({
 		binding: testBinding,
@@ -290,13 +295,13 @@ void test('workspace foundation composes real server reads and recovery behind a
 		execute: async (request) =>
 			request.url.endsWith('/content')
 				? {
-						status: 200,
-						headers: {
-							'content-type': 'application/octet-stream',
-							etag: `"${'a'.repeat(26)}"`
-						},
-						bytes: content
-					}
+					status: 200,
+					headers: {
+						'content-type': 'application/octet-stream',
+						etag: `"${'a'.repeat(26)}"`
+					},
+					bytes: content
+				}
 				: json(manifest)
 	});
 	const foundation = await createWorkspaceFoundation({
@@ -345,6 +350,7 @@ void test('workspace foundation composes real server reads and recovery behind a
 			}
 		}
 	});
+
 	try {
 		assert.deepEqual(
 			(await foundation.session.read({ reference: entryId as WorkspaceEntryReference }))
@@ -370,7 +376,7 @@ void test('a committed mutation remains uncertain if refreshing its snapshot is 
 		binding: testBinding,
 		origin: 'https://institution.test',
 		execute: async (request) => {
-			if (request.method === 'POST') return json(batch(created));
+			if (request.method === 'POST') { return json(batch(created)); }
 			throw new ServerApiError('server', { status: 403 });
 		}
 	});
@@ -379,6 +385,7 @@ void test('a committed mutation remains uncertain if refreshing its snapshot is 
 		current: () => binding,
 		limits: WORKSPACE_V1_DEFAULT_LIMITS
 	});
+
 	try {
 		const result = await authority.dispatch(
 			{
@@ -407,10 +414,11 @@ void test('move, delete and rate limits map one mutation per batch and its own c
 		binding: testBinding,
 		origin: 'https://institution.test',
 		execute: async (request) => {
-			if (request.method !== 'POST') return json({ ...manifest, workspace_cursor: 3 });
+			if (request.method !== 'POST') { return json({ ...manifest, workspace_cursor: 3 }); }
 			assert.ok(request.body instanceof FormData);
 			assert.deepEqual(request.body.getAll('content'), []);
 			manifests.push(JSON.parse(await (request.body.get('manifest') as Blob).text()));
+
 			return reply();
 		}
 	});
@@ -434,6 +442,7 @@ void test('move, delete and rate limits map one mutation per batch and its own c
 		old_path: 'answer.txt',
 		new_path: 'final.txt'
 	};
+
 	try {
 		reply = () => json(batch(moved));
 		const result = await authority.dispatch(move, CancellationToken.None);
@@ -486,6 +495,7 @@ void test('move, delete and rate limits map one mutation per batch and its own c
 				}
 			]
 		});
+
 		reply = () => {
 			throw new ServerApiError('server', {
 				status: 429,
@@ -497,6 +507,7 @@ void test('move, delete and rate limits map one mutation per batch and its own c
 				}
 			});
 		};
+
 		assert.equal(
 			(await authority.dispatch(move, CancellationToken.None)).kind,
 			'notDispatched'

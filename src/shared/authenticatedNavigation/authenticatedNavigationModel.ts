@@ -197,12 +197,13 @@ export class AuthenticatedNavigationModel extends Disposable {
 	/** Go somewhere new, remembering where the window was. Returns whether the location changed. */
 	navigate(next: Partial<AuthenticatedLocation>): boolean {
 		const target = this.locationFrom(next);
-		if (sameLocation(target, this.current)) return false;
+		if (sameLocation(target, this.current)) { return false; }
 		this.backStack.push(this.current);
-		if (this.backStack.length > MAX_HISTORY) this.backStack.shift();
+		if (this.backStack.length > MAX_HISTORY) { this.backStack.shift(); }
 		this.forwardStack.length = 0;
 		this.move(target);
 		this.historyEmitter.fire();
+
 		return true;
 	}
 
@@ -217,24 +218,28 @@ export class AuthenticatedNavigationModel extends Disposable {
 	/** Replace the available areas with a fresh server projection. */
 	setAreas(areas: readonly string[]): void {
 		const next = destinationsOf(areas);
-		if (next.join() === this.available.join()) return;
+		if (next.join() === this.available.join()) { return; }
 		this.available = next;
 		this.areasEmitter.fire();
-		if (!this.isAvailable(this.current.destination))
-			this.move(this.locationFrom({ destination: this.current.destination }));
+
+		if (!this.isAvailable(this.current.destination)) { this.move(this.locationFrom({ destination: this.current.destination })); }
+
 		this.historyEmitter.fire();
 	}
 
 	private traverse(from: AuthenticatedLocation[], to: AuthenticatedLocation[]): boolean {
 		while (from.length > 0) {
 			const candidate = from.pop()!;
-			if (!this.isAvailable(candidate.destination)) continue;
+			if (!this.isAvailable(candidate.destination)) { continue; }
 			to.push(this.current);
 			this.move(candidate);
 			this.historyEmitter.fire();
+
 			return true;
 		}
+
 		this.historyEmitter.fire();
+
 		return false;
 	}
 
@@ -254,17 +259,17 @@ export class AuthenticatedNavigationModel extends Disposable {
 		const administration =
 			administrationPageNeedsSubject(page) && subject === undefined
 				? {
-						administrationPage: administrationParents[page] ?? 'overview',
-						administrationSubject: undefined
-					}
+					administrationPage: administrationParents[page] ?? 'overview',
+					administrationSubject: undefined
+				}
 				: {
-						administrationPage: page,
-						// Users may open narrowed to a role, as "role:⟨id⟩"; other lists take none.
-						administrationSubject:
-							administrationPageNeedsSubject(page) || page === 'users'
-								? subject
-								: undefined
-					};
+					administrationPage: page,
+					// Users may open narrowed to a role, as "role:⟨id⟩"; other lists take none.
+					administrationSubject:
+						administrationPageNeedsSubject(page) || page === 'users'
+							? subject
+							: undefined
+				};
 		const view = next.activityView ?? this.current.activityView;
 		const activitySubject =
 			next.activityView === undefined ? this.current.activitySubject : next.activitySubject;
@@ -273,9 +278,9 @@ export class AuthenticatedNavigationModel extends Disposable {
 			view === 'exam' && activitySubject === undefined
 				? { activityView: activityParents[view] ?? 'home', activitySubject: undefined }
 				: {
-						activityView: view,
-						activitySubject: view === 'exam' ? activitySubject : undefined
-					};
+					activityView: view,
+					activitySubject: view === 'exam' ? activitySubject : undefined
+				};
 		const managementView = next.managementView ?? this.current.managementView;
 		const managementSubject =
 			next.managementView === undefined
@@ -285,9 +290,9 @@ export class AuthenticatedNavigationModel extends Disposable {
 		const management =
 			record && managementSubject === undefined
 				? {
-						managementView: managementParents[managementView]!,
-						managementSubject: undefined
-					}
+					managementView: managementParents[managementView]!,
+					managementSubject: undefined
+				}
 				: { managementView, managementSubject: record ? managementSubject : undefined };
 		// A record keeps the list it was opened from marked, as a sitting opened from Schedule;
 		// one opened from outside the Exams area marks the list it belongs to.
@@ -302,6 +307,7 @@ export class AuthenticatedNavigationModel extends Disposable {
 					: next.managementView === undefined
 						? this.current.managementList
 						: managementParents[management.managementView]!;
+
 		return Object.freeze({
 			destination: this.resolve(next.destination ?? this.current.destination),
 			...activity,
@@ -314,8 +320,9 @@ export class AuthenticatedNavigationModel extends Disposable {
 
 	/** An unavailable destination falls back to the first available area, then to Account. */
 	private resolve(destination: string): AuthenticatedDestination {
-		if (destination === 'account' || destination === 'settings') return 'account';
+		if (destination === 'account' || destination === 'settings') { return 'account'; }
 		const area = this.available.find((candidate) => candidate === destination);
+
 		return area ?? this.available[0] ?? 'account';
 	}
 }
@@ -334,16 +341,20 @@ function destinationsOf(areas: readonly string[]): readonly ProductDestination[]
 }
 
 function sameLocation(a: AuthenticatedLocation, b: AuthenticatedLocation): boolean {
-	if (a.destination !== b.destination) return false;
-	if (a.destination === 'activity')
-		return a.activityView === b.activityView && a.activitySubject === b.activitySubject;
-	if (a.destination === 'account') return a.accountPage === b.accountPage;
-	if (a.destination === 'management')
-		return a.managementView === b.managementView && a.managementSubject === b.managementSubject;
-	if (a.destination === 'administration')
+	if (a.destination !== b.destination) { return false; }
+
+	if (a.destination === 'activity') { return a.activityView === b.activityView && a.activitySubject === b.activitySubject; }
+
+	if (a.destination === 'account') { return a.accountPage === b.accountPage; }
+
+	if (a.destination === 'management') { return a.managementView === b.managementView && a.managementSubject === b.managementSubject; }
+
+	if (a.destination === 'administration') {
 		return (
 			a.administrationPage === b.administrationPage &&
 			a.administrationSubject === b.administrationSubject
 		);
+	}
+
 	return true;
 }

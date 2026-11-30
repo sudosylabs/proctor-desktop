@@ -33,7 +33,7 @@ export interface WorkspaceEntry {
 export interface WorkspaceStateFacts {
 	readonly contentRelation: 'modified' | 'unchanged';
 	readonly remoteMutation:
-		'conflicted' | 'idle' | 'inFlight' | 'outcomeUnknown' | 'queued' | 'rejected';
+	'conflicted' | 'idle' | 'inFlight' | 'outcomeUnknown' | 'queued' | 'rejected';
 	readonly recoveryProtection: 'failed' | 'notRequired' | 'pending' | 'protected';
 }
 export interface WorkspaceProjectedEntry extends WorkspaceEntry {
@@ -69,63 +69,63 @@ export interface WorkspaceReadResult {
 	readonly mediaType: string;
 	readonly byteSize: number;
 	readonly source:
-		| 'authoritative'
-		| 'conflictAuthoritative'
-		| 'conflictBase'
-		| 'conflictLocal'
-		| 'workingOverlay';
+	| 'authoritative'
+	| 'conflictAuthoritative'
+	| 'conflictBase'
+	| 'conflictLocal'
+	| 'workingOverlay';
 }
 
 export type WorkspaceChange =
 	| { readonly kind: 'createDirectory'; readonly path: string }
 	| {
-			readonly kind: 'createFile';
-			readonly path: string;
-			readonly content: Uint8Array;
-			readonly mediaType: string;
-	  }
+		readonly kind: 'createFile';
+		readonly path: string;
+		readonly content: Uint8Array;
+		readonly mediaType: string;
+	}
 	| {
-			readonly kind: 'replaceContent';
-			readonly reference: WorkspaceEntryReference;
-			readonly content: Uint8Array;
-			readonly mediaType: string;
-	  }
+		readonly kind: 'replaceContent';
+		readonly reference: WorkspaceEntryReference;
+		readonly content: Uint8Array;
+		readonly mediaType: string;
+	}
 	| {
-			readonly kind: 'move';
-			readonly reference: WorkspaceEntryReference;
-			readonly destination: string;
-	  }
+		readonly kind: 'move';
+		readonly reference: WorkspaceEntryReference;
+		readonly destination: string;
+	}
 	| {
-			readonly kind: 'delete';
-			readonly reference: WorkspaceEntryReference;
-			readonly recursive?: boolean;
-	  }
+		readonly kind: 'delete';
+		readonly reference: WorkspaceEntryReference;
+		readonly recursive?: boolean;
+	}
 	| { readonly kind: 'discard'; readonly reference: WorkspaceEntryReference }
 	| {
-			readonly kind: 'resolveConflict';
-			readonly reference: WorkspaceEntryReference;
-			readonly resolution:
-				| 'authoritative'
-				| 'local'
-				| { readonly content: Uint8Array; readonly mediaType: string };
-	  };
+		readonly kind: 'resolveConflict';
+		readonly reference: WorkspaceEntryReference;
+		readonly resolution:
+		| 'authoritative'
+		| 'local'
+		| { readonly content: Uint8Array; readonly mediaType: string };
+	};
 export type WorkspaceChangeResult =
 	| {
-			readonly accepted: true;
-			readonly generation: WorkspaceViewGeneration;
-			readonly reference?: WorkspaceEntryReference;
-	  }
+		readonly accepted: true;
+		readonly generation: WorkspaceViewGeneration;
+		readonly reference?: WorkspaceEntryReference;
+	}
 	| {
-			readonly accepted: false;
-			readonly code:
-				| 'accessDenied'
-				| 'durabilityUnavailable'
-				| 'invalidPath'
-				| 'invalidReference'
-				| 'sizeLimit'
-				| 'unsupported';
-			readonly message: string;
-	  };
+		readonly accepted: false;
+		readonly code:
+		| 'accessDenied'
+		| 'durabilityUnavailable'
+		| 'invalidPath'
+		| 'invalidReference'
+		| 'sizeLimit'
+		| 'unsupported';
+		readonly message: string;
+	};
 
 export type WorkspaceSettlementKind =
 	'controlledClose' | 'persist' | 'protect' | 'reconcile' | 'submissionReadiness';
@@ -137,13 +137,13 @@ export interface WorkspaceSettlement {
 export interface WorkspaceSettlementBlocker {
 	readonly generation: WorkspaceViewGeneration;
 	readonly kind:
-		| 'conflicted'
-		| 'inFlight'
-		| 'outcomeUnknown'
-		| 'protectionFailed'
-		| 'queued'
-		| 'rejected'
-		| 'unacknowledged';
+	| 'conflicted'
+	| 'inFlight'
+	| 'outcomeUnknown'
+	| 'protectionFailed'
+	| 'queued'
+	| 'rejected'
+	| 'unacknowledged';
 	readonly reference?: WorkspaceEntryReference;
 }
 export interface WorkspaceSettlementResult {
@@ -230,6 +230,5 @@ export function assertEditorModelEligible(
 	read: WorkspaceReadResult,
 	limits: WorkspaceLimits
 ): void {
-	if (read.byteSize > limits.editorModelBytes)
-		throw new RangeError('Workspace file exceeds the packaged editor-model limit');
+	if (read.byteSize > limits.editorModelBytes) { throw new RangeError('Workspace file exceeds the packaged editor-model limit'); }
 }

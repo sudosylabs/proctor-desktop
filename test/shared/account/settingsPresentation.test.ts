@@ -25,6 +25,7 @@ import {
 function englishText(row: SettingRow): SettingSearchText {
 	const declaration = SETTINGS_MANIFEST.find((setting) => setting.id === row.id)!;
 	const control = row.control;
+
 	return {
 		title: declaration.title.defaultMessage,
 		description: declaration.description.defaultMessage,
@@ -40,11 +41,13 @@ test('the page has three tabs and offers each registered setting once', () => {
 	assert.deepStrictEqual(settingsTabs, ['appearance', 'editor', 'accessibility']);
 	const ids = settingsPageIds();
 	assert.strictEqual(new Set(ids).size, ids.length);
-	for (const id of ids)
+
+	for (const id of ids) {
 		assert.ok(
 			SETTINGS_MANIFEST.some((setting) => setting.id === id),
 			id
 		);
+	}
 });
 
 test('exam browser zoom sits beside interface size on Appearance', () => {

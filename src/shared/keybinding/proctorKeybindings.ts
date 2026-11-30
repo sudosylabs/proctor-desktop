@@ -22,6 +22,7 @@ function assertProductCommand(id: string): asserts id is ProctorCommandId {
 export const ProctorKeybindings = Object.freeze({
 	registerRule(rule: IKeybindingRule & { readonly id: ProctorCommandId }): IDisposable {
 		assertProductCommand(rule.id);
+
 		return KeybindingsRegistry.registerKeybindingRule(rule);
 	},
 
@@ -29,6 +30,7 @@ export const ProctorKeybindings = Object.freeze({
 		rule: ICommandAndKeybindingRule<Args> & { readonly id: ProctorCommandId }
 	): IDisposable {
 		assertProductCommand(rule.id);
+
 		return KeybindingsRegistry.registerCommandAndKeybindingRule(rule);
 	}
 });

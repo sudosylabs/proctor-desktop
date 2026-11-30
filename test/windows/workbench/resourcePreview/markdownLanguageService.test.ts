@@ -15,6 +15,7 @@ import type { PreviewTextSnapshot } from '../../../../src/shared/resourcePreview
 
 function workspace(documents: readonly PreviewTextSnapshot[]): MarkdownLanguageService {
 	const index = new Map(documents.map((document) => [document.resource, document]));
+
 	return new MarkdownLanguageService({
 		roots: ['prctr-workspace://attempt/'],
 		onDidChangeDocument: Event.None,
@@ -35,6 +36,7 @@ void test('upstream Markdown language features resolve heading fragments and rej
 		text: '# First\n\n## Second heading\n'
 	};
 	const service = workspace([document]);
+
 	try {
 		const target = await service.resolveLink(document.resource, '#second-heading');
 		assert.equal(target?.kind, 'file');
@@ -69,6 +71,7 @@ void test('file rename uses upstream workspace link edits with document versions
 		text: '# Heading\n'
 	};
 	const service = workspace([document, target]);
+
 	try {
 		const edits = await service.renameLinks([
 			{ oldResource: 'prctr-workspace://attempt/old.md', newResource: target.resource }

@@ -149,6 +149,7 @@ export async function installAuthenticatedWindowServices(
 				{ instantHover: enableInstantHover },
 				{}
 			);
+
 			return enableInstantHover ? delegate : disposables.add(delegate);
 		})
 	);
@@ -172,6 +173,7 @@ function applyWorkbenchThemeClasses(
 ): void {
 	const hadWorkbenchClass = root.classList.contains('monaco-workbench');
 	root.classList.add('monaco-workbench');
+
 	const update = (): void => {
 		for (const name of Object.values(ThemeTypeSelector)) {
 			root.classList.toggle(
@@ -179,11 +181,13 @@ function applyWorkbenchThemeClasses(
 				name === getThemeTypeSelector(presentation.theme.colorTheme.type)
 			);
 		}
+
 		root.classList.toggle(
 			'monaco-enable-motion',
 			presentation.presentationPreferences.motion === 'full'
 		);
 	};
+
 	update();
 	disposables.add(presentation.onDidChangeTheme(update));
 	disposables.add(presentation.onDidChangePresentation(update));

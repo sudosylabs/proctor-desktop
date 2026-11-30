@@ -46,22 +46,22 @@ export function renderSideRecord(
 	const visual =
 		record.photo !== undefined
 			? $(
-					'span.prctr-page-side-record__photo',
-					{ attrs: { 'aria-hidden': 'true' } },
-					record.photo.src === undefined
-						? record.photo.initials
-						: $('img', { alt: '', src: record.photo.src, draggable: false })
-				)
+				'span.prctr-page-side-record__photo',
+				{ attrs: { 'aria-hidden': 'true' } },
+				record.photo.src === undefined
+					? record.photo.initials
+					: $('img', { alt: '', src: record.photo.src, draggable: false })
+			)
 			: record.glyph !== undefined
 				? $(
-						'span.prctr-page-side-record__glyph',
-						{
-							data: { tone: record.glyph.tone ?? 'neutral' },
-							attrs: { 'aria-hidden': 'true' }
-						},
-						store.add(createProctorIcon(document, { id: record.glyph.icon, size: 18 }))
-							.element
-					)
+					'span.prctr-page-side-record__glyph',
+					{
+						data: { tone: record.glyph.tone ?? 'neutral' },
+						attrs: { 'aria-hidden': 'true' }
+					},
+					store.add(createProctorIcon(document, { id: record.glyph.icon, size: 18 }))
+						.element
+				)
 				: undefined;
 	const head = $(
 		'div.prctr-page-side-record__head',
@@ -77,6 +77,7 @@ export function renderSideRecord(
 		)
 	);
 	const root = $('div.prctr-page-side-record', {}, head);
+
 	if (record.note !== undefined) {
 		const note = $(
 			'p.prctr-page-side-record__note',
@@ -91,6 +92,7 @@ export function renderSideRecord(
 		);
 		root.append(note);
 	}
+
 	for (const section of record.sections) {
 		const rows = $('div');
 		renderDetails(rows, section.rows, 'side');
@@ -103,8 +105,10 @@ export function renderSideRecord(
 			)
 		);
 	}
+
 	if (record.actions !== undefined && record.actions.length > 0) {
 		const actions = $('div.prctr-page-side-record__actions');
+
 		for (const action of record.actions) {
 			const button = store.add(
 				new ButtonControl(actions, {
@@ -116,7 +120,9 @@ export function renderSideRecord(
 			);
 			store.add(button.onDidRequest(() => action.run()));
 		}
+
 		root.append(actions);
 	}
+
 	host.replaceChildren(root);
 }

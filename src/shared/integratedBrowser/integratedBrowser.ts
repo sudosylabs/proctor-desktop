@@ -37,7 +37,7 @@ export interface IIntegratedBrowserService extends IntegratedBrowserRendererClie
 export class IntegratedBrowserService implements IIntegratedBrowserService {
 	declare readonly _serviceBrand: undefined;
 
-	constructor(private readonly client: IntegratedBrowserRendererClient) {}
+	constructor(private readonly client: IntegratedBrowserRendererClient) { }
 
 	projection(): Promise<IntegratedBrowserProjection> {
 		return this.client.projection();

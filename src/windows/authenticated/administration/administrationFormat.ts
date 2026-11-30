@@ -80,7 +80,7 @@ export class AdministrationFormatService implements IAdministrationFormatService
 	constructor(
 		@ILocalizationService private readonly localization: ILocalizationService,
 		@IPageFormatService private readonly page: IPageFormatService
-	) {}
+	) { }
 
 	get institution(): string | undefined {
 		return this.page.institution;
@@ -105,6 +105,7 @@ export class AdministrationFormatService implements IAdministrationFormatService
 				? (one as AdministrationText)
 				: key;
 		const descriptor = administrationText[chosen];
+
 		return this.localization.format(
 			descriptor,
 			descriptor.placeholders.includes('count')
@@ -115,6 +116,7 @@ export class AdministrationFormatService implements IAdministrationFormatService
 
 	institutionText(named: AdministrationText, generic: AdministrationText): string {
 		const institution = this.institution;
+
 		return institution === undefined ? this.text(generic) : this.text(named, { institution });
 	}
 
@@ -127,6 +129,7 @@ export class AdministrationFormatService implements IAdministrationFormatService
 	code(catalogue: AdministrationCatalogue, code: string): string {
 		const table: Readonly<Record<string, string>> = catalogues[catalogue];
 		const key = Object.hasOwn(table, code) ? table[code] : undefined;
+
 		return key === undefined ? readableCode(code) : this.text(key as AdministrationText);
 	}
 

@@ -24,47 +24,49 @@ export interface WindowAppearanceStore {
  * starts. Unreadable means System. Writes are queued and never block a window.
  */
 export class FileWindowAppearanceStore implements WindowAppearanceStore {
-	#scheme: WindowScheme;
-	#writing: Promise<void> = Promise.resolve();
+	private scheme: WindowScheme;
+	private writing: Promise<void> = Promise.resolve();
 
 	private constructor(
 		private readonly path: string,
 		scheme: WindowScheme
 	) {
-		this.#scheme = scheme;
+		this.scheme = scheme;
 	}
 
 	static async open(path: string): Promise<FileWindowAppearanceStore> {
 		let scheme: WindowScheme = 'system';
+
 		try {
 			const value: unknown = JSON.parse(await readFile(path, 'utf8'));
 			const stored =
 				typeof value === 'object' && value !== null && 'scheme' in value
 					? (value as { scheme: unknown }).scheme
 					: undefined;
-			if (stored === 'light' || stored === 'dark') scheme = stored;
+			if (stored === 'light' || stored === 'dark') { scheme = stored; }
 		} catch {
 			// A missing or damaged file is the system scheme.
 		}
+
 		return new FileWindowAppearanceStore(path, scheme);
 	}
 
 	read(): WindowScheme {
-		return this.#scheme;
+		return this.scheme;
 	}
 
 	write(scheme: WindowScheme): void {
-		if (this.#scheme === scheme) return;
-		this.#scheme = scheme;
-		this.#writing = this.#writing.then(() => this.#persist(scheme));
+		if (this.scheme === scheme) { return; }
+		this.scheme = scheme;
+		this.writing = this.writing.then(() => this.persist(scheme));
 	}
 
 	/** Resolves once every queued write has finished. */
 	flush(): Promise<void> {
-		return this.#writing;
+		return this.writing;
 	}
 
-	async #persist(scheme: WindowScheme): Promise<void> {
+	private async persist(scheme: WindowScheme): Promise<void> {
 		try {
 			await mkdir(dirname(this.path), { recursive: true });
 			const temporary = `${this.path}.tmp`;

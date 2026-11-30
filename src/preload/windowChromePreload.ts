@@ -21,6 +21,7 @@ export function createWindowChromePreloadClient(
 	kind: ChromeCapableProductWindowKind
 ): ProductWindowChromeClient {
 	const channels = WINDOW_CHROME_CHANNELS[kind];
+
 	return Object.freeze({
 		configuration: async () =>
 			validateProductWindowChromeConfiguration(
@@ -30,10 +31,12 @@ export function createWindowChromePreloadClient(
 			listener: Parameters<ProductWindowChromeClient['onDidChangeFullscreen']>[0]
 		) => {
 			const receive = (_event: unknown, value: unknown): void => {
-				if (typeof value !== 'boolean') return;
+				if (typeof value !== 'boolean') { return; }
 				listener(value);
 			};
+
 			ipcRenderer.on(channels.fullscreenChanged, receive);
+
 			return Object.freeze({
 				dispose: () => ipcRenderer.removeListener(channels.fullscreenChanged, receive)
 			});
@@ -42,10 +45,12 @@ export function createWindowChromePreloadClient(
 			listener: Parameters<ProductWindowChromeClient['onDidChangeMaterial']>[0]
 		) => {
 			const receive = (_event: unknown, value: unknown): void => {
-				if (!isWindowBackgroundMaterial(value)) return;
+				if (!isWindowBackgroundMaterial(value)) { return; }
 				listener(value);
 			};
+
 			ipcRenderer.on(channels.materialChanged, receive);
+
 			return Object.freeze({
 				dispose: () => ipcRenderer.removeListener(channels.materialChanged, receive)
 			});

@@ -17,8 +17,8 @@ import './notificationHover.css';
 
 /** Plain-text notification hovers stay readable under pointer, focus, zoom and strict CSP. */
 export class NotificationHover extends Disposable {
-	readonly #active = this._register(new DisposableStore());
-	#sequence = 0;
+	private readonly active = this._register(new DisposableStore());
+	private sequence = 0;
 	constructor(
 		private readonly host: HTMLElement,
 		private readonly effects: NotificationEffects
@@ -26,26 +26,30 @@ export class NotificationHover extends Disposable {
 		super();
 		this._register(
 			effects.onDidChangeInteraction(() => {
-				if (!effects.canInteract()) this.#active.clear();
+				if (!effects.canInteract()) { this.active.clear(); }
 			})
 		);
 	}
+
 	attach(target: HTMLElement, text: () => string): IDisposable {
 		const owner = new DisposableStore();
 		const window = target.ownerDocument.defaultView!;
 		let timer: number | undefined;
 		let tip: HTMLElement | undefined;
 		let dismissed = false;
+
 		const cancel = (): void => {
 			if (timer !== undefined) {
 				window.clearTimeout(timer);
 				timer = undefined;
 			}
 		};
+
 		const hide = (): void => {
 			cancel();
-			if (tip) this.#active.clear();
+			if (tip) { this.active.clear(); }
 		};
+
 		const scheduleHide = (): void => {
 			cancel();
 			timer = window.setTimeout(() => {
@@ -53,17 +57,18 @@ export class NotificationHover extends Disposable {
 				hide();
 			}, 150);
 		};
+
 		const show = (): void => {
 			cancel();
-			if (dismissed || !target.isConnected || !this.effects.canInteract() || !text()) return;
-			this.#active.clear();
+			if (dismissed || !target.isConnected || !this.effects.canInteract() || !text()) { return; }
+			this.active.clear();
 			const active = new DisposableStore();
-			this.#active.add(active);
+			this.active.add(active);
 			tip = target.ownerDocument.createElement('div');
 			const current = tip;
 			current.className = 'prctr-notification-hover';
 			current.role = 'tooltip';
-			current.id = `prctr-notification-hover-${++this.#sequence}`;
+			current.id = `prctr-notification-hover-${++this.sequence}`;
 			current.textContent = text();
 			this.host.append(current);
 			const previous = target.getAttribute('aria-describedby');
@@ -73,10 +78,12 @@ export class NotificationHover extends Disposable {
 			);
 			const surface =
 				target.closest<HTMLElement>('.notification-toast, .notifications-center') ?? target;
+
 			const place = (): void => {
 				current.style.maxWidth = `${Math.max(0, Math.min(450, this.host.clientWidth - 16))}px`;
 				layoutNotificationPopup(this.host, current, target, true, surface);
 			};
+
 			place();
 			active.add(addDisposableListener(current, 'pointerenter', cancel));
 			active.add(addDisposableListener(current, 'pointerleave', scheduleHide));
@@ -106,16 +113,20 @@ export class NotificationHover extends Disposable {
 			active.add({
 				dispose: () => {
 					current.remove();
-					if (previous) target.setAttribute('aria-describedby', previous);
-					else target.removeAttribute('aria-describedby');
-					if (tip === current) tip = undefined;
+
+					if (previous) { target.setAttribute('aria-describedby', previous); }
+					else { target.removeAttribute('aria-describedby'); }
+
+					if (tip === current) { tip = undefined; }
 				}
 			});
 		};
+
 		const schedule = (): void => {
 			cancel();
-			if (!dismissed) timer = window.setTimeout(show, 300);
+			if (!dismissed) { timer = window.setTimeout(show, 300); }
 		};
+
 		owner.add(
 			addDisposableListener(target, 'pointerenter', () => {
 				dismissed = false;
@@ -136,6 +147,7 @@ export class NotificationHover extends Disposable {
 			})
 		);
 		owner.add({ dispose: hide });
+
 		return owner;
 	}
 }

@@ -43,6 +43,7 @@ export function createExamParticipationComposition(
 		join(options.stateDirectory, 'recordings'),
 		safeStorage
 	);
+
 	return new ExamParticipationService({
 		api: options.api,
 		events: options.api.events,

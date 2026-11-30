@@ -80,11 +80,13 @@ const refused = (sequence: number, code = 'websocket.subscription.denied'): Real
 	problem: { code, message: 'Refused' }
 });
 const tick = () => new Promise<void>((resolve) => setImmediate(resolve));
+
 async function until(condition: () => boolean): Promise<void> {
 	for (let attempt = 0; attempt < 500; attempt++) {
-		if (condition()) return;
+		if (condition()) { return; }
 		await new Promise((resolve) => setTimeout(resolve, 2));
 	}
+
 	throw new Error('Condition not reached');
 }
 
@@ -92,9 +94,10 @@ function fixture(options: Partial<ServerEventsOptions> = {}, refuse?: () => unkn
 	const dials: Dial[] = [];
 	const events = new ServerEvents({
 		dial: async (checkpoint, sink) => {
-			if (refuse) throw refuse();
+			if (refuse) { throw refuse(); }
 			const dial: Dial = { checkpoint, sink, sent: [], disposed: false };
 			dials.push(dial);
+
 			return {
 				send: (request) => void dial.sent.push(request),
 				dispose: () => void (dial.disposed = true)
@@ -113,6 +116,7 @@ function fixture(options: Partial<ServerEventsOptions> = {}, refuse?: () => unkn
 	let losses = 0;
 	events.onDidLoseContinuity(() => losses++);
 	const opened = new WeakSet<Dial>();
+
 	return {
 		events,
 		dials,
@@ -127,13 +131,16 @@ function fixture(options: Partial<ServerEventsOptions> = {}, refuse?: () => unkn
 			opened.add(dial);
 			dial.sink.frame(hello(sequence, connectionId, resumed));
 			await tick();
+
 			return dial;
 		}
 	};
 }
+
 function lastRequest(dial: Dial, action: string): RealtimeRequest {
 	const request = [...dial.sent].reverse().find((candidate) => candidate.action === action);
 	assert.ok(request, `no ${action} was sent`);
+
 	return request;
 }
 
@@ -143,6 +150,7 @@ void test('typed user events arrive in order; unknown events advance the sequenc
 	const subscription = f.events.on('user_profile_picture_changed', undefined, (value) =>
 		received.push(value.data.revision)
 	);
+
 	try {
 		assert.equal(await subscription.accepted, true);
 		const dial = await f.open();
@@ -164,6 +172,7 @@ void test('resource subscriptions are shared, authorized once and released with 
 	const seen: string[] = [];
 	const a = f.events.on('access_policy_changed', policyScope(institution), () => seen.push('a'));
 	const b = f.events.on('access_policy_changed', policyScope(institution), () => seen.push('b'));
+
 	try {
 		const dial = await f.open();
 		const subscribes = dial.sent.filter((request) => request.action === 'subscribe');
@@ -198,12 +207,12 @@ void test('resource subscriptions are shared, authorized once and released with 
 		assert.equal(dial.sent.filter((request) => request.action === 'unsubscribe').length, 0);
 		b.dispose();
 		assert.deepEqual(lastRequest(dial, 'unsubscribe').data, subscribes[0]!.data);
-		const denied = f.events.on('access_policy_changed', policyScope(forbidden), () => {});
+		const denied = f.events.on('access_policy_changed', policyScope(forbidden), () => { });
 		dial.sink.frame(refused(lastRequest(dial, 'subscribe').sequence));
 		assert.equal(await denied.accepted, false);
 		denied.dispose();
 		assert.throws(
-			() => f.events.on('access_policy_changed', policyScope('../other'), () => {}),
+			() => f.events.on('access_policy_changed', policyScope('../other'), () => { }),
 			ServerApiError
 		);
 	} finally {
@@ -213,10 +222,11 @@ void test('resource subscriptions are shared, authorized once and released with 
 
 void test('a fresh reconnect restores subscriptions before it reports lost continuity', async () => {
 	const f = fixture();
-	const subscription = f.events.on('access_policy_changed', policyScope(institution), () => {});
+	const subscription = f.events.on('access_policy_changed', policyScope(institution), () => { });
 	const channel = f.events.openCommandChannel();
 	let resynchronizations = 0;
 	channel.onDidNeedResynchronization(() => resynchronizations++);
+
 	try {
 		const dial = await f.open();
 		dial.sink.frame(reply(lastRequest(dial, 'subscribe').sequence));
@@ -244,6 +254,7 @@ void test('a resumed connection replays what was missed and keeps continuity', a
 	const subscription = f.events.on('user_profile_picture_changed', undefined, (value) =>
 		received.push(value.data.revision)
 	);
+
 	try {
 		const dial = await f.open();
 		dial.sink.frame(event(2, 'user_profile_picture_changed', picture(1)));
@@ -266,7 +277,8 @@ void test('a resumed connection replays what was missed and keeps continuity', a
 
 void test('a sequence gap reconnects fresh; resync_required and unreadable events lose continuity', async () => {
 	const f = fixture();
-	const subscription = f.events.on('user_profile_picture_changed', undefined, () => {});
+	const subscription = f.events.on('user_profile_picture_changed', undefined, () => { });
+
 	try {
 		const dial = await f.open();
 		dial.sink.frame(event(2, 'resync_required'));
@@ -297,6 +309,7 @@ void test('one event name reaches subscribers and the addressed User separately,
 	const addressed = f.events.on('onboarding_import.changed', undefined, (value) =>
 		mine.push(value.data.state)
 	);
+
 	try {
 		const dial = await f.open();
 		const subscribe = lastRequest(dial, 'subscribe');
@@ -336,7 +349,7 @@ void test('one event name reaches subscribers and the addressed User separately,
 				f.events.on(
 					'onboarding_import.changed',
 					{ action: 'job.view', resourceType: 'institution', resourceId: unit } as never,
-					() => {}
+					() => { }
 				),
 			ServerApiError,
 			'an action that never delivers the event is refused'
@@ -360,6 +373,7 @@ void test('a listener that throws is reported and never affects others or the co
 	const working = f.events.on('current_user.context.changed', undefined, (value) =>
 		received.push(value.name)
 	);
+
 	try {
 		const dial = await f.open();
 		dial.sink.frame(event(2, 'current_user.context.changed', { schema_version: 1 }));
@@ -378,6 +392,7 @@ void test('a listener that throws is reported and never affects others or the co
 void test('commands correlate out of order, are never replayed and wait for resynchronization', async () => {
 	const f = fixture();
 	const channel = f.events.openCommandChannel();
+
 	try {
 		const dial = await f.open();
 		const one = channel.send('exam_attempt.renew', { n: 1 });
@@ -424,6 +439,7 @@ void test('commands correlate out of order, are never replayed and wait for resy
 void test('command timeout and cancellation settle unconfirmed; disconnected commands are not sent', async () => {
 	const f = fixture();
 	const channel = f.events.openCommandChannel();
+
 	try {
 		await assert.rejects(
 			channel.send('exam_attempt.renew', {}),
@@ -459,19 +475,21 @@ void test('command timeout and cancellation settle unconfirmed; disconnected com
 
 void test('a revoked Session or refused upgrade ends events for good', async () => {
 	const f = fixture();
-	const subscription = f.events.on('current_user.context.changed', undefined, () => {});
+	const subscription = f.events.on('current_user.context.changed', undefined, () => { });
+
 	try {
 		const dial = await f.open();
 		dial.sink.closed('ended');
 		assert.equal(f.events.state, 'ended');
 		await new Promise((resolve) => setTimeout(resolve, 20));
 		assert.equal(f.dials.length, 1);
-		const late = f.events.on('user_profile_picture_changed', undefined, () => {});
+		const late = f.events.on('user_profile_picture_changed', undefined, () => { });
 		assert.equal(await late.accepted, false);
 	} finally {
 		subscription.dispose();
 		f.events.dispose();
 	}
+
 	for (const error of [
 		new ServerApiError('server', { status: 403 }),
 		new ServerApiError('redirectBlocked'),
@@ -481,7 +499,7 @@ void test('a revoked Session or refused upgrade ends events for good', async () 
 		const listener = refusedEvents.events.on(
 			'current_user.context.changed',
 			undefined,
-			() => {}
+			() => { }
 		);
 		await until(() => refusedEvents.events.state === 'ended');
 		listener.dispose();
@@ -491,7 +509,8 @@ void test('a revoked Session or refused upgrade ends events for good', async () 
 
 void test('offline pauses reconnects; the connection closes once nothing needs it', async () => {
 	const f = fixture();
-	const subscription = f.events.on('current_user.context.changed', undefined, () => {});
+	const subscription = f.events.on('current_user.context.changed', undefined, () => { });
+
 	try {
 		const dial = await f.open();
 		f.events.setOnline(false);
@@ -512,7 +531,8 @@ void test('offline pauses reconnects; the connection closes once nothing needs i
 
 void test('a hello that never arrives, a second hello or early events on a fresh connection reconnect', async () => {
 	const f = fixture({ timeoutMs: 10 });
-	const subscription = f.events.on('current_user.context.changed', undefined, () => {});
+	const subscription = f.events.on('current_user.context.changed', undefined, () => { });
+
 	try {
 		await until(() => f.dials.length === 2);
 		assert.equal(f.dials[0]!.disposed, true, 'an unanswered dial is closed');

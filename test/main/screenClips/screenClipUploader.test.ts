@@ -30,6 +30,7 @@ function sealClip(directory: string, plain: Buffer): Extract<ClipOutcome, { kind
 	const key = randomBytes(32);
 	const records: Buffer[] = [];
 	const hashes: string[] = [];
+
 	for (let index = 0; index * CHUNK < plain.length; index += 1) {
 		const chunk = plain.subarray(index * CHUNK, (index + 1) * CHUNK);
 		hashes.push(createHash('sha256').update(chunk).digest('hex'));
@@ -39,8 +40,10 @@ function sealClip(directory: string, plain: Buffer): Extract<ClipOutcome, { kind
 		cipher.setAAD(Buffer.from('proctor-screen-clip-v1'), { plaintextLength: chunk.length });
 		records.push(cipher.update(chunk), cipher.final(), cipher.getAuthTag());
 	}
+
 	const path = join(directory, 'clip.clip');
 	writeFileSync(path, Buffer.concat(records));
+
 	return {
 		kind: 'ready',
 		path,
@@ -64,22 +67,28 @@ class FakeServer implements ScreenClipTransport {
 	public constructor(
 		private readonly requests: ScreenClipRequest[],
 		private readonly alreadyReceived: number[] = []
-	) {}
+	) { }
+
 	public async list(cursor?: string) {
 		return cursor === undefined
 			? { items: this.requests.slice(0, 1), next_cursor: 'page-2' }
 			: { items: this.requests.slice(1) };
 	}
+
 	public async take(clipId: string) {
 		this.taken.push(clipId);
 	}
+
 	public async declare(_clipId: string, manifest: ScreenClipManifest) {
 		this.manifest = manifest;
+
 		return this.alreadyReceived;
 	}
+
 	public async putChunk(_clipId: string, index: number, bytes: Uint8Array) {
 		this.chunks.set(index, Buffer.from(bytes));
 	}
+
 	public async complete(
 		_clipId: string,
 		completion: { content_digest: string; signature: string }
@@ -97,10 +106,12 @@ class FakeRecorder {
 	public async recorderSave(id: string, range: ClipRange) {
 		this.saved.push({ id, range });
 	}
+
 	public async recorderRelease(id: string) {
-		if (this.closed) throw new Error('the agent is closed');
+		if (this.closed) { throw new Error('the agent is closed'); }
 		this.released.push(id);
 	}
+
 	public deliver(clipRequestId: string, outcome: ClipOutcome) {
 		this.emitter.fire({ clipRequestId, outcome });
 	}
@@ -114,10 +125,10 @@ function request(id: string, state = 'requested', fromStart = false): ScreenClip
 		range: fromStart
 			? { from_session_start: true, end: '2026-11-13T10:00:05.000Z' }
 			: {
-					from_session_start: false,
-					start: '2026-11-13T10:00:01.000Z',
-					end: '2026-11-13T10:00:05.000Z'
-				},
+				from_session_start: false,
+				start: '2026-11-13T10:00:01.000Z',
+				end: '2026-11-13T10:00:05.000Z'
+			},
 		revision: 1
 	};
 }
@@ -129,8 +140,7 @@ async function settled(uploader: ScreenClipUploader, clipId: string): Promise<vo
 		let attempt = 0;
 		attempt < 200 && !['uploaded', 'failed'].includes(uploader.state(clipId) ?? '');
 		attempt += 1
-	)
-		await new Promise((resolve) => setTimeout(resolve, 5));
+	) { await new Promise((resolve) => setTimeout(resolve, 5)); }
 }
 
 void test('server timestamps become the agent range in unix ms', () => {
@@ -161,6 +171,7 @@ void test('every page is listed; new and own requests are taken and recorded, ot
 
 void test('an upload resumes past received chunks, verifies each one, signs, completes and releases', async () => {
 	const directory = mkdtempSync(join(tmpdir(), 'prctr-clips-'));
+
 	try {
 		const plain = randomBytes(35);
 		const server = new FakeServer([request('a')], [1]);
@@ -185,6 +196,7 @@ void test('an upload resumes past received chunks, verifies each one, signs, com
 
 void test('a clip completed after the agent closed still counts as uploaded', async () => {
 	const directory = mkdtempSync(join(tmpdir(), 'prctr-clips-'));
+
 	try {
 		const server = new FakeServer([request('a')]);
 		const recorder = new FakeRecorder();
@@ -203,6 +215,7 @@ void test('a clip completed after the agent closed still counts as uploaded', as
 
 void test('a tampered clip file fails and is never completed or released', async () => {
 	const directory = mkdtempSync(join(tmpdir(), 'prctr-clips-'));
+
 	try {
 		const server = new FakeServer([request('a')]);
 		const recorder = new FakeRecorder();

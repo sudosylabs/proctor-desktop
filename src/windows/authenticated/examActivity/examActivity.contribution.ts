@@ -47,6 +47,7 @@ class ExamActivityContribution extends Disposable {
 		const news = this._register(instantiationService.createInstance(ExamNews, client));
 		const typeId = 'prctr.authenticated.exams';
 		const items = new Map<string, WorkbenchItem>();
+
 		for (const destination of ['activity', 'management'] as const) {
 			const title = localization.format(m[destination]);
 			items.set(destination, {
@@ -61,13 +62,14 @@ class ExamActivityContribution extends Disposable {
 				}
 			});
 		}
+
 		this._register(
 			registry.register({
 				typeId,
 				async resolve(item) {
-					if (items.get(item.logicalIdentity) !== item)
-						throw new Error('Unknown product page');
-					return { item, dispose() {} };
+					if (items.get(item.logicalIdentity) !== item) { throw new Error('Unknown product page'); }
+
+					return { item, dispose() { } };
 				},
 				createPane() {
 					return instantiationService.createInstance(
@@ -80,26 +82,29 @@ class ExamActivityContribution extends Disposable {
 		);
 		let disposed = false;
 		let sequence = 0;
+
 		const select = (destination: string, focus = false): void => {
 			const serial = ++sequence,
 				item = items.get(destination);
-			if (!item) return; // The destination's owning contribution assigns the shared pane host.
+			if (!item) { return; } // The destination's owning contribution assigns the shared pane host.
 			host.element.hidden = false;
 			void host
 				.assign(item)
 				.then((assigned) => {
-					if (assigned && !disposed && serial === sequence && focus) host.focus();
+					if (assigned && !disposed && serial === sequence && focus) { host.focus(); }
 				})
 				.catch(() => {
-					if (!disposed && serial === sequence)
+					if (!disposed && serial === sequence) {
 						navigation.setProductStatus?.({
 							tone: 'problem',
 							title: localization.format(m.accessProblem),
 							detail: localization.format(m.unavailable),
 							retry: () => select(destination, true)
 						});
+					}
 				});
 		};
+
 		this._register(navigation.onDidChange((destination) => select(destination, true)));
 		this._register(
 			access.onDidChange(() => {
@@ -111,16 +116,16 @@ class ExamActivityContribution extends Disposable {
 					navigation.setProductStatus?.(
 						c.noAffiliation
 							? {
-									tone: 'info',
-									title: localization.format(m.noAffiliationTitle),
-									detail: localization.format(m.noAffiliation)
-								}
+								tone: 'info',
+								title: localization.format(m.noAffiliationTitle),
+								detail: localization.format(m.noAffiliation)
+							}
 							: c.noAccess
 								? {
-										tone: 'info',
-										title: localization.format(m.noAccessTitle),
-										detail: localization.format(m.noAccess)
-									}
+									tone: 'info',
+									title: localization.format(m.noAccessTitle),
+									detail: localization.format(m.noAccess)
+								}
 								: undefined
 					);
 				} else if (access.state?.kind === 'error') {
@@ -131,6 +136,7 @@ class ExamActivityContribution extends Disposable {
 						navigation.setProductAreas?.([]);
 						news.setAreas([]);
 					}
+
 					navigation.setProductStatus?.({
 						tone: 'problem',
 						title: localization.format(m.accessProblem),
@@ -141,12 +147,15 @@ class ExamActivityContribution extends Disposable {
 			})
 		);
 		const window = windowService.document.defaultView;
-		if (window && !access.client.observe)
+
+		if (window && !access.client.observe) {
 			this._register(
 				addDisposableListener(window, 'focus', (event) => {
-					if (event.target === window) void access.refresh();
+					if (event.target === window) { void access.refresh(); }
 				})
 			);
+		}
+
 		this._register({
 			dispose() {
 				disposed = true;

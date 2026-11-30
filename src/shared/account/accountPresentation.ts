@@ -107,9 +107,11 @@ export interface NoticePresentation {
 
 export function noticePresentation(notice: AccountRetentionNotice): NoticePresentation {
 	const category = noticeCategories[notice.category];
-	if (notice.state === 'canceled')
-		return { category, when: 'noticeDeletionCanceled', date: notice.canceledAt };
-	if (notice.state === 'retired') return { category, when: 'noticeDeleted', date: undefined };
+
+	if (notice.state === 'canceled') { return { category, when: 'noticeDeletionCanceled', date: notice.canceledAt }; }
+
+	if (notice.state === 'retired') { return { category, when: 'noticeDeleted', date: undefined }; }
+
 	return { category, when: 'noticeDeletedAfter', date: notice.retireAfter };
 }
 
@@ -134,11 +136,13 @@ export interface TwoStepPresentation {
 }
 
 export function twoStepPresentation(mfa: AccountSecurity['mfa']): TwoStepPresentation {
-	if (mfa === undefined) return { status: 'notOffered' };
-	if (!mfa.available) return { status: 'serviceUnavailable' };
-	if (mfa.recoveryRequired) return { status: 'recoveryRequired' };
+	if (mfa === undefined) { return { status: 'notOffered' }; }
+	if (!mfa.available) { return { status: 'serviceUnavailable' }; }
+	if (mfa.recoveryRequired) { return { status: 'recoveryRequired' }; }
+
 	if (mfa.enabled) {
 		const remaining = mfa.recoveryCodesRemaining;
+
 		return {
 			status: 'on',
 			recovery: {
@@ -148,7 +152,9 @@ export function twoStepPresentation(mfa: AccountSecurity['mfa']): TwoStepPresent
 			}
 		};
 	}
-	if (mfa.pending) return { status: 'pending' };
+
+	if (mfa.pending) { return { status: 'pending' }; }
+
 	return { status: 'off' };
 }
 
@@ -198,9 +204,11 @@ export function groupSessions(
 			session.desktopRegistrationId === undefined
 				? undefined
 				: byId.get(session.desktopRegistrationId);
-		if (desktop !== undefined) joined.add(desktop.id);
+		if (desktop !== undefined) { joined.add(desktop.id); }
+
 		return { session, desktop };
 	});
+
 	return {
 		signedIn,
 		current: ordered.find((session) => session.current),
@@ -221,9 +229,10 @@ export function orderDesktops(desktops: readonly AccountDesktop[]): readonly Acc
 export type ClientKind = 'clientWeb' | 'clientDesktop' | 'clientCli' | 'clientOther';
 
 export function clientKind(client: string): ClientKind {
-	if (client === 'web') return 'clientWeb';
-	if (client === 'desktop') return 'clientDesktop';
-	if (client === 'cli') return 'clientCli';
+	if (client === 'web') { return 'clientWeb'; }
+	if (client === 'desktop') { return 'clientDesktop'; }
+	if (client === 'cli') { return 'clientCli'; }
+
 	return 'clientOther';
 }
 
@@ -245,18 +254,20 @@ export function signInMessage(session: AccountSession): SignInMessage {
 	const twoStep =
 		session.authenticationStrength === 'multi_factor' || session.mfaCompletedAt !== undefined;
 	const method = session.method.toLowerCase();
-	if (method === 'password') return twoStep ? 'signInPasswordTwoStep' : 'signInPassword';
-	if (providerKind(method) === 'singleSignOn' || method === 'provider')
-		return twoStep ? 'signInSingleSignOnTwoStep' : 'signInSingleSignOn';
+	if (method === 'password') { return twoStep ? 'signInPasswordTwoStep' : 'signInPassword'; }
+
+	if (providerKind(method) === 'singleSignOn' || method === 'provider') { return twoStep ? 'signInSingleSignOnTwoStep' : 'signInSingleSignOn'; }
+
 	return twoStep ? 'signInOtherTwoStep' : 'signInOther';
 }
 
 export type PlatformKind = 'platformMac' | 'platformWindows' | 'platformLinux' | 'platformOther';
 
 export function platformKind(platform: string): PlatformKind {
-	if (platform === 'darwin' || platform === 'macos') return 'platformMac';
-	if (platform === 'win32' || platform === 'windows') return 'platformWindows';
-	if (platform === 'linux') return 'platformLinux';
+	if (platform === 'darwin' || platform === 'macos') { return 'platformMac'; }
+	if (platform === 'win32' || platform === 'windows') { return 'platformWindows'; }
+	if (platform === 'linux') { return 'platformLinux'; }
+
 	return 'platformOther';
 }
 
@@ -267,9 +278,10 @@ export function platformKind(platform: string): PlatformKind {
 export type TokenState = 'active' | 'disabled' | 'expired' | 'revoked';
 
 export function tokenState(token: AccountToken, now: number): TokenState {
-	if (token.revokedAt !== undefined) return 'revoked';
-	if (token.expiresAt <= now) return 'expired';
-	if (token.disabledAt !== undefined) return 'disabled';
+	if (token.revokedAt !== undefined) { return 'revoked'; }
+	if (token.expiresAt <= now) { return 'expired'; }
+	if (token.disabledAt !== undefined) { return 'disabled'; }
+
 	return 'active';
 }
 
@@ -290,8 +302,9 @@ export const TOKEN_EXPIRES_SOON_DAYS = 7;
 
 /** Whole days until an active token expires, when that is soon; otherwise undefined. */
 export function tokenExpiresSoon(token: AccountToken, now: number): number | undefined {
-	if (tokenState(token, now) !== 'active') return undefined;
+	if (tokenState(token, now) !== 'active') { return undefined; }
 	const days = Math.ceil((token.expiresAt - now) / DAY);
+
 	return days <= TOKEN_EXPIRES_SOON_DAYS ? Math.max(days, 1) : undefined;
 }
 
@@ -299,8 +312,9 @@ export type TokenAction = 'disable' | 'enable' | 'revoke';
 
 /** A disabled token can be turned back on until it expires; expired and revoked ones are records. */
 export function tokenActions(state: TokenState): readonly TokenAction[] {
-	if (state === 'active') return ['disable', 'revoke'];
-	if (state === 'disabled') return ['enable', 'revoke'];
+	if (state === 'active') { return ['disable', 'revoke']; }
+	if (state === 'disabled') { return ['enable', 'revoke']; }
+
 	return [];
 }
 
@@ -313,7 +327,8 @@ export function scopeGrantable(
 	scope: AccountGrantableScope,
 	academicUnitId: string | undefined
 ): boolean {
-	if (scope.institutionWide) return true;
+	if (scope.institutionWide) { return true; }
+
 	return academicUnitId !== undefined && scope.academicUnitIds.includes(academicUnitId);
 }
 
@@ -363,6 +378,7 @@ export function tokenScopeAreas(
 			other: AccountGrantableScope[];
 		}
 	>();
+
 	for (const scope of scopes) {
 		const parts = scope.name.split('.');
 		const anyone = parts.length > 2 && parts.at(-1) === 'override';
@@ -370,14 +386,18 @@ export function tokenScopeAreas(
 		const area = parts.slice(0, anyone ? -2 : -1).join('.') || scope.name;
 		const key = `${area}|${String(anyone)}`;
 		let row = rows.get(key);
+
 		if (row === undefined) {
 			row = { area, anyone, cells: {}, other: [] };
 			rows.set(key, row);
 		}
+
 		const column = Object.hasOwn(columnOfAction, action) ? columnOfAction[action] : undefined;
-		if (column === undefined || row.cells[column] !== undefined) row.other.push(scope);
-		else row.cells[column] = scope;
+
+		if (column === undefined || row.cells[column] !== undefined) { row.other.push(scope); }
+		else { row.cells[column] = scope; }
 	}
+
 	return [...rows.values()];
 }
 
@@ -462,10 +482,13 @@ export interface TokenDraftErrors {
 /** Mirrors the account capability's own validation, so a draft it would reject is never sent. */
 export function validateTokenDraft(draft: TokenDraft): TokenDraftErrors {
 	const errors: { name?: TokenDraftErrors['name']; scopes?: TokenDraftErrors['scopes'] } = {};
-	if (draft.name.trim().length === 0) errors.name = 'tokenNameRequired';
-	else if (draft.name.length > TOKEN_NAME_LIMIT) errors.name = 'tokenNameTooLong';
-	else if (/[\u0000-\u001f\u007f]/u.test(draft.name)) errors.name = 'tokenNameInvalid';
-	if (draft.scopes.length === 0) errors.scopes = 'tokenScopesRequired';
+
+	if (draft.name.trim().length === 0) { errors.name = 'tokenNameRequired'; }
+	else if (draft.name.length > TOKEN_NAME_LIMIT) { errors.name = 'tokenNameTooLong'; }
+	else if (/[\u0000-\u001f\u007f]/u.test(draft.name)) { errors.name = 'tokenNameInvalid'; }
+
+	if (draft.scopes.length === 0) { errors.scopes = 'tokenScopesRequired'; }
+
 	return errors;
 }
 
@@ -578,6 +601,7 @@ export function historyQuery(filters: HistoryFilters, now: number): AccountHisto
 		filters.period === 'all'
 			? undefined
 			: Math.floor((end - filters.period * DAY) / MINUTE) * MINUTE;
+
 	return {
 		...(after === undefined ? {} : { createdAfter: after }),
 		...(filters.before === undefined ? {} : { createdBefore: filters.before }),
@@ -605,15 +629,18 @@ export function foldHistory(
 ): readonly HistoryRun[] {
 	const rows: HistoryRun[] = [];
 	let index = 0;
+
 	for (const run of runs) {
-		for (; index < run.start; index++) rows.push({ entries: [entries[index]!] });
+		for (; index < run.start; index++) { rows.push({ entries: [entries[index]!] }); }
 		rows.push({
 			entries: entries.slice(run.start, run.start + run.length),
 			summary: run.summary
 		});
 		index = run.start + run.length;
 	}
-	for (; index < entries.length; index++) rows.push({ entries: [entries[index]!] });
+
+	for (; index < entries.length; index++) { rows.push({ entries: [entries[index]!] }); }
+
 	return rows;
 }
 

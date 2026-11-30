@@ -46,8 +46,8 @@ export interface CandidateWindowHostEvent {
 
 const oneOf =
 	<T extends string>(...values: readonly T[]) =>
-	(value: unknown): value is T =>
-		typeof value === 'string' && (values as readonly string[]).includes(value);
+		(value: unknown): value is T =>
+			typeof value === 'string' && (values as readonly string[]).includes(value);
 
 const isCertainty = oneOf<CandidateWindowCertainty>('complete', 'partial', 'unknown');
 const isPresence = oneOf<CandidateWindowPresence>('present', 'absent', 'unknown');
@@ -66,8 +66,9 @@ function isInteger(value: unknown, minimum: number, maximum: number): boolean {
 }
 
 function isBounds(value: unknown): value is CandidateWindowBounds {
-	if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+	if (typeof value !== 'object' || value === null || Array.isArray(value)) { return false; }
 	const bounds = value as Record<string, unknown>;
+
 	return (
 		Object.keys(bounds).every((key) => ['x', 'y', 'width', 'height'].includes(key)) &&
 		isInteger(bounds.x, -1_048_576, 1_048_576) &&
@@ -82,7 +83,7 @@ function isBounds(value: unknown): value is CandidateWindowBounds {
  * and a complete state knows everything about a present window, its display included.
  */
 function isCoherent(state: CandidateWindowState): boolean {
-	if (state.presence === 'absent')
+	if (state.presence === 'absent') {
 		return (
 			state.focus !== 'focused' &&
 			state.visibility !== 'visible' &&
@@ -92,19 +93,21 @@ function isCoherent(state: CandidateWindowState): boolean {
 			(state.certainty !== 'complete' ||
 				(state.focus === 'not_focused' && state.visibility === 'not_visible'))
 		);
+	}
+
 	if (
 		state.focus === 'focused' &&
 		(state.presence !== 'present' || state.visibility !== 'visible')
-	)
-		return false;
+	) { return false; }
+
 	if (
 		(state.visibility === 'visible' ||
 			state.placement !== 'unknown' ||
 			state.bounds !== undefined ||
 			state.display_target_id !== undefined) &&
 		state.presence !== 'present'
-	)
-		return false;
+	) { return false; }
+
 	return (
 		state.certainty !== 'complete' ||
 		(state.presence === 'present' &&
@@ -127,7 +130,7 @@ const STATE_KEYS = [
 ];
 
 export function isCandidateWindowState(value: unknown): value is CandidateWindowState {
-	if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+	if (typeof value !== 'object' || value === null || Array.isArray(value)) { return false; }
 	const state = value as Record<string, unknown>;
 	const valid =
 		Object.keys(state).every((key) => STATE_KEYS.includes(key)) &&
@@ -141,5 +144,6 @@ export function isCandidateWindowState(value: unknown): value is CandidateWindow
 			(typeof state.display_target_id === 'string' &&
 				[...state.display_target_id].length >= 1 &&
 				[...state.display_target_id].length <= 128));
+
 	return valid && isCoherent(value as CandidateWindowState);
 }

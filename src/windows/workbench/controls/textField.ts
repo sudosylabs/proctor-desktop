@@ -32,12 +32,12 @@ let fieldSequence = 0;
 export class TextFieldControl extends Disposable {
 	readonly element: HTMLDivElement;
 	readonly input: HTMLInputElement;
-	readonly #change = this._register(new Emitter<string>());
-	readonly onDidChange: Event<string> = this.#change.event;
-	readonly #error: HTMLParagraphElement;
-	readonly #unavailable: HTMLParagraphElement;
-	#prefix: HTMLSpanElement | undefined;
-	#disposed = false;
+	private readonly change = this._register(new Emitter<string>());
+	readonly onDidChange: Event<string> = this.change.event;
+	private readonly error: HTMLParagraphElement;
+	private readonly unavailable: HTMLParagraphElement;
+	private prefix: HTMLSpanElement | undefined;
+	private disposed = false;
 	constructor(host: HTMLElement, options: TextFieldOptions) {
 		super();
 		const document = host.ownerDocument;
@@ -58,42 +58,44 @@ export class TextFieldControl extends Disposable {
 		description.className = 'prctr-text-field__description';
 		description.id = `${id}-description`;
 		description.textContent = options.description ?? '';
-		this.#error = document.createElement('p');
-		this.#error.className = 'prctr-text-field__error';
-		this.#error.id = `${id}-error`;
-		this.#unavailable = document.createElement('p');
-		this.#unavailable.className = 'prctr-text-field__unavailable';
-		this.#unavailable.id = `${id}-unavailable`;
+		this.error = document.createElement('p');
+		this.error.className = 'prctr-text-field__error';
+		this.error.id = `${id}-error`;
+		this.unavailable = document.createElement('p');
+		this.unavailable.className = 'prctr-text-field__unavailable';
+		this.unavailable.id = `${id}-unavailable`;
 		this.element.append(
 			label,
-			this.#createBox(document, options.prefix),
+			this.createBox(document, options.prefix),
 			description,
-			this.#error,
-			this.#unavailable
+			this.error,
+			this.unavailable
 		);
 		host.append(this.element);
 		this._register(
-			addDisposableListener(this.input, 'input', () => this.#change.fire(this.input.value))
+			addDisposableListener(this.input, 'input', () => this.change.fire(this.input.value))
 		);
 		this.setState(options);
 	}
+
 	setState(state: TextFieldState): void {
-		if (this.#disposed) throw new Error('TextFieldControl is disposed');
-		if (state.unavailable && !state.unavailableMessage)
-			throw new Error('Unavailable TextField state requires a localized message');
+		if (this.disposed) { throw new Error('TextFieldControl is disposed'); }
+
+		if (state.unavailable && !state.unavailableMessage) { throw new Error('Unavailable TextField state requires a localized message'); }
+
 		this.input.value = state.value;
 		this.input.disabled = state.disabled === true || state.unavailable === true;
 		this.input.readOnly = state.readOnly === true;
 		this.input.required = state.required === true;
 		this.input.setAttribute('aria-invalid', String(state.error !== undefined));
-		this.#error.textContent = state.error ?? '';
-		this.#error.hidden = state.error === undefined;
-		this.#unavailable.textContent = state.unavailable ? (state.unavailableMessage ?? '') : '';
-		this.#unavailable.hidden = !state.unavailable;
+		this.error.textContent = state.error ?? '';
+		this.error.hidden = state.error === undefined;
+		this.unavailable.textContent = state.unavailable ? (state.unavailableMessage ?? '') : '';
+		this.unavailable.hidden = !state.unavailable;
 		const describedBy = [
 			this.element.querySelector('.prctr-text-field__description')?.id,
-			state.error === undefined ? undefined : this.#error.id,
-			state.unavailable ? this.#unavailable.id : undefined
+			state.error === undefined ? undefined : this.error.id,
+			state.unavailable ? this.unavailable.id : undefined
 		]
 			.filter(Boolean)
 			.join(' ');
@@ -108,33 +110,37 @@ export class TextFieldControl extends Disposable {
 						? 'invalid'
 						: 'ready';
 	}
+
 	focus(): void {
 		this.input.focus();
 	}
 
 	/** Shows or hides the fixed prefix, for a value that already carries its own. */
 	setPrefixVisible(visible: boolean): void {
-		if (this.#prefix !== undefined) this.#prefix.hidden = !visible;
+		if (this.prefix !== undefined) { this.prefix.hidden = !visible; }
 	}
 
 	/** The input alone, or the input inside a box that also shows the fixed prefix. */
-	#createBox(document: Document, prefix: string | undefined): HTMLElement {
+	private createBox(document: Document, prefix: string | undefined): HTMLElement {
 		if (prefix === undefined) {
 			return this.input;
 		}
+
 		const box = document.createElement('div');
 		box.className = 'prctr-text-field__box';
 		const prefixElement = document.createElement('span');
 		prefixElement.className = 'prctr-text-field__prefix';
 		prefixElement.setAttribute('aria-hidden', 'true');
 		prefixElement.textContent = prefix;
-		this.#prefix = prefixElement;
+		this.prefix = prefixElement;
 		box.append(prefixElement, this.input);
+
 		return box;
 	}
+
 	override dispose(): void {
-		if (this.#disposed) return;
-		this.#disposed = true;
+		if (this.disposed) { return; }
+		this.disposed = true;
 		super.dispose();
 		this.element.remove();
 	}

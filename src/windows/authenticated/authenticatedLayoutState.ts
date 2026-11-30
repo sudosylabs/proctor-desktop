@@ -23,7 +23,8 @@ const VISIBLE_KEY = 'prctr.authenticated.layout.sidebarVisible';
 const WIDTH_KEY = 'prctr.authenticated.layout.sidebarWidth';
 
 export function clampSidebarWidth(width: number): number {
-	if (!Number.isFinite(width)) return SIDEBAR_DEFAULT_WIDTH;
+	if (!Number.isFinite(width)) { return SIDEBAR_DEFAULT_WIDTH; }
+
 	return Math.round(Math.min(SIDEBAR_MAX_WIDTH, Math.max(SIDEBAR_MIN_WIDTH, width)));
 }
 
@@ -32,7 +33,7 @@ export function clampSidebarWidth(width: number): number {
  * unwritable storage keeps the defaults for this window only.
  */
 export class AuthenticatedLayoutState {
-	constructor(private readonly storage?: Pick<Storage, 'getItem' | 'setItem'>) {}
+	constructor(private readonly storage?: Pick<Storage, 'getItem' | 'setItem'>) { }
 
 	get sidebarVisible(): boolean {
 		return this.read(VISIBLE_KEY) !== 'false';
@@ -44,6 +45,7 @@ export class AuthenticatedLayoutState {
 
 	get sidebarWidth(): number {
 		const stored = this.read(WIDTH_KEY);
+
 		return stored === null ? SIDEBAR_DEFAULT_WIDTH : clampSidebarWidth(Number(stored));
 	}
 

@@ -224,7 +224,8 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 	/** The readiness overview's model, while readiness is open. */
 	public readinessView(): ReadinessView | undefined {
 		const readiness = this.readiness;
-		if (readiness === undefined) return undefined;
+		if (readiness === undefined) { return undefined; }
+
 		return {
 			sittingId: readiness.sittingId,
 			readinessDigest: readiness.overview.readiness_digest,
@@ -240,6 +241,7 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 	public async openReadiness(sittingId: string): Promise<ReadinessView> {
 		this.require('idle', 'readiness', 'failed');
 		await this.reopenReadiness(sittingId);
+
 		return this.readinessView()!;
 	}
 
@@ -247,13 +249,13 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 		const result = await this.options.api.request('getSecurityPolicyOverview', {
 			path: { exam_sitting_id: sittingId }
 		});
-		if (result.status !== 200) throw new ServerApiError('server', { status: result.status });
+		if (result.status !== 200) { throw new ServerApiError('server', { status: result.status }); }
 		await this.openWith(sittingId, result.value);
 	}
 
 	private async openWith(sittingId: string, overview: SecurityPolicyOverview): Promise<void> {
 		const policy = agentPolicy(overview.policy);
-		if (this.options.agent.phase !== 'idle') await this.options.agent.close('delete');
+		if (this.options.agent.phase !== 'idle') { await this.options.agent.close('delete'); }
 		const securitySessionId = hex(this.options.randomBytes(16));
 		const snapshot = await this.options.agent.openReadiness(securitySessionId, policy);
 		this.readiness = {
@@ -270,13 +272,13 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 
 	private absorb(rules: readonly RuleStatus[]): void {
 		const readiness = this.readiness;
-		if (readiness === undefined) return;
-		for (const rule of rules) readiness.rules.set(rule.rule_id, rule);
+		if (readiness === undefined) { return; }
+		for (const rule of rules) { readiness.rules.set(rule.rule_id, rule); }
 	}
 
 	/** Closes readiness without starting. */
 	public async closeReadiness(): Promise<void> {
-		if (this._phase !== 'readiness') return;
+		if (this._phase !== 'readiness') { return; }
 		this.readiness = undefined;
 		this._phase = 'idle';
 		await this.options.agent.close('delete');
@@ -291,33 +293,35 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 	 * caller then opens the CandidateWindow and calls {@link candidateMounted}.
 	 */
 	public async start(sittingId: string, attemptId?: string): Promise<void> {
-		if (this.readiness?.sittingId !== sittingId) await this.openReadiness(sittingId);
+		if (this.readiness?.sittingId !== sittingId) { await this.openReadiness(sittingId); }
 		this.require('readiness');
 		this._phase = 'starting';
 		this.publish();
 		let bound = false;
+
 		try {
 			const prepared = await this.prepare(sittingId, attemptId);
 			const missing = uncertifiedCapabilities(prepared.policy, this.options.certification);
-			if (missing.length > 0) throw new ParticipationError('uncertified', missing);
+			if (missing.length > 0) { throw new ParticipationError('uncertified', missing); }
 			const snapshot = await this.options.agent.beginParticipation();
 			bound = true;
 			this.absorb(snapshot.rules);
 			const reportedAt = this.now();
 			const result = await this.report(prepared, snapshot);
-			if (result.admission !== 'eligible')
-				throw new ParticipationError('preflight_blocked', result.reason_codes);
+
+			if (result.admission !== 'eligible') { throw new ParticipationError('preflight_blocked', result.reason_codes); }
+
 			if (
 				this.now() - reportedAt > CONNECT_WINDOW_MS ||
 				this.now() >= Date.parse(result.expires_at)
-			)
-				throw new ParticipationError('preflight_expired');
+			) { throw new ParticipationError('preflight_expired'); }
+
 			this.recheck();
 			await this.connect(sittingId, prepared, result.report_digest);
 		} catch (error) {
-			if (bound && this.options.agent.phase === 'binding')
-				await this.options.agent.abandonParticipation().catch(() => undefined);
-			if (this._phase === 'starting') this._phase = 'readiness';
+			if (bound && this.options.agent.phase === 'binding') { await this.options.agent.abandonParticipation().catch(() => undefined); }
+
+			if (this._phase === 'starting') { this._phase = 'readiness'; }
 			this.publish();
 			throw error;
 		}
@@ -333,13 +337,15 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 				configuration_manifest_fingerprint: this.options.configurationManifestFingerprint
 			}
 		});
-		if (result.status !== 200) throw new ServerApiError('server', { status: result.status });
+		if (result.status !== 200) { throw new ServerApiError('server', { status: result.status }); }
 		const prepared: SecurityPolicyResponse = result.value;
+
 		if (prepared.readiness_digest !== this.readiness?.overview.readiness_digest) {
 			// The policy changed under the overview: read it again, so the person rechecks it whole.
 			await this.reopenReadiness(sittingId);
 			throw new ParticipationError('readiness_changed');
 		}
+
 		return prepared;
 	}
 
@@ -348,12 +354,14 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 		const facts = new Map(snapshot.facts.map((fact) => [fact.capability, fact]));
 		const capabilities = readiness.policy.activations.map((activation) => {
 			const fact = facts.get(activation.capability);
-			if (fact === undefined)
-				throw new ParticipationError('invalid_state', [activation.capability]);
+
+			if (fact === undefined) { throw new ParticipationError('invalid_state', [activation.capability]); }
+
 			const mapped = new NativeRecordMapper(readiness.policy, this.clock, this.now).fact(
 				fact
 			);
 			const { kind: _kind, observed_at: _observed, ...readinessFact } = mapped;
+
 			return readinessFact;
 		});
 		const readinessRules = new Set(
@@ -383,7 +391,8 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 				reported_at: new Date(this.now()).toISOString()
 			}
 		});
-		if (result.status !== 200) throw new ServerApiError('server', { status: result.status });
+		if (result.status !== 200) { throw new ServerApiError('server', { status: result.status }); }
+
 		return result.value;
 	}
 
@@ -396,11 +405,12 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 		const regressed = enforced
 			.filter((rule) => readiness.rules.get(rule.rule_id)?.status !== 'met')
 			.map((rule) => rule.rule_id);
-		if (regressed.length > 0) throw new ParticipationError('readiness_regressed', regressed);
+		if (regressed.length > 0) { throw new ParticipationError('readiness_regressed', regressed); }
 	}
 
 	private commands(): ServerCommandChannel {
 		this.channel ??= this._register(this.options.events.openCommandChannel());
+
 		return this.channel;
 	}
 
@@ -414,6 +424,7 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 			'base64url'
 		);
 		let reply: unknown;
+
 		try {
 			reply = await this.commands().send('exam_attempt.connect', {
 				exam_sitting_id: sittingId,
@@ -427,14 +438,17 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 				}
 			});
 		} catch (error) {
-			if (error instanceof ServerCommandError)
+			if (error instanceof ServerCommandError) {
 				throw new ParticipationError('connect_refused', [
 					error.problem?.code ?? error.outcome
 				]);
+			}
+
 			throw error;
 		}
-		if (!isValidServerEventPayload('exam_attempt_connect_reply', reply))
-			throw new ServerApiError('invalidResponse');
+
+		if (!isValidServerEventPayload('exam_attempt_connect_reply', reply)) { throw new ServerApiError('invalidResponse'); }
+
 		const connected = reply as {
 			readonly attempt_id: string;
 			readonly workspace_id: string;
@@ -444,12 +458,13 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 		};
 		validateNamedSchema('AdmittedSecurity', connected.security, 'response');
 		const security = connected.security as AdmittedSecurity;
+
 		if (
 			security.policy_content_digest !== prepared.policy_content_digest ||
 			security.security_session_id !== readiness.securitySessionId ||
 			security.preflight_report_digest !== reportDigest
-		)
-			throw new ParticipationError('binding_mismatch');
+		) { throw new ParticipationError('binding_mismatch'); }
+
 		const delivery = await NativeDeliveryService.open(
 			await this.options.openSpool(connected.attempt_id),
 			new ServerNativeDeliveryTransport(this.options.api),
@@ -503,32 +518,34 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 	/** The admitted Participation's identity, for the window coordinator and the clip uploader. */
 	public get admitted():
 		| {
-				readonly sittingId: string;
-				readonly attemptId: string;
-				readonly workspaceId: string;
-				readonly participationId: string;
-				readonly generation: number;
-				readonly recording: boolean;
-		  }
+			readonly sittingId: string;
+			readonly attemptId: string;
+			readonly workspaceId: string;
+			readonly participationId: string;
+			readonly generation: number;
+			readonly recording: boolean;
+		}
 		| undefined {
 		const admission = this.admission;
+
 		return admission === undefined
 			? undefined
 			: {
-					sittingId: admission.sittingId,
-					attemptId: admission.attemptId,
-					workspaceId: admission.workspaceId,
-					participationId: admission.security.participation_id,
-					generation: admission.security.generation,
-					recording: admission.recording
-				};
+				sittingId: admission.sittingId,
+				attemptId: admission.attemptId,
+				workspaceId: admission.workspaceId,
+				participationId: admission.security.participation_id,
+				generation: admission.security.generation,
+				recording: admission.recording
+			};
 	}
 
 	/** The live Participation's credentials, while it is live. */
 	public access(): NativeDeliveryAccess | undefined {
 		const admission = this.admission;
-		if (admission === undefined || this._phase === 'submitted' || this._phase === 'suspended')
-			return undefined;
+
+		if (admission === undefined || this._phase === 'submitted' || this._phase === 'suspended') { return undefined; }
+
 		return {
 			continuityCredential: admission.continuityCredential,
 			connectionId: admission.connectionId
@@ -539,6 +556,7 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 
 	private control(admission: Admission) {
 		admission.controlSequence++;
+
 		return {
 			control_sequence: admission.controlSequence,
 			policy_digest: admission.security.policy.digest,
@@ -551,12 +569,14 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 	/** One renewal: extends the lease and reports the delivery watermarks. */
 	public async renew(): Promise<void> {
 		const admission = this.admission;
+
 		if (
 			admission === undefined ||
 			(this._phase !== 'admitted' && this._phase !== 'participating')
-		)
-			return;
+		) { return; }
+
 		admission.renewalSequence++;
+
 		try {
 			const reply = await this.commands().send('exam_attempt.renew', {
 				generation: admission.security.generation,
@@ -564,8 +584,9 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 				continuity_credential: admission.continuityCredential,
 				security_control: this.control(admission)
 			});
-			if (!isValidServerEventPayload('exam_attempt_renew_reply', reply))
-				throw new ServerApiError('invalidResponse');
+
+			if (!isValidServerEventPayload('exam_attempt_renew_reply', reply)) { throw new ServerApiError('invalidResponse'); }
+
 			const renewed = reply as {
 				readonly lease_expires_at: string;
 				readonly security_control: SecurityControlResult;
@@ -576,34 +597,36 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 			);
 			this.applyControl(admission, renewed.security_control);
 		} catch (error) {
-			if (error instanceof ServerCommandError && this.commands().needsResynchronization)
-				await this.recover();
+			if (error instanceof ServerCommandError && this.commands().needsResynchronization) { await this.recover(); }
 		}
+
 		this.publish();
 	}
 
 	/** Sends a security control between renewals, for example after delivery progressed. */
 	public async securityUpdate(): Promise<void> {
 		const admission = this.admission;
+
 		if (
 			admission === undefined ||
 			(this._phase !== 'admitted' && this._phase !== 'participating')
-		)
-			return;
+		) { return; }
+
 		const reply = await this.commands().send('exam_attempt.security.update', {
 			generation: admission.security.generation,
 			continuity_credential: admission.continuityCredential,
 			security_control: this.control(admission)
 		});
-		if (!isValidServerEventPayload('security_control_result', reply))
-			throw new ServerApiError('invalidResponse');
+
+		if (!isValidServerEventPayload('security_control_result', reply)) { throw new ServerApiError('invalidResponse'); }
+
 		this.applyControl(admission, reply as SecurityControlResult);
 		this.publish();
 	}
 
 	/** Applies a control result only if it is newer than the last one applied. */
 	private applyControl(admission: Admission, result: SecurityControlResult): void {
-		if (result.processed_control_sequence < admission.processedControl) return;
+		if (result.processed_control_sequence < admission.processedControl) { return; }
 		admission.processedControl = result.processed_control_sequence;
 		admission.interactionAllowed = result.security_interaction_allowed;
 	}
@@ -612,21 +635,25 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 	private async recover(): Promise<void> {
 		const admission = this.admission;
 		const channel = this.channel;
-		if (admission === undefined || channel === undefined || !channel.needsResynchronization)
-			return;
+
+		if (admission === undefined || channel === undefined || !channel.needsResynchronization) { return; }
+
 		const result = await this.options.api.request('recoverExamSecurityPolicy', {
 			path: { exam_attempt_id: admission.attemptId }
 		});
-		if (result.status !== 200) return;
+		if (result.status !== 200) { return; }
 		const recovered = result.value;
+
 		if (
 			recovered.security.policy_content_digest !== admission.security.policy_content_digest ||
 			recovered.security.generation !== admission.security.generation
 		) {
 			this.contain();
+
 			return;
 		}
-		if (recovered.security_control) this.applyControl(admission, recovered.security_control);
+
+		if (recovered.security_control) { this.applyControl(admission, recovered.security_control); }
 		channel.resynchronized();
 		this.publish();
 	}
@@ -636,29 +663,38 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 	private async notified(notification: Notification): Promise<void> {
 		if (notification.kind === 'heartbeat') {
 			this.clock.heartbeat(notification.monotonic_ms);
+
 			return;
 		}
-		if (notification.kind === 'rules') this.absorb(notification.statuses);
+
+		if (notification.kind === 'rules') { this.absorb(notification.statuses); }
 		const admission = this.admission;
+
 		if (
 			admission !== undefined &&
 			(this._phase === 'admitted' || this._phase === 'participating')
 		) {
 			const records: NativeRecord[] = [];
-			if (notification.kind === 'fact')
-				records.push(admission.mapper.fact(notification.fact));
-			if (notification.kind === 'gap') records.push(admission.mapper.gap(notification.gap));
-			if (notification.kind === 'rules')
+
+			if (notification.kind === 'fact') { records.push(admission.mapper.fact(notification.fact)); }
+
+			if (notification.kind === 'gap') { records.push(admission.mapper.gap(notification.gap)); }
+
+			if (notification.kind === 'rules') {
 				records.push(
 					...admission.mapper.rules(notification.statuses, this.options.agent.contained)
 				);
+			}
+
 			await this.deliver(admission, records);
 		}
-		if (notification.kind === 'rules' || notification.kind === 'fact') this.publish();
+
+		if (notification.kind === 'rules' || notification.kind === 'fact') { this.publish(); }
 	}
 
 	private async deliver(admission: Admission, records: readonly NativeRecord[]): Promise<void> {
-		if (records.length === 0) return;
+		if (records.length === 0) { return; }
+
 		try {
 			await admission.delivery.enqueue(records);
 			admission.pump.notify(admission.security.delivery_stream_id);
@@ -676,8 +712,9 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 	 */
 	public async candidateMounted(window: MountedCandidateWindow): Promise<void> {
 		const admission = this.admission;
-		if (admission === undefined || this._phase !== 'admitted')
-			throw new ParticipationError('invalid_state');
+
+		if (admission === undefined || this._phase !== 'admitted') { throw new ParticipationError('invalid_state'); }
+
 		admission.window = window.nativeWindow;
 		this.options.agent.sendHostEvent('candidate_window', {
 			attach: { window: window.nativeWindow }
@@ -699,8 +736,7 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 
 	/** A host event from the CandidateWindow or the print gate, for the agent. */
 	public hostEvent(capability: 'candidate_window' | 'printing', event: unknown): void {
-		if (this._phase === 'participating' || this._phase === 'admitted')
-			this.options.agent.sendHostEvent(capability, event);
+		if (this._phase === 'participating' || this._phase === 'admitted') { this.options.agent.sendHostEvent(capability, event); }
 	}
 
 	/**
@@ -710,16 +746,21 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 	 */
 	private async agentRestarted(snapshot: NativeAgentSnapshot): Promise<void> {
 		const readiness = this.readiness;
+
 		if (readiness !== undefined) {
 			readiness.rules.clear();
 			this.absorb(snapshot.rules);
 		}
+
 		const admission = this.admission;
+
 		if (admission !== undefined && this._phase === 'participating') {
-			if (admission.window !== undefined)
+			if (admission.window !== undefined) {
 				this.options.agent.sendHostEvent('candidate_window', {
 					attach: { window: admission.window }
 				});
+			}
+
 			await this.deliver(admission, [
 				...admission.mapper.restarted(snapshot.facts, () =>
 					hex(this.options.randomBytes(16))
@@ -727,6 +768,7 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 				...admission.mapper.rules(snapshot.rules, this.options.agent.contained)
 			]);
 		}
+
 		this.publish();
 	}
 
@@ -735,7 +777,7 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 	 * participation the agent service has already contained the window.
 	 */
 	private agentFailed(): void {
-		if (this._phase !== 'readiness' && this._phase !== 'starting') return;
+		if (this._phase !== 'readiness' && this._phase !== 'starting') { return; }
 		this._phase = 'failed';
 		this.publish();
 	}
@@ -743,7 +785,7 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 	// ---- Server events: suspension and re-entry --------------------------------------------
 
 	private subscribeAttempt(sittingId: string): void {
-		for (const subscription of this.subscriptions.splice(0)) subscription.dispose();
+		for (const subscription of this.subscriptions.splice(0)) { subscription.dispose(); }
 		const scope = {
 			action: 'exam.sitting.participate',
 			resourceType: 'exam_sitting',
@@ -751,10 +793,10 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 		} as const;
 		this.subscriptions.push(
 			this.options.events.on('exam_attempt_access_suspended', scope, (event) => {
-				if (event.data.exam_attempt_id === this.admission?.attemptId) void this.suspended();
+				if (event.data.exam_attempt_id === this.admission?.attemptId) { void this.suspended(); }
 			}),
 			this.options.events.on('exam_attempt_access_reallowed', scope, (event) => {
-				if (event.data.exam_attempt_id === this.admission?.attemptId) void this.reallowed();
+				if (event.data.exam_attempt_id === this.admission?.attemptId) { void this.reallowed(); }
 			})
 		);
 	}
@@ -762,7 +804,7 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 	/** Suspended: contain, keep the recording for re-entry, and stop live delivery. */
 	private async suspended(): Promise<void> {
 		const admission = this.admission;
-		if (admission === undefined) return;
+		if (admission === undefined) { return; }
 		this.stopRenewal(admission);
 		this._phase = 'suspended';
 		this.attemptRevision++;
@@ -774,7 +816,7 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 	/** Reallowed: the Attempt is ready again; re-entry is a fresh Start with its ID. */
 	private async reallowed(): Promise<void> {
 		const admission = this.admission;
-		if (admission === undefined || this._phase !== 'suspended') return;
+		if (admission === undefined || this._phase !== 'suspended') { return; }
 		this.readiness = undefined;
 		this._phase = 'idle';
 		this.attemptRevision++;
@@ -793,7 +835,7 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 		source: 'window_blur' | 'document_hidden' | 'application_backgrounded' | 'fullscreen_exited'
 	): Promise<void> {
 		const admission = this.admission;
-		if (admission === undefined || this._phase !== 'participating') return;
+		if (admission === undefined || this._phase !== 'participating') { return; }
 		admission.focusSequence++;
 		await this.commands().send('exam_attempt.focus_loss', {
 			schema_version: 1,
@@ -814,8 +856,9 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 		readonly workspaceCursor: number;
 	}): Promise<void> {
 		const admission = this.admission;
-		if (admission === undefined || this._phase !== 'participating')
-			throw new ParticipationError('invalid_state');
+
+		if (admission === undefined || this._phase !== 'participating') { throw new ParticipationError('invalid_state'); }
+
 		const result = await this.options.api.request('submitExamAttempt', {
 			path: { exam_attempt_id: admission.attemptId },
 			header: {
@@ -831,7 +874,7 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 				final_focus_loss_sequence: admission.focusSequence
 			}
 		});
-		if (result.status !== 201) throw new ServerApiError('server', { status: result.status });
+		if (result.status !== 201) { throw new ServerApiError('server', { status: result.status }); }
 		this.stopRenewal(admission);
 		this._phase = 'submitted';
 		this.attemptRevision++;
@@ -851,24 +894,26 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 	}
 
 	private stopRenewal(admission: Admission): void {
-		if (admission.timer !== undefined) clearInterval(admission.timer);
+		if (admission.timer !== undefined) { clearInterval(admission.timer); }
 		admission.timer = undefined;
 	}
 
 	private conditions(): readonly CandidateSecurityCondition[] {
 		const readiness = this.readiness;
 		const admission = this.admission;
-		if (readiness === undefined || admission === undefined) return [];
+		if (readiness === undefined || admission === undefined) { return []; }
 		const conditions = new Map<SafeSecurityReason, CandidateSecurityCondition>();
+
 		for (const rule of admission.policy.rules) {
-			if (rule.mode !== 'enforce' || rule.phase === 'readiness') continue;
+			if (rule.mode !== 'enforce' || rule.phase === 'readiness') { continue; }
 			const status = readiness.rules.get(rule.rule_id)?.status;
-			if (status === 'met') continue;
+			if (status === 'met') { continue; }
 			const reason = REASONS[rule.capability] ?? 'policy';
 			const state = status === 'not_met' ? 'required' : 'checking';
-			if (conditions.get(reason)?.state !== 'required')
-				conditions.set(reason, { reason, state });
+
+			if (conditions.get(reason)?.state !== 'required') { conditions.set(reason, { reason, state }); }
 		}
+
 		return [...conditions.values()];
 	}
 
@@ -885,6 +930,7 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 			(participating && !leaseLive);
 		const conditions = this.conditions();
 		const interact = participating && !contained;
+
 		return {
 			revision: this.projectionRevision,
 			attemptState:
@@ -938,9 +984,9 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 	}
 
 	public async handleIntent(intent: CandidateSecurityIntent): Promise<void> {
-		if (intent.projectionRevision !== this.projectionRevision) return;
-		if (intent.kind === 'security.retryChecks' && this.readiness !== undefined)
-			await this.openReadiness(this.readiness.sittingId);
+		if (intent.projectionRevision !== this.projectionRevision) { return; }
+
+		if (intent.kind === 'security.retryChecks' && this.readiness !== undefined) { await this.openReadiness(this.readiness.sittingId); }
 	}
 
 	private publish(): void {
@@ -949,8 +995,7 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 	}
 
 	private require(...phases: readonly ParticipationPhase[]): void {
-		if (!phases.includes(this._phase))
-			throw new ParticipationError('invalid_state', [this._phase]);
+		if (!phases.includes(this._phase)) { throw new ParticipationError('invalid_state', [this._phase]); }
 	}
 
 	public override dispose(): void {
@@ -958,7 +1003,8 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 			this.stopRenewal(this.admission);
 			this.admission.pump.dispose();
 		}
-		for (const subscription of this.subscriptions.splice(0)) subscription.dispose();
+
+		for (const subscription of this.subscriptions.splice(0)) { subscription.dispose(); }
 		super.dispose();
 	}
 }

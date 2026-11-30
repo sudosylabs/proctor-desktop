@@ -49,6 +49,7 @@ const projection: UserSettingsProjection = {
 		reducedMotion: true
 	}
 };
+
 const refuse = async (): Promise<never> => {
 	throw new Error('Not part of the preview');
 };
@@ -87,15 +88,15 @@ const refuse = async (): Promise<never> => {
 				material: 'none'
 			};
 		},
-		onDidChangeMaterial: () => ({ dispose() {} }),
-		onDidChangeFullscreen: () => ({ dispose() {} }),
+		onDidChangeMaterial: () => ({ dispose() { } }),
+		onDidChangeFullscreen: () => ({ dispose() { } }),
 		zoomFactor: () => 1,
-		async update() {}
+		async update() { }
 	},
 	settings: {
 		projection: async () => projection,
-		async preview() {},
-		async cancelPreview() {},
+		async preview() { },
+		async cancelPreview() { },
 		async commit() {
 			return { kind: 'unavailable' as const };
 		},
@@ -115,7 +116,7 @@ const refuse = async (): Promise<never> => {
 		}
 	},
 	account,
-	log() {},
+	log() { },
 	administration: new BoardAdministration(),
 	examActivity
 };
@@ -123,14 +124,18 @@ const refuse = async (): Promise<never> => {
 await import('../../../src/windows/authenticated/authenticated.main.ts');
 
 const settle = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 /** The control whose own label reads `text`, ignoring a count drawn beside it. */
 const byText = (selector: string, text: string): HTMLElement | undefined => {
 	const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-	for (let node = walker.nextNode(); node !== null; node = walker.nextNode())
+
+	for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
 		if (node.textContent?.trim() === text) {
 			const control = node.parentElement?.closest<HTMLElement>(selector);
-			if (control !== null && control !== undefined) return control;
+			if (control !== null && control !== undefined) { return control; }
 		}
+	}
+
 	// A control with no visible words, such as a row's ⋯ menu, by its accessible name.
 	return (
 		[...document.querySelectorAll<HTMLElement>(selector)].find(
@@ -138,6 +143,7 @@ const byText = (selector: string, text: string): HTMLElement | undefined => {
 		) ?? undefined
 	);
 };
+
 const AREA_LABELS: Readonly<Record<string, string>> = {
 	administration: 'Admin',
 	account: 'Account',
@@ -175,6 +181,7 @@ byText('button, a', AREA_LABELS[area] ?? area)?.click();
 await settle(300);
 byText('button, a, [role="treeitem"]', PAGE_LABELS[page] ?? page)?.click();
 await settle(1200);
+
 for (const row of rows) {
 	byText(
 		'button, a, [role="link"], [role="treeitem"], [role="menuitem"], [role="tab"], [tabindex]',
@@ -182,5 +189,6 @@ for (const row of rows) {
 	)?.click();
 	await settle(1200);
 }
+
 (document.activeElement as HTMLElement | null)?.blur();
 document.documentElement.dataset.previewReady = 'true';

@@ -23,23 +23,28 @@ export class BrowserDeliveryPump {
 	constructor(
 		private readonly service: Pick<BrowserDeliveryService, 'deliver'>,
 		private readonly unavailable: (error: unknown) => void
-	) {}
+	) { }
+
 	notify(source: string): void {
-		if (this.disposed) return;
+		if (this.disposed) { return; }
 		this.pending.add(source);
 		this.schedule();
 	}
+
 	setOnline(online: boolean): void {
 		this.online = online;
+
 		if (!online && this.timer) {
 			clearTimeout(this.timer);
 			this.timer = undefined;
 		}
-		if (online) this.schedule();
+
+		if (online) { this.schedule(); }
 	}
+
 	private schedule(): void {
-		if (this.disposed || !this.online || this.inFlight || this.timer || !this.pending.size)
-			return;
+		if (this.disposed || !this.online || this.inFlight || this.timer || !this.pending.size) { return; }
+
 		this.timer = setTimeout(
 			() => {
 				this.timer = undefined;
@@ -49,16 +54,18 @@ export class BrowserDeliveryPump {
 		);
 		this.timer.unref();
 	}
+
 	private async run(): Promise<void> {
 		const source = this.pending.values().next().value;
-		if (this.disposed || !this.online || !source) return;
+		if (this.disposed || !this.online || !source) { return; }
 		this.pending.delete(source);
 		this.inFlight = true;
 		this.nextAt = Date.now() + 2000;
+
 		try {
 			const sent = await this.service.deliver(source);
 			this.failures = 0;
-			if (sent > 0) this.pending.add(source);
+			if (sent > 0) { this.pending.add(source); }
 		} catch (error) {
 			this.failures++;
 			this.nextAt =
@@ -68,19 +75,21 @@ export class BrowserDeliveryPump {
 					Math.min(30_000, 1000 * 2 ** Math.min(this.failures, 5)),
 					error instanceof ServerApiError ? (error.retryAfterMs ?? 0) : 0
 				);
+
 			if (!(
 				error instanceof ServerApiError && [401, 403, 404, 410].includes(error.status ?? 0)
-			))
-				this.pending.add(source);
+			)) { this.pending.add(source); }
+
 			this.unavailable(error);
 		} finally {
 			this.inFlight = false;
 			this.schedule();
 		}
 	}
+
 	dispose(): void {
 		this.disposed = true;
-		if (this.timer) clearTimeout(this.timer);
+		if (this.timer) { clearTimeout(this.timer); }
 		this.timer = undefined;
 		this.pending.clear();
 	}

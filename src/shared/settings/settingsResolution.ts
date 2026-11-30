@@ -53,15 +53,16 @@ export interface SettingInspection<K extends EffectiveSettingId> {
 }
 
 export class EffectiveSettings {
-	readonly #values: ReadonlyMap<EffectiveSettingId, SettingInspection<EffectiveSettingId>>;
+	private readonly values: ReadonlyMap<EffectiveSettingId, SettingInspection<EffectiveSettingId>>;
 
 	constructor(document: ParsedSettingsDocument, context: SettingsResolutionContext) {
 		const configuration = requestedConfiguration(document, context);
 		const values = new Map<EffectiveSettingId, SettingInspection<EffectiveSettingId>>();
 		const language = context.language?.toLowerCase();
+
 		for (const id of activeSettingIds()) {
 			const declaration = settingsRegistry.declaration(id)!;
-			if (!declaration.windows.includes(context.window)) continue;
+			if (!declaration.windows.includes(context.window)) { continue; }
 			const inspection = configuration.inspect<SettingValueMap[typeof id]>(
 				id,
 				{ overrideIdentifier: declaration.languageOverride ? language : undefined },
@@ -84,16 +85,19 @@ export class EffectiveSettings {
 				[context.platformConstraints, 'platformConstraint'],
 				[context.safetyInvariants, 'safetyInvariant']
 			];
+
 			for (const [constraints, constraintSource] of tiers) {
 				const constraint = constraints?.find((candidate) => candidate.id === id);
-				if (constraint === undefined) continue;
+				if (constraint === undefined) { continue; }
 				const constrained = settingsRegistry.normalize(id, constraint.value);
-				if (constrained === undefined)
-					throw new Error(`Invalid trusted constraint for ${id}`);
+
+				if (constrained === undefined) { throw new Error(`Invalid trusted constraint for ${id}`); }
+
 				effective = constrained;
 				source = constraintSource;
 				constraintReason = boundedReason(constraint.reason);
 			}
+
 			values.set(
 				id,
 				Object.freeze({
@@ -105,20 +109,23 @@ export class EffectiveSettings {
 				})
 			);
 		}
-		this.#values = values;
+
+		this.values = values;
 	}
 
 	get<K extends EffectiveSettingId>(id: K): SettingValueMap[K] {
-		const inspection = this.#values.get(id);
-		if (inspection === undefined)
-			throw new Error(`Setting ${id} is not applicable to this window`);
+		const inspection = this.values.get(id);
+
+		if (inspection === undefined) { throw new Error(`Setting ${id} is not applicable to this window`); }
+
 		return inspection.effective as SettingValueMap[K];
 	}
 
 	inspect<K extends EffectiveSettingId>(id: K): SettingInspection<K> {
-		const inspection = this.#values.get(id);
-		if (inspection === undefined)
-			throw new Error(`Setting ${id} is not applicable to this window`);
+		const inspection = this.values.get(id);
+
+		if (inspection === undefined) { throw new Error(`Setting ${id} is not applicable to this window`); }
+
 		return inspection as SettingInspection<K>;
 	}
 }
@@ -132,6 +139,7 @@ function requestedConfiguration(
 	const log = new NullLogService();
 	const defaults = ConfigurationModel.createEmptyModel(log);
 	const raw: Record<string, unknown> = Object.create(null);
+
 	for (const id of activeSettingIds()) {
 		const declaration = settingsRegistry.declaration(id)!;
 		defaults.setValue(id, settingDefault(declaration));
@@ -141,21 +149,26 @@ function requestedConfiguration(
 				? document.values.get(id)
 				: context.deviceValues?.[id]
 		);
-		if (value !== undefined) raw[id] = value;
+		if (value !== undefined) { raw[id] = value; }
 	}
+
 	for (const [language, values] of document.languageValues) {
 		const overrides: Record<string, unknown> = Object.create(null);
+
 		for (const [id, value] of values) {
 			const declaration = settingsRegistry.declaration(id);
-			if (!declaration?.languageOverride || declaration.candidate === 'prohibited') continue;
+			if (!declaration?.languageOverride || declaration.candidate === 'prohibited') { continue; }
 			const normalized = settingsRegistry.normalize(id as EffectiveSettingId, value);
-			if (normalized !== undefined) overrides[id] = normalized;
+			if (normalized !== undefined) { overrides[id] = normalized; }
 		}
+
 		raw[`[${language}]`] = overrides;
 	}
+
 	const parser = new ConfigurationModelParser('settings.json', log);
 	parser.parseRaw(raw);
 	const empty = () => ConfigurationModel.createEmptyModel(log);
+
 	return new Configuration(
 		defaults,
 		empty(),
@@ -172,5 +185,6 @@ function requestedConfiguration(
 
 function boundedReason(reason: string): string {
 	const sanitized = reason.replace(/[\r\n\u0000-\u001f]/gu, ' ').trim();
+
 	return sanitized.slice(0, 160) || 'A trusted constraint applies.';
 }

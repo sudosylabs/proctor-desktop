@@ -44,21 +44,26 @@ import { DesktopAuthorizationError } from '../../../src/main/identity/desktopAut
 import type { StoredDesktopSession } from '../../../src/main/identity/desktopCredentialStore.js';
 
 const accounts = new WeakMap<DesktopAuthorizationService, AccountService>();
+
 /** The Account capability lent the Session of `service`, one per service as in composition. */
 function accountOf(service: DesktopAuthorizationService): AccountService {
 	let account = accounts.get(service);
-	if (!account) accounts.set(service, (account = new AccountService(service)));
+	if (!account) { accounts.set(service, (account = new AccountService(service))); }
+
 	return account;
 }
+
 const callbackPages = createDesktopAuthCallbackPages(
 	createLocalization({ requestedLocale: 'en', messages: Object.values(callbackPageMessages) }),
 	resolve('resources/branding/source/lockup')
 );
 
 const random = (): string => randomBytes(32).toString('base64url');
+
 function softwareTestKey(): DesktopSigningKey {
 	const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
 	const jwk = publicKey.export({ format: 'jwk' });
+
 	return {
 		publicJwk: { kty: 'EC', crv: 'P-256', x: jwk.x!, y: jwk.y! },
 		async sign(message) {
@@ -66,9 +71,11 @@ function softwareTestKey(): DesktopSigningKey {
 		}
 	};
 }
+
 void test('callback uses an exact random loopback route, rejects duplicates, and accepts one state-bound code', async () => {
 	const state = random();
 	const listener = await LoopbackAuthServer.start(state, callbackPages, CancellationToken.None);
+
 	try {
 		const url = new URL(listener.callbackURL);
 		assert.equal(url.hostname, '127.0.0.1');
@@ -101,6 +108,7 @@ void test('callback uses an exact random loopback route, rejects duplicates, and
 void test('callback rejects wrong Host without consuming the transaction and rejects duplicate state terminally', async () => {
 	const state = random();
 	const listener = await LoopbackAuthServer.start(state, callbackPages, CancellationToken.None);
+
 	try {
 		assert.equal(
 			await new Promise<number>((resolve, reject) => {
@@ -224,6 +232,7 @@ const identity = {
 	institutionName: 'Example University',
 	developmentOrigin: false
 };
+
 function tokens() {
 	return {
 		session: {
@@ -251,12 +260,14 @@ function tokens() {
 		}
 	};
 }
+
 function response(value: unknown, status = 200, nonce = random(), type = 'application/json') {
 	return new Response(JSON.stringify(value), {
 		status,
 		headers: { 'Content-Type': type, 'DPoP-Nonce': nonce }
 	});
 }
+
 function context() {
 	return {
 		user: {
@@ -276,6 +287,7 @@ function context() {
 		unresolved_attempt: null
 	};
 }
+
 void test('hosted authorization uses exact wire fields, persists only refresh custody and hands off sanitized identity', async () => {
 	const key = softwareTestKey();
 	let started: Record<string, unknown>;
@@ -288,9 +300,11 @@ void test('hosted authorization uses exact wire fields, persists only refresh cu
 		const path = new URL(String(input)).pathname;
 		assert.equal(init?.credentials, 'omit');
 		assert.equal(init?.redirect, 'manual');
+
 		if (path.endsWith('/authorizations')) {
 			startCount++;
 			started = JSON.parse(String(init?.body));
+
 			return response(
 				{
 					authorization_url: 'https://example.edu/desktop/authorize?handle=safe',
@@ -299,6 +313,7 @@ void test('hosted authorization uses exact wire fields, persists only refresh cu
 				201
 			);
 		}
+
 		if (path.endsWith('/token')) {
 			exchangeCount++;
 			const body = JSON.parse(String(init?.body));
@@ -308,15 +323,20 @@ void test('hosted authorization uses exact wire fields, persists only refresh cu
 				started.code_challenge
 			);
 			assert.deepEqual(body.public_jwk, key.publicJwk);
+
 			return response(tokens());
 		}
-		if (path.endsWith('/context')) return response(context());
+
+		if (path.endsWith('/context')) { return response(context()); }
+
 		if (path.endsWith('/refresh')) {
 			refreshCount++;
 			assert.equal(stored?.phase, 'rotationPending');
+
 			return response(tokens());
 		}
-		if (path.endsWith('/logout')) return new Response(null, { status: 204 });
+
+		if (path.endsWith('/logout')) { return new Response(null, { status: 204 }); }
 		throw Error('Unexpected route');
 	});
 	const service = new DesktopAuthorizationService({
@@ -326,7 +346,7 @@ void test('hosted authorization uses exact wire fields, persists only refresh cu
 			async loadOrCreate() {
 				return key;
 			},
-			async delete() {}
+			async delete() { }
 		},
 		credentials: {
 			async read() {
@@ -352,6 +372,7 @@ void test('hosted authorization uses exact wire fields, persists only refresh cu
 			authenticated = value;
 		}
 	});
+
 	try {
 		await service.start(identity, CancellationToken.None);
 		assert.equal(startCount, 1);
@@ -375,8 +396,10 @@ void test('a waiting sign-in page can be opened again until the callback arrives
 	const opened: string[] = [];
 	const http = new ServerHttpTransport(async (input, init) => {
 		const path = new URL(String(input)).pathname;
+
 		if (path.endsWith('/authorizations')) {
 			started = JSON.parse(String(init?.body));
+
 			return response(
 				{
 					authorization_url:
@@ -386,9 +409,10 @@ void test('a waiting sign-in page can be opened again until the callback arrives
 				201
 			);
 		}
-		if (path.endsWith('/token')) return response(tokens());
-		if (path.endsWith('/context')) return response(context());
-		if (path.endsWith('/logout')) return new Response(null, { status: 204 });
+
+		if (path.endsWith('/token')) { return response(tokens()); }
+		if (path.endsWith('/context')) { return response(context()); }
+		if (path.endsWith('/logout')) { return new Response(null, { status: 204 }); }
 		throw Error('Unexpected route');
 	});
 	let service: DesktopAuthorizationService | undefined;
@@ -399,7 +423,7 @@ void test('a waiting sign-in page can be opened again until the callback arrives
 			async loadOrCreate() {
 				return key;
 			},
-			async delete() {}
+			async delete() { }
 		},
 		credentials: {
 			async read() {
@@ -417,18 +441,22 @@ void test('a waiting sign-in page can be opened again until the callback arrives
 		confirmationPages: callbackPages,
 		async openBrowser(url) {
 			opened.push(url);
+
 			if (opened.length === 1) {
 				// The first page was closed; the candidate asks Proctor to open it again.
 				await service!.reopenBrowser();
+
 				return;
 			}
+
 			const callback = new URL(String(started.callback_url));
 			callback.searchParams.set('state', String(started.state));
 			callback.searchParams.set('code', random());
 			assert.equal((await fetch(callback)).status, 200);
 		},
-		async onAuthenticated() {}
+		async onAuthenticated() { }
 	});
+
 	try {
 		await service.reopenBrowser();
 		assert.deepEqual(opened, [], 'nothing is reopened before sign-in starts');
@@ -456,8 +484,10 @@ void test('a sign-in the institution refuses until two-step is set up opens the 
 	const opened: string[] = [];
 	const http = new ServerHttpTransport(async (input, init) => {
 		const path = new URL(String(input)).pathname;
+
 		if (path.endsWith('/authorizations')) {
 			started = JSON.parse(String(init?.body));
+
 			return response(
 				{
 					authorization_url: 'https://example.edu/desktop/authorize?handle=safe',
@@ -466,7 +496,8 @@ void test('a sign-in the institution refuses until two-step is set up opens the 
 				201
 			);
 		}
-		if (path.endsWith('/token'))
+
+		if (path.endsWith('/token')) {
 			return response(
 				{
 					type: 'about:blank',
@@ -476,6 +507,8 @@ void test('a sign-in the institution refuses until two-step is set up opens the 
 				},
 				403
 			);
+		}
+
 		throw Error('Unexpected route');
 	});
 	const service = new DesktopAuthorizationService({
@@ -485,7 +518,7 @@ void test('a sign-in the institution refuses until two-step is set up opens the 
 			async loadOrCreate() {
 				return key;
 			},
-			async delete() {}
+			async delete() { }
 		},
 		credentials: {
 			async read() {
@@ -503,7 +536,7 @@ void test('a sign-in the institution refuses until two-step is set up opens the 
 		confirmationPages: callbackPages,
 		async openBrowser(url) {
 			opened.push(url);
-			if (opened.length > 1) return;
+			if (opened.length > 1) { return; }
 			const callback = new URL(String(started.callback_url));
 			callback.searchParams.set('state', String(started.state));
 			callback.searchParams.set('code', random());
@@ -513,6 +546,7 @@ void test('a sign-in the institution refuses until two-step is set up opens the 
 			assert.fail('No session is issued');
 		}
 	});
+
 	try {
 		await assert.rejects(
 			service.start(identity, CancellationToken.None),
@@ -541,8 +575,10 @@ void test('nonce challenge is retried once with a fresh proof, while ambiguous r
 		let rotating = false;
 		const http = new ServerHttpTransport(async (input, init) => {
 			const path = new URL(String(input)).pathname;
+
 			if (path.endsWith('/authorizations')) {
 				start = JSON.parse(String(init?.body));
+
 				return response(
 					{
 						authorization_url: 'https://example.edu/authorize',
@@ -551,26 +587,36 @@ void test('nonce challenge is retried once with a fresh proof, while ambiguous r
 					201
 				);
 			}
+
 			if (path.endsWith('/token')) {
 				proofs.push(new Headers(init?.headers).get('DPoP')!);
-				if (++exchanged === 1)
+
+				if (++exchanged === 1) {
 					return response(
 						{ code: 'authentication.dpop.use_nonce' },
 						401,
 						random(),
 						'application/problem+json'
 					);
+				}
+
 				return response(tokens());
 			}
-			if (path.endsWith('/context')) return response(context());
+
+			if (path.endsWith('/context')) { return response(context()); }
+
 			if (path.endsWith('/refresh')) {
-				if (failure === 'network') throw Error('Response lost after server rotation');
+				if (failure === 'network') { throw Error('Response lost after server rotation'); }
+
 				return response(tokens());
 			}
+
 			if (path.endsWith('/logout')) {
 				revoked = true;
+
 				return new Response(null, { status: 204 });
 			}
+
 			throw Error('Unexpected route');
 		});
 		const service = new DesktopAuthorizationService({
@@ -580,15 +626,15 @@ void test('nonce challenge is retried once with a fresh proof, while ambiguous r
 				async loadOrCreate() {
 					return key;
 				},
-				async delete() {}
+				async delete() { }
 			},
 			credentials: {
 				async read() {
 					return stored;
 				},
 				async write(_scope, value) {
-					if (rotating && failure === 'storage' && value.phase === 'usable')
-						throw new DesktopAuthorizationError('storageUnavailable');
+					if (rotating && failure === 'storage' && value.phase === 'usable') { throw new DesktopAuthorizationError('storageUnavailable'); }
+
 					stored = value;
 				},
 				async delete() {
@@ -604,11 +650,12 @@ void test('nonce challenge is retried once with a fresh proof, while ambiguous r
 				url.searchParams.set('code', random());
 				await fetch(url);
 			},
-			async onAuthenticated() {}
+			async onAuthenticated() { }
 		});
 		const outcomes: import('../../../src/shared/identity/desktopSessionOutcome.js').DesktopSessionOutcome[] =
 			[];
 		const subscription = service.onDidEndSession((value) => outcomes.push(value));
+
 		try {
 			await service.start(identity, CancellationToken.None);
 			assert.equal(exchanged, 2);
@@ -656,28 +703,34 @@ void test('a saved session resumes when the rotated tokens arrive without a new 
 	let opened = 0;
 	const http = new ServerHttpTransport(async (input, init) => {
 		const path = new URL(String(input)).pathname;
+
 		if (path.endsWith('/refresh')) {
-			if (++refreshes === 1)
+			if (++refreshes === 1) {
 				return response(
 					{ code: 'authentication.dpop.use_nonce' },
 					401,
 					challenge,
 					'application/problem+json'
 				);
+			}
+
 			// The contract promises no DPoP-Nonce header on a successful rotation.
 			return new Response(JSON.stringify(tokens()), {
 				status: 200,
 				headers: { 'Content-Type': 'application/json' }
 			});
 		}
+
 		if (path.endsWith('/context')) {
 			const proof = new Headers(init?.headers).get('DPoP')!;
 			contextNonce = JSON.parse(
 				Buffer.from(proof.split('.')[1]!, 'base64url').toString()
 			).nonce;
+
 			return response(context());
 		}
-		if (path.endsWith('/logout')) return new Response(null, { status: 204 });
+
+		if (path.endsWith('/logout')) { return new Response(null, { status: 204 }); }
 		throw Error('Unexpected route');
 	});
 	const service = new DesktopAuthorizationService({
@@ -687,7 +740,7 @@ void test('a saved session resumes when the rotated tokens arrive without a new 
 			async loadOrCreate() {
 				return key;
 			},
-			async delete() {}
+			async delete() { }
 		},
 		credentials: {
 			async read() {
@@ -706,8 +759,9 @@ void test('a saved session resumes when the rotated tokens arrive without a new 
 		async openBrowser() {
 			opened++;
 		},
-		async onAuthenticated() {}
+		async onAuthenticated() { }
 	});
+
 	try {
 		await service.start(identity, CancellationToken.None);
 		assert.equal(refreshes, 2);
@@ -736,8 +790,10 @@ void test('ordinary shutdown drains pending rotation and sign-out without restor
 	});
 	const http = new ServerHttpTransport(async (input, init) => {
 		const path = new URL(String(input)).pathname;
+
 		if (path.endsWith('/authorizations')) {
 			started = JSON.parse(String(init?.body));
+
 			return response(
 				{
 					authorization_url: 'https://example.edu/authorize',
@@ -746,8 +802,10 @@ void test('ordinary shutdown drains pending rotation and sign-out without restor
 				201
 			);
 		}
-		if (path.endsWith('/context')) return response(context());
-		if (path.endsWith('/logout')) throw Error('Server unavailable');
+
+		if (path.endsWith('/context')) { return response(context()); }
+		if (path.endsWith('/logout')) { throw Error('Server unavailable'); }
+
 		return response(tokens());
 	});
 	const service = new DesktopAuthorizationService({
@@ -757,7 +815,7 @@ void test('ordinary shutdown drains pending rotation and sign-out without restor
 			async loadOrCreate() {
 				return key;
 			},
-			async delete() {}
+			async delete() { }
 		},
 		credentials: {
 			async read() {
@@ -768,6 +826,7 @@ void test('ordinary shutdown drains pending rotation and sign-out without restor
 					reachedWrite();
 					await barrier;
 				}
+
 				stored = value;
 			},
 			async delete() {
@@ -783,11 +842,12 @@ void test('ordinary shutdown drains pending rotation and sign-out without restor
 			url.searchParams.set('code', random());
 			await fetch(url);
 		},
-		async onAuthenticated() {}
+		async onAuthenticated() { }
 	});
 	const outcomes: import('../../../src/shared/identity/desktopSessionOutcome.js').DesktopSessionOutcome[] =
 		[];
 	const subscription = service.onDidEndSession((value) => outcomes.push(value));
+
 	try {
 		await service.start(identity, CancellationToken.None);
 		rotating = true;
@@ -861,15 +921,15 @@ void test('native custody failure stops sign-in before authorization or browser 
 			async loadOrCreate() {
 				throw new Error('Native key unavailable');
 			},
-			async delete() {}
+			async delete() { }
 		},
 		credentials: {
 			async read() {
 				crossedBoundary = true;
 				throw Error('Unexpected storage access');
 			},
-			async write() {},
-			async delete() {}
+			async write() { },
+			async delete() { }
 		},
 		transport: new ServerHttpTransport(async () => {
 			crossedBoundary = true;
@@ -884,6 +944,7 @@ void test('native custody failure stops sign-in before authorization or browser 
 			assert.fail('Unexpected handoff');
 		}
 	});
+
 	try {
 		await assert.rejects(
 			service.start(identity, CancellationToken.None),
@@ -912,8 +973,10 @@ void test('sign-out preserves separate local cleanup and remote revocation outco
 			[];
 		const http = new ServerHttpTransport(async (input, init) => {
 			const path = new URL(String(input)).pathname;
+
 			if (path.endsWith('/authorizations')) {
 				started = JSON.parse(String(init?.body));
+
 				return response(
 					{
 						authorization_url: 'https://example.edu/authorize',
@@ -922,19 +985,25 @@ void test('sign-out preserves separate local cleanup and remote revocation outco
 					201
 				);
 			}
-			if (path.endsWith('/context')) return response(context());
+
+			if (path.endsWith('/context')) { return response(context()); }
+
 			if (path.endsWith('/logout')) {
-				if (scenario === 'networkLost') throw Error('Lost response');
+				if (scenario === 'networkLost') { throw Error('Lost response'); }
+
 				// The server invalidates the old access token during refresh. This does not revoke the Session.
-				if (scenario === 'staleAccess' || scenario === 'both')
+				if (scenario === 'staleAccess' || scenario === 'both') {
 					return response(
 						{ code: 'authentication.credentials.invalid' },
 						401,
 						random(),
 						'application/problem+json'
 					);
+				}
+
 				return new Response(null, { status: 204 });
 			}
+
 			return response(tokens());
 		});
 		const service = new DesktopAuthorizationService({
@@ -944,19 +1013,19 @@ void test('sign-out preserves separate local cleanup and remote revocation outco
 				async loadOrCreate() {
 					return key;
 				},
-				async delete() {}
+				async delete() { }
 			},
 			credentials: {
 				async read() {
 					return stored;
 				},
 				async write(_scope, value) {
-					if (cleanup && scenario === 'barrierOnly') throw Error('Barrier failure');
+					if (cleanup && scenario === 'barrierOnly') { throw Error('Barrier failure'); }
 					stored = value;
 				},
 				async delete() {
-					if (scenario === 'localDelete' || scenario === 'both')
-						throw Error('Delete failure');
+					if (scenario === 'localDelete' || scenario === 'both') { throw Error('Delete failure'); }
+
 					stored = undefined;
 				}
 			},
@@ -969,9 +1038,10 @@ void test('sign-out preserves separate local cleanup and remote revocation outco
 				url.searchParams.set('code', random());
 				await fetch(url);
 			},
-			async onAuthenticated() {}
+			async onAuthenticated() { }
 		});
 		const subscription = service.onDidEndSession((value) => outcomes.push(value));
+
 		try {
 			await service.start(identity, CancellationToken.None);
 			cleanup = true;
@@ -1020,6 +1090,7 @@ void test('callback presentation embeds approved branding, escapes translations 
 			resolve('resources/branding/source/lockup'),
 			theme
 		);
+
 		for (const html of [pages.received, pages.invalid, pages.expired]) {
 			assert.match(html, /<main /);
 			assert.match(html, /<h1 /);
@@ -1032,6 +1103,7 @@ void test('callback presentation embeds approved branding, escapes translations 
 			assert.equal(createHash('sha256').update(css).digest('base64'), pages.styleHash);
 			assert.ok(Buffer.byteLength(html) < 131072);
 		}
+
 		assert.ok(
 			pages.received.includes(
 				'&lt;script&gt;alert(&quot;secret&quot;)&lt;/script&gt; &amp; Continue'
@@ -1056,8 +1128,10 @@ void test('account reads and actions are bound, DPoP signed, nonce retried once,
 	const settingsSource = '{\n  "workbench.colorTheme": "GitHub Dark Dimmed"\n}';
 	const http = new ServerHttpTransport(async (input, init) => {
 		const path = new URL(String(input)).pathname;
+
 		if (path.endsWith('/authorizations')) {
 			started = JSON.parse(String(init?.body));
+
 			return response(
 				{
 					authorization_url: 'https://example.edu/desktop/authorize',
@@ -1066,14 +1140,17 @@ void test('account reads and actions are bound, DPoP signed, nonce retried once,
 				201
 			);
 		}
+
 		if (path.endsWith('/token') || path.endsWith('/refresh')) {
 			const value = tokens();
 			value.session.desktop_registration_id = 'd'.repeat(26);
+
 			return response(value);
 		}
-		if (path.endsWith('/context'))
-			return response({ ...context(), current_desktop_registration_id: 'd'.repeat(26) });
-		if (path.endsWith('/logout')) return new Response(null, { status: 204 });
+
+		if (path.endsWith('/context')) { return response({ ...context(), current_desktop_registration_id: 'd'.repeat(26) }); }
+
+		if (path.endsWith('/logout')) { return new Response(null, { status: 204 }); }
 		const proof = JSON.parse(
 			Buffer.from(
 				new Headers(init?.headers).get('DPoP')!.split('.')[1]!,
@@ -1084,10 +1161,11 @@ void test('account reads and actions are bound, DPoP signed, nonce retried once,
 		assert.equal(proof.htm, init?.method);
 		assert.equal(proof.htu, `https://example.edu${path}`);
 		assert.equal(typeof proof.ath, 'string');
-		if (path === `/api/v1/users/me/desktop-registrations/${'d'.repeat(26)}`)
-			return new Response(null, { status: 204 });
+
+		if (path === `/api/v1/users/me/desktop-registrations/${'d'.repeat(26)}`) { return new Response(null, { status: 204 }); }
+
 		if (path === '/api/v1/users/me/settings') {
-			if (init?.method === 'GET')
+			if (init?.method === 'GET') {
 				return response({
 					source: settingsSource,
 					revision: 'r'.repeat(26),
@@ -1095,6 +1173,8 @@ void test('account reads and actions are bound, DPoP signed, nonce retried once,
 					updated_at: new Date(Date.now()).toISOString(),
 					writable: true
 				});
+			}
+
 			settingsWrites++;
 			assert.equal(
 				new Headers(init?.headers).get('Idempotency-Key'),
@@ -1105,7 +1185,8 @@ void test('account reads and actions are bound, DPoP signed, nonce retried once,
 				format_version: 1,
 				expected_revision: 'r'.repeat(26)
 			});
-			if (settingsMode === 'conflict')
+
+			if (settingsMode === 'conflict') {
 				return response(
 					{
 						type: 'about:blank',
@@ -1115,7 +1196,10 @@ void test('account reads and actions are bound, DPoP signed, nonce retried once,
 					},
 					409
 				);
-			if (settingsMode === 'ambiguous') throw new Error('lost settings acknowledgement');
+			}
+
+			if (settingsMode === 'ambiguous') { throw new Error('lost settings acknowledgement'); }
+
 			return response({
 				revision: 't'.repeat(26),
 				format_version: 1,
@@ -1123,20 +1207,26 @@ void test('account reads and actions are bound, DPoP signed, nonce retried once,
 				changed: true
 			});
 		}
+
 		if (path === '/api/v1/users/me') {
 			profileReads++;
-			if (profileMode === 'malformed') return response({});
+			if (profileMode === 'malformed') { return response({}); }
+
 			if (profileMode === 'gateway') {
 				profileMode = 'success';
+
 				return new Response('<html>proxy</html>', {
 					status: 503,
 					headers: { 'Content-Type': 'text/html', 'Retry-After': '1' }
 				});
 			}
+
 			if (!nonceRejected) {
 				nonceRejected = true;
+
 				return response({ code: 'authentication.dpop.use_nonce' }, 401);
 			}
+
 			return response({
 				id,
 				username: 'candidate',
@@ -1150,9 +1240,11 @@ void test('account reads and actions are bound, DPoP signed, nonce retried once,
 				password_hash: 'never project'
 			});
 		}
+
 		if (path === '/api/v1/users/me/sessions/revoke') {
 			revokeCount++;
-			if (revokeMode === 'network') throw new Error('Lost response');
+			if (revokeMode === 'network') { throw new Error('Lost response'); }
+
 			return response(
 				{
 					type: 'about:blank',
@@ -1163,6 +1255,7 @@ void test('account reads and actions are bound, DPoP signed, nonce retried once,
 				403
 			);
 		}
+
 		throw new Error('Unexpected route');
 	});
 	const service = new DesktopAuthorizationService({
@@ -1172,7 +1265,7 @@ void test('account reads and actions are bound, DPoP signed, nonce retried once,
 			async loadOrCreate() {
 				return key;
 			},
-			async delete() {}
+			async delete() { }
 		},
 		credentials: {
 			async read() {
@@ -1191,15 +1284,18 @@ void test('account reads and actions are bound, DPoP signed, nonce retried once,
 		async openBrowser(url) {
 			if (url.endsWith('/account/security')) {
 				opened = url;
+
 				return;
 			}
+
 			const callback = new URL(String(started.callback_url));
 			callback.searchParams.set('state', String(started.state));
 			callback.searchParams.set('code', random());
 			await fetch(callback);
 		},
-		async onAuthenticated() {}
+		async onAuthenticated() { }
 	});
+
 	try {
 		await service.start(identity, CancellationToken.None);
 		const binding = { principalId: id, sessionId };
@@ -1337,8 +1433,10 @@ void test('Confirm it’s you refreshes the session in the browser, never issues
 	let refreshes = 0;
 	const http = new ServerHttpTransport(async (input, init) => {
 		const path = new URL(String(input)).pathname;
+
 		if (path.endsWith('/desktop/authorizations')) {
 			started = JSON.parse(String(init?.body));
+
 			return response(
 				{
 					authorization_url: 'https://example.edu/desktop/authorize',
@@ -1347,19 +1445,26 @@ void test('Confirm it’s you refreshes the session in the browser, never issues
 				201
 			);
 		}
+
 		if (path.endsWith('/token')) {
 			exchanges++;
+
 			return response(tokens());
 		}
+
 		if (path.endsWith('/refresh')) {
 			refreshes++;
+
 			return response(tokens());
 		}
-		if (path.endsWith('/context')) return response(context());
-		if (path.endsWith('/logout')) return new Response(null, { status: 204 });
+
+		if (path.endsWith('/context')) { return response(context()); }
+		if (path.endsWith('/logout')) { return new Response(null, { status: 204 }); }
 		assert.ok(new Headers(init?.headers).get('DPoP'), `${path} is sender-constrained`);
+
 		if (path === '/api/v1/auth/desktop/reauthentications') {
 			started = JSON.parse(String(init?.body));
+
 			return response(
 				{
 					authorization_url: `${pageOrigin}/reauthenticate/desktop?handle=safe`,
@@ -1368,13 +1473,16 @@ void test('Confirm it’s you refreshes the session in the browser, never issues
 				201
 			);
 		}
+
 		if (path === '/api/v1/auth/desktop/reauthentications/complete') {
 			completions.push(JSON.parse(String(init?.body)));
+
 			return response({
 				recently_authenticated_until: '2026-01-01T00:15:00Z',
 				authentication_strength: strength
 			});
 		}
+
 		throw new Error('Unexpected route');
 	});
 	const service = new DesktopAuthorizationService({
@@ -1384,7 +1492,7 @@ void test('Confirm it’s you refreshes the session in the browser, never issues
 			async loadOrCreate() {
 				return key;
 			},
-			async delete() {}
+			async delete() { }
 		},
 		credentials: {
 			async read() {
@@ -1402,14 +1510,15 @@ void test('Confirm it’s you refreshes the session in the browser, never issues
 		confirmationPages: callbackPages,
 		async openBrowser(url) {
 			opened.push(url);
-			if (browser === 'wait' && url.includes('/reauthenticate/')) return;
+			if (browser === 'wait' && url.includes('/reauthenticate/')) { return; }
 			const callback = new URL(String(started.callback_url));
 			callback.searchParams.set('state', String(started.state));
 			callback.searchParams.set('code', random());
 			await fetch(callback);
 		},
-		async onAuthenticated() {}
+		async onAuthenticated() { }
 	});
+
 	try {
 		await service.start(identity, CancellationToken.None);
 		const binding = { principalId: id, sessionId };
@@ -1486,8 +1595,10 @@ void test('account tokens, email verification and retention notices are bound, s
 	const http = new ServerHttpTransport(async (input, init) => {
 		const url = new URL(String(input));
 		const path = url.pathname;
+
 		if (path.endsWith('/authorizations')) {
 			started = JSON.parse(String(init?.body));
+
 			return response(
 				{
 					authorization_url: 'https://example.edu/desktop/authorize',
@@ -1496,15 +1607,19 @@ void test('account tokens, email verification and retention notices are bound, s
 				201
 			);
 		}
-		if (path.endsWith('/token') || path.endsWith('/refresh')) return response(tokens());
-		if (path.endsWith('/context')) return response(context());
-		if (path.endsWith('/logout')) return new Response(null, { status: 204 });
+
+		if (path.endsWith('/token') || path.endsWith('/refresh')) { return response(tokens()); }
+		if (path.endsWith('/context')) { return response(context()); }
+		if (path.endsWith('/logout')) { return new Response(null, { status: 204 }); }
 		assert.ok(new Headers(init?.headers).get('DPoP'));
 		seen.push(`${String(init?.method)} ${path}${url.search}`);
+
 		if (path === '/api/v1/users/me/tokens' && init?.method === 'GET') {
 			listReads++;
+
 			return response({ items: [token()], next_cursor: 'later' });
 		}
+
 		if (path === '/api/v1/users/me/tokens') {
 			assert.deepEqual(JSON.parse(String(init?.body)), {
 				description: 'CI',
@@ -1512,16 +1627,21 @@ void test('account tokens, email verification and retention notices are bound, s
 				academic_unit_id: registration,
 				expires_at: '2027-01-01T00:00:00.000Z'
 			});
-			if (createMode === 'hold')
+
+			if (createMode === 'hold') {
 				await new Promise<void>((resolve) => {
 					releaseCreate = resolve;
 				});
-			if (createMode === 'malformed') return response({ token: token() }, 201);
-			if (createMode === 'foreign')
-				return response({ token: token({ user_id: sessionId }), credential }, 201);
+			}
+
+			if (createMode === 'malformed') { return response({ token: token() }, 201); }
+
+			if (createMode === 'foreign') { return response({ token: token({ user_id: sessionId }), credential }, 201); }
+
 			return response({ token: token(), credential }, 201);
 		}
-		if (path === `/api/v1/users/me/tokens/${tokenId}/enable`)
+
+		if (path === `/api/v1/users/me/tokens/${tokenId}/enable`) {
 			return response(
 				{
 					type: 'about:blank',
@@ -1531,13 +1651,15 @@ void test('account tokens, email verification and retention notices are bound, s
 				},
 				403
 			);
-		if (path === `/api/v1/users/me/tokens/${tokenId}/disable`)
-			return response(token({ disabled_at: '2026-03-01T00:00:00Z' }));
-		if (path === `/api/v1/users/me/tokens/${tokenId}`)
-			return new Response(null, { status: 204 });
-		if (path === '/api/v1/auth/email-verification/request')
-			return new Response(null, { status: 202 });
-		if (path === '/api/v1/users/me/retention-notices')
+		}
+
+		if (path === `/api/v1/users/me/tokens/${tokenId}/disable`) { return response(token({ disabled_at: '2026-03-01T00:00:00Z' })); }
+
+		if (path === `/api/v1/users/me/tokens/${tokenId}`) { return new Response(null, { status: 204 }); }
+
+		if (path === '/api/v1/auth/email-verification/request') { return new Response(null, { status: 202 }); }
+
+		if (path === '/api/v1/users/me/retention-notices') {
 			return response({
 				items: [
 					{
@@ -1557,6 +1679,8 @@ void test('account tokens, email verification and retention notices are bound, s
 				],
 				next_cursor: 'more'
 			});
+		}
+
 		throw new Error('Unexpected route');
 	});
 	const service = new DesktopAuthorizationService({
@@ -1566,7 +1690,7 @@ void test('account tokens, email verification and retention notices are bound, s
 			async loadOrCreate() {
 				return key;
 			},
-			async delete() {}
+			async delete() { }
 		},
 		credentials: {
 			async read() {
@@ -1588,8 +1712,9 @@ void test('account tokens, email verification and retention notices are bound, s
 			callback.searchParams.set('code', random());
 			await fetch(callback);
 		},
-		async onAuthenticated() {}
+		async onAuthenticated() { }
 	});
+
 	try {
 		await service.start(identity, CancellationToken.None);
 		const binding = { principalId: id, sessionId };
@@ -1633,10 +1758,12 @@ void test('account tokens, email verification and retention notices are bound, s
 		const created = await pending;
 		assert.deepEqual(await revoking, { kind: 'success' });
 		assert.equal(created.kind, 'tokenCreated');
+
 		if (created.kind === 'tokenCreated') {
 			assert.equal(created.credential, credential);
 			assert.equal(created.token.id, tokenId);
 		}
+
 		const after = await accountOf(service).account(binding, {
 			kind: 'read',
 			section: 'tokens'
@@ -1727,8 +1854,10 @@ void test('administration runs on the bound Session: DPoP signed, cached, invali
 	const http = new ServerHttpTransport(async (input, init) => {
 		const url = new URL(String(input));
 		const path = url.pathname;
+
 		if (path.endsWith('/authorizations')) {
 			started = JSON.parse(String(init?.body));
+
 			return response(
 				{
 					authorization_url: 'https://example.edu/desktop/authorize',
@@ -1737,20 +1866,25 @@ void test('administration runs on the bound Session: DPoP signed, cached, invali
 				201
 			);
 		}
-		if (path.endsWith('/token') || path.endsWith('/refresh')) return response(tokens());
-		if (path.endsWith('/context')) return response(context());
-		if (path.endsWith('/logout')) return new Response(null, { status: 204 });
+
+		if (path.endsWith('/token') || path.endsWith('/refresh')) { return response(tokens()); }
+		if (path.endsWith('/context')) { return response(context()); }
+		if (path.endsWith('/logout')) { return new Response(null, { status: 204 }); }
 		const headers = new Headers(init?.headers);
 		assert.ok(headers.get('DPoP'));
 		assert.match(headers.get('Authorization') ?? '', /^DPoP /u);
 		seen.push(`${String(init?.method)} ${path}${url.search}`);
-		if (revoked)
+
+		if (revoked) {
 			return response(
 				{ type: 'about:blank', title: 'Gone', status: 401, code: 'authentication.revoked' },
 				401
 			);
+		}
+
 		if (path === '/api/v1/institution') {
 			institutionReads++;
+
 			return response({
 				id: registration,
 				name: 'example',
@@ -1767,7 +1901,8 @@ void test('administration runs on the bound Session: DPoP signed, cached, invali
 				updated_at: '2026-01-01T00:00:00Z'
 			});
 		}
-		if (path === '/api/v1/roles')
+
+		if (path === '/api/v1/roles') {
 			return response(
 				{
 					type: 'about:blank',
@@ -1777,9 +1912,12 @@ void test('administration runs on the bound Session: DPoP signed, cached, invali
 				},
 				403
 			);
+		}
+
 		if (path === '/api/v1/desktop-compatibility-policy') {
 			assert.equal(init?.method, 'PUT');
 			assert.match(headers.get('Idempotency-Key') ?? '', /^[A-Za-z0-9_-]{43}$/u);
+
 			return response({
 				administrator_message: '',
 				availability: 'ready',
@@ -1790,6 +1928,7 @@ void test('administration runs on the bound Session: DPoP signed, cached, invali
 				updated_at: '2026-01-01T00:00:00Z'
 			});
 		}
+
 		throw new Error('Unexpected route');
 	});
 	const service = new DesktopAuthorizationService({
@@ -1799,7 +1938,7 @@ void test('administration runs on the bound Session: DPoP signed, cached, invali
 			async loadOrCreate() {
 				return key;
 			},
-			async delete() {}
+			async delete() { }
 		},
 		credentials: {
 			async read() {
@@ -1821,9 +1960,10 @@ void test('administration runs on the bound Session: DPoP signed, cached, invali
 			callback.searchParams.set('code', random());
 			await fetch(callback);
 		},
-		async onAuthenticated() {}
+		async onAuthenticated() { }
 	});
 	const administration = new AdministrationService(service);
+
 	try {
 		await service.start(identity, CancellationToken.None);
 		const binding = { principalId: id, sessionId };

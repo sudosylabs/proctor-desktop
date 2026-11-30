@@ -18,15 +18,18 @@ import type {
 import type { ProductArea } from '../../src/shared/identity/authenticatedIdentity.js';
 
 function check(value: unknown, message: string): asserts value {
-	if (!value) throw new Error(message);
+	if (!value) { throw new Error(message); }
 }
+
 async function eventually(predicate: () => boolean): Promise<void> {
 	const deadline = performance.now() + 10_000;
+
 	while (!predicate()) {
-		if (performance.now() > deadline) throw new Error('Exam activity UI did not settle');
+		if (performance.now() > deadline) { throw new Error('Exam activity UI did not settle'); }
 		await new Promise((resolve) => setTimeout(resolve, 10));
 	}
 }
+
 const managedExam: ManagedExam = {
 	id: 'e'.repeat(26),
 	title: 'Databases midterm',
@@ -105,6 +108,7 @@ const examDetail: ManagedExamDetail = {
 };
 
 import { INotificationCenterService } from '../../src/shared/notificationCenter/notificationCenter.js';
+
 export async function exerciseExamActivity(document: Document): Promise<void> {
 	let areas: readonly ProductArea[] = [
 		'account',
@@ -120,7 +124,8 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 	const result = await mountExamActivityFixture(document, {
 		async request(intent) {
 			requests.push(intent);
-			if (intent.kind === 'context')
+
+			if (intent.kind === 'context') {
 				return {
 					kind: 'context',
 					context: {
@@ -137,7 +142,9 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 						noAffiliation: false
 					}
 				};
-			if (intent.kind === 'result')
+			}
+
+			if (intent.kind === 'result') {
 				return {
 					kind: 'result',
 					attemptId: intent.attemptId,
@@ -145,19 +152,25 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 					remarks:
 						'**Released remarks**\n\n<script>window.leaked = true</script>\n\n![remote](https://example.test/private.png)'
 				};
-			if (intent.kind === 'exams')
+			}
+
+			if (intent.kind === 'exams') {
 				return {
 					kind: 'exams',
 					items: intent.tab === 'active' ? [managedExam] : [],
 					total: { count: intent.tab === 'active' ? 1 : 0, atLeast: false }
 				};
-			if (intent.kind === 'sittings')
+			}
+
+			if (intent.kind === 'sittings') {
 				return {
 					kind: 'sittings',
 					serverTime: '2026-09-21T08:10:00Z',
 					items: intent.window === 'live' ? [liveSitting] : []
 				};
-			if (intent.kind === 'submissions')
+			}
+
+			if (intent.kind === 'submissions') {
 				return {
 					kind: 'submissions',
 					items: [
@@ -176,7 +189,9 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 					],
 					total: 1
 				};
-			if (intent.kind === 'review')
+			}
+
+			if (intent.kind === 'review') {
 				return {
 					kind: 'review',
 					submissionId: intent.submissionId,
@@ -200,22 +215,29 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 						}
 					]
 				};
+			}
+
 			if (intent.kind === 'createExam') {
 				changes.push(intent);
+
 				return { kind: 'created', id: 'n'.repeat(26) };
 			}
-			if (intent.kind === 'units')
-				return { kind: 'units', items: [{ id: 'u'.repeat(26), name: 'Computer Science' }] };
+
+			if (intent.kind === 'units') { return { kind: 'units', items: [{ id: 'u'.repeat(26), name: 'Computer Science' }] }; }
+
 			if (
 				intent.kind === 'sittingChange' ||
 				intent.kind === 'attemptChange' ||
 				intent.kind === 'reviewChange'
 			) {
 				changes.push(intent);
+
 				return { kind: 'changed' };
 			}
-			if (intent.kind === 'exam') return { kind: 'exam', ...examDetail, id: intent.examId };
-			if (intent.kind === 'sitting')
+
+			if (intent.kind === 'exam') { return { kind: 'exam', ...examDetail, id: intent.examId }; }
+
+			if (intent.kind === 'sitting') {
 				return {
 					kind: 'sitting',
 					id: intent.sittingId,
@@ -261,10 +283,14 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 					],
 					partial: false
 				};
-			if (fail)
+			}
+
+			if (fail) {
 				return new Promise((resolve) => {
 					delayed = resolve;
 				});
+			}
+
 			return {
 				kind: 'activity',
 				serverTime: '2026-09-21T08:10:00Z',
@@ -288,6 +314,7 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 	const settled = () =>
 		!!hero()?.querySelector('.prctr-next-exam__title') &&
 		rowText().some((text) => text.includes('Introduction to programming'));
+
 	try {
 		await eventually(settled);
 		check(
@@ -308,17 +335,17 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		);
 		check(
 			news.length === 1 &&
-				news[0]!.includes('2 candidates need a look') &&
-				news[0]!.includes('Databases midterm'),
+			news[0]!.includes('2 candidates need a look') &&
+			news[0]!.includes('Databases midterm'),
 			'A live sitting with candidates to look at is news; an old result and a later exam are not'
 		);
 		check(
 			JSON.stringify(center.entries[0]?.target) ===
-				JSON.stringify({
-					area: 'management',
-					view: 'sitting',
-					subject: `${'e'.repeat(26)}/${'f'.repeat(26)}`
-				}),
+			JSON.stringify({
+				area: 'management',
+				view: 'sitting',
+				subject: `${'e'.repeat(26)}/${'f'.repeat(26)}`
+			}),
 			'The news opens the sitting'
 		);
 		root.querySelector('.prctr-notification-center')!.dispatchEvent(
@@ -330,7 +357,7 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		);
 		check(
 			hero()!.textContent?.includes('Algorithms and data structures') &&
-				hero()!.dataset.state === 'open',
+			hero()!.dataset.state === 'open',
 			'Home leads with the open exam'
 		);
 		check(
@@ -375,7 +402,7 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		await eventually(() => !!root.querySelector('.prctr-activity-exam__remarks strong'));
 		check(
 			result.navigation.activityView === 'exam' &&
-				root.querySelector('h1')?.textContent === 'Introduction to programming',
+			root.querySelector('h1')?.textContent === 'Introduction to programming',
 			'View opens the exam’s own page, named by the exam'
 		);
 		check(
@@ -386,7 +413,7 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		);
 		check(
 			root.textContent?.includes('7K2P-9QXR-M4TA-61BD') &&
-				root.textContent.includes('You handed it in'),
+			root.textContent.includes('You handed it in'),
 			'The exam page shows the receipt and how the work was handed in'
 		);
 		check(
@@ -422,7 +449,7 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 			dialog.querySelector<HTMLElement>('.prctr-page-form__choices');
 		check(
 			copyList()?.closest<HTMLElement>('.prctr-page-form')?.hidden === true &&
-				dialog.textContent!.includes('Computer Science'),
+			dialog.textContent!.includes('Computer Science'),
 			'New exam starts blank, in a unit the person manages'
 		);
 		// A blank exam needs no exam to copy: the hidden list is not required.
@@ -431,8 +458,8 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		const blank = changes.at(-1);
 		check(
 			blank?.kind === 'createExam' &&
-				blank.title === 'Databases final' &&
-				blank.copyFrom === undefined,
+			blank.title === 'Databases final' &&
+			blank.copyFrom === undefined,
 			'A blank New exam is created without an exam to copy'
 		);
 		result.navigation.selectManagementView('exams');
@@ -452,7 +479,7 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		await eventually(() => (copyList()?.querySelectorAll('input').length ?? 0) > 0);
 		check(
 			copyList()!.closest<HTMLElement>('.prctr-page-form')!.hidden === false &&
-				dialog.textContent!.includes('No versions, sittings, submissions or managers'),
+			dialog.textContent!.includes('No versions, sittings, submissions or managers'),
 			'Copying shows the exams to copy and what a copy brings'
 		);
 		copyList()!.querySelector<HTMLInputElement>('input')!.click();
@@ -461,9 +488,9 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		const created = changes.at(-1);
 		check(
 			created?.kind === 'createExam' &&
-				created.title === 'Databases final' &&
-				created.unitId === 'u'.repeat(26) &&
-				created.copyFrom === managedExam.id,
+			created.title === 'Databases final' &&
+			created.unitId === 'u'.repeat(26) &&
+			created.copyFrom === managedExam.id,
 			'Create sends the title, unit and the exam to copy, then opens the new exam'
 		);
 		result.navigation.selectManagementView('exams');
@@ -506,17 +533,17 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		const decision = changes.find((change) => change.kind === 'reviewChange')!;
 		check(
 			JSON.stringify(decision) ===
-				JSON.stringify({
-					kind: 'reviewChange',
-					submissionId: 'n'.repeat(26),
-					expectedReviewRevision: 0,
-					action: 'decide',
-					flagId: 'm'.repeat(26),
-					expectedRevision: 0,
-					outcome: 'dismissed',
-					rationale:
-						'Only the built-in display was in use; the second was a projector cable.'
-				}),
+			JSON.stringify({
+				kind: 'reviewChange',
+				submissionId: 'n'.repeat(26),
+				expectedReviewRevision: 0,
+				action: 'decide',
+				flagId: 'm'.repeat(26),
+				expectedRevision: 0,
+				outcome: 'dismissed',
+				rationale:
+					'Only the built-in display was in use; the second was a projector cable.'
+			}),
 			'The first decision creates the review and names the flag with its private reason'
 		);
 		result.navigation.selectManagementView('exams');
@@ -524,7 +551,7 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		await eventually(() => root.querySelector('h1')?.textContent === 'Databases midterm');
 		check(
 			!!root.querySelector('.prctr-management-exam__prose h1') &&
-				!root.querySelector('.prctr-management-exam__prose script'),
+			!root.querySelector('.prctr-management-exam__prose script'),
 			'An exam page shows its instructions as sanitised prose'
 		);
 		check(
@@ -539,7 +566,7 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		await eventually(() => rowText().some((text) => text.includes('Ravi Patel')));
 		check(
 			rowText()[0]!.includes('Blocked') &&
-				rowText()[1]!.includes('Left the window too often'),
+			rowText()[1]!.includes('Left the window too often'),
 			'The sitting monitor puts blocked and suspended candidates first, saying why'
 		);
 		check(
@@ -605,16 +632,16 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		await eventually(() => changes.some((change) => change.kind === 'attemptChange'));
 		check(
 			JSON.stringify(changes.find((change) => change.kind === 'attemptChange')) ===
-				JSON.stringify({
-					kind: 'attemptChange',
-					examId: 'e'.repeat(26),
-					sittingId: 'f'.repeat(26),
-					attemptId: 'j'.repeat(26),
-					action: 'reallow',
-					expectedRevision: 3,
-					reason: 'Checked with the candidate in the room.',
-					suspensionId: 'k'.repeat(26)
-				}),
+			JSON.stringify({
+				kind: 'attemptChange',
+				examId: 'e'.repeat(26),
+				sittingId: 'f'.repeat(26),
+				attemptId: 'j'.repeat(26),
+				action: 'reallow',
+				expectedRevision: 3,
+				reason: 'Checked with the candidate in the room.',
+				suspensionId: 'k'.repeat(26)
+			}),
 			'Letting a candidate back in names the attempt, its revision, the suspension and the reason'
 		);
 		await eventually(() => !!root.textContent?.includes('Aisha Bello can go back in'));
@@ -684,22 +711,23 @@ async function exerciseObservedExamActivity(document: Document): Promise<void> {
 			const key = intent.kind === 'activity' ? (intent.cursor ?? '') : intent.kind;
 			listeners.set(key, listener);
 			queueMicrotask(() => {
-				if (listeners.get(key) !== listener) return;
+				if (listeners.get(key) !== listener) { return; }
 				listener(
 					intent.kind === 'context'
 						? context
 						: key === 'page2'
 							? {
-									kind: 'activity',
-									serverTime: '2026-09-21T08:10:00Z',
-									items: [sampleExams[2]!]
-								}
+								kind: 'activity',
+								serverTime: '2026-09-21T08:10:00Z',
+								items: [sampleExams[2]!]
+							}
 							: first
 				);
 			});
+
 			return {
 				dispose: () => {
-					if (listeners.get(key) === listener) listeners.delete(key);
+					if (listeners.get(key) === listener) { listeners.delete(key); }
 				}
 			};
 		}
@@ -710,6 +738,7 @@ async function exerciseObservedExamActivity(document: Document): Promise<void> {
 			row.textContent?.includes('Introduction to programming')
 		);
 	const title = () => root.querySelector('.prctr-next-exam__title')?.textContent;
+
 	try {
 		await eventually(recent);
 		check(listeners.has('page2'), 'Live pages follow the next page by itself');
@@ -726,6 +755,7 @@ async function exerciseObservedExamActivity(document: Document): Promise<void> {
 	} finally {
 		result.disposables.dispose();
 	}
+
 	check(listeners.size === 0, 'Workbench teardown releases every observation');
 }
 
@@ -735,8 +765,9 @@ export async function runExamActivityTests(): Promise<void> {
 	frame.style.height = '800px';
 	document.body.append(frame);
 	const child = frame.contentDocument!;
-	for (const style of document.head.querySelectorAll('link[rel="stylesheet"], style'))
-		child.head.append(style.cloneNode(true));
+
+	for (const style of document.head.querySelectorAll('link[rel="stylesheet"], style')) { child.head.append(style.cloneNode(true)); }
+
 	try {
 		await exerciseExamActivity(child);
 		await exerciseObservedExamActivity(child);

@@ -199,6 +199,7 @@ export class PageSection extends Disposable {
 		this.headerActions = $('span.prctr-page-section__actions', { hidden: true });
 		const header = $('div.prctr-page-section__header', {}, heading, this.headerActions);
 		this.header = header;
+
 		if (options.action !== undefined) {
 			this.action = this._register(
 				new ButtonControl(header, {
@@ -236,31 +237,34 @@ export class PageSection extends Disposable {
 		});
 		const skeleton = options.skeleton ?? { kind: 'rows', count: SKELETON_ROWS };
 		this.skeleton.dataset.kind = skeleton.kind;
-		for (let index = 0; index < skeleton.count; index++)
+
+		for (let index = 0; index < skeleton.count; index++) {
 			this.skeleton.append(
 				skeleton.kind === 'details'
 					? $(
-							'div.prctr-page-section__skeleton-row',
-							{},
-							$(
-								'span.prctr-page-section__skeleton-bar.prctr-page-section__skeleton-label'
-							),
-							$('span.prctr-page-section__skeleton-bar', {
-								data: { width: String(index % 7) }
-							})
-						)
+						'div.prctr-page-section__skeleton-row',
+						{},
+						$(
+							'span.prctr-page-section__skeleton-bar.prctr-page-section__skeleton-label'
+						),
+						$('span.prctr-page-section__skeleton-bar', {
+							data: { width: String(index % 7) }
+						})
+					)
 					: $(
-							'div.prctr-page-section__skeleton-row',
+						'div.prctr-page-section__skeleton-row',
+						{},
+						$('span.prctr-page-section__skeleton-glyph'),
+						$(
+							'span.prctr-page-section__skeleton-text',
 							{},
-							$('span.prctr-page-section__skeleton-glyph'),
-							$(
-								'span.prctr-page-section__skeleton-text',
-								{},
-								$('span.prctr-page-section__skeleton-bar'),
-								$('span.prctr-page-section__skeleton-bar')
-							)
+							$('span.prctr-page-section__skeleton-bar'),
+							$('span.prctr-page-section__skeleton-bar')
 						)
+					)
 			);
+		}
+
 		this.stateIcon = this._register(
 			createProctorIcon(document, { id: 'status.attention', size: this.plain ? 22 : 18 })
 		);
@@ -309,11 +313,11 @@ export class PageSection extends Disposable {
 			options.columns === undefined
 				? undefined
 				: $(
-						'div.prctr-page-section__columns',
-						{ hidden: true, attrs: { 'aria-hidden': 'true' } },
-						$('span', { textContent: options.columns.start }),
-						$('span', { textContent: options.columns.end ?? '' })
-					);
+					'div.prctr-page-section__columns',
+					{ hidden: true, attrs: { 'aria-hidden': 'true' } },
+					$('span', { textContent: options.columns.start }),
+					$('span', { textContent: options.columns.end ?? '' })
+				);
 		this.content = $('div.prctr-page-section__content');
 		this.card = $(
 			'div.prctr-page-section__card',
@@ -374,7 +378,7 @@ export class PageSection extends Disposable {
 	}
 
 	setAction(visible: boolean, enabled = true): void {
-		if (this.action === undefined) return;
+		if (this.action === undefined) { return; }
 		this.action.element.hidden = !visible;
 		this.action.element.disabled = !enabled;
 	}
@@ -386,6 +390,7 @@ export class PageSection extends Disposable {
 	setActions(actions: readonly (PageSectionAction & { run(): void })[]): void {
 		this.headerActionStore.clear();
 		this.headerActions.replaceChildren();
+
 		for (const action of actions) {
 			const button = this.headerActionStore.add(
 				new ButtonControl(this.headerActions, {
@@ -397,13 +402,15 @@ export class PageSection extends Disposable {
 			);
 			this.headerActionStore.add(button.onDidRequest(() => action.run()));
 		}
+
 		this.headerActions.hidden = actions.length === 0;
-		if (actions.length > 0) this.header.hidden = false;
+		if (actions.length > 0) { this.header.hidden = false; }
 	}
 
 	focusAction(): boolean {
-		if (this.action === undefined || this.action.element.hidden) return false;
+		if (this.action === undefined || this.action.element.hidden) { return false; }
 		this.action.focus();
+
 		return true;
 	}
 
@@ -431,19 +438,24 @@ export class PageSection extends Disposable {
 		this.note.hidden = true;
 		this.state.hidden = true;
 		this.skeleton.hidden = state.kind !== 'loading';
+
 		if (state.kind === 'loading') {
 			this.clearRows();
-			if (state.slow === true)
+
+			if (state.slow === true) {
 				this.showNote(
 					'status.time',
 					this.format.institutionText('stillWaiting', 'stillWaitingGeneric')
 				);
+			}
+
 			return;
 		}
+
 		if (state.kind === 'failed') {
 			this.clearRows();
 			// A refusal won't change by trying again, so it offers no retry.
-			if (REFUSALS.has(state.reason)) this.retryHandler = undefined;
+			if (REFUSALS.has(state.reason)) { this.retryHandler = undefined; }
 			const content = this.failure?.(state.reason) ?? {
 				text: this.format.text('loadFailed', {
 					reason: this.pane.describeFailure(state.reason)
@@ -454,9 +466,11 @@ export class PageSection extends Disposable {
 				content
 			);
 			// A section that has just failed says so once, for those who can't see it.
-			if (!wasFailed) this.pane.announce(content.title ?? content.text);
+			if (!wasFailed) { this.pane.announce(content.title ?? content.text); }
+
 			return;
 		}
+
 		if (state.kind === 'stale') {
 			// A server that didn't answer leaves what was last read, and says when that was.
 			const unreachable =
@@ -467,27 +481,28 @@ export class PageSection extends Disposable {
 				'status.offline',
 				unreachable && state.since !== undefined
 					? this.format.text(
-							this.format.institution === undefined
-								? 'staleSince'
-								: 'staleSinceNamed',
-							{
-								when: this.format.relative(state.since),
-								institution: this.format.institution ?? ''
-							}
-						)
+						this.format.institution === undefined
+							? 'staleSince'
+							: 'staleSinceNamed',
+						{
+							when: this.format.relative(state.since),
+							institution: this.format.institution ?? ''
+						}
+					)
 					: this.format.text('staleData', {
-							reason: this.pane.describeFailure(state.reason)
-						})
+						reason: this.pane.describeFailure(state.reason)
+					})
 			);
+
 			return;
 		}
-		if (empty !== false)
-			this.showState('empty', typeof empty === 'string' ? { text: empty } : empty);
+
+		if (empty !== false) { this.showState('empty', typeof empty === 'string' ? { text: empty } : empty); }
 	}
 
 	setRows(rows: readonly PageRowModel[]): void {
 		this.allRows = rows;
-		if (this.columns) this.columns.hidden = rows.length === 0;
+		if (this.columns) { this.columns.hidden = rows.length === 0; }
 		this.page = Math.min(this.page, Math.max(1, Math.ceil(rows.length / PAGE_SECTION_SIZE)));
 		this.renderRows();
 	}
@@ -499,8 +514,10 @@ export class PageSection extends Disposable {
 		const first = this.list.querySelector<HTMLElement>(
 			'.prctr-page-row__chip-more, .prctr-button, .prctr-page-row__more'
 		);
-		if (first !== null) first.focus();
-		else this.focusHeading();
+
+		if (first !== null) { first.focus(); }
+		else { this.focusHeading(); }
+
 		const start = (page - 1) * PAGE_SECTION_SIZE;
 		this.pane.announce(
 			this.format.text('pageShown', {
@@ -517,7 +534,8 @@ export class PageSection extends Disposable {
 		const start = (this.page - 1) * PAGE_SECTION_SIZE;
 		const rows = all.slice(start, start + PAGE_SECTION_SIZE);
 		this.pager.element.hidden = all.length <= PAGE_SECTION_SIZE;
-		if (all.length > PAGE_SECTION_SIZE)
+
+		if (all.length > PAGE_SECTION_SIZE) {
 			this.pager.setState({
 				page: this.page,
 				pageSize: PAGE_SECTION_SIZE,
@@ -526,19 +544,21 @@ export class PageSection extends Disposable {
 				total: all.length,
 				hasNext: start + PAGE_SECTION_SIZE < all.length
 			});
+		}
+
 		const document = this.element.ownerDocument;
 		// A row whose actions button had focus keeps it when the list is redrawn.
 		const focused =
 			document.activeElement instanceof HTMLElement &&
-			this.list.contains(document.activeElement)
+				this.list.contains(document.activeElement)
 				? document.activeElement.closest<HTMLElement>('[data-row-id]')?.dataset.rowId
 				: undefined;
 		this.clearRows();
 		const $ = createElementFactory(document);
-		for (const row of rows) this.list.append(this.createRow($, row));
+		for (const row of rows) { this.list.append(this.createRow($, row)); }
 		this.list.hidden = rows.length === 0;
 		this.card.toggleAttribute('data-rows', rows.length > 0);
-		if (focused !== undefined && !this.focusRow(focused)) this.focusHeading();
+		if (focused !== undefined && !this.focusRow(focused)) { this.focusHeading(); }
 	}
 
 	/** Moves focus to a row's actions button after its menu or dialog closed. */
@@ -547,6 +567,7 @@ export class PageSection extends Disposable {
 			`[data-row-id="${CSS.escape(id)}"] .prctr-page-row__more, [data-row-id="${CSS.escape(id)}"] .prctr-button`
 		);
 		button?.focus();
+
 		return button !== null;
 	}
 
@@ -579,21 +600,26 @@ export class PageSection extends Disposable {
 					? 'status.locked'
 					: content.icon;
 		this.stateGlyph.hidden = icon === undefined;
-		if (icon !== undefined) this.stateIcon.setState({ id: icon, size: this.plain ? 22 : 18 });
+		if (icon !== undefined) { this.stateIcon.setState({ id: icon, size: this.plain ? 22 : 18 }); }
 		this.emptyRun = content.action?.run;
 		this.emptyAction.element.hidden = content.action === undefined;
-		if (content.action !== undefined)
+
+		if (content.action !== undefined) {
 			this.emptyAction.setState({
 				label: content.action.label,
 				icon: proctorIconFactory(content.action.icon, 16)
 			});
+		}
+
 		this.emptySecondaryRun = content.secondary?.run;
 		this.emptySecondary.element.hidden = content.secondary === undefined;
-		if (content.secondary !== undefined)
+
+		if (content.secondary !== undefined) {
 			this.emptySecondary.setState({
 				label: content.secondary.label,
 				icon: proctorIconFactory(content.secondary.icon, 14)
 			});
+		}
 	}
 
 	private createRow(
@@ -602,31 +628,37 @@ export class PageSection extends Disposable {
 	): HTMLLIElement {
 		const document = this.element.ownerDocument;
 		const leading: HTMLElement[] = [];
+
 		if (row.glyph !== undefined) {
 			const glyph = this.rowStore.add(
 				createProctorIcon(document, { id: row.glyph, size: 18 })
 			);
 			glyph.element.classList.add('prctr-page-row__glyph');
-			if (row.glyphTone !== undefined) glyph.element.dataset.tone = row.glyphTone;
+			if (row.glyphTone !== undefined) { glyph.element.dataset.tone = row.glyphTone; }
 			leading.push(glyph.element);
 		}
+
 		const title = $(
 			'span.prctr-page-row__heading',
 			{},
 			$('span.prctr-page-row__title', { textContent: row.title })
 		);
-		if (row.titleBadge !== undefined) title.append(createRowBadge(document, row.titleBadge));
-		if (row.here !== undefined)
-			title.append(createRowBadge(document, { text: row.here, tone: 'neutral' }));
+		if (row.titleBadge !== undefined) { title.append(createRowBadge(document, row.titleBadge)); }
+
+		if (row.here !== undefined) { title.append(createRowBadge(document, { text: row.here, tone: 'neutral' })); }
+
 		const text = $('span.prctr-page-row__text', {}, title);
-		if (row.chips !== undefined && row.chips.length > 0)
-			text.append(this.createChips($, row.chips));
-		if (row.detail !== undefined && row.detail !== '')
-			text.append($('span.prctr-page-row__detail', { textContent: row.detail }));
+
+		if (row.chips !== undefined && row.chips.length > 0) { text.append(this.createChips($, row.chips)); }
+
+		if (row.detail !== undefined && row.detail !== '') { text.append($('span.prctr-page-row__detail', { textContent: row.detail })); }
+
 		const item = $('li.prctr-page-row', { data: { rowId: row.id } }, ...leading, text);
-		if (row.trailing !== undefined)
-			item.append($('span.prctr-page-row__trailing', { textContent: row.trailing }));
-		if (row.status !== undefined) item.append(createRowBadge(document, row.status));
+
+		if (row.trailing !== undefined) { item.append($('span.prctr-page-row__trailing', { textContent: row.trailing })); }
+
+		if (row.status !== undefined) { item.append(createRowBadge(document, row.status)); }
+
 		if (row.button !== undefined) {
 			const action = row.button;
 			const button = this.rowStore.add(
@@ -640,8 +672,10 @@ export class PageSection extends Disposable {
 			);
 			this.rowStore.add(button.onDidRequest(() => action.run()));
 		}
+
 		const actions = row.actions ?? [];
-		if (actions.length > 0) item.append(this.createMenuButton($, row.title, actions));
+		if (actions.length > 0) { item.append(this.createMenuButton($, row.title, actions)); }
+
 		return item;
 	}
 
@@ -657,23 +691,28 @@ export class PageSection extends Disposable {
 		const chips = $('span.prctr-page-row__chips');
 		const chip = (label: string): HTMLElement =>
 			$('span.prctr-page-row__chip', { textContent: label });
+
 		if (hidden <= 0) {
 			chips.append(...labels.map(chip));
+
 			return chips;
 		}
+
 		const extra = labels.slice(VISIBLE_CHIPS).map(chip);
 		const more = $('button.prctr-page-row__chip-more', {
 			type: 'button',
 			attrs: { 'aria-expanded': 'false' }
 		});
+
 		const show = (expanded: boolean): void => {
-			for (const element of extra) element.hidden = !expanded;
+			for (const element of extra) { element.hidden = !expanded; }
 			more.setAttribute('aria-expanded', String(expanded));
 			// The visible words are the accessible name; aria-expanded says whether it is open.
 			more.textContent = expanded
 				? this.format.text('fewerChips')
 				: this.format.text('moreChips', { count: hidden });
 		};
+
 		show(false);
 		this.rowStore.add(
 			addDisposableListener(more, 'click', () =>
@@ -681,6 +720,7 @@ export class PageSection extends Disposable {
 			)
 		);
 		chips.append(...labels.slice(0, VISIBLE_CHIPS).map(chip), ...extra, more);
+
 		return chips;
 	}
 

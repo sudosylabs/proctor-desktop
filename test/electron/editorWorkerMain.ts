@@ -25,8 +25,9 @@ void app.whenReady().then(async () => {
 		}
 	});
 	window.webContents.on('console-message', (details) => {
-		if (details.level === 'error') process.stderr.write(`Worker fixture: ${details.message}\n`);
+		if (details.level === 'error') { process.stderr.write(`Worker fixture: ${details.message}\n`); }
 	});
+
 	try {
 		await window.loadFile(join(app.getAppPath(), 'index.html'));
 		app.focus({ steal: true });

@@ -127,7 +127,8 @@ export class HistoryPage extends Disposable implements PageView {
 				attrs: { 'aria-label': this.format.text(label) }
 			});
 		this.period = select('historyPeriodLabel');
-		for (const period of historyPeriods)
+
+		for (const period of historyPeriods) {
 			this.period.append(
 				$('option', {
 					value: String(period),
@@ -135,27 +136,33 @@ export class HistoryPage extends Disposable implements PageView {
 					textContent: this.format.text(periodMessages[String(period)]!)
 				})
 			);
+		}
+
 		this.kind = select('historyKindLabel');
 		this.kind.append(
 			$('option', { value: 'all', textContent: this.format.text('historyKindAll') })
 		);
-		for (const group of historyEventGroups)
+
+		for (const group of historyEventGroups) {
 			this.kind.append(
 				$('option', {
 					value: group.id,
 					textContent: this.format.text(groupMessages[group.id])
 				})
 			);
+		}
+
 		this.kind.append(
 			$('option', { value: 'failed', textContent: this.format.text('historyKindFailed') })
 		);
 		this.about = select('historyAboutLabel');
+
 		for (const [value, label] of [
 			['all', 'historyAboutAll'],
 			['subject', 'historyAboutSubject'],
 			['actor', 'historyAboutActor']
-		] as const)
-			this.about.append($('option', { value, textContent: this.format.text(label) }));
+		] as const) { this.about.append($('option', { value, textContent: this.format.text(label) })); }
+
 		const filters = $(
 			'div.prctr-account-history__filters',
 			{ attrs: { role: 'group', 'aria-label': this.format.text('historyFilters') } },
@@ -248,10 +255,10 @@ export class HistoryPage extends Disposable implements PageView {
 						total === undefined
 							? this.format.text('historyRangeOpen', { first, last })
 							: this.format.text(atLeast ? 'historyRangeAtLeast' : 'historyRange', {
-									first,
-									last,
-									total: this.format.count(total)
-								})
+								first,
+								last,
+								total: this.format.count(total)
+							})
 				},
 				previousIcon: proctorIconFactory('action.back', 14),
 				nextIcon: proctorIconFactory('action.forward', 14),
@@ -260,8 +267,8 @@ export class HistoryPage extends Disposable implements PageView {
 			})
 		);
 
-		for (const control of [this.period, this.kind, this.about])
-			this._register(addDisposableListener(control, 'change', () => this.onFilterChange()));
+		for (const control of [this.period, this.kind, this.about]) { this._register(addDisposableListener(control, 'change', () => this.onFilterChange())); }
+
 		this._register(addDisposableListener(this.sort, 'click', () => this.toggleOrder()));
 		this._register(addDisposableListener(this.dateInput, 'change', () => this.onDateChange()));
 		this._register(this.pageSizeButton.onDidRequest(() => this.choosePageSize()));
@@ -269,8 +276,8 @@ export class HistoryPage extends Disposable implements PageView {
 		this._register(
 			lists.onDidChange(() => {
 				const remembered = lists.pageSize(HISTORY_LIST);
-				if (remembered !== undefined && remembered !== this.pageSize)
-					this.applyPageSize(remembered);
+
+				if (remembered !== undefined && remembered !== this.pageSize) { this.applyPageSize(remembered); }
 			})
 		);
 		this._register(this.pager.onDidRequestPage((page) => void this.load(page)));
@@ -279,7 +286,7 @@ export class HistoryPage extends Disposable implements PageView {
 
 	setVisible(visible: boolean): void {
 		// History is read when first shown and when its filters change; it does not follow changes.
-		if (visible && !this.loaded) void this.load(1);
+		if (visible && !this.loaded) { void this.load(1); }
 	}
 
 	/**
@@ -294,11 +301,14 @@ export class HistoryPage extends Disposable implements PageView {
 		const document = select.ownerDocument;
 		const $ = createElementFactory(document);
 		const value = $('span.prctr-account-history__value');
+
 		const sync = (): void => {
 			value.textContent = select.selectedOptions[0]?.textContent ?? '';
 		};
+
 		sync();
 		this._register(addDisposableListener(select, 'change', sync));
+
 		return $(
 			'span.prctr-account-history__picker',
 			{},
@@ -342,7 +352,7 @@ export class HistoryPage extends Disposable implements PageView {
 			label: this.pageSizeLabel(size),
 			icon: proctorIconFactory('action.expand', 14)
 		});
-		if (this.loaded) this.restart();
+		if (this.loaded) { this.restart(); }
 	}
 
 	private choosePageSize(): void {
@@ -354,7 +364,7 @@ export class HistoryPage extends Disposable implements PageView {
 					? { icon: proctorIconFactory('action.confirm', 16) }
 					: {}),
 				run: () => {
-					if (size === this.pageSize) return;
+					if (size === this.pageSize) { return; }
 					this.applyPageSize(size);
 					void this.lists.setPageSize(HISTORY_LIST, size);
 				}
@@ -376,22 +386,23 @@ export class HistoryPage extends Disposable implements PageView {
 	 * the section's error and its Try again; the pager stays, so another page can be chosen.
 	 */
 	private async load(page: number): Promise<void> {
-		if (page < 1 || page > this.cursors.length) return;
+		if (page < 1 || page > this.cursors.length) { return; }
 		const cursor = this.cursors[page - 1];
 		const sequence = ++this.sequence;
 		const changingPage = this.loaded && this.entries.length > 0;
 		this.loaded = true;
 		this.loadingPage = changingPage;
+
 		if (!changingPage) {
 			this.entries = [];
 			this.runs = [];
 			this.runs = [];
 			this.section.setState({ kind: 'loading' }, false);
 		}
+
 		this.render();
 		const timer = setTimeout(() => {
-			if (sequence === this.sequence && !changingPage)
-				this.section.setState({ kind: 'loading', slow: true }, false);
+			if (sequence === this.sequence && !changingPage) { this.section.setState({ kind: 'loading', slow: true }, false); }
 		}, SLOW_MS);
 		this.slow.value = { dispose: () => clearTimeout(timer) };
 		const response = await this.read({
@@ -400,27 +411,31 @@ export class HistoryPage extends Disposable implements PageView {
 			limit: this.pageSize,
 			...(cursor === undefined ? {} : { cursor })
 		});
-		if (this._store.isDisposed || sequence !== this.sequence) return;
+		if (this._store.isDisposed || sequence !== this.sequence) { return; }
 		this.slow.clear();
 		this.loadingPage = false;
+
 		if (response.kind === 'data' && response.data.section === 'history') {
 			const data = response.data;
 			this.entries = data.entries;
 			this.runs = data.runs;
 			this.page = page;
 			this.cursors = this.cursors.slice(0, page);
-			if (data.cursor !== undefined) this.cursors.push(data.cursor);
+			if (data.cursor !== undefined) { this.cursors.push(data.cursor); }
 			this.hasNext = data.cursor !== undefined;
-			if (page === 1 && data.total !== undefined)
-				this.total = { count: data.total, atLeast: data.totalIsLowerBound === true };
+
+			if (page === 1 && data.total !== undefined) { this.total = { count: data.total, atLeast: data.totalIsLowerBound === true }; }
+
 			this.section.setState(
 				{ kind: 'ready' },
 				this.entries.length === 0 ? this.format.text('historyEmpty') : false
 			);
 			this.render();
-			if (changingPage) this.announcePage();
+			if (changingPage) { this.announcePage(); }
+
 			return;
 		}
+
 		const reason: AccountFailure = response.kind === 'error' ? response.reason : 'invalid';
 		// No stale rows stay under an error: the rows were for another page or query.
 		this.entries = [];
@@ -478,25 +493,27 @@ export class HistoryPage extends Disposable implements PageView {
 		});
 		const before = this.filters.before;
 		const value = before === undefined ? '' : localDay(before - 1);
-		if (this.dateInput.value !== value) this.dateInput.value = value;
+		if (this.dateInput.value !== value) { this.dateInput.value = value; }
 	}
 
 	private renderRows(): void {
 		const document = this.rows.ownerDocument;
 		const focusedRun =
 			document.activeElement instanceof HTMLElement &&
-			this.rows.contains(document.activeElement)
+				this.rows.contains(document.activeElement)
 				? document.activeElement.closest<HTMLElement>('[data-run]')?.dataset.run
 				: undefined;
 		this.rowStore.clear();
 		const $ = createElementFactory(document);
 		const rows: HTMLTableRowElement[] = [];
-		for (const run of foldHistory(this.entries, this.runs)) rows.push(...this.runRows($, run));
+		for (const run of foldHistory(this.entries, this.runs)) { rows.push(...this.runRows($, run)); }
 		this.rows.replaceChildren(...rows);
-		if (focusedRun !== undefined)
+
+		if (focusedRun !== undefined) {
 			this.rows
 				.querySelector<HTMLElement>(`[data-run="${CSS.escape(focusedRun)}"] button`)
 				?.focus();
+		}
 	}
 
 	/** One row, or a folded run: its first change, then the rest once opened. */
@@ -505,8 +522,8 @@ export class HistoryPage extends Disposable implements PageView {
 		run: HistoryRun
 	): HTMLTableRowElement[] {
 		const [first, ...rest] = run.entries;
-		if (first === undefined) return [];
-		if (rest.length === 0) return [this.row($, first, undefined)];
+		if (first === undefined) { return []; }
+		if (rest.length === 0) { return [this.row($, first, undefined)]; }
 		const open = this.opened.has(first.id);
 		const toggle = $('button.prctr-account-history__toggle', {
 			type: 'button',
@@ -517,14 +534,16 @@ export class HistoryPage extends Disposable implements PageView {
 		});
 		this.rowStore.add(
 			addDisposableListener(toggle, 'click', () => {
-				if (this.opened.has(first.id)) this.opened.delete(first.id);
-				else this.opened.add(first.id);
+				if (this.opened.has(first.id)) { this.opened.delete(first.id); }
+				else { this.opened.add(first.id); }
+
 				this.renderRows();
 			})
 		);
 		// The server's sentence counts the run; a failed run says so itself.
 		const head = this.row($, first, { summary: run.summary ?? first.summary, toggle });
 		head.dataset.run = first.id;
+
 		return open ? [head, ...rest.map((entry) => this.row($, entry, undefined))] : [head];
 	}
 
@@ -540,13 +559,16 @@ export class HistoryPage extends Disposable implements PageView {
 		);
 		const note =
 			fold === undefined && entry.failed ? this.format.text('historyFailed') : undefined;
+
 		if (note !== undefined || fold !== undefined) {
 			const line = $('span.prctr-account-history__note-line');
-			if (note !== undefined)
-				line.append($('span.prctr-account-history__note', { textContent: note }));
-			if (fold !== undefined) line.append(fold.toggle);
+
+			if (note !== undefined) { line.append($('span.prctr-account-history__note', { textContent: note })); }
+
+			if (fold !== undefined) { line.append(fold.toggle); }
 			what.append(line);
 		}
+
 		const client =
 			entry.client === undefined ? undefined : this.format.text(clientKind(entry.client));
 		const where = $(
@@ -556,15 +578,18 @@ export class HistoryPage extends Disposable implements PageView {
 				textContent: client ?? entry.ipAddress ?? this.format.text('historyWhereUnknown')
 			})
 		);
+
 		// Only a sign-in shows the address it came from; other rows name the app.
 		if (
 			client !== undefined &&
 			entry.ipAddress !== undefined &&
 			entry.event.startsWith('sign_in')
-		)
+		) {
 			where.append(
 				$('span.prctr-account-history__address', { textContent: entry.ipAddress })
 			);
+		}
+
 		return $(
 			'tr.prctr-account-history__row',
 			{ data: { failed: String(entry.failed) } },
@@ -582,11 +607,13 @@ export class HistoryPage extends Disposable implements PageView {
 	/** A chosen day shows the changes up to its end; clearing the field shows the latest. */
 	private onDateChange(): void {
 		const before = endOfLocalDay(this.dateInput.value);
+
 		if (before === undefined) {
-			if (this.filters.before === undefined) return;
+			if (this.filters.before === undefined) { return; }
 			const { before: _before, ...rest } = this.filters;
 			this.filters = rest;
-		} else this.filters = { ...this.filters, before };
+		} else { this.filters = { ...this.filters, before }; }
+
 		this.restart();
 	}
 
@@ -597,13 +624,15 @@ export class HistoryPage extends Disposable implements PageView {
 function localDay(time: number): string {
 	const date = new Date(time);
 	const pad = (value: number): string => String(value).padStart(2, '0');
+
 	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 /** The first moment after a local calendar day, so that day's changes are included. */
 function endOfLocalDay(value: string): number | undefined {
 	const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
-	if (match === null) return undefined;
+	if (match === null) { return undefined; }
 	const time = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]) + 1).getTime();
+
 	return Number.isFinite(time) ? time : undefined;
 }

@@ -18,6 +18,7 @@ const runtime = new Lazy(async () => {
 		locateFile: () => 'proctor-asset:/tree-sitter.wasm'
 	};
 	await module.Parser.init(options);
+
 	return module;
 });
 
@@ -51,9 +52,10 @@ export class PackagedTreeSitterAssets implements ITreeSitterAssets {
 		if (kind === 'injections') {
 			return languageId === 'typescript'
 				? (await import('../../../vs/editor/common/languages/injections/typescript.scm'))
-						.default
+					.default
 				: undefined;
 		}
+
 		switch (languageId) {
 			case 'css':
 				return (await import('../../../vs/editor/common/languages/highlights/css.scm'))

@@ -22,42 +22,42 @@ const sources: Readonly<Record<BrandLockupAppearance, string>> = Object.freeze({
 /** Decorative product identity. Nearby localized text remains the accessible task heading. */
 export class BrandLockup extends Disposable {
 	readonly element: HTMLElement;
-	readonly #image: HTMLImageElement;
-	#appearance: BrandLockupAppearance;
+	private readonly image: HTMLImageElement;
+	private _appearance: BrandLockupAppearance;
 
 	constructor(document: Document, appearance: BrandLockupAppearance) {
 		super();
-		this.#appearance = appearance;
+		this._appearance = appearance;
 		const $ = createElementFactory(document);
-		this.#image = $('img');
+		this.image = $('img');
 		this.element = $(
 			'div.prctr-brand-lockup',
 			{ data: { appearance }, attrs: { 'aria-hidden': 'true' } },
-			this.#image
+			this.image
 		);
-		this.#image.alt = '';
+		this.image.alt = '';
 		// Reserve the supplied SVG's aspect ratio before its first decoded frame.
-		this.#image.width = 768;
-		this.#image.height = 576;
-		this.#image.decoding = 'async';
-		this.#image.draggable = false;
-		this.#image.src = sources[appearance];
+		this.image.width = 768;
+		this.image.height = 576;
+		this.image.decoding = 'async';
+		this.image.draggable = false;
+		this.image.src = sources[appearance];
 	}
 
 	get appearance(): BrandLockupAppearance {
-		return this.#appearance;
+		return this._appearance;
 	}
 
 	setAppearance(appearance: BrandLockupAppearance): void {
-		if (this._store.isDisposed) throw new Error('Cannot update a disposed brand lockup');
-		if (appearance === this.#appearance) return;
-		this.#appearance = appearance;
+		if (this._store.isDisposed) { throw new Error('Cannot update a disposed brand lockup'); }
+		if (appearance === this._appearance) { return; }
+		this._appearance = appearance;
 		this.element.dataset.appearance = appearance;
-		this.#image.src = sources[appearance];
+		this.image.src = sources[appearance];
 	}
 
 	override dispose(): void {
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		this.element.remove();
 		super.dispose();
 	}

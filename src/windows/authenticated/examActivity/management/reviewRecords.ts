@@ -46,6 +46,7 @@ const waiverReasonNames: Readonly<Record<WaiverReason, ManagementMessage>> = {
 /** A size as "1.4 MB" or "18 KB", in decimal units as storage reads. */
 export function sizeText(bytes: number): string {
 	const unit = bytes >= 1_000_000 ? 'megabyte' : 'kilobyte';
+
 	return new Intl.NumberFormat(undefined, {
 		style: 'unit',
 		unit,
@@ -64,35 +65,38 @@ export function renderAssistant(
 	const f = format;
 	const a = use.assistant;
 	section.setState({ kind: 'ready' }, false);
+
 	if (a === null || a.messages + a.replies === 0) {
 		section.setRows([
 			{ id: 'assistant', glyph: 'admin.assistant', title: f.m('assistantNotUsed') }
 		]);
+
 		return;
 	}
+
 	const asked =
 		a.messages === 1
 			? f.m('assistantAskedOne', { replies: f.page.count(a.replies) })
 			: f.m('assistantAsked', {
-					messages: f.page.count(a.messages),
-					replies: f.page.count(a.replies)
-				});
+				messages: f.page.count(a.messages),
+				replies: f.page.count(a.replies)
+			});
 	const commands =
 		a.commands === 0
 			? f.m('assistantNoCommands')
 			: f.m(a.commands === 1 ? 'assistantCommandsRunOne' : 'assistantCommandsRun', {
-					count: f.page.count(a.commands),
-					approved: f.page.count(a.approved)
-				});
+				count: f.page.count(a.commands),
+				approved: f.page.count(a.approved)
+			});
 	const edits =
 		a.editsProposed === 0
 			? []
 			: [
-					f.m('assistantEdits', {
-						proposed: f.page.count(a.editsProposed),
-						applied: f.page.count(a.editsApplied)
-					})
-				];
+				f.m('assistantEdits', {
+					proposed: f.page.count(a.editsProposed),
+					applied: f.page.count(a.editsApplied)
+				})
+			];
 	section.setRows([
 		{
 			id: 'assistant',
@@ -125,6 +129,7 @@ export function renderPreviews(
 			pageSize: 20,
 			labels: (() => {
 				const pager = f.page.pagerLabels(f.m('previewsSection'));
+
 				return {
 					previous: pager.previous,
 					next: pager.next,
@@ -190,6 +195,7 @@ export function renderLateRecords(
 			const arrived = f.m('lateArrived', {
 				time: f.page.time(Date.parse(record.receivedAt))
 			});
+
 			switch (record.kind) {
 				case 'late_focus_loss':
 					return {
@@ -241,6 +247,7 @@ export function openWaiver(
 ): IDisposable {
 	const f = format;
 	const late = use.lateRecords?.length ?? 0;
+
 	return instantiationService.createInstance(
 		PageFormDialog<ExamRecordsChangeIntent, ExamActivityResponse>,
 		{
@@ -283,8 +290,8 @@ export function openWaiver(
 								detail.flags.length === 0
 									? f.m('waiveFlagsNone')
 									: f.m('waiveFlagsAll', {
-											count: f.page.count(detail.flags.length)
-										})
+										count: f.page.count(detail.flags.length)
+									})
 						},
 						{
 							label: f.m('waiveLate'),
@@ -301,8 +308,9 @@ export function openWaiver(
 					0,
 					WAIVER_REASON_MAX
 				);
-				if (privateReason === '')
-					return { field: 'privateReason', error: f.m('reasonRequired') };
+
+				if (privateReason === '') { return { field: 'privateReason', error: f.m('reasonRequired') }; }
+
 				return {
 					kind: 'waiveReview',
 					examId: detail.examId,
@@ -348,6 +356,7 @@ export function openExport(
 		submissionId: detail.submissionId
 	};
 	const fileName = candidate?.username ?? candidate?.name ?? detail.submissionId;
+
 	const request = async (intent: Parameters<ExamActivityClient['request']>[0]) => {
 		try {
 			return validateExamActivityResponse(await client.request(intent));
@@ -355,6 +364,7 @@ export function openExport(
 			return { kind: 'error', reason: 'unavailable' } as const;
 		}
 	};
+
 	const save = async (exportId: string): Promise<void> => {
 		const result = await request({
 			kind: 'saveSubmissionExport',
@@ -362,18 +372,22 @@ export function openExport(
 			exportId,
 			fileName
 		});
-		if (result.kind === 'saved')
-			pane.toast(f.m('exportSaved', { file: result.fileName, folder: result.folder }));
-		else if (result.kind === 'error' && result.reason !== 'cancelled')
+
+		if (result.kind === 'saved') { pane.toast(f.m('exportSaved', { file: result.fileName, folder: result.folder })); }
+		else if (result.kind === 'error' && result.reason !== 'cancelled') {
 			pane.toast(f.m('exportDownload'), {
 				body: pane.describeFailure(result.reason),
 				retry: () => void save(exportId)
 			});
+		}
 	};
+
 	const follow = async (exportId: string): Promise<void> => {
 		const until = Date.now() + EXPORT_FOLLOW_MS;
+
 		while (Date.now() < until && alive()) {
 			const state = await request({ kind: 'submissionExport', ...scope, exportId });
+
 			if (state.kind === 'submissionExport' && state.state === 'ready') {
 				pane.notify({
 					tone: 'success',
@@ -389,15 +403,20 @@ export function openExport(
 						run: () => void save(exportId)
 					}
 				});
+
 				return;
 			}
+
 			if (state.kind === 'submissionExport' && state.state !== 'queued') {
 				pane.toast(f.m(state.state === 'expired' ? 'exportExpired' : 'exportFailed'));
+
 				return;
 			}
+
 			await new Promise((resolve) => setTimeout(resolve, EXPORT_POLL_MS));
 		}
 	};
+
 	return instantiationService.createInstance(
 		PageFormDialog<ExamRecordsChangeIntent, ExamActivityResponse>,
 		{
@@ -445,17 +464,20 @@ export function openExport(
 					...(values.integrity === true ? (['integrity'] as const) : []),
 					...(values.browser === true ? (['browser_activity'] as const) : [])
 				];
-				if (categories.length === 0) return { field: 'work', error: f.m('exportChoose') };
-				if (categories.includes('browser_activity') && categories.length > 1)
-					return { field: 'browser', error: f.m('exportBrowserAlone') };
+				if (categories.length === 0) { return { field: 'work', error: f.m('exportChoose') }; }
+
+				if (categories.includes('browser_activity') && categories.length > 1) { return { field: 'browser', error: f.m('exportBrowserAlone') }; }
+
 				return { kind: 'exportSubmission', ...scope, categories };
 			},
 			summary: () => [f.m('exportSubmission')],
 			onDidComplete: (result) => {
 				if (result.kind !== 'created') {
-					if (result.kind === 'error') pane.toast(pane.describeFailure(result.reason));
+					if (result.kind === 'error') { pane.toast(pane.describeFailure(result.reason)); }
+
 					return;
 				}
+
 				pane.notify({
 					tone: 'progress',
 					icon: 'action.download',

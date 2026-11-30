@@ -177,7 +177,7 @@ export class PagePane extends Disposable {
 		this._register(addDisposableListener(close, 'click', () => this.closeSide()));
 		this._register(
 			addDisposableListener(this.side, 'keydown', (event) => {
-				if (event.key !== 'Escape' || event.defaultPrevented) return;
+				if (event.key !== 'Escape' || event.defaultPrevented) { return; }
 				event.preventDefault();
 				this.closeSide();
 			})
@@ -227,7 +227,7 @@ export class PagePane extends Disposable {
 			addDisposableListener(this.viewport, 'scroll', () => {
 				this.scroll.scanDomNode();
 				// A menu stays beside its row; scrolling closes it rather than leaving it behind.
-				if (this.menu.visible) this.menu.hide(false);
+				if (this.menu.visible) { this.menu.hide(false); }
 			})
 		);
 		this._register(
@@ -243,13 +243,13 @@ export class PagePane extends Disposable {
 			event.ctrlKey ||
 			event.metaKey ||
 			event.shiftKey
-		)
-			return;
+		) { return; }
+
 		if (
 			event.target instanceof HTMLElement &&
 			event.target.closest('input,textarea,select,button,[role="img"]')
-		)
-			return;
+		) { return; }
+
 		const positions: Record<string, number> = {
 			PageDown: this.viewport.scrollTop + this.viewport.clientHeight,
 			PageUp: this.viewport.scrollTop - this.viewport.clientHeight,
@@ -257,7 +257,7 @@ export class PagePane extends Disposable {
 			End: this.viewport.scrollHeight
 		};
 		const position = positions[event.key];
-		if (position === undefined) return;
+		if (position === undefined) { return; }
 		event.preventDefault();
 		this.scroll.setScrollPosition({ scrollTop: position });
 	}
@@ -278,7 +278,7 @@ export class PagePane extends Disposable {
 
 	private closeSide(): void {
 		const shown = this.sideShown;
-		if (shown === undefined) return;
+		if (shown === undefined) { return; }
 		this.sideShown = undefined;
 		this.sideStore.clear();
 		this.sideBody.replaceChildren();
@@ -310,6 +310,7 @@ export class PagePane extends Disposable {
 		this.heading.textContent = heading.title;
 		this.description.textContent = heading.description;
 		this.description.hidden = heading.description.length === 0;
+
 		if (heading.photo !== undefined && /^data:image\/webp;base64,/u.test(heading.photo)) {
 			const image = createElementFactory(this.initials.ownerDocument)('img', {
 				alt: '',
@@ -317,7 +318,8 @@ export class PagePane extends Disposable {
 				draggable: false
 			});
 			this.initials.replaceChildren(image);
-		} else this.initials.textContent = heading.initials ?? '';
+		} else { this.initials.textContent = heading.initials ?? ''; }
+
 		this.initials.hidden = heading.initials === undefined && heading.photo === undefined;
 		const status = heading.status;
 		this.status.textContent = status?.text ?? '';
@@ -331,22 +333,24 @@ export class PagePane extends Disposable {
 		const $ = createElementFactory(this.record.ownerDocument);
 		this.record.replaceChildren();
 		record.forEach((part, index) => {
-			if (index > 0)
+			if (index > 0) {
 				this.record.append(
 					$('span.prctr-page-pane__record-separator', {
 						textContent: '·',
 						attrs: { 'aria-hidden': 'true' }
 					})
 				);
+			}
+
 			this.record.append(
 				typeof part === 'string'
 					? $('span', { textContent: part })
 					: 'mono' in part
 						? $('span.prctr-page-pane__record-mono', { textContent: part.text })
 						: $('span.prctr-page-pane__record-word', {
-								textContent: part.text,
-								data: { tone: part.tone }
-							})
+							textContent: part.text,
+							data: { tone: part.tone }
+						})
 			);
 		});
 		this.record.hidden = record.length === 0;
@@ -357,6 +361,7 @@ export class PagePane extends Disposable {
 		const $ = createElementFactory(this.trail.ownerDocument);
 		this.trail.replaceChildren();
 		this.trail.hidden = trail.length === 0;
+
 		for (const step of trail) {
 			const link = $('button.prctr-page-pane__trail-step', {
 				type: 'button',
@@ -369,13 +374,15 @@ export class PagePane extends Disposable {
 			separator.element.setAttribute('aria-hidden', 'true');
 			this.trail.append(link, separator.element);
 		}
-		if (trail.length > 0)
+
+		if (trail.length > 0) {
 			this.trail.append(
 				$('span.prctr-page-pane__trail-current', {
 					textContent: this.heading.textContent ?? '',
 					attrs: { 'aria-current': 'page' }
 				})
 			);
+		}
 	}
 
 	clear(): void {
@@ -391,7 +398,7 @@ export class PagePane extends Disposable {
 		this.visible = visible;
 		this.element.hidden = !visible;
 		this.page.value?.setVisible(visible);
-		if (!visible) this.menu.hide(false);
+		if (!visible) { this.menu.hide(false); }
 	}
 
 	layout(): void {
@@ -403,7 +410,7 @@ export class PagePane extends Disposable {
 	}
 
 	override dispose(): void {
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		this.clear();
 		super.dispose();
 		this.element.remove();

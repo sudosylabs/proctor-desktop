@@ -84,38 +84,41 @@ export class PageRead<D, F extends string, R = unknown> extends Disposable {
 	setActive(active: boolean): void {
 		if (!active) {
 			this.observation.clear();
+
 			return;
 		}
-		if (this.observation.value !== undefined) return;
+
+		if (this.observation.value !== undefined) { return; }
 		const subscription = this.options.source.observe((response) => {
-			if (!this._store.isDisposed) this.apply(response);
+			if (!this._store.isDisposed) { this.apply(response); }
 		});
+
 		if (subscription !== undefined) {
 			this.observation.value = subscription;
-			if (this.currentState.kind === 'loading') this.startDeadline();
-		} else void this.refresh();
+			if (this.currentState.kind === 'loading') { this.startDeadline(); }
+		} else { void this.refresh(); }
 	}
 
 	/** Reads again now. Resolves whether the read succeeded and is the newest one. */
 	async refresh(): Promise<boolean> {
 		const sequence = ++this.sequence;
-		if (this.currentData === undefined && this.currentState.kind !== 'loading')
-			this.setState({ kind: 'loading' });
-		if (this.currentData === undefined) this.startDeadline();
+
+		if (this.currentData === undefined && this.currentState.kind !== 'loading') { this.setState({ kind: 'loading' }); }
+
+		if (this.currentData === undefined) { this.startDeadline(); }
 		const response = await this.options.source.request();
-		if (this._store.isDisposed || sequence !== this.sequence) return false;
+		if (this._store.isDisposed || sequence !== this.sequence) { return false; }
+
 		return this.apply(response);
 	}
 
 	/** Marks the wait as slow, then ends it as a failure, unless an answer arrives first. */
 	private startDeadline(): void {
 		const slow = setTimeout(() => {
-			if (this.currentState.kind === 'loading')
-				this.setState({ kind: 'loading', slow: true });
+			if (this.currentState.kind === 'loading') { this.setState({ kind: 'loading', slow: true }); }
 		}, PAGE_READ_SLOW_MS);
 		const deadline = setTimeout(() => {
-			if (this.currentState.kind === 'loading')
-				this.setState({ kind: 'failed', reason: this.options.timeout });
+			if (this.currentState.kind === 'loading') { this.setState({ kind: 'failed', reason: this.options.timeout }); }
 		}, PAGE_READ_DEADLINE_MS);
 		this.timers.value = toDisposable(() => {
 			clearTimeout(slow);
@@ -126,27 +129,33 @@ export class PageRead<D, F extends string, R = unknown> extends Disposable {
 	private apply(response: R): boolean {
 		this.timers.clear();
 		const result = this.options.interpret(response);
+
 		if (result.kind === 'data') {
 			const changed = JSON.stringify(result.data) !== JSON.stringify(this.currentData);
 			this.currentData = result.data;
 			this.readAt = Date.now();
+
 			if (changed || this.currentState.kind !== 'ready') {
 				this.currentState = { kind: 'ready' };
 				this.changeEmitter.fire();
 			}
+
 			this.readEmitter.fire();
+
 			return true;
 		}
-		if (this.options.withdraws(result.reason)) this.currentData = undefined;
+
+		if (this.options.withdraws(result.reason)) { this.currentData = undefined; }
 		this.setState(
 			this.currentData === undefined
 				? { kind: 'failed', reason: result.reason }
 				: {
-						kind: 'stale',
-						reason: result.reason,
-						...(this.readAt === undefined ? {} : { since: this.readAt })
-					}
+					kind: 'stale',
+					reason: result.reason,
+					...(this.readAt === undefined ? {} : { since: this.readAt })
+				}
 		);
+
 		return false;
 	}
 

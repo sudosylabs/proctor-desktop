@@ -35,7 +35,8 @@ export function anyTagCovered(
 	written: readonly ServerDataTag[],
 	tags: Iterable<ServerDataTag>
 ): boolean {
-	for (const tag of tags) if (written.some((w) => tagCovers(w, tag))) return true;
+	for (const tag of tags) { if (written.some((w) => tagCovers(w, tag))) { return true; } }
+
 	return false;
 }
 

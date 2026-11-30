@@ -70,10 +70,10 @@ export type ProtectedBrowserActivityMutation =
 	| { readonly kind: 'appendRecord'; readonly record: BrowserActivityRecord }
 	| { readonly kind: 'appendGap'; readonly gap: BrowserActivityGap }
 	| {
-			readonly kind: 'acknowledge';
-			readonly highestContiguousSequence: number;
-			readonly requestedGaps: readonly number[];
-	  }
+		readonly kind: 'acknowledge';
+		readonly highestContiguousSequence: number;
+		readonly requestedGaps: readonly number[];
+	}
 	| { readonly kind: 'seal'; readonly finalSequence: number };
 export interface ProtectedBrowserActivityPort {
 	load(scope: BrowserActivityScope): Promise<ProtectedBrowserActivityLoad>;
@@ -106,8 +106,8 @@ export interface BrowserActivityClock {
 }
 
 export function validateBrowserActivityRecord(value: unknown): BrowserActivityRecord {
-	if (!isRecord(value) || !isActivityKind(value.kind))
-		throw new TypeError('Browser Activity kind is invalid');
+	if (!isRecord(value) || !isActivityKind(value.kind)) { throw new TypeError('Browser Activity kind is invalid'); }
+
 	const lifecycle = value.kind === 'browserOpened' || value.kind === 'browserClosed';
 	const blocked = value.kind === 'blockedTopLevelNavigation';
 	const successfulNavigation =
@@ -119,11 +119,12 @@ export function validateBrowserActivityRecord(value: unknown): BrowserActivityRe
 		'kind',
 		'clientOccurredAtMs'
 	];
-	if (!lifecycle) keys.push('location');
-	if (value.matchedRuleId !== undefined) keys.push('matchedRuleId');
-	if (blocked) keys.push('blockedConsequence');
-	if (value.blockReason !== undefined) keys.push('blockReason');
-	if (value.redirectFromSequence !== undefined) keys.push('redirectFromSequence');
+	if (!lifecycle) { keys.push('location'); }
+	if (value.matchedRuleId !== undefined) { keys.push('matchedRuleId'); }
+	if (blocked) { keys.push('blockedConsequence'); }
+	if (value.blockReason !== undefined) { keys.push('blockReason'); }
+	if (value.redirectFromSequence !== undefined) { keys.push('redirectFromSequence'); }
+
 	if (
 		!hasExactKeys(value, keys) ||
 		!boundedIdentifier(value.sourceInstanceId) ||
@@ -133,24 +134,25 @@ export function validateBrowserActivityRecord(value: unknown): BrowserActivityRe
 		(value.participationGeneration as number) <= 0 ||
 		!Number.isSafeInteger(value.clientOccurredAtMs) ||
 		(value.clientOccurredAtMs as number) < 0
-	)
-		throw new TypeError('Browser Activity record identity is invalid');
+	) { throw new TypeError('Browser Activity record identity is invalid'); }
+
 	if (
 		lifecycle &&
 		(value.location !== undefined ||
 			value.matchedRuleId !== undefined ||
 			value.blockedConsequence !== undefined)
-	)
-		throw new TypeError('Browser lifecycle activity cannot carry navigation details');
+	) { throw new TypeError('Browser lifecycle activity cannot carry navigation details'); }
+
 	const location = lifecycle
 		? undefined
 		: validateBrowserActivityLocation(value.location, successfulNavigation);
-	if (value.matchedRuleId !== undefined && !boundedIdentifier(value.matchedRuleId))
-		throw new TypeError('Browser Activity rule identity is invalid');
-	if (successfulNavigation && value.matchedRuleId === undefined)
-		throw new TypeError('Successful Browser Activity requires the matched Browser Policy rule');
-	if (blocked && !isBlockedConsequence(value.blockedConsequence))
-		throw new TypeError('Blocked Browser Activity requires a valid consequence');
+
+	if (value.matchedRuleId !== undefined && !boundedIdentifier(value.matchedRuleId)) { throw new TypeError('Browser Activity rule identity is invalid'); }
+
+	if (successfulNavigation && value.matchedRuleId === undefined) { throw new TypeError('Successful Browser Activity requires the matched Browser Policy rule'); }
+
+	if (blocked && !isBlockedConsequence(value.blockedConsequence)) { throw new TypeError('Blocked Browser Activity requires a valid consequence'); }
+
 	if (
 		value.blockReason !== undefined &&
 		(!blocked ||
@@ -161,16 +163,16 @@ export function validateBrowserActivityRecord(value: unknown): BrowserActivityRe
 				'redirect_not_allowed',
 				'invalid_url'
 			].includes(String(value.blockReason)))
-	)
-		throw new TypeError('Browser block reason is invalid');
+	) { throw new TypeError('Browser block reason is invalid'); }
+
 	if (
 		value.redirectFromSequence !== undefined &&
 		((!blocked && value.kind !== 'topLevelRedirect') ||
 			!Number.isSafeInteger(value.redirectFromSequence) ||
 			Number(value.redirectFromSequence) < 1 ||
 			Number(value.redirectFromSequence) >= Number(value.sequence))
-	)
-		throw new TypeError('Browser redirect predecessor is invalid');
+	) { throw new TypeError('Browser redirect predecessor is invalid'); }
+
 	return Object.freeze({
 		...(value.blockReason === undefined
 			? {}
@@ -196,6 +198,7 @@ export function validateBrowserActivityRecord(value: unknown): BrowserActivityRe
 function boundedIdentifier(value: unknown): value is string {
 	return typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value);
 }
+
 function isActivityKind(value: unknown): value is BrowserActivityKind {
 	return (
 		typeof value === 'string' &&
@@ -208,12 +211,15 @@ function isActivityKind(value: unknown): value is BrowserActivityKind {
 		].includes(value)
 	);
 }
+
 function isBlockedConsequence(value: unknown): value is BrowserBlockedConsequence {
 	return value === 'activity' || value === 'integrityEvidence';
 }
+
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
+
 function hasExactKeys(value: Record<string, unknown>, keys: readonly string[]): boolean {
 	return Object.keys(value).length === keys.length && keys.every((key) => key in value);
 }

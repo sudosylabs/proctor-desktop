@@ -15,8 +15,9 @@ import {
 	resetBuildOutput
 } from '../build/lib/paths.ts';
 import { developmentLaunch } from '../build/lib/electron.ts';
-if (process.argv.slice(2).some((argument) => argument !== '--capture'))
-	throw new Error('Usage: npm run preview:notifications [-- --capture]');
+
+if (process.argv.slice(2).some((argument) => argument !== '--capture')) { throw new Error('Usage: npm run preview:notifications [-- --capture]'); }
+
 const outdir = resetBuildOutput('notifications-preview');
 await Promise.all([
 	build({

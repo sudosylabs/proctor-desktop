@@ -16,14 +16,18 @@ class FakeTheme {
 	readonly listeners = new Set<() => void>();
 	on(_event: string, listener: () => void): this {
 		this.listeners.add(listener);
+
 		return this;
 	}
+
 	off(_event: string, listener: () => void): this {
 		this.listeners.delete(listener);
+
 		return this;
 	}
+
 	update(): void {
-		for (const listener of this.listeners) listener();
+		for (const listener of this.listeners) { listener(); }
 	}
 }
 
@@ -32,12 +36,15 @@ class FakeWindow {
 	isDestroyed(): boolean {
 		return false;
 	}
+
 	setVibrancy(value: string | null): void {
 		this.calls.push(`vibrancy:${value}`);
 	}
+
 	setBackgroundMaterial(value: string): void {
 		this.calls.push(`material:${value}`);
 	}
+
 	setBackgroundColor(value: string): void {
 		this.calls.push(`color:${value}`);
 	}
@@ -52,6 +59,7 @@ function create(platform: string, release: string) {
 		theme,
 		background: (dark) => (dark ? '#1B1C1F' : '#FBFBFA')
 	});
+
 	return { theme, window, material };
 }
 

@@ -26,9 +26,9 @@ import {
 /** Text the view formats: a localized message, or a literal value from the server. */
 export type LaunchText =
 	| {
-			readonly message: MessageDescriptor;
-			readonly values?: Readonly<Record<string, LocalizationValue>>;
-	  }
+		readonly message: MessageDescriptor;
+		readonly values?: Readonly<Record<string, LocalizationValue>>;
+	}
 	| { readonly literal: string };
 
 export function formatLaunchText(localization: LocalizationContext, text: LaunchText): string {
@@ -271,6 +271,7 @@ const checkLabels = [checks.reach, checks.institution, checks.version, checks.si
  */
 export function presentLaunch(projection: LaunchIdentityProjection): LaunchViewModel {
 	const development = projection.developmentOrigin;
+
 	if (projection.state === 'selectingServer' || projection.state === 'invalidServer') {
 		return {
 			stage: 'input',
@@ -281,11 +282,14 @@ export function presentLaunch(projection: LaunchIdentityProjection): LaunchViewM
 			primary: action('continue', labels.continue, true)
 		};
 	}
+
 	const server = presentServer(projection);
-	if (projection.sessionOutcome) return presentSessionOutcome(projection, server, development);
-	if (projection.state === 'ready') return presentReady(projection, server, development);
+	if (projection.sessionOutcome) { return presentSessionOutcome(projection, server, development); }
+	if (projection.state === 'ready') { return presentReady(projection, server, development); }
+
 	if (projection.state === 'authorizationFailed') {
 		const failure = signInFailures[projection.authorizationFailure ?? 'unavailable'];
+
 		return {
 			stage: 'server',
 			fieldInvalid: false,
@@ -302,9 +306,11 @@ export function presentLaunch(projection: LaunchIdentityProjection): LaunchViewM
 			primary: action('retry', labels.tryAgain, true)
 		};
 	}
+
 	const row = serverStates[projection.state];
-	if (row === undefined)
-		throw new Error(`No presentation for LaunchWindow state ${projection.state}`);
+
+	if (row === undefined) { throw new Error(`No presentation for LaunchWindow state ${projection.state}`); }
+
 	return {
 		stage: 'server',
 		fieldInvalid: false,
@@ -341,6 +347,7 @@ function presentReady(
 			primary: action('quit', labels.quit, true)
 		};
 	}
+
 	return {
 		stage: 'server',
 		fieldInvalid: false,
@@ -370,6 +377,7 @@ function presentSessionOutcome(
 ): LaunchViewModel {
 	const { sessionOutcome, ...current } = projection;
 	const notice = presentNotice(sessionOutcome!);
+
 	if (sessionOutcome!.authentication === 'ending') {
 		return {
 			stage: 'server',
@@ -382,7 +390,9 @@ function presentSessionOutcome(
 			primary: action('signIn', labels.signInGeneric, false)
 		};
 	}
+
 	const { status, ...view } = presentLaunch(current);
+
 	return {
 		...view,
 		notice,
@@ -391,9 +401,10 @@ function presentSessionOutcome(
 }
 
 function presentNotice(outcome: DesktopSessionOutcome): LaunchNotice {
-	if (outcome.authentication === 'ending') return { tone: 'active', text: session.ending };
-	if (outcome.reason === 'refreshFailed')
-		return { tone: 'attention', text: session.refreshFailed };
+	if (outcome.authentication === 'ending') { return { tone: 'active', text: session.ending }; }
+
+	if (outcome.reason === 'refreshFailed') { return { tone: 'attention', text: session.refreshFailed }; }
+
 	if (outcome.localCleanup === 'failed') {
 		return {
 			tone: 'attention',
@@ -403,13 +414,15 @@ function presentNotice(outcome: DesktopSessionOutcome): LaunchNotice {
 					: session.localUnconfirmed
 		};
 	}
-	if (outcome.remoteRevocation === 'unconfirmed')
-		return { tone: 'attention', text: session.remoteUnconfirmed };
+
+	if (outcome.remoteRevocation === 'unconfirmed') { return { tone: 'attention', text: session.remoteUnconfirmed }; }
+
 	return { tone: 'success', text: session.cleared };
 }
 
 function presentServer(projection: LaunchIdentityProjection): LaunchServer {
 	const address = projection.origin ?? '';
+
 	if (projection.institutionName === undefined) {
 		return {
 			title: hostOf(address),
@@ -417,6 +430,7 @@ function presentServer(projection: LaunchIdentityProjection): LaunchServer {
 			canChange: true
 		};
 	}
+
 	return { title: projection.institutionName, subtitle: { literal: address }, canChange: true };
 }
 
@@ -434,6 +448,7 @@ function presentStatus(projection: LaunchIdentityProjection, row: StateRow): Lau
 			: projection.state === 'unsupportedTarget'
 				? { message: row.body, values: { platform: platformName(projection.build) } }
 				: { message: row.body };
+
 	return {
 		tone: row.tone!,
 		head,
@@ -441,22 +456,22 @@ function presentStatus(projection: LaunchIdentityProjection, row: StateRow): Lau
 		...(projection.administratorMessage === undefined
 			? {}
 			: {
-					institutionMessage: {
-						caption:
-							institution === undefined
-								? { message: labels.institutionMessageGeneric }
-								: { message: labels.institutionMessage, values: { institution } },
-						text: projection.administratorMessage
-					}
-				}),
+				institutionMessage: {
+					caption:
+						institution === undefined
+							? { message: labels.institutionMessageGeneric }
+							: { message: labels.institutionMessage, values: { institution } },
+					text: projection.administratorMessage
+				}
+			}),
 		...(projection.retryAt === undefined ? {} : { retryAt: projection.retryAt }),
 		canReopenBrowser: projection.state === 'authorizing'
 	};
 }
 
 function secondaryFor(state: LaunchState): Pick<LaunchViewModel, 'secondary'> {
-	if (state === 'checking' || state === 'authorizing')
-		return { secondary: action('cancel', labels.cancel, true) };
+	if (state === 'checking' || state === 'authorizing') { return { secondary: action('cancel', labels.cancel, true) }; }
+
 	return {};
 }
 
@@ -464,17 +479,20 @@ function primaryFor(
 	projection: LaunchIdentityProjection,
 	row: StateRow
 ): Pick<LaunchViewModel, 'primary'> {
-	if (projection.state === 'checking') return { primary: signInAction(projection, false) };
-	if (projection.state === 'authorizing')
-		return { primary: action('signIn', labels.waiting, false) };
-	if (row.primary === 'retry') return { primary: action('retry', labels.retry, true) };
-	if (row.primary === 'checkAgain') return { primary: action('retry', labels.checkAgain, true) };
+	if (projection.state === 'checking') { return { primary: signInAction(projection, false) }; }
+
+	if (projection.state === 'authorizing') { return { primary: action('signIn', labels.waiting, false) }; }
+
+	if (row.primary === 'retry') { return { primary: action('retry', labels.retry, true) }; }
+	if (row.primary === 'checkAgain') { return { primary: action('retry', labels.checkAgain, true) }; }
+
 	return {};
 }
 
 function signInAction(projection: LaunchIdentityProjection, enabled: boolean): LaunchAction {
 	const institution = projection.institutionName;
-	if (institution === undefined) return action('signIn', labels.signInGeneric, enabled);
+	if (institution === undefined) { return action('signIn', labels.signInGeneric, enabled); }
+
 	return {
 		kind: 'signIn',
 		label: { message: labels.signIn, values: { institution } },
@@ -504,6 +522,7 @@ function steps(
 					: stoppedDetail === undefined
 						? undefined
 						: ({ message: stoppedDetail } as const);
+
 		return detail === undefined ? { label, status } : { label, status, detail };
 	});
 }

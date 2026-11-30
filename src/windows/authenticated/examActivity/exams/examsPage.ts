@@ -107,19 +107,19 @@ export class ExamsPage extends Disposable implements PageView {
 						cell: (exam) =>
 							exam.actions.includes('view_result')
 								? {
-										kind: 'button',
-										label: f.text('viewResult'),
-										run: () =>
-											navigation.selectActivityView('exam', exam.sittingId)
-									}
+									kind: 'button',
+									label: f.text('viewResult'),
+									run: () =>
+										navigation.selectActivityView('exam', exam.sittingId)
+								}
 								: exam.actions.includes('enter') ||
-									  exam.actions.includes('resume') ||
-									  f.opensToday(exam)
+									exam.actions.includes('resume') ||
+									f.opensToday(exam)
 									? {
-											kind: 'button',
-											label: f.text('getReady'),
-											run: () => pane.toast(f.text('takingUnavailable'))
-										}
+										kind: 'button',
+										label: f.text('getReady'),
+										run: () => pane.toast(f.text('takingUnavailable'))
+									}
 									: { kind: 'button' }
 					}
 				]
@@ -136,11 +136,14 @@ export class ExamsPage extends Disposable implements PageView {
 
 	private render(): void {
 		const state = this.exams.state;
+
 		if (state.kind === 'loading') {
 			this.tabs.element.hidden = true;
 			this.section.setState({ kind: 'loading' }, false);
+
 			return;
 		}
+
 		if (state.kind === 'failed') {
 			this.tabs.element.hidden = true;
 			this.section.setState(
@@ -150,8 +153,10 @@ export class ExamsPage extends Disposable implements PageView {
 					? undefined
 					: () => this.exams.retry()
 			);
+
 			return;
 		}
+
 		const f = this.format;
 		const time = (exam: ExamActivity): number => Date.parse(exam.startsAt);
 		const upcoming = state.items
@@ -168,10 +173,10 @@ export class ExamsPage extends Disposable implements PageView {
 			{ kind: 'ready' },
 			state.items.length === 0
 				? {
-						icon: 'activity.exam',
-						title: f.text('noExams'),
-						text: f.text('noExamsDetail')
-					}
+					icon: 'activity.exam',
+					title: f.text('noExams'),
+					text: f.text('noExamsDetail')
+				}
 				: shown.length === 0
 					? f.text(tab === 'upcoming' ? 'nothingComingUp' : 'nothingDone')
 					: false

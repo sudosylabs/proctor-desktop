@@ -167,17 +167,18 @@ export async function bootstrapWorkbench(
 	const presentation = new DisposableStore();
 	let themeService: BrowserThemeService | undefined;
 	const ensureTheme = (): BrowserThemeService =>
-		(themeService ??= presentation.add(
-			new BrowserThemeService(
-				document,
-				'dark',
-				{ density: 'default', motion: 'full', transparency: 'full' },
-				// AuthenticatedWindow follows the system with the Proctor palette until the user chooses a theme.
-				composition.windowKind === 'authenticated'
-					? { followSystemColorScheme: true, systemThemes: PROCTOR_SCHEME_THEME_NAMES }
-					: { followSystemColorScheme: true }
-			)
-		));
+	(themeService ??= presentation.add(
+		new BrowserThemeService(
+			document,
+			'dark',
+			{ density: 'default', motion: 'full', transparency: 'full' },
+			// AuthenticatedWindow follows the system with the Proctor palette until the user chooses a theme.
+			composition.windowKind === 'authenticated'
+				? { followSystemColorScheme: true, systemThemes: PROCTOR_SCHEME_THEME_NAMES }
+				: { followSystemColorScheme: true }
+		)
+	));
+
 	try {
 		prepareWorkbenchDocument(document);
 		assertRegistrations(composition, registrations);
@@ -226,6 +227,7 @@ export async function bootstrapWorkbench(
 				}
 			})
 		);
+
 		if (options.windowChrome !== undefined) {
 			const chrome = await createWindowChrome(
 				shell,
@@ -235,11 +237,14 @@ export async function bootstrapWorkbench(
 			);
 			services.set(IProductWindowChromeService, chrome);
 		}
+
 		for (const initialize of options.services ?? []) {
 			await initialize(services, instantiationService, disposables);
 		}
+
 		await activateContributions(registrations, instantiationService, lifecycle, disposables);
 		disposables.add(presentation);
+
 		return { shell, lifecycle, instantiationService, disposables };
 	} catch (error) {
 		disposables.dispose();
@@ -278,11 +283,13 @@ async function prepareBinding(
 		(registration) =>
 			registration.id !== desktop?.id && registration.prepareBeforeShell !== undefined
 	);
+
 	if (desktop?.prepareBeforeShell === undefined || others.length > 0) {
 		throw new Error(
 			'The privileged desktop binding must be the only pre-shell workbench preparation'
 		);
 	}
+
 	const loading = createStartupSurface(
 		document,
 		'workbenchLoading',
@@ -292,6 +299,7 @@ async function prepareBinding(
 	document.body.replaceChildren(loading);
 	const binding = await desktop.prepareBeforeShell(composition);
 	loading.remove();
+
 	return binding;
 }
 
@@ -311,6 +319,7 @@ async function createWindowChrome(
 		})
 	);
 	await chrome.setDimmed(shell.overlayHost.visible);
+
 	return Object.freeze({
 		_serviceBrand: undefined,
 		element: chrome.element,
@@ -343,6 +352,7 @@ async function activateContributions(
 		}
 	}));
 	const activator = new WorkbenchContributionActivator(implementations, EARLY_BLOCKERS);
+
 	for (const phase of ['starting', 'ready', 'restored'] as const) {
 		lifecycle.advance(phase);
 		const results = await activator.activateThrough(phase);
@@ -351,10 +361,12 @@ async function activateContributions(
 				result.state === 'failed' &&
 				implementations.find((value) => value.id === result.id)?.blocksPhase
 		);
+
 		if (failedBlocker !== undefined) {
 			throw failedBlocker.error;
 		}
 	}
+
 	globalThis.setTimeout(() => {
 		if (!disposables.isDisposed) {
 			lifecycle.advance('eventually');
@@ -367,36 +379,47 @@ function assertRegistrations(
 	composition: WorkbenchComposition,
 	registrations: readonly WorkbenchContributionRegistration[]
 ): void {
-	if (registrations.length !== composition.contributions.length)
+	if (registrations.length !== composition.contributions.length) {
 		throw new Error(
 			`Composition ${composition.id} has ${composition.contributions.length} descriptors but ${registrations.length} executable registrations`
 		);
+	}
+
 	const byId = new Map(registrations.map((registration) => [registration.id, registration]));
-	if (byId.size !== registrations.length)
+
+	if (byId.size !== registrations.length) {
 		throw new Error(
 			`Composition ${composition.id} contains duplicate executable registrations`
 		);
+	}
+
 	for (const descriptor of composition.contributions) {
 		const registration = byId.get(descriptor.id);
-		if (registration === undefined)
+
+		if (registration === undefined) {
 			throw new Error(
 				`Composition ${composition.id} has no executable registration for ${descriptor.id}`
 			);
+		}
+
 		if (
 			registration.phase !== descriptor.phase ||
 			registration.blocksPhase !== descriptor.blocksPhase ||
 			!sameIds(registration.dependencies, descriptor.dependencies)
-		)
+		) {
 			throw new Error(
 				`Executable registration ${descriptor.id} does not match its immutable composition descriptor`
 			);
+		}
 	}
 }
+
 function sameIds(
 	left: readonly string[] | undefined,
 	right: readonly string[] | undefined
 ): boolean {
 	const a = left ?? [];
 	const b = right ?? [];
+
 	return a.length === b.length && a.every((value, index) => value === b[index]);
 }

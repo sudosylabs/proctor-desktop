@@ -26,23 +26,27 @@ export interface AuthenticatedIdentity {
 	readonly noCurrentAffiliation: boolean;
 	readonly noAssignedAccess: boolean;
 }
+
 export function validateAuthenticatedIdentity(value: unknown): AuthenticatedIdentity {
-	if (!value || typeof value !== 'object') throw new TypeError('Invalid authenticated identity');
+	if (!value || typeof value !== 'object') { throw new TypeError('Invalid authenticated identity'); }
 	const item = value as Record<string, unknown>;
-	for (const field of ['principalId', 'sessionId'])
-		if (typeof item[field] !== 'string' || !/^[a-z0-9]{26}$/.test(item[field]))
-			throw new TypeError('Invalid authenticated binding');
-	for (const field of ['institutionOrigin', 'institutionName', 'displayName'])
-		if (typeof item[field] !== 'string' || item[field].length > 2048)
-			throw new TypeError('Invalid authenticated identity');
+
+	for (const field of ['principalId', 'sessionId']) {
+		if (typeof item[field] !== 'string' || !/^[a-z0-9]{26}$/.test(item[field])) { throw new TypeError('Invalid authenticated binding'); }
+	}
+
+	for (const field of ['institutionOrigin', 'institutionName', 'displayName']) {
+		if (typeof item[field] !== 'string' || item[field].length > 2048) { throw new TypeError('Invalid authenticated identity'); }
+	}
+
 	if (
 		typeof item.noCurrentAffiliation !== 'boolean' ||
 		typeof item.noAssignedAccess !== 'boolean' ||
 		!Array.isArray(item.availableProductAreas) ||
 		item.availableProductAreas.length > productAreas.length ||
 		item.availableProductAreas.some((v) => !productAreas.includes(v as ProductArea))
-	)
-		throw new TypeError('Invalid authenticated context');
+	) { throw new TypeError('Invalid authenticated context'); }
+
 	return Object.freeze({
 		principalId: item.principalId as string,
 		sessionId: item.sessionId as string,

@@ -34,6 +34,7 @@ void test('Exams reads accept only their closed intents', () => {
 		}),
 		{ kind: 'exams', tab: 'active', find: 'midterm', sittings: 'ended' }
 	);
+
 	for (const value of [
 		{ kind: 'exams', tab: 'everything' },
 		{ kind: 'exams', tab: 'active', academicUnitId: id },
@@ -44,15 +45,16 @@ void test('Exams reads accept only their closed intents', () => {
 		{ kind: 'sittings', window: 'past' },
 		{ kind: 'submissions', cursor: '' },
 		{ kind: 'submissions', sort: 'name' }
-	])
-		assert.throws(() => validateExamActivityIntent(value));
+	]) { assert.throws(() => validateExamActivityIntent(value)); }
 });
 
 void test('Exams reads ask the server for exactly their list', () => {
 	const url = (intent: Parameters<typeof examManagementRequest>[0]): string => {
 		const request = examManagementRequest(intent, 50);
+
 		return encodeRequest(origin, request.operation, { query: request.query } as never).url;
 	};
+
 	assert.equal(
 		url({ kind: 'exams', tab: 'notScheduled' }),
 		`${origin}/api/v1/exams?archive_state=active&has_sittings=false&limit=50`
@@ -272,7 +274,7 @@ void test('an exam page projects its draft, versions, sittings with class names 
 		starter: { items: [{ id, kind: 'directory', path: 'src' }] }
 	});
 	assert.equal(detail.kind, 'exam');
-	if (detail.kind !== 'exam') return;
+	if (detail.kind !== 'exam') { return; }
 	assert.equal(detail.version, 3);
 	assert.equal(detail.changedSinceVersion, true, 'draft 7 is after version 3’s draft 6');
 	assert.equal(detail.sittings[0]!.className, 'Databases (CS204)');

@@ -50,9 +50,10 @@ export const controlExplorerFixtures: readonly ControlFixture[] = Object.freeze(
 		title: 'LaunchWindow readiness',
 		mount: (host: HTMLElement): ControlFixtureResult => ({
 			states: launchStates.length,
-			disposable: { dispose() {} },
+			disposable: { dispose() { } },
 			verify: async () => {
 				await runLaunchWindowTests(host.ownerDocument, host);
+
 				return 1;
 			}
 		})

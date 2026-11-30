@@ -22,12 +22,12 @@ export function createActivityExams(client: ExamActivityClient, now: () => numbe
 			page: (response) =>
 				response.kind === 'activity'
 					? {
-							items: response.items,
-							serverTime: response.serverTime,
-							...(response.nextCursor === undefined
-								? {}
-								: { nextCursor: response.nextCursor })
-						}
+						items: response.items,
+						serverTime: response.serverTime,
+						...(response.nextCursor === undefined
+							? {}
+							: { nextCursor: response.nextCursor })
+					}
 					: undefined,
 			key: (exam) => exam.sittingId
 		},

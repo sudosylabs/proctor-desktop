@@ -111,10 +111,13 @@ export class ResultsPage extends Disposable implements PageView {
 
 	private render(): void {
 		const state = this.exams.state;
+
 		if (state.kind === 'loading') {
 			this.section.setState({ kind: 'loading' }, false);
+
 			return;
 		}
+
 		if (state.kind === 'failed') {
 			this.section.setState(
 				{ kind: 'failed', reason: state.reason },
@@ -123,8 +126,10 @@ export class ResultsPage extends Disposable implements PageView {
 					? undefined
 					: () => this.exams.retry()
 			);
+
 			return;
 		}
+
 		const released = (exam: ExamActivity): number => Date.parse(exam.resultReleasedAt!);
 		const results = state.items
 			.filter(
@@ -135,10 +140,10 @@ export class ResultsPage extends Disposable implements PageView {
 			{ kind: 'ready' },
 			results.length === 0
 				? {
-						icon: 'activity.results',
-						title: this.format.text('noResults'),
-						text: this.format.text('noResultsDetail')
-					}
+					icon: 'activity.results',
+					title: this.format.text('noResults'),
+					text: this.format.text('noResultsDetail')
+				}
 				: false
 		);
 		this.table.element.hidden = results.length === 0;

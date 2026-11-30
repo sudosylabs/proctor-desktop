@@ -10,7 +10,7 @@ import { LOG_CHANNEL, validateLogEntry, type WindowLogSink } from '../../shared/
 
 /** One window's log capability: entries from its own main frame, validated, into the sink. */
 export class LogIpcBridge {
-	#disposed = false;
+	private disposed = false;
 	constructor(
 		private readonly ipc: Pick<IpcMain, 'handle' | 'removeHandler'>,
 		window: string,
@@ -18,16 +18,16 @@ export class LogIpcBridge {
 		authorize: (event: IpcMainInvokeEvent) => void
 	) {
 		ipc.handle(LOG_CHANNEL, (event, ...args: unknown[]) => {
-			if (this.#disposed) return;
+			if (this.disposed) { return; }
 			authorize(event);
-			if (args.length !== 1) throw new TypeError('Expected one log entry');
+			if (args.length !== 1) { throw new TypeError('Expected one log entry'); }
 			sink.write(window, validateLogEntry(args[0]));
 		});
 	}
 
 	dispose(): void {
-		if (this.#disposed) return;
-		this.#disposed = true;
+		if (this.disposed) { return; }
+		this.disposed = true;
 		this.ipc.removeHandler(LOG_CHANNEL);
 	}
 }

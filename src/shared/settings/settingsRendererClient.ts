@@ -34,7 +34,7 @@ export interface IUserSettingsService extends SettingsRendererClient {
 export class UserSettingsService implements IUserSettingsService {
 	declare readonly _serviceBrand: undefined;
 
-	constructor(private readonly client: SettingsRendererClient) {}
+	constructor(private readonly client: SettingsRendererClient) { }
 
 	projection(): Promise<UserSettingsProjection> {
 		return this.client.projection();

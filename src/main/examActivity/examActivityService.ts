@@ -62,7 +62,7 @@ const PAGE_SIZE = 20;
  * the candidate's activity and released results, each a whitelist projection.
  */
 export class ExamActivityService {
-	constructor(private readonly session: ExamActivitySessionPort) {}
+	constructor(private readonly session: ExamActivitySessionPort) { }
 
 	async examActivity(
 		binding: SessionBinding,
@@ -70,15 +70,16 @@ export class ExamActivityService {
 		files?: SavedFileHost
 	): Promise<ExamActivityResponse> {
 		const intent = validateExamActivityIntent(raw);
-		if (isExamChangeIntent(intent)) return this.#change(binding, intent);
-		if (!isReadIntent(intent))
-			return this.#recordsChange(binding, intent as ExamRecordsChangeIntent, files);
+		if (isExamChangeIntent(intent)) { return this.change(binding, intent); }
+
+		if (!isReadIntent(intent)) { return this.recordsChange(binding, intent as ExamRecordsChangeIntent, files); }
+
 		try {
 			return await this.session
 				.apiForSession(binding)
 				.reads.read(
 					['examActivity', intent],
-					(signal) => this.#read(binding, intent, signal),
+					(signal) => this.read(binding, intent, signal),
 					policy(intent)
 				);
 		} catch (error) {
@@ -92,22 +93,23 @@ export class ExamActivityService {
 		listener: (response: ExamActivityResponse) => void
 	): IDisposable {
 		const intent = validateExamActivityIntent(raw);
-		if (!isReadIntent(intent)) throw new TypeError('A change is sent, not observed');
+		if (!isReadIntent(intent)) { throw new TypeError('A change is sent, not observed'); }
 		const api = this.session.apiForSession(binding);
 		const key = ['examActivity', intent] as const;
 		const observation = api.reads.observe(
 			key,
-			(signal) => this.#read(binding, intent, signal),
+			(signal) => this.read(binding, intent, signal),
 			(state) => {
-				if (state.error) listener(failure(state.error, intent));
-				else if (state.value) listener(state.value);
+				if (state.error) { listener(failure(state.error, intent)); }
+				else if (state.value) { listener(state.value); }
 			},
 			// Events are best-effort after commit, so a live read is still re-read now and then.
 			{ ...policy(intent), pollIntervalMs: pollInterval(intent) }
 		);
+
 		// The Exams area's lists have no change event: they are read again on a timer.
-		if (isExamManagementIntent(intent) || isExamRecordsReadKind(intent.kind))
-			return observation;
+		if (isExamManagementIntent(intent) || isExamRecordsReadKind(intent.kind)) { return observation; }
+
 		const changes = api.events.on(
 			intent.kind === 'context'
 				? 'current_user.context.changed'
@@ -115,6 +117,7 @@ export class ExamActivityService {
 			undefined,
 			() => api.reads.refresh(key)
 		);
+
 		return combinedDisposable(observation, changes);
 	}
 
@@ -123,42 +126,50 @@ export class ExamActivityService {
 	 * by the single retry after a lost reply, and the revision it was decided on; every exam
 	 * read is then refreshed.
 	 */
-	async #change(
+	private async change(
 		binding: SessionBinding,
 		intent: ExamChangeIntent
 	): Promise<ExamActivityResponse> {
 		const key = randomBytes(32).toString('base64url');
 		let created: string | undefined;
+
 		const send = async (): Promise<void> => {
 			const api = this.session.apiForSession(binding);
 			const header = { 'Idempotency-Key': key };
+
 			if (intent.kind === 'createExam') {
 				const body = { academic_unit_id: intent.unitId, title: intent.title };
 				const response =
 					intent.copyFrom === undefined
 						? await api.request('createExam', { header, body })
 						: await api.request('copyExam', {
-								path: { exam_id: intent.copyFrom },
-								header,
-								body
-							});
+							path: { exam_id: intent.copyFrom },
+							header,
+							body
+						});
 				// The reply is the new exam with its draft; the page opens the exam by its id.
 				created = (response.value as unknown as { readonly exam: { readonly id: string } })
 					.exam.id;
+
 				return;
 			}
+
 			if (intent.kind === 'sittingChange') {
 				const path = { exam_id: intent.examId, exam_sitting_id: intent.sittingId };
 				const base = { expected_revision: intent.expectedRevision, reason: intent.reason };
+
 				switch (intent.action) {
 					case 'pause':
 						await api.request('pauseExamSitting', { path, header, body: base });
+
 						return;
 					case 'resume':
 						await api.request('resumeExamSitting', { path, header, body: base });
+
 						return;
 					case 'close':
 						await api.request('closeExamSitting', { path, header, body: base });
+
 						return;
 					case 'extend':
 						await api.request('extendExamSitting', {
@@ -166,13 +177,16 @@ export class ExamActivityService {
 							header,
 							body: { ...base, scheduled_end_at: intent.endsAt! }
 						});
+
 						return;
 				}
 			}
+
 			if (intent.kind === 'reviewChange') {
 				const path = { submission_id: intent.submissionId };
 				const review =
 					intent.reviewId === undefined ? {} : { submission_review_id: intent.reviewId };
+
 				switch (intent.action) {
 					case 'decide':
 						await api.request('saveExamIntegrityDecision', {
@@ -186,6 +200,7 @@ export class ExamActivityService {
 								private_rationale: intent.rationale
 							}
 						});
+
 						return;
 					case 'notes':
 						await api.request('updateExamIntegrityReview', {
@@ -198,6 +213,7 @@ export class ExamActivityService {
 								student_remarks_markdown: intent.remarks
 							}
 						});
+
 						return;
 					case 'finalize':
 					case 'release':
@@ -214,21 +230,26 @@ export class ExamActivityService {
 								}
 							}
 						);
+
 						return;
 				}
 			}
+
 			const path = {
 				exam_id: intent.examId,
 				exam_sitting_id: intent.sittingId,
 				exam_attempt_id: intent.attemptId
 			};
 			const base = { expected_revision: intent.expectedRevision, reason: intent.reason };
+
 			switch (intent.action) {
 				case 'suspend':
 					await api.request('suspendExamAttempt', { path, header, body: base });
+
 					return;
 				case 'end':
 					await api.request('endExamAttemptByManager', { path, header, body: base });
+
 					return;
 				case 'reallow':
 					await api.request('reallowExamAttempt', {
@@ -236,24 +257,28 @@ export class ExamActivityService {
 						header,
 						body: { ...base, suspension_id: intent.suspensionId! }
 					});
+
 					return;
 			}
 		};
+
 		try {
 			try {
 				await send();
 			} catch (error) {
-				if (!isLostReply(error)) throw error;
+				if (!isLostReply(error)) { throw error; }
 				await send();
 			}
 		} catch (error) {
 			return changeFailure(error);
 		}
+
 		try {
 			this.session.apiForSession(binding).reads.refresh(['examActivity']);
 		} catch {
 			// The Session ended after the change landed; nothing is left to refresh.
 		}
+
 		return created === undefined
 			? { kind: 'changed' }
 			: validateExamActivityResponse({ kind: 'created', id: created });
@@ -263,7 +288,7 @@ export class ExamActivityService {
 	 * Waives a review, exports a submission or saves an export. A waiver and an export carry a
 	 * fresh idempotency key, reused by the single retry after a lost reply.
 	 */
-	async #recordsChange(
+	private async recordsChange(
 		binding: SessionBinding,
 		intent: ExamRecordsChangeIntent,
 		files: SavedFileHost | undefined
@@ -272,23 +297,28 @@ export class ExamActivityService {
 		const send = () =>
 			changeExamRecords(this.session.apiForSession(binding), intent, key, files);
 		let result: Awaited<ReturnType<typeof send>>;
+
 		try {
 			try {
 				result = await send();
 			} catch (error) {
-				if (intent.kind === 'saveSubmissionExport' || !isLostReply(error)) throw error;
+				if (intent.kind === 'saveSubmissionExport' || !isLostReply(error)) { throw error; }
 				result = await send();
 			}
 		} catch (error) {
 			return changeFailure(error);
 		}
-		if (result.kind === 'done' || result.kind === 'created')
+
+		if (result.kind === 'done' || result.kind === 'created') {
 			try {
 				this.session.apiForSession(binding).reads.refresh(['examActivity']);
 			} catch {
 				// The Session ended after the change landed; nothing is left to refresh.
 			}
-		if (result.kind === 'done') return { kind: 'changed' };
+		}
+
+		if (result.kind === 'done') { return { kind: 'changed' }; }
+
 		return validateExamActivityResponse(result);
 	}
 
@@ -296,19 +326,20 @@ export class ExamActivityService {
 		this.session.apiForSession(binding).setFocused(focused);
 	}
 
-	async #read(
+	private async read(
 		binding: SessionBinding,
 		intent: ReadIntent,
 		signal: AbortSignal
 	): Promise<ExamActivityResponse> {
 		const api = this.session.apiForSession(binding);
+
 		if (
 			intent.kind === 'reviewUse' ||
 			intent.kind === 'transcript' ||
 			intent.kind === 'timeline' ||
 			intent.kind === 'submissionExport'
-		)
-			return readExamRecords(api, intent, signal);
+		) { return readExamRecords(api, intent, signal); }
+
 		if (intent.kind === 'review') {
 			const path = { submission_id: intent.submissionId };
 			const options = { signal };
@@ -339,8 +370,10 @@ export class ExamActivityService {
 					(result) => result.value,
 					() => null
 				);
+
 			return readReviewDetailWire(review.value, flags.value, submission);
 		}
+
 		if (intent.kind === 'sitting') {
 			const path = { exam_id: intent.examId, exam_sitting_id: intent.sittingId };
 			const options = { signal };
@@ -374,6 +407,7 @@ export class ExamActivityService {
 					options
 				)
 			).value;
+
 			return readSittingDetailWire({
 				sitting: sitting.value,
 				statuses: statuses.value,
@@ -382,6 +416,7 @@ export class ExamActivityService {
 				revisions: revisions.value
 			});
 		}
+
 		if (intent.kind === 'exam') {
 			const path = { exam_id: intent.examId };
 			const query = { limit: 200 };
@@ -401,23 +436,24 @@ export class ExamActivityService {
 				own.length === 0
 					? { items: [] }
 					: (
-							await api.request(
-								'listExamSittingsAcrossExams',
-								{
-									query: {
-										limit: 200,
-										// Sittings overlapping the span from the first start to
-										// the last end, which holds every one of the exam's own.
-										ends_after: own.map((s) => s.scheduled_start_at).sort()[0]!,
-										starts_before: own
-											.map((s) => s.scheduled_end_at)
-											.sort()
-											.at(-1)!
-									}
-								},
-								options
-							)
-						).value;
+						await api.request(
+							'listExamSittingsAcrossExams',
+							{
+								query: {
+									limit: 200,
+									// Sittings overlapping the span from the first start to
+									// the last end, which holds every one of the exam's own.
+									ends_after: own.map((s) => s.scheduled_start_at).sort()[0]!,
+									starts_before: own
+										.map((s) => s.scheduled_end_at)
+										.sort()
+										.at(-1)!
+								}
+							},
+							options
+						)
+					).value;
+
 			return readExamDetailWire({
 				exam: exam.value,
 				sittings: sittings.value,
@@ -428,6 +464,7 @@ export class ExamActivityService {
 				starter: starter.value
 			});
 		}
+
 		if (intent.kind === 'units') {
 			// Every unit a person managing the Institution can own exams in: the top level, then
 			// each level's children, up to three levels and the dialog's limit.
@@ -440,6 +477,7 @@ export class ExamActivityService {
 			);
 			const found = ((top.value as { items?: Unit[] }).items ?? []).map(named);
 			let level = found;
+
 			for (
 				let depth = 1;
 				depth < 3 && level.length > 0 && found.length < UNITS_MAX;
@@ -464,8 +502,10 @@ export class ExamActivityService {
 				level = children.flat().slice(0, UNITS_MAX - found.length);
 				found.push(...level);
 			}
+
 			return validateExamActivityResponse({ kind: 'units', items: found });
 		}
+
 		if (isExamManagementIntent(intent)) {
 			const request = examManagementRequest(intent, MANAGEMENT_PAGE_SIZE);
 			// The query is built per operation above; the contract's runtime check validates it.
@@ -476,27 +516,30 @@ export class ExamActivityService {
 					signal
 				}
 			);
+
 			return readExamManagementWire(intent, response.value);
 		}
+
 		const result =
 			intent.kind === 'context'
 				? await api.request('getCurrentUserContext', {}, { signal })
 				: intent.kind === 'result'
 					? await api.request(
-							'getStudentExamResult',
-							{ path: { exam_attempt_id: intent.attemptId } },
-							{ signal }
-						)
+						'getStudentExamResult',
+						{ path: { exam_attempt_id: intent.attemptId } },
+						{ signal }
+					)
 					: await api.request(
-							'listCandidateExamActivity',
-							{
-								query: {
-									limit: PAGE_SIZE,
-									...(intent.cursor ? { cursor: intent.cursor } : {})
-								}
-							},
-							{ signal }
-						);
+						'listCandidateExamActivity',
+						{
+							query: {
+								limit: PAGE_SIZE,
+								...(intent.cursor ? { cursor: intent.cursor } : {})
+							}
+						},
+						{ signal }
+					);
+
 		return readExamActivityWire(
 			intent,
 			result.value,
@@ -515,41 +558,45 @@ function policy(intent: ExamActivityIntent): ReadPolicy {
 
 /** Live sittings change by the minute; other lists rarely while one looks at them. */
 function pollInterval(intent: ExamActivityIntent): number {
-	if ((intent.kind === 'sittings' && intent.window === 'live') || intent.kind === 'sitting')
-		return 15_000;
+	if ((intent.kind === 'sittings' && intent.window === 'live') || intent.kind === 'sitting') { return 15_000; }
+
 	return isExamManagementIntent(intent) ? 60_000 : 300_000;
 }
 
 /** The closed reason for a failure. The Session signer already ended a refused Session. */
 function failure(error: unknown, intent: ExamActivityIntent): ExamActivityResponse {
 	const reason = (): Extract<ExamActivityResponse, { kind: 'error' }>['reason'] => {
-		if (!(error instanceof ServerApiError)) return 'unavailable';
-		if (error.kind === 'sessionEnded') return 'sessionEnded';
-		if (error.kind !== 'server') return 'unavailable';
-		if (error.status === 401) return 'sessionEnded';
-		if (error.status === 403) return 'restricted';
-		if (error.status === 404 && intent.kind === 'result') return 'notFound';
-		if (error.status === 400 && 'cursor' in intent && intent.cursor !== undefined)
-			return 'invalidCursor';
+		if (!(error instanceof ServerApiError)) { return 'unavailable'; }
+		if (error.kind === 'sessionEnded') { return 'sessionEnded'; }
+		if (error.kind !== 'server') { return 'unavailable'; }
+		if (error.status === 401) { return 'sessionEnded'; }
+		if (error.status === 403) { return 'restricted'; }
+		if (error.status === 404 && intent.kind === 'result') { return 'notFound'; }
+
+		if (error.status === 400 && 'cursor' in intent && intent.cursor !== undefined) { return 'invalidCursor'; }
+
 		return 'unavailable';
 	};
+
 	return { kind: 'error', reason: reason() };
 }
 
 /** The closed reason for a change that did not go through. */
 function changeFailure(error: unknown): ExamActivityResponse {
 	const reason = (): Extract<ExamActivityResponse, { kind: 'error' }>['reason'] => {
-		if (!(error instanceof ServerApiError)) return 'unconfirmed';
-		if (error.kind === 'sessionEnded') return 'sessionEnded';
-		if (error.kind === 'invalidRequest') return 'invalid';
-		if (error.kind !== 'server') return 'unconfirmed';
+		if (!(error instanceof ServerApiError)) { return 'unconfirmed'; }
+		if (error.kind === 'sessionEnded') { return 'sessionEnded'; }
+		if (error.kind === 'invalidRequest') { return 'invalid'; }
+		if (error.kind !== 'server') { return 'unconfirmed'; }
 		const status = error.status ?? 0;
-		if (status === 401) return 'sessionEnded';
-		if (status === 403) return 'restricted';
-		if (status === 404) return 'notFound';
-		if (status === 409 || status === 412) return 'conflict';
-		if (status === 400 || status === 422) return 'invalid';
+		if (status === 401) { return 'sessionEnded'; }
+		if (status === 403) { return 'restricted'; }
+		if (status === 404) { return 'notFound'; }
+		if (status === 409 || status === 412) { return 'conflict'; }
+		if (status === 400 || status === 422) { return 'invalid'; }
+
 		return isLostReply(error) ? 'unconfirmed' : 'unavailable';
 	};
+
 	return { kind: 'error', reason: reason() };
 }

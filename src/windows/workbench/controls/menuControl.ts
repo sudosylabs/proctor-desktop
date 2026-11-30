@@ -38,10 +38,10 @@ export interface MenuEntry {
 }
 /** Window-owned nonmodal menu, including submenu, typeahead and focus restoration. */
 export class MenuControl extends Disposable {
-	readonly #visibility = this._register(new Emitter<boolean>());
-	readonly onDidChangeVisibility = this.#visibility.event;
-	readonly #active = this._register(new DisposableStore());
-	#root: HTMLElement | undefined;
+	private readonly visibility = this._register(new Emitter<boolean>());
+	readonly onDidChangeVisibility = this.visibility.event;
+	private readonly active = this._register(new DisposableStore());
+	private root: HTMLElement | undefined;
 	constructor(
 		private readonly host: HTMLElement,
 		private readonly effects: MenuEffects
@@ -49,49 +49,57 @@ export class MenuControl extends Disposable {
 		super();
 		this._register(
 			effects.onDidChangeInteraction(() => {
-				if (!effects.canInteract()) this.hide(false);
+				if (!effects.canInteract()) { this.hide(false); }
 			})
 		);
 	}
+
 	get visible(): boolean {
-		return this.#root !== undefined;
+		return this.root !== undefined;
 	}
+
 	show(anchor: HTMLElement, entries: readonly MenuEntry[], label: string): void {
 		this.hide(false);
-		if (!this.effects.canInteract()) return;
+		if (!this.effects.canInteract()) { return; }
 		const root = this.host.ownerDocument.createElement('div');
 		root.className = 'prctr-menu';
 		root.dataset.input = 'pointer';
 		root.role = 'menu';
 		root.setAttribute('aria-label', label);
 		root.tabIndex = -1;
-		this.#root = root;
-		this.#visibility.fire(true);
+		this.root = root;
+		this.visibility.fire(true);
 		this.host.append(root);
 		const position = (): void => layoutMenuPopup(this.host, root, anchor, false);
+
 		const render = (items: readonly MenuEntry[], back?: () => void, focusedIndex = 0): void => {
 			const rowStore = new DisposableStore();
-			this.#active.add(rowStore);
+			this.active.add(rowStore);
 			root.replaceChildren();
 			const buttons: HTMLButtonElement[] = [];
+
 			for (const item of items) {
 				if (item.separatorBefore) {
 					const separator = root.ownerDocument.createElement('div');
 					separator.role = 'separator';
 					root.append(separator);
 				}
+
 				const button = root.ownerDocument.createElement('button');
 				button.type = 'button';
 				button.role = item.checked === undefined ? 'menuitem' : 'menuitemcheckbox';
+
 				if (item.icon !== undefined) {
 					const icon = item.icon(root.ownerDocument);
 					rowStore.add(icon);
 					button.append(icon.element);
 				}
+
 				const text = root.ownerDocument.createElement('span');
 				text.className = 'prctr-menu__label';
 				text.textContent = item.label;
 				button.append(text);
+
 				if (item.trailingIcon !== undefined) {
 					const trailing = item.trailingIcon(root.ownerDocument);
 					rowStore.add(trailing);
@@ -99,14 +107,16 @@ export class MenuControl extends Disposable {
 					trailing.element.setAttribute('aria-hidden', 'true');
 					button.append(trailing.element);
 				}
-				if (item.accessibleLabel !== undefined)
-					button.setAttribute('aria-label', item.accessibleLabel);
+
+				if (item.accessibleLabel !== undefined) { button.setAttribute('aria-label', item.accessibleLabel); }
+
 				button.tabIndex = -1;
 				button.setAttribute('aria-disabled', String(item.enabled === false));
-				if (item.destructive) button.dataset.destructive = 'true';
-				if (item.checked !== undefined)
-					button.setAttribute('aria-checked', String(item.checked));
-				if (item.children) button.setAttribute('aria-haspopup', 'menu');
+				if (item.destructive) { button.dataset.destructive = 'true'; }
+
+				if (item.checked !== undefined) { button.setAttribute('aria-checked', String(item.checked)); }
+
+				if (item.children) { button.setAttribute('aria-haspopup', 'menu'); }
 				root.append(button);
 				buttons.push(button);
 				rowStore.add(
@@ -117,23 +127,27 @@ export class MenuControl extends Disposable {
 				);
 				rowStore.add(
 					addDisposableListener(button, 'click', () => {
-						if (item.enabled === false || !this.effects.canInteract()) return;
+						if (item.enabled === false || !this.effects.canInteract()) { return; }
+
 						if (item.children) {
 							rowStore.dispose();
 							render(item.children, () => {
 								render(items, back, items.indexOf(item));
 							});
+
 							return;
 						}
+
 						this.hide();
 						Promise.resolve()
 							.then(() => {
-								if (this.effects.canInteract()) return item.run?.();
+								if (this.effects.canInteract()) { return item.run?.(); }
 							})
 							.catch(() => this.effects.onActionError());
 					})
 				);
 			}
+
 			let search = '';
 			let last = 0;
 			rowStore.add(
@@ -142,20 +156,26 @@ export class MenuControl extends Disposable {
 					let index = buttons.indexOf(
 						root.ownerDocument.activeElement as HTMLButtonElement
 					);
+
 					if (event.key === 'Escape' || event.key === 'Tab') {
-						if (event.key === 'Escape') event.preventDefault();
+						if (event.key === 'Escape') { event.preventDefault(); }
 						event.stopPropagation();
 						this.hide();
+
 						return;
 					}
+
 					const rtl = root.ownerDocument.documentElement.dir === 'rtl';
+
 					if (event.key === (rtl ? 'ArrowRight' : 'ArrowLeft') && back) {
 						event.preventDefault();
 						event.stopPropagation();
 						rowStore.dispose();
 						back();
+
 						return;
 					}
+
 					if (
 						event.key === (rtl ? 'ArrowLeft' : 'ArrowRight') &&
 						items[index]?.children
@@ -163,13 +183,14 @@ export class MenuControl extends Disposable {
 						event.preventDefault();
 						event.stopPropagation();
 						buttons[index]?.click();
+
 						return;
 					}
-					if (event.key === 'ArrowDown') index = (index + 1) % buttons.length;
-					else if (event.key === 'ArrowUp')
-						index = (index - 1 + buttons.length) % buttons.length;
-					else if (event.key === 'Home') index = 0;
-					else if (event.key === 'End') index = buttons.length - 1;
+
+					if (event.key === 'ArrowDown') { index = (index + 1) % buttons.length; }
+					else if (event.key === 'ArrowUp') { index = (index - 1 + buttons.length) % buttons.length; }
+					else if (event.key === 'Home') { index = 0; }
+					else if (event.key === 'End') { index = buttons.length - 1; }
 					else if (
 						event.key.length === 1 &&
 						!event.ctrlKey &&
@@ -182,8 +203,9 @@ export class MenuControl extends Disposable {
 						const match = buttons.findIndex((button) =>
 							button.textContent?.toLocaleLowerCase().startsWith(search)
 						);
-						if (match >= 0) index = match;
-					} else return;
+						if (match >= 0) { index = match; }
+					} else { return; }
+
 					event.preventDefault();
 					event.stopPropagation();
 					buttons[index]?.focus();
@@ -192,10 +214,11 @@ export class MenuControl extends Disposable {
 			position();
 			(buttons[focusedIndex] ?? root).focus();
 		};
+
 		render(entries);
 
 		position();
-		this.#active.add(
+		this.active.add(
 			addDisposableListener(
 				root.ownerDocument,
 				'pointerdown',
@@ -203,8 +226,7 @@ export class MenuControl extends Disposable {
 					if (
 						!root.contains(event.target as Node) &&
 						!anchor.contains(event.target as Node)
-					)
-						this.hide(false);
+					) { this.hide(false); }
 				},
 				true
 			)
@@ -213,26 +235,29 @@ export class MenuControl extends Disposable {
 		observer.observe(this.host);
 		observer.observe(anchor);
 		observer.observe(root);
-		this.#active.add({ dispose: () => observer.disconnect() });
-		this.#active.add({
+		this.active.add({ dispose: () => observer.disconnect() });
+		this.active.add({
 			dispose: () => {
 				root.remove();
-				if (this.#root === root) this.#root = undefined;
+				if (this.root === root) { this.root = undefined; }
 			}
 		});
-		this.#restore = () => {
-			if (anchor.isConnected && !anchor.closest('[inert],[hidden]')) anchor.focus();
-			else this.effects.restoreFocus();
+
+		this.restore = () => {
+			if (anchor.isConnected && !anchor.closest('[inert],[hidden]')) { anchor.focus(); }
+			else { this.effects.restoreFocus(); }
 		};
 	}
-	#restore: (() => void) | undefined;
+
+	private restore: (() => void) | undefined;
 	hide(restore = true): void {
-		const focus = this.#restore;
-		this.#restore = undefined;
-		this.#active.clear();
-		this.#visibility.fire(false);
-		if (restore) focus?.();
+		const focus = this.restore;
+		this.restore = undefined;
+		this.active.clear();
+		this.visibility.fire(false);
+		if (restore) { focus?.(); }
 	}
+
 	override dispose(): void {
 		this.hide(false);
 		super.dispose();

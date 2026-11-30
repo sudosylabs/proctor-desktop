@@ -12,24 +12,30 @@ function deferRenderedStyles(html: string): string {
 	const edits: number[] = [];
 	let inTag = false;
 	let quote = '';
+
 	for (let index = 0; index < html.length; index++) {
 		const character = html[index]!;
+
 		if (!inTag) {
-			if (character === '<') inTag = true;
+			if (character === '<') { inTag = true; }
 			continue;
 		}
+
 		if (quote) {
-			if (character === quote) quote = '';
+			if (character === quote) { quote = ''; }
 			continue;
 		}
+
 		if (character === '"' || character === "'") {
 			quote = character;
 			continue;
 		}
+
 		if (character === '>') {
 			inTag = false;
 			continue;
 		}
+
 		if (
 			/\s/u.test(character) &&
 			html.slice(index + 1, index + 6).toLowerCase() === 'style' &&
@@ -38,14 +44,18 @@ function deferRenderedStyles(html: string): string {
 			edits.push(index + 1);
 		}
 	}
-	if (edits.length === 0) return html;
+
+	if (edits.length === 0) { return html; }
 	const parts: string[] = [];
 	let offset = 0;
+
 	for (const edit of edits) {
 		parts.push(html.slice(offset, edit), 'data-prctr-rendered-style');
 		offset = edit + 5;
 	}
+
 	parts.push(html.slice(offset));
+
 	return parts.join('');
 }
 
@@ -64,6 +74,7 @@ export function createRenderedLinesFragment(
 	const template = document.createElement('template');
 	const source = String(html);
 	template.innerHTML = (policy?.createHTML(source) ?? deferRenderedStyles(source)) as string;
+
 	for (const element of template.content.querySelectorAll<HTMLElement | SVGElement>(
 		'[data-prctr-rendered-style]'
 	)) {
@@ -71,5 +82,6 @@ export function createRenderedLinesFragment(
 		element.removeAttribute('data-prctr-rendered-style');
 		element.style.cssText = declarations;
 	}
+
 	return template.content;
 }

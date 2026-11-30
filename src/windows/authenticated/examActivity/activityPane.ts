@@ -163,21 +163,21 @@ export class ActivityPane extends Disposable implements WorkbenchPane {
 				describeFailure: (reason) =>
 					localization.format(
 						m[
-							(failures as readonly string[]).includes(reason)
-								? (reason as (typeof failures)[number])
-								: 'unavailable'
+						(failures as readonly string[]).includes(reason)
+							? (reason as (typeof failures)[number])
+							: 'unavailable'
 						]
 					)
 			})
 		);
 		this._register(
 			navigation.onDidChangeActivityView(() => {
-				if (this.destination === 'activity') this.show();
+				if (this.destination === 'activity') { this.show(); }
 			})
 		);
 		this._register(
 			navigation.onDidChangeManagementView(() => {
-				if (this.destination === 'management') this.show();
+				if (this.destination === 'management') { this.show(); }
 			})
 		);
 	}
@@ -188,10 +188,11 @@ export class ActivityPane extends Disposable implements WorkbenchPane {
 
 	setItem(model: ResolvedWorkbenchItem, token: CancellationToken): void {
 		this.pane.clear();
-		if (token.isCancellationRequested) return;
+		if (token.isCancellationRequested) { return; }
 		const destination = model.item.logicalIdentity;
-		if (destination !== 'activity' && destination !== 'management')
-			throw new Error('Unknown product page');
+
+		if (destination !== 'activity' && destination !== 'management') { throw new Error('Unknown product page'); }
+
 		this.destination = destination;
 		this.updateCounts();
 		this.show();
@@ -199,10 +200,13 @@ export class ActivityPane extends Disposable implements WorkbenchPane {
 
 	private show(): void {
 		this.listeners.clear();
+
 		if (this.destination === 'management') {
 			this.showManagement();
+
 			return;
 		}
+
 		const view = this.navigation.activityView;
 		const subject = this.navigation.activitySubject;
 		const descriptor = activityPages[view];
@@ -266,13 +270,17 @@ export class ActivityPane extends Disposable implements WorkbenchPane {
 	 */
 	private updateCounts(): void {
 		const reading = this.visible && this.destination === 'management';
+
 		if (!reading) {
 			this.counting.clear();
+
 			return;
 		}
-		if (this.counting.value !== undefined) return;
+
+		if (this.counting.value !== undefined) { return; }
 		const store = new DisposableStore();
 		const f = this.format;
+
 		const update = (): void => {
 			const live = this.lists.live.state;
 			const review = this.lists.review.state;
@@ -283,22 +291,23 @@ export class ActivityPane extends Disposable implements WorkbenchPane {
 				liveCount === 0
 					? undefined
 					: {
-							count: liveCount,
-							atLeast: live.kind === 'ready' && live.partial,
-							label: f.m('liveCountLabel', { count: f.page.count(liveCount) })
-						}
+						count: liveCount,
+						atLeast: live.kind === 'ready' && live.partial,
+						label: f.m('liveCountLabel', { count: f.page.count(liveCount) })
+					}
 			);
 			this.navigation.setManagementCount(
 				'review',
 				reviewCount === 0
 					? undefined
 					: {
-							count: reviewCount,
-							atLeast: false,
-							label: f.m('reviewCountLabel', { count: f.page.count(reviewCount) })
-						}
+						count: reviewCount,
+						atLeast: false,
+						label: f.m('reviewCountLabel', { count: f.page.count(reviewCount) })
+					}
 			);
 		};
+
 		store.add(this.lists.live.use());
 		store.add(this.lists.review.use());
 		store.add(this.lists.live.onDidChange(update));

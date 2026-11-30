@@ -27,26 +27,30 @@ export interface IStorageService {
 }
 /** No messages, error details, credentials, or executable actions enter this store. */
 export class NotificationStorage implements IStorageService {
-	readonly #session = new Map<string, unknown>();
-	constructor(private readonly persistence?: NotificationPreferenceStore) {}
+	private readonly session = new Map<string, unknown>();
+	constructor(private readonly persistence?: NotificationPreferenceStore) { }
 	private read(key: string, scope: StorageScope): unknown {
 		try {
 			return (
-				this.#session.get(`${scope}:${key}`) ??
+				this.session.get(`${scope}:${key}`) ??
 				this.persistence?.read(this.scope(scope), key)
 			);
 		} catch {
-			return this.#session.get(`${scope}:${key}`);
+			return this.session.get(`${scope}:${key}`);
 		}
 	}
+
 	getBoolean(key: string, scope: StorageScope, fallback = false): boolean {
 		const value = this.read(key, scope);
+
 		return typeof value === 'boolean' ? value : fallback;
 	}
+
 	getObject<T>(key: string, scope: StorageScope, fallback: T): T {
 		const value = this.read(key, scope);
 		// The only structured upstream preference is the bounded source-filter catalog.
-		if (!Array.isArray(value)) return fallback;
+		if (!Array.isArray(value)) { return fallback; }
+
 		return value
 			.slice(0, 256)
 			.filter(
@@ -63,8 +67,10 @@ export class NotificationStorage implements IStorageService {
 					(entry.filter === 0 || entry.filter === 1)
 			) as T;
 	}
+
 	store(key: string, value: unknown, scope: StorageScope, _target: StorageTarget): void {
-		if (key.length > 256) throw new Error('Notification preference key exceeds its bound');
+		if (key.length > 256) { throw new Error('Notification preference key exceeds its bound'); }
+
 		if (typeof value === 'string') {
 			try {
 				value = JSON.parse(value) as unknown;
@@ -72,15 +78,18 @@ export class NotificationStorage implements IStorageService {
 				return;
 			}
 		}
-		if (typeof value !== 'boolean' && !Array.isArray(value))
-			throw new Error('Invalid notification preference');
-		this.#session.set(`${scope}:${key}`, value);
+
+		if (typeof value !== 'boolean' && !Array.isArray(value)) { throw new Error('Invalid notification preference'); }
+
+		this.session.set(`${scope}:${key}`, value);
+
 		try {
 			this.persistence?.write(this.scope(scope), key, value);
 		} catch {
 			/* Retain current-window preference if persistence is unavailable. */
 		}
 	}
+
 	private scope(scope: StorageScope): NotificationStorageScope {
 		return scope === StorageScope.APPLICATION
 			? 'device'

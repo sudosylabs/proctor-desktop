@@ -198,9 +198,9 @@ export function getTheme(
 ): ResolvedTheme {
 	const name = SCHEME_THEME_NAMES[selection as keyof typeof SCHEME_THEME_NAMES] ?? selection;
 	const entry = BUNDLED_THEMES.find((theme) => theme.name === name);
-	if (!entry) throw new Error(`Unknown bundled theme: ${selection}`);
+	if (!entry) { throw new Error(`Unknown bundled theme: ${selection}`); }
 	const custom = normalizeColorCustomizations(customizations);
-	if (!custom) throw new TypeError('Invalid theme color customizations');
+	if (!custom) { throw new TypeError('Invalid theme color customizations'); }
 	const model = restorePackagedTheme(bundledThemeSnapshots[name]!);
 	const source = JSON.parse(bundledThemeSnapshots[name]!).colorMap as Record<string, string>;
 	model.setCustomColors(custom);
@@ -209,11 +209,13 @@ export function getTheme(
 		semanticCustomizations === undefined
 			? undefined
 			: normalizeSemanticTokenColorCustomizations(semanticCustomizations);
-	if (!tokens || (semanticCustomizations !== undefined && !semantic))
-		throw new TypeError('Invalid token customizations');
+
+	if (!tokens || (semanticCustomizations !== undefined && !semantic)) { throw new TypeError('Invalid token customizations'); }
+
 	model.setCustomTokenColors(resolveTokenColorCustomizations(tokens));
 	model.setCustomSemanticTokenColors(semantic);
 	const colors: Record<string, string> = Object.create(null);
+
 	// Keep all packaged theme colors, even when their consuming capability is not yet registered.
 	for (const id of new Set([
 		...getColorRegistry()
@@ -222,9 +224,11 @@ export function getTheme(
 		...Object.keys(source)
 	])) {
 		const color = model.getColor(id);
-		if (color) colors[id] = Color.Format.CSS.formatHexA(color, true);
+		if (color) { colors[id] = Color.Format.CSS.formatHexA(color, true); }
 	}
+
 	const values = { ...foundations } as Record<DesignTokenId, string>;
+
 	for (const [token, role] of Object.entries(semanticColorRoles)) {
 		// VS Code deliberately leaves these backgrounds unset in high contrast.
 		// A semantic alias must preserve the absence of a fill, not replace
@@ -233,12 +237,14 @@ export function getTheme(
 			values[token as DesignTokenId] = colors[role] ?? 'transparent';
 			continue;
 		}
+
 		const fallback =
 			token.includes('background') || token.includes('Background')
 				? 'editor.background'
 				: 'foreground';
 		values[token as DesignTokenId] = colors[role] ?? colors[fallback]!;
 	}
+
 	const id: ThemeId =
 		entry.scheme === ColorScheme.LIGHT
 			? 'light'
@@ -247,11 +253,12 @@ export function getTheme(
 				: entry.scheme === ColorScheme.HIGH_CONTRAST_DARK
 					? 'highContrastDark'
 					: 'dark';
+
 	if (isHighContrast(entry.scheme)) {
 		values['elevation.raised'] =
 			values['elevation.overlay'] =
 			values['elevation.modal'] =
-				'none';
+			'none';
 		// Tints are too faint to see in high contrast, so each gains an edge, and an overlay's
 		// shadow becomes a solid one.
 		values['outline.surface'] = `1px solid ${values['color.border.default']}`;
@@ -259,6 +266,7 @@ export function getTheme(
 		values['outline.hover'] = `1px solid ${values['color.border.control']}`;
 		values['outline.overlay'] = `2px solid ${values['color.text.primary']}`;
 	}
+
 	return Object.freeze({
 		id,
 		settingsId: name,
@@ -278,10 +286,12 @@ export function getThemes(): readonly ResolvedTheme[] {
 		['dark', 'highContrastDark', 'highContrastLight', 'light'].map((id) => getTheme(id))
 	);
 }
+
 export function getDensityTokenOverrides(
 	density: Density
 ): Readonly<Partial<Record<DesignTokenId, string>>> {
-	if (density === 'default') return Object.freeze({});
+	if (density === 'default') { return Object.freeze({}); }
+
 	return Object.freeze({
 		'spacing.workbench.gap': '0px',
 		'spacing.workbench.rowInset': '2px',

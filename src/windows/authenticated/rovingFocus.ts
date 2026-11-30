@@ -20,8 +20,8 @@ export class RovingFocus extends Disposable {
 		this._register(
 			addDisposableListener(root, 'focusin', (event) => {
 				const target = event.target;
-				if (target instanceof root.ownerDocument.defaultView!.HTMLButtonElement)
-					this.setTabStop(target);
+
+				if (target instanceof root.ownerDocument.defaultView!.HTMLButtonElement) { this.setTabStop(target); }
 			})
 		);
 	}
@@ -46,15 +46,14 @@ export class RovingFocus extends Disposable {
 	}
 
 	private setTabStop(target: HTMLButtonElement | undefined): void {
-		for (const button of this.root.querySelectorAll<HTMLButtonElement>('button'))
-			button.tabIndex = button === target ? 0 : -1;
+		for (const button of this.root.querySelectorAll<HTMLButtonElement>('button')) { button.tabIndex = button === target ? 0 : -1; }
 	}
 
 	private onKeyDown(event: KeyboardEvent): void {
-		if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+		if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) { return; }
 		const items = this.items();
 		const index = items.findIndex((item) => item === event.target);
-		if (index < 0) return;
+		if (index < 0) { return; }
 		const next =
 			event.key === 'ArrowDown'
 				? items[Math.min(items.length - 1, index + 1)]
@@ -65,7 +64,7 @@ export class RovingFocus extends Disposable {
 						: event.key === 'End'
 							? items.at(-1)
 							: undefined;
-		if (next === undefined) return;
+		if (next === undefined) { return; }
 		event.preventDefault();
 		this.setTabStop(next);
 		next.focus();

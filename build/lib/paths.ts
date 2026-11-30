@@ -23,38 +23,44 @@ export function repositoryPath(path: string): string {
 	) {
 		throw new Error(`Expected a relative repository path: ${path}`);
 	}
+
 	return resolve(repositoryRoot, path);
 }
 
 export function resetBuildOutput(name: string): string {
-	if (!/^[a-z][a-z0-9-]+$/.test(name)) throw new Error(`Invalid build output name: ${name}`);
+	if (!/^[a-z][a-z0-9-]+$/.test(name)) { throw new Error(`Invalid build output name: ${name}`); }
 	const output = repositoryPath(`.build/${name}`);
+
 	for (const path of [repositoryPath('.build'), output]) {
 		try {
-			if (lstatSync(path).isSymbolicLink())
-				throw new Error(`Build output cannot be a symlink: ${path}`);
+			if (lstatSync(path).isSymbolicLink()) { throw new Error(`Build output cannot be a symlink: ${path}`); }
 		} catch (error) {
-			if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT'))
-				throw error;
+			if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) { throw error; }
 		}
 	}
+
 	rmSync(output, { recursive: true, force: true });
 	mkdirSync(output, { recursive: true });
+
 	return output;
 }
 
 export function selectFiles(patterns: readonly string[], root = repositoryRoot): string[] {
 	const selected = new Set<string>();
+
 	for (const pattern of patterns) {
 		const matches = globSync(pattern, { cwd: root })
 			.map((path) => path.replaceAll('\\', '/'))
 			.sort();
-		if (matches.length === 0) throw new Error(`Selection matched no files: ${pattern}`);
+		if (matches.length === 0) { throw new Error(`Selection matched no files: ${pattern}`); }
+
 		for (const match of matches) {
-			if (selected.has(match)) throw new Error(`File selected more than once: ${match}`);
+			if (selected.has(match)) { throw new Error(`File selected more than once: ${match}`); }
 			selected.add(match);
 		}
 	}
-	if (selected.size === 0) throw new Error('An empty file selection is not a successful check.');
+
+	if (selected.size === 0) { throw new Error('An empty file selection is not a successful check.'); }
+
 	return [...selected].sort();
 }

@@ -44,10 +44,11 @@ export function serverDataSource<C extends ServerDataCapability>(
 			const reaction = autorun((reader) => {
 				const state = observation.state.read(reader);
 				const data = observation.data.read(reader);
-				if (state.kind === 'failed' || state.kind === 'stale')
-					listener({ kind: 'error', reason: state.reason } as Response<C>);
-				else if (data !== undefined) listener(data as Response<C>);
+
+				if (state.kind === 'failed' || state.kind === 'stale') { listener({ kind: 'error', reason: state.reason } as Response<C>); }
+				else if (data !== undefined) { listener(data as Response<C>); }
 			});
+
 			return combinedDisposable(reaction, observation);
 		}
 	};
@@ -63,6 +64,7 @@ export class ServerRead<C extends ServerDataCapability, D> extends Disposable {
 	private readonly observation = this._register(
 		new MutableDisposable<IQueryObservation<ServerDataValue<C>, Failure<C>>>()
 	);
+
 	private readonly reaction = this._register(new MutableDisposable());
 	private readonly changeEmitter = this._register(new Emitter<void>());
 	/** The state or the data changed. */
@@ -92,9 +94,11 @@ export class ServerRead<C extends ServerDataCapability, D> extends Disposable {
 		if (!active) {
 			this.reaction.clear();
 			this.observation.clear();
+
 			return;
 		}
-		if (this.observation.value !== undefined) return;
+
+		if (this.observation.value !== undefined) { return; }
 		const observation = this.serverData.observe(this.capability, this.intent);
 		this.observation.value = observation;
 		this.reaction.value = autorun((reader) => {
@@ -124,6 +128,7 @@ export async function readSignIn(
 	serverData: IServerDataService
 ): Promise<SignInStanding | undefined> {
 	const result = await serverData.read('account', { kind: 'read', section: 'signIn' });
+
 	return result.kind === 'data' && result.data.section === 'signIn'
 		? result.data.signIn
 		: undefined;

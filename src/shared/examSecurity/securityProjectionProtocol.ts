@@ -113,29 +113,31 @@ const allowed = new Set([
 export type CandidateSecurityIntent =
 	| { readonly kind: 'security.retryChecks'; readonly projectionRevision: number }
 	| {
-			readonly kind: 'security.acknowledgeCorrection';
-			readonly projectionRevision: number;
-			readonly correctionId: string;
-			readonly correctionRevision: number;
-	  };
+		readonly kind: 'security.acknowledgeCorrection';
+		readonly projectionRevision: number;
+		readonly correctionId: string;
+		readonly correctionRevision: number;
+	};
 
 export function validateCandidateSecurityIntent(value: unknown): CandidateSecurityIntent {
-	if (!isRecord(value) || !integer(value.projectionRevision, 0))
-		throw new TypeError('Candidate Security intent is invalid');
-	if (value.kind === 'security.retryChecks' && Object.keys(value).length === 2)
-		return Object.freeze({ kind: value.kind, projectionRevision: value.projectionRevision });
+	if (!isRecord(value) || !integer(value.projectionRevision, 0)) { throw new TypeError('Candidate Security intent is invalid'); }
+
+	if (value.kind === 'security.retryChecks' && Object.keys(value).length === 2) { return Object.freeze({ kind: value.kind, projectionRevision: value.projectionRevision }); }
+
 	if (
 		value.kind === 'security.acknowledgeCorrection' &&
 		Object.keys(value).length === 4 &&
 		identifier(value.correctionId) &&
 		integer(value.correctionRevision, 1)
-	)
+	) {
 		return Object.freeze({
 			kind: value.kind,
 			projectionRevision: value.projectionRevision,
 			correctionId: value.correctionId,
 			correctionRevision: value.correctionRevision
 		});
+	}
+
 	throw new TypeError('Candidate Security intent is invalid');
 }
 
@@ -144,10 +146,11 @@ export function validateCandidateSecurityIntentForProjection(
 	projection: CandidateSecurityProjection
 ): CandidateSecurityIntent {
 	const intent = validateCandidateSecurityIntent(value);
-	if (intent.projectionRevision !== projection.revision)
-		throw new TypeError('Candidate Security intent is stale');
-	if (intent.kind === 'security.retryChecks' && !projection.canRetryChecks)
-		throw new TypeError('Candidate Security checks cannot be retried from this projection');
+
+	if (intent.projectionRevision !== projection.revision) { throw new TypeError('Candidate Security intent is stale'); }
+
+	if (intent.kind === 'security.retryChecks' && !projection.canRetryChecks) { throw new TypeError('Candidate Security checks cannot be retried from this projection'); }
+
 	if (
 		intent.kind === 'security.acknowledgeCorrection' &&
 		!projection.activeCorrections.some(
@@ -156,8 +159,8 @@ export function validateCandidateSecurityIntentForProjection(
 				correction.revision === intent.correctionRevision &&
 				correction.state === 'acknowledgementRequired'
 		)
-	)
-		throw new TypeError('Candidate correction acknowledgement is stale or unavailable');
+	) { throw new TypeError('Candidate correction acknowledgement is stale or unavailable'); }
+
 	return intent;
 }
 
@@ -186,19 +189,22 @@ export function validateCandidateSecurityProjection(value: unknown): CandidateSe
 		value.activeSecurityConditions.length > reasons.size ||
 		!Array.isArray(value.activeCorrections) ||
 		value.activeCorrections.length > 128
-	)
-		throw new TypeError('Candidate Security projection is invalid');
+	) { throw new TypeError('Candidate Security projection is invalid'); }
+
 	const conditions = value.activeSecurityConditions.map(validateCondition);
 	const corrections = value.activeCorrections.map(validateCorrection);
+
 	if (
 		new Set(conditions.map((condition) => `${condition.reason}:${condition.state}`)).size !==
-			conditions.length ||
+		conditions.length ||
 		new Set(corrections.map((correction) => correction.correctionId)).size !==
-			corrections.length
-	)
+		corrections.length
+	) {
 		throw new TypeError(
 			'Candidate Security projection contains duplicate conditions or corrections'
 		);
+	}
+
 	const baseAllowed =
 		value.attemptState === 'active' &&
 		!value.paused &&
@@ -221,14 +227,15 @@ export function validateCandidateSecurityProjection(value: unknown): CandidateSe
 		(value.posture === 'checking' ||
 			value.posture === 'contained' ||
 			value.posture === 'failed');
+
 	if (
 		value.canWorkspaceMutate !== expected('workspace') ||
 		value.canUseBrowser !== expected('browser') ||
 		value.canSubmit !== expected('submission') ||
 		value.canJoin !== expectedJoin ||
 		value.canRetryChecks !== expectedRetry
-	)
-		throw new TypeError('Candidate Security projection is internally inconsistent');
+	) { throw new TypeError('Candidate Security projection is internally inconsistent'); }
+
 	return Object.freeze({
 		revision: value.revision,
 		attemptState: value.attemptState,
@@ -256,10 +263,11 @@ function validateCondition(value: unknown): CandidateSecurityCondition {
 		Object.keys(value).length !== 2 ||
 		!reasons.has(value.reason as SafeSecurityReason) ||
 		(value.state !== 'checking' && value.state !== 'required')
-	)
-		throw new TypeError('Candidate Security condition is invalid');
+	) { throw new TypeError('Candidate Security condition is invalid'); }
+
 	return Object.freeze({ reason: value.reason as SafeSecurityReason, state: value.state });
 }
+
 function validateCorrection(value: unknown): CandidateLiveCorrection {
 	if (
 		!isRecord(value) ||
@@ -271,15 +279,16 @@ function validateCorrection(value: unknown): CandidateLiveCorrection {
 		!Array.isArray(value.affectedCapabilities) ||
 		value.affectedCapabilities.length === 0 ||
 		value.affectedCapabilities.length > capabilities.size
-	)
-		throw new TypeError('Candidate live correction is invalid');
+	) { throw new TypeError('Candidate live correction is invalid'); }
+
 	const affected = value.affectedCapabilities.map((capability) => {
-		if (!capabilities.has(capability as CandidateCorrectionCapability))
-			throw new TypeError('Candidate live correction capability is invalid');
+		if (!capabilities.has(capability as CandidateCorrectionCapability)) { throw new TypeError('Candidate live correction capability is invalid'); }
+
 		return capability as CandidateCorrectionCapability;
 	});
-	if (new Set(affected).size !== affected.length)
-		throw new TypeError('Candidate live correction capabilities are duplicated');
+
+	if (new Set(affected).size !== affected.length) { throw new TypeError('Candidate live correction capabilities are duplicated'); }
+
 	return Object.freeze({
 		correctionId: value.correctionId,
 		revision: value.revision,
@@ -288,18 +297,23 @@ function validateCorrection(value: unknown): CandidateLiveCorrection {
 		affectedCapabilities: Object.freeze(affected)
 	});
 }
+
 function identifier(value: unknown): value is string {
 	return typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value);
 }
+
 function booleans(value: Record<string, unknown>, keys: readonly string[]): boolean {
 	return keys.every((key) => typeof value[key] === 'boolean');
 }
+
 function integer(value: unknown, minimum: number): value is number {
 	return Number.isSafeInteger(value) && (value as number) >= minimum;
 }
+
 function stringMember<T extends string>(value: unknown, values: ReadonlySet<T>): value is T {
 	return typeof value === 'string' && values.has(value as T);
 }
+
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

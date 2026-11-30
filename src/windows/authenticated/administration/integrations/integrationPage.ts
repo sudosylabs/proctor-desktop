@@ -136,6 +136,7 @@ export class IntegrationPage extends Disposable implements PageView {
 
 	private fresh(plugin: Plugin, settings: readonly PluginSetting[] | undefined): Draft {
 		const saved = settingsObject(plugin.settings);
+
 		return {
 			enabled: plugin.enabled,
 			texts: new Map(
@@ -157,34 +158,42 @@ export class IntegrationPage extends Disposable implements PageView {
 		if (settings === undefined) {
 			try {
 				const parsed: unknown = JSON.parse(draft.raw);
-				if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed))
-					return { invalid: '' };
+
+				if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) { return { invalid: '' }; }
+
 				return { json: JSON.stringify(parsed) };
 			} catch {
 				return { invalid: '' };
 			}
 		}
+
 		// Keys the form doesn't draw keep their saved values.
 		const document: Record<string, unknown> = { ...settingsObject(plugin.settings) };
+
 		for (const setting of settings) {
 			const text = draft.texts.get(setting.key) ?? '';
+
 			if (setting.kind === 'flag') {
 				document[setting.key] = text === 'true';
 				continue;
 			}
+
 			const value = settingValue(setting, text);
-			if (value === undefined) return { invalid: setting.key };
-			if (value === null || value === '') delete document[setting.key];
-			else document[setting.key] = value;
+			if (value === undefined) { return { invalid: setting.key }; }
+
+			if (value === null || value === '') { delete document[setting.key]; }
+			else { document[setting.key] = value; }
 		}
+
 		return { json: JSON.stringify(document) };
 	}
 
 	private changedFrom(plugin: Plugin, settings: readonly PluginSetting[] | undefined): boolean {
 		const draft = this.draft;
-		if (draft === undefined) return false;
-		if (draft.enabled !== plugin.enabled) return true;
+		if (draft === undefined) { return false; }
+		if (draft.enabled !== plugin.enabled) { return true; }
 		const document = this.document(plugin, settings, draft);
+
 		return (
 			!('json' in document) ||
 			document.json !== JSON.stringify(settingsObject(plugin.settings))
@@ -210,6 +219,7 @@ export class IntegrationPage extends Disposable implements PageView {
 		);
 		this.settings.element.hidden = plugin === undefined;
 		this.secrets.element.hidden = plugin === undefined;
+
 		if (plugin === undefined) {
 			this.pane.setHeading({
 				title: format.text('integrationTitle'),
@@ -218,14 +228,18 @@ export class IntegrationPage extends Disposable implements PageView {
 			});
 			this.runningRows.render([]);
 			this.updateButtons(undefined, undefined);
+
 			return;
 		}
+
 		const settings = readPluginSchema(plugin.settingsSchema);
+
 		// A refreshed plugin replaces an unchanged draft, never one the person is editing.
 		if (this.draft === undefined || !this.changedFrom(plugin, settings)) {
 			this.draft = this.fresh(plugin, settings);
 			this.base = plugin.revision;
 		}
+
 		const draft = this.draft;
 		const status = pluginStatus(format, plugin);
 		this.pane.setHeading({
@@ -281,6 +295,7 @@ export class IntegrationPage extends Disposable implements PageView {
 
 	private rawRow(plugin: Plugin, draft: Draft): PageSettingRow {
 		const format = this.format;
+
 		return {
 			id: 'raw',
 			title: format.text('integrationRaw'),
@@ -313,6 +328,7 @@ export class IntegrationPage extends Disposable implements PageView {
 			setting.kind === 'list' && setting.description === undefined
 				? format.text('integrationList')
 				: setting.description;
+
 		return {
 			id: setting.key,
 			title: setting.title,
@@ -326,10 +342,11 @@ export class IntegrationPage extends Disposable implements PageView {
 					const before = text !== saved;
 					draft.texts.set(setting.key, value);
 					this.refused.delete(setting.key);
-					if (before !== (value !== saved) || setting.kind !== 'text')
-						this.renderKeepingFocus();
-					else this.updateButtons(plugin, readPluginSchema(plugin.settingsSchema));
+
+					if (before !== (value !== saved) || setting.kind !== 'text') { this.renderKeepingFocus(); }
+					else { this.updateButtons(plugin, readPluginSchema(plugin.settingsSchema)); }
 				};
+
 				if (setting.kind === 'flag') {
 					const toggle = store.add(
 						new SwitchControl(host, {
@@ -339,8 +356,10 @@ export class IntegrationPage extends Disposable implements PageView {
 						})
 					);
 					store.add(toggle.onDidChange((on) => set(String(on))));
+
 					return;
 				}
+
 				if (setting.kind === 'choice') {
 					const select = store.add(
 						new SelectControl<string>(host, {
@@ -360,8 +379,10 @@ export class IntegrationPage extends Disposable implements PageView {
 						})
 					);
 					store.add(select.onDidChange(set));
+
 					return;
 				}
+
 				const input = store.add(
 					new TextFieldControl(host, {
 						label: setting.title,
@@ -385,7 +406,7 @@ export class IntegrationPage extends Disposable implements PageView {
 			? active.closest<HTMLElement>('[data-setting]')?.dataset.setting
 			: undefined;
 		this.render();
-		if (setting === undefined) return;
+		if (setting === undefined) { return; }
 		const row = document.querySelector<HTMLElement>(
 			`.prctr-page-settings [data-setting="${CSS.escape(setting)}"]`
 		);
@@ -413,15 +434,18 @@ export class IntegrationPage extends Disposable implements PageView {
 	private async saveDraft(): Promise<void> {
 		const plugin = this.plugin();
 		const draft = this.draft;
-		if (plugin === undefined || draft === undefined || this.saving) return;
+		if (plugin === undefined || draft === undefined || this.saving) { return; }
 		const format = this.format;
 		const settings = readPluginSchema(plugin.settingsSchema);
 		const document = this.document(plugin, settings, draft);
+
 		if ('invalid' in document) {
 			this.refused = new Set([document.invalid]);
 			this.render();
+
 			return;
 		}
+
 		this.saving = true;
 		this.banner.hide();
 		this.render();
@@ -435,8 +459,9 @@ export class IntegrationPage extends Disposable implements PageView {
 			},
 			[plugin.name]
 		);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		this.saving = false;
+
 		if (result === 'busy' || result.kind === 'error') {
 			if (result !== 'busy' && result.reason === 'invalid') {
 				// The plugin checked the settings and refused them: nothing was saved.
@@ -460,11 +485,14 @@ export class IntegrationPage extends Disposable implements PageView {
 				});
 			} else {
 				const text = this.changes.describe(result);
-				if (text !== '') this.pane.toast(text, { retry: () => void this.saveDraft() });
+				if (text !== '') { this.pane.toast(text, { retry: () => void this.saveDraft() }); }
 			}
+
 			this.render();
+
 			return;
 		}
+
 		this.draft = undefined;
 		this.refused.clear();
 		this.pane.toast(format.text('integrationSavedToast', { name: plugin.name }));

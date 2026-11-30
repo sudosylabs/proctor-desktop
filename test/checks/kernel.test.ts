@@ -41,6 +41,7 @@ void test('real repository preserves canonical agent alias topology', () => {
 void test('real repository excludes unstaged deletions without changing the index', () => {
 	const root = mkdtempSync(join(tmpdir(), 'proctor-repository-deletions-'));
 	const git = (...args: string[]) => execFileSync('git', args, { cwd: root });
+
 	try {
 		git('init', '--quiet');
 		writeFileSync(join(root, 'kept.txt'), 'kept\n');

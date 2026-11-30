@@ -26,15 +26,18 @@ class FakeWindow implements ManagedProductWindow {
 		readonly accept: (intent: ProductWindowIntent) => void,
 		readonly terminate: (reason: 'closed' | 'loadFailed') => void,
 		readonly log: string[]
-	) {}
+	) { }
+
 	show(): void {
 		this.shown = true;
 		this.log.push(`show:${this.descriptor.kind}`);
 	}
+
 	destroy(): void {
 		this.destroyed = true;
 		this.log.push(`destroy:${this.descriptor.kind}`);
 	}
+
 	setCloseVeto(veto: boolean): void {
 		this.veto = veto;
 		this.log.push(`veto:${veto}`);
@@ -50,6 +53,7 @@ suite('ProductWindowCoordinator', () => {
 			create(descriptor, accept, terminate) {
 				const window = new FakeWindow(descriptor, accept, terminate, log);
 				windows.push(window);
+
 				return window;
 			}
 		};
@@ -83,7 +87,7 @@ suite('ProductWindowCoordinator', () => {
 					return new FakeWindow(descriptor, accept, terminate, []);
 				}
 			},
-			{ accept() {} }
+			{ accept() { } }
 		);
 		assert.throws(() => coordinator.openInitial(candidate('w-candidate')));
 		coordinator.openInitial(auth('w-auth'));
@@ -99,10 +103,11 @@ suite('ProductWindowCoordinator', () => {
 			create(descriptor, accept, terminate) {
 				const window = new FakeWindow(descriptor, accept, terminate, []);
 				windows.push(window);
+
 				return window;
 			}
 		};
-		const coordinator = new ProductWindowCoordinator(factory, { accept() {} });
+		const coordinator = new ProductWindowCoordinator(factory, { accept() { } });
 		coordinator.onDidTerminate((value) => terminations.push(value));
 		coordinator.openInitial(auth('w-failed'));
 		windows[0]?.terminate('loadFailed');
@@ -129,6 +134,7 @@ function auth(windowId: string) {
 		initialDestination: 'home'
 	} as const;
 }
+
 function candidate(windowId: string) {
 	return {
 		kind: 'candidate',

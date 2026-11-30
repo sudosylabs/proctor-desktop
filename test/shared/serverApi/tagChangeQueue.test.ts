@@ -27,9 +27,11 @@ function gate(started: string[], name: string) {
 		release = resolve;
 		fail = reject;
 	});
+
 	return {
 		task: () => {
 			started.push(name);
+
 			return done;
 		},
 		release: () => release(name),
@@ -124,11 +126,12 @@ void test(`a tag with ${MAX_QUEUED_CHANGES_PER_TAG} changes waiting refuses the 
 	const waiting = Array.from({ length: MAX_QUEUED_CHANGES_PER_TAG }, (_, n) =>
 		gate(started, `waiting${n}`)
 	);
-	for (const change of waiting) runs.push(queue.run(['user/1'], change.task));
+	for (const change of waiting) { runs.push(queue.run(['user/1'], change.task)); }
 	let ran = false;
 	assert.equal(
 		await queue.run(['user/1'], async () => {
 			ran = true;
+
 			return 'extra';
 		}),
 		'busy'
@@ -141,10 +144,12 @@ void test(`a tag with ${MAX_QUEUED_CHANGES_PER_TAG} changes waiting refuses the 
 	assert.ok(!ran);
 	assert.equal(await queue.run(['user/2'], async () => 'other'), 'other');
 	running.release();
+
 	for (const change of waiting) {
 		await tick();
 		change.release();
 	}
+
 	await Promise.all(runs);
 	assert.equal(queue.size, 0);
 });

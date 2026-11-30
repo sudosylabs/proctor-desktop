@@ -52,14 +52,14 @@ export class ExamNews extends Disposable {
 	/** Follows the reads of the areas the server's context offers, and no others. */
 	setAreas(areas: readonly string[]): void {
 		const key = [...areas].sort().join(',');
-		if (key === this.areas) return;
+		if (key === this.areas) { return; }
 		this.areas = key;
 		this.reads.clear();
-		for (const source of ['activity', 'live'] as const) this.withdrawAll(source);
-		if (areas.includes('student_activity'))
-			this.follow({ kind: 'activity' }, (result) => this.acceptActivity(result));
-		if (areas.includes('exam_management'))
-			this.follow({ kind: 'sittings', window: 'live' }, (result) => this.acceptLive(result));
+		for (const source of ['activity', 'live'] as const) { this.withdrawAll(source); }
+
+		if (areas.includes('student_activity')) { this.follow({ kind: 'activity' }, (result) => this.acceptActivity(result)); }
+
+		if (areas.includes('exam_management')) { this.follow({ kind: 'sittings', window: 'live' }, (result) => this.acceptLive(result)); }
 	}
 
 	private follow(
@@ -68,24 +68,31 @@ export class ExamNews extends Disposable {
 	): void {
 		const validated = (result: unknown): void => {
 			let response: ExamActivityResponse;
+
 			try {
 				response = validateExamActivityResponse(result);
 			} catch {
 				return;
 			}
-			if (!this._store.isDisposed) accept(response);
+
+			if (!this._store.isDisposed) { accept(response); }
 		};
+
 		if (this.client.observe) {
 			this.reads.add(this.client.observe(intent, validated));
+
 			return;
 		}
+
 		let stopped = false;
+
 		const read = (): void => {
 			void this.client.request(intent).then(
 				(result) => !stopped && validated(result),
 				() => undefined
 			);
 		};
+
 		read();
 		const timer = setInterval(read, POLL_MS);
 		this.reads.add(
@@ -97,22 +104,25 @@ export class ExamNews extends Disposable {
 	}
 
 	private acceptActivity(result: ExamActivityResponse): void {
-		if (result.kind !== 'activity') return;
+		if (result.kind !== 'activity') { return; }
 		const now = Date.parse(result.serverTime);
 		const posts: NotificationPost[] = [];
+
 		for (const item of result.items) {
 			const released = this.resultNews(item, now);
-			if (released) posts.push(released);
+			if (released) { posts.push(released); }
 			const opening = this.openingNews(item, now);
-			if (opening) posts.push(opening);
+			if (opening) { posts.push(opening); }
 		}
+
 		this.replace('activity', posts);
 	}
 
 	private resultNews(item: ExamActivity, now: number): NotificationPost | undefined {
-		if (item.resultReleasedAt === null || item.attemptId === null) return undefined;
+		if (item.resultReleasedAt === null || item.attemptId === null) { return undefined; }
 		const at = Date.parse(item.resultReleasedAt);
-		if (!Number.isFinite(at) || now - at > RESULT_NEWS_MS) return undefined;
+		if (!Number.isFinite(at) || now - at > RESULT_NEWS_MS) { return undefined; }
+
 		return {
 			id: `exam.result:${item.attemptId}`,
 			icon: 'activity.results',
@@ -124,10 +134,11 @@ export class ExamNews extends Disposable {
 	}
 
 	private openingNews(item: ExamActivity, now: number): NotificationPost | undefined {
-		if (item.sitting !== 'scheduled' || item.activity !== 'upcoming') return undefined;
+		if (item.sitting !== 'scheduled' || item.activity !== 'upcoming') { return undefined; }
 		const opens = Date.parse(item.joinOpensAt ?? item.startsAt);
-		if (!Number.isFinite(opens) || opens <= now || opens - now > OPENS_SOON_MS)
-			return undefined;
+
+		if (!Number.isFinite(opens) || opens <= now || opens - now > OPENS_SOON_MS) { return undefined; }
+
 		return {
 			id: `exam.opens:${item.sittingId}`,
 			icon: 'status.time',
@@ -141,7 +152,7 @@ export class ExamNews extends Disposable {
 	}
 
 	private acceptLive(result: ExamActivityResponse): void {
-		if (result.kind !== 'sittings') return;
+		if (result.kind !== 'sittings') { return; }
 		this.replace(
 			'live',
 			result.items
@@ -152,6 +163,7 @@ export class ExamNews extends Disposable {
 
 	private attentionNews(sitting: ManagedSitting): NotificationPost {
 		const count = sitting.needsAttention ?? 0;
+
 		return {
 			id: `exam.attention:${sitting.id}`,
 			icon: 'admin.users',
@@ -172,18 +184,18 @@ export class ExamNews extends Disposable {
 	private replace(source: 'activity' | 'live', posts: readonly NotificationPost[]): void {
 		const previous = this.posted.get(source) ?? new Set<string>();
 		const current = new Set(posts.map((post) => post.id));
-		for (const id of previous) if (!current.has(id)) this.center.withdraw(id);
-		for (const post of posts) this.center.post(post);
+		for (const id of previous) { if (!current.has(id)) { this.center.withdraw(id); } }
+		for (const post of posts) { this.center.post(post); }
 		this.posted.set(source, current);
 	}
 
 	private withdrawAll(source: 'activity' | 'live'): void {
-		for (const id of this.posted.get(source) ?? []) this.center.withdraw(id);
+		for (const id of this.posted.get(source) ?? []) { this.center.withdraw(id); }
 		this.posted.delete(source);
 	}
 
 	override dispose(): void {
-		for (const source of ['activity', 'live'] as const) this.withdrawAll(source);
+		for (const source of ['activity', 'live'] as const) { this.withdrawAll(source); }
 		super.dispose();
 	}
 }

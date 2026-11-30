@@ -30,8 +30,9 @@ export class MacOsNativePackageCommand implements NativePackageCommand {
 			maxBuffer: 4 * 1024 * 1024,
 			env: { PATH: '/usr/bin:/bin:/usr/sbin:/sbin', LANG: 'C', LC_ALL: 'C' }
 		});
-		if (result.error || result.status !== 0 || result.signal)
-			throw new Error(`${tool} verification failed`);
+
+		if (result.error || result.status !== 0 || result.signal) { throw new Error(`${tool} verification failed`); }
+
 		return { stdout: result.stdout, stderr: result.stderr };
 	}
 }

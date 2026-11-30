@@ -176,8 +176,10 @@ export class LaunchWindow extends Disposable {
 	focusInitial(): void {
 		if (this.model?.stage === 'input') {
 			this.field.focus();
+
 			return;
 		}
+
 		this.actions.focusFirstAvailable();
 	}
 
@@ -226,12 +228,14 @@ export class LaunchWindow extends Disposable {
 
 		// Zoom, wrapping and state changes all alter the scroll range.
 		const view = page.ownerDocument.defaultView;
+
 		if (view !== null) {
 			const resizeObserver = new view.ResizeObserver(() => this.scrollable.scanDomNode());
 			resizeObserver.observe(page);
 			resizeObserver.observe(content);
 			this._register(toDisposable(() => resizeObserver.disconnect()));
 		}
+
 		// Focus navigation can scroll the page without going through the scrollable element.
 		this._register(
 			addDisposableListener(page, 'scroll', () => {
@@ -257,10 +261,13 @@ export class LaunchWindow extends Disposable {
 		) {
 			return;
 		}
+
 		const scrollTop = scrollTopForKey(event.key, page);
+
 		if (scrollTop === undefined) {
 			return;
 		}
+
 		this.scrollable.setScrollPosition({ scrollTop });
 		event.preventDefault();
 	}
@@ -269,22 +276,27 @@ export class LaunchWindow extends Disposable {
 		switch (kind) {
 			case 'continue':
 				this.field.submit();
+
 				return;
 			case 'signIn':
 				this.telemetry.intent('signIn');
 				this.identity.signIn();
+
 				return;
 			case 'retry':
 				this.telemetry.intent('retry');
 				this.identity.retry();
+
 				return;
 			case 'cancel':
 				this.telemetry.intent('cancel');
 				this.identity.cancel();
+
 				return;
 			case 'quit':
 				this.telemetry.intent('quit');
 				this.quit();
+
 				return;
 		}
 	}
@@ -296,9 +308,11 @@ export class LaunchWindow extends Disposable {
 	 */
 	private render(): void {
 		const projection = this.identity.projection;
+
 		if (projection === undefined) {
 			return;
 		}
+
 		this.apply(projection.state, presentLaunch(projection), projection.revision);
 	}
 
@@ -311,10 +325,12 @@ export class LaunchWindow extends Disposable {
 		const repeated = this.revision !== undefined && this.revision !== revision;
 		this.model = model;
 		this.revision = revision;
+
 		if (this.state !== state) {
 			this.logService.info(`Launch state ${state}`);
 			this.state = state;
 		}
+
 		// The window opens without motion: the system shows it once its first frame is ready.
 		const animate = previous !== undefined;
 		const stageChanged = animate && previous.stage !== model.stage;
@@ -344,6 +360,7 @@ export class LaunchWindow extends Disposable {
 			this.motion.enter(this.step, model.stage === 'input' ? -STEP_OFFSET : STEP_OFFSET);
 		} else if (animate) {
 			const status = this.status.key;
+
 			if (status !== '' && status !== previousStatus) {
 				this.motion.enter(
 					this.status.element,
@@ -351,9 +368,11 @@ export class LaunchWindow extends Disposable {
 					arrived * this.motion.staggerDelay
 				);
 			}
+
 			if (noticeWasHidden && !this.notice.element.hidden) {
 				this.motion.enter(this.notice.element, MESSAGE_OFFSET);
 			}
+
 			// A failed action inside a message that is already shown arrives on its own.
 			if (failureWasHidden && !this.status.failure.hidden && status === previousStatus) {
 				this.motion.enter(this.status.failure, MESSAGE_OFFSET);
@@ -368,22 +387,29 @@ export class LaunchWindow extends Disposable {
 	/** Announces the notice, field error or status once, and never repeats an unchanged message. */
 	private announce(model: LaunchViewModel): void {
 		const parts: string[] = [];
+
 		if (model.notice !== undefined) {
 			parts.push(this.localization.format(model.notice.text));
 		}
+
 		if (model.fieldInvalid) {
 			parts.push(this.localization.format(launchMessages.invalidServer));
 		}
+
 		if (model.status !== undefined) {
 			parts.push(formatLaunchText(this.localization, model.status.head));
+
 			if (model.status.body !== undefined) {
 				parts.push(formatLaunchText(this.localization, model.status.body));
 			}
 		}
+
 		if (this.actionFailed) {
 			parts.push(this.localization.format(launchMessages.actionFailed));
 		}
+
 		const announcement = parts.join(' ');
+
 		if (announcement !== this.lastAnnouncement) {
 			this.lastAnnouncement = announcement;
 			this.announcer.textContent = announcement;
@@ -395,22 +421,29 @@ export class LaunchWindow extends Disposable {
 		if (!this.element.isConnected || this.model === undefined) {
 			return;
 		}
+
 		if (this.model.stage === 'input' && previousStage !== 'input') {
 			this.field.focus();
+
 			return;
 		}
+
 		const focused = this.element.ownerDocument.activeElement;
 		const lost =
 			focused === null ||
 			focused === this.element.ownerDocument.body ||
 			!isVisibleAndEnabled(focused);
+
 		if (!lost) {
 			return;
 		}
+
 		if (this.actions.focusFirstAvailable()) {
 			return;
 		}
+
 		const change = this.server.changeButton;
+
 		if (isVisibleAndEnabled(change)) {
 			change.focus();
 		}
@@ -448,6 +481,7 @@ function isVisibleAndEnabled(element: Element): boolean {
 	if (element instanceof HTMLButtonElement && element.disabled) {
 		return false;
 	}
+
 	return element.closest('[hidden]') === null && element.isConnected;
 }
 
@@ -465,6 +499,7 @@ export async function bootstrapLaunchWindow(
 		catalogs: []
 	});
 	let themeService: BrowserThemeService | undefined;
+
 	const ensureTheme = (): BrowserThemeService => {
 		themeService ??= presentation.add(
 			new BrowserThemeService(
@@ -474,14 +509,17 @@ export async function bootstrapLaunchWindow(
 				{ followSystemColorScheme: true, systemThemes: PROCTOR_SCHEME_THEME_NAMES }
 			)
 		);
+
 		return themeService;
 	};
+
 	try {
 		prepareWorkbenchDocument(document);
 		document.documentElement.lang = localization.locale;
 		document.documentElement.dir = localization.direction;
 		const theme = ensureTheme();
 		const descriptor = await client.bootstrap();
+
 		if (descriptor.kind !== 'launch') {
 			throw new Error('Launch renderer received a non-launch descriptor');
 		}
@@ -514,6 +552,7 @@ export async function bootstrapLaunchWindow(
 		disposables.add(presentation);
 		document.body.replaceChildren(launchWindow.element);
 		launchWindow.focusInitial();
+
 		return Object.freeze({ element: launchWindow.element, disposables });
 	} catch (error) {
 		disposables.dispose();

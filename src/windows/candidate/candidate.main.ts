@@ -34,7 +34,7 @@ interface CandidatePreloadApi {
 }
 const api = (globalThis as unknown as { readonly proctorCandidate?: CandidatePreloadApi })
 	.proctorCandidate;
-if (api === undefined) throw new Error('Candidate preload API is unavailable');
+if (api === undefined) { throw new Error('Candidate preload API is unavailable'); }
 const preload = api;
 
 /** The preload's capabilities, each as the window service that presents it. */

@@ -15,90 +15,107 @@ export interface WorkbenchGroupChange {
 }
 
 export class WorkbenchGroupModel extends Disposable {
-	readonly #change = this._register(new Emitter<WorkbenchGroupChange>());
-	readonly onDidChange: Event<WorkbenchGroupChange> = this.#change.event;
-	readonly #items: WorkbenchItem[] = [];
-	readonly #history: WorkbenchItem[] = [];
-	#active: WorkbenchItem | undefined;
+	private readonly change = this._register(new Emitter<WorkbenchGroupChange>());
+	readonly onDidChange: Event<WorkbenchGroupChange> = this.change.event;
+	private readonly _items: WorkbenchItem[] = [];
+	private readonly _history: WorkbenchItem[] = [];
+	private _active: WorkbenchItem | undefined;
 	get items(): readonly WorkbenchItem[] {
-		return Object.freeze([...this.#items]);
+		return Object.freeze([...this._items]);
 	}
+
 	get active(): WorkbenchItem | undefined {
-		return this.#active;
+		return this._active;
 	}
+
 	get history(): readonly WorkbenchItem[] {
-		return Object.freeze([...this.#history]);
+		return Object.freeze([...this._history]);
 	}
+
 	open(item: WorkbenchItem): WorkbenchItem {
-		const existing = this.#items.find((candidate) => candidate.matches(item));
+		const existing = this._items.find((candidate) => candidate.matches(item));
 		const target = existing ?? item;
+
 		if (existing === undefined) {
-			this.#items.push(item);
-			this.#change.fire({ kind: 'open', item });
+			this._items.push(item);
+			this.change.fire({ kind: 'open', item });
 		}
+
 		this.activate(target);
+
 		return target;
 	}
+
 	activate(item: WorkbenchItem): void {
-		const target = this.#items.find((candidate) => candidate.matches(item));
-		if (target === undefined) throw new Error('Cannot activate an item outside this group');
-		if (this.#active === target) return;
-		this.#active = target;
-		const prior = this.#history.findIndex((candidate) => candidate.matches(target));
-		if (prior >= 0) this.#history.splice(prior, 1);
-		this.#history.unshift(target);
-		this.#change.fire({ kind: 'active', item: target });
+		const target = this._items.find((candidate) => candidate.matches(item));
+		if (target === undefined) { throw new Error('Cannot activate an item outside this group'); }
+		if (this._active === target) { return; }
+		this._active = target;
+		const prior = this._history.findIndex((candidate) => candidate.matches(target));
+		if (prior >= 0) { this._history.splice(prior, 1); }
+		this._history.unshift(target);
+		this.change.fire({ kind: 'active', item: target });
 	}
+
 	close(item: WorkbenchItem, force = false): boolean {
-		const index = this.#items.findIndex((candidate) => candidate.matches(item));
-		if (index < 0) return false;
-		const target = this.#items[index] as WorkbenchItem;
-		if (!force && !target.closable) return false;
-		this.#items.splice(index, 1);
-		const historyIndex = this.#history.findIndex((candidate) => candidate.matches(target));
-		if (historyIndex >= 0) this.#history.splice(historyIndex, 1);
-		if (this.#active === target)
-			this.#active =
-				this.#history.find((candidate) => this.#items.includes(candidate)) ??
-				this.#items[Math.min(index, this.#items.length - 1)];
-		this.#change.fire({ kind: 'close', item: target });
-		if (this.#active !== undefined) this.#change.fire({ kind: 'active', item: this.#active });
+		const index = this._items.findIndex((candidate) => candidate.matches(item));
+		if (index < 0) { return false; }
+		const target = this._items[index] as WorkbenchItem;
+		if (!force && !target.closable) { return false; }
+		this._items.splice(index, 1);
+		const historyIndex = this._history.findIndex((candidate) => candidate.matches(target));
+		if (historyIndex >= 0) { this._history.splice(historyIndex, 1); }
+
+		if (this._active === target) {
+			this._active =
+				this._history.find((candidate) => this._items.includes(candidate)) ??
+				this._items[Math.min(index, this._items.length - 1)];
+		}
+
+		this.change.fire({ kind: 'close', item: target });
+		if (this._active !== undefined) { this.change.fire({ kind: 'active', item: this._active }); }
+
 		return true;
 	}
 }
 
 export type GroupSplitDirection = 'horizontal' | 'vertical';
 export class WorkbenchContentModel extends Disposable {
-	readonly #groups: WorkbenchGroupModel[];
+	private readonly _groups: WorkbenchGroupModel[];
 	readonly maxGroups: number;
 	readonly allowedSplits: ReadonlySet<GroupSplitDirection>;
 	constructor(maxGroups: number, allowedSplits: ReadonlySet<GroupSplitDirection>) {
 		super();
 		this.maxGroups = maxGroups;
 		this.allowedSplits = allowedSplits;
-		if (!Number.isSafeInteger(maxGroups) || maxGroups < 1 || maxGroups > 4)
-			throw new RangeError('maxGroups must be an integer from 1 to 4');
-		this.#groups = [this._register(new WorkbenchGroupModel())];
+
+		if (!Number.isSafeInteger(maxGroups) || maxGroups < 1 || maxGroups > 4) { throw new RangeError('maxGroups must be an integer from 1 to 4'); }
+
+		this._groups = [this._register(new WorkbenchGroupModel())];
 	}
+
 	get groups(): readonly WorkbenchGroupModel[] {
-		return Object.freeze([...this.#groups]);
+		return Object.freeze([...this._groups]);
 	}
+
 	split(source: WorkbenchGroupModel, direction: GroupSplitDirection): WorkbenchGroupModel {
-		if (!this.#groups.includes(source))
-			throw new Error('Source group does not belong to this workbench');
-		if (!this.allowedSplits.has(direction))
-			throw new Error(`${direction} content splits are not allowed by this composition`);
-		if (this.#groups.length >= this.maxGroups)
-			throw new Error('The composition content-group limit has been reached');
+		if (!this._groups.includes(source)) { throw new Error('Source group does not belong to this workbench'); }
+
+		if (!this.allowedSplits.has(direction)) { throw new Error(`${direction} content splits are not allowed by this composition`); }
+
+		if (this._groups.length >= this.maxGroups) { throw new Error('The composition content-group limit has been reached'); }
+
 		const group = this._register(new WorkbenchGroupModel());
-		this.#groups.splice(this.#groups.indexOf(source) + 1, 0, group);
+		this._groups.splice(this._groups.indexOf(source) + 1, 0, group);
+
 		return group;
 	}
+
 	remove(group: WorkbenchGroupModel): void {
-		if (this.#groups.length === 1) throw new Error('The last content group cannot be removed');
-		const index = this.#groups.indexOf(group);
-		if (index < 0) throw new Error('Group does not belong to this workbench');
-		this.#groups.splice(index, 1);
+		if (this._groups.length === 1) { throw new Error('The last content group cannot be removed'); }
+		const index = this._groups.indexOf(group);
+		if (index < 0) { throw new Error('Group does not belong to this workbench'); }
+		this._groups.splice(index, 1);
 		group.dispose();
 	}
 }

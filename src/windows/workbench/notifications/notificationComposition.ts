@@ -24,18 +24,22 @@ export function createWindowNotifications(
 	fallback: () => void
 ): WorkbenchNotifications {
 	let storage: Storage | undefined;
+
 	try {
 		storage = document.defaultView?.localStorage;
 	} catch {
 		/* Nonpersistent contexts retain current-window preferences. */
 	}
+
 	const preferences = new BrowserNotificationPreferenceStore(storage, binding);
 	let prior: HTMLElement | undefined;
+
 	const listener = (event: FocusEvent): void => {
 		const target = event.target;
-		if (target instanceof HTMLElement && !host.contains(target) && !indicator?.contains(target))
-			prior = target;
+
+		if (target instanceof HTMLElement && !host.contains(target) && !indicator?.contains(target)) { prior = target; }
 	};
+
 	document.addEventListener('focusin', listener, true);
 	const notifications = new WorkbenchNotifications({
 		host,
@@ -47,14 +51,14 @@ export function createWindowNotifications(
 			canInteract,
 			onDidChangeInteraction,
 			restoreFocus: () => {
-				if (!canInteract()) return;
+				if (!canInteract()) { return; }
+
 				if (
 					prior?.isConnected &&
 					!prior.closest('[inert],[hidden]') &&
 					prior.getClientRects().length
-				)
-					prior.focus();
-				else fallback();
+				) { prior.focus(); }
+				else { fallback(); }
 			}
 		},
 		geometry: () => ({
@@ -65,9 +69,11 @@ export function createWindowNotifications(
 		})
 	});
 	const dispose = notifications.dispose.bind(notifications);
+
 	notifications.dispose = () => {
 		document.removeEventListener('focusin', listener, true);
 		dispose();
 	};
+
 	return notifications;
 }

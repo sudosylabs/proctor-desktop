@@ -60,12 +60,15 @@ export class SelectControl<T extends string> extends Disposable {
 		});
 		this.setChoices(options.choices, options.value);
 		this.element = $('span.prctr-select');
+
 		if (options.icon !== undefined) {
 			const icon = this._register(options.icon(document));
 			icon.element.classList.add('prctr-select__icon');
 			this.element.append(icon.element);
 		}
+
 		this.unset = options.unset;
+
 		if (options.prefix !== undefined) {
 			this.element.dataset.pill = 'true';
 			this.element.append(
@@ -75,6 +78,7 @@ export class SelectControl<T extends string> extends Disposable {
 				})
 			);
 		}
+
 		const caret = this._register(options.caret(document));
 		caret.element.classList.add('prctr-select__caret');
 		this.element.append(this.select, caret.element);
@@ -105,8 +109,7 @@ export class SelectControl<T extends string> extends Disposable {
 	}
 
 	private markSet(): void {
-		if (this.unset !== undefined)
-			this.element.dataset.set = String(this.select.value !== this.unset);
+		if (this.unset !== undefined) { this.element.dataset.set = String(this.select.value !== this.unset); }
 	}
 
 	setChoices(choices: readonly SelectChoice<T>[], value: T): void {

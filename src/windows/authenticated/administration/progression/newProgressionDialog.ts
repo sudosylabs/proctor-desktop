@@ -123,8 +123,10 @@ export class NewProgressionDialog extends Disposable {
 				NONE
 			);
 			select.setDisabled(true);
+
 			return;
 		}
+
 		select.setChoices(
 			[{ value: NONE, label: this.format.text('inviteChoose') }, ...choices],
 			NONE
@@ -134,12 +136,15 @@ export class NewProgressionDialog extends Disposable {
 
 	private async loadClasses(): Promise<void> {
 		const classes = await readClassChoices(this.serverData);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
+
 		if (classes.kind === 'failure') {
 			this.fill(this.from, undefined, classes.reason);
 			this.fill(this.to, undefined, classes.reason);
+
 			return;
 		}
+
 		this.classes = classes.value;
 		const choices = this.classes.map((klass) => ({
 			value: klass.id,
@@ -157,6 +162,7 @@ export class NewProgressionDialog extends Disposable {
 	private destinationChanged(): void {
 		const destination = this.classes.find((klass) => klass.id === this.to.select.value);
 		const start = destination?.periodStart;
+
 		if (destination !== undefined && start !== undefined && destination.period !== undefined) {
 			this.when.setPresets([
 				{
@@ -167,8 +173,9 @@ export class NewProgressionDialog extends Disposable {
 					})
 				}
 			]);
-			if (start > this.format.now()) this.when.setValue(start);
+			if (start > this.format.now()) { this.when.setValue(start); }
 		}
+
 		this.update();
 	}
 
@@ -186,9 +193,9 @@ export class NewProgressionDialog extends Disposable {
 			source?.students === undefined
 				? undefined
 				: this.format.counted('newStudentsIn', source.students, {
-						count: this.format.count(source.students),
-						name: source.name
-					})
+					count: this.format.count(source.students),
+					name: source.name
+				})
 		);
 		this.toHint.dataset.error = String(same);
 		this.to.select.setAttribute('aria-invalid', String(same));
@@ -200,15 +207,16 @@ export class NewProgressionDialog extends Disposable {
 			disabled: !ready,
 			busy: this.working
 		});
+
 		return ready;
 	}
 
 	private async submit(): Promise<void> {
-		if (!this.update()) return;
+		if (!this.update()) { return; }
 		const source = this.classes.find((klass) => klass.id === this.from.select.value);
 		const destination = this.classes.find((klass) => klass.id === this.to.select.value);
 		const effectiveAt = this.when.value;
-		if (source === undefined || destination === undefined || effectiveAt === undefined) return;
+		if (source === undefined || destination === undefined || effectiveAt === undefined) { return; }
 		this.working = true;
 		this.feedback.set();
 		this.cancel.setState({
@@ -232,24 +240,27 @@ export class NewProgressionDialog extends Disposable {
 				})
 			]
 		);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		this.working = false;
 		this.cancel.setState({
 			label: this.format.text('cancel')
 		});
 		this.update();
+
 		if (result !== 'busy' && result.kind === 'created') {
 			this.pane.toast(this.format.text('newChecking'));
 			this.dispose();
 			this.navigation.selectAdministrationPage('progressionReview', result.id);
+
 			return;
 		}
-		if (result !== 'busy' && result.kind === 'error' && result.reason === 'cancelled') return;
+
+		if (result !== 'busy' && result.kind === 'error' && result.reason === 'cancelled') { return; }
 		this.feedback.set(this.changes.describe(result), 'error');
 	}
 
 	private close(): void {
-		if (this.working) return;
+		if (this.working) { return; }
 		this.dispose();
 	}
 }
@@ -257,5 +268,6 @@ export class NewProgressionDialog extends Disposable {
 /** The local midnight of the day `time` falls in. */
 function today(time: number): number {
 	const date = new Date(time);
+
 	return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 }

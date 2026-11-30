@@ -25,6 +25,7 @@ void test('command execution is synchronous through invocation and emits ordered
 	store.add(
 		ProctorCommands.register('prctr.test.execute', (_accessor, value: number) => {
 			order.push(`handler:${value}`);
+
 			return value * 2;
 		})
 	);

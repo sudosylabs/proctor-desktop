@@ -51,25 +51,25 @@ export interface LaunchIdentityProjection {
 	/** Local-clock projection of the server-relative retry time; advisory, never an admission grant. */
 	readonly retryAt?: number;
 	readonly compatibilityReason?:
-		| 'releaseTooOld'
-		| 'releaseTooNew'
-		| 'realtimeTooOld'
-		| 'realtimeTooNew'
-		| 'buildRevoked'
-		| 'buildUnrecognized'
-		| 'unknown';
+	| 'releaseTooOld'
+	| 'releaseTooNew'
+	| 'realtimeTooOld'
+	| 'realtimeTooNew'
+	| 'buildRevoked'
+	| 'buildUnrecognized'
+	| 'unknown';
 	readonly canSignIn: boolean;
 	readonly authorizationAvailable: boolean;
 	readonly sessionOutcome?: DesktopSessionOutcome;
 	readonly authorizationFailure?:
-		| 'cancelled'
-		| 'timedOut'
-		| 'callbackInvalid'
-		| 'unavailable'
-		| 'rejected'
-		| 'verificationRequired'
-		| 'storageUnavailable'
-		| 'twoStepSetupRequired';
+	| 'cancelled'
+	| 'timedOut'
+	| 'callbackInvalid'
+	| 'unavailable'
+	| 'rejected'
+	| 'verificationRequired'
+	| 'storageUnavailable'
+	| 'twoStepSetupRequired';
 }
 
 export type LaunchIdentityIntent =
@@ -90,7 +90,8 @@ export interface LaunchIdentityClient {
 }
 
 export function validateLaunchIdentityIntent(value: unknown): LaunchIdentityIntent {
-	if (!isRecord(value)) throw new TypeError('Invalid LaunchWindow intent');
+	if (!isRecord(value)) { throw new TypeError('Invalid LaunchWindow intent'); }
+
 	if (
 		value.kind === 'selectServer' &&
 		Object.keys(value).length === 2 &&
@@ -99,6 +100,7 @@ export function validateLaunchIdentityIntent(value: unknown): LaunchIdentityInte
 	) {
 		return Object.freeze({ kind: 'selectServer', address: value.address });
 	}
+
 	if (
 		Object.keys(value).length === 1 &&
 		(value.kind === 'retry' ||
@@ -109,6 +111,7 @@ export function validateLaunchIdentityIntent(value: unknown): LaunchIdentityInte
 	) {
 		return Object.freeze({ kind: value.kind });
 	}
+
 	throw new TypeError('Invalid LaunchWindow intent');
 }
 
@@ -125,6 +128,7 @@ export function validateLaunchIdentityProjection(value: unknown): LaunchIdentity
 	) {
 		throw new TypeError('Invalid LaunchWindow projection');
 	}
+
 	if (
 		value.authorizationFailure !== undefined &&
 		(value.state !== 'authorizationFailed' ||
@@ -138,14 +142,16 @@ export function validateLaunchIdentityProjection(value: unknown): LaunchIdentity
 				'storageUnavailable',
 				'twoStepSetupRequired'
 			].includes(value.authorizationFailure as string))
-	)
-		throw new TypeError('Invalid authorization failure');
+	) { throw new TypeError('Invalid authorization failure'); }
+
 	const origin = optionalText(value.origin, 2048);
 	const institutionName = optionalText(value.institutionName, 512);
 	const administratorMessage = optionalText(value.administratorMessage, 2048);
+
 	if (value.canSignIn && (origin === undefined || institutionName === undefined)) {
 		throw new TypeError('LaunchWindow sign-in has no verified server');
 	}
+
 	if (
 		value.retryAt !== undefined &&
 		(!Number.isSafeInteger(value.retryAt) ||
@@ -154,6 +160,7 @@ export function validateLaunchIdentityProjection(value: unknown): LaunchIdentity
 	) {
 		throw new TypeError('Invalid LaunchWindow retry time');
 	}
+
 	const build = optionalBuild(value.build);
 	const reasons = [
 		'releaseTooOld',
@@ -164,12 +171,14 @@ export function validateLaunchIdentityProjection(value: unknown): LaunchIdentity
 		'buildUnrecognized',
 		'unknown'
 	];
+
 	if (
 		value.compatibilityReason !== undefined &&
 		!reasons.includes(value.compatibilityReason as string)
 	) {
 		throw new TypeError('Invalid LaunchWindow compatibility reason');
 	}
+
 	return Object.freeze({
 		revision: value.revision as number,
 		state: value.state as LaunchState,
@@ -182,10 +191,10 @@ export function validateLaunchIdentityProjection(value: unknown): LaunchIdentity
 		...(value.authorizationFailure === undefined
 			? {}
 			: {
-					authorizationFailure: value.authorizationFailure as NonNullable<
-						LaunchIdentityProjection['authorizationFailure']
-					>
-				}),
+				authorizationFailure: value.authorizationFailure as NonNullable<
+					LaunchIdentityProjection['authorizationFailure']
+				>
+			}),
 		...(build === undefined ? {} : { build }),
 		...(origin === undefined ? {} : { origin }),
 		...(institutionName === undefined ? {} : { institutionName }),
@@ -194,15 +203,16 @@ export function validateLaunchIdentityProjection(value: unknown): LaunchIdentity
 		...(value.compatibilityReason === undefined
 			? {}
 			: {
-					compatibilityReason: value.compatibilityReason as NonNullable<
-						LaunchIdentityProjection['compatibilityReason']
-					>
-				})
+				compatibilityReason: value.compatibilityReason as NonNullable<
+					LaunchIdentityProjection['compatibilityReason']
+				>
+			})
 	});
 }
 
 function optionalText(value: unknown, maximum: number): string | undefined {
-	if (value === undefined) return undefined;
+	if (value === undefined) { return undefined; }
+
 	if (
 		typeof value !== 'string' ||
 		value.length === 0 ||
@@ -211,6 +221,7 @@ function optionalText(value: unknown, maximum: number): string | undefined {
 	) {
 		throw new TypeError('Invalid LaunchWindow presentation text');
 	}
+
 	return value;
 }
 
@@ -219,14 +230,15 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function optionalBuild(value: unknown): LaunchBuild | undefined {
-	if (value === undefined) return undefined;
+	if (value === undefined) { return undefined; }
+
 	if (
 		!isRecord(value) ||
 		Object.keys(value).length !== 2 ||
 		typeof value.release !== 'string' ||
 		!/^[0-9A-Za-z.+-]{1,64}$/.test(value.release) ||
 		(value.platform !== 'macos' && value.platform !== 'windows' && value.platform !== 'linux')
-	)
-		throw new TypeError('Invalid LaunchWindow build');
+	) { throw new TypeError('Invalid LaunchWindow build'); }
+
 	return Object.freeze({ release: value.release, platform: value.platform });
 }

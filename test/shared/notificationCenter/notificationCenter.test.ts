@@ -16,6 +16,7 @@ import {
 
 function memoryStorage(): NotificationStateStorage & { readonly items: Map<string, string> } {
 	const items = new Map<string, string>();
+
 	return {
 		items,
 		getItem: (key) => items.get(key) ?? null,
@@ -38,6 +39,7 @@ function withCenter(
 	now = () => 5_000
 ): void {
 	const center = new NotificationCenter(storage, 'key', now);
+
 	try {
 		run(center, storage);
 	} finally {
@@ -195,8 +197,7 @@ test('unreadable or malformed storage starts afresh', () => {
 test('remembered state is bounded to the newest ids', () => {
 	const storage = memoryStorage();
 	withCenter((center) => {
-		for (let index = 0; index < NOTIFICATION_STATE_LIMIT + 20; index++)
-			center.post(result(`n${index}`, index));
+		for (let index = 0; index < NOTIFICATION_STATE_LIMIT + 20; index++) { center.post(result(`n${index}`, index)); }
 	}, storage);
 	const stored = JSON.parse(storage.items.get('key') ?? '[]') as [string, number, number][];
 	assert.strictEqual(stored.length, NOTIFICATION_STATE_LIMIT);

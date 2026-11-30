@@ -41,32 +41,37 @@ class SettingsConfigurationInput extends Disposable implements SettingsStorage {
 
 	update(source: string): void {
 		const document = parseSettingsDocument(source);
-		if (!document.valid) return;
+		if (!document.valid) { return; }
 		const active: Record<string, unknown> = Object.create(null);
+
 		for (const [key, value] of document.values) {
 			const declaration = settingsRegistry.declaration(key);
+
 			if (
 				declaration &&
 				declaration.candidate !== 'prohibited' &&
 				declaration.windows.includes('authenticated')
-			)
-				active[key] = value;
+			) { active[key] = value; }
 		}
+
 		for (const [language, values] of document.languageValues) {
 			const overrides: Record<string, unknown> = Object.create(null);
+
 			for (const [key, value] of values) {
 				const declaration = settingsRegistry.declaration(key);
+
 				if (
 					declaration?.languageOverride &&
 					declaration.candidate !== 'prohibited' &&
 					declaration.windows.includes('authenticated')
-				)
-					overrides[key] = value;
+				) { overrides[key] = value; }
 			}
-			if (Object.keys(overrides).length) active[`[${language}]`] = overrides;
+
+			if (Object.keys(overrides).length) { active[`[${language}]`] = overrides; }
 		}
+
 		const next = JSON.stringify(active);
-		if (next === this.source) return;
+		if (next === this.source) { return; }
 		this.source = next;
 		this.changed.fire();
 	}
@@ -74,6 +79,7 @@ class SettingsConfigurationInput extends Disposable implements SettingsStorage {
 	async read(): Promise<string> {
 		return this.source;
 	}
+
 	async write(): Promise<void> {
 		throw new Error('Edit the Settings working document to change configuration.');
 	}
@@ -103,11 +109,11 @@ export class SettingsEditorConfiguration extends ConfigurationService {
 	/** The modal installs its current draft after creating the model with this service's defaults. */
 	bindDraft(draft: SettingsDraft | undefined): void {
 		this.draft = draft;
-		if (draft) this.input.update(this.previewEnabled ? draft.source : this.acknowledgedSource);
+		if (draft) { this.input.update(this.previewEnabled ? draft.source : this.acknowledgedSource); }
 	}
 
 	unbindDraft(draft: SettingsDraft): void {
-		if (this.draft === draft) this.draft = undefined;
+		if (this.draft === draft) { this.draft = undefined; }
 	}
 
 	async refresh(): Promise<void> {
@@ -132,13 +138,14 @@ export class SettingsEditorConfiguration extends ConfigurationService {
 
 	async flushPendingEdits(): Promise<void> {
 		const failures: unknown[] = [];
+
 		while (this.pendingEdits.size) {
 			const results = await Promise.allSettled([...this.pendingEdits]);
-			for (const result of results)
-				if (result.status === 'rejected') failures.push(result.reason);
+
+			for (const result of results) { if (result.status === 'rejected') { failures.push(result.reason); } }
 		}
-		if (failures.length)
-			throw new AggregateError(failures, 'A Settings edit could not be applied.');
+
+		if (failures.length) { throw new AggregateError(failures, 'A Settings edit could not be applied.'); }
 	}
 
 	override updateValue(
@@ -151,11 +158,14 @@ export class SettingsEditorConfiguration extends ConfigurationService {
 		const operation = this.updateDraftValue(key, value, arg3, arg4, options);
 		this.pendingEdits.add(operation);
 		this.pendingChanged.fire();
+
 		const settled = (): void => {
 			this.pendingEdits.delete(operation);
 			this.pendingChanged.fire();
 		};
+
 		void operation.then(settled, settled);
+
 		return operation;
 	}
 
@@ -167,32 +177,34 @@ export class SettingsEditorConfiguration extends ConfigurationService {
 		_options?: IConfigurationUpdateOptions
 	): Promise<void> {
 		const draft = this.draft;
-		if (!draft) throw new Error('No Settings working document is open.');
+		if (!draft) { throw new Error('No Settings working document is open.'); }
 		const overrides = isConfigurationUpdateOverrides(arg3)
 			? arg3
 			: isConfigurationOverrides(arg3)
 				? {
-						resource: arg3.resource,
-						overrideIdentifiers: arg3.overrideIdentifier
-							? [arg3.overrideIdentifier]
-							: undefined
-					}
+					resource: arg3.resource,
+					overrideIdentifiers: arg3.overrideIdentifier
+						? [arg3.overrideIdentifier]
+						: undefined
+				}
 				: undefined;
 		const target = overrides ? arg4 : arg3;
+
 		if (
 			target !== undefined &&
 			target !== ConfigurationTarget.USER &&
 			target !== ConfigurationTarget.USER_LOCAL
-		)
-			throw new Error('This Settings window has one user target.');
+		) { throw new Error('This Settings window has one user target.'); }
+
 		if (
 			overrides?.resource &&
 			overrides.resource.toString() !== userSettingsResource.toString()
-		)
-			throw new Error('Configuration resource does not belong to this Settings window.');
+		) { throw new Error('Configuration resource does not belong to this Settings window.'); }
+
 		const languages = [...new Set(overrides?.overrideIdentifiers ?? [])];
-		if (languages.length > 1)
-			throw new Error('Edit one registered language override at a time.');
+
+		if (languages.length > 1) { throw new Error('Edit one registered language override at a time.'); }
+
 		await draft.set(key, value, languages[0]);
 		await this.refresh();
 	}

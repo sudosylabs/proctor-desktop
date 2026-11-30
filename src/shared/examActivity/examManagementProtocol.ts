@@ -28,14 +28,14 @@ export const releaseStates = ['withheld', 'released'] as const;
 
 export type ExamManagementIntent =
 	| {
-			readonly kind: 'exams';
-			readonly tab: ExamTab;
-			/** Only exams whose title contains this text. */
-			readonly find?: string;
-			/** Only exams with a sitting running now, coming up, or ended. */
-			readonly sittings?: ExamSittingFilter;
-			readonly cursor?: string;
-	  }
+		readonly kind: 'exams';
+		readonly tab: ExamTab;
+		/** Only exams whose title contains this text. */
+		readonly find?: string;
+		/** Only exams with a sitting running now, coming up, or ended. */
+		readonly sittings?: ExamSittingFilter;
+		readonly cursor?: string;
+	}
 	| { readonly kind: 'sittings'; readonly window: SittingWindow; readonly cursor?: string }
 	| { readonly kind: 'submissions'; readonly cursor?: string }
 	| { readonly kind: 'exam'; readonly examId: string }
@@ -100,49 +100,49 @@ export const EXAM_TITLE_MAX = 200;
 export type ExamChangeIntent =
 	/** A new exam in a unit, blank or a copy of one the person manages. */
 	| {
-			readonly kind: 'createExam';
-			readonly title: string;
-			readonly unitId: string;
-			readonly copyFrom?: string;
-	  }
+		readonly kind: 'createExam';
+		readonly title: string;
+		readonly unitId: string;
+		readonly copyFrom?: string;
+	}
 	| {
-			readonly kind: 'sittingChange';
-			readonly examId: string;
-			readonly sittingId: string;
-			readonly action: (typeof sittingActions)[number];
-			readonly expectedRevision: number;
-			readonly reason: string;
-			/** The new end, for extend. */
-			readonly endsAt?: string;
-	  }
+		readonly kind: 'sittingChange';
+		readonly examId: string;
+		readonly sittingId: string;
+		readonly action: (typeof sittingActions)[number];
+		readonly expectedRevision: number;
+		readonly reason: string;
+		/** The new end, for extend. */
+		readonly endsAt?: string;
+	}
 	| {
-			readonly kind: 'attemptChange';
-			readonly examId: string;
-			readonly sittingId: string;
-			readonly attemptId: string;
-			readonly action: (typeof attemptActions)[number];
-			readonly expectedRevision: number;
-			readonly reason: string;
-			/** The suspension to close, for reallow. */
-			readonly suspensionId?: string;
-	  }
+		readonly kind: 'attemptChange';
+		readonly examId: string;
+		readonly sittingId: string;
+		readonly attemptId: string;
+		readonly action: (typeof attemptActions)[number];
+		readonly expectedRevision: number;
+		readonly reason: string;
+		/** The suspension to close, for reallow. */
+		readonly suspensionId?: string;
+	}
 	| ({
-			readonly kind: 'reviewChange';
-			readonly submissionId: string;
-			/** The review, once it exists; 0 revisions create it. */
-			readonly reviewId?: string;
-			readonly expectedReviewRevision: number;
-	  } & (
+		readonly kind: 'reviewChange';
+		readonly submissionId: string;
+		/** The review, once it exists; 0 revisions create it. */
+		readonly reviewId?: string;
+		readonly expectedReviewRevision: number;
+	} & (
 			| {
-					readonly action: 'decide';
-					readonly flagId: string;
-					readonly expectedRevision: number;
-					readonly outcome: (typeof flagOutcomes)[number];
-					readonly rationale: string;
-			  }
+				readonly action: 'decide';
+				readonly flagId: string;
+				readonly expectedRevision: number;
+				readonly outcome: (typeof flagOutcomes)[number];
+				readonly rationale: string;
+			}
 			| { readonly action: 'notes'; readonly notes: string; readonly remarks: string }
 			| { readonly action: 'finalize' | 'release' }
-	  ));
+		));
 
 export function isExamChangeIntent(intent: { readonly kind: string }): intent is ExamChangeIntent {
 	return (
@@ -155,17 +155,20 @@ export function isExamChangeIntent(intent: { readonly kind: string }): intent is
 
 function reason(value: unknown): string {
 	const result = text(value, 1000).trim();
-	if (result.length === 0) throw new TypeError('Empty reason');
+	if (result.length === 0) { throw new TypeError('Empty reason'); }
+
 	return result;
 }
 
 export function validateExamChangeIntent(value: unknown): ExamChangeIntent {
 	const v = object(value);
+
 	if (v.kind === 'createExam') {
-		if (Object.keys(v).some((key) => !['kind', 'title', 'unitId', 'copyFrom'].includes(key)))
-			throw new TypeError('Unexpected intent field');
+		if (Object.keys(v).some((key) => !['kind', 'title', 'unitId', 'copyFrom'].includes(key))) { throw new TypeError('Unexpected intent field'); }
+
 		const title = text(v.title, EXAM_TITLE_MAX).trim();
-		if (title.length === 0) throw new TypeError('Empty title');
+		if (title.length === 0) { throw new TypeError('Empty title'); }
+
 		return {
 			kind: 'createExam',
 			title,
@@ -173,6 +176,7 @@ export function validateExamChangeIntent(value: unknown): ExamChangeIntent {
 			...(v.copyFrom === undefined ? {} : { copyFrom: id(v.copyFrom) })
 		};
 	}
+
 	if (v.kind === 'sittingChange') {
 		if (
 			Object.keys(v).some(
@@ -187,11 +191,12 @@ export function validateExamChangeIntent(value: unknown): ExamChangeIntent {
 						'endsAt'
 					].includes(key)
 			)
-		)
-			throw new TypeError('Unexpected intent field');
+		) { throw new TypeError('Unexpected intent field'); }
+
 		const action = member(v.action, sittingActions);
-		if ((action === 'extend') !== (v.endsAt !== undefined))
-			throw new TypeError('An extension names its new end');
+
+		if ((action === 'extend') !== (v.endsAt !== undefined)) { throw new TypeError('An extension names its new end'); }
+
 		return {
 			kind: 'sittingChange',
 			examId: id(v.examId),
@@ -202,6 +207,7 @@ export function validateExamChangeIntent(value: unknown): ExamChangeIntent {
 			...(v.endsAt === undefined ? {} : { endsAt: date(v.endsAt) })
 		};
 	}
+
 	if (v.kind === 'attemptChange') {
 		if (
 			Object.keys(v).some(
@@ -217,11 +223,12 @@ export function validateExamChangeIntent(value: unknown): ExamChangeIntent {
 						'suspensionId'
 					].includes(key)
 			)
-		)
-			throw new TypeError('Unexpected intent field');
+		) { throw new TypeError('Unexpected intent field'); }
+
 		const action = member(v.action, attemptActions);
-		if ((action === 'reallow') !== (v.suspensionId !== undefined))
-			throw new TypeError('Letting back in names the suspension');
+
+		if ((action === 'reallow') !== (v.suspensionId !== undefined)) { throw new TypeError('Letting back in names the suspension'); }
+
 		return {
 			kind: 'attemptChange',
 			examId: id(v.examId),
@@ -233,6 +240,7 @@ export function validateExamChangeIntent(value: unknown): ExamChangeIntent {
 			...(v.suspensionId === undefined ? {} : { suspensionId: id(v.suspensionId) })
 		};
 	}
+
 	if (v.kind === 'reviewChange') {
 		const action = member(v.action, ['decide', 'notes', 'finalize', 'release'] as const);
 		const allowed = {
@@ -241,6 +249,7 @@ export function validateExamChangeIntent(value: unknown): ExamChangeIntent {
 			finalize: [],
 			release: []
 		}[action];
+
 		if (
 			Object.keys(v).some(
 				(key) =>
@@ -253,16 +262,17 @@ export function validateExamChangeIntent(value: unknown): ExamChangeIntent {
 						...allowed
 					].includes(key)
 			)
-		)
-			throw new TypeError('Unexpected intent field');
+		) { throw new TypeError('Unexpected intent field'); }
+
 		const base = {
 			kind: 'reviewChange' as const,
 			submissionId: id(v.submissionId),
 			...(v.reviewId === undefined ? {} : { reviewId: id(v.reviewId) }),
 			expectedReviewRevision: count(v.expectedReviewRevision)
 		};
-		if ((action === 'finalize' || action === 'release') && base.reviewId === undefined)
-			throw new TypeError('Finalizing names the review');
+
+		if ((action === 'finalize' || action === 'release') && base.reviewId === undefined) { throw new TypeError('Finalizing names the review'); }
+
 		switch (action) {
 			case 'decide':
 				return {
@@ -284,6 +294,7 @@ export function validateExamChangeIntent(value: unknown): ExamChangeIntent {
 				return { ...base, action };
 		}
 	}
+
 	throw new TypeError('Unexpected change');
 }
 
@@ -468,79 +479,92 @@ export interface ManagedSittingDetail {
 
 export type ExamManagementResponse =
 	| {
-			readonly kind: 'units';
-			readonly items: readonly { readonly id: string; readonly name: string }[];
-	  }
+		readonly kind: 'units';
+		readonly items: readonly { readonly id: string; readonly name: string }[];
+	}
 	| ({ readonly kind: 'review' } & SubmissionReviewDetail)
 	| ({ readonly kind: 'sitting' } & ManagedSittingDetail)
 	| ({ readonly kind: 'exam' } & ManagedExamDetail)
 	| {
-			readonly kind: 'exams';
-			readonly items: readonly ManagedExam[];
-			readonly total: BoundedCount | null;
-			readonly nextCursor?: string;
-	  }
+		readonly kind: 'exams';
+		readonly items: readonly ManagedExam[];
+		readonly total: BoundedCount | null;
+		readonly nextCursor?: string;
+	}
 	| {
-			readonly kind: 'sittings';
-			readonly serverTime: string;
-			readonly items: readonly ManagedSitting[];
-			readonly nextCursor?: string;
-	  }
+		readonly kind: 'sittings';
+		readonly serverTime: string;
+		readonly items: readonly ManagedSitting[];
+		readonly nextCursor?: string;
+	}
 	| {
-			readonly kind: 'submissions';
-			readonly items: readonly SubmissionToReview[];
-			readonly total: number | null;
-			readonly nextCursor?: string;
-	  };
+		readonly kind: 'submissions';
+		readonly items: readonly SubmissionToReview[];
+		readonly total: number | null;
+		readonly nextCursor?: string;
+	};
 
 export const MANAGEMENT_PAGE_SIZE = 50;
 
 function object(value: unknown): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value))
-		throw new TypeError('Expected an object');
+	if (!value || typeof value !== 'object' || Array.isArray(value)) { throw new TypeError('Expected an object'); }
+
 	return value as Record<string, unknown>;
 }
+
 function text(value: unknown, max = 2048): string {
 	if (
 		typeof value !== 'string' ||
 		value.length > max ||
 		/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/u.test(value)
-	)
-		throw new TypeError('Invalid text');
+	) { throw new TypeError('Invalid text'); }
+
 	return value;
 }
+
 function id(value: unknown): string {
-	if (typeof value !== 'string' || !/^[ybndrfg8ejkmcpqxot1uwisza345h769]{26}$/u.test(value))
-		throw new TypeError('Invalid ID');
+	if (typeof value !== 'string' || !/^[ybndrfg8ejkmcpqxot1uwisza345h769]{26}$/u.test(value)) { throw new TypeError('Invalid ID'); }
+
 	return value;
 }
+
 function date(value: unknown): string {
 	const result = text(value, 64);
-	if (!/^\d{4}-\d\d-\d\dT/u.test(result) || !Number.isFinite(Date.parse(result)))
-		throw new TypeError('Invalid date');
+
+	if (!/^\d{4}-\d\d-\d\dT/u.test(result) || !Number.isFinite(Date.parse(result))) { throw new TypeError('Invalid date'); }
+
 	return result;
 }
+
 function count(value: unknown): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0)
-		throw new TypeError('Invalid count');
+	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) { throw new TypeError('Invalid count'); }
+
 	return value;
 }
+
 function member<const T extends string>(value: unknown, values: readonly T[]): T {
-	if (!values.includes(value as T)) throw new TypeError('Invalid enum');
+	if (!values.includes(value as T)) { throw new TypeError('Invalid enum'); }
+
 	return value as T;
 }
+
 function list<T>(value: unknown, max: number, parse: (entry: unknown) => T): readonly T[] {
-	if (!Array.isArray(value) || value.length > max) throw new TypeError('Invalid collection');
+	if (!Array.isArray(value) || value.length > max) { throw new TypeError('Invalid collection'); }
+
 	return Object.freeze(value.map(parse));
 }
+
 function optional<T>(value: unknown, parse: (value: unknown) => T): T | null {
 	return value === null ? null : parse(value);
 }
+
 function bounded(value: unknown): BoundedCount {
 	const v = object(value);
-	if (typeof v.atLeast !== 'boolean') throw new TypeError('Invalid bound');
+	if (typeof v.atLeast !== 'boolean') { throw new TypeError('Invalid bound'); }
+
 	return Object.freeze({ count: count(v.count), atLeast: v.atLeast });
 }
+
 function cursorOf(value: unknown): { readonly nextCursor?: string } {
 	return value === undefined ? {} : { nextCursor: text(value) };
 }
@@ -575,40 +599,48 @@ export function validateExamManagementIntent(value: unknown): ExamManagementInte
 		'review',
 		'units'
 	]);
+
 	if (kind === 'units') {
-		if (Object.keys(v).some((key) => key !== 'kind'))
-			throw new TypeError('Unexpected intent field');
+		if (Object.keys(v).some((key) => key !== 'kind')) { throw new TypeError('Unexpected intent field'); }
+
 		return { kind };
 	}
+
 	if (kind === 'review') {
-		if (Object.keys(v).some((key) => key !== 'kind' && key !== 'submissionId'))
-			throw new TypeError('Unexpected intent field');
+		if (Object.keys(v).some((key) => key !== 'kind' && key !== 'submissionId')) { throw new TypeError('Unexpected intent field'); }
+
 		return { kind, submissionId: id(v.submissionId) };
 	}
+
 	if (kind === 'sitting') {
-		if (Object.keys(v).some((key) => !['kind', 'examId', 'sittingId'].includes(key)))
-			throw new TypeError('Unexpected intent field');
+		if (Object.keys(v).some((key) => !['kind', 'examId', 'sittingId'].includes(key))) { throw new TypeError('Unexpected intent field'); }
+
 		return { kind, examId: id(v.examId), sittingId: id(v.sittingId) };
 	}
+
 	if (kind === 'exam') {
-		if (Object.keys(v).some((key) => key !== 'kind' && key !== 'examId'))
-			throw new TypeError('Unexpected intent field');
+		if (Object.keys(v).some((key) => key !== 'kind' && key !== 'examId')) { throw new TypeError('Unexpected intent field'); }
+
 		return { kind, examId: id(v.examId) };
 	}
+
 	const keys =
 		kind === 'exams'
 			? ['kind', 'tab', 'find', 'sittings', 'cursor']
 			: kind === 'sittings'
 				? ['kind', 'window', 'cursor']
 				: ['kind', 'cursor'];
-	if (Object.keys(v).some((key) => !keys.includes(key)))
-		throw new TypeError('Unexpected intent field');
+
+	if (Object.keys(v).some((key) => !keys.includes(key))) { throw new TypeError('Unexpected intent field'); }
+
 	const cursor = v.cursor === undefined ? undefined : text(v.cursor);
-	if (cursor === '') throw new TypeError('Empty cursor');
+	if (cursor === '') { throw new TypeError('Empty cursor'); }
 	const page = cursor === undefined ? {} : { cursor };
+
 	if (kind === 'exams') {
 		const find = v.find === undefined ? undefined : text(v.find, EXAM_FIND_MAX).trim();
-		if (find === '') throw new TypeError('Empty find');
+		if (find === '') { throw new TypeError('Empty find'); }
+
 		return {
 			kind,
 			tab: member(v.tab, examTabs),
@@ -619,18 +651,22 @@ export function validateExamManagementIntent(value: unknown): ExamManagementInte
 			...page
 		};
 	}
-	if (kind === 'sittings') return { kind, window: member(v.window, sittingWindows), ...page };
+
+	if (kind === 'sittings') { return { kind, window: member(v.window, sittingWindows), ...page }; }
+
 	return { kind, ...page };
 }
 
 export function validateExamManagementResponse(value: unknown): ExamManagementResponse {
 	const v = object(value);
+
 	switch (v.kind) {
 		case 'units':
 			return {
 				kind: 'units',
 				items: list(v.items, UNITS_MAX, (entry) => {
 					const u = object(entry);
+
 					return Object.freeze({ id: id(u.id), name: text(u.name, 200) });
 				})
 			};
@@ -641,6 +677,7 @@ export function validateExamManagementResponse(value: unknown): ExamManagementRe
 					const e = object(entry);
 					const sitting = optional(e.sitting, (value) => {
 						const s = object(value);
+
 						return Object.freeze({
 							id: id(s.id),
 							className: text(s.className),
@@ -649,6 +686,7 @@ export function validateExamManagementResponse(value: unknown): ExamManagementRe
 							endsAt: date(s.endsAt)
 						});
 					});
+
 					return Object.freeze({
 						id: id(e.id),
 						title: text(e.title, 200),
@@ -670,6 +708,7 @@ export function validateExamManagementResponse(value: unknown): ExamManagementRe
 				serverTime: date(v.serverTime),
 				items: list(v.items, MANAGEMENT_PAGE_SIZE, (entry) => {
 					const e = object(entry);
+
 					return Object.freeze({
 						id: id(e.id),
 						examId: id(e.examId),
@@ -681,6 +720,7 @@ export function validateExamManagementResponse(value: unknown): ExamManagementRe
 						needsAttention: optional(e.needsAttention, count),
 						candidates: optional(e.candidates, (value) => {
 							const c = object(value);
+
 							return Object.freeze({
 								total: count(c.total),
 								working: count(c.working),
@@ -699,6 +739,7 @@ export function validateExamManagementResponse(value: unknown): ExamManagementRe
 				items: list(v.items, MANAGEMENT_PAGE_SIZE, (entry) => {
 					const e = object(entry);
 					const candidate = object(e.candidate);
+
 					return Object.freeze({
 						id: id(e.id),
 						examId: id(e.examId),
@@ -720,11 +761,14 @@ export function validateExamManagementResponse(value: unknown): ExamManagementRe
 			};
 		case 'exam':
 			return validateExamDetail(v);
+
 		case 'review': {
 			const files = optional(v.files, (value) => {
 				const f = object(value);
+
 				return Object.freeze({ count: count(f.count), bytes: count(f.bytes) });
 			});
+
 			return Object.freeze({
 				kind: 'review',
 				submissionId: id(v.submissionId),
@@ -738,6 +782,7 @@ export function validateExamManagementResponse(value: unknown): ExamManagementRe
 				deliveryRevision: count(v.deliveryRevision),
 				review: optional(v.review, (value) => {
 					const r = object(value);
+
 					return Object.freeze({
 						id: id(r.id),
 						revision: count(r.revision),
@@ -751,6 +796,7 @@ export function validateExamManagementResponse(value: unknown): ExamManagementRe
 				}),
 				flags: list(v.flags, 200, (entry) => {
 					const f = object(entry);
+
 					return Object.freeze({
 						id: id(f.id),
 						summary: text(f.summary, 1000),
@@ -759,6 +805,7 @@ export function validateExamManagementResponse(value: unknown): ExamManagementRe
 						evidence: count(f.evidence),
 						decision: optional(f.decision, (value) => {
 							const d = object(value);
+
 							return Object.freeze({
 								outcome: member(d.outcome, flagOutcomes),
 								revision: count(d.revision),
@@ -769,6 +816,7 @@ export function validateExamManagementResponse(value: unknown): ExamManagementRe
 				})
 			});
 		}
+
 		case 'sitting':
 			return Object.freeze({
 				kind: 'sitting',
@@ -787,6 +835,7 @@ export function validateExamManagementResponse(value: unknown): ExamManagementRe
 				serverTime: date(v.serverTime),
 				candidates: list(v.candidates, 200, (entry) => {
 					const c = object(entry);
+
 					return Object.freeze({
 						name: text(c.name),
 						username: optional(c.username, (value) => text(value, 256)),
@@ -798,6 +847,7 @@ export function validateExamManagementResponse(value: unknown): ExamManagementRe
 						setup: optional(c.setup, (value) => member(value, desktopSetups)),
 						attempt: optional(c.attempt, (value) => {
 							const a = object(value);
+
 							return Object.freeze({ id: id(a.id), revision: count(a.revision) });
 						}),
 						suspensionId: optional(c.suspensionId, id),
@@ -812,7 +862,8 @@ export function validateExamManagementResponse(value: unknown): ExamManagementRe
 }
 
 function bool(value: unknown): boolean {
-	if (typeof value !== 'boolean') throw new TypeError('Invalid boolean');
+	if (typeof value !== 'boolean') { throw new TypeError('Invalid boolean'); }
+
 	return value;
 }
 
@@ -822,6 +873,7 @@ function validateExamDetail(v: Record<string, unknown>): ExamManagementResponse 
 	const focus = object(rules.focus);
 	const execution = object(rules.execution);
 	const assistant = object(rules.assistant);
+
 	return Object.freeze({
 		kind: 'exam',
 		id: id(v.id),
@@ -832,6 +884,7 @@ function validateExamDetail(v: Record<string, unknown>): ExamManagementResponse 
 		instructions: text(v.instructions, 262_144),
 		files: list(v.files, 200, (entry) => {
 			const f = object(entry);
+
 			return Object.freeze({
 				id: id(f.id),
 				name: text(f.name, 256),
@@ -841,6 +894,7 @@ function validateExamDetail(v: Record<string, unknown>): ExamManagementResponse 
 		}),
 		starterFiles: list(v.starterFiles, 200, (entry) => {
 			const f = object(entry);
+
 			return Object.freeze({
 				path: text(f.path, 1024),
 				directory: bool(f.directory),
@@ -852,6 +906,7 @@ function validateExamDetail(v: Record<string, unknown>): ExamManagementResponse 
 				enabled: bool(browser.enabled),
 				sites: list(browser.sites, 200, (entry) => {
 					const site = object(entry);
+
 					return Object.freeze({
 						label: optional(site.label, (value) => text(value, 256)),
 						address: text(site.address, 2048),
@@ -869,6 +924,7 @@ function validateExamDetail(v: Record<string, unknown>): ExamManagementResponse 
 			}),
 			checks: list(rules.checks, 64, (entry) => {
 				const check = object(entry);
+
 				return Object.freeze({
 					id: text(check.id, 64),
 					mode: member(check.mode, checkModes),
@@ -884,6 +940,7 @@ function validateExamDetail(v: Record<string, unknown>): ExamManagementResponse 
 		}),
 		sittings: list(v.sittings, 200, (entry) => {
 			const sitting = object(entry);
+
 			return Object.freeze({
 				id: id(sitting.id),
 				className: optional(sitting.className, (value) => text(value)),
@@ -896,6 +953,7 @@ function validateExamDetail(v: Record<string, unknown>): ExamManagementResponse 
 		}),
 		versions: list(v.versions, 200, (entry) => {
 			const version = object(entry);
+
 			return Object.freeze({
 				number: count(version.number),
 				publishedAt: date(version.publishedAt),
@@ -905,6 +963,7 @@ function validateExamDetail(v: Record<string, unknown>): ExamManagementResponse 
 		}),
 		managers: list(v.managers, 200, (entry) => {
 			const manager = object(entry);
+
 			return Object.freeze({
 				name: text(manager.name),
 				owner: bool(manager.owner),

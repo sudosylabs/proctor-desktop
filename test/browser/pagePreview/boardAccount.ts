@@ -151,10 +151,12 @@ export class BoardAccount implements AccountClient {
 		switch (intent.kind) {
 			case 'read': {
 				const data = SECTIONS[intent.section];
+
 				return data === undefined
 					? { kind: 'error', reason: 'unavailable' }
 					: { kind: 'data', data };
 			}
+
 			case 'readHistory':
 				return { kind: 'data', data: HISTORY };
 			default:
@@ -164,6 +166,7 @@ export class BoardAccount implements AccountClient {
 
 	observe(intent: AccountIntent, listener: (response: AccountResponse) => void) {
 		void this.request(intent).then(listener);
-		return { dispose() {} };
+
+		return { dispose() { } };
 	}
 }

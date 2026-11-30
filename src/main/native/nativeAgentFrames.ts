@@ -20,12 +20,15 @@ export class NativeAgentFrameError extends Error {
 /** Encodes one message as a complete frame: a 4-byte big-endian length, then UTF-8 JSON. */
 export function encodeNativeAgentFrame(message: unknown): Uint8Array {
 	const body = new TextEncoder().encode(JSON.stringify(message));
+
 	if (body.length === 0 || body.length > MAX_NATIVE_AGENT_FRAME_BYTES) {
 		throw new NativeAgentFrameError(`invalid frame length ${body.length}`);
 	}
+
 	const frame = new Uint8Array(PREFIX_BYTES + body.length);
 	new DataView(frame.buffer).setUint32(0, body.length, false);
 	frame.set(body, PREFIX_BYTES);
+
 	return frame;
 }
 
@@ -42,18 +45,21 @@ export class NativeAgentFrameDecoder {
 
 	/** The next complete message, or `undefined` when more bytes are needed. */
 	public next(): unknown {
-		if (this.buffer.length < PREFIX_BYTES) return undefined;
+		if (this.buffer.length < PREFIX_BYTES) { return undefined; }
 		const declared = new DataView(this.buffer.buffer, this.buffer.byteOffset).getUint32(
 			0,
 			false
 		);
+
 		if (declared === 0 || declared > MAX_NATIVE_AGENT_FRAME_BYTES) {
 			throw new NativeAgentFrameError(`invalid frame length ${declared}`);
 		}
+
 		const end = PREFIX_BYTES + declared;
-		if (this.buffer.length < end) return undefined;
+		if (this.buffer.length < end) { return undefined; }
 		const body = this.buffer.subarray(PREFIX_BYTES, end);
 		this.buffer = this.buffer.slice(end);
+
 		try {
 			return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body)) as unknown;
 		} catch {

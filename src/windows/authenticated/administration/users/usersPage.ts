@@ -243,6 +243,7 @@ export class UsersPage extends Disposable implements PageView {
 						sort: { key: 'name', first: 'asc' },
 						cell: (user) => {
 							const photo = this.photos.get(user.id);
+
 							return {
 								kind: 'person',
 								name: user.displayName,
@@ -285,15 +286,15 @@ export class UsersPage extends Disposable implements PageView {
 						cell: (user) =>
 							user.disabledAt === undefined
 								? {
-										kind: 'status',
-										text: format.text('userActive'),
-										tone: 'neutral'
-									}
+									kind: 'status',
+									text: format.text('userActive'),
+									tone: 'neutral'
+								}
 								: {
-										kind: 'status',
-										text: format.text('userDisabled'),
-										tone: 'ink'
-									}
+									kind: 'status',
+									text: format.text('userDisabled'),
+									tone: 'ink'
+								}
 					}
 				],
 				rowId: (user) => user.id,
@@ -332,6 +333,7 @@ export class UsersPage extends Disposable implements PageView {
 		void this.lists.ready.then(() => this.renderViews());
 		// Opened from a role's "See who has it": the list starts narrowed to that role.
 		const subject = navigation.administration.subject;
+
 		if (navigation.administration.page === 'users' && subject?.startsWith(ROLE_SUBJECT)) {
 			this.openedRole = subject.slice(ROLE_SUBJECT.length);
 			this.setQuery({ roleIds: [this.openedRole] });
@@ -341,10 +343,11 @@ export class UsersPage extends Disposable implements PageView {
 	// #region Saved views
 
 	private renderViews(): void {
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		const views = this.lists.userViews;
-		if (this.currentView !== EVERYONE && Number(this.currentView) >= views.length)
-			this.currentView = EVERYONE;
+
+		if (this.currentView !== EVERYONE && Number(this.currentView) >= views.length) { this.currentView = EVERYONE; }
+
 		const tabs = new PageTabs<string>(
 			this.tabsHolder,
 			this.format.text('viewsLabel'),
@@ -358,12 +361,14 @@ export class UsersPage extends Disposable implements PageView {
 		tabs.onDidChange((id) => this.applyView(id));
 		this.viewTabs.value = tabs;
 		const total = this.list.totalCount;
-		if (total !== undefined)
-			tabs.setCount(EVERYONE, this.format.count(total.count) + (total.atLeast ? '+' : ''));
+
+		if (total !== undefined) { tabs.setCount(EVERYONE, this.format.count(total.count) + (total.atLeast ? '+' : '')); }
+
 		views.forEach((view, index) => {
 			const known = this.viewCounts.get(view.name);
-			if (known !== undefined) tabs.setCount(String(index), known);
-			else void this.countView(view.filter, view.name, String(index));
+
+			if (known !== undefined) { tabs.setCount(String(index), known); }
+			else { void this.countView(view.filter, view.name, String(index)); }
 		});
 		this.updateViewTools();
 	}
@@ -374,8 +379,9 @@ export class UsersPage extends Disposable implements PageView {
 			kind: 'users',
 			limit: ADMINISTRATION_PAGE_SIZE
 		} as Parameters<typeof readOnce<'users'>>[1]);
-		if (this._store.isDisposed || read.kind !== 'data' || read.value.total === undefined)
-			return;
+
+		if (this._store.isDisposed || read.kind !== 'data' || read.value.total === undefined) { return; }
+
 		const text =
 			this.format.count(read.value.total) + (read.value.totalAtLeast === true ? '+' : '');
 		this.viewCounts.set(name, text);
@@ -395,13 +401,16 @@ export class UsersPage extends Disposable implements PageView {
 			disabled: !filtered
 		});
 		this.removeView.element.hidden = !onView;
+
 		if (this.currentView === EVERYONE) {
 			const total = this.list.totalCount;
-			if (total !== undefined)
+
+			if (total !== undefined) {
 				this.viewTabs.value?.setCount(
 					EVERYONE,
 					this.format.count(total.count) + (total.atLeast ? '+' : '')
 				);
+			}
 		}
 	}
 
@@ -409,6 +418,7 @@ export class UsersPage extends Disposable implements PageView {
 	private savedFilter(): SavedUserFilter {
 		const q = this.search.value.trim();
 		const status = this.status.value;
+
 		return {
 			...(q === '' ? {} : { q }),
 			...(this.affiliation.value === ANY ? {} : { affiliation: [this.affiliation.value] }),
@@ -421,6 +431,7 @@ export class UsersPage extends Disposable implements PageView {
 
 	private queryFor(filter: SavedUserFilter): AdminListQuery<'users'> {
 		const now = this.format.now();
+
 		return {
 			...(filter.q === undefined ? {} : { q: filter.q }),
 			...(filter.affiliation === undefined ? {} : { affiliation: filter.affiliation }),
@@ -463,25 +474,30 @@ export class UsersPage extends Disposable implements PageView {
 			async (name) => {
 				const views = [...this.lists.userViews, { name, filter }];
 				const saved = await this.lists.setUserViews(views);
+
 				if (saved && !this._store.isDisposed) {
 					this.currentView = String(views.length - 1);
 					this.renderViews();
 				}
+
 				return saved;
 			}
 		);
 	}
 
 	private async removeCurrentView(): Promise<void> {
-		if (this.currentView === EVERYONE) return;
+		if (this.currentView === EVERYONE) { return; }
 		const index = Number(this.currentView);
 		const views = this.lists.userViews.filter((_, place) => place !== index);
 		const removed = await this.lists.setUserViews(views);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
+
 		if (!removed) {
 			this.pane.toast(this.format.text('viewsNotSaved'));
+
 			return;
 		}
+
 		this.applyView(EVERYONE);
 		this.renderViews();
 	}
@@ -508,15 +524,17 @@ export class UsersPage extends Disposable implements PageView {
 			limit: ADMINISTRATION_PAGE_SIZE,
 			neverSignedIn: true
 		});
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		const wide = probe.kind === 'data';
+
 		if (wide) {
 			this.status.setChoices(this.statusChoices(true), this.status.value);
 			this.filters.setMoreFiltersAvailable(true);
 			this.list.enableSort('last_active');
-		} else if (this.openedRole === undefined) return;
+		} else if (this.openedRole === undefined) { return; }
+
 		const roles = await readPages(this.serverData, 'roles', {});
-		if (this._store.isDisposed || roles.kind !== 'data') return;
+		if (this._store.isDisposed || roles.kind !== 'data') { return; }
 		// A scoped administrator has no More filters, but opened from a role still sees the
 		// pill that narrows the list, offering only that role and the way back to everyone.
 		const offered = roles.value.items.filter((role) => wide || role.id === this.openedRole);
@@ -527,7 +545,7 @@ export class UsersPage extends Disposable implements PageView {
 			],
 			this.openedRole ?? this.role.value
 		);
-		if (this.openedRole !== undefined) this.filters.showFilter(this.role);
+		if (this.openedRole !== undefined) { this.filters.showFilter(this.role); }
 		this.openedRole = undefined;
 	}
 
@@ -542,6 +560,7 @@ export class UsersPage extends Disposable implements PageView {
 
 	private createSelectionBar(format: IAdministrationFormatService): void {
 		const host = this.filters.selectionActions;
+
 		const button = (
 			label: string,
 			icon: ProctorIconId,
@@ -564,8 +583,10 @@ export class UsersPage extends Disposable implements PageView {
 						: run(this.list.selection)
 				)
 			);
+
 			return control;
 		};
+
 		button(
 			format.text('usersBulkEnrol'),
 			'object.student',
@@ -617,20 +638,21 @@ export class UsersPage extends Disposable implements PageView {
 					const users = this.list.selection;
 					// Very narrow, as at 200% zoom, every change is in this menu.
 					const compact = this.filters.element.clientWidth < COMPACT_BAR;
+
 					return [
 						...(compact
 							? [
-									{
-										label: format.text('usersBulkEnrol'),
-										icon: 'object.student' as const,
-										run: () => this.bulk.enrol(users)
-									},
-									{
-										label: format.text('usersBulkGrant'),
-										icon: 'admin.roles' as const,
-										run: () => this.bulk.grant(users)
-									}
-								]
+								{
+									label: format.text('usersBulkEnrol'),
+									icon: 'object.student' as const,
+									run: () => this.bulk.enrol(users)
+								},
+								{
+									label: format.text('usersBulkGrant'),
+									icon: 'admin.roles' as const,
+									run: () => this.bulk.grant(users)
+								}
+							]
 							: []),
 						{
 							label: format.text('usersBulkSignOut'),
@@ -639,22 +661,22 @@ export class UsersPage extends Disposable implements PageView {
 						},
 						...(users.some((user) => user.disabledAt !== undefined)
 							? [
-									{
-										label: format.text('usersBulkEnable'),
-										icon: 'action.enable' as const,
-										run: () => enable(users)
-									}
-								]
+								{
+									label: format.text('usersBulkEnable'),
+									icon: 'action.enable' as const,
+									run: () => enable(users)
+								}
+							]
 							: []),
 						...(users.some((user) => user.disabledAt === undefined)
 							? [
-									{
-										label: format.text('usersBulkDisable'),
-										icon: 'action.end' as const,
-										destructive: true,
-										run: () => disable(users)
-									}
-								]
+								{
+									label: format.text('usersBulkDisable'),
+									icon: 'action.end' as const,
+									destructive: true,
+									run: () => disable(users)
+								}
+							]
 							: [])
 					];
 				},
@@ -685,9 +707,12 @@ export class UsersPage extends Disposable implements PageView {
 			this.everyoneChosen = false;
 			this.filters.setSelection(undefined);
 			this.filters.setSelectionLink(undefined);
+
 			return;
 		}
+
 		const total = this.list.totalCount;
+
 		if (this.everyoneChosen && total !== undefined) {
 			// Every change applies to everyone matching; the server checks each person first.
 			const all = this.format.count(total.count) + (total.atLeast ? '+' : '');
@@ -698,15 +723,17 @@ export class UsersPage extends Disposable implements PageView {
 			this.filters.setSelectionLink(undefined);
 			this.enableButton!.element.hidden = false;
 			this.disableButton!.element.hidden = false;
+
 			return;
 		}
+
 		// A whole page chosen from a longer list offers everyone the filters match.
 		const wholePage = users.length === this.list.rows.length;
 		this.filters.setSelectionLink(
 			wholePage && total !== undefined && total.count > users.length
 				? this.format.text('usersSelectAllMatching', {
-						count: this.format.count(total.count) + (total.atLeast ? '+' : '')
-					})
+					count: this.format.count(total.count) + (total.atLeast ? '+' : '')
+				})
 				: undefined,
 			() => {
 				this.everyoneChosen = true;
@@ -724,6 +751,7 @@ export class UsersPage extends Disposable implements PageView {
 	/** Everyone the filters match, as the server's directory filter. */
 	private directoryFilter(): AdministrationIntentOf<'createAcademicPreview'>['filter'] {
 		const query = this.query;
+
 		return {
 			...(query.q === undefined ? {} : { q: query.q }),
 			...(query.affiliation === undefined ? {} : { affiliation: query.affiliation }),
@@ -749,6 +777,7 @@ export class UsersPage extends Disposable implements PageView {
 	/** The filters shown in words, as in "Active · Student · Physics", or Everyone. */
 	private filterWords(): string {
 		const search = this.format.text('viewsSearch');
+
 		return this.filterDetails()
 			.map((detail) => (detail.label === search ? `“${detail.value}”` : detail.value))
 			.join(' · ');
@@ -764,13 +793,13 @@ export class UsersPage extends Disposable implements PageView {
 			select.value === none || select.element.closest('[hidden]') !== null
 				? []
 				: [
-						{
-							label: this.format.text(label),
-							value:
-								select.select.options[select.select.selectedIndex]?.textContent ??
-								''
-						}
-					];
+					{
+						label: this.format.text(label),
+						value:
+							select.select.options[select.select.selectedIndex]?.textContent ??
+							''
+					}
+				];
 		const query = this.search.value.trim();
 		const details = [
 			...(query === '' ? [] : [{ label: this.format.text('viewsSearch'), value: query }]),
@@ -780,19 +809,20 @@ export class UsersPage extends Disposable implements PageView {
 			...chosen('usersRole', this.role, ANY),
 			...chosen('usersColumnLastActive', this.lastActive, 'any')
 		].filter((detail) => detail.value !== '');
+
 		return details.length === 0
 			? [
-					{
-						label: this.format.text('viewsFilters'),
-						value: this.format.text('usersEveryone')
-					}
-				]
+				{
+					label: this.format.text('viewsFilters'),
+					value: this.format.text('usersEveryone')
+				}
+			]
 			: details;
 	}
 
 	private changeEveryone(kind: 'enrol' | 'grant' | 'signOut' | 'disable' | 'enable'): void {
 		const total = this.list.totalCount;
-		if (total === undefined) return;
+		if (total === undefined) { return; }
 		this.bulk.everyone(kind, this.directoryFilter(), total.count, this.filterWords());
 	}
 
@@ -803,8 +833,8 @@ export class UsersPage extends Disposable implements PageView {
 			summary === undefined || summary.affiliations.length === 0
 				? undefined
 				: summary.affiliations
-						.map((affiliation) => format.text(AFFILIATION_TEXT[affiliation.kind]))
-						.join(', ');
+					.map((affiliation) => format.text(AFFILIATION_TEXT[affiliation.kind]))
+					.join(', ');
 		const state = format.text(user.disabledAt === undefined ? 'userActive' : 'userDisabled');
 		this.list.setCurrent(user.id);
 		this.pane.showSide({
@@ -831,11 +861,11 @@ export class UsersPage extends Disposable implements PageView {
 									...(user.email === undefined ? { empty: true } : {}),
 									...(user.emailVerified === true
 										? {
-												note: {
-													text: format.text('emailVerifiedWord'),
-													tone: 'neutral' as const
-												}
+											note: {
+												text: format.text('emailVerifiedWord'),
+												tone: 'neutral' as const
 											}
+										}
 										: {})
 								},
 								{
@@ -850,51 +880,51 @@ export class UsersPage extends Disposable implements PageView {
 						...(summary === undefined || summary.affiliations.length === 0
 							? []
 							: [
-									{
-										title: format.text('usersPanelBelongs'),
-										rows: summary.affiliations.map((affiliation) => ({
-											label: format.text(AFFILIATION_TEXT[affiliation.kind]),
-											value:
-												affiliation.units
-													.map((unit) => unit.name)
-													.join(', ') || '—',
-											...(affiliation.units.length === 0
-												? { empty: true }
-												: {})
-										}))
-									}
-								]),
+								{
+									title: format.text('usersPanelBelongs'),
+									rows: summary.affiliations.map((affiliation) => ({
+										label: format.text(AFFILIATION_TEXT[affiliation.kind]),
+										value:
+											affiliation.units
+												.map((unit) => unit.name)
+												.join(', ') || '—',
+										...(affiliation.units.length === 0
+											? { empty: true }
+											: {})
+									}))
+								}
+							]),
 						...(summary?.roles === undefined || summary.roles.length === 0
 							? []
 							: [
-									{
-										title: format.text('userRoles'),
-										rows: summary.roles.map((role) => ({
-											label: role.displayName,
-											value: role.scopeName
-										}))
-									}
-								])
+								{
+									title: format.text('userRoles'),
+									rows: summary.roles.map((role) => ({
+										label: role.displayName,
+										value: role.scopeName
+									}))
+								}
+							])
 					],
 					actions:
 						user.disabledAt === undefined
 							? [
-									{
-										label: format.text('usersBulkGrant'),
-										icon: 'admin.roles',
-										run: () => this.bulk.grant([user])
-									},
-									{
-										label: format.text('usersBulkEnrol'),
-										icon: 'object.student',
-										run: () => this.bulk.enrol([user])
-									},
-									{
-										label: format.text('userSignOutEverywhere'),
-										icon: 'action.signOut',
-										run: () => this.userActions.signOutEverywhere(user)
-									}
-								]
+								{
+									label: format.text('usersBulkGrant'),
+									icon: 'admin.roles',
+									run: () => this.bulk.grant([user])
+								},
+								{
+									label: format.text('usersBulkEnrol'),
+									icon: 'object.student',
+									run: () => this.bulk.enrol([user])
+								},
+								{
+									label: format.text('userSignOutEverywhere'),
+									icon: 'action.signOut',
+									run: () => this.userActions.signOutEverywhere(user)
+								}
+							]
 							: []
 				})
 		});
@@ -902,8 +932,9 @@ export class UsersPage extends Disposable implements PageView {
 
 	private affiliationCell(user: AdminListItem<'users'>): AdminCell {
 		const summary = user.summary;
-		if (summary === undefined || summary.affiliations.length === 0)
-			return { kind: 'text', primary: this.format.text('usersNoAffiliation'), quiet: true };
+
+		if (summary === undefined || summary.affiliations.length === 0) { return { kind: 'text', primary: this.format.text('usersNoAffiliation'), quiet: true }; }
+
 		const kinds = this.more(
 			summary.affiliations.map((affiliation) =>
 				this.format.text(AFFILIATION_TEXT[affiliation.kind])
@@ -918,6 +949,7 @@ export class UsersPage extends Disposable implements PageView {
 			0
 		);
 		const unique = [...new Set(units)];
+
 		return {
 			kind: 'text',
 			primary: kinds,
@@ -927,7 +959,8 @@ export class UsersPage extends Disposable implements PageView {
 
 	private roles(user: AdminListItem<'users'>): string {
 		const roles = user.summary?.roles;
-		if (roles === undefined || roles.length === 0) return this.format.text('usersNoRole');
+		if (roles === undefined || roles.length === 0) { return this.format.text('usersNoRole'); }
+
 		return this.more(
 			[...new Set(roles.map((role) => role.displayName))],
 			user.summary?.rolesMore ?? 0
@@ -936,12 +969,13 @@ export class UsersPage extends Disposable implements PageView {
 
 	private more(items: readonly string[], more: number): string {
 		const list = items.join(', ');
+
 		return more > 0 ? this.format.text('usersMore', { list, count: more }) : list;
 	}
 
 	private async loadUnits(): Promise<void> {
 		const units = await readUnitTree(this.serverData);
-		if (this._store.isDisposed || units.kind === 'failure') return;
+		if (this._store.isDisposed || units.kind === 'failure') { return; }
 		this.unit.setChoices(
 			[
 				{ value: ANY, label: this.format.text('usersUnitAny') },
@@ -953,7 +987,7 @@ export class UsersPage extends Disposable implements PageView {
 
 	private setQuery(change: Partial<AdminListQuery<'users'>>): void {
 		const next: Record<string, unknown> = { ...this.query, ...change };
-		for (const key of Object.keys(next)) if (next[key] === undefined) delete next[key];
+		for (const key of Object.keys(next)) { if (next[key] === undefined) { delete next[key]; } }
 		this.query = next as AdminListQuery<'users'>;
 		this.list.setQuery(this.query);
 	}

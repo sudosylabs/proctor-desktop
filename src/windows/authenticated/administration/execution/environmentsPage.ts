@@ -135,13 +135,13 @@ export class EnvironmentsPage extends Disposable implements PageView {
 						environment.retiredAt !== undefined
 							? []
 							: [
-									{
-										label: format.text('assistantRetire'),
-										icon: 'admin.retention',
-										destructive: true,
-										run: () => this.retire(environment)
-									}
-								],
+								{
+									label: format.text('assistantRetire'),
+									icon: 'admin.retention',
+									destructive: true,
+									run: () => this.retire(environment)
+								}
+							],
 					empty: {
 						title: format.text('environmentsEmpty'),
 						text: format.text('environmentsEmptyText'),
@@ -171,9 +171,10 @@ export class EnvironmentsPage extends Disposable implements PageView {
 
 	private cpu(millis: number): string {
 		const count = millis / 1000;
-		if (count === 1) return this.format.text('cpuCountOne');
-		if (!Number.isInteger(count))
-			return this.format.text('cpuFraction', { count: String(Math.round(count * 10) / 10) });
+		if (count === 1) { return this.format.text('cpuCountOne'); }
+
+		if (!Number.isInteger(count)) { return this.format.text('cpuFraction', { count: String(Math.round(count * 10) / 10) }); }
+
 		return this.format.text('cpuCount', { count: this.format.count(count) });
 	}
 
@@ -193,7 +194,8 @@ export class EnvironmentsPage extends Disposable implements PageView {
 
 	private idle(seconds: number): string {
 		const minutes = seconds / 60;
-		if (minutes < 60) return this.format.text('minutes', { count: this.format.count(minutes) });
+		if (minutes < 60) { return this.format.text('minutes', { count: this.format.count(minutes) }); }
+
 		return this.format.counted('hours', minutes / 60);
 	}
 
@@ -306,12 +308,15 @@ export class EnvironmentsPage extends Disposable implements PageView {
 			],
 			submit: (values) => {
 				const name = String(values.name ?? '');
-				if (!SHORT_NAME.test(name))
-					return { field: 'name', error: f.text('environmentNameInvalid') };
+
+				if (!SHORT_NAME.test(name)) { return { field: 'name', error: f.text('environmentNameInvalid') }; }
+
 				const image = String(values.image ?? '');
-				if (!IMAGE.test(image))
-					return { field: 'image', error: f.text('environmentImageInvalid') };
+
+				if (!IMAGE.test(image)) { return { field: 'image', error: f.text('environmentImageInvalid') }; }
+
 				saved = name;
+
 				return {
 					kind: 'createEnvironmentProfile',
 					name,
@@ -329,7 +334,7 @@ export class EnvironmentsPage extends Disposable implements PageView {
 				if (result.kind !== 'error') {
 					this.pane.toast(f.text('environmentCreatedToast', { name: saved }));
 					void this.list.refresh();
-				} else this.pane.toast(f.failure(result.reason));
+				} else { this.pane.toast(f.failure(result.reason)); }
 			}
 		});
 	}

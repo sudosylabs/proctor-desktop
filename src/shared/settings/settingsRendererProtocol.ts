@@ -41,14 +41,14 @@ export function validateUserSettingsProjection(value: unknown): UserSettingsProj
 	if (
 		!isRecord(value) ||
 		exactKeys(value, ['availability', 'presentation', 'revision', 'source', 'writable']) ===
-			false ||
+		false ||
 		!boundedSource(value.source) ||
 		!boundedId(value.revision) ||
 		!['available', 'unavailable'].includes(value.availability as string) ||
 		typeof value.writable !== 'boolean' ||
 		(value.availability === 'unavailable' && value.writable)
-	)
-		throw new TypeError('User Settings projection is invalid');
+	) { throw new TypeError('User Settings projection is invalid'); }
+
 	return Object.freeze({
 		source: value.source,
 		revision: value.revision,
@@ -57,6 +57,7 @@ export function validateUserSettingsProjection(value: unknown): UserSettingsProj
 		presentation: validatePresentation(value.presentation)
 	}) as UserSettingsProjection;
 }
+
 export function validateUserSettingsCommitIntent(value: unknown): UserSettingsCommitIntent {
 	if (
 		!isRecord(value) ||
@@ -65,37 +66,42 @@ export function validateUserSettingsCommitIntent(value: unknown): UserSettingsCo
 		!boundedId(value.expectedRevision) ||
 		typeof value.idempotencyKey !== 'string' ||
 		!/^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$/u.test(value.idempotencyKey)
-	)
-		throw new TypeError('User Settings commit intent is invalid');
+	) { throw new TypeError('User Settings commit intent is invalid'); }
+
 	return Object.freeze({
 		source: value.source,
 		expectedRevision: value.expectedRevision,
 		idempotencyKey: value.idempotencyKey
 	});
 }
+
 export function validateUserSettingsPreviewIntent(value: unknown): UserSettingsPreviewIntent {
-	if (!isRecord(value) || !exactKeys(value, ['source']) || !boundedSource(value.source))
-		throw new TypeError('User Settings preview intent is invalid');
+	if (!isRecord(value) || !exactKeys(value, ['source']) || !boundedSource(value.source)) { throw new TypeError('User Settings preview intent is invalid'); }
+
 	return Object.freeze({ source: value.source });
 }
+
 export function validateUserSettingsCommitResponse(value: unknown): UserSettingsCommitResponse {
-	if (!isRecord(value) || typeof value.kind !== 'string')
-		throw new TypeError('User Settings commit response is invalid');
+	if (!isRecord(value) || typeof value.kind !== 'string') { throw new TypeError('User Settings commit response is invalid'); }
+
 	if (value.kind === 'success' || value.kind === 'conflict') {
-		if (!exactKeys(value, ['kind', 'projection']))
-			throw new TypeError('User Settings commit response is invalid');
+		if (!exactKeys(value, ['kind', 'projection'])) { throw new TypeError('User Settings commit response is invalid'); }
+
 		return Object.freeze({
 			kind: value.kind,
 			projection: validateUserSettingsProjection(value.projection)
 		});
 	}
-	if ((value.kind === 'ambiguous' || value.kind === 'unavailable') && exactKeys(value, ['kind']))
-		return Object.freeze({ kind: value.kind });
+
+	if ((value.kind === 'ambiguous' || value.kind === 'unavailable') && exactKeys(value, ['kind'])) { return Object.freeze({ kind: value.kind }); }
+
 	throw new TypeError('User Settings commit response is invalid');
 }
+
 function boundedId(value: unknown): value is string {
 	return typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value);
 }
+
 function boundedSource(value: unknown): value is string {
 	return (
 		typeof value === 'string' &&
@@ -103,6 +109,7 @@ function boundedSource(value: unknown): value is string {
 		new TextEncoder().encode(value).byteLength <= SETTINGS_DOCUMENT_LIMITS.maxBytes
 	);
 }
+
 function validatePresentation(value: unknown): UserSettingsPresentationProjection {
 	if (
 		!isRecord(value) ||
@@ -121,8 +128,8 @@ function validatePresentation(value: unknown): UserSettingsPresentationProjectio
 		(value.zoomPercent as number) < 80 ||
 		(value.zoomPercent as number) > 200 ||
 		typeof value.reducedMotion !== 'boolean'
-	)
-		throw new TypeError('User Settings presentation projection is invalid');
+	) { throw new TypeError('User Settings presentation projection is invalid'); }
+
 	return Object.freeze({
 		windowTheme: value.windowTheme,
 		highContrast: value.highContrast,
@@ -133,16 +140,20 @@ function validatePresentation(value: unknown): UserSettingsPresentationProjectio
 		reducedMotion: value.reducedMotion
 	});
 }
+
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
+
 function exactKeys(value: Record<string, unknown>, expected: readonly string[]): boolean {
 	const keys = Object.keys(value).sort();
+
 	return (
 		keys.length === expected.length &&
 		keys.every((key, index) => key === [...expected].sort()[index])
 	);
 }
+
 function isOneOf<const T extends readonly string[]>(
 	value: unknown,
 	choices: T

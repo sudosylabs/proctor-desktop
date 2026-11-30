@@ -26,15 +26,19 @@ export class FileService extends Disposable implements IFileService {
 	constructor(_log: ILogService) {
 		super();
 	}
+
 	watch(_resource: URI) {
 		return Disposable.None;
 	}
+
 	async readFile(resource: URI) {
 		const value = this.sources.get(resource.toString());
-		if (value === undefined)
-			throw new FileOperationError('Missing settings', FileOperationResult.FILE_NOT_FOUND);
+
+		if (value === undefined) { throw new FileOperationError('Missing settings', FileOperationResult.FILE_NOT_FOUND); }
+
 		return { value };
 	}
+
 	async writeFile(resource: URI, value: VSBuffer): Promise<void> {
 		this.sources.set(resource.toString(), value);
 		this.changed.fire({
@@ -52,9 +56,10 @@ export class FilePolicyService extends AbstractPolicyService {
 	) {
 		super();
 	}
+
 	protected async _updatePolicyDefinitions(): Promise<void> {
 		const values = JSON.parse((await this.files.readFile(this.resource)).value.toString());
-		for (const name of Object.keys(this.policyDefinitions))
-			this.policies.set(name, values[name]);
+
+		for (const name of Object.keys(this.policyDefinitions)) { this.policies.set(name, values[name]); }
 	}
 }

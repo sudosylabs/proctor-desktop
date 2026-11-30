@@ -11,10 +11,12 @@ export function configureResourceRoot(resourceRoot: string): void {
 	if (resourceRoot.trim() === '') {
 		throw new TypeError('Resource root must not be empty');
 	}
+
 	if (configuredResourceRoot !== undefined) {
-		if (configuredResourceRoot === resourceRoot) return;
+		if (configuredResourceRoot === resourceRoot) { return; }
 		throw new Error('Resource root is already configured');
 	}
+
 	configuredResourceRoot = resourceRoot;
 }
 

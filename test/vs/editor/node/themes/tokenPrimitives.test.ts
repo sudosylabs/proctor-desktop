@@ -41,8 +41,8 @@ void test('TextMate selectors preserve priority, conjunction, alternatives and s
 void test('theme plist preserves nested settings, entities, scalar values, BOM and comments', () => {
 	const value: unknown = parse(
 		'\ufeff<?xml version="1.0"?><!DOCTYPE plist><plist version="1.0"><!-- theme -->' +
-			'<dict><key>name</key><string>A &amp; B</string><key>settings</key><array><dict><key>scope</key><string>string</string><key>settings</key><dict><key>foreground</key><string>#123456</string></dict></dict></array>' +
-			'<key>enabled</key><true/><key>count</key><integer>3</integer><key>scale</key><real>1.5</real></dict></plist>'
+		'<dict><key>name</key><string>A &amp; B</string><key>settings</key><array><dict><key>scope</key><string>string</string><key>settings</key><dict><key>foreground</key><string>#123456</string></dict></dict></array>' +
+		'<key>enabled</key><true/><key>count</key><integer>3</integer><key>scale</key><real>1.5</real></dict></plist>'
 	);
 	assert.deepEqual(value, {
 		name: 'A & B',

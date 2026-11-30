@@ -13,8 +13,8 @@ import { isValidServerEventPayload } from '../../../src/main/serverApi/serverRea
 void test('every event copy in the packaged realtime contract has an executable payload schema', () => {
 	const variants = Object.values(serverEventCatalog).flatMap((copies) => Object.values(copies));
 	assert.ok(variants.length >= 44);
-	for (const schema of variants)
-		assert.equal(typeof isValidServerEventPayload(schema, {}), 'boolean');
+
+	for (const schema of variants) { assert.equal(typeof isValidServerEventPayload(schema, {}), 'boolean'); }
 });
 
 void test('a payload is checked against its schema and tolerates fields a newer server adds', () => {

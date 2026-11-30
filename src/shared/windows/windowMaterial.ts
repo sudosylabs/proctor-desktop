@@ -39,6 +39,7 @@ export function resolveWindowMaterial(
 	if (preferences.reducedTransparency || preferences.highContrast) {
 		return 'none';
 	}
+
 	return supportedWindowMaterial(platform, osRelease);
 }
 
@@ -48,16 +49,21 @@ export function supportedWindowMaterial(
 	osRelease: string
 ): WindowBackgroundMaterial {
 	const version = /^(\d+)\.(\d+)\.(\d+)/.exec(osRelease);
+
 	if (version === null) {
 		return 'none';
 	}
+
 	const major = Number(version[1]);
 	const build = Number(version[3]);
+
 	if (platform === 'darwin' && major >= FIRST_VIBRANCY_DARWIN) {
 		return 'vibrancy';
 	}
+
 	if (platform === 'win32' && major >= 10 && build >= FIRST_MICA_BUILD) {
 		return 'mica';
 	}
+
 	return 'none';
 }

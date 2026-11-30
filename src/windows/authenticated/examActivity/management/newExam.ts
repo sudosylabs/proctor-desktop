@@ -47,13 +47,14 @@ async function units(
 	client: ExamActivityClient
 ): Promise<readonly { readonly id: string; readonly name: string }[] | undefined> {
 	const context = await request(client, { kind: 'context' });
-	if (context.kind !== 'context') return undefined;
+	if (context.kind !== 'context') { return undefined; }
 	const own = context.context.scopes
 		.filter((scope) => scope.kind === 'academic_unit')
 		.map((scope) => ({ id: scope.id, name: scope.name }));
-	if (!context.context.scopes.some((scope) => scope.kind === 'institution')) return own;
+	if (!context.context.scopes.some((scope) => scope.kind === 'institution')) { return own; }
 	const all = await request(client, { kind: 'units' });
-	if (all.kind !== 'units') return own.length > 0 ? own : undefined;
+	if (all.kind !== 'units') { return own.length > 0 ? own : undefined; }
+
 	return [...new Map([...own, ...all.items].map((unit) => [unit.id, unit])).values()].sort(
 		(a, b) => a.name.localeCompare(b.name)
 	);
@@ -71,12 +72,13 @@ async function copyChoices(
 			request(client, { kind: 'exams', tab, ...(find === '' ? {} : { find }) })
 		)
 	);
-	if (pages.some((page) => page.kind !== 'exams')) return undefined;
+	if (pages.some((page) => page.kind !== 'exams')) { return undefined; }
 	const exams = pages.flatMap((page, index) =>
 		page.kind === 'exams'
 			? page.items.map((exam) => ({ exam, archived: examTabs[index] === 'archived' }))
 			: []
 	);
+
 	return exams.slice(0, COPY_CHOICES).map(({ exam, archived }) => ({
 		value: exam.id,
 		label: exam.title,
@@ -108,15 +110,21 @@ export async function openNewExam(
 ): Promise<IDisposable | undefined> {
 	const f = format;
 	const choices = await units(client);
+
 	if (choices === undefined) {
 		pane.toast(f.m('newExamUnitsFailed'), {});
+
 		return undefined;
 	}
+
 	if (choices.length === 0) {
 		pane.toast(f.m('newExamNoUnits'), {});
+
 		return undefined;
 	}
+
 	const changes = instantiationService.createInstance(ExamChanges, client);
+
 	return instantiationService.createInstance(
 		PageFormDialog<ExamChangeIntent, ExamActivityResponse>,
 		{
@@ -168,14 +176,18 @@ export async function openNewExam(
 			],
 			submit: (values) => {
 				const title = values.title as string | undefined;
-				if (title === undefined)
-					return { field: 'title', error: f.m('newExamTitleNeeded') };
-				if (title.length > EXAM_TITLE_MAX)
+
+				if (title === undefined) { return { field: 'title', error: f.m('newExamTitleNeeded') }; }
+
+				if (title.length > EXAM_TITLE_MAX) {
 					return {
 						field: 'title',
 						error: f.m('newExamTitleLong', { count: f.page.count(EXAM_TITLE_MAX) })
 					};
+				}
+
 				const copyFrom = values.copyFrom as string | undefined;
+
 				return {
 					kind: 'createExam',
 					title,
@@ -185,7 +197,7 @@ export async function openNewExam(
 			},
 			summary: () => [f.m('newExam')],
 			onDidComplete: (result) => {
-				if (result.kind !== 'created') return;
+				if (result.kind !== 'created') { return; }
 				pane.toast(f.m('newExamCreated'));
 				navigation.selectManagementView('exam', result.id);
 			}

@@ -100,7 +100,7 @@ export class ExamPage extends Disposable implements PageView {
 				: state.kind === 'failed'
 					? `failed:${state.reason}`
 					: 'loading';
-		if (key === this.shown) return;
+		if (key === this.shown) { return; }
 		this.shown = key;
 		this.content.clear();
 		this.next = undefined;
@@ -110,6 +110,7 @@ export class ExamPage extends Disposable implements PageView {
 		const trail = [
 			{ label: f.text('examsTitle'), open: () => this.navigation.selectActivityView('exams') }
 		];
+
 		if (state.kind !== 'ready' || exam === undefined) {
 			this.pane.setHeading({
 				title: state.kind === 'ready' ? f.text('examNotFound') : f.text('examsTitle'),
@@ -117,8 +118,9 @@ export class ExamPage extends Disposable implements PageView {
 				trail
 			});
 			const section = this.section('');
-			if (state.kind === 'loading') section.setState({ kind: 'loading' }, false);
-			else
+
+			if (state.kind === 'loading') { section.setState({ kind: 'loading' }, false); }
+			else {
 				section.setState(
 					{ kind: 'failed', reason: state.kind === 'failed' ? state.reason : 'notFound' },
 					false,
@@ -128,8 +130,11 @@ export class ExamPage extends Disposable implements PageView {
 						? () => this.exams.retry()
 						: undefined
 				);
+			}
+
 			return;
 		}
+
 		const word = f.word(exam);
 		this.pane.setHeading({
 			title: exam.title,
@@ -140,12 +145,10 @@ export class ExamPage extends Disposable implements PageView {
 		});
 		const skew = state.skew;
 		const live = nextExam([exam], f.now() + skew);
-		if (exam.sitting === 'canceled')
-			this.empty('activity.exam', 'canceledTitle', f.text('canceledDetail'));
-		else if (exam.access === 'not_eligible')
-			this.empty('activity.exam', 'notEligibleTitle', f.text('notEligibleDetail'));
-		else if (live !== undefined && live.state === 'stopped')
-			this.renderStopped(exam, live, skew);
+
+		if (exam.sitting === 'canceled') { this.empty('activity.exam', 'canceledTitle', f.text('canceledDetail')); }
+		else if (exam.access === 'not_eligible') { this.empty('activity.exam', 'notEligibleTitle', f.text('notEligibleDetail')); }
+		else if (live !== undefined && live.state === 'stopped') { this.renderStopped(exam, live, skew); }
 		else if (live !== undefined) {
 			this.next = this.content.add(new NextExamBlock(this.host, f));
 			this.content.add(
@@ -153,13 +156,14 @@ export class ExamPage extends Disposable implements PageView {
 			);
 			this.next.show(live, skew);
 			this.next.setVisible(this.visible);
-		} else if (exam.submittedAt === null)
+		} else if (exam.submittedAt === null) {
 			this.empty(
 				'activity.exam',
 				'missedTitle',
 				f.text('missedDetail', { when: f.when(exam) })
 			);
-		else this.renderHandedIn(exam);
+		}
+		else { this.renderHandedIn(exam); }
 	}
 
 	private section(title: string, description?: string): PageSection {
@@ -231,6 +235,7 @@ export class ExamPage extends Disposable implements PageView {
 	private renderHandedIn(exam: ExamActivity): void {
 		const f = this.format;
 		const submitted = Date.parse(exam.submittedAt!);
+
 		if (exam.handedIn === 'manager_ended_attempt') {
 			const banner = this.content.add(new BannerControl(this.host));
 			banner.show({
@@ -239,8 +244,9 @@ export class ExamPage extends Disposable implements PageView {
 				text: f.text('endedBanner', { time: f.time(submitted) })
 			});
 		}
+
 		const released = exam.actions.includes('view_result') && exam.attemptId !== null;
-		if (released) this.renderResult(exam);
+		if (released) { this.renderResult(exam); }
 		this.details(this.section(f.text('yourWork'), f.text('yourWorkDescription')), [
 			{ label: f.text('handedIn'), value: f.moment(submitted) },
 			...(exam.handedIn === null
@@ -250,8 +256,8 @@ export class ExamPage extends Disposable implements PageView {
 				? []
 				: [{ label: f.text('receipt'), value: exam.receiptCode, mono: true }])
 		]);
-		if (!released)
-			this.empty('activity.results', 'resultPending', f.text('resultPendingDetail'));
+
+		if (!released) { this.empty('activity.results', 'resultPending', f.text('resultPendingDetail')); }
 	}
 
 	/** The teacher's remarks, read when the page opens. */
@@ -262,12 +268,13 @@ export class ExamPage extends Disposable implements PageView {
 			exam.resultReleasedAt === null
 				? undefined
 				: f.text('fromTeacherDescription', {
-						when: f.moment(Date.parse(exam.resultReleasedAt))
-					})
+					when: f.moment(Date.parse(exam.resultReleasedAt))
+				})
 		);
 		section.setState({ kind: 'loading' }, false);
 		const epoch = this.resultEpoch;
 		const attemptId = exam.attemptId!;
+
 		const read = async (): Promise<ExamActivityResponse> => {
 			try {
 				return validateExamActivityResponse(
@@ -277,8 +284,10 @@ export class ExamPage extends Disposable implements PageView {
 				return { kind: 'error', reason: 'unavailable' };
 			}
 		};
+
 		void read().then((result) => {
-			if (epoch !== this.resultEpoch || this._store.isDisposed) return;
+			if (epoch !== this.resultEpoch || this._store.isDisposed) { return; }
+
 			if (result.kind !== 'result' || result.attemptId !== attemptId) {
 				section.setState(
 					{
@@ -288,13 +297,17 @@ export class ExamPage extends Disposable implements PageView {
 					false,
 					() => this.renderAgain()
 				);
+
 				return;
 			}
+
 			const prose = createElementFactory(this.pane.document)(
 				'div.prctr-activity-exam__remarks'
 			);
-			if (!result.remarks.trim()) prose.textContent = f.text('noRemarks');
-			else prose.append(this.content.add(renderRemarks(result.remarks)).element);
+
+			if (!result.remarks.trim()) { prose.textContent = f.text('noRemarks'); }
+			else { prose.append(this.content.add(renderRemarks(result.remarks)).element); }
+
 			section.content.append(prose);
 			section.setState({ kind: 'ready' }, false);
 		});

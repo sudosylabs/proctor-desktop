@@ -148,8 +148,9 @@ export class ClassPage extends Disposable implements PageView {
 			teachers: teachersHost,
 			invitations: invitationsHost
 		};
-		for (const [id, host] of Object.entries(this.hosts))
-			this.tabs.setPanel(id as ClassTab, host);
+
+		for (const [id, host] of Object.entries(this.hosts)) { this.tabs.setPanel(id as ClassTab, host); }
+
 		this._register(this.tabs.onDidChange(() => this.showTab()));
 		const filters = this._register(new PageFilters(studentsHost));
 		filters.addSelect<'current' | 'history'>(
@@ -198,23 +199,23 @@ export class ClassPage extends Disposable implements PageView {
 							cell: (member) =>
 								member.disabledAt !== undefined
 									? {
-											kind: 'status',
-											text: format.text('userDisabled'),
-											tone: 'ink'
-										}
+										kind: 'status',
+										text: format.text('userDisabled'),
+										tone: 'ink'
+									}
 									: member.endAt !== undefined && member.endAt <= format.now()
 										? {
-												kind: 'status',
-												text: format.text('classEnded', {
-													date: format.date(member.endAt)
-												}),
-												tone: 'neutral'
-											}
+											kind: 'status',
+											text: format.text('classEnded', {
+												date: format.date(member.endAt)
+											}),
+											tone: 'neutral'
+										}
 										: {
-												kind: 'status',
-												text: format.text('classEnrolled'),
-												tone: 'neutral'
-											}
+											kind: 'status',
+											text: format.text('classEnrolled'),
+											tone: 'neutral'
+										}
 						}
 					],
 					rowId: (member) => member.id,
@@ -363,7 +364,7 @@ export class ClassPage extends Disposable implements PageView {
 
 	private showTab(): void {
 		const tab = this.tabs.value;
-		for (const [id, host] of Object.entries(this.hosts)) host.hidden = id !== tab;
+		for (const [id, host] of Object.entries(this.hosts)) { host.hidden = id !== tab; }
 		this.members.setActive(this.visible && tab === 'students');
 		this.teachers.setActive(this.visible && tab === 'teachers');
 		this.invitations.setActive(this.visible && tab === 'invitations');
@@ -394,13 +395,14 @@ export class ClassPage extends Disposable implements PageView {
 	/** Role names for the Teachers tab and the add-teacher dialog, read once. */
 	private loadRoles(): Promise<void> {
 		this.rolesLoad ??= this.readRoles();
+
 		return this.rolesLoad;
 	}
 
 	private async readRoles(): Promise<void> {
 		const roles = await readPages(this.serverData, 'roles', {});
-		if (this._store.isDisposed || roles.kind !== 'data') return;
-		for (const role of roles.value.items) this.roleNames.set(role.id, role.displayName);
+		if (this._store.isDisposed || roles.kind !== 'data') { return; }
+		for (const role of roles.value.items) { this.roleNames.set(role.id, role.displayName); }
 		// The usual choice first: the role that is most about running exams.
 		const examShare = (permissions: readonly string[]) =>
 			permissions.filter((action) => action.startsWith('exam')).length /
@@ -423,11 +425,14 @@ export class ClassPage extends Disposable implements PageView {
 				open: () => this.navigation.selectAdministrationPage('structure')
 			}
 		];
+
 		if (klass === undefined) {
 			this.pane.setHeading({ title: this.format.text('classTitle'), description: '', trail });
+
 			return;
 		}
-		if (this.periodName === '') void this.loadPeriod(klass.academicPeriodId);
+
+		if (this.periodName === '') { void this.loadPeriod(klass.academicPeriodId); }
 		this.pane.setHeading({
 			title: klass.displayName,
 			description: this.periodName,
@@ -437,14 +442,15 @@ export class ClassPage extends Disposable implements PageView {
 
 	private async loadPeriod(periodId: string): Promise<void> {
 		const periods = await readPages(this.serverData, 'academicPeriods', {}, 100);
-		if (this._store.isDisposed || periods.kind === 'failure') return;
+		if (this._store.isDisposed || periods.kind === 'failure') { return; }
 		this.periodName =
 			periods.value.items.find((period) => period.id === periodId)?.displayName ?? '';
-		if (this.periodName !== '') this.renderHeading();
+		if (this.periodName !== '') { this.renderHeading(); }
 	}
 
 	private person(userId: string): AdminCell {
 		const photo = this.photos.get(userId);
+
 		return {
 			kind: 'person',
 			name: this.names.get(userId) ?? this.format.text('inviteLoading'),
@@ -457,11 +463,11 @@ export class ClassPage extends Disposable implements PageView {
 		const missing = [...new Set(members.map((member) => member.userId))].filter(
 			(id) => !this.names.has(id)
 		);
-		if (missing.length === 0) return;
+		if (missing.length === 0) { return; }
 		const users = await Promise.all(
 			missing.map((id) => readOnce(this.serverData, { kind: 'user', id }))
 		);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		missing.forEach((id, index) => {
 			const user = users[index]!;
 			this.names.set(
@@ -483,19 +489,23 @@ export class ClassPage extends Disposable implements PageView {
 				run: () => this.navigation.selectAdministrationPage('user', member.userId)
 			}
 		];
-		if (member.endAt === undefined || member.endAt > this.format.now())
+
+		if (member.endAt === undefined || member.endAt > this.format.now()) {
 			actions.push({
 				label: this.format.text('classEnd'),
 				icon: 'action.end',
 				destructive: true,
 				run: () => this.end(member)
 			});
+		}
+
 		return actions;
 	}
 
 	private menu(): readonly PageRowAction[] {
 		const klass = this.klass.data;
-		if (klass === undefined) return [];
+		if (klass === undefined) { return []; }
+
 		return [
 			{
 				label: this.format.text('classAddTeacher'),
@@ -568,8 +578,7 @@ export class ClassPage extends Disposable implements PageView {
 		const enrolled = new Set<string>();
 		void readPages(this.serverData, 'classMembers', { classId: this.classId }).then(
 			(members) => {
-				if (members.kind === 'data')
-					for (const member of members.value.items) enrolled.add(member.userId);
+				if (members.kind === 'data') { for (const member of members.value.items) { enrolled.add(member.userId); } }
 			}
 		);
 		const people = new Map<string, PagePerson>();
@@ -584,6 +593,7 @@ export class ClassPage extends Disposable implements PageView {
 			// "Enrol 2 students" once someone is chosen.
 			confirmLabelFor: (values) => {
 				const count = toEnrol(values).length;
+
 				return count === 0
 					? this.format.text('classEnroll')
 					: this.format.counted('classEnrollConfirm', count);
@@ -604,7 +614,8 @@ export class ClassPage extends Disposable implements PageView {
 								? { ...person, note: this.format.text('classAlreadyEnrolled') }
 								: person
 						);
-						for (const person of marked) people.set(person.id, person);
+						for (const person of marked) { people.set(person.id, person); }
+
 						return marked;
 					}
 				},
@@ -618,16 +629,18 @@ export class ClassPage extends Disposable implements PageView {
 			],
 			footnote: (values) => {
 				const left = chosen(values).filter((person) => person.note !== undefined);
+
 				return left.length === 0
 					? undefined
 					: this.format.counted('classEnrollLeftOut', left.length, {
-							names: this.format.list(left.map((person) => person.name))
-						});
+						names: this.format.list(left.map((person) => person.name))
+					});
 			},
 			submit: (values) => {
 				const students = toEnrol(values);
-				if (students.length === 0)
-					return { field: 'people', error: this.format.text('classAlreadyEnrolled') };
+
+				if (students.length === 0) { return { field: 'people', error: this.format.text('classAlreadyEnrolled') }; }
+
 				return {
 					kind: 'runAcademicBatch',
 					operation: 'class.enroll',
@@ -650,11 +663,11 @@ export class ClassPage extends Disposable implements PageView {
 						? this.format.failure(result.reason)
 						: result.kind === 'batchResult' && result.result.failed > 0
 							? this.format.text('classEnrollSomeFailed', {
-									failed: this.format.count(result.result.failed),
-									count: this.format.count(
-										result.result.failed + result.result.succeeded
-									)
-								})
+								failed: this.format.count(result.result.failed),
+								count: this.format.count(
+									result.result.failed + result.result.succeeded
+								)
+							})
 							: result.kind === 'batchResult'
 								? this.format.counted('classEnrolledMany', result.result.succeeded)
 								: this.format.counted('classEnrolledMany', 1)
@@ -667,11 +680,12 @@ export class ClassPage extends Disposable implements PageView {
 	/** People with an account whose name, email or username matches, with their pictures. */
 	private async searchPeople(text: string): Promise<readonly PagePerson[]> {
 		const users = await readOnce(this.serverData, { kind: 'users', q: text, limit: 10 });
-		if (users.kind !== 'data') return [];
+		if (users.kind !== 'data') { return []; }
 		await this.photos.loaded(
 			users.value.items.map((user) => user.id),
 			400
 		);
+
 		return users.value.items.map((user) =>
 			this.personOf(user.id, user.displayName, user.email)
 		);
@@ -679,6 +693,7 @@ export class ClassPage extends Disposable implements PageView {
 
 	private personOf(id: string, name: string, detail?: string): PagePerson {
 		const src = this.photos.get(id);
+
 		return {
 			id,
 			name,
@@ -690,6 +705,7 @@ export class ClassPage extends Disposable implements PageView {
 	/** Today at local midnight. */
 	private today(): number {
 		const now = new Date(this.format.now());
+
 		return new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
 	}
 
@@ -698,33 +714,37 @@ export class ClassPage extends Disposable implements PageView {
 		readonly { readonly value: string; readonly label: string }[] | undefined
 	> {
 		const levelId = this.klass.data?.levelId;
-		if (levelId === undefined) return undefined;
+		if (levelId === undefined) { return undefined; }
 		const level = await readOnce(this.serverData, { kind: 'level', id: levelId });
-		if (level.kind !== 'data') return undefined;
+		if (level.kind !== 'data') { return undefined; }
 		const programme = await readOnce(this.serverData, {
 			kind: 'programme',
 			id: level.value.programmeId
 		});
-		if (programme.kind !== 'data') return undefined;
+		if (programme.kind !== 'data') { return undefined; }
 		const members = await readPages(this.serverData, 'unitMembers', {
 			unitId: programme.value.unitId
 		});
-		if (members.kind !== 'data') return undefined;
+		if (members.kind !== 'data') { return undefined; }
 		const now = this.format.now();
 		// One choice per person, however many memberships they hold. A disabled account can't
 		// teach, so it isn't offered.
 		const people = new Map<string, string>();
-		for (const member of members.value.items)
+
+		for (const member of members.value.items) {
 			if (
 				member.disabledAt === undefined &&
 				(member.endAt === undefined || member.endAt > now)
-			)
+			) {
 				people.set(
 					member.userId,
 					member.user.displayName ??
-						member.user.username ??
-						this.format.text('rolesFormerUser')
+					member.user.username ??
+					this.format.text('rolesFormerUser')
 				);
+			}
+		}
+
 		return [...people]
 			.map(([value, label]) => ({ value, label }))
 			.sort((a, b) => a.label.localeCompare(b.label));
@@ -736,16 +756,21 @@ export class ClassPage extends Disposable implements PageView {
 	 */
 	private async addTeacher(): Promise<void> {
 		const [, members] = await Promise.all([this.loadRoles(), this.unitMembers()]);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
+
 		if (members === undefined) {
 			this.pane.toast(this.format.failure('unavailable'));
+
 			return;
 		}
+
 		if (members.length === 0) {
 			this.pane.toast(this.format.text('classAddTeacherNoMembers'));
+
 			return;
 		}
-		if (!(await this.changes.beforeTwoStep()) || this._store.isDisposed) return;
+
+		if (!(await this.changes.beforeTwoStep()) || this._store.isDisposed) { return; }
 		const name = this.klass.data?.displayName ?? '';
 		const choices = this.roleChoices;
 		const people = members.map((member) => this.personOf(member.value, member.label));
@@ -758,6 +783,7 @@ export class ClassPage extends Disposable implements PageView {
 			confirmLabel: this.format.text('classAddTeacher'),
 			confirmLabelFor: (values) => {
 				const count = chosen(values).length;
+
 				return count === 0
 					? this.format.text('classAddTeacher')
 					: this.format.counted('classAddTeacherConfirm', count);
@@ -774,6 +800,7 @@ export class ClassPage extends Disposable implements PageView {
 					// Only the unit's members may teach, so they are searched where they are.
 					search: (text) => {
 						const key = text.toLocaleLowerCase();
+
 						return Promise.resolve(
 							people
 								.filter((person) => person.name.toLocaleLowerCase().includes(key))
@@ -801,8 +828,8 @@ export class ClassPage extends Disposable implements PageView {
 				}
 			],
 			submit: (values) => {
-				if (values.roleId === undefined || values.roleId === '')
-					return { field: 'roleId', error: this.format.text('fieldRequired') };
+				if (values.roleId === undefined || values.roleId === '') { return { field: 'roleId', error: this.format.text('fieldRequired') }; }
+
 				return {
 					kind: 'runAcademicBatch',
 					operation: 'role_binding.create',
@@ -827,15 +854,15 @@ export class ClassPage extends Disposable implements PageView {
 						? this.format.failure(result.reason)
 						: result.kind === 'batchResult' && result.result.failed > 0
 							? this.format.text('classAddTeacherSomeFailed', {
-									failed: this.format.count(result.result.failed),
-									count: this.format.count(
-										result.result.failed + result.result.succeeded
-									)
-								})
-							: this.format.counted(
-									'classTeachersAdded',
-									result.kind === 'batchResult' ? result.result.succeeded : 1
+								failed: this.format.count(result.result.failed),
+								count: this.format.count(
+									result.result.failed + result.result.succeeded
 								)
+							})
+							: this.format.counted(
+								'classTeachersAdded',
+								result.kind === 'batchResult' ? result.result.succeeded : 1
+							)
 				);
 				void this.teachers.refresh();
 			}
@@ -844,7 +871,8 @@ export class ClassPage extends Disposable implements PageView {
 
 	private teacherActions(binding: Teacher): readonly PageRowAction[] {
 		const now = this.format.now();
-		if (binding.endAt !== undefined && binding.endAt <= now) return [];
+		if (binding.endAt !== undefined && binding.endAt <= now) { return []; }
+
 		return [
 			{
 				label: this.format.text('classRemoveTeacher'),

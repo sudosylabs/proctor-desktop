@@ -48,6 +48,7 @@ export function layoutMenuPopup(
 				? AnchorAlignment.RIGHT
 				: AnchorAlignment.LEFT
 	});
+
 	// Hovers avoid covering the anchor surface, while staying horizontally
 	// aligned with the actual control. Keep the upstream side fallback when neither
 	// vertical side fits, instead of clamping the popup back over the surface.
@@ -63,6 +64,7 @@ export function layoutMenuPopup(
 					: LayoutAnchorPosition.Before
 		}).position;
 	}
+
 	popup.style.left = `${position.left + margin}px`;
 	popup.style.top = `${position.top + margin}px`;
 }

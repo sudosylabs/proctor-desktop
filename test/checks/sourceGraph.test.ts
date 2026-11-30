@@ -28,11 +28,12 @@ void test('only fully erased imports and exports may use development dependencie
 				'src/vs/base/common/owner.ts': source
 			})
 		).diagnostics;
+
 	for (const source of [
 		"import type { Contract } from 'contract';",
 		"export type { Contract } from 'contract';"
-	])
-		assert.deepEqual(check(source), []);
+	]) { assert.deepEqual(check(source), []); }
+
 	for (const source of [
 		"import { Contract } from 'contract';",
 		"import { type Contract } from 'contract';",
@@ -200,16 +201,19 @@ void test('Proctor stylesheets take colours from tokens; listed ones must still 
 	const run = (repository: VirtualRepository) =>
 		cssCheck.run({ repository, registeredCheckIds: new Set([cssCheck.id]) });
 	assert.deepEqual(await run(files('color: var(--prctr-color-text-default);', [])), []);
+
 	for (const raw of [
 		'color: #fff;',
 		'box-shadow: 0 1px 2px rgb(0 0 0 / 8%);',
 		'color: hsl(0 0% 0%);'
-	])
+	]) {
 		assert.match(
 			(await run(files(raw, []))).map((value) => value.problem).join('\n'),
 			/raw colour/u,
 			raw
 		);
+	}
+
 	assert.deepEqual(await run(files('color: #fff;', [path])), []);
 	assert.match(
 		(await run(files('color: var(--prctr-color-text-default);', [path])))
@@ -282,6 +286,7 @@ void test('CSS ownership resolves nested selectors across conditional rules', as
 		),
 		[]
 	);
+
 	for (const css of [
 		'@layer controls { .prctr-owner { & + .foreign { opacity: .5; } } }',
 		'@layer controls { .prctr-owner { & ~ .foreign { opacity: .5; } } }',
@@ -293,8 +298,7 @@ void test('CSS ownership resolves nested selectors across conditional rules', as
 		'@layer controls { .prctr-owner { .unowned & { opacity: 1; } } }',
 		'@layer controls { .prctr-owner, .unowned { & .child { opacity: 1; } } }',
 		'@layer controls { .prctr-owner { @supports (display: grid) { #unowned { opacity: 1; } } } }'
-	])
-		assert.notEqual((await run(css)).length, 0, css);
+	]) { assert.notEqual((await run(css)).length, 0, css); }
 });
 
 void test('conditional nested important rules require the global overrides layer and exact evidence', async () => {

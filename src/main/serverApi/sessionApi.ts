@@ -59,13 +59,14 @@ export class SessionApi extends Disposable {
 	constructor(private readonly options: SessionApiOptions) {
 		super();
 		const url = new URL(options.origin);
+
 		if (
 			url.origin !== options.origin ||
 			url.username ||
 			url.password ||
 			!['https:', 'http:'].includes(url.protocol)
-		)
-			throw new ServerApiError('invalidRequest');
+		) { throw new ServerApiError('invalidRequest'); }
+
 		this.binding = options.binding;
 		this.origin = options.origin;
 		this._register(
@@ -79,15 +80,16 @@ export class SessionApi extends Disposable {
 		this.events = this._register(
 			new ServerEvents({
 				dial: (checkpoint, sink, signal) => {
-					if (!authorize) return Promise.reject(new ServerApiError('sessionEnded'));
+					if (!authorize) { return Promise.reject(new ServerApiError('sessionEnded')); }
 					const request = encodeRequest(this.origin, 'connectWebSocket', {
 						query: checkpoint
 							? {
-									connection_id: checkpoint.connectionId,
-									sequence_number: checkpoint.sequence
-								}
+								connection_id: checkpoint.connectionId,
+								sequence_number: checkpoint.sequence
+							}
 							: {}
 					});
+
 					return openRealtimeConnection(request.url, authorize, sink, signal);
 				}
 			})
@@ -106,7 +108,7 @@ export class SessionApi extends Disposable {
 		options: ApiRequestOptions = {}
 	): Promise<ApiResponse<K>> {
 		this.assertCurrent();
-		if (id === 'connectWebSocket') throw new ServerApiError('invalidRequest');
+		if (id === 'connectWebSocket') { throw new ServerApiError('invalidRequest'); }
 		const request = encodeRequest(this.origin, id, input as ApiRequestInput);
 		const { fence: _fence, ...transport } = options;
 		const signal = AbortSignal.any([
@@ -114,34 +116,41 @@ export class SessionApi extends Disposable {
 			...(options.signal ? [options.signal] : [])
 		]);
 		let response: HttpResponse;
+
 		try {
 			response = await this.options.execute({ ...request, ...transport, signal });
 		} catch (error) {
 			this.assertCurrent();
-			if (signal.aborted) throw new ServerApiError('cancelled');
+			if (signal.aborted) { throw new ServerApiError('cancelled'); }
 			throw error instanceof ServerApiError ? error : new ServerApiError('network');
 		}
+
 		this.assertCurrent();
-		if (signal.aborted) throw new ServerApiError('cancelled');
+		if (signal.aborted) { throw new ServerApiError('cancelled'); }
 		const decoded = decodeResponse(request.operation, response) as ApiResponse<K>;
-		if (!readMethods.has(request.method))
+
+		if (!readMethods.has(request.method)) {
 			await (options.fence
 				? this.reads.invalidateTags(options.fence)
 				: this.reads.invalidate());
+		}
+
 		this.assertCurrent();
-		if (signal.aborted) throw new ServerApiError('cancelled');
+		if (signal.aborted) { throw new ServerApiError('cancelled'); }
+
 		return decoded;
 	}
 
 	setFocused(value: boolean): void {
 		this.reads.setFocused(value);
 	}
+
 	setOnline(value: boolean): void {
 		this.events.setOnline(value);
 		this.reads.setOnline(value);
 	}
 
 	private assertCurrent(): void {
-		if (this.ended) throw new ServerApiError('sessionEnded');
+		if (this.ended) { throw new ServerApiError('sessionEnded'); }
 	}
 }

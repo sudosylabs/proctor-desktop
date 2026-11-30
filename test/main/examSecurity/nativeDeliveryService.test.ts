@@ -31,16 +31,20 @@ class Store implements ProtectedRecordStore {
 	public async read(key: string) {
 		return this.records.get(key);
 	}
+
 	public async write(key: string, bytes: Uint8Array) {
 		this.records.set(key, bytes);
 	}
+
 	public async delete(key: string) {
 		this.records.delete(key);
 	}
+
 	public async list(prefix = '') {
 		return [...this.records.keys()].filter((key) => key.startsWith(prefix));
 	}
-	public dispose() {}
+
+	public dispose() { }
 }
 
 class Server implements NativeDeliveryTransport {
@@ -62,10 +66,12 @@ class Server implements NativeDeliveryTransport {
 			this.failNext = false;
 			throw new Error('network');
 		}
+
 		assert.equal(idempotencyKey, canonicalContractDigest(batch));
 		this.received.push(batch);
 		this.accessSeen.push(access);
-		if (batch.batch_sequence === this.contiguous + 1) this.contiguous = batch.batch_sequence;
+		if (batch.batch_sequence === this.contiguous + 1) { this.contiguous = batch.batch_sequence; }
+
 		return {
 			receipt: {
 				stream_id: batch.stream_id,
@@ -223,7 +229,7 @@ void test('a spool from another stream is refused', async () => {
 				write: store.write.bind(store),
 				delete: store.delete.bind(store),
 				list: store.list.bind(store),
-				dispose() {}
+				dispose() { }
 			},
 			new Server(),
 			{ ...binding, generation: 2 }

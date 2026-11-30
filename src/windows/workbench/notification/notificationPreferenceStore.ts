@@ -21,10 +21,12 @@ export class BrowserNotificationPreferenceStore implements NotificationPreferenc
 	constructor(
 		private readonly storage: Storage | undefined,
 		private readonly binding: NotificationPreferenceBinding
-	) {}
+	) { }
+
 	private key(scope: NotificationStorageScope, key: string): string | undefined {
-		if (scope === 'principalComposition' && !this.binding.principalId) return undefined;
-		if (scope === 'attemptPresentation' && !this.binding.attemptId) return undefined;
+		if (scope === 'principalComposition' && !this.binding.principalId) { return undefined; }
+		if (scope === 'attemptPresentation' && !this.binding.attemptId) { return undefined; }
+
 		return JSON.stringify([
 			'prctr.notifications',
 			1,
@@ -35,25 +37,32 @@ export class BrowserNotificationPreferenceStore implements NotificationPreferenc
 			key
 		]);
 	}
+
 	read(scope: NotificationStorageScope, key: string): unknown {
 		const bound = this.key(scope, key);
-		if (!bound) return undefined;
+		if (!bound) { return undefined; }
+
 		try {
 			const value = this.storage?.getItem(bound);
+
 			return value ? (JSON.parse(value) as unknown) : undefined;
 		} catch {
 			return undefined;
 		}
 	}
+
 	write(scope: NotificationStorageScope, key: string, value: unknown): void {
 		const bound = this.key(scope, key);
-		if (bound)
+
+		if (bound) {
 			try {
 				this.storage?.setItem(bound, JSON.stringify(value));
 			} catch {
 				/* Current window retains its validated value. */
 			}
+		}
 	}
+
 	readonly position = {
 		read: (): unknown => this.read('device', 'position'),
 		write: (position: NotificationPosition): void => this.write('device', 'position', position)

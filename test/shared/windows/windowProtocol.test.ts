@@ -23,6 +23,7 @@ suite('Product window protocol', () => {
 			initialDestination: 'home'
 		});
 		assert.strictEqual(descriptor.institutionOrigin, 'https://example.edu');
+
 		for (const origin of [
 			'http://example.edu',
 			'https://user@example.edu',
@@ -36,6 +37,7 @@ suite('Product window protocol', () => {
 				})
 			);
 		}
+
 		assert.throws(() => validateWindowDescriptor({ kind: 'candidate', windowId: 'w1' }));
 	});
 

@@ -85,11 +85,14 @@ export class DeliveryDialog extends Disposable {
 
 	private async load(id: string): Promise<void> {
 		const result = await readOnce(this.serverData, { kind: 'mailDelivery', id });
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
+
 		if (result.kind === 'failure') {
 			this.feedback.set(this.format.failure(result.reason), 'error');
+
 			return;
 		}
+
 		const delivery = result.value;
 		this.delivery = delivery;
 		const kind = this.format.code('mailKind', delivery.template);
@@ -105,15 +108,18 @@ export class DeliveryDialog extends Disposable {
 			delivery.targetUserId === undefined
 				? undefined
 				: await readOnce(this.serverData, { kind: 'user', id: delivery.targetUserId });
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
+
 		// Named by the person once known, as in "Invitation for Rafael Silva".
-		if (user?.kind === 'data')
+		if (user?.kind === 'data') {
 			this.dialog.setHeading(
 				this.format.text('deliveryTitleFor', { kind, name: user.value.displayName }),
 				delivery.failureCode === undefined
 					? this.format.text('deliveryNoProblem')
 					: this.format.code('problem', delivery.failureCode)
 			);
+		}
+
 		const state = this.format.text(this.stateText(delivery.state));
 		renderDetails(this.details, [
 			...(user?.kind === 'data'
@@ -134,17 +140,17 @@ export class DeliveryDialog extends Disposable {
 			},
 			...(delivery.acceptedAt === undefined
 				? [
-						{
-							label: this.format.text('deliveryDeadline'),
-							value: this.format.relativeStandalone(delivery.deadline)
-						}
-					]
+					{
+						label: this.format.text('deliveryDeadline'),
+						value: this.format.relativeStandalone(delivery.deadline)
+					}
+				]
 				: [
-						{
-							label: this.format.text('deliveryDelivered'),
-							value: this.format.relativeStandalone(delivery.acceptedAt)
-						}
-					]),
+					{
+						label: this.format.text('deliveryDelivered'),
+						value: this.format.relativeStandalone(delivery.acceptedAt)
+					}
+				]),
 			{ label: this.format.text('deliveryMessageId'), value: delivery.messageId }
 		]);
 		this.renderAction();
@@ -152,10 +158,12 @@ export class DeliveryDialog extends Disposable {
 
 	private intent(): AdministrationChangeIntent | undefined {
 		const delivery = this.delivery;
-		if (delivery === undefined) return undefined;
-		if (delivery.state === 'failed' || delivery.state === 'canceled')
-			return { kind: 'retryMailDelivery', id: delivery.id };
-		if (delivery.state === 'queued') return { kind: 'cancelMailDelivery', id: delivery.id };
+		if (delivery === undefined) { return undefined; }
+
+		if (delivery.state === 'failed' || delivery.state === 'canceled') { return { kind: 'retryMailDelivery', id: delivery.id }; }
+
+		if (delivery.state === 'queued') { return { kind: 'cancelMailDelivery', id: delivery.id }; }
+
 		return undefined;
 	}
 
@@ -172,14 +180,15 @@ export class DeliveryDialog extends Disposable {
 
 	private async run(): Promise<void> {
 		const intent = this.intent();
-		if (intent === undefined || this.working) return;
+		if (intent === undefined || this.working) { return; }
 		this.working = true;
 		this.feedback.set();
 		this.renderAction();
 		const result = await this.changes.send(intent, [this.action.element.textContent ?? '']);
-		if (this._store.isDisposed) return;
+		if (this._store.isDisposed) { return; }
 		this.working = false;
 		this.renderAction();
+
 		if (result !== 'busy' && result.kind !== 'error') {
 			this.pane.toast(
 				this.format.text(
@@ -188,14 +197,16 @@ export class DeliveryDialog extends Disposable {
 			);
 			this.onDidChange();
 			this.dispose();
+
 			return;
 		}
-		if (result !== 'busy' && result.reason === 'cancelled') return;
+
+		if (result !== 'busy' && result.reason === 'cancelled') { return; }
 		this.feedback.set(this.changes.describe(result), 'error');
 	}
 
 	private dismiss(): void {
-		if (this.working) return;
+		if (this.working) { return; }
 		this.dispose();
 	}
 }

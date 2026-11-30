@@ -44,10 +44,12 @@ export async function sendWithDPoP(
 	nonce: string | undefined
 ): Promise<DPoPExchange> {
 	let current = nonce;
+
 	for (let attempt = 0; ; attempt++) {
 		const headers = { ...request.headers };
+
 		if (binding) {
-			if (current === undefined) throw new ServerApiError('invalidRequest');
+			if (current === undefined) { throw new ServerApiError('invalidRequest'); }
 			headers.DPoP = await createDPoPProof(
 				binding.key,
 				request.method,
@@ -55,20 +57,22 @@ export async function sendWithDPoP(
 				current,
 				binding.accessToken ? binding.credential : undefined
 			);
-			if (binding.credential) headers.Authorization = `DPoP ${binding.credential}`;
+			if (binding.credential) { headers.Authorization = `DPoP ${binding.credential}`; }
 		}
-		if (request.signal?.aborted) throw new ServerApiError('cancelled');
+
+		if (request.signal?.aborted) { throw new ServerApiError('cancelled'); }
 		const response = await transport.send({ ...request, headers });
 		const issued = response.headers['dpop-nonce'];
-		if (issued !== undefined && !noncePattern.test(issued))
-			throw new ServerApiError('invalidResponse');
+
+		if (issued !== undefined && !noncePattern.test(issued)) { throw new ServerApiError('invalidResponse'); }
+
 		const challenged =
 			binding !== undefined &&
 			attempt === 0 &&
 			issued !== undefined &&
 			problemCode(response) === 'authentication.dpop.use_nonce';
 		current = issued ?? current;
-		if (!challenged) return { response, nonce: current };
+		if (!challenged) { return { response, nonce: current }; }
 	}
 }
 
@@ -77,16 +81,18 @@ export async function sendWithDPoP(
  * `undefined`. Only the code is read, never echoed.
  */
 export function problemCode(response: HttpResponse): string | undefined {
-	if (response.status < 400 || response.bytes.byteLength > MAX_PROBLEM_BYTES) return undefined;
+	if (response.status < 400 || response.bytes.byteLength > MAX_PROBLEM_BYTES) { return undefined; }
+
 	if (
 		!/^application\/(?:problem\+)?json(?:\s*;|$)/iu.test(response.headers['content-type'] ?? '')
-	)
-		return undefined;
+	) { return undefined; }
+
 	try {
 		const value = parseStrictContractJson(response.bytes, {
 			integerNumbersOnly: false,
 			maxBytes: MAX_PROBLEM_BYTES
 		});
+
 		return value &&
 			typeof value === 'object' &&
 			'code' in value &&

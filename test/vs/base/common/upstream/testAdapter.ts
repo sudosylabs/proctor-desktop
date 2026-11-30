@@ -27,14 +27,14 @@ function adaptTestBody(body: TestBody): (context: { skip(): void }) => Promise<v
 		return async (context) => {
 			try {
 				await (body as (this: TestContext) => unknown).call({
-					timeout: () => {},
+					timeout: () => { },
 					skip: () => {
 						context.skip();
 						throw skippedTest;
 					}
 				});
 			} catch (error) {
-				if (error !== skippedTest) throw error;
+				if (error !== skippedTest) { throw error; }
 			}
 		};
 	}
@@ -42,12 +42,16 @@ function adaptTestBody(body: TestBody): (context: { skip(): void }) => Promise<v
 	return (context) =>
 		new Promise<void>((resolve, reject) => {
 			let completed = false;
+
 			const done: Done = (error) => {
 				if (completed) {
 					reject(new Error('The test completion callback was invoked more than once.'));
+
 					return;
 				}
+
 				completed = true;
+
 				if (error === undefined) {
 					resolve();
 				} else {
@@ -58,7 +62,7 @@ function adaptTestBody(body: TestBody): (context: { skip(): void }) => Promise<v
 			try {
 				const result = (body as (this: TestContext, done: Done) => unknown).call(
 					{
-						timeout: () => {},
+						timeout: () => { },
 						skip: () => {
 							context.skip();
 							throw skippedTest;
@@ -66,12 +70,13 @@ function adaptTestBody(body: TestBody): (context: { skip(): void }) => Promise<v
 					},
 					done
 				);
+
 				if (result instanceof Promise) {
 					void result.catch(reject);
 				}
 			} catch (error) {
-				if (error === skippedTest) resolve();
-				else reject(error);
+				if (error === skippedTest) { resolve(); }
+				else { reject(error); }
 			}
 		});
 }

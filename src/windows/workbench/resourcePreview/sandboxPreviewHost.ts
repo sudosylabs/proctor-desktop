@@ -62,6 +62,7 @@ export class SandboxPreviewHost extends Disposable implements PreviewHost {
 		if (this.ended) {
 			throw new Error('Preview disposed');
 		}
+
 		this.clear();
 		const generation = ++this.generation;
 		const frame = this.container.ownerDocument.createElement('iframe');
@@ -109,18 +110,22 @@ export class SandboxPreviewHost extends Disposable implements PreviewHost {
 				if (this.ended || generation !== this.generation || this.frame !== frame) {
 					return;
 				}
+
 				this.port?.close();
 				const channel = new MessageChannel();
 				this.port = channel.port1;
+
 				this.port.onmessage = ({ data }) => {
 					if (!this.ended && generation === this.generation) {
 						this.messages.fire(data);
 					}
 				};
+
 				frame.contentWindow?.postMessage({ type: 'proctor-preview-connect' }, '*', [
 					channel.port2
 				]);
 				this.port.start();
+
 				for (const message of this.queue.splice(0)) {
 					this.port.postMessage(message);
 				}
@@ -134,6 +139,7 @@ export class SandboxPreviewHost extends Disposable implements PreviewHost {
 		if (this.ended) {
 			return;
 		}
+
 		if (this.port) {
 			this.port.postMessage(message);
 		} else if (this.queue.length < 32) {
@@ -144,6 +150,7 @@ export class SandboxPreviewHost extends Disposable implements PreviewHost {
 	private themeClasses(document: Document): string[] {
 		const root = document.documentElement;
 		const dark = document.defaultView!.getComputedStyle(root).colorScheme !== 'light';
+
 		return [
 			dark ? 'vscode-dark' : 'vscode-light',
 			...(root.dataset.prctrThemeContrast === 'high'
@@ -151,19 +158,24 @@ export class SandboxPreviewHost extends Disposable implements PreviewHost {
 				: [])
 		];
 	}
+
 	private theme(document: Document): string {
 		const computed = document.defaultView!.getComputedStyle(this.container);
 		const declarations: string[] = [];
+
 		for (const property of Array.from(computed)) {
 			if (property.startsWith('--prctr-') && /^--[\w-]+$/.test(property)) {
 				const value = computed.getPropertyValue(property);
+
 				if (!/[<>;]/.test(value)) {
 					declarations.push(`${property}:${value}`);
 				}
 			}
 		}
+
 		return `:root{${declarations.join(';')};--prctr-theme-editor-font-family:var(--prctr-typography-font-monospace,monospace)}html,body{margin:0;color:var(--prctr-theme-editor-foreground);background:var(--prctr-theme-editor-background);font-family:var(--prctr-typography-font-application,system-ui)}body{overscroll-behavior:contain}`;
 	}
+
 	clear(): void {
 		++this.generation;
 		this.port?.close();
@@ -172,6 +184,7 @@ export class SandboxPreviewHost extends Disposable implements PreviewHost {
 		this.frame?.remove();
 		this.frame = undefined;
 	}
+
 	override dispose(): void {
 		if (!this.ended) {
 			this.ended = true;

@@ -47,6 +47,7 @@ export class PageTabs<T extends string> extends Disposable {
 			this._register(
 				addDisposableListener(button, 'click', () => this.choose(tab.id, false))
 			);
+
 			return { id: tab.id, button };
 		});
 		this.element = $(
@@ -72,7 +73,7 @@ export class PageTabs<T extends string> extends Disposable {
 								: event.key === 'End'
 									? last
 									: undefined;
-				if (next === undefined) return;
+				if (next === undefined) { return; }
 				event.preventDefault();
 				this.choose(this.tabs[next]!.id, true);
 			})
@@ -88,7 +89,7 @@ export class PageTabs<T extends string> extends Disposable {
 	/** A quiet count after a tab's label, such as how many members a unit has. */
 	setCount(id: T, text: string | undefined): void {
 		const count = this.counts.get(id);
-		if (count === undefined) return;
+		if (count === undefined) { return; }
 		count.textContent = text ?? '';
 		count.hidden = text === undefined;
 	}
@@ -96,7 +97,7 @@ export class PageTabs<T extends string> extends Disposable {
 	/** Names the element a tab shows, so assistive technology can tie the two together. */
 	setPanel(id: T, panel: HTMLElement): void {
 		const tab = this.tabs.find((candidate) => candidate.id === id);
-		if (tab === undefined) return;
+		if (tab === undefined) { return; }
 		panel.id ||= `${this.prefix}-${id}-panel`;
 		panel.setAttribute('role', 'tabpanel');
 		panel.setAttribute('aria-labelledby', tab.button.id);
@@ -107,8 +108,8 @@ export class PageTabs<T extends string> extends Disposable {
 		const changed = id !== this.current;
 		this.current = id;
 		this.render();
-		if (focus) this.tabs.find((tab) => tab.id === id)?.button.focus();
-		if (changed) this.changeEmitter.fire(id);
+		if (focus) { this.tabs.find((tab) => tab.id === id)?.button.focus(); }
+		if (changed) { this.changeEmitter.fire(id); }
 	}
 
 	private render(): void {

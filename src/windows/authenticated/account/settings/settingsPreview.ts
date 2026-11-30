@@ -88,11 +88,13 @@ export class EditorPreview extends Disposable {
 			});
 			numbers.push(number);
 			const element = $('div.prctr-settings-page__line', {}, number);
+
 			for (const token of line) {
 				const span = $('span', token.kind === '' ? {} : { data: { token: token.kind } });
 				tokens.push({ token, span });
 				element.append(span);
 			}
+
 			this.code.append(element);
 		});
 		this.numbers = numbers;
@@ -116,7 +118,7 @@ export class EditorPreview extends Disposable {
 		setColor(this.code, '--prctr-preview-number', palette.number);
 		this.updateNumbers(state.lineNumbers);
 		const indent = ' '.repeat(state.tabSize);
-		for (const { token, span } of this.tokens) span.textContent = token.text(indent);
+		for (const { token, span } of this.tokens) { span.textContent = token.text(indent); }
 	}
 
 	private updateNumbers(lineNumbers: string): void {
@@ -152,6 +154,7 @@ export class ThemeSwatch {
 /** A scheme alias such as `dark` is shown as the theme it stands for. */
 export function editorThemeName(value: unknown): string {
 	const name = String(value);
+
 	return name in SCHEME_THEME_NAMES
 		? SCHEME_THEME_NAMES[name as keyof typeof SCHEME_THEME_NAMES]
 		: name;
@@ -179,6 +182,7 @@ function editorPalette(name: string): EditorPalette {
 					(scope) => typeof scope === 'string' && scope.split(/[,\s]+/).includes(wanted)
 				)
 			)?.settings.foreground;
+
 		return {
 			background: theme.colors['editor.background'],
 			foreground: theme.colors['editor.foreground'],
@@ -195,6 +199,6 @@ function editorPalette(name: string): EditorPalette {
 }
 
 function setColor(element: HTMLElement, property: string, value: string | undefined): void {
-	if (value === undefined) element.style.removeProperty(property);
-	else element.style.setProperty(property, value);
+	if (value === undefined) { element.style.removeProperty(property); }
+	else { element.style.setProperty(property, value); }
 }

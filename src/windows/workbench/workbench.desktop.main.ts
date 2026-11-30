@@ -18,7 +18,7 @@ import type { WorkbenchComposition } from '../../shared/workbench/composition.js
  * The desktop binding is established before the shell exists; by the time this
  * contribution is created the window's services already carry it.
  */
-class DesktopWorkbenchContribution extends Disposable {}
+class DesktopWorkbenchContribution extends Disposable { }
 
 /** Establishes the privileged window binding and refuses one for another composition. */
 export function createDesktopWorkbenchContribution(
@@ -34,11 +34,13 @@ export function createDesktopWorkbenchContribution(
 			composition: WorkbenchComposition
 		): Promise<ProductWindowDescriptor> {
 			const candidate = await bootstrap();
+
 			if (candidate.kind !== expectedKind || candidate.kind !== composition.windowKind) {
 				throw new Error(
 					'Privileged window descriptor does not match the packaged workbench composition'
 				);
 			}
+
 			return candidate;
 		},
 		descriptor: new SyncDescriptor(DesktopWorkbenchContribution)

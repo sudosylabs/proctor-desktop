@@ -39,6 +39,7 @@ async function readChunk(clip: ClipReady, index: number): Promise<Buffer> {
 	const length =
 		Math.min(clip.chunk_bytes, clip.size_bytes - index * clip.chunk_bytes) + TAG_BYTES;
 	const file = await open(clip.path, 'r');
+
 	try {
 		const record = Buffer.alloc(length);
 		const { bytesRead } = await file.read(record, 0, length, offset);
@@ -55,6 +56,7 @@ async function readChunk(clip: ClipReady, index: number): Promise<Buffer> {
 		);
 		decipher.setAAD(CLIP_AAD, { plaintextLength: sealed.length - TAG_BYTES });
 		decipher.setAuthTag(sealed.subarray(sealed.length - TAG_BYTES));
+
 		return Buffer.concat([
 			decipher.update(sealed.subarray(0, sealed.length - TAG_BYTES)),
 			decipher.final()
@@ -67,7 +69,8 @@ async function readChunk(clip: ClipReady, index: number): Promise<Buffer> {
 /** The agent's range for a server request: unix ms, the end inclusive of the future. */
 export function clipRange(request: ScreenClipRequest): ClipRange {
 	const end = Date.parse(request.range.end);
-	if (request.range.from_session_start) return { from_session_start: true, end_ms: end };
+	if (request.range.from_session_start) { return { from_session_start: true, end_ms: end }; }
+
 	return {
 		from_session_start: false,
 		start_ms: Date.parse(request.range.start ?? ''),
@@ -85,6 +88,7 @@ export class ScreenClipUploader extends Disposable {
 	private readonly _onDidChangeState = this._register(
 		new Emitter<{ readonly clipId: string; readonly state: ScreenClipState }>()
 	);
+
 	public readonly onDidChangeState = this._onDidChangeState.event;
 
 	private readonly states = new Map<string, ScreenClipState>();
@@ -107,28 +111,31 @@ export class ScreenClipUploader extends Disposable {
 	}
 
 	private setState(clipId: string, state: ScreenClipState): void {
-		if (this.states.get(clipId) === state) return;
+		if (this.states.get(clipId) === state) { return; }
 		this.states.set(clipId, state);
 		this._onDidChangeState.fire({ clipId, state });
-		if (state === 'uploaded' || state === 'failed') this.waiting.get(clipId)?.();
+		if (state === 'uploaded' || state === 'failed') { this.waiting.get(clipId)?.(); }
 	}
 
 	/** Lists requests and starts every new one. Called on connect, on resume and on the realtime hint. */
 	public async poll(): Promise<void> {
 		let cursor: string | undefined;
+
 		for (let page = 0; page < MAX_PAGES; page += 1) {
 			const listed = await this.transport.list(cursor);
+
 			for (const request of listed.items) {
-				if (ACTIONABLE.has(request.state) && !this.states.has(request.id))
-					await this.start(request);
+				if (ACTIONABLE.has(request.state) && !this.states.has(request.id)) { await this.start(request); }
 			}
+
 			cursor = listed.next_cursor;
-			if (cursor === undefined) return;
+			if (cursor === undefined) { return; }
 		}
 	}
 
 	private async start(request: ScreenClipRequest): Promise<void> {
 		this.setState(request.id, 'recording');
+
 		try {
 			await this.transport.take(request.id);
 			await this.recorder.recorderSave(request.id, clipRange(request));
@@ -140,9 +147,11 @@ export class ScreenClipUploader extends Disposable {
 	private receive(clipId: string, outcome: ClipOutcome): void {
 		if (outcome.kind === 'failed') {
 			this.setState(clipId, 'failed');
+
 			return;
 		}
-		if (this.uploads.has(clipId)) return;
+
+		if (this.uploads.has(clipId)) { return; }
 		const upload = this.upload(clipId, outcome).catch(() => this.setState(clipId, 'failed'));
 		this.uploads.set(clipId, upload);
 	}
@@ -156,13 +165,16 @@ export class ScreenClipUploader extends Disposable {
 				chunk_sha256: clip.chunk_sha256
 			})
 		);
+
 		for (let index = 0; index < clip.chunk_sha256.length; index += 1) {
-			if (received.has(index + 1)) continue;
+			if (received.has(index + 1)) { continue; }
 			const chunk = await readChunk(clip, index);
-			if (createHash('sha256').update(chunk).digest('hex') !== clip.chunk_sha256[index])
-				throw new ScreenClipUploadError('chunk_mismatch');
+
+			if (createHash('sha256').update(chunk).digest('hex') !== clip.chunk_sha256[index]) { throw new ScreenClipUploadError('chunk_mismatch'); }
+
 			await this.transport.putChunk(clipId, index + 1, chunk);
 		}
+
 		const signature = await this.signer.sign(clip.content_digest);
 		await this.transport.complete(clipId, { content_digest: clip.content_digest, signature });
 		this.setState(clipId, 'uploaded');
@@ -190,11 +202,14 @@ export class ScreenClipUploader extends Disposable {
 			new Promise<void>((resolve) => (timer = setTimeout(resolve, deadlineMs)))
 		]);
 		clearTimeout(timer);
+
 		for (const [clipId] of pending) {
 			const state = this.states.get(clipId);
-			if (state === 'recording' || state === 'uploading') this.setState(clipId, 'failed');
+			if (state === 'recording' || state === 'uploading') { this.setState(clipId, 'failed'); }
 		}
+
 		const states = [...this.states.values()];
+
 		return {
 			uploaded: states.filter((state) => state === 'uploaded').length,
 			failed: states.filter((state) => state === 'failed').length

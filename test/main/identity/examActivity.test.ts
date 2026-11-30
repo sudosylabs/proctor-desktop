@@ -25,8 +25,8 @@ void test('exam capability rejects arbitrary paths, binding injection, unsupport
 		{ kind: 'activity', cursor: 'a'.repeat(2049) },
 		{ kind: 'enter', attemptId: id },
 		{ kind: 'context', url: 'https://attacker.test' }
-	])
-		assert.throws(() => validateExamActivityIntent(value));
+	]) { assert.throws(() => validateExamActivityIntent(value)); }
+
 	const origin = 'https://example.test';
 	const result = encodeRequest(origin, 'getStudentExamResult', { path: { exam_attempt_id: id } });
 	assert.equal(result.method, 'GET');
@@ -36,12 +36,13 @@ void test('exam capability rejects arbitrary paths, binding injection, unsupport
 			.url,
 		`${origin}/api/v1/users/me/exam-activity?limit=20&cursor=a%2Fb%3D`
 	);
+
 	for (const input of [
 		{ query: { limit: 201 } },
 		{ query: { limit: 20, user_id: 'other' } },
 		{ path: { exam_attempt_id: id } }
-	])
-		assert.throws(() => encodeRequest(origin, 'listCandidateExamActivity', input as never));
+	]) { assert.throws(() => encodeRequest(origin, 'listCandidateExamActivity', input as never)); }
+
 	assert.throws(() =>
 		encodeRequest(origin, 'getStudentExamResult', {
 			path: { exam_attempt_id: id },
@@ -212,13 +213,14 @@ void test('exam IPC reauthorizes after awaits and fences window disposal', async
 			async examActivity(binding) {
 				assert.deepEqual(binding, { principalId: id, sessionId: id });
 				requests++;
+
 				return new Promise((resolve) => {
 					complete = resolve;
 				});
 			}
 		},
 		() => {
-			if (!authorized) throw new Error('Wrong sender');
+			if (!authorized) { throw new Error('Wrong sender'); }
 		}
 	);
 	const invoke = (...args: unknown[]) => Promise.resolve(handler({} as InvokeEvent, ...args));
@@ -243,6 +245,7 @@ void test('context refresh coalesces concurrent callers, clears stale context, a
 	const access = new ProductAccess({
 		async request() {
 			calls++;
+
 			return new Promise((resolve) => {
 				complete = resolve;
 			});

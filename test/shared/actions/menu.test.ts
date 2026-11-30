@@ -68,6 +68,7 @@ class RecordingCommandService implements ICommandService {
 	readonly calls: Array<readonly unknown[]> = [];
 	async executeCommand<R>(commandId: string, ...args: unknown[]): Promise<R | undefined> {
 		this.calls.push([commandId, ...args]);
+
 		return undefined;
 	}
 }
@@ -76,7 +77,8 @@ const contexts = ensureNoDisposablesAreLeakedInTestSuite();
 
 function context(values: Readonly<Record<string, ContextKeyValue>> = {}): IContextKeyService {
 	const service = contexts.add(new ContextKeyService());
-	for (const [key, value] of Object.entries(values)) service.createKey(key, value);
+	for (const [key, value] of Object.entries(values)) { service.createKey(key, value); }
+
 	return service;
 }
 
@@ -86,6 +88,7 @@ function command(id: `prctr.${string}`, title = labels.alpha): MenuCommand {
 
 void test('menu resolution preserves navigation/group/order/title sorting, context, toggles, alt, and invocation', async () => {
 	const disposables = new DisposableStore();
+
 	try {
 		const service = new RecordingCommandService();
 		const resolver = disposables.add(new MenuService(service, localization));
@@ -145,6 +148,7 @@ void test('menu resolution preserves navigation/group/order/title sorting, conte
 void test('submenus join groups with separators and hidden defaults can be overridden and reset', () => {
 	const disposables = new DisposableStore();
 	const visibility = disposables.add(new MenuVisibilityState());
+
 	try {
 		const resolver = disposables.add(
 			new MenuService(new RecordingCommandService(), localization, visibility)
@@ -205,6 +209,7 @@ void test('submenus join groups with separators and hidden defaults can be overr
 
 void test('command palette includes registered implicit commands and registry changes are microtask-batched', async () => {
 	const disposables = new DisposableStore();
+
 	try {
 		const events: number[] = [];
 		disposables.add(
@@ -243,6 +248,7 @@ void test('menu registration rejects non-namespaced commands and static labels w
 
 void test('invocation forwards only opted-in arguments, args take precedence, and short titles apply to alternates', async () => {
 	const store = new DisposableStore();
+
 	try {
 		const commands = new RecordingCommandService();
 		const service = store.add(new MenuService(commands, localization));
@@ -258,6 +264,7 @@ void test('invocation forwards only opted-in arguments, args take precedence, an
 			[{ shouldForwardArgs: true }, ['dynamic']],
 			[{ args: ['fixed'], shouldForwardArgs: true }, ['fixed', 'dynamic']]
 		];
+
 		for (const [options, expected] of cases) {
 			const action = service.getMenuActions(MenuId.Account, context(), options)[0]?.[1][0];
 			assert.ok(action && 'alt' in action);
@@ -268,6 +275,7 @@ void test('invocation forwards only opted-in arguments, args take precedence, an
 				[alt.id, ...expected]
 			]);
 		}
+
 		const short = service.getMenuActions(MenuId.Account, context(), {
 			renderShortTitle: true
 		})[0]?.[1][0];
@@ -282,6 +290,7 @@ void test('invocation forwards only opted-in arguments, args take precedence, an
 void test('live menus batch selective context changes, retain snapshots, and refresh registry structure', () =>
 	runWithFakedTimers({}, async () => {
 		const store = new DisposableStore();
+
 		try {
 			const keys = contexts.add(new ContextKeyService());
 			const visible = keys.createKey<boolean>('prctr.test.visible', true);
@@ -369,6 +378,7 @@ void test('live menus batch selective context changes, retain snapshots, and ref
 void test('unobserved menus do not subscribe to context; disposal cancels pending changes and rebuilds', () =>
 	runWithFakedTimers({}, async () => {
 		const store = new DisposableStore();
+
 		try {
 			const keys = contexts.add(new ContextKeyService());
 			const enabled = keys.createKey<boolean>('prctr.test.lazy', true);
@@ -378,6 +388,7 @@ void test('unobserved menus do not subscribe to context; disposal cancels pendin
 				value: (listener: Parameters<typeof originalEvent>[0]) => {
 					listeners++;
 					const subscription = originalEvent(listener);
+
 					return {
 						dispose: () => {
 							listeners--;
@@ -426,6 +437,7 @@ void test('unobserved menus do not subscribe to context; disposal cancels pendin
 void test('submenu registry, visibility, and alternate context invalidations honor subscription options', () =>
 	runWithFakedTimers({}, async () => {
 		const store = new DisposableStore();
+
 		try {
 			const keys = contexts.add(new ContextKeyService());
 			const alternateEnabled = keys.createKey<boolean>('prctr.test.altEnabled', true);
@@ -481,6 +493,7 @@ void test('submenu registry, visibility, and alternate context invalidations hon
 
 void test('visibility stores deviations from defaults and rejected batches roll back', () => {
 	const store = new DisposableStore();
+
 	try {
 		const state = store.add(new MenuVisibilityState());
 		state.setDefaultState(MenuId.Account, 'prctr.test.default', true);
@@ -513,6 +526,7 @@ void test('visibility stores deviations from defaults and rejected batches roll 
 
 void test('submenu cycles fail without leaking temporary menu subscriptions', () => {
 	const store = new DisposableStore();
+
 	try {
 		store.add(
 			MenuRegistry.appendMenuItem(MenuId.Account, {
@@ -539,8 +553,10 @@ void test('submenu cycles fail without leaking temporary menu subscriptions', ()
 
 void test('upstream group and title/priority ordering includes falsy groups and fractional navigation order', () => {
 	const store = new DisposableStore();
+
 	try {
 		const service = store.add(new MenuService(new RecordingCommandService(), localization));
+
 		for (const [index, group] of ['0_hello', 'hello', 'Hello', '', 'navigation'].entries()) {
 			store.add(
 				MenuRegistry.appendMenuItem(MenuId.Account, {
@@ -549,10 +565,12 @@ void test('upstream group and title/priority ordering includes falsy groups and 
 				})
 			);
 		}
+
 		assert.deepStrictEqual(
 			service.getMenuActions(MenuId.Account, context()).map(([group]) => group),
 			['navigation', '0_hello', 'hello', 'Hello', '']
 		);
+
 		for (const [index, order] of [1.3, 1.2, 1.1].entries()) {
 			store.add(
 				MenuRegistry.appendMenuItem(MenuId.GlobalActivity, {
@@ -562,6 +580,7 @@ void test('upstream group and title/priority ordering includes falsy groups and 
 				})
 			);
 		}
+
 		store.add(
 			MenuRegistry.appendMenuItem(MenuId.GlobalActivity, {
 				command: command('prctr.test.titleBeta', labels.beta),
@@ -598,6 +617,7 @@ void test('upstream group and title/priority ordering includes falsy groups and 
 
 void test('explicit palette entries and alternates suppress implicit duplicates', () => {
 	const store = new DisposableStore();
+
 	try {
 		const primary = command('prctr.test.explicit');
 		const alternate = command('prctr.test.explicitAlternate');
@@ -622,6 +642,7 @@ void test('explicit palette entries and alternates suppress implicit duplicates'
 
 void test('localized descriptors retain upstream original-title ordering while displaying translated labels', () => {
 	const store = new DisposableStore();
+
 	try {
 		const translated = createLocalization({
 			requestedLocale: 'fr',
@@ -664,6 +685,7 @@ void test('localized descriptors retain upstream original-title ordering while d
 
 void test('menu services dispose their default visibility state but do not dispose injected state', () => {
 	const store = new DisposableStore();
+
 	try {
 		const borrowed = store.add(new MenuVisibilityState());
 		const service = store.add(

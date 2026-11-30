@@ -33,11 +33,11 @@ export type SettingControl =
 	| { readonly kind: 'select'; readonly choices: readonly SettingChoice[] }
 	| { readonly kind: 'switch' }
 	| {
-			readonly kind: 'stepper';
-			readonly minimum: number;
-			readonly maximum: number;
-			readonly unit: 'px';
-	  };
+		readonly kind: 'stepper';
+		readonly minimum: number;
+		readonly maximum: number;
+		readonly unit: 'px';
+	};
 
 export interface SettingRow {
 	readonly id: EffectiveSettingId;
@@ -284,7 +284,8 @@ export function matchingRows(
 	text: (row: SettingRow) => SettingSearchText
 ): readonly SettingMatch[] {
 	const words = searchWords(query);
-	if (words.length === 0) return [];
+	if (words.length === 0) { return []; }
+
 	return settingsTabs.flatMap((tab) =>
 		settingsLayout[tab].flatMap((group) =>
 			group.rows
@@ -293,6 +294,7 @@ export function matchingRows(
 					const haystack = normalize(
 						[found.title, found.description, ...found.choices, found.keywords].join(' ')
 					);
+
 					return words.every((word) => haystack.includes(word));
 				})
 				.map((row) => ({ tab, group: group.title, row }))
@@ -324,8 +326,9 @@ function normalize(text: string): string {
  * automatic announcements read as Brief.
  */
 export function shownValue(id: EffectiveSettingId, value: string | number | boolean): string {
-	if (id === 'editor.wordWrap' && value !== 'off') return 'on';
-	if (id === 'accessibility.announcementMode' && value === 'auto') return 'minimal';
+	if (id === 'editor.wordWrap' && value !== 'off') { return 'on'; }
+	if (id === 'accessibility.announcementMode' && value === 'auto') { return 'minimal'; }
+
 	return String(value);
 }
 
@@ -335,8 +338,9 @@ export function choiceFor(
 	value: string | number | boolean
 ): SettingChoice | undefined {
 	const control = row.control;
-	if (control.kind !== 'segmented' && control.kind !== 'select') return undefined;
+	if (control.kind !== 'segmented' && control.kind !== 'select') { return undefined; }
 	const shown = shownValue(row.id, value);
+
 	return control.choices.find((choice) => String(choice.value) === shown);
 }
 

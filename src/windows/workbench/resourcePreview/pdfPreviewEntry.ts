@@ -24,14 +24,17 @@ class PackagedBinaryDataFactory {
 			directory && /^[\w.-]+$/.test(filename)
 				? PROCTOR_PDF_BINARY_ASSETS[`${directory}/${filename}`]
 				: undefined;
+
 		if (!encoded) {
 			throw new Error('Unpackaged PDF decoder asset');
 		}
+
 		return Uint8Array.from(atob(encoded), (character) => character.charCodeAt(0));
 	}
 }
 
 const api = acquireVsCodeApi();
+
 async function start(): Promise<void> {
 	Object.defineProperty(globalThis, 'pdfjsLib', { value: pdfjs });
 	const { EventBus, PDFViewer, PDFLinkService, PDFFindController } =
@@ -44,11 +47,13 @@ async function start(): Promise<void> {
 			link.addEventListener('click', (event) => {
 				event.preventDefault();
 				event.stopPropagation();
+
 				if (/^https?:\/\//i.test(url) && url.length <= 8192) {
 					api.postMessage({ type: 'openLink', href: url });
 				}
 			});
 		}
+
 		override executeNamedAction(action: string): void {
 			if (['NextPage', 'PrevPage', 'FirstPage', 'LastPage'].includes(action)) {
 				super.executeNamedAction(action);
@@ -97,17 +102,22 @@ async function start(): Promise<void> {
 	window.addEventListener('message', (event) => {
 		void handleMessage(event).catch(() => api.postMessage({ type: 'error' }));
 	});
+
 	async function handleMessage(event: MessageEvent): Promise<void> {
 		if (event.source !== window || !event.data || typeof event.data !== 'object') {
 			return;
 		}
+
 		const data = event.data;
+
 		if (data.type === 'openPdf') {
 			const current = ++generation;
+
 			try {
 				if (!(data.bytes instanceof Uint8Array) || data.bytes.length > 128 * 1024 * 1024) {
 					throw new Error('Invalid PDF');
 				}
+
 				await task?.destroy();
 				task = pdfjs.getDocument({
 					data: data.bytes,
@@ -125,19 +135,25 @@ async function start(): Promise<void> {
 					maxImageSize: 16 * 1024 * 1024,
 					canvasMaxAreaInBytes: 64 * 1024 * 1024
 				});
+
 				task.onPassword = () => {
 					void task?.destroy();
 					api.postMessage({ type: 'error', reason: 'password-protected' });
 				};
+
 				const pdf = await task.promise;
+
 				if (current !== generation) {
 					await pdf.loadingTask.destroy();
+
 					return;
 				}
+
 				if (pdf.numPages > 2000) {
 					await pdf.loadingTask.destroy();
 					throw new Error('PDF page limit');
 				}
+
 				viewer.setDocument(pdf);
 				links.setDocument(pdf);
 				find.setDocument(pdf);
@@ -177,6 +193,7 @@ async function start(): Promise<void> {
 			});
 		}
 	}
+
 	window.addEventListener(
 		'pagehide',
 		() => {

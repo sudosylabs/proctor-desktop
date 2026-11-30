@@ -30,16 +30,19 @@ function harness(answer: (request: EncodedApiRequest) => HttpResponse) {
 		origin: 'https://example.test',
 		execute: async (request) => {
 			requests.push(request);
+
 			return answer(request);
 		}
 	});
 	const service = new ExamActivityService({
 		apiForSession(value) {
-			if (value.sessionId !== binding.sessionId) throw new ServerApiError('sessionEnded');
+			if (value.sessionId !== binding.sessionId) { throw new ServerApiError('sessionEnded'); }
+
 			return api;
 		},
 		currentRegistration: () => id
 	});
+
 	return { service, requests, dispose: () => api.dispose() };
 }
 
@@ -52,8 +55,10 @@ void test('exam activity failures become closed reasons for the intent that fail
 	const h = harness((request) => {
 		const path = new URL(request.url).pathname;
 		const match = [...statuses].find(([suffix]) => path.endsWith(suffix));
+
 		return problem(match?.[1] ?? 500);
 	});
+
 	try {
 		assert.deepEqual(await h.service.examActivity(binding, { kind: 'result', attemptId: id }), {
 			kind: 'error',
@@ -82,6 +87,7 @@ void test('exam activity failures become closed reasons for the intent that fail
 
 void test('exam activity is bound to its Session and sends nothing for another one', async () => {
 	const h = harness(() => assert.fail('Nothing is sent for a foreign Session'));
+
 	try {
 		assert.deepEqual(
 			await h.service.examActivity(
@@ -100,18 +106,22 @@ void test('a sitting change sends its revision and reason once, and reuses its k
 	let calls = 0;
 	const h = harness((request) => {
 		calls++;
-		if (calls === 1)
+
+		if (calls === 1) {
 			return {
 				status: 503,
 				headers: { 'content-type': 'text/plain' },
 				bytes: new Uint8Array()
 			};
+		}
+
 		return {
 			status: 200,
 			headers: { 'content-type': 'application/json' },
 			bytes: new TextEncoder().encode(JSON.stringify({ id, state: 'paused', revision: 6 }))
 		};
 	});
+
 	try {
 		const result = await h.service.examActivity(binding, {
 			kind: 'sittingChange',
@@ -146,6 +156,7 @@ void test('a sitting change sends its revision and reason once, and reuses its k
 
 void test('New exam sends a blank exam to createExam and a copy to copyExam, with a key', async () => {
 	const h = harness(() => problem(403));
+
 	try {
 		const blank = await h.service.examActivity(binding, {
 			kind: 'createExam',
@@ -179,6 +190,7 @@ void test('New exam sends a blank exam to createExam and a copy to copyExam, wit
 
 void test('a refused change gives its closed reason', async () => {
 	const h = harness(() => problem(409));
+
 	try {
 		assert.deepEqual(
 			await h.service.examActivity(binding, {
@@ -195,6 +207,7 @@ void test('a refused change gives its closed reason', async () => {
 	} finally {
 		h.dispose();
 	}
+
 	assert.throws(() =>
 		h.service.observeExamActivity(
 			binding,
@@ -224,7 +237,8 @@ const scope = { examId: id, sittingId, submissionId };
 void test('a review reads its assistant use, previews and late records, and leaves out what it may not see', async () => {
 	const h = harness((request) => {
 		const path = new URL(request.url).pathname;
-		if (path.endsWith('/assistant-usage'))
+
+		if (path.endsWith('/assistant-usage')) {
 			return json({
 				approved: 3,
 				commands: 3,
@@ -245,7 +259,9 @@ void test('a review reads its assistant use, previews and late records, and leav
 				sessions: 0,
 				tools: { run_command: 3 }
 			});
-		if (path.endsWith('/preview-usage'))
+		}
+
+		if (path.endsWith('/preview-usage')) {
 			return json({
 				submission_id: submissionId,
 				ports: [
@@ -259,7 +275,9 @@ void test('a review reads its assistant use, previews and late records, and leav
 					}
 				]
 			});
-		if (path.endsWith('/integrity-discrepancies'))
+		}
+
+		if (path.endsWith('/integrity-discrepancies')) {
 			return json({
 				items: [
 					{
@@ -274,13 +292,16 @@ void test('a review reads its assistant use, previews and late records, and leav
 					}
 				]
 			});
+		}
+
 		// The waiver is the records manager's; another reviewer is refused it.
 		return problem(403);
 	});
+
 	try {
 		const use = await h.service.examActivity(binding, { kind: 'reviewUse', ...scope });
 		assert.equal(use.kind, 'reviewUse');
-		if (use.kind !== 'reviewUse') return;
+		if (use.kind !== 'reviewUse') { return; }
 		assert.deepEqual(use.assistant, {
 			messages: 14,
 			replies: 14,
@@ -316,8 +337,10 @@ void test('a waiver sends the inventory it was decided on, with a key', async ()
 			reason_code: 'review_not_required',
 			private_reason: 'Withdrew from the module.'
 		});
+
 		return json({ waiver: null });
 	});
+
 	try {
 		assert.deepEqual(
 			await h.service.examActivity(binding, {
@@ -362,10 +385,10 @@ void test('an export is saved where the person chose only when its bytes match t
 	const h = harness((request) =>
 		new URL(request.url).pathname.endsWith('/content')
 			? {
-					status: 200,
-					headers: { 'content-type': 'application/zip', etag: `"${sha}"` },
-					bytes: zip
-				}
+				status: 200,
+				headers: { 'content-type': 'application/zip', etag: `"${sha}"` },
+				bytes: zip
+			}
 			: ready(sha)
 	);
 	const written: Uint8Array[] = [];
@@ -374,6 +397,7 @@ void test('an export is saved where the person chose only when its bytes match t
 		writeFile: async (_path: string, bytes: Uint8Array) => void written.push(bytes),
 		revealLastSaved: () => true
 	};
+
 	try {
 		const save = () =>
 			h.service.examActivity(

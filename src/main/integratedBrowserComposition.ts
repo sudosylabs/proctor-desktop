@@ -46,6 +46,7 @@ export async function createIntegratedBrowserComposition(
 	let coordinator: IntegratedBrowserCoordinator | undefined;
 	let created: Awaited<ReturnType<typeof createElectronBrowserView>> | undefined;
 	let ipc: IntegratedBrowserIpcBridge | undefined;
+
 	try {
 		const delegate: BrowserEnforcementDelegate = {
 			checkTopLevel: (...args) => coordinator!.checkTopLevel(...args),
@@ -75,41 +76,50 @@ export async function createIntegratedBrowserComposition(
 		const ownedCoordinator = coordinator;
 		const ownedCreated = created;
 		const ownedIpc = ipc;
+
 		return Object.freeze({
 			view: ownedCreated.view,
 			coordinator: ownedCoordinator,
 			async dispose(): Promise<void> {
 				const cleanupErrors: unknown[] = [];
+
 				try {
 					ownedIpc.dispose();
 				} catch (error) {
 					cleanupErrors.push(error);
 				}
+
 				try {
 					await ownedCoordinator.dispose();
 				} catch (error) {
 					cleanupErrors.push(error);
 				}
+
 				try {
 					ownedCreated.engine.dispose();
 				} catch (error) {
 					cleanupErrors.push(error);
 				}
-				if (cleanupErrors.length > 0)
+
+				if (cleanupErrors.length > 0) {
 					throw new AggregateError(
 						cleanupErrors,
 						'Integrated browser composition disposal failed'
 					);
+				}
 			}
 		});
 	} catch (error) {
 		const cleanupErrors: unknown[] = [];
+
 		try {
 			ipc?.dispose();
 		} catch (cleanupError) {
 			cleanupErrors.push(cleanupError);
 		}
+
 		let coordinatorDisposed = false;
+
 		if (coordinator !== undefined) {
 			try {
 				await coordinator.dispose();
@@ -118,6 +128,7 @@ export async function createIntegratedBrowserComposition(
 				cleanupErrors.push(cleanupError);
 			}
 		}
+
 		if (!coordinatorDisposed) {
 			try {
 				options.activity.dispose();
@@ -125,23 +136,28 @@ export async function createIntegratedBrowserComposition(
 				cleanupErrors.push(cleanupError);
 			}
 		}
+
 		if (created !== undefined) {
 			try {
 				await created.engine.close();
 			} catch (cleanupError) {
 				cleanupErrors.push(cleanupError);
 			}
+
 			try {
 				created.engine.dispose();
 			} catch (cleanupError) {
 				cleanupErrors.push(cleanupError);
 			}
 		}
-		if (cleanupErrors.length > 0)
+
+		if (cleanupErrors.length > 0) {
 			throw new AggregateError(
 				[error, ...cleanupErrors],
 				'Integrated browser composition and rollback failed'
 			);
+		}
+
 		throw error;
 	}
 }
@@ -151,11 +167,11 @@ function assertActivityScope(
 	policy: ReturnType<typeof validateBrowserPolicy>
 ): void {
 	const scope = activity.scope;
+
 	if (
 		scope.attemptId !== policy.attemptId ||
 		scope.participationGeneration !== policy.participationGeneration ||
 		scope.policyRevision !== policy.revision ||
 		scope.policyDigest !== policy.digest
-	)
-		throw new TypeError('Browser Activity sink is outside the validated Browser Policy scope');
+	) { throw new TypeError('Browser Activity sink is outside the validated Browser Policy scope'); }
 }
