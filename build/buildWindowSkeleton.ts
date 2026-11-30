@@ -43,7 +43,7 @@ await Promise.all([
 			absWorkingDir: repositoryRoot,
 			bundle: true,
 			entryPoints: {
-				[`${kind}Preload`]: `src/vs/code/electron-browser/${kind}Preload.ts`
+				[`${kind}Preload`]: `src/preload/${kind}Preload.ts`
 			},
 			external: ['electron'],
 			format: 'cjs',

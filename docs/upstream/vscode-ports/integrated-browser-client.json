@@ -4,10 +4,7 @@
   "clusterId": "integrated-browser-client",
   "admission": {
     "workflow": "Present one statically admitted Candidate browser item while privileged Electron code enforces a revision-frozen navigation policy and protects minimized ordered activity.",
-    "callers": [
-      "src/vs/workbench/browser/candidateManifest.ts",
-      "src/vs/code/electron-browser/candidatePreload.ts"
-    ],
+    "callers": ["src/vs/workbench/browser/candidateManifest.ts", "src/preload/candidatePreload.ts"],
     "interface": "src/vs/platform/integratedBrowser/common/browserProtocol.ts",
     "decision": "docs/architecture/integrated-browser.md"
   },
@@ -101,7 +98,7 @@
         "src/vs/platform/integratedBrowser/common/browserEnforcement.ts",
         "src/main/integratedBrowser/electronBrowserEnforcer.ts",
         "src/main/integratedBrowser/integratedBrowserIpc.ts",
-        "src/vs/code/electron-browser/candidatePreload.ts"
+        "src/preload/candidatePreload.ts"
       ],
       "verificationRefs": ["packaged-browser-test", "source-check"]
     },

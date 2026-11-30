@@ -46,6 +46,7 @@ resources/server-api/asyncapi.json
 /src/main/serverApi/serverRealtimeContract.generated.ts
 /src/main/windows/electronProductWindowFactory.ts
 /src/main/windows/electronWindowChrome.ts
+/src/preload/launchPreload.ts
 /src/vs/base/browser/browser.ts
 /src/vs/base/browser/canIUse.ts
 /src/vs/base/browser/contextmenu.ts
@@ -315,7 +316,6 @@ resources/server-api/asyncapi.json
 /src/vs/base/parts/sandbox/common/electronTypes.ts
 /src/vs/base/parts/sandbox/common/sandboxTypes.ts
 /src/vs/base/parts/storage/common/storage.ts
-/src/vs/code/electron-browser/launchPreload.ts
 /src/vs/editor/browser/config/charWidthReader.ts
 /src/vs/editor/browser/config/domFontInfo.ts
 /src/vs/editor/browser/config/editorConfiguration.ts

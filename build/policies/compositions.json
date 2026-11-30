@@ -49,7 +49,7 @@
     {
       "id": "launch-window-preload",
       "kind": "preload",
-      "entrypoint": "src/vs/code/electron-browser/launchPreload.ts",
+      "entrypoint": "src/preload/launchPreload.ts",
       "required": ["src/vs/platform/windows/common"],
       "forbidden": ["src/main/windows", "src/vs/platform/native"],
       "allowedDynamicImports": []
@@ -57,7 +57,7 @@
     {
       "id": "authenticated-window-preload",
       "kind": "preload",
-      "entrypoint": "src/vs/code/electron-browser/authenticatedPreload.ts",
+      "entrypoint": "src/preload/authenticatedPreload.ts",
       "required": ["src/vs/platform/windows/common"],
       "forbidden": ["src/main/windows", "src/vs/platform/native"],
       "allowedDynamicImports": []
@@ -65,7 +65,7 @@
     {
       "id": "candidate-window-preload",
       "kind": "preload",
-      "entrypoint": "src/vs/code/electron-browser/candidatePreload.ts",
+      "entrypoint": "src/preload/candidatePreload.ts",
       "required": ["src/vs/platform/windows/common"],
       "forbidden": ["src/main/windows", "src/vs/platform/native"],
       "allowedDynamicImports": []

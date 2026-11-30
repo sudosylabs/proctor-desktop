@@ -10,33 +10,33 @@ import {
 	EXAM_ACTIVITY_CHANNEL,
 	validateExamActivityIntent,
 	validateExamActivityResponse
-} from '../../platform/examActivity/common/examActivityProtocol.js';
+} from '../vs/platform/examActivity/common/examActivityProtocol.js';
 import {
 	ACCOUNT_CHANNEL,
 	validateAccountIntent,
 	validateAccountResponse
-} from '../../platform/account/common/accountProtocol.js';
+} from '../vs/platform/account/common/accountProtocol.js';
 import {
 	ADMINISTRATION_CHANNEL,
 	validateAdministrationIntent,
 	validateAdministrationResponse
-} from '../../platform/administration/common/administrationProtocol.js';
+} from '../vs/platform/administration/common/administrationProtocol.js';
 import { contextBridge, ipcRenderer } from 'electron';
-import { LOG_CHANNEL, validateLogEntry } from '../../platform/log/common/logEntry.js';
+import { LOG_CHANNEL, validateLogEntry } from '../vs/platform/log/common/logEntry.js';
 import {
 	AUTHENTICATED_SETTINGS_CHANNELS,
 	WINDOW_CHANNELS
-} from '../../platform/windows/common/windowChannels.js';
+} from '../vs/platform/windows/common/windowChannels.js';
 import {
 	validateWindowDescriptor,
 	type AuthenticatedWindowDescriptor
-} from '../../platform/windows/common/windowProtocol.js';
+} from '../vs/platform/windows/common/windowProtocol.js';
 import {
 	validateUserSettingsCommitIntent,
 	validateUserSettingsCommitResponse,
 	validateUserSettingsPreviewIntent,
 	validateUserSettingsProjection
-} from '../../platform/settings/common/settingsRendererProtocol.js';
+} from '../vs/platform/settings/common/settingsRendererProtocol.js';
 import { createWindowChromePreloadClient } from './windowChromePreload.js';
 import { createSettingsNativePreloadClient } from './settingsNativePreload.js';
 

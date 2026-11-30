@@ -6,7 +6,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { ipcRenderer, type IpcRendererEvent } from 'electron';
-import type { IDisposable } from '../../base/common/lifecycle.js';
+import type { IDisposable } from '../vs/base/common/lifecycle.js';
 
 let sequence = 0;
 /** Constructed only for literal, capability-specific channels by the owning preload. */

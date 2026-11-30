@@ -32,7 +32,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain sandboxed context-bridge bootstrap and invoke semantics through three narrower capability-specific Proctor APIs.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/vs/code/electron-browser/launchPreload.ts"
+      "localPath": "src/preload/launchPreload.ts"
     },
     {
       "upstreamPath": "src/vs/base/parts/sandbox/electron-browser/globals.ts",
@@ -212,7 +212,7 @@
         "src/vs/platform/identity/common/launchIdentity.ts",
         "src/main/identity/launchIdentityIpc.ts",
         "src/main/launchWindowComposition.ts",
-        "src/vs/code/electron-browser/launchPreload.ts"
+        "src/preload/launchPreload.ts"
       ],
       "verificationRefs": [
         "launch-readiness-tests",
@@ -226,9 +226,9 @@
       "summary": "LaunchWindow, AuthenticatedWindow, and CandidateWindow have immutable typed descriptors and distinct preloads; renderer state cannot select or change a composition.",
       "localPaths": [
         "src/vs/platform/windows/common/windowProtocol.ts",
-        "src/vs/code/electron-browser/launchPreload.ts",
-        "src/vs/code/electron-browser/authenticatedPreload.ts",
-        "src/vs/code/electron-browser/candidatePreload.ts"
+        "src/preload/launchPreload.ts",
+        "src/preload/authenticatedPreload.ts",
+        "src/preload/candidatePreload.ts"
       ],
       "verificationRefs": ["window-contract-tests", "real-electron-test"]
     },
@@ -281,7 +281,7 @@
       "localPaths": [
         "src/main/windows/electronProductWindowFactory.ts",
         "src/main/examActivity/examActivityIpc.ts",
-        "src/vs/code/electron-browser/authenticatedPreload.ts"
+        "src/preload/authenticatedPreload.ts"
       ],
       "verificationRefs": [
         "exam-activity-boundary-tests",

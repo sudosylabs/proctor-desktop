@@ -17,7 +17,7 @@ import {
 	type SettingsNativeClient,
 	type SettingsNativeIntent,
 	type SettingsClipboardClient
-} from '../../platform/settings/common/settingsNativeHost.js';
+} from '../vs/platform/settings/common/settingsNativeHost.js';
 
 /** Only the authenticated preload exposes these closed native operations. */
 export function createSettingsNativePreloadClient(): SettingsNativeClient {

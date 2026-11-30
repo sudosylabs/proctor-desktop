@@ -6,10 +6,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { contextBridge, ipcRenderer } from 'electron';
-import { WINDOW_CHANNELS, LAUNCH_IDENTITY_CHANNELS } from '../../platform/windows/common/windowChannels.js';
-import { validateWindowDescriptor, type LaunchWindowDescriptor } from '../../platform/windows/common/windowProtocol.js';
-import { validateLaunchIdentityIntent, validateLaunchIdentityProjection, type LaunchIdentityClient } from '../../platform/identity/common/launchIdentity.js';
-import { LOG_CHANNEL, validateLogEntry } from '../../platform/log/common/logEntry.js';
+import { WINDOW_CHANNELS, LAUNCH_IDENTITY_CHANNELS } from '../vs/platform/windows/common/windowChannels.js';
+import { validateWindowDescriptor, type LaunchWindowDescriptor } from '../vs/platform/windows/common/windowProtocol.js';
+import { validateLaunchIdentityIntent, validateLaunchIdentityProjection, type LaunchIdentityClient } from '../vs/platform/identity/common/launchIdentity.js';
+import { LOG_CHANNEL, validateLogEntry } from '../vs/platform/log/common/logEntry.js';
 import { createWindowChromePreloadClient } from './windowChromePreload.js';
 
 const identity: LaunchIdentityClient = Object.freeze({
