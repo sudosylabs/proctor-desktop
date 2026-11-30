@@ -28,12 +28,16 @@
 	}
 
 	.prctr-launch-server .prctr-launch-server__subtitle {
-		color: var(--prctr-color-text-tertiary);
-		font-family: var(--prctr-typography-font-monospace);
+		color: var(--prctr-color-text-secondary);
 		font-size: 12px;
 		line-height: 16px;
 		margin: 0;
 		overflow-wrap: anywhere;
+	}
+
+	/* An address is an identifier, so it is Mono; a note about the server is a sentence. */
+	.prctr-launch-server .prctr-launch-server__subtitle[data-kind='address'] {
+		font-family: var(--prctr-typography-font-monospace);
 	}
 
 	.prctr-launch-server .prctr-launch-link {

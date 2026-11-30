@@ -29,13 +29,24 @@
 
 	.prctr-launch-checks .prctr-launch-checks__row {
 		align-items: center;
-		/* A hairline drawn over the row, so the row's text centres on its full height. */
-		box-shadow: inset 0 var(--prctr-shape-stroke-default) 0 var(--prctr-color-border-default);
 		box-sizing: border-box;
+		position: relative;
 		display: flex;
 		gap: 10px;
 		min-block-size: 40px;
 		min-inline-size: 0;
+	}
+
+	/*
+	 * Rows are separated, not boxed: a hairline between rows only, starting where the text
+	 * starts, as system lists draw it. It overlays the row, so the text centres on 40 px.
+	 */
+	.prctr-launch-checks .prctr-launch-checks__row + .prctr-launch-checks__row::before {
+		border-block-start: var(--prctr-launch-hairline) solid var(--prctr-launch-separator);
+		content: '';
+		inset-block-start: 0;
+		inset-inline: 26px 0;
+		position: absolute;
 	}
 
 	.prctr-launch-checks .prctr-launch-checks__glyph {
@@ -59,8 +70,8 @@
 	}
 
 	.prctr-launch-checks .prctr-launch-checks__detail {
-		color: var(--prctr-color-text-tertiary);
-		font-family: var(--prctr-typography-font-monospace);
+		/* Words, not identifiers: Sans, at the contrast information needs. */
+		color: var(--prctr-color-text-secondary);
 		font-size: 12px;
 		line-height: 16px;
 		margin-inline-start: auto;
@@ -109,9 +120,16 @@
 		color: var(--prctr-color-text-secondary);
 	}
 
+	/* A check that has not run shows a dash, which carries nothing, so it stays quiet. */
+	.prctr-launch-checks
+		.prctr-launch-checks__row:is([data-status='pending'], [data-status='skipped'])
+		.prctr-launch-checks__detail {
+		color: var(--prctr-color-text-tertiary);
+	}
+
 	@media (forced-colors: active) {
-		.prctr-launch-checks .prctr-launch-checks__row {
-			border-block-start: var(--prctr-shape-stroke-default) solid CanvasText;
+		.prctr-launch-checks .prctr-launch-checks__row + .prctr-launch-checks__row::before {
+			border-block-start-color: CanvasText;
 		}
 		.prctr-launch-checks .prctr-launch-checks__row .prctr-launch-checks__glyph,
 		.prctr-launch-checks .prctr-launch-checks__row .prctr-launch-checks__detail {

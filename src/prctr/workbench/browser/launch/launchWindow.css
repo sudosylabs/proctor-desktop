@@ -4,6 +4,17 @@
 		--prctr-launch-inset: 28px;
 		--prctr-launch-gap: 22px;
 		--prctr-launch-control-radius: 6px;
+		/*
+		 * Separators are a tint of the text colour, not a solid grey, so they read on the
+		 * plain canvas and on any window material alike, as the system's own separators do.
+		 * On a Retina screen they are one device pixel thick.
+		 */
+		--prctr-launch-separator: color-mix(
+			in srgb,
+			var(--prctr-color-text-primary) 14%,
+			transparent
+		);
+		--prctr-launch-hairline: 1px;
 		background: var(--prctr-color-background-canvas);
 		block-size: 100%;
 		color: var(--prctr-color-text-primary);
@@ -61,6 +72,37 @@
 			transparent
 		);
 		--prctr-launch-disabled-background: var(--prctr-launch-panel-background);
+	}
+
+	@media (min-resolution: 2dppx) {
+		.prctr-launch-window {
+			--prctr-launch-hairline: 0.5px;
+		}
+	}
+
+	/*
+	 * Light vibrancy turns mid-grey over a dark desktop, too dark for secondary text. A veil of
+	 * the canvas keeps text at its contrast over any desktop while the material still shows. It is
+	 * a layer behind the whole window, so the title bar and the page stay one transparent surface.
+	 */
+	:root[data-prctr-transparency='full']:not(
+			[data-prctr-theme='dark']
+		)[data-window-material='vibrancy']
+		.prctr-launch-window {
+		isolation: isolate;
+		position: relative;
+	}
+
+	:root[data-prctr-transparency='full']:not(
+			[data-prctr-theme='dark']
+		)[data-window-material='vibrancy']
+		.prctr-launch-window::before {
+		background: color-mix(in srgb, var(--prctr-color-background-canvas) 60%, transparent);
+		content: '';
+		inset: 0;
+		pointer-events: none;
+		position: absolute;
+		z-index: -1;
 	}
 
 	.prctr-launch-window[data-platform='windows'] {

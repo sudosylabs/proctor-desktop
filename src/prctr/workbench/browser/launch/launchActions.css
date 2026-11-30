@@ -1,8 +1,8 @@
 @layer workbench {
 	.prctr-launch-actions {
 		align-items: center;
-		border-block-start: var(--prctr-shape-stroke-default) solid
-			var(--prctr-color-border-default);
+		/* The window's own divider runs edge to edge; list separators start at their text. */
+		border-block-start: var(--prctr-launch-hairline) solid var(--prctr-launch-separator);
 		display: flex;
 		flex: none;
 		gap: 10px;
