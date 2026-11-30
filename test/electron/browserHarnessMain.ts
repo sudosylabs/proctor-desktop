@@ -11,7 +11,7 @@ import { app, BrowserWindow } from 'electron';
 const harnessTimeout = setTimeout(() => {
 	process.stdout.write(`${JSON.stringify({ error: 'browser_harness_timeout' })}\n`);
 	app.exit(1);
-}, 20_000);
+}, 45_000);
 
 void app.whenReady().then(runHarness).catch(failHarness);
 
@@ -43,12 +43,17 @@ async function runHarness(): Promise<void> {
 		});
 		const renderer = (await window.webContents.executeJavaScript(
 			`(async () => {
+      // Each suite gets its own budget, so a hung suite is named without the whole run
+      // having to fit one budget as suites are added.
       if (document.body.dataset.ready !== 'true') await new Promise((resolve, reject) => {
-        const timeout = setTimeout(() => reject(new Error('renderer fixture timeout in ' + (document.body.dataset.currentSuite ?? 'initialization'))), 15000);
+        const fail = () => reject(new Error('renderer fixture timeout in ' + (document.body.dataset.currentSuite ?? 'initialization')));
+        let timeout = setTimeout(fail, 15000);
         const observer = new MutationObserver(() => {
-          if (document.body.dataset.ready === 'true') { clearTimeout(timeout); observer.disconnect(); resolve(); }
+          clearTimeout(timeout);
+          if (document.body.dataset.ready === 'true') { observer.disconnect(); resolve(); return; }
+          timeout = setTimeout(fail, 15000);
         });
-        observer.observe(document.body, { attributes: true, attributeFilter: ['data-ready'] });
+        observer.observe(document.body, { attributes: true, attributeFilter: ['data-ready', 'data-current-suite'] });
       });
       const button = document.querySelector('button');
       button?.click();

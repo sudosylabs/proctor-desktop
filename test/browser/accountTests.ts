@@ -6,6 +6,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { SETTINGS_MANIFEST } from '../../src/shared/settings/settingsManifest.ts';
+import { SETTINGS_SAVE_DELAY_MS } from '../../src/shared/account/settingsPresentation.ts';
 import type { UserSettingsProjection } from '../../src/shared/settings/settingsRendererProtocol.ts';
 import type { SettingsRendererClient } from '../../src/shared/settings/settingsRendererClient.ts';
 import { createAccountTestServices } from './accountTestServices.ts';
@@ -393,6 +394,10 @@ export async function runAccountTests(document: Document): Promise<void> {
 
 		return item;
 	};
+
+	// Settings saves SETTINGS_SAVE_DELAY_MS after a change. The suite shortens that one delay
+	// to a frame so it spends no real seconds, while each save still follows its change.
+	const realSetTimeout = globalThis.setTimeout;
 
 	try {
 		// #region Profile
@@ -1271,6 +1276,12 @@ export async function runAccountTests(document: Document): Promise<void> {
 		// #endregion
 
 		// #region Settings
+		globalThis.setTimeout = ((handler: () => void, delay?: number, ...rest: unknown[]) =>
+			realSetTimeout(
+				handler,
+				delay === SETTINGS_SAVE_DELAY_MS ? 16 : delay,
+				...rest
+			)) as typeof globalThis.setTimeout;
 		assign('settings');
 		const settingsPanel = (): HTMLElement =>
 			root.querySelector<HTMLElement>('.prctr-settings-page__panel')!;
@@ -1538,6 +1549,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 		check(!overlays.visible, 'A disposed pane leaves no modal behind');
 		// #endregion
 	} finally {
+		globalThis.setTimeout = realSetTimeout;
 		pane.dispose();
 		overlays.dispose();
 		host.remove();
