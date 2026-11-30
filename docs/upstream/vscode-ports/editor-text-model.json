@@ -5,9 +5,9 @@
   "admission": {
     "workflow": "Provide one complete Monaco text-model mechanism for Settings JSONC and graphical edits, preserving versioned events, edits, undo/redo, search, tokenization, decorations, bracket state and language-service ownership.",
     "callers": [
-      "test/editor/common/upstream/model/textModel.test.ts",
-      "test/editor/common/upstream/model/textModelTokens.test.ts",
-      "test/editor/common/upstream/model/textModelWithTokens.test.ts"
+      "test/vs/editor/common/upstream/model/textModel.test.ts",
+      "test/vs/editor/common/upstream/model/textModelTokens.test.ts",
+      "test/vs/editor/common/upstream/model/textModelWithTokens.test.ts"
     ],
     "interface": "src/vs/editor/common/model/textModel.ts",
     "decision": "docs/architecture/user-settings.md"
@@ -2099,13 +2099,13 @@
     },
     {
       "upstreamPath": "src/vs/base/test/common/mock.ts",
-      "localPath": "test/base/common/upstream/mock.ts",
+      "localPath": "test/vs/base/common/upstream/mock.ts",
       "upstreamBlob": "0e7ba6901af8771de95553d3a5b026b1b309e1fe",
       "category": "test",
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "488baacb3ffa817db606a9d2b18e69e70106c9edd21a345c952f261c488ef837",
+      "localSha256": "082b5c995338864d6138a7c73e83dc8162516350cc0d8a325ad912c7290c7e66",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -2131,13 +2131,13 @@
     },
     {
       "upstreamPath": "src/vs/editor/test/common/core/testLineToken.ts",
-      "localPath": "test/editor/common/upstream/core/testLineToken.ts",
+      "localPath": "test/vs/editor/common/upstream/core/testLineToken.ts",
       "upstreamBlob": "1d4d832d5c7b421edb7964de6f26b82b47791d8f",
       "category": "test",
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "6dc7c5a07a25e224c65dcc299b5050d4b805f134dd26b9de77adf7c54a0c3192",
+      "localSha256": "3667a1c2aad0841af35046cfe5bee5170cda395399a75fe3659fecfedb9c9f16",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -2147,13 +2147,13 @@
     },
     {
       "upstreamPath": "src/vs/editor/test/common/model/textModel.test.ts",
-      "localPath": "test/editor/common/upstream/model/textModel.test.ts",
+      "localPath": "test/vs/editor/common/upstream/model/textModel.test.ts",
       "upstreamBlob": "286389ef0e9d1bb99906914f51d80469be3b3653",
       "category": "test",
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "8b6f7633e8b90f5a2ad2217ca3b1b41d73b0e54f04b68be344c2abfc2a092d74",
+      "localSha256": "3584fc391372d267ff2c6f4d8db5fa7cb41533e4e082d3aa01dfd364fcb5a4ec",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -2163,13 +2163,13 @@
     },
     {
       "upstreamPath": "src/vs/editor/test/common/model/textModelTokens.test.ts",
-      "localPath": "test/editor/common/upstream/model/textModelTokens.test.ts",
+      "localPath": "test/vs/editor/common/upstream/model/textModelTokens.test.ts",
       "upstreamBlob": "d96dc73eceb728b241809473ed010c24812c936d",
       "category": "test",
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "327c74ce59a6d32fd0f2dd856b6e2299237c94d4f3431cd8530f4b66eab56933",
+      "localSha256": "16d555fda96a5a00ebc33693631142bacb6d6b66c004bfa337a47273b99c99ef",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -2179,13 +2179,13 @@
     },
     {
       "upstreamPath": "src/vs/editor/test/common/model/textModelWithTokens.test.ts",
-      "localPath": "test/editor/common/upstream/model/textModelWithTokens.test.ts",
+      "localPath": "test/vs/editor/common/upstream/model/textModelWithTokens.test.ts",
       "upstreamBlob": "bcf65679059690053e19ce5765d8358c4eebbde2",
       "category": "test",
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "e64e4649dc84f950420c575d581cc6a9b11d578940b5ec6d73fe390b343876a2",
+      "localSha256": "d100a019c175da970a7edd0873b8b0222db7c9a94017dd750ff885269a8e39bc",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -2195,13 +2195,13 @@
     },
     {
       "upstreamPath": "src/vs/editor/test/common/modes/testLanguageConfigurationService.ts",
-      "localPath": "test/editor/common/upstream/modes/testLanguageConfigurationService.ts",
+      "localPath": "test/vs/editor/common/upstream/modes/testLanguageConfigurationService.ts",
       "upstreamBlob": "fb3a5042571cd82b7c9381ad150157f23abb91c9",
       "category": "test",
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "031334c08897f782e5b4c0e8cd86ee9596978f4a19893b840bc08e6b76454e3b",
+      "localSha256": "32932ed830a5a2daf11231cee024176a8752df29d72b974eec447d99204ba53a",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -2211,13 +2211,13 @@
     },
     {
       "upstreamPath": "src/vs/editor/test/common/services/testTextResourcePropertiesService.ts",
-      "localPath": "test/editor/common/upstream/services/testTextResourcePropertiesService.ts",
+      "localPath": "test/vs/editor/common/upstream/services/testTextResourcePropertiesService.ts",
       "upstreamBlob": "77a92fa0ee33647d56db24e7ded421403e184774",
       "category": "test",
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "82b903e711383ce081953608293ad555c50d48055363826211e0ec54cd5a74a2",
+      "localSha256": "6f8b06c5e470b8c860be4c4708bb257dabb91f7bda38d42fef6d8de0357ff05f",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -2227,13 +2227,13 @@
     },
     {
       "upstreamPath": "src/vs/editor/test/common/services/testTreeSitterLibraryService.ts",
-      "localPath": "test/editor/common/upstream/services/testTreeSitterLibraryService.ts",
+      "localPath": "test/vs/editor/common/upstream/services/testTreeSitterLibraryService.ts",
       "upstreamBlob": "7c7afa4f66047d145bf3cee9936dd547142551cf",
       "category": "test",
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "af93f1ee6d69b6ce5d28a888bfe10e776ca9d89d85ba75e2717d6b5c7521f57d",
+      "localSha256": "5124f7211b9ddc87932d9c7efbc237041b2d786cb4aafe31e7df4312564fe3e8",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -2243,13 +2243,13 @@
     },
     {
       "upstreamPath": "src/vs/editor/test/common/testTextModel.ts",
-      "localPath": "test/editor/common/upstream/testTextModel.ts",
+      "localPath": "test/vs/editor/common/upstream/testTextModel.ts",
       "upstreamBlob": "4f144cd7918d3e1d723a0900d604480934057ef1",
       "category": "test",
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "6edb1a0277c141707f0fae2b693b0dd170d87e766f8b7b385531724c39f2361f",
+      "localSha256": "7976d9556d71957ecd3ba7eb64812886e4636f36dee1ff78ddb89617d48c7246",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -2259,13 +2259,13 @@
     },
     {
       "upstreamPath": "src/vs/platform/configuration/test/common/testConfigurationService.ts",
-      "localPath": "test/platform/configuration/common/upstream/testConfigurationService.ts",
+      "localPath": "test/vs/platform/configuration/common/upstream/testConfigurationService.ts",
       "upstreamBlob": "86992f7bf14b9e0e498730f1d00651af70f35e6d",
       "category": "test",
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "48487c28d564df94331ba3030d71519e6b9209f39c3e032ef5f0e6c4350bda62",
+      "localSha256": "e0bd3883d8b0760a22b97996e4505257e8edc180a78e50e2929d6cd0a287aac5",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -2275,13 +2275,13 @@
     },
     {
       "upstreamPath": "src/vs/platform/dialogs/test/common/testDialogService.ts",
-      "localPath": "test/platform/dialogs/common/upstream/testDialogService.ts",
+      "localPath": "test/vs/platform/dialogs/common/upstream/testDialogService.ts",
       "upstreamBlob": "18d3d9f7614effab8543b96e8198878e38d0aead",
       "category": "test",
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "91f9ed98551476071cad6829dfb14a618d8483e4deb100d74355ae33d47f1a0e",
+      "localSha256": "0a7b8f32a32d7951d83b91cdd1224147d29d47e41d6b587df855f6493ce92db0",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -2291,13 +2291,13 @@
     },
     {
       "upstreamPath": "src/vs/platform/instantiation/test/common/instantiationServiceMock.ts",
-      "localPath": "test/platform/instantiation/common/upstream/instantiationServiceMock.ts",
+      "localPath": "test/vs/platform/instantiation/common/upstream/instantiationServiceMock.ts",
       "upstreamBlob": "47b7f5e1e6c318ebf346c45bbd21653e2e7a88fc",
       "category": "test",
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "786bfa712ab2faf96011d4efef1a2ac4b3a3cc8d0b3641084f00f161867e2a69",
+      "localSha256": "8de43c4c755b887c488a350baf85b63b11ab09b1540c970c32ecff4edfa0043f",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -2307,13 +2307,13 @@
     },
     {
       "upstreamPath": "src/vs/platform/notification/test/common/testNotificationService.ts",
-      "localPath": "test/platform/notification/common/upstream/testNotificationService.ts",
+      "localPath": "test/vs/platform/notification/common/upstream/testNotificationService.ts",
       "upstreamBlob": "bb388543c3a132cc60725fed7e9cde863f4d9742",
       "category": "test",
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "079a10a6dccb5a289e818a7f7eff693f150588e8f6495a6735784254d39ac02a",
+      "localSha256": "4e923dc4ae5df8a3d87112ffd8fcebe3c85cf7e4c2204b90579a3e004aca8843",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -2323,13 +2323,13 @@
     },
     {
       "upstreamPath": "src/vs/platform/theme/test/common/testThemeService.ts",
-      "localPath": "test/platform/theme/common/upstream/testThemeService.ts",
+      "localPath": "test/vs/platform/theme/common/upstream/testThemeService.ts",
       "upstreamBlob": "f7486a084a8697c9f4551e7428148b311839599d",
       "category": "test",
       "disposition": "adapted",
       "rationale": "Full upstream assertions and helper behavior retained; namespace imports and real Node suite registration are adapted to Proctor test ownership. Test doubles are not production services.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "56d059efdf4c1ae719c2f6a5ddd9a1c12f3a3be9cc2df9a3391552c2dbd46508",
+      "localSha256": "ff86bf0b018579a4fe435f93cc9a7bb653d393af05aaaeab5f4b1daf0b82aad2",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -3667,7 +3667,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing actual test disposal/instantiation implementation retains every helper operation consumed by the original regression suites.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "test/base/common/upstream/upstreamTestUtils.ts"
+      "localInterface": "test/vs/base/common/upstream/upstreamTestUtils.ts"
     },
     {
       "upstreamPath": "src/vs/platform/instantiation/common/graph.ts",
@@ -3732,7 +3732,7 @@
     {
       "id": "test-runner",
       "kind": "local-interface",
-      "reference": "test/base/common/upstream/testAdapter.ts",
+      "reference": "test/vs/base/common/upstream/testAdapter.ts",
       "rationale": "Preserve Node suite/hook lifecycle and disposable leak checks for all enabled upstream tests."
     }
   ],
@@ -3871,21 +3871,21 @@
         "src/vs/platform/undoRedo/common/undoRedoService.ts",
         "src/vs/platform/workspace/common/workspace.ts",
         "src/vs/platform/product/common/productGlobals.d.ts",
-        "test/base/common/upstream/mock.ts",
+        "test/vs/base/common/upstream/mock.ts",
         "src/vs/editor/common/services/languageFeatureDebounce.ts",
-        "test/editor/common/upstream/core/testLineToken.ts",
-        "test/editor/common/upstream/model/textModel.test.ts",
-        "test/editor/common/upstream/model/textModelTokens.test.ts",
-        "test/editor/common/upstream/model/textModelWithTokens.test.ts",
-        "test/editor/common/upstream/modes/testLanguageConfigurationService.ts",
-        "test/editor/common/upstream/services/testTextResourcePropertiesService.ts",
-        "test/editor/common/upstream/services/testTreeSitterLibraryService.ts",
-        "test/editor/common/upstream/testTextModel.ts",
-        "test/platform/configuration/common/upstream/testConfigurationService.ts",
-        "test/platform/dialogs/common/upstream/testDialogService.ts",
-        "test/platform/instantiation/common/upstream/instantiationServiceMock.ts",
-        "test/platform/notification/common/upstream/testNotificationService.ts",
-        "test/platform/theme/common/upstream/testThemeService.ts"
+        "test/vs/editor/common/upstream/core/testLineToken.ts",
+        "test/vs/editor/common/upstream/model/textModel.test.ts",
+        "test/vs/editor/common/upstream/model/textModelTokens.test.ts",
+        "test/vs/editor/common/upstream/model/textModelWithTokens.test.ts",
+        "test/vs/editor/common/upstream/modes/testLanguageConfigurationService.ts",
+        "test/vs/editor/common/upstream/services/testTextResourcePropertiesService.ts",
+        "test/vs/editor/common/upstream/services/testTreeSitterLibraryService.ts",
+        "test/vs/editor/common/upstream/testTextModel.ts",
+        "test/vs/platform/configuration/common/upstream/testConfigurationService.ts",
+        "test/vs/platform/dialogs/common/upstream/testDialogService.ts",
+        "test/vs/platform/instantiation/common/upstream/instantiationServiceMock.ts",
+        "test/vs/platform/notification/common/upstream/testNotificationService.ts",
+        "test/vs/platform/theme/common/upstream/testThemeService.ts"
       ],
       "verificationRefs": ["model-suite-0", "model-suite-1", "model-suite-2"]
     },
@@ -3893,9 +3893,9 @@
       "id": "node-tests",
       "summary": "Import existing Node test suite registration and hooks; original assertions, model service graph and test-only mock behavior remain intact.",
       "localPaths": [
-        "test/editor/common/upstream/model/textModel.test.ts",
-        "test/editor/common/upstream/model/textModelTokens.test.ts",
-        "test/editor/common/upstream/model/textModelWithTokens.test.ts"
+        "test/vs/editor/common/upstream/model/textModel.test.ts",
+        "test/vs/editor/common/upstream/model/textModelTokens.test.ts",
+        "test/vs/editor/common/upstream/model/textModelWithTokens.test.ts"
       ],
       "verificationRefs": ["model-suite-0", "model-suite-1", "model-suite-2"]
     }
@@ -3904,19 +3904,19 @@
     {
       "id": "model-suite-0",
       "kind": "test",
-      "path": "test/editor/common/upstream/model/textModel.test.ts",
+      "path": "test/vs/editor/common/upstream/model/textModel.test.ts",
       "obligation": "Run the entire original suite through real model, token, edit and service behavior, retaining every enabled test and assertion."
     },
     {
       "id": "model-suite-1",
       "kind": "test",
-      "path": "test/editor/common/upstream/model/textModelTokens.test.ts",
+      "path": "test/vs/editor/common/upstream/model/textModelTokens.test.ts",
       "obligation": "Run the entire original suite through real model, token, edit and service behavior, retaining every enabled test and assertion."
     },
     {
       "id": "model-suite-2",
       "kind": "test",
-      "path": "test/editor/common/upstream/model/textModelWithTokens.test.ts",
+      "path": "test/vs/editor/common/upstream/model/textModelWithTokens.test.ts",
       "obligation": "Run the entire original suite through real model, token, edit and service behavior, retaining every enabled test and assertion."
     }
   ]

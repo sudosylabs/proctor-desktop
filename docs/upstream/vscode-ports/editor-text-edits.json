@@ -5,10 +5,10 @@
   "admission": {
     "workflow": "Preserve exact text-edit composition, inversion, rebasing and coordinate mapping required by the shared Settings UI/Monaco draft and editor model.",
     "callers": [
-      "test/editor/common/upstream/core/textEdit.test.ts",
-      "test/editor/common/upstream/core/stringEdit.test.ts",
-      "test/editor/common/upstream/core/lineRange.test.ts",
-      "test/editor/common/upstream/core/positionOffsetTransformer.test.ts"
+      "test/vs/editor/common/upstream/core/textEdit.test.ts",
+      "test/vs/editor/common/upstream/core/stringEdit.test.ts",
+      "test/vs/editor/common/upstream/core/lineRange.test.ts",
+      "test/vs/editor/common/upstream/core/positionOffsetTransformer.test.ts"
     ],
     "interface": "src/vs/editor/common/core/edits/textEdit.ts",
     "decision": "docs/architecture/user-settings.md"
@@ -226,8 +226,8 @@
       "disposition": "adapted",
       "rationale": "Complete upstream assertions and seeded cases through the existing Node test/leak adapter; generated inverse test group registered as a suite for Node lifecycle.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/editor/common/upstream/core/lineRange.test.ts",
-      "localSha256": "de833503a3c19b668c123b64567a603bf7231993654731427f356a1f79a23b41",
+      "localPath": "test/vs/editor/common/upstream/core/lineRange.test.ts",
+      "localSha256": "13e55a52098156ebc8ea206996c4dd6e7863d9925f5d6df286e8ce3abe880b44",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -242,8 +242,8 @@
       "disposition": "adapted",
       "rationale": "Complete upstream assertions and seeded cases through the existing Node test/leak adapter; generated inverse test group registered as a suite for Node lifecycle.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/editor/common/upstream/core/positionOffsetTransformer.test.ts",
-      "localSha256": "42a66959781698c855657631d8f5858f90f1349d3685a4dc5015bcd7a135dce9",
+      "localPath": "test/vs/editor/common/upstream/core/positionOffsetTransformer.test.ts",
+      "localSha256": "da3f597ab83be9f859ae6d48aa9c81577ce18d6ef87a35902a50691c5dd5a5d2",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -258,8 +258,8 @@
       "disposition": "adapted",
       "rationale": "Complete upstream assertions and seeded cases through the existing Node test/leak adapter; generated inverse test group registered as a suite for Node lifecycle.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/editor/common/upstream/core/random.ts",
-      "localSha256": "9c1bc17295408ada83522e7d0743f3db0453f3289aba813907865e1cfbff05d3",
+      "localPath": "test/vs/editor/common/upstream/core/random.ts",
+      "localSha256": "ac81757bd9d32750d55fc9fd00528f5d8ccb5a94bc100ed34db3760f11f9499a",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -274,8 +274,8 @@
       "disposition": "adapted",
       "rationale": "Complete upstream assertions and seeded cases through the existing Node test/leak adapter; generated inverse test group registered as a suite for Node lifecycle.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/editor/common/upstream/core/stringEdit.test.ts",
-      "localSha256": "3043b34fe77cb1b06ccb85880f9aa2d212ba007d90bf3df3014eae0f1b4dfaea",
+      "localPath": "test/vs/editor/common/upstream/core/stringEdit.test.ts",
+      "localSha256": "7c4b60d1c0590aeebb766d98b51bbd6dfe4c313fa0f971ac4cec8c828694eadb",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -290,8 +290,8 @@
       "disposition": "adapted",
       "rationale": "Complete upstream assertions and seeded cases through the existing Node test/leak adapter; generated inverse test group registered as a suite for Node lifecycle.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/editor/common/upstream/core/textEdit.test.ts",
-      "localSha256": "ccca4806cc62a6676371d9a95edad8f8bd14195075161cd09bf191f84b133053",
+      "localPath": "test/vs/editor/common/upstream/core/textEdit.test.ts",
+      "localSha256": "3e6127231b7248f42491ffdef177ec2d020ec921ae4435451670b24f142ba2b3",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -324,7 +324,7 @@
     {
       "id": "node-test-adapter",
       "kind": "local-interface",
-      "reference": "test/base/common/upstream/testAdapter.ts",
+      "reference": "test/vs/base/common/upstream/testAdapter.ts",
       "rationale": "Existing test registration adapter preserves suite lifecycle and leak checks; generated cases run as registered suites."
     }
   ],
@@ -333,10 +333,10 @@
       "id": "node-test-registration",
       "summary": "Route upstream tests to Node assertion/test/leak utilities. Turn the upstream nested inverse registration into a suite so all 1000 generated cases execute under Node. Existing upstream brute-force skips remain labeled skips; enabled cases and assertions are retained.",
       "localPaths": [
-        "test/editor/common/upstream/core/textEdit.test.ts",
-        "test/editor/common/upstream/core/stringEdit.test.ts",
-        "test/editor/common/upstream/core/lineRange.test.ts",
-        "test/editor/common/upstream/core/positionOffsetTransformer.test.ts"
+        "test/vs/editor/common/upstream/core/textEdit.test.ts",
+        "test/vs/editor/common/upstream/core/stringEdit.test.ts",
+        "test/vs/editor/common/upstream/core/lineRange.test.ts",
+        "test/vs/editor/common/upstream/core/positionOffsetTransformer.test.ts"
       ],
       "verificationRefs": [
         "text-edit-tests",
@@ -356,25 +356,25 @@
     {
       "id": "text-edit-tests",
       "kind": "test",
-      "path": "test/editor/common/upstream/core/textEdit.test.ts",
+      "path": "test/vs/editor/common/upstream/core/textEdit.test.ts",
       "obligation": "Run the complete transferred regression suite against the actual Proctor source; preserve seeded inversion/composition, range and coordinate invariants."
     },
     {
       "id": "string-edit-tests",
       "kind": "test",
-      "path": "test/editor/common/upstream/core/stringEdit.test.ts",
+      "path": "test/vs/editor/common/upstream/core/stringEdit.test.ts",
       "obligation": "Run the complete transferred regression suite against the actual Proctor source; preserve seeded inversion/composition, range and coordinate invariants."
     },
     {
       "id": "range-tests",
       "kind": "test",
-      "path": "test/editor/common/upstream/core/lineRange.test.ts",
+      "path": "test/vs/editor/common/upstream/core/lineRange.test.ts",
       "obligation": "Run the complete transferred regression suite against the actual Proctor source; preserve seeded inversion/composition, range and coordinate invariants."
     },
     {
       "id": "coordinate-tests",
       "kind": "test",
-      "path": "test/editor/common/upstream/core/positionOffsetTransformer.test.ts",
+      "path": "test/vs/editor/common/upstream/core/positionOffsetTransformer.test.ts",
       "obligation": "Run the complete transferred regression suite against the actual Proctor source; preserve seeded inversion/composition, range and coordinate invariants."
     }
   ]

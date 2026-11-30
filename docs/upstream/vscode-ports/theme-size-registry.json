@@ -66,9 +66,9 @@
     },
     {
       "upstreamPath": "src/vs/platform/theme/test/common/sizeRegistry.test.ts",
-      "localPath": "test/platform/theme/common/upstream/sizeRegistry.test.ts",
+      "localPath": "test/vs/platform/theme/common/upstream/sizeRegistry.test.ts",
       "upstreamBlob": "eb2138790b83fb30d7c7671ec703ecdfb819fd5d",
-      "localSha256": "141ca7eec9f8abbf6c88526949626b3e45f1119dcdb5c779434ac7f8f45d5787",
+      "localSha256": "894df81781f56f5740ff4ecbc41c3cf26fdf61443f9d9b8dc73fece2d6be54c6",
       "category": "test",
       "disposition": "adapted",
       "rationale": "Complete pinned file retained. Proctor namespace and schema URI relocation, packaged localization, erased type imports and Node test adapter are the only changes; registration, defaults, units, schema scheduling and theme resolution remain intact.",
@@ -159,7 +159,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Existing shared owner supplies the consumed contract. The complete size registry owner tests exercise registration, resolution, schema and lifecycle through these interfaces.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "test/base/common/upstream/upstreamTestUtils.ts"
+      "localInterface": "test/vs/base/common/upstream/upstreamTestUtils.ts"
     },
     {
       "upstreamPath": "LICENSE.txt",
@@ -194,7 +194,7 @@
         "src/vs/platform/theme/common/sizeRegistry.ts",
         "src/vs/platform/theme/common/sizeUtils.ts",
         "src/vs/platform/theme/common/sizes/baseSizes.ts",
-        "test/platform/theme/common/upstream/sizeRegistry.test.ts"
+        "test/vs/platform/theme/common/upstream/sizeRegistry.test.ts"
       ],
       "verificationRefs": ["owner-tests", "upstream-audit"]
     }
@@ -203,7 +203,7 @@
     {
       "id": "owner-tests",
       "kind": "test",
-      "path": "test/platform/theme/common/upstream/sizeRegistry.test.ts",
+      "path": "test/vs/platform/theme/common/upstream/sizeRegistry.test.ts",
       "obligation": "Preserve every original size registry test and default size role."
     },
     {

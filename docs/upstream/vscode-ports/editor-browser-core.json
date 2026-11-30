@@ -6637,7 +6637,7 @@
     {
       "id": "model-regressions",
       "kind": "test",
-      "path": "test/editor/common/upstream/model/textModel.test.ts",
+      "path": "test/vs/editor/common/upstream/model/textModel.test.ts",
       "obligation": "Retain full text-model assertions against the shared original model and updated browser type contracts."
     },
     {

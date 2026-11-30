@@ -10,11 +10,11 @@ run with `node scripts/test.ts <suite>`.
   failure, and recovery. Name each test for the behavior it proves.
 - A test file that imports `base/common/lifecycle` calls
   `ensureNoDisposablesAreLeakedInTestSuite()` from
-  `test/base/common/upstream/upstreamTestUtils.ts`, and adds what it creates to
+  `test/vs/base/common/upstream/upstreamTestUtils.ts`, and adds what it creates to
   the returned store. `proctor/require-leak-checked-tests` enforces this for the
   Node-runner suites.
 - Suites use `suite`, `test`, `setup`, and `teardown` from
-  `test/base/common/upstream/testAdapter.ts`, or `node:test` directly.
+  `test/vs/base/common/upstream/testAdapter.ts`, or `node:test` directly.
 - Do not commit focused tests (`only`); `proctor/no-focused-tests` rejects them.
 - Chromium-harness and real-Electron tests (`test/browser`, `test/electron`) need
   Electron provisioned with `npm run setup`. Report when they did not run.

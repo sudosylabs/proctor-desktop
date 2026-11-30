@@ -188,7 +188,7 @@
     {
       "id": "workbench-contract-tests",
       "kind": "test",
-      "path": "test/workbench/common/composition.test.ts",
+      "path": "test/shared/workbench/composition.test.ts",
       "obligation": "Verify composition validation/freezing, lifecycle ordering and failure isolation, item group/history rules, split bounds, and restoration filtering."
     },
     {

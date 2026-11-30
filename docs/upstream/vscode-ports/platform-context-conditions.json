@@ -6,7 +6,7 @@
     "workflow": "Evaluate static Proctor command, menu, keybinding, focus, accessibility, and workbench-routing conditions with the mature parser, normalization, implication, comparison, regex, and serialization behavior used by later workbench mechanics.",
     "callers": [
       "src/shared/workbench/contextKeys.ts",
-      "test/platform/contextkey/common/proctorContextKeys.test.ts"
+      "test/shared/contextkey/proctorContextKeys.test.ts"
     ],
     "interface": "src/vs/platform/contextkey/common/contextkey.ts",
     "decision": "docs/architecture/workbench.md"
@@ -87,8 +87,8 @@
       "disposition": "adapted",
       "rationale": "Run the complete owner expression suite through Node's built-in runner and admitted Proctor paths.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/platform/contextkey/common/upstream/contextkey.test.ts",
-      "localSha256": "18c1c0d7447f920afc38bf6d3339b98e5d817a58f9f0f031dce25f2c82b09bdf",
+      "localPath": "test/vs/platform/contextkey/common/upstream/contextkey.test.ts",
+      "localSha256": "fafc3d07021bc6abc6c6f262801cfdd36b351765216decf38822ad3a9ed83a83",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -103,8 +103,8 @@
       "disposition": "adapted",
       "rationale": "Run the complete owner parser suite through Node's built-in runner and admitted Proctor paths.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/platform/contextkey/common/upstream/parser.test.ts",
-      "localSha256": "ef829bd21961657cada48e65848fd9b63af7abd146e981a5313f4e566a1e3485",
+      "localPath": "test/vs/platform/contextkey/common/upstream/parser.test.ts",
+      "localSha256": "2792459f42499971fc7e3a0ba4d3bc0c605ee9a7f7ebb3894796f1feae428052",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -119,8 +119,8 @@
       "disposition": "adapted",
       "rationale": "Run the complete owner scanner suite through Node's built-in runner and admitted Proctor paths.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/platform/contextkey/common/upstream/scanner.test.ts",
-      "localSha256": "e98b098b5d0f4bceb87e7f92f0ab2a5143d6dc254dda980e69a4b764c898c485",
+      "localPath": "test/vs/platform/contextkey/common/upstream/scanner.test.ts",
+      "localSha256": "949643f0cc95089561f99c6e13e19f40b59f30d043872fc86ece5c614b32c53a",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -211,25 +211,25 @@
     {
       "id": "context-owner-tests",
       "kind": "test",
-      "path": "test/platform/contextkey/common/upstream/contextkey.test.ts",
+      "path": "test/vs/platform/contextkey/common/upstream/contextkey.test.ts",
       "obligation": "Verify complete expression construction, normalization, equality, implication, evaluation, comparison, regex, serialization, and constant behavior."
     },
     {
       "id": "parser-owner-tests",
       "kind": "test",
-      "path": "test/platform/contextkey/common/upstream/parser.test.ts",
+      "path": "test/vs/platform/contextkey/common/upstream/parser.test.ts",
       "obligation": "Verify complete parser precedence, whitespace, operator, quoting, error, and recovery behavior."
     },
     {
       "id": "scanner-owner-tests",
       "kind": "test",
-      "path": "test/platform/contextkey/common/upstream/scanner.test.ts",
+      "path": "test/vs/platform/contextkey/common/upstream/scanner.test.ts",
       "obligation": "Verify exact token types, lexemes, offsets, error cases, regex forms, and serialization."
     },
     {
       "id": "proctor-context-tests",
       "kind": "test",
-      "path": "test/platform/contextkey/common/proctorContextKeys.test.ts",
+      "path": "test/shared/contextkey/proctorContextKeys.test.ts",
       "obligation": "Verify namespaced Proctor keys participate only as ordinary expression values."
     },
     {

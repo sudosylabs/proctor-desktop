@@ -4,7 +4,7 @@
   "clusterId": "base-common-runtime",
   "admission": {
     "workflow": "Provide the mature disposal, event, cancellation, asynchronous scheduling, resource, and observable mechanics used by Proctor browser controls, workbench services, and later admitted editor modules without reduced local substitutes.",
-    "callers": ["test/browser/rendererHarness.ts", "test/base/common/upstream/event.test.ts"],
+    "callers": ["test/browser/rendererHarness.ts", "test/vs/base/common/upstream/event.test.ts"],
     "interface": "src/vs/base/common/event.ts",
     "decision": "docs/architecture/toolchain.md"
   },
@@ -810,8 +810,8 @@
       "disposition": "adapted",
       "rationale": "Preserve upstream owner assertions, timing, ordering, disposal, cancellation, failure, and diagnostic behavior while adapting only paths and the test runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/arrays.test.ts",
-      "localSha256": "90c4c2c04682e6bc989935dac49bd591633bbe7075da9de9280f6cb2fe9b98ba",
+      "localPath": "test/vs/base/common/upstream/arrays.test.ts",
+      "localSha256": "b3efd7fa513902c46581d972640dcfd14b52950943f81cab8e8c97119dd87e22",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -826,8 +826,8 @@
       "disposition": "adapted",
       "rationale": "Preserve upstream owner assertions, timing, ordering, disposal, cancellation, failure, and diagnostic behavior while adapting only paths and the test runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/arraysFind.test.ts",
-      "localSha256": "974f3b02d6a1c45e0bd21bb2ed181366db077e7cbaee790e92b6e48187e3c03f",
+      "localPath": "test/vs/base/common/upstream/arraysFind.test.ts",
+      "localSha256": "a27c209635d9570762a25498ba96834fc8d09b838b011f3f7e47cb87dbe54a64",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -842,8 +842,8 @@
       "disposition": "adapted",
       "rationale": "Preserve upstream owner assertions, timing, ordering, disposal, cancellation, failure, and diagnostic behavior while adapting only paths and the test runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/assert.test.ts",
-      "localSha256": "c04bc68235660af438731bdc679bf328b96c02901c6b405c681c619d34b2e0d9",
+      "localPath": "test/vs/base/common/upstream/assert.test.ts",
+      "localSha256": "0a3730d27111c23973abb43f12bacb4b72c9a2e5c5a2c0db0492eb9c20f4549d",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -858,8 +858,8 @@
       "disposition": "adapted",
       "rationale": "Preserve upstream owner assertions, timing, ordering, disposal, cancellation, failure, and diagnostic behavior while adapting only paths and the test runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/async.test.ts",
-      "localSha256": "0ea256a6370022310dcb5c82d6afec60e34409d0e7692a81ede06a179ea1ec60",
+      "localPath": "test/vs/base/common/upstream/async.test.ts",
+      "localSha256": "9be9f7b0f8d23f50b6203902dcd066ee225df7b5c80935af4b811998362c2bfb",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -874,8 +874,8 @@
       "disposition": "adapted",
       "rationale": "Preserve upstream owner assertions, timing, ordering, disposal, cancellation, failure, and diagnostic behavior while adapting only paths and the test runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/cache.test.ts",
-      "localSha256": "c92764a233b12627bfe5685f488ad870bac39c02f3b9ca86b1b0af3cbeb7cb83",
+      "localPath": "test/vs/base/common/upstream/cache.test.ts",
+      "localSha256": "b95e0f5138629dfd1fdf271a6b97cf90b6cee226b4a60ff3c7b0007dfae744e1",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -890,8 +890,8 @@
       "disposition": "adapted",
       "rationale": "Preserve upstream owner assertions, timing, ordering, disposal, cancellation, failure, and diagnostic behavior while adapting only paths and the test runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/cancellation.test.ts",
-      "localSha256": "4ddddff97375badfba1964733bb47478cab49cd1b250b793d65b85a0d6cb5e74",
+      "localPath": "test/vs/base/common/upstream/cancellation.test.ts",
+      "localSha256": "4a7c0e01ce9820b1d70e5d646f8bc433a8029d7d6d47fb257ed595653ea2d51e",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -906,8 +906,8 @@
       "disposition": "adapted",
       "rationale": "Preserve upstream owner assertions, timing, ordering, disposal, cancellation, failure, and diagnostic behavior while adapting only paths and the test runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/charCode.test.ts",
-      "localSha256": "22e4c3f2b77db0cb76a8653ab9637b31b4b276c61f1d352c6bc8006cceac15cf",
+      "localPath": "test/vs/base/common/upstream/charCode.test.ts",
+      "localSha256": "f97d0ebb2b642832fb06f4ffae8c2ca5b2159f4d5541ed53ded15e2429d835ed",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -922,8 +922,8 @@
       "disposition": "adapted",
       "rationale": "Preserve upstream owner assertions, timing, ordering, disposal, cancellation, failure, and diagnostic behavior while adapting only paths and the test runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/collections.test.ts",
-      "localSha256": "84edcada11f1c659de34d8c47a82453adfcd2af078c70b5080c31f112995bbb8",
+      "localPath": "test/vs/base/common/upstream/collections.test.ts",
+      "localSha256": "a753ec92dc64b0035015ce164f7c3a0f7d49bbd023ba74f217b31a906668d648",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -938,8 +938,8 @@
       "disposition": "adapted",
       "rationale": "Preserve upstream owner assertions, timing, ordering, disposal, cancellation, failure, and diagnostic behavior while adapting only paths and the test runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/event.test.ts",
-      "localSha256": "353f795af155ecb5a911b586ca16eab5167dce241a6c554012f06ccefd605dc1",
+      "localPath": "test/vs/base/common/upstream/event.test.ts",
+      "localSha256": "5ac8ada703eafecaeaa446ce08dae96579f0dc19266ae3dfe1c61ed79c4e54e2",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -954,7 +954,7 @@
       "disposition": "adapted",
       "rationale": "Preserve the upstream deterministic virtual-time or execution-history support required by the transferred owner suites, adapted to local paths and the Node runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/executionGraph.ts",
+      "localPath": "test/vs/base/common/upstream/executionGraph.ts",
       "localSha256": "3780f073aa3820e62b4fb5cba43c86c0732e7c40b67a470a99ebd1d29784ef37",
       "mechanicalTransforms": [
         "namespace-path-translation",
@@ -970,8 +970,8 @@
       "disposition": "adapted",
       "rationale": "Preserve upstream owner assertions, timing, ordering, disposal, cancellation, failure, and diagnostic behavior while adapting only paths and the test runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/extpath.test.ts",
-      "localSha256": "4b5b539cfbc042b46a0492d62431ba6dff7fc6c605de79413e9c74f8afc2dad3",
+      "localPath": "test/vs/base/common/upstream/extpath.test.ts",
+      "localSha256": "d14add1b05f655548eb90177e75a1c1905e175249988353a31ea582e93d167dd",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -986,8 +986,8 @@
       "disposition": "adapted",
       "rationale": "Preserve upstream owner assertions, timing, ordering, disposal, cancellation, failure, and diagnostic behavior while adapting only paths and the test runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/iterator.test.ts",
-      "localSha256": "ee3b133e10891f6ff9c5a1bc7e835315c1df06750194d7db160394bf4d66792b",
+      "localPath": "test/vs/base/common/upstream/iterator.test.ts",
+      "localSha256": "18964f519d90702455c70350c39ba9785160c803afcb8909113bcc400faf4a9c",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1002,8 +1002,8 @@
       "disposition": "adapted",
       "rationale": "Preserve upstream owner assertions, timing, ordering, disposal, cancellation, failure, and diagnostic behavior while adapting only paths and the test runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/lazy.test.ts",
-      "localSha256": "524bc422ec05050505226dcf645eebade812d79d8742f6f5a15859cff298ce7c",
+      "localPath": "test/vs/base/common/upstream/lazy.test.ts",
+      "localSha256": "a118e5fb3efa03828966a483d2ffac61b8a9f64562051508335f393211530f14",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1018,8 +1018,8 @@
       "disposition": "adapted",
       "rationale": "Preserve upstream owner assertions, timing, ordering, disposal, cancellation, failure, and diagnostic behavior while adapting only paths and the test runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/lifecycle.test.ts",
-      "localSha256": "68121c51490c4885c0af72bb34ee3cba19d43aca8e5a2057474de2009dcb946a",
+      "localPath": "test/vs/base/common/upstream/lifecycle.test.ts",
+      "localSha256": "1c9cda67febd023af534ca11c58f1ccb33e37fbb894086625a5c398bb1e8028a",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1034,8 +1034,8 @@
       "disposition": "adapted",
       "rationale": "Preserve upstream owner assertions, timing, ordering, disposal, cancellation, failure, and diagnostic behavior while adapting only paths and the test runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/linkedList.test.ts",
-      "localSha256": "4f534c4b2bec172813484e775ec3bb241cee1268a531f29134091920f20c2769",
+      "localPath": "test/vs/base/common/upstream/linkedList.test.ts",
+      "localSha256": "9e1b14c418e8eaa808dc45f7d1f2f9c1c1de498628d1e7ce72dd2dc0c2c64c52",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1050,8 +1050,8 @@
       "disposition": "adapted",
       "rationale": "Preserve upstream owner assertions, timing, ordering, disposal, cancellation, failure, and diagnostic behavior while adapting only paths and the test runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/map.test.ts",
-      "localSha256": "83a3c441d63e45086dd154de5f47f458bebc6a8a77abba6f34b15c41d65ad2f9",
+      "localPath": "test/vs/base/common/upstream/map.test.ts",
+      "localSha256": "1dda947a03ca13edd4c166c25d2bf1cbb69f61fc8149dd1acca2e8c5d640cac3",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1066,8 +1066,8 @@
       "disposition": "adapted",
       "rationale": "Preserve resource URI cases through the explicit Proctor resource-root seam instead of the ambient VS Code product global.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/network.test.ts",
-      "localSha256": "4717a4d92c3add360f43d29ce4fe5bb60396291cfba3caebc9d00a6330316503",
+      "localPath": "test/vs/base/common/upstream/network.test.ts",
+      "localSha256": "fd3db2a881fcff343cf25d7aee4e9f0d755894e458b3bf13d699430f93fb8b0d",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1082,8 +1082,8 @@
       "disposition": "adapted",
       "rationale": "Preserve upstream owner assertions, timing, ordering, disposal, cancellation, failure, and diagnostic behavior while adapting only paths and the test runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/observableInternal/logging/debugger/rpc.test.ts",
-      "localSha256": "4c1bd38d00de349f07bc7f4231b3752a0219c12a83e043ea7c704cee0a423c3a",
+      "localPath": "test/vs/base/common/upstream/observableInternal/logging/debugger/rpc.test.ts",
+      "localSha256": "f70126efcd3efbceb92c960ee8ff7a44b995d02cd5b6841809dfb2eb767c78a4",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1098,8 +1098,8 @@
       "disposition": "adapted",
       "rationale": "Preserve upstream owner assertions, timing, ordering, disposal, cancellation, failure, and diagnostic behavior while adapting only paths and the test runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/observables/debug.test.ts",
-      "localSha256": "50e65a5611282f8c6285f2331bf79381eace1c089a80a77c6395dc1b8e4e716c",
+      "localPath": "test/vs/base/common/upstream/observables/debug.test.ts",
+      "localSha256": "771a138e0c2af093e512ab9daf6f07c2156ec365d6becbebc1de7f93f6d08e1e",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1114,8 +1114,8 @@
       "disposition": "adapted",
       "rationale": "Preserve the observable tutorial, transaction, dependency, disposal, and error cases in the admitted runtime; the separate experimental reducer cases are explicitly excluded.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/observables/observable.test.ts",
-      "localSha256": "b47d305004bedc5a3e7b8dd24cc1a86e264231788a916d3d9ab27e25e3a1bbca",
+      "localPath": "test/vs/base/common/upstream/observables/observable.test.ts",
+      "localSha256": "894cbbeef7fd8f1d3be0b56ac747ec77eb51d1f0b90039ed499c4d048f3c2709",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1130,8 +1130,8 @@
       "disposition": "adapted",
       "rationale": "Preserve upstream owner assertions, timing, ordering, disposal, cancellation, failure, and diagnostic behavior while adapting only paths and the test runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/observables/throttledObservable.test.ts",
-      "localSha256": "f1c40947de3682510e32fae34f84d497c5bb70a081385c7a9985e459aef770b5",
+      "localPath": "test/vs/base/common/upstream/observables/throttledObservable.test.ts",
+      "localSha256": "fd38b08693a3a1fbbf35c0f10da93cfdec3c5b159b1aef57ba00f749f45d5fdf",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1146,8 +1146,8 @@
       "disposition": "adapted",
       "rationale": "Preserve upstream owner assertions, timing, ordering, disposal, cancellation, failure, and diagnostic behavior while adapting only paths and the test runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/path.test.ts",
-      "localSha256": "af082dddc7306a565b60dc95ed02060585f7dda22c5e1417399247ef83da95ef",
+      "localPath": "test/vs/base/common/upstream/path.test.ts",
+      "localSha256": "38b21415fe8b9cca27781dfa416b046d821cc937f336a15f2e9def83c6b2b784",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1162,8 +1162,8 @@
       "disposition": "adapted",
       "rationale": "Preserve upstream owner assertions, timing, ordering, disposal, cancellation, failure, and diagnostic behavior while adapting only paths and the test runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/resources.test.ts",
-      "localSha256": "eba8886a6ad1e0f08a9be501cf492014e60b2bdf67eba854ea46a60898eac903",
+      "localPath": "test/vs/base/common/upstream/resources.test.ts",
+      "localSha256": "abe66787a815456336202c8b400702abf4b1d9d1bf9ef4cc75a573d192fd9849",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1178,8 +1178,8 @@
       "disposition": "adapted",
       "rationale": "Preserve upstream owner assertions, timing, ordering, disposal, cancellation, failure, and diagnostic behavior while adapting only paths and the test runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/strings.test.ts",
-      "localSha256": "3f4d04b9681147de61f1c30ed4dc31245b7fdf95b9becab0d770c7df23806741",
+      "localPath": "test/vs/base/common/upstream/strings.test.ts",
+      "localSha256": "363f07b37b3f79e7efe34dcbd718aec3a87b36c8390221e0ae344511f701d7ab",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1194,7 +1194,7 @@
       "disposition": "adapted",
       "rationale": "Preserve the upstream deterministic virtual-time or execution-history support required by the transferred owner suites, adapted to local paths and the Node runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/timeTravelScheduler.ts",
+      "localPath": "test/vs/base/common/upstream/timeTravelScheduler.ts",
       "localSha256": "96a55d388ec44089ab578e4a0afd805dd78b1741ab3f740644dad925b39c6e2e",
       "mechanicalTransforms": [
         "namespace-path-translation",
@@ -1210,8 +1210,8 @@
       "disposition": "adapted",
       "rationale": "Preserve upstream owner assertions, timing, ordering, disposal, cancellation, failure, and diagnostic behavior while adapting only paths and the test runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/types.test.ts",
-      "localSha256": "22ddb7292a4b7522d6b261bd075a08bbf074afb33567a6313642d4f20f4729ac",
+      "localPath": "test/vs/base/common/upstream/types.test.ts",
+      "localSha256": "1c1f44db5f07415c80744c43566cc1aef8597e61600be5da1711d42cccb39d09",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1226,8 +1226,8 @@
       "disposition": "adapted",
       "rationale": "Preserve the upstream disposable leak-tracking helper while adapting hooks to the local Node test adapter.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/upstreamTestUtils.ts",
-      "localSha256": "d3e2a5d084c0bddfb355b436d615c803d5cc53b9b44085ab34d3d7502d7224bf",
+      "localPath": "test/vs/base/common/upstream/upstreamTestUtils.ts",
+      "localSha256": "e6bbf94bb74ac1bc2603fdfa34fef523bd61f7b6c1d23f1093694eae976dfda2",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1242,8 +1242,8 @@
       "disposition": "adapted",
       "rationale": "Preserve upstream owner assertions, timing, ordering, disposal, cancellation, failure, and diagnostic behavior while adapting only paths and the test runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/uri.test.ts",
-      "localSha256": "25b6416cacdc34e814afc6c11a221fdc0f62f6c2428d991cba9cb205979a0dd3",
+      "localPath": "test/vs/base/common/upstream/uri.test.ts",
+      "localSha256": "57c9b55166573ed13d356ad0d080753b45c7e98c2574cb6622412d4b15b13ede",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1258,8 +1258,8 @@
       "disposition": "adapted",
       "rationale": "Preserve the upstream deterministic virtual-time or execution-history support required by the transferred owner suites, adapted to local paths and the Node runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/virtualScheduling/embedding.ts",
-      "localSha256": "49eafb8eb67a09f0103fbafad520909fd0f5b60f03a9908b472399909bc034ec",
+      "localPath": "test/vs/base/common/upstream/virtualScheduling/embedding.ts",
+      "localSha256": "cc6a15cfa52860531dd0aa0d4a680f1f8cb16ba496095b04dc08cda98d769ec3",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1274,8 +1274,8 @@
       "disposition": "adapted",
       "rationale": "Preserve the upstream deterministic virtual-time or execution-history support required by the transferred owner suites, adapted to local paths and the Node runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/virtualScheduling/globalTimeApi.ts",
-      "localSha256": "62e0ec492881f58201a3efc6c43d2d874c9fe01d17791d6acb15307cf50de3ef",
+      "localPath": "test/vs/base/common/upstream/virtualScheduling/globalTimeApi.ts",
+      "localSha256": "8ad9e7c2cad1efe9905448c20f308f3d61f6a1a6dcfd45c3599091e8ac8348ab",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1290,7 +1290,7 @@
       "disposition": "adapted",
       "rationale": "Preserve the upstream deterministic virtual-time or execution-history support required by the transferred owner suites, adapted to local paths and the Node runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/virtualScheduling/index.ts",
+      "localPath": "test/vs/base/common/upstream/virtualScheduling/index.ts",
       "localSha256": "7ed083649c9daf0403b0b77602053c9eac8ac2cf1e121f5eaba18ffa73a94912",
       "mechanicalTransforms": [
         "namespace-path-translation",
@@ -1306,7 +1306,7 @@
       "disposition": "adapted",
       "rationale": "Preserve the upstream deterministic virtual-time or execution-history support required by the transferred owner suites, adapted to local paths and the Node runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/virtualScheduling/loggingTimeApi.ts",
+      "localPath": "test/vs/base/common/upstream/virtualScheduling/loggingTimeApi.ts",
       "localSha256": "8bb2d7d42d9039ec5ce2ac298c9a04600b7adcc63f61db73d32b44b99fa5f4c1",
       "mechanicalTransforms": [
         "namespace-path-translation",
@@ -1322,8 +1322,8 @@
       "disposition": "adapted",
       "rationale": "Preserve the upstream deterministic virtual-time or execution-history support required by the transferred owner suites, adapted to local paths and the Node runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/virtualScheduling/processor.ts",
-      "localSha256": "223ae6fac21854a16a43d275483f35c673a7932a9aea82b57e36c1dfd20f36ed",
+      "localPath": "test/vs/base/common/upstream/virtualScheduling/processor.ts",
+      "localSha256": "e1d97bbda8dfc64222e8d89be016f285859fd98ecddb49ea07333da5473208b1",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1338,7 +1338,7 @@
       "disposition": "adapted",
       "rationale": "Preserve the upstream deterministic virtual-time or execution-history support required by the transferred owner suites, adapted to local paths and the Node runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/virtualScheduling/recordingTimeApi.ts",
+      "localPath": "test/vs/base/common/upstream/virtualScheduling/recordingTimeApi.ts",
       "localSha256": "0b22f89572e3185da66cc8628101f6e598dbae989d4789ce3ecd094f27cbc2f6",
       "mechanicalTransforms": [
         "namespace-path-translation",
@@ -1354,8 +1354,8 @@
       "disposition": "adapted",
       "rationale": "Preserve the upstream deterministic virtual-time or execution-history support required by the transferred owner suites, adapted to local paths and the Node runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/virtualScheduling/runWithFakedTimers.ts",
-      "localSha256": "df0eb548a3a06a971c3de12643b871b9ee105f38f21b404f1d031493381f4faa",
+      "localPath": "test/vs/base/common/upstream/virtualScheduling/runWithFakedTimers.ts",
+      "localSha256": "d18c0c9b4acbc35ae73a189a70ddf121238fd7f1863f174c1c008c4101eeabae",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1370,7 +1370,7 @@
       "disposition": "adapted",
       "rationale": "Preserve the upstream deterministic virtual-time or execution-history support required by the transferred owner suites, adapted to local paths and the Node runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/virtualScheduling/timeApi.ts",
+      "localPath": "test/vs/base/common/upstream/virtualScheduling/timeApi.ts",
       "localSha256": "a22dda02d86faf62661998543559d06564f21bd93a93696a4c17b1acdbf18712",
       "mechanicalTransforms": [
         "namespace-path-translation",
@@ -1386,8 +1386,8 @@
       "disposition": "adapted",
       "rationale": "Preserve the upstream deterministic virtual-time or execution-history support required by the transferred owner suites, adapted to local paths and the Node runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/virtualScheduling/trace.ts",
-      "localSha256": "0a5c9f7988f0c31faae50d74cf7539f86d85cfeeede8f1494f93320ab2d3def7",
+      "localPath": "test/vs/base/common/upstream/virtualScheduling/trace.ts",
+      "localSha256": "b53db149c2953eb259314ba04edf096f446bd853c58c5a6ab7568e07fe9d205a",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1402,7 +1402,7 @@
       "disposition": "adapted",
       "rationale": "Preserve the upstream deterministic virtual-time or execution-history support required by the transferred owner suites, adapted to local paths and the Node runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/virtualScheduling/traceLogger.ts",
+      "localPath": "test/vs/base/common/upstream/virtualScheduling/traceLogger.ts",
       "localSha256": "766ed10432d4652919444aed17aa286a93f662e17f7f7c6dc5a5b7a8688eee93",
       "mechanicalTransforms": [
         "namespace-path-translation",
@@ -1418,8 +1418,8 @@
       "disposition": "adapted",
       "rationale": "Preserve the upstream deterministic virtual-time or execution-history support required by the transferred owner suites, adapted to local paths and the Node runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/virtualScheduling/virtualClock.ts",
-      "localSha256": "679288ff0fe3a08ae0b52a636d5a8ae442d123ba3b3ba72a3893293b83c9972f",
+      "localPath": "test/vs/base/common/upstream/virtualScheduling/virtualClock.ts",
+      "localSha256": "2cc0ac09e3936e80c8502a1caac7d3d6c8696d56e966a1a617cf464b6a6cb4b0",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1434,8 +1434,8 @@
       "disposition": "adapted",
       "rationale": "Preserve upstream owner assertions, timing, ordering, disposal, cancellation, failure, and diagnostic behavior while adapting only paths and the test runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/virtualScheduling/virtualScheduling.test.ts",
-      "localSha256": "f4e438185c327130207e29cc8cba3b6b13fc5e13273a17e5cd02ab7c1a6a51a7",
+      "localPath": "test/vs/base/common/upstream/virtualScheduling/virtualScheduling.test.ts",
+      "localSha256": "f54a5700581866d8f6ec77abe9293c9fbedfb0f3671052383d2b69df8d734915",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1450,8 +1450,8 @@
       "disposition": "adapted",
       "rationale": "Preserve the upstream deterministic virtual-time or execution-history support required by the transferred owner suites, adapted to local paths and the Node runner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/virtualScheduling/virtualTimeApi.ts",
-      "localSha256": "7d740b3150aa6ff6850ab00d7da852d590b07f5381f7a24e5779f67b590c079a",
+      "localPath": "test/vs/base/common/upstream/virtualScheduling/virtualTimeApi.ts",
+      "localSha256": "e5168ebeff19b966522c1476f7106bd0669dba278ccb807d9da06d2ec045b21b",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1566,9 +1566,9 @@
       "id": "node-test-harness",
       "summary": "Mocha globals and Sinon stubs are adapted to a Node 24 runner, a small callback/skip adapter, and a local callable stub while retaining upstream assertions, ordering, fake time, platform skips, and failure behavior.",
       "localPaths": [
-        "test/base/common/upstream/testAdapter.ts",
-        "test/base/common/upstream/stub.ts",
-        "test/base/common/upstream/upstreamTestUtils.ts",
+        "test/vs/base/common/upstream/testAdapter.ts",
+        "test/vs/base/common/upstream/stub.ts",
+        "test/vs/base/common/upstream/upstreamTestUtils.ts",
         "build/buildBaseCommonTests.ts"
       ],
       "verificationRefs": ["base-common-runtime-tests", "base-common-test-typecheck"]
@@ -1578,8 +1578,8 @@
       "summary": "The experimental reducer and time facade are not part of the approved static runtime closure; the reducer-only section of the observable suite is the sole removed owner-test section, while non-experimental throttling and debug suites are retained.",
       "localPaths": [
         "src/vs/base/common/observable.ts",
-        "test/base/common/upstream/observables/observable.test.ts",
-        "test/base/common/upstream/observables/throttledObservable.test.ts"
+        "test/vs/base/common/upstream/observables/observable.test.ts",
+        "test/vs/base/common/upstream/observables/throttledObservable.test.ts"
       ],
       "verificationRefs": ["base-common-runtime-tests", "upstream-audit"]
     },

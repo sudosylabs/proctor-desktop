@@ -6,7 +6,7 @@
     "workflow": "Execute observable disposable actions and resolve static Proctor command, submenu, alternate, toggle, visibility, grouping, ordering, palette, menu, and keybinding contributions without making presentation metadata an authorization boundary.",
     "callers": [
       "src/shared/actions/proctorActions.ts",
-      "test/platform/actions/common/menu.test.ts",
+      "test/shared/actions/menu.test.ts",
       "src/windows/workbench/workbenchKernel.ts"
     ],
     "interface": "src/vs/platform/actions/common/menu.ts",
@@ -198,19 +198,19 @@
     {
       "id": "base-action-tests",
       "kind": "test",
-      "path": "test/base/common/actions.test.ts",
+      "path": "test/vs/base/common/actions.test.ts",
       "obligation": "Verify state-change suppression, callback execution, runner event order, disabled actions, error reporting, separators, submenus, and lightweight action forwarding."
     },
     {
       "id": "menu-contract-tests",
       "kind": "test",
-      "path": "test/platform/actions/common/menu.test.ts",
+      "path": "test/shared/actions/menu.test.ts",
       "obligation": "Verify upstream group/order/title sorting and palette cases, default-relative hidden state, snapshots, short titles, alternate/toggle metadata, exact invocation options, cached structure, context-selective batched flags, lazy subscriptions, recursive submenu updates, disposal, cycle rejection, and registration rollback using deterministic virtual time."
     },
     {
       "id": "proctor-action-tests",
       "kind": "test",
-      "path": "test/workbench/services/actions/common/proctorActions.test.ts",
+      "path": "test/shared/actions/proctorActions.test.ts",
       "obligation": "Verify command/menu/keybinding lifecycle, opt-in palette membership, unique action IDs, metadata argument validation, placement-only overrides, conjunctive keybinding preconditions, rollback, and disposal."
     },
     {

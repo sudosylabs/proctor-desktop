@@ -929,7 +929,7 @@ void test('production dependency policy requires native and transitive risk owne
 });
 
 void test('upstream assets retain digest enforcement without requiring invalid JSON comments', async () => {
-	const fixture = 'test/editor/node/themes/upstream/color-theme.json';
+	const fixture = 'test/vs/editor/node/themes/upstream/color-theme.json';
 	const clean = await run(checkMap().get('upstream.provenance')!, snapshot());
 	assert.deepStrictEqual(
 		clean.filter((item) => item.path === fixture),

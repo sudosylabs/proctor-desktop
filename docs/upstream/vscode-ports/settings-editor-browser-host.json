@@ -539,7 +539,7 @@
     {
       "id": "native-transport",
       "kind": "test",
-      "path": "test/platform/settings/electron-main/settingsNativeIpc.test.ts",
+      "path": "test/main/settings/settingsNativeIpc.test.ts",
       "obligation": "Verify native menu and clipboard input bounds, request ownership, cancellation, teardown, late selection, and paste fencing."
     }
   ]

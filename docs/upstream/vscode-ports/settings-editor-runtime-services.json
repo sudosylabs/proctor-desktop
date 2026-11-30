@@ -4,7 +4,7 @@
   "clusterId": "settings-editor-runtime-services",
   "admission": {
     "workflow": "Full file, dialog, text-resource and optional Tree-sitter mechanisms behind settings-only resource and native window boundaries.",
-    "callers": ["test/workbench/services/attemptWorkspace/common/fileServiceProviders.test.ts"],
+    "callers": ["test/shared/attemptWorkspace/fileServiceProviders.test.ts"],
     "interface": "src/vs/platform/files/common/fileService.ts",
     "decision": "docs/architecture/user-settings.md"
   },

@@ -154,7 +154,7 @@
     {
       "id": "localization-runtime-tests",
       "kind": "test",
-      "path": "test/base/common/localization.test.ts",
+      "path": "test/shared/localization.test.ts",
       "obligation": "Verify named and positional formatting, exact placeholder validation, locale fallback, RTL, pseudo expansion, immutable contexts, indexed compatibility lookup, and one-time compatibility configuration."
     },
     {

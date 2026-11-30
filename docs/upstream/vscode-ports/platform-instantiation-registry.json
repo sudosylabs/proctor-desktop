@@ -5,8 +5,8 @@
   "admission": {
     "workflow": "Construct the closed Proctor workbench service graph with constructor injection, child scopes, delayed services, cycle detection, deterministic disposal, and typed internal registries without reduced substitutes.",
     "callers": [
-      "test/platform/instantiation/common/extensions.test.ts",
-      "test/platform/instantiation/common/upstream/instantiationService.test.ts"
+      "test/vs/platform/instantiation/common/extensions.test.ts",
+      "test/vs/platform/instantiation/common/upstream/instantiationService.test.ts"
     ],
     "interface": "src/vs/platform/instantiation/common/instantiation.ts",
     "decision": "docs/architecture/workbench.md"
@@ -119,8 +119,8 @@
       "disposition": "adapted",
       "rationale": "Run the complete owner graph suite through Node's built-in runner and the admitted Proctor paths.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/platform/instantiation/common/upstream/graph.test.ts",
-      "localSha256": "e7fd776d2b385afb3de00112888dfd1c606dbe7e4561f7d8d0192007c02ca096",
+      "localPath": "test/vs/platform/instantiation/common/upstream/graph.test.ts",
+      "localSha256": "93caa5f48655afbd633cfadd65c9c093171eadcf3ea968008cc96959a77761ec",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -135,8 +135,8 @@
       "disposition": "adapted",
       "rationale": "Run the complete owner instantiation suite through Node's built-in runner while preserving decorator, delayed event, cycle, strictness, child-scope, and disposal cases.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/platform/instantiation/common/upstream/instantiationService.test.ts",
-      "localSha256": "8eff44de18d6ba29d5ae872b3321fc39ce6ea17be3692ed663b9bd78fec9b797",
+      "localPath": "test/vs/platform/instantiation/common/upstream/instantiationService.test.ts",
+      "localSha256": "14643ce994813c214b6ffc3e7ad4533a99d506f530b7895391bba63045ba4571",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -159,8 +159,8 @@
       "disposition": "adapted",
       "rationale": "Run the complete registry owner suite through Node's built-in runner and the admitted Proctor paths.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/platform/registry/common/upstream/platform.test.ts",
-      "localSha256": "addb75922976a926e7ec9ad43a2e8650dc941f46b2150c50f9c5ce8a07b36313",
+      "localPath": "test/vs/platform/registry/common/upstream/platform.test.ts",
+      "localSha256": "1a5c2a6c2e7f60fcb87d87ae07d4d980f4057ad20d1f59aaf39ee03510828515",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -216,13 +216,13 @@
     {
       "id": "platform-owner-tests",
       "kind": "test",
-      "path": "test/platform/instantiation/common/upstream/instantiationService.test.ts",
+      "path": "test/vs/platform/instantiation/common/upstream/instantiationService.test.ts",
       "obligation": "Verify the complete transferred dependency graph, service construction, delayed instantiation and events, strict collection, child ownership, failure, and disposal behavior."
     },
     {
       "id": "registry-owner-tests",
       "kind": "test",
-      "path": "test/platform/registry/common/upstream/platform.test.ts",
+      "path": "test/vs/platform/registry/common/upstream/platform.test.ts",
       "obligation": "Verify registry API, exact lookup, uniqueness, and stored value behavior."
     },
     {

@@ -327,7 +327,7 @@
         "resources/localization/en.json",
         "build/generators/localizationCatalog.ts",
         "docs/upstream/vscode-ports/localization-runtime.json",
-        "test/base/common/localization.test.ts",
+        "test/shared/localization.test.ts",
         "test/checks/localizationCatalog.test.ts",
         "test/electron/browserHarness.real.test.ts",
         "package.json"
@@ -355,8 +355,8 @@
         "build/tsconfig.base-common.json",
         "build/tsconfig.base-common-test.json",
         "build/buildBaseCommonTests.ts",
-        "test/base/common/upstream/event.test.ts",
-        "test/base/common/upstream/observables/observable.test.ts",
+        "test/vs/base/common/upstream/event.test.ts",
+        "test/vs/base/common/upstream/observables/observable.test.ts",
         "test/electron/browserHarness.real.test.ts",
         "package.json"
       ]
@@ -386,9 +386,9 @@
         "src/shared/attemptWorkspace/threeWayMerge.ts",
         "src/shared/attemptWorkspace/examResourceCatalog.ts",
         "src/shared/attemptWorkspace/workspaceFileSystemProvider.ts",
-        "test/workbench/services/attemptWorkspace/common/attemptWorkspaceSession.test.ts",
-        "test/workbench/services/attemptWorkspace/common/workspaceFileSystemProvider.test.ts",
-        "test/workbench/services/attemptWorkspace/common/examResourceCatalog.test.ts",
+        "test/shared/attemptWorkspace/attemptWorkspaceSession.test.ts",
+        "test/shared/attemptWorkspace/workspaceFileSystemProvider.test.ts",
+        "test/shared/attemptWorkspace/examResourceCatalog.test.ts",
         "docs/upstream/vscode-ports/attempt-workspace-core.json"
       ]
     },
@@ -436,7 +436,7 @@
         "src/vs/base/browser/ui/toggle/toggle.ts",
         "src/windows/workbench/controls/progress.ts",
         "test/browser/controlExplorer/manifest.ts",
-        "test/platform/theme/common/semanticIcons.test.ts",
+        "test/shared/theme/semanticIcons.test.ts",
         "test/checks/codiconAsset.test.ts",
         "test/electron/browserHarness.real.test.ts",
         "docs/upstream/vscode-ports/codicons-semantic-icons.json",
@@ -469,10 +469,10 @@
         "src/windows/workbench/paneHost.ts",
         "src/windows/authenticated/authenticatedManifest.ts",
         "src/windows/candidate/candidateManifest.ts",
-        "test/workbench/common/composition.test.ts",
-        "test/workbench/common/lifecycle.test.ts",
-        "test/workbench/common/contentGroups.test.ts",
-        "test/workbench/common/restoration.test.ts",
+        "test/shared/workbench/composition.test.ts",
+        "test/shared/workbench/lifecycle.test.ts",
+        "test/shared/workbench/contentGroups.test.ts",
+        "test/shared/workbench/restoration.test.ts",
         "test/browser/workbenchKernelTests.ts",
         "test/electron/browserHarness.real.test.ts",
         "docs/upstream/vscode-ports/workbench-kernel.json"
@@ -501,9 +501,9 @@
         "src/vs/editor/common/model/pieceTreeTextBuffer/pieceTreeTextBuffer.ts",
         "src/vs/editor/common/model/pieceTreeTextBuffer/pieceTreeTextBufferBuilder.ts",
         "src/vs/editor/common/model/pieceTreeTextBuffer/rbTreeBase.ts",
-        "test/editor/common/upstream/core/range.test.ts",
-        "test/editor/common/upstream/model/pieceTreeTextBuffer/pieceTreeTextBuffer.test.ts",
-        "test/editor/common/upstream/model/textModelSearch.test.ts",
+        "test/vs/editor/common/upstream/core/range.test.ts",
+        "test/vs/editor/common/upstream/model/pieceTreeTextBuffer/pieceTreeTextBuffer.test.ts",
+        "test/vs/editor/common/upstream/model/textModelSearch.test.ts",
         "docs/upstream/vscode-ports/editor-core.json"
       ]
     },
@@ -539,9 +539,9 @@
         "resources/settings/settings.catalog.json",
         "resources/settings/settings.rejections.json",
         "resources/settings/registry.fingerprint.json",
-        "test/platform/settings/common/settingsDocument.test.ts",
-        "test/platform/settings/common/userSettingsService.test.ts",
-        "test/platform/settings/common/attemptConfiguration.test.ts",
+        "test/shared/settings/settingsDocument.test.ts",
+        "test/shared/settings/userSettingsService.test.ts",
+        "test/shared/settings/attemptConfiguration.test.ts",
         "test/electron/browserHarness.real.test.ts",
         "docs/upstream/vscode-ports/user-settings-common.json"
       ]
@@ -567,9 +567,9 @@
         "src/main/integratedBrowser/integratedBrowserIpc.ts",
         "src/preload/candidatePreload.ts",
         "src/windows/candidate/candidateManifest.ts",
-        "test/workbench/contrib/integratedBrowser/common/browserPolicy.test.ts",
-        "test/workbench/contrib/integratedBrowser/common/browserActivityLedger.test.ts",
-        "test/workbench/contrib/integratedBrowser/common/integratedBrowserCoordinator.test.ts",
+        "test/shared/integratedBrowser/browserPolicy.test.ts",
+        "test/shared/integratedBrowser/browserActivityLedger.test.ts",
+        "test/shared/integratedBrowser/integratedBrowserCoordinator.test.ts",
         "test/electron/windowSkeleton.real.test.ts",
         "docs/upstream/vscode-ports/integrated-browser-client.json"
       ]
@@ -598,7 +598,7 @@
         "native/crates/prctr-xtask/src/lib.rs",
         "build/generators/nativeAgentProtocol.ts",
         "src/shared/native/nativeAgentProtocol.generated.ts",
-        "test/platform/native/node/nativeAgentProtocol.test.ts"
+        "test/shared/native/nativeAgentProtocol.test.ts"
       ]
     },
     {
@@ -648,8 +648,8 @@
         "native/crates/prctr-recorder/src/recorder_tests.rs",
         "native/crates/prctr-recorder/src/clip.rs",
         "native/crates/prctr-recorder/src/store.rs",
-        "test/workbench/services/screenClips/node/screenClipUploader.test.ts",
-        "test/platform/native/node/screenRecordingKey.test.ts"
+        "test/main/screenClips/screenClipUploader.test.ts",
+        "test/main/native/screenRecordingKey.test.ts"
       ]
     },
     {

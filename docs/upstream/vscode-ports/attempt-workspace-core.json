@@ -131,19 +131,19 @@
     {
       "id": "workspace-contract-tests",
       "kind": "test",
-      "path": "test/workbench/services/attemptWorkspace/common/attemptWorkspaceSession.test.ts",
+      "path": "test/shared/attemptWorkspace/attemptWorkspaceSession.test.ts",
       "obligation": "Verify state separation, five mutations, stable identity, idempotency, cancellation, cursor gaps, overlay reapplication and relaunch recovery, bounded concurrency, subtree serialization, protected conflict sides, safe text rebase, revocation, dual-path durability gating, limits and submission blockers."
     },
     {
       "id": "provider-tests",
       "kind": "test",
-      "path": "test/workbench/services/attemptWorkspace/common/workspaceFileSystemProvider.test.ts",
+      "path": "test/shared/attemptWorkspace/workspaceFileSystemProvider.test.ts",
       "obligation": "Verify scoped URI projection, acknowledged writes, hierarchy enumeration, watch-filtered invalidation events, rich-to-coarse error translation and retention of locally protected unacknowledged writes."
     },
     {
       "id": "exam-resource-tests",
       "kind": "test",
-      "path": "test/workbench/services/attemptWorkspace/common/examResourceCatalog.test.ts",
+      "path": "test/shared/attemptWorkspace/examResourceCatalog.test.ts",
       "obligation": "Verify Exam Resources remain separately authorized and read only."
     },
     {
@@ -161,7 +161,7 @@
     {
       "id": "file-service-integration",
       "kind": "test",
-      "path": "test/workbench/services/attemptWorkspace/common/fileServiceProviders.test.ts",
+      "path": "test/shared/attemptWorkspace/fileServiceProviders.test.ts",
       "obligation": "Exercise real FileService mutations and preview reads, closed roots, cancellation and lease revocation."
     }
   ]

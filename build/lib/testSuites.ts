@@ -15,19 +15,25 @@ export interface TestSuite {
 export const testSuites = {
 	checks: { patterns: ['test/checks/**/*.test.ts'], runtime: 'node' },
 	base: {
-		patterns: ['test/base/common/**/*.test.ts'],
+		patterns: ['test/vs/base/common/**/*.test.ts'],
 		build: 'build/buildBaseCommonTests.ts',
 		output: '.build/base-common-tests/**/*.test.js',
 		runtime: 'node'
 	},
 	platform: {
-		patterns: ['test/platform/**/*.test.ts', 'test/workbench/**/*.test.ts'],
+		patterns: [
+			'test/vs/platform/**/*.test.ts',
+			'test/vs/workbench/**/*.test.ts',
+			'test/main/**/*.test.ts',
+			'test/shared/**/*.test.ts',
+			'test/windows/**/*.test.ts'
+		],
 		build: 'build/buildPlatformFoundationTests.ts',
 		output: '.build/platform-foundation-tests/**/*.test.js',
 		runtime: 'node'
 	},
 	editor: {
-		patterns: ['test/editor/**/*.test.ts'],
+		patterns: ['test/vs/editor/**/*.test.ts'],
 		build: 'build/buildEditorCoreTests.ts',
 		output: '.build/editor-core-tests/**/*.test.js',
 		runtime: 'node'

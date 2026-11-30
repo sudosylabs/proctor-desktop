@@ -144,7 +144,7 @@
     {
       "id": "authorization-tests",
       "kind": "test",
-      "path": "test/platform/identity/electron-main/desktopAuthorization.test.ts",
+      "path": "test/main/identity/desktopAuthorization.test.ts",
       "obligation": "Exercise exact loopback, state validation, replay, cancellation, deadlines, PKCE, DPoP, nonce retry, ambiguous refresh fencing, and sign-out during a pending write."
     },
     {
@@ -168,7 +168,7 @@
     {
       "id": "callback-page",
       "kind": "test",
-      "path": "test/platform/identity/electron-main/desktopAuthorization.test.ts",
+      "path": "test/main/identity/desktopAuthorization.test.ts",
       "obligation": "Verify branded HTML success/failure/replay responses, exact CSP style hash, no remote assets or script, escaped localization, all themes and no callback secret reflection. Real-browser inspection covers zoom, long content and reduced motion."
     }
   ]

@@ -129,7 +129,7 @@
     {
       "id": "browser-contract-tests",
       "kind": "test",
-      "path": "test/workbench/contrib/integratedBrowser/common/browserPolicy.test.ts",
+      "path": "test/shared/integratedBrowser/browserPolicy.test.ts",
       "obligation": "Verify canonicalization, wildcard/path/redirect/HTTP exception decisions, unsafe form rejection, activity minimization, protected exact sequence/replay/ack/gap behavior, policy-scope rotation and gate transitions."
     },
     {

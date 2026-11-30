@@ -6,7 +6,7 @@
     "workflow": "Resolve statically packaged Proctor keybindings across supported operating systems, context conditions, conflicts, removals, chords, IME composition, accessible labels, and command dispatch without reducing VS Code's mature common behavior.",
     "callers": [
       "src/shared/keybinding/proctorKeybindings.ts",
-      "test/workbench/services/keybinding/common/proctorKeybindings.test.ts"
+      "test/shared/keybinding/proctorKeybindings.test.ts"
     ],
     "interface": "src/vs/platform/keybinding/common/keybinding.ts",
     "decision": "docs/architecture/workbench.md"
@@ -189,8 +189,8 @@
       "disposition": "adapted",
       "rationale": "Run the complete owner dispatch suite through Node's built-in runner and narrow feedback/log fixtures, retaining chord, unbind, IME, context, prevention, and accessible-label cases.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/platform/keybinding/common/upstream/abstractKeybindingService.test.ts",
-      "localSha256": "278af6fb267b74da1f11237173449348271a486fd74979956d7775a7b96b5e99",
+      "localPath": "test/vs/platform/keybinding/common/upstream/abstractKeybindingService.test.ts",
+      "localSha256": "6bdbda81ccf6c7d058350963865f6e28bfbcaf066d0d3420104869da31e30d52",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -205,8 +205,8 @@
       "disposition": "adapted",
       "rationale": "Run the complete Windows, Linux, macOS, ARIA, Electron accelerator, settings, and regression label suite through admitted Proctor paths.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/platform/keybinding/common/upstream/keybindingLabels.test.ts",
-      "localSha256": "2b90218d436f593d7b855685214b596cc1c654896f6dce2b66803b73aaf67d26",
+      "localPath": "test/vs/platform/keybinding/common/upstream/keybindingLabels.test.ts",
+      "localSha256": "51b006faffd0ed19d2146582683a23f7942783ea1f93ffc4e15f4fef6c04147a",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -221,8 +221,8 @@
       "disposition": "adapted",
       "rationale": "Run the complete resolver owner suite through Node's built-in runner and admitted Proctor paths.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/platform/keybinding/common/upstream/keybindingResolver.test.ts",
-      "localSha256": "c1f3e02fb16dee8071a435b93970f51daefb9efe64ff9657a05b1d4a02b9de6c",
+      "localPath": "test/vs/platform/keybinding/common/upstream/keybindingResolver.test.ts",
+      "localSha256": "e5e7caa97bd2dcb594a8d0510d7470c8152ec6365cbb8b3ee46c9af16f96eb01",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -237,8 +237,8 @@
       "disposition": "adapted",
       "rationale": "Retain the exact owner-suite US-layout resolution helper with Proctor path substitution.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/platform/keybinding/common/upstream/keybindingsTestUtils.ts",
-      "localSha256": "6d145cabf86e38eeb2bc147532ad922dfa27447742cf560d957c27fe51cc010d",
+      "localPath": "test/vs/platform/keybinding/common/upstream/keybindingsTestUtils.ts",
+      "localSha256": "752c6a9b6ec3ad2ec96bf7d6229070b1b91144cfe1a2beb6684446764a5e6557",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -316,7 +316,7 @@
       "summary": "Dispatch preserves chord status and command-error feedback through narrow Proctor interfaces but does not emit VS Code workbench telemetry or depend on its broad log/notification services.",
       "localPaths": [
         "src/vs/platform/keybinding/common/abstractKeybindingService.ts",
-        "test/platform/keybinding/common/upstream/abstractKeybindingService.test.ts"
+        "test/vs/platform/keybinding/common/upstream/abstractKeybindingService.test.ts"
       ],
       "verificationRefs": ["dispatch-owner-tests"]
     },
@@ -331,25 +331,25 @@
     {
       "id": "dispatch-owner-tests",
       "kind": "test",
-      "path": "test/platform/keybinding/common/upstream/abstractKeybindingService.test.ts",
+      "path": "test/vs/platform/keybinding/common/upstream/abstractKeybindingService.test.ts",
       "obligation": "Verify single and multi-chord dispatch, unbinding, context routing, IME composition fencing, prevention behavior, command invocation, status lifecycle, and accessible label append behavior."
     },
     {
       "id": "labels-owner-tests",
       "kind": "test",
-      "path": "test/platform/keybinding/common/upstream/keybindingLabels.test.ts",
+      "path": "test/vs/platform/keybinding/common/upstream/keybindingLabels.test.ts",
       "obligation": "Verify Windows, Linux, macOS, ARIA, Electron accelerator, and user-settings labels."
     },
     {
       "id": "resolver-owner-tests",
       "kind": "test",
-      "path": "test/platform/keybinding/common/upstream/keybindingResolver.test.ts",
+      "path": "test/vs/platform/keybinding/common/upstream/keybindingResolver.test.ts",
       "obligation": "Verify conflicts, removals, context implication, common prefixes, chord continuation, args, bubbling, and primary resolution."
     },
     {
       "id": "proctor-keybinding-tests",
       "kind": "test",
-      "path": "test/workbench/services/keybinding/common/proctorKeybindings.test.ts",
+      "path": "test/shared/keybinding/proctorKeybindings.test.ts",
       "obligation": "Verify namespace enforcement, static ordering, registry projection, and deterministic disposal."
     },
     {

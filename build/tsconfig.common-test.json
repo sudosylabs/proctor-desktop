@@ -7,7 +7,7 @@
     "../src/shared/localization.ts",
     "../src/shared/localizationCatalog.generated.ts",
     "../src/vs/base/common/vscodeNls.ts",
-    "../test/base/common/localization.test.ts",
-    "../test/base/common/elementDescription.test.ts"
+    "../test/shared/localization.test.ts",
+    "../test/shared/elementDescription.test.ts"
   ]
 }

@@ -5,8 +5,8 @@
   "admission": {
     "workflow": "Provide mature editor position, range, selection, chunked piece-tree text, immutable snapshot, edit, EOL, word-boundary, and full search mechanics without assuming a local file or importing the VS Code product model.",
     "callers": [
-      "test/editor/common/upstream/model/pieceTreeTextBuffer/pieceTreeTextBuffer.test.ts",
-      "test/editor/common/upstream/model/textModelSearch.test.ts"
+      "test/vs/editor/common/upstream/model/pieceTreeTextBuffer/pieceTreeTextBuffer.test.ts",
+      "test/vs/editor/common/upstream/model/textModelSearch.test.ts"
     ],
     "interface": "src/vs/editor/common/model.ts",
     "decision": "docs/architecture/attempt-workspace.md"
@@ -212,8 +212,8 @@
       "disposition": "adapted",
       "rationale": "Complete Range owner test suite routed through the repository Node test adapter.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/editor/common/upstream/core/range.test.ts",
-      "localSha256": "01014ef8059394643ecbdcbb5072b80c97b70945250e1a0b75c5d34173a54e7b",
+      "localPath": "test/vs/editor/common/upstream/core/range.test.ts",
+      "localSha256": "8abb80f9641f8a71ca2b8c01ae9d081541b5f4a0683fd1ae6ae9a86167f461c7",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -228,8 +228,8 @@
       "disposition": "adapted",
       "rationale": "Complete 87-test piece-tree owner suite, including randomized invariant checks, adapted only to local imports, leak tracking and a piece-tree-backed model fixture.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/editor/common/upstream/model/pieceTreeTextBuffer/pieceTreeTextBuffer.test.ts",
-      "localSha256": "5d66d922a953e961d68ef0220749d5435d09e46aa2ca2a68d184ddcf013f7f69",
+      "localPath": "test/vs/editor/common/upstream/model/pieceTreeTextBuffer/pieceTreeTextBuffer.test.ts",
+      "localSha256": "3584f70e79a7a65f665675979aca433358e84de7b780aed0229414efdde65f21",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -244,8 +244,8 @@
       "disposition": "adapted",
       "rationale": "Complete 42-test search owner suite adapted to the structural model fixture and Node test adapter.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/editor/common/upstream/model/textModelSearch.test.ts",
-      "localSha256": "fa234ee0910e049116ce14df8dc1c1dbea4f5477885257aff187b2c018a896b8",
+      "localPath": "test/vs/editor/common/upstream/model/textModelSearch.test.ts",
+      "localSha256": "b423576b338bc19cea1cc73028abf987fd035d94044a1c921cb42061f881f159",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -288,19 +288,19 @@
     {
       "id": "piece-tree-owner-tests",
       "kind": "test",
-      "path": "test/editor/common/upstream/model/pieceTreeTextBuffer/pieceTreeTextBuffer.test.ts",
+      "path": "test/vs/editor/common/upstream/model/pieceTreeTextBuffer/pieceTreeTextBuffer.test.ts",
       "obligation": "Run the complete upstream insert/delete, red-black metadata, CRLF, chunks, positions, ranges, content, API, snapshot and line-search owner suite."
     },
     {
       "id": "search-owner-tests",
       "kind": "test",
-      "path": "test/editor/common/upstream/model/textModelSearch.test.ts",
+      "path": "test/vs/editor/common/upstream/model/textModelSearch.test.ts",
       "obligation": "Run the complete upstream case, whole-word, multiline, regex, capture, Unicode, CRLF, zero-length, next and previous search suite."
     },
     {
       "id": "range-owner-tests",
       "kind": "test",
-      "path": "test/editor/common/upstream/core/range.test.ts",
+      "path": "test/vs/editor/common/upstream/core/range.test.ts",
       "obligation": "Run the complete upstream Range ordering, containment and intersection suite."
     },
     {

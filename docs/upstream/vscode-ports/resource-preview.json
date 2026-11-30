@@ -592,7 +592,7 @@
     {
       "id": "renderer-unit",
       "kind": "test",
-      "path": "test/workbench/services/resourcePreview/resourcePreview.test.ts",
+      "path": "test/windows/workbench/resourcePreview/resourcePreview.test.ts",
       "obligation": "Source mapping, complete engine features, token cache/asset scope fences, raster dimensions and denied schemes."
     },
     {
@@ -616,7 +616,7 @@
     {
       "id": "markdown-language-features",
       "kind": "test",
-      "path": "test/workbench/services/resourcePreview/markdownLanguageService.test.ts",
+      "path": "test/windows/workbench/resourcePreview/markdownLanguageService.test.ts",
       "obligation": "Real upstream heading resolution, symbols, cancellation and rename edits preserve fragments and protect current document versions."
     }
   ]

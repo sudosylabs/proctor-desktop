@@ -132,8 +132,8 @@
       "disposition": "adapted",
       "rationale": "All original test cases and assertions retained; real Node test adapter and exact local fixture loader replace unrelated extension/file service setup.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/editor/node/themes/upstream/tokenStyleResolving.test.ts",
-      "localSha256": "d807869cb86ada76890d7ea5457f7f3b805a711db0d2d18c23077153c4286ce5",
+      "localPath": "test/vs/editor/node/themes/upstream/tokenStyleResolving.test.ts",
+      "localSha256": "66c2745e5e03592daadd7244788883b835085532fc01517bf4d67833317a7a87",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -148,7 +148,7 @@
       "disposition": "copied",
       "rationale": "Complete original non-comment-capable JSON fixture, byte for byte.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/editor/node/themes/upstream/color-theme.json",
+      "localPath": "test/vs/editor/node/themes/upstream/color-theme.json",
       "localSha256": "c69db19cf35a2e7141aebc8ef81241b930edffbe578ccd7f844483ac310754c5",
       "mechanicalTransforms": ["namespace-path-translation"]
     },
@@ -484,7 +484,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Explicit local adapter supplies the complete consumed input surface; source algorithms and state remain in the full transferred implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "test/base/common/upstream/upstreamTestUtils.ts"
+      "localInterface": "test/vs/base/common/upstream/upstreamTestUtils.ts"
     },
     {
       "upstreamPath": "src/vs/platform/extensionManagement/common/extensionGalleryManifestService.ts",
@@ -527,7 +527,7 @@
     {
       "id": "test-runner",
       "kind": "local-interface",
-      "reference": "test/base/common/upstream/testAdapter.ts",
+      "reference": "test/vs/base/common/upstream/testAdapter.ts",
       "rationale": "Actual Node suite lifecycle retaining all upstream assertions."
     }
   ],
@@ -565,7 +565,7 @@
     {
       "id": "node-test-fixture",
       "summary": "Use the existing real test runner and a bounded read of the unchanged fixture in place of extension/file service mocks. Keep every upstream test and assertion.",
-      "localPaths": ["test/editor/node/themes/upstream/tokenStyleResolving.test.ts"],
+      "localPaths": ["test/vs/editor/node/themes/upstream/tokenStyleResolving.test.ts"],
       "verificationRefs": ["upstream-token-style"]
     }
   ],
@@ -573,19 +573,19 @@
     {
       "id": "upstream-token-style",
       "kind": "test",
-      "path": "test/editor/node/themes/upstream/tokenStyleResolving.test.ts",
+      "path": "test/vs/editor/node/themes/upstream/tokenStyleResolving.test.ts",
       "obligation": "All original token style resolution cases including scopes, specificity, super type, language and semantic metadata pass unchanged."
     },
     {
       "id": "packaged-theme-parity",
       "kind": "test",
-      "path": "test/platform/theme/common/packagedThemeLoader.test.ts",
+      "path": "test/shared/theme/packagedThemeLoader.test.ts",
       "obligation": "All nine themes retain full token rules, color/font maps and semantic resolution through actual resource load and storage restore. Customization invalidates caches and resets; adapters reject unsupported resources/storage operations."
     },
     {
       "id": "color-regression",
       "kind": "test",
-      "path": "test/platform/theme/common/colorThemeEngine.test.ts",
+      "path": "test/shared/theme/colorThemeEngine.test.ts",
       "obligation": "Preserve existing color precedence, wildcard/default overrides, derived values, includes, cycle/missing/invalid rejection and native projection boundaries."
     }
   ]

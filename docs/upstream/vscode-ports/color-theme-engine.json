@@ -313,7 +313,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Complete source and token behavior now owned by complete-theme-model at the Settings editor source pin; existing color callers use the same full model.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "test/editor/node/themes/upstream/tokenStyleResolving.test.ts"
+      "localInterface": "test/vs/editor/node/themes/upstream/tokenStyleResolving.test.ts"
     },
     {
       "upstreamPath": "src/vs/workbench/browser/media/floatingPanels.css",
@@ -385,7 +385,7 @@
     {
       "id": "theme-resolution-tests",
       "kind": "test",
-      "path": "test/platform/theme/common/colorThemeEngine.test.ts",
+      "path": "test/shared/theme/colorThemeEngine.test.ts",
       "obligation": "Color defaults, derived transforms, global/scoped/wildcard/default overrides, invalid input, include ordering/cycles, packaged identity, removal and independent role projection."
     },
     {

@@ -294,7 +294,7 @@
     {
       "id": "launch-readiness-tests",
       "kind": "test",
-      "path": "test/platform/identity/electron-main/launchIdentity.test.ts",
+      "path": "test/main/identity/launchIdentity.test.ts",
       "obligation": "Verify both public server contracts, bounded HTTP, origin pinning, freshness/cancellation, closed renderer projection/intents, sender-bound IPC, and rollback."
     },
     {
@@ -306,7 +306,7 @@
     {
       "id": "window-contract-tests",
       "kind": "test",
-      "path": "test/platform/windows/common/windowCoordinator.test.ts",
+      "path": "test/shared/windows/windowCoordinator.test.ts",
       "obligation": "Verify exact descriptors/intents, binding preservation, destruction order, close veto, and Candidate relaunch exclusion."
     },
     {
@@ -354,7 +354,7 @@
     {
       "id": "exam-activity-boundary-tests",
       "kind": "test",
-      "path": "test/platform/identity/electron-main/examActivity.test.ts",
+      "path": "test/main/identity/examActivity.test.ts",
       "obligation": "Verify closed intents and HTTP paths, candidate-visible whitelist, response bounds, binding mismatch rejection, sender revalidation, and disposal fencing."
     }
   ]

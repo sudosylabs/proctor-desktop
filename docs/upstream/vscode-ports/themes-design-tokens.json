@@ -50,8 +50,8 @@
       "disposition": "adapted",
       "rationale": "Run the complete color owner suite through the admitted test adapter; one unsupported assertion helper is expressed as two exact hue assertions without reducing the obligation.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/color.test.ts",
-      "localSha256": "60f1c20c200450cee7d3b85d7a7158f6bf9420c03f3e73313d059d4080cc62e6",
+      "localPath": "test/vs/base/common/upstream/color.test.ts",
+      "localSha256": "0459c2c980b38fe359d91e38f5d85b30873a0bb37a3ccc2a30a56a734ff8e955",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -111,13 +111,13 @@
     {
       "id": "color-owner-tests",
       "kind": "test",
-      "path": "test/base/common/upstream/color.test.ts",
+      "path": "test/vs/base/common/upstream/color.test.ts",
       "obligation": "Run the complete upstream suite for color construction, conversion, luminance, contrast, blending, formatting, parsing, transparency, and regression cases."
     },
     {
       "id": "theme-contract-tests",
       "kind": "test",
-      "path": "test/platform/theme/common/themes.test.ts",
+      "path": "test/shared/theme/themes.test.ts",
       "obligation": "Verify the four representative color-scheme themes, stable namespaced CSS variables, contrast, high-contrast elevation, and explicit compact-density mappings."
     },
     {

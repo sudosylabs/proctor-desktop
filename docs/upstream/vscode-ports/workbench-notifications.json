@@ -916,10 +916,10 @@
       "upstreamBlob": "26b63a5a240af042836106077f453ba7cd4d28fc",
       "category": "test",
       "disposition": "adapted",
-      "localPath": "test/base/common/upstream/filters.test.ts",
+      "localPath": "test/vs/base/common/upstream/filters.test.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
-      "localSha256": "4b0e2d165d72f95a2ae9c3f1a8507cd24c6448cdfe9e1edebc6cf1b548c3d666",
+      "localSha256": "ecacbf5e66fb060593ad6ce468f9f69116d467daf6b95f87e01a206e13a9fe2b",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -932,10 +932,10 @@
       "upstreamBlob": "f1f410bf0da646ec0df28b529ad119ea07091334",
       "category": "test",
       "disposition": "adapted",
-      "localPath": "test/base/common/upstream/linkedText.test.ts",
+      "localPath": "test/vs/base/common/upstream/linkedText.test.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
-      "localSha256": "c5546ebe5580a0968c9b10d8cb7da2fa59ef7855b5c600936b44ec69a735d84c",
+      "localSha256": "c5891fe8ae71016c6acd2a17da462950eb69a4ae72e519bd902e1ce0ea2a3096",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -948,10 +948,10 @@
       "upstreamBlob": "5698af536f1ba96cc7ef60840ba61235fb49af4f",
       "category": "test",
       "disposition": "adapted",
-      "localPath": "test/base/common/upstream/scrollable.test.ts",
+      "localPath": "test/vs/base/common/upstream/scrollable.test.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
-      "localSha256": "c5c90335fbbac846b1e52be2de07d6b864d97ed2c7972ea35cca90202d3a04ed",
+      "localSha256": "8d1e8b1e59a5850136790dd6472a28b03c4cd633028b052ffd471f48d0e1ff44",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -964,7 +964,7 @@
       "upstreamBlob": "d07c2a595a619b82e32b820f72ba4f65cacc3d35",
       "category": "test",
       "disposition": "locally-satisfied",
-      "localInterface": "test/base/common/upstream/upstreamTestUtils.ts",
+      "localInterface": "test/vs/base/common/upstream/upstreamTestUtils.ts",
       "rationale": "Admitted test adapters enforce disposable ownership in Node; the browser adapter applies the same test lifecycle through browserOwnerTests.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1634,10 +1634,10 @@
       "upstreamBlob": "022579e50eae4fa248670f63ca437b62f1e1f289",
       "category": "test",
       "disposition": "adapted",
-      "localPath": "test/workbench/common/upstream/notifications.test.ts",
+      "localPath": "test/vs/workbench/common/upstream/notifications.test.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
-      "localSha256": "c024600cf14a8a9ac01b57bff686bda564ba78f440a97b0fcac3aa6c9d26e42b",
+      "localSha256": "6d9a45239d8448ef555c74b1ce681e44fd471dd325587b020b50700aa9973cef",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1663,8 +1663,8 @@
       "disposition": "adapted",
       "rationale": "Retain all upstream layout cases through the existing local test harness and imports.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/base/common/upstream/layout.test.ts",
-      "localSha256": "d72d9928cb94f8a74b2769c41a0d344f1bd4c0245e8af73bffec1152c05bb39b",
+      "localPath": "test/vs/base/common/upstream/layout.test.ts",
+      "localSha256": "30bdea3fd2260900f8176e91396e8e6ffdd72a6a3e865b9aec792571fc2ad339",
       "mechanicalTransforms": ["provenance-marker-insertion"]
     },
     {
@@ -1955,7 +1955,7 @@
     {
       "id": "local-seam-41",
       "kind": "local-interface",
-      "reference": "test/base/common/upstream/upstreamTestUtils.ts",
+      "reference": "test/vs/base/common/upstream/upstreamTestUtils.ts",
       "rationale": "Admitted test adapters enforce disposable ownership in Node; the browser adapter applies the same test lifecycle through browserOwnerTests."
     },
     {
@@ -2236,13 +2236,13 @@
     {
       "id": "model-tests",
       "kind": "test",
-      "path": "test/workbench/common/upstream/notifications.test.ts",
+      "path": "test/vs/workbench/common/upstream/notifications.test.ts",
       "obligation": "Complete upstream model tests: message normalization, handles, deduplication, progress, source, actions, visibility and status."
     },
     {
       "id": "service-tests",
       "kind": "test",
-      "path": "test/workbench/services/notification/common/notificationService.test.ts",
+      "path": "test/shared/notification/notificationService.test.ts",
       "obligation": "Proctor filtering, prompt ownership, suppression, delayed/cancellable progress and disposal."
     },
     {

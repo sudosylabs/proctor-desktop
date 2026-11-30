@@ -143,7 +143,7 @@
     {
       "id": "semantic-registry-tests",
       "kind": "test",
-      "path": "test/platform/theme/common/semanticIcons.test.ts",
+      "path": "test/shared/theme/semanticIcons.test.ts",
       "obligation": "Verify the static catalog is ordered, unique, complete enough for admitted product roles, and every identifier resolves to a valid font character without exposing glyph names."
     },
     {

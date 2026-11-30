@@ -5,8 +5,8 @@
   "admission": {
     "workflow": "Preserve the token-theme matching, encoded metadata, TextMate scope selectors and plist parsing required by the full Settings editor theme engine.",
     "callers": [
-      "test/editor/common/upstream/languages/supports/tokenization.test.ts",
-      "test/editor/node/themes/tokenPrimitives.test.ts"
+      "test/vs/editor/common/upstream/languages/supports/tokenization.test.ts",
+      "test/vs/editor/node/themes/tokenPrimitives.test.ts"
     ],
     "interface": "src/vs/platform/theme/common/tokenization.ts",
     "decision": "docs/architecture/user-settings.md"
@@ -72,8 +72,8 @@
       "disposition": "adapted",
       "rationale": "Retain the complete upstream token matching/parsing/resolution assertions, using the existing Node suite, assertion and disposable-leak adapters.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "test/editor/common/upstream/languages/supports/tokenization.test.ts",
-      "localSha256": "e91d7338d15d5062735ad58a93fdc406f4da318fe56c7be047018135af438601",
+      "localPath": "test/vs/editor/common/upstream/languages/supports/tokenization.test.ts",
+      "localSha256": "67aa45a37a2cde94fac2cf90d3feee36d826cd7fa0aa2d37cb347983d023380f",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -106,7 +106,7 @@
       "disposition": "locally-satisfied",
       "rationale": "The existing leak-test adapter supplies the only imported test helper.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "test/base/common/upstream/upstreamTestUtils.ts"
+      "localInterface": "test/vs/base/common/upstream/upstreamTestUtils.ts"
     },
     {
       "upstreamPath": "LICENSE.txt",
@@ -141,7 +141,7 @@
     {
       "id": "node-test-adapter",
       "kind": "local-interface",
-      "reference": "test/base/common/upstream/testAdapter.ts",
+      "reference": "test/vs/base/common/upstream/testAdapter.ts",
       "rationale": "Existing actual suite lifecycle and assertion/leak adapters preserve every enabled upstream token-theme case."
     }
   ],
@@ -149,7 +149,7 @@
     {
       "id": "node-test-registration",
       "summary": "Register original suites with the existing Node test harness and route assertions/disposable tracking through its admitted adapters. Assertions and test cases remain intact.",
-      "localPaths": ["test/editor/common/upstream/languages/supports/tokenization.test.ts"],
+      "localPaths": ["test/vs/editor/common/upstream/languages/supports/tokenization.test.ts"],
       "verificationRefs": ["token-theme-tests"]
     }
   ],
@@ -157,13 +157,13 @@
     {
       "id": "token-theme-tests",
       "kind": "test",
-      "path": "test/editor/common/upstream/languages/supports/tokenization.test.ts",
+      "path": "test/vs/editor/common/upstream/languages/supports/tokenization.test.ts",
       "obligation": "Run the complete upstream regression suite for priority, inheritance, defaults, colors, font flags, matching, raw parsing and token-theme resolution."
     },
     {
       "id": "token-primitives",
       "kind": "test",
-      "path": "test/editor/node/themes/tokenPrimitives.test.ts",
+      "path": "test/vs/editor/node/themes/tokenPrimitives.test.ts",
       "obligation": "Exercise scope selector priority/conjunction/alternatives/subtraction, nested plist/scalar/entity/BOM parsing, metadata styles/identity and repeated font CSS class deduplication."
     }
   ]
