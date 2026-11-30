@@ -9,7 +9,7 @@
     "../src/vs/base/common/thenable.d.ts",
     "../src/vs/base/browser/**/*.d.ts",
     "../src/vs/editor/browser/typings/**/*.d.ts",
-    "../src/vs/platform/windows/common/**/*.ts",
+    "../src/shared/windows/**/*.ts",
     "../src/vs/**/electron-browser/**/*.ts",
     "../src/preload/**/*.ts",
     "../src/vs/**/browser/**/*.d.ts"

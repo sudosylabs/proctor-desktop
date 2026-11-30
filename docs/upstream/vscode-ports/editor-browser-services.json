@@ -7,7 +7,7 @@
     "callers": [
       "src/vs/workbench/services/editor/browser/editorThemeService.ts",
       "src/vs/workbench/services/editor/browser/codeEditorService.ts",
-      "src/vs/workbench/services/editor/browser/editorWorkerService.ts"
+      "src/windows/workbench/editor/editorWorkerService.ts"
     ],
     "interface": "src/vs/workbench/services/editor/browser/codeEditorService.ts",
     "decision": "docs/architecture/user-settings.md"
@@ -73,7 +73,7 @@
       "disposition": "adapted",
       "rationale": "Complete original service/model retained with namespace, localization, theme input adapter and erased-type import integration. Concrete editor machinery is not replaced by service stubs.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "9058a84fd29b30e2c05c3466ac540cb942ff4694f66cba6f92a98aeb72c5c041",
+      "localSha256": "cf01af7847576f3f134cee341b24cefd5754ee09ccc5dfdef7c5a822583da906",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -105,7 +105,7 @@
       "disposition": "adapted",
       "rationale": "Complete original service/model retained with namespace, localization, theme input adapter and erased-type import integration. Concrete editor machinery is not replaced by service stubs.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "f8e36e05645c87d21c6a1f6143212f61c3333bb030187f3bf96925417eef5390",
+      "localSha256": "cef2a947ee4c99641db9441af9f20ebf57673ca37ab73dfc94eb1b4bb7e09218",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -546,7 +546,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Exact consumed resource/storage input operations; icon defaults use original model factories without activating user extension/theme discovery.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/vs/platform/theme/common/themeDataAdapters.ts"
+      "localInterface": "src/shared/theme/themeDataAdapters.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/types.ts",
@@ -582,7 +582,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Exact consumed resource/storage input operations; icon defaults use original model factories without activating user extension/theme discovery.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/vs/platform/theme/common/themeDataAdapters.ts"
+      "localInterface": "src/shared/theme/themeDataAdapters.ts"
     },
     {
       "upstreamPath": "src/vs/editor/common/languages/language.ts",
@@ -692,13 +692,13 @@
     {
       "id": "window-layout",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/services/editor/browser/editorLayoutService.ts",
+      "reference": "src/windows/workbench/editor/editorLayoutService.ts",
       "rationale": "Project the real container geometry, observers, offsets, focus and styles readiness for one authenticated renderer. Foreign windows are rejected."
     },
     {
       "id": "packaged-worker",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/services/editor/browser/editorWorkerService.ts",
+      "reference": "src/windows/workbench/editor/editorWorkerService.ts",
       "rationale": "Retain the upstream startup/localization/transport/disposal protocol, mapping only the exact accepted descriptor to its packaged worker file."
     }
   ],
@@ -717,7 +717,7 @@
       "summary": "Relocate the complete editor worker startup module under the explicit browser/worker owner. The workbench adapter rejects unknown or forged descriptors and uses the existing worker bootstrap without a general resource resolver.",
       "localPaths": [
         "src/vs/editor/browser/worker/editorWebWorkerMain.ts",
-        "src/vs/workbench/services/editor/browser/editorWorkerService.ts"
+        "src/windows/workbench/editor/editorWorkerService.ts"
       ],
       "verificationRefs": ["real-worker"]
     },

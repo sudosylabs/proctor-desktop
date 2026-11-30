@@ -7,7 +7,7 @@
 
 import { appendFile, rename, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { LogEntry, WindowLogSink } from '../../vs/platform/log/common/logEntry.js';
+import type { LogEntry, WindowLogSink } from '../../shared/log/logEntry.js';
 
 /** The log file grows to this size before it is set aside for a fresh one. */
 const MAX_BYTES = 5 * 1024 * 1024;

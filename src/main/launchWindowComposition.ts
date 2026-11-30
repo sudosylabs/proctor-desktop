@@ -11,7 +11,7 @@ import {
 } from './identity/desktopIdentityCoordinator.js';
 import { HttpServerReadinessTransport } from './identity/httpServerReadinessTransport.js';
 import { DisposableStore } from '../vs/base/common/lifecycle.js';
-import { ProductWindowCoordinator } from '../vs/platform/windows/common/windowCoordinator.js';
+import { ProductWindowCoordinator } from '../shared/windows/windowCoordinator.js';
 import {
 	ElectronProductWindowFactory,
 	type ElectronProductWindowFactoryOptions

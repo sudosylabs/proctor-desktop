@@ -7,25 +7,22 @@
 
 import { renderDetails } from '../../pages/pageDetails.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
-import { IServerDataService } from '../../../../vs/workbench/services/serverData/common/serverData.js';
+import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { IAccountFormatService } from '../accountFormat.js';
-import { IWorkbenchWindowService } from '../../../../vs/workbench/browser/workbenchServices.js';
-import { IAuthenticatedNavigationService } from '../../../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
-import type { AuthenticatedWindowDescriptor } from '../../../../vs/platform/windows/common/windowProtocol.js';
+import { IWorkbenchWindowService } from '../../../workbench/workbenchServices.js';
+import { IAuthenticatedNavigationService } from '../../../../shared/authenticatedNavigation/authenticatedNavigation.js';
+import type { AuthenticatedWindowDescriptor } from '../../../../shared/windows/windowProtocol.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
-import { createElementFactory } from '../../../../vs/base/browser/documentElements.js';
+import { createElementFactory } from '../../../workbench/documentElements.js';
 import { addDisposableListener } from '../../../../vs/base/browser/dom.js';
-import { ButtonControl } from '../../../../vs/base/browser/ui/button/buttonControl.js';
+import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import { Disposable, MutableDisposable } from '../../../../vs/base/common/lifecycle.js';
 import type {
 	AccountProfile,
 	AccountResponse,
 	AccountRetentionNotice
-} from '../../../../vs/platform/account/common/accountProtocol.js';
-import {
-	createProctorIcon,
-	proctorIconFactory
-} from '../../../../vs/platform/theme/browser/proctorIcon.js';
+} from '../../../../shared/account/accountProtocol.js';
+import { createProctorIcon, proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import {
 	clientKind,
 	groupSessions,

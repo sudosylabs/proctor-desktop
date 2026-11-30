@@ -242,7 +242,7 @@
       "rationale": "Preserve VS Code resource URI behavior while substituting the explicit Proctor resource-root seam for the ambient VS Code product global.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "src/vs/base/common/network.ts",
-      "localSha256": "2f912277706c78b7753550747836a32f033964cb982691d08a8b33d654dc33df",
+      "localSha256": "5dc902540f30ac6117827d8906936babc829bb362c2541b3b11f9d3e9ce93a21",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "accepted-dependency-substitution",
@@ -1067,7 +1067,7 @@
       "rationale": "Preserve resource URI cases through the explicit Proctor resource-root seam instead of the ambient VS Code product global.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "test/base/common/upstream/network.test.ts",
-      "localSha256": "6139e4051b294b75b64850fbb77b2018e13430f4bc6ef6b72b37b4f7bbf9c367",
+      "localSha256": "4717a4d92c3add360f43d29ce4fe5bb60396291cfba3caebc9d00a6330316503",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1475,7 +1475,7 @@
       "disposition": "locally-satisfied",
       "rationale": "An explicit one-time Proctor resource-root interface replaces the ambient VS Code product global without weakening FileAccess behavior.",
       "licenseRefs": [],
-      "localInterface": "src/vs/base/common/resourceRoot.ts"
+      "localInterface": "src/shared/resourceRoot.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/observableInternal/experimental/reducer.ts",
@@ -1528,7 +1528,7 @@
     {
       "id": "proctor-resource-root",
       "kind": "local-interface",
-      "reference": "src/vs/base/common/resourceRoot.ts",
+      "reference": "src/shared/resourceRoot.ts",
       "rationale": "Process composition configures the application resource root explicitly instead of relying on an ambient VS Code product global."
     },
     {
@@ -1557,7 +1557,7 @@
       "localPaths": [
         "src/vs/base/common/platform.ts",
         "src/vs/base/common/network.ts",
-        "src/vs/base/common/resourceRoot.ts",
+        "src/shared/resourceRoot.ts",
         "src/vs/base/common/vscodeNls.ts"
       ],
       "verificationRefs": ["base-common-runtime-tests", "real-browser-base-common"]

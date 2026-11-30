@@ -9,7 +9,7 @@ import { Emitter, type Event } from '../../vs/base/common/event.js';
 import {
 	parseSettingsDocument,
 	SETTINGS_DOCUMENT_LIMITS
-} from '../../vs/platform/settings/common/settingsDocument.js';
+} from '../../shared/settings/settingsDocument.js';
 import {
 	validateUserSettingsCommitIntent,
 	validateUserSettingsPreviewIntent,
@@ -17,15 +17,15 @@ import {
 	type UserSettingsCommitResponse,
 	type UserSettingsPreviewIntent,
 	type UserSettingsProjection
-} from '../../vs/platform/settings/common/settingsRendererProtocol.js';
+} from '../../shared/settings/settingsRendererProtocol.js';
 import {
 	DefaultUserSettingsService,
 	type AcknowledgedUserSettings,
 	type SettingsCommitRequest,
 	type SettingsCommitResult
-} from '../../vs/platform/settings/common/userSettingsService.js';
-import type { SettingsResolutionContext } from '../../vs/platform/settings/common/settingsResolution.js';
-import type { UserSettingsSnapshot } from '../../vs/platform/settings/common/userSettingsSession.js';
+} from '../../shared/settings/userSettingsService.js';
+import type { SettingsResolutionContext } from '../../shared/settings/settingsResolution.js';
+import type { UserSettingsSnapshot } from '../../shared/settings/userSettingsSession.js';
 
 export interface UserSettingsBinding {
 	readonly principalId: string;

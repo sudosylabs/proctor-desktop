@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { defineMessage } from '../../../vs/base/common/localization.js';
+import { defineMessage } from '../../../shared/localization.js';
 import { recordsMessages } from './management/recordsMessages.js';
 
 /** The words of the Exams area's pages, as the Exams boards write them. */

@@ -6,11 +6,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { IpcMain, IpcMainInvokeEvent, WebContents } from 'electron/main';
-import { AUTHENTICATED_SETTINGS_CHANNELS } from '../../vs/platform/windows/common/windowChannels.js';
+import { AUTHENTICATED_SETTINGS_CHANNELS } from '../../shared/windows/windowChannels.js';
 import {
 	validateUserSettingsCommitIntent,
 	validateUserSettingsPreviewIntent
-} from '../../vs/platform/settings/common/settingsRendererProtocol.js';
+} from '../../shared/settings/settingsRendererProtocol.js';
 import type { UserSettingsCoordinator } from './userSettingsCoordinator.js';
 
 export class UserSettingsIpcBridge {

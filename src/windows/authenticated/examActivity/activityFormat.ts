@@ -5,14 +5,14 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import type { LocalizationValue } from '../../../vs/base/common/localization.js';
-import type { ExamActivity } from '../../../vs/platform/examActivity/common/examActivityProtocol.js';
+import type { LocalizationValue } from '../../../shared/localization.js';
+import type { ExamActivity } from '../../../shared/examActivity/examActivityProtocol.js';
 import { IPageFormatService } from '../pages/pageFormat.js';
-import { ILocalizationService } from '../../../vs/workbench/services/localization/common/localization.js';
+import { ILocalizationService } from '../../../shared/localization/localization.js';
 import type {
 	ManagedExam,
 	ManagedSitting
-} from '../../../vs/platform/examActivity/common/examManagementProtocol.js';
+} from '../../../shared/examActivity/examManagementProtocol.js';
 import { activityMessages, type ActivityMessage } from './activityMessages.js';
 import { examNeed, sittingClock } from '../../../shared/examActivity/managementModel.js';
 import { managementMessages, type ManagementMessage } from './managementMessages.js';

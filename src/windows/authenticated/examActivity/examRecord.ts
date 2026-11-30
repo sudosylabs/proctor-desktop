@@ -16,7 +16,7 @@ import {
 	type ExamActivityClient,
 	type ExamActivityIntent,
 	type ExamActivityResponse
-} from '../../../vs/platform/examActivity/common/examActivityProtocol.js';
+} from '../../../shared/examActivity/examActivityProtocol.js';
 import type { ExamListFailure } from './examList.js';
 
 export type ExamRecordState<T> =

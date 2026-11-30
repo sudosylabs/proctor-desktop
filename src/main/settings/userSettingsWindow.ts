@@ -10,7 +10,7 @@ import type { IDisposable } from '../../vs/base/common/lifecycle.js';
 import type {
 	UserSettingsSessionService,
 	SettingsSessionBinding
-} from '../../vs/platform/settings/common/userSettingsSession.js';
+} from '../../shared/settings/userSettingsSession.js';
 import { UserSettingsCoordinator } from './userSettingsCoordinator.js';
 import { UserSettingsIpcBridge } from './userSettingsIpc.js';
 

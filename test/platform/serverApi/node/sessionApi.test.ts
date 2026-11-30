@@ -15,10 +15,7 @@ import {
 	type ReadState
 } from '../../../../src/main/serverApi/sessionReads.js';
 import type { HttpResponse } from '../../../../src/main/serverApi/serverHttpTransport.js';
-import {
-	ServerApiError,
-	type ApiInput
-} from '../../../../src/vs/platform/serverApi/common/serverApi.js';
+import { ServerApiError, type ApiInput } from '../../../../src/shared/serverApi/serverApi.js';
 
 const origin = 'https://institution.test';
 const id = 'y'.repeat(26);

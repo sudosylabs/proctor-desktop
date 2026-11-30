@@ -7,7 +7,7 @@
 
 import assert from 'node:assert';
 import { test } from '../../../../base/common/upstream/testAdapter.ts';
-import type { ExamActivity } from '../../../../../src/vs/platform/examActivity/common/examActivityProtocol.ts';
+import type { ExamActivity } from '../../../../../src/shared/examActivity/examActivityProtocol.ts';
 import {
 	clockFigures,
 	comingUp,

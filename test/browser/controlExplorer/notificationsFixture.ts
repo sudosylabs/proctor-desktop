@@ -11,7 +11,7 @@ import {
 	Severity,
 	NotificationPriority
 } from '../../../src/vs/platform/notification/common/notification.ts';
-import { WorkbenchNotifications } from '../../../src/vs/workbench/browser/parts/notifications/notifications.ts';
+import { WorkbenchNotifications } from '../../../src/windows/workbench/notifications/notifications.ts';
 import { verifyNotificationPopups } from './notificationPopupTests.ts';
 import type { ControlFixtureResult } from './manifest.ts';
 

@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { defineMessage } from '../../../../vs/base/common/localization.js';
+import { defineMessage } from '../../../../shared/localization.js';
 
 /** Text of the Account Access tokens page and its dialogs. */
 export const tokensMessages = Object.freeze({

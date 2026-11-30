@@ -8,19 +8,19 @@
 import { addDisposableListener } from '../../../vs/base/browser/dom.js';
 import { Event } from '../../../vs/base/common/event.js';
 import { Disposable } from '../../../vs/base/common/lifecycle.js';
-import type { MessageDescriptor } from '../../../vs/base/common/localization.js';
+import type { MessageDescriptor } from '../../../shared/localization.js';
 import { SyncDescriptor } from '../../../vs/platform/instantiation/common/descriptors.js';
-import type { WorkbenchContributionRegistration } from '../../../vs/workbench/browser/bootstrap.js';
+import type { WorkbenchContributionRegistration } from '../../workbench/bootstrap.js';
 import { IInstantiationService } from '../../../vs/platform/instantiation/common/instantiation.js';
 import {
 	IWorkbenchItemResolverService,
 	IWorkbenchPaneHostService,
 	IWorkbenchWindowService
-} from '../../../vs/workbench/browser/workbenchServices.js';
-import type { WorkbenchItem } from '../../../vs/workbench/common/workbenchItem.js';
-import { IExamActivityService } from '../../../vs/workbench/services/examActivity/common/examActivity.js';
-import { ILocalizationService } from '../../../vs/workbench/services/localization/common/localization.js';
-import { IAuthenticatedNavigationService } from '../../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
+} from '../../workbench/workbenchServices.js';
+import type { WorkbenchItem } from '../../../shared/workbench/workbenchItem.js';
+import { IExamActivityService } from '../../../shared/examActivity/examActivity.js';
+import { ILocalizationService } from '../../../shared/localization/localization.js';
+import { IAuthenticatedNavigationService } from '../../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import { ProductAccess } from '../../../shared/examActivity/productAccess.js';
 import { ExamNews } from './examNews.js';
 import { ActivityPane } from './activityPane.js';

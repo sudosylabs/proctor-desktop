@@ -5,10 +5,10 @@
   "admission": {
     "workflow": "Load packaged VS Code color themes and apply settings.json color customizations to Proctor workbench surfaces with upstream default and scoped-override semantics.",
     "callers": [
-      "src/vs/platform/theme/browser/themeService.ts",
-      "src/vs/platform/settings/common/settingsRegistry.ts"
+      "src/windows/workbench/theme/themeService.ts",
+      "src/shared/settings/settingsRegistry.ts"
     ],
-    "interface": "src/vs/platform/theme/common/themes.ts",
+    "interface": "src/shared/theme/themes.ts",
     "decision": "docs/architecture/design-system.md"
   },
   "upstream": {
@@ -348,7 +348,7 @@
     {
       "id": "settings-owner",
       "kind": "local-interface",
-      "reference": "src/vs/platform/settings/common/settingsRegistry.ts",
+      "reference": "src/shared/settings/settingsRegistry.ts",
       "rationale": "Static declarations and bounded color data; no runtime theme registration from user input."
     }
   ],

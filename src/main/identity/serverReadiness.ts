@@ -9,7 +9,7 @@ import type { CancellationToken } from '../../vs/base/common/cancellation.js';
 import type {
 	LaunchIdentityProjection,
 	LaunchState
-} from '../../vs/platform/identity/common/launchIdentity.js';
+} from '../../shared/identity/launchIdentity.js';
 
 /** Supplied by the trusted release/composition owner, never by renderer input. */
 export interface DesktopReleaseTarget {

@@ -102,7 +102,7 @@
     {
       "id": "modern-presentation",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/contrib/modernUI/browser/modernUI.contribution.ts",
+      "reference": "src/windows/workbench/modernUI/modernUI.contribution.ts",
       "rationale": "Complete admitted Modern UI presentation and floating/modal layout apply with the separately owned base styles."
     }
   ],

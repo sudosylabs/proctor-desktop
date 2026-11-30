@@ -10,7 +10,7 @@ import type { ProtectedRecordStore } from '../protectedStorage/protectedRecordSt
 import type {
 	ProtectedContentPort,
 	RecoveryRecord
-} from '../../vs/workbench/services/attemptWorkspace/common/internalPorts.js';
+} from '../../shared/attemptWorkspace/internalPorts.js';
 
 /** Workspace-owned encoding, separate from browser records and their retention rules. */
 export class ProtectedWorkspaceContent implements ProtectedContentPort {

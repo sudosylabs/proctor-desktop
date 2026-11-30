@@ -10,7 +10,7 @@ import { test } from '../../../../base/common/upstream/testAdapter.ts';
 import {
 	decodeTextContent,
 	mergeNonOverlappingText
-} from '../../../../../src/vs/workbench/services/attemptWorkspace/common/threeWayMerge.ts';
+} from '../../../../../src/shared/attemptWorkspace/threeWayMerge.ts';
 
 test('three-way merge deterministically combines non-overlapping text changes', () => {
 	assert.deepStrictEqual(

@@ -11,12 +11,12 @@ import * as resources from '../../../../base/common/resources.js';
 import * as Json from '../../../../base/common/json.js';
 import { ExtensionData, type IThemeExtensionPoint, type IWorkbenchProductIconTheme, ThemeSettingDefaults } from '../../../../platform/theme/common/workbenchThemeService.js';
 import { getParseErrorMessage } from '../../../../base/common/jsonErrorMessages.js';
-import { type IStorageService, StorageScope, StorageTarget } from '../../../../platform/theme/common/themeDataAdapters.js';
+import { type IStorageService, StorageScope, StorageTarget } from '../../../../../shared/theme/themeDataAdapters.js';
 import { isObject, isString } from '../../../../base/common/types.js';
 import type { ILogService } from '../../../../platform/log/common/log.js';
 import { type IconDefinition, getIconRegistry, type IconContribution, IconFontDefinition, type IconFontSource, fontIdRegex, fontWeightRegex, fontStyleRegex, fontFormatRegex } from '../../../../platform/theme/common/iconRegistry.js';
 import { ThemeIcon } from '../../../../base/common/themables.js';
-import type { IExtensionResourceLoaderService } from '../../../../platform/theme/common/themeDataAdapters.js';
+import type { IExtensionResourceLoaderService } from '../../../../../shared/theme/themeDataAdapters.js';
 
 export const DEFAULT_PRODUCT_ICON_THEME_ID = ''; // TODO
 

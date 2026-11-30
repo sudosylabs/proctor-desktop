@@ -6,13 +6,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { addDisposableListener } from '../../../vs/base/browser/dom.js';
-import { createElementFactory } from '../../../vs/base/browser/documentElements.js';
-import type { MenuControl, MenuEntry } from '../../../vs/base/browser/ui/menu/menuControl.js';
+import { createElementFactory } from '../../workbench/documentElements.js';
+import type { MenuControl, MenuEntry } from '../../workbench/controls/menuControl.js';
 import { Disposable, DisposableStore } from '../../../vs/base/common/lifecycle.js';
-import {
-	createProctorIcon,
-	proctorIconFactory
-} from '../../../vs/platform/theme/browser/proctorIcon.js';
+import { createProctorIcon, proctorIconFactory } from '../../workbench/theme/proctorIcon.js';
 import type { IPagePaneContext } from './pagePaneContext.js';
 import type { PageRowAction } from './pageSection.js';
 import './media/rowMenuButton.css';

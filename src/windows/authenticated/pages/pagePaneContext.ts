@@ -6,15 +6,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { status } from '../../../vs/base/browser/ui/aria/aria.js';
-import type { StatusBadgeTone } from '../../../vs/base/browser/ui/badge/statusBadge.js';
-import type { MenuControl } from '../../../vs/base/browser/ui/menu/menuControl.js';
+import type { StatusBadgeTone } from '../../workbench/controls/statusBadge.js';
+import type { MenuControl } from '../../workbench/controls/menuControl.js';
 import type { DisposableStore } from '../../../vs/base/common/lifecycle.js';
-import type { ToastHost, ToastTone } from '../../../vs/base/browser/ui/toast/toastHost.js';
-import type { ProctorIconId } from '../../../vs/platform/theme/common/proctorIcons.js';
+import type { ToastHost, ToastTone } from '../../workbench/controls/toastHost.js';
+import type { ProctorIconId } from '../../../shared/theme/proctorIcons.js';
 import { createDecorator } from '../../../vs/platform/instantiation/common/instantiation.js';
-import { proctorIconFactory } from '../../../vs/platform/theme/browser/proctorIcon.js';
-import type { WorkbenchOverlayHost } from '../../../vs/workbench/browser/overlayHost.js';
-import type { NotificationPost } from '../../../vs/workbench/services/notificationCenter/common/notificationCenter.js';
+import { proctorIconFactory } from '../../workbench/theme/proctorIcon.js';
+import type { WorkbenchOverlayHost } from '../../workbench/overlayHost.js';
+import type { NotificationPost } from '../../../shared/notificationCenter/notificationCenter.js';
 
 let toastSequence = 0;
 

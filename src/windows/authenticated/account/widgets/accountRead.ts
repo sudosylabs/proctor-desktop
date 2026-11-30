@@ -10,10 +10,10 @@ import type {
 	AccountFailure,
 	AccountReadSection,
 	AccountResponse
-} from '../../../../vs/platform/account/common/accountProtocol.js';
+} from '../../../../shared/account/accountProtocol.js';
 import { PageRead } from '../../pages/pageRead.js';
 import { serverDataSource } from '../../pages/serverRead.js';
-import { IServerDataService } from '../../../../vs/workbench/services/serverData/common/serverData.js';
+import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { failureWithdrawsData } from '../../../../shared/account/accountPresentation.js';
 
 export type AccountDataOf<S extends AccountReadSection> = Extract<AccountData, { section: S }>;

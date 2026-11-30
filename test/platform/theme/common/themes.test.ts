@@ -9,17 +9,17 @@ import assert from 'node:assert';
 import { test } from 'node:test';
 
 import { Color } from '../../../../src/vs/base/common/color.ts';
-import { BUNDLED_THEMES } from '../../../../src/vs/platform/theme/common/bundledThemes.ts';
+import { BUNDLED_THEMES } from '../../../../src/shared/theme/bundledThemes.ts';
 import {
 	asCssVariable,
 	asCssVariableName,
 	getDesignTokenDefinitions
-} from '../../../../src/vs/platform/theme/common/tokens.ts';
+} from '../../../../src/shared/theme/tokens.ts';
 import {
 	getDensityTokenOverrides,
 	getTheme,
 	getThemes
-} from '../../../../src/vs/platform/theme/common/themes.ts';
+} from '../../../../src/shared/theme/themes.ts';
 
 void test('four immutable packaged themes resolve every static semantic token', () => {
 	const definitions = getDesignTokenDefinitions();

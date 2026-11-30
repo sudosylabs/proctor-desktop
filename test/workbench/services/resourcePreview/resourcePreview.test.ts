@@ -10,10 +10,10 @@ import test from 'node:test';
 import {
 	isPreviewImageDimensionAllowed,
 	matchesPreviewImageMediaType
-} from '../../../../src/vs/workbench/services/resourcePreview/common/imageDimensions.js';
-import { MarkdownItEngine } from '../../../../src/vs/workbench/services/resourcePreview/browser/markdown/src/markdownEngine.js';
-import { githubSlugifier } from '../../../../src/vs/workbench/services/resourcePreview/browser/markdown/src/slugify.js';
-import { defaultMarkdownConfiguration } from '../../../../src/vs/workbench/services/resourcePreview/browser/markdownTypes.js';
+} from '../../../../src/shared/resourcePreview/imageDimensions.js';
+import { MarkdownItEngine } from '../../../../src/windows/workbench/resourcePreview/markdown/src/markdownEngine.js';
+import { githubSlugifier } from '../../../../src/windows/workbench/resourcePreview/markdown/src/slugify.js';
+import { defaultMarkdownConfiguration } from '../../../../src/windows/workbench/resourcePreview/markdownTypes.js';
 import { URI } from '../../../../src/vs/base/common/uri.js';
 
 void test('image admission matches declared container types and bounds decoded dimensions', () => {

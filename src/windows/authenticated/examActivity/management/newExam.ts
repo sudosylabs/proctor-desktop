@@ -10,18 +10,18 @@ import {
 	validateExamActivityResponse,
 	type ExamActivityClient,
 	type ExamActivityResponse
-} from '../../../../vs/platform/examActivity/common/examActivityProtocol.js';
+} from '../../../../shared/examActivity/examActivityProtocol.js';
 import {
 	EXAM_FIND_MAX,
 	EXAM_TITLE_MAX,
 	examTabs,
 	type ExamChangeIntent,
 	type ManagedExam
-} from '../../../../vs/platform/examActivity/common/examManagementProtocol.js';
+} from '../../../../shared/examActivity/examManagementProtocol.js';
 import type { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import { PageFormDialog, type PageFormChoice } from '../../pages/pageFormDialog.js';
 import type { IPagePaneContext } from '../../pages/pagePaneContext.js';
-import type { IAuthenticatedNavigationService } from '../../../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
+import type { IAuthenticatedNavigationService } from '../../../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import type { ActivityFormat } from '../activityFormat.js';
 import { ExamChanges } from '../examChanges.js';
 

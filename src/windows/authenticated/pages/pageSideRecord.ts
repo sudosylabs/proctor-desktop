@@ -5,14 +5,11 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../vs/base/browser/documentElements.js';
-import { ButtonControl } from '../../../vs/base/browser/ui/button/buttonControl.js';
+import { createElementFactory } from '../../workbench/documentElements.js';
+import { ButtonControl } from '../../workbench/controls/buttonControl.js';
 import type { DisposableStore } from '../../../vs/base/common/lifecycle.js';
-import {
-	createProctorIcon,
-	proctorIconFactory
-} from '../../../vs/platform/theme/browser/proctorIcon.js';
-import type { ProctorIconId } from '../../../vs/platform/theme/common/proctorIcons.js';
+import { createProctorIcon, proctorIconFactory } from '../../workbench/theme/proctorIcon.js';
+import type { ProctorIconId } from '../../../shared/theme/proctorIcons.js';
 import { renderDetails, type PageDetail } from './pageDetails.js';
 import './media/pageSideRecord.css';
 

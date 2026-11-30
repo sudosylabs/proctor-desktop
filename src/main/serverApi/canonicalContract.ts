@@ -7,7 +7,7 @@
 
 import { createHash } from 'node:crypto';
 import { visit } from '../../vs/base/common/json.js';
-import { findJsonDepthOverflow } from '../../vs/base/common/jsonBounds.js';
+import { findJsonDepthOverflow } from '../../shared/jsonBounds.js';
 
 const DEFAULT_MAX_BYTES = 2 * 1024 * 1024;
 const MAX_DEPTH = 64;

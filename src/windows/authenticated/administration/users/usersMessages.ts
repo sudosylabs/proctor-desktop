@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { defineMessage } from '../../../../vs/base/common/localization.js';
+import { defineMessage } from '../../../../shared/localization.js';
 
 /** Text of the Users page and the actions on one user that it shares with that user’s page. */
 export const usersMessages = Object.freeze({

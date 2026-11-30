@@ -5,12 +5,12 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../../vs/base/browser/documentElements.js';
-import { BannerControl } from '../../../../vs/base/browser/ui/banner/bannerControl.js';
-import { ButtonControl } from '../../../../vs/base/browser/ui/button/buttonControl.js';
-import { SelectControl } from '../../../../vs/base/browser/ui/select/selectControl.js';
-import { SwitchControl } from '../../../../vs/base/browser/ui/switch/switchControl.js';
-import { SegmentedControl } from '../../../../vs/base/browser/ui/segmented/segmentedControl.js';
+import { createElementFactory } from '../../../workbench/documentElements.js';
+import { BannerControl } from '../../../workbench/controls/bannerControl.js';
+import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
+import { SelectControl } from '../../../workbench/controls/selectControl.js';
+import { SwitchControl } from '../../../workbench/controls/switchControl.js';
+import { SegmentedControl } from '../../../workbench/controls/segmentedControl.js';
 import { PageSettings, type PageSettingRow } from '../../pages/pageSettings.js';
 import {
 	Disposable,
@@ -24,14 +24,14 @@ import {
 	type AdministrationIntentOf,
 	type AdministrationResponse,
 	type AdministrationValue
-} from '../../../../vs/platform/administration/common/administrationProtocol.js';
+} from '../../../../shared/administration/administrationProtocol.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
-import { proctorIconFactory } from '../../../../vs/platform/theme/browser/proctorIcon.js';
+import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import type { PageView } from '../../pages/pagePane.js';
 import { IPagePaneContext, type PageToast } from '../../pages/pagePaneContext.js';
 import type { PageRead } from '../../pages/pageRead.js';
 import { PageSection } from '../../pages/pageSection.js';
-import { IServerDataService } from '../../../../vs/workbench/services/serverData/common/serverData.js';
+import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
 import { readableCode } from '../../../../shared/administration/administrationPresentation.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';

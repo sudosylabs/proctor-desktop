@@ -5,22 +5,22 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../../vs/base/browser/documentElements.js';
-import { BannerControl } from '../../../../vs/base/browser/ui/banner/bannerControl.js';
-import { ButtonControl } from '../../../../vs/base/browser/ui/button/buttonControl.js';
+import { createElementFactory } from '../../../workbench/documentElements.js';
+import { BannerControl } from '../../../workbench/controls/bannerControl.js';
+import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import {
 	Disposable,
 	DisposableStore,
 	MutableDisposable,
 	type IDisposable
 } from '../../../../vs/base/common/lifecycle.js';
-import type { ExamActivityResponse } from '../../../../vs/platform/examActivity/common/examActivityProtocol.js';
+import type { ExamActivityResponse } from '../../../../shared/examActivity/examActivityProtocol.js';
 import type {
 	ExamChangeIntent,
 	SubmissionReviewDetail
-} from '../../../../vs/platform/examActivity/common/examManagementProtocol.js';
+} from '../../../../shared/examActivity/examManagementProtocol.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
-import { proctorIconFactory } from '../../../../vs/platform/theme/browser/proctorIcon.js';
+import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import { PageConfirmation } from '../../pages/pageConfirmation.js';
 import { renderDetails } from '../../pages/pageDetails.js';
 import { PageFormDialog } from '../../pages/pageFormDialog.js';
@@ -28,7 +28,7 @@ import type { PageView } from '../../pages/pagePane.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
 import { PageSection } from '../../pages/pageSection.js';
 import { PageTable } from '../../pages/pageTable.js';
-import { IAuthenticatedNavigationService } from '../../../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
+import { IAuthenticatedNavigationService } from '../../../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import type { ActivityFormat } from '../activityFormat.js';
 import { ExamChanges, examChangeWording } from '../examChanges.js';
 import { ExamRecord } from '../examRecord.js';

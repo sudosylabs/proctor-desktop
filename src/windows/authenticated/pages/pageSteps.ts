@@ -5,9 +5,9 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../vs/base/browser/documentElements.js';
+import { createElementFactory } from '../../workbench/documentElements.js';
 import { Disposable, DisposableStore } from '../../../vs/base/common/lifecycle.js';
-import { createProctorIcon } from '../../../vs/platform/theme/browser/proctorIcon.js';
+import { createProctorIcon } from '../../workbench/theme/proctorIcon.js';
 import './media/pageSteps.css';
 
 /**

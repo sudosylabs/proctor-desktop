@@ -10,7 +10,7 @@ import type {
 	AccountData,
 	AccountIntent,
 	AccountResponse
-} from '../../../src/vs/platform/account/common/accountProtocol.ts';
+} from '../../../src/shared/account/accountProtocol.ts';
 import { BOARD_NOW, HOUR, boardId } from './boardData.ts';
 
 /*

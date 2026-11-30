@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { defineMessage } from '../../../../vs/base/common/localization.js';
+import { defineMessage } from '../../../../shared/localization.js';
 
 /** Text of the Integrations pages and Records by exam. */
 export const integrationsMessages = Object.freeze({

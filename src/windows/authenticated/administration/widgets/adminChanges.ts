@@ -8,7 +8,7 @@
 import type {
 	AdministrationChangeIntent,
 	AdministrationResponse
-} from '../../../../vs/platform/administration/common/administrationProtocol.js';
+} from '../../../../shared/administration/administrationProtocol.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import { PageChanges } from '../../pages/pageChanges.js';
 import {
@@ -19,7 +19,7 @@ import {
 } from '../../pages/pageConfirmation.js';
 import { IPageFormatService } from '../../pages/pageFormat.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
-import { IServerDataService } from '../../../../vs/workbench/services/serverData/common/serverData.js';
+import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import { readSignIn } from '../../pages/serverRead.js';
 

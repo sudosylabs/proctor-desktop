@@ -10,7 +10,7 @@ import { suite, test } from '../../../base/common/upstream/testAdapter.ts';
 import {
 	validateWindowDescriptor,
 	validateWindowIntent
-} from '../../../../src/vs/platform/windows/common/windowProtocol.ts';
+} from '../../../../src/shared/windows/windowProtocol.ts';
 
 suite('Product window protocol', () => {
 	test('normalizes HTTPS origins and rejects credentials, paths, and malformed identities', () => {

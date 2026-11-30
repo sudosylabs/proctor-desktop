@@ -5,9 +5,9 @@
   "admission": {
     "workflow": "Execute observable disposable actions and resolve static Proctor command, submenu, alternate, toggle, visibility, grouping, ordering, palette, menu, and keybinding contributions without making presentation metadata an authorization boundary.",
     "callers": [
-      "src/vs/workbench/services/actions/common/proctorActions.ts",
+      "src/shared/actions/proctorActions.ts",
       "test/platform/actions/common/menu.test.ts",
-      "src/vs/workbench/browser/workbenchKernel.ts"
+      "src/windows/workbench/workbenchKernel.ts"
     ],
     "interface": "src/vs/platform/actions/common/menu.ts",
     "decision": "docs/architecture/workbench.md"
@@ -49,7 +49,7 @@
       "rationale": "Adapt the registry and immutable menu actions behind the finite Proctor catalog, preserving implicit palette completion, alternate/toggle metadata, short-title selection, and explicit invocation argument options.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "src/vs/platform/actions/common/menu.ts",
-      "localSha256": "c6979631d60178c9eedd352dd4009e42de225429e87b76e0f3d7b12048578886",
+      "localSha256": "94200b0790015fb11341fb177d53bf0e052370a54c07f8955dd7c3252f84d1d4",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -65,7 +65,7 @@
       "rationale": "Adapt MenuInfoSnapshot, MenuInfo, and MenuImpl: cached sorted structure, context-key dependency sets, optional recursive submenu invalidation, lazy listeners, debounced change flags, visibility changes, and deterministic disposal. Proctor supplies localized descriptors and window-owned hidden state rather than VS Code profile storage or keybinding-customization UI.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "src/vs/platform/actions/common/contributionMenuService.ts",
-      "localSha256": "20e941b71ebce25c58fb5c23d12eec5db9bdb5f6db74c1c6661101c28b1f5dde",
+      "localSha256": "9515e12e7b6e66c38d58c6ccc5aab2ee41cbe60bf03f9fdef48215d54900865d",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -88,8 +88,8 @@
       "disposition": "adapted",
       "rationale": "Adapt registerAction2's unique-command guard, metadata validation, menu-only precondition override, opt-in palette registration, and conjunctive keybinding preconditions. Proctor uses a typed contribution object and transactional rollback rather than an Action2 subclass.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/vs/workbench/services/actions/common/proctorActions.ts",
-      "localSha256": "83d114c1b4f6cb426bfccab1e4f19290c0e52bc00515fb9a38087923fa625cd6",
+      "localPath": "src/shared/actions/proctorActions.ts",
+      "localSha256": "4542ff8ceee625fea672b1dd248fc90e3e9519968cc07ad62790a81b0a8243fb",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -137,19 +137,19 @@
     {
       "id": "platform-keybindings",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/services/keybinding/common/proctorKeybindings.ts",
+      "reference": "src/shared/keybinding/proctorKeybindings.ts",
       "rationale": "The action contribution wrapper registers optional static keybindings through the namespaced product boundary."
     },
     {
       "id": "localization-runtime",
       "kind": "local-interface",
-      "reference": "src/vs/base/common/localization.ts",
+      "reference": "src/shared/localization.ts",
       "rationale": "Menu titles and tooltips are static named messages resolved by the active packaged locale."
     },
     {
       "id": "semantic-icons",
       "kind": "local-interface",
-      "reference": "src/vs/platform/theme/common/semanticIcons.ts",
+      "reference": "src/shared/theme/semanticIcons.ts",
       "rationale": "Menu metadata can reference only Proctor semantic icon identifiers."
     }
   ],
@@ -169,7 +169,7 @@
     {
       "id": "closed-action-contribution",
       "summary": "A typed static contribution replaces the Action2 subclass while preserving unique action IDs, command metadata validation, opt-in palette membership, placement-only precondition overrides, and precondition-constrained keybindings. Failed registration rolls back the complete partial contribution.",
-      "localPaths": ["src/vs/workbench/services/actions/common/proctorActions.ts"],
+      "localPaths": ["src/shared/actions/proctorActions.ts"],
       "verificationRefs": ["proctor-action-tests"]
     },
     {

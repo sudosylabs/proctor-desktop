@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { defineMessage } from '../../../vs/base/common/localization.js';
+import { defineMessage } from '../../../shared/localization.js';
 import { pageMessages } from '../pages/pageMessages.js';
 import { profileMessages } from './profile/profileMessages.js';
 import { securityMessages } from './security/securityMessages.js';

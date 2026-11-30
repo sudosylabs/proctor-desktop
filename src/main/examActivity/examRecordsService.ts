@@ -7,9 +7,9 @@
 
 import { createHash } from 'node:crypto';
 import { basename, dirname } from 'node:path';
-import type { components } from '../../vs/platform/serverApi/common/serverApi.generated.js';
+import type { components } from '../../shared/serverApi/serverApi.generated.js';
 import type { SessionApi } from '../serverApi/sessionApi.js';
-import { savedFileName, type SavedFileHost } from '../../vs/platform/files/common/savedFiles.js';
+import { savedFileName, type SavedFileHost } from '../../shared/files/savedFiles.js';
 import {
 	LATE_RECORDS_MAX,
 	RECORDS_PAGE_SIZE,
@@ -19,7 +19,7 @@ import {
 	type ExamRecordsResponse,
 	type TimelineEntry,
 	type TranscriptEntry
-} from '../../vs/platform/examActivity/common/examRecordsProtocol.js';
+} from '../../shared/examActivity/examRecordsProtocol.js';
 
 type Schema<N extends keyof components['schemas']> = components['schemas'][N];
 type Api = Pick<SessionApi, 'request'>;

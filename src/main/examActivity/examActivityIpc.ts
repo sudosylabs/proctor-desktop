@@ -8,15 +8,15 @@
 import { CapabilityObservationChannel } from '../capabilityObservation/capabilityObservationChannel.js';
 import type { IDisposable } from '../../vs/base/common/lifecycle.js';
 import type { IpcMain, IpcMainInvokeEvent } from 'electron/main';
-import type { SessionBinding } from '../../vs/platform/serverApi/common/projection.js';
-import type { SavedFileHost } from '../../vs/platform/files/common/savedFiles.js';
+import type { SessionBinding } from '../../shared/serverApi/projection.js';
+import type { SavedFileHost } from '../../shared/files/savedFiles.js';
 import {
 	EXAM_ACTIVITY_CHANNEL,
 	validateExamActivityIntent,
 	validateExamActivityResponse,
 	type ExamActivityIntent,
 	type ExamActivityResponse
-} from '../../vs/platform/examActivity/common/examActivityProtocol.js';
+} from '../../shared/examActivity/examActivityProtocol.js';
 
 export interface ExamActivityCapability {
 	observeExamActivity?(

@@ -8,7 +8,7 @@
 import assert from 'node:assert';
 import { test } from 'node:test';
 
-import { SETTINGS_MANIFEST } from '../../../../../src/vs/platform/settings/common/settingsManifest.ts';
+import { SETTINGS_MANIFEST } from '../../../../../src/shared/settings/settingsManifest.ts';
 import {
 	choiceFor,
 	isSearching,

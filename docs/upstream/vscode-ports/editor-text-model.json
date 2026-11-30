@@ -1977,7 +1977,7 @@
       "disposition": "adapted",
       "rationale": "Replace upstream build-time product injection with immutable packaged Proctor product metadata; no environment-provided product object or remote product lookup.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "b89fdd2f0cd6089890f2901b2e1ff35ad60c8749bb6070e7e9ac0c1635ba6b72",
+      "localSha256": "fdb8a5309f98fa25f6b0373d1c39fb16e35d6ac4af88c9c6777f2f6ba1e4b6eb",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",

@@ -8,7 +8,7 @@ import { suite, test } from './testAdapter.ts';
 import assert from 'node:assert';
 import { FileAccess, Schemas } from '../../../../src/vs/base/common/network.ts';
 import { isWeb } from '../../../../src/vs/base/common/platform.ts';
-import { configureResourceRoot } from '../../../../src/vs/base/common/resourceRoot.ts';
+import { configureResourceRoot } from '../../../../src/shared/resourceRoot.ts';
 import { isEqual } from '../../../../src/vs/base/common/resources.ts';
 import { URI } from '../../../../src/vs/base/common/uri.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';

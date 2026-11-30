@@ -695,7 +695,7 @@ export const compositionCheck: Check = {
 };
 
 const CASCADE = ['reset', 'theme', 'base', 'controls', 'workbench', 'contributions', 'overrides'];
-const DOCUMENT_RESET_PATH = 'src/vs/workbench/browser/documentLayout.css';
+const DOCUMENT_RESET_PATH = 'src/windows/workbench/documentLayout.css';
 /** A hex, rgb() or hsl() colour written into a declaration instead of a token. */
 const RAW_COLOR = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?)\(/iu;
 const DOCUMENT_RESET_SELECTORS = new Set(['html', 'body']);

@@ -14,7 +14,7 @@ import {
 	isCondition,
 	isMainMessage,
 	isPolicy
-} from '../../../../src/vs/platform/native/common/nativeAgentProtocol.generated.ts';
+} from '../../../../src/shared/native/nativeAgentProtocol.generated.ts';
 
 const vectors = JSON.parse(
 	readFileSync('native/crates/prctr-core/conformance/rules.json', 'utf8')

@@ -12,7 +12,7 @@ import { URI } from '../../../../../src/vs/base/common/uri.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common/upstream/upstreamTestUtils.ts';
 import { Configuration, ConfigurationChangeEvent, ConfigurationModel, ConfigurationModelParser, mergeChanges } from '../../../../../src/vs/platform/configuration/common/configurationModels.ts';
 import { IConfigurationRegistry, Extensions, ConfigurationScope, IConfigurationNode } from '../../../../../src/vs/platform/configuration/common/configurationRegistry.ts';
-import { NullLogService } from '../../../../../src/vs/platform/settings/common/configurationPorts.ts';
+import { NullLogService } from '../../../../../src/shared/settings/configurationPorts.ts';
 import { Registry } from '../../../../../src/vs/platform/registry/common/platform.ts';
 import { WorkspaceFolder } from './workspaceFixture.ts';
 import { Workspace } from './workspaceFixture.ts';

@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { ButtonControl } from '../../../../vs/base/browser/ui/button/buttonControl.js';
+import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import {
 	Disposable,
 	MutableDisposable,
@@ -15,13 +15,13 @@ import type {
 	AdministrationValue,
 	assistantDataHandling,
 	assistantLevels
-} from '../../../../vs/platform/administration/common/administrationProtocol.js';
+} from '../../../../shared/administration/administrationProtocol.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
-import { proctorIconFactory } from '../../../../vs/platform/theme/browser/proctorIcon.js';
+import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import type { PageView } from '../../pages/pagePane.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
 import { renderSideRecord } from '../../pages/pageSideRecord.js';
-import { IServerDataService } from '../../../../vs/workbench/services/serverData/common/serverData.js';
+import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import type { AdministrationMessage } from '../administrationMessages.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';

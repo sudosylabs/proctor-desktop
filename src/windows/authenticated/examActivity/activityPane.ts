@@ -14,14 +14,14 @@ import {
 import { IInstantiationService } from '../../../vs/platform/instantiation/common/instantiation.js';
 import type { PageView } from '../pages/pagePane.js';
 import { PagePane } from '../pages/pagePane.js';
-import type { WorkbenchPane } from '../../../vs/workbench/browser/workbenchPane.js';
-import type { ResolvedWorkbenchItem } from '../../../vs/workbench/common/workbenchItem.js';
+import type { WorkbenchPane } from '../../workbench/workbenchPane.js';
+import type { ResolvedWorkbenchItem } from '../../../shared/workbench/workbenchItem.js';
 import {
 	IAuthenticatedNavigationService,
 	type ActivityView,
 	type ManagementView
-} from '../../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
-import { ILocalizationService } from '../../../vs/workbench/services/localization/common/localization.js';
+} from '../../../shared/authenticatedNavigation/authenticatedNavigation.js';
+import { ILocalizationService } from '../../../shared/localization/localization.js';
 import { createActivityExams, type ActivityExams } from './activityExams.js';
 import { ActivityFormat } from './activityFormat.js';
 import type { ActivityMessage } from './activityMessages.js';

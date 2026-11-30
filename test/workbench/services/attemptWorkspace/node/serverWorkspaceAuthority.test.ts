@@ -19,8 +19,8 @@ import {
 import {
 	WORKSPACE_V1_DEFAULT_LIMITS,
 	type WorkspaceEntryReference
-} from '../../../../../src/vs/workbench/services/attemptWorkspace/common/attemptWorkspace.js';
-import { workspacePath } from '../../../../../src/vs/workbench/services/attemptWorkspace/common/path.js';
+} from '../../../../../src/shared/attemptWorkspace/attemptWorkspace.js';
+import { workspacePath } from '../../../../../src/shared/attemptWorkspace/path.js';
 
 const testBinding = { principalId: 'p'.repeat(26), sessionId: 's'.repeat(26) };
 const id = 'y'.repeat(26);
@@ -191,8 +191,7 @@ void test('mutation uses exact metadata and retains acknowledgement independent 
 	}
 });
 void test('in-progress and unknown conflicts preserve uncertain outcome, including replay', async () => {
-	const { ServerApiError } =
-		await import('../../../../../src/vs/platform/serverApi/common/serverApi.js');
+	const { ServerApiError } = await import('../../../../../src/shared/serverApi/serverApi.js');
 	let requests = 0;
 	const api = new SessionApi({
 		binding: testBinding,
@@ -251,11 +250,11 @@ void test('workspace foundation composes real server reads and recovery behind a
 	const { encodeAttemptConfiguration } =
 		await import('../../../../../src/main/settings/attemptConfigurationWire.js');
 	const { deriveAttemptConfiguration } =
-		await import('../../../../../src/vs/platform/settings/common/attemptConfiguration.js');
+		await import('../../../../../src/shared/settings/attemptConfiguration.js');
 	const { EffectiveSettings } =
-		await import('../../../../../src/vs/platform/settings/common/settingsResolution.js');
+		await import('../../../../../src/shared/settings/settingsResolution.js');
 	const { parseSettingsDocument } =
-		await import('../../../../../src/vs/platform/settings/common/settingsDocument.js');
+		await import('../../../../../src/shared/settings/settingsDocument.js');
 	const { canonicalContractDigest } =
 		await import('../../../../../src/main/serverApi/canonicalContract.js');
 	const configuration = encodeAttemptConfiguration(
@@ -366,8 +365,7 @@ void test('workspace foundation composes real server reads and recovery behind a
 });
 
 void test('a committed mutation remains uncertain if refreshing its snapshot is denied', async () => {
-	const { ServerApiError } =
-		await import('../../../../../src/vs/platform/serverApi/common/serverApi.js');
+	const { ServerApiError } = await import('../../../../../src/shared/serverApi/serverApi.js');
 	const api = new SessionApi({
 		binding: testBinding,
 		origin: 'https://institution.test',
@@ -402,8 +400,7 @@ void test('a committed mutation remains uncertain if refreshing its snapshot is 
 });
 
 void test('move, delete and rate limits map one mutation per batch and its own change', async () => {
-	const { ServerApiError } =
-		await import('../../../../../src/vs/platform/serverApi/common/serverApi.js');
+	const { ServerApiError } = await import('../../../../../src/shared/serverApi/serverApi.js');
 	const manifests: unknown[] = [];
 	let reply: () => HttpResponse = () => json({});
 	const api = new SessionApi({

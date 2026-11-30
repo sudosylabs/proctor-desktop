@@ -5,13 +5,13 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../../vs/base/browser/documentElements.js';
-import { ButtonControl } from '../../../../vs/base/browser/ui/button/buttonControl.js';
+import { createElementFactory } from '../../../workbench/documentElements.js';
+import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import { Emitter, type Event } from '../../../../vs/base/common/event.js';
 import { Disposable, DisposableStore } from '../../../../vs/base/common/lifecycle.js';
-import type { ExamActivity } from '../../../../vs/platform/examActivity/common/examActivityProtocol.js';
-import { proctorIconFactory } from '../../../../vs/platform/theme/browser/proctorIcon.js';
-import type { ProctorIconId } from '../../../../vs/platform/theme/common/proctorIcons.js';
+import type { ExamActivity } from '../../../../shared/examActivity/examActivityProtocol.js';
+import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
+import type { ProctorIconId } from '../../../../shared/theme/proctorIcons.js';
 import type { ActivityFormat } from '../activityFormat.js';
 import type { ActivityMessage } from '../activityMessages.js';
 import {

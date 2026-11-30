@@ -5,22 +5,16 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../vs/base/browser/documentElements.js';
-import { ButtonControl } from '../../../vs/base/browser/ui/button/buttonControl.js';
-import { TextFieldControl } from '../../../vs/base/browser/ui/field/textField.js';
-import {
-	SelectControl,
-	type SelectChoice
-} from '../../../vs/base/browser/ui/select/selectControl.js';
+import { createElementFactory } from '../../workbench/documentElements.js';
+import { ButtonControl } from '../../workbench/controls/buttonControl.js';
+import { TextFieldControl } from '../../workbench/controls/textField.js';
+import { SelectControl, type SelectChoice } from '../../workbench/controls/selectControl.js';
 import { addDisposableListener } from '../../../vs/base/browser/dom.js';
-import { SegmentedControl } from '../../../vs/base/browser/ui/segmented/segmentedControl.js';
+import { SegmentedControl } from '../../workbench/controls/segmentedControl.js';
 import { onUnexpectedError } from '../../../vs/base/common/errors.js';
 import { Disposable } from '../../../vs/base/common/lifecycle.js';
-import {
-	createProctorIcon,
-	proctorIconFactory
-} from '../../../vs/platform/theme/browser/proctorIcon.js';
-import type { ProctorIconId } from '../../../vs/platform/theme/common/proctorIcons.js';
+import { createProctorIcon, proctorIconFactory } from '../../workbench/theme/proctorIcon.js';
+import type { ProctorIconId } from '../../../shared/theme/proctorIcons.js';
 import type { PageChanges } from './pageChanges.js';
 import { changeFailureNeedsRead } from './pageConfirmation.js';
 import { PageDateMenu } from './pageDateMenu.js';

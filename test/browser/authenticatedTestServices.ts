@@ -6,11 +6,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Disposable } from '../../src/vs/base/common/lifecycle.js';
-import type { AccountClient } from '../../src/vs/platform/account/common/accountProtocol.js';
-import type { AdministrationClient } from '../../src/vs/platform/administration/common/administrationProtocol.js';
+import type { AccountClient } from '../../src/shared/account/accountProtocol.js';
+import type { AdministrationClient } from '../../src/shared/administration/administrationProtocol.js';
 import { SyncDescriptor } from '../../src/vs/platform/instantiation/common/descriptors.js';
-import type { SettingsClipboardClient } from '../../src/vs/platform/settings/common/settingsNativeHost.js';
-import type { WorkbenchContributionRegistration } from '../../src/vs/workbench/browser/bootstrap.js';
+import type { SettingsClipboardClient } from '../../src/shared/settings/settingsNativeHost.js';
+import type { WorkbenchContributionRegistration } from '../../src/windows/workbench/bootstrap.js';
 
 /** An account whose every read is unavailable, for windows whose test is not about Account. */
 export const unavailableAccount: AccountClient = Object.freeze({

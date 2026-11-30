@@ -10,7 +10,7 @@ import { Event } from '../../../base/common/event.js';
 import * as types from '../../../base/common/types.js';
 import { URI, UriComponents } from '../../../base/common/uri.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
-import { IWorkspaceFolder } from '../../settings/common/configurationPorts.js';
+import { IWorkspaceFolder } from '../../../../shared/settings/configurationPorts.js';
 
 export const IConfigurationService = createDecorator<IConfigurationService>('configurationService');
 

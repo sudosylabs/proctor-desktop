@@ -6,12 +6,12 @@
 
 import { SubmenuAction, type IAction } from '../../../base/common/actions.js';
 import { MicrotaskEmitter, type Event } from '../../../base/common/event.js';
-import type { LocalizationContext, MessageDescriptor } from '../../../base/common/localization.js';
+import type { LocalizationContext, MessageDescriptor } from '../../../../shared/localization.js';
 import { DisposableStore, markAsSingleton, toDisposable, type IDisposable } from '../../../base/common/lifecycle.js';
 import { LinkedList } from '../../../base/common/linkedList.js';
 import type { ICommandMetadata, ICommandService } from '../../commands/common/commands.js';
 import type { ContextKeyExpression, IContextKeyService } from '../../contextkey/common/contextkey.js';
-import type { SemanticIconId } from '../../theme/common/semanticIcons.js';
+import type { SemanticIconId } from '../../../../shared/theme/semanticIcons.js';
 
 export class MenuId {
 	static readonly CommandPalette = new MenuId('prctr.menu.commandPalette');

@@ -9,13 +9,13 @@ import type {
 	LocalizationContext,
 	LocalizationValue,
 	MessageDescriptor
-} from '../../vs/base/common/localization.js';
-import type { DesktopSessionOutcome } from '../../vs/platform/identity/common/desktopSessionOutcome.js';
+} from '../../shared/localization.js';
+import type { DesktopSessionOutcome } from '../../shared/identity/desktopSessionOutcome.js';
 import type {
 	LaunchBuild,
 	LaunchIdentityProjection,
 	LaunchState
-} from '../../vs/platform/identity/common/launchIdentity.js';
+} from '../../shared/identity/launchIdentity.js';
 import {
 	checklistMessages as checks,
 	launchMessages as labels,

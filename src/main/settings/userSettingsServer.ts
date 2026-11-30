@@ -7,20 +7,20 @@
 
 import { createHash } from 'node:crypto';
 import { combinedDisposable, type IDisposable } from '../../vs/base/common/lifecycle.js';
-import { ServerApiError } from '../../vs/platform/serverApi/common/serverApi.js';
+import { ServerApiError } from '../../shared/serverApi/serverApi.js';
 import type { SessionApi } from '../serverApi/sessionApi.js';
-import { validateUserSettingsCommitIntent } from '../../vs/platform/settings/common/settingsRendererProtocol.js';
+import { validateUserSettingsCommitIntent } from '../../shared/settings/settingsRendererProtocol.js';
 import {
 	readUserSettingsRevision,
 	readUserSettingsWire,
 	type SettingsSessionBinding,
 	type UserSettingsSessionService,
 	type UserSettingsSnapshot
-} from '../../vs/platform/settings/common/userSettingsSession.js';
+} from '../../shared/settings/userSettingsSession.js';
 import type {
 	SettingsCommitRequest,
 	SettingsCommitResult
-} from '../../vs/platform/settings/common/userSettingsService.js';
+} from '../../shared/settings/userSettingsService.js';
 
 /** What the Session owner lends the settings transport. Credentials never leave it. */
 export interface UserSettingsSessionPort {

@@ -5,8 +5,8 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import type { components } from '../../vs/platform/serverApi/common/serverApi.generated.js';
-import { projectionInstant } from '../../vs/platform/serverApi/common/projection.js';
+import type { components } from '../../shared/serverApi/serverApi.generated.js';
+import { projectionInstant } from '../../shared/serverApi/projection.js';
 import {
 	ADMINISTRATION_MAX_PAGE_SIZE,
 	validateAdministrationResponse,
@@ -14,7 +14,7 @@ import {
 	type AdministrationResource,
 	type AdministrationResponse,
 	type AdministrationValue
-} from '../../vs/platform/administration/common/administrationProtocol.js';
+} from '../../shared/administration/administrationProtocol.js';
 
 /**
  * Whitelist projections of the server's administration DTOs. Each names only the fields a page

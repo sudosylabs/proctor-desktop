@@ -11,13 +11,13 @@ import { Emitter } from '../../../../src/vs/base/common/event.ts';
 import type {
 	LaunchIdentityProjection,
 	LaunchState
-} from '../../../../src/vs/platform/identity/common/launchIdentity.ts';
+} from '../../../../src/shared/identity/launchIdentity.ts';
 import { AbstractLogger, LogLevel } from '../../../../src/vs/platform/log/common/log.ts';
 import type { ILogService } from '../../../../src/vs/platform/log/common/log.ts';
 import {
 	LogOnlyTelemetryService,
 	type IProctorTelemetryService
-} from '../../../../src/vs/platform/telemetry/browser/proctorTelemetry.ts';
+} from '../../../../src/windows/workbench/telemetry/proctorTelemetry.ts';
 import type { ILaunchIdentityService } from '../../../../src/windows/launch/launchIdentityService.ts';
 import { LaunchTelemetry } from '../../../../src/windows/launch/launchTelemetry.ts';
 

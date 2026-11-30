@@ -15,12 +15,12 @@ import { Emitter } from '../../../../../src/vs/base/common/event.ts';
 import type {
 	ClipOutcome,
 	ClipRange
-} from '../../../../../src/vs/platform/native/common/nativeAgentProtocol.generated.ts';
+} from '../../../../../src/shared/native/nativeAgentProtocol.generated.ts';
 import type {
 	ScreenClipManifest,
 	ScreenClipRequest,
 	ScreenClipTransport
-} from '../../../../../src/vs/workbench/services/screenClips/common/screenClips.ts';
+} from '../../../../../src/shared/screenClips/screenClips.ts';
 import {
 	ScreenClipUploader,
 	clipRange

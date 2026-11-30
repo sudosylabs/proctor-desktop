@@ -7,7 +7,7 @@
 
 import { CapabilityObservationChannel } from '../capabilityObservation/capabilityObservationChannel.js';
 import type { IDisposable } from '../../vs/base/common/lifecycle.js';
-import type { SessionBinding } from '../../vs/platform/serverApi/common/projection.js';
+import type { SessionBinding } from '../../shared/serverApi/projection.js';
 import type { IpcMain, IpcMainInvokeEvent } from 'electron/main';
 import {
 	ACCOUNT_CHANNEL,
@@ -15,7 +15,7 @@ import {
 	validateAccountResponse,
 	type AccountIntent,
 	type AccountResponse
-} from '../../vs/platform/account/common/accountProtocol.js';
+} from '../../shared/account/accountProtocol.js';
 
 export interface AccountCapability {
 	observeAccount?(

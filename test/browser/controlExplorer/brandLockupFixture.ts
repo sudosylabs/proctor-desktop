@@ -6,11 +6,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { DisposableStore } from '../../../src/vs/base/common/lifecycle.ts';
-import {
-	BrandLockup,
-	brandLockupAppearance
-} from '../../../src/vs/workbench/browser/brandLockup.ts';
-import { getThemes } from '../../../src/vs/platform/theme/common/themes.ts';
+import { BrandLockup, brandLockupAppearance } from '../../../src/windows/workbench/brandLockup.ts';
+import { getThemes } from '../../../src/shared/theme/themes.ts';
 import type { ControlFixtureResult } from './manifest.ts';
 
 export function brandLockupFixture(host: HTMLElement): ControlFixtureResult {

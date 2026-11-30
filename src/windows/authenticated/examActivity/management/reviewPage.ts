@@ -10,15 +10,15 @@ import {
 	DisposableStore,
 	MutableDisposable
 } from '../../../../vs/base/common/lifecycle.js';
-import type { SubmissionToReview } from '../../../../vs/platform/examActivity/common/examManagementProtocol.js';
+import type { SubmissionToReview } from '../../../../shared/examActivity/examManagementProtocol.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import type { PageView } from '../../pages/pagePane.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
 import { PageFilters } from '../../pages/pageFilters.js';
 import { PageSection } from '../../pages/pageSection.js';
-import type { SelectControl } from '../../../../vs/base/browser/ui/select/selectControl.js';
+import type { SelectControl } from '../../../workbench/controls/selectControl.js';
 import { PageTable } from '../../pages/pageTable.js';
-import { IAuthenticatedNavigationService } from '../../../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
+import { IAuthenticatedNavigationService } from '../../../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import type { ActivityFormat } from '../activityFormat.js';
 import { submissionsByExam } from '../../../../shared/examActivity/managementModel.js';
 import { showExamListState } from '../examListSection.js';

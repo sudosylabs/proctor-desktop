@@ -7,8 +7,8 @@
 
 import assert from 'node:assert';
 import { suite, test } from '../../../base/common/upstream/testAdapter.ts';
-import { parseSettingsDocument } from '../../../../src/vs/platform/settings/common/settingsDocument.ts';
-import { EffectiveSettings } from '../../../../src/vs/platform/settings/common/settingsResolution.ts';
+import { parseSettingsDocument } from '../../../../src/shared/settings/settingsDocument.ts';
+import { EffectiveSettings } from '../../../../src/shared/settings/settingsResolution.ts';
 
 suite('Effective User Settings', () => {
 	test('applies the complete precedence chain and reports bounded provenance', () => {

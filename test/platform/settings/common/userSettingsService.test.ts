@@ -10,19 +10,19 @@ import { suite, test } from '../../../base/common/upstream/testAdapter.ts';
 import type {
 	SettingsCommitRequest,
 	SettingsCommitResult
-} from '../../../../src/vs/platform/settings/common/userSettingsService.ts';
-import { SETTINGS_DOCUMENT_LIMITS } from '../../../../src/vs/platform/settings/common/settingsDocument.ts';
+} from '../../../../src/shared/settings/userSettingsService.ts';
+import { SETTINGS_DOCUMENT_LIMITS } from '../../../../src/shared/settings/settingsDocument.ts';
 import {
 	validateUserSettingsCommitIntent,
 	validateUserSettingsProjection
-} from '../../../../src/vs/platform/settings/common/settingsRendererProtocol.ts';
+} from '../../../../src/shared/settings/settingsRendererProtocol.ts';
 import {
 	UserSettingsCoordinator,
 	type ProtectedUserSettingsCachePort,
 	type UserSettingsAuthorityPort,
 	type UserSettingsBinding
 } from '../../../../src/main/settings/userSettingsCoordinator.ts';
-import type { UserSettingsSnapshot } from '../../../../src/vs/platform/settings/common/userSettingsSession.ts';
+import type { UserSettingsSnapshot } from '../../../../src/shared/settings/userSettingsSession.ts';
 
 const binding: UserSettingsBinding = Object.freeze({
 	principalId: 'principal:one',

@@ -11,7 +11,7 @@ import {
 	validateExamActivityResponse,
 	type ExamActivityIntent,
 	type ExamActivityResponse
-} from '../../vs/platform/examActivity/common/examActivityProtocol.js';
+} from '../../shared/examActivity/examActivityProtocol.js';
 
 /** Select only candidate-visible fields; never forward raw server objects to the renderer. */
 export function readExamActivityWire(

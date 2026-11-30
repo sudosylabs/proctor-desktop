@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 // @proctor-vscode-port electron-window-skeleton
 import { LogIpcBridge } from '../log/logIpc.js';
-import type { WindowLogSink } from '../../vs/platform/log/common/logEntry.js';
+import type { WindowLogSink } from '../../shared/log/logEntry.js';
 import type { WindowAppearanceStore } from './windowAppearanceStore.js';
 import { ExamActivityIpcBridge, type ExamActivityCapability } from '../examActivity/examActivityIpc.js';
 
 import { bindWindowUserSettings } from '../settings/userSettingsWindow.js';
-import type { UserSettingsSessionService } from '../../vs/platform/settings/common/userSettingsSession.js';
+import type { UserSettingsSessionService } from '../../shared/settings/userSettingsSession.js';
 import { SettingsNativeIpcBridge } from '../settings/settingsNativeIpc.js';
 import { createElectronSettingsNativeHost } from '../settings/electronSettingsNativeHost.js';
 
@@ -31,23 +31,23 @@ import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 import type { DesktopIdentityCoordinator } from '../identity/desktopIdentityCoordinator.js';
 import { LaunchIdentityIpcBridge } from '../identity/launchIdentityIpc.js';
-import { getTheme, type ThemeId } from '../../vs/platform/theme/common/themes.js';
+import { getTheme, type ThemeId } from '../../shared/theme/themes.js';
 import type {
 	ManagedProductWindow,
 	ProductWindowFactory,
 	ProductWindowTerminationReason
-} from '../../vs/platform/windows/common/windowCoordinator.js';
-import { PRODUCT_WINDOW_TITLE } from '../../vs/platform/windows/common/windowChrome.js';
-import { WINDOW_CHANNELS } from '../../vs/platform/windows/common/windowChannels.js';
+} from '../../shared/windows/windowCoordinator.js';
+import { PRODUCT_WINDOW_TITLE } from '../../shared/windows/windowChrome.js';
+import { WINDOW_CHANNELS } from '../../shared/windows/windowChannels.js';
 import { installLaunchWindowMenu } from './launchWindowMenu.js';
 import { WindowMaterial, windowMaterialCreationOptions } from './windowMaterial.js';
-import { PROCTOR_SCHEME_THEME_NAMES } from '../../vs/platform/theme/common/bundledThemes.js';
+import { PROCTOR_SCHEME_THEME_NAMES } from '../../shared/theme/bundledThemes.js';
 import {
 	validateWindowIntent,
 	type ProductWindowDescriptor,
 	type ProductWindowIntent,
 	type ProductWindowKind
-} from '../../vs/platform/windows/common/windowProtocol.js';
+} from '../../shared/windows/windowProtocol.js';
 import {
 	ElectronWindowChromeBridge,
 	resolveProductWindowChromeConfiguration,

@@ -5,19 +5,16 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../../vs/base/browser/documentElements.js';
-import { createStatusBadge } from '../../../../vs/base/browser/ui/badge/statusBadge.js';
-import { ButtonControl } from '../../../../vs/base/browser/ui/button/buttonControl.js';
-import { SegmentedControl } from '../../../../vs/base/browser/ui/segmented/segmentedControl.js';
-import {
-	SelectControl,
-	type SelectChoice
-} from '../../../../vs/base/browser/ui/select/selectControl.js';
-import { StepperControl } from '../../../../vs/base/browser/ui/stepper/stepperControl.js';
-import { SwitchControl } from '../../../../vs/base/browser/ui/switch/switchControl.js';
+import { createElementFactory } from '../../../workbench/documentElements.js';
+import { createStatusBadge } from '../../../workbench/controls/statusBadge.js';
+import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
+import { SegmentedControl } from '../../../workbench/controls/segmentedControl.js';
+import { SelectControl, type SelectChoice } from '../../../workbench/controls/selectControl.js';
+import { StepperControl } from '../../../workbench/controls/stepperControl.js';
+import { SwitchControl } from '../../../workbench/controls/switchControl.js';
 import { Emitter, type Event } from '../../../../vs/base/common/event.js';
 import { Disposable } from '../../../../vs/base/common/lifecycle.js';
-import { proctorIconFactory } from '../../../../vs/platform/theme/browser/proctorIcon.js';
+import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import { shownValue, type SettingRow } from '../../../../shared/account/settingsPresentation.js';
 import { editorThemeName, ThemeSwatch } from './settingsPreview.js';
 

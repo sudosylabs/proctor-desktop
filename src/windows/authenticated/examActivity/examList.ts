@@ -16,7 +16,7 @@ import {
 	type ExamActivityClient,
 	type ExamActivityIntent,
 	type ExamActivityResponse
-} from '../../../vs/platform/examActivity/common/examActivityProtocol.js';
+} from '../../../shared/examActivity/examActivityProtocol.js';
 
 /** Pages read at most; a list longer than this is shown as partial. */
 const MAX_PAGES = 5;

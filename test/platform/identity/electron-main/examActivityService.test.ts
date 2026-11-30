@@ -7,7 +7,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ServerApiError } from '../../../../src/vs/platform/serverApi/common/serverApi.js';
+import { ServerApiError } from '../../../../src/shared/serverApi/serverApi.js';
 import { SessionApi } from '../../../../src/main/serverApi/sessionApi.js';
 import type { EncodedApiRequest } from '../../../../src/main/serverApi/requestEncoding.js';
 import type { HttpResponse } from '../../../../src/main/serverApi/serverHttpTransport.js';

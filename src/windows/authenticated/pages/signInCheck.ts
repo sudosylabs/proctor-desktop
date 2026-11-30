@@ -5,18 +5,12 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../vs/base/browser/documentElements.js';
-import { ButtonControl } from '../../../vs/base/browser/ui/button/buttonControl.js';
+import { createElementFactory } from '../../workbench/documentElements.js';
+import { ButtonControl } from '../../workbench/controls/buttonControl.js';
 import { Disposable, MutableDisposable } from '../../../vs/base/common/lifecycle.js';
-import {
-	strongSignInStep,
-	type SignInStanding
-} from '../../../vs/platform/identity/common/signInStanding.js';
+import { strongSignInStep, type SignInStanding } from '../../../shared/identity/signInStanding.js';
 import { IInstantiationService } from '../../../vs/platform/instantiation/common/instantiation.js';
-import {
-	createProctorIcon,
-	proctorIconFactory
-} from '../../../vs/platform/theme/browser/proctorIcon.js';
+import { createProctorIcon, proctorIconFactory } from '../../workbench/theme/proctorIcon.js';
 import { ConfirmItsYouDialog, type ReauthenticationPort } from './confirmItsYouDialog.js';
 import { PageDialog } from './pageDialog.js';
 import { IPageFormatService } from './pageFormat.js';

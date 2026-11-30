@@ -16,10 +16,10 @@ import * as types from '../../../base/common/types.js';
 import { URI, UriComponents } from '../../../base/common/uri.js';
 import { addToValueTree, ConfigurationTarget, getConfigurationValue, IConfigurationChange, IConfigurationChangeEvent, IConfigurationCompareResult, IConfigurationData, IConfigurationModel, IConfigurationOverrides, IConfigurationUpdateOverrides, IConfigurationValue, IInspectValue, IOverrides, removeFromValueTree, toValuesTree } from './configuration.js';
 import { ConfigurationScope, Extensions, IConfigurationPropertySchema, IConfigurationRegistry, overrideIdentifiersFromKey, OVERRIDE_PROPERTY_REGEX, IRegisteredConfigurationPropertySchema } from './configurationRegistry.js';
-import { FileOperation, IFileService } from '../../settings/common/configurationPorts.js';
-import { ILogService } from '../../settings/common/configurationPorts.js';
+import { FileOperation, IFileService } from '../../../../shared/settings/configurationPorts.js';
+import { ILogService } from '../../../../shared/settings/configurationPorts.js';
 import { Registry } from '../../registry/common/platform.js';
-import { Workspace } from '../../settings/common/configurationPorts.js';
+import { Workspace } from '../../../../shared/settings/configurationPorts.js';
 
 function freeze<T>(data: T): T {
 	return Object.isFrozen(data) ? data : objects.deepFreeze(data);

@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../../vs/base/browser/documentElements.js';
+import { createElementFactory } from '../../../workbench/documentElements.js';
 
 /** Local import limits are separate from the server's 5 MiB upload limit. */
 export const photoImportLimits = Object.freeze({

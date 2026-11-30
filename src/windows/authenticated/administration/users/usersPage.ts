@@ -5,21 +5,21 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { ButtonControl } from '../../../../vs/base/browser/ui/button/buttonControl.js';
-import type { SelectControl } from '../../../../vs/base/browser/ui/select/selectControl.js';
+import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
+import type { SelectControl } from '../../../workbench/controls/selectControl.js';
 import { Disposable, MutableDisposable } from '../../../../vs/base/common/lifecycle.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import {
 	ADMINISTRATION_PAGE_SIZE,
 	affiliationKinds,
 	type AdministrationIntentOf
-} from '../../../../vs/platform/administration/common/administrationProtocol.js';
-import { proctorIconFactory } from '../../../../vs/platform/theme/browser/proctorIcon.js';
-import type { ProctorIconId } from '../../../../vs/platform/theme/common/proctorIcons.js';
+} from '../../../../shared/administration/administrationProtocol.js';
+import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
+import type { ProctorIconId } from '../../../../shared/theme/proctorIcons.js';
 import type { PageView } from '../../pages/pagePane.js';
-import { IAuthenticatedNavigationService } from '../../../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
+import { IAuthenticatedNavigationService } from '../../../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
-import { IServerDataService } from '../../../../vs/workbench/services/serverData/common/serverData.js';
+import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
 import type { PageDetail } from '../../pages/pageDetails.js';
 import { InviteDialog } from '../invitations/inviteDialog.js';
@@ -38,12 +38,12 @@ import { renderSideRecord } from '../../pages/pageSideRecord.js';
 import { initialsOf } from '../widgets/adminList.js';
 import { SaveViewDialog } from './saveViewDialog.js';
 import { PageTabs } from '../../pages/pageTabs.js';
-import { createElementFactory } from '../../../../vs/base/browser/documentElements.js';
+import { createElementFactory } from '../../../workbench/documentElements.js';
 import {
 	MAX_SAVED_USER_VIEWS,
 	type SavedUserFilter
-} from '../../../../vs/platform/settings/common/administrationLists.js';
-import { IAdministrationListsService } from '../../../../vs/workbench/services/administration/common/administrationLists.js';
+} from '../../../../shared/settings/administrationLists.js';
+import { IAdministrationListsService } from '../../../../shared/administration/administrationLists.js';
 import { AdminPhotos } from '../widgets/adminPhotos.js';
 import './media/usersPage.css';
 

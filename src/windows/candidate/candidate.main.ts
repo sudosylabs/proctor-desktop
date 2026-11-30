@@ -6,10 +6,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 // First, so its stylesheet declares the cascade layer order before any other.
-import '../../vs/workbench/browser/documentLayout.js';
+import '../workbench/documentLayout.js';
 import type { ServiceCollection } from '../../vs/platform/instantiation/common/serviceCollection.js';
-import type { CandidateWindowDescriptor } from '../../vs/platform/windows/common/windowProtocol.js';
-import { bootstrapWorkbench } from '../../vs/workbench/browser/bootstrap.js';
+import type { CandidateWindowDescriptor } from '../../shared/windows/windowProtocol.js';
+import { bootstrapWorkbench } from '../workbench/bootstrap.js';
 import { candidateComposition } from './candidateManifest.js';
 import { attemptWorkspaceContribution } from './attemptWorkspace/attemptWorkspace.contribution.js';
 import { examSecurityContribution } from './examSecurity/examSecurity.contribution.js';
@@ -18,13 +18,13 @@ import {
 	CandidateSecurityService,
 	ICandidateSecurityService,
 	type CandidateSecurityRendererClient
-} from '../../vs/workbench/services/examSecurity/common/candidateSecurity.js';
+} from '../../shared/examSecurity/candidateSecurity.js';
 import {
 	IIntegratedBrowserService,
 	IntegratedBrowserService,
 	type IntegratedBrowserRendererClient
-} from '../../vs/workbench/services/integratedBrowser/common/integratedBrowser.js';
-import { commonWorkbenchContributions } from '../../vs/workbench/workbench.common.main.js';
+} from '../../shared/integratedBrowser/integratedBrowser.js';
+import { commonWorkbenchContributions } from '../workbench/workbench.common.main.js';
 import { createDesktopWorkbenchContribution } from '../workbench/workbench.desktop.main.js';
 
 interface CandidatePreloadApi {

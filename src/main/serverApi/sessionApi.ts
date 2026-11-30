@@ -11,11 +11,11 @@ import {
 	type ApiInput,
 	type ApiOperationId,
 	type ApiResponse
-} from '../../vs/platform/serverApi/common/serverApi.js';
-import type { SessionBinding } from '../../vs/platform/serverApi/common/projection.js';
+} from '../../shared/serverApi/serverApi.js';
+import type { SessionBinding } from '../../shared/serverApi/projection.js';
 import { encodeRequest, type ApiRequestInput, type EncodedApiRequest } from './requestEncoding.js';
 import { decodeResponse } from './responseDecoding.js';
-import type { ServerDataTag } from '../../vs/platform/serverApi/common/serverDataTags.js';
+import type { ServerDataTag } from '../../shared/serverApi/serverDataTags.js';
 import { SessionReads } from './sessionReads.js';
 import type { HttpResponse } from './serverHttpTransport.js';
 import { ServerEvents } from './serverEvents.js';

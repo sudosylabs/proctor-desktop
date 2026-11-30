@@ -11,7 +11,7 @@ import {
 	validateExamActivityResponse,
 	type ExamActivityClient,
 	type ExamActivityResponse
-} from '../../vs/platform/examActivity/common/examActivityProtocol.js';
+} from './examActivityProtocol.js';
 
 /** Bounded context projection subscribed to the privileged API cache. Never grants access. */
 export class ProductAccess extends Disposable {

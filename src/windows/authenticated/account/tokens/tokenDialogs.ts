@@ -5,16 +5,16 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { IServerDataService } from '../../../../vs/workbench/services/serverData/common/serverData.js';
+import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { IAccountFormatService } from '../accountFormat.js';
 import type { AccountMessage } from '../accountMessages.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
 import { IClipboardService } from '../../../../vs/platform/clipboard/common/clipboardService.js';
-import { createElementFactory } from '../../../../vs/base/browser/documentElements.js';
+import { createElementFactory } from '../../../workbench/documentElements.js';
 import { addDisposableListener } from '../../../../vs/base/browser/dom.js';
-import { ButtonControl } from '../../../../vs/base/browser/ui/button/buttonControl.js';
-import { SelectControl } from '../../../../vs/base/browser/ui/select/selectControl.js';
-import { TextFieldControl } from '../../../../vs/base/browser/ui/field/textField.js';
+import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
+import { SelectControl } from '../../../workbench/controls/selectControl.js';
+import { TextFieldControl } from '../../../workbench/controls/textField.js';
 import { status } from '../../../../vs/base/browser/ui/aria/aria.js';
 import {
 	Disposable,
@@ -26,7 +26,7 @@ import type {
 	AccountGrantableScopes,
 	AccountIntent,
 	AccountToken
-} from '../../../../vs/platform/account/common/accountProtocol.js';
+} from '../../../../shared/account/accountProtocol.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import { SignInCheck } from '../../pages/signInCheck.js';
 import { accountSignInCheck } from '../widgets/accountReauthentication.js';
@@ -42,7 +42,7 @@ import {
 	validateTokenDraft,
 	type TokenExpiryPreset
 } from '../../../../shared/account/accountPresentation.js';
-import { proctorIconFactory } from '../../../../vs/platform/theme/browser/proctorIcon.js';
+import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import { PageDialog } from '../../pages/pageDialog.js';
 import { PageFeedback } from '../../pages/pageFeedback.js';
 import './media/tokenDialogs.css';

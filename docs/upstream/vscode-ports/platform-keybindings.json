@@ -5,7 +5,7 @@
   "admission": {
     "workflow": "Resolve statically packaged Proctor keybindings across supported operating systems, context conditions, conflicts, removals, chords, IME composition, accessible labels, and command dispatch without reducing VS Code's mature common behavior.",
     "callers": [
-      "src/vs/workbench/services/keybinding/common/proctorKeybindings.ts",
+      "src/shared/keybinding/proctorKeybindings.ts",
       "test/workbench/services/keybinding/common/proctorKeybindings.test.ts"
     ],
     "interface": "src/vs/platform/keybinding/common/keybinding.ts",
@@ -306,7 +306,7 @@
       "id": "static-product-keybindings",
       "summary": "Product bindings target only runtime-validated prctr command identifiers and enter through literal packaged manifests; no extension host, remote value, user document, context key, or renderer state can register executable behavior.",
       "localPaths": [
-        "src/vs/workbench/services/keybinding/common/proctorKeybindings.ts",
+        "src/shared/keybinding/proctorKeybindings.ts",
         "docs/architecture/workbench.md"
       ],
       "verificationRefs": ["proctor-keybinding-tests", "source-composition-check"]

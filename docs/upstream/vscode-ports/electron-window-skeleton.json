@@ -9,7 +9,7 @@
       "src/windows/workbench/workbench.desktop.main.ts",
       "src/windows/launch/launchWindow.ts"
     ],
-    "interface": "src/vs/platform/windows/common/windowCoordinator.ts",
+    "interface": "src/shared/windows/windowCoordinator.ts",
     "decision": "docs/architecture/workbench.md"
   },
   "upstream": {
@@ -50,7 +50,7 @@
       "rationale": "Retain trusted window creation and lifecycle; AuthenticatedWindow alone installs authorized account, administration, settings, and candidate exam-activity IPC bridges and disposes them on close and creation failure; the administration bridge saves files only through that window's own save dialog. Native focus changes feed the bound API query owner; closed account, administration and activity observations remain sender-authorized and are disposed with the window. Native focus changes feed the bound API query owner; closed account, administration and activity observations remain sender-authorized and are disposed with the window. LaunchWindow opens in the operating-system color scheme and never pins the native theme. LaunchWindow is a fixed 440x600 utility window that cannot be resized, maximized or made fullscreen.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "src/main/windows/electronProductWindowFactory.ts",
-      "localSha256": "3985efdcea79b2c090033a3edb6e01cba3a0856dbfd9f319128cbfe671659f21"
+      "localSha256": "78a44215063491cd9a9557bc7a8138c71417dbbd17bbf44f66b469d06e49461e"
     },
     {
       "upstreamPath": "src/vs/platform/windows/electron-main/windows.ts",
@@ -60,7 +60,7 @@
       "rationale": "Retain trusted window creation and lifecycle; AuthenticatedWindow alone installs authorized account, administration, settings, and candidate exam-activity IPC bridges and disposes them on close and creation failure; the administration bridge saves files only through that window's own save dialog. Native focus changes feed the bound API query owner; closed account, administration and activity observations remain sender-authorized and are disposed with the window. Native focus changes feed the bound API query owner; closed account, administration and activity observations remain sender-authorized and are disposed with the window. LaunchWindow opens in the operating-system color scheme and never pins the native theme. LaunchWindow is a fixed 440x600 utility window that cannot be resized, maximized or made fullscreen.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "src/main/windows/electronProductWindowFactory.ts",
-      "localSha256": "3985efdcea79b2c090033a3edb6e01cba3a0856dbfd9f319128cbfe671659f21",
+      "localSha256": "78a44215063491cd9a9557bc7a8138c71417dbbd17bbf44f66b469d06e49461e",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "accepted-dependency-substitution",
@@ -75,7 +75,7 @@
       "rationale": "Preserve native titlebar color, modal dimming, and physical-height synchronization, the one-pixel Windows border correction, macOS traffic-light centering, Tahoe button geometry, sheet offset, fullscreen notification, retry-safe native update caching, sender authorization, and deterministic teardown behind a product-window-scoped bridge.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "src/main/windows/electronWindowChrome.ts",
-      "localSha256": "05ebf2485f8add79c3f760eed1608e3ec91454a171faad1e5297ab8d78eca28f",
+      "localSha256": "336b91d0b9725828f5f8ddfc078202a06fe45302ceaf3a6288fd3953374a7a6f",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -98,8 +98,8 @@
       "disposition": "adapted",
       "rationale": "Preserve renderer-to-main theme, modal-dimming, and zoom-aware titlebar updates, forced-color synchronization, disposal fencing, and the macOS first-title workaround while replacing VS Code service decorators and general workbench title services with Proctor's closed chrome client and browser theme service.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/vs/platform/windows/browser/productWindowChrome.ts",
-      "localSha256": "2140f993acf242131f5992055b954cc17ef0323c036feb1ec011509a115d4d01",
+      "localPath": "src/windows/workbench/windows/productWindowChrome.ts",
+      "localSha256": "cb38fe12b7b81659cbab325a9d89073c901d0a68cbc005ff7dee2f19d96e7ce1",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -122,7 +122,7 @@
       "disposition": "adapted",
       "rationale": "Preserve the renderer-owned drag region, native-control exclusion space, no-drag interactive descendants, the fixed zoom-aware Windows control width, and Linux Window Controls Overlay environment-variable geometry under Proctor-owned selectors and semantic tokens.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/vs/platform/windows/browser/productWindowChrome.css",
+      "localPath": "src/windows/workbench/windows/productWindowChrome.css",
       "localSha256": "bbaaeb129b2ac0fa46a9d7961ae2562a2b9aa092f53672db6722e522afb0f7cb",
       "mechanicalTransforms": [
         "namespace-path-translation",
@@ -145,7 +145,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain main-owned window creation, close control, and destruction ordering behind Proctor's three fixed window kinds and trusted transition contract.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/vs/platform/windows/common/windowCoordinator.ts"
+      "localPath": "src/shared/windows/windowCoordinator.ts"
     },
     {
       "upstreamPath": "src/vs/workbench/services/contextmenu/electron-browser/contextmenuService.ts",
@@ -176,7 +176,7 @@
     {
       "id": "launch-identity",
       "kind": "local-interface",
-      "reference": "src/vs/platform/identity/common/launchIdentity.ts",
+      "reference": "src/shared/identity/launchIdentity.ts",
       "rationale": "Proctor owns the credential-free readiness projection and closed Launch intents; the main adapter binds that interface to the privileged identity coordinator."
     },
     {
@@ -188,13 +188,13 @@
     {
       "id": "product-window-chrome",
       "kind": "local-interface",
-      "reference": "src/vs/platform/windows/common/windowChrome.ts",
+      "reference": "src/shared/windows/windowChrome.ts",
       "rationale": "Proctor owns the closed, validated renderer/main contract for fixed chrome modes, native fullscreen projection, theme, and measured titlebar height. Signed-out native menus use a separate Proctor-owned Electron adapter."
     },
     {
       "id": "browser-theme-service",
       "kind": "local-interface",
-      "reference": "src/vs/platform/theme/browser/themeService.ts",
+      "reference": "src/windows/workbench/theme/themeService.ts",
       "rationale": "The browser theme service supplies the active semantic theme and presentation changes without importing VS Code's workbench service graph."
     },
     {
@@ -209,7 +209,7 @@
       "id": "privileged-launch-readiness",
       "summary": "LaunchWindow uses a Proctor-owned identity projection and closed intents. Main verifies the existing ping/discovery contracts; generic window intents cannot bypass readiness. No server payload, credentials, auth-provider selector, or arbitrary request API enters preload.",
       "localPaths": [
-        "src/vs/platform/identity/common/launchIdentity.ts",
+        "src/shared/identity/launchIdentity.ts",
         "src/main/identity/launchIdentityIpc.ts",
         "src/main/launchWindowComposition.ts",
         "src/preload/launchPreload.ts"
@@ -225,7 +225,7 @@
       "id": "three-fixed-window-kinds",
       "summary": "LaunchWindow, AuthenticatedWindow, and CandidateWindow have immutable typed descriptors and distinct preloads; renderer state cannot select or change a composition.",
       "localPaths": [
-        "src/vs/platform/windows/common/windowProtocol.ts",
+        "src/shared/windows/windowProtocol.ts",
         "src/preload/launchPreload.ts",
         "src/preload/authenticatedPreload.ts",
         "src/preload/candidatePreload.ts"
@@ -249,8 +249,8 @@
       "localPaths": [
         "src/main/windows/electronProductWindowFactory.ts",
         "src/main/windows/electronWindowChrome.ts",
-        "src/vs/platform/windows/browser/productWindowChrome.ts",
-        "src/vs/platform/windows/browser/productWindowChrome.css"
+        "src/windows/workbench/windows/productWindowChrome.ts",
+        "src/windows/workbench/windows/productWindowChrome.css"
       ],
       "verificationRefs": [
         "launch-browser-tests",
@@ -262,15 +262,15 @@
     {
       "id": "candidate-no-relaunch",
       "summary": "CandidateWindow cannot be an initial launch target, transitions preserve Principal/Session/Institution binding, and authorized departure destroys CandidateWindow before returning to AuthenticatedWindow.",
-      "localPaths": ["src/vs/platform/windows/common/windowCoordinator.ts"],
+      "localPaths": ["src/shared/windows/windowCoordinator.ts"],
       "verificationRefs": ["window-contract-tests"]
     },
     {
       "id": "verified-sign-in-transition",
       "summary": "Only main may replace LaunchWindow with a validated credential-free authenticated identity, and sign-out replaces it with a new LaunchWindow. Explicit loopback HTTP is allowed solely in development AuthenticatedWindow; the production factory rejects the development flag and Candidate always requires HTTPS.",
       "localPaths": [
-        "src/vs/platform/windows/common/windowProtocol.ts",
-        "src/vs/platform/windows/common/windowCoordinator.ts",
+        "src/shared/windows/windowProtocol.ts",
+        "src/shared/windows/windowCoordinator.ts",
         "src/main/windows/electronProductWindowFactory.ts"
       ],
       "verificationRefs": ["identity-handoff-tests"]

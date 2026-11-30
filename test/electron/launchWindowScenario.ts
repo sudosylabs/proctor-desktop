@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { BrowserWindow, nativeTheme, type WebContents } from 'electron';
 import { createLaunchWindowComposition } from '../../src/main/launchWindowComposition.js';
 import { Color } from '../../src/vs/base/common/color.js';
-import { getTheme } from '../../src/vs/platform/theme/common/themes.js';
+import { getTheme } from '../../src/shared/theme/themes.js';
 
 export async function verifyLaunchWindowScenario(root: string): Promise<void> {
 	let serverOrigin = '';

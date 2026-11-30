@@ -7,7 +7,7 @@
 
 import assert from 'node:assert';
 import { test } from '../../base/common/upstream/testAdapter.ts';
-import { composeWorkbench } from '../../../src/vs/workbench/common/composition.ts';
+import { composeWorkbench } from '../../../src/shared/workbench/composition.ts';
 
 test('composition validates static topology and freezes the result', () => {
 	const composition = composeWorkbench(

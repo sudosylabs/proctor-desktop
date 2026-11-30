@@ -14,7 +14,7 @@ import type {
 	WorkspaceEntry,
 	WorkspaceEntryReference,
 	WorkspacePath
-} from '../../../../../src/vs/workbench/services/attemptWorkspace/common/attemptWorkspace.ts';
+} from '../../../../../src/shared/attemptWorkspace/attemptWorkspace.ts';
 import type {
 	AuthoritativeWorkspacePort,
 	AuthoritativeWorkspaceRead,
@@ -26,7 +26,7 @@ import type {
 	WorkspaceIdFactory,
 	WorkspaceMutationCommand,
 	WorkspaceMutationResult
-} from '../../../../../src/vs/workbench/services/attemptWorkspace/common/internalPorts.ts';
+} from '../../../../../src/shared/attemptWorkspace/internalPorts.ts';
 
 const fullAccess: WorkspaceAccess = Object.freeze({
 	read: true,

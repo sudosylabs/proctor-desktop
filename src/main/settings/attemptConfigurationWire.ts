@@ -10,12 +10,12 @@ import {
 	canonicalContractDigest,
 	parseStrictContractJson
 } from '../serverApi/canonicalContract.js';
-import type { components } from '../../vs/platform/serverApi/common/serverApi.generated.js';
+import type { components } from '../../shared/serverApi/serverApi.generated.js';
 import {
 	validateFrozenAttemptConfiguration,
 	type AttemptConfigurationCandidate,
 	type FrozenAttemptConfiguration
-} from '../../vs/platform/settings/common/attemptConfiguration.js';
+} from '../../shared/settings/attemptConfiguration.js';
 
 type CandidateWire = components['schemas']['AttemptConfigurationCandidate'];
 type FrozenWire = components['schemas']['FrozenAttemptConfiguration'];

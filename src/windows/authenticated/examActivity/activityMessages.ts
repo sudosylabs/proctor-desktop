@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { defineMessage } from '../../../vs/base/common/localization.js';
+import { defineMessage } from '../../../shared/localization.js';
 
 /** The words of a student's Activity pages, as the Activity boards write them. */
 export const activityMessages = Object.freeze({

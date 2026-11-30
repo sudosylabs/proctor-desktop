@@ -5,13 +5,13 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { BannerControl } from '../../../../vs/base/browser/ui/banner/bannerControl.js';
-import { ButtonControl } from '../../../../vs/base/browser/ui/button/buttonControl.js';
+import { BannerControl } from '../../../workbench/controls/bannerControl.js';
+import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import { Disposable, MutableDisposable } from '../../../../vs/base/common/lifecycle.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
-import { proctorIconFactory } from '../../../../vs/platform/theme/browser/proctorIcon.js';
+import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import type { PageView } from '../../pages/pagePane.js';
-import { IAuthenticatedNavigationService } from '../../../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
+import { IAuthenticatedNavigationService } from '../../../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import type { AdminTone } from '../widgets/adminList.js';
 import { AdminList, type AdminListItem } from '../widgets/adminList.js';

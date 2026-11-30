@@ -7,11 +7,11 @@
 
 import { PackagedTextMateAssets } from '../../../src/vs/workbench/services/textMate/common/packagedTextMateAssets.js';
 import { TMGrammarFactory } from '../../../src/vs/workbench/services/textMate/common/TMGrammarFactory.js';
-import { restorePackagedTheme } from '../../../src/vs/platform/theme/common/packagedThemeLoader.js';
-import { bundledThemeSnapshots } from '../../../src/vs/platform/theme/common/bundledThemeSnapshots.generated.js';
+import { restorePackagedTheme } from '../../../src/shared/theme/packagedThemeLoader.js';
+import { bundledThemeSnapshots } from '../../../src/shared/theme/bundledThemeSnapshots.generated.js';
 import { URI } from '../../../src/vs/base/common/uri.js';
 import { LanguageIdCodec } from '../../../src/vs/editor/common/services/languagesRegistry.js';
-import { PackagedEditorWorkerService } from '../../../src/vs/workbench/services/editor/browser/editorWorkerService.js';
+import { PackagedEditorWorkerService } from '../../../src/windows/workbench/editor/editorWorkerService.js';
 import { ThreadedBackgroundTokenizerFactory } from '../../../src/vs/workbench/services/textMate/browser/backgroundTokenization/threadedBackgroundTokenizerFactory.js';
 import type { ITextMateTokenizationWorker } from '../../../src/vs/workbench/services/textMate/common/backgroundTokenization/textMateWorkerProtocol.js';
 import { TextMateWorkerHost } from '../../../src/vs/workbench/services/textMate/common/backgroundTokenization/textMateWorkerHost.js';
@@ -177,8 +177,8 @@ import { DeferredPromise } from '../../../src/vs/base/common/async.js';
 import { InstantiationService } from '../../../src/vs/platform/instantiation/common/instantiationService.js';
 import { ServiceCollection } from '../../../src/vs/platform/instantiation/common/serviceCollection.js';
 import { IConfigurationService } from '../../../src/vs/platform/configuration/common/configuration.js';
-import { SettingsEditorConfiguration } from '../../../src/vs/workbench/services/settings/common/settingsEditorConfiguration.js';
-import { BrowserThemeService } from '../../../src/vs/platform/theme/browser/themeService.js';
+import { SettingsEditorConfiguration } from '../../../src/shared/settings/settingsEditorConfiguration.js';
+import { BrowserThemeService } from '../../../src/windows/workbench/theme/themeService.js';
 import { EditorThemeService } from '../../../src/vs/workbench/services/editor/browser/editorThemeService.js';
 import { LanguageService } from '../../../src/vs/editor/common/services/languageService.js';
 import { ILanguageService } from '../../../src/vs/editor/common/languages/language.js';
@@ -190,7 +190,7 @@ import { NullTelemetryService } from '../../../src/vs/platform/telemetry/common/
 import { IWebWorkerService } from '../../../src/vs/platform/webWorker/browser/webWorkerService.js';
 import { INotificationService } from '../../../src/vs/platform/notification/common/notification.js';
 import { NotificationService } from '../../../src/vs/workbench/services/notification/common/notificationService.js';
-import { NotificationStorage } from '../../../src/vs/workbench/services/notification/common/notificationStorage.js';
+import { NotificationStorage } from '../../../src/shared/notification/notificationStorage.js';
 
 export async function exerciseTextMateDisposal(): Promise<void> {
 	const store = new DisposableStore();

@@ -8,7 +8,7 @@
       "src/windows/authenticated/authenticated.main.ts",
       "src/windows/candidate/candidate.main.ts"
     ],
-    "interface": "src/vs/workbench/common/composition.ts",
+    "interface": "src/shared/workbench/composition.ts",
     "decision": "docs/architecture/workbench.md"
   },
   "upstream": {
@@ -31,7 +31,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain monotonic startup phases, limited early blockers, ordered activation, and eventual work without carrying VS Code service aggregates.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/vs/workbench/common/lifecycle.ts"
+      "localPath": "src/shared/workbench/lifecycle.ts"
     },
     {
       "upstreamPath": "src/vs/workbench/common/editor.ts",
@@ -40,7 +40,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain typed item identity, presentation, capabilities, groups, history, view state, and resolver seams under Proctor WorkbenchItem terminology.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/vs/workbench/common/workbenchItem.ts"
+      "localPath": "src/shared/workbench/workbenchItem.ts"
     },
     {
       "upstreamPath": "src/vs/workbench/common/editor/editorInput.ts",
@@ -49,7 +49,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain identity matching and presentation-change behavior while excluding local resource and capability assumptions.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/vs/workbench/common/workbenchItem.ts"
+      "localPath": "src/shared/workbench/workbenchItem.ts"
     },
     {
       "upstreamPath": "src/vs/workbench/browser/parts/editor/editorPane.ts",
@@ -58,7 +58,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain one-time pane creation, cancellable assignment, clearing, visibility, layout, focus, view state, and disposal.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/vs/workbench/browser/paneHost.ts"
+      "localPath": "src/windows/workbench/paneHost.ts"
     },
     {
       "upstreamPath": "src/vs/workbench/browser/parts/editor/editorGroupView.ts",
@@ -67,7 +67,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain identity deduplication, active-item history, close capability, bounded groups, and controlled splits.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/vs/workbench/common/contentGroups.ts"
+      "localPath": "src/shared/workbench/contentGroups.ts"
     },
     {
       "upstreamPath": "src/vs/workbench/browser/layout.ts",
@@ -76,7 +76,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain structural workbench parts and coordinated layout while permitting only composition-approved placements and sizes.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/vs/workbench/browser/workbenchShell.ts"
+      "localPath": "src/windows/workbench/workbenchShell.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/sash/sash.ts",
@@ -85,7 +85,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain bounded pointer and keyboard resizing, separator semantics, values, and reset without exposing a generic docking surface.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/vs/workbench/browser/workbenchShell.ts"
+      "localPath": "src/windows/workbench/workbenchShell.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/grid/grid.ts",
@@ -138,13 +138,13 @@
     {
       "id": "design-system",
       "kind": "local-interface",
-      "reference": "src/vs/platform/theme/common/tokens.ts",
+      "reference": "src/shared/theme/tokens.ts",
       "rationale": "Shell and overlay CSS consume Proctor semantic variables only."
     },
     {
       "id": "product-window-skeleton",
       "kind": "local-interface",
-      "reference": "src/vs/platform/windows/common/windowProtocol.ts",
+      "reference": "src/shared/windows/windowProtocol.ts",
       "rationale": "Privileged main-process window identity remains separate from renderer composition."
     }
   ],
@@ -153,12 +153,12 @@
       "id": "immutable-product-manifests",
       "summary": "Authenticated and Candidate renderer entrypoints statically import distinct literal workbench manifests and exact executable registrations; remote projections and restoration can create only authorized instances of packaged types.",
       "localPaths": [
-        "src/vs/workbench/browser/bootstrap.ts",
-        "src/vs/workbench/browser/authenticatedManifest.ts",
+        "src/windows/workbench/bootstrap.ts",
+        "src/windows/authenticated/authenticatedManifest.ts",
         "src/windows/candidate/candidateManifest.ts",
-        "src/vs/workbench/browser/workbenchKernel.ts",
-        "src/vs/workbench/browser/workbenchServices.ts",
-        "src/vs/workbench/workbench.common.main.ts",
+        "src/windows/workbench/workbenchKernel.ts",
+        "src/windows/workbench/workbenchServices.ts",
+        "src/windows/workbench/workbench.common.main.ts",
         "src/windows/workbench/workbench.desktop.main.ts",
         "src/windows/authenticated/authenticated.main.ts",
         "src/windows/candidate/candidate.main.ts",
@@ -169,17 +169,17 @@
     {
       "id": "presentation-only-restoration",
       "summary": "Restoration is bounded to admitted packaged item types and recursively rejects malformed, oversized, or security-sensitive state; Candidate is never a restorable application entrypoint.",
-      "localPaths": ["src/vs/workbench/common/restoration.ts"],
+      "localPaths": ["src/shared/workbench/restoration.ts"],
       "verificationRefs": ["workbench-contract-tests"]
     },
     {
       "id": "bounded-shell-layout",
       "summary": "The fixed shell provides only approved regions, at most four internal groups, accessible separators and command-routed reset, exact direct-body viewport ownership, with no arbitrary docking or detached windows.",
       "localPaths": [
-        "src/vs/workbench/browser/documentLayout.ts",
-        "src/vs/workbench/browser/documentLayout.css",
-        "src/vs/workbench/browser/workbenchShell.ts",
-        "src/vs/workbench/common/contentGroups.ts"
+        "src/windows/workbench/documentLayout.ts",
+        "src/windows/workbench/documentLayout.css",
+        "src/windows/workbench/workbenchShell.ts",
+        "src/shared/workbench/contentGroups.ts"
       ],
       "verificationRefs": ["real-browser-kernel", "source-css-check"]
     }

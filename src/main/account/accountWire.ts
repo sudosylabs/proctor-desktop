@@ -5,8 +5,8 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { signInStandingFromServer } from '../../vs/platform/identity/common/signInStanding.js';
-import type { ApiInput } from '../../vs/platform/serverApi/common/serverApi.js';
+import { signInStandingFromServer } from '../../shared/identity/signInStanding.js';
+import type { ApiInput } from '../../shared/serverApi/serverApi.js';
 import {
 	projectionRecord as record,
 	projectionId as accountId,
@@ -14,7 +14,7 @@ import {
 	projectionList as accountList,
 	projectionPage as accountPage,
 	type SessionBinding
-} from '../../vs/platform/serverApi/common/projection.js';
+} from '../../shared/serverApi/projection.js';
 import {
 	validateAccountResponse,
 	type AccountData,
@@ -22,7 +22,7 @@ import {
 	type AccountHistoryQuery,
 	type AccountResponse,
 	type AccountToken
-} from '../../vs/platform/account/common/accountProtocol.js';
+} from '../../shared/account/accountProtocol.js';
 
 export function readAccountProfile(raw: unknown, binding: SessionBinding): AccountData {
 	const p = record(raw);

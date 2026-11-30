@@ -5,21 +5,21 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../../vs/base/browser/documentElements.js';
-import { ButtonControl } from '../../../../vs/base/browser/ui/button/buttonControl.js';
+import { createElementFactory } from '../../../workbench/documentElements.js';
+import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import { onUnexpectedError } from '../../../../vs/base/common/errors.js';
 import { Disposable } from '../../../../vs/base/common/lifecycle.js';
-import { validateExamActivityResponse } from '../../../../vs/platform/examActivity/common/examActivityProtocol.js';
+import { validateExamActivityResponse } from '../../../../shared/examActivity/examActivityProtocol.js';
 import type {
 	ExamRecordsResponse,
 	TranscriptEntry
-} from '../../../../vs/platform/examActivity/common/examRecordsProtocol.js';
+} from '../../../../shared/examActivity/examRecordsProtocol.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import { renderDetails } from '../../pages/pageDetails.js';
 import type { PageView } from '../../pages/pagePane.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
 import { PageSection, type PageRowModel } from '../../pages/pageSection.js';
-import { IAuthenticatedNavigationService } from '../../../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
+import { IAuthenticatedNavigationService } from '../../../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import type { ActivityFormat } from '../activityFormat.js';
 import type { ManagementLists } from '../managementLists.js';
 import type { ManagementMessage } from '../managementMessages.js';

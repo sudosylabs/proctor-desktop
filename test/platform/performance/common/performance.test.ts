@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import {
 	PerformanceBudgetRegistry,
 	PerformanceService
-} from '../../../../src/vs/platform/performance/common/performance.ts';
+} from '../../../../src/shared/performance/performance.ts';
 
 void test('performance snapshots retain marks, missing evidence, and budget failures', () => {
 	const registry = new PerformanceBudgetRegistry();

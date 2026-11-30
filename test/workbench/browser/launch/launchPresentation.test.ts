@@ -7,12 +7,12 @@
 
 import assert from 'node:assert';
 import { test } from '../../../base/common/upstream/testAdapter.ts';
-import { createLocalization } from '../../../../src/vs/base/common/localization.ts';
-import type { DesktopSessionOutcome } from '../../../../src/vs/platform/identity/common/desktopSessionOutcome.ts';
+import { createLocalization } from '../../../../src/shared/localization.ts';
+import type { DesktopSessionOutcome } from '../../../../src/shared/identity/desktopSessionOutcome.ts';
 import {
 	launchStates,
 	type LaunchIdentityProjection
-} from '../../../../src/vs/platform/identity/common/launchIdentity.ts';
+} from '../../../../src/shared/identity/launchIdentity.ts';
 import { allLaunchMessages } from '../../../../src/windows/launch/launchMessages.ts';
 import {
 	formatLaunchText,

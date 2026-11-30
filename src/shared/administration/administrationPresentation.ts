@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import type { AdministrationFailure } from '../../vs/platform/administration/common/administrationProtocol.js';
+import type { AdministrationFailure } from './administrationProtocol.js';
 
 /** The shown data no longer belongs here, so it is withdrawn rather than kept as stale. */
 export function administrationFailureWithdraws(reason: AdministrationFailure): boolean {

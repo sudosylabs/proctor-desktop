@@ -12,13 +12,13 @@ import {
 	type ExamActivityClient,
 	type ExamActivityIntent,
 	type ExamActivityResponse
-} from '../../../vs/platform/examActivity/common/examActivityProtocol.js';
-import type { ManagedSitting } from '../../../vs/platform/examActivity/common/examManagementProtocol.js';
-import { ILocalizationService } from '../../../vs/workbench/services/localization/common/localization.js';
+} from '../../../shared/examActivity/examActivityProtocol.js';
+import type { ManagedSitting } from '../../../shared/examActivity/examManagementProtocol.js';
+import { ILocalizationService } from '../../../shared/localization/localization.js';
 import {
 	INotificationCenterService,
 	type NotificationPost
-} from '../../../vs/workbench/services/notificationCenter/common/notificationCenter.js';
+} from '../../../shared/notificationCenter/notificationCenter.js';
 import { IPageFormatService } from '../pages/pageFormat.js';
 import { examActivityMessages as m } from './examActivityMessages.js';
 

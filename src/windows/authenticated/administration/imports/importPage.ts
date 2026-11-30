@@ -5,8 +5,8 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { BannerControl } from '../../../../vs/base/browser/ui/banner/bannerControl.js';
-import { ButtonControl } from '../../../../vs/base/browser/ui/button/buttonControl.js';
+import { BannerControl } from '../../../workbench/controls/bannerControl.js';
+import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import {
 	Disposable,
 	MutableDisposable,
@@ -17,9 +17,9 @@ import type {
 	AdministrationFailure,
 	AdministrationResponse,
 	AdministrationValue
-} from '../../../../vs/platform/administration/common/administrationProtocol.js';
+} from '../../../../shared/administration/administrationProtocol.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
-import { proctorIconFactory } from '../../../../vs/platform/theme/browser/proctorIcon.js';
+import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import { renderDetails } from '../../pages/pageDetails.js';
 import type { PageView } from '../../pages/pagePane.js';
 import { IPagePaneContext, type PageHeading } from '../../pages/pagePaneContext.js';
@@ -28,8 +28,8 @@ import { PageSection } from '../../pages/pageSection.js';
 import { PageStats, type PageStat } from '../../pages/pageStats.js';
 import { PageSteps } from '../../pages/pageSteps.js';
 import { PageTable } from '../../pages/pageTable.js';
-import { IServerDataService } from '../../../../vs/workbench/services/serverData/common/serverData.js';
-import { IAuthenticatedNavigationService } from '../../../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
+import { IServerDataService } from '../../../../shared/serverData/serverData.js';
+import { IAuthenticatedNavigationService } from '../../../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
 import { adminRead } from '../widgets/adminReads.js';

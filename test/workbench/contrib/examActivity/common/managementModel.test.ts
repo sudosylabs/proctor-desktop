@@ -7,7 +7,7 @@
 
 import assert from 'node:assert';
 import { test } from '../../../../base/common/upstream/testAdapter.ts';
-import type { ManagedSitting } from '../../../../../src/vs/platform/examActivity/common/examManagementProtocol.ts';
+import type { ManagedSitting } from '../../../../../src/shared/examActivity/examManagementProtocol.ts';
 import {
 	examNeed,
 	sittingClock,

@@ -13,10 +13,10 @@ import {
 	decodeFrozenAttemptConfiguration,
 	encodeAttemptConfiguration
 } from '../../../../src/main/settings/attemptConfigurationWire.js';
-import { ATTEMPT_CONFIGURATION_MANIFEST_FINGERPRINT } from '../../../../src/vs/platform/settings/common/attemptConfigurationManifest.js';
-import { deriveAttemptConfiguration } from '../../../../src/vs/platform/settings/common/attemptConfiguration.js';
-import { EffectiveSettings } from '../../../../src/vs/platform/settings/common/settingsResolution.js';
-import { parseSettingsDocument } from '../../../../src/vs/platform/settings/common/settingsDocument.js';
+import { ATTEMPT_CONFIGURATION_MANIFEST_FINGERPRINT } from '../../../../src/shared/settings/attemptConfigurationManifest.js';
+import { deriveAttemptConfiguration } from '../../../../src/shared/settings/attemptConfiguration.js';
+import { EffectiveSettings } from '../../../../src/shared/settings/settingsResolution.js';
+import { parseSettingsDocument } from '../../../../src/shared/settings/settingsDocument.js';
 const encode = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
 const candidate = () =>
 	deriveAttemptConfiguration(

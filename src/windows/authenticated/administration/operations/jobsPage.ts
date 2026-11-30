@@ -10,11 +10,11 @@ import {
 	MutableDisposable,
 	type IDisposable
 } from '../../../../vs/base/common/lifecycle.js';
-import { jobStates } from '../../../../vs/platform/administration/common/administrationProtocol.js';
+import { jobStates } from '../../../../shared/administration/administrationProtocol.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import type { PageView } from '../../pages/pagePane.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
-import { IAuthenticatedNavigationService } from '../../../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
+import { IAuthenticatedNavigationService } from '../../../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
 import { PageFilters } from '../../pages/pageFilters.js';

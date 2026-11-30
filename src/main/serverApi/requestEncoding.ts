@@ -5,10 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import {
-	ServerApiError,
-	type ApiOperationId
-} from '../../vs/platform/serverApi/common/serverApi.js';
+import { ServerApiError, type ApiOperationId } from '../../shared/serverApi/serverApi.js';
 import {
 	operationContract,
 	resolveSchema,

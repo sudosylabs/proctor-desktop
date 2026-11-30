@@ -17,11 +17,11 @@ import {
 import { DesktopIdentityCoordinator } from '../../../../src/main/identity/desktopIdentityCoordinator.js';
 import { HttpServerReadinessTransport } from '../../../../src/main/identity/httpServerReadinessTransport.js';
 import { LaunchIdentityIpcBridge } from '../../../../src/main/identity/launchIdentityIpc.js';
-import { LAUNCH_IDENTITY_CHANNELS } from '../../../../src/vs/platform/windows/common/windowChannels.js';
+import { LAUNCH_IDENTITY_CHANNELS } from '../../../../src/shared/windows/windowChannels.js';
 import {
 	validateLaunchIdentityIntent,
 	validateLaunchIdentityProjection
-} from '../../../../src/vs/platform/identity/common/launchIdentity.js';
+} from '../../../../src/shared/identity/launchIdentity.js';
 import {
 	evaluateServerReadiness,
 	normalizeServerOrigin,

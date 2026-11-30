@@ -5,18 +5,18 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { ButtonControl } from '../../../../vs/base/browser/ui/button/buttonControl.js';
+import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import { Disposable } from '../../../../vs/base/common/lifecycle.js';
 import { isMacintosh } from '../../../../vs/base/common/platform.js';
-import type { AdministrationValue } from '../../../../vs/platform/administration/common/administrationProtocol.js';
+import type { AdministrationValue } from '../../../../shared/administration/administrationProtocol.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
-import { proctorIconFactory } from '../../../../vs/platform/theme/browser/proctorIcon.js';
+import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import type { PageView } from '../../pages/pagePane.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
 import { PageSection } from '../../pages/pageSection.js';
 import { PageStats } from '../../pages/pageStats.js';
-import { IAuthenticatedNavigationService } from '../../../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
-import { IServerDataService } from '../../../../vs/workbench/services/serverData/common/serverData.js';
+import { IAuthenticatedNavigationService } from '../../../../shared/authenticatedNavigation/authenticatedNavigation.js';
+import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import type { AdministrationMessage } from '../administrationMessages.js';
 import { AdminChanges } from '../widgets/adminChanges.js';

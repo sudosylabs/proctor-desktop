@@ -5,13 +5,13 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import type { components } from '../../vs/platform/serverApi/common/serverApi.generated.js';
-import { ServerApiError } from '../../vs/platform/serverApi/common/serverApi.js';
+import type { components } from '../../shared/serverApi/serverApi.generated.js';
+import { ServerApiError } from '../../shared/serverApi/serverApi.js';
 import type { SessionApi } from '../serverApi/sessionApi.js';
 import {
 	ServerCommandError,
 	type ServerCommandChannel
-} from '../../vs/platform/serverApi/common/serverEvents.js';
+} from '../../shared/serverApi/serverEvents.js';
 import {
 	canonicalBrowserDigest,
 	readBrowserSchema,

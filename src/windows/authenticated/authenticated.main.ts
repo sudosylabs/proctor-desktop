@@ -6,24 +6,24 @@
  *--------------------------------------------------------------------------------------------*/
 
 // First, so its stylesheet declares the cascade layer order before any other.
-import '../../vs/workbench/browser/documentLayout.js';
-import type { AccountClient } from '../../vs/platform/account/common/accountProtocol.js';
-import type { AdministrationClient } from '../../vs/platform/administration/common/administrationProtocol.js';
-import type { ExamActivityClient } from '../../vs/platform/examActivity/common/examActivityProtocol.js';
-import type { SettingsNativeClient } from '../../vs/platform/settings/common/settingsNativeHost.js';
-import type { ProductWindowChromeClient } from '../../vs/platform/windows/common/windowChrome.js';
-import type { AuthenticatedWindowDescriptor } from '../../vs/platform/windows/common/windowProtocol.js';
-import { authenticatedComposition } from '../../vs/workbench/browser/authenticatedManifest.js';
-import { bootstrapWorkbench } from '../../vs/workbench/browser/bootstrap.js';
+import '../workbench/documentLayout.js';
+import type { AccountClient } from '../../shared/account/accountProtocol.js';
+import type { AdministrationClient } from '../../shared/administration/administrationProtocol.js';
+import type { ExamActivityClient } from '../../shared/examActivity/examActivityProtocol.js';
+import type { SettingsNativeClient } from '../../shared/settings/settingsNativeHost.js';
+import type { ProductWindowChromeClient } from '../../shared/windows/windowChrome.js';
+import type { AuthenticatedWindowDescriptor } from '../../shared/windows/windowProtocol.js';
+import { authenticatedComposition } from './authenticatedManifest.js';
+import { bootstrapWorkbench } from '../workbench/bootstrap.js';
 import { accountContribution } from './account/account.contribution.js';
 import { administrationContribution } from './administration/administration.contribution.js';
 import { authenticatedFrameContribution } from './authenticated.contribution.js';
 import { examActivityContribution } from './examActivity/examActivity.contribution.js';
 import { settingsContribution } from './settings/settings.contribution.js';
-import type { SettingsRendererClient } from '../../vs/workbench/services/settings/common/settingsRendererClient.js';
-import { commonWorkbenchContributions } from '../../vs/workbench/workbench.common.main.js';
+import type { SettingsRendererClient } from '../../shared/settings/settingsRendererClient.js';
+import { commonWorkbenchContributions } from '../workbench/workbench.common.main.js';
 import { authenticatedWindowServices } from './authenticatedServices.js';
-import type { LogForwarder } from '../../vs/platform/log/browser/forwardingLogService.js';
+import type { LogForwarder } from '../workbench/log/forwardingLogService.js';
 import { createDesktopWorkbenchContribution } from '../workbench/workbench.desktop.main.js';
 
 interface AuthenticatedPreloadApi {

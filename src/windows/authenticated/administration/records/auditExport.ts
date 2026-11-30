@@ -5,9 +5,9 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../../vs/base/browser/documentElements.js';
-import { ButtonControl } from '../../../../vs/base/browser/ui/button/buttonControl.js';
-import { SegmentedControl } from '../../../../vs/base/browser/ui/segmented/segmentedControl.js';
+import { createElementFactory } from '../../../workbench/documentElements.js';
+import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
+import { SegmentedControl } from '../../../workbench/controls/segmentedControl.js';
 import {
 	Disposable,
 	MutableDisposable,
@@ -19,15 +19,15 @@ import {
 	AUDIT_EXPORT_LIMIT,
 	type AdministrationIntentOf,
 	type AdministrationValue
-} from '../../../../vs/platform/administration/common/administrationProtocol.js';
+} from '../../../../shared/administration/administrationProtocol.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
-import { proctorIconFactory } from '../../../../vs/platform/theme/browser/proctorIcon.js';
+import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import { renderDetails } from '../../pages/pageDetails.js';
 import { PageDialog } from '../../pages/pageDialog.js';
 import { PageFeedback } from '../../pages/pageFeedback.js';
 import { pageField } from '../../pages/pageForm.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
-import { IServerDataService } from '../../../../vs/workbench/services/serverData/common/serverData.js';
+import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import { AdminChanges } from '../widgets/adminChanges.js';
 import { administrationRead } from '../widgets/adminReads.js';

@@ -5,7 +5,7 @@
   "admission": {
     "workflow": "Evaluate static Proctor command, menu, keybinding, focus, accessibility, and workbench-routing conditions with the mature parser, normalization, implication, comparison, regex, and serialization behavior used by later workbench mechanics.",
     "callers": [
-      "src/vs/workbench/common/contextKeys.ts",
+      "src/shared/workbench/contextKeys.ts",
       "test/platform/contextkey/common/proctorContextKeys.test.ts"
     ],
     "interface": "src/vs/platform/contextkey/common/contextkey.ts",
@@ -194,7 +194,7 @@
       "id": "proctor-context-authority",
       "summary": "Only Proctor-namespaced statically packaged context identifiers are product inputs; context values control presentation and routing but never authenticate, authorize, or establish authoritative Attempt or Secure Exam Posture state.",
       "localPaths": [
-        "src/vs/workbench/common/contextKeys.ts",
+        "src/shared/workbench/contextKeys.ts",
         "src/vs/platform/contextkey/browser/contextKeyService.ts",
         "docs/architecture/workbench.md"
       ],

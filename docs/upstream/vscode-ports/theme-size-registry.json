@@ -6,7 +6,7 @@
     "workflow": "Supply complete pinned Modern UI geometry and typography variables to the admitted editor and control CSS, including hover radii and control spacing.",
     "callers": [
       "src/vs/platform/theme/browser/colorThemeCss.ts",
-      "src/vs/platform/theme/browser/themeService.ts"
+      "src/windows/workbench/theme/themeService.ts"
     ],
     "interface": "src/vs/platform/theme/common/sizeRegistry.ts",
     "decision": "docs/architecture/design-system.md"
@@ -182,7 +182,7 @@
     {
       "id": "theme-owner",
       "kind": "local-interface",
-      "reference": "src/vs/platform/theme/browser/themeService.ts",
+      "reference": "src/windows/workbench/theme/themeService.ts",
       "rationale": "The existing theme owner emits packaged size defaults atomically with colors and updates schema defaults; no user CSS or extension loader is introduced."
     }
   ],

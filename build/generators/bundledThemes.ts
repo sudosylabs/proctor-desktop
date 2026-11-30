@@ -12,8 +12,8 @@ import { dirname, join } from 'node:path';
 import type { Generator } from './registry.ts';
 import { build } from 'esbuild';
 
-const output = 'src/vs/platform/theme/common/bundledThemeResources.generated.ts';
-const snapshotsOutput = 'src/vs/platform/theme/common/bundledThemeSnapshots.generated.ts';
+const output = 'src/shared/theme/bundledThemeResources.generated.ts';
+const snapshotsOutput = 'src/shared/theme/bundledThemeSnapshots.generated.ts';
 export const bundledThemesGenerator: Generator = {
 	id: 'theme.resources',
 	inputs: ['resources/themes', 'src/vs/platform/theme/common', 'src/vs/base/common'],
@@ -57,7 +57,7 @@ export const bundledThemesGenerator: Generator = {
 		);
 		// Compile the admitted source rather than maintaining a second theme parser.
 		const bundled = await build({
-			entryPoints: ['src/vs/platform/theme/common/packagedThemeLoader.ts'],
+			entryPoints: ['src/shared/theme/packagedThemeLoader.ts'],
 			bundle: true,
 			write: false,
 			format: 'esm',

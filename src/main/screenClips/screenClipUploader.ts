@@ -9,17 +9,14 @@ import { createDecipheriv, createHash } from 'node:crypto';
 import { open } from 'node:fs/promises';
 import { Emitter } from '../../vs/base/common/event.js';
 import { Disposable } from '../../vs/base/common/lifecycle.js';
-import type {
-	ClipOutcome,
-	ClipRange
-} from '../../vs/platform/native/common/nativeAgentProtocol.generated.js';
+import type { ClipOutcome, ClipRange } from '../../shared/native/nativeAgentProtocol.generated.js';
 import type {
 	ScreenClipRecorder,
 	ScreenClipRequest,
 	ScreenClipSigner,
 	ScreenClipState,
 	ScreenClipTransport
-} from '../../vs/workbench/services/screenClips/common/screenClips.js';
+} from '../../shared/screenClips/screenClips.js';
 
 type ClipReady = Extract<ClipOutcome, { kind: 'ready' }>;
 

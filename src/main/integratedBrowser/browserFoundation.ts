@@ -8,12 +8,12 @@
 import {
 	BrowserHostSupervisor,
 	type BrowserHostFactory
-} from '../../vs/platform/integratedBrowser/common/browserHostSupervisor.js';
+} from '../../shared/integratedBrowser/browserHostSupervisor.js';
 import type { ProtectedRecordStore } from '../protectedStorage/protectedRecordStore.js';
 import {
 	IntegratedBrowserCoordinator,
 	type IntegratedBrowserGate
-} from '../../vs/workbench/services/integratedBrowser/common/integratedBrowserCoordinator.js';
+} from '../../shared/integratedBrowser/integratedBrowserCoordinator.js';
 import { BrowserDeliveryService } from './browserDeliveryService.js';
 import { BrowserDeliveryPump } from './browserDeliveryPump.js';
 import { mapServerBrowserPolicy, type BrowserSourceBinding } from './browserServerContract.js';

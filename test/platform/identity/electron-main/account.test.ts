@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import {
 	validateAccountIntent,
 	validateAccountResponse
-} from '../../../../src/vs/platform/account/common/accountProtocol.js';
+} from '../../../../src/shared/account/accountProtocol.js';
 import {
 	readAccountProfile,
 	readAccountSessions,
@@ -221,7 +221,7 @@ void test('closing an authenticated window fences settings requests waiting for 
 		await import('../../../../src/main/settings/userSettingsWindow.js');
 	type InvokeEvent = import('electron/main').IpcMainInvokeEvent;
 	type Snapshot =
-		import('../../../../src/vs/platform/settings/common/userSettingsSession.js').UserSettingsSnapshot;
+		import('../../../../src/shared/settings/userSettingsSession.js').UserSettingsSnapshot;
 	let release!: (snapshot: Snapshot) => void;
 	const read = new Promise<Snapshot>((resolve) => {
 		release = resolve;
@@ -280,7 +280,7 @@ void test('settings changed elsewhere reach an open authenticated window until i
 	const { bindWindowUserSettings } =
 		await import('../../../../src/main/settings/userSettingsWindow.js');
 	type Snapshot =
-		import('../../../../src/vs/platform/settings/common/userSettingsSession.js').UserSettingsSnapshot;
+		import('../../../../src/shared/settings/userSettingsSession.js').UserSettingsSnapshot;
 	let latest: Snapshot = { acknowledged: { source: '{}', revision: 'before' }, writable: true };
 	let announce: ((revision: string | undefined) => void) | undefined;
 	let subscriptions = 0;

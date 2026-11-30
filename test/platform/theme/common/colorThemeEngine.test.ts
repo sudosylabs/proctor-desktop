@@ -5,16 +5,16 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { validateProductWindowChromeUpdate } from '../../../../src/vs/platform/windows/common/windowChrome.ts';
+import { validateProductWindowChromeUpdate } from '../../../../src/shared/windows/windowChrome.ts';
 import assert from 'node:assert';
 import { test } from 'node:test';
 import { ColorThemeData } from '../../../../src/vs/platform/theme/common/colorThemeData.ts';
-import { normalizeColorCustomizations } from '../../../../src/vs/platform/theme/common/colorCustomizations.ts';
-import { loadPackagedTheme } from '../../../../src/vs/platform/theme/common/packagedThemeLoader.ts';
-import { getTheme } from '../../../../src/vs/platform/theme/common/themes.ts';
-import { BUNDLED_THEMES } from '../../../../src/vs/platform/theme/common/bundledThemes.ts';
-import { parseSettingsDocument } from '../../../../src/vs/platform/settings/common/settingsDocument.ts';
-import { EffectiveSettings } from '../../../../src/vs/platform/settings/common/settingsResolution.ts';
+import { normalizeColorCustomizations } from '../../../../src/shared/theme/colorCustomizations.ts';
+import { loadPackagedTheme } from '../../../../src/shared/theme/packagedThemeLoader.ts';
+import { getTheme } from '../../../../src/shared/theme/themes.ts';
+import { BUNDLED_THEMES } from '../../../../src/shared/theme/bundledThemes.ts';
+import { parseSettingsDocument } from '../../../../src/shared/settings/settingsDocument.ts';
+import { EffectiveSettings } from '../../../../src/shared/settings/settingsResolution.ts';
 import { Color } from '../../../../src/vs/base/common/color.ts';
 
 const hex = (theme: ColorThemeData, id: string) => {

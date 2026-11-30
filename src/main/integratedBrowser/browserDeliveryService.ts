@@ -7,7 +7,7 @@
 
 import { randomUUID } from 'node:crypto';
 import { parseStrictContractJson } from '../serverApi/canonicalContract.js';
-import type { components } from '../../vs/platform/serverApi/common/serverApi.generated.js';
+import type { components } from '../../shared/serverApi/serverApi.generated.js';
 import type { ProtectedRecordStore } from '../protectedStorage/protectedRecordStore.js';
 import {
 	BrowserSourceStartRefused,

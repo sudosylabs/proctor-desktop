@@ -12,7 +12,7 @@ import {
 	supportedWindowMaterial,
 	type WindowBackgroundMaterial,
 	type WindowMaterialPreferences
-} from '../../vs/platform/windows/common/windowMaterial.js';
+} from '../../shared/windows/windowMaterial.js';
 
 /** The part of Electron's `BrowserWindow` a material changes. */
 export interface MaterialWindow {

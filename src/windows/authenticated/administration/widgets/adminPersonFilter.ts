@@ -5,10 +5,10 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../../vs/base/browser/documentElements.js';
+import { createElementFactory } from '../../../workbench/documentElements.js';
 import { addDisposableListener } from '../../../../vs/base/browser/dom.js';
-import { ButtonControl } from '../../../../vs/base/browser/ui/button/buttonControl.js';
-import { TextFieldControl } from '../../../../vs/base/browser/ui/field/textField.js';
+import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
+import { TextFieldControl } from '../../../workbench/controls/textField.js';
 import {
 	Disposable,
 	DisposableStore,
@@ -16,11 +16,11 @@ import {
 	toDisposable
 } from '../../../../vs/base/common/lifecycle.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
-import { proctorIconFactory } from '../../../../vs/platform/theme/browser/proctorIcon.js';
-import type { ProctorIconId } from '../../../../vs/platform/theme/common/proctorIcons.js';
+import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
+import type { ProctorIconId } from '../../../../shared/theme/proctorIcons.js';
 import { PageDialog } from '../../pages/pageDialog.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
-import { IServerDataService } from '../../../../vs/workbench/services/serverData/common/serverData.js';
+import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import { readOnce } from './adminReads.js';
 import './media/adminPersonFilter.css';

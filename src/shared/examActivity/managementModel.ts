@@ -5,11 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import type {
-	ManagedExam,
-	ManagedSitting,
-	SubmissionToReview
-} from '../../vs/platform/examActivity/common/examManagementProtocol.js';
+import type { ManagedExam, ManagedSitting, SubmissionToReview } from './examManagementProtocol.js';
 import { dayOf } from './activityModel.js';
 
 const MINUTE = 60_000;

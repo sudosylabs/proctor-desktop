@@ -5,25 +5,25 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../../vs/base/browser/documentElements.js';
+import { createElementFactory } from '../../../workbench/documentElements.js';
 import { isHTMLElement } from '../../../../vs/base/browser/dom.js';
-import { ButtonControl } from '../../../../vs/base/browser/ui/button/buttonControl.js';
-import { TextFieldControl } from '../../../../vs/base/browser/ui/field/textField.js';
-import { SelectControl } from '../../../../vs/base/browser/ui/select/selectControl.js';
+import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
+import { TextFieldControl } from '../../../workbench/controls/textField.js';
+import { SelectControl } from '../../../workbench/controls/selectControl.js';
 import { Disposable, type DisposableStore } from '../../../../vs/base/common/lifecycle.js';
 import type {
 	AdministrationIntentOf,
 	AdministrationValue
-} from '../../../../vs/platform/administration/common/administrationProtocol.js';
+} from '../../../../shared/administration/administrationProtocol.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
-import { proctorIconFactory } from '../../../../vs/platform/theme/browser/proctorIcon.js';
+import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import type { PageView } from '../../pages/pagePane.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
 import { PageSection } from '../../pages/pageSection.js';
 import { PageSettings, type PageSettingRow } from '../../pages/pageSettings.js';
 import type { ServerRead } from '../../pages/serverRead.js';
-import { IWorkbenchWindowService } from '../../../../vs/workbench/browser/workbenchServices.js';
-import { IServerDataService } from '../../../../vs/workbench/services/serverData/common/serverData.js';
+import { IWorkbenchWindowService } from '../../../workbench/workbenchServices.js';
+import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
 import { administrationRead } from '../widgets/adminReads.js';
 import { AdminChanges } from '../widgets/adminChanges.js';

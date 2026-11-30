@@ -11,8 +11,8 @@ import { Event } from '../../../src/vs/base/common/event.ts';
 import {
 	WorkbenchContentModel,
 	WorkbenchGroupModel
-} from '../../../src/vs/workbench/common/contentGroups.ts';
-import type { WorkbenchItem } from '../../../src/vs/workbench/common/workbenchItem.ts';
+} from '../../../src/shared/workbench/contentGroups.ts';
+import type { WorkbenchItem } from '../../../src/shared/workbench/workbenchItem.ts';
 
 const item = (id: string, closable = true): WorkbenchItem => ({
 	typeId: 'test',

@@ -100,23 +100,31 @@ export default [
 		rules: { 'proctor/no-sync-fs': 'error' }
 	},
 	{
-		files: ['src/vs/**/browser/**/*.ts', 'src/vs/workbench/**/*.ts', 'src/windows/**/*.ts'],
+		files: [
+			'src/vs/**/browser/**/*.ts',
+			'src/windows/workbench/**/*.ts',
+			'src/windows/**/*.ts'
+		],
 		ignores: transferred,
 		rules: { 'proctor/prefer-dom-helpers': 'error' }
 	},
 	{
 		// Ratchet: files listed in legacyElementCreation.json predate the factory and leave the list as they are touched.
-		files: ['src/vs/**/browser/**/*.ts', 'src/vs/workbench/**/*.ts', 'src/windows/**/*.ts'],
+		files: [
+			'src/vs/**/browser/**/*.ts',
+			'src/windows/workbench/**/*.ts',
+			'src/windows/**/*.ts'
+		],
 		ignores: [
 			...transferred,
 			...legacyElementCreation,
-			'src/vs/base/browser/documentElements.ts'
+			'src/windows/workbench/documentElements.ts'
 		],
 		rules: { 'proctor/prefer-element-factory': 'error' }
 	},
 	{
 		// A standalone bundle for the isolated PDF page; it stays free of the workbench DOM module.
-		files: ['src/vs/workbench/services/resourcePreview/browser/pdfPreviewEntry.ts'],
+		files: ['src/windows/workbench/resourcePreview/pdfPreviewEntry.ts'],
 		rules: { 'proctor/prefer-dom-helpers': 'off' }
 	},
 	{
@@ -128,7 +136,7 @@ export default [
 		// Proctor services and the classes that take them are created through the window's
 		// instantiation service; ported clusters keep their upstream construction.
 		files: [
-			'src/vs/workbench/**/*.ts',
+			'src/windows/workbench/**/*.ts',
 			'src/vs/code/**/*.ts',
 			'src/main/**/*.ts',
 			'src/preload/**/*.ts',

@@ -5,17 +5,17 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../../vs/base/browser/documentElements.js';
-import { BannerControl } from '../../../../vs/base/browser/ui/banner/bannerControl.js';
-import { ButtonControl } from '../../../../vs/base/browser/ui/button/buttonControl.js';
+import { createElementFactory } from '../../../workbench/documentElements.js';
+import { BannerControl } from '../../../workbench/controls/bannerControl.js';
+import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import {
 	Disposable,
 	DisposableStore,
 	MutableDisposable
 } from '../../../../vs/base/common/lifecycle.js';
-import type { ManagedExamDetail } from '../../../../vs/platform/examActivity/common/examManagementProtocol.js';
+import type { ManagedExamDetail } from '../../../../shared/examActivity/examManagementProtocol.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
-import { proctorIconFactory } from '../../../../vs/platform/theme/browser/proctorIcon.js';
+import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import { renderDetails } from '../../pages/pageDetails.js';
 import { PageDialog } from '../../pages/pageDialog.js';
 import type { PageView } from '../../pages/pagePane.js';
@@ -23,7 +23,7 @@ import { IPagePaneContext } from '../../pages/pagePaneContext.js';
 import { PageSection } from '../../pages/pageSection.js';
 import { PageTable } from '../../pages/pageTable.js';
 import { PageTabs } from '../../pages/pageTabs.js';
-import { IAuthenticatedNavigationService } from '../../../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
+import { IAuthenticatedNavigationService } from '../../../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import type { ActivityFormat } from '../activityFormat.js';
 import { ExamRecord } from '../examRecord.js';
 import type { ManagementLists } from '../managementLists.js';

@@ -10,8 +10,8 @@ import type {
 	ExamActivityClient,
 	ExamActivityIntent,
 	ExamActivityResponse
-} from '../../../src/vs/platform/examActivity/common/examActivityProtocol.ts';
-import type { ProductArea } from '../../../src/vs/platform/identity/common/authenticatedIdentity.ts';
+} from '../../../src/shared/examActivity/examActivityProtocol.ts';
+import type { ProductArea } from '../../../src/shared/identity/authenticatedIdentity.ts';
 import { BOARD_NOW } from './boardData.ts';
 import { boardExams } from './boardExams.ts';
 import { boardRecords } from './boardRecords.ts';

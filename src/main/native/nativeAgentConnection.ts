@@ -18,7 +18,7 @@ import {
 	type Notification,
 	type Request,
 	type Response
-} from '../../vs/platform/native/common/nativeAgentProtocol.generated.js';
+} from '../../shared/native/nativeAgentProtocol.generated.js';
 import { NativeAgentFrameDecoder, encodeNativeAgentFrame } from './nativeAgentFrames.js';
 
 export const NATIVE_AGENT_HANDSHAKE_TIMEOUT_MS = 5_000;

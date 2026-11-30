@@ -5,9 +5,9 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../vs/base/browser/documentElements.js';
+import { createElementFactory } from '../workbench/documentElements.js';
 import { Disposable } from '../../vs/base/common/lifecycle.js';
-import { createProctorMark } from '../../vs/workbench/browser/proctorMark.js';
+import { createProctorMark } from '../workbench/proctorMark.js';
 import './media/windowTitle.css';
 
 /**

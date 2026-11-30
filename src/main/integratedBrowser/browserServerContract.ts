@@ -6,17 +6,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { canonicalContractBytes, canonicalContractDigest } from '../serverApi/canonicalContract.js';
-import type { components } from '../../vs/platform/serverApi/common/serverApi.generated.js';
+import type { components } from '../../shared/serverApi/serverApi.generated.js';
 import { validateNamedSchema } from '../serverApi/serverContract.js';
 import {
 	validateBrowserPolicy,
 	type BrowserPolicy
-} from '../../vs/platform/integratedBrowser/common/browserPolicy.js';
+} from '../../shared/integratedBrowser/browserPolicy.js';
 import {
 	validateBrowserActivityRecord,
 	type BrowserActivityRecord,
 	type BrowserActivityScope
-} from '../../vs/platform/integratedBrowser/common/browserActivity.js';
+} from '../../shared/integratedBrowser/browserActivity.js';
 
 export type BrowserWireRecord = components['schemas']['BrowserDeliveryRecord'];
 export type BrowserSourceStatus = components['schemas']['BrowserSourceStatus'];

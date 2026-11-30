@@ -8,11 +8,8 @@
 import { Ajv2020, type AnySchema, type ValidateFunction } from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import { serverContract } from './serverContract.generated.js';
-import {
-	ServerApiError,
-	type ApiOperationId
-} from '../../vs/platform/serverApi/common/serverApi.js';
-import type { components } from '../../vs/platform/serverApi/common/serverApi.generated.js';
+import { ServerApiError, type ApiOperationId } from '../../shared/serverApi/serverApi.js';
+import type { components } from '../../shared/serverApi/serverApi.generated.js';
 
 /** A JSON Schema from the packaged contract. References name {@link schemaBase}. */
 export interface ApiSchema {

@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { generateKeyPairSync, randomBytes, sign } from 'node:crypto';
-import { ServerApiError } from '../../../../src/vs/platform/serverApi/common/serverApi.js';
+import { ServerApiError } from '../../../../src/shared/serverApi/serverApi.js';
 import { encodeRequest } from '../../../../src/main/serverApi/requestEncoding.js';
 import { ServerHttpTransport } from '../../../../src/main/serverApi/serverHttpTransport.js';
 import {

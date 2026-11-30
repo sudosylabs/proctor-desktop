@@ -11,12 +11,12 @@ import {
 	type BrowserActivityKind,
 	type BrowserActivityRecord,
 	type BrowserActivitySeal
-} from '../../vs/platform/integratedBrowser/common/browserActivity.js';
-import type { BrowserPolicy } from '../../vs/platform/integratedBrowser/common/browserPolicy.js';
+} from '../../shared/integratedBrowser/browserActivity.js';
+import type { BrowserPolicy } from '../../shared/integratedBrowser/browserPolicy.js';
 import type {
 	BrowserActivitySink,
 	BrowserActivitySinkFactory
-} from '../../vs/workbench/services/integratedBrowser/common/integratedBrowserCoordinator.js';
+} from '../../shared/integratedBrowser/integratedBrowserCoordinator.js';
 import {
 	browserRecordToWire,
 	canonicalBrowserBytes,

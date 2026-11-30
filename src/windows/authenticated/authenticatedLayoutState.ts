@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import type { PresentationCategory } from '../../vs/workbench/common/restoration.js';
+import type { PresentationCategory } from '../../shared/workbench/restoration.js';
 
 /** Device-local layout only; never an account setting or an authorization input. */
 export const authenticatedLayoutCategory: PresentationCategory = Object.freeze({

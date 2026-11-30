@@ -7,9 +7,9 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { defineMessage, type LocalizationContext } from '../vs/base/common/localization.js';
-import { getTheme, type ThemeId } from '../vs/platform/theme/common/themes.js';
-import { asCssVariableName, type DesignTokenId } from '../vs/platform/theme/common/tokens.js';
+import { defineMessage, type LocalizationContext } from '../shared/localization.js';
+import { getTheme, type ThemeId } from '../shared/theme/themes.js';
+import { asCssVariableName, type DesignTokenId } from '../shared/theme/tokens.js';
 import type { LoopbackCallbackPages } from './identity/loopbackAuthServer.js';
 import stylesheet from './desktopAuthCallbackPage.css';
 

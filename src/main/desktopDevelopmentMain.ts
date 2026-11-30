@@ -11,7 +11,7 @@ import { FileServerOriginStore } from './identity/serverOriginStore.js';
 import { app, BrowserWindow } from 'electron';
 import { join } from 'node:path';
 import { createDesktopIdentityComposition } from './desktopIdentityComposition.js';
-import { developmentApplicationId } from '../vs/platform/product/common/productMetadata.generated.js';
+import { developmentApplicationId } from '../shared/product/productMetadata.generated.js';
 import {
 	REFUSED_SWITCH_EXIT_CODE,
 	isDebuggingArgument,

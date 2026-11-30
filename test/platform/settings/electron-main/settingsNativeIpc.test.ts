@@ -20,7 +20,7 @@ import {
 	type SettingsMenuRequest,
 	type SettingsMenuSelection,
 	type SettingsCursorScreenPoint
-} from '../../../../src/vs/platform/settings/common/settingsNativeHost.js';
+} from '../../../../src/shared/settings/settingsNativeHost.js';
 
 const menu: SettingsMenuRequest = {
 	requestId: 1,

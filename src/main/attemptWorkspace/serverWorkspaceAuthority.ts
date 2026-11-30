@@ -7,8 +7,8 @@
 
 import { createHash } from 'node:crypto';
 import { CancellationToken } from '../../vs/base/common/cancellation.js';
-import { ServerApiError } from '../../vs/platform/serverApi/common/serverApi.js';
-import type { components } from '../../vs/platform/serverApi/common/serverApi.generated.js';
+import { ServerApiError } from '../../shared/serverApi/serverApi.js';
+import type { components } from '../../shared/serverApi/serverApi.generated.js';
 import type { SessionApi } from '../serverApi/sessionApi.js';
 import {
 	WORKSPACE_V1_HARD_LIMITS,
@@ -18,7 +18,7 @@ import {
 	type WorkspaceEntryReference,
 	type WorkspaceContentVersion,
 	type WorkspaceLimits
-} from '../../vs/workbench/services/attemptWorkspace/common/attemptWorkspace.js';
+} from '../../shared/attemptWorkspace/attemptWorkspace.js';
 import type {
 	AuthoritativeWorkspacePort,
 	AuthoritativeWorkspaceSnapshot,
@@ -26,8 +26,8 @@ import type {
 	WorkspaceMutationCommand,
 	WorkspaceMutationResult,
 	WorkspaceChangeFeed
-} from '../../vs/workbench/services/attemptWorkspace/common/internalPorts.js';
-import { workspacePath } from '../../vs/workbench/services/attemptWorkspace/common/path.js';
+} from '../../shared/attemptWorkspace/internalPorts.js';
+import { workspacePath } from '../../shared/attemptWorkspace/path.js';
 
 type ServerEntry = components['schemas']['CandidateExamWorkspaceItemResponse'];
 type Mutation = components['schemas']['CandidateWorkspaceBatchMutation'];

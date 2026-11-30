@@ -4,8 +4,8 @@
   "clusterId": "settings-editor-modern-ui",
   "admission": {
     "workflow": "Full pinned Modern UI activation, fourteen stylesheet modules and coordinated pane-header, scrollbar and notification density metrics.",
-    "callers": ["src/vs/workbench/contrib/modernUI/browser/modernUI.contribution.ts"],
-    "interface": "src/vs/workbench/contrib/modernUI/browser/modernUI.contribution.ts",
+    "callers": ["src/windows/workbench/modernUI/modernUI.contribution.ts"],
+    "interface": "src/windows/workbench/modernUI/modernUI.contribution.ts",
     "decision": "docs/architecture/user-settings.md"
   },
   "upstream": {
@@ -46,8 +46,8 @@
       ]
     },
     {
-      "upstreamPath": "src/vs/workbench/contrib/modernUI/browser/media/activityBar.css",
-      "localPath": "src/vs/workbench/contrib/modernUI/browser/media/activityBar.css",
+      "upstreamPath": "src/windows/workbench/modernUI/activityBar.css",
+      "localPath": "src/windows/workbench/modernUI/activityBar.css",
       "upstreamBlob": "9b9f5846634a784d5b6d79cf024daf884e71e6d1",
       "category": "style",
       "disposition": "adapted",
@@ -62,8 +62,8 @@
       ]
     },
     {
-      "upstreamPath": "src/vs/workbench/contrib/modernUI/browser/media/commandCenter.css",
-      "localPath": "src/vs/workbench/contrib/modernUI/browser/media/commandCenter.css",
+      "upstreamPath": "src/windows/workbench/modernUI/commandCenter.css",
+      "localPath": "src/windows/workbench/modernUI/commandCenter.css",
       "upstreamBlob": "91903274a6315b0c03fa47dd3ac473f6fc6b3927",
       "category": "style",
       "disposition": "adapted",
@@ -78,8 +78,8 @@
       ]
     },
     {
-      "upstreamPath": "src/vs/workbench/contrib/modernUI/browser/media/editorBorder.css",
-      "localPath": "src/vs/workbench/contrib/modernUI/browser/media/editorBorder.css",
+      "upstreamPath": "src/windows/workbench/modernUI/editorBorder.css",
+      "localPath": "src/windows/workbench/modernUI/editorBorder.css",
       "upstreamBlob": "c266a499e8fc990781f13c4ad14586648b8c5817",
       "category": "style",
       "disposition": "adapted",
@@ -94,8 +94,8 @@
       ]
     },
     {
-      "upstreamPath": "src/vs/workbench/contrib/modernUI/browser/media/fontRamp.css",
-      "localPath": "src/vs/workbench/contrib/modernUI/browser/media/fontRamp.css",
+      "upstreamPath": "src/windows/workbench/modernUI/fontRamp.css",
+      "localPath": "src/windows/workbench/modernUI/fontRamp.css",
       "upstreamBlob": "a1a8fc73898ba4c4b173943f092e277b9cbf56d3",
       "category": "style",
       "disposition": "adapted",
@@ -110,8 +110,8 @@
       ]
     },
     {
-      "upstreamPath": "src/vs/workbench/contrib/modernUI/browser/media/keyboardFocusOnly.css",
-      "localPath": "src/vs/workbench/contrib/modernUI/browser/media/keyboardFocusOnly.css",
+      "upstreamPath": "src/windows/workbench/modernUI/keyboardFocusOnly.css",
+      "localPath": "src/windows/workbench/modernUI/keyboardFocusOnly.css",
       "upstreamBlob": "6b8ad6793c189f715865ea9c9a712066845a0ff8",
       "category": "style",
       "disposition": "adapted",
@@ -126,8 +126,8 @@
       ]
     },
     {
-      "upstreamPath": "src/vs/workbench/contrib/modernUI/browser/media/notificationsDialogs.css",
-      "localPath": "src/vs/workbench/contrib/modernUI/browser/media/notificationsDialogs.css",
+      "upstreamPath": "src/windows/workbench/modernUI/notificationsDialogs.css",
+      "localPath": "src/windows/workbench/modernUI/notificationsDialogs.css",
       "upstreamBlob": "dafd2d8db21d5b07d628aa345c26417a7037c752",
       "category": "style",
       "disposition": "adapted",
@@ -142,8 +142,8 @@
       ]
     },
     {
-      "upstreamPath": "src/vs/workbench/contrib/modernUI/browser/media/padding.css",
-      "localPath": "src/vs/workbench/contrib/modernUI/browser/media/padding.css",
+      "upstreamPath": "src/windows/workbench/modernUI/padding.css",
+      "localPath": "src/windows/workbench/modernUI/padding.css",
       "upstreamBlob": "4ce0e17f930210db7172d192920e812c669c5d77",
       "category": "style",
       "disposition": "adapted",
@@ -158,8 +158,8 @@
       ]
     },
     {
-      "upstreamPath": "src/vs/workbench/contrib/modernUI/browser/media/paneHeaders.css",
-      "localPath": "src/vs/workbench/contrib/modernUI/browser/media/paneHeaders.css",
+      "upstreamPath": "src/windows/workbench/modernUI/paneHeaders.css",
+      "localPath": "src/windows/workbench/modernUI/paneHeaders.css",
       "upstreamBlob": "9fbd8306450eeb1efec71fe6c35e80c02cb46184",
       "category": "style",
       "disposition": "adapted",
@@ -174,8 +174,8 @@
       ]
     },
     {
-      "upstreamPath": "src/vs/workbench/contrib/modernUI/browser/media/roundedCorners.css",
-      "localPath": "src/vs/workbench/contrib/modernUI/browser/media/roundedCorners.css",
+      "upstreamPath": "src/windows/workbench/modernUI/roundedCorners.css",
+      "localPath": "src/windows/workbench/modernUI/roundedCorners.css",
       "upstreamBlob": "61a5f5406dc7bf3b1b1cb2f6ddd35d3527d65464",
       "category": "style",
       "disposition": "adapted",
@@ -190,8 +190,8 @@
       ]
     },
     {
-      "upstreamPath": "src/vs/workbench/contrib/modernUI/browser/media/sashHandles.css",
-      "localPath": "src/vs/workbench/contrib/modernUI/browser/media/sashHandles.css",
+      "upstreamPath": "src/windows/workbench/modernUI/sashHandles.css",
+      "localPath": "src/windows/workbench/modernUI/sashHandles.css",
       "upstreamBlob": "2a8c06b80a1f9a3de7aa34526a6b349f75a568a7",
       "category": "style",
       "disposition": "adapted",
@@ -206,8 +206,8 @@
       ]
     },
     {
-      "upstreamPath": "src/vs/workbench/contrib/modernUI/browser/media/shadows.css",
-      "localPath": "src/vs/workbench/contrib/modernUI/browser/media/shadows.css",
+      "upstreamPath": "src/windows/workbench/modernUI/shadows.css",
+      "localPath": "src/windows/workbench/modernUI/shadows.css",
       "upstreamBlob": "d89e7dd0cc7f08df63cf3be12a6d16f6bd09587f",
       "category": "style",
       "disposition": "adapted",
@@ -222,8 +222,8 @@
       ]
     },
     {
-      "upstreamPath": "src/vs/workbench/contrib/modernUI/browser/media/statusBar.css",
-      "localPath": "src/vs/workbench/contrib/modernUI/browser/media/statusBar.css",
+      "upstreamPath": "src/windows/workbench/modernUI/statusBar.css",
+      "localPath": "src/windows/workbench/modernUI/statusBar.css",
       "upstreamBlob": "86e42ec687d4e3e6779a5f8828080d4e4488f052",
       "category": "style",
       "disposition": "adapted",
@@ -238,8 +238,8 @@
       ]
     },
     {
-      "upstreamPath": "src/vs/workbench/contrib/modernUI/browser/media/tabs.css",
-      "localPath": "src/vs/workbench/contrib/modernUI/browser/media/tabs.css",
+      "upstreamPath": "src/windows/workbench/modernUI/tabs.css",
+      "localPath": "src/windows/workbench/modernUI/tabs.css",
       "upstreamBlob": "728f40291c757e2489c9ac4ff3550f1880cafdd6",
       "category": "style",
       "disposition": "adapted",
@@ -254,8 +254,8 @@
       ]
     },
     {
-      "upstreamPath": "src/vs/workbench/contrib/modernUI/browser/media/titlebar.css",
-      "localPath": "src/vs/workbench/contrib/modernUI/browser/media/titlebar.css",
+      "upstreamPath": "src/windows/workbench/modernUI/titlebar.css",
+      "localPath": "src/windows/workbench/modernUI/titlebar.css",
       "upstreamBlob": "abe7dd5157ac615f0105fa643c00dbda35459817",
       "category": "style",
       "disposition": "adapted",
@@ -286,14 +286,14 @@
       ]
     },
     {
-      "upstreamPath": "src/vs/workbench/contrib/modernUI/browser/modernUI.contribution.ts",
-      "localPath": "src/vs/workbench/contrib/modernUI/browser/modernUI.contribution.ts",
+      "upstreamPath": "src/windows/workbench/modernUI/modernUI.contribution.ts",
+      "localPath": "src/windows/workbench/modernUI/modernUI.contribution.ts",
       "upstreamBlob": "3fd55793b50cec68fcb3c4e1364a3b3cb8735d30",
       "category": "source",
       "disposition": "adapted",
       "rationale": "Preserve all Modern UI module updates and layout-affecting-state calculations. Proctor layout presentation events select always-on floating panels and density; menu registration is explicit and does not expose the upstream experiment.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "c8b551b7fa203fd318befadf6d42e57a3daced8c1e5f7d2aaacb16a48a7e58da",
+      "localSha256": "055e0195590b4a15a6265400befcf186346df5e3509d96c08cf4af67a37e84f3",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -383,13 +383,13 @@
       "localInterface": "src/vs/base/browser/ui/scrollbar/scrollableElement.ts"
     },
     {
-      "upstreamPath": "src/vs/workbench/browser/parts/notifications/notificationsViewer.ts",
+      "upstreamPath": "src/windows/workbench/notifications/notificationsViewer.ts",
       "upstreamBlob": "7f7143d2734a53742c5de1aeea624cb917812da3",
       "category": "source",
       "disposition": "locally-satisfied",
       "rationale": "Use the existing Proctor-owned source contract at the exact retained dependency edge; composed behavior and closure are checked through the owning verification.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationsViewer.ts"
+      "localInterface": "src/windows/workbench/notifications/notificationsViewer.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/browser.ts",
@@ -581,15 +581,15 @@
     {
       "id": "owned-cascade",
       "summary": "Keep original rule state, geometry and specificity within a zero-specificity editor scope and repository cascade layers. Distinct custom properties are renamed consistently across producers and consumers.",
-      "localPaths": ["src/vs/workbench/contrib/modernUI/browser/modernUI.contribution.ts"],
+      "localPaths": ["src/windows/workbench/modernUI/modernUI.contribution.ts"],
       "verificationRefs": ["browser-matrix"]
     },
     {
       "id": "notification-measurement",
       "summary": "The existing Proctor notification renderer measures actual row DOM. Restore the upstream shared density setter/event/constants, use that metric as the measured row minimum, and remeasure active lists on changes.",
       "localPaths": [
-        "src/vs/workbench/browser/parts/notifications/notificationsViewer.ts",
-        "src/vs/workbench/browser/parts/notifications/notificationsList.ts"
+        "src/windows/workbench/notifications/notificationsViewer.ts",
+        "src/windows/workbench/notifications/notificationsList.ts"
       ],
       "verificationRefs": ["browser-matrix"]
     },

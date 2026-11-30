@@ -5,19 +5,19 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { bootstrapWorkbench } from '../../src/vs/workbench/browser/bootstrap.js';
-import { authenticatedComposition } from '../../src/vs/workbench/browser/authenticatedManifest.js';
-import { commonWorkbenchContributions } from '../../src/vs/workbench/workbench.common.main.js';
+import { bootstrapWorkbench } from '../../src/windows/workbench/bootstrap.js';
+import { authenticatedComposition } from '../../src/windows/authenticated/authenticatedManifest.js';
+import { commonWorkbenchContributions } from '../../src/windows/workbench/workbench.common.main.js';
 import { createDesktopWorkbenchContribution } from '../../src/windows/workbench/workbench.desktop.main.js';
 import { authenticatedFrameContribution } from '../../src/windows/authenticated/authenticated.contribution.js';
-import { IAuthenticatedNavigationService } from '../../src/vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
+import { IAuthenticatedNavigationService } from '../../src/shared/authenticatedNavigation/authenticatedNavigation.js';
 import { ICommandService } from '../../src/vs/platform/commands/common/commands.js';
 import { isMacintosh } from '../../src/vs/base/common/platform.js';
 import { settingsContribution } from '../../src/windows/authenticated/settings/settings.contribution.js';
-import type { UserSettingsProjection } from '../../src/vs/platform/settings/common/settingsRendererProtocol.js';
-import { IBrowserThemeService } from '../../src/vs/platform/theme/browser/themeService.js';
+import type { UserSettingsProjection } from '../../src/shared/settings/settingsRendererProtocol.js';
+import { IBrowserThemeService } from '../../src/windows/workbench/theme/themeService.js';
 import { authenticatedWindowServices } from '../../src/windows/authenticated/authenticatedServices.js';
-import { INotificationCenterService } from '../../src/vs/workbench/services/notificationCenter/common/notificationCenter.js';
+import { INotificationCenterService } from '../../src/shared/notificationCenter/notificationCenter.js';
 import {
 	inertContribution,
 	unavailableAccount,

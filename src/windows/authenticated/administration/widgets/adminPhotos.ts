@@ -7,7 +7,7 @@
 
 import { Emitter, type Event } from '../../../../vs/base/common/event.js';
 import { Disposable, DisposableMap } from '../../../../vs/base/common/lifecycle.js';
-import { IServerDataService } from '../../../../vs/workbench/services/serverData/common/serverData.js';
+import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { administrationRead } from './adminReads.js';
 
 /** Pictures followed at once; each is a decoded image, so only the last few pages' worth. */

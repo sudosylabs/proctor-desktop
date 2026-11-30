@@ -7,15 +7,15 @@
 
 import assert from 'node:assert';
 import { test } from 'node:test';
-import { BUNDLED_THEMES } from '../../../../src/vs/platform/theme/common/bundledThemes.ts';
-import { bundledThemeResources } from '../../../../src/vs/platform/theme/common/bundledThemeResources.generated.ts';
-import { bundledThemeSnapshots } from '../../../../src/vs/platform/theme/common/bundledThemeSnapshots.generated.ts';
+import { BUNDLED_THEMES } from '../../../../src/shared/theme/bundledThemes.ts';
+import { bundledThemeResources } from '../../../../src/shared/theme/bundledThemeResources.generated.ts';
+import { bundledThemeSnapshots } from '../../../../src/shared/theme/bundledThemeSnapshots.generated.ts';
 import { ColorThemeData } from '../../../../src/vs/platform/theme/common/colorThemeData.ts';
 import {
 	loadPackagedTheme,
 	restorePackagedTheme,
 	ThemeSnapshotStorage
-} from '../../../../src/vs/platform/theme/common/packagedThemeLoader.ts';
+} from '../../../../src/shared/theme/packagedThemeLoader.ts';
 
 void test('all packaged snapshots preserve the complete resource-loaded token and semantic theme', async () => {
 	for (const entry of BUNDLED_THEMES) {

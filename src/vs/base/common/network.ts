@@ -9,7 +9,7 @@ import * as platform from './platform.js';
 import { equalsIgnoreCase, startsWithIgnoreCase } from './strings.js';
 import { URI } from './uri.js';
 import * as paths from './path.js';
-import { getResourceRoot } from './resourceRoot.js';
+import { getResourceRoot } from '../../../shared/resourceRoot.js';
 
 export namespace Schemas {
 

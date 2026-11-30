@@ -5,11 +5,11 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../vs/base/browser/documentElements.js';
+import { createElementFactory } from '../../workbench/documentElements.js';
 import { addDisposableListener } from '../../../vs/base/browser/dom.js';
-import { MenuControl } from '../../../vs/base/browser/ui/menu/menuControl.js';
+import { MenuControl } from '../../workbench/controls/menuControl.js';
 import { DomScrollableElement } from '../../../vs/base/browser/ui/scrollbar/scrollableElement.js';
-import { ToastHost } from '../../../vs/base/browser/ui/toast/toastHost.js';
+import { ToastHost } from '../../workbench/controls/toastHost.js';
 import { Event } from '../../../vs/base/common/event.js';
 import {
 	Disposable,
@@ -20,13 +20,10 @@ import {
 import { ScrollbarVisibility } from '../../../vs/base/common/scrollable.js';
 import { IInstantiationService } from '../../../vs/platform/instantiation/common/instantiation.js';
 import { ServiceCollection } from '../../../vs/platform/instantiation/common/serviceCollection.js';
-import {
-	createProctorIcon,
-	proctorIconFactory
-} from '../../../vs/platform/theme/browser/proctorIcon.js';
-import { IWorkbenchOverlayService } from '../../../vs/workbench/browser/workbenchServices.js';
+import { createProctorIcon, proctorIconFactory } from '../../workbench/theme/proctorIcon.js';
+import { IWorkbenchOverlayService } from '../../workbench/workbenchServices.js';
 import { IPageFormatService } from './pageFormat.js';
-import { INotificationCenterService } from '../../../vs/workbench/services/notificationCenter/common/notificationCenter.js';
+import { INotificationCenterService } from '../../../shared/notificationCenter/notificationCenter.js';
 import {
 	IPagePaneContext,
 	PagePaneContext,
@@ -34,7 +31,7 @@ import {
 	type PageRecordPart,
 	type PageSide
 } from './pagePaneContext.js';
-import { ButtonControl } from '../../../vs/base/browser/ui/button/buttonControl.js';
+import { ButtonControl } from '../../workbench/controls/buttonControl.js';
 import './media/pagePane.css';
 
 /** One page in the content area. Its pane shows it and says when it is visible. */

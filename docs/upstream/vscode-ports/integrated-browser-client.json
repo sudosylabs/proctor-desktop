@@ -5,7 +5,7 @@
   "admission": {
     "workflow": "Present one statically admitted Candidate browser item while privileged Electron code enforces a revision-frozen navigation policy and protects minimized ordered activity.",
     "callers": ["src/windows/candidate/candidateManifest.ts", "src/preload/candidatePreload.ts"],
-    "interface": "src/vs/platform/integratedBrowser/common/browserProtocol.ts",
+    "interface": "src/shared/integratedBrowser/browserProtocol.ts",
     "decision": "docs/architecture/integrated-browser.md"
   },
   "upstream": {
@@ -28,7 +28,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain a single active browser lifecycle, reuse boundary and explicit disposal under an Attempt-scoped privileged coordinator rather than an extension-owned webview.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/vs/workbench/services/integratedBrowser/common/integratedBrowserCoordinator.ts"
+      "localPath": "src/shared/integratedBrowser/integratedBrowserCoordinator.ts"
     },
     {
       "upstreamPath": "extensions/simple-browser/src/simpleBrowserView.ts",
@@ -80,7 +80,7 @@
     {
       "id": "security-gate",
       "kind": "platform-interface",
-      "reference": "src/vs/workbench/services/integratedBrowser/common/integratedBrowserCoordinator.ts",
+      "reference": "src/shared/integratedBrowser/integratedBrowserCoordinator.ts",
       "rationale": "The Exam Security Coordinator supplies current Attempt, Participation and posture gates through the closed gate projection."
     }
   ],
@@ -88,14 +88,14 @@
     {
       "id": "closed-policy",
       "summary": "Exact ASCII HTTP(S) origins, normalized path prefixes, explicit subdomains/redirects/HTTP exceptions and immutable correction ordinals replace arbitrary URL and iframe behavior.",
-      "localPaths": ["src/vs/platform/integratedBrowser/common/browserPolicy.ts"],
+      "localPaths": ["src/shared/integratedBrowser/browserPolicy.ts"],
       "verificationRefs": ["browser-contract-tests"]
     },
     {
       "id": "privileged-enforcement",
       "summary": "A dedicated sandboxed WebContentsView/session denies popups, permissions, downloads, DevTools, external schemes and unlisted subresources; renderer preload exposes only validated projection, intents, events and native-surface updates.",
       "localPaths": [
-        "src/vs/platform/integratedBrowser/common/browserEnforcement.ts",
+        "src/shared/integratedBrowser/browserEnforcement.ts",
         "src/main/integratedBrowser/electronBrowserEnforcer.ts",
         "src/main/integratedBrowser/integratedBrowserIpc.ts",
         "src/preload/candidatePreload.ts"
@@ -106,7 +106,7 @@
       "id": "native-surface-ownership",
       "summary": "The active Candidate pane publishes exact viewport geometry and visibility; Electron validates sender and shape, converts CSS pixels with the owning renderer zoom, clamps to CandidateWindow content bounds, and keeps the native view hidden while blocked, overlaid, switched, zero-sized, or closing. Separate canOpen and canClose capabilities preserve underlying native ownership while policy gates presentation.",
       "localPaths": [
-        "src/vs/platform/integratedBrowser/common/browserProtocol.ts",
+        "src/shared/integratedBrowser/browserProtocol.ts",
         "src/main/integratedBrowser/electronBrowserEnforcer.ts",
         "src/main/integratedBrowser/integratedBrowserIpc.ts",
         "src/windows/candidate/integratedBrowser/integratedBrowser.contribution.ts"
@@ -117,10 +117,10 @@
       "id": "minimized-activity",
       "summary": "Only five top-level/lifecycle kinds enter a bounded protected source-sequenced ledger with exact sequence-or-gap coverage and bounded deduplicated acknowledgement requests; policy correction seals the old revision/digest scope before rebinding, renderer projections are exact and state-consistent, and queries, fragments, credentials, headers, content, cookies and subresources cannot enter records.",
       "localPaths": [
-        "src/vs/platform/integratedBrowser/common/browserActivity.ts",
-        "src/vs/platform/integratedBrowser/common/browserActivityLedger.ts",
-        "src/vs/platform/integratedBrowser/common/browserProtocol.ts",
-        "src/vs/workbench/services/integratedBrowser/common/integratedBrowserCoordinator.ts"
+        "src/shared/integratedBrowser/browserActivity.ts",
+        "src/shared/integratedBrowser/browserActivityLedger.ts",
+        "src/shared/integratedBrowser/browserProtocol.ts",
+        "src/shared/integratedBrowser/integratedBrowserCoordinator.ts"
       ],
       "verificationRefs": ["browser-contract-tests"]
     }

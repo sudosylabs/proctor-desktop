@@ -5,10 +5,10 @@
   "admission": {
     "workflow": "Capture monotonic cross-runtime marks and evaluate static Proctor performance budgets locally so startup, interaction, and capability slices can retain objective evidence without a telemetry or server dependency.",
     "callers": [
-      "src/vs/platform/performance/common/performance.ts",
+      "src/shared/performance/performance.ts",
       "test/platform/performance/common/performance.test.ts"
     ],
-    "interface": "src/vs/platform/performance/common/performance.ts",
+    "interface": "src/shared/performance/performance.ts",
     "decision": "docs/architecture/toolchain.md"
   },
   "upstream": {
@@ -103,7 +103,7 @@
       "id": "local-static-budgets",
       "summary": "Proctor adds a namespaced static budget registry and immutable local snapshot interface; it does not inherit VS Code telemetry endpoints, product diagnostics commands, or aggregate workbench registrations.",
       "localPaths": [
-        "src/vs/platform/performance/common/performance.ts",
+        "src/shared/performance/performance.ts",
         "test/platform/performance/common/performance.test.ts"
       ],
       "verificationRefs": ["proctor-performance-tests", "source-composition-check"]

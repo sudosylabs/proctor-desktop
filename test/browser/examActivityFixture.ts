@@ -5,17 +5,17 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { IBrowserThemeService } from '../../src/vs/platform/theme/browser/themeService.js';
-import { bootstrapWorkbench } from '../../src/vs/workbench/browser/bootstrap.js';
-import { authenticatedComposition } from '../../src/vs/workbench/browser/authenticatedManifest.js';
-import { commonWorkbenchContributions } from '../../src/vs/workbench/workbench.common.main.js';
+import { IBrowserThemeService } from '../../src/windows/workbench/theme/themeService.js';
+import { bootstrapWorkbench } from '../../src/windows/workbench/bootstrap.js';
+import { authenticatedComposition } from '../../src/windows/authenticated/authenticatedManifest.js';
+import { commonWorkbenchContributions } from '../../src/windows/workbench/workbench.common.main.js';
 import { createDesktopWorkbenchContribution } from '../../src/windows/workbench/workbench.desktop.main.js';
 import { authenticatedFrameContribution } from '../../src/windows/authenticated/authenticated.contribution.js';
 import { examActivityContribution } from '../../src/windows/authenticated/examActivity/examActivity.contribution.js';
 import { accountContribution } from '../../src/windows/authenticated/account/account.contribution.js';
-import { IAuthenticatedNavigationService } from '../../src/vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
+import { IAuthenticatedNavigationService } from '../../src/shared/authenticatedNavigation/authenticatedNavigation.js';
 import { authenticatedWindowServices } from '../../src/windows/authenticated/authenticatedServices.js';
-import type { SettingsRendererClient } from '../../src/vs/workbench/services/settings/common/settingsRendererClient.js';
+import type { SettingsRendererClient } from '../../src/shared/settings/settingsRendererClient.js';
 import {
 	inertContribution,
 	unavailableAccount,
@@ -25,8 +25,8 @@ import {
 import type {
 	ExamActivity,
 	ExamActivityClient
-} from '../../src/vs/platform/examActivity/common/examActivityProtocol.js';
-import type { ProductArea } from '../../src/vs/platform/identity/common/authenticatedIdentity.js';
+} from '../../src/shared/examActivity/examActivityProtocol.js';
+import type { ProductArea } from '../../src/shared/identity/authenticatedIdentity.js';
 import { isMacintosh } from '../../src/vs/base/common/platform.js';
 
 export const sampleExams: readonly ExamActivity[] = [

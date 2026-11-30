@@ -8,8 +8,8 @@
 import assert from 'node:assert';
 import { suite, test } from '../../../../base/common/upstream/testAdapter.ts';
 import { NotificationService } from '../../../../../src/vs/workbench/services/notification/common/notificationService.ts';
-import { NotificationStorage } from '../../../../../src/vs/workbench/services/notification/common/notificationStorage.ts';
-import { NotificationProgressService } from '../../../../../src/vs/workbench/services/notification/common/notificationProgress.ts';
+import { NotificationStorage } from '../../../../../src/shared/notification/notificationStorage.ts';
+import { NotificationProgressService } from '../../../../../src/shared/notification/notificationProgress.ts';
 import {
 	Severity,
 	NotificationPriority,

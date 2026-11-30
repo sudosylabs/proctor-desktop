@@ -946,7 +946,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/workbench/common/contextKeys.ts",
+      "localInterface": "src/shared/workbench/contextKeys.ts",
       "rationale": "Exact dependency is provided by the separately owned source module or declared Proctor interface. Its caller does not select another product aggregate."
     },
     {
@@ -1253,7 +1253,7 @@
     {
       "id": "modern-presentation",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/contrib/modernUI/browser/modernUI.contribution.ts",
+      "reference": "src/windows/workbench/modernUI/modernUI.contribution.ts",
       "rationale": "Complete admitted Modern UI presentation and floating/modal layout apply with the separately owned base styles."
     }
   ],

@@ -12,21 +12,21 @@ import {
 	type IntegratedBrowserIntent,
 	type IntegratedBrowserProjection,
 	type IntegratedBrowserSurface
-} from '../vs/platform/integratedBrowser/common/browserProtocol.js';
+} from '../shared/integratedBrowser/browserProtocol.js';
 import {
 	CANDIDATE_BROWSER_CHANNELS,
 	CANDIDATE_SECURITY_CHANNELS,
 	WINDOW_CHANNELS
-} from '../vs/platform/windows/common/windowChannels.js';
+} from '../shared/windows/windowChannels.js';
 import {
 	validateWindowDescriptor,
 	type CandidateWindowDescriptor
-} from '../vs/platform/windows/common/windowProtocol.js';
+} from '../shared/windows/windowProtocol.js';
 import {
 	validateCandidateSecurityProjection,
 	type CandidateSecurityIntent,
 	type CandidateSecurityProjection
-} from '../vs/workbench/services/examSecurity/common/securityProjectionProtocol.js';
+} from '../shared/examSecurity/securityProjectionProtocol.js';
 
 contextBridge.exposeInMainWorld(
 	'proctorCandidate',

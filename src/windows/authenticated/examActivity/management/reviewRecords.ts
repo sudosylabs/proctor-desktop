@@ -10,9 +10,9 @@ import { onUnexpectedError } from '../../../../vs/base/common/errors.js';
 import type {
 	ExamActivityClient,
 	ExamActivityResponse
-} from '../../../../vs/platform/examActivity/common/examActivityProtocol.js';
-import { validateExamActivityResponse } from '../../../../vs/platform/examActivity/common/examActivityProtocol.js';
-import type { SubmissionReviewDetail } from '../../../../vs/platform/examActivity/common/examManagementProtocol.js';
+} from '../../../../shared/examActivity/examActivityProtocol.js';
+import { validateExamActivityResponse } from '../../../../shared/examActivity/examActivityProtocol.js';
+import type { SubmissionReviewDetail } from '../../../../shared/examActivity/examManagementProtocol.js';
 import {
 	WAIVER_REASON_MAX,
 	type ExportCategory,
@@ -20,7 +20,7 @@ import {
 	type ExamRecordsResponse,
 	type LateRecord,
 	type WaiverReason
-} from '../../../../vs/platform/examActivity/common/examRecordsProtocol.js';
+} from '../../../../shared/examActivity/examRecordsProtocol.js';
 import type { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import { PageFormDialog } from '../../pages/pageFormDialog.js';
 import type { IPagePaneContext } from '../../pages/pagePaneContext.js';

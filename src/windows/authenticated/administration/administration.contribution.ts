@@ -7,24 +7,24 @@
 
 import { Event } from '../../../vs/base/common/event.js';
 import { Disposable } from '../../../vs/base/common/lifecycle.js';
-import type { MessageDescriptor } from '../../../vs/base/common/localization.js';
+import type { MessageDescriptor } from '../../../shared/localization.js';
 import { SyncDescriptor } from '../../../vs/platform/instantiation/common/descriptors.js';
 import { IInstantiationService } from '../../../vs/platform/instantiation/common/instantiation.js';
-import type { WorkbenchContributionRegistration } from '../../../vs/workbench/browser/bootstrap.js';
+import type { WorkbenchContributionRegistration } from '../../workbench/bootstrap.js';
 import {
 	IWorkbenchItemResolverService,
 	IWorkbenchPaneHostService
-} from '../../../vs/workbench/browser/workbenchServices.js';
-import type { WorkbenchItem } from '../../../vs/workbench/common/workbenchItem.js';
+} from '../../workbench/workbenchServices.js';
+import type { WorkbenchItem } from '../../../shared/workbench/workbenchItem.js';
 import {
 	administrationPages,
 	IAuthenticatedNavigationService,
 	type AdministrationLocation
-} from '../../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
-import { ILocalizationService } from '../../../vs/workbench/services/localization/common/localization.js';
-import type { AdministrationResponse } from '../../../vs/platform/administration/common/administrationProtocol.js';
+} from '../../../shared/authenticatedNavigation/authenticatedNavigation.js';
+import { ILocalizationService } from '../../../shared/localization/localization.js';
+import type { AdministrationResponse } from '../../../shared/administration/administrationProtocol.js';
 import type { IDisposable } from '../../../vs/base/common/lifecycle.js';
-import { IServerDataService } from '../../../vs/workbench/services/serverData/common/serverData.js';
+import { IServerDataService } from '../../../shared/serverData/serverData.js';
 import { serverDataSource } from '../pages/serverRead.js';
 import { administrationMessages as messages } from './administrationMessages.js';
 import { administrationPageRegistry } from './administrationPages.js';

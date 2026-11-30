@@ -14,7 +14,7 @@ import {
 	FileOperationResult,
 	type IFileService,
 	type ILogService
-} from '../../../../../src/vs/platform/settings/common/configurationPorts.ts';
+} from '../../../../../src/shared/settings/configurationPorts.ts';
 import { AbstractPolicyService } from '../../../../../src/vs/platform/policy/common/policy.ts';
 
 /** Exercise the configuration owner suite through Proctor's resource adapter boundary. */

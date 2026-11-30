@@ -5,10 +5,10 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../../vs/base/browser/documentElements.js';
+import { createElementFactory } from '../../../workbench/documentElements.js';
 import type { PageFilters } from '../../pages/pageFilters.js';
 import { addDisposableListener } from '../../../../vs/base/browser/dom.js';
-import { ButtonControl } from '../../../../vs/base/browser/ui/button/buttonControl.js';
+import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import { Emitter, type Event } from '../../../../vs/base/common/event.js';
 import {
 	Disposable,
@@ -25,19 +25,16 @@ import {
 	type AdministrationReadKind,
 	type AdministrationResponse,
 	type AdministrationValue
-} from '../../../../vs/platform/administration/common/administrationProtocol.js';
-import {
-	createProctorIcon,
-	proctorIconFactory
-} from '../../../../vs/platform/theme/browser/proctorIcon.js';
-import type { ProctorIconId } from '../../../../vs/platform/theme/common/proctorIcons.js';
+} from '../../../../shared/administration/administrationProtocol.js';
+import { createProctorIcon, proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
+import type { ProctorIconId } from '../../../../shared/theme/proctorIcons.js';
 import { PageRead } from '../../pages/pageRead.js';
 import { createRowMenuButton } from '../../pages/rowMenuButton.js';
 import { PageSection, type PageEmpty, type PageRowAction } from '../../pages/pageSection.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
-import { IServerDataService } from '../../../../vs/workbench/services/serverData/common/serverData.js';
+import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { serverDataSource } from '../../pages/serverRead.js';
-import { IAdministrationListsService } from '../../../../vs/workbench/services/administration/common/administrationLists.js';
+import { IAdministrationListsService } from '../../../../shared/administration/administrationLists.js';
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import { administrationFailureWithdraws } from '../../../../shared/administration/administrationPresentation.js';
 import {

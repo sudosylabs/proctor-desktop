@@ -5,13 +5,13 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { ServerApiError } from '../../vs/platform/serverApi/common/serverApi.js';
+import { ServerApiError } from '../../shared/serverApi/serverApi.js';
 import type { SessionApi } from '../serverApi/sessionApi.js';
 import type {
 	ScreenClipManifest,
 	ScreenClipRequest,
 	ScreenClipTransport
-} from '../../vs/workbench/services/screenClips/common/screenClips.js';
+} from '../../shared/screenClips/screenClips.js';
 
 /** The live Participation's credentials; absent once the Participation has closed. */
 export interface ScreenClipAccess {

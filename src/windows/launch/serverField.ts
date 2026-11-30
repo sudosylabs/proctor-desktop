@@ -6,10 +6,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { addDisposableListener } from '../../vs/base/browser/dom.js';
-import { createElementFactory } from '../../vs/base/browser/documentElements.js';
-import { TextFieldControl } from '../../vs/base/browser/ui/field/textField.js';
+import { createElementFactory } from '../workbench/documentElements.js';
+import { TextFieldControl } from '../workbench/controls/textField.js';
 import { Emitter } from '../../vs/base/common/event.js';
-import type { LocalizationContext } from '../../vs/base/common/localization.js';
+import type { LocalizationContext } from '../../shared/localization.js';
 import { Disposable } from '../../vs/base/common/lifecycle.js';
 import { launchMessages as messages } from './launchMessages.js';
 import { MESSAGE_OFFSET, type LaunchMotion } from './launchMotion.js';

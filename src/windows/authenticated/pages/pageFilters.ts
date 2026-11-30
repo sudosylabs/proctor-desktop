@@ -5,20 +5,14 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../vs/base/browser/documentElements.js';
+import { createElementFactory } from '../../workbench/documentElements.js';
 import { addDisposableListener } from '../../../vs/base/browser/dom.js';
-import {
-	SelectControl,
-	type SelectChoice
-} from '../../../vs/base/browser/ui/select/selectControl.js';
-import { ButtonControl } from '../../../vs/base/browser/ui/button/buttonControl.js';
-import type { MenuControl } from '../../../vs/base/browser/ui/menu/menuControl.js';
+import { SelectControl, type SelectChoice } from '../../workbench/controls/selectControl.js';
+import { ButtonControl } from '../../workbench/controls/buttonControl.js';
+import type { MenuControl } from '../../workbench/controls/menuControl.js';
 import { Disposable, toDisposable } from '../../../vs/base/common/lifecycle.js';
-import {
-	createProctorIcon,
-	proctorIconFactory
-} from '../../../vs/platform/theme/browser/proctorIcon.js';
-import type { ProctorIconId } from '../../../vs/platform/theme/common/proctorIcons.js';
+import { createProctorIcon, proctorIconFactory } from '../../workbench/theme/proctorIcon.js';
+import type { ProctorIconId } from '../../../shared/theme/proctorIcons.js';
 import './media/pageFilters.css';
 
 /** Typing settles for this long before a search is sent. */

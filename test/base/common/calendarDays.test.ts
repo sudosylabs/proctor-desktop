@@ -8,7 +8,7 @@
 import assert from 'node:assert';
 import { test } from 'node:test';
 
-import { calendarDaysBefore, relativeDay } from '../../../src/vs/base/common/calendarDays.ts';
+import { calendarDaysBefore, relativeDay } from '../../../src/shared/calendarDays.ts';
 
 const NOW = new Date(2026, 10, 7, 12, 0, 0).getTime();
 const DAY = 24 * 60 * 60 * 1000;

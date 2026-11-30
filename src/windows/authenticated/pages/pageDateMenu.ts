@@ -5,15 +5,12 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../vs/base/browser/documentElements.js';
+import { createElementFactory } from '../../workbench/documentElements.js';
 import { addDisposableListener } from '../../../vs/base/browser/dom.js';
-import {
-	SelectControl,
-	type SelectChoice
-} from '../../../vs/base/browser/ui/select/selectControl.js';
+import { SelectControl, type SelectChoice } from '../../workbench/controls/selectControl.js';
 import { Emitter, type Event } from '../../../vs/base/common/event.js';
 import { Disposable } from '../../../vs/base/common/lifecycle.js';
-import { proctorIconFactory } from '../../../vs/platform/theme/browser/proctorIcon.js';
+import { proctorIconFactory } from '../../workbench/theme/proctorIcon.js';
 import type { IPageFormatService } from './pageFormat.js';
 
 export interface PageDateMenuOptions {

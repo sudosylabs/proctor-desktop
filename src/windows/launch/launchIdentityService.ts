@@ -11,7 +11,7 @@ import {
 	validateLaunchIdentityProjection,
 	type LaunchIdentityClient,
 	type LaunchIdentityProjection
-} from '../../vs/platform/identity/common/launchIdentity.js';
+} from '../../shared/identity/launchIdentity.js';
 import { createDecorator } from '../../vs/platform/instantiation/common/instantiation.js';
 
 export const ILaunchIdentityService =

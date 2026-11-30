@@ -13,7 +13,7 @@ import { Action } from '../../base/common/actions.js';
 import { equals } from '../../base/common/arrays.js';
 import { parseLinkedText, LinkedText } from '../../base/common/linkedText.js';
 import { mapsStrictEqualIgnoreOrder } from '../../base/common/map.js';
-import { NotificationConfiguration } from '../services/notification/common/notificationPreferences.js';
+import { NotificationConfiguration } from '../../../shared/notification/notificationPreferences.js';
 
 export interface INotificationsModel {
 

@@ -6,13 +6,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { IpcMain, IpcMainInvokeEvent, WebContents } from 'electron/main';
-import { CANDIDATE_SECURITY_CHANNELS } from '../../vs/platform/windows/common/windowChannels.js';
+import { CANDIDATE_SECURITY_CHANNELS } from '../../shared/windows/windowChannels.js';
 import {
 	validateCandidateSecurityIntentForProjection,
 	validateCandidateSecurityProjection,
 	type CandidateSecurityIntent,
 	type CandidateSecurityProjection
-} from '../../vs/workbench/services/examSecurity/common/securityProjectionProtocol.js';
+} from '../../shared/examSecurity/securityProjectionProtocol.js';
 
 interface Subscription {
 	dispose(): void;

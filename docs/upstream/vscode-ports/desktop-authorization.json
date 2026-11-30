@@ -62,7 +62,7 @@
       "rationale": "Preserves centered container/content, brand, title and subordinate message composition. Static localized HTML is rendered by the privileged owner with escaped strings and embedded assets. Callback received is distinct from verified Session completion. Confirm it’s you uses the same pages with confirmation wording, since it never signs anyone in. URL-derived product/error/redirect values, script and custom-scheme fallback are excluded by the accepted exact loopback-only flow.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "src/main/desktopAuthCallbackPage.ts",
-      "localSha256": "bf45e1c529cd8f386be4e88b4965a4a3f3bffd52fc910af83f6d69da3754f87c",
+      "localSha256": "284bdfb59a4baaf8edd3131b8a071cbea99ebe849a619b7698a3f2927d90505b",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
     {

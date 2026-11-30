@@ -19,7 +19,7 @@ import {
 	type BrowserSourceBinding,
 	type BrowserSourceStatus
 } from '../../../../../src/main/integratedBrowser/browserServerContract.ts';
-import type { components } from '../../../../../src/vs/platform/serverApi/common/serverApi.generated.ts';
+import type { components } from '../../../../../src/shared/serverApi/serverApi.generated.ts';
 import type { ProtectedRecordStore } from '../../../../../src/main/protectedStorage/protectedRecordStore.ts';
 
 const binding: BrowserSourceBinding = {
@@ -643,7 +643,7 @@ void test('foundation keeps source authority across separate native panel instan
 		}),
 		hostFactory: {
 			async create(
-				delegate: import('../../../../../src/vs/platform/integratedBrowser/common/browserEnforcement.ts').BrowserEnforcementDelegate
+				delegate: import('../../../../../src/shared/integratedBrowser/browserEnforcement.ts').BrowserEnforcementDelegate
 			) {
 				return {
 					async open(url: string) {

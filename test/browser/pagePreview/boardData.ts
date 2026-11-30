@@ -9,7 +9,7 @@ import type {
 	AdministrationClient,
 	AdministrationIntent,
 	AdministrationResponse
-} from '../../../src/vs/platform/administration/common/administrationProtocol.ts';
+} from '../../../src/shared/administration/administrationProtocol.ts';
 
 /*
  * The server as the design boards draw it: Northbridge University, the people and records the

@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { PackagedEditorWorkerService } from '../../../src/vs/workbench/services/editor/browser/editorWorkerService.js';
+import { PackagedEditorWorkerService } from '../../../src/windows/workbench/editor/editorWorkerService.js';
 import { EditorWorkerService } from '../../../src/vs/editor/browser/services/editorWorkerService.js';
 import type { EditorWorker } from '../../../src/vs/editor/common/services/editorWebWorker.js';
 import { StringEdit } from '../../../src/vs/editor/common/core/edits/stringEdit.js';

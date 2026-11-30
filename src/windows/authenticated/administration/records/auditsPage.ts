@@ -7,19 +7,19 @@
 
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
 import { renderSideRecord } from '../../pages/pageSideRecord.js';
-import { ButtonControl } from '../../../../vs/base/browser/ui/button/buttonControl.js';
+import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import { Disposable } from '../../../../vs/base/common/lifecycle.js';
-import { proctorIconFactory } from '../../../../vs/platform/theme/browser/proctorIcon.js';
+import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import type { PageView } from '../../pages/pagePane.js';
-import { IAuthenticatedNavigationService } from '../../../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
+import { IAuthenticatedNavigationService } from '../../../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import { readableCode } from '../../../../shared/administration/administrationPresentation.js';
 import { PageFilters } from '../../pages/pageFilters.js';
 import { AdminList, type AdminListItem, type AdminListQuery } from '../widgets/adminList.js';
 import { AdminPersonFilter, type AdminPerson } from '../widgets/adminPersonFilter.js';
 import { readOnce } from '../widgets/adminReads.js';
-import { IServerDataService } from '../../../../vs/workbench/services/serverData/common/serverData.js';
+import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import {
 	auditEventActions,
 	auditEventKinds,

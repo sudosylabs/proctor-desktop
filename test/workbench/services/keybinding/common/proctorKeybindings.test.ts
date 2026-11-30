@@ -12,7 +12,7 @@ import {
 	KeybindingsRegistry,
 	KeybindingWeight
 } from '../../../../../src/vs/platform/keybinding/common/keybindingsRegistry.ts';
-import { ProctorKeybindings } from '../../../../../src/vs/workbench/services/keybinding/common/proctorKeybindings.ts';
+import { ProctorKeybindings } from '../../../../../src/shared/keybinding/proctorKeybindings.ts';
 
 void test('product keybindings are static, namespaced, ordered, and disposable', () => {
 	const before = KeybindingsRegistry.getDefaultKeybindings().length;

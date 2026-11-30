@@ -11,7 +11,7 @@ import {
 	validateExamActivityIntent,
 	validateExamActivityResponse,
 	type ExamActivityResponse
-} from '../../../../src/vs/platform/examActivity/common/examActivityProtocol.js';
+} from '../../../../src/shared/examActivity/examActivityProtocol.js';
 import { readExamActivityWire } from '../../../../src/main/examActivity/examActivityWire.js';
 import { ExamActivityIpcBridge } from '../../../../src/main/examActivity/examActivityIpc.js';
 import { encodeRequest } from '../../../../src/main/serverApi/requestEncoding.js';

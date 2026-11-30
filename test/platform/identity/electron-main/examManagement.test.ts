@@ -7,7 +7,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { validateExamActivityIntent } from '../../../../src/vs/platform/examActivity/common/examActivityProtocol.js';
+import { validateExamActivityIntent } from '../../../../src/shared/examActivity/examActivityProtocol.js';
 import {
 	examManagementRequest,
 	readExamDetailWire,

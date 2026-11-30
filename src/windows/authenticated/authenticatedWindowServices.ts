@@ -39,24 +39,21 @@ import {
 } from '../../vs/platform/storage/common/storage.js';
 import { ITelemetryService } from '../../vs/platform/telemetry/common/telemetry.js';
 import { NullTelemetryService } from '../../vs/platform/telemetry/common/telemetryUtils.js';
-import { IBrowserThemeService } from '../../vs/platform/theme/browser/themeService.js';
+import { IBrowserThemeService } from '../workbench/theme/themeService.js';
 import { ThemeTypeSelector } from '../../vs/platform/theme/common/theme.js';
 import {
 	IThemeService,
 	getThemeTypeSelector
 } from '../../vs/platform/theme/common/themeService.js';
-import {
-	IWorkbenchShellService,
-	IWorkbenchWindowService
-} from '../../vs/workbench/browser/workbenchServices.js';
+import { IWorkbenchShellService, IWorkbenchWindowService } from '../workbench/workbenchServices.js';
 import { CodeEditorService } from '../../vs/workbench/services/editor/browser/codeEditorService.js';
 import { EditorThemeService } from '../../vs/workbench/services/editor/browser/editorThemeService.js';
-import { IEditorWorkbenchLayoutService } from '../../vs/workbench/services/layout/browser/editorWorkbenchLayout.js';
-import { EditorWorkbenchLayoutService } from '../../vs/workbench/services/layout/browser/editorWorkbenchLayoutService.js';
+import { IEditorWorkbenchLayoutService } from '../workbench/layout/editorWorkbenchLayout.js';
+import { EditorWorkbenchLayoutService } from '../workbench/layout/editorWorkbenchLayoutService.js';
 import { Position } from '../../vs/workbench/services/layout/browser/layoutService.js';
 import { QuickInputService } from '../../vs/workbench/services/quickinput/browser/quickInputService.js';
-import { SettingsEditorConfiguration } from '../../vs/workbench/services/settings/common/settingsEditorConfiguration.js';
-import { ModernUIContribution } from '../../vs/workbench/contrib/modernUI/browser/modernUI.contribution.js';
+import { SettingsEditorConfiguration } from '../../shared/settings/settingsEditorConfiguration.js';
+import { ModernUIContribution } from '../workbench/modernUI/modernUI.contribution.js';
 import { AuthenticatedHoverService, IAuthenticatedHoverService } from './authenticatedHover.js';
 
 /**

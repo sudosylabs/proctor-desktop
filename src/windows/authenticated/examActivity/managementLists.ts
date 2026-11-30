@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import type { ExamActivityClient } from '../../../vs/platform/examActivity/common/examActivityProtocol.js';
+import type { ExamActivityClient } from '../../../shared/examActivity/examActivityProtocol.js';
 import type {
 	ExamSittingFilter,
 	ExamTab,
@@ -13,7 +13,7 @@ import type {
 	ManagedSitting,
 	SittingWindow,
 	SubmissionToReview
-} from '../../../vs/platform/examActivity/common/examManagementProtocol.js';
+} from '../../../shared/examActivity/examManagementProtocol.js';
 import { ExamList } from './examList.js';
 
 const page = (cursor: string | undefined): { readonly cursor?: string } =>

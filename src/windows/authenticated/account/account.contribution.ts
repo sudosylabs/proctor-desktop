@@ -13,23 +13,23 @@ import type {
 	AccountData,
 	AccountIntent,
 	AccountResponse
-} from '../../../vs/platform/account/common/accountProtocol.js';
-import { SETTINGS_MANIFEST } from '../../../vs/platform/settings/common/settingsManifest.js';
-import type { WorkbenchContributionRegistration } from '../../../vs/workbench/browser/bootstrap.js';
+} from '../../../shared/account/accountProtocol.js';
+import { SETTINGS_MANIFEST } from '../../../shared/settings/settingsManifest.js';
+import type { WorkbenchContributionRegistration } from '../../workbench/bootstrap.js';
 import {
 	IWorkbenchItemResolverService,
 	IWorkbenchPaneHostService,
 	IWorkbenchWindowService
-} from '../../../vs/workbench/browser/workbenchServices.js';
-import type { WorkbenchItem } from '../../../vs/workbench/common/workbenchItem.js';
-import { IServerDataService } from '../../../vs/workbench/services/serverData/common/serverData.js';
+} from '../../workbench/workbenchServices.js';
+import type { WorkbenchItem } from '../../../shared/workbench/workbenchItem.js';
+import { IServerDataService } from '../../../shared/serverData/serverData.js';
 import { serverDataSource } from '../pages/serverRead.js';
-import { ILocalizationService } from '../../../vs/workbench/services/localization/common/localization.js';
+import { ILocalizationService } from '../../../shared/localization/localization.js';
 import {
 	accountPages,
 	IAuthenticatedNavigationService,
 	type AccountPage
-} from '../../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
+} from '../../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import { accountMessages as messages, accountText } from './accountMessages.js';
 import { IAccountFormatService } from './accountFormat.js';
 import { accountPageRegistry } from './accountPages.js';

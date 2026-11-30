@@ -8,7 +8,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { RecordingStart } from '../../vs/platform/native/common/nativeAgentProtocol.generated.js';
+import type { RecordingStart } from '../../shared/native/nativeAgentProtocol.generated.js';
 
 /** The OS keystore seal Electron's `safeStorage` provides: Keychain on macOS, DPAPI on Windows. */
 export interface RecordingKeySeal {

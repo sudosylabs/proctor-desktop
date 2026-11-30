@@ -16,7 +16,7 @@ import {
 	CandidateInteractionAllowedContext,
 	WorkbenchDirectionContext,
 	WorkbenchWindowKindContext
-} from '../../../../src/vs/workbench/common/contextKeys.ts';
+} from '../../../../src/shared/workbench/contextKeys.ts';
 
 void test('Proctor context keys are namespaced and remain expression inputs', () => {
 	assert.strictEqual(WorkbenchWindowKindContext.key, 'prctr.workbench.windowKind');

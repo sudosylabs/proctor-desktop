@@ -5,22 +5,22 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../../vs/base/browser/documentElements.js';
-import { ButtonControl } from '../../../../vs/base/browser/ui/button/buttonControl.js';
+import { createElementFactory } from '../../../workbench/documentElements.js';
+import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import {
 	Disposable,
 	DisposableStore,
 	MutableDisposable,
 	type IDisposable
 } from '../../../../vs/base/common/lifecycle.js';
-import type { ExamActivityResponse } from '../../../../vs/platform/examActivity/common/examActivityProtocol.js';
+import type { ExamActivityResponse } from '../../../../shared/examActivity/examActivityProtocol.js';
 import type {
 	ExamChangeIntent,
 	ManagedSittingDetail
-} from '../../../../vs/platform/examActivity/common/examManagementProtocol.js';
+} from '../../../../shared/examActivity/examManagementProtocol.js';
 import { IClipboardService } from '../../../../vs/platform/clipboard/common/clipboardService.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
-import { proctorIconFactory } from '../../../../vs/platform/theme/browser/proctorIcon.js';
+import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import type { PageView } from '../../pages/pagePane.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
 import { PageFormDialog, type PageFormField } from '../../pages/pageFormDialog.js';
@@ -28,7 +28,7 @@ import { PageSection, type PageRowAction } from '../../pages/pageSection.js';
 import { createRowMenuButton } from '../../pages/rowMenuButton.js';
 import { PageTable, type PageTableCell } from '../../pages/pageTable.js';
 import { PageFilters } from '../../pages/pageFilters.js';
-import { IAuthenticatedNavigationService } from '../../../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
+import { IAuthenticatedNavigationService } from '../../../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import type { ActivityFormat } from '../activityFormat.js';
 import { clockFigures } from '../../../../shared/examActivity/activityModel.js';
 import { ExamChanges } from '../examChanges.js';

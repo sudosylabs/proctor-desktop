@@ -10,14 +10,14 @@ import { DisposableStore } from '../../vs/base/common/lifecycle.js';
 import type { Event } from '../../vs/base/common/event.js';
 import type { ProtectedRecordStore } from '../protectedStorage/protectedRecordStore.js';
 import type { SessionApi } from '../serverApi/sessionApi.js';
-import type { components } from '../../vs/platform/serverApi/common/serverApi.generated.js';
+import type { components } from '../../shared/serverApi/serverApi.generated.js';
 import { validateNamedSchema } from '../serverApi/serverContract.js';
 import type {
 	WorkspaceAccess,
 	WorkspaceEntryReference
-} from '../../vs/workbench/services/attemptWorkspace/common/attemptWorkspace.js';
-import { createAttemptWorkspaceSession } from '../../vs/workbench/services/attemptWorkspace/common/attemptWorkspaceSession.js';
-import { createExamResourceCatalog } from '../../vs/workbench/services/attemptWorkspace/common/examResourceCatalog.js';
+} from '../../shared/attemptWorkspace/attemptWorkspace.js';
+import { createAttemptWorkspaceSession } from '../../shared/attemptWorkspace/attemptWorkspaceSession.js';
+import { createExamResourceCatalog } from '../../shared/attemptWorkspace/examResourceCatalog.js';
 import { ProtectedWorkspaceContent } from './protectedWorkspaceContent.js';
 import {
 	ServerWorkspaceAuthority,

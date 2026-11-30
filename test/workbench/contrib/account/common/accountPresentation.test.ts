@@ -14,7 +14,7 @@ import type {
 	AccountRetentionNotice,
 	AccountSession,
 	AccountToken
-} from '../../../../../src/vs/platform/account/common/accountProtocol.ts';
+} from '../../../../../src/shared/account/accountProtocol.ts';
 import {
 	failureMessage,
 	failureNeedsRead,

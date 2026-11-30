@@ -16,7 +16,7 @@ import type { Generator } from './registry.ts';
  * background, 3–5 element rest/hover/selected, 6–8 borders, 9–10 solid, 11–12 text.
  */
 
-const paletteOutput = 'src/vs/platform/theme/common/plumPalette.generated.ts';
+const paletteOutput = 'src/shared/theme/plumPalette.generated.ts';
 const lightThemeOutput = 'resources/themes/proctor/light.json';
 const darkThemeOutput = 'resources/themes/proctor/dark.json';
 const highContrastLightOutput = 'resources/themes/proctor/hc-light.json';

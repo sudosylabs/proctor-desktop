@@ -5,13 +5,13 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../../vs/base/browser/documentElements.js';
+import { createElementFactory } from '../../../workbench/documentElements.js';
 import { addDisposableListener } from '../../../../vs/base/browser/dom.js';
 import { Emitter, type Event } from '../../../../vs/base/common/event.js';
 import { Disposable, DisposableStore } from '../../../../vs/base/common/lifecycle.js';
-import type { AdministrationValue } from '../../../../vs/platform/administration/common/administrationProtocol.js';
-import { createProctorIcon } from '../../../../vs/platform/theme/browser/proctorIcon.js';
-import { IServerDataService } from '../../../../vs/workbench/services/serverData/common/serverData.js';
+import type { AdministrationValue } from '../../../../shared/administration/administrationProtocol.js';
+import { createProctorIcon } from '../../../workbench/theme/proctorIcon.js';
+import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { readPages } from '../widgets/adminReads.js';
 import './media/unitTree.css';
 

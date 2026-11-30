@@ -8,7 +8,7 @@
 import {
 	validateDesktopSessionOutcome,
 	type DesktopSessionOutcome
-} from '../../vs/platform/identity/common/desktopSessionOutcome.js';
+} from '../../shared/identity/desktopSessionOutcome.js';
 import { DesktopAuthorizationError } from './desktopAuthorizationError.js';
 import type { ServerOriginStore } from './serverOriginStore.js';
 import {
@@ -22,7 +22,7 @@ import {
 	validateLaunchIdentityProjection,
 	type LaunchBuild,
 	type LaunchIdentityProjection
-} from '../../vs/platform/identity/common/launchIdentity.js';
+} from '../../shared/identity/launchIdentity.js';
 import {
 	evaluateServerReadiness,
 	normalizeServerOrigin,

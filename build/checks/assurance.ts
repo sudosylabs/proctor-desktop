@@ -31,7 +31,7 @@ function activationPresent(
 		case 'css-present':
 			return files.some((path) => path.startsWith('src/vs/') && path.endsWith('.css'));
 		case 'settings-registry-present':
-			return repository.exists('src/vs/platform/settings/common/settingsManifest.ts');
+			return repository.exists('src/shared/settings/settingsManifest.ts');
 		case 'native-package-present':
 			return files.some((path) => path.startsWith('native/') || path.endsWith('/Cargo.toml'));
 		case 'packaged-target-present':

@@ -21,7 +21,7 @@ import {
 	SETTINGS_CLIPBOARD_IMAGE_LIMIT,
 	validateSettingsClipboardBytes,
 	validateSettingsClipboardText
-} from '../../vs/platform/settings/common/settingsNativeHost.js';
+} from '../../shared/settings/settingsNativeHost.js';
 import type { SettingsNativeHost } from './settingsNativeIpc.js';
 
 const resourceFormat = 'electron application/osclipboard;format="code/file-list"';

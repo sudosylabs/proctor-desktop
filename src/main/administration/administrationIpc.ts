@@ -7,7 +7,7 @@
 
 import { CapabilityObservationChannel } from '../capabilityObservation/capabilityObservationChannel.js';
 import type { IDisposable } from '../../vs/base/common/lifecycle.js';
-import type { SessionBinding } from '../../vs/platform/serverApi/common/projection.js';
+import type { SessionBinding } from '../../shared/serverApi/projection.js';
 import type { IpcMain, IpcMainInvokeEvent } from 'electron/main';
 import type { AdministrationFileHost } from './administrationService.js';
 import {
@@ -16,7 +16,7 @@ import {
 	validateAdministrationResponse,
 	type AdministrationIntent,
 	type AdministrationResponse
-} from '../../vs/platform/administration/common/administrationProtocol.js';
+} from '../../shared/administration/administrationProtocol.js';
 
 export interface AdministrationIpcService {
 	observeAdministration?(

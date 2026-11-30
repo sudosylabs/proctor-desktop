@@ -5,20 +5,17 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../../vs/base/browser/documentElements.js';
+import { createElementFactory } from '../../../workbench/documentElements.js';
 import { addDisposableListener } from '../../../../vs/base/browser/dom.js';
-import { ButtonControl } from '../../../../vs/base/browser/ui/button/buttonControl.js';
-import { TextFieldControl } from '../../../../vs/base/browser/ui/field/textField.js';
+import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
+import { TextFieldControl } from '../../../workbench/controls/textField.js';
 import { Disposable } from '../../../../vs/base/common/lifecycle.js';
-import type {
-	AccountIntent,
-	AccountResponse
-} from '../../../../vs/platform/account/common/accountProtocol.js';
-import { proctorIconFactory } from '../../../../vs/platform/theme/browser/proctorIcon.js';
+import type { AccountIntent, AccountResponse } from '../../../../shared/account/accountProtocol.js';
+import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import { PageDialog } from '../../pages/pageDialog.js';
 import { PageFeedback } from '../../pages/pageFeedback.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
-import { IServerDataService } from '../../../../vs/workbench/services/serverData/common/serverData.js';
+import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { IAccountFormatService } from '../accountFormat.js';
 import { failureNeedsRead } from '../../../../shared/account/accountPresentation.js';
 import './media/sessionDialogs.css';

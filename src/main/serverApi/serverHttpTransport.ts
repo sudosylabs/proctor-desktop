@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { ServerApiError } from '../../vs/platform/serverApi/common/serverApi.js';
+import { ServerApiError } from '../../shared/serverApi/serverApi.js';
 
 export interface HttpRequest {
 	readonly url: string;

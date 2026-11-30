@@ -11,9 +11,9 @@ import {
 	canonicalContractDigest,
 	parseStrictContractJson
 } from '../serverApi/canonicalContract.js';
-import { ServerApiError } from '../../vs/platform/serverApi/common/serverApi.js';
-import type { components } from '../../vs/platform/serverApi/common/serverApi.generated.js';
-import type { NativeRecord } from '../../vs/workbench/services/examSecurity/common/nativeRecords.js';
+import { ServerApiError } from '../../shared/serverApi/serverApi.js';
+import type { components } from '../../shared/serverApi/serverApi.generated.js';
+import type { NativeRecord } from '../../shared/examSecurity/nativeRecords.js';
 import type {
 	NativeDeliveryAccess,
 	NativeDeliveryTransport,

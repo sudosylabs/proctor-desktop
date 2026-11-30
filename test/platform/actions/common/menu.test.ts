@@ -12,7 +12,7 @@ import { Event } from '../../../../src/vs/base/common/event.ts';
 import { timeout } from '../../../../src/vs/base/common/async.ts';
 import { runWithFakedTimers } from '../../../base/common/upstream/timeTravelScheduler.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/common/upstream/upstreamTestUtils.ts';
-import { createLocalization, defineMessage } from '../../../../src/vs/base/common/localization.ts';
+import { createLocalization, defineMessage } from '../../../../src/shared/localization.ts';
 import { DisposableStore } from '../../../../src/vs/base/common/lifecycle.ts';
 import {
 	MenuId,

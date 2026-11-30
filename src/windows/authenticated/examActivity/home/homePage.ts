@@ -6,13 +6,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Disposable, MutableDisposable } from '../../../../vs/base/common/lifecycle.js';
-import type { ExamActivity } from '../../../../vs/platform/examActivity/common/examActivityProtocol.js';
+import type { ExamActivity } from '../../../../shared/examActivity/examActivityProtocol.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import type { PageView } from '../../pages/pagePane.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
 import { PageSection } from '../../pages/pageSection.js';
 import { PageTable } from '../../pages/pageTable.js';
-import { IAuthenticatedNavigationService } from '../../../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
+import { IAuthenticatedNavigationService } from '../../../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import type { ActivityExams } from '../activityExams.js';
 import type { ActivityFormat } from '../activityFormat.js';
 import {

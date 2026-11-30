@@ -6,9 +6,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { app, dialog, Menu, type BrowserWindow, type MenuItemConstructorOptions } from 'electron';
-import { createLocalization, defineMessage } from '../../vs/base/common/localization.js';
+import { createLocalization, defineMessage } from '../../shared/localization.js';
 import type { IDisposable } from '../../vs/base/common/lifecycle.js';
-import type { LaunchIdentityProjection } from '../../vs/platform/identity/common/launchIdentity.js';
+import type { LaunchIdentityProjection } from '../../shared/identity/launchIdentity.js';
 
 const messages = Object.freeze({
 	application: defineMessage({

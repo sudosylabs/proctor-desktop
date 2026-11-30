@@ -7,11 +7,11 @@
 
 import { DisposableStore } from '../../src/vs/base/common/lifecycle.js';
 import { Event } from '../../src/vs/base/common/event.js';
-import { ButtonControl } from '../../src/vs/base/browser/ui/button/buttonControl.js';
-import { BrowserThemeService } from '../../src/vs/platform/theme/browser/themeService.js';
+import { ButtonControl } from '../../src/windows/workbench/controls/buttonControl.js';
+import { BrowserThemeService } from '../../src/windows/workbench/theme/themeService.js';
 import { Severity } from '../../src/vs/platform/notification/common/notification.js';
-import { WorkbenchNotifications } from '../../src/vs/workbench/browser/parts/notifications/notifications.js';
-import '../../src/vs/workbench/browser/documentLayout.css';
+import { WorkbenchNotifications } from '../../src/windows/workbench/notifications/notifications.js';
+import '../../src/windows/workbench/documentLayout.css';
 import './notificationsPreview.css';
 
 const store = new DisposableStore();

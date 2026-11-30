@@ -9,7 +9,7 @@ import { randomBytes } from 'node:crypto';
 import { rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { app, dialog, shell, type BrowserWindow } from 'electron';
-import type { SavedFileHost, SavedFileKind } from '../../vs/platform/files/common/savedFiles.js';
+import type { SavedFileHost, SavedFileKind } from '../../shared/files/savedFiles.js';
 
 const formatNames: Readonly<Record<SavedFileKind, string>> = {
 	csv: 'CSV',

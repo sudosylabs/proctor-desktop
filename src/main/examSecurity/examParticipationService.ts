@@ -12,16 +12,16 @@ import type {
 	Policy,
 	RecordingStart,
 	RuleStatus
-} from '../../vs/platform/native/common/nativeAgentProtocol.generated.js';
+} from '../../shared/native/nativeAgentProtocol.generated.js';
 import type { INativeAgentService, NativeAgentSnapshot } from '../native/nativeAgentService.js';
 import type { ProtectedRecordStore } from '../protectedStorage/protectedRecordStore.js';
-import type { components } from '../../vs/platform/serverApi/common/serverApi.generated.js';
-import { ServerApiError } from '../../vs/platform/serverApi/common/serverApi.js';
+import type { components } from '../../shared/serverApi/serverApi.generated.js';
+import { ServerApiError } from '../../shared/serverApi/serverApi.js';
 import {
 	ServerCommandError,
 	type IServerEvents,
 	type ServerCommandChannel
-} from '../../vs/platform/serverApi/common/serverEvents.js';
+} from '../../shared/serverApi/serverEvents.js';
 import { validateNamedSchema } from '../serverApi/serverContract.js';
 import { isValidServerEventPayload } from '../serverApi/serverRealtimeContract.js';
 import type { SessionApi } from '../serverApi/sessionApi.js';
@@ -29,22 +29,19 @@ import { BrowserDeliveryPump } from '../integratedBrowser/browserDeliveryPump.js
 import {
 	uncertifiedCapabilities,
 	type CertificationEvidence
-} from '../../vs/workbench/services/examSecurity/common/certification.js';
-import {
-	agentPolicy,
-	recordsScreen
-} from '../../vs/workbench/services/examSecurity/common/nativePolicy.js';
+} from '../../shared/examSecurity/certification.js';
+import { agentPolicy, recordsScreen } from '../../shared/examSecurity/nativePolicy.js';
 import {
 	AgentClock,
 	NativeRecordMapper,
 	type NativeRecord
-} from '../../vs/workbench/services/examSecurity/common/nativeRecords.js';
+} from '../../shared/examSecurity/nativeRecords.js';
 import type {
 	CandidateSecurityCondition,
 	CandidateSecurityIntent,
 	CandidateSecurityProjection,
 	SafeSecurityReason
-} from '../../vs/workbench/services/examSecurity/common/securityProjectionProtocol.js';
+} from '../../shared/examSecurity/securityProjectionProtocol.js';
 import { NativeDeliveryService } from './nativeDeliveryService.js';
 import {
 	ServerNativeDeliveryTransport,

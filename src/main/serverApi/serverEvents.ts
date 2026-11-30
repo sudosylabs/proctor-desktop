@@ -8,7 +8,7 @@
 import { onUnexpectedError } from '../../vs/base/common/errors.js';
 import { Emitter } from '../../vs/base/common/event.js';
 import { Disposable, toDisposable } from '../../vs/base/common/lifecycle.js';
-import { ServerApiError } from '../../vs/platform/serverApi/common/serverApi.js';
+import { ServerApiError } from '../../shared/serverApi/serverApi.js';
 import {
 	isServerEventName,
 	serverEventPayloadSchema,
@@ -25,7 +25,7 @@ import {
 	type ServerScopeDelivery,
 	type ServerEventSubscription,
 	type ServerEventsState
-} from '../../vs/platform/serverApi/common/serverEvents.js';
+} from '../../shared/serverApi/serverEvents.js';
 import type {
 	RealtimeClose,
 	RealtimeEventFrame,

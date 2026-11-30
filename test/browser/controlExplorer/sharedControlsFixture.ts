@@ -6,11 +6,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { DisposableStore } from '../../../src/vs/base/common/lifecycle.ts';
-import { ButtonControl } from '../../../src/vs/base/browser/ui/button/buttonControl.ts';
-import { TextFieldControl } from '../../../src/vs/base/browser/ui/field/textField.ts';
-import { ToggleControl } from '../../../src/vs/base/browser/ui/toggle/toggleControl.ts';
-import { ProgressControl } from '../../../src/vs/base/browser/ui/progress/progress.ts';
-import { createSemanticIcon } from '../../../src/vs/platform/theme/browser/semanticIcon.ts';
+import { ButtonControl } from '../../../src/windows/workbench/controls/buttonControl.ts';
+import { TextFieldControl } from '../../../src/windows/workbench/controls/textField.ts';
+import { ToggleControl } from '../../../src/windows/workbench/controls/toggleControl.ts';
+import { ProgressControl } from '../../../src/windows/workbench/controls/progress.ts';
+import { createSemanticIcon } from '../../../src/windows/workbench/theme/semanticIcon.ts';
 import type { ControlFixtureResult } from './manifest.ts';
 
 export function controlsFixture(host: HTMLElement): ControlFixtureResult {

@@ -5,19 +5,16 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../vs/base/browser/documentElements.js';
+import { createElementFactory } from '../workbench/documentElements.js';
 import { addDisposableListener } from '../../vs/base/browser/dom.js';
 import { DomScrollableElement } from '../../vs/base/browser/ui/scrollbar/scrollableElement.js';
 import { Emitter, type Event } from '../../vs/base/common/event.js';
 import { Disposable, type IDisposable } from '../../vs/base/common/lifecycle.js';
-import type { LocalizationContext } from '../../vs/base/common/localization.js';
+import type { LocalizationContext } from '../../shared/localization.js';
 import { ScrollbarVisibility } from '../../vs/base/common/scrollable.js';
-import {
-	createProctorIcon,
-	type ProctorIconControl
-} from '../../vs/platform/theme/browser/proctorIcon.js';
-import type { ProctorIconId } from '../../vs/platform/theme/common/proctorIcons.js';
-import type { AuthenticatedDestination } from '../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigationModel.js';
+import { createProctorIcon, type ProctorIconControl } from '../workbench/theme/proctorIcon.js';
+import type { ProctorIconId } from '../../shared/theme/proctorIcons.js';
+import type { AuthenticatedDestination } from '../../shared/authenticatedNavigation/authenticatedNavigationModel.js';
 import { authenticatedMessages as m, type AuthenticatedMessage } from './authenticatedMessages.js';
 import { RovingFocus } from './rovingFocus.js';
 import './media/areaSidebar.css';

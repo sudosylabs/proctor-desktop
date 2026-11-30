@@ -13,8 +13,8 @@ import { VSBuffer } from '../../../../../src/vs/base/common/buffer.js';
 import { FileService } from '../../../../../src/vs/platform/files/common/fileService.js';
 import { NullLogService } from '../../../../../src/vs/platform/log/common/log.js';
 import { WorkspaceFileServiceProvider } from '../../../../../src/shared/attemptWorkspace/fileServiceProviders.js';
-import { createAttemptWorkspaceSession } from '../../../../../src/vs/workbench/services/attemptWorkspace/common/attemptWorkspaceSession.js';
-import { WORKSPACE_V1_DEFAULT_LIMITS } from '../../../../../src/vs/workbench/services/attemptWorkspace/common/attemptWorkspace.js';
+import { createAttemptWorkspaceSession } from '../../../../../src/shared/attemptWorkspace/attemptWorkspaceSession.js';
+import { WORKSPACE_V1_DEFAULT_LIMITS } from '../../../../../src/shared/attemptWorkspace/attemptWorkspace.js';
 import {
 	InMemoryWorkspaceAuthority,
 	InMemoryProtectedContent,
@@ -58,7 +58,7 @@ test('real FileService reads and mutates the remote workspace through the sessio
 
 test('preview leases read through FileService and reject cross-root, changed authority and cancelled reads', async () => {
 	const { FilePreviewResourceAccess } =
-		await import('../../../../../src/vs/workbench/services/attemptWorkspace/browser/previewResourceAccess.js');
+		await import('../../../../../src/windows/workbench/attemptWorkspace/previewResourceAccess.js');
 	const { CancellationToken, CancellationTokenSource } =
 		await import('../../../../../src/vs/base/common/cancellation.js');
 	const authority = new InMemoryWorkspaceAuthority([
@@ -136,7 +136,7 @@ test('preview leases read through FileService and reject cross-root, changed aut
 
 test('Exam Resource metadata and content are fenced immediately with the catalog authorization', async () => {
 	const { createExamResourceCatalog } =
-		await import('../../../../../src/vs/workbench/services/attemptWorkspace/common/examResourceCatalog.js');
+		await import('../../../../../src/shared/attemptWorkspace/examResourceCatalog.js');
 	const { ExamResourceFileServiceProvider } =
 		await import('../../../../../src/shared/attemptWorkspace/fileServiceProviders.js');
 	const changes = new Emitter<void>();

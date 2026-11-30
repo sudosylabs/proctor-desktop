@@ -8,7 +8,7 @@ import { Separator } from '../../../base/common/actions.js';
 import { RunOnceScheduler } from '../../../base/common/async.js';
 import { DebounceEmitter, Emitter, type Event } from '../../../base/common/event.js';
 import { Disposable, DisposableStore } from '../../../base/common/lifecycle.js';
-import type { LocalizationContext } from '../../../base/common/localization.js';
+import type { LocalizationContext } from '../../../../shared/localization.js';
 import type { ICommandService } from '../../commands/common/commands.js';
 import type { ContextKeyExpression, IContextKeyService } from '../../contextkey/common/contextkey.js';
 import {

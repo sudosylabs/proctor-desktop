@@ -6,15 +6,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { addDisposableListener } from '../../vs/base/browser/dom.js';
-import { createElementFactory } from '../../vs/base/browser/documentElements.js';
+import { createElementFactory } from '../workbench/documentElements.js';
 import { Emitter } from '../../vs/base/common/event.js';
-import type { LocalizationContext } from '../../vs/base/common/localization.js';
+import type { LocalizationContext } from '../../shared/localization.js';
 import { Disposable } from '../../vs/base/common/lifecycle.js';
 import {
 	createSemanticIcon,
 	type SemanticIconControl,
 	type SemanticIconState
-} from '../../vs/platform/theme/browser/semanticIcon.js';
+} from '../workbench/theme/semanticIcon.js';
 import { launchMessages, statusMessages } from './launchMessages.js';
 import {
 	formatLaunchText,

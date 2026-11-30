@@ -13,9 +13,9 @@ import {
 	validateProductWindowChromeConfiguration,
 	validateProductWindowChromeUpdate,
 	validateProductWindowChromeZoomFactor
-} from '../vs/platform/windows/common/windowChrome.js';
-import { WINDOW_CHROME_CHANNELS } from '../vs/platform/windows/common/windowChannels.js';
-import { isWindowBackgroundMaterial } from '../vs/platform/windows/common/windowMaterial.js';
+} from '../shared/windows/windowChrome.js';
+import { WINDOW_CHROME_CHANNELS } from '../shared/windows/windowChannels.js';
+import { isWindowBackgroundMaterial } from '../shared/windows/windowMaterial.js';
 
 export function createWindowChromePreloadClient(
 	kind: ChromeCapableProductWindowKind

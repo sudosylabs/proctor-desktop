@@ -1,8 +1,14 @@
 {
   "extends": "./tsconfig.base-common.json",
-  "include": ["../src/vs/base/common/**/*.ts", "../src/vs/editor/common/**/*.ts"],
-  "exclude": [
-    "../src/vs/base/common/localization.ts",
-    "../src/vs/base/common/localizationCatalog.generated.ts"
-  ]
+  "include": [
+    "../src/vs/base/common/**/*.ts",
+    "../src/vs/editor/common/**/*.ts",
+    "../src/shared/calendarDays.ts",
+    "../src/shared/elementDescription.ts",
+    "../src/shared/jsonBounds.ts",
+    "../src/shared/localization.ts",
+    "../src/shared/localizationCatalog.generated.ts",
+    "../src/shared/resourceRoot.ts"
+  ],
+  "exclude": ["../src/shared/localization.ts", "../src/shared/localizationCatalog.generated.ts"]
 }

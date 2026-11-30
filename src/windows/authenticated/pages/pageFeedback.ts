@@ -5,11 +5,11 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../vs/base/browser/documentElements.js';
+import { createElementFactory } from '../../workbench/documentElements.js';
 import { alert, status } from '../../../vs/base/browser/ui/aria/aria.js';
 import { Disposable } from '../../../vs/base/common/lifecycle.js';
-import { createProctorIcon } from '../../../vs/platform/theme/browser/proctorIcon.js';
-import type { ProctorIconId } from '../../../vs/platform/theme/common/proctorIcons.js';
+import { createProctorIcon } from '../../workbench/theme/proctorIcon.js';
+import type { ProctorIconId } from '../../../shared/theme/proctorIcons.js';
 import './media/pageFeedback.css';
 
 export type PageFeedbackKind = 'info' | 'success' | 'error' | 'loading';

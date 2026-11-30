@@ -8,12 +8,12 @@
 import type {
 	CandidatePrintCommandDenied,
 	CandidatePrintCommandOrigin
-} from '../../vs/platform/native/common/candidatePrintCommandGate.js';
+} from '../../shared/native/candidatePrintCommandGate.js';
 
 export type {
 	CandidatePrintCommandDenied,
 	CandidatePrintCommandOrigin
-} from '../../vs/platform/native/common/candidatePrintCommandGate.js';
+} from '../../shared/native/candidatePrintCommandGate.js';
 
 export const MAX_CANDIDATE_PRINT_ATTEMPTS = Number.MAX_SAFE_INTEGER;
 

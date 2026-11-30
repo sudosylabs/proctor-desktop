@@ -9,11 +9,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CancellationTokenSource } from '../../../../src/vs/base/common/cancellation.js';
 import { errorHandler, setUnexpectedErrorHandler } from '../../../../src/vs/base/common/errors.js';
-import { ServerApiError } from '../../../../src/vs/platform/serverApi/common/serverApi.js';
+import { ServerApiError } from '../../../../src/shared/serverApi/serverApi.js';
 import {
 	ServerCommandError,
 	type ServerEventsState
-} from '../../../../src/vs/platform/serverApi/common/serverEvents.js';
+} from '../../../../src/shared/serverApi/serverEvents.js';
 import {
 	ServerEvents,
 	type RealtimeCheckpoint,

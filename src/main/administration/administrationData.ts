@@ -10,13 +10,13 @@ import {
 	tagCovers,
 	type ServerChangeTags,
 	type ServerDataTag
-} from '../../vs/platform/serverApi/common/serverDataTags.js';
+} from '../../shared/serverApi/serverDataTags.js';
 import type {
 	AdministrationChangeIntent,
 	AdministrationIntentOf,
 	AdministrationReadIntent,
 	AdministrationResponse
-} from '../../vs/platform/administration/common/administrationProtocol.js';
+} from '../../shared/administration/administrationProtocol.js';
 
 /*
  * What each Administration read holds and what each change writes, as server data tags. A

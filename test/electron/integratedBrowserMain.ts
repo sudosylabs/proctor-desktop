@@ -8,12 +8,12 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { app, BrowserWindow, type WebContentsView } from 'electron';
-import { BrowserHostSupervisor } from '../../src/vs/platform/integratedBrowser/common/browserHostSupervisor.js';
+import { BrowserHostSupervisor } from '../../src/shared/integratedBrowser/browserHostSupervisor.js';
 import { createElectronBrowserHostFactory } from '../../src/main/integratedBrowser/electronBrowserEnforcer.js';
 import {
 	decideBrowserNavigation,
 	validateBrowserPolicy
-} from '../../src/vs/platform/integratedBrowser/common/browserPolicy.js';
+} from '../../src/shared/integratedBrowser/browserPolicy.js';
 
 const deadline = setTimeout(() => {
 	process.stdout.write('{"error":"integrated_browser_timeout"}\n');

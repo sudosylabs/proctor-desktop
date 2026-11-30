@@ -15,9 +15,9 @@ import {
 	validateIntegratedBrowserIntent,
 	validateIntegratedBrowserSurface,
 	type IntegratedBrowserSurface
-} from '../../vs/platform/integratedBrowser/common/browserProtocol.js';
-import { CANDIDATE_BROWSER_CHANNELS } from '../../vs/platform/windows/common/windowChannels.js';
-import type { IntegratedBrowserCoordinator } from '../../vs/workbench/services/integratedBrowser/common/integratedBrowserCoordinator.js';
+} from '../../shared/integratedBrowser/browserProtocol.js';
+import { CANDIDATE_BROWSER_CHANNELS } from '../../shared/windows/windowChannels.js';
+import type { IntegratedBrowserCoordinator } from '../../shared/integratedBrowser/integratedBrowserCoordinator.js';
 
 export interface IntegratedBrowserSurfaceFocusSource {
 	current(): boolean;

@@ -22,12 +22,12 @@ import type { ServerOriginStore } from './identity/serverOriginStore.js';
 import { OsDesktopCredentialStore } from './identity/osDesktopCredentialStore.js';
 import { loadNativeDesktopKeyCustody } from './identity/nativeDesktopKeyCustody.js';
 import type { DesktopReleaseTarget } from './identity/serverReadiness.js';
-import { ProductWindowCoordinator } from '../vs/platform/windows/common/windowCoordinator.js';
+import { ProductWindowCoordinator } from '../shared/windows/windowCoordinator.js';
 import {
 	ElectronProductWindowFactory,
 	type ElectronProductWindowFactoryOptions
 } from './windows/electronProductWindowFactory.js';
-import { createLocalization } from '../vs/base/common/localization.js';
+import { createLocalization } from '../shared/localization.js';
 
 import { callbackPageMessages, createDesktopAuthCallbackPages } from './desktopAuthCallbackPage.js';
 

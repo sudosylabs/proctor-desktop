@@ -7,7 +7,7 @@
 
 import { Disposable } from '../../../vs/base/common/lifecycle.js';
 import { IInstantiationService } from '../../../vs/platform/instantiation/common/instantiation.js';
-import type { SignInStanding } from '../../../vs/platform/identity/common/signInStanding.js';
+import type { SignInStanding } from '../../../shared/identity/signInStanding.js';
 import type { ReauthenticationPort } from './confirmItsYouDialog.js';
 import type { PageChangeResult, PageChangeWording } from './pageConfirmation.js';
 import { SignInCheck, type SignInCheckPort, type SignInRequirement } from './signInCheck.js';

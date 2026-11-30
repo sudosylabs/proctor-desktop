@@ -8,7 +8,7 @@
 import { AccountChanges } from '../widgets/accountReauthentication.js';
 import { IAccountFormatService } from '../accountFormat.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
-import { IAuthenticatedNavigationService } from '../../../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
+import { IAuthenticatedNavigationService } from '../../../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import { Disposable, MutableDisposable } from '../../../../vs/base/common/lifecycle.js';
 import type {
@@ -16,7 +16,7 @@ import type {
 	AccountIntent,
 	AccountResponse,
 	AccountSession
-} from '../../../../vs/platform/account/common/accountProtocol.js';
+} from '../../../../shared/account/accountProtocol.js';
 import {
 	clientKind,
 	failureNeedsRead,
@@ -26,7 +26,7 @@ import {
 	signInMessage,
 	type SignedInEntry
 } from '../../../../shared/account/accountPresentation.js';
-import type { ProctorIconId } from '../../../../vs/platform/theme/common/proctorIcons.js';
+import type { ProctorIconId } from '../../../../shared/theme/proctorIcons.js';
 import { AccountConfirmation } from '../widgets/accountConfirmation.js';
 import type { AccountMessage } from '../accountMessages.js';
 import type { PageView } from '../../pages/pagePane.js';

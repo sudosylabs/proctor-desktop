@@ -11,7 +11,7 @@ import {
 	createLocalization,
 	defineMessage,
 	getMessagePlaceholders
-} from '../../../src/vs/base/common/localization.ts';
+} from '../../../src/shared/localization.ts';
 import { configureVSCodeNls, localize, localize2 } from '../../../src/vs/base/common/vscodeNls.ts';
 
 const greeting = defineMessage({

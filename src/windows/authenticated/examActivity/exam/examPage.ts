@@ -5,8 +5,8 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../../vs/base/browser/documentElements.js';
-import { BannerControl } from '../../../../vs/base/browser/ui/banner/bannerControl.js';
+import { createElementFactory } from '../../../workbench/documentElements.js';
+import { BannerControl } from '../../../workbench/controls/bannerControl.js';
 import {
 	Disposable,
 	DisposableStore,
@@ -16,14 +16,14 @@ import {
 	validateExamActivityResponse,
 	type ExamActivity,
 	type ExamActivityResponse
-} from '../../../../vs/platform/examActivity/common/examActivityProtocol.js';
+} from '../../../../shared/examActivity/examActivityProtocol.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
-import { proctorIconFactory } from '../../../../vs/platform/theme/browser/proctorIcon.js';
+import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import { renderDetails, type PageDetail } from '../../pages/pageDetails.js';
 import type { PageView } from '../../pages/pagePane.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
 import { PageSection } from '../../pages/pageSection.js';
-import { IAuthenticatedNavigationService } from '../../../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
+import { IAuthenticatedNavigationService } from '../../../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import type { ActivityExams } from '../activityExams.js';
 import type { ActivityFormat } from '../activityFormat.js';
 import type { ActivityMessage } from '../activityMessages.js';

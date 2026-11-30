@@ -8,7 +8,7 @@
 import type {
 	AdministrationChangeIntent,
 	AdministrationResponse
-} from '../../../../vs/platform/administration/common/administrationProtocol.js';
+} from '../../../../shared/administration/administrationProtocol.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import {
 	PageFormDialog,

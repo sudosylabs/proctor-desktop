@@ -9,7 +9,7 @@ import {
 	validateExamManagementResponse,
 	type ExamManagementIntent,
 	type ExamManagementResponse
-} from '../../vs/platform/examActivity/common/examManagementProtocol.js';
+} from '../../shared/examActivity/examManagementProtocol.js';
 
 function object(value: unknown): Record<string, unknown> {
 	if (!value || typeof value !== 'object' || Array.isArray(value))

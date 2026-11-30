@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createServer, type IncomingMessage } from 'node:http';
 import { WebSocketServer, type WebSocket } from 'ws';
-import { ServerApiError } from '../../../../src/vs/platform/serverApi/common/serverApi.js';
+import { ServerApiError } from '../../../../src/shared/serverApi/serverApi.js';
 import {
 	openRealtimeConnection,
 	type RealtimeClose,

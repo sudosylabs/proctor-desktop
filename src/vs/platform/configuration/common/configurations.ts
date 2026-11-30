@@ -11,7 +11,7 @@ import { deepClone, equals } from '../../../base/common/objects.js';
 import { isEmptyObject, isString } from '../../../base/common/types.js';
 import { ConfigurationModel } from './configurationModels.js';
 import { Extensions, IConfigurationRegistry, IRegisteredConfigurationPropertySchema } from './configurationRegistry.js';
-import { ILogService, NullLogService } from '../../settings/common/configurationPorts.js';
+import { ILogService, NullLogService } from '../../../../shared/settings/configurationPorts.js';
 import { IPolicyService, PolicyDefinition, PolicyValue } from '../../policy/common/policy.js';
 import { Registry } from '../../registry/common/platform.js';
 import { getErrorMessage } from '../../../base/common/errors.js';

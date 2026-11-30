@@ -12,9 +12,9 @@ import { IModelService } from '../../../src/vs/editor/common/services/model.js';
 import { IUndoRedoService } from '../../../src/vs/platform/undoRedo/common/undoRedo.js';
 import { EndOfLineSequence } from '../../../src/vs/editor/common/model.js';
 import { Range } from '../../../src/vs/editor/common/core/range.js';
-import { SettingsDraft } from '../../../src/vs/platform/settings/common/settingsDraft.js';
-import { userSettingsResource } from '../../../src/vs/platform/settings/common/settingsResource.js';
-import { SettingsModelDocument } from '../../../src/vs/workbench/services/settings/common/settingsModelDocument.js';
+import { SettingsDraft } from '../../../src/shared/settings/settingsDraft.js';
+import { userSettingsResource } from '../../../src/shared/settings/settingsResource.js';
+import { SettingsModelDocument } from '../../../src/shared/settings/settingsModelDocument.js';
 import { createModelServices } from '../common/upstream/testTextModel.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../base/common/upstream/upstreamTestUtils.js';
 

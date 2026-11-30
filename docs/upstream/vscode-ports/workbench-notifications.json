@@ -130,7 +130,7 @@
       "upstreamPath": "src/vs/base/browser/ui/actionbar/actionbar.css",
       "upstreamBlob": "e9e55ad9b269c71f182d568551dda088b3208fc3",
       "category": "style",
-      "localPath": "src/vs/workbench/browser/parts/notifications/media/notificationActionbar.css",
+      "localPath": "src/windows/workbench/notifications/media/notificationActionbar.css",
       "localSha256": "135ed50fa350f2be9363b46c07c0e95b536afde6fed3c31e357a6afc2d0db2dc",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
@@ -142,7 +142,7 @@
       "upstreamBlob": "f2b116fb7d2a5d433d7c910a3a80c24399cf3605",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationsViewer.ts",
+      "localInterface": "src/windows/workbench/notifications/notificationsViewer.ts",
       "rationale": "Native buttons retain activation, enabled state, labels, focus, menus, errors and disposal; DOM order follows the visual reading order.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -182,7 +182,7 @@
       "upstreamPath": "src/vs/base/browser/ui/button/button.css",
       "upstreamBlob": "f8f02ab6152b64cfb667e5c11854fbfe0fb82185",
       "category": "style",
-      "localPath": "src/vs/workbench/browser/parts/notifications/media/notificationButton.css",
+      "localPath": "src/windows/workbench/notifications/media/notificationButton.css",
       "localSha256": "5f9142740c23b2668e5d4d299bc9fc5e2bb6441dd56b4d521afe3efc6385b2d4",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
@@ -194,7 +194,7 @@
       "upstreamBlob": "0fdeff4661587690d8a0ee478e1d6826ee422ee5",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/base/browser/ui/button/buttonControl.ts",
+      "localInterface": "src/windows/workbench/controls/buttonControl.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
     },
@@ -243,7 +243,7 @@
       "upstreamBlob": "e718aa4288fea28dc3a7d6606f3cdebc530385fe",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationMenu.ts",
+      "localInterface": "src/windows/workbench/notifications/notificationMenu.ts",
       "rationale": "Primary split choices and secondary menus share the full owned menu interaction implementation.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -252,7 +252,7 @@
       "upstreamBlob": "a41b3fc5f0e63cae6e4f37b8652bfb344c3f5a21",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationHover.ts",
+      "localInterface": "src/windows/workbench/notifications/notificationHover.ts",
       "rationale": "Full plain-text notification message/source hovers update from the current item; no HTML or markdown hover renderer is needed by this call site.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -261,7 +261,7 @@
       "upstreamBlob": "4334c85ab064c23af50e669f17891c67682c2fa9",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationHover.ts",
+      "localInterface": "src/windows/workbench/notifications/notificationHover.ts",
       "rationale": "Plain-text notification hovers own timing, pointer persistence, focus, Escape, viewport placement, descriptions and cleanup.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -982,7 +982,7 @@
       "upstreamBlob": "bf737ebf2e4dad03c4e806642608b1b008a9c1bd",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationAccessibleView.ts",
+      "localInterface": "src/windows/workbench/notifications/notificationAccessibleView.ts",
       "rationale": "A labelled read-only text view provides the full original message, severity, source, navigation and actions, with focus restoration.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -991,7 +991,7 @@
       "upstreamBlob": "2f98c85f893dbe63e0da68fd73449502c354233d",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationsCommands.ts",
+      "localInterface": "src/windows/workbench/notifications/notificationsCommands.ts",
       "rationale": "Accessible notification reading is registered literally through the Proctor command seam.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1000,7 +1000,7 @@
       "upstreamBlob": "741d5fffc5b34361b6e5bb75d0d1c88380cf3ae8",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationsAlerts.ts",
+      "localInterface": "src/windows/workbench/notifications/notificationsAlerts.ts",
       "rationale": "Severity-aware live announcements and accessible names are available without requiring a global screen-reader-mode registry.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1017,7 +1017,7 @@
       "upstreamBlob": "e4c87d04312fe0d535c0294afc6e1eb3270d4ffd",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationMenu.ts",
+      "localInterface": "src/windows/workbench/notifications/notificationMenu.ts",
       "rationale": "Static Proctor menu entries provide the actions without upstream contribution aggregation.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1026,7 +1026,7 @@
       "upstreamBlob": "68080fa1ac4ef39aa22b25f9f13454b21f7dc3e2",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/workbench/services/actions/common/proctorActions.ts",
+      "localInterface": "src/shared/actions/proctorActions.ts",
       "rationale": "Only literal Proctor action registrations and conditions are admitted.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1043,7 +1043,7 @@
       "upstreamPath": "src/vs/platform/configuration/common/configuration.ts",
       "upstreamBlob": "55eaae5451c234878ee71f9245edb12a708a22ae",
       "category": "source",
-      "localInterface": "src/vs/workbench/services/notification/common/notificationPreferences.ts",
+      "localInterface": "src/shared/notification/notificationPreferences.ts",
       "disposition": "locally-satisfied",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
@@ -1062,7 +1062,7 @@
       "upstreamBlob": "1264dc4ae07ca40dcad39da4d17c77e48e4dda6e",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationMenu.ts",
+      "localInterface": "src/windows/workbench/notifications/notificationMenu.ts",
       "rationale": "Window-owned menus provide submenus, typeahead, roving focus, single-line labels, upstream anchor layout, outside dismissal and safe focus restoration. Popup stacking stays above notifications within the window-owned notification layer.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1071,7 +1071,7 @@
       "upstreamBlob": "01fcf3cb7a346d4407c424c7be5e93a1ab2543fe",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationHover.ts",
+      "localInterface": "src/windows/workbench/notifications/notificationHover.ts",
       "rationale": "Notification-owned hover lifetime is scoped to the row and window interaction gate.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1116,7 +1116,7 @@
       "upstreamBlob": "8f5ecfb47ce0209d325cbcaa7f8a0b046f57a0b6",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationPresentation.ts",
+      "localInterface": "src/windows/workbench/notifications/notificationPresentation.ts",
       "rationale": "Notification layout is scoped to the owning window.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1125,7 +1125,7 @@
       "upstreamBlob": "af2dbd92790433c64090f96e85c3d49818b6915c",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationsList.ts",
+      "localInterface": "src/windows/workbench/notifications/notificationsList.ts",
       "rationale": "The complete upstream base List is retained. Proctor binds notification labels, focus, keyboard selection, geometry and theme directly; WorkbenchList tree/table/configuration aggregates do not activate.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1150,7 +1150,7 @@
       "upstreamBlob": "27908c18df45cc14e91a19b22547ae09ad13901d",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationPresentation.ts",
+      "localInterface": "src/windows/workbench/notifications/notificationPresentation.ts",
       "rationale": "Links require an explicitly supplied capability adapter that authorizes at execution; absent adapters render safe text. No command URI or generic external opener is introduced into Candidate.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1159,7 +1159,7 @@
       "upstreamBlob": "5780df6be3266104f6f13053ec80e99dfd7ca6dc",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/workbench/services/notification/common/notificationProgress.ts",
+      "localInterface": "src/shared/notification/notificationProgress.ts",
       "rationale": "Notification progress exposes delayed display, reporting, action/cancel ownership and task lifetime through a small explicit interface.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1168,7 +1168,7 @@
       "upstreamBlob": "8ade9d917090eb46f0d9bc84f121a87391ac11d5",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationMenu.ts",
+      "localInterface": "src/windows/workbench/notifications/notificationMenu.ts",
       "rationale": "All source filters remain available in a scrollable keyboard/typeahead menu rather than importing Quick Pick and its unrelated product registries.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1177,7 +1177,7 @@
       "upstreamBlob": "2e967d799f77892580d9d195aa4b07a6fc4a7044",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/workbench/services/notification/common/notificationStorage.ts",
+      "localInterface": "src/shared/notification/notificationStorage.ts",
       "rationale": "Validated suppression and source-filter preferences map to declared Proctor device/principal/Attempt scopes; notification content is window-session only.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1194,7 +1194,7 @@
       "upstreamBlob": "063beb95f610d06d75d3c96c76e8b906000c327a",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/platform/theme/common/tokens.ts",
+      "localInterface": "src/shared/theme/tokens.ts",
       "rationale": "Shared semantic tokens supply every admitted list/notification appearance.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1203,7 +1203,7 @@
       "upstreamBlob": "5cf50f913a8922889992b3892901dd38882c6a91",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/platform/theme/browser/themeService.ts",
+      "localInterface": "src/windows/workbench/theme/themeService.ts",
       "rationale": "The packaged color-theme engine supplies role colors and static theming participants; live presentation preferences retain their Proctor owner.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1212,7 +1212,7 @@
       "upstreamBlob": "357bf62d065e641e2f0c533a265f78a580d298d3",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationPresentation.ts",
+      "localInterface": "src/windows/workbench/notifications/notificationPresentation.ts",
       "rationale": "Measured composition titlebar geometry replaces an upstream global constant.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1225,10 +1225,10 @@
       "licenseRefs": ["vscode-mit"]
     },
     {
-      "upstreamPath": "src/vs/workbench/browser/parts/notifications/media/notificationsActions.css",
+      "upstreamPath": "src/windows/workbench/notifications/media/notificationsActions.css",
       "upstreamBlob": "409a0ee26722f4e335f606fc97c2c2d606b82e1b",
       "category": "style",
-      "localPath": "src/vs/workbench/browser/parts/notifications/media/notificationsActions.css",
+      "localPath": "src/windows/workbench/notifications/media/notificationsActions.css",
       "localSha256": "ea4e7fd269c8612f404767d463372358624be0e23666b87aaa63c91bbca68d19",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
@@ -1236,10 +1236,10 @@
       "mechanicalTransforms": ["provenance-marker-insertion"]
     },
     {
-      "upstreamPath": "src/vs/workbench/browser/parts/notifications/media/notificationsCenter.css",
+      "upstreamPath": "src/windows/workbench/notifications/media/notificationsCenter.css",
       "upstreamBlob": "a64eda866680f7a83743b69fa9a641fab4f153e5",
       "category": "style",
-      "localPath": "src/vs/workbench/browser/parts/notifications/media/notificationsCenter.css",
+      "localPath": "src/windows/workbench/notifications/media/notificationsCenter.css",
       "localSha256": "8361dee651b440f2575c8afbf9a3afbb38b93f45ca970aa9c14e61e87b465a46",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
@@ -1247,10 +1247,10 @@
       "mechanicalTransforms": ["provenance-marker-insertion"]
     },
     {
-      "upstreamPath": "src/vs/workbench/browser/parts/notifications/media/notificationsList.css",
+      "upstreamPath": "src/windows/workbench/notifications/media/notificationsList.css",
       "upstreamBlob": "92da46b4dca812295a3f7cb93f99c240f9f64da9",
       "category": "style",
-      "localPath": "src/vs/workbench/browser/parts/notifications/media/notificationsList.css",
+      "localPath": "src/windows/workbench/notifications/media/notificationsList.css",
       "localSha256": "74cc94bde2d29bf430692980751b17ad5a3e895fab5d0f279970c97de0d98884",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
@@ -1258,10 +1258,10 @@
       "mechanicalTransforms": ["provenance-marker-insertion"]
     },
     {
-      "upstreamPath": "src/vs/workbench/browser/parts/notifications/media/notificationsToasts.css",
+      "upstreamPath": "src/windows/workbench/notifications/media/notificationsToasts.css",
       "upstreamBlob": "d9185ce03f9fc3f1754b2b40f32cc8461276a8d2",
       "category": "style",
-      "localPath": "src/vs/workbench/browser/parts/notifications/media/notificationsToasts.css",
+      "localPath": "src/windows/workbench/notifications/media/notificationsToasts.css",
       "localSha256": "9f596c5fd44fe848590439a7e10c83ac70723816db3767f59fe5b1217ee9f3ba",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
@@ -1269,14 +1269,14 @@
       "mechanicalTransforms": ["provenance-marker-insertion"]
     },
     {
-      "upstreamPath": "src/vs/workbench/browser/parts/notifications/notificationAccessibleView.ts",
+      "upstreamPath": "src/windows/workbench/notifications/notificationAccessibleView.ts",
       "upstreamBlob": "62cd08fa022fdb4f7bed10f5614bca96b6403352",
       "category": "source",
       "disposition": "adapted",
-      "localPath": "src/vs/workbench/browser/parts/notifications/notificationAccessibleView.ts",
+      "localPath": "src/windows/workbench/notifications/notificationAccessibleView.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
-      "localSha256": "d01b16677d1277f9536781f5e67f36cb81f0d93ed6c01b93856cb4b4ca5ac893",
+      "localSha256": "e563b1cd31d1a24332e11d38531c7e262c2ad39baa800796845f9417e577bd75",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1289,19 +1289,19 @@
       "upstreamBlob": "a97e459fe3c1284d5f4f3df5c9e4b86f0bbf0432",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationsViewer.ts",
+      "localInterface": "src/windows/workbench/notifications/notificationsViewer.ts",
       "rationale": "Shared execution methods preserve close guards, expand/collapse, keepOpen, source configuration, copying through an authorized adapter, and action failures.",
       "licenseRefs": ["vscode-mit"]
     },
     {
-      "upstreamPath": "src/vs/workbench/browser/parts/notifications/notificationsAlerts.ts",
+      "upstreamPath": "src/windows/workbench/notifications/notificationsAlerts.ts",
       "upstreamBlob": "bd4ff0b1e2cccbb5b243bbce83edac7d0c3e3f9f",
       "category": "source",
       "disposition": "adapted",
-      "localPath": "src/vs/workbench/browser/parts/notifications/notificationsAlerts.ts",
+      "localPath": "src/windows/workbench/notifications/notificationsAlerts.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
-      "localSha256": "c45c23f483bcd16e067434e7e863a10cc27e42a0ca50f717c6d471bea1667f40",
+      "localSha256": "2ba613e0eec5d8b152be633fffb8d034e9231e79b6be6a8782a761e31e2269ce",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1310,14 +1310,14 @@
       ]
     },
     {
-      "upstreamPath": "src/vs/workbench/browser/parts/notifications/notificationsCenter.ts",
+      "upstreamPath": "src/windows/workbench/notifications/notificationsCenter.ts",
       "upstreamBlob": "41e8330e2bebba1ac413d57a883fbb3d36920ba6",
       "category": "source",
       "disposition": "adapted",
-      "localPath": "src/vs/workbench/browser/parts/notifications/notificationsCenter.ts",
+      "localPath": "src/windows/workbench/notifications/notificationsCenter.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
-      "localSha256": "b762acedd3396174bb5125ba4346186cf2c321bfd4648fd7f314e81d5c3e500c",
+      "localSha256": "1b0b4889ea5bad2a5303eb71bc1ed10263c3153c99e2c4258ccbc3850904a11f",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1326,14 +1326,14 @@
       ]
     },
     {
-      "upstreamPath": "src/vs/workbench/browser/parts/notifications/notificationsCommands.ts",
+      "upstreamPath": "src/windows/workbench/notifications/notificationsCommands.ts",
       "upstreamBlob": "cbcb420f748790952e2e19c4e2cda63059c5ce98",
       "category": "source",
       "disposition": "adapted",
-      "localPath": "src/vs/workbench/browser/parts/notifications/notificationsCommands.ts",
+      "localPath": "src/windows/workbench/notifications/notificationsCommands.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
-      "localSha256": "7703eb55ddf6666e771afedb139b7b194e047c05644fe66181a156385b7294a1",
+      "localSha256": "44446603225cd6fd76bcc4b778194238dd2af247f7524cb9321d74eba4919171",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1342,14 +1342,14 @@
       ]
     },
     {
-      "upstreamPath": "src/vs/workbench/browser/parts/notifications/notificationsList.ts",
+      "upstreamPath": "src/windows/workbench/notifications/notificationsList.ts",
       "upstreamBlob": "114d399d2d3bd6922a991b40c5dba723393a4910",
       "category": "source",
       "disposition": "adapted",
-      "localPath": "src/vs/workbench/browser/parts/notifications/notificationsList.ts",
+      "localPath": "src/windows/workbench/notifications/notificationsList.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Keep the notification list adaptation and remeasure rows on the shared density metric event; dispose the listener with the list.",
-      "localSha256": "5a8dc30c252a66a27ef36cc1b8824c715538e5132ffdb4551adb3b3914277557",
+      "localSha256": "7131277f219218e0ec714bcb443d65c2f54fc493d659531d12d8df93ff65e5a8",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1358,14 +1358,14 @@
       ]
     },
     {
-      "upstreamPath": "src/vs/workbench/browser/parts/notifications/notificationsStatus.ts",
+      "upstreamPath": "src/windows/workbench/notifications/notificationsStatus.ts",
       "upstreamBlob": "65b88eda25eaf2bf194456c5feb7f35f8c782833",
       "category": "source",
       "disposition": "adapted",
-      "localPath": "src/vs/workbench/browser/parts/notifications/notificationsStatus.ts",
+      "localPath": "src/windows/workbench/notifications/notificationsStatus.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
-      "localSha256": "418cc858b8b398a1ed6e4a2ebce43124782cc3a56e51cc4f8adca76986c04f37",
+      "localSha256": "105c2e1381f4c8347b03609db3dbf94f11f7adfaa5b7745a90d21494770e1db8",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1374,14 +1374,14 @@
       ]
     },
     {
-      "upstreamPath": "src/vs/workbench/browser/parts/notifications/notificationsToasts.ts",
+      "upstreamPath": "src/windows/workbench/notifications/notificationsToasts.ts",
       "upstreamBlob": "c5f76f298365cc5cf542ba2b332be757e715f060",
       "category": "source",
       "disposition": "adapted",
-      "localPath": "src/vs/workbench/browser/parts/notifications/notificationsToasts.ts",
+      "localPath": "src/windows/workbench/notifications/notificationsToasts.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
-      "localSha256": "5674a319c20ac91bdef5f0ce1f1cd53e55e662facadae3def6171824e24ebd7e",
+      "localSha256": "0d309aa4f973cc353d487c44c066abdc2434e833575a7df914268229a65d4850",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1390,14 +1390,14 @@
       ]
     },
     {
-      "upstreamPath": "src/vs/workbench/browser/parts/notifications/notificationsViewer.ts",
+      "upstreamPath": "src/windows/workbench/notifications/notificationsViewer.ts",
       "upstreamBlob": "7f7143d2734a53742c5de1aeea624cb917812da3",
       "category": "source",
       "disposition": "adapted",
-      "localPath": "src/vs/workbench/browser/parts/notifications/notificationsViewer.ts",
+      "localPath": "src/windows/workbench/notifications/notificationsViewer.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Keep the admitted Proctor notification row renderer. Export default/compact row metrics and an event so Modern UI density changes remeasure existing lists.",
-      "localSha256": "36973ac08d8726f8fbe4f01e09b2c72f45e135621b6f0c0bafb508a05a9653c1",
+      "localSha256": "a4861abd011a75b6c5b7c5126086b5bd263aad47cb9d38c88af3f0c7bfdfa2af",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1421,7 +1421,7 @@
       "upstreamBlob": "41aace1bdfc9bafa4eacb97c33ac877f3739c5ad",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/workbench/common/contextKeys.ts",
+      "localInterface": "src/shared/workbench/contextKeys.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "The existing admitted Proctor module supplies this dependency through its established interface."
     },
@@ -1433,7 +1433,7 @@
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
-      "localSha256": "30eb8f804e2d0b3406405e4f1c6e0f74765382082a94e9c54ebb998faaa479de",
+      "localSha256": "c9b1005fa2c6ade3b0989ffe8309d05ef4726d222184f805c2587069e595a341",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1446,7 +1446,7 @@
       "upstreamBlob": "0385bcc523551af7736fffd739e60a1b98e61daa",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/platform/theme/common/tokens.ts",
+      "localInterface": "src/shared/theme/tokens.ts",
       "rationale": "Semantic notification surfaces, borders, feedback and focus use the shared Proctor token registry.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1459,21 +1459,21 @@
       "licenseRefs": ["vscode-mit"]
     },
     {
-      "upstreamPath": "src/vs/workbench/contrib/modernUI/browser/media/fontRamp.css",
+      "upstreamPath": "src/windows/workbench/modernUI/fontRamp.css",
       "upstreamBlob": "a1a8fc73898ba4c4b173943f092e277b9cbf56d3",
       "category": "style",
       "disposition": "adapted",
-      "localPath": "src/vs/workbench/browser/parts/notifications/notifications.css",
+      "localPath": "src/windows/workbench/notifications/notifications.css",
       "localSha256": "7652c8453904511b4cbd6cc5669030b582f80543aa6aabed7bb65e585e5785c4",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the notification header capitalize, label1 size, and semibold declarations, mapping only Proctor tokens; all non-notification typography selectors are excluded. The same owner stylesheet contains existing shell/reader integration.",
       "mechanicalTransforms": ["provenance-marker-insertion"]
     },
     {
-      "upstreamPath": "src/vs/workbench/contrib/modernUI/browser/media/notificationsDialogs.css",
+      "upstreamPath": "src/windows/workbench/modernUI/notificationsDialogs.css",
       "upstreamBlob": "dafd2d8db21d5b07d628aa345c26417a7037c752",
       "category": "style",
-      "localPath": "src/vs/workbench/browser/parts/notifications/media/notificationsModern.css",
+      "localPath": "src/windows/workbench/notifications/media/notificationsModern.css",
       "localSha256": "f1b6a9cefb2e9482ec5d34e50338bd37ac59fd102b1ef2b1985099e490e8426d",
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
@@ -1493,7 +1493,7 @@
       "upstreamBlob": "0897af3ee2dfebec5b0aa9ef8e5ed069d9630fbd",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationComposition.ts",
+      "localInterface": "src/windows/workbench/notifications/notificationComposition.ts",
       "rationale": "Focus returns to the still-visible originating control or composition fallback without importing editor-group ownership.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1510,7 +1510,7 @@
       "upstreamBlob": "332f16c7859142db9971a08dc7b2b2af31f17c23",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationsToasts.ts",
+      "localInterface": "src/windows/workbench/notifications/notificationsToasts.ts",
       "rationale": "Each window supplies its own document focus and events; timeout resumes only after focus returns.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1519,7 +1519,7 @@
       "upstreamBlob": "6f4e681591b21dd1a7c713081aa889d9d5989a17",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationPresentation.ts",
+      "localInterface": "src/windows/workbench/notifications/notificationPresentation.ts",
       "rationale": "Composition supplies actual window geometry and reserved native titlebar/status heights.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1528,7 +1528,7 @@
       "upstreamBlob": "de7ce214df8cc5c101e6c7db79ce46455781cc1c",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/workbench/common/lifecycle.ts",
+      "localInterface": "src/shared/workbench/lifecycle.ts",
       "rationale": "Authenticated and Candidate notifications start at Restored. Launch does not compose this subsystem.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1540,7 +1540,7 @@
       "disposition": "adapted",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
-      "localSha256": "b21293f1ca644845e0d733b45ef551789402755bdec4d3bdba0b052c8a63cb29",
+      "localSha256": "91ed88ab60fd941e7952253e1d57f4c7a22e41a5f19ecfff61ea2068eadb1ad5",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1569,10 +1569,10 @@
       "upstreamBlob": "826da314461f595797dcebf1f12b0aaf5810c671",
       "category": "source",
       "disposition": "adapted",
-      "localPath": "src/vs/workbench/services/notification/common/notificationProgress.ts",
+      "localPath": "src/shared/notification/notificationProgress.ts",
       "licenseRefs": ["vscode-mit"],
       "rationale": "Retain the complete admitted implementation and test behavior, substituting only the reviewed Proctor interfaces, namespace, lifecycle and presentation seams.",
-      "localSha256": "445d9764ea8a72fd6144f751134794053db8662d7d90d981575a26ee19fcf657",
+      "localSha256": "aa64097f385a781a199f05565484f1b847bfe576b917eef3822a686764e8a124",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -1585,7 +1585,7 @@
       "upstreamBlob": "ed3a2461801a13fd63c3ad80427c2238cf778458",
       "category": "source",
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/workbench/browser/parts/notifications/notificationsStatus.ts",
+      "localInterface": "src/windows/workbench/notifications/notificationsStatus.ts",
       "rationale": "An owned status indicator tracks unread and active progress, timed status messages and hidden-progress fallback.",
       "licenseRefs": ["vscode-mit"]
     },
@@ -1684,7 +1684,7 @@
       "licenseRefs": ["vscode-mit"]
     },
     {
-      "upstreamPath": "src/vs/workbench/contrib/modernUI/browser/media/roundedCorners.css",
+      "upstreamPath": "src/windows/workbench/modernUI/roundedCorners.css",
       "upstreamBlob": "61a5f5406dc7bf3b1b1cb2f6ddd35d3527d65464",
       "category": "style",
       "disposition": "adapted",
@@ -1721,7 +1721,7 @@
     {
       "id": "local-seam-2",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/services/notification/common/notificationPreferences.ts",
+      "reference": "src/shared/notification/notificationPreferences.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
@@ -1907,7 +1907,7 @@
     {
       "id": "local-seam-33",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/common/contextKeys.ts",
+      "reference": "src/shared/workbench/contextKeys.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
@@ -1931,7 +1931,7 @@
     {
       "id": "local-seam-37",
       "kind": "local-interface",
-      "reference": "src/vs/base/browser/ui/button/buttonControl.ts",
+      "reference": "src/windows/workbench/controls/buttonControl.ts",
       "rationale": "Existing admitted Proctor runtime contract closes this dependency edge."
     },
     {
@@ -1949,7 +1949,7 @@
     {
       "id": "local-seam-40",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/services/notification/common/notificationStorage.ts",
+      "reference": "src/shared/notification/notificationStorage.ts",
       "rationale": "Validated suppression and source-filter preferences map to declared Proctor device/principal/Attempt scopes; notification content is window-session only."
     },
     {
@@ -1961,163 +1961,163 @@
     {
       "id": "local-seam-42",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/browser/parts/notifications/notificationsList.ts",
+      "reference": "src/windows/workbench/notifications/notificationsList.ts",
       "rationale": "The complete upstream base List is retained. Proctor binds notification labels, focus, keyboard selection, geometry and theme directly; WorkbenchList tree/table/configuration aggregates do not activate."
     },
     {
       "id": "local-seam-43",
       "kind": "local-interface",
-      "reference": "src/vs/platform/theme/common/tokens.ts",
+      "reference": "src/shared/theme/tokens.ts",
       "rationale": "Semantic notification surfaces, borders, feedback and focus use the shared Proctor token registry."
     },
     {
       "id": "local-seam-44",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/browser/parts/notifications/notificationsViewer.ts",
+      "reference": "src/windows/workbench/notifications/notificationsViewer.ts",
       "rationale": "Shared execution methods preserve close guards, expand/collapse, keepOpen, source configuration, copying through an authorized adapter, and action failures."
     },
     {
       "id": "local-seam-45",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/browser/parts/notifications/notificationMenu.ts",
+      "reference": "src/windows/workbench/notifications/notificationMenu.ts",
       "rationale": "Window-owned menus provide submenus, typeahead, roving focus, single-line labels, upstream anchor layout, outside dismissal and safe focus restoration. Popup stacking stays above notifications within the window-owned notification layer."
     },
     {
       "id": "local-seam-46",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/browser/parts/notifications/notificationPresentation.ts",
+      "reference": "src/windows/workbench/notifications/notificationPresentation.ts",
       "rationale": "Composition supplies actual window geometry and reserved native titlebar/status heights."
     },
     {
       "id": "local-seam-47",
       "kind": "local-interface",
-      "reference": "src/vs/platform/theme/browser/themeService.ts",
+      "reference": "src/windows/workbench/theme/themeService.ts",
       "rationale": "The packaged color-theme engine supplies role colors and static theming participants; live presentation preferences retain their Proctor owner."
     },
     {
       "id": "local-seam-48",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/browser/parts/notifications/notificationComposition.ts",
+      "reference": "src/windows/workbench/notifications/notificationComposition.ts",
       "rationale": "Focus returns to the still-visible originating control or composition fallback without importing editor-group ownership."
     },
     {
       "id": "local-seam-49",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/common/lifecycle.ts",
+      "reference": "src/shared/workbench/lifecycle.ts",
       "rationale": "Authenticated and Candidate notifications start at Restored. Launch does not compose this subsystem."
     },
     {
       "id": "local-seam-50",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/browser/parts/notifications/notificationsToasts.ts",
+      "reference": "src/windows/workbench/notifications/notificationsToasts.ts",
       "rationale": "Each window supplies its own document focus and events; timeout resumes only after focus returns."
     },
     {
       "id": "local-seam-51",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/browser/parts/notifications/notificationPresentation.ts",
+      "reference": "src/windows/workbench/notifications/notificationPresentation.ts",
       "rationale": "Measured composition titlebar geometry replaces an upstream global constant."
     },
     {
       "id": "local-seam-52",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/browser/parts/notifications/notificationsStatus.ts",
+      "reference": "src/windows/workbench/notifications/notificationsStatus.ts",
       "rationale": "An owned status indicator tracks unread and active progress, timed status messages and hidden-progress fallback."
     },
     {
       "id": "local-seam-53",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/browser/parts/notifications/notificationPresentation.ts",
+      "reference": "src/windows/workbench/notifications/notificationPresentation.ts",
       "rationale": "Links require an explicitly supplied capability adapter that authorizes at execution; absent adapters render safe text. No command URI or generic external opener is introduced into Candidate."
     },
     {
       "id": "local-seam-54",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/browser/parts/notifications/notificationsViewer.ts",
+      "reference": "src/windows/workbench/notifications/notificationsViewer.ts",
       "rationale": "Native buttons retain activation, enabled state, labels, focus, menus, errors and disposal; DOM order follows the visual reading order."
     },
     {
       "id": "local-seam-55",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/browser/parts/notifications/notificationsViewer.ts",
+      "reference": "src/windows/workbench/notifications/notificationsViewer.ts",
       "rationale": "Native progress semantics retain infinite/determinate/completed/restarted states, with token styling and the upstream continuous activity animation. Reduced motion suppresses toast entrance movement while essential indefinite progress remains visible."
     },
     {
       "id": "local-seam-56",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/browser/parts/notifications/notificationMenu.ts",
+      "reference": "src/windows/workbench/notifications/notificationMenu.ts",
       "rationale": "Primary split choices and secondary menus share the full owned menu interaction implementation."
     },
     {
       "id": "local-seam-57",
       "kind": "local-interface",
-      "reference": "src/vs/platform/theme/common/tokens.ts",
+      "reference": "src/shared/theme/tokens.ts",
       "rationale": "Shared semantic tokens supply every admitted list/notification appearance."
     },
     {
       "id": "local-seam-58",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/browser/parts/notifications/notificationHover.ts",
+      "reference": "src/windows/workbench/notifications/notificationHover.ts",
       "rationale": "Plain-text notification hovers own timing, pointer persistence, focus, Escape, viewport placement, descriptions and cleanup."
     },
     {
       "id": "local-seam-59",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/browser/parts/notifications/notificationHover.ts",
+      "reference": "src/windows/workbench/notifications/notificationHover.ts",
       "rationale": "Full plain-text notification message/source hovers update from the current item; no HTML or markdown hover renderer is needed by this call site."
     },
     {
       "id": "local-seam-60",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/browser/parts/notifications/notificationHover.ts",
+      "reference": "src/windows/workbench/notifications/notificationHover.ts",
       "rationale": "Notification-owned hover lifetime is scoped to the row and window interaction gate."
     },
     {
       "id": "local-seam-61",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/services/actions/common/proctorActions.ts",
+      "reference": "src/shared/actions/proctorActions.ts",
       "rationale": "Only literal Proctor action registrations and conditions are admitted."
     },
     {
       "id": "local-seam-62",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/browser/parts/notifications/notificationMenu.ts",
+      "reference": "src/windows/workbench/notifications/notificationMenu.ts",
       "rationale": "Static Proctor menu entries provide the actions without upstream contribution aggregation."
     },
     {
       "id": "local-seam-63",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/browser/parts/notifications/notificationAccessibleView.ts",
+      "reference": "src/windows/workbench/notifications/notificationAccessibleView.ts",
       "rationale": "A labelled read-only text view provides the full original message, severity, source, navigation and actions, with focus restoration."
     },
     {
       "id": "local-seam-64",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/browser/parts/notifications/notificationsCommands.ts",
+      "reference": "src/windows/workbench/notifications/notificationsCommands.ts",
       "rationale": "Accessible notification reading is registered literally through the Proctor command seam."
     },
     {
       "id": "local-seam-65",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/browser/parts/notifications/notificationMenu.ts",
+      "reference": "src/windows/workbench/notifications/notificationMenu.ts",
       "rationale": "All source filters remain available in a scrollable keyboard/typeahead menu rather than importing Quick Pick and its unrelated product registries."
     },
     {
       "id": "local-seam-66",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/browser/parts/notifications/notificationsAlerts.ts",
+      "reference": "src/windows/workbench/notifications/notificationsAlerts.ts",
       "rationale": "Severity-aware live announcements and accessible names are available without requiring a global screen-reader-mode registry."
     },
     {
       "id": "local-seam-67",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/services/notification/common/notificationProgress.ts",
+      "reference": "src/shared/notification/notificationProgress.ts",
       "rationale": "Notification progress exposes delayed display, reporting, action/cancel ownership and task lifetime through a small explicit interface."
     },
     {
       "id": "local-seam-68",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/browser/parts/notifications/notificationPresentation.ts",
+      "reference": "src/windows/workbench/notifications/notificationPresentation.ts",
       "rationale": "Notification layout is scoped to the owning window."
     },
     {
@@ -2150,7 +2150,7 @@
       "id": "explicit-product-composition",
       "summary": "Notification services are explicitly composed in AuthenticatedWindow and CandidateWindow. Launch remains a minimal task surface and does not import the notification subsystem.",
       "localPaths": [
-        "src/vs/workbench/browser/parts/notifications/notificationWindow.ts",
+        "src/windows/workbench/notifications/notificationWindow.ts",
         "build/policies/compositions.json"
       ],
       "verificationRefs": ["browser-tests"]
@@ -2159,9 +2159,9 @@
       "id": "safe-presentation-effects",
       "summary": "Linked content is text unless a composition supplies an authorized effect. Copy/open capability interfaces remain available and tested; current production windows intentionally supply neither generic opener nor clipboard access. Action errors use a localized bounded message; raw errors are not logged.",
       "localPaths": [
-        "src/vs/workbench/browser/parts/notifications/notificationPresentation.ts",
-        "src/vs/workbench/browser/parts/notifications/notificationsViewer.ts",
-        "src/vs/workbench/browser/parts/notifications/notificationsAlerts.ts"
+        "src/windows/workbench/notifications/notificationPresentation.ts",
+        "src/windows/workbench/notifications/notificationsViewer.ts",
+        "src/windows/workbench/notifications/notificationsAlerts.ts"
       ],
       "verificationRefs": ["browser-tests", "presentation-review"]
     },
@@ -2169,8 +2169,8 @@
       "id": "owned-list-and-native-controls",
       "summary": "Complete base list/scrollbar and progress-bar mechanics are retained. Row details/main/progress hierarchy and action-bar hierarchy match upstream; notification, action, button and Modern UI CSS is transferred with owner/token mapping. Authorized native toolbar buttons replace anchor button leaves without changing geometry. Measured rows fit the actual host width; managed CSSStyleSheets preserve per-list focus styling under CSP.",
       "localPaths": [
-        "src/vs/workbench/browser/parts/notifications/notificationsList.ts",
-        "src/vs/workbench/browser/parts/notifications/notificationsViewer.ts",
+        "src/windows/workbench/notifications/notificationsList.ts",
+        "src/windows/workbench/notifications/notificationsViewer.ts",
         "src/vs/base/browser/ui/list/listWidget.ts"
       ],
       "verificationRefs": ["list-tests", "browser-tests", "source-check"]
@@ -2179,8 +2179,8 @@
       "id": "declared-preferences",
       "summary": "Non-sensitive preferences use versioned bound Proctor scopes; notification messages and actions are window-session only. Invalid preferences fall back safely; writes remain effective in the current window when persistence fails. No server-authoritative user setting is shadowed.",
       "localPaths": [
-        "src/vs/workbench/services/notification/browser/notificationPreferenceStore.ts",
-        "src/vs/workbench/services/notification/common/notificationStorage.ts"
+        "src/windows/workbench/notification/notificationPreferenceStore.ts",
+        "src/shared/notification/notificationStorage.ts"
       ],
       "verificationRefs": ["service-tests", "browser-tests"]
     },
@@ -2188,8 +2188,8 @@
       "id": "consistent-progress-guard",
       "summary": "Active progress cannot be ordinarily cleared from rows, keyboard, Clear All or Accessible View. This closes the upstream accessible-view dismissal bypass. Cancellation and producer handle close remain explicit operation-owner actions. Delayed progress accumulates reports made before display and disposes every timer on window teardown.",
       "localPaths": [
-        "src/vs/workbench/browser/parts/notifications/notificationAccessibleView.ts",
-        "src/vs/workbench/services/notification/common/notificationProgress.ts"
+        "src/windows/workbench/notifications/notificationAccessibleView.ts",
+        "src/shared/notification/notificationProgress.ts"
       ],
       "verificationRefs": ["browser-tests", "service-tests"]
     },
@@ -2197,10 +2197,10 @@
       "id": "proctor-position-and-accessibility",
       "summary": "Toasts/center retain the three upstream placements using reserved window geometry; the bell stays in the workbench status area and Launch mounts no notifications. The center retains separate mute and position dropdowns. Accessible reading uses a native read-only text area, and sound-engine registration is excluded while textual feedback remains available.",
       "localPaths": [
-        "src/vs/workbench/browser/parts/notifications/notificationsCenter.ts",
-        "src/vs/workbench/browser/parts/notifications/notificationsStatus.ts",
-        "src/vs/workbench/browser/parts/notifications/notificationAccessibleView.ts",
-        "src/vs/workbench/browser/parts/notifications/notificationMenu.ts"
+        "src/windows/workbench/notifications/notificationsCenter.ts",
+        "src/windows/workbench/notifications/notificationsStatus.ts",
+        "src/windows/workbench/notifications/notificationAccessibleView.ts",
+        "src/windows/workbench/notifications/notificationMenu.ts"
       ],
       "verificationRefs": ["browser-tests", "presentation-review"]
     },
@@ -2220,8 +2220,8 @@
       "summary": "The retained source-derived notification renderer exposes default/compact row metrics. Lists subscribe to the density event and remeasure existing rows; listener lifetime belongs to the list.",
       "localPaths": [
         "src/vs/base/browser/ui/list/listWidget.ts",
-        "src/vs/workbench/browser/parts/notifications/notificationsList.ts",
-        "src/vs/workbench/browser/parts/notifications/notificationsViewer.ts"
+        "src/windows/workbench/notifications/notificationsList.ts",
+        "src/windows/workbench/notifications/notificationsViewer.ts"
       ],
       "verificationRefs": [
         "model-tests",

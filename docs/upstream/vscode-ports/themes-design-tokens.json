@@ -4,8 +4,8 @@
   "clusterId": "themes-design-tokens",
   "admission": {
     "workflow": "Supply existing color math and four scheme classifications to the packaged color-theme engine, while retaining Proctor non-color presentation tokens.",
-    "callers": ["src/vs/platform/theme/browser/themeService.ts", "test/browser/rendererHarness.ts"],
-    "interface": "src/vs/platform/theme/common/themes.ts",
+    "callers": ["src/windows/workbench/theme/themeService.ts", "test/browser/rendererHarness.ts"],
+    "interface": "src/shared/theme/themes.ts",
     "decision": "docs/architecture/design-system.md"
   },
   "upstream": {
@@ -66,7 +66,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain current-theme access, ordered events and root application. The color-theme-engine supplies CSS generation and the packaged-only theming participant registry; no extension, product-icon or file access enters this browser owner.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/vs/platform/theme/browser/themeService.ts"
+      "localPath": "src/windows/workbench/theme/themeService.ts"
     },
     {
       "upstreamPath": "src/vs/platform/theme/browser/defaultStyles.ts",
@@ -95,7 +95,7 @@
     {
       "id": "codicons-semantic-icons",
       "kind": "local-interface",
-      "reference": "src/vs/platform/theme/common/semanticIcons.ts",
+      "reference": "src/shared/theme/semanticIcons.ts",
       "rationale": "The design-system icon catalog consumes the same root presentation contract without exposing glyph or theme authority."
     }
   ],
@@ -103,7 +103,7 @@
     {
       "id": "presentation-only-preferences",
       "summary": "Density, motion, and transparency selections affect only resolved visual tokens and root attributes; reduced motion resolves duration roles to zero and reduced transparency removes backdrop alpha without changing product or security state.",
-      "localPaths": ["src/vs/platform/theme/browser/themeService.ts"],
+      "localPaths": ["src/windows/workbench/theme/themeService.ts"],
       "verificationRefs": ["real-browser-theme-test"]
     }
   ],

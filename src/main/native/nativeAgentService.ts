@@ -20,7 +20,7 @@ import type {
 	Request,
 	Response,
 	RuleStatus
-} from '../../vs/platform/native/common/nativeAgentProtocol.generated.js';
+} from '../../shared/native/nativeAgentProtocol.generated.js';
 import {
 	NativeAgentConnection,
 	type NativeAgentFailure,

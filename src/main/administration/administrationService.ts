@@ -7,19 +7,19 @@
 
 import { createHash, randomBytes } from 'node:crypto';
 import { basename, dirname } from 'node:path';
-import type { AccountFailure } from '../../vs/platform/account/common/accountProtocol.js';
+import type { AccountFailure } from '../../shared/account/accountProtocol.js';
 import {
 	isLostReply,
 	ServerApiError,
 	type ApiInput,
 	type ApiOperationId,
 	type ApiResponse
-} from '../../vs/platform/serverApi/common/serverApi.js';
-import type { components } from '../../vs/platform/serverApi/common/serverApi.generated.js';
+} from '../../shared/serverApi/serverApi.js';
+import type { components } from '../../shared/serverApi/serverApi.generated.js';
 import { combinedDisposable, type IDisposable } from '../../vs/base/common/lifecycle.js';
-import type { SessionBinding } from '../../vs/platform/serverApi/common/projection.js';
+import type { SessionBinding } from '../../shared/serverApi/projection.js';
 import { operationContract } from '../serverApi/serverContract.js';
-import type { ServerEventSubscription } from '../../vs/platform/serverApi/common/serverEvents.js';
+import type { ServerEventSubscription } from '../../shared/serverApi/serverEvents.js';
 import type { SessionApi } from '../serverApi/sessionApi.js';
 import {
 	isAdministrationRead,
@@ -31,12 +31,9 @@ import {
 	type AdministrationIntentOf,
 	type AdministrationReadIntent,
 	type AdministrationResponse
-} from '../../vs/platform/administration/common/administrationProtocol.js';
-import type {
-	ServerChangeTags,
-	ServerDataTag
-} from '../../vs/platform/serverApi/common/serverDataTags.js';
-import { TagChangeQueue } from '../../vs/platform/serverApi/common/tagChangeQueue.js';
+} from '../../shared/administration/administrationProtocol.js';
+import type { ServerChangeTags, ServerDataTag } from '../../shared/serverApi/serverDataTags.js';
+import { TagChangeQueue } from '../../shared/serverApi/tagChangeQueue.js';
 import {
 	administrationChangeTags,
 	administrationEventTags,
@@ -44,7 +41,7 @@ import {
 	administrationValueTags
 } from './administrationData.js';
 import * as wire from './administrationWire.js';
-import { savedFileName, type SavedFileHost } from '../../vs/platform/files/common/savedFiles.js';
+import { savedFileName, type SavedFileHost } from '../../shared/files/savedFiles.js';
 
 type AuditAction = components['schemas']['AuditAction'];
 type ResourceType = components['schemas']['ResourceType'];

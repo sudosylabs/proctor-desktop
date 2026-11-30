@@ -5,35 +5,32 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import {
-	IServerDataService,
-	ServerDataService
-} from '../../src/vs/workbench/services/serverData/common/serverData.ts';
+import { IServerDataService, ServerDataService } from '../../src/shared/serverData/serverData.ts';
 import { SyncDescriptor } from '../../src/vs/platform/instantiation/common/descriptors.ts';
 import {
 	AdministrationListsService,
 	IAdministrationListsService
-} from '../../src/vs/workbench/services/administration/common/administrationLists.ts';
+} from '../../src/shared/administration/administrationLists.ts';
 import type { IDisposable } from '../../src/vs/base/common/lifecycle.ts';
-import type { LocalizationContext } from '../../src/vs/base/common/localization.ts';
-import type { AccountClient } from '../../src/vs/platform/account/common/accountProtocol.ts';
-import type { AdministrationClient } from '../../src/vs/platform/administration/common/administrationProtocol.ts';
+import type { LocalizationContext } from '../../src/shared/localization.ts';
+import type { AccountClient } from '../../src/shared/account/accountProtocol.ts';
+import type { AdministrationClient } from '../../src/shared/administration/administrationProtocol.ts';
 import { IClipboardService } from '../../src/vs/platform/clipboard/common/clipboardService.ts';
 import type { IInstantiationService } from '../../src/vs/platform/instantiation/common/instantiation.ts';
 import { InstantiationService } from '../../src/vs/platform/instantiation/common/instantiationService.ts';
 import { ServiceCollection } from '../../src/vs/platform/instantiation/common/serviceCollection.ts';
-import type { AuthenticatedWindowDescriptor } from '../../src/vs/platform/windows/common/windowProtocol.ts';
+import type { AuthenticatedWindowDescriptor } from '../../src/shared/windows/windowProtocol.ts';
 import { IAuthenticatedHoverService } from '../../src/windows/authenticated/authenticatedHover.ts';
 import {
 	IPageFormatService,
 	PageFormatService
 } from '../../src/windows/authenticated/pages/pageFormat.ts';
-import { authenticatedComposition } from '../../src/vs/workbench/browser/authenticatedManifest.ts';
-import type { WorkbenchOverlayHost } from '../../src/vs/workbench/browser/overlayHost.ts';
+import { authenticatedComposition } from '../../src/windows/authenticated/authenticatedManifest.ts';
+import type { WorkbenchOverlayHost } from '../../src/windows/workbench/overlayHost.ts';
 import {
 	IWorkbenchOverlayService,
 	IWorkbenchWindowService
-} from '../../src/vs/workbench/browser/workbenchServices.ts';
+} from '../../src/windows/workbench/workbenchServices.ts';
 import {
 	AccountFormatService,
 	IAccountFormatService
@@ -42,21 +39,21 @@ import {
 	AdministrationFormatService,
 	IAdministrationFormatService
 } from '../../src/windows/authenticated/administration/administrationFormat.ts';
-import { IAuthenticatedNavigationService } from '../../src/vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.ts';
-import { NativeClipboardService } from '../../src/vs/workbench/services/clipboard/browser/nativeClipboardService.ts';
+import { IAuthenticatedNavigationService } from '../../src/shared/authenticatedNavigation/authenticatedNavigation.ts';
+import { NativeClipboardService } from '../../src/windows/workbench/clipboard/nativeClipboardService.ts';
 import {
 	ILocalizationService,
 	localizationService
-} from '../../src/vs/workbench/services/localization/common/localization.ts';
+} from '../../src/shared/localization/localization.ts';
 import {
 	IUserSettingsService,
 	UserSettingsService,
 	type SettingsRendererClient
-} from '../../src/vs/workbench/services/settings/common/settingsRendererClient.ts';
+} from '../../src/shared/settings/settingsRendererClient.ts';
 import {
 	INotificationCenterService,
 	NotificationCenter
-} from '../../src/vs/workbench/services/notificationCenter/common/notificationCenter.ts';
+} from '../../src/shared/notificationCenter/notificationCenter.ts';
 
 export interface AccountTestServicesOptions {
 	readonly document: Document;

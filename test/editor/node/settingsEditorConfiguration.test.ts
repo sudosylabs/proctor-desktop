@@ -7,8 +7,8 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { SettingsEditorConfiguration } from '../../../src/vs/workbench/services/settings/common/settingsEditorConfiguration.js';
-import { SettingsDraft } from '../../../src/vs/platform/settings/common/settingsDraft.js';
+import { SettingsEditorConfiguration } from '../../../src/shared/settings/settingsEditorConfiguration.js';
+import { SettingsDraft } from '../../../src/shared/settings/settingsDraft.js';
 import { ConfigurationTarget } from '../../../src/vs/platform/configuration/common/configuration.js';
 
 void test('editor configuration activates only declared preferences and preserves source through draft edits', async () => {

@@ -5,8 +5,8 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../vs/base/browser/documentElements.js';
-import type { LocalizationContext } from '../../vs/base/common/localization.js';
+import { createElementFactory } from '../workbench/documentElements.js';
+import type { LocalizationContext } from '../../shared/localization.js';
 import { Disposable } from '../../vs/base/common/lifecycle.js';
 import { LaunchActions } from './launchActions.js';
 import { LaunchHeader } from './launchHeader.js';

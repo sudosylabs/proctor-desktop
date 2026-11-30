@@ -11,7 +11,7 @@ import {
 	errorHandler,
 	setUnexpectedErrorHandler
 } from '../../../../../src/vs/base/common/errors.ts';
-import { BrowserActivityLedger } from '../../../../../src/vs/platform/integratedBrowser/common/browserActivityLedger.ts';
+import { BrowserActivityLedger } from '../../../../../src/shared/integratedBrowser/browserActivityLedger.ts';
 import type {
 	BrowserActivityKind,
 	BrowserActivityRecord,
@@ -20,14 +20,14 @@ import type {
 	BrowserActivityState,
 	ProtectedBrowserActivityMutation,
 	ProtectedBrowserActivityPort
-} from '../../../../../src/vs/platform/integratedBrowser/common/browserActivity.ts';
-import type { PrivilegedBrowserEngine } from '../../../../../src/vs/platform/integratedBrowser/common/browserEnforcement.ts';
-import { validateBrowserPolicy } from '../../../../../src/vs/platform/integratedBrowser/common/browserPolicy.ts';
-import { validateIntegratedBrowserProjection } from '../../../../../src/vs/platform/integratedBrowser/common/browserProtocol.ts';
+} from '../../../../../src/shared/integratedBrowser/browserActivity.ts';
+import type { PrivilegedBrowserEngine } from '../../../../../src/shared/integratedBrowser/browserEnforcement.ts';
+import { validateBrowserPolicy } from '../../../../../src/shared/integratedBrowser/browserPolicy.ts';
+import { validateIntegratedBrowserProjection } from '../../../../../src/shared/integratedBrowser/browserProtocol.ts';
 import {
 	IntegratedBrowserCoordinator,
 	type IntegratedBrowserGate
-} from '../../../../../src/vs/workbench/services/integratedBrowser/common/integratedBrowserCoordinator.ts';
+} from '../../../../../src/shared/integratedBrowser/integratedBrowserCoordinator.ts';
 
 class Store implements ProtectedBrowserActivityPort {
 	state: BrowserActivityState | undefined;

@@ -12,7 +12,7 @@ import type { INativeAgentService } from './native/nativeAgentService.js';
 import { ScreenRecordingKeys } from './native/screenRecordingKey.js';
 import { openOsProtectedRecordStore } from './protectedStorage/osProtectedRecordStore.js';
 import type { SessionApi } from './serverApi/sessionApi.js';
-import type { CertificationEvidence } from '../vs/workbench/services/examSecurity/common/certification.js';
+import type { CertificationEvidence } from '../shared/examSecurity/certification.js';
 import { ExamParticipationService } from './examSecurity/examParticipationService.js';
 import { SPOOL_BYTES } from './examSecurity/nativeDeliveryService.js';
 

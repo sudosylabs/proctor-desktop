@@ -5,21 +5,18 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../vs/base/browser/documentElements.js';
+import { createElementFactory } from '../workbench/documentElements.js';
 import { addDisposableListener } from '../../vs/base/browser/dom.js';
 import { Emitter, type Event } from '../../vs/base/common/event.js';
 import { Disposable, MutableDisposable, type IDisposable } from '../../vs/base/common/lifecycle.js';
-import type { LocalizationContext } from '../../vs/base/common/localization.js';
-import {
-	createProctorIcon,
-	type ProctorIconControl
-} from '../../vs/platform/theme/browser/proctorIcon.js';
-import type { ProctorIconId } from '../../vs/platform/theme/common/proctorIcons.js';
+import type { LocalizationContext } from '../../shared/localization.js';
+import { createProctorIcon, type ProctorIconControl } from '../workbench/theme/proctorIcon.js';
+import type { ProctorIconId } from '../../shared/theme/proctorIcons.js';
 import {
 	productDestinations,
 	type AuthenticatedDestination,
 	type ProductDestination
-} from '../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigationModel.js';
+} from '../../shared/authenticatedNavigation/authenticatedNavigationModel.js';
 import { authenticatedMessages as m, type AuthenticatedMessage } from './authenticatedMessages.js';
 import { RovingFocus } from './rovingFocus.js';
 import './media/areaRail.css';

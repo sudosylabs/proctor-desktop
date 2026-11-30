@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { ServerApiError, type ApiProblem } from '../../vs/platform/serverApi/common/serverApi.js';
+import { ServerApiError, type ApiProblem } from '../../shared/serverApi/serverApi.js';
 import { parseStrictContractJson } from './canonicalContract.js';
 import {
 	validateNamedSchema,

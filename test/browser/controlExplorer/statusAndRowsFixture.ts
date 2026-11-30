@@ -10,8 +10,8 @@ import { DisposableStore } from '../../../src/vs/base/common/lifecycle.ts';
 import {
 	createStatusBadge,
 	type StatusBadgeTone
-} from '../../../src/vs/base/browser/ui/badge/statusBadge.ts';
-import { MenuControl } from '../../../src/vs/base/browser/ui/menu/menuControl.ts';
+} from '../../../src/windows/workbench/controls/statusBadge.ts';
+import { MenuControl } from '../../../src/windows/workbench/controls/menuControl.ts';
 import { createRowMenuButton } from '../../../src/windows/authenticated/pages/rowMenuButton.ts';
 import type { ControlFixtureResult } from './manifest.ts';
 

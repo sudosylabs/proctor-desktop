@@ -7,7 +7,7 @@
 
 import { ServerHttpTransport } from '../serverApi/serverHttpTransport.js';
 import { decodeJsonBody } from '../serverApi/responseDecoding.js';
-import { ServerApiError } from '../../vs/platform/serverApi/common/serverApi.js';
+import { ServerApiError } from '../../shared/serverApi/serverApi.js';
 import type { CancellationToken } from '../../vs/base/common/cancellation.js';
 import {
 	normalizeServerOrigin,

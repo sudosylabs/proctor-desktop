@@ -7,7 +7,7 @@
 
 import type { IInstantiationService } from '../../../vs/platform/instantiation/common/instantiation.js';
 import type { PageView } from '../pages/pagePane.js';
-import type { AdministrationPage } from '../../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigationModel.js';
+import type { AdministrationPage } from '../../../shared/authenticatedNavigation/authenticatedNavigationModel.js';
 import type { IAdministrationFormatService } from './administrationFormat.js';
 import type { AdministrationMessage } from './administrationMessages.js';
 import { DesktopPage } from './desktop/desktopPage.js';

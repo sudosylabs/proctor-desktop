@@ -7,8 +7,8 @@
 
 import { combinedDisposable, type IDisposable } from '../../vs/base/common/lifecycle.js';
 import { randomBytes } from 'node:crypto';
-import { isLostReply, ServerApiError } from '../../vs/platform/serverApi/common/serverApi.js';
-import type { SessionBinding } from '../../vs/platform/serverApi/common/projection.js';
+import { isLostReply, ServerApiError } from '../../shared/serverApi/serverApi.js';
+import type { SessionBinding } from '../../shared/serverApi/projection.js';
 import type { SessionApi } from '../serverApi/sessionApi.js';
 import type { ReadPolicy } from '../serverApi/sessionReads.js';
 import {
@@ -16,21 +16,21 @@ import {
 	validateExamActivityResponse,
 	type ExamActivityIntent,
 	type ExamActivityResponse
-} from '../../vs/platform/examActivity/common/examActivityProtocol.js';
+} from '../../shared/examActivity/examActivityProtocol.js';
 import {
 	isExamChangeIntent,
 	isExamManagementIntent,
 	MANAGEMENT_PAGE_SIZE,
 	UNITS_MAX,
 	type ExamChangeIntent
-} from '../../vs/platform/examActivity/common/examManagementProtocol.js';
+} from '../../shared/examActivity/examManagementProtocol.js';
 import { readExamActivityWire } from './examActivityWire.js';
 import {
 	isExamRecordsChangeKind,
 	isExamRecordsReadKind,
 	type ExamRecordsChangeIntent
-} from '../../vs/platform/examActivity/common/examRecordsProtocol.js';
-import type { SavedFileHost } from '../../vs/platform/files/common/savedFiles.js';
+} from '../../shared/examActivity/examRecordsProtocol.js';
+import type { SavedFileHost } from '../../shared/files/savedFiles.js';
 import { changeExamRecords, readExamRecords } from './examRecordsService.js';
 import {
 	examManagementRequest,

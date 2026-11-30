@@ -5,10 +5,10 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../../vs/base/browser/documentElements.js';
+import { createElementFactory } from '../../../workbench/documentElements.js';
 import { Disposable } from '../../../../vs/base/common/lifecycle.js';
-import { SCHEME_THEME_NAMES } from '../../../../vs/platform/theme/common/bundledThemes.js';
-import { getTheme } from '../../../../vs/platform/theme/common/themes.js';
+import { SCHEME_THEME_NAMES } from '../../../../shared/theme/bundledThemes.js';
+import { getTheme } from '../../../../shared/theme/themes.js';
 
 /** The editor settings the preview draws with. */
 export interface EditorPreviewState {

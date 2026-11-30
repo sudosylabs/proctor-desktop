@@ -6,10 +6,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Disposable } from '../../vs/base/common/lifecycle.js';
-import type { MessageDescriptor } from '../../vs/base/common/localization.js';
+import type { MessageDescriptor } from '../../shared/localization.js';
 import { SyncDescriptor } from '../../vs/platform/instantiation/common/descriptors.js';
-import { IAuthenticatedNavigationService } from '../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
-import type { WorkbenchContributionRegistration } from '../../vs/workbench/browser/bootstrap.js';
+import { IAuthenticatedNavigationService } from '../../shared/authenticatedNavigation/authenticatedNavigation.js';
+import type { WorkbenchContributionRegistration } from '../workbench/bootstrap.js';
 import { authenticatedMessages } from './authenticatedMessages.js';
 import { pageMessages } from './pages/pageMessages.js';
 

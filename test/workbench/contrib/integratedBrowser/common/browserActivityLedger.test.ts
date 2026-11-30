@@ -7,7 +7,7 @@
 
 import assert from 'node:assert';
 import { test } from '../../../../base/common/upstream/testAdapter.ts';
-import { BrowserActivityLedger } from '../../../../../src/vs/platform/integratedBrowser/common/browserActivityLedger.ts';
+import { BrowserActivityLedger } from '../../../../../src/shared/integratedBrowser/browserActivityLedger.ts';
 import type {
 	BrowserActivityDeliveryPort,
 	BrowserActivityScope,
@@ -15,7 +15,7 @@ import type {
 	ProtectedBrowserActivityLoad,
 	ProtectedBrowserActivityMutation,
 	ProtectedBrowserActivityPort
-} from '../../../../../src/vs/platform/integratedBrowser/common/browserActivity.ts';
+} from '../../../../../src/shared/integratedBrowser/browserActivity.ts';
 
 const scope: BrowserActivityScope = Object.freeze({
 	attemptId: 'attempt:one',

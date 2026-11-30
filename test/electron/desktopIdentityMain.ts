@@ -11,7 +11,7 @@ import {
 	createDesktopAuthCallbackPages,
 	callbackPageMessages
 } from '../../src/main/desktopAuthCallbackPage.js';
-import { createLocalization } from '../../src/vs/base/common/localization.js';
+import { createLocalization } from '../../src/shared/localization.js';
 import { acquireDesktopInstanceLock } from '../../src/main/identity/desktopInstanceLock.js';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -34,7 +34,7 @@ import {
 	createDPoPProof
 } from '../../src/main/identity/desktopSigningKey.js';
 import { CancellationToken } from '../../src/vs/base/common/cancellation.js';
-import { ProductWindowCoordinator } from '../../src/vs/platform/windows/common/windowCoordinator.js';
+import { ProductWindowCoordinator } from '../../src/shared/windows/windowCoordinator.js';
 import { ElectronProductWindowFactory } from '../../src/main/windows/electronProductWindowFactory.js';
 
 const random = (): string => randomBytes(32).toString('base64url');

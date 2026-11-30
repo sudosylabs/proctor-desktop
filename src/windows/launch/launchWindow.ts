@@ -7,33 +7,27 @@
 
 import { addDisposableListener } from '../../vs/base/browser/dom.js';
 import { setUnexpectedErrorHandler } from '../../vs/base/common/errors.js';
-import { createElementFactory } from '../../vs/base/browser/documentElements.js';
+import { createElementFactory } from '../workbench/documentElements.js';
 import { DomScrollableElement } from '../../vs/base/browser/ui/scrollbar/scrollableElement.js';
-import { createLocalization, type LocalizationContext } from '../../vs/base/common/localization.js';
+import { createLocalization, type LocalizationContext } from '../../shared/localization.js';
 import { Disposable, DisposableStore, toDisposable } from '../../vs/base/common/lifecycle.js';
 import { ScrollbarVisibility } from '../../vs/base/common/scrollable.js';
-import type {
-	LaunchIdentityClient,
-	LaunchState
-} from '../../vs/platform/identity/common/launchIdentity.js';
+import type { LaunchIdentityClient, LaunchState } from '../../shared/identity/launchIdentity.js';
 import { IInstantiationService } from '../../vs/platform/instantiation/common/instantiation.js';
 import { SyncDescriptor } from '../../vs/platform/instantiation/common/descriptors.js';
 import { InstantiationService } from '../../vs/platform/instantiation/common/instantiationService.js';
 import { ServiceCollection } from '../../vs/platform/instantiation/common/serviceCollection.js';
-import {
-	ForwardingLogService,
-	type LogForwarder
-} from '../../vs/platform/log/browser/forwardingLogService.js';
+import { ForwardingLogService, type LogForwarder } from '../workbench/log/forwardingLogService.js';
 import { ILogService } from '../../vs/platform/log/common/log.js';
 import {
 	IProctorTelemetryService,
 	LogOnlyTelemetryService
-} from '../../vs/platform/telemetry/browser/proctorTelemetry.js';
-import { BrowserThemeService } from '../../vs/platform/theme/browser/themeService.js';
-import { PROCTOR_SCHEME_THEME_NAMES } from '../../vs/platform/theme/common/bundledThemes.js';
-import { ProductWindowChrome } from '../../vs/platform/windows/browser/productWindowChrome.js';
-import type { ProductWindowChromeClient } from '../../vs/platform/windows/common/windowChrome.js';
-import type { LaunchWindowDescriptor } from '../../vs/platform/windows/common/windowProtocol.js';
+} from '../workbench/telemetry/proctorTelemetry.js';
+import { BrowserThemeService } from '../workbench/theme/themeService.js';
+import { PROCTOR_SCHEME_THEME_NAMES } from '../../shared/theme/bundledThemes.js';
+import { ProductWindowChrome } from '../workbench/windows/productWindowChrome.js';
+import type { ProductWindowChromeClient } from '../../shared/windows/windowChrome.js';
+import type { LaunchWindowDescriptor } from '../../shared/windows/windowProtocol.js';
 import { allLaunchMessages, launchMessages } from './launchMessages.js';
 import {
 	formatLaunchText,
@@ -41,7 +35,7 @@ import {
 	type LaunchActionKind,
 	type LaunchViewModel
 } from './launchPresentation.js';
-import { prepareWorkbenchDocument } from '../../vs/workbench/browser/documentLayout.js';
+import { prepareWorkbenchDocument } from '../workbench/documentLayout.js';
 import { LaunchActions } from './launchActions.js';
 import { LaunchHeader } from './launchHeader.js';
 import { ILaunchIdentityService, LaunchIdentityService } from './launchIdentityService.js';

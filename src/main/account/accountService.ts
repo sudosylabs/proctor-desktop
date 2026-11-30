@@ -6,22 +6,22 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { combinedDisposable, type IDisposable } from '../../vs/base/common/lifecycle.js';
-import { ServerApiError } from '../../vs/platform/serverApi/common/serverApi.js';
-import type { SessionBinding } from '../../vs/platform/serverApi/common/projection.js';
+import { ServerApiError } from '../../shared/serverApi/serverApi.js';
+import type { SessionBinding } from '../../shared/serverApi/projection.js';
 import type { SessionApi } from '../serverApi/sessionApi.js';
 import {
 	changeTags,
 	type ServerChangeTags,
 	type ServerDataTag
-} from '../../vs/platform/serverApi/common/serverDataTags.js';
-import { TagChangeQueue } from '../../vs/platform/serverApi/common/tagChangeQueue.js';
+} from '../../shared/serverApi/serverDataTags.js';
+import { TagChangeQueue } from '../../shared/serverApi/tagChangeQueue.js';
 import {
 	validateAccountIntent,
 	validateAccountResponse,
 	type AccountFailure,
 	type AccountIntent,
 	type AccountResponse
-} from '../../vs/platform/account/common/accountProtocol.js';
+} from '../../shared/account/accountProtocol.js';
 import {
 	accountHistoryQuery,
 	readAccountDesktops,

@@ -27,27 +27,27 @@ import {
 	resolveProductWindowChromeConfiguration,
 	type ElectronWindowChromeTarget
 } from '../../src/main/windows/electronWindowChrome.js';
-import { WINDOW_CHROME_CHANNELS } from '../../src/vs/platform/windows/common/windowChannels.js';
+import { WINDOW_CHROME_CHANNELS } from '../../src/shared/windows/windowChannels.js';
 import type {
 	ProductWindowDescriptor,
 	ProductWindowKind
-} from '../../src/vs/platform/windows/common/windowProtocol.js';
+} from '../../src/shared/windows/windowProtocol.js';
 import type {
 	BrowserActivityKind,
 	BrowserActivityRecord,
 	BrowserActivitySeal
-} from '../../src/vs/platform/integratedBrowser/common/browserActivity.js';
-import type { BrowserEnforcementDelegate } from '../../src/vs/platform/integratedBrowser/common/browserEnforcement.js';
+} from '../../src/shared/integratedBrowser/browserActivity.js';
+import type { BrowserEnforcementDelegate } from '../../src/shared/integratedBrowser/browserEnforcement.js';
 import {
 	validateBrowserPolicy,
 	type BrowserPolicyInput
-} from '../../src/vs/platform/integratedBrowser/common/browserPolicy.js';
-import type { IntegratedBrowserSurface } from '../../src/vs/platform/integratedBrowser/common/browserProtocol.js';
+} from '../../src/shared/integratedBrowser/browserPolicy.js';
+import type { IntegratedBrowserSurface } from '../../src/shared/integratedBrowser/browserProtocol.js';
 import { createElectronBrowserView } from '../../src/main/integratedBrowser/electronBrowserEnforcer.js';
 import {
 	IntegratedBrowserCoordinator,
 	type BrowserActivitySink
-} from '../../src/vs/workbench/services/integratedBrowser/common/integratedBrowserCoordinator.js';
+} from '../../src/shared/integratedBrowser/integratedBrowserCoordinator.js';
 import { IntegratedBrowserIpcBridge } from '../../src/main/integratedBrowser/integratedBrowserIpc.js';
 import { createIntegratedBrowserComposition } from '../../src/main/integratedBrowserComposition.js';
 import { createUserSettingsComposition } from '../../src/main/userSettingsComposition.js';

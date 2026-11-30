@@ -5,7 +5,7 @@
   "admission": {
     "workflow": "Render the source Settings title and settings.json file labels with the complete built-in VS Code Seti theme.",
     "callers": ["src/vs/workbench/services/editor/browser/editorThemeService.ts"],
-    "interface": "src/vs/workbench/services/editor/browser/packagedFileIconTheme.ts",
+    "interface": "src/windows/workbench/editor/packagedFileIconTheme.ts",
     "decision": "docs/architecture/design-system.md"
   },
   "upstream": {
@@ -107,7 +107,7 @@
     {
       "id": "packaged-resource-adapter",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/services/editor/browser/packagedFileIconTheme.ts",
+      "reference": "src/windows/workbench/editor/packagedFileIconTheme.ts",
       "rationale": "Only the exact bundled mapping can be read. The font path is relocated to the esbuild-owned artifact; no file, network or extension resolver is exposed."
     },
     {
@@ -122,7 +122,7 @@
       "id": "closed-packaged-theme",
       "summary": "Use the complete static Seti mapping through the original FileIconThemeLoader; replace only its font resource path with the bundled artifact URL. Mount the resulting CSS inside the existing editor scope with a disposable constructed sheet for CSP. No extension loading or configurable icon theme is introduced.",
       "localPaths": [
-        "src/vs/workbench/services/editor/browser/packagedFileIconTheme.ts",
+        "src/windows/workbench/editor/packagedFileIconTheme.ts",
         "src/vs/workbench/services/editor/browser/editorThemeService.ts"
       ],
       "verificationRefs": ["source-audit"]

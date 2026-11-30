@@ -25,7 +25,7 @@ import { ensureValidWordDefinition } from '../../../../editor/common/core/wordHe
 import { IEditorService } from '../../editor/common/editorService.js';
 import type { CancellationToken } from '../../../../base/common/cancellation.js';
 import { getCharContainingOffset } from '../../../../base/common/strings.js';
-import { userSettingsEncoding as UTF8 } from '../../../../platform/settings/common/settingsResource.js';
+import { userSettingsEncoding as UTF8 } from '../../../../../shared/settings/settingsResource.js';
 import { bufferToReadable, bufferToStream, VSBuffer, type VSBufferReadable, type VSBufferReadableStream } from '../../../../base/common/buffer.js';
 import { ILanguageDetectionService } from '../../languageDetection/common/languageDetectionWorkerService.js';
 import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';

@@ -7,27 +7,27 @@
 
 import { SyncDescriptor } from '../../../vs/platform/instantiation/common/descriptors.js';
 import { addDisposableListener } from '../../../vs/base/browser/dom.js';
-import { defineMessage, type MessageDescriptor } from '../../../vs/base/common/localization.js';
+import { defineMessage, type MessageDescriptor } from '../../../shared/localization.js';
 import {
 	Disposable,
 	DisposableStore,
 	type IDisposable
 } from '../../../vs/base/common/lifecycle.js';
 import { IContextKeyService } from '../../../vs/platform/contextkey/common/contextkey.js';
-import type { WorkbenchContributionRegistration } from '../../../vs/workbench/browser/bootstrap.js';
+import type { WorkbenchContributionRegistration } from '../../workbench/bootstrap.js';
 import {
 	IWorkbenchShellService,
 	IWorkbenchWindowService
-} from '../../../vs/workbench/browser/workbenchServices.js';
-import { CandidateInteractionAllowedContext } from '../../../vs/workbench/common/contextKeys.js';
-import { ICandidateSecurityService } from '../../../vs/workbench/services/examSecurity/common/candidateSecurity.js';
+} from '../../workbench/workbenchServices.js';
+import { CandidateInteractionAllowedContext } from '../../../shared/workbench/contextKeys.js';
+import { ICandidateSecurityService } from '../../../shared/examSecurity/candidateSecurity.js';
 import type {
 	CandidateCorrectionCapability,
 	CandidateSecurityIntent,
 	CandidateSecurityProjection,
 	SafeSecurityReason
-} from '../../../vs/workbench/services/examSecurity/common/securityProjectionProtocol.js';
-import { ILocalizationService } from '../../../vs/workbench/services/localization/common/localization.js';
+} from '../../../shared/examSecurity/securityProjectionProtocol.js';
+import { ILocalizationService } from '../../../shared/localization/localization.js';
 import './media/examSecurity.css';
 const messages = Object.freeze({
 	checking: defineMessage({

@@ -16,7 +16,7 @@ import {
 	validateAdministrationIntent,
 	validateAdministrationResponse,
 	type AdministrationIntent
-} from '../../../../src/vs/platform/administration/common/administrationProtocol.js';
+} from '../../../../src/shared/administration/administrationProtocol.js';
 import {
 	AdministrationService,
 	administrationOperationOf,
@@ -28,10 +28,7 @@ import {
 	type AdministrationSessionPort
 } from '../../../../src/main/administration/administrationService.js';
 import { AdministrationIpcBridge } from '../../../../src/main/administration/administrationIpc.js';
-import {
-	ServerApiError,
-	type ApiOperationId
-} from '../../../../src/vs/platform/serverApi/common/serverApi.js';
+import { ServerApiError, type ApiOperationId } from '../../../../src/shared/serverApi/serverApi.js';
 import { operationContract } from '../../../../src/main/serverApi/serverContract.js';
 import type { EncodedApiRequest } from '../../../../src/main/serverApi/requestEncoding.js';
 import { SessionApi } from '../../../../src/main/serverApi/sessionApi.js';

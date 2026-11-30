@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import type { ExamActivity } from '../../vs/platform/examActivity/common/examActivityProtocol.js';
+import type { ExamActivity } from './examActivityProtocol.js';
 
 /** Recently handed-in exams Home lists before "All exams". */
 export const RECENT_LIMIT = 4;

@@ -5,7 +5,7 @@
   "admission": {
     "workflow": "Render reusable production button, text-field, toggle, and progress behavior through small intent-only native-DOM interfaces and exercise every state through a development-only isolated Control Explorer.",
     "callers": ["test/browser/controlExplorer/sharedControlsFixture.ts"],
-    "interface": "src/vs/base/browser/ui/button/buttonControl.ts",
+    "interface": "src/windows/workbench/controls/buttonControl.ts",
     "decision": "docs/architecture/design-system.md"
   },
   "upstream": {
@@ -28,8 +28,8 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain native activation, focus, enabled/busy state, intent events, icon composition, and lifecycle behind a smaller Proctor interface. Adds a Proctor brand variant for the one branded primary action on a surface.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/vs/base/browser/ui/button/buttonControl.ts",
-      "localSha256": "71a17019591f6d2f97e70f83797e2dbf006cec26d4a2c363bbdafdf77062cc9c"
+      "localPath": "src/windows/workbench/controls/buttonControl.ts",
+      "localSha256": "8c574cc3d945e8ac4e0ad1ef05098519a9a88b93197d081536fda24eac9bae2b"
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/inputbox/inputBox.ts",
@@ -38,7 +38,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain value events, validation association, disabled/read-only distinction, descriptions, and focus behavior using native label/input/error semantics.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/vs/base/browser/ui/field/textField.ts"
+      "localPath": "src/windows/workbench/controls/textField.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/toggle/toggle.ts",
@@ -47,7 +47,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain keyboard/pointer parity and requested-state events while preventing the control from silently owning authoritative checked state.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/vs/base/browser/ui/toggle/toggleControl.ts"
+      "localPath": "src/windows/workbench/controls/toggleControl.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/progressbar/progressbar.ts",
@@ -56,7 +56,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain hidden, determinate, and indeterminate progress semantics with explicit localized labels and bounded ranges.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/vs/base/browser/ui/progress/progress.ts"
+      "localPath": "src/windows/workbench/controls/progress.ts"
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/widget.ts",
@@ -101,13 +101,13 @@
     {
       "id": "themes-design-tokens",
       "kind": "local-interface",
-      "reference": "src/vs/platform/theme/common/tokens.ts",
+      "reference": "src/shared/theme/tokens.ts",
       "rationale": "Control CSS consumes only inherited Proctor semantic variables."
     },
     {
       "id": "codicons-semantic-icons",
       "kind": "local-interface",
-      "reference": "src/vs/platform/theme/browser/semanticIcon.ts",
+      "reference": "src/windows/workbench/theme/semanticIcon.ts",
       "rationale": "Callers inject Proctor semantic icons without creating a base-to-platform dependency."
     }
   ],
@@ -116,10 +116,10 @@
       "id": "intent-only-native-controls",
       "summary": "Native elements own transient interaction and emit intent while callers retain authoritative asynchronous state; disabled, read-only, busy, unavailable, and invalid states remain distinct.",
       "localPaths": [
-        "src/vs/base/browser/ui/button/buttonControl.ts",
-        "src/vs/base/browser/ui/field/textField.ts",
-        "src/vs/base/browser/ui/toggle/toggleControl.ts",
-        "src/vs/base/browser/ui/progress/progress.ts"
+        "src/windows/workbench/controls/buttonControl.ts",
+        "src/windows/workbench/controls/textField.ts",
+        "src/windows/workbench/controls/toggleControl.ts",
+        "src/windows/workbench/controls/progress.ts"
       ],
       "verificationRefs": ["control-explorer-real-browser", "source-css-check"]
     },

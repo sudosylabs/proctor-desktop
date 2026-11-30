@@ -9,9 +9,9 @@ import {
 	validateExamActivityResponse,
 	type ExamActivityClient,
 	type ExamActivityResponse
-} from '../../../vs/platform/examActivity/common/examActivityProtocol.js';
-import type { ExamChangeIntent } from '../../../vs/platform/examActivity/common/examManagementProtocol.js';
-import type { ExamRecordsChangeIntent } from '../../../vs/platform/examActivity/common/examRecordsProtocol.js';
+} from '../../../shared/examActivity/examActivityProtocol.js';
+import type { ExamChangeIntent } from '../../../shared/examActivity/examManagementProtocol.js';
+import type { ExamRecordsChangeIntent } from '../../../shared/examActivity/examRecordsProtocol.js';
 import { IInstantiationService } from '../../../vs/platform/instantiation/common/instantiation.js';
 import { PageChanges } from '../pages/pageChanges.js';
 import type { PageChangeWording } from '../pages/pageConfirmation.js';

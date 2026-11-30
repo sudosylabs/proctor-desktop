@@ -5,18 +5,15 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../vs/base/browser/documentElements.js';
+import { createElementFactory } from '../../workbench/documentElements.js';
 import { addDisposableListener } from '../../../vs/base/browser/dom.js';
-import { PagerControl } from '../../../vs/base/browser/ui/pager/pagerControl.js';
-import { ButtonControl } from '../../../vs/base/browser/ui/button/buttonControl.js';
-import type { StatusBadgeTone } from '../../../vs/base/browser/ui/badge/statusBadge.js';
+import { PagerControl } from '../../workbench/controls/pagerControl.js';
+import { ButtonControl } from '../../workbench/controls/buttonControl.js';
+import type { StatusBadgeTone } from '../../workbench/controls/statusBadge.js';
 import { Emitter, type Event } from '../../../vs/base/common/event.js';
 import { Disposable, DisposableStore } from '../../../vs/base/common/lifecycle.js';
-import {
-	createProctorIcon,
-	proctorIconFactory
-} from '../../../vs/platform/theme/browser/proctorIcon.js';
-import type { ProctorIconId } from '../../../vs/platform/theme/common/proctorIcons.js';
+import { createProctorIcon, proctorIconFactory } from '../../workbench/theme/proctorIcon.js';
+import type { ProctorIconId } from '../../../shared/theme/proctorIcons.js';
 import { IPageFormatService } from './pageFormat.js';
 import { PageFeedback } from './pageFeedback.js';
 import { IPagePaneContext } from './pagePaneContext.js';

@@ -10,12 +10,12 @@ import { test } from 'node:test';
 import {
 	normalizeTokenColorCustomizations,
 	normalizeSemanticTokenColorCustomizations
-} from '../../../../src/vs/platform/theme/common/tokenCustomizations.js';
+} from '../../../../src/shared/theme/tokenCustomizations.js';
 import { resolveTokenColorCustomizations } from '../../../../src/vs/platform/theme/common/tokenColorConfiguration.js';
-import { getTheme } from '../../../../src/vs/platform/theme/common/themes.js';
+import { getTheme } from '../../../../src/shared/theme/themes.js';
 import { ColorThemeData } from '../../../../src/vs/platform/theme/common/colorThemeData.js';
-import { settingsRegistry } from '../../../../src/vs/platform/settings/common/settingsRegistry.js';
-import { parseSettingsDocument } from '../../../../src/vs/platform/settings/common/settingsDocument.js';
+import { settingsRegistry } from '../../../../src/shared/settings/settingsRegistry.js';
+import { parseSettingsDocument } from '../../../../src/shared/settings/settingsDocument.js';
 
 void test('the source token schemas validate rules and preserve immutable theme scopes', () => {
 	const setting = {

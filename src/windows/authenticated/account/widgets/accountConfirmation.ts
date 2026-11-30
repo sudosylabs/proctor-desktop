@@ -5,8 +5,8 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import type { AccountResponse } from '../../../../vs/platform/account/common/accountProtocol.js';
-import type { ProctorIconId } from '../../../../vs/platform/theme/common/proctorIcons.js';
+import type { AccountResponse } from '../../../../shared/account/accountProtocol.js';
+import type { ProctorIconId } from '../../../../shared/theme/proctorIcons.js';
 import {
 	PageConfirmation,
 	type PageChangeWording,

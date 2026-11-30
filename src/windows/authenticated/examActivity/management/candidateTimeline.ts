@@ -6,12 +6,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { DisposableStore } from '../../../../vs/base/common/lifecycle.js';
-import { validateExamActivityResponse } from '../../../../vs/platform/examActivity/common/examActivityProtocol.js';
+import { validateExamActivityResponse } from '../../../../shared/examActivity/examActivityProtocol.js';
 import type {
 	ExamActivityClient,
 	ExamActivityResponse
-} from '../../../../vs/platform/examActivity/common/examActivityProtocol.js';
-import type { TimelineEntry } from '../../../../vs/platform/examActivity/common/examRecordsProtocol.js';
+} from '../../../../shared/examActivity/examActivityProtocol.js';
+import type { TimelineEntry } from '../../../../shared/examActivity/examRecordsProtocol.js';
 import type { PageDetail } from '../../pages/pageDetails.js';
 import type { IPagePaneContext } from '../../pages/pagePaneContext.js';
 import { renderSideRecord } from '../../pages/pageSideRecord.js';

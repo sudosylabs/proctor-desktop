@@ -13,11 +13,8 @@ import {
 	type QueryFilters
 } from '@tanstack/query-core';
 import { Disposable, toDisposable, type IDisposable } from '../../vs/base/common/lifecycle.js';
-import { ServerApiError } from '../../vs/platform/serverApi/common/serverApi.js';
-import {
-	anyTagCovered,
-	type ServerDataTag
-} from '../../vs/platform/serverApi/common/serverDataTags.js';
+import { ServerApiError } from '../../shared/serverApi/serverApi.js';
+import { anyTagCovered, type ServerDataTag } from '../../shared/serverApi/serverDataTags.js';
 
 /** A capability-owned cache key. Its first element names the capability that owns the read. */
 export type ReadKey = readonly [capability: string, ...rest: readonly unknown[]];

@@ -8,24 +8,24 @@
 import { isMacintosh, isWindows } from '../../../../vs/base/common/platform.js';
 import { IAccountFormatService } from '../accountFormat.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
-import { ILocalizationService } from '../../../../vs/workbench/services/localization/common/localization.js';
-import { createElementFactory } from '../../../../vs/base/browser/documentElements.js';
+import { ILocalizationService } from '../../../../shared/localization/localization.js';
+import { createElementFactory } from '../../../workbench/documentElements.js';
 import { addDisposableListener } from '../../../../vs/base/browser/dom.js';
-import { BannerControl } from '../../../../vs/base/browser/ui/banner/bannerControl.js';
-import { ButtonControl } from '../../../../vs/base/browser/ui/button/buttonControl.js';
+import { BannerControl } from '../../../workbench/controls/bannerControl.js';
+import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import { Disposable, toDisposable } from '../../../../vs/base/common/lifecycle.js';
-import { parseSettingsDocument } from '../../../../vs/platform/settings/common/settingsDocument.js';
-import { SettingsDraft } from '../../../../vs/platform/settings/common/settingsDraft.js';
-import type { EffectiveSettingId } from '../../../../vs/platform/settings/common/settingsManifest.js';
-import { settingsRegistry } from '../../../../vs/platform/settings/common/settingsRegistry.js';
-import type { UserSettingsProjection } from '../../../../vs/platform/settings/common/settingsRendererProtocol.js';
-import { EffectiveSettings } from '../../../../vs/platform/settings/common/settingsResolution.js';
+import { parseSettingsDocument } from '../../../../shared/settings/settingsDocument.js';
+import { SettingsDraft } from '../../../../shared/settings/settingsDraft.js';
+import type { EffectiveSettingId } from '../../../../shared/settings/settingsManifest.js';
+import { settingsRegistry } from '../../../../shared/settings/settingsRegistry.js';
+import type { UserSettingsProjection } from '../../../../shared/settings/settingsRendererProtocol.js';
+import { EffectiveSettings } from '../../../../shared/settings/settingsResolution.js';
 import {
 	createProctorIcon,
 	proctorIconFactory,
 	type ProctorIconControl
-} from '../../../../vs/platform/theme/browser/proctorIcon.js';
-import { IUserSettingsService } from '../../../../vs/workbench/services/settings/common/settingsRendererClient.js';
+} from '../../../workbench/theme/proctorIcon.js';
+import { IUserSettingsService } from '../../../../shared/settings/settingsRendererClient.js';
 import {
 	choiceFor,
 	isSearching,

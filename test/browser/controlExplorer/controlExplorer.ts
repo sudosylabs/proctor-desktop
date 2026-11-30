@@ -6,8 +6,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { DisposableStore } from '../../../src/vs/base/common/lifecycle.ts';
-import { BrowserThemeService } from '../../../src/vs/platform/theme/browser/themeService.ts';
-import type { ThemeId } from '../../../src/vs/platform/theme/common/themes.ts';
+import { BrowserThemeService } from '../../../src/windows/workbench/theme/themeService.ts';
+import type { ThemeId } from '../../../src/shared/theme/themes.ts';
 import { controlExplorerFixtures } from './manifest.ts';
 
 export interface ControlExplorerResult {

@@ -6,7 +6,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { randomUUID } from 'node:crypto';
-import type { BrowserHostFactory } from '../../vs/platform/integratedBrowser/common/browserHostSupervisor.js';
+import type { BrowserHostFactory } from '../../shared/integratedBrowser/browserHostSupervisor.js';
 import {
 	WebContentsView,
 	session,
@@ -25,8 +25,8 @@ import { onUnexpectedError } from '../../vs/base/common/errors.js';
 import type {
 	BrowserEnforcementDelegate,
 	PrivilegedBrowserEngine
-} from '../../vs/platform/integratedBrowser/common/browserEnforcement.js';
-import type { IntegratedBrowserSurface } from '../../vs/platform/integratedBrowser/common/browserProtocol.js';
+} from '../../shared/integratedBrowser/browserEnforcement.js';
+import type { IntegratedBrowserSurface } from '../../shared/integratedBrowser/browserProtocol.js';
 
 const ownedSessions = new WeakSet<Session>();
 

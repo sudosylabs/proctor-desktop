@@ -19,8 +19,8 @@ import type {
 	ServerDataCapabilities,
 	ServerDataCapability,
 	ServerDataValue
-} from '../../../vs/workbench/services/serverData/common/serverData.js';
-import type { SignInStanding } from '../../../vs/platform/identity/common/signInStanding.js';
+} from '../../../shared/serverData/serverData.js';
+import type { SignInStanding } from '../../../shared/identity/signInStanding.js';
 import type { PageReadSource, PageReadState } from './pageRead.js';
 
 type Failure<C extends ServerDataCapability> = ServerDataCapabilities[C]['failure'];

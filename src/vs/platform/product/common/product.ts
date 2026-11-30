@@ -6,6 +6,6 @@
 
 // Proctor metadata is a packaged build input. Upstream preload globals, development
 // branding, extension recommendations, and AI defaults cannot select product behavior.
-import { productMetadata } from './productMetadata.generated.js';
+import { productMetadata } from '../../../../shared/product/productMetadata.generated.js';
 
 export default productMetadata;

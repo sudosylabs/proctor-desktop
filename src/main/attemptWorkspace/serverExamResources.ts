@@ -6,10 +6,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { SessionApi } from '../serverApi/sessionApi.js';
-import { ServerApiError } from '../../vs/platform/serverApi/common/serverApi.js';
-import type { components } from '../../vs/platform/serverApi/common/serverApi.generated.js';
-import type { ExamResourceEntry } from '../../vs/workbench/services/attemptWorkspace/common/attemptWorkspace.js';
-import type { ExamResourcePort } from '../../vs/workbench/services/attemptWorkspace/common/internalPorts.js';
+import { ServerApiError } from '../../shared/serverApi/serverApi.js';
+import type { components } from '../../shared/serverApi/serverApi.generated.js';
+import type { ExamResourceEntry } from '../../shared/attemptWorkspace/attemptWorkspace.js';
+import type { ExamResourcePort } from '../../shared/attemptWorkspace/internalPorts.js';
 import { digest, headers, type WorkspaceServerBinding } from './serverWorkspaceAuthority.js';
 
 type Presentation = components['schemas']['CandidateExamPresentationResponse'];

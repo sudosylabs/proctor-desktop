@@ -7,7 +7,7 @@
 
 import type { IInstantiationService } from '../../../vs/platform/instantiation/common/instantiation.js';
 import type { PageView } from '../pages/pagePane.js';
-import type { AccountPage } from '../../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigationModel.js';
+import type { AccountPage } from '../../../shared/authenticatedNavigation/authenticatedNavigationModel.js';
 import type { IAccountFormatService } from './accountFormat.js';
 import type { AccountMessage } from './accountMessages.js';
 import { HistoryPage } from './history/historyPage.js';

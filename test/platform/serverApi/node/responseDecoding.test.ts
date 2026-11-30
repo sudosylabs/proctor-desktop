@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import { operationContract } from '../../../../src/main/serverApi/serverContract.js';
 import { decodeResponse } from '../../../../src/main/serverApi/responseDecoding.js';
 import type { HttpResponse } from '../../../../src/main/serverApi/serverHttpTransport.js';
-import { ServerApiError } from '../../../../src/vs/platform/serverApi/common/serverApi.js';
+import { ServerApiError } from '../../../../src/shared/serverApi/serverApi.js';
 
 const json = (value: unknown, status = 200, headers = {}): HttpResponse => ({
 	status,

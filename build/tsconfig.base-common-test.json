@@ -8,6 +8,12 @@
     "../src/vs/base/common/**/*.ts",
     "../test/base/common/upstream/**/*.ts",
     "../test/base/common/actions.test.ts",
-    "../test/base/common/calendarDays.test.ts"
+    "../test/base/common/calendarDays.test.ts",
+    "../src/shared/calendarDays.ts",
+    "../src/shared/elementDescription.ts",
+    "../src/shared/jsonBounds.ts",
+    "../src/shared/localization.ts",
+    "../src/shared/localizationCatalog.generated.ts",
+    "../src/shared/resourceRoot.ts"
   ]
 }

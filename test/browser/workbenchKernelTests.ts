@@ -28,57 +28,57 @@ import {
 	bootstrapWorkbench,
 	type IWorkbenchContribution,
 	type WorkbenchContributionRegistration
-} from '../../src/vs/workbench/browser/bootstrap.ts';
+} from '../../src/windows/workbench/bootstrap.ts';
 import {
 	IWorkbenchItemResolverService,
 	IWorkbenchShellService,
 	IWorkbenchWindowService
-} from '../../src/vs/workbench/browser/workbenchServices.ts';
+} from '../../src/windows/workbench/workbenchServices.ts';
 import {
 	localizationService,
 	ILocalizationService
-} from '../../src/vs/workbench/services/localization/common/localization.ts';
+} from '../../src/shared/localization/localization.ts';
 import {
 	CandidateSecurityService,
 	ICandidateSecurityService,
 	type CandidateSecurityRendererClient
-} from '../../src/vs/workbench/services/examSecurity/common/candidateSecurity.ts';
+} from '../../src/shared/examSecurity/candidateSecurity.ts';
 import {
 	IIntegratedBrowserService,
 	IntegratedBrowserService,
 	type IntegratedBrowserRendererClient
-} from '../../src/vs/workbench/services/integratedBrowser/common/integratedBrowser.ts';
-import type { WorkbenchContributionDescriptor } from '../../src/vs/workbench/common/composition.ts';
+} from '../../src/shared/integratedBrowser/integratedBrowser.ts';
+import type { WorkbenchContributionDescriptor } from '../../src/shared/workbench/composition.ts';
 import { candidateComposition } from '../../src/windows/candidate/candidateManifest.ts';
 import { bootstrapLaunchWindow } from '../../src/windows/launch/launchWindow.ts';
-import { WorkbenchPaneHost } from '../../src/vs/workbench/browser/paneHost.ts';
+import { WorkbenchPaneHost } from '../../src/windows/workbench/paneHost.ts';
 import {
 	WorkbenchItemResolverRegistry,
 	type WorkbenchPane
-} from '../../src/vs/workbench/browser/workbenchPane.ts';
+} from '../../src/windows/workbench/workbenchPane.ts';
 import {
 	WorkbenchShell,
 	type WorkbenchShellLabels
-} from '../../src/vs/workbench/browser/workbenchShell.ts';
+} from '../../src/windows/workbench/workbenchShell.ts';
 import type {
 	ResolvedWorkbenchItem,
 	WorkbenchItem
-} from '../../src/vs/workbench/common/workbenchItem.ts';
+} from '../../src/shared/workbench/workbenchItem.ts';
 import { ExamSecurityContribution } from '../../src/windows/candidate/examSecurity/examSecurity.contribution.ts';
 import { IntegratedBrowserContribution } from '../../src/windows/candidate/integratedBrowser/integratedBrowser.contribution.ts';
-import { commonWorkbenchContributions } from '../../src/vs/workbench/workbench.common.main.ts';
+import { commonWorkbenchContributions } from '../../src/windows/workbench/workbench.common.main.ts';
 import { createDesktopWorkbenchContribution } from '../../src/windows/workbench/workbench.desktop.main.ts';
 import type {
 	IntegratedBrowserIntent,
 	IntegratedBrowserProjection,
 	IntegratedBrowserSurface
-} from '../../src/vs/platform/integratedBrowser/common/browserProtocol.ts';
+} from '../../src/shared/integratedBrowser/browserProtocol.ts';
 import { registerThemingParticipant } from '../../src/vs/platform/theme/common/themeService.ts';
-import { BrowserThemeService } from '../../src/vs/platform/theme/browser/themeService.ts';
+import { BrowserThemeService } from '../../src/windows/workbench/theme/themeService.ts';
 import type {
 	ProductWindowChromeClient,
 	ProductWindowChromeUpdate
-} from '../../src/vs/platform/windows/common/windowChrome.ts';
+} from '../../src/shared/windows/windowChrome.ts';
 import { ContextKeyService } from '../../src/vs/platform/contextkey/browser/contextKeyService.ts';
 import { IContextKeyService } from '../../src/vs/platform/contextkey/common/contextkey.ts';
 import { isMacintosh } from '../../src/vs/base/common/platform.ts';
@@ -87,12 +87,12 @@ import {
 	WorkbenchLifecyclePhaseContext,
 	WorkbenchModalContext,
 	WorkbenchWindowKindContext
-} from '../../src/vs/workbench/common/contextKeys.ts';
+} from '../../src/shared/workbench/contextKeys.ts';
 import type {
 	CandidateLiveCorrection,
 	CandidateSecurityProjection,
 	SecureExamPosture
-} from '../../src/vs/workbench/services/examSecurity/common/securityProjectionProtocol.ts';
+} from '../../src/shared/examSecurity/securityProjectionProtocol.ts';
 
 const labels: WorkbenchShellLabels = {
 	titlebar: 'Window controls',

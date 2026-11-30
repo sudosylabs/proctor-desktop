@@ -8,24 +8,24 @@
 import { SyncDescriptor } from '../../../vs/platform/instantiation/common/descriptors.js';
 import { KeyCode, KeyMod } from '../../../vs/base/common/keyCodes.js';
 import { Disposable, toDisposable } from '../../../vs/base/common/lifecycle.js';
-import { defineMessage } from '../../../vs/base/common/localization.js';
+import { defineMessage } from '../../../shared/localization.js';
 import { INotificationService } from '../../../vs/platform/notification/common/notification.js';
 import { KeybindingWeight } from '../../../vs/platform/keybinding/common/keybindingsRegistry.js';
-import { parseSettingsDocument } from '../../../vs/platform/settings/common/settingsDocument.js';
-import { settingsRegistry } from '../../../vs/platform/settings/common/settingsRegistry.js';
-import type { UserSettingsProjection } from '../../../vs/platform/settings/common/settingsRendererProtocol.js';
+import { parseSettingsDocument } from '../../../shared/settings/settingsDocument.js';
+import { settingsRegistry } from '../../../shared/settings/settingsRegistry.js';
+import type { UserSettingsProjection } from '../../../shared/settings/settingsRendererProtocol.js';
 import {
 	IBrowserThemeService,
 	type BrowserThemeService
-} from '../../../vs/platform/theme/browser/themeService.js';
-import { PROCTOR_SCHEME_THEME_NAMES } from '../../../vs/platform/theme/common/bundledThemes.js';
-import type { WorkbenchContributionRegistration } from '../../../vs/workbench/browser/bootstrap.js';
-import { IWorkbenchWindowService } from '../../../vs/workbench/browser/workbenchServices.js';
-import { WorkbenchModalContext } from '../../../vs/workbench/common/contextKeys.js';
-import { registerProctorAction } from '../../../vs/workbench/services/actions/common/proctorActions.js';
-import { ILocalizationService } from '../../../vs/workbench/services/localization/common/localization.js';
-import { IUserSettingsService } from '../../../vs/workbench/services/settings/common/settingsRendererClient.js';
-import { IAuthenticatedNavigationService } from '../../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
+} from '../../workbench/theme/themeService.js';
+import { PROCTOR_SCHEME_THEME_NAMES } from '../../../shared/theme/bundledThemes.js';
+import type { WorkbenchContributionRegistration } from '../../workbench/bootstrap.js';
+import { IWorkbenchWindowService } from '../../workbench/workbenchServices.js';
+import { WorkbenchModalContext } from '../../../shared/workbench/contextKeys.js';
+import { registerProctorAction } from '../../../shared/actions/proctorActions.js';
+import { ILocalizationService } from '../../../shared/localization/localization.js';
+import { IUserSettingsService } from '../../../shared/settings/settingsRendererClient.js';
+import { IAuthenticatedNavigationService } from '../../../shared/authenticatedNavigation/authenticatedNavigation.js';
 
 export const OPEN_SETTINGS_COMMAND_ID = 'prctr.authenticated.openSettings';
 

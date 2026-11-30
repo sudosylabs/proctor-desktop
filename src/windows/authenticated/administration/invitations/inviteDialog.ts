@@ -6,24 +6,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/inviteDialog.css';
-import { ButtonControl } from '../../../../vs/base/browser/ui/button/buttonControl.js';
-import { SegmentedControl } from '../../../../vs/base/browser/ui/segmented/segmentedControl.js';
-import {
-	SelectControl,
-	type SelectChoice
-} from '../../../../vs/base/browser/ui/select/selectControl.js';
+import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
+import { SegmentedControl } from '../../../workbench/controls/segmentedControl.js';
+import { SelectControl, type SelectChoice } from '../../../workbench/controls/selectControl.js';
 import { Disposable } from '../../../../vs/base/common/lifecycle.js';
 import type {
 	AdministrationChangeIntent,
 	AdministrationIntentOf
-} from '../../../../vs/platform/administration/common/administrationProtocol.js';
+} from '../../../../shared/administration/administrationProtocol.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
-import { proctorIconFactory } from '../../../../vs/platform/theme/browser/proctorIcon.js';
-import type { ProctorIconId } from '../../../../vs/platform/theme/common/proctorIcons.js';
+import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
+import type { ProctorIconId } from '../../../../shared/theme/proctorIcons.js';
 import { PageDialog } from '../../pages/pageDialog.js';
 import { PageFeedback } from '../../pages/pageFeedback.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
-import { IServerDataService } from '../../../../vs/workbench/services/serverData/common/serverData.js';
+import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import { parseEmails } from '../../../../shared/administration/administrationPresentation.js';
 import { AdminChanges } from '../widgets/adminChanges.js';

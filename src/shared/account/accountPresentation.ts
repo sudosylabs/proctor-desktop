@@ -18,7 +18,7 @@ import type {
 	AccountSecurity,
 	AccountSession,
 	AccountToken
-} from '../../vs/platform/account/common/accountProtocol.js';
+} from './accountProtocol.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 

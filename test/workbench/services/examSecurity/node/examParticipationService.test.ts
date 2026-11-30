@@ -14,7 +14,7 @@ import type {
 	Notification,
 	Policy,
 	RuleStatus
-} from '../../../../../src/vs/platform/native/common/nativeAgentProtocol.generated.ts';
+} from '../../../../../src/shared/native/nativeAgentProtocol.generated.ts';
 import type {
 	INativeAgentService,
 	NativeAgentClip,
@@ -27,7 +27,7 @@ import {
 	ServerCommandError,
 	type IServerEvents,
 	type ServerCommandChannel
-} from '../../../../../src/vs/platform/serverApi/common/serverEvents.ts';
+} from '../../../../../src/shared/serverApi/serverEvents.ts';
 import type { SessionApi } from '../../../../../src/main/serverApi/sessionApi.ts';
 import {
 	ExamParticipationService,

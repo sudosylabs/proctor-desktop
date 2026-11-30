@@ -21,8 +21,8 @@ import { ConfigurationTarget, IConfigurationChange, IConfigurationChangeEvent, I
 import { Configuration, ConfigurationChangeEvent, ConfigurationModel, UserSettings } from './configurationModels.js';
 import { keyFromOverrideIdentifiers } from './configurationRegistry.js';
 import { DefaultConfiguration, IPolicyConfiguration, NullPolicyConfiguration, PolicyConfiguration } from './configurations.js';
-import { FileOperationError, FileOperationResult, IFileService } from '../../settings/common/configurationPorts.js';
-import { ILogService } from '../../settings/common/configurationPorts.js';
+import { FileOperationError, FileOperationResult, IFileService } from '../../../../shared/settings/configurationPorts.js';
+import { ILogService } from '../../../../shared/settings/configurationPorts.js';
 import { IPolicyService, NullPolicyService } from '../../policy/common/policy.js';
 
 export class ConfigurationService extends Disposable implements IConfigurationService, IDisposable {

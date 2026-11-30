@@ -11,14 +11,14 @@ import {
 	ProductWindowChrome,
 	synchronizeProductWindowTitle,
 	type ProductWindowChromeThemeService
-} from '../../../src/vs/platform/windows/browser/productWindowChrome.ts';
+} from '../../../src/windows/workbench/windows/productWindowChrome.ts';
 import {
 	PRODUCT_WINDOW_TITLE,
 	type ProductWindowChromeClient,
 	type ProductWindowChromeConfiguration,
 	type ProductWindowChromeUpdate
-} from '../../../src/vs/platform/windows/common/windowChrome.ts';
-import { getTheme, type ThemeId } from '../../../src/vs/platform/theme/common/themes.ts';
+} from '../../../src/shared/windows/windowChrome.ts';
+import { getTheme, type ThemeId } from '../../../src/shared/theme/themes.ts';
 import type { ControlFixtureResult } from './manifest.ts';
 
 const variants: readonly {

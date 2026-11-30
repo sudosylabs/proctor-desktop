@@ -22,10 +22,7 @@ import {
 	type IStat,
 	type IWatchOptions
 } from '../../vs/platform/files/common/files.js';
-import type {
-	AttemptWorkspaceSession,
-	ExamResourceCatalog
-} from '../../vs/workbench/services/attemptWorkspace/common/attemptWorkspace.js';
+import type { AttemptWorkspaceSession, ExamResourceCatalog } from './attemptWorkspace.js';
 import {
 	AttemptWorkspaceFileSystemProvider,
 	ExamResourceFileSystemProvider,

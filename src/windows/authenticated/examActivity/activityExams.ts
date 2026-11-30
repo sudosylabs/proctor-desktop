@@ -8,7 +8,7 @@
 import type {
 	ExamActivity,
 	ExamActivityClient
-} from '../../../vs/platform/examActivity/common/examActivityProtocol.js';
+} from '../../../shared/examActivity/examActivityProtocol.js';
 import { ExamList } from './examList.js';
 
 /** Every exam of the signed-in student, kept current while an Activity page shows it. */

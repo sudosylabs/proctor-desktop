@@ -5,8 +5,8 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../vs/base/browser/documentElements.js';
-import type { StatusBadgeTone } from '../../../vs/base/browser/ui/badge/statusBadge.js';
+import { createElementFactory } from '../../workbench/documentElements.js';
+import type { StatusBadgeTone } from '../../workbench/controls/statusBadge.js';
 import './media/pageDetails.css';
 
 export interface PageDetail {

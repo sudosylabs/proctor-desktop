@@ -6,11 +6,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { IpcMain, WebContents } from 'electron/main';
-import type { BrowserEnforcementDelegate } from '../vs/platform/integratedBrowser/common/browserEnforcement.js';
+import type { BrowserEnforcementDelegate } from '../shared/integratedBrowser/browserEnforcement.js';
 import {
 	validateBrowserPolicy,
 	type BrowserPolicyInput
-} from '../vs/platform/integratedBrowser/common/browserPolicy.js';
+} from '../shared/integratedBrowser/browserPolicy.js';
 import {
 	createElectronBrowserView,
 	type ElectronBrowserViewHost
@@ -20,7 +20,7 @@ import {
 	type BrowserActivitySink,
 	type BrowserActivitySinkFactory,
 	type IntegratedBrowserGate
-} from '../vs/workbench/services/integratedBrowser/common/integratedBrowserCoordinator.js';
+} from '../shared/integratedBrowser/integratedBrowserCoordinator.js';
 import { IntegratedBrowserIpcBridge } from './integratedBrowser/integratedBrowserIpc.js';
 
 export interface IntegratedBrowserCompositionOptions {

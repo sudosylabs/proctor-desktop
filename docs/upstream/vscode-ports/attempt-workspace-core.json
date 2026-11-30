@@ -5,7 +5,7 @@
   "admission": {
     "workflow": "Own an Attempt-scoped remote workspace overlay, protected recovery, five-mutation persistence and reconciliation contract, plus a caller-side filesystem projection and separate read-only Exam Resource catalog.",
     "callers": ["src/shared/attemptWorkspace/workspaceFileSystemProvider.ts"],
-    "interface": "src/vs/workbench/services/attemptWorkspace/common/attemptWorkspace.ts",
+    "interface": "src/shared/attemptWorkspace/attemptWorkspace.ts",
     "decision": "docs/architecture/attempt-workspace.md"
   },
   "upstream": {
@@ -46,7 +46,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain explicit working, dirty, save, revert, capability and event semantics while exposing Proctor's orthogonal content, mutation, protection, availability and access facts.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/vs/workbench/services/attemptWorkspace/common/attemptWorkspace.ts"
+      "localPath": "src/shared/attemptWorkspace/attemptWorkspace.ts"
     },
     {
       "upstreamPath": "src/vs/workbench/services/workingCopy/common/storedFileWorkingCopy.ts",
@@ -55,7 +55,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain serialized overlapping saves, concurrent-edit preservation, conflict state, backup-first close and explicit revert, adapted to opaque server versions, exact mutation outcomes and protected local recovery.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/vs/workbench/services/attemptWorkspace/common/attemptWorkspaceSession.ts"
+      "localPath": "src/shared/attemptWorkspace/attemptWorkspaceSession.ts"
     },
     {
       "upstreamPath": "src/vs/workbench/services/workingCopy/browser/workingCopyBackupService.ts",
@@ -64,7 +64,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain durable backup records and discard-after-save behavior behind a privileged protected-content port using opaque storage identifiers rather than a renderer-visible backup filesystem.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/vs/workbench/services/attemptWorkspace/common/internalPorts.ts"
+      "localPath": "src/shared/attemptWorkspace/internalPorts.ts"
     }
   ],
   "licenses": [
@@ -106,8 +106,8 @@
       "id": "remote-authority",
       "summary": "Stable entry references, opaque content versions, authoritative cursors, exact acknowledgements and submission blockers replace local URI, mtime and editor-cleanliness assumptions.",
       "localPaths": [
-        "src/vs/workbench/services/attemptWorkspace/common/attemptWorkspace.ts",
-        "src/vs/workbench/services/attemptWorkspace/common/attemptWorkspaceSession.ts"
+        "src/shared/attemptWorkspace/attemptWorkspace.ts",
+        "src/shared/attemptWorkspace/attemptWorkspaceSession.ts"
       ],
       "verificationRefs": ["workspace-contract-tests"]
     },
@@ -115,15 +115,15 @@
       "id": "protected-overlay",
       "summary": "Recovery protection is an independent durability fact; scoped records reload the overlay after relaunch, while conflict, rejection, unknown outcome and authorization loss retain local work until acknowledgement or explicit discard.",
       "localPaths": [
-        "src/vs/workbench/services/attemptWorkspace/common/internalPorts.ts",
-        "src/vs/workbench/services/attemptWorkspace/common/attemptWorkspaceSession.ts"
+        "src/shared/attemptWorkspace/internalPorts.ts",
+        "src/shared/attemptWorkspace/attemptWorkspaceSession.ts"
       ],
       "verificationRefs": ["workspace-contract-tests"]
     },
     {
       "id": "closed-v1",
       "summary": "The public seam admits only whole current-file reads and five single mutation families; unsupported server batch, history, range, revert and conflict operations are explicit false capabilities.",
-      "localPaths": ["src/vs/workbench/services/attemptWorkspace/common/attemptWorkspace.ts"],
+      "localPaths": ["src/shared/attemptWorkspace/attemptWorkspace.ts"],
       "verificationRefs": ["workspace-contract-tests", "source-check"]
     }
   ],

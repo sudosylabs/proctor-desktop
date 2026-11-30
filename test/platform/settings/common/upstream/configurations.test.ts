@@ -11,7 +11,7 @@ import { equals } from '../../../../../src/vs/base/common/objects.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common/upstream/upstreamTestUtils.ts';
 import { Extensions, IConfigurationNode, IConfigurationRegistry } from '../../../../../src/vs/platform/configuration/common/configurationRegistry.ts';
 import { DefaultConfiguration } from '../../../../../src/vs/platform/configuration/common/configurations.ts';
-import { NullLogService } from '../../../../../src/vs/platform/settings/common/configurationPorts.ts';
+import { NullLogService } from '../../../../../src/shared/settings/configurationPorts.ts';
 import { Registry } from '../../../../../src/vs/platform/registry/common/platform.ts';
 
 suite('DefaultConfiguration', () => {

@@ -8,13 +8,13 @@
 import assert from 'node:assert';
 import { test } from 'node:test';
 
-import { defineMessage } from '../../../../../src/vs/base/common/localization.ts';
+import { defineMessage } from '../../../../../src/shared/localization.ts';
 import { CommandsRegistry } from '../../../../../src/vs/platform/commands/common/commands.ts';
 import { MenuId, MenuRegistry } from '../../../../../src/vs/platform/actions/common/menu.ts';
 import { KeybindingsRegistry } from '../../../../../src/vs/platform/keybinding/common/keybindingsRegistry.ts';
 import { ContextKeyExpr } from '../../../../../src/vs/platform/contextkey/common/contextkey.ts';
 import { ContextKeyService } from '../../../../../src/vs/platform/contextkey/browser/contextKeyService.ts';
-import { registerProctorAction } from '../../../../../src/vs/workbench/services/actions/common/proctorActions.ts';
+import { registerProctorAction } from '../../../../../src/shared/actions/proctorActions.ts';
 import { DisposableStore } from '../../../../../src/vs/base/common/lifecycle.ts';
 import { InstantiationService } from '../../../../../src/vs/platform/instantiation/common/instantiationService.ts';
 import { CommandService } from '../../../../../src/vs/workbench/services/commands/common/commandService.ts';

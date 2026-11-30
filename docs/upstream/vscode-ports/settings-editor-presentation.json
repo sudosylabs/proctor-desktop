@@ -549,7 +549,7 @@
       "disposition": "adapted",
       "rationale": "Preserve source defaults generation, ordering and model events. Add an optional caller-owned setting predicate applied before group parsing; the default admits all source keys, while Proctor Settings supplies its packaged user-setting allowlist.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "2430cf10bd26073b069db5d3820e966b8a8bfb3249e17d81609d91a48da106c6",
+      "localSha256": "3edd1e2b290348bd37ec36f2182fdc989098dfd87c779cfd66ba1c97a71dc024",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -5061,7 +5061,7 @@
     {
       "id": "scope",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/services/editor/browser/editorLayoutService.ts",
+      "reference": "src/windows/workbench/editor/editorLayoutService.ts",
       "rationale": "The real window editor composition owns the style scope and lifecycle. Modern UI assembly remains mandatory before visual sign-off."
     }
   ],
@@ -5084,9 +5084,9 @@
       "id": "existing-product-controls",
       "summary": "Move existing product-specific ButtonControl, ToggleControl and MenuControl into explicitly named files with their unchanged styles/callers. They are not used as substitutes for upstream Button/Toggle/Menu contracts.",
       "localPaths": [
-        "src/vs/base/browser/ui/button/buttonControl.ts",
-        "src/vs/base/browser/ui/toggle/toggleControl.ts",
-        "src/vs/base/browser/ui/menu/menuControl.ts"
+        "src/windows/workbench/controls/buttonControl.ts",
+        "src/windows/workbench/controls/toggleControl.ts",
+        "src/windows/workbench/controls/menuControl.ts"
       ],
       "verificationRefs": ["browser-types"]
     },

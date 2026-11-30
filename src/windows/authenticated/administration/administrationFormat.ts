@@ -5,12 +5,12 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import type { PagerLabels } from '../../../vs/base/browser/ui/pager/pagerControl.js';
-import type { LocalizationValue } from '../../../vs/base/common/localization.js';
+import type { PagerLabels } from '../../workbench/controls/pagerControl.js';
+import type { LocalizationValue } from '../../../shared/localization.js';
 import { createDecorator } from '../../../vs/platform/instantiation/common/instantiation.js';
 import { IPageFormatService, type PageFormat } from '../pages/pageFormat.js';
 import { pageMessages } from '../pages/pageMessages.js';
-import { ILocalizationService } from '../../../vs/workbench/services/localization/common/localization.js';
+import { ILocalizationService } from '../../../shared/localization/localization.js';
 import { administrationMessages } from './administrationMessages.js';
 import { jobStages, jobTypes, mailTemplates, problemCodes } from './codes/codeMessages.js';
 import { readableCode } from '../../../shared/administration/administrationPresentation.js';

@@ -17,7 +17,7 @@ import {
 	DefaultStyleController,
 	unthemedListStyles
 } from '../../../src/vs/base/browser/ui/list/listWidget.ts';
-import { acquireEditorStyleScope } from '../../../src/vs/workbench/services/editor/browser/editorStyleScope.ts';
+import { acquireEditorStyleScope } from '../../../src/windows/workbench/editor/editorStyleScope.ts';
 
 suite('Editor stylesheet ownership under production CSP', () => {
 	test('text changes and CSSOM edits render without inline style content and dispose completely', () => {

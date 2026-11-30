@@ -7,7 +7,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { serverEventCatalog } from '../../../../src/vs/platform/serverApi/common/serverEvents.generated.js';
+import { serverEventCatalog } from '../../../../src/shared/serverApi/serverEvents.generated.js';
 import { isValidServerEventPayload } from '../../../../src/main/serverApi/serverRealtimeContract.js';
 
 void test('every event copy in the packaged realtime contract has an executable payload schema', () => {

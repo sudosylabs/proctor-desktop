@@ -5,7 +5,7 @@
   "admission": {
     "workflow": "Register and execute statically packaged Proctor intents with service access, metadata argument validation, override stacking, deterministic disposal, execution events, and immediate missing-command failure.",
     "callers": [
-      "src/vs/workbench/services/commands/common/proctorCommands.ts",
+      "src/shared/commands/proctorCommands.ts",
       "test/workbench/services/commands/common/commandService.test.ts"
     ],
     "interface": "src/vs/platform/commands/common/commands.ts",
@@ -156,7 +156,7 @@
       "id": "closed-static-command-composition",
       "summary": "Product commands must use the prctr namespace, arrive through literal packaged manifests, and fail immediately when absent; no extension activation, remote module, visibility state, or context key may register or authorize them.",
       "localPaths": [
-        "src/vs/workbench/services/commands/common/proctorCommands.ts",
+        "src/shared/commands/proctorCommands.ts",
         "src/vs/workbench/services/commands/common/commandService.ts",
         "docs/architecture/workbench.md"
       ],

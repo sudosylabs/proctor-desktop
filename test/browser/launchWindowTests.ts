@@ -8,8 +8,8 @@
 import type {
 	LaunchIdentityProjection,
 	LaunchIdentityClient
-} from '../../src/vs/platform/identity/common/launchIdentity.ts';
-import { launchStates } from '../../src/vs/platform/identity/common/launchIdentity.ts';
+} from '../../src/shared/identity/launchIdentity.ts';
+import { launchStates } from '../../src/shared/identity/launchIdentity.ts';
 import { bootstrapLaunchWindow } from '../../src/windows/launch/launchWindow.ts';
 
 function check(value: unknown, message: string): asserts value {

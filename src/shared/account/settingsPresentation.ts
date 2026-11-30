@@ -5,8 +5,8 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import type { EffectiveSettingId } from '../../vs/platform/settings/common/settingsManifest.js';
-import type { ProctorIconId } from '../../vs/platform/theme/common/proctorIcons.js';
+import type { EffectiveSettingId } from '../settings/settingsManifest.js';
+import type { ProctorIconId } from '../theme/proctorIcons.js';
 
 /**
  * The Settings page: Proctor's own controls over the registered settings. People never edit

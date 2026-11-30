@@ -4,10 +4,7 @@
   "clusterId": "complete-theme-model",
   "admission": {
     "workflow": "Provide the full upstream color, TextMate and semantic theme model to the Settings editor and existing Proctor chrome from one owner.",
-    "callers": [
-      "src/vs/platform/theme/common/themes.ts",
-      "src/vs/platform/theme/browser/themeService.ts"
-    ],
+    "callers": ["src/shared/theme/themes.ts", "src/windows/workbench/theme/themeService.ts"],
     "interface": "src/vs/platform/theme/common/colorThemeData.ts",
     "decision": "docs/architecture/user-settings.md"
   },
@@ -24,7 +21,7 @@
       "rationale": "Complete original implementation retained. Namespace and dependency imports route to the shared platform theme owner; explicit resource/storage/configuration input adapters satisfy the actual consumed operations.",
       "licenseRefs": ["vscode-mit"],
       "localPath": "src/vs/platform/theme/common/colorThemeData.ts",
-      "localSha256": "1165fe38fc5e20075e5142410d2f47426f6b1f40e5fa9d5676c65aea77c0950f",
+      "localSha256": "fd6149deb3859205508bbc666485b4b9b5ad532459b91e219e1cdef2d83a71ab",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -270,7 +267,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Explicit local adapter supplies the complete consumed input surface; source algorithms and state remain in the full transferred implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/vs/platform/theme/common/themeDataAdapters.ts"
+      "localInterface": "src/shared/theme/themeDataAdapters.ts"
     },
     {
       "upstreamPath": "src/vs/base/common/charCode.ts",
@@ -288,7 +285,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Explicit local adapter supplies the complete consumed input surface; source algorithms and state remain in the full transferred implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/vs/platform/theme/common/themeDataAdapters.ts"
+      "localInterface": "src/shared/theme/themeDataAdapters.ts"
     },
     {
       "upstreamPath": "src/vs/workbench/services/themes/common/themeConfiguration.ts",
@@ -297,7 +294,7 @@
       "disposition": "locally-satisfied",
       "rationale": "Explicit local adapter supplies the complete consumed input surface; source algorithms and state remain in the full transferred implementation.",
       "licenseRefs": ["vscode-mit"],
-      "localInterface": "src/vs/platform/theme/common/themeDataAdapters.ts"
+      "localInterface": "src/shared/theme/themeDataAdapters.ts"
     },
     {
       "upstreamPath": "src/vs/platform/theme/common/theme.ts",
@@ -518,13 +515,13 @@
     {
       "id": "packaged-inputs",
       "kind": "local-interface",
-      "reference": "src/vs/platform/theme/common/themeDataAdapters.ts",
+      "reference": "src/shared/theme/themeDataAdapters.ts",
       "rationale": "Exact resource, storage and customization operations consumed by the full model; no extension-host or generic filesystem capability."
     },
     {
       "id": "packaged-loader",
       "kind": "local-interface",
-      "reference": "src/vs/platform/theme/common/packagedThemeLoader.ts",
+      "reference": "src/shared/theme/packagedThemeLoader.ts",
       "rationale": "Bounded immutable resource catalog and one theme snapshot slot. Build uses the real loader and serializer; runtime restores the real model."
     },
     {
@@ -554,8 +551,8 @@
       "summary": "Original resource, storage and configuration inputs are injected through their exact consumed operations. Resources are immutable packaged strings, bounded to 256 reads per load. Snapshots use original toStorage/fromStorageData without a duplicate parser or runtime checkout access.",
       "localPaths": [
         "src/vs/platform/theme/common/colorThemeData.ts",
-        "src/vs/platform/theme/common/themeDataAdapters.ts",
-        "src/vs/platform/theme/common/packagedThemeLoader.ts"
+        "src/shared/theme/themeDataAdapters.ts",
+        "src/shared/theme/packagedThemeLoader.ts"
       ],
       "verificationRefs": ["packaged-theme-parity", "color-regression"]
     },

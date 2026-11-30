@@ -18,7 +18,7 @@ import type {
 	Notification,
 	Policy,
 	RecordingStart
-} from '../../src/vs/platform/native/common/nativeAgentProtocol.generated.ts';
+} from '../../src/shared/native/nativeAgentProtocol.generated.ts';
 import {
 	NativeAgentConnection,
 	NativeAgentConnectionError,

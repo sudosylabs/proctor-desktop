@@ -14,9 +14,9 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/common
 import { ConfigurationTarget, isConfigured } from '../../../../../src/vs/platform/configuration/common/configuration.ts';
 import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../../src/vs/platform/configuration/common/configurationRegistry.ts';
 import { ConfigurationService } from '../../../../../src/vs/platform/configuration/common/configurationService.ts';
-import { IFileService } from '../../../../../src/vs/platform/settings/common/configurationPorts.ts';
+import { IFileService } from '../../../../../src/shared/settings/configurationPorts.ts';
 import { FileService } from './storageFixture.ts';
-import { NullLogService } from '../../../../../src/vs/platform/settings/common/configurationPorts.ts';
+import { NullLogService } from '../../../../../src/shared/settings/configurationPorts.ts';
 import { FilePolicyService } from './storageFixture.ts';
 import { NullPolicyService } from '../../../../../src/vs/platform/policy/common/policy.ts';
 import { Registry } from '../../../../../src/vs/platform/registry/common/platform.ts';

@@ -7,11 +7,11 @@
 
 import { runExamActivityTests } from './examActivityTests.js';
 import { runAuthenticatedFrameTests } from './authenticatedFrameTests.js';
-import { createLocalization, defineMessage } from '../../src/vs/base/common/localization.js';
+import { createLocalization, defineMessage } from '../../src/shared/localization.js';
 import { Emitter } from '../../src/vs/base/common/event.js';
 import { DisposableStore } from '../../src/vs/base/common/lifecycle.js';
-import { createSemanticIcon } from '../../src/vs/platform/theme/browser/semanticIcon.js';
-import { BrowserThemeService } from '../../src/vs/platform/theme/browser/themeService.js';
+import { createSemanticIcon } from '../../src/windows/workbench/theme/semanticIcon.js';
+import { BrowserThemeService } from '../../src/windows/workbench/theme/themeService.js';
 import { runBrowserInteractionOwnerTests } from './upstream/browserOwnerTests.ts';
 import { runControlExplorer } from './controlExplorer/controlExplorer.ts';
 import { runWorkbenchKernelBrowserTests } from './workbenchKernelTests.ts';

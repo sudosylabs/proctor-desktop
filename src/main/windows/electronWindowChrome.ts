@@ -7,7 +7,7 @@
 import type { IpcMainInvokeEvent, WebContents, ipcMain } from 'electron';
 import { Color } from '../../vs/base/common/color.js';
 import { isTahoeOrNewer } from '../../vs/base/common/platform.js';
-import { getTheme, type ThemeId } from '../../vs/platform/theme/common/themes.js';
+import { getTheme, type ThemeId } from '../../shared/theme/themes.js';
 import {
 	AUTHENTICATED_MACOS_TITLEBAR_HEIGHT,
 	AUTHENTICATED_MACOS_TRAFFIC_LIGHT_X,
@@ -22,9 +22,9 @@ import {
 	type ProductWindowChromePlatform,
 	type ProductWindowChromeColors,
 	validateProductWindowChromeUpdate
-} from '../../vs/platform/windows/common/windowChrome.js';
-import { WINDOW_CHROME_CHANNELS } from '../../vs/platform/windows/common/windowChannels.js';
-import type { WindowBackgroundMaterial } from '../../vs/platform/windows/common/windowMaterial.js';
+} from '../../shared/windows/windowChrome.js';
+import { WINDOW_CHROME_CHANNELS } from '../../shared/windows/windowChannels.js';
+import type { WindowBackgroundMaterial } from '../../shared/windows/windowMaterial.js';
 
 /** The window's backdrop, as its owner reports it. */
 export interface ElectronWindowMaterialSource {

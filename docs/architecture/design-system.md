@@ -213,7 +213,7 @@ security. Floating panels are surfaces inside the existing window.
 For source intake, inspect these upstream entry points at the selected cluster
 revision and follow their dependencies and registrations:
 
-- `src/vs/workbench/contrib/modernUI/browser/modernUI.contribution.ts` and its
+- `src/windows/workbench/modernUI/modernUI.contribution.ts` and its
   applicable `media/` modules;
 - `src/vs/workbench/browser/media/floatingPanels.css`,
   `src/vs/workbench/browser/layout.ts`,
@@ -437,7 +437,7 @@ person rather than on Proctor settles into a still mark after five seconds.
 Callers use icon identifiers named by meaning rather than glyph names.
 LaunchWindow and AuthenticatedWindow use Proctor icons from Phosphor
 (`@phosphor-icons/core`, MIT): `build/generators/phosphorIcons.ts` copies a
-literal list into `src/vs/platform/theme/common/proctorIconGlyphs.generated.ts`,
+literal list into `src/shared/theme/proctorIconGlyphs.generated.ts`,
 `proctorIcons.ts` names them by meaning, and `createProctorIcon` or
 `proctorIconFactory` in `platform/theme/browser/proctorIcon.ts` draws them.
 Use the regular weight; the fill weight marks only the selected place in the

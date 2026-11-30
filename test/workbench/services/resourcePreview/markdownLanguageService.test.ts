@@ -10,8 +10,8 @@ import test from 'node:test';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { CancellationToken } from '../../../../src/vs/base/common/cancellation.js';
 import { Event } from '../../../../src/vs/base/common/event.js';
-import { MarkdownLanguageService } from '../../../../src/vs/workbench/services/resourcePreview/browser/markdownLanguageService.js';
-import type { PreviewTextSnapshot } from '../../../../src/vs/workbench/services/resourcePreview/common/resourcePreview.js';
+import { MarkdownLanguageService } from '../../../../src/windows/workbench/resourcePreview/markdownLanguageService.js';
+import type { PreviewTextSnapshot } from '../../../../src/shared/resourcePreview/resourcePreview.js';
 
 function workspace(documents: readonly PreviewTextSnapshot[]): MarkdownLanguageService {
 	const index = new Map(documents.map((document) => [document.resource, document]));

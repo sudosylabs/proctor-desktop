@@ -10,13 +10,13 @@ import {
 	DisposableStore,
 	MutableDisposable
 } from '../../../../vs/base/common/lifecycle.js';
-import type { ManagedSitting } from '../../../../vs/platform/examActivity/common/examManagementProtocol.js';
+import type { ManagedSitting } from '../../../../shared/examActivity/examManagementProtocol.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import type { PageView } from '../../pages/pagePane.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
 import { PageSection } from '../../pages/pageSection.js';
 import { PageTable } from '../../pages/pageTable.js';
-import { IAuthenticatedNavigationService } from '../../../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
+import { IAuthenticatedNavigationService } from '../../../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import type { ActivityFormat } from '../activityFormat.js';
 import { showExamListState } from '../examListSection.js';
 import type { ManagementLists } from '../managementLists.js';

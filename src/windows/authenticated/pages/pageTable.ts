@@ -5,17 +5,17 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import type { StatusBadgeTone } from '../../../vs/base/browser/ui/badge/statusBadge.js';
-import { ButtonControl } from '../../../vs/base/browser/ui/button/buttonControl.js';
-import { createElementFactory } from '../../../vs/base/browser/documentElements.js';
+import type { StatusBadgeTone } from '../../workbench/controls/statusBadge.js';
+import { ButtonControl } from '../../workbench/controls/buttonControl.js';
+import { createElementFactory } from '../../workbench/documentElements.js';
 import { addDisposableListener } from '../../../vs/base/browser/dom.js';
 import { Disposable, DisposableStore } from '../../../vs/base/common/lifecycle.js';
-import type { MenuControl } from '../../../vs/base/browser/ui/menu/menuControl.js';
+import type { MenuControl } from '../../workbench/controls/menuControl.js';
 import {
 	createProctorIcon,
 	proctorIconFactory,
 	type ProctorIconControl
-} from '../../../vs/platform/theme/browser/proctorIcon.js';
+} from '../../workbench/theme/proctorIcon.js';
 import type { PageRowAction } from './pageSection.js';
 import { createRowMenuButton } from './rowMenuButton.js';
 import './media/pageTable.css';

@@ -8,16 +8,16 @@
 import { SyncDescriptor } from '../../../vs/platform/instantiation/common/descriptors.js';
 import { addDisposableListener } from '../../../vs/base/browser/dom.js';
 import type { CancellationToken } from '../../../vs/base/common/cancellation.js';
-import { defineMessage, type MessageDescriptor } from '../../../vs/base/common/localization.js';
+import { defineMessage, type MessageDescriptor } from '../../../shared/localization.js';
 import { Disposable } from '../../../vs/base/common/lifecycle.js';
 import { IInstantiationService } from '../../../vs/platform/instantiation/common/instantiation.js';
-import type { IntegratedBrowserIntent, IntegratedBrowserProjection, IntegratedBrowserSurface } from '../../../vs/platform/integratedBrowser/common/browserProtocol.js';
-import type { WorkbenchContributionRegistration } from '../../../vs/workbench/browser/bootstrap.js';
-import type { WorkbenchPane } from '../../../vs/workbench/browser/workbenchPane.js';
-import { IWorkbenchItemResolverService, IWorkbenchShellService } from '../../../vs/workbench/browser/workbenchServices.js';
-import type { ResolvedWorkbenchItem, WorkbenchItem } from '../../../vs/workbench/common/workbenchItem.js';
-import { IIntegratedBrowserService } from '../../../vs/workbench/services/integratedBrowser/common/integratedBrowser.js';
-import { ILocalizationService } from '../../../vs/workbench/services/localization/common/localization.js';
+import type { IntegratedBrowserIntent, IntegratedBrowserProjection, IntegratedBrowserSurface } from '../../../shared/integratedBrowser/browserProtocol.js';
+import type { WorkbenchContributionRegistration } from '../../workbench/bootstrap.js';
+import type { WorkbenchPane } from '../../workbench/workbenchPane.js';
+import { IWorkbenchItemResolverService, IWorkbenchShellService } from '../../workbench/workbenchServices.js';
+import type { ResolvedWorkbenchItem, WorkbenchItem } from '../../../shared/workbench/workbenchItem.js';
+import { IIntegratedBrowserService } from '../../../shared/integratedBrowser/integratedBrowser.js';
+import { ILocalizationService } from '../../../shared/localization/localization.js';
 import './media/integratedBrowser.css';
 
 interface ResolvedIntegratedBrowserItem extends ResolvedWorkbenchItem { readonly startRuleId: string }

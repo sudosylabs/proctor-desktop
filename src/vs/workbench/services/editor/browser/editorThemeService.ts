@@ -8,7 +8,7 @@
 import { Emitter, Event } from '../../../../base/common/event.js';
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
 import type { IWorkbenchColorTheme } from '../../../../platform/theme/common/workbenchThemeService.js';
-import type { BrowserThemeService } from '../../../../platform/theme/browser/themeService.js';
+import type { BrowserThemeService } from '../../../../../windows/workbench/theme/themeService.js';
 import type {
 	IColorTheme,
 	IFileIconTheme,
@@ -20,7 +20,7 @@ import { ProductIconThemeData } from '../../themes/browser/productIconThemeData.
 import { Disposable } from '../../../../base/common/lifecycle.js';
 import { RunOnceScheduler } from '../../../../base/common/async.js';
 import { getIconsStyleSheet } from '../../../../platform/theme/browser/iconsStyleSheet.js';
-import { PackagedFileIconTheme } from './packagedFileIconTheme.js';
+import { PackagedFileIconTheme } from '../../../../../windows/workbench/editor/packagedFileIconTheme.js';
 import type { ILanguageService } from '../../../../editor/common/languages/language.js';
 
 /** The editor consumes the same resolved theme as the window, including token styles. */

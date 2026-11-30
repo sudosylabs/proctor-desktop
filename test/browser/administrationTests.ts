@@ -7,22 +7,22 @@
 
 import { CancellationToken } from '../../src/vs/base/common/cancellation.ts';
 import { Event as Events } from '../../src/vs/base/common/event.ts';
-import { createLocalization } from '../../src/vs/base/common/localization.ts';
-import type { AccountClient } from '../../src/vs/platform/account/common/accountProtocol.ts';
+import { createLocalization } from '../../src/shared/localization.ts';
+import type { AccountClient } from '../../src/shared/account/accountProtocol.ts';
 import type {
 	AdministrationClient,
 	AdministrationIntent,
 	AdministrationResponse,
 	AdministrationValue
-} from '../../src/vs/platform/administration/common/administrationProtocol.ts';
+} from '../../src/shared/administration/administrationProtocol.ts';
 import { pageMessages } from '../../src/windows/authenticated/pages/pageMessages.ts';
-import { WorkbenchOverlayHost } from '../../src/vs/workbench/browser/overlayHost.ts';
+import { WorkbenchOverlayHost } from '../../src/windows/workbench/overlayHost.ts';
 import { administrationMessages } from '../../src/windows/authenticated/administration/administrationMessages.ts';
 import {
 	AdministrationPane,
 	type AdministrationModel
 } from '../../src/windows/authenticated/administration/administrationPane.ts';
-import type { AdministrationPage } from '../../src/vs/workbench/services/authenticatedNavigation/common/authenticatedNavigationModel.ts';
+import type { AdministrationPage } from '../../src/shared/authenticatedNavigation/authenticatedNavigationModel.ts';
 import { createAccountTestServices } from './accountTestServices.ts';
 
 const NOW = Date.UTC(2026, 10, 7, 12, 0, 0);

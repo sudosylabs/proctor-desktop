@@ -9,7 +9,7 @@ import {
 	createDesktopAuthCallbackPages,
 	callbackPageMessages
 } from '../../../../src/main/desktopAuthCallbackPage.js';
-import { createLocalization } from '../../../../src/vs/base/common/localization.js';
+import { createLocalization } from '../../../../src/shared/localization.js';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -32,7 +32,7 @@ import { AccountService } from '../../../../src/main/account/accountService.js';
 import { ServerHttpTransport } from '../../../../src/main/serverApi/serverHttpTransport.js';
 import { encodeRequest } from '../../../../src/main/serverApi/requestEncoding.js';
 import { decodeResponse } from '../../../../src/main/serverApi/responseDecoding.js';
-import { ServerApiError } from '../../../../src/vs/platform/serverApi/common/serverApi.js';
+import { ServerApiError } from '../../../../src/shared/serverApi/serverApi.js';
 import { sendWithDPoP } from '../../../../src/main/identity/dpopExchange.js';
 import { DesktopAuthorizationService } from '../../../../src/main/identity/desktopAuthorizationService.js';
 import {
@@ -606,7 +606,7 @@ void test('nonce challenge is retried once with a fresh proof, while ambiguous r
 			},
 			async onAuthenticated() {}
 		});
-		const outcomes: import('../../../../src/vs/platform/identity/common/desktopSessionOutcome.js').DesktopSessionOutcome[] =
+		const outcomes: import('../../../../src/shared/identity/desktopSessionOutcome.js').DesktopSessionOutcome[] =
 			[];
 		const subscription = service.onDidEndSession((value) => outcomes.push(value));
 		try {
@@ -785,7 +785,7 @@ void test('ordinary shutdown drains pending rotation and sign-out without restor
 		},
 		async onAuthenticated() {}
 	});
-	const outcomes: import('../../../../src/vs/platform/identity/common/desktopSessionOutcome.js').DesktopSessionOutcome[] =
+	const outcomes: import('../../../../src/shared/identity/desktopSessionOutcome.js').DesktopSessionOutcome[] =
 		[];
 	const subscription = service.onDidEndSession((value) => outcomes.push(value));
 	try {
@@ -908,7 +908,7 @@ void test('sign-out preserves separate local cleanup and remote revocation outco
 		let started: Record<string, unknown>;
 		let stored: StoredDesktopSession | undefined;
 		let cleanup = false;
-		const outcomes: import('../../../../src/vs/platform/identity/common/desktopSessionOutcome.js').DesktopSessionOutcome[] =
+		const outcomes: import('../../../../src/shared/identity/desktopSessionOutcome.js').DesktopSessionOutcome[] =
 			[];
 		const http = new ServerHttpTransport(async (input, init) => {
 			const path = new URL(String(input)).pathname;

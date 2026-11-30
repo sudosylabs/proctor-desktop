@@ -6,27 +6,24 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { setUnexpectedErrorHandler } from '../../vs/base/common/errors.js';
-import {
-	ForwardingLogService,
-	type LogForwarder
-} from '../../vs/platform/log/browser/forwardingLogService.js';
+import { ForwardingLogService, type LogForwarder } from '../workbench/log/forwardingLogService.js';
 import { ILogService } from '../../vs/platform/log/common/log.js';
 import {
 	IProctorTelemetryService,
 	LogOnlyTelemetryService
-} from '../../vs/platform/telemetry/browser/proctorTelemetry.js';
+} from '../workbench/telemetry/proctorTelemetry.js';
 import {
 	AdministrationListsService,
 	IAdministrationListsService
-} from '../../vs/workbench/services/administration/common/administrationLists.js';
-import type { AccountClient } from '../../vs/platform/account/common/accountProtocol.js';
-import type { AdministrationClient } from '../../vs/platform/administration/common/administrationProtocol.js';
+} from '../../shared/administration/administrationLists.js';
+import type { AccountClient } from '../../shared/account/accountProtocol.js';
+import type { AdministrationClient } from '../../shared/administration/administrationProtocol.js';
 import { IClipboardService } from '../../vs/platform/clipboard/common/clipboardService.js';
-import type { ExamActivityClient } from '../../vs/platform/examActivity/common/examActivityProtocol.js';
+import type { ExamActivityClient } from '../../shared/examActivity/examActivityProtocol.js';
 import { SyncDescriptor } from '../../vs/platform/instantiation/common/descriptors.js';
 import type { ServiceCollection } from '../../vs/platform/instantiation/common/serviceCollection.js';
-import type { SettingsClipboardClient } from '../../vs/platform/settings/common/settingsNativeHost.js';
-import type { WorkbenchServicesInitializer } from '../../vs/workbench/browser/bootstrap.js';
+import type { SettingsClipboardClient } from '../../shared/settings/settingsNativeHost.js';
+import type { WorkbenchServicesInitializer } from '../workbench/bootstrap.js';
 import { AccountFormatService, IAccountFormatService } from './account/accountFormat.js';
 import {
 	AdministrationFormatService,
@@ -34,29 +31,26 @@ import {
 } from './administration/administrationFormat.js';
 import { AuthenticatedFrame } from './authenticatedFrame.js';
 import { IPageFormatService, PageFormatService } from './pages/pageFormat.js';
-import { IAuthenticatedNavigationService } from '../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
+import { IAuthenticatedNavigationService } from '../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import { installAuthenticatedWindowServices } from './authenticatedWindowServices.js';
-import {
-	IServerDataService,
-	ServerDataService
-} from '../../vs/workbench/services/serverData/common/serverData.js';
+import { IServerDataService, ServerDataService } from '../../shared/serverData/serverData.js';
 import {
 	AuthenticatedHostService,
 	IAuthenticatedHostService
-} from '../../vs/workbench/services/authenticatedHost/common/authenticatedHost.js';
-import { NativeClipboardService } from '../../vs/workbench/services/clipboard/browser/nativeClipboardService.js';
+} from '../../shared/authenticatedHost/authenticatedHost.js';
+import { NativeClipboardService } from '../workbench/clipboard/nativeClipboardService.js';
 import {
 	ExamActivityService,
 	IExamActivityService
-} from '../../vs/workbench/services/examActivity/common/examActivity.js';
+} from '../../shared/examActivity/examActivity.js';
 import {
 	IUserSettingsService,
 	UserSettingsService,
 	type SettingsRendererClient
-} from '../../vs/workbench/services/settings/common/settingsRendererClient.js';
+} from '../../shared/settings/settingsRendererClient.js';
 
-import { INotificationCenterService } from '../../vs/workbench/services/notificationCenter/common/notificationCenter.js';
-import { NotificationCenterService } from '../../vs/workbench/services/notificationCenter/browser/notificationCenterService.js';
+import { INotificationCenterService } from '../../shared/notificationCenter/notificationCenter.js';
+import { NotificationCenterService } from '../workbench/notificationCenter/notificationCenterService.js';
 
 /** The AuthenticatedWindow preload's capabilities. */
 export interface AuthenticatedPreloadCapabilities {

@@ -11,11 +11,11 @@ import {
 	type AdministrationIntentOf,
 	type AdministrationReadKind,
 	type AdministrationValue
-} from '../../../../vs/platform/administration/common/administrationProtocol.js';
-import type { AdministrationResponse } from '../../../../vs/platform/administration/common/administrationProtocol.js';
+} from '../../../../shared/administration/administrationProtocol.js';
+import type { AdministrationResponse } from '../../../../shared/administration/administrationProtocol.js';
 import { PageRead } from '../../pages/pageRead.js';
 import { ServerRead, serverDataSource } from '../../pages/serverRead.js';
-import type { IServerDataService } from '../../../../vs/workbench/services/serverData/common/serverData.js';
+import type { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { administrationFailureWithdraws } from '../../../../shared/administration/administrationPresentation.js';
 import type { AdminListItem, AdminListKind, AdminListQuery } from './adminList.js';
 

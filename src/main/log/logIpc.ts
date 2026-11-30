@@ -6,11 +6,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { IpcMain, IpcMainInvokeEvent } from 'electron/main';
-import {
-	LOG_CHANNEL,
-	validateLogEntry,
-	type WindowLogSink
-} from '../../vs/platform/log/common/logEntry.js';
+import { LOG_CHANNEL, validateLogEntry, type WindowLogSink } from '../../shared/log/logEntry.js';
 
 /** One window's log capability: entries from its own main frame, validated, into the sink. */
 export class LogIpcBridge {

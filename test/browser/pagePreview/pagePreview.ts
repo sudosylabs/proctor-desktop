@@ -5,10 +5,10 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import type { AccountClient } from '../../../src/vs/platform/account/common/accountProtocol.ts';
-import type { ExamActivityClient } from '../../../src/vs/platform/examActivity/common/examActivityProtocol.ts';
-import type { ProductArea } from '../../../src/vs/platform/identity/common/authenticatedIdentity.ts';
-import type { UserSettingsProjection } from '../../../src/vs/platform/settings/common/settingsRendererProtocol.ts';
+import type { AccountClient } from '../../../src/shared/account/accountProtocol.ts';
+import type { ExamActivityClient } from '../../../src/shared/examActivity/examActivityProtocol.ts';
+import type { ProductArea } from '../../../src/shared/identity/authenticatedIdentity.ts';
+import type { UserSettingsProjection } from '../../../src/shared/settings/settingsRendererProtocol.ts';
 import { BoardAccount } from './boardAccount.ts';
 import { BoardActivity } from './boardActivity.ts';
 import { BoardAdministration, BOARD_NOW } from './boardData.ts';

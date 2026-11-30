@@ -5,12 +5,12 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import type { PagerLabels } from '../../../vs/base/browser/ui/pager/pagerControl.js';
-import { relativeDay } from '../../../vs/base/common/calendarDays.js';
-import type { LocalizationValue } from '../../../vs/base/common/localization.js';
+import type { PagerLabels } from '../../workbench/controls/pagerControl.js';
+import { relativeDay } from '../../../shared/calendarDays.js';
+import type { LocalizationValue } from '../../../shared/localization.js';
 import { createDecorator } from '../../../vs/platform/instantiation/common/instantiation.js';
-import { ILocalizationService } from '../../../vs/workbench/services/localization/common/localization.js';
-import { IWorkbenchWindowService } from '../../../vs/workbench/browser/workbenchServices.js';
+import { ILocalizationService } from '../../../shared/localization/localization.js';
+import { IWorkbenchWindowService } from '../../workbench/workbenchServices.js';
 import { pageMessages, type PageMessage } from './pageMessages.js';
 
 export const IPageFormatService = createDecorator<IPageFormatService>('pageFormatService');

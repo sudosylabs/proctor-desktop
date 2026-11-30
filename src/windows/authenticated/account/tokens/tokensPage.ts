@@ -9,13 +9,13 @@ import { IAccountFormatService } from '../accountFormat.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import { AccountChanges } from '../widgets/accountReauthentication.js';
-import { ButtonControl } from '../../../../vs/base/browser/ui/button/buttonControl.js';
+import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import { Disposable, MutableDisposable } from '../../../../vs/base/common/lifecycle.js';
 import type {
 	AccountIntent,
 	AccountResponse,
 	AccountToken
-} from '../../../../vs/platform/account/common/accountProtocol.js';
+} from '../../../../shared/account/accountProtocol.js';
 import {
 	failureNeedsRead,
 	groupTokens,
@@ -26,8 +26,8 @@ import {
 	type TokenAction,
 	type TokenState
 } from '../../../../shared/account/accountPresentation.js';
-import { proctorIconFactory } from '../../../../vs/platform/theme/browser/proctorIcon.js';
-import type { ProctorIconId } from '../../../../vs/platform/theme/common/proctorIcons.js';
+import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
+import type { ProctorIconId } from '../../../../shared/theme/proctorIcons.js';
 import { AccountConfirmation } from '../widgets/accountConfirmation.js';
 import type { AccountMessage } from '../accountMessages.js';
 import type { PageView } from '../../pages/pagePane.js';

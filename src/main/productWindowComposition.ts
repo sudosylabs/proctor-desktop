@@ -13,7 +13,7 @@ import {
 import {
 	ProductWindowCoordinator,
 	type TrustedWindowIntentSink
-} from '../vs/platform/windows/common/windowCoordinator.js';
+} from '../shared/windows/windowCoordinator.js';
 
 /** Main-process composition root. Trusted identity/security coordinators own every call into the returned coordinator. */
 export function createProductWindowComposition(

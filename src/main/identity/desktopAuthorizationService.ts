@@ -10,14 +10,14 @@ import {
 	ServerApiError,
 	type ApiInput,
 	type ApiOperationId
-} from '../../vs/platform/serverApi/common/serverApi.js';
-import type { SessionBinding } from '../../vs/platform/serverApi/common/projection.js';
+} from '../../shared/serverApi/serverApi.js';
+import type { SessionBinding } from '../../shared/serverApi/projection.js';
 import type { ServerHttpTransport } from '../serverApi/serverHttpTransport.js';
 import { decodeResponse } from '../serverApi/responseDecoding.js';
 import { encodeRequest, type ApiRequestInput } from '../serverApi/requestEncoding.js';
 import { problemCode, sendWithDPoP, type DPoPBinding } from './dpopExchange.js';
 import { SessionRequestSigner } from './sessionRequestSigner.js';
-import type { DesktopSessionOutcome } from '../../vs/platform/identity/common/desktopSessionOutcome.js';
+import type { DesktopSessionOutcome } from '../../shared/identity/desktopSessionOutcome.js';
 import { createHash, randomBytes } from 'node:crypto';
 import { CancellationToken, CancellationTokenSource } from '../../vs/base/common/cancellation.js';
 import { Emitter } from '../../vs/base/common/event.js';
@@ -25,11 +25,11 @@ import { Disposable } from '../../vs/base/common/lifecycle.js';
 import {
 	validateAuthenticatedIdentity,
 	type AuthenticatedIdentity
-} from '../../vs/platform/identity/common/authenticatedIdentity.js';
+} from '../../shared/identity/authenticatedIdentity.js';
 import type { DesktopReleaseTarget, VerifiedServerIdentity } from './serverReadiness.js';
 import { LoopbackAuthServer, type LoopbackCallbackPages } from './loopbackAuthServer.js';
 import { DesktopAuthorizationError } from './desktopAuthorizationError.js';
-import type { AccountFailure } from '../../vs/platform/account/common/accountProtocol.js';
+import type { AccountFailure } from '../../shared/account/accountProtocol.js';
 import { accountFailure } from '../account/accountService.js';
 import {
 	installationKeyScope,

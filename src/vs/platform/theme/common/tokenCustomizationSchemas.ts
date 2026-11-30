@@ -9,7 +9,7 @@ import type { IJSONSchema } from '../../../base/common/jsonSchema.js';
 import type { IConfigurationPropertySchema } from '../../configuration/common/configurationRegistry.js';
 import { textmateColorsSchemaId, textmateColorGroupSchemaId, textmateColorSchema } from './colorThemeSchema.js';
 import { tokenStylingSchemaId, getTokenClassificationRegistry } from './tokenClassificationRegistry.js';
-import { BUNDLED_THEMES } from './bundledThemes.js';
+import { BUNDLED_THEMES } from '../../../../shared/theme/bundledThemes.js';
 function formatSettingAsLink(str: string) { return `\`#${str}#\``; }
 function tokenGroupSettings(description: string): IJSONSchema {
 	return {

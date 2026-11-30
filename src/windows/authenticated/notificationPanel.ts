@@ -5,19 +5,19 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../vs/base/browser/documentElements.js';
+import { createElementFactory } from '../workbench/documentElements.js';
 import { addDisposableListener, isHTMLElement } from '../../vs/base/browser/dom.js';
 import { status } from '../../vs/base/browser/ui/aria/aria.js';
 import { DisposableStore, Disposable } from '../../vs/base/common/lifecycle.js';
-import type { LocalizationValue } from '../../vs/base/common/localization.js';
-import { createProctorIcon } from '../../vs/platform/theme/browser/proctorIcon.js';
-import type { ProctorIconId } from '../../vs/platform/theme/common/proctorIcons.js';
-import { ILocalizationService } from '../../vs/workbench/services/localization/common/localization.js';
+import type { LocalizationValue } from '../../shared/localization.js';
+import { createProctorIcon } from '../workbench/theme/proctorIcon.js';
+import type { ProctorIconId } from '../../shared/theme/proctorIcons.js';
+import { ILocalizationService } from '../../shared/localization/localization.js';
 import {
 	INotificationCenterService,
 	type NotificationEntry,
 	type NotificationTarget
-} from '../../vs/workbench/services/notificationCenter/common/notificationCenter.js';
+} from '../../shared/notificationCenter/notificationCenter.js';
 import { authenticatedMessages as m, type AuthenticatedMessage } from './authenticatedMessages.js';
 import { IAuthenticatedHoverService } from './authenticatedHover.js';
 import { IPageFormatService } from './pages/pageFormat.js';

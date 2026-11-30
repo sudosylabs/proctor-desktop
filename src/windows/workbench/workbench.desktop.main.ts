@@ -10,9 +10,9 @@ import { Disposable } from '../../vs/base/common/lifecycle.js';
 import type {
 	ProductWindowDescriptor,
 	ProductWindowKind
-} from '../../vs/platform/windows/common/windowProtocol.js';
-import type { WorkbenchContributionRegistration } from '../../vs/workbench/browser/bootstrap.js';
-import type { WorkbenchComposition } from '../../vs/workbench/common/composition.js';
+} from '../../shared/windows/windowProtocol.js';
+import type { WorkbenchContributionRegistration } from './bootstrap.js';
+import type { WorkbenchComposition } from '../../shared/workbench/composition.js';
 
 /**
  * The desktop binding is established before the shell exists; by the time this

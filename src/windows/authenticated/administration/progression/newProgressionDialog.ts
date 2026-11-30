@@ -5,21 +5,18 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { ButtonControl } from '../../../../vs/base/browser/ui/button/buttonControl.js';
-import {
-	SelectControl,
-	type SelectChoice
-} from '../../../../vs/base/browser/ui/select/selectControl.js';
+import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
+import { SelectControl, type SelectChoice } from '../../../workbench/controls/selectControl.js';
 import { Disposable } from '../../../../vs/base/common/lifecycle.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
-import { proctorIconFactory } from '../../../../vs/platform/theme/browser/proctorIcon.js';
+import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import { PageDateMenu } from '../../pages/pageDateMenu.js';
 import { PageDialog } from '../../pages/pageDialog.js';
 import { IPageFormatService } from '../../pages/pageFormat.js';
 import { PageFeedback } from '../../pages/pageFeedback.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
-import { IServerDataService } from '../../../../vs/workbench/services/serverData/common/serverData.js';
-import { IAuthenticatedNavigationService } from '../../../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
+import { IServerDataService } from '../../../../shared/serverData/serverData.js';
+import { IAuthenticatedNavigationService } from '../../../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import { AdminChanges } from '../widgets/adminChanges.js';
 import { pageField } from '../../pages/pageForm.js';

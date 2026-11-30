@@ -6,7 +6,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { IpcMain, IpcMainInvokeEvent, WebContents } from 'electron/main';
-import { LAUNCH_IDENTITY_CHANNELS } from '../../vs/platform/windows/common/windowChannels.js';
+import { LAUNCH_IDENTITY_CHANNELS } from '../../shared/windows/windowChannels.js';
 import type { DesktopIdentityCoordinator } from './desktopIdentityCoordinator.js';
 
 export class LaunchIdentityIpcBridge {

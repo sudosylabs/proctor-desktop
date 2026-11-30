@@ -17,7 +17,7 @@
       "upstreamPath": "src/vs/workbench/services/themes/common/themeConfiguration.ts",
       "upstreamBlob": "98c5d5b608c0bc95177d07b91d95c1f92ab5be9d",
       "localPath": "src/vs/platform/theme/common/tokenCustomizationSchemas.ts",
-      "localSha256": "4720c1bb6ba1880b878beb1a492c304fdaedfabda922d38be81542804b04deb3",
+      "localSha256": "5805bee776d4f5b42b28d34ddda97e5bc589d733de2a0107adf50445a9677a45",
       "category": "source",
       "disposition": "adapted",
       "rationale": "Extract tokenGroupSettings, themeSpecificSettingKey, tokenColorSchema, tokenColorCustomizationSchema, semanticTokenColorSchema, semanticTokenColorCustomizationSchema and the token-specific updateColorThemeConfigurationSchemas logic from themeConfiguration.ts. Bundled catalog replaces extension discovery; the existing color owner handles workbench colors.",
@@ -257,7 +257,7 @@
     {
       "id": "modern-presentation",
       "kind": "local-interface",
-      "reference": "src/vs/workbench/contrib/modernUI/browser/modernUI.contribution.ts",
+      "reference": "src/windows/workbench/modernUI/modernUI.contribution.ts",
       "rationale": "Complete admitted Modern UI presentation and floating/modal layout apply with the separately owned base styles."
     }
   ],

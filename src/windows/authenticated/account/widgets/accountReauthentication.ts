@@ -5,15 +5,12 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import type {
-	AccountIntent,
-	AccountResponse
-} from '../../../../vs/platform/account/common/accountProtocol.js';
+import type { AccountIntent, AccountResponse } from '../../../../shared/account/accountProtocol.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import { PageChanges, reauthenticationPort, type PageChangePort } from '../../pages/pageChanges.js';
 import type { SignInCheckPort } from '../../pages/signInCheck.js';
 import { readSignIn } from '../../pages/serverRead.js';
-import { IServerDataService } from '../../../../vs/workbench/services/serverData/common/serverData.js';
+import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { IAccountFormatService } from '../accountFormat.js';
 import { accountChangeWording } from './accountConfirmation.js';
 

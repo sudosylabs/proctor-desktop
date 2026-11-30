@@ -7,10 +7,10 @@
 
 import assert from 'node:assert';
 import { test } from '../../../../base/common/upstream/testAdapter.ts';
-import { WORKSPACE_V1_DEFAULT_LIMITS } from '../../../../../src/vs/workbench/services/attemptWorkspace/common/attemptWorkspace.ts';
-import { createAttemptWorkspaceSession } from '../../../../../src/vs/workbench/services/attemptWorkspace/common/attemptWorkspaceSession.ts';
-import { workspacePath } from '../../../../../src/vs/workbench/services/attemptWorkspace/common/path.ts';
-import { createExamResourceCatalog } from '../../../../../src/vs/workbench/services/attemptWorkspace/common/examResourceCatalog.ts';
+import { WORKSPACE_V1_DEFAULT_LIMITS } from '../../../../../src/shared/attemptWorkspace/attemptWorkspace.ts';
+import { createAttemptWorkspaceSession } from '../../../../../src/shared/attemptWorkspace/attemptWorkspaceSession.ts';
+import { workspacePath } from '../../../../../src/shared/attemptWorkspace/path.ts';
+import { createExamResourceCatalog } from '../../../../../src/shared/attemptWorkspace/examResourceCatalog.ts';
 import {
 	AttemptWorkspaceFileSystemProvider,
 	ExamResourceFileSystemProvider,

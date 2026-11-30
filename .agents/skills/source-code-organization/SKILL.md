@@ -122,7 +122,7 @@ and the item/pane under `src/vs/workbench/contrib/integratedBrowser/`. Use
 
 Use these aggregate manifest locations when workbench source lands:
 
-- `src/vs/workbench/workbench.common.main.ts` for mechanics shared by every
+- `src/windows/workbench/workbench.common.main.ts` for mechanics shared by every
   authenticated/candidate workbench;
 - `src/windows/workbench/workbench.desktop.main.ts` for shared
   Electron-renderer adapter selection;

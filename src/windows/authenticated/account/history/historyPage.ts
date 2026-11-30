@@ -5,13 +5,13 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { IServerDataService } from '../../../../vs/workbench/services/serverData/common/serverData.js';
+import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { IAccountFormatService } from '../accountFormat.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
-import { createElementFactory } from '../../../../vs/base/browser/documentElements.js';
+import { createElementFactory } from '../../../workbench/documentElements.js';
 import { addDisposableListener } from '../../../../vs/base/browser/dom.js';
-import { ButtonControl } from '../../../../vs/base/browser/ui/button/buttonControl.js';
-import { PagerControl } from '../../../../vs/base/browser/ui/pager/pagerControl.js';
+import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
+import { PagerControl } from '../../../workbench/controls/pagerControl.js';
 import {
 	Disposable,
 	DisposableStore,
@@ -27,12 +27,9 @@ import {
 	type AccountHistoryRun,
 	type AccountIntent,
 	type AccountResponse
-} from '../../../../vs/platform/account/common/accountProtocol.js';
-import {
-	createProctorIcon,
-	proctorIconFactory
-} from '../../../../vs/platform/theme/browser/proctorIcon.js';
-import type { ProctorIconId } from '../../../../vs/platform/theme/common/proctorIcons.js';
+} from '../../../../shared/account/accountProtocol.js';
+import { createProctorIcon, proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
+import type { ProctorIconId } from '../../../../shared/theme/proctorIcons.js';
 import {
 	clientKind,
 	defaultHistoryFilters,
@@ -48,7 +45,7 @@ import {
 import type { AccountMessage } from '../accountMessages.js';
 import type { PageView } from '../../pages/pagePane.js';
 import { PageSection } from '../../pages/pageSection.js';
-import { IAdministrationListsService } from '../../../../vs/workbench/services/administration/common/administrationLists.js';
+import { IAdministrationListsService } from '../../../../shared/administration/administrationLists.js';
 import './media/historyPage.css';
 
 /** The name its page size is remembered by, beside Administration's lists. */

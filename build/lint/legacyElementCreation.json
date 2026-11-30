@@ -1,14 +1,14 @@
 [
-  "src/vs/base/browser/ui/menu/menuControl.ts",
+  "src/windows/workbench/controls/menuControl.ts",
   "src/vs/editor/browser/view/renderedLinesDom.ts",
-  "src/vs/platform/theme/browser/semanticIcon.ts",
-  "src/vs/workbench/browser/overlayHost.ts",
-  "src/vs/workbench/browser/parts/notifications/notificationHover.ts",
-  "src/vs/workbench/browser/parts/notifications/notifications.ts",
-  "src/vs/workbench/browser/startupSurface.ts",
-  "src/vs/workbench/browser/workbenchKernel.ts",
+  "src/windows/workbench/theme/semanticIcon.ts",
+  "src/windows/workbench/overlayHost.ts",
+  "src/windows/workbench/notifications/notificationHover.ts",
+  "src/windows/workbench/notifications/notifications.ts",
+  "src/windows/workbench/startupSurface.ts",
+  "src/windows/workbench/workbenchKernel.ts",
   "src/windows/candidate/attemptWorkspace/attemptWorkspace.contribution.ts",
   "src/windows/candidate/examSecurity/examSecurity.contribution.ts",
-  "src/vs/workbench/services/resourcePreview/browser/pdfPreviewEntry.ts",
-  "src/vs/workbench/services/resourcePreview/browser/sandboxPreviewHost.ts"
+  "src/windows/workbench/resourcePreview/pdfPreviewEntry.ts",
+  "src/windows/workbench/resourcePreview/sandboxPreviewHost.ts"
 ]

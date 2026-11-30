@@ -5,13 +5,13 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { IServerDataService } from '../../../../vs/workbench/services/serverData/common/serverData.js';
+import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { IAccountFormatService } from '../accountFormat.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
-import { ButtonControl } from '../../../../vs/base/browser/ui/button/buttonControl.js';
+import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 
-import type { AccountSecurity } from '../../../../vs/platform/account/common/accountProtocol.js';
-import { proctorIconFactory } from '../../../../vs/platform/theme/browser/proctorIcon.js';
+import type { AccountSecurity } from '../../../../shared/account/accountProtocol.js';
+import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import {
 	providerKind,
 	twoStepPresentation,
@@ -24,7 +24,7 @@ import { AccountRead } from '../widgets/accountRead.js';
 import { AccountChanges } from '../widgets/accountReauthentication.js';
 import { accountChangeWording } from '../widgets/accountConfirmation.js';
 import { PageConfirmation } from '../../pages/pageConfirmation.js';
-import type { AccountResponse } from '../../../../vs/platform/account/common/accountProtocol.js';
+import type { AccountResponse } from '../../../../shared/account/accountProtocol.js';
 import {
 	Disposable,
 	MutableDisposable,

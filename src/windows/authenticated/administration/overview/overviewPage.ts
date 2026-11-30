@@ -10,8 +10,8 @@ import { IInstantiationService } from '../../../../vs/platform/instantiation/com
 import type { PageView } from '../../pages/pagePane.js';
 import { PageSection, type PageRowModel } from '../../pages/pageSection.js';
 import { PageStats, type PageStat } from '../../pages/pageStats.js';
-import { IServerDataService } from '../../../../vs/workbench/services/serverData/common/serverData.js';
-import { IAuthenticatedNavigationService } from '../../../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
+import { IServerDataService } from '../../../../shared/serverData/serverData.js';
+import { IAuthenticatedNavigationService } from '../../../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import { readOnce, readPages } from '../widgets/adminReads.js';
 

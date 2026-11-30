@@ -15,9 +15,9 @@ import {
 	type AttemptWorkspaceSession,
 	type WorkspaceAccess,
 	type WorkspaceEntryReference
-} from '../../../../../src/vs/workbench/services/attemptWorkspace/common/attemptWorkspace.ts';
-import { createAttemptWorkspaceSession } from '../../../../../src/vs/workbench/services/attemptWorkspace/common/attemptWorkspaceSession.ts';
-import type { RecoveryRecord } from '../../../../../src/vs/workbench/services/attemptWorkspace/common/internalPorts.ts';
+} from '../../../../../src/shared/attemptWorkspace/attemptWorkspace.ts';
+import { createAttemptWorkspaceSession } from '../../../../../src/shared/attemptWorkspace/attemptWorkspaceSession.ts';
+import type { RecoveryRecord } from '../../../../../src/shared/attemptWorkspace/internalPorts.ts';
 import {
 	DeterministicWorkspaceIds,
 	InMemoryProtectedContent,
@@ -2158,8 +2158,7 @@ test('failed durable dispatch checkpoint retains queued work without sending an 
 });
 
 test('workspace paths follow server UTF-8 byte, depth, control and reserved-root bounds', async () => {
-	const { workspacePath } =
-		await import('../../../../../src/vs/workbench/services/attemptWorkspace/common/path.ts');
+	const { workspacePath } = await import('../../../../../src/shared/attemptWorkspace/path.ts');
 	assert.strictEqual(workspacePath('src/é😀.txt'), 'src/é😀.txt');
 	for (const path of [
 		'é'.repeat(128),

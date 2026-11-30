@@ -5,8 +5,8 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { ToastHost } from '../../src/vs/base/browser/ui/toast/toastHost.ts';
-import { proctorIconFactory } from '../../src/vs/platform/theme/browser/proctorIcon.ts';
+import { ToastHost } from '../../src/windows/workbench/controls/toastHost.ts';
+import { proctorIconFactory } from '../../src/windows/workbench/theme/proctorIcon.ts';
 import { AccountPhotoDialog } from '../../src/windows/authenticated/account/profile/photoDialog.ts';
 import {
 	IPagePaneContext,
@@ -14,20 +14,17 @@ import {
 } from '../../src/windows/authenticated/pages/pagePaneContext.ts';
 import { ServiceCollection } from '../../src/vs/platform/instantiation/common/serviceCollection.ts';
 import { createAccountTestServices } from './accountTestServices.ts';
-import { MenuControl } from '../../src/vs/base/browser/ui/menu/menuControl.ts';
+import { MenuControl } from '../../src/windows/workbench/controls/menuControl.ts';
 import { Event as Events } from '../../src/vs/base/common/event.ts';
 import {
 	inspectPhoto,
 	photoCropRect,
 	decodePhoto
 } from '../../src/windows/authenticated/account/profile/photoImage.ts';
-import { WorkbenchOverlayHost } from '../../src/vs/workbench/browser/overlayHost.ts';
-import { createLocalization } from '../../src/vs/base/common/localization.ts';
+import { WorkbenchOverlayHost } from '../../src/windows/workbench/overlayHost.ts';
+import { createLocalization } from '../../src/shared/localization.ts';
 import { accountText } from '../../src/windows/authenticated/account/accountMessages.ts';
-import type {
-	AccountIntent,
-	AccountResponse
-} from '../../src/vs/platform/account/common/accountProtocol.ts';
+import type { AccountIntent, AccountResponse } from '../../src/shared/account/accountProtocol.ts';
 
 export async function runAccountPhotoTests(document: Document): Promise<void> {
 	const assert = (value: unknown, message: string): void => {

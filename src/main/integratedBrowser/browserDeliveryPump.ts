@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { ServerApiError } from '../../vs/platform/serverApi/common/serverApi.js';
+import { ServerApiError } from '../../shared/serverApi/serverApi.js';
 import type { BrowserDeliveryService } from './browserDeliveryService.js';
 
 /** Fair per-Attempt delivery. A status+budget+control/data cycle stays below two requests each second.

@@ -19,7 +19,7 @@ import {
 	type SettingsClipboardClient,
 	type SettingsMenuRequest,
 	type SettingsMenuSelection
-} from '../../vs/platform/settings/common/settingsNativeHost.js';
+} from '../../shared/settings/settingsNativeHost.js';
 
 export interface SettingsNativeHost {
 	readonly window: SettingsWindowClient;

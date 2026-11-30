@@ -13,9 +13,8 @@ import { Ajv } from 'ajv';
 import standaloneCode from 'ajv/dist/standalone/index.js';
 import type { Generator } from './registry.ts';
 
-const validatorOutput = 'src/vs/platform/theme/common/tokenCustomizationValidation.generated.js';
-const declarationsOutput =
-	'src/vs/platform/theme/common/tokenCustomizationValidation.generated.d.ts';
+const validatorOutput = 'src/shared/theme/tokenCustomizationValidation.generated.js';
+const declarationsOutput = 'src/shared/theme/tokenCustomizationValidation.generated.d.ts';
 
 /** Compile the copied schema once at build time; sandboxed renderers never evaluate generated code. */
 export const tokenCustomizationsGenerator: Generator = {
@@ -24,7 +23,7 @@ export const tokenCustomizationsGenerator: Generator = {
 		'src/vs/platform/theme/common/colorThemeSchema.ts',
 		'src/vs/platform/theme/common/tokenCustomizationSchemas.ts',
 		'src/vs/platform/theme/common/tokenClassificationRegistry.ts',
-		'src/vs/platform/theme/common/bundledThemes.ts',
+		'src/shared/theme/bundledThemes.ts',
 		'package-lock.json'
 	],
 	committedOutputs: [validatorOutput, declarationsOutput],

@@ -4,8 +4,8 @@
   "clusterId": "codicons-semantic-icons",
   "admission": {
     "workflow": "Render the complete pinned Codicon glyph library through a static Proctor semantic-icon catalog with exact font assets, accessible labeling, supported sizes, disabled state, reduced-motion-aware progress animation, and no raw glyph-name contract for product callers.",
-    "callers": ["src/vs/platform/theme/browser/semanticIcon.ts", "test/browser/rendererHarness.ts"],
-    "interface": "src/vs/platform/theme/common/semanticIcons.ts",
+    "callers": ["src/windows/workbench/theme/semanticIcon.ts", "test/browser/rendererHarness.ts"],
+    "interface": "src/shared/theme/semanticIcons.ts",
     "decision": "docs/architecture/design-system.md"
   },
   "upstream": {
@@ -72,7 +72,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retain exact font loading, smoothing, sizing, and intrinsic inline behavior behind a single Proctor-owned root and semantic DOM contract.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/vs/platform/theme/browser/semanticIcon.css"
+      "localPath": "src/windows/workbench/theme/semanticIcon.css"
     },
     {
       "upstreamPath": "src/vs/base/browser/ui/codicons/codicon/codicon-modifiers.css",
@@ -118,8 +118,8 @@
       "id": "semantic-product-boundary",
       "summary": "Product callers select static Proctor semantic icon identifiers; raw Codicon names, CSS classes, and arbitrary theme icon registration remain internal implementation details.",
       "localPaths": [
-        "src/vs/platform/theme/common/semanticIcons.ts",
-        "src/vs/platform/theme/browser/semanticIcon.ts"
+        "src/shared/theme/semanticIcons.ts",
+        "src/windows/workbench/theme/semanticIcon.ts"
       ],
       "verificationRefs": ["semantic-registry-tests", "real-browser-icon-test"]
     },
@@ -127,8 +127,8 @@
       "id": "owned-accessible-presentation",
       "summary": "The browser adapter owns one prctr root, supports only standard sizes and explicit modifiers, hides decorative icons, labels meaningful icons, and suppresses continuous spin for reduced motion.",
       "localPaths": [
-        "src/vs/platform/theme/browser/semanticIcon.ts",
-        "src/vs/platform/theme/browser/semanticIcon.css"
+        "src/windows/workbench/theme/semanticIcon.ts",
+        "src/windows/workbench/theme/semanticIcon.css"
       ],
       "verificationRefs": ["real-browser-icon-test", "css-ownership-check"]
     },

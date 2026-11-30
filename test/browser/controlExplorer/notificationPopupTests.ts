@@ -7,8 +7,8 @@
 
 import { Emitter } from '../../../src/vs/base/common/event.ts';
 import { DisposableStore } from '../../../src/vs/base/common/lifecycle.ts';
-import { NotificationMenu } from '../../../src/vs/workbench/browser/parts/notifications/notificationMenu.ts';
-import type { WorkbenchNotifications } from '../../../src/vs/workbench/browser/parts/notifications/notifications.ts';
+import { NotificationMenu } from '../../../src/windows/workbench/notifications/notificationMenu.ts';
+import type { WorkbenchNotifications } from '../../../src/windows/workbench/notifications/notifications.ts';
 
 export async function verifyNotificationPopups(
 	frame: HTMLElement,

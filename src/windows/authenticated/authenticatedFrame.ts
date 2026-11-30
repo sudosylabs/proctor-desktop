@@ -10,7 +10,7 @@ import { alert } from '../../vs/base/browser/ui/aria/aria.js';
 import { Emitter, Event } from '../../vs/base/common/event.js';
 import { KeyCode, KeyMod } from '../../vs/base/common/keyCodes.js';
 import { Disposable, type IDisposable } from '../../vs/base/common/lifecycle.js';
-import type { LocalizationValue } from '../../vs/base/common/localization.js';
+import type { LocalizationValue } from '../../shared/localization.js';
 import { isMacintosh } from '../../vs/base/common/platform.js';
 import { KeybindingWeight } from '../../vs/platform/keybinding/common/keybindingsRegistry.js';
 import {
@@ -18,18 +18,18 @@ import {
 	IWorkbenchPaneHostService,
 	IWorkbenchShellService,
 	IWorkbenchWindowService
-} from '../../vs/workbench/browser/workbenchServices.js';
-import { WorkbenchModalContext } from '../../vs/workbench/common/contextKeys.js';
-import { IServerDataService } from '../../vs/workbench/services/serverData/common/serverData.js';
+} from '../workbench/workbenchServices.js';
+import { WorkbenchModalContext } from '../../shared/workbench/contextKeys.js';
+import { IServerDataService } from '../../shared/serverData/serverData.js';
 import { autorun } from '../../vs/base/common/observable.js';
-import { registerProctorAction } from '../../vs/workbench/services/actions/common/proctorActions.js';
-import { IAuthenticatedHostService } from '../../vs/workbench/services/authenticatedHost/common/authenticatedHost.js';
-import { ILocalizationService } from '../../vs/workbench/services/localization/common/localization.js';
+import { registerProctorAction } from '../../shared/actions/proctorActions.js';
+import { IAuthenticatedHostService } from '../../shared/authenticatedHost/authenticatedHost.js';
+import { ILocalizationService } from '../../shared/localization/localization.js';
 import type {
 	AdministrationCount,
 	AdministrationLocation,
 	ProductStatus
-} from '../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
+} from '../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import {
 	activityParents,
 	activitySidebarViews,
@@ -46,21 +46,21 @@ import {
 	type AuthenticatedDestination,
 	type AuthenticatedLocation,
 	type AuthenticatedLocationChange
-} from '../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigationModel.js';
-import { proctorIconFactory } from '../../vs/platform/theme/browser/proctorIcon.js';
-import type { ProctorIconId } from '../../vs/platform/theme/common/proctorIcons.js';
+} from '../../shared/authenticatedNavigation/authenticatedNavigationModel.js';
+import { proctorIconFactory } from '../workbench/theme/proctorIcon.js';
+import type { ProctorIconId } from '../../shared/theme/proctorIcons.js';
 import { IInstantiationService } from '../../vs/platform/instantiation/common/instantiation.js';
 import {
 	INotificationCenterService,
 	type NotificationTarget
-} from '../../vs/workbench/services/notificationCenter/common/notificationCenter.js';
+} from '../../shared/notificationCenter/notificationCenter.js';
 import { AreaRail } from './areaRail.js';
 import { NotificationPanel } from './notificationPanel.js';
 import { AreaSidebar, type SidebarArea, type SidebarSelection } from './areaSidebar.js';
 import { authenticatedMessages as m, type AuthenticatedMessage } from './authenticatedMessages.js';
 import { AuthenticatedLayoutState } from './authenticatedLayoutState.js';
 import { IAuthenticatedHoverService } from './authenticatedHover.js';
-import type { IAuthenticatedNavigationService } from '../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
+import type { IAuthenticatedNavigationService } from '../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import { ContentTopBar, type TopBarAction } from './contentTopBar.js';
 import { SidebarSash } from './sidebarSash.js';
 import { UnavailablePage } from './unavailablePage.js';

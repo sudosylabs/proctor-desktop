@@ -8,7 +8,7 @@
       "src/main/settings/userSettingsCoordinator.ts",
       "src/windows/authenticated/settings/settings.contribution.ts"
     ],
-    "interface": "src/vs/platform/settings/common/userSettingsService.ts",
+    "interface": "src/shared/settings/userSettingsService.ts",
     "decision": "docs/architecture/user-settings.md"
   },
   "upstream": {
@@ -252,7 +252,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/platform/settings/common/configurationPorts.ts",
+      "localInterface": "src/shared/settings/configurationPorts.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
@@ -261,7 +261,7 @@
       "category": "source",
       "licenseRefs": ["vscode-mit"],
       "disposition": "locally-satisfied",
-      "localInterface": "src/vs/platform/settings/common/configurationPorts.ts",
+      "localInterface": "src/shared/settings/configurationPorts.ts",
       "rationale": "Compatible admitted module or explicit Proctor interface satisfies this dependency; configuration owner and adapter tests exercise the consumed behavior."
     },
     {
@@ -460,7 +460,7 @@
       "disposition": "adapted",
       "rationale": "Retain upstream implementation and runtime topology; translate imports to admitted modules and the Proctor settings resource, logging, and resource-scope interfaces.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "d1f4694fea769a6eb74f91cd75f82dad341dc53cbe5817ce3371fa6b72d262b1",
+      "localSha256": "0a5006cfb06bad2257adcaaf03c0dc8331ccd9a2b77a7931ba3a87b0d56bab05",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -476,7 +476,7 @@
       "disposition": "adapted",
       "rationale": "Retain upstream implementation and runtime topology; translate imports to admitted modules and the Proctor settings resource, logging, and resource-scope interfaces.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "e3e05b8a3cbe92ce1969c6a29fa8d97336c4d751bbb575225f6d0206ceea21dd",
+      "localSha256": "73a610580abf67946014ab688518f8c1d4c70c76570790b2a4086cdec5df4efa",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -508,7 +508,7 @@
       "disposition": "adapted",
       "rationale": "Retain upstream implementation and runtime topology; translate imports to admitted modules and the Proctor settings resource, logging, and resource-scope interfaces.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "83b81ad34fbb6b4703c57107cd95593977e7ff7197869eb934ec158ac6587051",
+      "localSha256": "df786162b616224054a897ced8541d42367d21021c152d23ca52ef5ce62b0379",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -524,7 +524,7 @@
       "disposition": "adapted",
       "rationale": "Retain configuration edit generation. Delegate edits to an optional resource writeEdits adapter so the shared Monaco working copy preserves undo and version identity; retain the original write-file fallback.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "bd38d243aefd0a617feeadcaabfaac1ae6840c1a36c651b0c8136299bc582a1d",
+      "localSha256": "ce5d0c53ffa58b7e20e2be38a13ce53a13dcbd34986fdaa35a7e3d07c3dd3c5c",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -636,7 +636,7 @@
       "disposition": "adapted",
       "rationale": "Retain the complete upstream owner suite with Node test registration and Proctor resource/policy fixtures.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "3c331ed15b25de2d1f70cdf03949a188260766a996da2ff79d550bacedebba05",
+      "localSha256": "4d3bd3aa2676e313900dee2b0eb0f25bdd392e5d1f9fe74f1019a935d4fc6bd7",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -700,7 +700,7 @@
       "disposition": "adapted",
       "rationale": "Retain the complete upstream owner suite with Node test registration and Proctor resource/policy fixtures.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "5b6eeca7b32c720882629fff51a1354fd9f1675a250d46a732a8ab552732e93f",
+      "localSha256": "1b68cac4fde345df3ec2fce3814fef43021a76c2863e7bc0f3af78a46e5fd4c6",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -716,7 +716,7 @@
       "disposition": "adapted",
       "rationale": "Retain the complete upstream owner suite with Node test registration and Proctor resource/policy fixtures.",
       "licenseRefs": ["vscode-mit"],
-      "localSha256": "56e307fee3d84ef7d8ffaf249f22cf6b3a19fd2bb734f264d7b6821fe4b19186",
+      "localSha256": "064bb357ec4d8460865ff0d850ec448c351e33340c378e5496c7d3ee30b5e5cd",
       "mechanicalTransforms": [
         "namespace-path-translation",
         "relative-import-rewrite",
@@ -792,8 +792,8 @@
       "id": "static-typed-authority",
       "summary": "Only the literal packaged Proctor manifest can make a setting effective; unknown keys remain preserved and inactive and prohibited keys are diagnosed. Runtime and build generation share one canonical serialization and fingerprint implementation.",
       "localPaths": [
-        "src/vs/platform/settings/common/settingsManifest.ts",
-        "src/vs/platform/settings/common/settingsRegistryFingerprint.ts",
+        "src/shared/settings/settingsManifest.ts",
+        "src/shared/settings/settingsRegistryFingerprint.ts",
         "build/generators/settingsRegistry.ts"
       ],
       "verificationRefs": ["settings-contract-tests", "generated-parity"]
@@ -804,7 +804,7 @@
       "localPaths": [
         "src/main/settings/userSettingsCoordinator.ts",
         "src/main/settings/userSettingsIpc.ts",
-        "src/vs/platform/settings/common/settingsRendererProtocol.ts"
+        "src/shared/settings/settingsRendererProtocol.ts"
       ],
       "verificationRefs": ["settings-contract-tests", "real-settings-destination"]
     },
@@ -813,24 +813,24 @@
       "summary": "AuthenticatedWindow selects one executable Settings destination whose localized structured controls and JSONC editor share a comment-preserving in-memory draft, current-window resolved theme/zoom/motion preview and revert seam, and exact revision-fenced save flow.",
       "localPaths": [
         "src/windows/authenticated/settings/settings.contribution.ts",
-        "src/vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.ts",
-        "src/vs/workbench/browser/authenticatedManifest.ts"
+        "src/shared/authenticatedNavigation/authenticatedNavigation.ts",
+        "src/windows/authenticated/authenticatedManifest.ts"
       ],
       "verificationRefs": ["real-settings-destination"]
     },
     {
       "id": "closed-attempt-configuration",
       "summary": "Candidate consumers receive only an immutable server-frozen closed projection and never receive User Settings source, draft, cache, or mutation operations.",
-      "localPaths": ["src/vs/platform/settings/common/attemptConfiguration.ts"],
+      "localPaths": ["src/shared/settings/attemptConfiguration.ts"],
       "verificationRefs": ["settings-contract-tests"]
     },
     {
       "id": "configuration-storage-adapter",
       "summary": "ConfigurationService and ConfigurationEditing consume a resource adapter. SettingsDraft supplies the working copy, owns queued edit lifetimes and rejects concurrent source replacement. Explicit Save retains the existing privileged revision/idempotency commit owner. URI access is closed to the configured document and logging discards settings data. This does not transplant the Monaco or graphical Settings editor.",
       "localPaths": [
-        "src/vs/platform/settings/common/configurationPorts.ts",
-        "src/vs/platform/settings/common/settingsResource.ts",
-        "src/vs/platform/settings/common/settingsDraft.ts"
+        "src/shared/settings/configurationPorts.ts",
+        "src/shared/settings/settingsResource.ts",
+        "src/shared/settings/settingsDraft.ts"
       ],
       "verificationRefs": ["configuration-adapter-tests", "configuration-owner-tests"]
     },
@@ -838,8 +838,8 @@
       "id": "packaged-registry-composition",
       "summary": "Retain the upstream registry machinery internally; register only literal Proctor declarations. Build schema/fingerprint authority remains the packaged manifest. EffectiveSettings delegates preference resolution to upstream models and applies Proctor trusted constraint tiers afterward.",
       "localPaths": [
-        "src/vs/platform/settings/common/settingsConfigurationRegistry.ts",
-        "src/vs/platform/settings/common/settingsResolution.ts"
+        "src/shared/settings/settingsConfigurationRegistry.ts",
+        "src/shared/settings/settingsResolution.ts"
       ],
       "verificationRefs": ["settings-contract-tests", "configuration-owner-tests"]
     },
@@ -847,10 +847,10 @@
       "id": "platform-specific-hover-defaults",
       "summary": "The static registry records original platform-specific hover defaults as data instead of evaluating the build host platform. Configuration, effective resolution and JSON language schemas use the same runtime projection. Extension-provider wording is excluded from the description because Proctor has no user extensions.",
       "localPaths": [
-        "src/vs/platform/settings/common/settingsManifest.ts",
-        "src/vs/platform/settings/common/settingsDefaults.ts",
-        "src/vs/platform/settings/common/settingsConfigurationRegistry.ts",
-        "src/vs/platform/settings/common/settingsResolution.ts"
+        "src/shared/settings/settingsManifest.ts",
+        "src/shared/settings/settingsDefaults.ts",
+        "src/shared/settings/settingsConfigurationRegistry.ts",
+        "src/shared/settings/settingsResolution.ts"
       ],
       "verificationRefs": ["settings-contract-tests"]
     },

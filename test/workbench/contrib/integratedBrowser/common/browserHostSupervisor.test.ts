@@ -10,12 +10,12 @@ import { test } from '../../../../base/common/upstream/testAdapter.ts';
 import {
 	BrowserHostSupervisor,
 	type SupervisedBrowserHost
-} from '../../../../../src/vs/platform/integratedBrowser/common/browserHostSupervisor.ts';
-import type { BrowserEnforcementDelegate } from '../../../../../src/vs/platform/integratedBrowser/common/browserEnforcement.ts';
+} from '../../../../../src/shared/integratedBrowser/browserHostSupervisor.ts';
+import type { BrowserEnforcementDelegate } from '../../../../../src/shared/integratedBrowser/browserEnforcement.ts';
 import {
 	decideBrowserNavigation,
 	validateBrowserPolicy
-} from '../../../../../src/vs/platform/integratedBrowser/common/browserPolicy.ts';
+} from '../../../../../src/shared/integratedBrowser/browserPolicy.ts';
 
 const policy = validateBrowserPolicy({
 	attemptId: 'attempt',

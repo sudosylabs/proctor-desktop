@@ -5,9 +5,9 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { SETTINGS_MANIFEST } from '../../src/vs/platform/settings/common/settingsManifest.ts';
-import type { UserSettingsProjection } from '../../src/vs/platform/settings/common/settingsRendererProtocol.ts';
-import type { SettingsRendererClient } from '../../src/vs/workbench/services/settings/common/settingsRendererClient.ts';
+import { SETTINGS_MANIFEST } from '../../src/shared/settings/settingsManifest.ts';
+import type { UserSettingsProjection } from '../../src/shared/settings/settingsRendererProtocol.ts';
+import type { SettingsRendererClient } from '../../src/shared/settings/settingsRendererClient.ts';
 import { createAccountTestServices } from './accountTestServices.ts';
 import { runAccountPhotoTests } from './accountPhotoTests.ts';
 import {
@@ -15,9 +15,9 @@ import {
 	type AccountModel
 } from '../../src/windows/authenticated/account/accountPane.ts';
 import { accountText } from '../../src/windows/authenticated/account/accountMessages.ts';
-import type { AccountPage } from '../../src/vs/workbench/services/authenticatedNavigation/common/authenticatedNavigationModel.ts';
-import { WorkbenchOverlayHost } from '../../src/vs/workbench/browser/overlayHost.ts';
-import { createLocalization } from '../../src/vs/base/common/localization.ts';
+import type { AccountPage } from '../../src/shared/authenticatedNavigation/authenticatedNavigationModel.ts';
+import { WorkbenchOverlayHost } from '../../src/windows/workbench/overlayHost.ts';
+import { createLocalization } from '../../src/shared/localization.ts';
 import { CancellationToken } from '../../src/vs/base/common/cancellation.ts';
 import { Event as Events } from '../../src/vs/base/common/event.ts';
 import type {
@@ -26,7 +26,7 @@ import type {
 	AccountIntent,
 	AccountReadSection,
 	AccountResponse
-} from '../../src/vs/platform/account/common/accountProtocol.ts';
+} from '../../src/shared/account/accountProtocol.ts';
 
 const NOW = Date.UTC(2026, 10, 7, 12, 0, 0);
 const DAY = 24 * 60 * 60 * 1000;

@@ -8,7 +8,7 @@
 import type {
 	importModes,
 	importStates
-} from '../../../../vs/platform/administration/common/administrationProtocol.js';
+} from '../../../../shared/administration/administrationProtocol.js';
 import type { AdministrationText } from '../administrationFormat.js';
 
 type Mode = (typeof importModes)[number];

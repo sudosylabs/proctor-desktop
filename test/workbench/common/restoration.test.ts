@@ -10,7 +10,7 @@ import { test } from '../../base/common/upstream/testAdapter.ts';
 import {
 	PresentationCategoryRegistry,
 	sanitizeRestorationReferences
-} from '../../../src/vs/workbench/common/restoration.ts';
+} from '../../../src/shared/workbench/restoration.ts';
 
 test('restoration omits unknown, malformed and sensitive references', () => {
 	const result = sanitizeRestorationReferences(

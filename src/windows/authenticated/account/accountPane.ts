@@ -9,9 +9,9 @@ import type { CancellationToken } from '../../../vs/base/common/cancellation.js'
 import { Disposable } from '../../../vs/base/common/lifecycle.js';
 import { IInstantiationService } from '../../../vs/platform/instantiation/common/instantiation.js';
 import { PagePane } from '../pages/pagePane.js';
-import type { WorkbenchPane } from '../../../vs/workbench/browser/workbenchPane.js';
-import type { ResolvedWorkbenchItem } from '../../../vs/workbench/common/workbenchItem.js';
-import type { AccountPage } from '../../../vs/workbench/services/authenticatedNavigation/common/authenticatedNavigationModel.js';
+import type { WorkbenchPane } from '../../workbench/workbenchPane.js';
+import type { ResolvedWorkbenchItem } from '../../../shared/workbench/workbenchItem.js';
+import type { AccountPage } from '../../../shared/authenticatedNavigation/authenticatedNavigationModel.js';
 import { IAccountFormatService } from './accountFormat.js';
 import { accountPageRegistry } from './accountPages.js';
 import { accountFailureOf } from '../../../shared/account/accountPresentation.js';

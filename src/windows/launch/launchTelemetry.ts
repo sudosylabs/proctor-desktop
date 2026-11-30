@@ -9,8 +9,8 @@ import { Disposable } from '../../vs/base/common/lifecycle.js';
 import type {
 	LaunchIdentityProjection,
 	LaunchState
-} from '../../vs/platform/identity/common/launchIdentity.js';
-import { IProctorTelemetryService } from '../../vs/platform/telemetry/browser/proctorTelemetry.js';
+} from '../../shared/identity/launchIdentity.js';
+import { IProctorTelemetryService } from '../workbench/telemetry/proctorTelemetry.js';
 import { ILaunchIdentityService } from './launchIdentityService.js';
 
 /** What the person asked the LaunchWindow to do. */

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { ProtectedRecordStore } from '../../../../../src/main/protectedStorage/protectedRecordStore.ts';
-import type { NativeRecord } from '../../../../../src/vs/workbench/services/examSecurity/common/nativeRecords.ts';
+import type { NativeRecord } from '../../../../../src/shared/examSecurity/nativeRecords.ts';
 import {
 	BATCH_RECORDS,
 	NativeDeliveryService,

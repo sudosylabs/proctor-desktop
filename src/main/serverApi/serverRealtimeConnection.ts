@@ -6,8 +6,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import WebSocket from 'ws';
-import { ServerApiError } from '../../vs/platform/serverApi/common/serverApi.js';
-import type { ServerCommandProblem } from '../../vs/platform/serverApi/common/serverEvents.js';
+import { ServerApiError } from '../../shared/serverApi/serverApi.js';
+import type { ServerCommandProblem } from '../../shared/serverApi/serverEvents.js';
 import { parseStrictContractJson } from './canonicalContract.js';
 
 /** The server's own frame limit; a larger frame closes the connection. */
