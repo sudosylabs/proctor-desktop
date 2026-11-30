@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import { readFileSync } from 'node:fs';
 import { repositoryPath } from './lib/paths.ts';
 
@@ -22,7 +29,6 @@ export const tasks: Readonly<Record<string, Task>> = {
 	'check:generated': { group: 'verify', description: 'Generated-artifact parity control only' },
 	'check:layers': { group: 'verify', description: 'Layer dependency graph control only' },
 	'check:licenses': { group: 'verify', description: 'Dependency license check' },
-	'check:provenance': { group: 'verify', description: 'Upstream provenance control only' },
 	'check:source': { group: 'verify', description: 'Source graph, compositions and CSS controls' },
 	'check:staged': { group: 'verify', description: 'Checks for staged files (pre-commit)' },
 	'check:types': { group: 'verify', description: 'TypeScript project references' },
@@ -53,7 +59,6 @@ export const tasks: Readonly<Record<string, Task>> = {
 	'build:window-skeleton': { group: 'build', description: 'Bundle the window skeleton' },
 	generate: { group: 'maintain', description: 'Write generated artifacts' },
 	'api:sync': { group: 'maintain', description: 'Sync the server API snapshot' },
-	'audit:upstream': { group: 'maintain', description: 'Audit VS Code port manifests' },
 	'audit:dependencies': { group: 'maintain', description: 'npm audit at high severity' },
 	doctor: { group: 'maintain', description: 'Report missing local prerequisites' },
 	setup: { group: 'maintain', description: 'Provision Electron and tools' },
@@ -72,13 +77,15 @@ export function packageScripts(): string[] {
 	const manifest = JSON.parse(readFileSync(repositoryPath('package.json'), 'utf8')) as {
 		scripts: Record<string, string>;
 	};
+
 	return Object.keys(manifest.scripts);
 }
 
 export function renderTaskIndex(): string {
 	const groups = new Map<string, string[]>();
-	for (const [name, task] of Object.entries(tasks))
-		groups.set(task.group, [...(groups.get(task.group) ?? []), name]);
+
+	for (const [name, task] of Object.entries(tasks)) { groups.set(task.group, [...(groups.get(task.group) ?? []), name]); }
+
 	return [...groups]
 		.map(
 			([group, names]) =>
@@ -88,7 +95,7 @@ export function renderTaskIndex(): string {
 }
 
 if (import.meta.main) {
-	if (process.argv.length > 3 || (process.argv[2] && process.argv[2] !== '--list'))
-		throw new Error('Usage: npm run tasks');
+	if (process.argv.length > 3 || (process.argv[2] && process.argv[2] !== '--list')) { throw new Error('Usage: npm run tasks'); }
+
 	console.log(renderTaskIndex());
 }

@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import { tokenCustomizationsGenerator } from './tokenCustomizations.ts';
 import { serverApiGenerator } from './serverApi.ts';
 import { serverRealtimeGenerator } from './serverRealtime.ts';
@@ -42,21 +49,26 @@ export function validateGeneratorRegistry(entries: readonly Generator[]): readon
 	const problems: string[] = [];
 	const ids = new Set<string>();
 	const outputs = new Map<string, string>();
+
 	for (const entry of entries) {
-		if (ids.has(entry.id)) problems.push(`duplicate generator id ${entry.id}`);
+		if (ids.has(entry.id)) { problems.push(`duplicate generator id ${entry.id}`); }
 		ids.add(entry.id);
-		for (const input of entry.inputs)
-			if (!isRepositoryPath(input))
-				problems.push(`input ${input} for ${entry.id} is not a safe repository path`);
+
+		for (const input of entry.inputs) {
+			if (!isRepositoryPath(input)) { problems.push(`input ${input} for ${entry.id} is not a safe repository path`); }
+		}
+
 		for (const output of [...entry.committedOutputs, ...entry.buildOutputs]) {
-			if (!isRepositoryPath(output))
-				problems.push(`output ${output} for ${entry.id} is not a safe repository path`);
+			if (!isRepositoryPath(output)) { problems.push(`output ${output} for ${entry.id} is not a safe repository path`); }
+
 			const owner = outputs.get(output);
-			if (owner !== undefined)
-				problems.push(`output ${output} is owned by both ${owner} and ${entry.id}`);
+
+			if (owner !== undefined) { problems.push(`output ${output} is owned by both ${owner} and ${entry.id}`); }
+
 			outputs.set(output, entry.id);
 		}
 	}
+
 	return problems.sort();
 }
 

@@ -65,8 +65,6 @@ work stays under ignored `.scratch/` until it has been grilled and approved.
 
 - [VS Code policy](./upstream/vscode.md) — selective source admission,
   maintenance, licensing, and provenance rules
-- [VS Code ports registry](./upstream/vscode-ports/README.md) — exact manifests
-  for admitted source relationships
 
 ## Agent system
 
@@ -83,16 +81,12 @@ triggered agent procedure. Create a domain skill only after its rules are stable
 enough to guide real work. GitHub Copilot and Claude paths are aliases to the
 same canonical instructions and skills.
 
-Use
-[`source-code-organization`](../.agents/skills/source-code-organization/SKILL.md)
-for the accepted `src/prctr` placement, layer, environment, service,
-contribution, and entrypoint rules.
+Use [`write-proctor-code`](../.agents/skills/write-proctor-code/SKILL.md) for
+where code goes and how it is written.
 
 Use [`develop-workbench`](../.agents/skills/develop-workbench/SKILL.md) for
 workbench shell, item, pane, resolver, contribution, interaction, manifest,
-lifecycle, restoration, and composition changes. Use
-[`write-workbench-code`](../.agents/skills/write-workbench-code/SKILL.md) for how
-renderer classes, services, and contributions are written in VS Code's style.
+lifecycle, restoration, and composition changes.
 
 Use
 [`develop-attempt-workspace`](../.agents/skills/develop-attempt-workspace/SKILL.md)
@@ -126,17 +120,15 @@ Use [`develop-toolchain`](../.agents/skills/develop-toolchain/SKILL.md) for
 dependencies, compilation, generated artifacts, localization, test harnesses,
 native build schemas, Electron packaging, updates, signing, CI, and releases.
 
-Use [`design-product-ui`](../.agents/skills/design-product-ui/SKILL.md),
-[`develop-design-system`](../.agents/skills/develop-design-system/SKILL.md),
-[`develop-accessible-ui`](../.agents/skills/develop-accessible-ui/SKILL.md), and
-[`develop-ui-layout`](../.agents/skills/develop-ui-layout/SKILL.md) for their
-distinct product-design, shared-system, accessibility, and CSS/layout branches.
+Use [`design-ui`](../.agents/skills/design-ui/SKILL.md) for product design and
+the design system, and [`build-ui`](../.agents/skills/build-ui/SKILL.md) for DOM,
+CSS, layout and accessibility.
 
 Use [`commit-organization`](../.agents/skills/commit-organization/SKILL.md),
 [`cross-platform-validation`](../.agents/skills/cross-platform-validation/SKILL.md),
 and [`code-review`](../.agents/skills/code-review/SKILL.md) for committing,
 platform evidence, and review. Directory-local guides live in
-[`src/prctr`](../src/prctr/AGENTS.md), [`build`](../build/AGENTS.md), and
+[`src`](../src/AGENTS.md), [`build`](../build/AGENTS.md), and
 [`test`](../test/AGENTS.md).
 
 Bundled color assets and their source relationship are documented in

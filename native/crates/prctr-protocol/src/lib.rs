@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------------------------
+// Copyright (c) 2026 Sudosy Labs. All rights reserved.
+// Licensed under the GNU Affero General Public License, version 3 only.
+// See LICENSE in the project root for license information.
+// SPDX-License-Identifier: AGPL-3.0-only
+// ---------------------------------------------------------------------------------------------
+
 //! Wire types between Electron main and the native agent: the shared fact envelope, rules,
 //! rule statuses, messages and framing. These Rust types are the one authority; the JSON Schema
 //! and TypeScript are generated from them.

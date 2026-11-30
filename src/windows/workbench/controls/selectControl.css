@@ -1,0 +1,125 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+@layer controls {
+	.prctr-select {
+		align-items: center;
+		color: var(--prctr-color-text-primary);
+		display: inline-flex;
+		flex: none;
+		min-inline-size: 200px;
+		position: relative;
+	}
+
+	.prctr-select .prctr-select__input {
+		appearance: none;
+		background: var(--prctr-theme-input-background);
+		block-size: 32px;
+		border: var(--prctr-shape-stroke-default) solid var(--prctr-color-border-field);
+		border-radius: 8px;
+		box-sizing: border-box;
+		color: inherit;
+		cursor: pointer;
+		font: 13px/18px var(--prctr-typography-font-application);
+		inline-size: 100%;
+		padding: 0 34px 0 12px;
+	}
+
+	.prctr-select[data-fit] {
+		min-inline-size: 0;
+	}
+	.prctr-select[data-fit] .prctr-select__input {
+		field-sizing: content;
+		max-inline-size: 260px;
+	}
+
+	.prctr-select[data-icon] .prctr-select__input {
+		padding-inline-start: 32px;
+	}
+
+	.prctr-select .prctr-select__input:focus-visible {
+		border-color: var(--prctr-color-border-focus);
+		outline: 2px solid var(--prctr-color-border-focus);
+		outline-offset: 0;
+	}
+
+	.prctr-select .prctr-select__input:disabled {
+		cursor: default;
+		opacity: 0.45;
+	}
+
+	.prctr-select .prctr-select__icon,
+	.prctr-select .prctr-select__caret {
+		color: var(--prctr-color-text-secondary);
+		pointer-events: none;
+		position: absolute;
+	}
+
+	.prctr-select .prctr-select__icon {
+		inset-inline-start: 10px;
+	}
+
+	.prctr-select .prctr-select__caret {
+		inset-inline-end: 12px;
+	}
+
+	/* A filter pill: icon, the filter's name in the quiet colour, its value, a caret. */
+	.prctr-select[data-pill] {
+		background: var(--prctr-color-background-card);
+		block-size: 32px;
+		border-radius: var(--prctr-shape-radius-control);
+		box-shadow: inset 0 0 0 1px var(--prctr-color-border-control);
+		box-sizing: border-box;
+		font: 13px/18px var(--prctr-typography-font-application);
+		gap: 6px;
+		min-inline-size: 0;
+		padding: 0 10px;
+	}
+	.prctr-select[data-pill][data-set='true'] {
+		background: var(--prctr-color-interaction-selectedRow);
+		box-shadow: inset 0 0 0 1px
+			color-mix(in srgb, var(--prctr-color-brand-accent) 35%, transparent);
+	}
+	.prctr-select[data-pill] .prctr-select__icon,
+	.prctr-select[data-pill] .prctr-select__caret {
+		position: static;
+	}
+	.prctr-select[data-pill] .prctr-select__prefix {
+		color: var(--prctr-color-text-secondary);
+		white-space: nowrap;
+	}
+	.prctr-select[data-pill][data-set='true'] .prctr-select__prefix {
+		color: var(--prctr-color-text-primary);
+		font-weight: var(--prctr-typography-weight-medium);
+	}
+	.prctr-select[data-pill] .prctr-select__input {
+		background: transparent;
+		block-size: 30px;
+		border: 0;
+		field-sizing: content;
+		max-inline-size: 220px;
+		padding: 0;
+	}
+	.prctr-select[data-pill] .prctr-select__input:focus-visible {
+		outline: none;
+	}
+	.prctr-select[data-pill]:focus-within:has(:focus-visible) {
+		outline: 2px solid var(--prctr-color-border-focus);
+		outline-offset: 1px;
+	}
+
+	@media (forced-colors: active) {
+		.prctr-select .prctr-select__input {
+			appearance: auto;
+			padding-inline-end: 10px;
+		}
+
+		.prctr-select .prctr-select__caret {
+			display: none;
+		}
+	}
+}

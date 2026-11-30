@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import { posix } from 'node:path';
 import { parse as parseToml, type TomlTable, type TomlValue } from 'smol-toml';
 import type { Diagnostic, Repository } from './types.ts';
@@ -64,8 +71,9 @@ export function checkCargoDependencies(
 	const cargoManifests = repository
 		.files()
 		.filter((candidate) => candidate === 'Cargo.toml' || candidate.endsWith('/Cargo.toml'));
+
 	for (const path of cargoManifests) {
-		if (!workspaceManifests.has(path))
+		if (!workspaceManifests.has(path)) {
 			diagnostics.push(
 				diagnostic(
 					'dependencies.admission',
@@ -74,7 +82,9 @@ export function checkCargoDependencies(
 					'Add the package directory to native/Cargo.toml workspace members or remove the orphan manifest.'
 				)
 			);
+		}
 	}
+
 	for (const path of workspaceManifests) {
 		if (!repository.exists(path)) {
 			diagnostics.push(
@@ -87,8 +97,9 @@ export function checkCargoDependencies(
 			);
 			continue;
 		}
+
 		const manifest = parseCargoManifest(repository.read(path), path, diagnostics);
-		if (manifest === undefined) continue;
+		if (manifest === undefined) { continue; }
 		checkCargoOverrides(manifest, path, diagnostics);
 		const manifestDeclarations = cargoDeclarations(
 			repository,
@@ -98,12 +109,14 @@ export function checkCargoDependencies(
 			diagnostics
 		);
 		checkCargoFeatureForwarding(manifest, path, manifestDeclarations, diagnostics);
+
 		for (const declaration of manifestDeclarations) {
 			const packageDeclarations = declared.get(declaration.name) ?? [];
 			packageDeclarations.push(declaration);
 			declared.set(declaration.name, packageDeclarations);
 		}
 	}
+
 	checkCargoConfiguration(repository, diagnostics);
 	reconcileCargoAdmissions(declared, admissions, diagnostics);
 }
@@ -114,10 +127,11 @@ function cargoWorkspaceManifests(
 ): ReadonlySet<string> {
 	const workspacePath = 'native/Cargo.toml';
 	const manifests = new Set([workspacePath]);
-	if (!repository.exists(workspacePath)) return manifests;
+	if (!repository.exists(workspacePath)) { return manifests; }
 	const manifest = parseCargoManifest(repository.read(workspacePath), workspacePath, diagnostics);
 	const workspace = manifest === undefined ? undefined : asTable(manifest.workspace);
 	const members = workspace?.members;
+
 	if (!Array.isArray(members)) {
 		diagnostics.push(
 			diagnostic(
@@ -127,8 +141,10 @@ function cargoWorkspaceManifests(
 				'Declare every capability package as one exact workspace member.'
 			)
 		);
+
 		return manifests;
 	}
+
 	for (const member of members) {
 		if (
 			typeof member !== 'string' ||
@@ -148,8 +164,10 @@ function cargoWorkspaceManifests(
 			);
 			continue;
 		}
+
 		manifests.add(posix.normalize(posix.join('native', member, 'Cargo.toml')));
 	}
+
 	return manifests;
 }
 
@@ -170,6 +188,7 @@ function parseCargoManifest(
 				'Use valid Cargo TOML in the structurally checked manifest subset.'
 			)
 		);
+
 		return undefined;
 	}
 }
@@ -192,7 +211,8 @@ function cargoDeclarations(
 		null
 	);
 	const workspace = asTable(manifest.workspace);
-	if (workspace !== undefined)
+
+	if (workspace !== undefined) {
 		collectDependencyContainer(
 			repository,
 			workspace,
@@ -202,11 +222,15 @@ function cargoDeclarations(
 			declarations,
 			null
 		);
+	}
+
 	const targets = asTable(manifest.target);
+
 	if (targets !== undefined) {
 		for (const [selector, target] of Object.entries(targets)) {
 			const targetTable = asTable(target);
-			if (targetTable !== undefined)
+
+			if (targetTable !== undefined) {
 				collectDependencyContainer(
 					repository,
 					targetTable,
@@ -216,8 +240,10 @@ function cargoDeclarations(
 					declarations,
 					normalizeCargoTargetScope(selector)
 				);
+			}
 		}
 	}
+
 	return declarations;
 }
 
@@ -231,8 +257,9 @@ function collectDependencyContainer(
 	targetScope: string | null
 ): void {
 	for (const [group, kind] of dependencyGroups) {
-		if (!Object.hasOwn(container, group)) continue;
+		if (!Object.hasOwn(container, group)) { continue; }
 		const dependencyTable = asTable(container[group]);
+
 		if (dependencyTable === undefined) {
 			diagnostics.push(
 				diagnostic(
@@ -244,6 +271,7 @@ function collectDependencyContainer(
 			);
 			continue;
 		}
+
 		for (const [alias, value] of Object.entries(dependencyTable)) {
 			const declaration = cargoDeclaration(
 				repository,
@@ -255,7 +283,7 @@ function collectDependencyContainer(
 				diagnostics,
 				targetScope
 			);
-			if (declaration !== undefined) declarations.push(declaration);
+			if (declaration !== undefined) { declarations.push(declaration); }
 		}
 	}
 }
@@ -279,9 +307,11 @@ function cargoDeclaration(
 				'Use a Cargo package alias containing only letters, digits, hyphens, or underscores.'
 			)
 		);
+
 		return undefined;
 	}
-	if (typeof value === 'string')
+
+	if (typeof value === 'string') {
 		return registryDeclaration(
 			alias,
 			alias,
@@ -294,7 +324,10 @@ function cargoDeclaration(
 			targetScope,
 			diagnostics
 		);
+	}
+
 	const declaration = asTable(value);
+
 	if (declaration === undefined) {
 		diagnostics.push(
 			diagnostic(
@@ -304,9 +337,12 @@ function cargoDeclaration(
 				'Use an exact registry version or an explicit local path/workspace dependency.'
 			)
 		);
+
 		return undefined;
 	}
+
 	const unknownKeys = Object.keys(declaration).filter((key) => !admittedDeclarationKeys.has(key));
+
 	if (unknownKeys.length > 0) {
 		diagnostics.push(
 			diagnostic(
@@ -316,8 +352,10 @@ function cargoDeclaration(
 				'Use only the structurally admitted dependency properties.'
 			)
 		);
+
 		return undefined;
 	}
+
 	if (
 		['git', 'registry', 'registry-index', 'branch', 'tag', 'rev'].some((key) =>
 			Object.hasOwn(declaration, key)
@@ -331,10 +369,12 @@ function cargoDeclaration(
 				'Use the default crates.io registry with an admitted exact version, or extend the policy to model the exact source and revision.'
 			)
 		);
+
 		return undefined;
 	}
+
 	if (Object.hasOwn(declaration, 'path')) {
-		if (typeof declaration.path === 'string')
+		if (typeof declaration.path === 'string') {
 			validateCargoLocalPath(
 				repository,
 				path,
@@ -342,7 +382,8 @@ function cargoDeclaration(
 				workspaceManifests,
 				diagnostics
 			);
-		else
+		}
+		else {
 			diagnostics.push(
 				diagnostic(
 					'dependencies.admission',
@@ -351,8 +392,11 @@ function cargoDeclaration(
 					'Use one repository-relative string path to a declared native workspace package.'
 				)
 			);
+		}
+
 		return undefined;
 	}
+
 	if (Object.hasOwn(declaration, 'workspace')) {
 		diagnostics.push(
 			diagnostic(
@@ -364,9 +408,12 @@ function cargoDeclaration(
 				'Use one direct exact registry declaration in its owning package until workspace-inherited registry decisions are modeled as complete per-member tuples.'
 			)
 		);
+
 		return undefined;
 	}
+
 	const packageName = Object.hasOwn(declaration, 'package') ? declaration.package : alias;
+
 	if (typeof packageName !== 'string' || !/^[A-Za-z0-9_-]+$/.test(packageName)) {
 		diagnostics.push(
 			diagnostic(
@@ -376,11 +423,14 @@ function cargoDeclaration(
 				'Use a registry package name containing only letters, digits, hyphens, or underscores.'
 			)
 		);
+
 		return undefined;
 	}
+
 	const features = cargoFeatures(alias, declaration.features, path, diagnostics);
-	if (features === undefined) return undefined;
+	if (features === undefined) { return undefined; }
 	const defaultFeatures = declaration['default-features'] ?? true;
+
 	if (typeof defaultFeatures !== 'boolean') {
 		diagnostics.push(
 			diagnostic(
@@ -390,9 +440,12 @@ function cargoDeclaration(
 				'Set default-features to true or false and admit that exact decision.'
 			)
 		);
+
 		return undefined;
 	}
+
 	const optional = declaration.optional ?? false;
+
 	if (typeof optional !== 'boolean') {
 		diagnostics.push(
 			diagnostic(
@@ -402,8 +455,10 @@ function cargoDeclaration(
 				'Set optional to true or false.'
 			)
 		);
+
 		return undefined;
 	}
+
 	if (typeof declaration.version !== 'string') {
 		diagnostics.push(
 			diagnostic(
@@ -413,8 +468,10 @@ function cargoDeclaration(
 				'Declare an exact =version or use a local path/workspace dependency.'
 			)
 		);
+
 		return undefined;
 	}
+
 	return registryDeclaration(
 		alias,
 		packageName,
@@ -435,7 +492,8 @@ function cargoFeatures(
 	path: string,
 	diagnostics: Diagnostic[]
 ): readonly string[] | undefined {
-	if (value === undefined) return [];
+	if (value === undefined) { return []; }
+
 	if (
 		!Array.isArray(value) ||
 		value.some((feature) => typeof feature !== 'string' || feature.length === 0)
@@ -448,8 +506,10 @@ function cargoFeatures(
 				'Use a finite list of non-empty feature strings and admit its normalized value.'
 			)
 		);
+
 		return undefined;
 	}
+
 	return [...new Set(value as string[])].sort();
 }
 
@@ -467,6 +527,7 @@ function registryDeclaration(
 ): CargoDeclaration | undefined {
 	const match = /^=([0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?)$/.exec(rawVersion);
 	const version = match?.[1];
+
 	if (version === undefined) {
 		diagnostics.push(
 			diagnostic(
@@ -476,8 +537,10 @@ function registryDeclaration(
 				'Prefix the exact Cargo dependency version with =.'
 			)
 		);
+
 		return undefined;
 	}
+
 	return { alias, name, version, kind, path, features, defaultFeatures, optional, targetScope };
 }
 
@@ -485,26 +548,32 @@ function normalizeCargoTargetScope(selector: string): string {
 	let normalized = '';
 	let quote: 'single' | 'double' | undefined;
 	let escaped = false;
+
 	for (const character of selector.trim()) {
 		if (quote !== undefined) {
 			normalized += character;
+
 			if (quote === 'double' && character === '\\' && !escaped) {
 				escaped = true;
 				continue;
 			}
+
 			if (
 				(quote === 'single' && character === "'") ||
 				(quote === 'double' && character === '"' && !escaped)
-			)
-				quote = undefined;
+			) { quote = undefined; }
+
 			escaped = false;
 			continue;
 		}
-		if (/\s/u.test(character)) continue;
+
+		if (/\s/u.test(character)) { continue; }
 		normalized += character;
-		if (character === "'") quote = 'single';
-		else if (character === '"') quote = 'double';
+
+		if (character === "'") { quote = 'single'; }
+		else if (character === '"') { quote = 'double'; }
 	}
+
 	return normalized;
 }
 
@@ -515,18 +584,21 @@ function checkCargoFeatureForwarding(
 	diagnostics: Diagnostic[]
 ): void {
 	const features = asTable(manifest.features);
-	if (features === undefined) return;
+	if (features === undefined) { return; }
 	const dependenciesByAlias = new Map(
 		declarations.map((declaration) => [declaration.alias, declaration])
 	);
+
 	for (const [featureName, value] of Object.entries(features)) {
-		if (!Array.isArray(value)) continue;
+		if (!Array.isArray(value)) { continue; }
+
 		for (const member of value) {
-			if (typeof member !== 'string') continue;
+			if (typeof member !== 'string') { continue; }
 			const match = /^([A-Za-z0-9_-]+)(?:\?)?\/(.+)$/.exec(member);
-			if (match === null) continue;
+			if (match === null) { continue; }
 			const dependency = dependenciesByAlias.get(match[1] as string);
 			const dependencyFeature = match[2] as string;
+
 			if (dependency === undefined || !dependency.features.includes(dependencyFeature)) {
 				diagnostics.push(
 					diagnostic(
@@ -543,7 +615,7 @@ function checkCargoFeatureForwarding(
 
 function checkCargoOverrides(manifest: TomlTable, path: string, diagnostics: Diagnostic[]): void {
 	for (const key of ['patch', 'replace']) {
-		if (Object.hasOwn(manifest, key))
+		if (Object.hasOwn(manifest, key)) {
 			diagnostics.push(
 				diagnostic(
 					'dependencies.admission',
@@ -552,13 +624,14 @@ function checkCargoOverrides(manifest: TomlTable, path: string, diagnostics: Dia
 					'Remove dependency patch/replace overrides, or model their exact source and revision in dependency policy.'
 				)
 			);
+		}
 	}
 }
 
 function checkCargoConfiguration(repository: Repository, diagnostics: Diagnostic[]): void {
 	for (const path of repository
 		.files()
-		.filter((candidate) => /(?:^|\/)\.cargo\/config(?:\.toml)?$/.test(candidate)))
+		.filter((candidate) => /(?:^|\/)\.cargo\/config(?:\.toml)?$/.test(candidate))) {
 		diagnostics.push(
 			diagnostic(
 				'dependencies.admission',
@@ -567,6 +640,7 @@ function checkCargoConfiguration(repository: Repository, diagnostics: Diagnostic
 				'Remove the configuration, or extend dependency policy to model every build and source override it permits.'
 			)
 		);
+	}
 }
 
 function reconcileCargoAdmissions(
@@ -575,8 +649,9 @@ function reconcileCargoAdmissions(
 	diagnostics: Diagnostic[]
 ): void {
 	const admitted = new Map<string, CargoAdmission>();
+
 	for (const entry of admissions) {
-		if (admitted.has(entry.package))
+		if (admitted.has(entry.package)) {
 			diagnostics.push(
 				diagnostic(
 					'dependencies.admission',
@@ -585,10 +660,13 @@ function reconcileCargoAdmissions(
 					'Keep exactly one reviewed admission per ecosystem and package.'
 				)
 			);
-		else admitted.set(entry.package, entry);
+		}
+		else { admitted.set(entry.package, entry); }
 	}
+
 	for (const [name, declarations] of declared) {
 		const entry = admitted.get(name);
+
 		if (entry === undefined) {
 			diagnostics.push(
 				diagnostic(
@@ -600,6 +678,7 @@ function reconcileCargoAdmissions(
 			);
 			continue;
 		}
+
 		const actualVersions = new Set(declarations.map((declaration) => declaration.version));
 		const actual = declarations
 			.map(normalizeCargoDeclaration)
@@ -607,6 +686,7 @@ function reconcileCargoAdmissions(
 		const expected = (entry.declarations ?? [])
 			.map(normalizeCargoAdmissionDeclaration)
 			.sort(compareNormalizedDeclarations);
+
 		if (
 			expected.some((declaration) => declaration.kind !== entry.kind) ||
 			actualVersions.size !== 1 ||
@@ -627,8 +707,9 @@ function reconcileCargoAdmissions(
 			);
 		}
 	}
-	for (const entry of admissions)
-		if (!declared.has(entry.package))
+
+	for (const entry of admissions) {
+		if (!declared.has(entry.package)) {
 			diagnostics.push(
 				diagnostic(
 					'dependencies.admission',
@@ -637,6 +718,8 @@ function reconcileCargoAdmissions(
 					'Remove the orphan admission or declare the Cargo dependency.'
 				)
 			);
+		}
+	}
 }
 
 type NormalizedCargoDeclaration = {
@@ -697,6 +780,7 @@ function validateCargoLocalPath(
 	const target = posix.normalize(
 		posix.join(posix.dirname(manifestPath), dependencyPath, 'Cargo.toml')
 	);
+
 	if (
 		dependencyPath.includes('\\') ||
 		posix.isAbsolute(dependencyPath) ||
@@ -704,7 +788,7 @@ function validateCargoLocalPath(
 		!target.startsWith('native/') ||
 		!workspaceManifests.has(target) ||
 		!repository.exists(target)
-	)
+	) {
 		diagnostics.push(
 			diagnostic(
 				'dependencies.admission',
@@ -713,6 +797,7 @@ function validateCargoLocalPath(
 				'Use a portable repository-relative path to a declared native workspace package.'
 			)
 		);
+	}
 }
 
 function asTable(value: TomlValue | undefined): TomlTable | undefined {

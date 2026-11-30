@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import type { ErrorObject } from 'ajv';
 import type { Diagnostic, Repository } from './types.ts';
@@ -12,6 +19,13 @@ export type SourcePolicy = {
 	readonly defaultEnvironments?: Readonly<Record<string, string>>;
 	/** Where Proctor-authored feature contributions live, one folder per feature. */
 	readonly contributionRoot?: string;
+	/**
+	 * Proctor's own folders beside `sourceRoot`, each one process with one environment:
+	 * main, preload, the windows and shared.
+	 */
+	readonly processRoots?: Readonly<Record<string, string>>;
+	/** Proctor modules that code copied from VS Code may still import. */
+	readonly vsImportAllowlist?: readonly string[];
 	readonly testSegments: readonly string[];
 	readonly productionDynamicImportAllowlist: readonly string[];
 	readonly staticAssetImports?: readonly {
@@ -53,14 +67,14 @@ export type AssuranceControl = {
 	readonly implementation?: string;
 	readonly evidence?: readonly string[];
 	readonly activation?:
-		| 'source-present'
-		| 'workspace-source-present'
-		| 'browser-source-present'
-		| 'code-layer-present'
-		| 'css-present'
-		| 'settings-registry-present'
-		| 'native-package-present'
-		| 'packaged-target-present';
+	| 'source-present'
+	| 'workspace-source-present'
+	| 'browser-source-present'
+	| 'code-layer-present'
+	| 'css-present'
+	| 'settings-registry-present'
+	| 'native-package-present'
+	| 'packaged-target-present';
 	readonly futureKind?: string;
 	readonly rationale?: string;
 };
@@ -104,17 +118,19 @@ const POLICY_FILES = [
 
 export function validatePolicies(repository: Repository): readonly Diagnostic[] {
 	const diagnostics: Diagnostic[] = [];
+
 	for (const name of POLICY_FILES) {
 		const path = `build/policies/${name}.json`;
 		const schemaPath = `build/policies/schemas/${name}.schema.json`;
+
 		try {
 			const value = readJson<unknown>(repository, path);
 			const schema = readJson<object>(repository, schemaPath);
 			const ajv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false });
 			const validate = ajv.compile(schema);
+
 			if (!validate(value)) {
-				for (const error of validate.errors ?? [])
-					diagnostics.push(schemaDiagnostic(path, error));
+				for (const error of validate.errors ?? []) { diagnostics.push(schemaDiagnostic(path, error)); }
 			}
 		} catch (error) {
 			diagnostics.push(
@@ -127,6 +143,7 @@ export function validatePolicies(repository: Repository): readonly Diagnostic[] 
 			);
 		}
 	}
+
 	return diagnostics;
 }
 

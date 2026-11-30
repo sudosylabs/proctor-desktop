@@ -1,0 +1,30 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+@layer contributions {
+	.prctr-page-feedback {
+		align-items: flex-start;
+		color: var(--prctr-color-text-secondary);
+		display: flex;
+		font-size: 13px;
+		gap: 8px;
+		line-height: 19px;
+	}
+	.prctr-page-feedback > .prctr-icon {
+		flex: none;
+		margin-block-start: 2px;
+	}
+	.prctr-page-feedback[data-kind='success'] > .prctr-icon {
+		color: var(--prctr-color-feedback-success);
+	}
+	.prctr-page-feedback[data-kind='error'] {
+		color: var(--prctr-color-feedback-error);
+	}
+	.prctr-page-feedback[hidden] {
+		display: none;
+	}
+}

@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 export interface TestSuite {
 	readonly patterns: readonly string[];
 	readonly build?: string;
@@ -8,19 +15,25 @@ export interface TestSuite {
 export const testSuites = {
 	checks: { patterns: ['test/checks/**/*.test.ts'], runtime: 'node' },
 	base: {
-		patterns: ['test/base/common/**/*.test.ts'],
+		patterns: ['test/vs/base/common/**/*.test.ts'],
 		build: 'build/buildBaseCommonTests.ts',
 		output: '.build/base-common-tests/**/*.test.js',
 		runtime: 'node'
 	},
 	platform: {
-		patterns: ['test/platform/**/*.test.ts', 'test/workbench/**/*.test.ts'],
+		patterns: [
+			'test/vs/platform/**/*.test.ts',
+			'test/vs/workbench/**/*.test.ts',
+			'test/main/**/*.test.ts',
+			'test/shared/**/*.test.ts',
+			'test/windows/**/*.test.ts'
+		],
 		build: 'build/buildPlatformFoundationTests.ts',
 		output: '.build/platform-foundation-tests/**/*.test.js',
 		runtime: 'node'
 	},
 	editor: {
-		patterns: ['test/editor/**/*.test.ts'],
+		patterns: ['test/vs/editor/**/*.test.ts'],
 		build: 'build/buildEditorCoreTests.ts',
 		output: '.build/editor-core-tests/**/*.test.js',
 		runtime: 'node'
@@ -67,10 +80,14 @@ export type TestSuiteName = keyof typeof testSuites;
 
 export function selectSuites(name: string): TestSuiteName[] {
 	const names = Object.keys(testSuites) as TestSuiteName[];
+
 	if (name === 'unit' || name === 'electron') {
 		const runtime = name === 'unit' ? 'node' : 'electron';
+
 		return names.filter((key) => testSuites[key].runtime === runtime);
 	}
-	if (!Object.hasOwn(testSuites, name)) throw new Error(`Unknown test suite: ${name}`);
+
+	if (!Object.hasOwn(testSuites, name)) { throw new Error(`Unknown test suite: ${name}`); }
+
 	return [name as TestSuiteName];
 }

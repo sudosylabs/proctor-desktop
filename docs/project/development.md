@@ -27,13 +27,18 @@ suites; each suite builds its own prerequisites and rejects empty selections.
 
 ## Formatting and lint ownership
 
-Prettier formats handwritten Proctor files; `npm run format:check` is read-only
-and `npm run format` writes reviewed mechanical changes. The generated
-`.prettierignore` derives exact transferred-file paths from port manifests and
-generated outputs from the generator registry. Run `npm run generate` when
-those authorities change. Transferred code retains its recorded formatting;
-generated code retains its generator's bytes. Existing provenance and generation
-checks remain authoritative. Neither formatter nor lint fixes refresh hashes.
+TypeScript and JavaScript are formatted by TypeScript's own formatter with the
+settings in `tsfmt.json`, as VS Code formats its code: it fixes spacing and
+indentation but never wraps or joins lines, so the author chooses line breaks.
+Prettier formats CSS, JSON, Markdown and YAML. `npm run format:check` is
+read-only and `npm run format` writes the changes. The generated
+`.prettierignore` lists code copied from VS Code (known by its folder or header)
+and generated outputs; both keep their own bytes. Run `npm run generate` when
+either changes.
+
+Lint holds Proctor code to VS Code's shape: braces on every `if`, a blank line
+between class members, before a closing `return` and around multi-line
+statements, and private members written with the `private` keyword.
 
 Correctness lint covers source, tests and tooling. Proctor-authored TypeScript
 also receives type-aware promise checks. Transferred implementations retain an

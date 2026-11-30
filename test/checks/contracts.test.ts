@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Check, Diagnostic } from '../../build/checks/types.ts';
@@ -7,13 +14,17 @@ import { FileSystemRepository, VirtualRepository } from '../../build/checks/repo
 type Mutation = (files: Record<string, string | Uint8Array | { symlink: string }>) => void;
 
 const real = new FileSystemRepository(process.cwd());
+
 function snapshot(mutation?: Mutation): VirtualRepository {
 	const files: Record<string, string | Uint8Array | { symlink: string }> = {};
+
 	for (const path of real.files()) {
 		const link = real.readLink(path);
 		files[path] = link === undefined ? real.readBytes(path) : { symlink: link };
 	}
+
 	mutation?.(files);
+
 	return new VirtualRepository(files);
 }
 
@@ -130,20 +141,12 @@ const failures: Readonly<
 		expectedPath: 'notes.ts',
 		expectedProblem: /unregistered owner/
 	},
-	'upstream.provenance': {
-		mutate: (files) => {
-			files['src/prctr/base/common/example.ts'] =
-				`// ${'@proctor-vscode-port'} orphan-cluster\n`;
-		},
-		expectedPath: 'src/prctr/base/common/example.ts',
-		expectedProblem: /unowned cluster/
-	},
 	'source.graph': {
 		mutate: (files) => {
-			files['src/prctr/base/common/lower.ts'] = "import '../../platform/common/higher.js';\n";
-			files['src/prctr/platform/common/higher.ts'] = 'export const higher = true;\n';
+			files['src/vs/base/common/lower.ts'] = "import '../../platform/common/higher.js';\n";
+			files['src/vs/platform/common/higher.ts'] = 'export const higher = true;\n';
 		},
-		expectedPath: 'src/prctr/base/common/lower.ts',
+		expectedPath: 'src/vs/base/common/lower.ts',
 		expectedProblem: /imports upward/
 	},
 	'source.compositions': {
@@ -159,12 +162,19 @@ const failures: Readonly<
 	},
 	'source.css': {
 		mutate: (files) => {
-			files['src/prctr/base/browser/ui/control.ts'] = "import './control.css';\n";
-			files['src/prctr/base/browser/ui/control.css'] =
+			files['src/vs/base/browser/ui/control.ts'] = "import './control.css';\n";
+			files['src/vs/base/browser/ui/control.css'] =
 				'@layer controls { #bad { color: red; } }\n';
 		},
-		expectedPath: 'src/prctr/base/browser/ui/control.css',
+		expectedPath: 'src/vs/base/browser/ui/control.css',
 		expectedProblem: /uses an id/
+	},
+	'source.license-header': {
+		mutate: (files) => {
+			files['src/shared/unlicensed.ts'] = 'export const value = 1;\n';
+		},
+		expectedPath: 'src/shared/unlicensed.ts',
+		expectedProblem: /does not open with the AGPL license notice/
 	}
 };
 
@@ -177,6 +187,7 @@ void test('every registered checker has a pass/fail virtual repository contract'
 			.sort(),
 		Object.keys(failures).sort()
 	);
+
 	for (const check of map.values()) {
 		await t.test(check.id, async () => {
 			const passing = await run(check, snapshot());
@@ -216,6 +227,7 @@ void test('dependency admission rejects an unreviewed exact Cargo dependency', a
 void test('dependency admission covers every Cargo registry declaration form', async () => {
 	const check = checkMap().get('dependencies.admission');
 	assert.ok(check);
+
 	for (const declaration of [
 		'unreviewed-string = "=1.2.3"',
 		'unreviewed-inline = { version = "=1.2.3", default-features = false }',
@@ -239,6 +251,7 @@ void test('dependency admission covers every Cargo registry declaration form', a
 void test('dependency admission resolves Cargo package aliases and rejects skipped keys', async () => {
 	const check = checkMap().get('dependencies.admission');
 	assert.ok(check);
+
 	for (const declaration of [
 		'local-alias = { package = "unreviewed-renamed", version = "=1.2.3" }',
 		'[dependencies.local-table-alias]\npackage = "unreviewed-table-renamed"\nversion = "=1.2.3"',
@@ -279,6 +292,7 @@ void test('dependency admission rejects non-exact Cargo versions', async () => {
 void test('dependency admission rejects alternate Cargo sources', async () => {
 	const check = checkMap().get('dependencies.admission');
 	assert.ok(check);
+
 	for (const declaration of [
 		'windows-sys = { version = "=0.61.2", git = "https://example.invalid/windows-rs" }',
 		'windows-sys = { version = "=0.61.2", registry = "private" }',
@@ -302,6 +316,7 @@ void test('dependency admission rejects alternate Cargo sources', async () => {
 void test('dependency admission rejects quoted Cargo source and path properties', async () => {
 	const check = checkMap().get('dependencies.admission');
 	assert.ok(check);
+
 	for (const declaration of [
 		'windows-sys = { version = "=0.61.2", "git" = "https://example.invalid/windows-rs" }',
 		'windows-sys = { version = "=0.61.2", "path" = "../../../../outside" }',
@@ -326,6 +341,7 @@ void test('dependency admission rejects quoted Cargo source and path properties'
 void test('dependency admission rejects dotted Cargo dependency declarations', async () => {
 	const check = checkMap().get('dependencies.admission');
 	assert.ok(check);
+
 	for (const declaration of [
 		'dependencies.unreviewed-dotted = "=1.2.3"',
 		'target.\'cfg(proctor_checker_dotted)\'.dependencies.unreviewed-target-dotted = "=1.2.3"'
@@ -348,6 +364,7 @@ void test('dependency admission rejects dotted Cargo dependency declarations', a
 void test('dependency admission rejects dotted Cargo source overrides', async () => {
 	const check = checkMap().get('dependencies.admission');
 	assert.ok(check);
+
 	for (const declaration of [
 		'patch.crates-io.windows-sys = { git = "https://example.invalid/windows-rs" }',
 		'replace."windows-sys:0.61.2" = { path = "../../../../outside" }'
@@ -368,6 +385,7 @@ void test('dependency admission rejects dotted Cargo source overrides', async ()
 void test('dependency admission rejects quoted Cargo structural keys', async () => {
 	const check = checkMap().get('dependencies.admission');
 	assert.ok(check);
+
 	for (const declaration of [
 		'["dependencies".unreviewed-quoted-structure]\nversion = "=1.2.3"',
 		'["patch".crates-io]\nwindows-sys = { git = "https://example.invalid/windows-rs" }',
@@ -386,6 +404,7 @@ void test('dependency admission rejects quoted Cargo structural keys', async () 
 			`${declaration}: ${JSON.stringify(diagnostics)}`
 		);
 	}
+
 	const assignmentDiagnostics = await run(
 		check,
 		snapshot((files) => {
@@ -406,14 +425,14 @@ void test('dependency admission rejects quoted Cargo structural keys', async () 
 void test('dependency admission rejects spaced Cargo structural dotted keys', async () => {
 	const check = checkMap().get('dependencies.admission');
 	assert.ok(check);
+
 	for (const declaration of [
 		'dependencies . unreviewed-spaced = "=1.2.3"',
 		'[patch . crates-io]\nwindows-sys = { git = "https://example.invalid/windows-rs" }'
 	]) {
 		const repository = snapshot((files) => {
-			if (declaration.startsWith('dependencies'))
-				replaceFixtureWithRootDeclaration(files, declaration);
-			else prependCargoRoot(files, declaration);
+			if (declaration.startsWith('dependencies')) { replaceFixtureWithRootDeclaration(files, declaration); }
+			else { prependCargoRoot(files, declaration); }
 		});
 		const diagnostics = await run(check, repository);
 		assert.ok(
@@ -430,6 +449,7 @@ void test('dependency admission rejects spaced Cargo structural dotted keys', as
 void test('dependency admission rejects external Cargo paths and source overrides', async () => {
 	const check = checkMap().get('dependencies.admission');
 	assert.ok(check);
+
 	for (const mutate of [
 		(files: Record<string, string | Uint8Array | { symlink: string }>): void => {
 			appendCargoDependency(files, 'outside = { path = "../../../../outside" }');
@@ -458,6 +478,7 @@ void test('dependency admission rejects external Cargo paths and source override
 void test('dependency admission parses escaped and bracket-bearing TOML keys structurally', async () => {
 	const check = checkMap().get('dependencies.admission');
 	assert.ok(check);
+
 	for (const declaration of [
 		'["depend\\u0065ncies".unreviewed-escaped]\nversion = "=1.2.3"',
 		'[dependencies."unreviewed]name"]\nversion = "=1.2.3"'
@@ -480,6 +501,7 @@ void test('dependency admission parses escaped and bracket-bearing TOML keys str
 			`${declaration}: ${JSON.stringify(diagnostics)}`
 		);
 	}
+
 	const overrideDiagnostics = await run(
 		check,
 		snapshot((files) => {
@@ -499,6 +521,7 @@ void test('dependency admission compares normalized Cargo features, defaults, op
 	const check = checkMap().get('dependencies.admission');
 	assert.ok(check);
 	const windows = 'windows = { version = "=0.62.2", default-features = false, ';
+
 	for (const mutation of [
 		(manifest: string): string =>
 			manifest.replace('"Win32_Graphics_Gdi"', '"Win32_System_JobObjects"'),
@@ -644,6 +667,7 @@ void test('dependency admission rejects workspace-inherited registry declaration
 void test('dependency admission rejects package features that forward unadmitted Cargo features', async () => {
 	const check = checkMap().get('dependencies.admission');
 	assert.ok(check);
+
 	for (const forwarded of [
 		'windows/Win32_System_JobObjects',
 		'windows?/Win32_System_JobObjects'
@@ -689,6 +713,7 @@ void test('dependency admission rejects Cargo manifests outside the native works
 void test('dependency admission rejects duplicate ecosystem package records', async () => {
 	const check = checkMap().get('dependencies.admission');
 	assert.ok(check);
+
 	for (const ecosystem of ['npm', 'cargo'] as const) {
 		const diagnostics = await run(
 			check,
@@ -921,49 +946,21 @@ void test('production dependency policy requires native and transitive risk owne
 	);
 });
 
-void test('upstream assets retain digest enforcement without requiring invalid JSON comments', async () => {
-	const fixture = 'test/editor/node/themes/upstream/color-theme.json';
-	const clean = await run(checkMap().get('upstream.provenance')!, snapshot());
-	assert.deepStrictEqual(
-		clean.filter((item) => item.path === fixture),
-		[]
-	);
-	const changed = await run(
-		checkMap().get('upstream.provenance')!,
-		snapshot((files) => {
-			files[fixture] = '{"colors":{"foreground":"#123456"}}';
-		})
-	);
-	assert.ok(changed.some((item) => item.path === fixture && /digest differs/.test(item.problem)));
-	const code = 'src/prctr/platform/theme/common/colorThemeData.ts';
-	const missingMarker = await run(
-		checkMap().get('upstream.provenance')!,
-		snapshot((files) => {
-			files[code] = String(files[code]).replace(
-				/\/\/ @proctor-vscode-port complete-theme-model/,
-				''
-			);
-		})
-	);
-	assert.ok(missingMarker.some((item) => item.path === code && /lacks/.test(item.problem)));
-});
-
-void test('packaged preview assets retain source marker enforcement outside the application namespace', async () => {
-	const path = 'resources/resource-preview/markdown.css';
-	const check = checkMap().get('upstream.provenance')!;
-	const clean = await run(check, snapshot());
-	assert.deepEqual(
-		clean.filter((item) => item.path === path),
-		[]
-	);
-	const changed = await run(
+void test('copied VS Code code is known by its folder or its header, never by a list', async () => {
+	const check = checkMap().get('source.license-header')!;
+	const diagnostics = await run(
 		check,
 		snapshot((files) => {
-			files[path] = String(files[path]).replace(
-				/@proctor-vscode-port resource-preview/,
-				'removed source marker'
-			);
+			files['src/vs/base/common/copied.ts'] =
+				'/* Copyright (c) Microsoft Corporation. MIT. */\nexport const value = 1;\n';
+			files['src/windows/workbench/adapted.ts'] =
+				'/* Copyright (c) Microsoft Corporation. Modifications Copyright (c) 2026 Sudosy Labs. */\n' +
+				'// Adapted from microsoft/vscode src/vs/base/common/example.ts at 0123abcd.\n';
+			files['src/windows/workbench/unmarked.ts'] = 'export const value = 1;\n';
 		})
 	);
-	assert.ok(changed.some((item) => item.path === path && /lacks/.test(item.problem)));
+	assert.deepStrictEqual(
+		diagnostics.map((item) => item.path),
+		['src/windows/workbench/unmarked.ts']
+	);
 });

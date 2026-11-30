@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import { nodeEsmRuntime } from './lib/nodeEsmRuntime.ts';
 import { writeFileSync } from 'node:fs';
 import { build } from 'esbuild';
@@ -8,7 +15,7 @@ await Promise.all([
 	build({
 		absWorkingDir: repositoryRoot,
 		bundle: true,
-		entryPoints: { launch: 'src/prctr/code/electron-browser/launch.main.ts' },
+		entryPoints: { launch: 'src/windows/launch/launch.main.ts' },
 		format: 'esm',
 		loader: { '.svg': 'file', '.ttf': 'file', '.woff': 'file', '.woff2': 'file' },
 		outdir,
@@ -36,7 +43,7 @@ await Promise.all([
 			absWorkingDir: repositoryRoot,
 			bundle: true,
 			entryPoints: {
-				[`${kind}Preload`]: `src/prctr/code/electron-browser/${kind}Preload.ts`
+				[`${kind}Preload`]: `src/preload/${kind}Preload.ts`
 			},
 			external: ['electron'],
 			format: 'cjs',

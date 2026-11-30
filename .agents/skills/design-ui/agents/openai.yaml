@@ -1,0 +1,4 @@
+interface:
+  display_name: "Design UI"
+  short_description: "Design Proctor screens, states, tokens, icons and controls"
+  default_prompt: "Use $design-ui to design or review this Proctor Desktop screen, its states, and the design-system pieces it uses."

@@ -16,9 +16,14 @@
     "useUnknownInCatchVariables": false,
     "verbatimModuleSyntax": false
   },
-  "include": ["../src/prctr/base/common/**/*.ts"],
-  "exclude": [
-    "../src/prctr/base/common/localization.ts",
-    "../src/prctr/base/common/localizationCatalog.generated.ts"
-  ]
+  "include": [
+    "../src/vs/base/common/**/*.ts",
+    "../src/shared/calendarDays.ts",
+    "../src/shared/elementDescription.ts",
+    "../src/shared/jsonBounds.ts",
+    "../src/shared/localization.ts",
+    "../src/shared/localizationCatalog.generated.ts",
+    "../src/shared/resourceRoot.ts"
+  ],
+  "exclude": ["../src/shared/localization.ts", "../src/shared/localizationCatalog.generated.ts"]
 }

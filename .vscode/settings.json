@@ -5,8 +5,16 @@
   "files.eol": "\n",
   "files.insertFinalNewline": true,
   "files.trimTrailingWhitespace": true,
-  "[typescript]": { "editor.insertSpaces": false, "editor.tabSize": 4 },
-  "[javascript]": { "editor.insertSpaces": false, "editor.tabSize": 4 },
+  "[typescript]": {
+    "editor.defaultFormatter": "vscode.typescript-language-features",
+    "editor.insertSpaces": false,
+    "editor.tabSize": 4
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "vscode.typescript-language-features",
+    "editor.insertSpaces": false,
+    "editor.tabSize": 4
+  },
   "[css]": { "editor.insertSpaces": false, "editor.tabSize": 4 },
   "[rust]": {
     "editor.defaultFormatter": "rust-lang.rust-analyzer",

@@ -1,10 +1,17 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
 	MAX_PRIVATE_CLIPBOARD_BYTES,
 	PrivateAttemptClipboard,
 	PrivateAttemptClipboardError
-} from '../../src/prctr/platform/native/common/privateAttemptClipboard.ts';
+} from '../../src/shared/native/privateAttemptClipboard.ts';
 
 void test('private clipboard keeps bounded text inside one disposable Attempt instance', () => {
 	const clipboard = new PrivateAttemptClipboard('private_attempt');

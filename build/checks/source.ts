@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import { posix } from 'node:path';
 import ts from 'typescript';
 import postcss from 'postcss';
@@ -27,10 +34,11 @@ const STATIC_ASSET_EXTENSIONS = ['.png', '.svg', '.wasm', '.scm'] as const;
 /** Resolve CSS nesting for ownership checks without changing the emitted stylesheet. */
 function effectiveSelector(rule: Rule): string {
 	let parent: Container | CssDocument | undefined = rule.parent;
-	while (parent && parent.type !== 'rule') parent = parent.parent;
-	if (!parent) return rule.selector;
+	while (parent && parent.type !== 'rule') { parent = parent.parent; }
+	if (!parent) { return rule.selector; }
 	const parentSelector = effectiveSelector(parent as Rule);
 	const parentNode = selectorParser().astSync(`:is(${parentSelector})`).first.nodes[0]!;
+
 	return selectorParser((selectors) =>
 		selectors.each((selector) => {
 			let nested = false;
@@ -38,6 +46,7 @@ function effectiveSelector(rule: Rule): string {
 				nested = true;
 				node.replaceWith(parentNode.clone());
 			});
+
 			if (!nested) {
 				selector.prepend(selectorParser.combinator({ value: ' ' }));
 				selector.prepend(parentNode.clone());
@@ -52,16 +61,19 @@ function selectorOwnership(
 ): { owner: string; descended: boolean } | undefined {
 	let owner: string | undefined;
 	let descended = false;
+
 	for (const node of selector.nodes) {
 		if (owner !== undefined) {
 			if (node.type === 'combinator') {
-				if (node.value.trim() === '' || node.value === '>') descended = true;
-				else if (!descended) return undefined;
+				if (node.value.trim() === '' || node.value === '>') { descended = true; }
+				else if (!descended) { return undefined; }
 			}
+
 			continue;
 		}
+
 		if (node.type === 'class') {
-			if (!node.value.startsWith('prctr-')) return undefined;
+			if (!node.value.startsWith('prctr-')) { return undefined; }
 			owner = node.value;
 		} else if (
 			node.type === 'pseudo' &&
@@ -72,28 +84,32 @@ function selectorOwnership(
 			node.walkClasses(() => {
 				hasClass = true;
 			});
-			if (!hasClass) continue;
+			if (!hasClass) { continue; }
 			const branches = node.nodes.map((branch) =>
 				branch.type === 'selector' ? selectorOwnership(branch) : undefined
 			);
 			const first = branches[0];
-			if (!first || !branches.every((branch) => branch?.owner === first.owner))
-				return undefined;
+
+			if (!first || !branches.every((branch) => branch?.owner === first.owner)) { return undefined; }
+
 			owner = first.owner;
 			descended = branches.every((branch) => branch?.descended);
 		}
 	}
+
 	return owner === undefined ? undefined : { owner, descended };
 }
 
 function isInOverridesLayer(rule: Container | undefined): boolean {
 	const layers: string[] = [];
+
 	for (let node: Container | CssDocument | undefined = rule; node; node = node.parent) {
-		if (node.type === 'atrule' && (node as AtRule).name === 'layer')
-			layers.unshift((node as AtRule).params.trim());
+		if (node.type === 'atrule' && (node as AtRule).name === 'layer') { layers.unshift((node as AtRule).params.trim()); }
 	}
+
 	return layers.length === 1 && layers[0] === 'overrides';
 }
+
 const isTs = (path: string): boolean =>
 	TS_EXTENSIONS.some((extension) => path.endsWith(extension)) && !path.endsWith('.d.ts');
 const isTest = (path: string, policy: SourcePolicy): boolean =>
@@ -105,29 +121,53 @@ function resolveLocal(repository: Repository, from: string, specifier: string): 
 	const joined = posix.normalize(posix.join(posix.dirname(from), specifier));
 	const candidates = specifier.endsWith('.js')
 		? [
-				joined.slice(0, -3) + '.ts',
-				joined.slice(0, -3) + '.tsx',
-				joined.slice(0, -3) + '.d.ts',
-				joined.slice(0, -3) + '/index.ts'
-			]
+			joined.slice(0, -3) + '.ts',
+			joined.slice(0, -3) + '.tsx',
+			joined.slice(0, -3) + '.d.ts',
+			joined.slice(0, -3) + '/index.ts'
+		]
 		: [joined];
+
 	return candidates.find((candidate) => repository.exists(candidate));
 }
 
+/** The Proctor folder a path is in (main, preload, windows or shared), if any. */
+function processRoot(path: string, policy: SourcePolicy): string | undefined {
+	return Object.keys(policy.processRoots ?? {}).find((root) => path.startsWith(`${root}/`));
+}
+
+/** Whether a path is application source: under `src/vs` or one of Proctor's folders. */
+function isApplicationSource(path: string, policy: SourcePolicy): boolean {
+	return path.startsWith(`${policy.sourceRoot}/`) || processRoot(path, policy) !== undefined;
+}
+
 function layer(path: string, policy: SourcePolicy): number | undefined {
+	// Proctor's folders sit above every VS Code layer: they build on it, never the reverse.
+	if (processRoot(path, policy) !== undefined) {
+		return policy.layers.length;
+	}
+
 	const segment = path.slice(policy.sourceRoot.length + 1).split('/')[0];
 	const index = policy.layers.indexOf(segment ?? '');
+
 	return index < 0 ? undefined : index;
 }
 
 function environment(path: string, policy: SourcePolicy): string {
 	const exact = policy.environmentOverrides?.[path];
-	if (exact !== undefined) return exact;
+	if (exact !== undefined) { return exact; }
+	const root = processRoot(path, policy);
+
+	if (root !== undefined) {
+		return policy.processRoots?.[root] ?? 'common';
+	}
+
 	const segments = path.split('/');
 	const named = Object.keys(policy.environments).find((name) => segments.includes(name));
-	if (named !== undefined) return named;
+	if (named !== undefined) { return named; }
 	const defaults = Object.entries(policy.defaultEnvironments ?? {});
 	const folder = defaults.find(([root]) => path.startsWith(`${root}/`));
+
 	return folder?.[1] ?? 'common';
 }
 
@@ -143,21 +183,23 @@ function contributionDiagnostics(
 	checkId: string
 ): Diagnostic[] {
 	const root = policy.contributionRoot;
-	if (root === undefined) return [];
+	if (root === undefined) { return []; }
 	const transferred = transferredFiles(repository);
 	const feature = (path: string): string | undefined =>
 		path.startsWith(`${root}/`) ? path.slice(root.length + 1).split('/')[0] : undefined;
 	const authored = (path: string): boolean => !transferred.has(path) && !isTest(path, policy);
 	const diagnostics: Diagnostic[] = [];
 	const folders = Object.keys(policy.environments).filter((name) => name !== 'common');
+
 	for (const path of repository.files()) {
-		if (feature(path) === undefined || !isTs(path) || !authored(path)) continue;
+		if (feature(path) === undefined || !isTs(path) || !authored(path)) { continue; }
 		const segments = path
 			.slice(root.length + 1)
 			.split('/')
 			.slice(1, -1);
 		const folder = segments.find((segment) => folders.includes(segment));
-		if (folder !== undefined)
+
+		if (folder !== undefined) {
 			diagnostics.push(
 				diagnostic(
 					checkId,
@@ -166,13 +208,16 @@ function contributionDiagnostics(
 					'Place contribution code in its feature folder; use common/ only for DOM-free modules that Node tests import.'
 				)
 			);
+		}
 	}
+
 	for (const edge of edges) {
-		if (!authored(edge.from) || !authored(edge.to)) continue;
+		if (!authored(edge.from) || !authored(edge.to)) { continue; }
 		const from = feature(edge.from);
 		const to = feature(edge.to);
-		if (to === undefined || from === to) continue;
-		if (from !== undefined)
+		if (to === undefined || from === to) { continue; }
+
+		if (from !== undefined) {
 			diagnostics.push(
 				diagnostic(
 					checkId,
@@ -181,7 +226,8 @@ function contributionDiagnostics(
 					'Share through a workbench service, registry, command or context key instead.'
 				)
 			);
-		else if (edge.from.startsWith('src/prctr/workbench/'))
+		}
+		else if (edge.from.startsWith('src/vs/workbench/')) {
 			diagnostics.push(
 				diagnostic(
 					checkId,
@@ -190,7 +236,9 @@ function contributionDiagnostics(
 					'Invert the dependency: the contribution consumes a service the workbench owns, or the window composition root selects it.'
 				)
 			);
+		}
 	}
+
 	return diagnostics;
 }
 
@@ -203,9 +251,11 @@ export function analyzeSource(repository: Repository): Graph {
 	const assetImports = policy.staticAssetImports ?? [];
 	const usedAssetImports = new Set<(typeof assetImports)[number]>();
 	const assetKeys = new Set<string>();
+
 	for (const admission of assetImports) {
 		const key = `${admission.importer}\0${admission.resource}`;
-		if (assetKeys.has(key))
+
+		if (assetKeys.has(key)) {
 			diagnostics.push(
 				diagnostic(
 					checkId,
@@ -214,7 +264,10 @@ export function analyzeSource(repository: Repository): Graph {
 					'Keep one exact importer/resource admission.'
 				)
 			);
+		}
+
 		assetKeys.add(key);
+
 		if (
 			!(admission.kind === 'data'
 				? admission.resource.endsWith('.json')
@@ -230,6 +283,7 @@ export function analyzeSource(repository: Repository): Graph {
 			);
 		}
 	}
+
 	const packageManifest = readJson<{
 		readonly dependencies?: Readonly<Record<string, string>>;
 		readonly devDependencies?: Readonly<Record<string, string>>;
@@ -238,23 +292,26 @@ export function analyzeSource(repository: Repository): Graph {
 	const developmentDependencies = new Set(Object.keys(packageManifest.devDependencies ?? {}));
 	const sourceFiles = repository
 		.files()
-		.filter((path) => path.startsWith(`${policy.sourceRoot}/`) && isTs(path));
+		.filter((path) => isApplicationSource(path, policy) && isTs(path));
+
 	for (const path of repository
 		.files()
 		.filter(
 			(candidate) =>
 				candidate.startsWith('src/') &&
 				isTs(candidate) &&
-				!candidate.startsWith(`${policy.sourceRoot}/`)
-		))
+				!isApplicationSource(candidate, policy)
+		)) {
 		diagnostics.push(
 			diagnostic(
 				checkId,
 				path,
-				'Application source is outside src/prctr.',
-				'Move Proctor-owned source under its accepted namespace.'
+				'Application source is outside src/vs, main, preload, windows and shared.',
+				'Move it into the folder of the process that runs it.'
 			)
 		);
+	}
+
 	for (const path of sourceFiles) {
 		const text = repository.read(path);
 		const source = ts.createSourceFile(
@@ -266,10 +323,12 @@ export function analyzeSource(repository: Repository): Graph {
 		);
 		const imports: { specifier: string; typeOnly: boolean; dynamic: boolean; line: number }[] =
 			[];
+
 		const visit = (node: ts.Node): void => {
 			if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
 				const value = node.moduleSpecifier;
-				if (value !== undefined && ts.isStringLiteral(value))
+
+				if (value !== undefined && ts.isStringLiteral(value)) {
 					imports.push({
 						specifier: value.text,
 						typeOnly: ts.isImportDeclaration(node)
@@ -278,16 +337,18 @@ export function analyzeSource(repository: Repository): Graph {
 						dynamic: false,
 						line: source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1
 					});
+				}
 			} else if (
 				ts.isCallExpression(node) &&
 				node.expression.kind === ts.SyntaxKind.ImportKeyword
 			) {
 				const argument = node.arguments[0];
+
 				if (argument === undefined || !ts.isStringLiteral(argument)) {
 					if (
 						!isTest(path, policy) &&
 						!policy.productionDynamicImportAllowlist.includes(path)
-					)
+					) {
 						diagnostics.push(
 							diagnostic(
 								checkId,
@@ -297,36 +358,42 @@ export function analyzeSource(repository: Repository): Graph {
 								source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1
 							)
 						);
-				} else
+					}
+				} else {
 					imports.push({
 						specifier: argument.text,
 						typeOnly: false,
 						dynamic: true,
 						line: source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1
 					});
+				}
 			}
+
 			ts.forEachChild(node, visit);
 		};
+
 		visit(source);
+
 		for (const imported of imports) {
 			const specifier = imported.specifier;
 			const exactAsset = specifier.startsWith('.')
 				? assetImports.find(
-						(admission) =>
-							admission.importer === path &&
-							admission.resource ===
-								posix.normalize(posix.join(posix.dirname(path), specifier))
-					)
+					(admission) =>
+						admission.importer === path &&
+						admission.resource ===
+						posix.normalize(posix.join(posix.dirname(path), specifier))
+				)
 				: undefined;
 			const staticAsset =
 				exactAsset !== undefined ||
 				STATIC_ASSET_EXTENSIONS.some((extension) => specifier.endsWith(extension));
+
 			if (
 				specifier.startsWith('.') &&
 				!specifier.endsWith('.js') &&
 				!specifier.endsWith('.css') &&
 				!staticAsset
-			)
+			) {
 				diagnostics.push(
 					diagnostic(
 						checkId,
@@ -336,15 +403,18 @@ export function analyzeSource(repository: Repository): Graph {
 						imported.line
 					)
 				);
+			}
+
 			if (!specifier.startsWith('.') && !specifier.startsWith('node:')) {
 				if (!isTest(path, policy)) {
 					const packageName = specifier.startsWith('@')
 						? specifier.split('/').slice(0, 2).join('/')
 						: (specifier.split('/')[0] as string);
+
 					if (
 						!productionDependencies.has(packageName) &&
 						!(imported.typeOnly && developmentDependencies.has(packageName))
-					)
+					) {
 						diagnostics.push(
 							diagnostic(
 								checkId,
@@ -354,11 +424,14 @@ export function analyzeSource(repository: Repository): Graph {
 								imported.line
 							)
 						);
+					}
 				}
+
 				continue;
 			}
+
 			if (specifier.startsWith('node:')) {
-				if (['browser', 'electron-browser', 'worker'].includes(environment(path, policy)))
+				if (['browser', 'electron-browser', 'worker'].includes(environment(path, policy))) {
 					diagnostics.push(
 						diagnostic(
 							checkId,
@@ -368,9 +441,13 @@ export function analyzeSource(repository: Repository): Graph {
 							imported.line
 						)
 					);
+				}
+
 				continue;
 			}
+
 			const target = resolveLocal(repository, path, specifier);
+
 			if (target === undefined) {
 				diagnostics.push(
 					diagnostic(
@@ -383,6 +460,7 @@ export function analyzeSource(repository: Repository): Graph {
 				);
 				continue;
 			}
+
 			if (target.endsWith('.css')) {
 				edges.push({ from: path, to: target, typeOnly: false, dynamic: false });
 				const owners = cssOwnersMutable.get(target) ?? [];
@@ -390,14 +468,16 @@ export function analyzeSource(repository: Repository): Graph {
 				cssOwnersMutable.set(target, owners);
 				continue;
 			}
+
 			if (staticAsset) {
 				edges.push({ from: path, to: target, typeOnly: false, dynamic: false });
 				const fromEnvironment = environment(path, policy);
-				if (exactAsset) usedAssetImports.add(exactAsset);
+				if (exactAsset) { usedAssetImports.add(exactAsset); }
+
 				if (
 					exactAsset?.kind !== 'data' &&
 					!['browser', 'electron-browser'].includes(fromEnvironment)
-				)
+				) {
 					diagnostics.push(
 						diagnostic(
 							checkId,
@@ -407,8 +487,11 @@ export function analyzeSource(repository: Repository): Graph {
 							imported.line
 						)
 					);
+				}
+
 				continue;
 			}
+
 			edges.push({
 				from: path,
 				to: target,
@@ -417,7 +500,8 @@ export function analyzeSource(repository: Repository): Graph {
 			});
 			const fromLayer = layer(path, policy);
 			const toLayer = layer(target, policy);
-			if (fromLayer === undefined || toLayer === undefined)
+
+			if (fromLayer === undefined || toLayer === undefined) {
 				diagnostics.push(
 					diagnostic(
 						checkId,
@@ -426,19 +510,23 @@ export function analyzeSource(repository: Repository): Graph {
 						'Place both modules in a declared layer.'
 					)
 				);
-			else if (toLayer > fromLayer)
+			}
+			else if (toLayer > fromLayer && !(policy.vsImportAllowlist ?? []).includes(target)) {
 				diagnostics.push(
 					diagnostic(
 						checkId,
 						path,
-						`Layer imports upward from ${policy.layers[fromLayer]} to ${policy.layers[toLayer]}.`,
+						`Layer imports upward from ${policy.layers[fromLayer]} to ${policy.layers[toLayer] ?? 'Proctor source'}.`,
 						'Invert the dependency or move the contract to a lower layer.',
 						imported.line
 					)
 				);
+			}
+
 			const fromEnvironment = environment(path, policy);
 			const toEnvironment = environment(target, policy);
-			if (!(policy.environments[fromEnvironment] ?? []).includes(toEnvironment))
+
+			if (!(policy.environments[fromEnvironment] ?? []).includes(toEnvironment)) {
 				diagnostics.push(
 					diagnostic(
 						checkId,
@@ -448,7 +536,9 @@ export function analyzeSource(repository: Repository): Graph {
 						imported.line
 					)
 				);
-			if (!isTest(path, policy) && isTest(target, policy))
+			}
+
+			if (!isTest(path, policy) && isTest(target, policy)) {
 				diagnostics.push(
 					diagnostic(
 						checkId,
@@ -457,11 +547,14 @@ export function analyzeSource(repository: Repository): Graph {
 						'Keep fixtures and test adapters unreachable from production.'
 					)
 				);
+			}
 		}
 	}
+
 	diagnostics.push(...contributionDiagnostics(repository, policy, edges, checkId));
+
 	for (const admission of assetImports) {
-		if (!usedAssetImports.has(admission))
+		if (!usedAssetImports.has(admission)) {
 			diagnostics.push(
 				diagnostic(
 					checkId,
@@ -470,36 +563,44 @@ export function analyzeSource(repository: Repository): Graph {
 					'Remove the stale entry or restore its exact static import.'
 				)
 			);
+		}
 	}
 
 	const adjacency = new Map<string, string[]>();
+
 	// Type-only imports are erased by TypeScript and cannot form a runtime
 	// module cycle. Keep them in the architecture graph, but exclude them from
 	// the executable dependency graph checked here.
-	for (const edge of edges)
-		if (!edge.typeOnly)
-			adjacency.set(edge.from, [...(adjacency.get(edge.from) ?? []), edge.to]);
+	for (const edge of edges) {
+		if (!edge.typeOnly) { adjacency.set(edge.from, [...(adjacency.get(edge.from) ?? []), edge.to]); }
+	}
+
 	const visiting = new Set<string>();
 	const visited = new Set<string>();
 	const stack: string[] = [];
 	const cycles = new Set<string>();
+
 	const walk = (node: string): void => {
 		if (visiting.has(node)) {
 			const start = stack.indexOf(node);
 			const members = stack.slice(start);
 			cycles.add([...members, node].join(' -> '));
+
 			return;
 		}
-		if (visited.has(node)) return;
+
+		if (visited.has(node)) { return; }
 		visiting.add(node);
 		stack.push(node);
-		for (const next of adjacency.get(node) ?? []) walk(next);
+		for (const next of adjacency.get(node) ?? []) { walk(next); }
 		stack.pop();
 		visiting.delete(node);
 		visited.add(node);
 	};
-	for (const file of sourceFiles) walk(file);
-	for (const cycle of [...cycles].sort())
+
+	for (const file of sourceFiles) { walk(file); }
+
+	for (const cycle of [...cycles].sort()) {
 		diagnostics.push(
 			diagnostic(
 				checkId,
@@ -508,6 +609,8 @@ export function analyzeSource(repository: Repository): Graph {
 				'Break the cycle through a lower-layer interface.'
 			)
 		);
+	}
+
 	return {
 		edges,
 		cssOwners: new Map([...cssOwnersMutable].map(([key, value]) => [key, value.sort()])),
@@ -528,26 +631,31 @@ export const compositionCheck: Check = {
 	contractRequired: true,
 	run: ({ repository }) => {
 		const policy = readJson<CompositionPolicy>(repository, 'build/policies/compositions.json');
-		if (!repository.exists(policy.activationPath)) return [];
+		if (!repository.exists(policy.activationPath)) { return []; }
 		const diagnostics: Diagnostic[] = [];
-		if (policy.compositions.length === 0)
+
+		if (policy.compositions.length === 0) {
 			diagnostics.push(
 				diagnostic(
 					'source.compositions',
 					'build/policies/compositions.json',
-					'The code layer exists without declared compositions.',
-					'Declare every production entrypoint and its closed roots before adding code-layer source.'
+					'Composition roots exist without declared compositions.',
+					'Declare every production entrypoint and its closed roots before adding a composition root.'
 				)
 			);
+		}
+
 		const graph = analyzeSource(repository);
 		const adjacency = new Map<string, Edge[]>();
-		for (const edge of graph.edges)
-			adjacency.set(edge.from, [...(adjacency.get(edge.from) ?? []), edge]);
+
+		for (const edge of graph.edges) { adjacency.set(edge.from, [...(adjacency.get(edge.from) ?? []), edge]); }
+
 		const allReachable = new Set<string>();
 		const entrypoints = new Set<string>();
 		const ids = new Set<string>();
+
 		for (const composition of policy.compositions) {
-			if (ids.has(composition.id))
+			if (ids.has(composition.id)) {
 				diagnostics.push(
 					diagnostic(
 						'source.compositions',
@@ -556,8 +664,11 @@ export const compositionCheck: Check = {
 						'Give every immutable composition one unique id.'
 					)
 				);
+			}
+
 			ids.add(composition.id);
-			if (entrypoints.has(composition.entrypoint))
+
+			if (entrypoints.has(composition.entrypoint)) {
 				diagnostics.push(
 					diagnostic(
 						'source.compositions',
@@ -566,7 +677,10 @@ export const compositionCheck: Check = {
 						'Keep one composition owner per production entrypoint.'
 					)
 				);
+			}
+
 			entrypoints.add(composition.entrypoint);
+
 			if (!repository.exists(composition.entrypoint)) {
 				diagnostics.push(
 					diagnostic(
@@ -578,7 +692,8 @@ export const compositionCheck: Check = {
 				);
 				continue;
 			}
-			if (composition.preload !== undefined && !repository.exists(composition.preload))
+
+			if (composition.preload !== undefined && !repository.exists(composition.preload)) {
 				diagnostics.push(
 					diagnostic(
 						'source.compositions',
@@ -587,23 +702,27 @@ export const compositionCheck: Check = {
 						'Add the declared preload or correct the manifest.'
 					)
 				);
+			}
+
 			const reachable = new Set<string>();
 			const queue = [
 				composition.entrypoint,
 				...(composition.preload === undefined ? [] : [composition.preload])
 			];
+
 			while (queue.length > 0) {
 				const current = queue.pop() as string;
-				if (reachable.has(current)) continue;
+				if (reachable.has(current)) { continue; }
 				reachable.add(current);
 				allReachable.add(current);
+
 				for (const edge of adjacency.get(current) ?? []) {
 					if (
 						edge.dynamic &&
 						!composition.allowedDynamicImports.some(
 							(root) => edge.to === root || edge.to.startsWith(`${root}/`)
 						)
-					)
+					) {
 						diagnostics.push(
 							diagnostic(
 								'source.compositions',
@@ -612,15 +731,18 @@ export const compositionCheck: Check = {
 								'Declare the exact packaged dynamic root or make the import static.'
 							)
 						);
+					}
+
 					queue.push(edge.to);
 				}
 			}
-			for (const required of composition.required)
+
+			for (const required of composition.required) {
 				if (
 					![...reachable].some(
 						(path) => path === required || path.startsWith(`${required}/`)
 					)
-				)
+				) {
 					diagnostics.push(
 						diagnostic(
 							'source.compositions',
@@ -629,12 +751,15 @@ export const compositionCheck: Check = {
 							'Import the packaged contribution through the declared composition.'
 						)
 					);
-			for (const forbidden of composition.forbidden)
+				}
+			}
+
+			for (const forbidden of composition.forbidden) {
 				if (
 					[...reachable].some(
 						(path) => path === forbidden || path.startsWith(`${forbidden}/`)
 					)
-				)
+				) {
 					diagnostics.push(
 						diagnostic(
 							'source.compositions',
@@ -643,34 +768,41 @@ export const compositionCheck: Check = {
 							'Remove the capability from this immutable composition.'
 						)
 					);
+				}
+			}
 		}
+
 		const sourcePolicy = readJson<SourcePolicy>(
 			repository,
 			'build/policies/source-boundaries.json'
 		);
-		for (const path of repository
-			.files()
-			.filter(
-				(candidate) =>
-					candidate.startsWith(`${policy.activationPath}/`) &&
-					isTs(candidate) &&
-					!isTest(candidate, sourcePolicy)
-			))
-			if (!allReachable.has(path))
+
+		for (const path of repository.files().filter(
+			(candidate) =>
+				// The composition roots: files directly in the activation folder.
+				candidate.startsWith(`${policy.activationPath}/`) &&
+				!candidate.slice(policy.activationPath.length + 1).includes('/') &&
+				isTs(candidate) &&
+				!isTest(candidate, sourcePolicy)
+		)) {
+			if (!allReachable.has(path)) {
 				diagnostics.push(
 					diagnostic(
 						'source.compositions',
 						path,
-						'Production code-layer source is unreachable from every declared composition.',
+						'A composition root is unreachable from every declared composition.',
 						'Reach it from exactly the intended composition or remove the undeclared production entrypoint.'
 					)
 				);
+			}
+		}
+
 		return diagnostics;
 	}
 };
 
 const CASCADE = ['reset', 'theme', 'base', 'controls', 'workbench', 'contributions', 'overrides'];
-const DOCUMENT_RESET_PATH = 'src/prctr/workbench/browser/documentLayout.css';
+const DOCUMENT_RESET_PATH = 'src/windows/workbench/documentLayout.css';
 /** A hex, rgb() or hsl() colour written into a declaration instead of a token. */
 const RAW_COLOR = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?)\(/iu;
 const DOCUMENT_RESET_SELECTORS = new Set(['html', 'body']);
@@ -687,13 +819,13 @@ export const cssCheck: Check = {
 		const transferred = transferredFiles(repository);
 		const rawColorStylesheets = new Set(policy.rawColorStylesheets ?? []);
 		const usedRawColorStylesheets = new Set<string>();
+
 		for (const path of repository
 			.files()
-			.filter(
-				(candidate) => candidate.startsWith('src/prctr/') && candidate.endsWith('.css')
-			)) {
+			.filter((candidate) => candidate.startsWith('src/') && candidate.endsWith('.css'))) {
 			const owners = graph.cssOwners.get(path) ?? [];
-			if (owners.length !== 1)
+
+			if (owners.length !== 1) {
 				diagnostics.push(
 					diagnostic(
 						'source.css',
@@ -702,7 +834,10 @@ export const cssCheck: Check = {
 						'Import the stylesheet from the single module that owns its DOM.'
 					)
 				);
+			}
+
 			let root;
+
 			try {
 				root = postcss.parse(repository.read(path), { from: path });
 			} catch (error) {
@@ -711,19 +846,22 @@ export const cssCheck: Check = {
 				);
 				continue;
 			}
+
 			const seenLayers: number[] = [];
 			const roots = new Set<string>();
 			root.walkAtRules('layer', (rule) => {
 				const name = rule.params.trim();
+
 				// The document reset alone states the whole order, ahead of every other stylesheet.
 				if (
 					rule.nodes === undefined &&
 					path === DOCUMENT_RESET_PATH &&
 					name === CASCADE.join(', ')
-				)
-					return;
+				) { return; }
+
 				const index = CASCADE.indexOf(name);
-				if (index < 0)
+
+				if (index < 0) {
 					diagnostics.push(
 						diagnostic(
 							'source.css',
@@ -732,10 +870,12 @@ export const cssCheck: Check = {
 							`Use one of ${CASCADE.join(', ')}.`
 						)
 					);
-				else seenLayers.push(index);
+				}
+				else { seenLayers.push(index); }
 			});
-			for (let index = 1; index < seenLayers.length; index++)
-				if ((seenLayers[index] as number) < (seenLayers[index - 1] as number))
+
+			for (let index = 1; index < seenLayers.length; index++) {
+				if ((seenLayers[index] as number) < (seenLayers[index - 1] as number)) {
 					diagnostics.push(
 						diagnostic(
 							'source.css',
@@ -744,6 +884,9 @@ export const cssCheck: Check = {
 							`Order layers as ${CASCADE.join(', ')}.`
 						)
 					);
+				}
+			}
+
 			root.walkDecls((declaration) => {
 				if (declaration.important) {
 					const selector =
@@ -757,7 +900,8 @@ export const cssCheck: Check = {
 							override.property === declaration.prop
 					);
 					const inOverrideLayer = isInOverridesLayer(declaration.parent);
-					if (overrideIndex < 0 || !inOverrideLayer)
+
+					if (overrideIndex < 0 || !inOverrideLayer) {
 						diagnostics.push(
 							diagnostic(
 								'source.css',
@@ -766,12 +910,14 @@ export const cssCheck: Check = {
 								'Use ordinary cascade ownership or add reviewed exception evidence in the overrides layer.'
 							)
 						);
-					else usedImportantOverrides.add(overrideIndex);
+					}
+					else { usedImportantOverrides.add(overrideIndex); }
 				}
+
 				// Proctor-authored stylesheets take colour from tokens, so themes and high contrast reach it.
 				if (!transferred.has(path) && RAW_COLOR.test(declaration.value)) {
-					if (rawColorStylesheets.has(path)) usedRawColorStylesheets.add(path);
-					else
+					if (rawColorStylesheets.has(path)) { usedRawColorStylesheets.add(path); }
+					else {
 						diagnostics.push(
 							diagnostic(
 								'source.css',
@@ -780,9 +926,11 @@ export const cssCheck: Check = {
 								'Use a --prctr-* colour token.'
 							)
 						);
+					}
 				}
-				for (const token of declaration.toString().matchAll(/--([A-Za-z0-9_-]+)/g))
-					if (!(token[1] as string).startsWith('prctr-'))
+
+				for (const token of declaration.toString().matchAll(/--([A-Za-z0-9_-]+)/g)) {
+					if (!(token[1] as string).startsWith('prctr-')) {
 						diagnostics.push(
 							diagnostic(
 								'source.css',
@@ -791,10 +939,12 @@ export const cssCheck: Check = {
 								'Use a --prctr-* semantic token.'
 							)
 						);
+					}
+				}
 			});
 			root.walkRules((rule) => {
-				if (rule.parent?.type === 'atrule' && rule.parent.name.endsWith('keyframes'))
-					return;
+				if (rule.parent?.type === 'atrule' && rule.parent.name.endsWith('keyframes')) { return; }
+
 				try {
 					selectorParser((selectors) =>
 						selectors.each((selector) => {
@@ -802,17 +952,18 @@ export const cssCheck: Check = {
 							let hasId = false;
 							let rootHas = false;
 							selector.walk((node) => {
-								if (node.type === 'class' && firstClass === undefined)
-									firstClass = node.value;
-								if (node.type === 'id') hasId = true;
+								if (node.type === 'class' && firstClass === undefined) { firstClass = node.value; }
+
+								if (node.type === 'id') { hasId = true; }
+
 								if (
 									node.type === 'pseudo' &&
 									node.value === ':has' &&
 									firstClass === undefined
-								)
-									rootHas = true;
+								) { rootHas = true; }
 							});
-							if (hasId)
+
+							if (hasId) {
 								diagnostics.push(
 									diagnostic(
 										'source.css',
@@ -821,7 +972,9 @@ export const cssCheck: Check = {
 										'Use the owning .prctr-* root and semantic state.'
 									)
 								);
-							if (rootHas)
+							}
+
+							if (rootHas) {
 								diagnostics.push(
 									diagnostic(
 										'source.css',
@@ -830,13 +983,17 @@ export const cssCheck: Check = {
 										'Anchor relational matching below the owning control root.'
 									)
 								);
+							}
+
 							const owner = selectorOwnership(selector)?.owner;
+
 							if (owner === undefined) {
 								const selectorText = selector.toString().trim();
+
 								if (
 									path !== DOCUMENT_RESET_PATH ||
 									!DOCUMENT_RESET_SELECTORS.has(selectorText)
-								)
+								) {
 									diagnostics.push(
 										diagnostic(
 											'source.css',
@@ -845,7 +1002,8 @@ export const cssCheck: Check = {
 											'Give the owning control one Proctor root class or use the exact composition-owned document reset.'
 										)
 									);
-							} else roots.add(owner);
+								}
+							} else { roots.add(owner); }
 						})
 					).processSync(effectiveSelector(rule));
 				} catch (error) {
@@ -854,7 +1012,8 @@ export const cssCheck: Check = {
 					);
 				}
 			});
-			if (roots.size > 1)
+
+			if (roots.size > 1) {
 				diagnostics.push(
 					diagnostic(
 						'source.css',
@@ -863,9 +1022,11 @@ export const cssCheck: Check = {
 						'Keep one .prctr-* DOM root per owner.'
 					)
 				);
+			}
 		}
-		for (const [index, override] of importantOverrides.entries())
-			if (!usedImportantOverrides.has(index))
+
+		for (const [index, override] of importantOverrides.entries()) {
+			if (!usedImportantOverrides.has(index)) {
 				diagnostics.push(
 					diagnostic(
 						'source.css',
@@ -874,8 +1035,11 @@ export const cssCheck: Check = {
 						'Remove stale exception evidence or restore its exact reviewed declaration.'
 					)
 				);
-		for (const path of rawColorStylesheets)
-			if (!usedRawColorStylesheets.has(path))
+			}
+		}
+
+		for (const path of rawColorStylesheets) {
+			if (!usedRawColorStylesheets.has(path)) {
 				diagnostics.push(
 					diagnostic(
 						'source.css',
@@ -884,6 +1048,9 @@ export const cssCheck: Check = {
 						'Remove it from rawColorStylesheets.'
 					)
 				);
+			}
+		}
+
 		return diagnostics;
 	}
 };

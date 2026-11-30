@@ -1,0 +1,221 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+@layer workbench {
+	.prctr-launch-window {
+		/* The window's own sizes, from the accepted LaunchWindow design. */
+		--prctr-launch-inset: 28px;
+		--prctr-launch-gap: 22px;
+		--prctr-launch-control-radius: 6px;
+		/*
+		 * Separators are a tint of the text colour, not a solid grey, so they read on the
+		 * plain canvas and on any window material alike, as the system's own separators do.
+		 * On a Retina screen they are one device pixel thick.
+		 */
+		--prctr-launch-separator: color-mix(
+			in srgb,
+			var(--prctr-color-text-primary) 14%,
+			transparent
+		);
+		--prctr-launch-hairline: 1px;
+		background: var(--prctr-color-background-canvas);
+		block-size: 100%;
+		color: var(--prctr-color-text-primary);
+		/* A column, so hiding the development strip never shifts the other regions. */
+		display: flex;
+		flex-direction: column;
+		font-family: var(--prctr-typography-font-application);
+		inline-size: 100%;
+		overflow: hidden;
+	}
+
+	/*
+	 * Over vibrancy or Mica the backdrop is the window's surface, so the
+	 * window and its title bar let it show through. Fields and buttons stay opaque.
+	 */
+	:root:is([data-window-material='vibrancy'], [data-window-material='mica']) .prctr-launch-window,
+	:root:is([data-window-material='vibrancy'], [data-window-material='mica'])
+		.prctr-launch-window
+		.prctr-launch-window__titlebar {
+		background: transparent;
+	}
+
+	/*
+	 * Panels (a notice, the Institution's message) and the quiet fill of an unavailable
+	 * action sit on the material instead of covering
+	 * it: an opaque panel would read as a hole cut in the material. Light lays a frosted white
+	 * veil over the material; dark lifts it with a faint light veil, as system content does.
+	 */
+	.prctr-launch-window {
+		--prctr-launch-panel-background: var(--prctr-color-background-raised);
+		--prctr-launch-disabled-background: var(--prctr-color-interaction-disabled);
+	}
+
+	:root[data-prctr-transparency='full']:is(
+			[data-window-material='vibrancy'],
+			[data-window-material='mica']
+		)
+		.prctr-launch-window {
+		--prctr-launch-panel-background: color-mix(
+			in srgb,
+			var(--prctr-color-background-raised) 60%,
+			transparent
+		);
+		--prctr-launch-disabled-background: var(--prctr-launch-panel-background);
+	}
+
+	:root[data-prctr-transparency='full'][data-prctr-theme='dark']:is(
+			[data-window-material='vibrancy'],
+			[data-window-material='mica']
+		)
+		.prctr-launch-window {
+		--prctr-launch-panel-background: color-mix(
+			in srgb,
+			var(--prctr-color-text-primary) 7%,
+			transparent
+		);
+		--prctr-launch-disabled-background: var(--prctr-launch-panel-background);
+	}
+
+	@media (min-resolution: 2dppx) {
+		.prctr-launch-window {
+			--prctr-launch-hairline: 0.5px;
+		}
+	}
+
+	/*
+	 * Light vibrancy turns mid-grey over a dark desktop, too dark for secondary text. A veil of
+	 * the canvas keeps text at its contrast over any desktop while the material still shows. It is
+	 * a layer behind the whole window, so the title bar and the page stay one transparent surface.
+	 */
+	:root[data-prctr-transparency='full']:not(
+			[data-prctr-theme='dark']
+		)[data-window-material='vibrancy']
+		.prctr-launch-window {
+		isolation: isolate;
+		position: relative;
+	}
+
+	:root[data-prctr-transparency='full']:not(
+			[data-prctr-theme='dark']
+		)[data-window-material='vibrancy']
+		.prctr-launch-window::before {
+		background: color-mix(in srgb, var(--prctr-color-background-canvas) 60%, transparent);
+		content: '';
+		inset: 0;
+		pointer-events: none;
+		position: absolute;
+		z-index: -1;
+	}
+
+	.prctr-launch-window[data-platform='windows'] {
+		--prctr-launch-control-radius: 4px;
+	}
+
+	.prctr-launch-window .prctr-launch-window__titlebar {
+		flex: none;
+		inline-size: 100%;
+	}
+
+	/* Shown only for an explicitly enabled development server, so it can never pass for production. */
+	.prctr-launch-window .prctr-launch-window__development {
+		align-items: center;
+		background: repeating-linear-gradient(
+			135deg,
+			var(--prctr-color-development-background) 0 8px,
+			var(--prctr-color-development-stripe) 8px 16px
+		);
+		color: var(--prctr-color-development-foreground);
+		display: flex;
+		flex: none;
+		font-family: var(--prctr-typography-font-monospace);
+		font-size: 11.5px;
+		justify-content: center;
+		line-height: 16px;
+		margin: 0;
+		min-block-size: 26px;
+		padding: 0 var(--prctr-launch-inset);
+		text-align: center;
+	}
+
+	.prctr-launch-window .prctr-launch-window__development[hidden] {
+		display: none;
+	}
+
+	.prctr-launch-window .prctr-launch-window__scrollable {
+		flex: 1 1 auto;
+		min-block-size: 0;
+		min-inline-size: 0;
+	}
+
+	.prctr-launch-window .prctr-launch-window__page {
+		block-size: 100%;
+		inline-size: 100%;
+		overflow: hidden;
+		overscroll-behavior: contain;
+	}
+
+	.prctr-launch-window .prctr-launch-window__content {
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		gap: var(--prctr-launch-gap);
+		min-inline-size: 0;
+		padding: 10px var(--prctr-launch-inset) var(--prctr-spacing-content-large);
+	}
+
+	/* Everything below the header, so a step change moves it as one while the header stays. */
+	.prctr-launch-window .prctr-launch-window__step {
+		display: flex;
+		flex-direction: column;
+		gap: var(--prctr-launch-gap);
+		min-inline-size: 0;
+	}
+
+	.prctr-launch-window .prctr-launch-window__announcer {
+		block-size: 1px;
+		clip-path: inset(50%);
+		inline-size: 1px;
+		overflow: hidden;
+		position: absolute;
+		white-space: nowrap;
+	}
+
+	/* A text action that reads as a link but is a real button. */
+	.prctr-launch-window .prctr-launch-link {
+		background: transparent;
+		border: 0;
+		border-radius: var(--prctr-shape-radius-small);
+		color: var(--prctr-color-brand-link);
+		cursor: pointer;
+		flex: none;
+		font: inherit;
+		font-size: 13px;
+		font-weight: var(--prctr-typography-weight-medium);
+		line-height: 18px;
+		min-block-size: 28px;
+		padding: 0 2px;
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 3px;
+	}
+
+	.prctr-launch-window .prctr-launch-link[hidden] {
+		display: none;
+	}
+
+	.prctr-launch-window .prctr-launch-link:focus-visible {
+		outline: var(--prctr-shape-stroke-strong) solid var(--prctr-color-border-focus);
+		outline-offset: 1px;
+	}
+
+	@media (forced-colors: active) {
+		.prctr-launch-window .prctr-launch-link {
+			color: LinkText;
+		}
+	}
+}

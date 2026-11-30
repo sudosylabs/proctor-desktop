@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import { writeFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { build } from 'esbuild';
@@ -8,8 +15,9 @@ import {
 	resetBuildOutput
 } from '../build/lib/paths.ts';
 import { developmentLaunch } from '../build/lib/electron.ts';
-if (process.argv.slice(2).some((argument) => argument !== '--capture'))
-	throw new Error('Usage: npm run preview:notifications [-- --capture]');
+
+if (process.argv.slice(2).some((argument) => argument !== '--capture')) { throw new Error('Usage: npm run preview:notifications [-- --capture]'); }
+
 const outdir = resetBuildOutput('notifications-preview');
 await Promise.all([
 	build({

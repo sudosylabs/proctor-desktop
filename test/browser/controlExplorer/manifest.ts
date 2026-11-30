@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import { notificationsFixture } from './notificationsFixture.ts';
 import { controlsFixture } from './sharedControlsFixture.ts';
 import { proctorControlsFixture } from './proctorControlsFixture.ts';
@@ -5,7 +12,7 @@ import { brandLockupFixture } from './brandLockupFixture.ts';
 import { productWindowChromeFixture } from './productWindowChromeFixture.ts';
 import { statusAndRowsFixture } from './statusAndRowsFixture.ts';
 import { runLaunchWindowTests } from '../launchWindowTests.ts';
-import { launchStates } from '../../../src/prctr/platform/identity/common/launchIdentity.ts';
+import { launchStates } from '../../../src/shared/identity/launchIdentity.ts';
 
 export interface ControlFixtureResult {
 	readonly states: number;
@@ -43,9 +50,10 @@ export const controlExplorerFixtures: readonly ControlFixture[] = Object.freeze(
 		title: 'LaunchWindow readiness',
 		mount: (host: HTMLElement): ControlFixtureResult => ({
 			states: launchStates.length,
-			disposable: { dispose() {} },
+			disposable: { dispose() { } },
 			verify: async () => {
 				await runLaunchWindowTests(host.ownerDocument, host);
+
 				return 1;
 			}
 		})

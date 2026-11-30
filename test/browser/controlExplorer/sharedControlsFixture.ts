@@ -1,20 +1,30 @@
-import { DisposableStore } from '../../../src/prctr/base/common/lifecycle.ts';
-import { ButtonControl } from '../../../src/prctr/base/browser/ui/button/buttonControl.ts';
-import { TextFieldControl } from '../../../src/prctr/base/browser/ui/field/textField.ts';
-import { ToggleControl } from '../../../src/prctr/base/browser/ui/toggle/toggleControl.ts';
-import { ProgressControl } from '../../../src/prctr/base/browser/ui/progress/progress.ts';
-import { createSemanticIcon } from '../../../src/prctr/platform/theme/browser/semanticIcon.ts';
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+import { DisposableStore } from '../../../src/vs/base/common/lifecycle.ts';
+import { ButtonControl } from '../../../src/windows/workbench/controls/buttonControl.ts';
+import { TextFieldControl } from '../../../src/windows/workbench/controls/textField.ts';
+import { ToggleControl } from '../../../src/windows/workbench/controls/toggleControl.ts';
+import { ProgressControl } from '../../../src/windows/workbench/controls/progress.ts';
+import { createSemanticIcon } from '../../../src/windows/workbench/theme/semanticIcon.ts';
 import type { ControlFixtureResult } from './manifest.ts';
 
 export function controlsFixture(host: HTMLElement): ControlFixtureResult {
 	const store = new DisposableStore();
 	const document = host.ownerDocument;
+
 	const group = (name: string): HTMLElement => {
 		const section = document.createElement('div');
 		section.dataset.stateGroup = name;
 		host.append(section);
+
 		return section;
 	};
+
 	const buttons = group('buttons');
 	const primary = store.add(
 		new ButtonControl(buttons, {
@@ -24,6 +34,7 @@ export function controlsFixture(host: HTMLElement): ControlFixtureResult {
 		})
 	);
 	store.add(new ButtonControl(buttons, { variant: 'secondary', label: 'Change server' }));
+
 	for (const variant of ['primary', 'secondary'] as const) {
 		store.add(
 			new ButtonControl(buttons, {
@@ -33,6 +44,7 @@ export function controlsFixture(host: HTMLElement): ControlFixtureResult {
 			})
 		);
 	}
+
 	const disabled = store.add(
 		new ButtonControl(buttons, {
 			variant: 'secondary',
@@ -114,29 +126,31 @@ export function controlsFixture(host: HTMLElement): ControlFixtureResult {
 	store.add(primary.onDidRequest(() => primaryRequests++));
 	store.add(disabled.onDidRequest(() => disabledRequests++));
 	store.add(toggle.onDidRequestChange(() => toggleRequests++));
+
 	return {
 		states: 15,
 		disposable: {
 			dispose: () => {
 				store.dispose();
-				for (const section of host.querySelectorAll('[data-state-group]')) section.remove();
+				for (const section of host.querySelectorAll('[data-state-group]')) { section.remove(); }
 			}
 		},
 		verify(): number {
 			primary.element.click();
 			disabled.element.click();
 			toggle.input.click();
-			if (primaryRequests !== 1 || disabledRequests !== 0 || toggleRequests !== 1)
-				throw new Error('Shared control intent contract failed');
-			if (toggle.input.checked !== false)
-				throw new Error('Toggle intent mutated authoritative checked state');
-			if (host.querySelector('input[aria-invalid="true"]') === null)
-				throw new Error('Invalid field lacks accessible state');
+
+			if (primaryRequests !== 1 || disabledRequests !== 0 || toggleRequests !== 1) { throw new Error('Shared control intent contract failed'); }
+
+			if (toggle.input.checked !== false) { throw new Error('Toggle intent mutated authoritative checked state'); }
+
+			if (host.querySelector('input[aria-invalid="true"]') === null) { throw new Error('Invalid field lacks accessible state'); }
+
 			if (
 				host.querySelector('progress:not([value])') === null ||
 				host.querySelector('progress[value]') === null
-			)
-				throw new Error('Progress states are incomplete');
+			) { throw new Error('Progress states are incomplete'); }
+
 			return 5;
 		}
 	};

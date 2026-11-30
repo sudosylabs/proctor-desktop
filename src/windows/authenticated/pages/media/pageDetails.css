@@ -1,0 +1,103 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+@layer workbench {
+	.prctr-page-details {
+		margin: 0;
+	}
+	.prctr-page-details .prctr-page-details__row {
+		align-items: baseline;
+		display: flex;
+		font-size: 13.5px;
+		gap: 12px;
+		line-height: 20px;
+		padding: 13px 0;
+	}
+	.prctr-page-details .prctr-page-details__row + .prctr-page-details__row {
+		box-shadow: inset 0 1px 0 var(--prctr-color-border-default);
+	}
+	.prctr-page-details .prctr-page-details__label {
+		color: var(--prctr-color-text-secondary);
+		flex: none;
+		inline-size: 180px;
+	}
+	.prctr-page-details .prctr-page-details__value {
+		flex: 1;
+		margin: 0;
+		min-inline-size: 0;
+		overflow-wrap: anywhere;
+	}
+	.prctr-page-details .prctr-page-details__value[data-mono='true'] {
+		font-family: var(--prctr-typography-font-monospace);
+		font-size: 13px;
+	}
+	.prctr-page-details .prctr-page-details__value[data-empty='true'] {
+		color: var(--prctr-color-text-tertiary);
+	}
+	.prctr-page-details .prctr-page-details__note {
+		color: var(--prctr-color-text-secondary);
+		font-size: 13px;
+		font-weight: var(--prctr-typography-weight-medium);
+		line-height: 18px;
+		margin-inline-start: 10px;
+		overflow-wrap: normal;
+		white-space: nowrap;
+	}
+	.prctr-page-details .prctr-page-details__note[data-tone='attention'] {
+		color: var(--prctr-color-status-attention);
+	}
+	.prctr-page-details .prctr-page-details__note[data-tone='failure'] {
+		color: var(--prctr-color-feedback-error);
+	}
+	.prctr-page-details .prctr-page-details__note[data-tone='safeguard'] {
+		color: var(--prctr-color-status-safeguard);
+	}
+	/* A dialog's facts: a tinted panel, tighter rows, a 120 pixel label column. */
+	.prctr-page-details[data-variant='panel'] {
+		background: var(--prctr-color-background-raised);
+		outline: var(--prctr-outline-surface);
+		outline-offset: -1px;
+		border-radius: 8px;
+		padding: 4px 14px;
+	}
+	.prctr-page-details[data-variant='panel'] .prctr-page-details__row {
+		gap: 12px;
+		padding: 8px 0;
+	}
+	.prctr-page-details[data-variant='panel'] .prctr-page-details__label {
+		font-size: 13px;
+		inline-size: 120px;
+	}
+	.prctr-page-details .prctr-page-details__value[data-tone='failure'] {
+		color: var(--prctr-color-feedback-error);
+	}
+	.prctr-page-details .prctr-page-details__value[data-tone='attention'] {
+		color: var(--prctr-color-status-attention);
+	}
+	/* A record's panel beside its list: hairlines above, between and below, a narrow label. */
+	.prctr-page-details[data-variant='side'] {
+		box-shadow:
+			inset 0 1px 0 var(--prctr-color-border-default),
+			inset 0 -1px 0 var(--prctr-color-border-default);
+	}
+	.prctr-page-details[data-variant='side'] .prctr-page-details__row {
+		gap: 12px;
+		padding: 8px 0;
+	}
+	.prctr-page-details[data-variant='side'] .prctr-page-details__label {
+		font-size: 13px;
+		inline-size: 112px;
+	}
+	@container (max-width: 480px) {
+		.prctr-page-details .prctr-page-details__row {
+			flex-wrap: wrap;
+		}
+		.prctr-page-details .prctr-page-details__label {
+			inline-size: 100%;
+		}
+	}
+}

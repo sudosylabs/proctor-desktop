@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------------------------
+// Copyright (c) 2026 Sudosy Labs. All rights reserved.
+// Licensed under the GNU Affero General Public License, version 3 only.
+// See LICENSE in the project root for license information.
+// SPDX-License-Identifier: AGPL-3.0-only
+// ---------------------------------------------------------------------------------------------
+
 //! The reconciliation loop most sources share: read the OS every interval and wake the agent when
 //! the reading changes. Readings are compared, never forwarded: the agent asks the source for the
 //! full state, so a lost wake-up costs nothing.

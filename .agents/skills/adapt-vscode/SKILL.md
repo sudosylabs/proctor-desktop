@@ -1,134 +1,73 @@
 ---
 name: adapt-vscode
-description: Evaluate, compare, admit, copy, adapt, behaviorally reimplement, update, or audit Visual Studio Code source and behavior for Proctor Desktop. Use for any task involving microsoft/vscode, a local VS Code checkout, an upstream subsystem or path, a VS Code-derived file, or the Proctor VS Code ports registry.
+description: Evaluate, compare, copy, adapt, reimplement, update, or audit Visual Studio Code source and behaviour for Proctor Desktop. Use for any task involving microsoft/vscode, a local VS Code checkout, an upstream subsystem or path, or a file copied or adapted from VS Code.
 ---
 
 # Adapt VS Code
 
-Treat VS Code as evidence. Proctor owns the interface, seam, namespace, and
-product composition.
+VS Code is evidence to learn from, not authority. Proctor is an examination
+product: most of its pages are not editor pages, and it runs only as one
+Electron app. Take what serves Proctor, adapt it to Proctor's shape, and say
+when Proctor needs something different.
 
-## 1. Load Proctor authority
+## Rules
 
-Read [`docs/upstream/vscode.md`](../../../docs/upstream/vscode.md), the relevant
-product and architecture topics, and
-[`docs/project/status.md`](../../../docs/project/status.md). For an existing
-cluster, also read its manifest under `docs/upstream/vscode-ports/`.
-For UI, load the required
-[Modern UI and floating panels baseline](../../../docs/architecture/design-system.md#modern-ui-and-floating-panels)
-before choosing a source revision or using an existing port as evidence.
+1. **Proctor owns the interface.** Copied code serves a Proctor interface and
+   seam; a VS Code aggregate entry point never chooses Proctor's services or
+   features.
+2. **Decide before copying.** A new subsystem first gets a boundary grill in
+   `.scratch/` (the Proctor workflow and caller, VS Code's interface and
+   assumptions, process and trust placement, lifecycle, failure, accessibility,
+   dependencies, and every alternative), and the owner accepts it.
+3. **Where copied code lives says what it is.**
+   - Copied without Proctor-specific changes: at its VS Code path under `src/vs`
+     (tests under `test/vs`), with Microsoft's header unchanged. The folder is
+     the record.
+   - Changed for Proctor and living in Proctor's folders: Microsoft's notice, a
+     Sudosy Labs modifications line, MIT, and the source:
 
-Stop at an unresolved product or architecture decision. Open an ignored
-`.scratch/<effort>/` grill rather than letting nearby upstream code settle it.
-This step is complete when the Proctor workflow, caller, and accepted decision
-owner are known.
+   ```ts
+   /*---------------------------------------------------------------------------------------------
+    *  Copyright (c) Microsoft Corporation. All rights reserved.
+    *  Modifications Copyright (c) 2026 Sudosy Labs. All rights reserved.
+    *  Licensed under the MIT License. See ThirdPartyNotices.txt for license information.
+    *  SPDX-License-Identifier: MIT
+    *--------------------------------------------------------------------------------------------*/
+   // Adapted from microsoft/vscode src/vs/base/browser/ui/button/button.ts at c89cda63.
+   ```
+4. **`src/vs` never imports Proctor code** except the files named in
+   `vsImportAllowlist`. Keep an adapter that VS Code code must call in `src/vs`,
+   or add it to that list deliberately.
+5. **Never inherit Microsoft's product assumptions:** identity, services,
+   endpoints, branding, telemetry, marketplace and update.
+6. **Keep licences and notices.** A new third-party component goes into
+   `ThirdPartyNotices.txt`; nested attribution stays intact.
+7. **Narrow scope by explicit exclusion, never by a weaker substitute.** What you
+   admit keeps VS Code's correctness, lifecycle, failure, performance and
+   accessibility behaviour unless a stronger Proctor rule says otherwise.
 
-## 2. Grill a new boundary
+## Guidance
 
-Challenge the Proctor workflow and caller, upstream interface and assumptions,
-product conflicts, process and trust placement, lifecycle and persistence,
-failure and performance, accessibility, dependency closure, registrations, and
-all available treatments. Separate product breadth from behavioral fidelity:
-narrow scope only through explicit exclusions, and preserve the source policy's
-quality obligations for every admitted behavior.
+**Recover the cluster.** Pin one upstream commit. Follow entry points, callers,
+exports, tests, registrations, configuration, localization, CSS, assets,
+errors, cancellation and disposal until every dependency ends at copied
+material, a Proctor interface, a reviewed external dependency, or an explicit
+exclusion. For UI, take VS Code's current Modern UI (floating panels) styles and
+layout code, not the legacy look.
 
-Format every VS Code-informed decision as:
+**Design the Proctor side first.** Write the small Proctor interface before
+copying. Classify each item as copied, adapted, behaviourally reimplemented, or
+excluded. A smaller interface must keep the admitted behaviour, or name the
+exclusion.
 
-```text
-❓ Question — the Proctor decision
-🧭 VS Code — pinned behavior and exact source paths
-➡️ Proctor recommendation — answer and match/diverge rationale
-```
+**Choose where it goes.** Prefer copying unchanged into `src/vs`. Adapt into
+Proctor's folders only when Proctor owns the result, and then write it in
+Proctor's style (`write-proctor-code`).
 
-Inspect the pinned source before describing it. Name composition-specific
-exceptions. This step is complete only when the user accepts the boundary and
-its tracked owner is clear. A deferred or rejected cluster receives no
-manifest.
+**Update.** For a newer VS Code, compare each copied file with its path at the
+new revision, review the differences, and update the revision in the header.
+Build and runtime never depend on a VS Code checkout.
 
-## 3. Recover the pinned cluster
-
-Pin one full upstream commit for the proposed cluster. Inspect entrypoints,
-callers, exports, tests, registrations, configuration, localization, CSS,
-assets, generated inputs and outputs, environment APIs, errors, cancellation,
-disposal, performance, accessibility, and licenses. For UI, recover the applicable
-Modern UI modules with base styles, activation and coordinated layout code;
-identify shell/Agents composition differences and density behavior. Completion
-requires this modern presentation closure, not only the legacy control source.
-
-Classify every discovered item using the dispositions defined by the
-[registry](../../../docs/upstream/vscode-ports/README.md). Continue until each
-transitive edge reaches transferred material, an accepted local interface, a
-reviewed platform or external dependency, evidence, or an explicit exclusion.
-This step is complete when the reviewed graph is closed and no aggregate import
-has selected product behavior implicitly.
-
-## 4. Design the Proctor module
-
-Design the small Proctor interface before transferring implementation. Use
-[`source-code-organization`](../source-code-organization/SKILL.md) to place it
-under `src/prctr/`. Keep upstream registries, identifiers, DTOs, and lifecycle
-machinery internal unless callers need them. Select concrete adapters in
-process composition roots.
-
-Choose copied, adapted, behavioral reimplementation, or exclusion for each
-exact item. Treat any non-mechanical local edit as adaptation. A smaller
-interface or simpler implementation must preserve the admitted observable
-behavior and evidence; otherwise classify the missing behavior as an explicit
-exclusion or a verified Proctor divergence. This step is complete when callers
-and tests can use the same Proctor-owned interface and every imported dependency
-respects local layer and runtime direction.
-
-## 5. Create the provenance record
-
-Create or update `<cluster-id>.json` beside the registry schema. Record the
-admission, exact revision and blobs, reviewed items, local paths and digests,
-declared mechanical transformations, dependency stopping points, licenses,
-divergences, and verification required by
-[`schema.json`](../../../docs/upstream/vscode-ports/schema.json).
-
-Preserve applicable headers and nested attribution. Add
-`@proctor-vscode-port <cluster-id>` after the license header in each
-comment-capable copied or adapted file. This step is complete when every
-transferred path has exactly one manifest owner and marker parity holds.
-
-## 6. Validate locally
-
-Run the repository provenance validator when available. Otherwise inspect the
-same obligations and report the missing automation. Establish schema validity,
-unique identifiers and local-path ownership, repository-relative paths, local
-existence and SHA-256 digests, marker parity, license references, verification
-paths, namespace and aggregate-entrypoint rules, and disposition of every
-statically discoverable local dependency.
-
-This step is complete when validation needs neither a VS Code checkout nor
-network access and every failure is fixed or reported.
-
-## 7. Audit upstream
-
-Resolve the canonical repository at the manifest revision. Verify each recorded
-path and blob, reproduce copied files using only declared transformations,
-produce comparisons for adapted files, recompute the static upstream closure,
-and inspect applicable licenses and notices. Use generated diffs as review
-evidence, not as patch-queue authority.
-
-This step is complete when the exact upstream evidence can reconstruct every
-source relationship in the manifest. Application build and runtime remain
-independent of the checkout.
-
-## 8. Verify and review
-
-For UI, compare the running Proctor surface with the recorded upstream Modern UI
-using computer-use inspection, and verify the design-system visual matrix.
-Explicitly account for every styling/layout difference before declaring fidelity.
-
-Test observable behavior through the Proctor interface. Compare upstream tests
-for missing cases while expressing Proctor requirements. Preserve applicable
-upstream performance and accessibility evidence, and tie every omitted case to
-an explicit exclusion or verified divergence. Verify layer and environment
-direction, process isolation, contribution composition, accessibility,
-divergence, and provenance completeness.
-
-For an update, rerun the complete cluster intake at the new commit. Reopen the
-product boundary only when its interface, assumptions, or Proctor use changed.
-The work is complete when policy, manifest, attribution, local validation,
-upstream audit, and focused verification agree.
+**Verify.** Test observable behaviour through the Proctor interface, and compare
+with VS Code's own tests for cases you missed. For UI, compare the running
+Proctor surface with VS Code's and account for every difference.

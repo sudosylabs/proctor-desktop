@@ -1,14 +1,16 @@
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
- *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *  Modifications Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the MIT License. See ThirdPartyNotices.txt for license information.
+ *  SPDX-License-Identifier: MIT
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port settings-editor-controls
+// Adapted from microsoft/vscode src/vs/base/test/browser/ui/selectBox/selectBox.test.ts at 0611f3a8.
 
 import assert from '../assert.ts';
-import { IContextViewProvider, IDelegate } from '../../../../src/prctr/base/browser/ui/contextview/contextview.js';
-import { ISelectOptionItem, unthemedSelectBoxStyles } from '../../../../src/prctr/base/browser/ui/selectBox/selectBox.js';
-import { SelectBoxList } from '../../../../src/prctr/base/browser/ui/selectBox/selectBoxCustom.js';
-import { Disposable, IDisposable, MutableDisposable, toDisposable } from '../../../../src/prctr/base/common/lifecycle.js';
+import { IContextViewProvider, IDelegate } from '../../../../src/vs/base/browser/ui/contextview/contextview.js';
+import { ISelectOptionItem, unthemedSelectBoxStyles } from '../../../../src/vs/base/browser/ui/selectBox/selectBox.js';
+import { SelectBoxList } from '../../../../src/vs/base/browser/ui/selectBox/selectBoxCustom.js';
+import { Disposable, IDisposable, MutableDisposable, toDisposable } from '../../../../src/vs/base/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../upstreamTestUtils.ts';
 
 class TestContextViewProvider extends Disposable implements IContextViewProvider {

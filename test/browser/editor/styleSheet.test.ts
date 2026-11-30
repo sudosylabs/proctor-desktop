@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import assert from '../upstream/assert.ts';
 import { suite, test } from '../upstream/testAdapter.ts';
 import {
@@ -5,12 +12,12 @@ import {
 	createStyleSheet,
 	removeCSSRulesContainingSelector,
 	cloneGlobalStylesheets
-} from '../../../src/prctr/base/browser/domStylesheets.ts';
+} from '../../../src/vs/base/browser/domStylesheets.ts';
 import {
 	DefaultStyleController,
 	unthemedListStyles
-} from '../../../src/prctr/base/browser/ui/list/listWidget.ts';
-import { acquireEditorStyleScope } from '../../../src/prctr/workbench/services/editor/browser/editorStyleScope.ts';
+} from '../../../src/vs/base/browser/ui/list/listWidget.ts';
+import { acquireEditorStyleScope } from '../../../src/windows/workbench/editor/editorStyleScope.ts';
 
 suite('Editor stylesheet ownership under production CSP', () => {
 	test('text changes and CSSOM edits render without inline style content and dispose completely', () => {
@@ -20,6 +27,7 @@ suite('Editor stylesheet ownership under production CSP', () => {
 		document.body.appendChild(host);
 		const initialSheets = document.adoptedStyleSheets.length;
 		const style = createStyleSheet(host);
+
 		try {
 			style.textContent = '.prctr-style-test { color: rgb(1, 2, 3); }';
 			assert.strictEqual(getComputedStyle(child).color, 'rgb(1, 2, 3)');
@@ -34,6 +42,7 @@ suite('Editor stylesheet ownership under production CSP', () => {
 			style.dispose();
 			host.remove();
 		}
+
 		assert.strictEqual(document.adoptedStyleSheets.length, initialSheets);
 	});
 
@@ -43,6 +52,7 @@ suite('Editor stylesheet ownership under production CSP', () => {
 		const shadow = host.attachShadow({ mode: 'open' });
 		const content = shadow.appendChild(document.createElement('div'));
 		const sheet = createStyleSheet(content);
+
 		try {
 			sheet.textContent = 'div { color: rgb(11, 22, 33); }';
 			assert.strictEqual(getComputedStyle(content).color, 'rgb(11, 22, 33)');
@@ -66,6 +76,7 @@ suite('Editor stylesheet ownership under production CSP', () => {
 		const clones = cloneGlobalStylesheets(target);
 		const node = target.document.body.appendChild(target.document.createElement('div'));
 		node.className = 'prctr-clone-test';
+
 		try {
 			assert.strictEqual(target.getComputedStyle(node).color, 'rgb(3, 4, 5)');
 			source.textContent = '.prctr-clone-test { color: rgb(6, 7, 8); }';
@@ -93,6 +104,7 @@ suite('Editor stylesheet ownership under production CSP', () => {
 		document.body.appendChild(host);
 		const initial = document.adoptedStyleSheets.length;
 		const controller = new DefaultStyleController(createStyleSheet(host), 'style-test');
+
 		try {
 			// Whether the active or inactive focus color applies depends on whether the
 			// window has focus, so both carry the color under test.
@@ -110,6 +122,7 @@ suite('Editor stylesheet ownership under production CSP', () => {
 			controller.dispose();
 			host.remove();
 		}
+
 		assert.strictEqual(document.adoptedStyleSheets.length, initial);
 	});
 

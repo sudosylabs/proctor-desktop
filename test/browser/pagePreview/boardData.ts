@@ -1,8 +1,15 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import type {
 	AdministrationClient,
 	AdministrationIntent,
 	AdministrationResponse
-} from '../../../src/prctr/platform/administration/common/administrationProtocol.ts';
+} from '../../../src/shared/administration/administrationProtocol.ts';
 
 /*
  * The server as the design boards draw it: Northbridge University, the people and records the
@@ -125,6 +132,7 @@ const PEOPLE_TOTAL = 1284;
 
 function userEntry(person: Person, index: number) {
 	const [first = '', ...rest] = person.name.split(' ');
+
 	return {
 		id: boardId(index + 1),
 		username: person.email.replace('.', ''),
@@ -168,31 +176,31 @@ const INVITATIONS: readonly (readonly [
 	number,
 	boolean
 ])[] = [
-	['m.chen@northbridge.example', undefined, 'Data Mining (DS501)', 'Priya Raman', 12, false],
-	['j.okoro@northbridge.example', 'Teacher', 'Computer Science', 'Grace Adeyemi', 14, false],
-	['r.silva@northbridge-alumni.example', undefined, 'Databases (CS204)', 'Priya Raman', 15, true],
-	[
-		'a.kowalski@northbridge.example',
-		'Records officer',
-		'Northbridge University',
-		'You',
-		16,
-		false
-	],
-	[
-		'f.haddad@northbridge.example',
-		undefined,
-		'Linear Algebra (MA101)',
-		'Tomás Ortega',
-		18,
-		false
-	],
-	['e.walsh@northbridge.example', undefined, 'Linear Algebra (MA101)', 'Tomás Ortega', 18, false],
-	['n.ibrahim@northbridge.example', 'Teacher', 'Mathematics', 'Grace Adeyemi', 19, false],
-	['k.tanaka@northbridge.example', undefined, 'Databases (CS204)', 'Priya Raman', 20, false],
-	['l.osei@northbridge.example', undefined, 'Databases (CS204)', 'Priya Raman', 20, false],
-	['m.rossi@northbridge.example', 'Teacher', 'Physics', 'Grace Adeyemi', 21, false]
-];
+		['m.chen@northbridge.example', undefined, 'Data Mining (DS501)', 'Priya Raman', 12, false],
+		['j.okoro@northbridge.example', 'Teacher', 'Computer Science', 'Grace Adeyemi', 14, false],
+		['r.silva@northbridge-alumni.example', undefined, 'Databases (CS204)', 'Priya Raman', 15, true],
+		[
+			'a.kowalski@northbridge.example',
+			'Records officer',
+			'Northbridge University',
+			'You',
+			16,
+			false
+		],
+		[
+			'f.haddad@northbridge.example',
+			undefined,
+			'Linear Algebra (MA101)',
+			'Tomás Ortega',
+			18,
+			false
+		],
+		['e.walsh@northbridge.example', undefined, 'Linear Algebra (MA101)', 'Tomás Ortega', 18, false],
+		['n.ibrahim@northbridge.example', 'Teacher', 'Mathematics', 'Grace Adeyemi', 19, false],
+		['k.tanaka@northbridge.example', undefined, 'Databases (CS204)', 'Priya Raman', 20, false],
+		['l.osei@northbridge.example', undefined, 'Databases (CS204)', 'Priya Raman', 20, false],
+		['m.rossi@northbridge.example', 'Teacher', 'Physics', 'Grace Adeyemi', 21, false]
+	];
 
 function invitation(
 	[email, role, scope, by, day, bounced]: (typeof INVITATIONS)[number],
@@ -218,13 +226,13 @@ function invitation(
 		startAt: BOARD_NOW - 3 * DAY,
 		...(bounced
 			? {
-					delivery: {
-						state: 'failed',
-						recipient: 'r***@northbridge-alumni.example',
-						failureCode: 'mail.bounced',
-						updatedAt: BOARD_NOW - DAY
-					}
+				delivery: {
+					state: 'failed',
+					recipient: 'r***@northbridge-alumni.example',
+					failureCode: 'mail.bounced',
+					updatedAt: BOARD_NOW - DAY
 				}
+			}
 			: {})
 	};
 }
@@ -372,6 +380,7 @@ export class BoardAdministration implements AdministrationClient {
 		switch (intent.kind) {
 			case 'users': {
 				const affiliation = intent.affiliation?.[0];
+
 				return data('users', {
 					items: PEOPLE.map(userEntry).slice(0, intent.limit),
 					cursor: 'page-2',
@@ -385,13 +394,16 @@ export class BoardAdministration implements AdministrationClient {
 					totalAtLeast: false
 				});
 			}
+
 			case 'user': {
 				const index = PEOPLE.findIndex((_, i) => boardId(i + 1) === intent.id);
 				const person = PEOPLE[index];
-				if (person === undefined) return { kind: 'error', reason: 'notFound' };
+				if (person === undefined) { return { kind: 'error', reason: 'notFound' }; }
 				const { summary: _summary, ...user } = userEntry(person, index);
+
 				return data('user', { ...user, locale: 'en-GB', timezone: 'Europe/London' });
 			}
+
 			case 'affiliations':
 				return data('affiliations', {
 					items: [
@@ -522,68 +534,73 @@ export class BoardAdministration implements AdministrationClient {
 					state: 'paused',
 					updatedAt: Date.UTC(2026, 10, 2, 10)
 				});
+
 			case 'onboardingImports': {
 				const states = intent.state;
+
 				return data('onboardingImports', {
 					items: IMPORTS.map(onboardingImport).filter(
 						(item) => states === undefined || states.includes(item.state as never)
 					)
 				});
 			}
+
 			case 'onboardingImport': {
 				const index = IMPORTS.findIndex((_, i) => boardId(400 + i) === intent.id);
 				const entry = IMPORTS[index];
-				if (entry === undefined) return { kind: 'error', reason: 'notFound' };
+				if (entry === undefined) { return { kind: 'error', reason: 'notFound' }; }
 				const summary = onboardingImport(entry, index);
 				const ready = summary.state === 'preview_ready';
+
 				return data('onboardingImport', {
 					...summary,
 					...(ready
 						? {
-								validRows: 405,
-								invalidRows: 6,
-								skippedRows: 1,
-								previewDigest: 'a'.repeat(64)
-							}
+							validRows: 405,
+							invalidRows: 6,
+							skippedRows: 1,
+							previewDigest: 'a'.repeat(64)
+						}
 						: {}),
 					rows: ready
 						? [
-								[
-									18,
-									'j.okoro@northbridge.example',
-									'invalid',
-									'invitation.conflict'
-								],
-								[47, 'b.harris@northbridge', 'invalid', 'invitation.invalid'],
-								[
-									63,
-									'l.fischer@northbridge.example',
-									'invalid',
-									'resource.not_found'
-								],
-								[102, 'o.saleh@northbridge.example', 'no_op', undefined]
-							].map(([row, reference, status, code]) => ({
+							[
+								18,
+								'j.okoro@northbridge.example',
+								'invalid',
+								'invitation.conflict'
+							],
+							[47, 'b.harris@northbridge', 'invalid', 'invitation.invalid'],
+							[
+								63,
+								'l.fischer@northbridge.example',
+								'invalid',
+								'resource.not_found'
+							],
+							[102, 'o.saleh@northbridge.example', 'no_op', undefined]
+						].map(([row, reference, status, code]) => ({
+							row,
+							reference,
+							operation: 'create',
+							status,
+							...(code === undefined ? {} : { code })
+						}))
+						: summary.failedRows > 0
+							? [
+								[211, 'o.hughes@northbridge.example'],
+								[388, 'n.petrova@northbridge.example']
+							].map(([row, reference]) => ({
 								row,
 								reference,
 								operation: 'create',
-								status,
-								...(code === undefined ? {} : { code })
+								status: 'failed',
+								code: 'invitation.class_period_conflict'
 							}))
-						: summary.failedRows > 0
-							? [
-									[211, 'o.hughes@northbridge.example'],
-									[388, 'n.petrova@northbridge.example']
-								].map(([row, reference]) => ({
-									row,
-									reference,
-									operation: 'create',
-									status: 'failed',
-									code: 'invitation.class_period_conflict'
-								}))
 							: [],
 					moreRows: false
 				});
 			}
+
 			case 'audits':
 				return data('audits', {
 					items: [
@@ -621,34 +638,37 @@ export class BoardAdministration implements AdministrationClient {
 					description: ''
 				});
 			case 'academicUnits':
+
 			case 'unitChildren': {
 				const parentIndex =
 					intent.kind === 'unitChildren'
 						? UNITS.findIndex((_, index) => unitId(index) === intent.unitId)
 						: undefined;
+
 				return data(intent.kind, {
 					items: UNITS.flatMap(([name, parent], index) =>
 						parent === parentIndex
 							? [
-									{
-										...structured(unitId(index), name),
-										...(parent === undefined
-											? {}
-											: { parentId: unitId(parent) })
-									}
-								]
+								{
+									...structured(unitId(index), name),
+									...(parent === undefined
+										? {}
+										: { parentId: unitId(parent) })
+								}
+							]
 							: []
 					)
 				});
 			}
+
 			case 'unitProgrammes':
 				return data('unitProgrammes', {
 					items:
 						intent.unitId === unitId(3)
 							? PROGRAMMES.map(([name, description], index) => ({
-									...structured(boardId(1200 + index), name, description),
-									unitId: unitId(3)
-								}))
+								...structured(boardId(1200 + index), name, description),
+								unitId: unitId(3)
+							}))
 							: []
 				});
 			case 'programmeLevels':
@@ -656,11 +676,11 @@ export class BoardAdministration implements AdministrationClient {
 					items: LEVELS.flatMap(([name, programme], index) =>
 						boardId(1200 + programme) === intent.programmeId
 							? [
-									{
-										...structured(boardId(1300 + index), name),
-										programmeId: intent.programmeId
-									}
-								]
+								{
+									...structured(boardId(1300 + index), name),
+									programmeId: intent.programmeId
+								}
+							]
 							: []
 					)
 				});
@@ -669,11 +689,11 @@ export class BoardAdministration implements AdministrationClient {
 					items:
 						intent.unitId === unitId(3)
 							? CLASSES.map(([name, level, students], index) => ({
-									...structured(boardId(1400 + index), name),
-									levelId: boardId(1300 + level),
-									academicPeriodId: PERIOD,
-									studentCount: students
-								}))
+								...structured(boardId(1400 + index), name),
+								levelId: boardId(1300 + level),
+								academicPeriodId: PERIOD,
+								studentCount: students
+							}))
 							: [],
 					...(intent.unitId === unitId(3)
 						? { cursor: 'page-2', total: 14, totalAtLeast: false }
@@ -758,6 +778,7 @@ export class BoardAdministration implements AdministrationClient {
 						endAt
 					}))
 				});
+
 			case 'permissions': {
 				// The server's catalogue as it names it, in its area order.
 				const entry = (name: string, title: string, area: string) => ({
@@ -767,6 +788,7 @@ export class BoardAdministration implements AdministrationClient {
 					area,
 					scopeTypes: ['institution', 'academic_unit', 'class']
 				});
+
 				return data('permissions', {
 					permissions: [
 						entry('exam.create', 'Create exams', 'exams'),
@@ -804,6 +826,7 @@ export class BoardAdministration implements AdministrationClient {
 					]
 				});
 			}
+
 			case 'roles': {
 				const all = [
 					'exam.view',
@@ -840,6 +863,7 @@ export class BoardAdministration implements AdministrationClient {
 							? ['institution']
 							: ['institution', 'academic_unit', 'class']
 				});
+
 				return data('roles', {
 					items: [
 						role(
@@ -890,6 +914,7 @@ export class BoardAdministration implements AdministrationClient {
 					]
 				});
 			}
+
 			default:
 				return { kind: 'error', reason: 'unavailable' };
 		}

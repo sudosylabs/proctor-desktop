@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------------------------
+// Copyright (c) 2026 Sudosy Labs. All rights reserved.
+// Licensed under the GNU Affero General Public License, version 3 only.
+// See LICENSE in the project root for license information.
+// SPDX-License-Identifier: AGPL-3.0-only
+// ---------------------------------------------------------------------------------------------
+
 //! Cameras and microphones: present, permitted, ready, and whether another application captures
 //! from one. No frame or sample is ever captured and no device is opened. Device names, models and
 //! the other application stay in the agent.

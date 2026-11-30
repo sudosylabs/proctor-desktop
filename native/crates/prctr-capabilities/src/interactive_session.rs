@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------------------------
+// Copyright (c) 2026 Sudosy Labs. All rights reserved.
+// Licensed under the GNU Affero General Public License, version 3 only.
+// See LICENSE in the project root for license information.
+// SPDX-License-Identifier: AGPL-3.0-only
+// ---------------------------------------------------------------------------------------------
+
 //! The candidate's interactive OS session, polled from the unprivileged per-platform sources every
 //! [`POLL_INTERVAL`]. A field the platform reports is complete; a field it cannot see is left out
 //! of the rule fields, so a rule naming it is unknown rather than guessed.

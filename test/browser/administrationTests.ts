@@ -1,21 +1,28 @@
-import { CancellationToken } from '../../src/prctr/base/common/cancellation.ts';
-import { Event as Events } from '../../src/prctr/base/common/event.ts';
-import { createLocalization } from '../../src/prctr/base/common/localization.ts';
-import type { AccountClient } from '../../src/prctr/platform/account/common/accountProtocol.ts';
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+import { CancellationToken } from '../../src/vs/base/common/cancellation.ts';
+import { Event as Events } from '../../src/vs/base/common/event.ts';
+import { createLocalization } from '../../src/shared/localization.ts';
+import type { AccountClient } from '../../src/shared/account/accountProtocol.ts';
 import type {
 	AdministrationClient,
 	AdministrationIntent,
 	AdministrationResponse,
 	AdministrationValue
-} from '../../src/prctr/platform/administration/common/administrationProtocol.ts';
-import { pageMessages } from '../../src/prctr/workbench/browser/authenticated/pages/pageMessages.ts';
-import { WorkbenchOverlayHost } from '../../src/prctr/workbench/browser/overlayHost.ts';
-import { administrationMessages } from '../../src/prctr/workbench/contrib/administration/administrationMessages.ts';
+} from '../../src/shared/administration/administrationProtocol.ts';
+import { pageMessages } from '../../src/windows/authenticated/pages/pageMessages.ts';
+import { WorkbenchOverlayHost } from '../../src/windows/workbench/overlayHost.ts';
+import { administrationMessages } from '../../src/windows/authenticated/administration/administrationMessages.ts';
 import {
 	AdministrationPane,
 	type AdministrationModel
-} from '../../src/prctr/workbench/contrib/administration/administrationPane.ts';
-import type { AdministrationPage } from '../../src/prctr/workbench/services/authenticatedNavigation/common/authenticatedNavigationModel.ts';
+} from '../../src/windows/authenticated/administration/administrationPane.ts';
+import type { AdministrationPage } from '../../src/shared/authenticatedNavigation/authenticatedNavigationModel.ts';
 import { createAccountTestServices } from './accountTestServices.ts';
 
 const NOW = Date.UTC(2026, 10, 7, 12, 0, 0);
@@ -24,7 +31,7 @@ const id = (seed: number): string =>
 	`u${String(seed).padStart(25, '0')}`.replaceAll('0', 'a').slice(0, 26);
 
 function check(value: unknown, message: string): asserts value {
-	if (!value) throw new Error(`Administration: ${message}`);
+	if (!value) { throw new Error(`Administration: ${message}`); }
 }
 
 type User = AdministrationValue<'user'>;
@@ -59,9 +66,10 @@ class FakeAdministration implements AdministrationClient {
 
 	async request(intent: AdministrationIntent): Promise<AdministrationResponse> {
 		this.intents.push(intent);
+
 		switch (intent.kind) {
 			case 'users': {
-				if (this.refuseUsers) return { kind: 'error', reason: 'noAccess' };
+				if (this.refuseUsers) { return { kind: 'error', reason: 'noAccess' }; }
 				const matching = this.people.filter(
 					(person) => intent.q === undefined || person.displayName.includes(intent.q)
 				);
@@ -71,6 +79,7 @@ class FakeAdministration implements AdministrationClient {
 					start + intent.limit < matching.length
 						? `page-${start + intent.limit}`
 						: undefined;
+
 				return data('users', {
 					items,
 					...(next === undefined ? {} : { cursor: next }),
@@ -78,12 +87,15 @@ class FakeAdministration implements AdministrationClient {
 					...(start === 0 ? { total: matching.length } : {})
 				});
 			}
+
 			case 'user': {
 				const found = this.people.find((person) => person.id === intent.id);
+
 				return found === undefined
 					? { kind: 'error', reason: 'notFound' }
 					: data('user', found);
 			}
+
 			case 'affiliations':
 				return data('affiliations', {
 					items: [{ id: id(90), kind: 'student', startAt: NOW - 60 * DAY }]
@@ -107,6 +119,7 @@ class FakeAdministration implements AdministrationClient {
 				this.people = this.people.map((person) =>
 					person.id === intent.id ? { ...person, disabledAt: NOW } : person
 				);
+
 				return { kind: 'success' };
 			default:
 				return { kind: 'error', reason: 'unavailable' };
@@ -116,15 +129,15 @@ class FakeAdministration implements AdministrationClient {
 
 function data<
 	R extends
-		| 'users'
-		| 'user'
-		| 'affiliations'
-		| 'roleBindings'
-		| 'userSessions'
-		| 'roles'
-		| 'academicUnits'
-		| 'unitChildren'
-		| 'institution'
+	| 'users'
+	| 'user'
+	| 'affiliations'
+	| 'roleBindings'
+	| 'userSessions'
+	| 'roles'
+	| 'academicUnits'
+	| 'unitChildren'
+	| 'institution'
 >(resource: R, value: unknown): AdministrationResponse {
 	return { kind: 'data', data: { resource, value } as never };
 }
@@ -172,6 +185,7 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 	const pane = services.instantiationService.createInstance(AdministrationPane, document);
 	host.append(pane.element);
 	const root = pane.element;
+
 	const assign = (page: AdministrationPage, subject?: string): void => {
 		const model: AdministrationModel = {
 			page,
@@ -187,18 +201,21 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 					return false;
 				}
 			},
-			dispose() {}
+			dispose() { }
 		};
 		pane.setItem(model, CancellationToken.None);
 		pane.setVisible(true);
 	};
+
 	const wait = async (predicate: () => boolean, what: string): Promise<void> => {
 		for (let i = 0; i < 80; i++) {
-			if (predicate()) return;
+			if (predicate()) { return; }
 			await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 		}
+
 		throw new Error(`Administration page did not settle: ${what}\n${root.textContent ?? ''}`);
 	};
+
 	const rows = (): HTMLTableRowElement[] => [
 		...root.querySelectorAll<HTMLTableRowElement>('tbody tr')
 	];
@@ -260,8 +277,8 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 		const searched = administration.intents.filter((intent) => intent.kind === 'users').at(-1);
 		check(
 			searched?.kind === 'users' &&
-				searched.q === 'Person 3' &&
-				searched.cursor === undefined,
+			searched.q === 'Person 3' &&
+			searched.cursor === undefined,
 			'A search starts from page one'
 		);
 
@@ -359,6 +376,7 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 			await new Promise<void>((resolve) => setTimeout(resolve, 30));
 			check((root.querySelector('h1')?.textContent ?? '') !== '', `${page} has a heading`);
 		}
+
 		assign('class', id(1));
 		await wait(() => root.querySelector('h1')?.textContent !== '', 'class heading');
 		assign('import', id(1));

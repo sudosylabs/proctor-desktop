@@ -1,41 +1,42 @@
 ---
 name: develop-workbench
-description: Design, implement, or review Proctor Desktop LaunchWindow, AuthenticatedWindow, or CandidateWindow shell parts, destinations, WorkbenchItem/WorkbenchPane types, resolvers, navigation, contributions, commands, menus, keybindings, manifests, lifecycle, restoration, or secure window transitions. Use before changing a workbench mechanism or user-visible contribution under src/prctr.
+description: Design, implement, or review Proctor Desktop LaunchWindow, AuthenticatedWindow, or CandidateWindow shell parts, destinations, WorkbenchItem/WorkbenchPane types, resolvers, navigation, contributions, commands, menus, keybindings, manifests, lifecycle, restoration, or secure window transitions. Use before changing a workbench mechanism or a user-visible feature in src/windows.
 ---
 
 # Develop the workbench
 
-Preserve the three-window product and keep durable domain behavior behind its
-owning capability.
+Keep the three-window product intact and every durable domain behaviour behind its owning capability; the shell only presents.
 
-## 1. Load authority
+## Rules
 
-Read [workbench architecture](../../../docs/architecture/workbench.md),
-[product model](../../../docs/product/model.md), and
-[architecture invariants](../../../docs/architecture/invariants.md). Use
-[`source-code-organization`](../source-code-organization/SKILL.md) for placement.
+These are followed exactly. If one seems wrong for a change, stop and ask.
 
-Use [`develop-identity-and-exam-security`](../develop-identity-and-exam-security/SKILL.md)
-for readiness, auth, bindings, candidate gates, Attempt transitions, or secure
-window handoff. Use [`develop-user-settings`](../develop-user-settings/SKILL.md)
-for Account/Settings or Attempt Configuration,
-[`develop-integrated-browser`](../develop-integrated-browser/SKILL.md) for
-browser items. Use [`adapt-vscode`](../adapt-vscode/SKILL.md) before deriving
-from VS Code.
+1. **Three windows, chosen by main:** LaunchWindow (signed out: server, readiness, sign-in),
+   AuthenticatedWindow (activity, every authorized management area, account, settings) and
+   CandidateWindow (one active secure Attempt). Main picks the window before the renderer
+   starts; nothing in the renderer can change it.
+2. **CandidateWindow exists only for active secure participation:** opening it closes
+   AuthenticatedWindow; suspension or departure returns there; it is never restored
+   directly after relaunch.
+3. **Features enter through static manifests.** Every user-visible feature is registered in
+   a literal Proctor manifest for its window. Remote data may pick among packaged
+   capabilities but never registers code or chooses a module.
+4. **One strict instantiation service per window;** classes that take services are created
+   with `createInstance`.
+5. **Preload exposes an explicit capability list for its window,** never generic IPC.
+6. **Commands are rechecked at execution:** context keys control visibility and routing
+   only; the owning capability authorizes when the command runs.
+7. **Restored state is never authority,** and CandidateWindow state is never a restorable
+   entry point.
+8. **A feature never imports another feature;** share through a service, registry, command
+   or context key.
 
-For CandidateWindow shell composition, apply the accepted
-[Modern UI and floating panels baseline](../../../docs/architecture/design-system.md#modern-ui-and-floating-panels)
-when mapping parts, shared edges, gutters, and layout sizing. AuthenticatedWindow
-uses the [rail-and-sidebar frame](../../../docs/architecture/design-system.md#authenticated-product-presentation):
-Settings is an Account page, Sign out always asks first, and pages use the
-centred column and states pattern.
+## Guidance
 
-For user-visible work, also load the design-system architecture and applicable
-product-UI, accessibility, design-system, and layout skills. Write the code with
-[`write-workbench-code`](../write-workbench-code/SKILL.md). The step is complete
-when every domain state and action has one authority outside shell presentation.
+Defaults built from the accepted design. When a better approach fits, propose it
+rather than following this blindly.
 
-## 2. Choose the window and owner
+### Choose the window and owner
 
 Place behavior in exactly one window:
 
@@ -44,14 +45,16 @@ Place behavior in exactly one window:
   and settings;
 - CandidateWindow: one active secure Attempt only.
 
-Put shared shell mechanics in the kernel, one product capability under
-`workbench/contrib/<name>`, cross-feature behavior behind a narrow workbench
-service, and window/concrete-adapter selection in `code` composition roots.
+Put shared shell mechanics in `src/windows/workbench`, one product feature in
+its window's folder (`src/windows/<window>/<feature>`), cross-feature behaviour
+behind a narrow workbench service, and adapter selection in the window's
+composition root.
 Keep credentials, authorization, policy, native facts, and protected data out of
 renderers. The step is complete when one module owns the behavior behind one
 small interface.
 
-## 3. Preserve the content seam
+
+### Preserve the content seam
 
 Use `WorkbenchItem`, `WorkbenchPane`, and a resolver for central content. Items
 own identity/presentation/shell capabilities; panes own DOM lifecycle,
@@ -59,11 +62,12 @@ cancellable assignment, visibility/layout/focus, safe view state, and disposal.
 The resolver acquires the model. Saving, synchronization, browser enforcement,
 review, and submission remain in owning capabilities.
 
-Use [`develop-attempt-workspace`](../develop-attempt-workspace/SKILL.md) for
+Use `develop-attempt-workspace` for
 files, resources, durability, recovery, or merge UI. The step is complete when
 the workbench can host/restore presentation without learning durable semantics.
 
-## 4. Register static interaction
+
+### Register static interaction
 
 Register Proctor-namespaced commands and project them through actions, menus,
 keybindings, or quick input. Validate arguments and recheck the owning
@@ -75,7 +79,8 @@ authorized instances in AuthenticatedWindow but never register code, choose a
 module path, or grant an action. The step is complete when executable behavior
 is reachable only through literal Proctor manifests.
 
-## 5. Own lifecycle and safe state
+
+### Own lifecycle and safe state
 
 Choose the latest viable phase: `Starting`, `Ready`, `Restored`, or
 `Eventually`. Keep early blockers on the reviewed allowlist and present
@@ -87,7 +92,8 @@ CandidateWindow is never a restorable application entrypoint. The step is
 complete when cancellation/disposal are owned and restored state cannot become
 authority.
 
-## 6. Preserve secure window transitions
+
+### Preserve secure window transitions
 
 Compose common, authenticated, and candidate allowlists explicitly. Candidate
 always includes IDE Workspace and Exam Materials; the browser, server terminals,
@@ -104,7 +110,8 @@ never focuses/restores CandidateWindow directly.
 The step is complete when event-before-refetch gating and every create/destroy/
 focus transition have one privileged owner and testable order.
 
-## 7. Verify
+
+### Verify
 
 Test through owning interfaces: item resolution/cancellation, pane lifecycle,
 static contribution activation, command authorization, restoration failure,
@@ -112,5 +119,5 @@ focus/accessibility, three-window exclusion, pause/suspension/rejoin order, and
 cleanup. Review literal imports, preload allowlists, sensitive storage/logging,
 mandatory Candidate IDE dependencies, and exclusion of agent/developer code.
 
-The work is complete when implementation, manifests, tests, and workbench
-architecture describe the same observable product.
+The work is complete when implementation, manifests and tests describe the same
+observable product.

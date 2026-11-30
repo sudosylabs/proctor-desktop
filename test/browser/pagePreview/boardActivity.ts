@@ -1,10 +1,17 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import type {
 	ExamActivity,
 	ExamActivityClient,
 	ExamActivityIntent,
 	ExamActivityResponse
-} from '../../../src/prctr/platform/examActivity/common/examActivityProtocol.ts';
-import type { ProductArea } from '../../../src/prctr/platform/identity/common/authenticatedIdentity.ts';
+} from '../../../src/shared/examActivity/examActivityProtocol.ts';
+import type { ProductArea } from '../../../src/shared/identity/authenticatedIdentity.ts';
 import { BOARD_NOW } from './boardData.ts';
 import { boardExams } from './boardExams.ts';
 import { boardRecords } from './boardRecords.ts';
@@ -79,12 +86,12 @@ const EXAMS: readonly ExamActivity[] = [
 		activity === 'upcoming'
 			? null
 			: {
-					state: 'submitted',
-					savedAt: iso(end as number),
-					suspendedAt: null,
-					reallowedAt: null,
-					suspensionReason: null
-				},
+				state: 'submitted',
+				savedAt: iso(end as number),
+				suspendedAt: null,
+				reallowedAt: null,
+				suspensionReason: null
+			},
 	submittedAt: activity === 'upcoming' ? null : iso(end as number),
 	// Receipts as the boards print them, in the server's groups of four.
 	receiptCode: activity === 'upcoming' ? null : `R3MP-A61${index}-9C4T-27QX`,
@@ -94,7 +101,7 @@ const EXAMS: readonly ExamActivity[] = [
 
 /** Activity answering the boards' reads. */
 export class BoardActivity implements ExamActivityClient {
-	constructor(private readonly areas: readonly ProductArea[]) {}
+	constructor(private readonly areas: readonly ProductArea[]) { }
 
 	async request(intent: ExamActivityIntent): Promise<ExamActivityResponse> {
 		switch (intent.kind) {

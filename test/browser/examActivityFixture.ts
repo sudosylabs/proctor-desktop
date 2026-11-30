@@ -1,14 +1,21 @@
-import { IBrowserThemeService } from '../../src/prctr/platform/theme/browser/themeService.js';
-import { bootstrapWorkbench } from '../../src/prctr/workbench/browser/bootstrap.js';
-import { authenticatedComposition } from '../../src/prctr/workbench/browser/authenticatedManifest.js';
-import { commonWorkbenchContributions } from '../../src/prctr/workbench/workbench.common.main.js';
-import { createDesktopWorkbenchContribution } from '../../src/prctr/code/electron-browser/workbench.desktop.main.js';
-import { authenticatedFrameContribution } from '../../src/prctr/workbench/browser/authenticated/authenticated.contribution.js';
-import { examActivityContribution } from '../../src/prctr/workbench/contrib/examActivity/examActivity.contribution.js';
-import { accountContribution } from '../../src/prctr/workbench/contrib/account/account.contribution.js';
-import { IAuthenticatedNavigationService } from '../../src/prctr/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
-import { authenticatedWindowServices } from '../../src/prctr/code/electron-browser/authenticatedServices.js';
-import type { SettingsRendererClient } from '../../src/prctr/workbench/services/settings/common/settingsRendererClient.js';
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+import { IBrowserThemeService } from '../../src/windows/workbench/theme/themeService.js';
+import { bootstrapWorkbench } from '../../src/windows/workbench/bootstrap.js';
+import { authenticatedComposition } from '../../src/windows/authenticated/authenticatedManifest.js';
+import { commonWorkbenchContributions } from '../../src/windows/workbench/workbench.common.main.js';
+import { createDesktopWorkbenchContribution } from '../../src/windows/workbench/workbench.desktop.main.js';
+import { authenticatedFrameContribution } from '../../src/windows/authenticated/authenticated.contribution.js';
+import { examActivityContribution } from '../../src/windows/authenticated/examActivity/examActivity.contribution.js';
+import { accountContribution } from '../../src/windows/authenticated/account/account.contribution.js';
+import { IAuthenticatedNavigationService } from '../../src/shared/authenticatedNavigation/authenticatedNavigation.js';
+import { authenticatedWindowServices } from '../../src/windows/authenticated/authenticatedServices.js';
+import type { SettingsRendererClient } from '../../src/shared/settings/settingsRendererClient.js';
 import {
 	inertContribution,
 	unavailableAccount,
@@ -18,9 +25,9 @@ import {
 import type {
 	ExamActivity,
 	ExamActivityClient
-} from '../../src/prctr/platform/examActivity/common/examActivityProtocol.js';
-import type { ProductArea } from '../../src/prctr/platform/identity/common/authenticatedIdentity.js';
-import { isMacintosh } from '../../src/prctr/base/common/platform.js';
+} from '../../src/shared/examActivity/examActivityProtocol.js';
+import type { ProductArea } from '../../src/shared/identity/authenticatedIdentity.js';
+import { isMacintosh } from '../../src/vs/base/common/platform.js';
 
 export const sampleExams: readonly ExamActivity[] = [
 	{
@@ -90,6 +97,7 @@ export const sampleExams: readonly ExamActivity[] = [
 		resultReleasedAt: '2026-09-05T09:00:00Z'
 	}
 ];
+
 export async function mountExamActivityFixture(
 	document: Document,
 	client: ExamActivityClient,
@@ -103,16 +111,17 @@ export async function mountExamActivityFixture(
 ) {
 	// The harness keeps local storage between runs; news read in an earlier run starts unread.
 	const storage = document.defaultView?.localStorage;
-	for (const key of Object.keys(storage ?? {}))
-		if (key.startsWith('prctr.authenticated.notifications.')) storage?.removeItem(key);
+
+	for (const key of Object.keys(storage ?? {})) { if (key.startsWith('prctr.authenticated.notifications.')) { storage?.removeItem(key); } }
+
 	const settings: SettingsRendererClient = {
-		projection: () => new Promise(() => {}),
-		async preview() {},
-		async cancelPreview() {},
+		projection: () => new Promise(() => { }),
+		async preview() { },
+		async cancelPreview() { },
 		async commit() {
 			return { kind: 'unavailable' as const };
 		},
-		onDidChange: () => () => {}
+		onDidChange: () => () => { }
 	};
 	const result = await bootstrapWorkbench(
 		document,
@@ -157,18 +166,18 @@ export async function mountExamActivityFixture(
 						material: 'none' as const
 					};
 				},
-				onDidChangeMaterial: () => ({ dispose() {} }),
+				onDidChangeMaterial: () => ({ dispose() { } }),
 				onDidChangeFullscreen() {
-					return { dispose() {} };
+					return { dispose() { } };
 				},
 				zoomFactor() {
 					return 1;
 				},
-				async update() {}
+				async update() { }
 			},
 			services: authenticatedWindowServices({
-				log() {},
-				async signOut() {},
+				log() { },
+				async signOut() { },
 				account: unavailableAccount,
 				administration: unavailableAdministration,
 				settings,
@@ -184,5 +193,6 @@ export async function mountExamActivityFixture(
 				accessor.get(IBrowserThemeService)
 			] as const
 	);
+
 	return { ...result, navigation, theme };
 }

@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { globSync, lstatSync, readFileSync } from 'node:fs';
@@ -34,6 +41,7 @@ void test('desktop brand copies match the accepted inventory and digests without
 			.sort(),
 		[...paths].sort()
 	);
+
 	for (const source of Object.values(manifest.sources)) {
 		assert.match(source.path, /^resources\/branding\/(source|platform)\//);
 		assert.match(source.canonicalPath, /^brand\//);
@@ -42,6 +50,7 @@ void test('desktop brand copies match the accepted inventory and digests without
 		const path = repositoryPath(source.path);
 		assert.ok(lstatSync(path).isFile(), `${source.path} must be a regular package-local copy`);
 		assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex'), source.sha256);
+
 		if (source.path.endsWith('.svg')) {
 			assert.match(source.canonicalPath, /^brand\/(marks|lockups)\/.*-(flat|25d)-/);
 			assert.match(readFileSync(path, 'utf8'), /<svg\s/);
@@ -56,6 +65,7 @@ void test('the supplied Windows ICO retains its multiresolution PNG layers', () 
 	const count = icon.readUInt16LE(4);
 	const sizes: number[] = [];
 	let end = 6 + count * 16;
+
 	for (let index = 0; index < count; index++) {
 		const entry = 6 + index * 16;
 		const size = icon[entry] || 256;
@@ -69,6 +79,7 @@ void test('the supplied Windows ICO retains its multiresolution PNG layers', () 
 		end += length;
 		sizes.push(size);
 	}
+
 	assert.equal(end, icon.length);
 	assert.deepEqual(sizes, manifest.platforms.windows.sizes);
 });
@@ -91,19 +102,23 @@ void test('the Apple Icon Composer ICNS retains its representations and metadata
 	]);
 	const seen = new Set<string>();
 	let offset = 8;
+
 	while (offset < icon.length) {
 		const type = icon.subarray(offset, offset + 4).toString('ascii');
 		const length = icon.readUInt32BE(offset + 4);
 		assert.ok(length > 8 && offset + length <= icon.length);
 		assert.ok(!seen.has(type), `Duplicate ICNS representation ${type}`);
 		seen.add(type);
+
 		if (type !== 'info') {
 			const size = representations.get(type);
 			assert.ok(size !== undefined, `Unexpected ICNS representation ${type}`);
 			assertPngSize(icon.subarray(offset + 8, offset + length), size);
 		}
+
 		offset += length;
 	}
+
 	assert.equal(offset, icon.length);
 	assert.deepEqual([...seen].sort(), [...representations.keys(), 'info'].sort());
 	assert.deepEqual(
@@ -123,6 +138,7 @@ function platformIcon(platform: 'windows' | 'macos' | 'linux', format: string): 
 	const source = manifest.sources[record.source];
 	assert.ok(source !== undefined);
 	assert.ok(source.path.endsWith(`.${format}`));
+
 	return readFileSync(repositoryPath(source.path));
 }
 

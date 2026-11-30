@@ -6,11 +6,12 @@
     "types": ["node", "trusted-types", "@webgpu/types", "wicg-file-system-access"]
   },
   "include": [
-    "../src/prctr/base/common/thenable.d.ts",
-    "../src/prctr/base/browser/**/*.d.ts",
-    "../src/prctr/editor/browser/typings/**/*.d.ts",
-    "../src/prctr/platform/windows/common/**/*.ts",
-    "../src/prctr/**/electron-browser/**/*.ts",
-    "../src/prctr/**/browser/**/*.d.ts"
+    "../src/vs/base/common/thenable.d.ts",
+    "../src/vs/base/browser/**/*.d.ts",
+    "../src/vs/editor/browser/typings/**/*.d.ts",
+    "../src/shared/windows/**/*.ts",
+    "../src/vs/**/electron-browser/**/*.ts",
+    "../src/preload/**/*.ts",
+    "../src/vs/**/browser/**/*.d.ts"
   ]
 }

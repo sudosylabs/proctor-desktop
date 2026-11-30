@@ -1,12 +1,19 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { app, BrowserWindow, type WebContentsView } from 'electron';
-import { BrowserHostSupervisor } from '../../src/prctr/platform/integratedBrowser/common/browserHostSupervisor.js';
-import { createElectronBrowserHostFactory } from '../../src/prctr/platform/integratedBrowser/electron-main/electronBrowserEnforcer.js';
+import { BrowserHostSupervisor } from '../../src/shared/integratedBrowser/browserHostSupervisor.js';
+import { createElectronBrowserHostFactory } from '../../src/main/integratedBrowser/electronBrowserEnforcer.js';
 import {
 	decideBrowserNavigation,
 	validateBrowserPolicy
-} from '../../src/prctr/platform/integratedBrowser/common/browserPolicy.js';
+} from '../../src/shared/integratedBrowser/browserPolicy.js';
 
 const deadline = setTimeout(() => {
 	process.stdout.write('{"error":"integrated_browser_timeout"}\n');
@@ -60,6 +67,7 @@ void app
 					views.push(view);
 					window.contentView.addChildView(view);
 				}
+
 				view.setBounds(surface.bounds);
 				view.setVisible(surface.visible);
 			},
@@ -70,6 +78,7 @@ void app
 				);
 				view.webContents.close({ waitForBeforeUnload: false });
 				destroyed++;
+
 				return gone;
 			}
 		});
@@ -83,7 +92,7 @@ void app
 						kind === 'redirect' ? { redirectFromRuleId } : {}
 					),
 				checkSubresource: (url) => decideBrowserNavigation(policy, url).allowed,
-				commitTopLevel() {},
+				commitTopLevel() { },
 				blockPopup() {
 					popupAttempts++;
 				}
@@ -92,6 +101,7 @@ void app
 				failures++;
 			}
 		);
+
 		try {
 			supervisor.setSurface({
 				visible: true,
@@ -123,11 +133,14 @@ void app
 			supervisor.setInputBlocked(false);
 			await supervisor.reload();
 			assert.equal(views.length, 2);
+
 			// reload() is asynchronous at the engine boundary; execute after its finished load.
-			if (views[1]!.webContents.isLoading())
+			if (views[1]!.webContents.isLoading()) {
 				await new Promise<void>((resolve) =>
 					views[1]!.webContents.once('did-finish-load', resolve)
 				);
+			}
+
 			assert.equal(
 				await views[1]!.webContents.executeJavaScript(
 					"localStorage.getItem('prior-partition')"
@@ -155,6 +168,7 @@ void app
 			);
 			clearTimeout(deadline);
 		}
+
 		app.exit(0);
 	})
 	.catch((error) => {

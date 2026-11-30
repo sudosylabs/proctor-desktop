@@ -1,91 +1,98 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import { runAccountTests } from './accountTests.ts';
 import { runAdministrationTests } from './administrationTests.ts';
 import {
 	CancellationToken,
 	type CancellationToken as CancellationTokenType
-} from '../../src/prctr/base/common/cancellation.ts';
-import { Event as BaseEvent } from '../../src/prctr/base/common/event.ts';
-import { DisposableStore } from '../../src/prctr/base/common/lifecycle.ts';
+} from '../../src/vs/base/common/cancellation.ts';
+import { Event as BaseEvent } from '../../src/vs/base/common/event.ts';
+import { DisposableStore } from '../../src/vs/base/common/lifecycle.ts';
 import {
 	SyncDescriptor,
 	type SyncDescriptor0
-} from '../../src/prctr/platform/instantiation/common/descriptors.ts';
+} from '../../src/vs/platform/instantiation/common/descriptors.ts';
 import {
 	IInstantiationService,
 	type ServiceIdentifier,
 	type ServicesAccessor
-} from '../../src/prctr/platform/instantiation/common/instantiation.ts';
-import { InstantiationService } from '../../src/prctr/platform/instantiation/common/instantiationService.ts';
-import { ServiceCollection } from '../../src/prctr/platform/instantiation/common/serviceCollection.ts';
+} from '../../src/vs/platform/instantiation/common/instantiation.ts';
+import { InstantiationService } from '../../src/vs/platform/instantiation/common/instantiationService.ts';
+import { ServiceCollection } from '../../src/vs/platform/instantiation/common/serviceCollection.ts';
 import {
 	bootstrapWorkbench,
 	type IWorkbenchContribution,
 	type WorkbenchContributionRegistration
-} from '../../src/prctr/workbench/browser/bootstrap.ts';
+} from '../../src/windows/workbench/bootstrap.ts';
 import {
 	IWorkbenchItemResolverService,
 	IWorkbenchShellService,
 	IWorkbenchWindowService
-} from '../../src/prctr/workbench/browser/workbenchServices.ts';
+} from '../../src/windows/workbench/workbenchServices.ts';
 import {
 	localizationService,
 	ILocalizationService
-} from '../../src/prctr/workbench/services/localization/common/localization.ts';
+} from '../../src/shared/localization/localization.ts';
 import {
 	CandidateSecurityService,
 	ICandidateSecurityService,
 	type CandidateSecurityRendererClient
-} from '../../src/prctr/workbench/services/examSecurity/common/candidateSecurity.ts';
+} from '../../src/shared/examSecurity/candidateSecurity.ts';
 import {
 	IIntegratedBrowserService,
 	IntegratedBrowserService,
 	type IntegratedBrowserRendererClient
-} from '../../src/prctr/workbench/services/integratedBrowser/common/integratedBrowser.ts';
-import type { WorkbenchContributionDescriptor } from '../../src/prctr/workbench/common/composition.ts';
-import { candidateComposition } from '../../src/prctr/workbench/browser/candidateManifest.ts';
-import { bootstrapLaunchWindow } from '../../src/prctr/workbench/browser/launch/launchWindow.ts';
-import { WorkbenchPaneHost } from '../../src/prctr/workbench/browser/paneHost.ts';
+} from '../../src/shared/integratedBrowser/integratedBrowser.ts';
+import type { WorkbenchContributionDescriptor } from '../../src/shared/workbench/composition.ts';
+import { candidateComposition } from '../../src/windows/candidate/candidateManifest.ts';
+import { bootstrapLaunchWindow } from '../../src/windows/launch/launchWindow.ts';
+import { WorkbenchPaneHost } from '../../src/windows/workbench/paneHost.ts';
 import {
 	WorkbenchItemResolverRegistry,
 	type WorkbenchPane
-} from '../../src/prctr/workbench/browser/workbenchPane.ts';
+} from '../../src/windows/workbench/workbenchPane.ts';
 import {
 	WorkbenchShell,
 	type WorkbenchShellLabels
-} from '../../src/prctr/workbench/browser/workbenchShell.ts';
+} from '../../src/windows/workbench/workbenchShell.ts';
 import type {
 	ResolvedWorkbenchItem,
 	WorkbenchItem
-} from '../../src/prctr/workbench/common/workbenchItem.ts';
-import { ExamSecurityContribution } from '../../src/prctr/workbench/contrib/examSecurity/examSecurity.contribution.ts';
-import { IntegratedBrowserContribution } from '../../src/prctr/workbench/contrib/integratedBrowser/integratedBrowser.contribution.ts';
-import { commonWorkbenchContributions } from '../../src/prctr/workbench/workbench.common.main.ts';
-import { createDesktopWorkbenchContribution } from '../../src/prctr/code/electron-browser/workbench.desktop.main.ts';
+} from '../../src/shared/workbench/workbenchItem.ts';
+import { ExamSecurityContribution } from '../../src/windows/candidate/examSecurity/examSecurity.contribution.ts';
+import { IntegratedBrowserContribution } from '../../src/windows/candidate/integratedBrowser/integratedBrowser.contribution.ts';
+import { commonWorkbenchContributions } from '../../src/windows/workbench/workbench.common.main.ts';
+import { createDesktopWorkbenchContribution } from '../../src/windows/workbench/workbench.desktop.main.ts';
 import type {
 	IntegratedBrowserIntent,
 	IntegratedBrowserProjection,
 	IntegratedBrowserSurface
-} from '../../src/prctr/platform/integratedBrowser/common/browserProtocol.ts';
-import { registerThemingParticipant } from '../../src/prctr/platform/theme/common/themeService.ts';
-import { BrowserThemeService } from '../../src/prctr/platform/theme/browser/themeService.ts';
+} from '../../src/shared/integratedBrowser/browserProtocol.ts';
+import { registerThemingParticipant } from '../../src/vs/platform/theme/common/themeService.ts';
+import { BrowserThemeService } from '../../src/windows/workbench/theme/themeService.ts';
 import type {
 	ProductWindowChromeClient,
 	ProductWindowChromeUpdate
-} from '../../src/prctr/platform/windows/common/windowChrome.ts';
-import { ContextKeyService } from '../../src/prctr/platform/contextkey/browser/contextKeyService.ts';
-import { IContextKeyService } from '../../src/prctr/platform/contextkey/common/contextkey.ts';
-import { isMacintosh } from '../../src/prctr/base/common/platform.ts';
+} from '../../src/shared/windows/windowChrome.ts';
+import { ContextKeyService } from '../../src/vs/platform/contextkey/browser/contextKeyService.ts';
+import { IContextKeyService } from '../../src/vs/platform/contextkey/common/contextkey.ts';
+import { isMacintosh } from '../../src/vs/base/common/platform.ts';
 import {
 	WorkbenchFocusedPartContext,
 	WorkbenchLifecyclePhaseContext,
 	WorkbenchModalContext,
 	WorkbenchWindowKindContext
-} from '../../src/prctr/workbench/common/contextKeys.ts';
+} from '../../src/shared/workbench/contextKeys.ts';
 import type {
 	CandidateLiveCorrection,
 	CandidateSecurityProjection,
 	SecureExamPosture
-} from '../../src/prctr/workbench/services/examSecurity/common/securityProjectionProtocol.ts';
+} from '../../src/shared/examSecurity/securityProjectionProtocol.ts';
 
 const labels: WorkbenchShellLabels = {
 	titlebar: 'Window controls',
@@ -111,8 +118,8 @@ function testWindowChromeClient(updates?: ProductWindowChromeUpdate[]): ProductW
 				fullscreen: false,
 				material: 'none' as const
 			}),
-		onDidChangeMaterial: () => ({ dispose() {} }),
-		onDidChangeFullscreen: () => ({ dispose() {} }),
+		onDidChangeMaterial: () => ({ dispose() { } }),
+		onDidChangeFullscreen: () => ({ dispose() { } }),
 		zoomFactor: () => 1,
 		update: async (update: ProductWindowChromeUpdate) => {
 			updates?.push(update);
@@ -133,21 +140,26 @@ export async function runWorkbenchKernelBrowserTests(document: Document): Promis
 	document.body.append(host);
 	const shell = new WorkbenchShell(host, candidateComposition, labels);
 	shell.element.dir = 'ltr';
-	if (shell.element.querySelectorAll('[data-part]').length !== 7)
-		throw new Error('Candidate shell structural regions are incomplete');
+
+	if (shell.element.querySelectorAll('[data-part]').length !== 7) { throw new Error('Candidate shell structural regions are incomplete'); }
+
 	const sidebarSash = shell.element.querySelector<HTMLElement>('[data-sash="sidebar"]');
-	if (sidebarSash === null) throw new Error('Sidebar separator is absent');
+	if (sidebarSash === null) { throw new Error('Sidebar separator is absent'); }
 	const initial = sidebarSash.getAttribute('aria-valuenow');
 	sidebarSash.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-	if (sidebarSash.getAttribute('aria-valuenow') === initial)
-		throw new Error('Keyboard separator did not resize');
+
+	if (sidebarSash.getAttribute('aria-valuenow') === initial) { throw new Error('Keyboard separator did not resize'); }
+
 	sidebarSash.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
 	host.style.inlineSize = '1400px';
 	shell.layout();
-	for (let index = 0; index < 9; index++)
+
+	for (let index = 0; index < 9; index++) {
 		sidebarSash.dispatchEvent(
 			new KeyboardEvent('keydown', { key: 'ArrowRight', shiftKey: true, bubbles: true })
 		);
+	}
+
 	const preferredSidebarSize = sidebarSash.getAttribute('aria-valuenow');
 	host.style.inlineSize = '800px';
 	shell.layout();
@@ -157,28 +169,35 @@ export async function runWorkbenchKernelBrowserTests(document: Document): Promis
 		css: shell.element.style.getPropertyValue('--prctr-workbench-sidebar-size'),
 		clientWidth: shell.element.clientWidth
 	};
+
 	if (
 		clampedSidebar.value !== '400' ||
 		clampedSidebar.maximum !== '400' ||
 		clampedSidebar.css !== '400px'
-	)
+	) {
 		throw new Error(
 			`Workbench resize did not clamp the effective sidebar and separator semantics: ${JSON.stringify(clampedSidebar)}`
 		);
+	}
+
 	host.style.inlineSize = '1400px';
 	shell.layout();
-	if (sidebarSash.getAttribute('aria-valuenow') !== preferredSidebarSize)
+
+	if (sidebarSash.getAttribute('aria-valuenow') !== preferredSidebarSize) {
 		throw new Error(
 			'Workbench resize did not restore the preferred sidebar after constraints relaxed'
 		);
+	}
+
 	host.style.inlineSize = '1024px';
 	shell.resetLayout();
 	shell.element.dir = 'rtl';
 	shell.layout();
 	sidebarSash.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
-	if (sidebarSash.getAttribute('aria-valuenow') !== '270')
-		throw new Error('RTL keyboard separator did not enlarge toward the content');
-	sidebarSash.setPointerCapture = () => {};
+
+	if (sidebarSash.getAttribute('aria-valuenow') !== '270') { throw new Error('RTL keyboard separator did not enlarge toward the content'); }
+
+	sidebarSash.setPointerCapture = () => { };
 	sidebarSash.dispatchEvent(
 		new PointerEvent('pointerdown', { button: 0, clientX: 100, pointerId: 1, bubbles: true })
 	);
@@ -188,8 +207,9 @@ export async function runWorkbenchKernelBrowserTests(document: Document): Promis
 	sidebarSash.dispatchEvent(
 		new PointerEvent('pointerup', { clientX: 90, pointerId: 1, bubbles: true })
 	);
-	if (sidebarSash.getAttribute('aria-valuenow') !== '280')
-		throw new Error('RTL pointer separator did not enlarge toward the content');
+
+	if (sidebarSash.getAttribute('aria-valuenow') !== '280') { throw new Error('RTL pointer separator did not enlarge toward the content'); }
+
 	shell.element.dir = 'ltr';
 	shell.resetLayout();
 	const priorFocus = document.createElement('button');
@@ -208,12 +228,12 @@ export async function runWorkbenchKernelBrowserTests(document: Document): Promis
 		]
 	});
 	await Promise.resolve();
-	if (!shell.element.inert) throw new Error('Modal overlay did not inert the workbench');
+	if (!shell.element.inert) { throw new Error('Modal overlay did not inert the workbench'); }
 	const action = shell.overlayHost.element.querySelector<HTMLButtonElement>('button');
 	action?.click();
-	if (requested !== 1 || shell.element.inert) throw new Error('Dialog action or teardown failed');
+	if (requested !== 1 || shell.element.inert) { throw new Error('Dialog action or teardown failed'); }
 	overlay.dispose();
-	if (document.activeElement !== priorFocus) throw new Error('Dialog did not restore focus');
+	if (document.activeElement !== priorFocus) { throw new Error('Dialog did not restore focus'); }
 	const disabledPrior = document.createElement('button');
 	disabledPrior.textContent = 'disabled prior';
 	shell.part('content').append(disabledPrior);
@@ -223,19 +243,22 @@ export async function runWorkbenchKernelBrowserTests(document: Document): Promis
 		title: 'Confirm',
 		message: 'Continue?',
 		accessibleLabel: 'Confirmation',
-		actions: [{ id: 'continue', label: 'Continue', variant: 'primary', onRequest: () => {} }]
+		actions: [{ id: 'continue', label: 'Continue', variant: 'primary', onRequest: () => { } }]
 	});
 	await Promise.resolve();
 	disabledPrior.disabled = true;
 	shell.overlayHost.element.querySelector<HTMLButtonElement>('button')?.click();
+
 	if (
 		document.activeElement === disabledPrior ||
 		document.activeElement === document.body ||
 		!shell.element.contains(document.activeElement)
-	)
+	) {
 		throw new Error(
 			'Dialog restored focus to a disabled target or lost the workbench fallback'
 		);
+	}
+
 	const hiddenPrior = document.createElement('button');
 	hiddenPrior.textContent = 'hidden prior';
 	shell.part('content').append(hiddenPrior);
@@ -245,17 +268,18 @@ export async function runWorkbenchKernelBrowserTests(document: Document): Promis
 		title: 'Confirm',
 		message: 'Continue?',
 		accessibleLabel: 'Confirmation',
-		actions: [{ id: 'continue', label: 'Continue', variant: 'primary', onRequest: () => {} }]
+		actions: [{ id: 'continue', label: 'Continue', variant: 'primary', onRequest: () => { } }]
 	});
 	await Promise.resolve();
 	hiddenPrior.hidden = true;
 	shell.overlayHost.element.querySelector<HTMLButtonElement>('button')?.click();
+
 	if (
 		document.activeElement === hiddenPrior ||
 		document.activeElement === document.body ||
 		!shell.element.contains(document.activeElement)
-	)
-		throw new Error('Dialog restored focus to a hidden target or lost the workbench fallback');
+	) { throw new Error('Dialog restored focus to a hidden target or lost the workbench fallback'); }
+
 	const paneHostElement = document.createElement('div');
 	shell.part('content').append(paneHostElement);
 	const registry = new WorkbenchItemResolverRegistry();
@@ -275,22 +299,25 @@ export async function runWorkbenchKernelBrowserTests(document: Document): Promis
 	const second = paneHost.assign(createItem('second'));
 	const resolveFirst = deferred[0];
 	const resolveSecond = deferred[1];
-	if (resolveFirst === undefined || resolveSecond === undefined)
-		throw new Error('Resolver did not create assignments');
+
+	if (resolveFirst === undefined || resolveSecond === undefined) { throw new Error('Resolver did not create assignments'); }
+
 	resolveFirst();
 	resolveSecond();
 	await Promise.all([first, second]);
 	const disposedCount = (): number => disposedModels;
-	if (pane.identity !== 'second' || disposedCount() !== 1)
-		throw new Error('Pane host did not fence a stale assignment');
-	let releaseActiveClear = () => {};
+
+	if (pane.identity !== 'second' || disposedCount() !== 1) { throw new Error('Pane host did not fence a stale assignment'); }
+
+	let releaseActiveClear = () => { };
 	pane.clearBarrier = new Promise<void>((resolve) => {
 		releaseActiveClear = resolve;
 	});
 	paneHost.dispose();
 	await waitFor(() => pane.clearCalls === 1);
-	if (disposedCount() !== 1)
-		throw new Error('Pane host disposed its model before the pane released it');
+
+	if (disposedCount() !== 1) { throw new Error('Pane host disposed its model before the pane released it'); }
+
 	releaseActiveClear();
 	await waitFor(() => disposedCount() === 2);
 	const blockedRegistry = new WorkbenchItemResolverRegistry();
@@ -299,21 +326,22 @@ export async function runWorkbenchKernelBrowserTests(document: Document): Promis
 		typeId: 'test',
 		resolve: (item) =>
 			item.logicalIdentity === 'never'
-				? new Promise<ResolvedWorkbenchItem>(() => {})
-				: Promise.resolve({ item, dispose() {} }),
+				? new Promise<ResolvedWorkbenchItem>(() => { })
+				: Promise.resolve({ item, dispose() { } }),
 		createPane: () => blockedPane
 	});
 	const blockedHost = new WorkbenchPaneHost(paneHostElement, blockedRegistry);
 	void blockedHost.assign(createItem('never'));
 	const currentAssignment = await blockedHost.assign(createItem('current'));
-	if (!currentAssignment || blockedPane.identity !== 'current')
-		throw new Error('A superseded nonsettling resolver blocked the current pane assignment');
+
+	if (!currentAssignment || blockedPane.identity !== 'current') { throw new Error('A superseded nonsettling resolver blocked the current pane assignment'); }
+
 	blockedHost.dispose();
 	const slowRegistry = new WorkbenchItemResolverRegistry();
 	const slowPane = new SlowPane(document);
 	slowRegistry.register({
 		typeId: 'test',
-		resolve: async (item) => ({ item, dispose() {} }),
+		resolve: async (item) => ({ item, dispose() { } }),
 		createPane: () => slowPane
 	});
 	const slowHost = new WorkbenchPaneHost(paneHostElement, slowRegistry);
@@ -322,14 +350,16 @@ export async function runWorkbenchKernelBrowserTests(document: Document): Promis
 	const slowSecond = slowHost.assign(createItem('slow-second'));
 	await Promise.resolve();
 	await Promise.resolve();
-	if (slowPane.releases.length !== 1)
-		throw new Error('Pane host allowed overlapping asynchronous pane assignments');
+
+	if (slowPane.releases.length !== 1) { throw new Error('Pane host allowed overlapping asynchronous pane assignments'); }
+
 	slowPane.releases.shift()?.();
 	await waitFor(() => slowPane.releases.length === 1);
 	slowPane.releases.shift()?.();
 	await Promise.all([slowFirst, slowSecond]);
-	if (slowPane.identity !== 'slow-second')
-		throw new Error('A stale asynchronous assignment cleared the current pane');
+
+	if (slowPane.identity !== 'slow-second') { throw new Error('A stale asynchronous assignment cleared the current pane'); }
+
 	slowHost.dispose();
 	const failureRegistry = new WorkbenchItemResolverRegistry();
 	const failurePane = new TestPane(document);
@@ -351,24 +381,26 @@ export async function runWorkbenchKernelBrowserTests(document: Document): Promis
 		() => {
 			throw new Error('Failed pane assignment resolved');
 		},
-		() => {}
+		() => { }
 	);
-	if (!failedModelDisposed || failureHost.element.childElementCount !== 0)
-		throw new Error('Failed pane assignment and cleanup retained model or pane ownership');
+
+	if (!failedModelDisposed || failureHost.element.childElementCount !== 0) { throw new Error('Failed pane assignment and cleanup retained model or pane ownership'); }
+
 	failureHost.dispose();
 	const ownershipRegistry = new WorkbenchItemResolverRegistry();
 	let ownedPanes = 0;
 	ownershipRegistry.register({
 		typeId: 'test',
-		resolve: async (item) => ({ item, dispose() {} }),
+		resolve: async (item) => ({ item, dispose() { } }),
 		createPane: () => {
 			ownedPanes++;
+
 			return new TestPane(document);
 		}
 	});
 	ownershipRegistry.register({
 		typeId: 'create-failure',
-		resolve: async (item) => ({ item, dispose() {} }),
+		resolve: async (item) => ({ item, dispose() { } }),
 		createPane: () => {
 			throw new Error('create failed');
 		}
@@ -379,12 +411,13 @@ export async function runWorkbenchKernelBrowserTests(document: Document): Promis
 		() => {
 			throw new Error('Pane construction failure resolved');
 		},
-		() => {}
+		() => { }
 	);
-	if (ownershipHost.element.childElementCount !== 0)
-		throw new Error('Failed pane construction left relinquished DOM visible');
+
+	if (ownershipHost.element.childElementCount !== 0) { throw new Error('Failed pane construction left relinquished DOM visible'); }
+
 	await ownershipHost.assign(createItem('owned-again'));
-	if (ownedPanes !== 2) throw new Error('Pane construction failure retained a disposed pane');
+	if (ownedPanes !== 2) { throw new Error('Pane construction failure retained a disposed pane'); }
 	ownershipHost.dispose();
 	const sameClearFailureRegistry = new WorkbenchItemResolverRegistry();
 	const sameClearFailurePane = new TestPane(document);
@@ -395,8 +428,8 @@ export async function runWorkbenchKernelBrowserTests(document: Document): Promis
 		resolve: async (item) => ({
 			item,
 			dispose: () => {
-				if (item.logicalIdentity === 'stale') staleModelDisposed = true;
-				else replacementModelDisposed = true;
+				if (item.logicalIdentity === 'stale') { staleModelDisposed = true; }
+				else { replacementModelDisposed = true; }
 			}
 		}),
 		createPane: () => sameClearFailurePane
@@ -408,25 +441,26 @@ export async function runWorkbenchKernelBrowserTests(document: Document): Promis
 		() => {
 			throw new Error('Same-type pane clear failure resolved');
 		},
-		() => {}
+		() => { }
 	);
+
 	if (
 		!staleModelDisposed ||
 		!replacementModelDisposed ||
 		sameClearFailureHost.element.childElementCount !== 0
-	)
-		throw new Error('Same-type pane clear failure retained stale DOM or model ownership');
+	) { throw new Error('Same-type pane clear failure retained stale DOM or model ownership'); }
+
 	sameClearFailureHost.dispose();
 	const clearFailureRegistry = new WorkbenchItemResolverRegistry();
 	const clearFailurePane = new TestPane(document);
 	clearFailureRegistry.register({
 		typeId: 'test',
-		resolve: async (item) => ({ item, dispose() {} }),
+		resolve: async (item) => ({ item, dispose() { } }),
 		createPane: () => clearFailurePane
 	});
 	clearFailureRegistry.register({
 		typeId: 'other',
-		resolve: async (item) => ({ item, dispose() {} }),
+		resolve: async (item) => ({ item, dispose() { } }),
 		createPane: () => new TestPane(document)
 	});
 	const clearFailureHost = new WorkbenchPaneHost(paneHostElement, clearFailureRegistry);
@@ -436,28 +470,30 @@ export async function runWorkbenchKernelBrowserTests(document: Document): Promis
 		() => {
 			throw new Error('Pane clear failure resolved');
 		},
-		() => {}
+		() => { }
 	);
-	if (clearFailureHost.element.childElementCount !== 0)
-		throw new Error('Pane clear failure left relinquished DOM visible');
+
+	if (clearFailureHost.element.childElementCount !== 0) { throw new Error('Pane clear failure left relinquished DOM visible'); }
+
 	clearFailureHost.dispose();
 	const cancelledRegistry = new WorkbenchItemResolverRegistry();
 	const cancelledPane = new TestPane(document);
-	let releaseClear = () => {};
+	let releaseClear = () => { };
 	cancelledPane.clearBarrier = new Promise<void>((resolve) => {
 		releaseClear = resolve;
 	});
 	let replacementPanes = 0;
 	cancelledRegistry.register({
 		typeId: 'test',
-		resolve: async (item) => ({ item, dispose() {} }),
+		resolve: async (item) => ({ item, dispose() { } }),
 		createPane: () => cancelledPane
 	});
 	cancelledRegistry.register({
 		typeId: 'other',
-		resolve: async (item) => ({ item, dispose() {} }),
+		resolve: async (item) => ({ item, dispose() { } }),
 		createPane: () => {
 			replacementPanes++;
+
 			return new TestPane(document);
 		}
 	});
@@ -470,10 +506,11 @@ export async function runWorkbenchKernelBrowserTests(document: Document): Promis
 	await waitFor(() => cancelledPane.clearCalls > 0);
 	cancelledHost.dispose();
 	releaseClear();
-	if (await cancelledAssignment)
-		throw new Error('Disposed pane host accepted a stale type replacement');
-	if (replacementPanes !== 0)
-		throw new Error('Disposed pane host constructed a replacement after awaited cleanup');
+
+	if (await cancelledAssignment) { throw new Error('Disposed pane host accepted a stale type replacement'); }
+
+	if (replacementPanes !== 0) { throw new Error('Disposed pane host constructed a replacement after awaited cleanup'); }
+
 	shell.dispose();
 	host.remove();
 	const launchDocument = document.implementation.createHTMLDocument('launch');
@@ -482,6 +519,7 @@ export async function runWorkbenchKernelBrowserTests(document: Document): Promis
 	const launch = await bootstrapLaunchWindow(launchDocument, {
 		bootstrap: async () => {
 			bootstrapCalls++;
+
 			return {
 				kind: 'launch',
 				windowId: 'launch:test',
@@ -499,37 +537,42 @@ export async function runWorkbenchKernelBrowserTests(document: Document): Promis
 				canSignIn: true,
 				authorizationAvailable: true
 			}),
-			onDidChange: () => ({ dispose() {} }),
-			selectServer: async () => {},
-			retry: async () => {},
-			changeServer: async () => {},
+			onDidChange: () => ({ dispose() { } }),
+			selectServer: async () => { },
+			retry: async () => { },
+			changeServer: async () => { },
 			signIn: async () => {
 				signInCalls++;
 			},
-			cancel: async () => {},
-			reopenBrowser: async () => {}
+			cancel: async () => { },
+			reopenBrowser: async () => { }
 		},
-		exit: async () => {}
+		log: () => { },
+		exit: async () => { }
 	});
 	const launchSurface = launchDocument.body.querySelector<HTMLElement>('.prctr-launch-window');
+
 	if (
 		bootstrapCalls !== 1 ||
 		launchSurface === null ||
 		launchSurface.closest('.prctr-workbench') !== null
-	)
-		throw new Error('Minimal LaunchWindow surface did not activate independently');
+	) { throw new Error('Minimal LaunchWindow surface did not activate independently'); }
+
 	const signIn = launchSurface.querySelector<HTMLButtonElement>(
 		".prctr-launch-actions button[data-variant='brand']"
 	);
-	if (signIn === null || signIn.disabled || signIn.hidden)
-		throw new Error('LaunchWindow did not render its executable sign-in action');
+
+	if (signIn === null || signIn.disabled || signIn.hidden) { throw new Error('LaunchWindow did not render its executable sign-in action'); }
+
 	signIn.click();
 	await Promise.resolve();
 	await Promise.resolve();
-	if (signInCalls !== 1)
-		throw new Error('Launch sign-in action did not reach its preload client');
+
+	if (signInCalls !== 1) { throw new Error('Launch sign-in action did not reach its preload client'); }
+
 	launch.disposables.dispose();
 	const launchRecovery = createDarkForcedColorsFrame(document);
+	let quits = 0;
 	await bootstrapLaunchWindow(launchRecovery.document, {
 		bootstrap: async () => {
 			throw new Error('failed');
@@ -539,36 +582,51 @@ export async function runWorkbenchKernelBrowserTests(document: Document): Promis
 			projection: async () => {
 				throw new Error('unavailable');
 			},
-			onDidChange: () => ({ dispose() {} }),
-			selectServer: async () => {},
-			retry: async () => {},
-			changeServer: async () => {},
-			signIn: async () => {},
-			cancel: async () => {},
-			reopenBrowser: async () => {}
+			onDidChange: () => ({ dispose() { } }),
+			selectServer: async () => { },
+			retry: async () => { },
+			changeServer: async () => { },
+			signIn: async () => { },
+			cancel: async () => { },
+			reopenBrowser: async () => { }
 		},
-		exit: async () => {}
+		log: () => { },
+		exit: async () => {
+			quits++;
+		}
 	}).then(
 		() => {
 			throw new Error('Failed LaunchWindow bootstrap was accepted');
 		},
-		() => {}
+		() => { }
 	);
 	const launchRecoverySurface = launchRecovery.document.body.querySelector<HTMLElement>(
-		'[data-launch-recovery="true"]'
+		'.prctr-launch-window[data-state="recovery"]'
 	);
+	const quit = launchRecoverySurface?.querySelector<HTMLButtonElement>(
+		'.prctr-launch-actions__primary'
+	);
+	quit?.click();
+
 	if (
-		launchRecoverySurface?.classList.contains('prctr-startup-surface') !== true ||
+		launchRecoverySurface === null ||
+		launchRecoverySurface.querySelector('[role="alert"]') === null ||
+		quit?.textContent?.trim() !== 'Quit Proctor' ||
+		launchRecovery.document.activeElement !== quit ||
+		quits !== 1 ||
 		launchRecovery.document.documentElement.dataset.prctrTheme !== 'dark' ||
 		launchRecovery.document.documentElement.dataset.prctrForcedColors !== 'active'
-	)
+	) {
 		throw new Error(
-			'LaunchWindow bootstrap recovery did not retain its owned dark forced-colors presentation'
+			'LaunchWindow recovery must keep its dark forced-colors window, explain itself and quit'
 		);
+	}
+
 	launchRecovery.frame.remove();
 	await runIntegratedBrowserPaneTest(document);
 	await runIntegratedBrowserGateLifecycleTest(document);
 	await runExamSecurityContributionTest(document);
+
 	return 27;
 }
 
@@ -578,7 +636,7 @@ async function runExecutableKernelTest(document: Document): Promise<void> {
 	frame.style.blockSize = '620px';
 	document.body.append(frame);
 	const child = frame.contentDocument;
-	if (child === null) throw new Error('Executable kernel test frame is unavailable');
+	if (child === null) { throw new Error('Executable kernel test frame is unavailable'); }
 	await installHarnessStyles(child);
 	let contextKeys: IContextKeyService | undefined;
 	const inert = candidateComposition.contributions
@@ -610,11 +668,13 @@ async function runExecutableKernelTest(document: Document): Promise<void> {
 		...inert
 	]);
 	const service = contextKeys;
-	if (service === undefined)
-		throw new Error('Executable kernel did not publish its ContextKey service');
+
+	if (service === undefined) { throw new Error('Executable kernel did not publish its ContextKey service'); }
+
 	const htmlRect = child.documentElement.getBoundingClientRect();
 	const bodyRect = child.body.getBoundingClientRect();
 	const shellRect = result.shell.element.getBoundingClientRect();
+
 	if (
 		getComputedStyle(child.body).margin !== '0px' ||
 		Math.abs(htmlRect.width - bodyRect.width) > 1 ||
@@ -623,16 +683,18 @@ async function runExecutableKernelTest(document: Document): Promise<void> {
 		Math.abs(bodyRect.height - shellRect.height) > 1 ||
 		child.body.scrollWidth > child.body.clientWidth ||
 		child.body.scrollHeight > child.body.clientHeight
-	)
+	) {
 		throw new Error(
 			'Direct-body workbench bootstrap does not own an exact non-scrolling viewport'
 		);
+	}
+
 	if (
 		WorkbenchWindowKindContext.getValue(service) !== 'candidate' ||
 		WorkbenchLifecyclePhaseContext.getValue(service) !== 'restored' ||
 		WorkbenchModalContext.getValue(service) !== false
-	)
-		throw new Error('Executable kernel did not bind production workbench context values');
+	) { throw new Error('Executable kernel did not bind production workbench context values'); }
+
 	const focusProbe = child.createElement('button');
 	focusProbe.textContent = 'Focus probe';
 	result.shell.part('titlebar').append(focusProbe);
@@ -641,21 +703,27 @@ async function runExecutableKernelTest(document: Document): Promise<void> {
 	result.shell.part('content').dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
 	await Promise.resolve();
 	const focusedPart = WorkbenchFocusedPartContext.getValue(service);
-	if (focusedPart !== 'content')
+
+	if (focusedPart !== 'content') {
 		throw new Error(
 			`Executable kernel did not track the focused workbench part (context=${String(focusedPart)}, active=${child.activeElement?.outerHTML ?? 'none'})`
 		);
+	}
+
 	const sash = result.shell.element.querySelector<HTMLElement>('[data-sash="sidebar"]');
 	const reset = result.shell.element.querySelector<HTMLButtonElement>('.prctr-workbench__reset');
-	if (sash === null || reset === null)
-		throw new Error('Executable kernel reset action controls are missing');
+
+	if (sash === null || reset === null) { throw new Error('Executable kernel reset action controls are missing'); }
+
 	sash.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-	if (sash.getAttribute('aria-valuenow') !== '270')
-		throw new Error('Executable kernel test did not resize the sidebar');
+
+	if (sash.getAttribute('aria-valuenow') !== '270') { throw new Error('Executable kernel test did not resize the sidebar'); }
+
 	reset.click();
 	await Promise.resolve();
-	if (sash.getAttribute('aria-valuenow') !== '260')
-		throw new Error('Reset control bypassed or failed its registered command/menu action');
+
+	if (sash.getAttribute('aria-valuenow') !== '260') { throw new Error('Reset control bypassed or failed its registered command/menu action'); }
+
 	sash.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
 	const keyEvent = new KeyboardEvent('keydown', {
 		key: '0',
@@ -669,10 +737,13 @@ async function runExecutableKernelTest(document: Document): Promise<void> {
 	Object.defineProperty(keyEvent, 'keyCode', { configurable: true, value: 48 });
 	result.shell.part('content').dispatchEvent(keyEvent);
 	await Promise.resolve();
-	if (!keyEvent.defaultPrevented || sash.getAttribute('aria-valuenow') !== '260')
+
+	if (!keyEvent.defaultPrevented || sash.getAttribute('aria-valuenow') !== '260') {
 		throw new Error(
 			'Production keybinding dispatch did not execute and claim the reset command'
 		);
+	}
+
 	const gate = result.shell.overlayHost.show({
 		kind: 'gate',
 		title: 'Paused',
@@ -680,8 +751,9 @@ async function runExecutableKernelTest(document: Document): Promise<void> {
 		accessibleLabel: 'Paused',
 		actions: []
 	});
-	if (!reset.disabled || WorkbenchModalContext.getValue(service) !== true)
-		throw new Error('Modal context did not disable the resolved reset action');
+
+	if (!reset.disabled || WorkbenchModalContext.getValue(service) !== true) { throw new Error('Modal context did not disable the resolved reset action'); }
+
 	sash.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
 	const blockedKeyEvent = new KeyboardEvent('keydown', {
 		key: '0',
@@ -695,29 +767,34 @@ async function runExecutableKernelTest(document: Document): Promise<void> {
 	Object.defineProperty(blockedKeyEvent, 'keyCode', { configurable: true, value: 48 });
 	result.shell.part('content').dispatchEvent(blockedKeyEvent);
 	await Promise.resolve();
-	if (blockedKeyEvent.defaultPrevented || sash.getAttribute('aria-valuenow') !== '270')
-		throw new Error('Disabled modal keybinding still claimed or executed the reset command');
+
+	if (blockedKeyEvent.defaultPrevented || sash.getAttribute('aria-valuenow') !== '270') { throw new Error('Disabled modal keybinding still claimed or executed the reset command'); }
+
 	gate.dispose();
-	if (reset.disabled || WorkbenchModalContext.getValue(service) !== false)
-		throw new Error('Resolved reset action did not recover after the modal closed');
+
+	if (reset.disabled || WorkbenchModalContext.getValue(service) !== false) { throw new Error('Resolved reset action did not recover after the modal closed'); }
+
 	const scope = child.createElement('div');
 	const scopedTarget = child.createElement('button');
 	scope.append(scopedTarget);
 	result.shell.part('content').append(scope);
 	const scoped = service.createScoped(scope);
 	const scopedKey = scoped.createKey<string>('prctr.test.scoped', 'local');
-	if (service.getContext(scopedTarget).getValue('prctr.test.scoped') !== 'local')
-		throw new Error('Scoped ContextKey service did not resolve through its DOM owner');
+
+	if (service.getContext(scopedTarget).getValue('prctr.test.scoped') !== 'local') { throw new Error('Scoped ContextKey service did not resolve through its DOM owner'); }
+
 	scopedKey.set('changed');
 	const overlay = scoped.createOverlay([['prctr.test.scoped', 'overlay']]);
+
 	if (
 		overlay.getContext(scopedTarget).getValue('prctr.test.scoped') !== 'overlay' ||
 		scoped.getContextKeyValue('prctr.test.scoped') !== 'changed'
-	)
-		throw new Error('ContextKey overlay did not preserve its read-only precedence');
+	) { throw new Error('ContextKey overlay did not preserve its read-only precedence'); }
+
 	scoped.dispose();
-	if (scope.hasAttribute('data-keybinding-context'))
-		throw new Error('Scoped ContextKey disposal retained its DOM ownership attribute');
+
+	if (scope.hasAttribute('data-keybinding-context')) { throw new Error('Scoped ContextKey disposal retained its DOM ownership attribute'); }
+
 	result.disposables.dispose();
 	frame.remove();
 }
@@ -725,9 +802,11 @@ async function runExecutableKernelTest(document: Document): Promise<void> {
 async function runWindowBindingFailureTests(document: Document): Promise<void> {
 	const pending = createDarkForcedColorsFrame(document);
 	const pendingDocument = pending.document;
+
 	let resolveBinding = (
 		_value: Awaited<ReturnType<Parameters<typeof createDesktopWorkbenchContribution>[1]>>
-	): void => {};
+	): void => { };
+
 	const pendingBinding = new Promise<
 		Awaited<ReturnType<Parameters<typeof createDesktopWorkbenchContribution>[1]>>
 	>((resolve) => {
@@ -742,7 +821,7 @@ async function runWindowBindingFailureTests(document: Document): Promise<void> {
 					'prctr.workbench.desktop'
 				].includes(descriptor.id)
 		)
-		.map((descriptor) => probeRegistration(descriptor, () => {}));
+		.map((descriptor) => probeRegistration(descriptor, () => { }));
 	const pendingStart = bootstrapWorkbench(pendingDocument, candidateComposition, [
 		...commonWorkbenchContributions,
 		createDesktopWorkbenchContribution('candidate', () => pendingBinding),
@@ -752,15 +831,18 @@ async function runWindowBindingFailureTests(document: Document): Promise<void> {
 	const loading = pendingDocument.body.querySelector<HTMLElement>(
 		'[data-workbench-loading="true"]'
 	);
+
 	if (
 		loading?.classList.contains('prctr-startup-surface') !== true ||
 		pendingDocument.body.querySelector('.prctr-workbench') !== null ||
 		pendingDocument.documentElement.dataset.prctrTheme !== 'dark' ||
 		pendingDocument.documentElement.dataset.prctrForcedColors !== 'active'
-	)
+	) {
 		throw new Error(
 			'Pending privileged binding exposed an unthemed or unowned loading surface'
 		);
+	}
+
 	resolveBinding({
 		kind: 'candidate',
 		windowId: 'window:pending',
@@ -772,15 +854,19 @@ async function runWindowBindingFailureTests(document: Document): Promise<void> {
 		attemptConfigurationDigest: 'sha256:pending01'
 	});
 	const pendingResult = await pendingStart;
+
 	if (
 		pendingDocument.body.querySelector('[data-workbench-loading="true"]') !== null ||
 		pendingDocument.body.querySelector('.prctr-workbench') === null
-	)
+	) {
 		throw new Error(
 			'Established privileged binding did not replace the minimal loader with the workbench'
 		);
+	}
+
 	pendingResult.disposables.dispose();
 	pending.frame.remove();
+
 	for (const bootstrap of [
 		async () => {
 			throw new Error('binding unavailable');
@@ -822,20 +908,23 @@ async function runWindowBindingFailureTests(document: Document): Promise<void> {
 					'Invalid privileged window binding started the Candidate workbench'
 				);
 			},
-			() => {}
+			() => { }
 		);
 		const recovery = candidateDocument.body.querySelector<HTMLElement>(
 			'[data-workbench-recovery="true"]'
 		);
+
 		if (
 			capabilityActivations !== 0 ||
 			recovery?.classList.contains('prctr-startup-surface') !== true ||
 			candidateDocument.documentElement.dataset.prctrTheme !== 'dark' ||
 			candidateDocument.documentElement.dataset.prctrForcedColors !== 'active'
-		)
+		) {
 			throw new Error(
 				'Privileged binding recovery did not retain its owned dark forced-colors presentation'
 			);
+		}
+
 		failed.frame.remove();
 	}
 }
@@ -845,16 +934,18 @@ async function runThemePreferenceTest(document: Document): Promise<void> {
 	document.body.append(frame);
 	const themeDocument = frame.contentDocument;
 	const view = frame.contentWindow;
-	if (themeDocument === null || view === null) throw new Error('Theme test frame is unavailable');
+	if (themeDocument === null || view === null) { throw new Error('Theme test frame is unavailable'); }
 	const queries = new Map<string, MutableMediaQuery>();
 	Object.defineProperty(view, 'matchMedia', {
 		configurable: true,
 		value: (query: string): MediaQueryList => {
 			let value = queries.get(query);
+
 			if (value === undefined) {
 				value = new MutableMediaQuery(query);
 				queries.set(query, value);
 			}
+
 			return value as unknown as MediaQueryList;
 		}
 	});
@@ -867,98 +958,123 @@ async function runThemePreferenceTest(document: Document): Promise<void> {
 	const scheme = queries.get('(prefers-color-scheme: dark)');
 	const motion = queries.get('(prefers-reduced-motion: reduce)');
 	const transparency = queries.get('(prefers-reduced-transparency: reduce)');
-	if (scheme === undefined || motion === undefined || transparency === undefined)
-		throw new Error('Theme service did not own all operating-system preference queries');
+
+	if (scheme === undefined || motion === undefined || transparency === undefined) { throw new Error('Theme service did not own all operating-system preference queries'); }
+
 	const themeId = (): string => service.theme.id;
 	const motionPreference = (): string | undefined =>
 		themeDocument.documentElement.dataset.prctrMotion;
 	scheme.setMatches(true);
-	if (themeId() !== 'dark')
-		throw new Error('Theme service did not follow a live operating-system color-scheme change');
+
+	if (themeId() !== 'dark') { throw new Error('Theme service did not follow a live operating-system color-scheme change'); }
+
 	motion.setMatches(true);
 	service.setMotionPreference('full');
-	if (motionPreference() !== 'reduced')
-		throw new Error('User full-motion preference overrode operating-system reduced motion');
+
+	if (motionPreference() !== 'reduced') { throw new Error('User full-motion preference overrode operating-system reduced motion'); }
+
 	motion.setMatches(false);
-	if (motionPreference() !== 'full')
-		throw new Error('Theme service did not release operating-system reduced motion');
+
+	if (motionPreference() !== 'full') { throw new Error('Theme service did not release operating-system reduced motion'); }
+
 	service.setMotionPreference('reduced');
-	if (motionPreference() !== 'reduced')
+
+	if (motionPreference() !== 'reduced') {
 		throw new Error(
 			'User reduced motion did not win after the operating-system preference cleared'
 		);
+	}
+
 	transparency.setMatches(true);
 	service.setPreferences({ density: 'default', motion: 'reduced', transparency: 'full' });
-	if (themeDocument.documentElement.dataset.prctrTransparency !== 'reduced')
+
+	if (themeDocument.documentElement.dataset.prctrTransparency !== 'reduced') {
 		throw new Error(
 			'User transparency preference overrode operating-system reduced transparency'
 		);
+	}
+
 	service.setTheme('light');
 	scheme.setMatches(false);
 	scheme.setMatches(true);
-	if (themeId() !== 'light')
+
+	if (themeId() !== 'light') {
 		throw new Error(
 			'Explicit packaged theme selection did not stop automatic scheme following'
 		);
+	}
+
 	service.setTheme('GitHub Dark Default', {
 		'menu.background': '#112233',
 		'notifications.background': '#223344',
 		'surface.background': '#334455'
 	});
 	const rootStyle = themeDocument.documentElement.style;
+
 	if (
 		rootStyle.getPropertyValue('--prctr-theme-menu-background') !== '#112233' ||
 		rootStyle.getPropertyValue('--prctr-theme-notifications-background') !== '#223344' ||
 		rootStyle.getPropertyValue('--prctr-theme-surface-background') !== '#334455'
-	)
-		throw new Error('Independent theme overrides did not reach browser CSS');
+	) { throw new Error('Independent theme overrides did not reach browser CSS'); }
+
 	const participant = registerThemingParticipant((theme, collector) => {
 		collector.addRule(
 			`:root { --test-theme-participant: ${theme.getColor('menu.background')?.toString()}; }`
 		);
 	});
+
 	if (
 		!themeDocument
 			.defaultView!.getComputedStyle(themeDocument.documentElement)
 			.getPropertyValue('--test-theme-participant')
 			.includes('#112233')
-	)
-		throw new Error('A registered theming participant did not refresh the active document');
+	) { throw new Error('A registered theming participant did not refresh the active document'); }
+
 	participant.dispose();
 	const previous = service.theme;
+
 	try {
 		service.setTheme('Missing');
 	} catch {
 		/* Expected rejected selection. */
 	}
-	if (service.theme !== previous) throw new Error('A failed selection replaced the active theme');
+
+	if (service.theme !== previous) { throw new Error('A failed selection replaced the active theme'); }
 	service.setTheme('GitHub Dark Default');
-	if (rootStyle.getPropertyValue('--prctr-theme-menu-background') === '#112233')
-		throw new Error('Removed overrides remained active');
+
+	if (rootStyle.getPropertyValue('--prctr-theme-menu-background') === '#112233') { throw new Error('Removed overrides remained active'); }
+
 	for (const theme of ['GitHub Dark High Contrast', 'GitHub Light High Contrast']) {
 		service.setTheme(theme, { 'toolbar.hoverBackground': '#123456' });
-		if (rootStyle.getPropertyValue('--prctr-color-interaction-hover') !== '#123456')
+
+		if (rootStyle.getPropertyValue('--prctr-color-interaction-hover') !== '#123456') {
 			throw new Error(
 				'Explicit high-contrast hover override did not reach the compatibility alias'
 			);
+		}
+
 		service.setTheme(theme);
+
 		if (
 			rootStyle.getPropertyValue('--prctr-theme-toolbar-hoverBackground') !== '' ||
 			rootStyle.getPropertyValue('--prctr-color-interaction-hover') !== 'transparent' ||
 			rootStyle.getPropertyValue('--prctr-color-interaction-active') !== 'transparent'
-		)
+		) {
 			throw new Error(
 				'Unset high-contrast interaction fills became opaque or retained an override'
 			);
+		}
 	}
+
 	service.dispose();
-	if (themeDocument.adoptedStyleSheets.length)
-		throw new Error('Disposed theme retained generated CSS');
+
+	if (themeDocument.adoptedStyleSheets.length) { throw new Error('Disposed theme retained generated CSS'); }
+
 	motion.setMatches(true);
-	if (motionPreference() !== undefined)
-		throw new Error('Disposed theme service retained operating-system preference listeners');
-	if (rootStyle.getPropertyValue('--prctr-theme-menu-background'))
-		throw new Error('Disposed theme retained CSS variables');
+
+	if (motionPreference() !== undefined) { throw new Error('Disposed theme service retained operating-system preference listeners'); }
+
+	if (rootStyle.getPropertyValue('--prctr-theme-menu-background')) { throw new Error('Disposed theme retained CSS variables'); }
 
 	// A nested owner on the same document hands back the outer owner's theme on disposal.
 	const outer = new BrowserThemeService(themeDocument, 'highContrastLight', {
@@ -974,15 +1090,17 @@ async function runThemePreferenceTest(document: Document): Promise<void> {
 		transparency: 'full'
 	});
 	nested.dispose();
+
 	if (
 		themeDocument.documentElement.dataset.prctrTheme !== outerTheme ||
 		themeDocument.documentElement.dataset.prctrDensity !== 'compact' ||
 		rootStyle.getPropertyValue('--prctr-color-overlay-backdrop') !== outerBackdrop
-	)
-		throw new Error('A nested theme owner erased the outer owner on disposal');
+	) { throw new Error('A nested theme owner erased the outer owner on disposal'); }
+
 	outer.dispose();
-	if (themeDocument.documentElement.dataset.prctrTheme !== undefined)
-		throw new Error('The outermost theme owner did not clear the root on disposal');
+
+	if (themeDocument.documentElement.dataset.prctrTheme !== undefined) { throw new Error('The outermost theme owner did not clear the root on disposal'); }
+
 	frame.remove();
 }
 
@@ -992,14 +1110,17 @@ class MutableMediaQuery extends EventTarget {
 	constructor(readonly media: string) {
 		super();
 	}
+
 	setMatches(matches: boolean): void {
-		if (this.matches === matches) return;
+		if (this.matches === matches) { return; }
 		this.matches = matches;
 		this.dispatchEvent(new Event('change'));
 	}
+
 	addListener(listener: EventListener): void {
 		this.addEventListener('change', listener);
 	}
+
 	removeListener(listener: EventListener): void {
 		this.removeEventListener('change', listener);
 	}
@@ -1013,8 +1134,9 @@ function createDarkForcedColorsFrame(document: Document): {
 	document.body.append(frame);
 	const child = frame.contentDocument;
 	const view = frame.contentWindow;
-	if (child === null || view === null)
-		throw new Error('Startup presentation test frame is unavailable');
+
+	if (child === null || view === null) { throw new Error('Startup presentation test frame is unavailable'); }
+
 	const queries = new Map<string, MutableMediaQuery>();
 	const dark = new MutableMediaQuery('(prefers-color-scheme: dark)');
 	dark.setMatches(true);
@@ -1026,13 +1148,16 @@ function createDarkForcedColorsFrame(document: Document): {
 		configurable: true,
 		value: (query: string): MediaQueryList => {
 			let value = queries.get(query);
+
 			if (value === undefined) {
 				value = new MutableMediaQuery(query);
 				queries.set(query, value);
 			}
+
 			return value as unknown as MediaQueryList;
 		}
 	});
+
 	return { document: child, frame };
 }
 
@@ -1053,26 +1178,30 @@ async function runPaneHostClearFailureTest(document: Document): Promise<void> {
 		createPane: () => {
 			const pane = new TestPane(document);
 			panes.push(pane);
+
 			return pane;
 		}
 	});
 	const host = new WorkbenchPaneHost(hostElement, registry);
 	await host.assign(createItem('clear-one'));
 	const first = panes[0];
-	if (first === undefined)
-		throw new Error('Pane clear failure test did not create its first pane');
+
+	if (first === undefined) { throw new Error('Pane clear failure test did not create its first pane'); }
+
 	first.failClear = true;
 	await host.clear().then(
 		() => {
 			throw new Error('Explicit pane clear swallowed its asynchronous failure');
 		},
-		() => {}
+		() => { }
 	);
-	if (host.element.childElementCount !== 0 || disposedModels !== 1)
-		throw new Error('Explicit pane clear failure retained pane DOM or model ownership');
+
+	if (host.element.childElementCount !== 0 || disposedModels !== 1) { throw new Error('Explicit pane clear failure retained pane DOM or model ownership'); }
+
 	await host.assign(createItem('clear-two'));
-	if (panes.length !== 2 || panes[1] === first)
-		throw new Error('Explicit pane clear failure retained the failed pane for reuse');
+
+	if (panes.length !== 2 || panes[1] === first) { throw new Error('Explicit pane clear failure retained the failed pane for reuse'); }
+
 	host.dispose();
 	hostElement.remove();
 }
@@ -1107,11 +1236,11 @@ async function runIntegratedBrowserPaneTest(document: Document): Promise<void> {
 		canGoBack: false,
 		canReload: false
 	};
-	let resolveInitialProjection = (_projection: IntegratedBrowserProjection): void => {};
+	let resolveInitialProjection = (_projection: IntegratedBrowserProjection): void => { };
 	const initialProjection = new Promise<IntegratedBrowserProjection>((resolve) => {
 		resolveInitialProjection = resolve;
 	});
-	let rejectBrowserAction = (_error: Error): void => {};
+	let rejectBrowserAction = (_error: Error): void => { };
 	const browserAction = new Promise<void>((_resolve, reject) => {
 		rejectBrowserAction = reject;
 	});
@@ -1121,15 +1250,16 @@ async function runIntegratedBrowserPaneTest(document: Document): Promise<void> {
 	let failClose = false;
 	const contribution = createIntegratedBrowserContribution({
 		projection: () => {
-			if (!useInitialProjection) return Promise.resolve(projection);
+			if (!useInitialProjection) { return Promise.resolve(projection); }
 			useInitialProjection = false;
+
 			return initialProjection;
 		},
 		intent: async (intent) => {
 			intents.push(intent);
-			if (intent.kind === 'browser.back') return browserAction;
-			if (intent.kind !== 'browser.close') return;
-			if (failClose) throw new Error('close unavailable');
+			if (intent.kind === 'browser.back') { return browserAction; }
+			if (intent.kind !== 'browser.close') { return; }
+			if (failClose) { throw new Error('close unavailable'); }
 			projection = {
 				state: 'closed',
 				policyRevision: 'browser:1',
@@ -1149,12 +1279,14 @@ async function runIntegratedBrowserPaneTest(document: Document): Promise<void> {
 		surfaceFocus: async () => false,
 		onDidChange: (listener) => {
 			notify = listener;
+
 			return () => {
 				notify = undefined;
 			};
 		},
 		onDidChangeSurfaceFocus: (listener) => {
 			notifySurfaceFocus = listener;
+
 			return () => {
 				notifySurfaceFocus = undefined;
 			};
@@ -1181,10 +1313,13 @@ async function runIntegratedBrowserPaneTest(document: Document): Promise<void> {
 	notify?.(projection);
 	resolveInitialProjection(staleProjection);
 	await assignment;
-	if (intents.some((intent) => intent.kind === 'browser.open'))
+
+	if (intents.some((intent) => intent.kind === 'browser.open')) {
 		throw new Error(
 			'A delayed closed browser snapshot reopened a surface that a newer live projection had opened'
 		);
+	}
+
 	pane.setVisible(true);
 	pane.layout(shell.part('content').clientWidth, shell.part('content').clientHeight);
 	await waitFor(
@@ -1200,14 +1335,16 @@ async function runIntegratedBrowserPaneTest(document: Document): Promise<void> {
 			(surfaces.at(-1)?.bounds.height ?? 0) > 0
 	);
 	const toolbar = pane.element.querySelector<HTMLElement>('.prctr-integrated-browser__toolbar');
-	if (toolbar === null || toolbar.scrollWidth > toolbar.clientWidth)
-		throw new Error('Integrated Browser toolbar overflows at 200% browser zoom');
+
+	if (toolbar === null || toolbar.scrollWidth > toolbar.clientWidth) { throw new Error('Integrated Browser toolbar overflows at 200% browser zoom'); }
+
 	const sidebarToggle = shell.element.querySelector<HTMLButtonElement>(
 		'[data-region-toggle="sidebar"]'
 	);
 	const panelToggle = shell.element.querySelector<HTMLButtonElement>(
 		'[data-region-toggle="panel"]'
 	);
+
 	if (
 		sidebarToggle === null ||
 		panelToggle === null ||
@@ -1215,8 +1352,8 @@ async function runIntegratedBrowserPaneTest(document: Document): Promise<void> {
 		panelToggle.hidden ||
 		sidebarToggle.getAttribute('aria-controls') !== shell.part('sidebar').id ||
 		panelToggle.getAttribute('aria-controls') !== shell.part('panel').id
-	)
-		throw new Error('Compact Candidate regions have no accessible reopening affordance');
+	) { throw new Error('Compact Candidate regions have no accessible reopening affordance'); }
+
 	sidebarToggle.focus();
 	sidebarToggle.click();
 	pane.layout(0, 0);
@@ -1264,13 +1401,16 @@ async function runIntegratedBrowserPaneTest(document: Document): Promise<void> {
 			shell.element.dataset.compactPanel === 'true' &&
 			shell.element.dataset.compactPanelOpen === 'true'
 	);
+
 	if (
 		document.activeElement !== shell.part('panel') ||
 		getComputedStyle(shell.part('sidebar')).display !== 'none'
-	)
+	) {
 		throw new Error(
 			'Mixed compact thresholds moved focus into a region hidden behind the open panel drawer'
 		);
+	}
+
 	host.style.blockSize = '600px';
 	shell.layout();
 	await waitFor(
@@ -1278,10 +1418,13 @@ async function runIntegratedBrowserPaneTest(document: Document): Promise<void> {
 			shell.element.dataset.compactSidebar === 'false' &&
 			shell.element.dataset.compactPanel === 'false'
 	);
-	if (document.activeElement !== shell.part('panel'))
+
+	if (document.activeElement !== shell.part('panel')) {
 		throw new Error(
 			'Leaving compact layout hid the focused panel toggle without a visible focus destination'
 		);
+	}
+
 	const sidebarFocus = document.createElement('button');
 	sidebarFocus.textContent = 'Workspace item';
 	shell.part('sidebar').append(sidebarFocus);
@@ -1324,7 +1467,7 @@ async function runIntegratedBrowserPaneTest(document: Document): Promise<void> {
 			() => {
 				throw new Error('Integrated Browser clear swallowed native close failure');
 			},
-			() => {}
+			() => { }
 		);
 	await waitFor(() => surfaces.at(-1)?.visible === false);
 	failClose = false;
@@ -1332,8 +1475,9 @@ async function runIntegratedBrowserPaneTest(document: Document): Promise<void> {
 	await waitFor(() => surfaces.at(-1)?.visible === true);
 	const address = pane.element.querySelector<HTMLInputElement>('input');
 	const status = pane.element.querySelector<HTMLElement>('[role="status"]');
-	if (address === null || status === null)
-		throw new Error('Integrated Browser controls are incomplete');
+
+	if (address === null || status === null) { throw new Error('Integrated Browser controls are incomplete'); }
+
 	address.focus();
 	pane.element.querySelector<HTMLButtonElement>('button')?.click();
 	projection = {
@@ -1352,17 +1496,21 @@ async function runIntegratedBrowserPaneTest(document: Document): Promise<void> {
 	rejectBrowserAction(new Error('stale action rejected'));
 	await Promise.resolve();
 	await Promise.resolve();
+
 	if (
 		!address.disabled ||
 		browserDocument.activeElement !== status ||
 		status.textContent !== 'Browser access is currently restricted.'
-	)
+	) {
 		throw new Error(
 			'Integrated Browser policy block lost focus or was overwritten by a stale intent rejection'
 		);
+	}
+
 	pane.focus();
-	if (browserDocument.activeElement !== status)
-		throw new Error('Integrated Browser focused a disabled address while blocked');
+
+	if (browserDocument.activeElement !== status) { throw new Error('Integrated Browser focused a disabled address while blocked'); }
+
 	projection = {
 		state: 'open',
 		policyRevision: 'browser:1',
@@ -1376,14 +1524,17 @@ async function runIntegratedBrowserPaneTest(document: Document): Promise<void> {
 	};
 	notify?.(projection);
 	await pane.clear();
+
 	if (
 		!address.disabled ||
 		status.firstChild?.nodeValue !== 'Browser is closed.' ||
 		surfaces.at(-1)?.visible !== false
-	)
+	) {
 		throw new Error(
 			'Integrated Browser close did not hide the native surface and publish closed state'
 		);
+	}
+
 	pane.dispose();
 	model.dispose();
 	disposables.dispose();
@@ -1414,7 +1565,8 @@ async function runIntegratedBrowserGateLifecycleTest(document: Document): Promis
 		projection: async () => projection,
 		intent: async (intent) => {
 			intents.push(intent);
-			if (intent.kind === 'browser.open')
+
+			if (intent.kind === 'browser.open') {
 				projection = {
 					state: 'open',
 					policyRevision: 'browser:gate',
@@ -1426,7 +1578,8 @@ async function runIntegratedBrowserGateLifecycleTest(document: Document): Promis
 					canGoForward: false,
 					canReload: true
 				};
-			else if (intent.kind === 'browser.close')
+			}
+			else if (intent.kind === 'browser.close') {
 				projection = {
 					state: 'closed',
 					policyRevision: 'browser:gate',
@@ -1436,17 +1589,20 @@ async function runIntegratedBrowserGateLifecycleTest(document: Document): Promis
 					canGoForward: false,
 					canReload: false
 				};
+			}
+
 			listener?.(projection);
 		},
-		surface: async () => {},
+		surface: async () => { },
 		surfaceFocus: async () => false,
 		onDidChange: (candidate) => {
 			listener = candidate;
+
 			return () => {
 				listener = undefined;
 			};
 		},
-		onDidChangeSurfaceFocus: () => () => {}
+		onDidChangeSurfaceFocus: () => () => { }
 	});
 	await contribution.activate(createContributionContext(document, shell, disposables, registry));
 	const resolver = registry.get('prctr.integratedBrowser');
@@ -1464,8 +1620,9 @@ async function runIntegratedBrowserGateLifecycleTest(document: Document): Promis
 	const pane = resolver.createPane(document);
 	shell.part('content').append(pane.element);
 	await pane.setItem(model, CancellationToken.None);
-	if (intents.some((intent) => intent.kind === 'browser.open'))
-		throw new Error('Blocked idle browser assignment opened before its gate allowed ownership');
+
+	if (intents.some((intent) => intent.kind === 'browser.open')) { throw new Error('Blocked idle browser assignment opened before its gate allowed ownership'); }
+
 	projection = {
 		state: 'closed',
 		policyRevision: 'browser:gate',
@@ -1487,10 +1644,13 @@ async function runIntegratedBrowserGateLifecycleTest(document: Document): Promis
 	};
 	listener?.(projection);
 	await pane.clear();
-	if (!intents.some((intent) => intent.kind === 'browser.close'))
+
+	if (!intents.some((intent) => intent.kind === 'browser.close')) {
 		throw new Error(
 			'Blocked browser with an underlying native owner could not close during pane cleanup'
 		);
+	}
+
 	pane.dispose();
 	model.dispose();
 	disposables.dispose();
@@ -1505,11 +1665,11 @@ async function runExamSecurityContributionTest(document: Document): Promise<void
 	const disposables = new DisposableStore();
 	const shell = disposables.add(new WorkbenchShell(host, candidateComposition, labels));
 	let listener: ((projection: CandidateSecurityProjection) => void) | undefined;
-	let resolveInitial = (_projection: CandidateSecurityProjection): void => {};
+	let resolveInitial = (_projection: CandidateSecurityProjection): void => { };
 	const initial = new Promise<CandidateSecurityProjection>((resolve) => {
 		resolveInitial = resolve;
 	});
-	let rejectAcknowledgement = (_error: Error): void => {};
+	let rejectAcknowledgement = (_error: Error): void => { };
 	const acknowledgement = new Promise<void>((_resolve, reject) => {
 		rejectAcknowledgement = reject;
 	});
@@ -1517,11 +1677,12 @@ async function runExamSecurityContributionTest(document: Document): Promise<void
 		projection: () => initial,
 		intent: (intent) =>
 			intent.kind === 'security.acknowledgeCorrection' &&
-			intent.correctionId === 'correction:network'
+				intent.correctionId === 'correction:network'
 				? acknowledgement
 				: Promise.resolve(),
 		onDidChange: (candidate) => {
 			listener = candidate;
+
 			return () => {
 				listener = undefined;
 			};
@@ -1534,10 +1695,13 @@ async function runExamSecurityContributionTest(document: Document): Promise<void
 	listener?.(securityProjection(2, 'compliant'));
 	resolveInitial(securityProjection(1, 'checking'));
 	await activation;
-	if (shell.overlayHost.visible)
+
+	if (shell.overlayHost.visible) {
 		throw new Error(
 			'A stale initial Exam Security projection replaced a newer subscribed projection'
 		);
+	}
+
 	const corrections: readonly CandidateLiveCorrection[] = [
 		{
 			correctionId: 'correction:policy',
@@ -1561,35 +1725,44 @@ async function runExamSecurityContributionTest(document: Document): Promise<void
 	const correctionLabels = correctionButtons.map(
 		(button) => button.getAttribute('aria-label') ?? ''
 	);
+
 	if (
 		correctionButtons.length !== 2 ||
 		correctionLabels[0] === correctionLabels[1] ||
 		correctionLabels.some((label) => label.length === 0)
-	)
+	) {
 		throw new Error(
 			`Exam Security corrections do not expose distinct localized acknowledgement names: ${JSON.stringify(correctionLabels)}`
 		);
+	}
+
 	correctionButtons[1]?.focus();
 	listener?.(securityProjectionWithCorrections(4, corrections));
 	correctionButtons = [
 		...shell.part('banner').querySelectorAll<HTMLButtonElement>('button[data-correction-id]')
 	];
+
 	if (
 		document.activeElement !== correctionButtons[1] ||
 		correctionButtons[1]?.dataset.correctionId !== 'correction:network'
-	)
+	) {
 		throw new Error(
 			'Exam Security projection replacement did not restore the exact focused correction'
 		);
+	}
+
 	correctionButtons[1]?.click();
 	listener?.(securityProjectionWithCorrections(5, corrections));
 	correctionButtons = [
 		...shell.part('banner').querySelectorAll<HTMLButtonElement>('button[data-correction-id]')
 	];
-	if (!correctionButtons[1]?.disabled || document.activeElement !== correctionButtons[0])
+
+	if (!correctionButtons[1]?.disabled || document.activeElement !== correctionButtons[0]) {
 		throw new Error(
 			'A pending correction acknowledgement was not preserved across projection replacement with a visible focus fallback'
 		);
+	}
+
 	listener?.(securityProjectionWithCorrections(6, corrections.slice(0, 1)));
 	rejectAcknowledgement(new Error('stale acknowledgement rejected'));
 	await Promise.resolve();
@@ -1597,28 +1770,35 @@ async function runExamSecurityContributionTest(document: Document): Promise<void
 	correctionButtons = [
 		...shell.part('banner').querySelectorAll<HTMLButtonElement>('button[data-correction-id]')
 	];
+
 	if (
 		correctionButtons.length !== 1 ||
 		correctionButtons[0]?.disabled ||
 		shell.part('banner').textContent?.includes('not accepted')
-	)
+	) {
 		throw new Error(
 			'A stale acknowledgement rejection overwrote a newer Exam Security projection'
 		);
+	}
+
 	correctionButtons[0]?.focus();
 	listener?.(securityProjectionWithCorrections(7, [{ ...corrections[0]!, state: 'notice' }]));
-	if (document.activeElement !== shell.part('banner').querySelector('p'))
-		throw new Error('A focused acknowledged correction did not move to its notice text');
+
+	if (document.activeElement !== shell.part('banner').querySelector('p')) { throw new Error('A focused acknowledged correction did not move to its notice text'); }
+
 	listener?.(securityProjectionWithCorrections(8, []));
+
 	if (
 		!shell.part('banner').hidden ||
 		shell.part('banner').contains(document.activeElement) ||
 		document.activeElement === document.body ||
 		!shell.element.contains(document.activeElement)
-	)
+	) {
 		throw new Error(
 			'Removing a focused correction notice moved focus into the hidden banner or outside the workbench'
 		);
+	}
+
 	disposables.dispose();
 	host.remove();
 	const rejectionHostElement = document.createElement('div');
@@ -1629,15 +1809,16 @@ async function runExamSecurityContributionTest(document: Document): Promise<void
 		new WorkbenchShell(rejectionHostElement, candidateComposition, labels)
 	);
 	let rejectionListener: ((projection: CandidateSecurityProjection) => void) | undefined;
-	let rejectInitial = (_error: Error): void => {};
+	let rejectInitial = (_error: Error): void => { };
 	const rejectedInitial = new Promise<CandidateSecurityProjection>((_resolve, reject) => {
 		rejectInitial = reject;
 	});
 	const rejecting = createExamSecurityContribution({
 		projection: () => rejectedInitial,
-		intent: async () => {},
+		intent: async () => { },
 		onDidChange: (candidate) => {
 			rejectionListener = candidate;
+
 			return () => {
 				rejectionListener = undefined;
 			};
@@ -1652,10 +1833,13 @@ async function runExamSecurityContributionTest(document: Document): Promise<void
 	rejectionListener?.(securityProjection(2, 'compliant'));
 	rejectInitial(new Error('stale projection unavailable'));
 	await rejectionActivation;
-	if (rejectionShell.overlayHost.visible)
+
+	if (rejectionShell.overlayHost.visible) {
 		throw new Error(
 			'A rejected initial Exam Security projection replaced a newer subscribed projection'
 		);
+	}
+
 	rejectionDisposables.dispose();
 	rejectionHostElement.remove();
 	const failureHostElement = document.createElement('div');
@@ -1669,12 +1853,13 @@ async function runExamSecurityContributionTest(document: Document): Promise<void
 		projection: async () => {
 			throw new Error('projection unavailable');
 		},
-		intent: async () => {},
-		onDidChange: () => () => {}
+		intent: async () => { },
+		onDidChange: () => () => { }
 	});
 	await failing.activate(createContributionContext(document, failureShell, failureDisposables));
-	if (!failureShell.overlayHost.visible || failureShell.part('banner').hidden)
-		throw new Error('Exam Security activation failure did not retain the fail-closed gate');
+
+	if (!failureShell.overlayHost.visible || failureShell.part('banner').hidden) { throw new Error('Exam Security activation failure did not retain the fail-closed gate'); }
+
 	failureDisposables.dispose();
 	failureHostElement.remove();
 }
@@ -1780,7 +1965,7 @@ class ProbeContribution {
 		instantiationService.invokeFunction(onCreate);
 	}
 
-	dispose(): void {}
+	dispose(): void { }
 }
 
 function securityProjection(
@@ -1788,6 +1973,7 @@ function securityProjection(
 	posture: SecureExamPosture
 ): CandidateSecurityProjection {
 	const usable = posture === 'compliant' || posture === 'degraded';
+
 	return {
 		revision,
 		attemptState: 'active',
@@ -1808,6 +1994,7 @@ function securityProjection(
 		authoritativeTimeUnixMs: 1
 	};
 }
+
 function securityProjectionWithCorrections(
 	revision: number,
 	corrections: readonly CandidateLiveCorrection[]
@@ -1818,6 +2005,7 @@ function securityProjectionWithCorrections(
 				correction.state === 'acknowledgementRequired' &&
 				correction.affectedCapabilities.includes(capability)
 		);
+
 	return {
 		...securityProjection(revision, 'compliant'),
 		canWorkspaceMutate: !blocks('workspace'),
@@ -1837,27 +2025,33 @@ class TestPane implements WorkbenchPane {
 	constructor(document: Document) {
 		this.element = document.createElement('section');
 	}
+
 	setItem(model: ResolvedWorkbenchItem, token: CancellationTokenType): void {
-		if (this.failSetItem) throw new Error('pane failed');
-		if (token.isCancellationRequested) return;
+		if (this.failSetItem) { throw new Error('pane failed'); }
+		if (token.isCancellationRequested) { return; }
 		this.identity = model.item.logicalIdentity;
 	}
+
 	async clear(): Promise<void> {
 		this.clearCalls++;
 		await this.clearBarrier;
-		if (this.failClear) throw new Error('clear failed');
+		if (this.failClear) { throw new Error('clear failed'); }
 		this.identity = undefined;
 	}
+
 	setVisible(visible: boolean): void {
 		this.element.hidden = !visible;
 	}
-	layout(): void {}
+
+	layout(): void { }
 	focus(): void {
 		this.element.focus();
 	}
+
 	getViewState(): Readonly<Record<string, unknown>> {
 		return { cursor: 1 };
 	}
+
 	dispose(): void {
 		this.element.remove();
 	}
@@ -1869,35 +2063,45 @@ class SlowPane implements WorkbenchPane {
 	constructor(document: Document) {
 		this.element = document.createElement('section');
 	}
+
 	async setItem(model: ResolvedWorkbenchItem, token: CancellationTokenType): Promise<void> {
 		await new Promise<void>((resolve) => this.releases.push(resolve));
-		if (!token.isCancellationRequested) this.identity = model.item.logicalIdentity;
+		if (!token.isCancellationRequested) { this.identity = model.item.logicalIdentity; }
 	}
+
 	clear(): void {
 		this.identity = undefined;
 	}
+
 	setVisible(visible: boolean): void {
 		this.element.hidden = !visible;
 	}
-	layout(): void {}
+
+	layout(): void { }
 	focus(): void {
 		this.element.focus();
 	}
+
 	getViewState(): Readonly<Record<string, unknown>> {
 		return {};
 	}
+
 	dispose(): void {
 		this.element.remove();
 	}
 }
+
 async function waitFor(predicate: () => boolean): Promise<void> {
 	const deadline = performance.now() + 5000;
+
 	while (performance.now() < deadline) {
-		if (predicate()) return;
+		if (predicate()) { return; }
 		await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 	}
+
 	throw new Error('Asynchronous pane operation did not reach the expected state');
 }
+
 function createItem(id: string): WorkbenchItem {
 	return {
 		typeId: 'test',

@@ -5,40 +5,42 @@ description: Design, implement, or review Proctor Desktop package metadata, depe
 
 # Develop the toolchain
 
-Preserve the accepted source and security boundaries through the exact artifact
-that ships.
+Preserve the accepted source and security boundaries all the way to the artifact that ships.
 
-## 1. Load the owning contracts
+## Rules
 
-Read the [toolchain architecture](../../../docs/architecture/toolchain.md),
-[repository enforcement](../../../docs/architecture/repository-enforcement.md),
-[architecture invariants](../../../docs/architecture/invariants.md), and the
-configuration or command help that currently owns the affected behavior. Load
-[`source-code-organization`](../source-code-organization/SKILL.md) for
-entrypoints or environment placement,
-[`develop-native-capabilities`](../develop-native-capabilities/SKILL.md) for a
-native package or private protocol, and the owning domain skill for generated
-product data. Use [`adapt-vscode`](../adapt-vscode/SKILL.md) before deriving a
-tool or implementation from VS Code.
+These are followed exactly. If one seems wrong for a change, stop and ask.
 
-Classify the change as dependency, source compilation, generation, test
-runtime, native target, package assembly, update, signing, CI, or release
-evidence. The step is complete when its authority, consuming process, target
-tuple, and smallest proving gate are explicit.
+1. **One npm graph:** one private locked npm application graph, strict NodeNext ESM with
+   relative `.js` imports, independent no-emit type checks per runtime, and esbuild as the
+   bundler. Source folders are not packages.
+2. **Closed packages:** production processes and windows enter only through closed
+   Proctor-owned entry manifests; inventory, fuses, ASAR integrity, signing and tests prove
+   the shipped artifact.
+3. **Generated means generated:** schemas, catalogs, palettes, validators and protocol
+   types come from one handwritten authority, are deterministic, and `generated.parity`
+   fails on drift. Never edit a generated file by hand.
+4. **Native protocols have one authority,** the Rust types; everything else is generated
+   from them.
+5. **Support is proven on packaged artifacts:** a secure-candidate platform exists only when
+   proven on a packaged target-native build and named in the signed capability matrix.
+   Linux checks never establish a supported native claim.
+6. **Updates never touch an exam:** never stage during active or paused participation, and
+   never install, restart or downgrade while CandidateWindow or unresolved continuity
+   exists. Central distribution owns installers; Institution servers publish only
+   compatibility and revocation.
+7. **Every dependency is admitted:** purpose, owner, exact version and source, license,
+   lifecycle scripts (denied by default), risk and update owner recorded in the dependency
+   policy, and `npm run check:licenses` passes.
+8. **Every Proctor file opens with the AGPL notice;** generators write it through the shared
+   helper.
 
-For compatibility/update work, separate central Proctor distribution of signed
-artifacts from each Institution server's safe ping metadata: supported Desktop
-release/protocol range and build revocation. Exact OS-version support requires a
-signed packaged conformance matrix; architecture text or a generic CI run does
-not establish it.
+## Guidance
 
-Keep ordinary `/api/v1` consumption additive by tolerating unknown optional
-fields, events, and reasons while honoring an Institution's security-raised
-minimum release and explicit too-new incompatibility. Fail explicitly when an
-unknown required security-policy, native source, enum, schema, or capability-
-matrix value would otherwise be ignored.
+Defaults built from the accepted design. When a better approach fits, propose it
+rather than following this blindly.
 
-## 2. Preserve one build graph
+### Preserve one build graph
 
 Keep one private npm application graph, one lock, strict NodeNext ESM, relative
 `.js` imports, independent no-emit type checking, runtime-specific checks, and
@@ -54,7 +56,8 @@ new graph and maintenance cost.
 The step is complete when the fast development path and release path consume
 the same authorities without acquiring different module semantics.
 
-## 3. Admit dependencies deliberately
+
+### Admit dependencies deliberately
 
 For every production dependency, record purpose, owning process, exact
 version/source/license, local-alternative rationale, lifecycle scripts,
@@ -67,7 +70,8 @@ maker, or packaging-layout change as release requalification. The step is
 complete when affected runtime, packaged, platform, provenance, and license
 gates are identified and pass.
 
-## 4. Generate from one authority
+
+### Generate from one authority
 
 Derive schemas, catalogs, fingerprints, validators, localization indexes, and
 package metadata deterministically from their handwritten authority. Commit
@@ -80,7 +84,8 @@ generator turns the committed schema into TypeScript with runtime validation.
 The step is complete when source, committed artifacts, runtime output, and
 package inventory agree and no generated file has a second editor.
 
-## 5. Prove the narrow runtime first
+
+### Prove the narrow runtime first
 
 Run the smallest focused gate, then widen according to the boundary crossed:
 
@@ -96,7 +101,8 @@ baseline changes as artifacts. Linux checks never establish a supported native
 claim. The step is complete when the exact shipping shape, rather than only
 development output, proves every changed security or platform property.
 
-## 6. Package and release closed artifacts
+
+### Package and release closed artifacts
 
 Let esbuild finish explicit process bundles before Forge packaging. Keep
 application code in ASAR and unpack only declared native/helper resources.

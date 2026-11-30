@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
@@ -34,6 +41,7 @@ void test('real repository preserves canonical agent alias topology', () => {
 void test('real repository excludes unstaged deletions without changing the index', () => {
 	const root = mkdtempSync(join(tmpdir(), 'proctor-repository-deletions-'));
 	const git = (...args: string[]) => execFileSync('git', args, { cwd: root });
+
 	try {
 		git('init', '--quiet');
 		writeFileSync(join(root, 'kept.txt'), 'kept\n');

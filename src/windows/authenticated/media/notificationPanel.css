@@ -1,0 +1,281 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+@layer contributions {
+	/* Beside the rail, its foot level with the bell; placed by the panel. */
+	.prctr-notification-center {
+		background: var(--prctr-color-background-card);
+		border-radius: var(--prctr-shape-radius-dialog);
+		box-shadow: var(--prctr-elevation-overlay);
+		outline: var(--prctr-outline-overlay);
+		outline-offset: 0;
+		box-sizing: border-box;
+		color: var(--prctr-color-text-primary);
+		cursor: default;
+		display: flex;
+		flex-direction: column;
+		font-family: var(--prctr-typography-font-application);
+		inline-size: 372px;
+		max-block-size: min(560px, calc(100vh - 24px));
+		max-inline-size: calc(100vw - 96px);
+		overflow: hidden;
+		position: fixed;
+		z-index: 30;
+		-webkit-app-region: no-drag;
+	}
+	.prctr-notification-center:focus {
+		outline: none;
+	}
+
+	.prctr-notification-center .prctr-notification-center__head {
+		align-items: center;
+		block-size: 48px;
+		box-shadow: inset 0 -1px 0 var(--prctr-color-border-default);
+		box-sizing: border-box;
+		display: flex;
+		flex: none;
+		gap: 16px;
+		padding-inline: 16px 8px;
+	}
+	.prctr-notification-center .prctr-notification-center__title {
+		font-size: 14px;
+		font-weight: var(--prctr-typography-weight-semibold);
+		line-height: 20px;
+		margin: 0;
+	}
+	.prctr-notification-center .prctr-notification-center__tabs {
+		align-self: stretch;
+		display: flex;
+		flex: 1;
+		gap: 12px;
+	}
+	.prctr-notification-center .prctr-notification-center__tab {
+		background: transparent;
+		border: 0;
+		color: var(--prctr-color-text-secondary);
+		cursor: pointer;
+		font: inherit;
+		font-size: 13px;
+		font-weight: var(--prctr-typography-weight-medium);
+		padding: 0;
+	}
+	.prctr-notification-center .prctr-notification-center__tab:hover {
+		color: var(--prctr-color-text-primary);
+	}
+	.prctr-notification-center .prctr-notification-center__tab[aria-selected='true'] {
+		box-shadow: inset 0 -2px 0 var(--prctr-color-text-primary);
+		color: var(--prctr-color-text-primary);
+	}
+
+	.prctr-notification-center .prctr-notification-center__icon-button {
+		align-items: center;
+		background: transparent;
+		block-size: 28px;
+		border: 0;
+		border-radius: var(--prctr-shape-radius-control);
+		color: var(--prctr-color-text-secondary);
+		cursor: pointer;
+		display: inline-flex;
+		flex: none;
+		inline-size: 28px;
+		justify-content: center;
+		padding: 0;
+	}
+	.prctr-notification-center .prctr-notification-center__icon-button:hover {
+		background: var(--prctr-color-interaction-hover);
+		color: var(--prctr-color-text-primary);
+	}
+
+	/* The list scrolls with the wheel, trackpad and keyboard, without a visible scrollbar. */
+	.prctr-notification-center .prctr-notification-center__list {
+		display: flex;
+		flex-direction: column;
+		min-block-size: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		padding-block-end: 6px;
+		scrollbar-width: none;
+	}
+	.prctr-notification-center .prctr-notification-center__list::-webkit-scrollbar {
+		display: none;
+	}
+	.prctr-notification-center .prctr-notification-center__group {
+		display: flex;
+		flex-direction: column;
+	}
+	.prctr-notification-center .prctr-notification-center__group-label {
+		color: var(--prctr-color-text-secondary);
+		font-size: 12px;
+		font-weight: var(--prctr-typography-weight-medium);
+		line-height: 16px;
+		padding: 12px 16px 4px;
+	}
+
+	.prctr-notification-center .prctr-notification-center__row {
+		position: relative;
+	}
+	.prctr-notification-center .prctr-notification-center__open {
+		align-items: flex-start;
+		background: transparent;
+		border: 0;
+		box-sizing: border-box;
+		color: inherit;
+		cursor: pointer;
+		display: flex;
+		font: inherit;
+		gap: 12px;
+		inline-size: 100%;
+		padding: 8px 16px;
+		text-align: start;
+	}
+	.prctr-notification-center
+		.prctr-notification-center__row:hover
+		.prctr-notification-center__open,
+	.prctr-notification-center
+		.prctr-notification-center__row:focus-within
+		.prctr-notification-center__open {
+		background: var(--prctr-color-interaction-hover);
+	}
+	.prctr-notification-center .prctr-notification-center__open:focus-visible {
+		outline: var(--prctr-shape-stroke-strong) solid var(--prctr-color-border-focus);
+		outline-offset: -2px;
+	}
+	.prctr-notification-center .prctr-notification-center__glyph {
+		align-items: center;
+		block-size: 20px;
+		color: var(--prctr-color-text-secondary);
+		display: flex;
+		flex: none;
+	}
+	.prctr-notification-center
+		.prctr-notification-center__row[data-failure='true']
+		.prctr-notification-center__glyph {
+		color: var(--prctr-color-feedback-error);
+	}
+	.prctr-notification-center .prctr-notification-center__text {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 1px;
+		min-inline-size: 0;
+	}
+	.prctr-notification-center .prctr-notification-center__row-title,
+	.prctr-notification-center .prctr-notification-center__detail {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.prctr-notification-center .prctr-notification-center__row-title {
+		font-size: 13.5px;
+		line-height: 20px;
+	}
+	.prctr-notification-center
+		.prctr-notification-center__row[data-unread='true']
+		.prctr-notification-center__row-title {
+		font-weight: var(--prctr-typography-weight-semibold);
+	}
+	.prctr-notification-center .prctr-notification-center__detail {
+		color: var(--prctr-color-text-secondary);
+		font-size: 13px;
+		line-height: 18px;
+	}
+	.prctr-notification-center .prctr-notification-center__meta {
+		align-items: center;
+		block-size: 20px;
+		display: flex;
+		flex: none;
+		gap: 6px;
+	}
+	.prctr-notification-center .prctr-notification-center__time {
+		color: var(--prctr-color-text-secondary);
+		font-size: 12px;
+		font-variant-numeric: tabular-nums;
+		line-height: 16px;
+		white-space: nowrap;
+	}
+	.prctr-notification-center .prctr-notification-center__dot {
+		background: var(--prctr-color-brand-accent);
+		block-size: 6px;
+		border-radius: 50%;
+		display: block;
+		inline-size: 6px;
+	}
+	.prctr-notification-center .prctr-notification-center__hidden {
+		block-size: 1px;
+		clip-path: inset(50%);
+		inline-size: 1px;
+		overflow: hidden;
+		position: absolute;
+		white-space: nowrap;
+	}
+
+	/* Mark as read and Dismiss take the time's place while the row is hovered or focused. */
+	.prctr-notification-center .prctr-notification-center__actions {
+		display: none;
+		inset-block-start: 4px;
+		inset-inline-end: 10px;
+		position: absolute;
+	}
+	.prctr-notification-center
+		.prctr-notification-center__row:hover
+		.prctr-notification-center__actions,
+	.prctr-notification-center
+		.prctr-notification-center__row:focus-within
+		.prctr-notification-center__actions {
+		display: flex;
+	}
+	.prctr-notification-center
+		.prctr-notification-center__row:hover
+		.prctr-notification-center__meta,
+	.prctr-notification-center
+		.prctr-notification-center__row:focus-within
+		.prctr-notification-center__meta {
+		visibility: hidden;
+	}
+
+	.prctr-notification-center .prctr-notification-center__empty {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		padding: 28px 16px 32px;
+	}
+	.prctr-notification-center .prctr-notification-center__empty-title {
+		font-size: 14px;
+		font-weight: var(--prctr-typography-weight-medium);
+		line-height: 20px;
+	}
+	.prctr-notification-center .prctr-notification-center__empty-body {
+		color: var(--prctr-color-text-secondary);
+		font-size: 13px;
+		line-height: 18px;
+		margin: 0;
+	}
+
+	.prctr-notification-center .prctr-notification-center__tab:focus-visible,
+	.prctr-notification-center .prctr-notification-center__icon-button:focus-visible {
+		outline: var(--prctr-shape-stroke-strong) solid var(--prctr-color-border-focus);
+		outline-offset: 1px;
+	}
+
+	/* Last, so a hidden control never shows through its own display rule. */
+	.prctr-notification-center[hidden],
+	.prctr-notification-center [hidden] {
+		display: none;
+	}
+
+	@media (forced-colors: active) {
+		.prctr-notification-center {
+			outline: var(--prctr-shape-stroke-default) solid CanvasText;
+		}
+		.prctr-notification-center .prctr-notification-center__tab[aria-selected='true'] {
+			text-decoration: underline;
+		}
+		.prctr-notification-center .prctr-notification-center__dot {
+			background: Highlight;
+		}
+	}
+}

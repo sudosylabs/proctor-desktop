@@ -148,7 +148,7 @@ it.
 ### Proctor controls
 
 LaunchWindow and AuthenticatedWindow use the Proctor-owned controls in
-`src/prctr/base/browser/ui/`:
+`src/vs/base/browser/ui/`:
 
 - `ButtonControl` kinds are `brand`/`primary` for the main action, `secondary`,
   `ghost`, `danger` only for the confirming action of a destructive dialog, and
@@ -213,7 +213,7 @@ security. Floating panels are surfaces inside the existing window.
 For source intake, inspect these upstream entry points at the selected cluster
 revision and follow their dependencies and registrations:
 
-- `src/vs/workbench/contrib/modernUI/browser/modernUI.contribution.ts` and its
+- `src/windows/workbench/modernUI/modernUI.contribution.ts` and its
   applicable `media/` modules;
 - `src/vs/workbench/browser/media/floatingPanels.css`,
   `src/vs/workbench/browser/layout.ts`,
@@ -320,13 +320,14 @@ cut-out cross, warning an exclamation in a circle, loading an arc on a quiet
 track, pending a dashed circle and skipped a dash.
 
 LaunchWindow and AuthenticatedWindow show the system's window material behind
-their pages: Liquid Glass
-on macOS 26 and later, `sidebar` vibrancy when glass cannot attach or on earlier
-macOS, and Mica on Windows 11 22H2 and later. Reduce Transparency and Increase
+their pages: `sidebar` vibrancy on macOS and Mica on Windows 11 22H2 and later.
+Proctor does not attach Liquid Glass: tinted glass behind a whole page reads as
+a tinted panel, and glass intensifies a tint's hue. Reduce Transparency and Increase
 Contrast make the window opaque in the theme's canvas color. Electron main owns
 the material and reports it through the window chrome channel. The page marks
 the document root with `data-window-material` and becomes transparent only
-while a material is active; fields, panels and buttons stay opaque. In
+while a material is active; fields and buttons stay opaque, and LaunchWindow's
+panels and unavailable action take a translucent veil so they sit on the material. In
 AuthenticatedWindow the rail, sidebar and title bar strip show the material and
 the content surface stays opaque; without a material they use the opaque
 `color.frame.background`. AuthenticatedWindow stays resizable and maximizable.
@@ -414,17 +415,29 @@ Elevation roles are flat, raised, overlay, and modal. Surface and border contras
 establish elevation before shadows; high-contrast themes use explicit
 boundaries. Decorative gradients, glass, and blur are not system defaults.
 
-Motion duration roles are instant 0ms, fast 80ms, normal 140ms, and slow 200ms.
-Motion must communicate orientation, continuity, acknowledgement, or progress.
-Authoritative state never waits for animation. An operating-system or user
-reduced-motion or reduced-transparency request wins over remote content.
-Continuous animation requires a static alternative and explicit lifecycle
-ownership.
+Motion duration roles are instant 0ms, fast 80ms, normal 140ms, and slow 200ms;
+easing roles are standard `cubic-bezier(0.2, 0, 0, 1)` for changes in place,
+entrance `cubic-bezier(0, 0, 0, 1)` for arrivals, and exit
+`cubic-bezier(0.3, 0, 1, 1)` for departures. A progress indicator appears only
+after the 300ms indicator delay, results that land together are 40ms apart in
+reading order, and a spinner turns once per 900ms.
+
+Motion must communicate orientation, continuity, acknowledgement, or progress,
+and has a cause: an action or a state change. It animates only opacity and
+transform, never layout, size, the window, or its material, and has no bounce,
+shake, or idle loop. Authoritative state never waits for animation: the new
+state, focus, and announcement apply at once, and the next change retargets a
+running motion. An operating-system or user reduced-motion request zeroes the
+duration roles except the fade role (140ms) and the indicator delay, so movement
+becomes a short crossfade and spinners become still. A reduced-motion or
+reduced-transparency request wins over remote content. Continuous animation
+requires a static alternative and explicit lifecycle ownership; a wait on a
+person rather than on Proctor settles into a still mark after five seconds.
 
 Callers use icon identifiers named by meaning rather than glyph names.
 LaunchWindow and AuthenticatedWindow use Proctor icons from Phosphor
 (`@phosphor-icons/core`, MIT): `build/generators/phosphorIcons.ts` copies a
-literal list into `src/prctr/platform/theme/common/proctorIconGlyphs.generated.ts`,
+literal list into `src/shared/theme/proctorIconGlyphs.generated.ts`,
 `proctorIcons.ts` names them by meaning, and `createProctorIcon` or
 `proctorIconFactory` in `platform/theme/browser/proctorIcon.ts` draws them.
 Use the regular weight; the fill weight marks only the selected place in the

@@ -1,0 +1,70 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+@layer contributions {
+	.prctr-page-dialog .prctr-account-photo__stage {
+		background: var(--prctr-color-background-canvas);
+		block-size: 248px;
+		border-radius: 8px;
+		cursor: grab;
+		overflow: hidden;
+		position: relative;
+		touch-action: none;
+	}
+	.prctr-page-dialog .prctr-account-photo__stage:active {
+		cursor: grabbing;
+	}
+	.prctr-page-dialog .prctr-account-photo__stage[aria-disabled='true'] {
+		cursor: default;
+	}
+	.prctr-page-dialog .prctr-account-photo__stage:focus-visible {
+		outline: var(--prctr-shape-stroke-strong) solid var(--prctr-color-border-focus);
+		outline-offset: 2px;
+	}
+	.prctr-page-dialog .prctr-account-photo__canvas {
+		block-size: 100%;
+		display: block;
+		inline-size: 100%;
+	}
+	/* The circle is the saved photo; everything around it is dimmed. */
+	.prctr-page-dialog .prctr-account-photo__circle {
+		block-size: 200px;
+		border-radius: 50%;
+		box-shadow:
+			0 0 0 999px var(--prctr-color-overlay-backdrop),
+			inset 0 0 0 2px var(--prctr-color-text-inverse);
+		inline-size: 200px;
+		inset: 0;
+		margin: auto;
+		pointer-events: none;
+		position: absolute;
+	}
+	.prctr-page-dialog .prctr-account-photo__zoom-label {
+		align-items: center;
+		color: var(--prctr-color-text-secondary);
+		display: flex;
+		font-size: 13px;
+		gap: 12px;
+	}
+	.prctr-page-dialog .prctr-account-photo__zoom {
+		accent-color: var(--prctr-color-brand-accent);
+		flex: 1;
+		min-inline-size: 0;
+	}
+	.prctr-page-dialog .prctr-account-photo__note {
+		color: var(--prctr-color-text-secondary);
+		font-size: 13px;
+		margin: 0;
+	}
+
+	@media (forced-colors: active) {
+		.prctr-page-dialog .prctr-account-photo__circle {
+			box-shadow: none;
+			outline: 2px solid CanvasText;
+		}
+	}
+}

@@ -3,5 +3,13 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["../src/prctr/base/common/thenable.d.ts", "../test/editor/node/**/*.ts"]
+  "include": [
+    "../src/vs/base/common/thenable.d.ts",
+    "../test/vs/editor/node/**/*.ts",
+    "../test/vs/editor/node/nodeGlobals.d.ts",
+    "../test/vs/editor/node/settingsEditorConfiguration.test.ts",
+    "../test/vs/editor/node/settingsModelDocument.test.ts",
+    "../test/vs/editor/node/themes/tokenPrimitives.test.ts",
+    "../test/vs/editor/node/themes/upstream/tokenStyleResolving.test.ts"
+  ]
 }

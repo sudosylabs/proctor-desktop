@@ -1,0 +1,32 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+/* One exam's page: the teacher's remarks as prose, and what was handed in as labelled facts. */
+@layer contributions {
+	.prctr-activity-exam__remarks {
+		color: var(--prctr-color-text-primary);
+		font-size: 14px;
+		line-height: 21px;
+		max-inline-size: 64ch;
+		text-wrap: pretty;
+	}
+	.prctr-activity-exam__remarks > :first-child > :first-child {
+		margin-block-start: 0;
+	}
+	.prctr-activity-exam__remarks > :last-child > :last-child {
+		margin-block-end: 0;
+	}
+	.prctr-activity-exam__remarks h1,
+	.prctr-activity-exam__remarks h2,
+	.prctr-activity-exam__remarks h3,
+	.prctr-activity-exam__remarks h4 {
+		font-size: 15px;
+		font-weight: var(--prctr-typography-weight-semibold);
+		line-height: 22px;
+		margin: 12px 0 4px;
+	}
+}

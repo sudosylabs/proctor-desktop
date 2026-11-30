@@ -1,16 +1,18 @@
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
- *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *  Modifications Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the MIT License. See ThirdPartyNotices.txt for license information.
+ *  SPDX-License-Identifier: MIT
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port settings-editor-controls
+// Adapted from microsoft/vscode src/vs/base/test/browser/ui/dialog/dialog.test.ts at 0611f3a8.
 
 import assert from '../assert.ts';
-import { $, append, getWindow } from '../../../../src/prctr/base/browser/dom.js';
-import { Button, unthemedButtonStyles } from '../../../../src/prctr/base/browser/ui/button/button.js';
-import { Dialog, IDialogStyles } from '../../../../src/prctr/base/browser/ui/dialog/dialog.js';
-import { unthemedInboxStyles } from '../../../../src/prctr/base/browser/ui/inputbox/inputBox.js';
-import { ICheckboxStyles } from '../../../../src/prctr/base/browser/ui/toggle/toggle.js';
-import { toDisposable } from '../../../../src/prctr/base/common/lifecycle.js';
+import { $, append, getWindow } from '../../../../src/vs/base/browser/dom.js';
+import { Button, unthemedButtonStyles } from '../../../../src/vs/base/browser/ui/button/button.js';
+import { Dialog, IDialogStyles } from '../../../../src/vs/base/browser/ui/dialog/dialog.js';
+import { unthemedInboxStyles } from '../../../../src/vs/base/browser/ui/inputbox/inputBox.js';
+import { ICheckboxStyles } from '../../../../src/vs/base/browser/ui/toggle/toggle.js';
+import { toDisposable } from '../../../../src/vs/base/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../upstreamTestUtils.ts';
 
 const unthemedDialogStyles: IDialogStyles = {

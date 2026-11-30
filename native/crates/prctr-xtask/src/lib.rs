@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------------------------
+// Copyright (c) 2026 Sudosy Labs. All rights reserved.
+// Licensed under the GNU Affero General Public License, version 3 only.
+// See LICENSE in the project root for license information.
+// SPDX-License-Identifier: AGPL-3.0-only
+// ---------------------------------------------------------------------------------------------
+
 //! Generated native artifacts. Each artifact is produced from the Rust types, written by the
 //! `prctr-xtask generate` binary and compared with the committed copy by this crate's tests.
 #![forbid(unsafe_code)]

@@ -1,15 +1,18 @@
-import { suite, test } from '../testAdapter.ts';
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
- *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *  Modifications Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the MIT License. See ThirdPartyNotices.txt for license information.
+ *  SPDX-License-Identifier: MIT
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port workbench-notifications
+// Adapted from microsoft/vscode src/vs/base/test/browser/ui/list/listView.test.ts at 0611f3a8.
+
+import { suite, test } from '../testAdapter.ts';
 
 import assert from '../assert.ts';
-import { CachedListVirtualDelegate, IListRenderer, IListVirtualDelegate } from '../../../../src/prctr/base/browser/ui/list/list.ts';
-import { ListView } from '../../../../src/prctr/base/browser/ui/list/listView.ts';
-import { range } from '../../../../src/prctr/base/common/arrays.ts';
-import { IRange } from '../../../../src/prctr/base/common/range.ts';
+import { CachedListVirtualDelegate, IListRenderer, IListVirtualDelegate } from '../../../../src/vs/base/browser/ui/list/list.ts';
+import { ListView } from '../../../../src/vs/base/browser/ui/list/listView.ts';
+import { range } from '../../../../src/vs/base/common/arrays.ts';
+import { IRange } from '../../../../src/vs/base/common/range.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../upstreamTestUtils.ts';
 
 suite('ListView', function () {

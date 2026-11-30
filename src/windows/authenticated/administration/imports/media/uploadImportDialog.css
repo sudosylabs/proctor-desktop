@@ -1,0 +1,65 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+@layer contributions {
+	.prctr-admin-import-form {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+	.prctr-admin-import-form .prctr-admin-import-form__file {
+		display: none;
+	}
+	/* The file as a card: its icon, its name over what it holds, and the button to choose. */
+	.prctr-admin-import-form .prctr-admin-import-form__file-card {
+		align-items: center;
+		background: var(--prctr-color-background-raised);
+		outline: var(--prctr-outline-surface);
+		outline-offset: -1px;
+		border-radius: 8px;
+		display: flex;
+		gap: 12px;
+		padding: 12px 12px 12px 14px;
+	}
+	.prctr-admin-import-form .prctr-admin-import-form__file-card[data-error='true'] {
+		box-shadow: inset 0 0 0 1.5px var(--prctr-color-feedback-error);
+	}
+	.prctr-admin-import-form .prctr-admin-import-form__file-icon {
+		color: var(--prctr-color-text-link);
+		display: flex;
+		flex: none;
+	}
+	.prctr-admin-import-form .prctr-admin-import-form__file-text {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 1px;
+		min-inline-size: 0;
+	}
+	.prctr-admin-import-form .prctr-admin-import-form__file-name {
+		color: var(--prctr-color-text-primary);
+		font-size: var(--prctr-typography-body-size);
+		font-weight: var(--prctr-typography-weight-medium);
+		line-height: 20px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.prctr-admin-import-form .prctr-admin-import-form__file-meta {
+		color: var(--prctr-color-text-secondary);
+		font-size: 13px;
+		line-height: 18px;
+	}
+	@media (forced-colors: active) {
+		.prctr-admin-import-form .prctr-admin-import-form__file-card {
+			border: 1px solid CanvasText;
+		}
+		.prctr-admin-import-form .prctr-admin-import-form__file-card[data-error='true'] {
+			border: 2px solid Mark;
+		}
+	}
+}

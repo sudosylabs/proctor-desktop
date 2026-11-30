@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -19,6 +26,7 @@ void test('security tuple type refinement preserves the raw contract and include
 		capabilities && 'prefixItems' in capabilities && Array.isArray(capabilities.prefixItems)
 	);
 	assert.equal(capabilities.prefixItems.length, 10);
+
 	for (const family of capabilities.prefixItems) {
 		assert.ok(family && typeof family === 'object' && 'properties' in family);
 		assert.ok(Object.keys(family.properties ?? {}).length > 1);

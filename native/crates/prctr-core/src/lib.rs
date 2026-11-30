@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------------------------
+// Copyright (c) 2026 Sudosy Labs. All rights reserved.
+// Licensed under the GNU Affero General Public License, version 3 only.
+// See LICENSE in the project root for license information.
+// SPDX-License-Identifier: AGPL-3.0-only
+// ---------------------------------------------------------------------------------------------
+
 //! The deterministic core of the native agent: sessions, sequencing, gaps, resets, flow control
 //! and rule evaluation, once for every capability. It has no OS code, no threads and no clock.
 #![forbid(unsafe_code)]

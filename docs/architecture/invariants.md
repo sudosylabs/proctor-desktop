@@ -21,9 +21,9 @@ change.
 
 ## Source and modules
 
-6. `source.namespace` Proctor-owned application source lives under `src/prctr/`.
+6. `source.namespace` Proctor-owned application source lives under `src/vs/`.
 7. `source.layer-direction` Dependencies follow the layer order in
-   [`source-code-organization`](../../.agents/skills/source-code-organization/SKILL.md).
+   [`write-proctor-code`](../../.agents/skills/write-proctor-code/SKILL.md).
 8. `source.deep-modules` Modules expose small interfaces, keep internal seams private, and select
    concrete adapters in process composition roots.
 9. `source.interface-tests` Tests cross the same interface as callers and assert observable behavior.

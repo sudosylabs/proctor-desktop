@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build UI"
+  short_description: "Build Proctor DOM, CSS, layout and accessible interaction"
+  default_prompt: "Use $build-ui to build or review this Proctor Desktop surface's DOM, CSS, layout, keyboard, focus and accessibility."

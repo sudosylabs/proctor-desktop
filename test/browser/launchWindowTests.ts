@@ -1,13 +1,21 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import type {
 	LaunchIdentityProjection,
 	LaunchIdentityClient
-} from '../../src/prctr/platform/identity/common/launchIdentity.ts';
-import { launchStates } from '../../src/prctr/platform/identity/common/launchIdentity.ts';
-import { bootstrapLaunchWindow } from '../../src/prctr/workbench/browser/launch/launchWindow.ts';
+} from '../../src/shared/identity/launchIdentity.ts';
+import { launchStates } from '../../src/shared/identity/launchIdentity.ts';
+import { bootstrapLaunchWindow } from '../../src/windows/launch/launchWindow.ts';
 
 function check(value: unknown, message: string): asserts value {
-	if (!value) throw new Error(message);
+	if (!value) { throw new Error(message); }
 }
+
 const tick = async (): Promise<void> => {
 	await Promise.resolve();
 	await Promise.resolve();
@@ -53,6 +61,7 @@ export async function runLaunchWindowTests(
 		canSignIn: false,
 		authorizationAvailable: false
 	};
+
 	const publish = (
 		state: LaunchIdentityProjection['state'],
 		extra: Partial<LaunchIdentityProjection> = {}
@@ -67,12 +76,16 @@ export async function runLaunchWindowTests(
 		};
 		listener?.(projection);
 	};
+
 	let cancels = 0;
 	let reopens = 0;
+	let signInWaits = false;
+	let exits = 0;
 	const identity: LaunchIdentityClient = {
 		projection: async () => projection,
 		onDidChange: (accept) => {
 			listener = accept;
+
 			return {
 				dispose: () => {
 					released = true;
@@ -90,9 +103,11 @@ export async function runLaunchWindowTests(
 		changeServer: async () => {
 			publish('selectingServer');
 		},
-		retry: async () => {},
+		retry: async () => { },
 		signIn: async () => {
-			throw new Error('No authorization owner');
+			if (!signInWaits) { throw new Error('No authorization owner'); }
+			// Like the coordinator, sign-in answers only once the browser is done.
+			await new Promise<void>(() => { });
 		},
 		cancel: async () => {
 			cancels++;
@@ -110,6 +125,7 @@ export async function runLaunchWindowTests(
 		windowChrome: {
 			configuration: async () => {
 				fullscreenListener?.(true);
+
 				return {
 					platform: 'win32',
 					mode: 'nativeOverlay',
@@ -120,9 +136,10 @@ export async function runLaunchWindowTests(
 				};
 			},
 			zoomFactor: () => 1,
-			onDidChangeMaterial: () => ({ dispose() {} }),
+			onDidChangeMaterial: () => ({ dispose() { } }),
 			onDidChangeFullscreen: (accept) => {
 				fullscreenListener = accept;
+
 				return {
 					dispose: () => {
 						chromeReleased = true;
@@ -135,28 +152,35 @@ export async function runLaunchWindowTests(
 			}
 		},
 		identity,
-		exit: async () => {}
+		log: () => { },
+		exit: async () => {
+			exits++;
+		}
 	});
 	const counts = (): { cancels: number; reopens: number } => ({ cancels, reopens });
 	const view = owner.defaultView!;
 	const frameTick = (): Promise<void> =>
 		new Promise<void>((resolve) => view.requestAnimationFrame(() => resolve()));
+
 	const button = (text: string): HTMLButtonElement => {
 		const found = Array.from(owner.querySelectorAll('button')).find(
 			(element) => element.textContent === text
 		);
 		check(found, 'Missing Launch action: ' + text);
+
 		return found;
 	};
+
 	const painted = (element: Element): boolean => element.getBoundingClientRect().height > 0;
 	const announcer = (): HTMLElement =>
 		launch.element.querySelector<HTMLElement>('.prctr-launch-window__announcer')!;
 	const rows = (): HTMLElement[] =>
 		Array.from(launch.element.querySelectorAll<HTMLElement>('.prctr-launch-checks__row'));
+
 	try {
 		check(
 			launch.element.firstElementChild?.classList.contains('prctr-product-window-chrome') &&
-				chromeUpdates.length > 0,
+			chromeUpdates.length > 0,
 			'Launch must initialize the product-owned native window chrome'
 		);
 		check(
@@ -172,8 +196,8 @@ export async function runLaunchWindowTests(
 		const heading = owner.querySelector('h1');
 		check(
 			heading?.textContent === 'Proctor' &&
-				owner.querySelector('.prctr-launch-header__mark')?.getAttribute('aria-hidden') ===
-					'true',
+			owner.querySelector('.prctr-launch-header__mark')?.getAttribute('aria-hidden') ===
+			'true',
 			'The header names the product once and keeps the mark decorative'
 		);
 		const input = owner.querySelector('input')!;
@@ -189,17 +213,20 @@ export async function runLaunchWindowTests(
 		);
 
 		const prefix = owner.querySelector<HTMLElement>('.prctr-text-field__prefix')!;
+
 		/** Types into the field and returns what it then holds. */
 		const type = (value: string): string => {
 			input.value = value;
 			input.setSelectionRange(value.length, value.length);
 			input.dispatchEvent(new Event('input', { bubbles: true }));
+
 			return input.value;
 		};
+
 		check(
 			type('HTTPS://example.edu') === 'example.edu' &&
-				!prefix.hidden &&
-				input.selectionStart === 11,
+			!prefix.hidden &&
+			input.selectionStart === 11,
 			'A typed https:// must not repeat the fixed prefix'
 		);
 		check(
@@ -214,21 +241,32 @@ export async function runLaunchWindowTests(
 			'Continue must send one bounded selection intent'
 		);
 		check(view.getComputedStyle(form).display === 'none', 'The hidden form was made visible');
+		const step = owner.querySelector<HTMLElement>('.prctr-launch-window__step')!;
+		check(
+			step.getAnimations().length === 1,
+			'The checks step arrives with one motion, and the state is shown without waiting for it'
+		);
+		const firstGlyph = rows()[0]?.querySelector<HTMLElement>('.prctr-launch-checks__glyph');
+		check(
+			firstGlyph?.getAnimations()[0]?.effect?.getTiming().delay === 300,
+			'A check’s spinner waits 300 ms before it shows, so a quick answer never flashes it'
+		);
 		check(
 			owner.activeElement === button('Cancel'),
 			'A pending check moves focus to an available action, not hidden input or message text'
 		);
 		check(
 			rows()[0]?.dataset.status === 'active' &&
-				rows()
-					.slice(1)
-					.every((row) => row.dataset.status === 'pending'),
+			rows()
+				.slice(1)
+				.every((row) => row.dataset.status === 'pending'),
 			'Checking shows the first check running and the rest waiting'
 		);
 		const spinner = owner.querySelector<HTMLElement>(
 			'[data-prctr-semantic-icon="state.loading"]'
 		);
 		check(spinner, 'Server checks must show the loading glyph');
+
 		if (!view.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 			await frameTick();
 			const before = view.getComputedStyle(spinner).transform;
@@ -238,6 +276,7 @@ export async function runLaunchWindowTests(
 				'The loading spinner must visibly rotate while checking'
 			);
 		}
+
 		button('Cancel').click();
 		await tick();
 		check(counts().cancels === 1, 'Cancel must reach the identity coordinator');
@@ -251,14 +290,25 @@ export async function runLaunchWindowTests(
 		const describedBy = input.getAttribute('aria-describedby') ?? '';
 		check(
 			input.getAttribute('aria-invalid') === 'true' &&
-				describedBy.split(' ').some((id) => owner.getElementById(id)?.textContent),
+			describedBy.split(' ').some((id) => owner.getElementById(id)?.textContent),
 			'An invalid address needs an associated field error'
 		);
 		check(
 			announcer().textContent?.includes('without a path') &&
-				announcer().getAttribute('role') === 'status' &&
-				announcer().getAttribute('aria-atomic') === 'true',
+			announcer().getAttribute('role') === 'status' &&
+			announcer().getAttribute('aria-atomic') === 'true',
 			'The invalid address is announced once through the window announcer'
+		);
+		const fieldError = owner.querySelector<HTMLElement>('.prctr-text-field__error')!;
+		check(
+			fieldError.getAnimations().length === 1,
+			'The field error rises into place instead of appearing at once'
+		);
+		fieldError.getAnimations()[0]?.finish();
+		publish('invalidServer');
+		check(
+			fieldError.getAnimations().length === 1,
+			'The same wrong address submitted again shows its error arriving again'
 		);
 
 		const stale = projection;
@@ -269,16 +319,18 @@ export async function runLaunchWindowTests(
 		});
 		check(
 			owner.querySelector('script') === null &&
-				launch.element.querySelector(
-					'.prctr-launch-server img, .prctr-launch-status img'
-				) === null,
+			launch.element.querySelector(
+				'.prctr-launch-server img, .prctr-launch-status img'
+			) === null,
 			'Server text became markup'
 		);
 		check(
-			button('Sign in').disabled &&
-				owner.body.textContent?.includes('Sign-in isn’t available in this build'),
-			'A build without a sign-in owner explains itself and keeps sign-in disabled'
+			!button('Quit Proctor').disabled &&
+			owner.body.textContent?.includes('Sign-in isn’t available in this build'),
+			'A build without a sign-in owner explains itself and offers to quit instead of a dead button'
 		);
+		button('Quit Proctor').click();
+		check(exits === 1, 'Quit Proctor must reach the window client');
 		listener?.(stale);
 		check(
 			launch.element.dataset.state === 'ready',
@@ -296,8 +348,8 @@ export async function runLaunchWindowTests(
 		const signIn = button('Sign in to Example University');
 		check(
 			!signIn.disabled &&
-				signIn.dataset.variant === 'brand' &&
-				signIn.getBoundingClientRect().height >= 36,
+			signIn.dataset.variant === 'brand' &&
+			signIn.getBoundingClientRect().height >= 36,
 			'Ready offers one large branded sign-in action'
 		);
 		check(
@@ -308,14 +360,23 @@ export async function runLaunchWindowTests(
 		);
 		check(
 			rows().every((row) => row.dataset.status === 'done') &&
-				rows()[2]?.querySelector('.prctr-launch-checks__detail')?.textContent ===
-					'Windows' &&
-				!owner.body.textContent?.includes('0.1.0'),
+			rows()[2]?.querySelector('.prctr-launch-checks__detail')?.textContent ===
+			'Windows' &&
+			!owner.body.textContent?.includes('0.1.0'),
 			'Ready marks every check done, names the platform and shows no version number'
 		);
 		check(
 			rows().every((row) => row.querySelector('.prctr-launch-checks__status')?.textContent),
 			'Every check carries a status word for screen readers'
+		);
+		const separator = (row: Element | undefined): CSSStyleDeclaration =>
+			view.getComputedStyle(row!, '::before');
+		check(
+			separator(rows()[0]).content === 'none' &&
+			separator(rows()[1]).content !== 'none' &&
+			Number.parseFloat(separator(rows()[1]).borderTopWidth) <= 1 &&
+			Number.parseFloat(separator(rows()[1]).insetInlineStart) === 26,
+			'Checks are separated between rows only, by a hairline that starts at the text'
 		);
 		check(
 			!launch.element.querySelector('.prctr-notifications-indicator, .prctr-notifications'),
@@ -323,7 +384,7 @@ export async function runLaunchWindowTests(
 		);
 		check(
 			view.getComputedStyle(launch.element.firstElementChild!).backgroundColor ===
-				view.getComputedStyle(launch.element).backgroundColor,
+			view.getComputedStyle(launch.element).backgroundColor,
 			'Native chrome must blend into the window canvas'
 		);
 		signIn.focus();
@@ -331,10 +392,28 @@ export async function runLaunchWindowTests(
 		await tick();
 		check(
 			painted(launch.element.querySelector('.prctr-launch-status__failure')!) &&
-				announcer().textContent?.includes('That didn’t work'),
+			announcer().textContent?.includes('That didn’t work'),
 			'A failed action gives visible, announced, recoverable feedback'
 		);
 
+		// Time passes instantly for the long browser wait: any timer of a second or more that the
+		// window sets is held, then run, so a spinner that settles on a timer is caught without
+		// spending real seconds of the harness's budget.
+		const heldTimers: (() => void)[] = [];
+		const realSetTimeout = view.setTimeout;
+		view.setTimeout = ((handler: () => void, delay?: number, ...rest: unknown[]) => {
+			if ((delay ?? 0) >= 1000) {
+				heldTimers.push(() => handler());
+
+				return 0;
+			}
+
+			return realSetTimeout.call(view, handler, delay, ...rest);
+		}) as typeof view.setTimeout;
+
+		signInWaits = true;
+		signIn.click();
+		await tick();
 		publish('authorizing', {
 			origin: 'https://example.edu',
 			institutionName: 'Example University',
@@ -343,6 +422,18 @@ export async function runLaunchWindowTests(
 		button('Open the sign-in page again').click();
 		await tick();
 		check(counts().reopens === 1, 'The reopen link must reach the identity coordinator');
+		const waitingIcon = (): string | null | undefined =>
+			rows()[3]
+				?.querySelector('[data-prctr-semantic-icon]')
+				?.getAttribute('data-prctr-icon-modifier');
+		check(waitingIcon() === 'spin', 'Waiting for the browser turns at first');
+		for (const run of heldTimers.splice(0)) { run(); }
+		view.setTimeout = realSetTimeout;
+		await tick();
+		check(
+			waitingIcon() === 'spin' && rows()[3]?.dataset.status === 'active',
+			'The browser wait keeps turning, so a long wait never looks stalled'
+		);
 		button('Cancel').click();
 		await tick();
 		check(counts().cancels === 2, 'Cancel during sign-in must reach the identity coordinator');
@@ -399,7 +490,7 @@ export async function runLaunchWindowTests(
 		check(
 			owner
 				.querySelector('.prctr-launch-notice')
-				?.textContent?.includes('couldn’t confirm sign-out with the server'),
+				?.textContent?.includes('the server didn’t confirm it ended your session'),
 			'A stale access token must never render successful remote sign-out'
 		);
 
@@ -410,11 +501,11 @@ export async function runLaunchWindowTests(
 				selection
 					? {}
 					: {
-							origin: 'https://example.edu',
-							institutionName: 'Example University',
-							authorizationAvailable: true,
-							canSignIn: state === 'ready'
-						}
+						origin: 'https://example.edu',
+						institutionName: 'Example University',
+						authorizationAvailable: true,
+						canSignIn: state === 'ready'
+					}
 			);
 			check(launch.element.dataset.state === state, 'Missing rendered state: ' + state);
 			check(
@@ -465,7 +556,7 @@ export async function runLaunchWindowTests(
 		check(slider !== null, 'Launch must use the admitted VS Code scrollbar');
 		check(
 			view.getComputedStyle(scroller).overflowY === 'hidden' &&
-				view.getComputedStyle(slider).borderRadius === '4px',
+			view.getComputedStyle(slider).borderRadius === '4px',
 			'Launch must use the shared rounded scrollbar without a native scrollbar'
 		);
 		scroller.scrollTop = scroller.scrollHeight;
@@ -475,7 +566,7 @@ export async function runLaunchWindowTests(
 		const bottomPosition = slider.getBoundingClientRect().top;
 		check(
 			slider.getBoundingClientRect().height > 0 &&
-				slider.getBoundingClientRect().height < scroller.getBoundingClientRect().height,
+			slider.getBoundingClientRect().height < scroller.getBoundingClientRect().height,
 			'Scrollbar must measure the zoomed content and viewport'
 		);
 		check(
@@ -508,6 +599,7 @@ export async function runLaunchWindowTests(
 		);
 		frame.remove();
 	}
+
 	await verifySnapshotRace(document);
 }
 
@@ -532,9 +624,9 @@ async function verifySnapshotRace(document: Document): Promise<void> {
 				material: 'none' as const
 			}),
 			zoomFactor: () => 1,
-			onDidChangeMaterial: () => ({ dispose() {} }),
-			onDidChangeFullscreen: () => ({ dispose() {} }),
-			update: async () => {}
+			onDidChangeMaterial: () => ({ dispose() { } }),
+			onDidChangeFullscreen: () => ({ dispose() { } }),
+			update: async () => { }
 		},
 		identity: {
 			onDidChange: (listener) => {
@@ -544,18 +636,21 @@ async function verifySnapshotRace(document: Document): Promise<void> {
 					state: 'checking',
 					origin: 'https://example.edu'
 				});
-				return { dispose() {} };
+
+				return { dispose() { } };
 			},
 			projection: async () => initial,
-			selectServer: async () => {},
-			changeServer: async () => {},
-			retry: async () => {},
-			signIn: async () => {},
-			cancel: async () => {},
-			reopenBrowser: async () => {}
+			selectServer: async () => { },
+			changeServer: async () => { },
+			retry: async () => { },
+			signIn: async () => { },
+			cancel: async () => { },
+			reopenBrowser: async () => { }
 		},
-		exit: async () => {}
+		log: () => { },
+		exit: async () => { }
 	});
+
 	try {
 		check(
 			launch.element.dataset.state === 'checking',

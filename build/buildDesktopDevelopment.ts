@@ -1,9 +1,16 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import { nodeEsmRuntime } from './lib/nodeEsmRuntime.ts';
 import { packagedEditorDependencies } from './lib/packagedEditorDependencies.ts';
 import { buildEditorWorker } from './lib/editorWorker.ts';
 import { buildTextMateWorker } from './lib/textMateWorker.ts';
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, writeFileSync } from 'node:fs';
+import { cpSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { build } from 'esbuild';
 import {
@@ -28,7 +35,6 @@ cpSync(
 	repositoryPath(`native/target/debug/${nativeFile}`),
 	join(outdir, 'desktop_key_custody.node')
 );
-stageLiquidGlass(outdir);
 await Promise.all([
 	buildEditorWorker(outdir),
 	buildTextMateWorker(outdir),
@@ -36,8 +42,8 @@ await Promise.all([
 		absWorkingDir: repositoryRoot,
 		bundle: true,
 		entryPoints: {
-			launch: 'src/prctr/code/electron-browser/launch.main.ts',
-			authenticated: 'src/prctr/code/electron-browser/authenticated.main.ts'
+			launch: 'src/windows/launch/launch.main.ts',
+			authenticated: 'src/windows/authenticated/authenticated.main.ts'
 		},
 		format: 'esm',
 		loader: {
@@ -56,7 +62,7 @@ await Promise.all([
 	build({
 		absWorkingDir: repositoryRoot,
 		bundle: true,
-		entryPoints: { main: 'src/prctr/code/electron-main/desktopDevelopmentMain.ts' },
+		entryPoints: { main: 'src/main/desktopDevelopmentMain.ts' },
 		external: ['electron', 'electron/main'],
 		format: 'esm',
 		loader: { '.css': 'text' },
@@ -71,7 +77,7 @@ await Promise.all([
 			absWorkingDir: repositoryRoot,
 			bundle: true,
 			entryPoints: {
-				[`${kind}Preload`]: `src/prctr/code/electron-browser/${kind}Preload.ts`
+				[`${kind}Preload`]: `src/preload/${kind}Preload.ts`
 			},
 			external: ['electron'],
 			format: 'cjs',
@@ -83,11 +89,14 @@ await Promise.all([
 		})
 	)
 ]);
-for (const kind of ['launch', 'authenticated'])
+
+for (const kind of ['launch', 'authenticated']) {
 	writeFileSync(
 		join(outdir, `${kind}.html`),
 		`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'${kind === 'authenticated' ? " 'wasm-unsafe-eval'; worker-src 'self' blob:" : ''}; style-src 'self'; img-src 'self'${kind === 'authenticated' ? ' data:' : ''}; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="./${kind}.css"><title>Proctor</title></head><body><script type="module" src="./${kind}.js"></script></body></html>\n`
 	);
+}
+
 writeFileSync(
 	join(outdir, 'package.json'),
 	JSON.stringify({
@@ -104,23 +113,4 @@ for (const appearance of ['dark', 'light']) {
 		repositoryPath(`resources/branding/source/lockup/${name}`),
 		join(outdir, 'branding', name)
 	);
-}
-
-/**
- * Stages @vnilink/elg on macOS beside the main bundle: its CommonJS owner module
- * and this architecture's prebuild, which main loads by path. Elsewhere the
- * optional package is not installed and windows use their own fallbacks.
- */
-function stageLiquidGlass(output: string): void {
-	if (process.platform !== 'darwin') return;
-	const source = repositoryPath('node_modules/@vnilink/elg');
-	const prebuild = join(source, 'prebuilds', `darwin-${process.arch}`, 'node.napi.node');
-	if (!existsSync(prebuild))
-		throw new Error(
-			'Liquid Glass is missing: run npm ci so the optional @vnilink/elg installs'
-		);
-	const target = join(output, 'native', 'elg');
-	cpSync(join(source, 'dist', 'index.cjs'), join(target, 'index.cjs'));
-	cpSync(prebuild, join(target, 'elg.node'));
-	cpSync(join(source, 'LICENSE'), join(target, 'LICENSE'));
 }

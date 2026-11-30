@@ -1,21 +1,29 @@
-import { DisposableStore } from '../../../src/prctr/base/common/lifecycle.ts';
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+import { DisposableStore } from '../../../src/vs/base/common/lifecycle.ts';
 import {
 	ButtonControl,
 	type ButtonVariant
-} from '../../../src/prctr/base/browser/ui/button/buttonControl.ts';
-import { SegmentedControl } from '../../../src/prctr/base/browser/ui/segmented/segmentedControl.ts';
-import { SwitchControl } from '../../../src/prctr/base/browser/ui/switch/switchControl.ts';
-import { StepperControl } from '../../../src/prctr/base/browser/ui/stepper/stepperControl.ts';
-import { SelectControl } from '../../../src/prctr/base/browser/ui/select/selectControl.ts';
-import { BannerControl } from '../../../src/prctr/base/browser/ui/banner/bannerControl.ts';
-import { ToastHost } from '../../../src/prctr/base/browser/ui/toast/toastHost.ts';
-import { proctorIconFactory } from '../../../src/prctr/platform/theme/browser/proctorIcon.ts';
+} from '../../../src/windows/workbench/controls/buttonControl.ts';
+import { SegmentedControl } from '../../../src/windows/workbench/controls/segmentedControl.ts';
+import { SwitchControl } from '../../../src/windows/workbench/controls/switchControl.ts';
+import { StepperControl } from '../../../src/windows/workbench/controls/stepperControl.ts';
+import { SelectControl } from '../../../src/windows/workbench/controls/selectControl.ts';
+import { BannerControl } from '../../../src/windows/workbench/controls/bannerControl.ts';
+import { ToastHost } from '../../../src/windows/workbench/controls/toastHost.ts';
+import { proctorIconFactory } from '../../../src/windows/workbench/theme/proctorIcon.ts';
 import type { ControlFixtureResult } from './manifest.ts';
 
 /** Proctor's own controls for LaunchWindow and AuthenticatedWindow, in every kind and state. */
 export function proctorControlsFixture(host: HTMLElement): ControlFixtureResult {
 	const store = new DisposableStore();
 	const document = host.ownerDocument;
+
 	const group = (name: string): HTMLElement => {
 		const section = document.createElement('div');
 		section.dataset.stateGroup = name;
@@ -24,8 +32,10 @@ export function proctorControlsFixture(host: HTMLElement): ControlFixtureResult 
 		section.style.flexWrap = 'wrap';
 		section.style.gap = '8px';
 		host.append(section);
+
 		return section;
 	};
+
 	const buttons = group('proctor-buttons');
 	const kinds: readonly [ButtonVariant, string][] = [
 		['brand', 'New token'],
@@ -34,6 +44,7 @@ export function proctorControlsFixture(host: HTMLElement): ControlFixtureResult 
 		['danger', 'Revoke token'],
 		['dangerGhost', 'End all other sessions']
 	];
+
 	for (const [variant, label] of kinds) {
 		store.add(
 			new ButtonControl(buttons, { variant, label, icon: proctorIconFactory('action.add') })
@@ -47,6 +58,7 @@ export function proctorControlsFixture(host: HTMLElement): ControlFixtureResult 
 			})
 		);
 	}
+
 	const busy = store.add(
 		new ButtonControl(buttons, {
 			variant: 'danger',
@@ -123,25 +135,26 @@ export function proctorControlsFixture(host: HTMLElement): ControlFixtureResult 
 		icon: proctorIconFactory('status.attention', 18),
 		title: 'Couldn’t end the session',
 		body: 'Northbridge University didn’t answer.',
-		action: { label: 'Try again', icon: proctorIconFactory('action.retry', 14), run: () => {} }
+		action: { label: 'Try again', icon: proctorIconFactory('action.retry', 14), run: () => { } }
 	});
 	feedback.style.minBlockSize = '120px';
 	const changes: string[] = [];
 	store.add(segmented.onDidChange((value) => changes.push(`theme:${value}`)));
 	store.add(toggle.onDidChange((on) => changes.push(`minimap:${on}`)));
 	store.add(stepper.onDidChange((value) => changes.push(`font:${value}`)));
+
 	return {
 		states: 19,
 		disposable: {
 			dispose: () => {
 				store.dispose();
-				for (const section of host.querySelectorAll('[data-state-group^="proctor-"]'))
-					section.remove();
+
+				for (const section of host.querySelectorAll('[data-state-group^="proctor-"]')) { section.remove(); }
 			}
 		},
 		verify(): number {
-			if (!busy.element.disabled || busy.element.getAttribute('aria-busy') !== 'true')
-				throw new Error('A busy button must be unavailable and say so');
+			if (!busy.element.disabled || busy.element.getAttribute('aria-busy') !== 'true') { throw new Error('A busy button must be unavailable and say so'); }
+
 			segmented.focus();
 			segmented.element.dispatchEvent(
 				new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })
@@ -150,23 +163,25 @@ export function proctorControlsFixture(host: HTMLElement): ControlFixtureResult 
 			const value = host.querySelector<HTMLElement>('[role="spinbutton"]')!;
 			value.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
 			value.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
-			if (changes.join() !== 'theme:dark,minimap:false,font:15,font:24')
-				throw new Error(`Control changes were ${changes.join()}`);
-			if (segmented.element.querySelectorAll('[tabindex="0"]').length !== 1)
-				throw new Error('Exactly one segment is in the tab order');
-			if (toggle.element.getAttribute('aria-checked') !== 'false')
-				throw new Error('The switch reports its state');
-			if (!host.querySelector('[role="alert"].prctr-toast'))
-				throw new Error('A failure toast is announced');
-			if (host.querySelector('.prctr-icon svg path[d]') === null)
-				throw new Error('Proctor icons render as inline SVG');
+
+			if (changes.join() !== 'theme:dark,minimap:false,font:15,font:24') { throw new Error(`Control changes were ${changes.join()}`); }
+
+			if (segmented.element.querySelectorAll('[tabindex="0"]').length !== 1) { throw new Error('Exactly one segment is in the tab order'); }
+
+			if (toggle.element.getAttribute('aria-checked') !== 'false') { throw new Error('The switch reports its state'); }
+
+			if (!host.querySelector('[role="alert"].prctr-toast')) { throw new Error('A failure toast is announced'); }
+
+			if (host.querySelector('.prctr-icon svg path[d]') === null) { throw new Error('Proctor icons render as inline SVG'); }
+
 			const lock = locked.element.querySelector('.prctr-button__trailing');
+
 			if (
 				lock?.getAttribute('aria-hidden') !== 'true' ||
 				locked.element.getAttribute('aria-label')?.includes('two-step verification') !==
-					true
-			)
-				throw new Error('A locked action hides its lock and names why');
+				true
+			) { throw new Error('A locked action hides its lock and names why'); }
+
 			return 7;
 		}
 	};

@@ -5,13 +5,24 @@ description: Choose and report evidence for Proctor Desktop changes that behave 
 
 # Cross-platform validation
 
-Proctor Desktop targets Windows and macOS for candidates. Read
-[`native-capabilities`](../../../docs/architecture/native-capabilities.md) and
-[`toolchain`](../../../docs/architecture/toolchain.md) for the supported matrix and
-the packaged verification rules, and use `develop-native-capabilities` for the
-capability itself.
+Proctor Desktop supports candidates on Windows and macOS. A claim that a
+platform works is only as good as the evidence from that platform.
 
-## 1. Name what the change can break
+## Rules
+
+1. **Evidence comes from the platform it describes.** A configured CI matrix, a
+   cross-compile, or a pass on the development machine never shows that another
+   OS works. Linux checks never establish a native Windows or macOS claim.
+2. **A supported native claim needs real-OS tests for every fact and a packaged
+   build on each declared OS and architecture.** Mocks prove nothing about an OS.
+3. **Report honestly:** per platform, what ran, what passed, what could not run,
+   and why. Unverified stays labelled unverified.
+4. **Never change the machine's real permission grants** to make a test pass;
+   use temporary profiles.
+
+## Guidance
+
+### Name what the change can break
 
 List the platform branches, native crates, Electron APIs, filesystem or path
 rules, and permissions the change touches. Shared contracts need evidence beyond
@@ -20,7 +31,7 @@ checks plus the shared contract tests, not the whole matrix as a ritual.
 
 This step is complete when each affected platform and capability is named.
 
-## 2. Choose the environment
+### Choose the environment
 
 | Environment | Establishes | Does not establish |
 |---|---|---|
@@ -34,14 +45,14 @@ Record the OS version, architecture, toolchain, and permissions each result came
 from. A configured CI matrix, a successful cross-compile, or a pass on the
 development machine is not evidence that another platform works.
 
-## 3. Exercise the capability, not only the code
+### Exercise the capability, not only the code
 
 For native capabilities, cover the supported state, the unavailable state, real
 permission denial and revocation, teardown, and fallback. Use temporary profiles
 and avoid changing the machine's real grants. Passive observation sources report
 facts; the coordinator applies policy, so test the boundary you changed.
 
-## 4. Report
+### Report
 
 State, per platform, what ran, what passed, what could not run, and why. Name
 missing prerequisites exactly (for example, no Windows runner, Electron not

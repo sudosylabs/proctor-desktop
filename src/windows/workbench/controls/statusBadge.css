@@ -1,0 +1,49 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+/* A status word on a tinted pill: 22 px high, compact corners, 12 px medium text, no icon. */
+@layer controls {
+	.prctr-status-badge {
+		--prctr-status-badge-ink: var(--prctr-color-text-secondary);
+		align-items: center;
+		background: color-mix(in srgb, var(--prctr-status-badge-ink) 12%, transparent);
+		block-size: 22px;
+		border-radius: var(--prctr-shape-radius-compact);
+		box-sizing: border-box;
+		color: var(--prctr-status-badge-ink);
+		display: inline-flex;
+		flex: none;
+		font-family: var(--prctr-typography-font-application);
+		font-size: var(--prctr-typography-label-small-size);
+		font-weight: var(--prctr-typography-weight-medium);
+		justify-content: center;
+		line-height: 1;
+		padding: 0 8px;
+		white-space: nowrap;
+	}
+	.prctr-status-badge[data-tone='safeguard'] {
+		--prctr-status-badge-ink: var(--prctr-color-status-safeguard);
+	}
+	.prctr-status-badge[data-tone='attention'] {
+		--prctr-status-badge-ink: var(--prctr-color-status-attention);
+	}
+	.prctr-status-badge[data-tone='progress'] {
+		--prctr-status-badge-ink: var(--prctr-color-text-link);
+	}
+	.prctr-status-badge[data-tone='failure'] {
+		--prctr-status-badge-ink: var(--prctr-color-feedback-error);
+	}
+
+	@media (forced-colors: active) {
+		.prctr-status-badge {
+			border: 1px solid CanvasText;
+			forced-color-adjust: none;
+			background: Canvas;
+			color: CanvasText;
+		}
+	}
+}

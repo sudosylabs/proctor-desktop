@@ -1,0 +1,26 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+@layer workbench {
+	.prctr-notification-hover {
+		position: absolute;
+		z-index: 2576;
+		pointer-events: auto;
+		box-sizing: border-box;
+		max-block-size: calc(100% - 16px);
+		overflow: auto;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		padding: var(--prctr-spacing-content-small);
+		color: var(--prctr-theme-editorHoverWidget-foreground);
+		background: var(--prctr-theme-editorHoverWidget-background);
+		border: var(--prctr-shape-stroke-default) solid
+			var(--prctr-theme-editorHoverWidget-border, transparent);
+		border-radius: var(--prctr-shape-radius-small);
+		box-shadow: var(--prctr-elevation-overlay);
+	}
+}

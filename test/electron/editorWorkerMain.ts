@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import { join } from 'node:path';
 import { app, BrowserWindow } from 'electron';
 
@@ -18,8 +25,9 @@ void app.whenReady().then(async () => {
 		}
 	});
 	window.webContents.on('console-message', (details) => {
-		if (details.level === 'error') process.stderr.write(`Worker fixture: ${details.message}\n`);
+		if (details.level === 'error') { process.stderr.write(`Worker fixture: ${details.message}\n`); }
 	});
+
 	try {
 		await window.loadFile(join(app.getAppPath(), 'index.html'));
 		app.focus({ steal: true });

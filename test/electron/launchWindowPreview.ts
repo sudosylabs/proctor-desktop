@@ -1,9 +1,16 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import { join } from 'node:path';
 import { writeFileSync } from 'node:fs';
 import { app, BrowserWindow, Menu, MenuItem, nativeTheme } from 'electron';
-import { DesktopIdentityCoordinator } from '../../src/prctr/platform/identity/electron-main/desktopIdentityCoordinator.js';
-import { ElectronProductWindowFactory } from '../../src/prctr/platform/windows/electron-main/electronProductWindowFactory.js';
-import type { ServerReadinessProbe } from '../../src/prctr/platform/identity/electron-main/serverReadiness.js';
+import { DesktopIdentityCoordinator } from '../../src/main/identity/desktopIdentityCoordinator.js';
+import { ElectronProductWindowFactory } from '../../src/main/windows/electronProductWindowFactory.js';
+import type { ServerReadinessProbe } from '../../src/main/identity/serverReadiness.js';
 
 // Development-only preview. The production renderer and native chrome use an in-memory server seam.
 app.setName('Proctor Preview');
@@ -30,11 +37,14 @@ void app
 			transport: {
 				probe: async (selectedOrigin): Promise<ServerReadinessProbe> => {
 					await new Promise((resolve) => setTimeout(resolve, 500));
-					if (!reachable)
+
+					if (!reachable) {
 						return {
 							system: { ok: false, reason: 'unreachable' },
 							discovery: { ok: false, reason: 'unreachable' }
 						};
+					}
+
 					return {
 						system: {
 							ok: true,
@@ -50,9 +60,9 @@ void app
 										: 'release_too_old',
 								...(availability === 'maintenance'
 									? {
-											administrator_message:
-												'Scheduled maintenance. Please try again later.'
-										}
+										administrator_message:
+											'Scheduled maintenance. Please try again later.'
+									}
 									: {})
 							}
 						},
@@ -87,7 +97,7 @@ void app
 							resolve();
 						});
 					}),
-				reopenBrowser: async () => {}
+				reopenBrowser: async () => { }
 			}
 		});
 		const renderer = join(root, 'launch.html');
@@ -112,6 +122,7 @@ void app
 		});
 		await identity.handleIntent({ kind: 'selectServer', address: origin });
 		const window = BrowserWindow.getAllWindows()[0]!;
+
 		const showState = async (state: string): Promise<void> => {
 			await identity.handleIntent({ kind: 'changeServer' });
 			availability = state === 'maintenance' ? 'maintenance' : 'ready';
@@ -121,9 +132,10 @@ void app
 				state === 'long'
 					? 'Northbridge University — School of Engineering and Applied Computer Science'
 					: 'Northbridge University';
-			if (state !== 'selecting')
-				await identity.handleIntent({ kind: 'selectServer', address: origin });
+
+			if (state !== 'selecting') { await identity.handleIntent({ kind: 'selectServer', address: origin }); }
 		};
+
 		const menu = Menu.getApplicationMenu() ?? Menu.buildFromTemplate([]);
 		menu.append(
 			new MenuItem({
@@ -178,17 +190,20 @@ void app
 				]
 			})
 		);
-		if (process.platform === 'darwin') Menu.setApplicationMenu(menu);
-		else window.setMenu(menu);
+
+		if (process.platform === 'darwin') { Menu.setApplicationMenu(menu); }
+		else { window.setMenu(menu); }
+
 		managed.show();
 		setTimeout(() => {
-			if (!window.isDestroyed())
+			if (!window.isDestroyed()) {
 				void window.webContents.capturePage().then((image) => {
 					writeFileSync(join(root, 'launch-preview.png'), image.toPNG());
 					process.stdout.write(
 						'Launch preview ready. Use the Preview menu to switch states and themes.\n'
 					);
 				});
+			}
 		}, 1000);
 	})
 	.catch((error) => {

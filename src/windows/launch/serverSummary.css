@@ -1,0 +1,53 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+@layer workbench {
+	.prctr-launch-server {
+		align-items: flex-start;
+		display: flex;
+		gap: 12px;
+		min-inline-size: 0;
+	}
+
+	.prctr-launch-server[hidden] {
+		display: none;
+	}
+
+	.prctr-launch-server .prctr-launch-server__text {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 2px;
+		min-inline-size: 0;
+	}
+
+	.prctr-launch-server .prctr-launch-server__title {
+		font-size: 20px;
+		font-weight: var(--prctr-typography-weight-semibold);
+		letter-spacing: -0.01em;
+		line-height: 26px;
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.prctr-launch-server .prctr-launch-server__subtitle {
+		color: var(--prctr-color-text-secondary);
+		font-size: 12px;
+		line-height: 16px;
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+
+	/* An address is an identifier, so it is Mono; a note about the server is a sentence. */
+	.prctr-launch-server .prctr-launch-server__subtitle[data-kind='address'] {
+		font-family: var(--prctr-typography-font-monospace);
+	}
+
+	.prctr-launch-server .prctr-launch-link {
+		margin-block-start: 1px;
+	}
+}

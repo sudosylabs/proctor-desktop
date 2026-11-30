@@ -1,14 +1,21 @@
-import { ImageMetadataService } from '../../src/prctr/workbench/services/resourcePreview/browser/imageMetadataService.js';
-import { Emitter, Event } from '../../src/prctr/base/common/event.js';
-import { SandboxPreviewHost } from '../../src/prctr/workbench/services/resourcePreview/browser/sandboxPreviewHost.js';
-import { ResourcePreviewSession } from '../../src/prctr/workbench/services/resourcePreview/browser/resourcePreviewSession.js';
-import { MarkdownPreviewSession } from '../../src/prctr/workbench/services/resourcePreview/browser/markdownPreviewSession.js';
-import { MarkdownLanguageService } from '../../src/prctr/workbench/services/resourcePreview/browser/markdownLanguageService.js';
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+import { ImageMetadataService } from '../../src/windows/workbench/resourcePreview/imageMetadataService.js';
+import { Emitter, Event } from '../../src/vs/base/common/event.js';
+import { SandboxPreviewHost } from '../../src/windows/workbench/resourcePreview/sandboxPreviewHost.js';
+import { ResourcePreviewSession } from '../../src/windows/workbench/resourcePreview/resourcePreviewSession.js';
+import { MarkdownPreviewSession } from '../../src/windows/workbench/resourcePreview/markdownPreviewSession.js';
+import { MarkdownLanguageService } from '../../src/windows/workbench/resourcePreview/markdownLanguageService.js';
 import type {
 	PreviewPresentationAssets,
 	PreviewDocumentLease,
 	PreviewTextSnapshot
-} from '../../src/prctr/workbench/services/resourcePreview/common/resourcePreview.js';
+} from '../../src/shared/resourcePreview/resourcePreview.js';
 
 let current: { dispose(): void } | undefined;
 let binary: ResourcePreviewSession | undefined;
@@ -26,10 +33,12 @@ const access = {
 	readRelative: async (_source: string, reference: string): Promise<PreviewDocumentLease> => {
 		if (reference === 'pending.png') {
 			document.body.dataset.pending = 'true';
+
 			return new Promise((resolve) => {
 				resolvePending = resolve;
 			});
 		}
+
 		throw new Error('No authorized image');
 	},
 	openLink: async (_source: string, href: string) => {
@@ -49,6 +58,7 @@ Object.assign(window, {
 			stat: async (uri) => (uri === resource ? { isDirectory: false } : undefined),
 			readDirectory: async () => []
 		});
+
 		try {
 			return await service.resolveLink(resource, fragment);
 		} finally {
@@ -67,6 +77,7 @@ Object.assign(window, {
 		document.body.style.cssText = 'height:100vh;margin:0';
 		document.body.dataset.state = 'loading';
 		const host = new SandboxPreviewHost(document.body, assets);
+
 		if (kind === 'markdown') {
 			const session = new MarkdownPreviewSession(
 				host,
@@ -84,7 +95,7 @@ Object.assign(window, {
 				revealLine: (line) => {
 					document.body.dataset.line = String(line);
 				},
-				dispose: () => {}
+				dispose: () => { }
 			});
 		} else {
 			const session = new ResourcePreviewSession(
@@ -98,9 +109,11 @@ Object.assign(window, {
 				if (information.kind === 'imageScale') {
 					document.body.dataset.scale = String(information.scale);
 				}
+
 				if (information.kind === 'pageCount') {
 					document.body.dataset.pageCount = String(information.count);
 				}
+
 				if (information.kind === 'findMatches') {
 					document.body.dataset.matches = String(information.total);
 				}
@@ -128,8 +141,9 @@ Object.assign(window, {
 		changes.fire(snapshot());
 	},
 	replacePreviewImage: (bytes: number[]) => {
-		if (!binary) throw new Error('No binary preview');
+		if (!binary) { throw new Error('No binary preview'); }
 		document.body.dataset.replacementReleased = 'false';
+
 		return binary.open(
 			{
 				resource,

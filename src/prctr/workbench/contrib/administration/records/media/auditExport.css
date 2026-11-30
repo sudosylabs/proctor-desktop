@@ -1,6 +1,0 @@
-/* The export dialog's format choice keeps its own width, as the boards draw it. */
-@layer contributions {
-	.prctr-page-form .prctr-admin-audit-export__format {
-		align-self: flex-start;
-	}
-}

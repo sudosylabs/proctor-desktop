@@ -1,0 +1,472 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+/* A server-paged Administration table, as the boards draw it: no card, hairlines between rows,
+ * column labels in the quiet text colour, people with their initials, status as a glyph and a
+ * word. The table is exactly as wide as the page column, rows and selection included. */
+@layer contributions {
+	.prctr-admin-list .prctr-admin-list__wrap {
+		position: relative;
+	}
+	.prctr-admin-list .prctr-admin-list__wrap[hidden] {
+		display: none;
+	}
+	.prctr-admin-list .prctr-admin-list__frame {
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+	}
+	.prctr-admin-list .prctr-admin-list__fade {
+		background: linear-gradient(to right, transparent, var(--prctr-color-background-surface));
+		display: none;
+		inset-block: 0;
+		inset-inline-end: 0;
+		inline-size: 48px;
+		pointer-events: none;
+		position: absolute;
+	}
+	.prctr-admin-list
+		.prctr-admin-list__wrap[data-overflow='true'][data-end='false']
+		.prctr-admin-list__fade {
+		display: block;
+	}
+	.prctr-admin-list .prctr-admin-list__table {
+		border-collapse: separate;
+		border-spacing: 0;
+		font-size: var(--prctr-typography-body-size);
+		inline-size: 100%;
+		line-height: var(--prctr-typography-body-lineHeight);
+		table-layout: fixed;
+	}
+	.prctr-admin-list th {
+		background: var(--prctr-color-background-surface);
+		block-size: 40px;
+		box-shadow: inset 0 -1px 0 var(--prctr-color-border-default);
+		box-sizing: border-box;
+		color: var(--prctr-color-text-secondary);
+		font-size: var(--prctr-typography-label-small-size);
+		font-weight: var(--prctr-typography-weight-medium);
+		line-height: var(--prctr-typography-label-small-lineHeight);
+		padding: 0 8px;
+		text-align: start;
+		vertical-align: middle;
+		white-space: nowrap;
+	}
+	.prctr-admin-list td {
+		block-size: 40px;
+		box-shadow: inset 0 -1px 0 var(--prctr-color-border-default);
+		box-sizing: border-box;
+		padding: 4px 8px;
+		vertical-align: middle;
+	}
+	.prctr-admin-list tbody[data-lines='2'] td {
+		block-size: 48px;
+	}
+	/* The outer cells sit on the page column's edges; at rest the checkbox column takes none. */
+	.prctr-admin-list tr > :first-child,
+	.prctr-admin-list tr > [data-kind='select'] + * {
+		padding-inline-start: 0;
+	}
+	.prctr-admin-list tr > :last-child {
+		padding-inline-end: 0;
+	}
+	.prctr-admin-list td[data-wrap='true'] {
+		padding-block: 10px;
+	}
+	.prctr-admin-list tbody tr:hover td,
+	.prctr-admin-list tbody tr:has(:focus-visible) td {
+		background: var(--prctr-color-interaction-hover);
+	}
+	.prctr-admin-list tbody tr[data-selected='true'] td {
+		background: var(--prctr-color-interaction-selectedRow);
+	}
+	/* The last cell's end padding, then the row menu's 32-pixel button on the column's edge. */
+	/* The row whose record is open beside the list. */
+	.prctr-admin-list tbody tr[data-current='true'] td {
+		background: var(--prctr-color-interaction-selectedRow);
+	}
+	/* In high contrast a row's state is its edge, drawn on the row since each cell has its own. */
+	.prctr-admin-list tbody tr:hover {
+		outline: var(--prctr-outline-hover);
+		outline-offset: -1px;
+	}
+	.prctr-admin-list tbody tr[data-selected='true'],
+	.prctr-admin-list tbody tr[data-current='true'] {
+		outline: var(--prctr-outline-selected);
+		outline-offset: -2px;
+	}
+	.prctr-admin-list col[data-kind='more'] {
+		inline-size: 40px;
+		width: 40px;
+	}
+	/*
+	 * At rest a row's checkbox takes no column: it sits over the person's picture and shows on
+	 * hover or keyboard focus. Once anything is chosen the checkboxes take a column of their own
+	 * before the pictures, which stay, as the boards draw it.
+	 */
+	.prctr-admin-list col[data-kind='select'] {
+		inline-size: 0;
+		width: 0;
+	}
+	.prctr-admin-list table[data-choosing='true'] col[data-kind='select'] {
+		inline-size: 44px;
+		width: 44px;
+	}
+	.prctr-admin-list [data-kind='select'] {
+		overflow: visible;
+		padding: 0;
+		position: relative;
+	}
+	.prctr-admin-list [data-kind='select'] .prctr-admin-list__select {
+		inset-block-start: 50%;
+		inset-inline-start: 6px;
+		opacity: 0;
+		position: absolute;
+		transform: translateY(-50%);
+		z-index: 2;
+	}
+	.prctr-admin-list table[data-choosing='true'] [data-kind='select'] .prctr-admin-list__select {
+		inset-inline-start: 0;
+		opacity: 1;
+	}
+	/* Keyboard focus, not a click, keeps a row's checkbox showing after the pointer leaves. */
+	.prctr-admin-list
+		table:not([data-choosing='true'])
+		tr:is(:hover, :has(:focus-visible))
+		[data-kind='select']
+		.prctr-admin-list__select {
+		opacity: 1;
+	}
+	.prctr-admin-list
+		table:not([data-choosing='true'])
+		tbody
+		tr:is(:hover, :has(:focus-visible))
+		.prctr-admin-list__avatar {
+		visibility: hidden;
+	}
+	/* At rest the page checkbox appears over the first heading, which steps aside. */
+	.prctr-admin-list
+		table:not([data-choosing='true'])
+		thead:is(:hover, :has(:focus-visible))
+		[data-kind='select']
+		.prctr-admin-list__select {
+		opacity: 1;
+	}
+	.prctr-admin-list
+		table:not([data-choosing='true'])
+		thead:is(:hover, :has(:focus-visible))
+		[data-kind='select']
+		+ th {
+		padding-inline-start: 34px;
+	}
+	.prctr-admin-list td[data-kind='more'],
+	.prctr-admin-list th[data-kind='more'] {
+		padding: 0;
+		text-align: end;
+	}
+	.prctr-admin-list [data-align='end'] {
+		text-align: end;
+	}
+	.prctr-admin-list [data-align='center'] {
+		text-align: center;
+	}
+
+	/* When the table scrolls, its first column stays in view with a solid background. */
+	.prctr-admin-list .prctr-admin-list__wrap[data-overflow='true'] tr > :first-child {
+		background: var(--prctr-color-background-surface);
+		box-shadow:
+			inset -1px 0 0 var(--prctr-color-border-default),
+			inset 0 -1px 0 var(--prctr-color-border-default);
+		inset-inline-start: 0;
+		position: sticky;
+		z-index: 1;
+	}
+	.prctr-admin-list .prctr-admin-list__wrap[data-overflow='true'] tbody tr:hover > :first-child,
+	.prctr-admin-list
+		.prctr-admin-list__wrap[data-overflow='true']
+		tbody
+		tr:has(:focus-visible)
+		> :first-child {
+		background:
+			linear-gradient(
+				var(--prctr-color-interaction-hover),
+				var(--prctr-color-interaction-hover)
+			),
+			var(--prctr-color-background-surface);
+	}
+	.prctr-admin-list
+		.prctr-admin-list__wrap[data-overflow='true']
+		tbody
+		tr[data-selected='true']
+		> :first-child {
+		background:
+			linear-gradient(
+				var(--prctr-color-interaction-selectedRow),
+				var(--prctr-color-interaction-selectedRow)
+			),
+			var(--prctr-color-background-surface);
+	}
+
+	/* A selectable table pins the checkbox and the name beside it, so a row is never anonymous. */
+	.prctr-admin-list
+		.prctr-admin-list__wrap[data-overflow='true']
+		table[data-selectable='true']
+		tr
+		> :first-child {
+		box-shadow: inset 0 -1px 0 var(--prctr-color-border-default);
+	}
+	.prctr-admin-list
+		.prctr-admin-list__wrap[data-overflow='true']
+		table[data-selectable='true']
+		tr
+		> :nth-child(2) {
+		background: var(--prctr-color-background-surface);
+		box-shadow:
+			inset -1px 0 0 var(--prctr-color-border-default),
+			inset 0 -1px 0 var(--prctr-color-border-default);
+		inset-inline-start: 44px;
+		position: sticky;
+		z-index: 1;
+	}
+
+	/* A sortable column's header is a button: its label, and an arrow once it orders the list. */
+	.prctr-admin-list .prctr-admin-list__sort {
+		align-items: center;
+		background: transparent;
+		border: 0;
+		border-radius: var(--prctr-shape-radius-compact);
+		color: inherit;
+		cursor: pointer;
+		display: inline-flex;
+		font: inherit;
+		gap: 4px;
+		padding: 4px 0;
+	}
+	/* The hover pad reaches 6px past the label on each side as shadows, which never widen the
+	   table: an end column's pad would otherwise scroll the list sideways. */
+	.prctr-admin-list .prctr-admin-list__sort:hover {
+		background: var(--prctr-color-interaction-hover);
+		box-shadow:
+			-6px 0 0 var(--prctr-color-interaction-hover),
+			6px 0 0 var(--prctr-color-interaction-hover);
+		color: var(--prctr-color-text-primary);
+	}
+	.prctr-admin-list .prctr-admin-list__sort[data-sorted='true'] {
+		color: var(--prctr-color-text-primary);
+	}
+	.prctr-admin-list .prctr-admin-list__sort:focus-visible {
+		outline: 2px solid var(--prctr-color-border-focus);
+		outline-offset: 0;
+	}
+
+	.prctr-admin-list .prctr-admin-list__person {
+		align-items: center;
+		display: flex;
+		gap: 10px;
+		min-inline-size: 0;
+	}
+	.prctr-admin-list .prctr-admin-list__avatar {
+		align-items: center;
+		background: var(--prctr-color-avatar-background);
+		block-size: 28px;
+		border-radius: 50%;
+		color: var(--prctr-color-avatar-foreground);
+		display: flex;
+		flex: none;
+		font-size: 11px;
+		font-weight: var(--prctr-typography-weight-semibold);
+		inline-size: 28px;
+		justify-content: center;
+		overflow: hidden;
+	}
+	.prctr-admin-list .prctr-admin-list__avatar img {
+		block-size: 100%;
+		display: block;
+		inline-size: 100%;
+		object-fit: cover;
+	}
+	.prctr-admin-list .prctr-admin-list__text {
+		display: flex;
+		flex-direction: column;
+		min-inline-size: 0;
+	}
+	.prctr-admin-list .prctr-admin-list__primary,
+	.prctr-admin-list .prctr-admin-list__secondary {
+		display: block;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.prctr-admin-list td[data-wrap='true'] .prctr-admin-list__primary {
+		white-space: normal;
+	}
+	.prctr-admin-list .prctr-admin-list__primary {
+		color: var(--prctr-color-text-primary);
+	}
+	.prctr-admin-list .prctr-admin-list__primary[data-quiet='true'] {
+		color: var(--prctr-color-text-secondary);
+	}
+	.prctr-admin-list .prctr-admin-list__primary[data-strong='true'] {
+		font-weight: var(--prctr-typography-weight-medium);
+	}
+	.prctr-admin-list .prctr-admin-list__primary[data-mono='true'] {
+		font-variant-numeric: tabular-nums;
+	}
+	.prctr-admin-list .prctr-admin-list__secondary {
+		color: var(--prctr-color-text-secondary);
+		font-size: var(--prctr-typography-label-size);
+		line-height: var(--prctr-typography-label-lineHeight);
+	}
+	/*
+	 * A status is a plain word: grey, ink when it stands out without being a problem (an
+	 * account that is off), amber when it waits on you, red when it went wrong.
+	 */
+	.prctr-admin-list .prctr-admin-list__status {
+		color: var(--prctr-color-text-secondary);
+		font-size: var(--prctr-typography-label-size);
+		font-weight: var(--prctr-typography-weight-medium);
+		line-height: var(--prctr-typography-label-lineHeight);
+		white-space: nowrap;
+	}
+	.prctr-admin-list .prctr-admin-list__status[data-tone='ink'] {
+		color: var(--prctr-color-text-primary);
+	}
+	.prctr-admin-list .prctr-admin-list__status[data-tone='attention'] {
+		color: var(--prctr-color-status-attention);
+	}
+	.prctr-admin-list .prctr-admin-list__status[data-tone='progress'] {
+		color: var(--prctr-color-text-link);
+	}
+	.prctr-admin-list .prctr-admin-list__status[data-tone='failure'] {
+		color: var(--prctr-color-feedback-error);
+	}
+	.prctr-admin-list .prctr-admin-list__secondary[data-mono='true'] {
+		font-family: var(--prctr-typography-font-monospace);
+		font-size: 12.5px;
+	}
+	.prctr-admin-list .prctr-admin-list__secondary[data-tone='fail'] {
+		color: var(--prctr-color-feedback-error);
+	}
+	.prctr-admin-list .prctr-admin-list__secondary[data-tone='attention'] {
+		color: var(--prctr-color-status-attention);
+	}
+	.prctr-admin-list .prctr-admin-list__open {
+		background: transparent;
+		border: 0;
+		border-radius: 6px;
+		color: inherit;
+		cursor: pointer;
+		display: flex;
+		font: inherit;
+		inline-size: calc(100% + 8px);
+		margin: -4px;
+		min-inline-size: 0;
+		padding: 4px;
+		text-align: start;
+	}
+	.prctr-admin-list .prctr-admin-list__open:hover .prctr-admin-list__primary {
+		text-decoration: underline;
+	}
+	.prctr-admin-list .prctr-admin-list__open:focus-visible,
+	.prctr-admin-list .prctr-admin-list__select:focus-visible {
+		outline: 2px solid var(--prctr-color-border-focus);
+		outline-offset: 0;
+	}
+	.prctr-admin-list .prctr-admin-list__select {
+		accent-color: var(--prctr-color-brand-accent);
+		block-size: 16px;
+		inline-size: 16px;
+		margin: 0;
+		vertical-align: middle;
+	}
+	.prctr-admin-list .prctr-admin-list__check {
+		color: var(--prctr-color-text-tertiary);
+		display: inline-flex;
+		justify-content: center;
+	}
+	.prctr-admin-list .prctr-admin-list__check[data-on='true'] {
+		color: var(--prctr-color-brand-accent);
+	}
+	.prctr-admin-list .prctr-admin-list__button {
+		display: inline-flex;
+	}
+	/* Next's label ends on the column's edge, so the footer reaches past it by the button's padding. */
+	.prctr-admin-list .prctr-admin-list__foot {
+		align-items: center;
+		display: flex;
+		gap: 4px;
+		justify-content: space-between;
+		margin-inline-end: -10px;
+		min-block-size: 48px;
+	}
+	.prctr-admin-list .prctr-admin-list__foot[hidden] {
+		display: none;
+	}
+	.prctr-admin-list .prctr-admin-list__notes {
+		color: var(--prctr-color-text-secondary);
+		display: flex;
+		flex-wrap: wrap;
+		font-size: var(--prctr-typography-label-size);
+		font-variant-numeric: tabular-nums;
+		gap: 4px 16px;
+		min-inline-size: 0;
+	}
+	.prctr-admin-list .prctr-admin-list__tools {
+		align-items: center;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+		margin-inline-start: auto;
+	}
+	.prctr-admin-list .prctr-admin-list__jump {
+		align-items: center;
+		color: var(--prctr-color-text-secondary);
+		display: inline-flex;
+		font-size: 13px;
+		gap: 8px;
+	}
+	.prctr-admin-list .prctr-admin-list__jump-input {
+		background: var(--prctr-color-background-card);
+		block-size: 28px;
+		border: 0;
+		border-radius: var(--prctr-shape-radius-compact);
+		box-shadow: inset 0 0 0 1px var(--prctr-color-border-field);
+		color: var(--prctr-color-text-primary);
+		font: inherit;
+		padding: 0 8px;
+	}
+	.prctr-admin-list .prctr-admin-list__jump-input:focus-visible {
+		outline: 2px solid var(--prctr-color-border-focus);
+		outline-offset: 1px;
+	}
+	/* Previous and Next are quiet, in the text colour, and faded when they can't move. */
+	.prctr-admin-list .prctr-admin-list__steps {
+		display: flex;
+		flex: none;
+		gap: 4px;
+	}
+	.prctr-admin-list .prctr-admin-list__steps .prctr-button {
+		color: var(--prctr-color-text-primary);
+	}
+	.prctr-admin-list .prctr-admin-list__steps .prctr-button:disabled {
+		opacity: 0.4;
+	}
+	.prctr-admin-list .prctr-admin-list__foot [hidden] {
+		display: none;
+	}
+
+	@media (forced-colors: active) {
+		.prctr-admin-list th,
+		.prctr-admin-list td {
+			border-block-end: 1px solid CanvasText;
+			box-shadow: none;
+		}
+		.prctr-admin-list tbody tr[data-selected='true'] td {
+			outline: 1px solid Highlight;
+			outline-offset: -1px;
+		}
+	}
+}

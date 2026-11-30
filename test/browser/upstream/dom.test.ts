@@ -1,16 +1,18 @@
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
- *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *  Modifications Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the MIT License. See ThirdPartyNotices.txt for license information.
+ *  SPDX-License-Identifier: MIT
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port browser-interaction
+// Adapted from microsoft/vscode src/vs/base/test/browser/dom.test.ts at c89cda63.
 
 import { suite, test, teardown } from './testAdapter.ts';
 import assert from './assert.ts';
-import { $, h, trackAttributes, copyAttributes, disposableWindowInterval, getWindows, getWindowsCount, getWindowId, getWindowById, hasWindow, getWindow, getDocument, isHTMLElement, SafeTriangle, AnimationFrameScheduler, DisposableResizeObserver, getRecentDisposableResizeObserverContextForLoopError, findParentWithClass, hasParentWithClass } from '../../../src/prctr/base/browser/dom.ts';
-import { asCssValueWithDefault } from '../../../src/prctr/base/browser/cssValue.ts';
-import { ensureCodeWindow, isAuxiliaryWindow, mainWindow } from '../../../src/prctr/base/browser/window.ts';
-import { DeferredPromise, timeout } from '../../../src/prctr/base/common/async.ts';
-import { errorHandler, setUnexpectedErrorHandler } from '../../../src/prctr/base/common/errors.ts';
+import { $, h, trackAttributes, copyAttributes, disposableWindowInterval, getWindows, getWindowsCount, getWindowId, getWindowById, hasWindow, getWindow, getDocument, isHTMLElement, SafeTriangle, AnimationFrameScheduler, DisposableResizeObserver, getRecentDisposableResizeObserverContextForLoopError, findParentWithClass, hasParentWithClass } from '../../../src/vs/base/browser/dom.ts';
+import { asCssValueWithDefault } from '../../../src/vs/base/browser/cssValue.ts';
+import { ensureCodeWindow, isAuxiliaryWindow, mainWindow } from '../../../src/vs/base/browser/window.ts';
+import { DeferredPromise, timeout } from '../../../src/vs/base/common/async.ts';
+import { errorHandler, setUnexpectedErrorHandler } from '../../../src/vs/base/common/errors.ts';
 import { runWithFakedTimers } from './timeTravelScheduler.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
 

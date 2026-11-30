@@ -1,0 +1,72 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+/* Account's own page content: the profile's file input and feedback, and notices. The pane,
+ * sections and rows are the shell's page parts. */
+@layer contributions {
+	/* #region Profile */
+	.prctr-account .prctr-account-profile[hidden] {
+		display: none;
+	}
+	/* Account's rows are a little tighter than a record's: 10 px above and below, 60 px with two lines. */
+	.prctr-account .prctr-page-section .prctr-page-row {
+		padding-block: 10px;
+	}
+	/* Your own photo is drawn larger than a record's. */
+	.prctr-account .prctr-page-pane__header .prctr-page-pane__initials {
+		block-size: 64px;
+		font-size: 22px;
+		inline-size: 64px;
+	}
+	/* A lasting condition of the page, such as an unverified email. */
+	.prctr-account .prctr-account-notice {
+		align-items: center;
+		background: var(--prctr-color-background-raised);
+		outline: var(--prctr-outline-surface);
+		outline-offset: -1px;
+		border-radius: 8px;
+		display: flex;
+		flex-wrap: wrap;
+		font-size: 13px;
+		gap: 8px 10px;
+		line-height: 19px;
+		margin: 0;
+		padding: 8px 8px 8px 12px;
+	}
+	.prctr-account .prctr-account-notice > .prctr-icon {
+		color: var(--prctr-color-feedback-warning);
+	}
+	.prctr-account .prctr-account-notice--plain {
+		color: var(--prctr-color-text-secondary);
+	}
+	.prctr-account .prctr-account-notice__text {
+		flex: 1 1 240px;
+		margin: 0;
+		min-inline-size: 0;
+	}
+	/* #endregion */
+
+	/* #region Details */
+	/* Account's boards set labels at 148 pixels and rows at 46, a little tighter than Administration. */
+	.prctr-account .prctr-page-details .prctr-page-details__row {
+		align-items: center;
+		box-sizing: border-box;
+		gap: 12px;
+		min-block-size: 46px;
+		padding: 0;
+	}
+	.prctr-account .prctr-page-details .prctr-page-details__label {
+		inline-size: 148px;
+	}
+	/* #endregion */
+
+	@media (forced-colors: active) {
+		.prctr-account .prctr-account-notice {
+			border: 1px solid CanvasText;
+		}
+	}
+}

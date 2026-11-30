@@ -1,0 +1,85 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+@layer workbench {
+	.prctr-launch-actions {
+		align-items: center;
+		/* The window's own divider runs edge to edge; list separators start at their text. */
+		border-block-start: var(--prctr-launch-hairline) solid var(--prctr-launch-separator);
+		display: flex;
+		flex: none;
+		gap: 10px;
+		padding: 14px var(--prctr-launch-inset) 16px;
+	}
+
+	.prctr-launch-actions[hidden] {
+		display: none;
+	}
+
+	/* A busy action shows its ring only once the wait is long enough to need one. */
+	.prctr-launch-actions .prctr-button__busy {
+		animation:
+			prctr-button-spin var(--prctr-motion-duration-turn) linear infinite,
+			prctr-launch-actions-appear var(--prctr-motion-duration-normal)
+				var(--prctr-motion-easing-standard) var(--prctr-motion-delay-indicator) both;
+	}
+	@keyframes prctr-launch-actions-appear {
+		from {
+			opacity: 0;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.prctr-launch-actions .prctr-button__busy {
+			animation: prctr-launch-actions-appear var(--prctr-motion-duration-fade)
+				var(--prctr-motion-easing-standard) var(--prctr-motion-delay-indicator) both;
+		}
+	}
+	:root[data-prctr-motion='reduced'] .prctr-launch-actions .prctr-button__busy {
+		animation: prctr-launch-actions-appear var(--prctr-motion-duration-fade)
+			var(--prctr-motion-easing-standard) var(--prctr-motion-delay-indicator) both;
+	}
+
+	.prctr-launch-actions .prctr-button {
+		border-radius: var(--prctr-launch-control-radius);
+		font-size: 14px;
+		font-weight: var(--prctr-typography-weight-medium);
+		line-height: 18px;
+		min-block-size: 36px;
+	}
+
+	.prctr-launch-actions .prctr-launch-actions__secondary {
+		background: var(--prctr-theme-input-background);
+		border-color: var(--prctr-theme-input-border);
+		color: var(--prctr-color-text-primary);
+		flex: none;
+		font-weight: var(--prctr-typography-weight-medium);
+		padding: 0 14px;
+	}
+
+	.prctr-launch-actions .prctr-launch-actions__secondary:hover:not(:disabled) {
+		background: var(--prctr-color-interaction-hover);
+	}
+
+	.prctr-launch-actions .prctr-launch-actions__primary {
+		flex: 1;
+		padding: 0 16px;
+	}
+
+	/* An unavailable primary action keeps its place and reads as a quiet fill, not a faded accent. */
+	.prctr-launch-actions .prctr-launch-actions__primary:disabled {
+		background: var(--prctr-launch-disabled-background);
+		border-color: transparent;
+		color: var(--prctr-color-text-disabled);
+		opacity: 1;
+	}
+
+	@media (forced-colors: active) {
+		.prctr-launch-actions .prctr-launch-actions__primary:disabled {
+			color: GrayText;
+		}
+	}
+}

@@ -90,24 +90,23 @@ updates, signing, CI, or release evidence.
 
 ## Repository shape
 
-Application source will live under `src/prctr/`. `prctr` is Proctor's namespace;
-upstream paths are provenance, not local ownership.
+Source lives in five folders under `src/`, one per kind of code:
 
-The planned layers are:
+- `src/vs` — code copied from VS Code, in VS Code's own layout and environment
+  folders. It may import Proctor code only through the short list in
+  `vsImportAllowlist`.
+- `src/main` — Electron main: one folder per feature, composition roots at the
+  top.
+- `src/preload` — each window's sandboxed preload script.
+- `src/windows` — the renderer: `launch`, `authenticated` and `candidate`, one
+  folder per window, and `workbench` for what several windows use.
+- `src/shared` — code with no DOM and no Node, shared between processes and
+  importable by Node tests.
 
-- `base` — dependency-free utilities and browser UI primitives;
-- `platform` — shared service contracts and runtime adapters;
-- `editor` — selected editor machinery independent of product workflows;
-- `workbench` — the application shell, services, and contributions;
-- `code` — Electron entrypoints and process composition.
-
-Dependencies point from `code` toward `workbench`, `editor`, `platform`, and
-`base`, never in the reverse direction. Runtime-specific code in `base`,
-`platform`, `editor`, `code`, and `workbench/services` uses explicit `common`,
-`browser`, `node`, `electron-browser`, `electron-utility`, or `electron-main`
-folders. A Proctor-authored `workbench/contrib/<feature>` is renderer code with
-no environment folder; its `common/` holds only DOM-free modules that Node tests
-import. Ported VS Code clusters keep their upstream folders.
+The folder is the environment: Proctor code has no `common`, `browser`, `node`
+or `electron-*` folders. Main, preload and windows never import each other;
+each may import `src/shared` and `src/vs`. Tests mirror the source folders under
+`test/`.
 
 Identify services with `createDecorator` and inject them through constructors.
 Each window has one strict instantiation service; a class that takes services is
@@ -122,24 +121,37 @@ VS Code is evidence, not architecture authority. Proctor uses selective,
 Proctor-owned source transplants rather than a downstream fork. Before
 evaluating, copying, adapting, behaviorally reimplementing, or updating VS Code
 material, use [`adapt-vscode`](.agents/skills/adapt-vscode/SKILL.md). A new
-subsystem first requires a boundary grill under `.scratch/`; an admitted cluster
-then receives one exact manifest in
-[`docs/upstream/vscode-ports/`](docs/upstream/vscode-ports/README.md).
+subsystem first requires a boundary grill under `.scratch/`.
 
 For VS Code UI transfers and reviews, use the required
 [Modern UI and floating panels baseline](docs/architecture/design-system.md#modern-ui-and-floating-panels),
 including the applicable styles and coordinated layout code. Load that decision
 before choosing a UI source revision or treating an existing port as a template.
 
-Admitted VS Code source clusters are listed only in
-[`docs/upstream/vscode-ports/`](docs/upstream/vscode-ports/README.md). Preserve
-meaningful architectural and runtime topology under `src/prctr/`, but keep
+Code copied from VS Code lives in `src/vs` (tests in `test/vs`) at its VS Code
+path, with Microsoft's header: the folder is the record. A copied file changed
+for Proctor and kept in Proctor's own folders keeps Microsoft's notice, adds a
+Sudosy Labs modifications line, and names its source as
+`Adapted from microsoft/vscode <path> at <revision>`. `ThirdPartyNotices.txt`
+carries the licenses. Preserve meaningful architectural and runtime topology
+under `src/vs/`, but keep
 Proctor interfaces, seams, and aggregate manifests authoritative. Narrow
 product scope through explicit exclusions; do not replace admitted behavior
 with a lower-fidelity substitute.
 
-Preserve applicable licenses and copyright notices. Never depend at runtime on
+Proctor Desktop is AGPL-3.0-only. Every file Proctor writes opens with the Sudosy
+Labs AGPL notice; code copied from elsewhere keeps its original notice. Preserve
+applicable licenses and copyright notices. Never depend at runtime on
 another local checkout or put absolute checkout paths in tracked files.
+
+## Working with the owner
+
+Inspiration is not instruction. When the owner points to good work elsewhere
+(VS Code, Mattermost, another product), learn from it and adapt it to an
+examination product; follow it to the letter only when the owner says it is a
+rule. In every skill, `Rules` are followed exactly and `Guidance` is the
+default: propose a better way when you see one. Direction-level changes are
+researched and decided with the owner before code.
 
 ## Engineering rules
 
@@ -179,24 +191,17 @@ under ignored `.scratch/`.
 
 Use these repository skills when their trigger matches:
 
-- [`design-product-ui`](.agents/skills/design-product-ui/SKILL.md) when designing
-  or reviewing a user-facing surface, hierarchy, language, feedback, or
-  interaction direction.
-- [`develop-design-system`](.agents/skills/develop-design-system/SKILL.md) when
-  changing tokens, themes, icons, reusable controls, Control Explorer fixtures,
-  or visual baselines.
-- [`develop-accessible-ui`](.agents/skills/develop-accessible-ui/SKILL.md) when
-  changing interaction semantics, keyboard or focus behavior, ARIA,
-  announcements, high contrast, zoom, motion, or screen-reader behavior.
-- [`develop-ui-layout`](.agents/skills/develop-ui-layout/SKILL.md) when changing
-  DOM ownership, CSS, cascade, responsive or resizable layout, overflow,
-  overlays, or first-frame presentation.
+- [`write-proctor-code`](.agents/skills/write-proctor-code/SKILL.md) when
+  creating, placing, moving, or reviewing Proctor source or tests: folders,
+  services and injection, lifecycle, logging and telemetry, and style.
+- [`design-ui`](.agents/skills/design-ui/SKILL.md) when designing or reviewing a
+  screen or state, or changing tokens, themes, icons, or reusable controls.
+- [`build-ui`](.agents/skills/build-ui/SKILL.md) when changing DOM, CSS, layout,
+  overlays, the first frame, keyboard and focus, ARIA, announcements, high
+  contrast, zoom, or reduced motion.
 - [`develop-workbench`](.agents/skills/develop-workbench/SKILL.md) when adding or
   reviewing a shell part, workbench item or pane, resolver, contribution,
   command, menu, keybinding, manifest, window, or secure transition behavior.
-- [`write-workbench-code`](.agents/skills/write-workbench-code/SKILL.md) when
-  writing or reviewing renderer TypeScript: views, panes, parts, controls,
-  workbench services, contributions, and their DOM, listeners, and lifecycle.
 - [`develop-attempt-workspace`](.agents/skills/develop-attempt-workspace/SKILL.md)
   when changing workspace identity, hierarchy, content, providers, working
   state, persistence, recovery, caching, reconciliation, or Exam Resource reads.
@@ -219,9 +224,6 @@ Use these repository skills when their trigger matches:
   package metadata, dependencies, TypeScript or esbuild configuration,
   generators, tests, Electron packaging, native builds, updates, signing, CI,
   or release provenance.
-- [`source-code-organization`](.agents/skills/source-code-organization/SKILL.md)
-  when placing or reviewing a module, service, contribution, environment folder,
-  entrypoint, or native package.
 - [`commit-organization`](.agents/skills/commit-organization/SKILL.md) when
   committing work, splitting a large change, or planning a commit series.
 - [`cross-platform-validation`](.agents/skills/cross-platform-validation/SKILL.md)
@@ -236,7 +238,7 @@ Use these repository skills when their trigger matches:
   intended to guide agents.
 
 Directory-local guides add rules for one area and defer everything else to this
-file: [`src/prctr/AGENTS.md`](src/prctr/AGENTS.md),
+file: [`src/AGENTS.md`](src/AGENTS.md),
 [`build/AGENTS.md`](build/AGENTS.md), and [`test/AGENTS.md`](test/AGENTS.md).
 
 Keep universal, stable rules here. Put deep domain procedure in a triggered

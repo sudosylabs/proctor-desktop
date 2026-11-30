@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import tseslint from 'typescript-eslint';
 import { readFileSync } from 'node:fs';
 import { rules } from './build/lint/rules.ts';
@@ -88,39 +95,54 @@ export default [
 		}
 	},
 	{
-		files: ['src/prctr/**/*.ts'],
+		files: ['src/**/*.ts'],
 		ignores: transferred,
 		rules: { 'proctor/no-sync-fs': 'error' }
 	},
 	{
-		files: ['src/prctr/**/browser/**/*.ts', 'src/prctr/workbench/**/*.ts'],
+		files: [
+			'src/vs/**/browser/**/*.ts',
+			'src/windows/workbench/**/*.ts',
+			'src/windows/**/*.ts'
+		],
 		ignores: transferred,
 		rules: { 'proctor/prefer-dom-helpers': 'error' }
 	},
 	{
 		// Ratchet: files listed in legacyElementCreation.json predate the factory and leave the list as they are touched.
-		files: ['src/prctr/**/browser/**/*.ts', 'src/prctr/workbench/**/*.ts'],
+		files: [
+			'src/vs/**/browser/**/*.ts',
+			'src/windows/workbench/**/*.ts',
+			'src/windows/**/*.ts'
+		],
 		ignores: [
 			...transferred,
 			...legacyElementCreation,
-			'src/prctr/base/browser/documentElements.ts'
+			'src/windows/workbench/documentElements.ts'
 		],
 		rules: { 'proctor/prefer-element-factory': 'error' }
 	},
 	{
 		// A standalone bundle for the isolated PDF page; it stays free of the workbench DOM module.
-		files: ['src/prctr/workbench/services/resourcePreview/browser/pdfPreviewEntry.ts'],
+		files: ['src/windows/workbench/resourcePreview/pdfPreviewEntry.ts'],
 		rules: { 'proctor/prefer-dom-helpers': 'off' }
 	},
 	{
 		// Reads two small branding files once, before the loopback callback listener starts.
-		files: ['src/prctr/workbench/node/desktopAuthCallbackPage.ts'],
+		files: ['src/main/desktopAuthCallbackPage.ts'],
 		rules: { 'proctor/no-sync-fs': 'off' }
 	},
 	{
 		// Proctor services and the classes that take them are created through the window's
 		// instantiation service; ported clusters keep their upstream construction.
-		files: ['src/prctr/workbench/**/*.ts', 'src/prctr/code/**/*.ts'],
+		files: [
+			'src/windows/workbench/**/*.ts',
+			'src/vs/code/**/*.ts',
+			'src/main/**/*.ts',
+			'src/preload/**/*.ts',
+			'src/windows/**/*.ts',
+			'src/shared/**/*.ts'
+		],
 		ignores: transferred,
 		rules: {
 			'proctor/no-new-injectable': 'error',
@@ -129,19 +151,23 @@ export default [
 	},
 	{
 		// Proctor code logs through ILogService and reports unexpected errors with onUnexpectedError.
-		files: ['src/prctr/**/*.ts'],
+		files: ['src/**/*.ts'],
 		ignores: transferred,
 		rules: { 'no-console': 'error' }
 	},
 	{
 		// Startup refusals print to the terminal before any log service exists.
-		files: ['src/prctr/code/electron-main/desktopDevelopmentMain.ts'],
+		files: ['src/main/desktopDevelopmentMain.ts'],
 		rules: { 'no-console': 'off' }
 	},
 	{
 		// Pages read and change server data only through IServerDataService, never through a
 		// capability client or a service of its own.
-		files: ['src/prctr/workbench/contrib/**/*.ts', 'src/prctr/workbench/browser/**/*.ts'],
+		files: [
+			'src/vs/workbench/contrib/**/*.ts',
+			'src/vs/workbench/browser/**/*.ts',
+			'src/windows/**/*.ts'
+		],
 		ignores: [...transferred],
 		rules: {
 			'no-restricted-imports': [
@@ -153,6 +179,30 @@ export default [
 							message: 'Read and change server data through IServerDataService.'
 						}
 					]
+				}
+			]
+		}
+	},
+	{
+		// Proctor code reads like VS Code's: braces on every if, a blank line between class
+		// members, before a closing return and around multi-line statements, and private members
+		// written with the private keyword. Code copied from VS Code keeps its own style.
+		files: ['**/*.{ts,mjs}'],
+		ignores: transferred,
+		rules: {
+			curly: ['error', 'all'],
+			'lines-between-class-members': ['error', 'always', { exceptAfterSingleLine: true }],
+			'padding-line-between-statements': [
+				'error',
+				{ blankLine: 'always', prev: '*', next: 'return' },
+				{ blankLine: 'always', prev: '*', next: 'multiline-block-like' },
+				{ blankLine: 'always', prev: 'multiline-block-like', next: '*' }
+			],
+			'no-restricted-syntax': [
+				'error',
+				{
+					selector: ':matches(PropertyDefinition, MethodDefinition, AccessorProperty) > PrivateIdentifier.key',
+					message: 'Write private members with the private keyword, not #.'
 				}
 			]
 		}

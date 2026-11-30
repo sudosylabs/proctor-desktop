@@ -1,0 +1,13 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+/* The Invite dialog's choice of who is invited keeps its own width, as the board draws it. */
+@layer contributions {
+	.prctr-page-form .prctr-admin-invite__kind {
+		align-self: flex-start;
+	}
+}

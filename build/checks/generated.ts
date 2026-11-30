@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -19,19 +26,24 @@ export const generatedCheck: Check = {
 			)
 		);
 		const known = new Map<string, string>();
+
 		for (const generator of generators) {
 			const outputRoot = mkdtempSync(join(tmpdir(), 'proctor-generated-'));
+
 			try {
 				await generator.generate(repository, outputRoot);
+
 				for (const output of generator.committedOutputs) {
 					known.set(output, generator.id);
 					let expected: Uint8Array | undefined;
+
 					try {
 						expected = readFileSync(join(outputRoot, output));
 					} catch {
 						expected = undefined;
 					}
-					if (expected === undefined)
+
+					if (expected === undefined) {
 						diagnostics.push(
 							diagnostic(
 								'generated.parity',
@@ -40,10 +52,11 @@ export const generatedCheck: Check = {
 								'Make generation total and deterministic.'
 							)
 						);
+					}
 					else if (
 						!repository.exists(output) ||
 						!Buffer.from(repository.readBytes(output)).equals(Buffer.from(expected))
-					)
+					) {
 						diagnostics.push(
 							diagnostic(
 								'generated.parity',
@@ -52,13 +65,16 @@ export const generatedCheck: Check = {
 								'Run npm run generate and review the deterministic diff.'
 							)
 						);
+					}
 				}
+
 				const declared = new Set([
 					...generator.committedOutputs,
 					...generator.buildOutputs
 				]);
-				for (const output of listFiles(outputRoot))
-					if (!declared.has(output))
+
+				for (const output of listFiles(outputRoot)) {
+					if (!declared.has(output)) {
 						diagnostics.push(
 							diagnostic(
 								'generated.parity',
@@ -67,19 +83,24 @@ export const generatedCheck: Check = {
 								'Declare the output class or stop emitting it.'
 							)
 						);
+					}
+				}
 			} finally {
 				rmSync(outputRoot, { recursive: true, force: true });
 			}
 		}
+
 		for (const path of repository.files()) {
 			let text: string;
+
 			try {
 				text = repository.read(path);
 			} catch {
 				continue;
 			}
-			for (const match of text.matchAll(/@generated\s+by\s+([a-z][a-z0-9.-]+)/g))
-				if (known.get(path) !== match[1])
+
+			for (const match of text.matchAll(/@generated\s+by\s+([a-z][a-z0-9.-]+)/g)) {
+				if (known.get(path) !== match[1]) {
 					diagnostics.push(
 						diagnostic(
 							'generated.parity',
@@ -88,7 +109,10 @@ export const generatedCheck: Check = {
 							'Register the generator/output or remove the orphan marker.'
 						)
 					);
+				}
+			}
 		}
+
 		return diagnostics;
 	}
 };
@@ -96,8 +120,10 @@ export const generatedCheck: Check = {
 function listFiles(root: string, directory = '', result: string[] = []): readonly string[] {
 	for (const entry of readdirSync(join(root, directory), { withFileTypes: true })) {
 		const relative = directory === '' ? entry.name : `${directory}/${entry.name}`;
-		if (entry.isDirectory()) listFiles(root, relative, result);
-		else if (entry.isFile()) result.push(relative);
+
+		if (entry.isDirectory()) { listFiles(root, relative, result); }
+		else if (entry.isFile()) { result.push(relative); }
 	}
+
 	return result.sort();
 }

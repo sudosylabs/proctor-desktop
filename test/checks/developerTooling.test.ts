@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -44,19 +51,22 @@ void test('test commands include every Node suite and close each Electron prereq
 	]);
 	assert.throws(() => selectSuites('typo'), /Unknown/);
 	const selected = new Set<string>();
+
 	for (const suite of Object.values(testSuites)) {
 		for (const path of selectFiles(suite.patterns)) {
 			assert.ok(!selected.has(path), `duplicate test ${path}`);
 			selected.add(path);
 		}
-		if (suite.runtime === 'electron') assert.ok('build' in suite);
+
+		if (suite.runtime === 'electron') { assert.ok('build' in suite); }
 	}
+
 	const expected = selectFiles(['test/**/*.test.ts']).filter(
 		(path) => !path.startsWith('test/browser/')
 	);
 	assert.deepEqual([...selected].sort(), expected);
-	for (const suite of Object.values(testSuites) as TestSuite[])
-		if (suite.build) assert.ok(readFileSync(repositoryPath(suite.build)).length);
+
+	for (const suite of Object.values(testSuites) as TestSuite[]) { if (suite.build) { assert.ok(readFileSync(repositoryPath(suite.build)).length); } }
 });
 
 void test('portable selectors reject unmatched and duplicate selections', () => {
@@ -73,21 +83,20 @@ void test('portable selectors reject unmatched and duplicate selections', () => 
 	assert.throws(() => repositoryPath('../outside'), /relative repository path/);
 });
 
-void test('format protection derives from exact port and generator ownership', () => {
+void test('format protection derives from copied VS Code code and generator ownership', () => {
 	const repository = new VirtualRepository({
-		'docs/upstream/vscode-ports/sample.json': JSON.stringify({
-			items: [{ localPath: 'src/prctr/base/common/transferred.ts' }]
-		})
+		'src/vs/base/common/transferred.ts': '/* Copyright (c) Microsoft Corporation. */\n'
 	});
-	const ignore = formattingIgnore(repository, ['src/prctr/base/common/catalog.generated.ts']);
-	assert.ok(ignore.includes('/src/prctr/base/common/transferred.ts\n'));
-	assert.ok(ignore.includes('/src/prctr/base/common/catalog.generated.ts\n'));
+	const ignore = formattingIgnore(repository, ['src/vs/base/common/catalog.generated.ts']);
+	assert.ok(ignore.includes('/src/vs/base/common/transferred.ts\n'));
+	assert.ok(ignore.includes('/src/vs/base/common/catalog.generated.ts\n'));
 	assert.ok(!ignore.split('\n').includes('src/'));
 });
 
 void test('index reads preserve partial staging, spaces, and working-copy content', () => {
 	const root = mkdtempSync(join(tmpdir(), 'proctor-staged-test-'));
 	const git = (...args: string[]) => execFileSync('git', args, { cwd: root });
+
 	try {
 		git('init', '--quiet');
 		mkdirSync(join(root, 'folder'));
@@ -106,7 +115,7 @@ void test('index reads preserve partial staging, spaces, and working-copy conten
 });
 
 void test('the editor discovers configured projects without Node ambient types in browser source', () => {
-	const noop = () => {};
+	const noop = () => { };
 	const service = new ts.server.ProjectService({
 		host: {
 			...ts.sys,
@@ -133,9 +142,10 @@ void test('the editor discovers configured projects without Node ambient types i
 		useInferredProjectPerProjectRoot: true,
 		session: undefined
 	});
+
 	for (const path of [
 		'build/lib/paths.ts',
-		'src/prctr/base/browser/dom.ts',
+		'src/vs/base/browser/dom.ts',
 		'test/electron/browserHarness.real.test.ts'
 	]) {
 		const file = repositoryPath(path);
@@ -143,6 +153,7 @@ void test('the editor discovers configured projects without Node ambient types i
 		const project = service.getDefaultProjectForFile(ts.server.toNormalizedPath(file), true);
 		assert.ok(project, path);
 		assert.ok(!project.getProjectName().includes('inferredProject'), project.getProjectName());
+
 		if (path.includes('/browser/')) {
 			assert.deepEqual(project.getCompilerOptions().types, [
 				'trusted-types',
@@ -154,8 +165,10 @@ void test('the editor discovers configured projects without Node ambient types i
 				'Browser project acquired Node ambient declarations'
 			);
 		}
+
 		service.closeClientFile(file);
 	}
+
 	service.closeLog();
 });
 
@@ -213,12 +226,12 @@ void test('lint rules reject unsafe forms and accept the supported counterparts'
 	tester.run('require-leak-checked-tests', requireLeakCheckedTests, {
 		valid: [
 			"import { x } from './other.ts';",
-			"import { DisposableStore } from '../src/prctr/base/common/lifecycle.ts';\nensureNoDisposablesAreLeakedInTestSuite();",
-			"import type { IDisposable } from '../src/prctr/base/common/lifecycle.ts';"
+			"import { DisposableStore } from '../src/vs/base/common/lifecycle.ts';\nensureNoDisposablesAreLeakedInTestSuite();",
+			"import type { IDisposable } from '../src/vs/base/common/lifecycle.ts';"
 		],
 		invalid: [
 			{
-				code: "import { DisposableStore } from '../src/prctr/base/common/lifecycle.ts';",
+				code: "import { DisposableStore } from '../src/vs/base/common/lifecycle.ts';",
 				errors: [{ messageId: 'missing' }]
 			}
 		]
@@ -265,7 +278,7 @@ void test('upstream directive interpretation preserves locations and never rewri
 	const original = `${literal}\n// eslint-disable-next-line local/code-no-potentially-unsafe-disposables\nlet store = new DisposableStore();\n// eslint-disable-next-line no-debugger\ndebugger;\n/* eslint-disable local/code-no-any-casts */\nif (value) {\n // eslint-disable-next-line local/code-no-any-casts\n} else if (other) {\n}\n`;
 	const processed = upstreamDirectives.preprocess?.(original, 'example.ts')[0];
 	assert.equal(typeof processed, 'string');
-	if (typeof processed !== 'string') throw new Error('Expected one textual lint input.');
+	if (typeof processed !== 'string') { throw new Error('Expected one textual lint input.'); }
 	assert.equal(processed.length, original.length);
 	assert.equal(processed.split('\n').length, original.split('\n').length);
 	assert.ok(processed.startsWith(literal));
@@ -278,6 +291,7 @@ void test('upstream directive interpretation preserves locations and never rewri
 
 void test('missing Electron runtime is diagnosed without acquisition or filesystem mutation', () => {
 	const root = mkdtempSync(join(tmpdir(), 'proctor-runtime-test-'));
+
 	try {
 		assert.throws(() => stockElectronExecutable(root), /npm run setup/);
 		assert.throws(() => readFileSync(join(root, 'path.txt')), /ENOENT/);

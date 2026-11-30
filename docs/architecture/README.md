@@ -30,7 +30,7 @@ These files contain accepted current-state rules:
 - [Invariants](./invariants.md) — rules implementation must preserve
 
 Source placement and contribution rules live in the triggered
-[`source-code-organization`](../../.agents/skills/source-code-organization/SKILL.md)
+[`write-proctor-code`](../../.agents/skills/write-proctor-code/SKILL.md)
 skill so an agent loads them when creating or reviewing source.
 
 Use
@@ -69,10 +69,10 @@ Use [`develop-toolchain`](../../.agents/skills/develop-toolchain/SKILL.md) when
 implementing or reviewing dependencies, compilation, generation, tests, native
 builds, Electron packaging, updates, signing, CI, or release evidence.
 
-Use [`design-product-ui`](../../.agents/skills/design-product-ui/SKILL.md),
-[`develop-design-system`](../../.agents/skills/develop-design-system/SKILL.md),
-[`develop-accessible-ui`](../../.agents/skills/develop-accessible-ui/SKILL.md),
-and [`develop-ui-layout`](../../.agents/skills/develop-ui-layout/SKILL.md) for
+Use [`design-ui`](../../.agents/skills/design-ui/SKILL.md),
+[`design-ui`](../../.agents/skills/design-ui/SKILL.md),
+[`build-ui`](../../.agents/skills/build-ui/SKILL.md),
+and [`build-ui`](../../.agents/skills/build-ui/SKILL.md) for
 their distinct product-design, shared-system, accessibility, and CSS/layout
 branches.
 

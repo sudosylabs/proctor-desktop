@@ -5,30 +5,55 @@ description: Design, implement, or review Proctor Desktop server readiness, syst
 
 # Develop identity and exam security
 
-Keep server authority, privileged Desktop enforcement, and renderer presentation
-separate through every transition.
+Keep server authority, privileged Desktop enforcement and renderer presentation separate through every transition, from sign-in to submission.
 
-## 1. Load authority
+## Rules
 
-Read [identity and exam-security architecture](../../../docs/architecture/identity-and-exam-security.md),
-[workbench architecture](../../../docs/architecture/workbench.md),
-[product model](../../../docs/product/model.md), and
-[invariants](../../../docs/architecture/invariants.md).
+These are followed exactly. If one seems wrong for a change, stop and ask.
 
-Use [`source-code-organization`](../source-code-organization/SKILL.md) for
-placement, [`develop-workbench`](../develop-workbench/SKILL.md) for window UI,
-[`develop-user-settings`](../develop-user-settings/SKILL.md) for Attempt
-Configuration, [`develop-attempt-workspace`](../develop-attempt-workspace/SKILL.md)
-for protection/reconciliation, and [`develop-native-capabilities`](../develop-native-capabilities/SKILL.md)
-for sources/effects. Load the browser skill when its gates change. The
-step is complete when caller, process, authority, scope, sensitive fields, and
-failure outcome are explicit.
+1. **Credentials stay in main.** Credentials, cookies, provider secrets, installation keys,
+   store handles and authenticated transport never reach a renderer, which receives only
+   sanitized projections and closed intents.
+2. **LaunchWindow sees only public readiness:** Institution availability and Desktop and
+   protocol compatibility, never internal server setup or health.
+3. **Sign-in happens in the system browser.** LaunchWindow renders no sign-in method or
+   form; the server-hosted flow returns a state- and PKCE-bound one-use code through an
+   exact loopback callback.
+4. **One registered Desktop key per Institution;** access, refresh and protected requests
+   are sender-constrained to it. Never claim official-binary attestation.
+5. **Gates are independent:** server readiness, authentication, navigation, Attempt
+   admission, operation authorization, authoritative Attempt state and local Secure Exam
+   Posture are separate decisions, and each sensitive operation checks current authority
+   on its actual resource.
+6. **Attempt states belong to the server:** ready, active, suspended, submitted. Reallow
+   gives ready; only a successful secure join gives active.
+7. **Only active locks the Session:** it binds one Desktop Session, revokes the others and
+   blocks new ones. Ready, suspended and submitted do not.
+8. **One unresolved Attempt per candidate,** across all Sittings.
+9. **Posture is privileged:** the Exam Security Coordinator owns Secure Exam Posture;
+   renderer state and Attempt `ready` never establish it.
+10. **Online only.** No offline editing grace; a brief reconnect keeps active state only
+    inside the authoritative lease.
+11. **Contain before presenting:** deny capabilities and protect work before showing a
+    blocked state or refetching; recovery needs fresh complete gates.
+12. **Pause and suspension:** pause keeps CandidateWindow, Participation and the Session
+    lock while blocking interaction; suspension protects work, then returns to
+    AuthenticatedWindow.
+13. **One fenced Participation generation is current;** stale ones never act, and relaunch
+    goes through normal navigation before any ready join.
+14. **Integrity words stay distinct:** Native Observation, Rule Status, Native Occurrence,
+    Integrity Evidence, Integrity Flag, Review Outcome, Consequence. A flag is evidence,
+    never guilt or a grade. Renderers get no raw observation or evidence.
+15. **Main validates and authorizes every privileged operation;** what a renderer shows
+    never authorizes anything. No sensitive exam, identity, browser, observation or
+    credential data in logs, telemetry or crash metadata.
 
-For wire models, preflight, policy lifetime, control ordering, quotas or
-correction gates, load the matching [server contract](../../../docs/contracts/README.md).
-Use that accepted contract when existing adapters or fixtures still differ.
+## Guidance
 
-## 2. Choose the privileged owner
+Defaults built from the accepted design. When a better approach fits, propose it
+rather than following this blindly.
+
+### Choose the privileged owner
 
 Put readiness/auth/key/credential/Session lifecycle in the privileged
 `DesktopIdentityCoordinator`. Put Attempt-scoped policy, posture, containment,
@@ -43,13 +68,14 @@ closed intents.
 The step is complete when no interface becomes a credential broker, arbitrary
 fetcher, generic IPC/native host, or renderer-owned authorization path.
 
-## 3. Implement readiness and method-agnostic auth
+
+### Implement readiness and method-agnostic auth
 
 Normalize and pin one submitted server origin. Use public system ping for
 availability/retry and the server's build/realtime compatibility decision; use
 public discovery for Institution/origin identity and Desktop Authorization
-availability/protocol compatibility. Follow the split contract in the
-architecture, not an expanded ping or a locally recomputed build catalog.
+availability/protocol compatibility. Keep the two apart: never an expanded ping
+or a locally recomputed build catalog.
 Bound requests and responses, reject redirects and origin mismatches, cancel and
 fence stale checks on server change, and expose only sanitized presentation.
 After submission, project that state and `Change server`; enable sign-in only
@@ -65,7 +91,8 @@ The step is complete when cancel, timeout, callback failure, replay, mix-up,
 maintenance, incompatibility, and active-lock Session denial each have one safe
 terminal result.
 
-## 4. Bind registered Desktop credentials
+
+### Bind registered Desktop credentials
 
 Keep one per-Institution private key in approved OS-backed custody. Enroll its
 public key only after interactive authorization. Sender-constrain access,
@@ -78,7 +105,8 @@ Call the assurance `registered_desktop_key`; a stronger official-binary claim
 requires separately accepted platform attestation. The step is complete when
 cross-User/Institution/key/token replay and all redaction paths are covered.
 
-## 5. Preserve self-context and authority
+
+### Preserve self-context and authority
 
 Keep disabled account, no current affiliation, no assigned access, product
 areas, manageable Academic Units, unresolved Attempt, and account/session
@@ -94,7 +122,8 @@ data. Sign-out revokes local capabilities before remote cleanup and never
 submits/deletes work. The step is complete when stale projection, callback,
 credential, event, or cleanup result cannot authorize.
 
-## 6. Enforce Attempt states and Session lock
+
+### Enforce Attempt states and Session lock
 
 Model authoritative `ready`, `active`, `suspended`, and `submitted`. Reallow
 produces ready; only successful secure join produces active. Ready has no local
@@ -111,7 +140,8 @@ The step is complete when join/session races, competing Sittings, revoke,
 refresh, pause, lease expiry, ready join, close, and manager end have precise
 non-authorizing outcomes.
 
-## 7. Contain before presentation
+
+### Contain before presentation
 
 Validate the canonical effective policy, packaged capability/schema requirements,
 bounded configuration, admission scope and digest. Initial exception references
@@ -141,7 +171,8 @@ CandidateWindow; ready rejoin repeats full admission and creates a new
 generation. The step is complete when event-before-refetch, renderer crash,
 process loss, Force Quit, and stale generation are testable.
 
-## 8. Preserve integrity meaning and privacy
+
+### Preserve integrity meaning and privacy
 
 Keep `Native Observation` → `Rule Status` → `Native Occurrence` (server) →
 `Integrity Evidence` → `Integrity Flag` → `Review Outcome` → `Consequence`
@@ -167,7 +198,8 @@ The step is complete when every collected field has a purpose, classification,
 scope, delivery/access/retention rule, and failure behavior without becoming a
 guilt or grading conclusion.
 
-## 9. Verify
+
+### Verify
 
 Use real coordinators behind in-memory ports, then Electron/private-protocol
 tests. Cover ping/discovery/auth/DPoP, Session rotation/revocation, self-context, Attempt
@@ -176,5 +208,5 @@ Workspace/activity reconciliation, source gaps, spool failures, and sensitive-
 data absence.
 
 The work is complete when implementation, adapters, process composition,
-projections, diagnostics, tests, and architecture express the same authority
-and failure semantics.
+projections, diagnostics and tests express the same authority and failure
+semantics.

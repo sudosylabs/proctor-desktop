@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
@@ -5,14 +12,14 @@ import {
 	type CandidateWindowHostEvent,
 	type CandidateWindowState,
 	type PlatformFamily
-} from '../../src/prctr/platform/native/electron-main/candidateWindowState.ts';
+} from '../../src/main/native/candidateWindowState.ts';
 import {
 	CandidateWindowEnforcementError,
 	CandidateWindowEnforcer,
 	type CandidateWindowConstraintVerification,
 	type CandidateWindowEnforcementFailure,
 	type CandidateWindowEnforcementHost
-} from '../../src/prctr/platform/native/electron-main/candidateWindowEnforcer.ts';
+} from '../../src/main/native/candidateWindowEnforcer.ts';
 
 const generation = 'participation-generation-test-0001';
 
@@ -424,14 +431,14 @@ class FakeCandidateWindowHost implements CandidateWindowEnforcementHost {
 	public fireStateDuringApply = false;
 	public disposeFailuresRemaining = 0;
 	public completeReleaseFailuresRemaining = 0;
-	readonly #enforcementFailureListeners = new Set<() => void>();
-	readonly #stateListeners = new Set<() => void>();
-	readonly #closeListeners = new Set<() => void>();
-	readonly #destroyedListeners = new Set<() => void>();
+	private readonly enforcementFailureListeners = new Set<() => void>();
+	private readonly stateListeners = new Set<() => void>();
+	private readonly closeListeners = new Set<() => void>();
+	private readonly destroyedListeners = new Set<() => void>();
 
 	public applyConstraints(): void {
 		this.applyCount += 1;
-		if (this.fireStateDuringApply) this.fireStateTransition();
+		if (this.fireStateDuringApply) { this.fireStateTransition(); }
 	}
 
 	public verifyConstraints(): CandidateWindowConstraintVerification {
@@ -440,10 +447,12 @@ class FakeCandidateWindowHost implements CandidateWindowEnforcementHost {
 
 	public snapshot(): CandidateWindowState {
 		this.snapshotCount += 1;
+
 		if (this.snapshotFailuresRemaining > 0) {
 			this.snapshotFailuresRemaining -= 1;
 			throw new Error('candidate window snapshot failed');
 		}
+
 		return this.snapshotOverride ?? this.window;
 	}
 
@@ -452,31 +461,32 @@ class FakeCandidateWindowHost implements CandidateWindowEnforcementHost {
 	}
 
 	public onEnforcementFailure(listener: () => void): { readonly dispose: () => void } {
-		return this.#listen(this.#enforcementFailureListeners, listener);
+		return this.listen(this.enforcementFailureListeners, listener);
 	}
 
 	public onStateTransition(listener: () => void): { readonly dispose: () => void } {
-		return this.#listen(this.#stateListeners, listener);
+		return this.listen(this.stateListeners, listener);
 	}
 
 	public onCloseAttempt(listener: () => void): { readonly dispose: () => void } {
-		return this.#listen(this.#closeListeners, listener);
+		return this.listen(this.closeListeners, listener);
 	}
 
 	public onDestroyed(listener: () => void): { readonly dispose: () => void } {
-		return this.#listen(this.#destroyedListeners, listener);
+		return this.listen(this.destroyedListeners, listener);
 	}
 
 	public releaseWindow(): void {
-		if (this.window.presence === 'absent') return;
+		if (this.window.presence === 'absent') { return; }
 		this.releaseCount += 1;
-		if (this.releaseLeavesWindowPresent) return;
+		if (this.releaseLeavesWindowPresent) { return; }
 		this.window = absentWindow();
-		for (const listener of this.#destroyedListeners) listener();
+		for (const listener of this.destroyedListeners) { listener(); }
 	}
 
 	public completeRelease(): void {
 		this.completeReleaseCount += 1;
+
 		if (this.completeReleaseFailuresRemaining > 0) {
 			this.completeReleaseFailuresRemaining -= 1;
 			throw new Error('application-scoped cleanup failed');
@@ -484,30 +494,32 @@ class FakeCandidateWindowHost implements CandidateWindowEnforcementHost {
 	}
 
 	public fireEnforcementFailure(): void {
-		for (const listener of this.#enforcementFailureListeners) listener();
+		for (const listener of this.enforcementFailureListeners) { listener(); }
 	}
 
 	public fireStateTransition(): void {
-		for (const listener of this.#stateListeners) listener();
+		for (const listener of this.stateListeners) { listener(); }
 	}
 
 	public fireCloseAttempt(): void {
-		for (const listener of this.#closeListeners) listener();
+		for (const listener of this.closeListeners) { listener(); }
 	}
 
 	public fireDestroyed(): void {
-		for (const listener of this.#destroyedListeners) listener();
+		for (const listener of this.destroyedListeners) { listener(); }
 	}
 
-	#listen(listeners: Set<() => void>, listener: () => void): { readonly dispose: () => void } {
+	private listen(listeners: Set<() => void>, listener: () => void): { readonly dispose: () => void } {
 		listeners.add(listener);
+
 		return {
 			dispose: () => {
 				if (this.disposeFailuresRemaining > 0) {
 					this.disposeFailuresRemaining -= 1;
 					throw new Error('listener cleanup failed');
 				}
-				if (listeners.delete(listener)) this.disposedListenerCount += 1;
+
+				if (listeners.delete(listener)) { this.disposedListenerCount += 1; }
 			}
 		};
 	}

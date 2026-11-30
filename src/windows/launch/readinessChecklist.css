@@ -1,0 +1,146 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+@layer workbench {
+	.prctr-launch-checks {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		min-inline-size: 0;
+	}
+
+	/* Nothing is checked while a session ends. */
+	.prctr-launch-checks[hidden] {
+		display: none;
+	}
+
+	.prctr-launch-checks .prctr-launch-checks__title {
+		color: var(--prctr-color-text-secondary);
+		font-size: 12px;
+		font-weight: var(--prctr-typography-weight-medium);
+		line-height: 16px;
+		margin: 0;
+	}
+
+	.prctr-launch-checks .prctr-launch-checks__list {
+		display: flex;
+		flex-direction: column;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.prctr-launch-checks .prctr-launch-checks__row {
+		align-items: center;
+		box-sizing: border-box;
+		position: relative;
+		display: flex;
+		gap: 10px;
+		min-block-size: 40px;
+		min-inline-size: 0;
+	}
+
+	/*
+	 * Rows are separated, not boxed: a hairline between rows only, starting where the text
+	 * starts, as system lists draw it. It overlays the row, so the text centres on 40 px.
+	 */
+	.prctr-launch-checks .prctr-launch-checks__row + .prctr-launch-checks__row::before {
+		border-block-start: var(--prctr-launch-hairline) solid var(--prctr-launch-separator);
+		content: '';
+		inset-block-start: 0;
+		inset-inline: 26px 0;
+		position: absolute;
+	}
+
+	.prctr-launch-checks .prctr-launch-checks__glyph {
+		display: inline-flex;
+		flex: none;
+	}
+
+	.prctr-launch-checks .prctr-launch-checks__label {
+		font-size: 14px;
+		font-weight: var(--prctr-typography-weight-medium);
+		line-height: 18px;
+	}
+
+	.prctr-launch-checks .prctr-launch-checks__status {
+		block-size: 1px;
+		clip-path: inset(50%);
+		inline-size: 1px;
+		overflow: hidden;
+		position: absolute;
+		white-space: nowrap;
+	}
+
+	.prctr-launch-checks .prctr-launch-checks__detail {
+		/* Words, not identifiers: Sans, at the contrast information needs. */
+		color: var(--prctr-color-text-secondary);
+		font-size: 12px;
+		line-height: 16px;
+		margin-inline-start: auto;
+		min-inline-size: 0;
+		overflow-wrap: anywhere;
+		text-align: end;
+	}
+
+	.prctr-launch-checks .prctr-launch-checks__row[data-status='done'] .prctr-launch-checks__glyph {
+		color: var(--prctr-color-feedback-success);
+	}
+
+	.prctr-launch-checks
+		.prctr-launch-checks__row[data-status='failed']
+		.prctr-launch-checks__glyph,
+	.prctr-launch-checks
+		.prctr-launch-checks__row[data-status='failed']
+		.prctr-launch-checks__detail {
+		color: var(--prctr-color-feedback-error);
+	}
+
+	.prctr-launch-checks
+		.prctr-launch-checks__row[data-status='attention']
+		.prctr-launch-checks__glyph,
+	.prctr-launch-checks
+		.prctr-launch-checks__row[data-status='attention']
+		.prctr-launch-checks__detail {
+		color: var(--prctr-color-feedback-warning);
+	}
+
+	.prctr-launch-checks
+		.prctr-launch-checks__row[data-status='active']
+		.prctr-launch-checks__glyph {
+		color: var(--prctr-color-brand-mark);
+	}
+
+	.prctr-launch-checks
+		.prctr-launch-checks__row:is([data-status='pending'], [data-status='skipped'])
+		.prctr-launch-checks__glyph {
+		color: var(--prctr-color-feedback-pending);
+	}
+
+	.prctr-launch-checks
+		.prctr-launch-checks__row:is([data-status='pending'], [data-status='skipped'])
+		.prctr-launch-checks__label {
+		color: var(--prctr-color-text-secondary);
+	}
+
+	/* A check that has not run shows a dash, which carries nothing, so it stays quiet. */
+	.prctr-launch-checks
+		.prctr-launch-checks__row:is([data-status='pending'], [data-status='skipped'])
+		.prctr-launch-checks__detail {
+		color: var(--prctr-color-text-tertiary);
+	}
+
+	@media (forced-colors: active) {
+		.prctr-launch-checks .prctr-launch-checks__row + .prctr-launch-checks__row::before {
+			border-block-start-color: CanvasText;
+		}
+		.prctr-launch-checks .prctr-launch-checks__row .prctr-launch-checks__glyph,
+		.prctr-launch-checks .prctr-launch-checks__row .prctr-launch-checks__detail {
+			color: CanvasText;
+		}
+	}
+}

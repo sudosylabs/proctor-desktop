@@ -1,38 +1,45 @@
-import { ToastHost } from '../../src/prctr/base/browser/ui/toast/toastHost.ts';
-import { proctorIconFactory } from '../../src/prctr/platform/theme/browser/proctorIcon.ts';
-import { AccountPhotoDialog } from '../../src/prctr/workbench/contrib/account/profile/photoDialog.ts';
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+import { ToastHost } from '../../src/windows/workbench/controls/toastHost.ts';
+import { proctorIconFactory } from '../../src/windows/workbench/theme/proctorIcon.ts';
+import { AccountPhotoDialog } from '../../src/windows/authenticated/account/profile/photoDialog.ts';
 import {
 	IPagePaneContext,
 	PagePaneContext
-} from '../../src/prctr/workbench/browser/authenticated/pages/pagePaneContext.ts';
-import { ServiceCollection } from '../../src/prctr/platform/instantiation/common/serviceCollection.ts';
+} from '../../src/windows/authenticated/pages/pagePaneContext.ts';
+import { ServiceCollection } from '../../src/vs/platform/instantiation/common/serviceCollection.ts';
 import { createAccountTestServices } from './accountTestServices.ts';
-import { MenuControl } from '../../src/prctr/base/browser/ui/menu/menuControl.ts';
-import { Event as Events } from '../../src/prctr/base/common/event.ts';
+import { MenuControl } from '../../src/windows/workbench/controls/menuControl.ts';
+import { Event as Events } from '../../src/vs/base/common/event.ts';
 import {
 	inspectPhoto,
 	photoCropRect,
 	decodePhoto
-} from '../../src/prctr/workbench/contrib/account/profile/photoImage.ts';
-import { WorkbenchOverlayHost } from '../../src/prctr/workbench/browser/overlayHost.ts';
-import { createLocalization } from '../../src/prctr/base/common/localization.ts';
-import { accountText } from '../../src/prctr/workbench/contrib/account/accountMessages.ts';
-import type {
-	AccountIntent,
-	AccountResponse
-} from '../../src/prctr/platform/account/common/accountProtocol.ts';
+} from '../../src/windows/authenticated/account/profile/photoImage.ts';
+import { WorkbenchOverlayHost } from '../../src/windows/workbench/overlayHost.ts';
+import { createLocalization } from '../../src/shared/localization.ts';
+import { accountText } from '../../src/windows/authenticated/account/accountMessages.ts';
+import type { AccountIntent, AccountResponse } from '../../src/shared/account/accountProtocol.ts';
 
 export async function runAccountPhotoTests(document: Document): Promise<void> {
 	const assert = (value: unknown, message: string): void => {
-		if (!value) throw new Error(message);
+		if (!value) { throw new Error(message); }
 	};
+
 	const wait = async (predicate: () => boolean): Promise<void> => {
 		for (let i = 0; i < 100; i++) {
-			if (predicate()) return;
+			if (predicate()) { return; }
 			await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 		}
+
 		throw new Error('Photo editor did not settle');
 	};
+
 	const source = document.createElement('canvas');
 	source.width = 900;
 	source.height = 600;
@@ -77,18 +84,22 @@ export async function runAccountPhotoTests(document: Document): Promise<void> {
 	const oversized = new Uint8Array(await file.arrayBuffer());
 	new DataView(oversized.buffer).setUint32(16, 100000);
 	let rejected = false;
+
 	try {
 		inspectPhoto(oversized);
 	} catch {
 		rejected = true;
 	}
+
 	assert(rejected, 'Oversized dimensions reached the decoder');
 	rejected = false;
+
 	try {
 		await decodePhoto(new File(['garbage'], 'bad.png', { type: 'image/png' }));
 	} catch {
 		rejected = true;
 	}
+
 	assert(rejected, 'An image extension bypassed image validation');
 	const host = document.createElement('div'),
 		background = document.createElement('div');
@@ -105,24 +116,27 @@ export async function runAccountPhotoTests(document: Document): Promise<void> {
 	const client = {
 		async request(intent: AccountIntent): Promise<AccountResponse> {
 			requests.push(intent);
+
 			if (intent.kind === 'uploadPhoto') {
 				const size = inspectPhoto(intent.bytes);
 				assert(
 					size.width === size.height && size.width <= 512,
 					'Upload was not a bounded square'
 				);
+
 				return mode === 'success'
 					? { kind: 'success' }
 					: {
-							kind: 'error',
-							reason:
-								mode === 'uncertain'
-									? 'unconfirmed'
-									: mode === 'conflict'
-										? 'conflict'
-										: 'invalid'
-						};
+						kind: 'error',
+						reason:
+							mode === 'uncertain'
+								? 'unconfirmed'
+								: mode === 'conflict'
+									? 'conflict'
+									: 'invalid'
+					};
 			}
+
 			return { kind: 'photo', dataUrl: photo, etag: mode === 'uncertain' ? initial : newer };
 		}
 	};
@@ -188,6 +202,7 @@ export async function runAccountPhotoTests(document: Document): Promise<void> {
 			}
 		);
 	let editor: AccountPhotoDialog | undefined;
+
 	try {
 		editor = open();
 		await wait(() => !!button('Save photo') && !button('Save photo').disabled);

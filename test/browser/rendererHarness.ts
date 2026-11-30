@@ -1,10 +1,17 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import { runExamActivityTests } from './examActivityTests.js';
 import { runAuthenticatedFrameTests } from './authenticatedFrameTests.js';
-import { createLocalization, defineMessage } from '../../src/prctr/base/common/localization.js';
-import { Emitter } from '../../src/prctr/base/common/event.js';
-import { DisposableStore } from '../../src/prctr/base/common/lifecycle.js';
-import { createSemanticIcon } from '../../src/prctr/platform/theme/browser/semanticIcon.js';
-import { BrowserThemeService } from '../../src/prctr/platform/theme/browser/themeService.js';
+import { createLocalization, defineMessage } from '../../src/shared/localization.js';
+import { Emitter } from '../../src/vs/base/common/event.js';
+import { DisposableStore } from '../../src/vs/base/common/lifecycle.js';
+import { createSemanticIcon } from '../../src/windows/workbench/theme/semanticIcon.js';
+import { BrowserThemeService } from '../../src/windows/workbench/theme/themeService.js';
 import { runBrowserInteractionOwnerTests } from './upstream/browserOwnerTests.ts';
 import { runControlExplorer } from './controlExplorer/controlExplorer.ts';
 import { runWorkbenchKernelBrowserTests } from './workbenchKernelTests.ts';
@@ -82,8 +89,10 @@ main.append(heading, button, decorativeIcon.element, labelledIcon.element);
 document.body.append(main);
 await document.fonts.ready;
 const failures: string[] = [];
+
 async function runGroup(name: string, run: () => Promise<void>): Promise<void> {
 	document.body.dataset.currentSuite = name;
+
 	try {
 		await run();
 	} catch (error) {
@@ -92,6 +101,7 @@ async function runGroup(name: string, run: () => Promise<void>): Promise<void> {
 		);
 	}
 }
+
 await runGroup('exam-activity', runExamActivityTests);
 await runGroup('authenticated-frame', runAuthenticatedFrameTests);
 await runGroup('browser-owner', async () => {
@@ -108,7 +118,7 @@ await runGroup('workbench-kernel', async () => {
 await runGroup('keybindings', async () => {
 	await runBrowserKeybindingServiceTests(document);
 });
-if (failures.length) document.body.dataset.browserOwnerError = failures.join('\n');
+if (failures.length) { document.body.dataset.browserOwnerError = failures.join('\n'); }
 delete document.body.dataset.currentSuite;
 document.body.dataset.themeChanges = String(themeChanges);
 document.body.dataset.ready = 'true';

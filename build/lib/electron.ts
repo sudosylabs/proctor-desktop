@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
@@ -28,18 +35,20 @@ import { repositoryPath } from './paths.ts';
 export function electronExecutable(): string {
 	const stock = stockElectronExecutable();
 	const branding = platformBranding();
-	if (branding === undefined) return stock;
+	if (branding === undefined) { return stock; }
 	const output = repositoryPath('.build/electron');
 	const executable = join(output, branding.executable);
 	const stamp = join(output, 'stamp.json');
 	const fingerprint = JSON.stringify(brandingFingerprint(), null, '\t') + '\n';
-	if (existsSync(executable) && readOptional(stamp) === fingerprint) return executable;
+	if (existsSync(executable) && readOptional(stamp) === fingerprint) { return executable; }
 
 	mkdirSync(repositoryPath('.build'), { recursive: true });
 	const stage = mkdtempSync(repositoryPath('.build/electron-'));
+
 	try {
 		branding.brand(stage);
 		writeFileSync(join(stage, 'stamp.json'), fingerprint);
+
 		try {
 			rmSync(output, { recursive: true, force: true });
 		} catch {
@@ -47,8 +56,10 @@ export function electronExecutable(): string {
 				`Cannot replace ${output}; quit the running Proctor Development app and try again.`
 			);
 		}
+
 		renameSync(stage, output);
 		console.log(`Prepared development Electron: ${executable}`);
+
 		return executable;
 	} finally {
 		rmSync(stage, { recursive: true, force: true });
@@ -67,9 +78,10 @@ export function developmentLaunch(args: readonly string[]): {
 	readonly args: readonly string[];
 } {
 	const executable = electronExecutable();
-	if (process.platform !== 'darwin') return { command: executable, args };
+	if (process.platform !== 'darwin') { return { command: executable, args }; }
 	const source = repositoryPath('build/lib/macos/disclaim.c');
 	const launcher = repositoryPath('.build/dev/disclaim');
+
 	try {
 		if (!existsSync(launcher) || statSync(source).mtimeMs > statSync(launcher).mtimeMs) {
 			mkdirSync(repositoryPath('.build/dev'), { recursive: true });
@@ -79,8 +91,10 @@ export function developmentLaunch(args: readonly string[]): {
 		console.warn(
 			'Could not build the macOS permission launcher; permission prompts will name the app that started Proctor.'
 		);
+
 		return { command: executable, args };
 	}
+
 	return { command: launcher, args: [executable, ...args] };
 }
 
@@ -104,6 +118,7 @@ function developmentIdentity(): DevelopmentIdentity {
 		productName: string;
 		appId: string;
 	};
+
 	return { name: `${metadata.productName} Development`, appId: `${metadata.appId}.dev` };
 }
 
@@ -115,23 +130,29 @@ const icons = {
 function platformBranding(): Branding | undefined {
 	const { name, appId } = developmentIdentity();
 	const dist = repositoryPath('node_modules/electron/dist');
+
 	if (process.platform === 'darwin') {
 		const bundle = `${name}.app`;
+
 		return {
 			executable: join(bundle, 'Contents/MacOS/Electron'),
 			brand: (output) =>
 				brandDarwin(join(dist, 'Electron.app'), join(output, bundle), name, appId)
 		};
 	}
+
 	if (process.platform === 'win32') {
 		const executable = `${name}.exe`;
+
 		return { executable, brand: (output) => brandWin32(dist, output, executable, name) };
 	}
+
 	return undefined;
 }
 
 function brandingFingerprint(): Record<string, string> {
 	const icon = process.platform === 'win32' ? icons.win32 : icons.darwin;
+
 	return {
 		revision: String(BRANDING_REVISION),
 		electron: pinnedElectronVersion(),
@@ -154,6 +175,7 @@ function brandDarwin(source: string, bundle: string, name: string, appId: string
 	cpSync(repositoryPath(icons.darwin), join(resources, 'proctor.icns'));
 	rmSync(join(resources, 'electron.icns'), { force: true });
 	const plist = join(bundle, 'Contents/Info.plist');
+
 	for (const [key, value] of [
 		['CFBundleName', name],
 		['CFBundleDisplayName', name],
@@ -163,18 +185,22 @@ function brandDarwin(source: string, bundle: string, name: string, appId: string
 	] as const) {
 		execFileSync('plutil', ['-replace', key, '-string', value, plist]);
 	}
+
 	// Nested helpers keep their own signatures. The x64 distribution ships them unsigned, down
 	// to the framework's own helpers, and codesign refuses to seal a bundle around unsigned
 	// code, so each unsigned one is signed ad hoc first, with everything inside it.
 	const frameworks = join(bundle, 'Contents/Frameworks');
+
 	for (const entry of readdirSync(frameworks)) {
 		const nested = join(frameworks, entry);
+
 		try {
 			execFileSync('codesign', ['--verify', nested], { stdio: 'ignore' });
 		} catch {
 			execFileSync('codesign', ['--force', '--deep', '--sign', '-', nested]);
 		}
 	}
+
 	// The executable's seal covers Info.plist.
 	execFileSync('codesign', ['--force', '--sign', '-', join(bundle, 'Contents/MacOS/Electron')]);
 	execFileSync('codesign', ['--force', '--sign', '-', bundle]);
@@ -230,6 +256,7 @@ function brandWin32(dist: string, output: string, executable: string, name: stri
 	const exe = NtExecutable.from(readFileSync(path), { ignoreCert: true });
 	const resources = NtExecutableResource.from(exe);
 	const icon = Data.IconFile.from(readFileSync(repositoryPath(icons.win32)));
+
 	for (const group of Resource.IconGroupEntry.fromEntries(resources.entries)) {
 		Resource.IconGroupEntry.replaceIconsForResource(
 			resources.entries,
@@ -238,6 +265,7 @@ function brandWin32(dist: string, output: string, executable: string, name: stri
 			icon.icons.map((item) => item.data)
 		);
 	}
+
 	for (const version of Resource.VersionInfo.fromEntries(resources.entries)) {
 		for (const language of version.getAllLanguagesForStringValues()) {
 			version.setStringValues(language, {
@@ -247,8 +275,10 @@ function brandWin32(dist: string, output: string, executable: string, name: stri
 				OriginalFilename: executable
 			});
 		}
+
 		version.outputToResourceEntries(resources.entries);
 	}
+
 	resources.outputResource(exe);
 	writeFileSync(path, Buffer.from(exe.generate()));
 }
@@ -283,16 +313,19 @@ export function stockElectronExecutable(root = repositoryPath('node_modules/elec
 				: 'electron';
 	const executable = join(root, 'dist', platformPath);
 	let version: string | undefined;
+
 	try {
 		version = readFileSync(join(root, 'dist/version'), 'utf8').trim().replace(/^v/, '');
 	} catch {
 		/* Missing runtime is diagnosed below. */
 	}
+
 	if (version !== expected || !existsSync(executable)) {
 		throw new Error(
 			`Electron ${expected} is not prepared for ${process.platform}/${process.arch}. Run npm run setup.`
 		);
 	}
+
 	if (
 		process.env.ELECTRON_OVERRIDE_DIST_PATH &&
 		resolve(process.env.ELECTRON_OVERRIDE_DIST_PATH) !== resolve(root, 'dist')
@@ -301,5 +334,6 @@ export function stockElectronExecutable(root = repositoryPath('node_modules/elec
 			'ELECTRON_OVERRIDE_DIST_PATH conflicts with the pinned development runtime.'
 		);
 	}
+
 	return executable;
 }

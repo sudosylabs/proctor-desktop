@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import type {
 	SubmissionReviewDetail,
 	ManagedSittingDetail,
@@ -7,7 +14,7 @@ import type {
 	ManagedExam,
 	ManagedSitting,
 	SubmissionToReview
-} from '../../../src/prctr/platform/examActivity/common/examManagementProtocol.ts';
+} from '../../../src/shared/examActivity/examManagementProtocol.ts';
 import { BOARD_NOW } from './boardData.ts';
 
 /* The Exams boards' data, Amara Okafor's exams, at the boards' moment. */
@@ -459,10 +466,10 @@ const REVIEW: SubmissionReviewDetail = {
 			outcome === null
 				? null
 				: {
-						outcome: outcome as 'dismissed' | 'inconclusive',
-						revision: 1,
-						rationale: 'Checked against the recording.'
-					}
+					outcome: outcome as 'dismissed' | 'inconclusive',
+					revision: 1,
+					rationale: 'Checked against the recording.'
+				}
 	}))
 };
 

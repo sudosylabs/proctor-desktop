@@ -1,9 +1,16 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import type {
 	AccountClient,
 	AccountData,
 	AccountIntent,
 	AccountResponse
-} from '../../../src/prctr/platform/account/common/accountProtocol.ts';
+} from '../../../src/shared/account/accountProtocol.ts';
 import { BOARD_NOW, HOUR, boardId } from './boardData.ts';
 
 /*
@@ -144,10 +151,12 @@ export class BoardAccount implements AccountClient {
 		switch (intent.kind) {
 			case 'read': {
 				const data = SECTIONS[intent.section];
+
 				return data === undefined
 					? { kind: 'error', reason: 'unavailable' }
 					: { kind: 'data', data };
 			}
+
 			case 'readHistory':
 				return { kind: 'data', data: HISTORY };
 			default:
@@ -157,6 +166,7 @@ export class BoardAccount implements AccountClient {
 
 	observe(intent: AccountIntent, listener: (response: AccountResponse) => void) {
 		void this.request(intent).then(listener);
-		return { dispose() {} };
+
+		return { dispose() { } };
 	}
 }

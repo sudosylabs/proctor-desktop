@@ -5,11 +5,26 @@ description: Organize and commit Proctor Desktop changes as coherent, independen
 
 # Commit organization
 
-A commit expresses one purpose and carries the code, tests, generated output,
-and documentation that purpose needs. A single cohesive change stays one commit.
-Follow an explicit instruction to squash or group differently.
+A commit expresses one purpose and carries the code, tests, generated output and
+documentation that purpose needs.
 
-## 1. Establish scope
+## Rules
+
+1. **Commit only when asked or authorized; push only when the owner says.** Never
+   amend published commits or rewrite shared history.
+2. **Preserve unrelated work.** Inventory status, staged and unstaged changes and
+   untracked files first; never commit what the request did not cover.
+3. **Never bypass hooks or signing.** Fix what a hook reports.
+4. **Each commit leaves a working tree:** a commit never depends on a later one.
+5. **Conventional messages** (`feat`, `fix`, `refactor`, `style`, `test`, `docs`,
+   `chore`; `!` for a breaking change) that say what changed and why.
+
+## Guidance
+
+A single cohesive change stays one commit. Follow an explicit instruction to
+squash or group differently.
+
+### Establish scope
 
 Inspect the branch, staged and unstaged diffs, untracked files, and renames
 before staging anything. Preserve work that is not part of the request. Account
@@ -18,7 +33,7 @@ for changes already staged. Ignored paths such as `.scratch/` stay untracked.
 This step is complete when every changed path is assigned to a commit or named
 as excluded.
 
-## 2. Design the series
+### Design the series
 
 Map each change or hunk to a commit with a one-line reason for its boundary.
 
@@ -36,7 +51,7 @@ Use the repository's conventional-commit style (`feat`, `fix`, `chore`, `docs`;
 `!` marks a breaking change) and explain what changed and why. Show the grouping
 briefly, then proceed when committing is already authorized.
 
-## 3. Stage and verify each commit
+### Stage and verify each commit
 
 Stage explicit paths or hunks, then read the staged diff, including deletions
 and renames. A passing full working tree does not prove an earlier commit works,
@@ -60,7 +75,7 @@ what belongs to the current commit. Fix failures instead of bypassing hooks.
 
 This step is complete when the commit exists and its contents match the plan.
 
-## 4. Finish
+### Finish
 
 Compare the finished series and `git status` with the inventory from step 1.
 Report each commit hash with its purpose, the checks that ran and their results,

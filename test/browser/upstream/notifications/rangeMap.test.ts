@@ -1,13 +1,16 @@
-import { suite, test } from '../testAdapter.ts';
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
- *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *  Modifications Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the MIT License. See ThirdPartyNotices.txt for license information.
+ *  SPDX-License-Identifier: MIT
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port workbench-notifications
+// Adapted from microsoft/vscode src/vs/base/test/browser/ui/list/rangeMap.test.ts at 0611f3a8.
+
+import { suite, test } from '../testAdapter.ts';
 
 import assert from '../assert.ts';
-import { consolidate, groupIntersect, RangeMap } from '../../../../src/prctr/base/browser/ui/list/rangeMap.ts';
-import { Range } from '../../../../src/prctr/base/common/range.ts';
+import { consolidate, groupIntersect, RangeMap } from '../../../../src/vs/base/browser/ui/list/rangeMap.ts';
+import { Range } from '../../../../src/vs/base/common/range.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../upstreamTestUtils.ts';
 
 suite('RangeMap', () => {

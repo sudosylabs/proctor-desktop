@@ -1,0 +1,219 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+@layer contributions {
+	.prctr-page-dialog .prctr-account-token-form__scopes {
+		border: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0;
+		margin: 0;
+		min-inline-size: 0;
+		padding: 0;
+	}
+	.prctr-page-dialog .prctr-account-token-form__legend,
+	.prctr-page-dialog .prctr-account-token-form__label {
+		font-size: 13px;
+		font-weight: var(--prctr-typography-weight-medium);
+		line-height: 18px;
+		padding: 0 0 6px;
+	}
+	/*
+	 * One row per area, one fixed column per action, in an outlined card with a shaded header;
+	 * the dialog body scrolls, not the grid.
+	 */
+	.prctr-page-dialog .prctr-account-token-form__grid {
+		border-radius: 8px;
+		box-shadow: 0 0 0 1px var(--prctr-color-border-default);
+		display: flex;
+		flex-direction: column;
+		margin-block-start: 6px;
+		overflow: hidden;
+	}
+	.prctr-page-dialog .prctr-account-token-form__grid[hidden] {
+		display: none;
+	}
+	.prctr-page-dialog .prctr-account-token-form__grid-row {
+		align-items: center;
+		box-shadow: inset 0 1px 0 var(--prctr-color-border-default);
+		box-sizing: border-box;
+		display: grid;
+		font-size: 13px;
+		grid-template-columns: minmax(0, 1fr) repeat(5, 64px);
+		min-block-size: 48px;
+		padding: 6px 0 6px 14px;
+	}
+	.prctr-page-dialog .prctr-account-token-form__grid-head {
+		background: var(--prctr-color-background-raised);
+		block-size: 34px;
+		box-shadow: none;
+		color: var(--prctr-color-text-secondary);
+		font-size: 12px;
+		font-weight: var(--prctr-typography-weight-medium);
+		min-block-size: 0;
+		padding-block: 0;
+	}
+	/* An action an area doesn't offer reads as a dash, so the grid never has holes. */
+	.prctr-page-dialog .prctr-account-token-form__none {
+		color: var(--prctr-color-text-tertiary);
+		font-size: 13px;
+	}
+	.prctr-page-dialog .prctr-account-token-form__column,
+	.prctr-page-dialog .prctr-account-token-form__cell {
+		display: flex;
+		justify-content: center;
+	}
+	.prctr-page-dialog .prctr-account-token-form__area {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-inline-size: 0;
+	}
+	.prctr-page-dialog .prctr-account-token-form__area-name {
+		font-size: 13.5px;
+		font-weight: var(--prctr-typography-weight-medium);
+		line-height: 18px;
+	}
+	.prctr-page-dialog .prctr-account-token-form__area-description,
+	.prctr-page-dialog .prctr-account-token-form__reason {
+		color: var(--prctr-color-text-secondary);
+		font-size: 12.5px;
+		line-height: 17px;
+	}
+	.prctr-page-dialog .prctr-account-token-form__other {
+		align-items: center;
+		display: inline-flex;
+		gap: 6px;
+	}
+	@container (max-width: 460px) {
+		.prctr-page-dialog .prctr-account-token-form__grid-row {
+			grid-template-columns: minmax(0, 1fr) repeat(5, 44px);
+		}
+	}
+	.prctr-page-dialog .prctr-account-token-summary {
+		display: flex;
+		flex-direction: column;
+		font-size: 13px;
+		gap: 2px;
+	}
+	.prctr-page-dialog .prctr-account-token-summary__name {
+		font-weight: var(--prctr-typography-weight-medium);
+	}
+	.prctr-page-dialog .prctr-account-token-summary__line {
+		color: var(--prctr-color-text-secondary);
+		text-wrap: pretty;
+	}
+	.prctr-page-dialog .prctr-account-token-form__hint,
+	.prctr-page-dialog .prctr-account-token-form__status {
+		color: var(--prctr-color-text-secondary);
+		font-size: 12.5px;
+		margin: 0;
+	}
+	.prctr-page-dialog .prctr-account-token-form__hint {
+		padding-block: 0 6px;
+	}
+	.prctr-page-dialog .prctr-account-token-form__status--error {
+		color: var(--prctr-color-feedback-error);
+	}
+	.prctr-page-dialog .prctr-account-token-form__checkbox:disabled {
+		opacity: 0.45;
+	}
+	.prctr-page-dialog .prctr-account-token-form__row {
+		display: flex;
+		gap: 16px;
+	}
+	.prctr-page-dialog .prctr-account-token-form__row > .prctr-account-token-form__field {
+		flex: 1;
+		min-inline-size: 0;
+	}
+	.prctr-page-dialog .prctr-account-token-form__row > [hidden] {
+		display: none;
+	}
+	/* Drawn here so its border is the field colour; forced colours get the native box back. */
+	.prctr-page-dialog .prctr-account-token-form__checkbox {
+		appearance: none;
+		background: var(--prctr-color-background-card);
+		block-size: 18px;
+		border-radius: 4px;
+		box-shadow: inset 0 0 0 1px var(--prctr-color-border-field);
+		display: grid;
+		flex: none;
+		inline-size: 18px;
+		margin: 0;
+		place-content: center;
+	}
+	.prctr-page-dialog .prctr-account-token-form__checkbox::before {
+		background: var(--prctr-color-brand-onAccent);
+		block-size: 12px;
+		content: '';
+		inline-size: 12px;
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+			center / contain no-repeat;
+		visibility: hidden;
+	}
+	.prctr-page-dialog .prctr-account-token-form__checkbox:checked {
+		background: var(--prctr-color-brand-accent);
+		box-shadow: none;
+	}
+	.prctr-page-dialog .prctr-account-token-form__checkbox:checked::before {
+		visibility: visible;
+	}
+	.prctr-page-dialog .prctr-account-token-form__checkbox:focus-visible {
+		outline: var(--prctr-shape-stroke-strong) solid var(--prctr-color-border-focus);
+		outline-offset: 1px;
+	}
+	.prctr-page-dialog .prctr-account-token-form__error {
+		color: var(--prctr-color-feedback-error);
+		font-size: 13px;
+		margin: 0;
+	}
+	.prctr-page-dialog .prctr-account-token-form__field {
+		display: flex;
+		flex-direction: column;
+	}
+	.prctr-page-dialog .prctr-account-token-form__field > .prctr-select {
+		inline-size: 100%;
+		min-inline-size: 0;
+	}
+	.prctr-page-dialog .prctr-account-token-credential {
+		align-items: center;
+		background: var(--prctr-color-background-raised);
+		outline: var(--prctr-outline-surface);
+		outline-offset: -1px;
+		border-radius: var(--prctr-workbench-control-radius, 6px);
+		display: flex;
+		gap: 8px;
+		padding: 8px 8px 8px 12px;
+	}
+	.prctr-page-dialog .prctr-account-token-credential__value {
+		flex: 1;
+		font-family: var(--prctr-typography-font-monospace);
+		font-size: 13px;
+		min-inline-size: 0;
+		overflow-wrap: anywhere;
+		user-select: all;
+	}
+	.prctr-page-dialog .prctr-account-token-credential [data-copied] .prctr-icon {
+		color: var(--prctr-color-feedback-success);
+	}
+	.prctr-page-dialog .prctr-account-token-credential__value:focus-visible {
+		outline: var(--prctr-shape-stroke-strong) solid var(--prctr-color-border-focus);
+		outline-offset: 2px;
+	}
+
+	@media (forced-colors: active) {
+		.prctr-page-dialog .prctr-account-token-form__checkbox {
+			appearance: auto;
+		}
+		.prctr-page-dialog .prctr-account-token-form__checkbox::before {
+			content: none;
+		}
+		.prctr-page-dialog .prctr-account-token-credential {
+			border: var(--prctr-shape-stroke-default) solid CanvasText;
+		}
+	}
+}

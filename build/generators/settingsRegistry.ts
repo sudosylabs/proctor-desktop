@@ -1,12 +1,20 @@
-import { colorCustomizationSchema } from '../../src/prctr/platform/theme/common/colorCustomizations.ts';
-import { mkdirSync, writeFileSync } from 'node:fs';
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+import { writeGeneratedFile } from '../lib/licenseHeader.ts';
+import { colorCustomizationSchema } from '../../src/shared/theme/colorCustomizations.ts';
+import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Repository } from '../checks/types.ts';
 import {
 	SETTINGS_MANIFEST,
 	type SettingDeclaration
-} from '../../src/prctr/platform/settings/common/settingsManifest.ts';
-import { registryFingerprint } from '../../src/prctr/platform/settings/common/settingsRegistryFingerprint.ts';
+} from '../../src/shared/settings/settingsManifest.ts';
+import { registryFingerprint } from '../../src/shared/settings/settingsRegistryFingerprint.ts';
 import type { Generator } from './registry.ts';
 
 const SCHEMA = 'resources/settings/settings.schema.json';
@@ -17,9 +25,9 @@ const FINGERPRINT = 'resources/settings/registry.fingerprint.json';
 export const settingsRegistryGenerator: Generator = {
 	id: 'settings.registry',
 	inputs: [
-		'src/prctr/platform/settings/common/settingsManifest.ts',
-		'src/prctr/platform/settings/common/settingsRegistryFingerprint.ts',
-		'src/prctr/platform/theme/common/colorCustomizations.ts'
+		'src/shared/settings/settingsManifest.ts',
+		'src/shared/settings/settingsRegistryFingerprint.ts',
+		'src/shared/theme/colorCustomizations.ts'
 	],
 	committedOutputs: [SCHEMA, CATALOG, REJECTIONS, FINGERPRINT],
 	buildOutputs: [],
@@ -109,21 +117,22 @@ function schemaFor(item: SettingDeclaration): Readonly<Record<string, unknown>> 
 
 function validate(declarations: readonly SettingDeclaration[]): void {
 	const ids = new Set<string>();
+
 	for (const declaration of declarations) {
-		if (!/^[a-z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+)+$/.test(declaration.id))
-			throw new Error(`Invalid setting identifier ${declaration.id}`);
-		if (ids.has(declaration.id))
-			throw new Error(`Duplicate setting identifier ${declaration.id}`);
+		if (!/^[a-z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+)+$/.test(declaration.id)) { throw new Error(`Invalid setting identifier ${declaration.id}`); }
+
+		if (ids.has(declaration.id)) { throw new Error(`Duplicate setting identifier ${declaration.id}`); }
+
 		ids.add(declaration.id);
-		if (declaration.candidate === 'prohibited' && !declaration.rejectionReason)
-			throw new Error(`Prohibited setting ${declaration.id} requires a rejection reason`);
-		if (declaration.candidate !== 'prohibited' && declaration.default === undefined)
-			throw new Error(`Effective setting ${declaration.id} requires a default`);
+
+		if (declaration.candidate === 'prohibited' && !declaration.rejectionReason) { throw new Error(`Prohibited setting ${declaration.id} requires a rejection reason`); }
+
+		if (declaration.candidate !== 'prohibited' && declaration.default === undefined) { throw new Error(`Effective setting ${declaration.id} requires a default`); }
 	}
 }
 
 function write(outputRoot: string, path: string, value: unknown): void {
 	const destination = join(outputRoot, path);
 	mkdirSync(dirname(destination), { recursive: true });
-	writeFileSync(destination, `${JSON.stringify(value, null, 2)}\n`, 'utf8');
+	writeGeneratedFile(destination, `${JSON.stringify(value, null, 2)}\n`);
 }

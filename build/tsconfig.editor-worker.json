@@ -6,10 +6,10 @@
     "types": []
   },
   "include": [
-    "../src/prctr/base/common/thenable.d.ts",
-    "../src/prctr/editor/browser/worker/**/*.ts",
-    "../src/prctr/base/common/vscodeBaseCommonGlobals.d.ts",
-    "../src/prctr/workbench/services/textMate/browser/backgroundTokenization/worker/**/*.ts",
-    "../src/prctr/workbench/services/treeSitter/browser/packagedAssetTypes.d.ts"
+    "../src/vs/base/common/thenable.d.ts",
+    "../src/vs/editor/browser/worker/**/*.ts",
+    "../src/vs/base/common/vscodeBaseCommonGlobals.d.ts",
+    "../src/vs/workbench/services/textMate/browser/backgroundTokenization/worker/**/*.ts",
+    "../src/vs/workbench/services/treeSitter/browser/packagedAssetTypes.d.ts"
   ]
 }

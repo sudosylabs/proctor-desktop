@@ -32,7 +32,7 @@ for reuse; capability-specific OS behavior remains in the capability package.
 
 ## TypeScript and module graph
 
-Application TypeScript is one strict NodeNext ESM graph under `src/prctr/`.
+Application TypeScript is one strict NodeNext ESM graph under `src/vs/`.
 Imports are relative, include their output `.js` extension, and use no path
 aliases. A TypeScript module imports CSS only when it owns the corresponding
 DOM. Static checks independently enforce the accepted layer direction and the

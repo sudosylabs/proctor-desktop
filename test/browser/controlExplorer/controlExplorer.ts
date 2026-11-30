@@ -1,6 +1,13 @@
-import { DisposableStore } from '../../../src/prctr/base/common/lifecycle.ts';
-import { BrowserThemeService } from '../../../src/prctr/platform/theme/browser/themeService.ts';
-import type { ThemeId } from '../../../src/prctr/platform/theme/common/themes.ts';
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+import { DisposableStore } from '../../../src/vs/base/common/lifecycle.ts';
+import { BrowserThemeService } from '../../../src/windows/workbench/theme/themeService.ts';
+import type { ThemeId } from '../../../src/shared/theme/themes.ts';
 import { controlExplorerFixtures } from './manifest.ts';
 
 export interface ControlExplorerResult {
@@ -27,7 +34,7 @@ export async function runControlExplorer(parent: HTMLElement): Promise<ControlEx
 		);
 	});
 	const document = iframe.contentDocument;
-	if (document === null) throw new Error('Control Explorer requires a same-origin frame');
+	if (document === null) { throw new Error('Control Explorer requires a same-origin frame'); }
 	const store = new DisposableStore();
 	const themeService = store.add(
 		new BrowserThemeService(document, 'light', {
@@ -38,6 +45,7 @@ export async function runControlExplorer(parent: HTMLElement): Promise<ControlEx
 	);
 	let states = 0;
 	let interactions = 0;
+
 	for (const fixture of controlExplorerFixtures) {
 		const section = document.createElement('section');
 		section.dataset.fixture = fixture.id;
@@ -50,19 +58,22 @@ export async function runControlExplorer(parent: HTMLElement): Promise<ControlEx
 		states += result.states;
 		interactions += await result.verify();
 	}
+
 	const themes: readonly ThemeId[] = ['light', 'dark', 'highContrastLight', 'highContrastDark'];
 
 	for (const theme of themes) {
 		themeService.setTheme(theme);
-		if (document.documentElement.dataset.prctrTheme !== theme)
-			throw new Error(`Control Explorer failed to apply ${theme}`);
+
+		if (document.documentElement.dataset.prctrTheme !== theme) { throw new Error(`Control Explorer failed to apply ${theme}`); }
 	}
+
 	document.documentElement.dir = 'rtl';
 	document.documentElement.lang = 'ar';
 	document.documentElement.style.fontSize = '200%';
 	document.body.style.inlineSize = '20rem';
-	if (document.body.scrollWidth > document.body.clientWidth)
-		throw new Error('Control Explorer controls overflow at 200% text scaling');
+
+	if (document.body.scrollWidth > document.body.clientWidth) { throw new Error('Control Explorer controls overflow at 200% text scaling'); }
+
 	document.documentElement.style.fontSize = '';
 	document.body.style.inlineSize = '';
 	document.documentElement.dir = 'ltr';
@@ -74,12 +85,14 @@ export async function runControlExplorer(parent: HTMLElement): Promise<ControlEx
 		themes: themes.length
 	});
 	store.dispose();
+
 	if (
 		document.querySelector(
 			'.prctr-brand-lockup,.prctr-button,.prctr-text-field,.prctr-toggle,.prctr-progress,.prctr-product-window-chrome'
 		) !== null
-	)
-		throw new Error('Control fixture disposal left owned DOM behind');
+	) { throw new Error('Control fixture disposal left owned DOM behind'); }
+
 	iframe.remove();
+
 	return result;
 }

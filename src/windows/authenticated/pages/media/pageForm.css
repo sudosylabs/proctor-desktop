@@ -1,0 +1,286 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+@layer workbench {
+	.prctr-page-form {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		min-inline-size: 0;
+	}
+	.prctr-page-form .prctr-page-form__label {
+		font-size: 13px;
+		font-weight: var(--prctr-typography-weight-medium);
+		line-height: 18px;
+	}
+	.prctr-page-form .prctr-page-form__hint {
+		color: var(--prctr-color-text-secondary);
+		font-size: 12.5px;
+		line-height: 18px;
+		margin: 0;
+	}
+	.prctr-page-form .prctr-page-form__hint[hidden] {
+		display: none;
+	}
+	.prctr-page-form .prctr-page-form__hint[data-error='true'] {
+		color: var(--prctr-color-feedback-error);
+	}
+	.prctr-page-form .prctr-page-form__textarea {
+		background: var(--prctr-color-background-card);
+		border: 0;
+		border-radius: 8px;
+		box-shadow: inset 0 0 0 1px var(--prctr-color-border-field);
+		box-sizing: border-box;
+		color: var(--prctr-color-text-primary);
+		font: inherit;
+		font-size: 13.5px;
+		inline-size: 100%;
+		line-height: 20px;
+		padding: 8px 12px;
+		resize: vertical;
+	}
+	.prctr-page-form .prctr-page-form__textarea:focus {
+		box-shadow: inset 0 0 0 2px var(--prctr-color-border-focus);
+		outline: none;
+	}
+	.prctr-page-form .prctr-page-form__date {
+		background: var(--prctr-color-background-card);
+		block-size: 34px;
+		border: 0;
+		border-radius: 8px;
+		box-shadow: inset 0 0 0 1px var(--prctr-color-border-field);
+		box-sizing: border-box;
+		color: var(--prctr-color-text-primary);
+		font: inherit;
+		font-size: 13.5px;
+		padding: 0 12px;
+	}
+	.prctr-page-form .prctr-page-form__date:focus {
+		box-shadow: inset 0 0 0 2px var(--prctr-color-border-focus);
+		outline: none;
+	}
+	.prctr-page-form .prctr-page-form__check {
+		align-items: flex-start;
+		display: flex;
+		font-size: 13.5px;
+		gap: 10px;
+		line-height: 20px;
+	}
+	.prctr-page-form .prctr-page-form__checkbox {
+		accent-color: var(--prctr-color-brand-accent);
+		block-size: 16px;
+		flex: none;
+		inline-size: 16px;
+		margin: 2px 0 0;
+	}
+	/* Many choices in one bordered card that scrolls: each group under a tinted heading, its
+	 * choices in two columns on hairline rows. */
+	.prctr-page-form .prctr-page-form__checklist {
+		border: 1px solid var(--prctr-color-border-control);
+		border-radius: 8px;
+		display: flex;
+		flex-direction: column;
+		max-block-size: 324px;
+		overflow-y: auto;
+	}
+	.prctr-page-form .prctr-page-form__group {
+		display: flex;
+		flex-direction: column;
+		padding: 0 14px 4px;
+	}
+	.prctr-page-form .prctr-page-form__group-items {
+		column-gap: 16px;
+		columns: 2;
+	}
+	.prctr-page-form .prctr-page-form__group + .prctr-page-form__group {
+		box-shadow: inset 0 1px 0 var(--prctr-color-border-default);
+	}
+	.prctr-page-form .prctr-page-form__group-title {
+		background: var(--prctr-color-background-raised);
+		box-shadow: inset 0 -1px 0 var(--prctr-color-border-default);
+		color: var(--prctr-color-text-secondary);
+		font-size: 12px;
+		font-weight: var(--prctr-typography-weight-medium);
+		line-height: 20px;
+		margin: 0 -14px 4px;
+		padding: 10px 14px;
+	}
+	.prctr-page-form .prctr-page-form__group-items > .prctr-page-form__check {
+		align-items: center;
+		break-inside: avoid;
+		min-block-size: 36px;
+	}
+	.prctr-page-form .prctr-page-form__group .prctr-page-form__checkbox {
+		margin: 0;
+	}
+	.prctr-page-form > .prctr-select {
+		inline-size: 100%;
+		min-inline-size: 0;
+	}
+
+	@media (forced-colors: active) {
+		.prctr-page-form .prctr-page-form__textarea,
+		.prctr-page-form .prctr-page-form__date {
+			border: 1px solid CanvasText;
+		}
+	}
+
+	/* Two half fields side by side, as the boards pair names, dates and pickers. */
+	.prctr-page-form.prctr-page-form__row {
+		display: grid;
+		gap: 16px;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.prctr-page-form.prctr-page-form__row > * {
+		min-inline-size: 0;
+	}
+	/* A few short choices keep their own width. */
+	.prctr-page-form .prctr-page-form__segmented {
+		align-self: flex-start;
+	}
+	/* The calendar a date menu opens: rendered, so it can open, but out of sight. */
+	.prctr-page-form .prctr-page-form__date-picker {
+		block-size: 1px;
+		border: 0;
+		inline-size: 1px;
+		opacity: 0;
+		padding: 0;
+		pointer-events: none;
+		position: absolute;
+	}
+	/* Where no calendar can open, the day is typed in a field instead. */
+	.prctr-page-form .prctr-page-form__date-picker[data-open='true'] {
+		background: var(--prctr-color-background-card);
+		block-size: 34px;
+		border-radius: 6px;
+		box-shadow: inset 0 0 0 1px var(--prctr-color-border-field);
+		color: var(--prctr-color-text-primary);
+		font: inherit;
+		inline-size: 100%;
+		opacity: 1;
+		padding: 0 12px;
+		pointer-events: auto;
+		position: static;
+	}
+	.prctr-page-form .prctr-page-form__check-text {
+		display: flex;
+		flex-direction: column;
+		gap: 1px;
+	}
+	.prctr-page-form .prctr-page-form__check-hint {
+		color: var(--prctr-color-text-secondary);
+		font-size: 12.5px;
+		line-height: 18px;
+	}
+	/* One record chosen from a list the page finds: a find box, then the choices between
+	 * hairlines, each a radio with a title and the line under it. */
+	.prctr-page-form .prctr-page-form__choices-find {
+		align-items: center;
+		background: var(--prctr-color-background-card);
+		block-size: 34px;
+		border-radius: 8px;
+		box-shadow: inset 0 0 0 1px var(--prctr-color-border-field);
+		box-sizing: border-box;
+		color: var(--prctr-color-text-secondary);
+		display: flex;
+		gap: 8px;
+		padding: 0 10px;
+	}
+	.prctr-page-form .prctr-page-form__choices-find:focus-within {
+		box-shadow: inset 0 0 0 2px var(--prctr-color-border-focus);
+	}
+	.prctr-page-form .prctr-page-form__choices-input {
+		background: transparent;
+		border: 0;
+		color: var(--prctr-color-text-primary);
+		flex: 1;
+		font: inherit;
+		font-size: 14px;
+		min-inline-size: 0;
+		outline: none;
+		padding: 0;
+	}
+	.prctr-page-form .prctr-page-form__choices {
+		box-shadow:
+			inset 0 1px 0 var(--prctr-color-border-default),
+			inset 0 -1px 0 var(--prctr-color-border-default);
+		display: flex;
+		flex-direction: column;
+		margin-block-start: 8px;
+		max-block-size: 220px;
+		overflow-y: auto;
+	}
+	.prctr-page-form .prctr-page-form__choices[hidden],
+	.prctr-page-form .prctr-page-form__choices-message[hidden] {
+		display: none;
+	}
+	.prctr-page-form .prctr-page-form__choice {
+		align-items: flex-start;
+		cursor: pointer;
+		display: flex;
+		gap: 10px;
+		padding: 9px 10px;
+	}
+	.prctr-page-form .prctr-page-form__choice + .prctr-page-form__choice {
+		box-shadow: inset 0 1px 0 var(--prctr-color-border-default);
+	}
+	.prctr-page-form .prctr-page-form__choice:hover {
+		background: var(--prctr-color-interaction-hover);
+	}
+	.prctr-page-form .prctr-page-form__choice:has(:checked) {
+		background: var(--prctr-color-interaction-selectedRow);
+	}
+	.prctr-page-form .prctr-page-form__radio {
+		accent-color: var(--prctr-color-brand-accent);
+		block-size: 16px;
+		flex: none;
+		inline-size: 16px;
+		margin: 2px 0 0;
+	}
+	.prctr-page-form .prctr-page-form__choice-text {
+		display: flex;
+		flex-direction: column;
+		gap: 1px;
+		min-inline-size: 0;
+	}
+	.prctr-page-form .prctr-page-form__choice-title {
+		color: var(--prctr-color-text-primary);
+		font-size: 13.5px;
+		line-height: 20px;
+	}
+	.prctr-page-form .prctr-page-form__choice-detail,
+	.prctr-page-form .prctr-page-form__choices-message {
+		color: var(--prctr-color-text-secondary);
+		font-size: 13px;
+		font-variant-numeric: tabular-nums;
+		line-height: 18px;
+	}
+	.prctr-page-form .prctr-page-form__choices-message {
+		margin: 8px 0 0;
+	}
+	.prctr-page-form .prctr-page-form__note {
+		background: var(--prctr-color-background-raised);
+		border-radius: 8px;
+		color: var(--prctr-color-text-primary);
+		display: flex;
+		font-size: 13px;
+		gap: 10px;
+		line-height: 19px;
+		outline: var(--prctr-outline-surface);
+		outline-offset: -1px;
+		padding: 10px 12px;
+		text-wrap: pretty;
+	}
+	.prctr-page-form .prctr-page-form__note > .prctr-icon {
+		color: var(--prctr-color-text-secondary);
+		flex: none;
+		padding-block-start: 1px;
+	}
+	.prctr-page-form[hidden] {
+		display: none;
+	}
+}

@@ -1,15 +1,17 @@
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
- *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *  Modifications Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the MIT License. See ThirdPartyNotices.txt for license information.
+ *  SPDX-License-Identifier: MIT
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port platform-context-conditions
+// Adapted from microsoft/vscode src/vs/platform/contextkey/test/browser/contextkey.test.ts at c89cda63.
 
 import assert from './assert.ts';
 import { suite, test } from './testAdapter.ts';
-import { DeferredPromise } from '../../../src/prctr/base/common/async.ts';
+import { DeferredPromise } from '../../../src/vs/base/common/async.ts';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './upstreamTestUtils.ts';
-import { ContextKeyService } from '../../../src/prctr/platform/contextkey/browser/contextKeyService.ts';
-import { ContextKeyExpr } from '../../../src/prctr/platform/contextkey/common/contextkey.ts';
+import { ContextKeyService } from '../../../src/vs/platform/contextkey/browser/contextKeyService.ts';
+import { ContextKeyExpr } from '../../../src/vs/platform/contextkey/common/contextkey.ts';
 
 suite('ContextKeyService', () => {
 	const testDisposables = ensureNoDisposablesAreLeakedInTestSuite();

@@ -1,55 +1,59 @@
-import {
-	IServerDataService,
-	ServerDataService
-} from '../../src/prctr/workbench/services/serverData/common/serverData.ts';
-import { SyncDescriptor } from '../../src/prctr/platform/instantiation/common/descriptors.ts';
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+import { IServerDataService, ServerDataService } from '../../src/shared/serverData/serverData.ts';
+import { SyncDescriptor } from '../../src/vs/platform/instantiation/common/descriptors.ts';
 import {
 	AdministrationListsService,
 	IAdministrationListsService
-} from '../../src/prctr/workbench/services/administration/common/administrationLists.ts';
-import type { IDisposable } from '../../src/prctr/base/common/lifecycle.ts';
-import type { LocalizationContext } from '../../src/prctr/base/common/localization.ts';
-import type { AccountClient } from '../../src/prctr/platform/account/common/accountProtocol.ts';
-import type { AdministrationClient } from '../../src/prctr/platform/administration/common/administrationProtocol.ts';
-import { IClipboardService } from '../../src/prctr/platform/clipboard/common/clipboardService.ts';
-import type { IInstantiationService } from '../../src/prctr/platform/instantiation/common/instantiation.ts';
-import { InstantiationService } from '../../src/prctr/platform/instantiation/common/instantiationService.ts';
-import { ServiceCollection } from '../../src/prctr/platform/instantiation/common/serviceCollection.ts';
-import type { AuthenticatedWindowDescriptor } from '../../src/prctr/platform/windows/common/windowProtocol.ts';
-import { IAuthenticatedHoverService } from '../../src/prctr/workbench/browser/authenticated/authenticatedHover.ts';
+} from '../../src/shared/administration/administrationLists.ts';
+import type { IDisposable } from '../../src/vs/base/common/lifecycle.ts';
+import type { LocalizationContext } from '../../src/shared/localization.ts';
+import type { AccountClient } from '../../src/shared/account/accountProtocol.ts';
+import type { AdministrationClient } from '../../src/shared/administration/administrationProtocol.ts';
+import { IClipboardService } from '../../src/vs/platform/clipboard/common/clipboardService.ts';
+import type { IInstantiationService } from '../../src/vs/platform/instantiation/common/instantiation.ts';
+import { InstantiationService } from '../../src/vs/platform/instantiation/common/instantiationService.ts';
+import { ServiceCollection } from '../../src/vs/platform/instantiation/common/serviceCollection.ts';
+import type { AuthenticatedWindowDescriptor } from '../../src/shared/windows/windowProtocol.ts';
+import { IAuthenticatedHoverService } from '../../src/windows/authenticated/authenticatedHover.ts';
 import {
 	IPageFormatService,
 	PageFormatService
-} from '../../src/prctr/workbench/browser/authenticated/pages/pageFormat.ts';
-import { authenticatedComposition } from '../../src/prctr/workbench/browser/authenticatedManifest.ts';
-import type { WorkbenchOverlayHost } from '../../src/prctr/workbench/browser/overlayHost.ts';
+} from '../../src/windows/authenticated/pages/pageFormat.ts';
+import { authenticatedComposition } from '../../src/windows/authenticated/authenticatedManifest.ts';
+import type { WorkbenchOverlayHost } from '../../src/windows/workbench/overlayHost.ts';
 import {
 	IWorkbenchOverlayService,
 	IWorkbenchWindowService
-} from '../../src/prctr/workbench/browser/workbenchServices.ts';
+} from '../../src/windows/workbench/workbenchServices.ts';
 import {
 	AccountFormatService,
 	IAccountFormatService
-} from '../../src/prctr/workbench/contrib/account/accountFormat.ts';
+} from '../../src/windows/authenticated/account/accountFormat.ts';
 import {
 	AdministrationFormatService,
 	IAdministrationFormatService
-} from '../../src/prctr/workbench/contrib/administration/administrationFormat.ts';
-import { IAuthenticatedNavigationService } from '../../src/prctr/workbench/services/authenticatedNavigation/common/authenticatedNavigation.ts';
-import { NativeClipboardService } from '../../src/prctr/workbench/services/clipboard/browser/nativeClipboardService.ts';
+} from '../../src/windows/authenticated/administration/administrationFormat.ts';
+import { IAuthenticatedNavigationService } from '../../src/shared/authenticatedNavigation/authenticatedNavigation.ts';
+import { NativeClipboardService } from '../../src/windows/workbench/clipboard/nativeClipboardService.ts';
 import {
 	ILocalizationService,
 	localizationService
-} from '../../src/prctr/workbench/services/localization/common/localization.ts';
+} from '../../src/shared/localization/localization.ts';
 import {
 	IUserSettingsService,
 	UserSettingsService,
 	type SettingsRendererClient
-} from '../../src/prctr/workbench/services/settings/common/settingsRendererClient.ts';
+} from '../../src/shared/settings/settingsRendererClient.ts';
 import {
 	INotificationCenterService,
 	NotificationCenter
-} from '../../src/prctr/workbench/services/notificationCenter/common/notificationCenter.ts';
+} from '../../src/shared/notificationCenter/notificationCenter.ts';
 
 export interface AccountTestServicesOptions {
 	readonly document: Document;
@@ -105,6 +109,7 @@ export function createAccountTestServices(options: AccountTestServicesOptions): 
 		[IServerDataService, serverData]
 	);
 	const instantiationService = new InstantiationService(services, true);
+
 	return {
 		instantiationService,
 		dispose: () => {
@@ -116,13 +121,13 @@ export function createAccountTestServices(options: AccountTestServicesOptions): 
 }
 
 const unavailableSettings: SettingsRendererClient = Object.freeze({
-	projection: () => new Promise<never>(() => {}),
-	async preview() {},
-	async cancelPreview() {},
+	projection: () => new Promise<never>(() => { }),
+	async preview() { },
+	async cancelPreview() { },
 	async commit() {
 		return { kind: 'unavailable' as const };
 	},
-	onDidChange: () => () => {}
+	onDidChange: () => () => { }
 });
 
 const unavailableAdministration: AdministrationClient = Object.freeze({
@@ -136,6 +141,7 @@ const titleHover: IAuthenticatedHoverService = Object.freeze({
 	_serviceBrand: undefined,
 	setupHover(target: HTMLElement, label: string): IDisposable {
 		target.title = label;
+
 		return { dispose: () => target.removeAttribute('title') };
 	}
 });
@@ -144,6 +150,7 @@ function clipboard(writeText: ((text: string) => Promise<void>) | undefined) {
 	const refuse = async (): Promise<never> => {
 		throw new Error('The clipboard is not part of this test');
 	};
+
 	return Object.freeze({
 		readText: refuse,
 		writeText: writeText ?? refuse,
@@ -165,7 +172,9 @@ function navigation(
 	const unexpected = (): never => {
 		throw new Error('Account pages do not navigate in this test');
 	};
-	const none = () => ({ dispose() {} });
+
+	const none = () => ({ dispose() { } });
+
 	return Object.freeze({
 		_serviceBrand: undefined,
 		current: 'account' as const,

@@ -1,10 +1,17 @@
-import { Emitter } from '../../../src/prctr/base/common/event.ts';
-import { DisposableStore } from '../../../src/prctr/base/common/lifecycle.ts';
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+import { Emitter } from '../../../src/vs/base/common/event.ts';
+import { DisposableStore } from '../../../src/vs/base/common/lifecycle.ts';
 import {
 	Severity,
 	NotificationPriority
-} from '../../../src/prctr/platform/notification/common/notification.ts';
-import { WorkbenchNotifications } from '../../../src/prctr/workbench/browser/parts/notifications/notifications.ts';
+} from '../../../src/vs/platform/notification/common/notification.ts';
+import { WorkbenchNotifications } from '../../../src/windows/workbench/notifications/notifications.ts';
 import { verifyNotificationPopups } from './notificationPopupTests.ts';
 import type { ControlFixtureResult } from './manifest.ts';
 
@@ -44,20 +51,23 @@ export function notificationsFixture(host: HTMLElement): ControlFixtureResult {
 			})
 		})
 	);
+
 	const assert = (condition: unknown, message: string): void => {
-		if (!condition) throw new Error('Notifications: ' + message);
+		if (!condition) { throw new Error('Notifications: ' + message); }
 	};
+
 	const tick = (): Promise<void> =>
 		new Promise((resolve) =>
 			host.ownerDocument.defaultView!.requestAnimationFrame(() => resolve())
 		);
+
 	return {
 		states: 12,
 		disposable: store,
 		verify: async () => {
 			let checks = 0;
 			notifications.start();
-			for (let i = 0; i < 15; i++) notifications.service.error('Duplicate');
+			for (let i = 0; i < 15; i++) { notifications.service.error('Duplicate'); }
 			await tick();
 			assert(
 				notifications.service.model.notifications.length === 1,
@@ -72,15 +82,15 @@ export function notificationsFixture(host: HTMLElement): ControlFixtureResult {
 			const toastBounds = toast.getBoundingClientRect();
 			assert(
 				toastBounds.width > 0 &&
-					toastBounds.height >= 34 &&
-					toastBounds.bottom <= frame.getBoundingClientRect().bottom,
+				toastBounds.height >= 34 &&
+				toastBounds.bottom <= frame.getBoundingClientRect().bottom,
 				'toast must paint inside its owner, not merely exist in the DOM: ' +
-					JSON.stringify({
-						toast: toastBounds.toJSON(),
-						owner: frame.getBoundingClientRect().toJSON(),
-						display: getComputedStyle(toast).display,
-						position: getComputedStyle(toast.parentElement!.parentElement!).cssText
-					})
+				JSON.stringify({
+					toast: toastBounds.toJSON(),
+					owner: frame.getBoundingClientRect().toJSON(),
+					display: getComputedStyle(toast).display,
+					position: getComputedStyle(toast.parentElement!.parentElement!).cssText
+				})
 			);
 			checks++;
 			notifications.showCenter();
@@ -114,7 +124,7 @@ export function notificationsFixture(host: HTMLElement): ControlFixtureResult {
 			);
 			assert(
 				header.querySelector('.notifications-center-header-title')?.textContent ===
-					'No new notifications',
+				'No new notifications',
 				'empty center uses the upstream title'
 			);
 			assert(
@@ -209,12 +219,15 @@ export function notificationsFixture(host: HTMLElement): ControlFixtureResult {
 			allowed = true;
 			changed.fire();
 			notifications.clearAll();
-			for (let i = 0; i < 60; i++)
+
+			for (let i = 0; i < 60; i++) {
 				notifications.service.notify({
 					severity: Severity.Info,
 					message: `Message ${i}`,
 					priority: NotificationPriority.SILENT
 				});
+			}
+
 			notifications.showCenter();
 			assert(
 				frame.querySelectorAll('.prctr-list-row').length < 60,
@@ -234,7 +247,7 @@ export function notificationsFixture(host: HTMLElement): ControlFixtureResult {
 			assert(list.ownerDocument.activeElement === list, 'center keeps one list tab stop');
 			assert(
 				getComputedStyle(list.querySelector('.prctr-list-row.focused')!).outlineStyle !==
-					'none',
+				'none',
 				'list focus styling works under strict CSP'
 			);
 			checks += 2;
@@ -280,7 +293,7 @@ export function notificationsFixture(host: HTMLElement): ControlFixtureResult {
 				{
 					label: 'An action label that remains usable in a narrow window',
 					keepOpen: true,
-					run: () => {}
+					run: () => { }
 				}
 			]);
 			notifications.showCenter();
@@ -295,7 +308,7 @@ export function notificationsFixture(host: HTMLElement): ControlFixtureResult {
 			checks++;
 			notifications.hide();
 			notifications.service.model.notifications.forEach((item) => {
-				if (item.hasActiveProgress) item.progress.done();
+				if (item.hasActiveProgress) { item.progress.done(); }
 			});
 			notifications.clearAll();
 			notifications.service.notify({
@@ -316,10 +329,11 @@ export function notificationsFixture(host: HTMLElement): ControlFixtureResult {
 				effects: {
 					canInteract: () => true,
 					onDidChangeInteraction: changed.event,
-					restoreFocus: () => {}
+					restoreFocus: () => { }
 				},
 				geometry: () => ({ width: 500, height: 500, top: 0, bottom: 0 })
 			});
+
 			try {
 				scheduler.start();
 				scheduler.service.info('Removed before rendering');
@@ -327,7 +341,7 @@ export function notificationsFixture(host: HTMLElement): ControlFixtureResult {
 				await tick();
 				assert(!scheduler.toasts.visible, 'removed pending notifications never render');
 				checks++;
-				for (let i = 0; i < 15; i++) scheduler.service.error(`Flood ${i}`);
+				for (let i = 0; i < 15; i++) { scheduler.service.error(`Flood ${i}`); }
 				await tick();
 				assert(
 					scheduler.service.model.notifications.length === 15,
@@ -356,6 +370,7 @@ export function notificationsFixture(host: HTMLElement): ControlFixtureResult {
 				scheduler.dispose();
 				scheduledHost.remove();
 			}
+
 			return checks;
 		}
 	};

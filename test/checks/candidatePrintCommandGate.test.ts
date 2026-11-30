@@ -1,10 +1,17 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
 	CandidatePrintCommandGate,
 	CandidatePrintCommandGateError,
 	type CandidatePrintCommandDenied
-} from '../../src/prctr/platform/native/electron-main/candidatePrintCommandGate.ts';
+} from '../../src/main/native/candidatePrintCommandGate.ts';
 
 void test('every Proctor-owned print entrypoint is denied with content-free ordering', () => {
 	const denied: CandidatePrintCommandDenied[] = [];

@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import type { Check, Diagnostic, Repository } from './types.ts';
 import { diagnostic } from './types.ts';
 import { readJson, validatePolicies } from './policies.ts';
@@ -10,9 +17,10 @@ function activationPresent(
 	activation: NonNullable<AssurancePolicy['controls'][number]['activation']>
 ): boolean {
 	const files = repository.files();
+
 	switch (activation) {
 		case 'source-present':
-			return files.some((path) => path.startsWith('src/prctr/') && path.endsWith('.ts'));
+			return files.some((path) => path.startsWith('src/vs/') && path.endsWith('.ts'));
 		case 'workspace-source-present':
 			return files.some(
 				(path) => path.includes('/attemptWorkspace/') || path.includes('/workspace/')
@@ -20,11 +28,11 @@ function activationPresent(
 		case 'browser-source-present':
 			return files.some((path) => path.includes('/integratedBrowser/'));
 		case 'code-layer-present':
-			return files.some((path) => path.startsWith('src/prctr/code/'));
+			return files.some((path) => path.startsWith('src/vs/code/'));
 		case 'css-present':
-			return files.some((path) => path.startsWith('src/prctr/') && path.endsWith('.css'));
+			return files.some((path) => path.startsWith('src/vs/') && path.endsWith('.css'));
 		case 'settings-registry-present':
-			return repository.exists('src/prctr/platform/settings/common/settingsManifest.ts');
+			return repository.exists('src/shared/settings/settingsManifest.ts');
 		case 'native-package-present':
 			return files.some((path) => path.startsWith('native/') || path.endsWith('/Cargo.toml'));
 		case 'packaged-target-present':
@@ -51,6 +59,7 @@ export const assuranceCheck: Check = {
 		const path = 'build/policies/assurance.json';
 		const diagnostics: Diagnostic[] = [];
 		let policy: AssurancePolicy;
+
 		try {
 			policy = readJson<AssurancePolicy>(repository, path);
 		} catch (error) {
@@ -58,7 +67,8 @@ export const assuranceCheck: Check = {
 				diagnostic(checkId, path, String(error), 'Make the assurance catalog valid JSON.')
 			];
 		}
-		if (!repository.exists(policy.invariantSource))
+
+		if (!repository.exists(policy.invariantSource)) {
 			return [
 				diagnostic(
 					checkId,
@@ -67,14 +77,17 @@ export const assuranceCheck: Check = {
 					'Point invariantSource at the canonical invariant document.'
 				)
 			];
+		}
+
 		const invariants = [
 			...repository.read(policy.invariantSource).matchAll(INVARIANT_PATTERN)
 		].map((match) => match[1] as string);
 		const known = new Set(invariants);
 		const covered = new Set<string>();
 		const controlIds = new Set<string>();
+
 		for (const control of policy.controls) {
-			if (controlIds.has(control.id))
+			if (controlIds.has(control.id)) {
 				diagnostics.push(
 					diagnostic(
 						checkId,
@@ -83,10 +96,14 @@ export const assuranceCheck: Check = {
 						'Give every assurance control a stable unique id.'
 					)
 				);
+			}
+
 			controlIds.add(control.id);
+
 			for (const invariant of control.invariants) {
 				covered.add(invariant);
-				if (!known.has(invariant))
+
+				if (!known.has(invariant)) {
 					diagnostics.push(
 						diagnostic(
 							checkId,
@@ -95,12 +112,14 @@ export const assuranceCheck: Check = {
 							'Use an invariant id declared by the numbered invariant list.'
 						)
 					);
+				}
 			}
+
 			if (control.status === 'active') {
 				if (
 					control.implementation !== undefined &&
 					!registeredCheckIds.has(control.implementation)
-				)
+				) {
 					diagnostics.push(
 						diagnostic(
 							checkId,
@@ -109,8 +128,10 @@ export const assuranceCheck: Check = {
 							'Register the implementation or correct the control.'
 						)
 					);
-				for (const evidence of control.evidence ?? [])
-					if (!repository.exists(evidence))
+				}
+
+				for (const evidence of control.evidence ?? []) {
+					if (!repository.exists(evidence)) {
 						diagnostics.push(
 							diagnostic(
 								checkId,
@@ -119,6 +140,8 @@ export const assuranceCheck: Check = {
 								'Add the evidence or correct the catalog path.'
 							)
 						);
+					}
+				}
 			} else if (
 				control.activation !== undefined &&
 				activationPresent(repository, control.activation)
@@ -133,8 +156,9 @@ export const assuranceCheck: Check = {
 				);
 			}
 		}
-		for (const invariant of invariants)
-			if (!covered.has(invariant))
+
+		for (const invariant of invariants) {
+			if (!covered.has(invariant)) {
 				diagnostics.push(
 					diagnostic(
 						checkId,
@@ -143,7 +167,10 @@ export const assuranceCheck: Check = {
 						'Map the invariant to an active or objectively deferred control.'
 					)
 				);
-		if (new Set(invariants).size !== invariants.length)
+			}
+		}
+
+		if (new Set(invariants).size !== invariants.length) {
 			diagnostics.push(
 				diagnostic(
 					checkId,
@@ -152,6 +179,8 @@ export const assuranceCheck: Check = {
 					'Give each numbered invariant one unique semantic id.'
 				)
 			);
+		}
+
 		const exceptionPath = 'build/policies/exceptions.json';
 		const exceptionPolicy = readJson<{
 			readonly exceptions: readonly {
@@ -161,8 +190,9 @@ export const assuranceCheck: Check = {
 			}[];
 		}>(repository, exceptionPath);
 		const exceptionIds = new Set<string>();
+
 		for (const exception of exceptionPolicy.exceptions) {
-			if (exceptionIds.has(exception.id))
+			if (exceptionIds.has(exception.id)) {
 				diagnostics.push(
 					diagnostic(
 						checkId,
@@ -171,8 +201,11 @@ export const assuranceCheck: Check = {
 						'Give every exception one stable unique id.'
 					)
 				);
+			}
+
 			exceptionIds.add(exception.id);
-			if (!registeredCheckIds.has(exception.check))
+
+			if (!registeredCheckIds.has(exception.check)) {
 				diagnostics.push(
 					diagnostic(
 						checkId,
@@ -181,7 +214,8 @@ export const assuranceCheck: Check = {
 						'Remove the orphan exception or name a registered suppressible check.'
 					)
 				);
-			else
+			}
+			else {
 				diagnostics.push(
 					diagnostic(
 						checkId,
@@ -190,7 +224,9 @@ export const assuranceCheck: Check = {
 						'Remove the exception; architecture controls are unsuppressible unless their definition explicitly permits central exceptions.'
 					)
 				);
-			if (!repository.exists(exception.target))
+			}
+
+			if (!repository.exists(exception.target)) {
 				diagnostics.push(
 					diagnostic(
 						checkId,
@@ -199,7 +235,9 @@ export const assuranceCheck: Check = {
 						'Remove the orphan exception or correct the exact target.'
 					)
 				);
+			}
 		}
+
 		return diagnostics;
 	}
 };
@@ -213,12 +251,16 @@ export function assuranceReport(repository: Repository): string {
 		'',
 		'ACTIVE'
 	];
-	for (const control of active)
+
+	for (const control of active) {
 		lines.push(
 			`  ${control.id} -> ${control.implementation ?? control.evidence?.join(', ') ?? 'review'}`
 		);
+	}
+
 	lines.push('', 'DEFERRED');
-	for (const control of deferred)
-		lines.push(`  ${control.id} -> ${control.activation} (${control.owner})`);
+
+	for (const control of deferred) { lines.push(`  ${control.id} -> ${control.activation} (${control.owner})`); }
+
 	return lines.join('\n');
 }

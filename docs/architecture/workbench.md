@@ -196,7 +196,7 @@ manifests select all executable contributions:
 - the candidate manifest admits only secure Attempt contributions.
 
 The
-[`source-code-organization`](../../.agents/skills/source-code-organization/SKILL.md)
+[`write-proctor-code`](../../.agents/skills/write-proctor-code/SKILL.md)
 skill owns exact source placement.
 
 Each user-visible capability has one registration entrypoint: a
@@ -519,5 +519,4 @@ reuse; stale records are inert and are removed with application browser storage.
 LaunchWindow keeps readiness and authentication feedback within its central task.
 It does not mount a notification center, toast layer, or notification bell, and its
 `workbench/common` prohibition has no notification exception.
-The source relationship and complete selected dependency closure are owned by
-[the notification port](../upstream/vscode-ports/workbench-notifications.json).
+Each notification file names the VS Code source it was adapted from.

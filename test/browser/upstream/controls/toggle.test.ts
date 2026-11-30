@@ -1,11 +1,13 @@
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
- *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *  Modifications Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the MIT License. See ThirdPartyNotices.txt for license information.
+ *  SPDX-License-Identifier: MIT
  *--------------------------------------------------------------------------------------------*/
-// @proctor-vscode-port settings-editor-controls
+// Adapted from microsoft/vscode src/vs/base/test/browser/ui/toggle/toggle.test.ts at 0611f3a8.
 
 import assert from '../assert.ts';
-import { Toggle, unthemedToggleStyles } from '../../../../src/prctr/base/browser/ui/toggle/toggle.js';
+import { Toggle, unthemedToggleStyles } from '../../../../src/vs/base/browser/ui/toggle/toggle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../upstreamTestUtils.ts';
 
 suite('Toggle', () => {

@@ -188,7 +188,7 @@ before the Attempt starts through `screen_recording_disclosure`.
 
 The privileged wire object maps into Desktop's
 `EffectiveExamSecurityPolicy` in
-`src/prctr/workbench/services/examSecurity/common/effectivePolicy.ts`:
+`src/vs/workbench/services/examSecurity/common/effectivePolicy.ts`:
 
 ```typescript
 interface EffectiveExamSecurityPolicy {

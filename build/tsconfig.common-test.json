@@ -4,10 +4,10 @@
     "types": ["node"]
   },
   "include": [
-    "../src/prctr/base/common/localization.ts",
-    "../src/prctr/base/common/localizationCatalog.generated.ts",
-    "../src/prctr/base/common/vscodeNls.ts",
-    "../test/base/common/localization.test.ts",
-    "../test/base/common/elementDescription.test.ts"
+    "../src/shared/localization.ts",
+    "../src/shared/localizationCatalog.generated.ts",
+    "../src/vs/base/common/vscodeNls.ts",
+    "../test/shared/localization.test.ts",
+    "../test/shared/elementDescription.test.ts"
   ]
 }

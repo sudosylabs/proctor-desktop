@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------------------------
+// Copyright (c) 2026 Sudosy Labs. All rights reserved.
+// Licensed under the GNU Affero General Public License, version 3 only.
+// See LICENSE in the project root for license information.
+// SPDX-License-Identifier: AGPL-3.0-only
+// ---------------------------------------------------------------------------------------------
+
 //! OS interruptions that end every capability's stream: sleep, screen lock and user switch. A
 //! watcher samples the OS every second and reports transitions; the agent then marks every stream
 //! as a gap and re-reads every source. Resuming, unlocking and switching back are not

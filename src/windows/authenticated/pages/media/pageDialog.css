@@ -1,0 +1,220 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+/* A page dialog in three bands: a header with ×, a body that scrolls behind the footer with
+ * no visible scrollbar, and a footer that keeps the actions in view. */
+@layer contributions {
+	.prctr-page-dialog {
+		background: var(--prctr-color-background-card);
+		border: var(--prctr-shape-stroke-default) solid var(--prctr-color-border-default);
+		border-radius: var(--prctr-shape-radius-dialog);
+		box-shadow: var(--prctr-elevation-modal);
+		outline: var(--prctr-outline-overlay);
+		outline-offset: 0;
+		box-sizing: border-box;
+		color: var(--prctr-color-text-primary);
+		display: flex;
+		flex-direction: column;
+		font-family: var(--prctr-typography-font-application);
+		font-size: 13.5px;
+		inline-size: min(480px, calc(100vw - 48px));
+		line-height: 20px;
+		margin-block-start: min(112px, 13vh);
+		max-block-size: calc(100vh - 96px);
+		overflow: hidden;
+		padding: 0;
+	}
+	.prctr-page-dialog:not([open]) {
+		display: none;
+	}
+	/* A short form with a panel of facts, such as a new address for an invitation. */
+	.prctr-page-dialog[data-size='compact'] {
+		inline-size: min(520px, calc(100vw - 48px));
+		margin-block-start: min(112px, 13vh);
+	}
+	.prctr-page-dialog[data-size='medium'] {
+		inline-size: min(560px, calc(100vw - 48px));
+		margin-block-start: min(56px, 8vh);
+	}
+	/* Wide enough for a table of choices, such as a role's permissions. */
+	.prctr-page-dialog[data-size='wide'] {
+		inline-size: min(680px, calc(100vw - 48px));
+		margin-block-start: min(56px, 8vh);
+	}
+	/* A form is tall, so it starts near the top and may reach the bottom. */
+	.prctr-page-dialog[data-size='form'] {
+		inline-size: min(640px, calc(100vw - 48px));
+		margin-block-start: 24px;
+		max-block-size: calc(100vh - 48px);
+	}
+	/* A dialog's text field is 34 px tall, as its selects and buttons are. */
+	.prctr-page-dialog .prctr-text-field__input {
+		block-size: 34px;
+		box-sizing: border-box;
+		border-radius: 6px;
+	}
+	.prctr-page-dialog[data-size='large'] {
+		inline-size: min(720px, calc(100vw - 48px));
+		margin-block-start: min(48px, 8vh);
+	}
+	.prctr-page-dialog::backdrop {
+		background: var(--prctr-color-overlay-backdrop);
+	}
+	.prctr-page-dialog .prctr-page-dialog__header {
+		align-items: flex-start;
+		display: flex;
+		flex: none;
+		gap: 16px;
+		padding: 20px 16px 0 24px;
+	}
+	.prctr-page-dialog .prctr-page-dialog__heading {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		gap: 6px;
+		min-inline-size: 0;
+	}
+	.prctr-page-dialog .prctr-page-dialog__title {
+		font-size: 18px;
+		font-weight: var(--prctr-typography-weight-semibold);
+		line-height: 24px;
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+	.prctr-page-dialog .prctr-page-dialog__description {
+		text-wrap: pretty;
+		/* A description may list lines, as a confirmation of what goes does. */
+		white-space: pre-line;
+		color: var(--prctr-color-text-secondary);
+		font-size: var(--prctr-typography-body-size);
+		line-height: 20px;
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+	.prctr-page-dialog .prctr-page-dialog__close {
+		align-items: center;
+		background: transparent;
+		block-size: 30px;
+		border: 0;
+		border-radius: 8px;
+		color: var(--prctr-color-text-secondary);
+		cursor: pointer;
+		display: inline-flex;
+		flex: none;
+		inline-size: 30px;
+		justify-content: center;
+		padding: 0;
+	}
+	.prctr-page-dialog .prctr-page-dialog__close:hover {
+		background: var(--prctr-color-interaction-hover);
+		color: var(--prctr-color-text-primary);
+	}
+	.prctr-page-dialog .prctr-page-dialog__close:focus-visible {
+		outline: 2px solid var(--prctr-color-border-focus);
+		outline-offset: 1px;
+	}
+	.prctr-page-dialog .prctr-page-dialog__body {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		gap: 16px;
+		min-block-size: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		padding: 16px 24px 20px;
+		scrollbar-width: none;
+	}
+	/* No lone last word in a dialog's paragraphs. */
+	.prctr-page-dialog .prctr-page-dialog__body p {
+		text-wrap: pretty;
+	}
+	.prctr-page-dialog .prctr-page-dialog__body::-webkit-scrollbar {
+		display: none;
+	}
+	/* A body with nothing shown, as a confirmation's before it reports a failure, takes no room. */
+	.prctr-page-dialog .prctr-page-dialog__body:not(:has(> :not([hidden]))) {
+		display: none;
+	}
+	.prctr-page-dialog .prctr-page-dialog__footer {
+		align-items: center;
+		box-sizing: border-box;
+		display: flex;
+		flex: none;
+		gap: 12px;
+		min-block-size: 64px;
+		padding: 0 20px 0 24px;
+		position: relative;
+	}
+	.prctr-page-dialog[data-scrolls='true'] .prctr-page-dialog__footer {
+		box-shadow:
+			0 -1px 0 var(--prctr-color-border-default),
+			0 -8px 16px -12px rgb(0 0 0 / 0.18);
+	}
+	.prctr-page-dialog .prctr-page-dialog__footnote {
+		color: var(--prctr-color-text-tertiary);
+		flex: 1 1 auto;
+		font-size: 13px;
+		margin: 0;
+		min-inline-size: 0;
+	}
+	.prctr-page-dialog .prctr-page-dialog__actions {
+		align-items: center;
+		display: flex;
+		flex: 1 0 auto;
+		flex-wrap: wrap;
+		gap: 8px;
+		justify-content: flex-end;
+	}
+	.prctr-page-dialog .prctr-page-dialog__footnote:not([hidden]) + .prctr-page-dialog__actions {
+		flex: none;
+	}
+	.prctr-page-dialog .prctr-page-dialog__spacer {
+		flex: 1 1 auto;
+	}
+	.prctr-page-dialog [hidden] {
+		display: none;
+	}
+
+	@media (forced-colors: active) {
+		.prctr-page-dialog {
+			border: var(--prctr-shape-stroke-default) solid CanvasText;
+		}
+		.prctr-page-dialog .prctr-page-dialog__footer {
+			border-block-start: 1px solid CanvasText;
+			box-shadow: none;
+		}
+	}
+	/* An identifier typed in a dialog, such as a username, in the monospace face. */
+	.prctr-page-dialog .prctr-page-form__mono {
+		font-family: var(--prctr-typography-font-monospace);
+		font-size: 13px;
+	}
+	/* A field spans the dialog, however wide; the control's own cap is for LaunchWindow. */
+	.prctr-page-dialog .prctr-text-field {
+		max-inline-size: none;
+	}
+	/* Context for a change on its own tint, with an info glyph, as the boards draw it. */
+	.prctr-page-dialog .prctr-page-dialog__note {
+		align-items: flex-start;
+		background: var(--prctr-color-background-raised);
+		outline: var(--prctr-outline-surface);
+		outline-offset: -1px;
+		border-radius: 8px;
+		color: var(--prctr-color-text-primary);
+		display: flex;
+		font-size: 13px;
+		gap: 10px;
+		line-height: 20px;
+		margin: 0;
+		padding: 10px 14px;
+	}
+	.prctr-page-dialog .prctr-page-dialog__note > .prctr-icon {
+		color: var(--prctr-color-text-secondary);
+		flex: none;
+		margin-block-start: 2px;
+	}
+}

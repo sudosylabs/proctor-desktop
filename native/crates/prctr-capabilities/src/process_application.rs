@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------------------------
+// Copyright (c) 2026 Sudosy Labs. All rights reserved.
+// Licensed under the GNU Affero General Public License, version 3 only.
+// See LICENSE in the project root for license information.
+// SPDX-License-Identifier: AGPL-3.0-only
+// ---------------------------------------------------------------------------------------------
+
 //! Whether an application the exam's rules name runs in the candidate's session. The inventory
 //! (instances, identities, catalog matches) exists only inside the agent; the fact carries one
 //! match per application rule: its rule ID, whether the condition is violated, and for blocklists

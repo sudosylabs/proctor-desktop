@@ -1,0 +1,4 @@
+interface:
+  display_name: "Write Proctor Code"
+  short_description: "Place, write, and review Proctor TypeScript the Proctor way"
+  default_prompt: "Use $write-proctor-code to place and write this Proctor Desktop code: its folder, services, lifecycle, logging, and style."

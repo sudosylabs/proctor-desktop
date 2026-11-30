@@ -1,9 +1,16 @@
-import { Disposable } from '../../src/prctr/base/common/lifecycle.js';
-import type { AccountClient } from '../../src/prctr/platform/account/common/accountProtocol.js';
-import type { AdministrationClient } from '../../src/prctr/platform/administration/common/administrationProtocol.js';
-import { SyncDescriptor } from '../../src/prctr/platform/instantiation/common/descriptors.js';
-import type { SettingsClipboardClient } from '../../src/prctr/platform/settings/common/settingsNativeHost.js';
-import type { WorkbenchContributionRegistration } from '../../src/prctr/workbench/browser/bootstrap.js';
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+import { Disposable } from '../../src/vs/base/common/lifecycle.js';
+import type { AccountClient } from '../../src/shared/account/accountProtocol.js';
+import type { AdministrationClient } from '../../src/shared/administration/administrationProtocol.js';
+import { SyncDescriptor } from '../../src/vs/platform/instantiation/common/descriptors.js';
+import type { SettingsClipboardClient } from '../../src/shared/settings/settingsNativeHost.js';
+import type { WorkbenchContributionRegistration } from '../../src/windows/workbench/bootstrap.js';
 
 /** An account whose every read is unavailable, for windows whose test is not about Account. */
 export const unavailableAccount: AccountClient = Object.freeze({
@@ -36,7 +43,7 @@ async function refuse(): Promise<never> {
 	throw new Error('The clipboard is not part of this test');
 }
 
-class InertContribution extends Disposable {}
+class InertContribution extends Disposable { }
 
 /** Stands in for a packaged contribution the test does not exercise. */
 export function inertContribution(

@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import { strict as assert } from 'node:assert';
 import { execFileSync } from 'node:child_process';
 import { electronExecutable as preparedElectron } from '../../build/lib/electron.ts';
@@ -6,9 +13,11 @@ import test from 'node:test';
 
 void test('sandboxed Chromium renderer runs deterministic browser fixtures', () => {
 	const electronExecutable: unknown = preparedElectron();
+
 	if (typeof electronExecutable !== 'string') {
 		throw new TypeError('Electron package did not resolve to an executable path');
 	}
+
 	const output = execFileSync(electronExecutable, ['.build/browser-harness'], {
 		encoding: 'utf8',
 		cwd: repositoryRoot,
@@ -35,9 +44,11 @@ void test('sandboxed Chromium renderer runs deterministic browser fixtures', () 
 	});
 	assert.ok(typeof result.renderer === 'object' && result.renderer !== null);
 	const { userAgent, ...renderer } = result.renderer as Record<string, unknown>;
+
 	if (typeof userAgent !== 'string') {
 		throw new TypeError('Renderer did not report a string user agent');
 	}
+
 	assert.match(userAgent, /\bChrome\/152\.0\.7977\.169\b/u);
 	assert.match(userAgent, /\bElectron\/44\.11\.3\b/u);
 	assert.deepEqual(renderer, {

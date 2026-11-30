@@ -1,17 +1,24 @@
-import { Emitter, Event as ServiceEvent } from '../../src/prctr/base/common/event.ts';
-import { DisposableStore } from '../../src/prctr/base/common/lifecycle.ts';
-import { KeyCode, KeyMod } from '../../src/prctr/base/common/keyCodes.ts';
-import { isMacintosh } from '../../src/prctr/base/common/platform.ts';
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+import { Emitter, Event as ServiceEvent } from '../../src/vs/base/common/event.ts';
+import { DisposableStore } from '../../src/vs/base/common/lifecycle.ts';
+import { KeyCode, KeyMod } from '../../src/vs/base/common/keyCodes.ts';
+import { isMacintosh } from '../../src/vs/base/common/platform.ts';
 import type {
 	ICommandEvent,
 	ICommandService
-} from '../../src/prctr/platform/commands/common/commands.ts';
-import { ContextKeyService } from '../../src/prctr/platform/contextkey/browser/contextKeyService.ts';
+} from '../../src/vs/platform/commands/common/commands.ts';
+import { ContextKeyService } from '../../src/vs/platform/contextkey/browser/contextKeyService.ts';
 import {
 	KeybindingWeight,
 	KeybindingsRegistry
-} from '../../src/prctr/platform/keybinding/common/keybindingsRegistry.ts';
-import { BrowserKeybindingService } from '../../src/prctr/workbench/services/keybinding/browser/browserKeybindingService.ts';
+} from '../../src/vs/platform/keybinding/common/keybindingsRegistry.ts';
+import { BrowserKeybindingService } from '../../src/vs/workbench/services/keybinding/browser/browserKeybindingService.ts';
 
 export async function runBrowserKeybindingServiceTests(document: Document): Promise<void> {
 	verifySchemaContributionOwnership(document);
@@ -34,14 +41,15 @@ export async function runBrowserKeybindingServiceTests(document: Document): Prom
 	};
 	service = disposables.add(
 		new BrowserKeybindingService(document, contextKeys, commands, {
-			status: () => ({ close() {} }),
+			status: () => ({ close() { } }),
 			warn: (error) => {
 				throw error;
 			}
 		})
 	);
-	if (service.enableKeybindingHoldMode('prctr.test.hold') !== undefined)
-		throw new Error('Keybinding hold mode started outside matching command dispatch');
+
+	if (service.enableKeybindingHoldMode('prctr.test.hold') !== undefined) { throw new Error('Keybinding hold mode started outside matching command dispatch'); }
+
 	disposables.add(
 		KeybindingsRegistry.registerKeybindingRule({
 			id: 'prctr.test.hold',
@@ -49,6 +57,7 @@ export async function runBrowserKeybindingServiceTests(document: Document): Prom
 			primary: KeyMod.CtrlCmd | KeyCode.KeyH
 		})
 	);
+
 	const keyEvent = (type: 'keydown' | 'keyup'): KeyboardEvent => {
 		const event = new KeyboardEvent(type, {
 			key: 'h',
@@ -59,26 +68,31 @@ export async function runBrowserKeybindingServiceTests(document: Document): Prom
 			cancelable: true
 		});
 		Object.defineProperty(event, 'keyCode', { configurable: true, value: 72 });
+
 		return event;
 	};
+
 	document.body.dispatchEvent(keyEvent('keydown'));
 	const keyupHold = currentHold;
-	if (executionCount() !== 1 || keyupHold === undefined)
-		throw new Error('Matching keybinding command did not enter hold mode');
+
+	if (executionCount() !== 1 || keyupHold === undefined) { throw new Error('Matching keybinding command did not enter hold mode'); }
+
 	document.body.dispatchEvent(keyEvent('keydown'));
-	if (executionCount() !== 1) throw new Error('Hold mode dispatched a repeated keydown');
+	if (executionCount() !== 1) { throw new Error('Hold mode dispatched a repeated keydown'); }
 	document.body.dispatchEvent(keyEvent('keyup'));
 	await keyupHold;
 	document.body.dispatchEvent(keyEvent('keydown'));
 	const blurHold = currentHold;
-	if (executionCount() !== 2 || blurHold === undefined)
-		throw new Error('Keyup did not release hold mode');
+
+	if (executionCount() !== 2 || blurHold === undefined) { throw new Error('Keyup did not release hold mode'); }
+
 	document.defaultView?.dispatchEvent(new Event('blur'));
 	await blurHold;
 	document.body.dispatchEvent(keyEvent('keydown'));
 	const disposalHold = currentHold;
-	if (executionCount() !== 3 || disposalHold === undefined)
-		throw new Error('Focus loss did not release hold mode');
+
+	if (executionCount() !== 3 || disposalHold === undefined) { throw new Error('Focus loss did not release hold mode'); }
+
 	disposables.dispose();
 	await disposalHold;
 }
@@ -86,6 +100,7 @@ export async function runBrowserKeybindingServiceTests(document: Document): Prom
 function verifySchemaContributionOwnership(document: Document): void {
 	const disposables = new DisposableStore();
 	const changes = new Emitter<void>();
+
 	try {
 		const context = disposables.add(new ContextKeyService());
 		const commands: ICommandService = {
@@ -96,7 +111,7 @@ function verifySchemaContributionOwnership(document: Document): void {
 		};
 		const service = disposables.add(
 			new BrowserKeybindingService(document, context, commands, {
-				status: () => ({ close() {} }),
+				status: () => ({ close() { } }),
 				warn: (error) => {
 					throw error;
 				}
@@ -104,10 +119,10 @@ function verifySchemaContributionOwnership(document: Document): void {
 		);
 		const contribution = { onDidChange: changes.event, getSchemaAdditions: () => [] };
 		const removed = disposables.add(service.registerSchemaContribution(contribution));
-		if (!changes.hasListeners()) throw new Error('Schema contribution did not subscribe');
+		if (!changes.hasListeners()) { throw new Error('Schema contribution did not subscribe'); }
 		removed.dispose();
-		if (changes.hasListeners())
-			throw new Error('Removing a schema contribution leaked its listener');
+
+		if (changes.hasListeners()) { throw new Error('Removing a schema contribution leaked its listener'); }
 
 		const first = disposables.add(service.registerSchemaContribution(contribution));
 		const second = disposables.add(service.registerSchemaContribution(contribution));
@@ -115,17 +130,21 @@ function verifySchemaContributionOwnership(document: Document): void {
 		disposables.add(service.onDidUpdateKeybindings(() => updates++));
 		first.dispose();
 		changes.fire();
-		if (updates !== 1)
+
+		if (updates !== 1) {
 			throw new Error(
 				'Schema contribution registrations did not retain independent ownership'
 			);
+		}
+
 		service.dispose();
-		if (changes.hasListeners())
-			throw new Error('Keybinding service disposal leaked schema contribution listeners');
+
+		if (changes.hasListeners()) { throw new Error('Keybinding service disposal leaked schema contribution listeners'); }
+
 		second.dispose();
 		changes.fire();
-		if (updates !== 1)
-			throw new Error('Disposed schema contribution still reached the keybinding service');
+
+		if (updates !== 1) { throw new Error('Disposed schema contribution still reached the keybinding service'); }
 	} finally {
 		disposables.dispose();
 		changes.dispose();

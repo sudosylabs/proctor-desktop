@@ -1,0 +1,549 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+@layer contributions {
+	/* #region Sections */
+	.prctr-page-section {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+	.prctr-page-section .prctr-page-section__header {
+		align-items: flex-end;
+		display: flex;
+		gap: 12px;
+	}
+	.prctr-page-section .prctr-page-section__actions {
+		display: flex;
+		flex: none;
+		gap: 4px;
+	}
+	.prctr-page-section .prctr-page-section__actions[hidden] {
+		display: none;
+	}
+	.prctr-page-section .prctr-page-section__heading {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 2px;
+		min-inline-size: 0;
+	}
+	.prctr-page-section .prctr-page-section__title {
+		font-size: var(--prctr-typography-title-section-size);
+		font-weight: var(--prctr-typography-weight-semibold);
+		line-height: var(--prctr-typography-title-section-lineHeight);
+		margin: 0;
+	}
+	.prctr-page-section .prctr-page-section__title:focus {
+		outline: none;
+	}
+	.prctr-page-section .prctr-page-section__title:focus-visible {
+		border-radius: 4px;
+		outline: 2px solid var(--prctr-color-border-focus);
+		outline-offset: 2px;
+	}
+	.prctr-page-section .prctr-page-section__description {
+		color: var(--prctr-color-text-secondary);
+		font-size: var(--prctr-typography-label-size);
+		line-height: var(--prctr-typography-label-lineHeight);
+		margin: 0;
+		overflow-wrap: anywhere;
+		text-wrap: pretty;
+	}
+	/*
+	 * A section is flat, as the Plum boards draw it: a hairline above and below its rows, no
+	 * border or card of its own. A section showing only a state (empty, failed, no access) sits
+	 * on a tinted panel instead.
+	 */
+	.prctr-page-section .prctr-page-section__card {
+		box-shadow:
+			inset 0 1px 0 var(--prctr-color-border-default),
+			inset 0 -1px 0 var(--prctr-color-border-default);
+	}
+	.prctr-page-section
+		.prctr-page-section__card:not([data-plain='true']):has(
+			> .prctr-page-section__state:not([hidden])
+		):not(:has(> .prctr-page-section__rows > *)) {
+		background: var(--prctr-color-background-raised);
+		outline: var(--prctr-outline-surface);
+		outline-offset: -1px;
+		border-radius: var(--prctr-shape-radius-card);
+		box-shadow: none;
+	}
+	.prctr-page-section .prctr-page-section__card[data-plain='true'] {
+		background: transparent;
+		border: 0;
+		box-shadow: none;
+		border-radius: 0;
+		overflow: visible;
+	}
+	.prctr-page-section
+		.prctr-page-section__header:not(
+			:has(
+				.prctr-page-section__title:not([hidden]),
+				.prctr-page-section__description:not([hidden]),
+				.prctr-page-section__actions:not([hidden])
+			)
+		) {
+		display: none;
+	}
+	.prctr-page-section .prctr-page-section__footer:empty,
+	.prctr-page-section .prctr-page-section__content:empty {
+		display: none;
+	}
+	.prctr-page-section .prctr-page-section__rows {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.prctr-page-section .prctr-page-section__note {
+		align-items: center;
+		background: var(--prctr-color-background-raised);
+		outline: var(--prctr-outline-surface);
+		outline-offset: -1px;
+		border-radius: 8px;
+		color: var(--prctr-color-text-primary);
+		display: flex;
+		font-size: 13px;
+		gap: 8px;
+		line-height: 18px;
+		padding: 6px 6px 6px 12px;
+	}
+	.prctr-page-section .prctr-page-section__note > .prctr-icon {
+		color: var(--prctr-color-text-secondary);
+	}
+	.prctr-page-section .prctr-page-section__note-text {
+		flex: 1;
+		min-inline-size: 0;
+	}
+	.prctr-page-section .prctr-page-section__state {
+		align-items: center;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px 12px;
+		min-block-size: 52px;
+		padding: 14px 14px 14px 16px;
+		box-sizing: border-box;
+	}
+	.prctr-page-section .prctr-page-section__state-glyph {
+		display: flex;
+		flex: none;
+	}
+	.prctr-page-section .prctr-page-section__state-glyph[hidden] {
+		display: none;
+	}
+	.prctr-page-section
+		.prctr-page-section__state[data-kind='failure']
+		.prctr-page-section__state-glyph {
+		color: var(--prctr-color-feedback-error);
+	}
+	.prctr-page-section
+		.prctr-page-section__state[data-kind='denied']
+		.prctr-page-section__state-glyph {
+		color: var(--prctr-color-text-secondary);
+	}
+	.prctr-page-section .prctr-page-section__state-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.prctr-page-section .prctr-page-section__state[data-kind='empty'] {
+		color: var(--prctr-color-text-secondary);
+		padding-block: 16px;
+	}
+	/*
+	 * A section that is the whole page draws every state (empty, failed, no access) as the
+	 * boards' panel: on its own tint, left-aligned, text only.
+	 */
+	.prctr-page-section .prctr-page-section__card[data-plain='true'] .prctr-page-section__state {
+		align-items: flex-start;
+		flex-direction: column;
+		flex-wrap: nowrap;
+		background: var(--prctr-color-background-raised);
+		outline: var(--prctr-outline-surface);
+		outline-offset: -1px;
+		border-radius: var(--prctr-shape-radius-card);
+		gap: 6px;
+		padding: 24px;
+		text-align: start;
+	}
+	.prctr-page-section
+		.prctr-page-section__card[data-plain='true']
+		.prctr-page-section__state
+		.prctr-page-section__state-glyph {
+		display: none;
+	}
+	.prctr-page-section
+		.prctr-page-section__card[data-plain='true']
+		.prctr-page-section__state
+		.prctr-page-section__state-body {
+		align-items: flex-start;
+		flex: none;
+		gap: 6px;
+	}
+	.prctr-page-section
+		.prctr-page-section__card[data-plain='true']
+		.prctr-page-section__state
+		.prctr-page-section__state-title {
+		line-height: 22px;
+	}
+	.prctr-page-section
+		.prctr-page-section__card[data-plain='true']
+		.prctr-page-section__state
+		.prctr-page-section__state-text {
+		font-size: var(--prctr-typography-body-size);
+		line-height: 20px;
+		margin-block-end: 8px;
+		max-inline-size: 60ch;
+		text-wrap: pretty;
+	}
+	.prctr-page-section
+		.prctr-page-section__card[data-plain='true']
+		.prctr-page-section__state
+		.prctr-page-section__state-actions {
+		justify-content: flex-start;
+		margin-block-start: 0;
+	}
+	/*
+	 * A titled empty state inside a page is its own panel, as the boards draw it: the title, a
+	 * sentence, then the action that answers it, stacked and left-aligned.
+	 */
+	.prctr-page-section
+		.prctr-page-section__card:not([data-plain='true'])
+		.prctr-page-section__state {
+		align-items: flex-start;
+		flex-direction: column;
+		flex-wrap: nowrap;
+		gap: 6px;
+		padding: 24px;
+	}
+	.prctr-page-section
+		.prctr-page-section__card:not([data-plain='true'])
+		.prctr-page-section__state
+		.prctr-page-section__state-glyph {
+		display: none;
+	}
+	.prctr-page-section
+		.prctr-page-section__card:not([data-plain='true'])
+		.prctr-page-section__state
+		.prctr-page-section__state-body {
+		flex: none;
+		gap: 6px;
+	}
+	.prctr-page-section
+		.prctr-page-section__card:not([data-plain='true'])
+		.prctr-page-section__state
+		.prctr-page-section__state-title {
+		font-size: 15px;
+		line-height: 22px;
+	}
+	.prctr-page-section
+		.prctr-page-section__card:not([data-plain='true'])
+		.prctr-page-section__state
+		.prctr-page-section__state-text {
+		font-size: var(--prctr-typography-body-size);
+		line-height: 20px;
+		margin-block-end: 8px;
+		text-wrap: pretty;
+	}
+	.prctr-page-section .prctr-page-section__state-body {
+		display: flex;
+		flex: 1 1 240px;
+		flex-direction: column;
+		gap: 2px;
+		min-inline-size: 0;
+	}
+	.prctr-page-section .prctr-page-section__state-title {
+		color: var(--prctr-color-text-primary);
+		font-weight: var(--prctr-typography-weight-semibold);
+	}
+	.prctr-page-section .prctr-page-section__state-text {
+		max-inline-size: 52ch;
+	}
+	.prctr-page-section .prctr-page-section__more {
+		color: var(--prctr-color-text-secondary);
+		font-size: 13px;
+		margin: 0;
+	}
+	.prctr-page-section > .prctr-page-feedback {
+		padding-inline: 2px;
+	}
+	/* #endregion */
+
+	/* #region Loading: grey rows shaped like the content, shown only after 1 s */
+	.prctr-page-section .prctr-page-section__skeleton {
+		animation: prctr-page-skeleton-appear 0s linear 1s forwards;
+		opacity: 0;
+	}
+	.prctr-page-section .prctr-page-section__skeleton-row {
+		align-items: center;
+		box-sizing: border-box;
+		display: flex;
+		gap: 12px;
+		min-block-size: 56px;
+		padding: 8px 16px;
+	}
+	.prctr-page-section .prctr-page-section__skeleton-row + .prctr-page-section__skeleton-row {
+		border-block-start: var(--prctr-shape-stroke-default) solid
+			var(--prctr-color-border-default);
+	}
+	.prctr-page-section .prctr-page-section__skeleton-glyph,
+	.prctr-page-section .prctr-page-section__skeleton-bar {
+		background: var(--prctr-color-background-raised);
+		border-radius: 5px;
+		display: block;
+	}
+	.prctr-page-section .prctr-page-section__skeleton-glyph {
+		block-size: 18px;
+		flex: none;
+		inline-size: 18px;
+	}
+	.prctr-page-section .prctr-page-section__skeleton-text {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.prctr-page-section .prctr-page-section__skeleton-bar {
+		block-size: 12px;
+		inline-size: 46%;
+	}
+	.prctr-page-section .prctr-page-section__skeleton-bar + .prctr-page-section__skeleton-bar {
+		block-size: 10px;
+		inline-size: 62%;
+	}
+	.prctr-page-section
+		.prctr-page-section__skeleton-row:nth-child(2)
+		.prctr-page-section__skeleton-bar {
+		inline-size: 34%;
+	}
+	.prctr-page-section
+		.prctr-page-section__skeleton-row:nth-child(3)
+		.prctr-page-section__skeleton-bar
+		+ .prctr-page-section__skeleton-bar {
+		inline-size: 40%;
+	}
+	/* Label and value pairs, as a definition list loads: a fixed label, then values of mixed width. */
+	.prctr-page-section
+		.prctr-page-section__skeleton[data-kind='details']
+		.prctr-page-section__skeleton-row {
+		min-block-size: 46px;
+		padding-block: 0;
+	}
+	.prctr-page-section
+		.prctr-page-section__skeleton[data-kind='details']
+		.prctr-page-section__skeleton-bar {
+		block-size: 11px;
+	}
+	.prctr-page-section
+		.prctr-page-section__skeleton[data-kind='details']
+		.prctr-page-section__skeleton-label {
+		flex: none;
+		inline-size: 96px;
+		margin-inline-end: 42px;
+	}
+	.prctr-page-section .prctr-page-section__skeleton[data-kind='details'] [data-width='0'] {
+		inline-size: 22%;
+	}
+	.prctr-page-section .prctr-page-section__skeleton[data-kind='details'] [data-width='1'] {
+		inline-size: 18%;
+	}
+	.prctr-page-section .prctr-page-section__skeleton[data-kind='details'] [data-width='2'] {
+		inline-size: 44%;
+	}
+	.prctr-page-section .prctr-page-section__skeleton[data-kind='details'] [data-width='3'] {
+		inline-size: 34%;
+	}
+	.prctr-page-section .prctr-page-section__skeleton[data-kind='details'] [data-width='4'] {
+		inline-size: 20%;
+	}
+	.prctr-page-section .prctr-page-section__skeleton[data-kind='details'] [data-width='5'] {
+		inline-size: 26%;
+	}
+	.prctr-page-section .prctr-page-section__skeleton[data-kind='details'] [data-width='6'] {
+		inline-size: 38%;
+	}
+	@keyframes prctr-page-skeleton-appear {
+		to {
+			opacity: 1;
+		}
+	}
+	/* #endregion */
+
+	/* #region Rows */
+	.prctr-page-section .prctr-page-row {
+		align-items: center;
+		box-sizing: border-box;
+		display: flex;
+		gap: 12px;
+		min-block-size: 46px;
+		padding: 12px 0;
+	}
+	.prctr-page-section .prctr-page-row + .prctr-page-row {
+		border-block-start: var(--prctr-shape-stroke-default) solid
+			var(--prctr-color-border-default);
+	}
+	.prctr-page-section .prctr-page-row__glyph {
+		color: var(--prctr-color-text-tertiary);
+		flex: none;
+	}
+	.prctr-page-section .prctr-page-row__glyph[data-tone='attention'] {
+		color: var(--prctr-color-status-attention);
+	}
+	.prctr-page-section .prctr-page-row__glyph[data-tone='failure'] {
+		color: var(--prctr-color-feedback-error);
+	}
+	.prctr-page-section .prctr-page-row__word {
+		color: var(--prctr-color-text-secondary);
+		flex: none;
+		font-size: 13px;
+		font-weight: var(--prctr-typography-weight-medium);
+		line-height: 18px;
+		white-space: nowrap;
+	}
+	.prctr-page-section .prctr-page-row__word[data-tone='attention'] {
+		color: var(--prctr-color-status-attention);
+	}
+	.prctr-page-section .prctr-page-row__word[data-tone='failure'] {
+		color: var(--prctr-color-feedback-error);
+	}
+	.prctr-page-section .prctr-page-row__word[data-tone='safeguard'] {
+		color: var(--prctr-color-status-safeguard);
+	}
+	.prctr-page-section .prctr-page-row__word[data-tone='progress'] {
+		color: var(--prctr-color-text-link);
+	}
+	/*
+	 * A section with column labels reads as a table, as the boards draw it: the labels sit in a
+	 * 40-pixel row with the only line above the rows under it, and the rows are 40 pixels, 48
+	 * with a second line.
+	 */
+	.prctr-page-section .prctr-page-section__columns {
+		align-items: center;
+		box-shadow: inset 0 -1px 0 var(--prctr-color-border-default);
+		color: var(--prctr-color-text-secondary);
+		display: flex;
+		font-size: 12px;
+		font-weight: var(--prctr-typography-weight-medium);
+		justify-content: space-between;
+		line-height: 16px;
+		min-block-size: 40px;
+	}
+	.prctr-page-section
+		.prctr-page-section__card:has(> .prctr-page-section__columns:not([hidden])) {
+		box-shadow: inset 0 -1px 0 var(--prctr-color-border-default);
+	}
+	.prctr-page-section
+		.prctr-page-section__card:has(> .prctr-page-section__columns:not([hidden]))
+		.prctr-page-row {
+		min-block-size: 40px;
+		padding-block: 5px;
+	}
+	.prctr-page-section .prctr-page-section__columns[hidden] {
+		display: none;
+	}
+	.prctr-page-section .prctr-page-row__trailing {
+		color: var(--prctr-color-text-secondary);
+		flex: none;
+		font-size: var(--prctr-typography-label-size);
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+	.prctr-page-section .prctr-page-row__text {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 2px;
+		min-inline-size: 0;
+	}
+	.prctr-page-section .prctr-page-row__heading {
+		align-items: center;
+		display: flex;
+		gap: 8px;
+		min-inline-size: 0;
+	}
+	.prctr-page-section .prctr-page-row__title {
+		font-size: var(--prctr-typography-body-size);
+		font-weight: var(--prctr-typography-weight-medium);
+		line-height: var(--prctr-typography-body-lineHeight);
+		overflow-wrap: anywhere;
+	}
+	.prctr-page-section .prctr-page-row__detail {
+		color: var(--prctr-color-text-secondary);
+		font-size: var(--prctr-typography-label-size);
+		line-height: var(--prctr-typography-label-lineHeight);
+		overflow-wrap: anywhere;
+	}
+	/* Short labels under a row's title; .prctr-page-section a row with chips keeps 4 px between its lines. */
+	/* What a row holds, such as a token's permissions, as one quiet line: "A, B, C and 7 more". */
+	.prctr-page-section .prctr-page-row__chips {
+		color: var(--prctr-color-text-secondary);
+		display: block;
+		font-size: 13px;
+		line-height: 18px;
+	}
+	.prctr-page-section .prctr-page-row__chip:has(~ .prctr-page-row__chip:not([hidden]))::after {
+		content: ', ';
+	}
+	.prctr-page-section .prctr-page-row__chip-more {
+		background: transparent;
+		border: 0;
+		border-radius: 4px;
+		color: var(--prctr-color-text-link);
+		cursor: pointer;
+		font: inherit;
+		font-weight: var(--prctr-typography-weight-medium);
+		margin-inline-start: 4px;
+		padding: 0;
+	}
+	.prctr-page-section .prctr-page-row__chip-more:hover {
+		text-decoration: underline;
+	}
+	.prctr-page-section .prctr-page-row__chip-more:focus-visible {
+		outline: 2px solid var(--prctr-color-border-focus);
+		outline-offset: 1px;
+	}
+	@media (forced-colors: active) {
+		.prctr-page-section
+			.prctr-page-section__card[data-plain='true']
+			.prctr-page-section__state-glyph {
+			border: 1px solid CanvasText;
+		}
+		.prctr-page-section .prctr-page-row__chip,
+		.prctr-page-section .prctr-page-row__chip-more {
+			border: 1px solid CanvasText;
+		}
+	}
+	@container (max-width: 520px) {
+		.prctr-page-section .prctr-page-row {
+			flex-wrap: wrap;
+		}
+		.prctr-page-section .prctr-page-row__text {
+			flex-basis: calc(100% - 80px);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.prctr-page-section .prctr-page-section__skeleton {
+			animation-duration: 0s;
+		}
+	}
+
+	@media (forced-colors: active) {
+		.prctr-page-section .prctr-page-section__card {
+			border-block: 1px solid CanvasText;
+		}
+		.prctr-page-section .prctr-page-section__note {
+			border: 1px solid CanvasText;
+		}
+		.prctr-page-section .prctr-page-section__skeleton-glyph,
+		.prctr-page-section .prctr-page-section__skeleton-bar {
+			background: GrayText;
+		}
+	}
+}

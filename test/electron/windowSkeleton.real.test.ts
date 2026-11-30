@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import { strict as assert } from 'node:assert';
 import { execFileSync } from 'node:child_process';
 import { electronExecutable as preparedElectron } from '../../build/lib/electron.ts';
@@ -6,8 +13,9 @@ import test from 'node:test';
 
 void test('three product windows use isolated capability-specific preloads and locked production preferences', () => {
 	const electron: unknown = preparedElectron();
-	if (typeof electron !== 'string')
-		throw new TypeError('Electron did not resolve to an executable');
+
+	if (typeof electron !== 'string') { throw new TypeError('Electron did not resolve to an executable'); }
+
 	const result = JSON.parse(
 		execFileSync(electron, ['.build/window-skeleton'], {
 			encoding: 'utf8',
@@ -46,6 +54,7 @@ void test('three product windows use isolated capability-specific preloads and l
 			}
 		]
 	);
+
 	for (const item of result.results) {
 		assert.equal(item.renderer.bootstrap.kind, item.kind);
 		assert.equal(item.renderer.hasNodeProcess, false);
@@ -64,7 +73,8 @@ void test('three product windows use isolated capability-specific preloads and l
 			webSecurity: true,
 			webviewTag: false
 		});
-		if (item.kind === 'candidate') assert.equal(item.renderer.windowChrome, undefined);
+
+		if (item.kind === 'candidate') { assert.equal(item.renderer.windowChrome, undefined); }
 		else {
 			assert.equal(
 				item.renderer.windowChrome.platform,
@@ -80,6 +90,7 @@ void test('three product windows use isolated capability-specific preloads and l
 			assert.ok(item.renderer.windowChrome.titlebarHeight >= 24);
 		}
 	}
+
 	const launchFrame = {
 		width: 440,
 		height: 600,
@@ -99,24 +110,24 @@ void test('three product windows use isolated capability-specific preloads and l
 		titleBarOverlay: true,
 		acceptFirstMouse: true
 	});
-	// macOS 26 needs a non-opaque window for Liquid Glass.
+	// macOS 26 shows the same vibrancy.
 	assert.deepEqual(result.windowChromeOptions.darwinRtl, {
 		...launchFrame,
 		backgroundColor: '#00000000',
-		transparent: true,
+		vibrancy: 'sidebar',
 		titleBarStyle: 'hidden',
 		titleBarOverlay: true,
 		acceptFirstMouse: true
 	});
-	// Reduce Transparency keeps the window opaque, but transparent so glass can return later.
+	// Reduce Transparency opens the window opaque in the theme's canvas colour.
 	assert.deepEqual(result.windowChromeOptions.darwinReducedTransparency, {
 		...launchFrame,
 		backgroundColor: '#fbf6fd',
-		transparent: true,
 		titleBarStyle: 'hidden',
 		titleBarOverlay: true,
 		acceptFirstMouse: true
 	});
+
 	for (const platform of ['win32', 'linux']) {
 		const options = result.windowChromeOptions[platform]!;
 		assert.equal(options.frame, false);
@@ -130,6 +141,7 @@ void test('three product windows use isolated capability-specific preloads and l
 			height: 31
 		});
 	}
+
 	// Windows 11 shows Mica, with the caption buttons on the material.
 	assert.equal(result.windowChromeOptions.win32Mica!.backgroundMaterial, 'mica');
 	assert.equal(result.windowChromeOptions.win32Mica!.backgroundColor, '#00000000');

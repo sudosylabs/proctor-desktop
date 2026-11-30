@@ -18,7 +18,7 @@
 - `AGENTS.md` is the concise always-loaded guide; stable deep procedure lives
   in triggered repository skills and unresolved work stays ignored under
   `.scratch/`.
-- Application source uses the Proctor-owned `src/prctr/` namespace and plain
+- Application source uses the Proctor-owned `src/vs/` namespace and plain
   TypeScript, DOM APIs, and CSS in renderers.
 - Proctor is a programming-examination workbench, not a general-purpose editor.
   Every Candidate Exam Attempt includes an IDE Workspace and separate read-only
@@ -87,7 +87,7 @@ grouped lists, one states pattern for every section, and a sign-out
 confirmation. Settings is an Account page with autosave; the VS Code Settings
 editor and its JSON language server are deleted. Browser tests and the Control
 Explorer cover the frame, controls and pages. Reviewed Windows, macOS and Linux
-pixel baselines, macOS traffic-light placement, Liquid Glass/vibrancy on a
+pixel baselines, macOS traffic-light placement, vibrancy on a
 resizable window, Windows Mica, forced colors and screen readers still need
 native release verification.
 CandidateWindow's presentation migration remains outstanding; LaunchWindow keeps
@@ -96,8 +96,8 @@ its accepted centered composition.
 ## Desktop implementation state
 
 The repository now contains a source-level Desktop application graph rather than
-only architecture and native foundations. Proctor-owned VS Code port clusters
-have exact manifests under `docs/upstream/vscode-ports/`: localization,
+only architecture and native foundations. Code copied from VS Code lives in `src/vs`
+and covers: localization,
 base-common runtime, performance, Codicons and semantic icons, themes and design
 tokens, browser interaction, shared browser controls, context conditions,
 commands, instantiation/registry, actions/menus, keybindings, editor core,

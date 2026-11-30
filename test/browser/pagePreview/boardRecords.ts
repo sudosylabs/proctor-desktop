@@ -1,7 +1,14 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import type {
 	ExamRecordsReadIntent,
 	ExamRecordsResponse
-} from '../../../src/prctr/platform/examActivity/common/examRecordsProtocol.ts';
+} from '../../../src/shared/examActivity/examRecordsProtocol.ts';
 import { BOARD_NOW } from './boardData.ts';
 
 /* What the Additions boards draw beside Daniel Mensah's review and Aisha Bello's attempt. */

@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import type { Check, Diagnostic, Repository } from './types.ts';
 import { diagnostic } from './types.ts';
 import { readJson, type DependencyAdmission, type DependencyPolicy } from './policies.ts';
@@ -26,8 +33,9 @@ export const dependencyCheck: Check = {
 			(entry) => (entry.ecosystem ?? 'npm') === 'npm'
 		);
 		const admitted = new Map<string, DependencyAdmission>();
+
 		for (const entry of npmAdmissions) {
-			if (admitted.has(entry.package))
+			if (admitted.has(entry.package)) {
 				diagnostics.push(
 					diagnostic(
 						'dependencies.admission',
@@ -36,19 +44,23 @@ export const dependencyCheck: Check = {
 						'Keep exactly one reviewed admission per ecosystem and package.'
 					)
 				);
-			else admitted.set(entry.package, entry);
+			}
+			else { admitted.set(entry.package, entry); }
 		}
+
 		const declared = new Map<string, { version: string; kind: 'development' | 'production' }>();
-		for (const [name, version] of Object.entries(manifest.dependencies ?? {}))
-			declared.set(name, { version, kind: 'production' });
-		for (const [name, version] of Object.entries(manifest.devDependencies ?? {}))
-			declared.set(name, { version, kind: 'development' });
+
+		for (const [name, version] of Object.entries(manifest.dependencies ?? {})) { declared.set(name, { version, kind: 'production' }); }
+
+		for (const [name, version] of Object.entries(manifest.devDependencies ?? {})) { declared.set(name, { version, kind: 'development' }); }
+
 		// Optional dependencies ship on the platforms that can install them, so they are production code.
-		for (const [name, version] of Object.entries(manifest.optionalDependencies ?? {}))
-			declared.set(name, { version, kind: 'production' });
+		for (const [name, version] of Object.entries(manifest.optionalDependencies ?? {})) { declared.set(name, { version, kind: 'production' }); }
+
 		for (const [name, declaration] of declared) {
 			const entry = admitted.get(name);
-			if (entry === undefined)
+
+			if (entry === undefined) {
 				diagnostics.push(
 					diagnostic(
 						'dependencies.admission',
@@ -57,7 +69,8 @@ export const dependencyCheck: Check = {
 						'Add a complete reviewed entry to build/policies/dependencies.json.'
 					)
 				);
-			else if (entry.version !== declaration.version || entry.kind !== declaration.kind)
+			}
+			else if (entry.version !== declaration.version || entry.kind !== declaration.kind) {
 				diagnostics.push(
 					diagnostic(
 						'dependencies.admission',
@@ -66,7 +79,9 @@ export const dependencyCheck: Check = {
 						'Update the manifest, lockfile, and admission record together.'
 					)
 				);
-			if (!/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(declaration.version))
+			}
+
+			if (!/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(declaration.version)) {
 				diagnostics.push(
 					diagnostic(
 						'dependencies.admission',
@@ -75,9 +90,11 @@ export const dependencyCheck: Check = {
 						'Use an exact dependency version.'
 					)
 				);
+			}
 		}
-		for (const entry of npmAdmissions)
-			if (!declared.has(entry.package))
+
+		for (const entry of npmAdmissions) {
+			if (!declared.has(entry.package)) {
 				diagnostics.push(
 					diagnostic(
 						'dependencies.admission',
@@ -86,10 +103,15 @@ export const dependencyCheck: Check = {
 						'Remove the orphan admission or declare the dependency.'
 					)
 				);
+			}
+		}
+
 		const scripts = manifest.allowScripts ?? {};
+
 		for (const [name, allowed] of Object.entries(scripts)) {
 			const entry = admitted.get(name);
-			if (entry === undefined || !declared.has(name))
+
+			if (entry === undefined || !declared.has(name)) {
 				diagnostics.push(
 					diagnostic(
 						'dependencies.admission',
@@ -98,7 +120,8 @@ export const dependencyCheck: Check = {
 						'Remove the orphan lifecycle-script decision.'
 					)
 				);
-			else if ((entry.lifecycleScripts === 'allowed') !== allowed)
+			}
+			else if ((entry.lifecycleScripts === 'allowed') !== allowed) {
 				diagnostics.push(
 					diagnostic(
 						'dependencies.admission',
@@ -107,9 +130,11 @@ export const dependencyCheck: Check = {
 						'Reconcile lifecycle-script policy and package metadata.'
 					)
 				);
+			}
 		}
-		for (const entry of npmAdmissions)
-			if (entry.lifecycleScripts === 'allowed' && scripts[entry.package] !== true)
+
+		for (const entry of npmAdmissions) {
+			if (entry.lifecycleScripts === 'allowed' && scripts[entry.package] !== true) {
 				diagnostics.push(
 					diagnostic(
 						'dependencies.admission',
@@ -118,12 +143,16 @@ export const dependencyCheck: Check = {
 						'Set allowScripts only after the admission records the reviewed script.'
 					)
 				);
+			}
+		}
+
 		checkCargoDependencies(
 			repository,
 			policy.dependencies.filter((entry) => entry.ecosystem === 'cargo'),
 			diagnostics
 		);
-		if (manifest.scripts?.['audit:dependencies'] !== 'npm audit --audit-level=high')
+
+		if (manifest.scripts?.['audit:dependencies'] !== 'npm audit --audit-level=high') {
 			diagnostics.push(
 				diagnostic(
 					'dependencies.admission',
@@ -132,7 +161,9 @@ export const dependencyCheck: Check = {
 					'Run the npm advisory scan at the accepted severity.'
 				)
 			);
-		if (manifest.scripts?.['check:licenses'] !== 'node build/checks/dependencyLicenses.ts')
+		}
+
+		if (manifest.scripts?.['check:licenses'] !== 'node build/checks/dependencyLicenses.ts') {
 			diagnostics.push(
 				diagnostic(
 					'dependencies.admission',
@@ -141,7 +172,9 @@ export const dependencyCheck: Check = {
 					'Keep the automated npm and Cargo license gate in the active check graph.'
 				)
 			);
-		if (manifest.scripts?.['test:native'] !== 'node build/testNative.ts')
+		}
+
+		if (manifest.scripts?.['test:native'] !== 'node build/testNative.ts') {
 			diagnostics.push(
 				diagnostic(
 					'dependencies.admission',
@@ -150,8 +183,11 @@ export const dependencyCheck: Check = {
 					'Keep test:native as the thin platform-neutral build-module entrypoint.'
 				)
 			);
+		}
+
 		checkVulnerabilityWorkflow(repository, diagnostics);
-		if (manifest.packageManager !== 'npm@11.19.0')
+
+		if (manifest.packageManager !== 'npm@11.19.0') {
 			diagnostics.push(
 				diagnostic(
 					'dependencies.admission',
@@ -160,12 +196,15 @@ export const dependencyCheck: Check = {
 					'Set packageManager to npm@11.19.0.'
 				)
 			);
+		}
+
 		return diagnostics;
 	}
 };
 
 function checkVulnerabilityWorkflow(repository: Repository, diagnostics: Diagnostic[]): void {
 	const path = '.github/workflows/foundation.yml';
+
 	if (!repository.exists(path)) {
 		diagnostics.push(
 			diagnostic(
@@ -175,9 +214,12 @@ function checkVulnerabilityWorkflow(repository: Repository, diagnostics: Diagnos
 				'Run the pinned RustSec action and npm audit in CI.'
 			)
 		);
+
 		return;
 	}
+
 	let document: unknown;
+
 	try {
 		document = parseYaml(repository.read(path));
 	} catch (error) {
@@ -189,16 +231,19 @@ function checkVulnerabilityWorkflow(repository: Repository, diagnostics: Diagnos
 				'Use a valid workflow with exact audit steps.'
 			)
 		);
+
 		return;
 	}
+
 	const foundation = requiredWorkflowJob(document, 'foundation');
 	const dependencyAudit = requiredWorkflowJob(document, 'dependency-audit');
 	const nativeTargets = requiredWorkflowJob(document, 'native-targets');
+
 	for (const [name, job] of [
 		['foundation', foundation],
 		['native-targets', nativeTargets]
 	] as const) {
-		if (job === undefined || !hasSafeNpmBootstrap(job))
+		if (job === undefined || !hasSafeNpmBootstrap(job)) {
 			diagnostics.push(
 				diagnostic(
 					'dependencies.admission',
@@ -207,7 +252,9 @@ function checkVulnerabilityWorkflow(repository: Repository, diagnostics: Diagnos
 					'Disable setup-node package-manager caching and install npm 11.19.0 from runner.temp before entering the repository package graph.'
 				)
 			);
+		}
 	}
+
 	const cargoAuditInstall = dependencyAudit?.steps.findIndex(
 		(step) =>
 			isRequiredStep(step) &&
@@ -226,7 +273,8 @@ function checkVulnerabilityWorkflow(repository: Repository, diagnostics: Diagnos
 		cargoAuditAction !== undefined &&
 		cargoAuditInstall >= 0 &&
 		cargoAuditAction > cargoAuditInstall;
-	if (!rustAudit)
+
+	if (!rustAudit) {
 		diagnostics.push(
 			diagnostic(
 				'dependencies.admission',
@@ -235,12 +283,14 @@ function checkVulnerabilityWorkflow(repository: Repository, diagnostics: Diagnos
 				'Install cargo-audit 0.22.2 with its published lock before running the exact pinned RustSec action against native/Cargo.lock.'
 			)
 		);
+	}
+
 	if (
 		foundation === undefined ||
 		!foundation.steps.some(
 			(step) => isRequiredStep(step) && step.run === 'npm run audit:dependencies'
 		)
-	)
+	) {
 		diagnostics.push(
 			diagnostic(
 				'dependencies.admission',
@@ -249,7 +299,9 @@ function checkVulnerabilityWorkflow(repository: Repository, diagnostics: Diagnos
 				'Run the exact admitted npm audit script in the foundation job.'
 			)
 		);
-	if (!foundationJobIsReadOnly(document))
+	}
+
+	if (!foundationJobIsReadOnly(document)) {
 		diagnostics.push(
 			diagnostic(
 				'dependencies.admission',
@@ -258,6 +310,7 @@ function checkVulnerabilityWorkflow(repository: Repository, diagnostics: Diagnos
 				'Keep publishing permissions isolated to a separate dependency-audit job.'
 			)
 		);
+	}
 }
 
 type WorkflowStep = {
@@ -274,18 +327,20 @@ type WorkflowJob = {
 };
 
 function requiredWorkflowJob(document: unknown, name: string): WorkflowJob | undefined {
-	if (!isRecord(document) || !isRecord(document.jobs)) return undefined;
+	if (!isRecord(document) || !isRecord(document.jobs)) { return undefined; }
 	const job = document.jobs[name];
+
 	if (
 		!isRecord(job) ||
 		!Array.isArray(job.steps) ||
 		job.if !== undefined ||
 		(job['continue-on-error'] !== undefined && job['continue-on-error'] !== false)
-	)
-		return undefined;
+	) { return undefined; }
+
 	const steps: WorkflowStep[] = [];
+
 	for (const step of job.steps) {
-		if (!isRecord(step)) continue;
+		if (!isRecord(step)) { continue; }
 		steps.push({
 			...(typeof step.uses === 'string' ? { uses: step.uses } : {}),
 			...(typeof step.run === 'string' ? { run: step.run } : {}),
@@ -299,6 +354,7 @@ function requiredWorkflowJob(document: unknown, name: string): WorkflowJob | und
 				: {})
 		});
 	}
+
 	return { steps, ...(isRecord(job.permissions) ? { permissions: job.permissions } : {}) };
 }
 
@@ -317,6 +373,7 @@ function hasSafeNpmBootstrap(job: WorkflowJob): boolean {
 			step.run === 'npm install --global npm@11.19.0 --ignore-scripts' &&
 			step.workingDirectory === '${{ runner.temp }}'
 	);
+
 	return setup >= 0 && npm > setup;
 }
 
@@ -341,10 +398,11 @@ function foundationJobIsReadOnly(document: unknown): boolean {
 		!isRecord(document.permissions) ||
 		document.permissions.contents !== 'read' ||
 		Object.keys(document.permissions).some((key) => key !== 'contents')
-	)
-		return false;
-	if (!isRecord(document.jobs) || !isRecord(document.jobs.foundation)) return false;
+	) { return false; }
+
+	if (!isRecord(document.jobs) || !isRecord(document.jobs.foundation)) { return false; }
 	const permissions = document.jobs.foundation.permissions;
+
 	return (
 		permissions === undefined ||
 		(isRecord(permissions) &&

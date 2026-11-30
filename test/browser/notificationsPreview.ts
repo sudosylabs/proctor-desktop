@@ -1,10 +1,17 @@
-import { DisposableStore } from '../../src/prctr/base/common/lifecycle.js';
-import { Event } from '../../src/prctr/base/common/event.js';
-import { ButtonControl } from '../../src/prctr/base/browser/ui/button/buttonControl.js';
-import { BrowserThemeService } from '../../src/prctr/platform/theme/browser/themeService.js';
-import { Severity } from '../../src/prctr/platform/notification/common/notification.js';
-import { WorkbenchNotifications } from '../../src/prctr/workbench/browser/parts/notifications/notifications.js';
-import '../../src/prctr/workbench/browser/documentLayout.css';
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+import { DisposableStore } from '../../src/vs/base/common/lifecycle.js';
+import { Event } from '../../src/vs/base/common/event.js';
+import { ButtonControl } from '../../src/windows/workbench/controls/buttonControl.js';
+import { BrowserThemeService } from '../../src/windows/workbench/theme/themeService.js';
+import { Severity } from '../../src/vs/platform/notification/common/notification.js';
+import { WorkbenchNotifications } from '../../src/windows/workbench/notifications/notifications.js';
+import '../../src/windows/workbench/documentLayout.css';
 import './notificationsPreview.css';
 
 const store = new DisposableStore();
@@ -49,10 +56,12 @@ const notifications = store.add(
 	})
 );
 notifications.start();
+
 const button = (label: string, run: () => void): void => {
 	const control = store.add(new ButtonControl(controls, { label, variant: 'secondary' }));
 	store.add(control.onDidRequest(run));
 };
+
 button('Toast', () => notifications.service.info('Your workspace is up to date.'));
 button('Sticky', () =>
 	notifications.service.prompt(

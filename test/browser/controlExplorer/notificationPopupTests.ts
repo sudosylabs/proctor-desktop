@@ -1,7 +1,14 @@
-import { Emitter } from '../../../src/prctr/base/common/event.ts';
-import { DisposableStore } from '../../../src/prctr/base/common/lifecycle.ts';
-import { NotificationMenu } from '../../../src/prctr/workbench/browser/parts/notifications/notificationMenu.ts';
-import type { WorkbenchNotifications } from '../../../src/prctr/workbench/browser/parts/notifications/notifications.ts';
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+import { Emitter } from '../../../src/vs/base/common/event.ts';
+import { DisposableStore } from '../../../src/vs/base/common/lifecycle.ts';
+import { NotificationMenu } from '../../../src/windows/workbench/notifications/notificationMenu.ts';
+import type { WorkbenchNotifications } from '../../../src/windows/workbench/notifications/notifications.ts';
 
 export async function verifyNotificationPopups(
 	frame: HTMLElement,
@@ -12,17 +19,19 @@ export async function verifyNotificationPopups(
 	const effects = {
 		canInteract: () => true,
 		onDidChangeInteraction: changed.event,
-		restoreFocus: () => {},
-		onActionError: () => {}
+		restoreFocus: () => { },
+		onActionError: () => { }
 	};
 	const menu = store.add(new NotificationMenu(notifications.element, effects));
 	const document = frame.ownerDocument;
 	const window = document.defaultView!;
 	let checks = 0;
+
 	const assert = (condition: unknown, message: string): void => {
-		if (!condition) throw new Error(`Notification popups: ${message}`);
+		if (!condition) { throw new Error(`Notification popups: ${message}`); }
 		checks++;
 	};
+
 	const delay = (ms: number): Promise<void> =>
 		new Promise((resolve) => window.setTimeout(resolve, ms));
 	const inside = (rect: DOMRect, bounds: DOMRect): boolean =>
@@ -30,6 +39,7 @@ export async function verifyNotificationPopups(
 		rect.right <= bounds.right + 1 &&
 		rect.top >= bounds.top &&
 		rect.bottom <= bounds.bottom + 1;
+
 	try {
 		frame.scrollIntoView();
 		const anchor = [
@@ -39,6 +49,7 @@ export async function verifyNotificationPopups(
 		].at(-1)!;
 		// Force the menu to overlap the notification body: hit testing must see the menu.
 		notifications.preferences.setPosition('top-right');
+
 		for (const zoom of ['1', '1.25']) {
 			frame.style.zoom = zoom;
 			frame.scrollIntoView();
@@ -66,8 +77,8 @@ export async function verifyNotificationPopups(
 			);
 			assert(
 				getComputedStyle(row).whiteSpace === 'nowrap' &&
-					row.getBoundingClientRect().height ===
-						popup.querySelectorAll('button')[1]!.getBoundingClientRect().height,
+				row.getBoundingClientRect().height ===
+				popup.querySelectorAll('button')[1]!.getBoundingClientRect().height,
 				`long and short menu labels both occupy one line at zoom ${zoom}`
 			);
 			assert(
@@ -84,18 +95,22 @@ export async function verifyNotificationPopups(
 			assert(!menu.visible, 'Escape dismisses the menu');
 			menu.hide(false);
 		}
+
 		frame.style.zoom = '';
 		frame.scrollIntoView();
 		await delay(50);
+
 		for (const position of ['bottom-right', 'top-right', 'bottom-left'] as const) {
 			anchor.blur();
-			if (!document.hasFocus())
-				anchor.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+
+			if (!document.hasFocus()) { anchor.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); }
+
 			notifications.preferences.setPosition(position);
 			anchor.focus({ preventScroll: true });
+
 			// Electron's hidden harness does not deliver native focus events to its iframe.
-			if (!document.hasFocus())
-				anchor.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+			if (!document.hasFocus()) { anchor.dispatchEvent(new FocusEvent('focusin', { bubbles: true })); }
+
 			await delay(350);
 			const tip = frame.querySelector<HTMLElement>('.prctr-notification-hover')!;
 			assert(
@@ -106,19 +121,21 @@ export async function verifyNotificationPopups(
 			const card = notifications.center.element.getBoundingClientRect();
 			assert(
 				inside(bounds, notifications.element.getBoundingClientRect()) &&
-					(bounds.bottom <= card.top ||
-						bounds.top >= card.bottom ||
-						bounds.right <= card.left ||
-						bounds.left >= card.right),
+				(bounds.bottom <= card.top ||
+					bounds.top >= card.bottom ||
+					bounds.right <= card.left ||
+					bounds.left >= card.right),
 				`tooltip avoids notification and remains within window at ${position}`
 			);
 		}
+
 		anchor.blur();
-		if (!document.hasFocus())
-			anchor.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+
+		if (!document.hasFocus()) { anchor.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); }
 	} finally {
 		frame.style.zoom = '';
 		store.dispose();
 	}
+
 	return checks;
 }

@@ -1,3 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createDecipheriv, createHash, randomBytes } from 'node:crypto';
@@ -11,17 +18,17 @@ import type {
 	Notification,
 	Policy,
 	RecordingStart
-} from '../../src/prctr/platform/native/common/nativeAgentProtocol.generated.ts';
+} from '../../src/shared/native/nativeAgentProtocol.generated.ts';
 import {
 	NativeAgentConnection,
 	NativeAgentConnectionError,
 	unsignedDevelopmentVerifier,
 	type NativeAgentFailure
-} from '../../src/prctr/platform/native/node/nativeAgentConnection.ts';
+} from '../../src/main/native/nativeAgentConnection.ts';
 import {
 	NativeAgentService,
 	NativeAgentStateError
-} from '../../src/prctr/platform/native/electron-main/nativeAgentService.ts';
+} from '../../src/main/native/nativeAgentService.ts';
 
 const EXECUTABLE = join(
 	process.cwd(),
@@ -61,7 +68,7 @@ function next<T>(
 			reject(new Error('timed out waiting for an event'));
 		}, timeoutMs);
 		const listener = subscribe((value) => {
-			if (!accept(value)) return;
+			if (!accept(value)) { return; }
 			clearTimeout(timer);
 			listener.dispose();
 			resolve(value);
@@ -71,9 +78,11 @@ function next<T>(
 
 void test('the handshake binds the build identity and the protocol digest', async () => {
 	const connection = await NativeAgentConnection.launch(LAUNCH);
+
 	try {
 		const response = await connection.request({ kind: 'query', capability: 'scripted' });
 		assert.equal(response.kind, 'queried');
+
 		if (response.kind === 'queried') {
 			assert.equal(response.fact.capability, 'scripted');
 			assert.deepEqual(response.fact.state, { count: 1 });
@@ -82,6 +91,7 @@ void test('the handshake binds the build identity and the protocol digest', asyn
 		await connection.close('delete');
 		connection.dispose();
 	}
+
 	await assert.rejects(
 		NativeAgentConnection.launch({ ...LAUNCH, buildIdentity: 'another-build' }),
 		(error: unknown) =>
@@ -91,6 +101,7 @@ void test('the handshake binds the build identity and the protocol digest', asyn
 
 void test('an unregistered or sensitive capability cannot be queried', async () => {
 	const connection = await NativeAgentConnection.launch(LAUNCH);
+
 	try {
 		const response = await connection.request({ kind: 'query', capability: 'display' });
 		assert.deepEqual(response, { kind: 'refused', code: 'unknown_capability' });
@@ -116,6 +127,7 @@ void test('a malformed frame ends the agent with the protocol exit code', async 
 
 void test('readiness continues into participation without a gap and contains on a violation', async () => {
 	const service = new NativeAgentService({ launch: LAUNCH });
+
 	try {
 		const opened = await service.openReadiness(COLLECTION, POLICY);
 		assert.equal(opened.facts[0]?.sequence, 0);
@@ -157,7 +169,7 @@ void test('readiness continues into participation without a gap and contains on 
 		const reported = await gap;
 		assert.ok(
 			reported.kind === 'gap' &&
-				reported.gap.last_sequence - reported.gap.first_sequence === 2
+			reported.gap.last_sequence - reported.gap.first_sequence === 2
 		);
 
 		const closed = await service.close('delete');
@@ -169,6 +181,7 @@ void test('readiness continues into participation without a gap and contains on 
 
 void test('an interruption ends every stream, contains, and a fresh state recovers', async () => {
 	const service = new NativeAgentService({ launch: LAUNCH });
+
 	try {
 		await service.openReadiness(COLLECTION, POLICY);
 		await service.beginParticipation();
@@ -216,6 +229,7 @@ function openClip(clip: ClipReady): Buffer[] {
 	const sealed = readFileSync(clip.path);
 	const key = Buffer.from(clip.key, 'base64url');
 	const chunks: Buffer[] = [];
+
 	for (let offset = 0, index = 0; offset < sealed.length; index += 1) {
 		const length = Math.min(clip.chunk_bytes + 16, sealed.length - offset);
 		const record = sealed.subarray(offset, offset + length);
@@ -234,6 +248,7 @@ function openClip(clip: ClipReady): Buffer[] {
 			])
 		);
 	}
+
 	return chunks;
 }
 
@@ -245,6 +260,7 @@ void test('the recorder records from confirmation, cuts a requested clip, and de
 		directory
 	};
 	const service = new NativeAgentService({ launch: LAUNCH });
+
 	try {
 		await service.openReadiness(COLLECTION, POLICY);
 		await service.beginParticipation();
@@ -266,7 +282,7 @@ void test('the recorder records from confirmation, cuts a requested clip, and de
 		});
 		const delivered = await clip;
 		assert.equal(delivered.outcome.kind, 'ready');
-		if (delivered.outcome.kind !== 'ready') return;
+		if (delivered.outcome.kind !== 'ready') { return; }
 		const ready = delivered.outcome;
 		const chunks = openClip(ready);
 		const mp4 = Buffer.concat(chunks);
@@ -280,7 +296,7 @@ void test('the recorder records from confirmation, cuts a requested clip, and de
 		digest.update(
 			`proctor-screen-clip-v1\nvideo/mp4\n${ready.size_bytes}\n${ready.chunk_bytes}\n`
 		);
-		for (const chunk of ready.chunk_sha256) digest.update(`${chunk}\n`);
+		for (const chunk of ready.chunk_sha256) { digest.update(`${chunk}\n`); }
 		assert.equal(digest.digest('hex'), ready.content_digest, 'the server formula');
 		assert.ok(ready.end_ms - ready.start_ms >= 2_000, 'it waited for the future part');
 
@@ -295,6 +311,7 @@ void test('the recorder records from confirmation, cuts a requested clip, and de
 		assert.ok(!existsSync(ready.path), 'the released clip is gone');
 
 		const resumed = new NativeAgentService({ launch: LAUNCH });
+
 		try {
 			await resumed.openReadiness(COLLECTION, POLICY);
 			await resumed.beginParticipation();
@@ -319,6 +336,7 @@ void test('the recorder records from confirmation, cuts a requested clip, and de
 
 void test('a crash during participation contains, restarts once with fresh instances, then fails', async () => {
 	const service = new NativeAgentService({ launch: LAUNCH });
+
 	try {
 		const opened = await service.openReadiness(COLLECTION, POLICY);
 		await service.beginParticipation();
@@ -346,6 +364,7 @@ void test('a crash during participation contains, restarts once with fresh insta
 
 void test('heartbeats reach the service listeners', async () => {
 	const service = new NativeAgentService({ launch: LAUNCH });
+
 	try {
 		const heartbeat = next<Notification>(
 			service.onDidNotify,
@@ -361,6 +380,7 @@ void test('heartbeats reach the service listeners', async () => {
 
 void test('a request with no open session is refused instead of starting an agent', async () => {
 	const service = new NativeAgentService({ launch: LAUNCH });
+
 	try {
 		await assert.rejects(service.query('scripted'), NativeAgentStateError);
 		await service.openReadiness(COLLECTION, POLICY);
@@ -374,6 +394,7 @@ void test('a request with no open session is refused instead of starting an agen
 
 void test('a hung agent is detected by the missing heartbeat', async () => {
 	const connection = await NativeAgentConnection.launch(LAUNCH);
+
 	try {
 		await connection.request({
 			kind: 'open_readiness',

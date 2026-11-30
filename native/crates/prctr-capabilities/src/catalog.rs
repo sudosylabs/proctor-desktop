@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------------------------
+// Copyright (c) 2026 Sudosy Labs. All rights reserved.
+// Licensed under the GNU Affero General Public License, version 3 only.
+// See LICENSE in the project root for license information.
+// SPDX-License-Identifier: AGPL-3.0-only
+// ---------------------------------------------------------------------------------------------
+
 //! The release-owned application catalog. It is compiled into the agent, so it is covered by the
 //! release's code signature, and its application IDs are published in the registry so the server
 //! can validate rules. Identities are matched on the device and never leave it.

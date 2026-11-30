@@ -1,0 +1,115 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+/* A record in its panel beside a list: who or what it is, a note, its facts and actions. */
+@layer contributions {
+	.prctr-page-side-record {
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+	}
+	.prctr-page-side-record .prctr-page-side-record__head {
+		align-items: center;
+		display: flex;
+		gap: 12px;
+	}
+	.prctr-page-side-record .prctr-page-side-record__photo {
+		align-items: center;
+		background: var(--prctr-color-avatar-background);
+		block-size: 48px;
+		border-radius: 50%;
+		color: var(--prctr-color-avatar-foreground);
+		display: flex;
+		flex: none;
+		font-size: 16px;
+		font-weight: var(--prctr-typography-weight-semibold);
+		inline-size: 48px;
+		justify-content: center;
+		overflow: hidden;
+	}
+	.prctr-page-side-record .prctr-page-side-record__photo img {
+		block-size: 100%;
+		inline-size: 100%;
+		object-fit: cover;
+	}
+	.prctr-page-side-record .prctr-page-side-record__glyph {
+		align-items: center;
+		background: var(--prctr-color-background-raised);
+		block-size: 40px;
+		border-radius: 50%;
+		color: var(--prctr-color-text-secondary);
+		display: flex;
+		flex: none;
+		inline-size: 40px;
+		justify-content: center;
+	}
+	.prctr-page-side-record .prctr-page-side-record__glyph[data-tone='failure'] {
+		color: var(--prctr-color-feedback-error);
+	}
+	.prctr-page-side-record .prctr-page-side-record__heading {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-inline-size: 0;
+	}
+	.prctr-page-side-record .prctr-page-side-record__title {
+		font-size: 20px;
+		font-weight: var(--prctr-typography-weight-semibold);
+		line-height: 26px;
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+	.prctr-page-side-record .prctr-page-side-record__subtitle {
+		color: var(--prctr-color-text-secondary);
+		font-size: 13px;
+		line-height: 18px;
+		margin: 0;
+	}
+	.prctr-page-side-record .prctr-page-side-record__note {
+		align-items: flex-start;
+		background: var(--prctr-color-background-raised);
+		outline: var(--prctr-outline-surface);
+		outline-offset: -1px;
+		border-radius: 8px;
+		display: flex;
+		font-size: 13.5px;
+		gap: 10px;
+		line-height: 20px;
+		margin: 0;
+		padding: 10px 14px;
+	}
+	.prctr-page-side-record .prctr-page-side-record__note > .prctr-icon {
+		color: var(--prctr-color-text-secondary);
+		flex: none;
+		margin-block-start: 2px;
+	}
+	.prctr-page-side-record .prctr-page-side-record__note[data-tone='failure'] > .prctr-icon {
+		color: var(--prctr-color-feedback-error);
+	}
+	.prctr-page-side-record .prctr-page-side-record__section {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.prctr-page-side-record .prctr-page-side-record__section-title {
+		font-size: 14px;
+		font-weight: var(--prctr-typography-weight-semibold);
+		line-height: 20px;
+		margin: 0;
+	}
+	.prctr-page-side-record .prctr-page-side-record__actions {
+		align-items: flex-start;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	@media (forced-colors: active) {
+		.prctr-page-side-record .prctr-page-side-record__note {
+			border: 1px solid CanvasText;
+		}
+	}
+}

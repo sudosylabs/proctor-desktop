@@ -1,0 +1,308 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+/* Every AuthenticatedWindow page as drawn in the redesign: a centred column whose width never
+ * grows with the window, a heading with its description and actions, and the page body. */
+@layer contributions {
+	.prctr-page-pane {
+		block-size: 100%;
+		color: var(--prctr-color-text-primary);
+		container-type: inline-size;
+		font-family: var(--prctr-typography-font-application);
+		font-size: 13.5px;
+		line-height: 20px;
+		min-inline-size: 0;
+		position: relative;
+	}
+	/* Doubled so that `hidden` outranks a component rule such as `.prctr-page-pane .x { display: flex }`. */
+	.prctr-page-pane[hidden],
+	.prctr-page-pane [hidden][hidden] {
+		display: none;
+	}
+	/* The shell carries `monaco-workbench`, whose ported rules outline every focused button.
+	   Proctor controls draw their own ring for keyboard focus only. */
+	.prctr-page-pane :focus:not(:focus-visible) {
+		outline: none;
+	}
+	.prctr-page-pane .prctr-page-pane__scroll,
+	.prctr-page-pane .prctr-page-pane__viewport {
+		block-size: 100%;
+	}
+	/* The page and, when a row is opened, its record's panel beside it. */
+	.prctr-page-pane:has(> .prctr-page-pane__side:not([hidden])) {
+		display: flex;
+	}
+	.prctr-page-pane > .prctr-page-pane__scroll {
+		flex: 1 1 auto;
+		min-inline-size: 0;
+	}
+	.prctr-page-pane .prctr-page-pane__side {
+		background: var(--prctr-color-background-surface);
+		block-size: 100%;
+		box-shadow: inset 1px 0 0 var(--prctr-color-border-default);
+		box-sizing: border-box;
+		display: flex;
+		flex: none;
+		flex-direction: column;
+		gap: 16px;
+		inline-size: 400px;
+		overflow-y: auto;
+		padding: 16px 24px 24px;
+	}
+	.prctr-page-pane .prctr-page-pane__side:focus {
+		outline: none;
+	}
+	.prctr-page-pane .prctr-page-pane__side-header {
+		align-items: center;
+		display: flex;
+		gap: 8px;
+		justify-content: space-between;
+		min-block-size: 32px;
+	}
+	.prctr-page-pane .prctr-page-pane__side-close {
+		align-items: center;
+		background: transparent;
+		block-size: 32px;
+		border: 0;
+		border-radius: 6px;
+		color: var(--prctr-color-text-secondary);
+		cursor: pointer;
+		display: flex;
+		inline-size: 32px;
+		justify-content: center;
+		margin-inline-start: auto;
+		padding: 0;
+	}
+	.prctr-page-pane .prctr-page-pane__side-close:hover {
+		background: var(--prctr-color-interaction-hover);
+		color: var(--prctr-color-text-primary);
+	}
+	.prctr-page-pane .prctr-page-pane__side-close:focus-visible {
+		outline: var(--prctr-shape-stroke-strong) solid var(--prctr-color-border-focus);
+		outline-offset: -2px;
+	}
+	.prctr-page-pane .prctr-page-pane__side-body {
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+	}
+	/* Without room for both, the record lies over the page's edge. */
+	@container (max-width: 900px) {
+		.prctr-page-pane .prctr-page-pane__side {
+			box-shadow: var(--prctr-elevation-overlay);
+			outline: var(--prctr-outline-overlay);
+			outline-offset: 0;
+			inset-block: 0;
+			inset-inline-end: 0;
+			position: absolute;
+			z-index: 2;
+		}
+	}
+	@media (forced-colors: active) {
+		.prctr-page-pane .prctr-page-pane__side {
+			border-inline-start: 1px solid CanvasText;
+		}
+	}
+	.prctr-page-pane .prctr-page-pane__viewport {
+		overflow: hidden;
+	}
+	.prctr-page-pane .prctr-page-pane__viewport:focus {
+		outline: none;
+	}
+	/* A wide window adds margin, never line length. */
+	.prctr-page-pane .prctr-page-pane__content {
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+		inline-size: 100%;
+		margin-inline: auto;
+		max-inline-size: calc(760px + 80px);
+		padding: 12px 40px 40px;
+	}
+	.prctr-page-pane[data-width='record'] .prctr-page-pane__content {
+		max-inline-size: calc(880px + 80px);
+	}
+	.prctr-page-pane[data-width='wide'] .prctr-page-pane__content {
+		max-inline-size: calc(1080px + 80px);
+	}
+
+	/* #region Page header */
+	.prctr-page-pane .prctr-page-pane__header {
+		align-items: flex-start;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px 16px;
+	}
+	.prctr-page-pane .prctr-page-pane__heading {
+		display: flex;
+		flex: 1 1 320px;
+		flex-direction: column;
+		gap: 6px;
+		min-inline-size: 0;
+	}
+	.prctr-page-pane .prctr-page-pane__title {
+		font-size: var(--prctr-typography-title-page-size);
+		font-weight: var(--prctr-typography-weight-semibold);
+		letter-spacing: var(--prctr-typography-title-page-letterSpacing);
+		line-height: var(--prctr-typography-title-page-lineHeight);
+		margin: 0;
+	}
+	.prctr-page-pane .prctr-page-pane__title:focus {
+		outline: none;
+	}
+	.prctr-page-pane .prctr-page-pane__title:focus-visible {
+		border-radius: 4px;
+		outline: 2px solid var(--prctr-color-border-focus);
+		outline-offset: 2px;
+	}
+	.prctr-page-pane .prctr-page-pane__description {
+		text-wrap: pretty;
+		color: var(--prctr-color-text-secondary);
+		font-size: var(--prctr-typography-body-size);
+		line-height: var(--prctr-typography-body-lineHeight);
+		margin: 0;
+		max-inline-size: 72ch;
+		overflow-wrap: anywhere;
+	}
+	.prctr-page-pane .prctr-page-pane__header-actions {
+		align-items: center;
+		display: flex;
+		flex: none;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.prctr-page-pane .prctr-page-pane__header-actions:empty {
+		display: none;
+	}
+	.prctr-page-pane .prctr-page-pane__body {
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+	}
+	/* A tab's panel lays out its blocks as the body does, so filters sit above their list. */
+	.prctr-page-pane .prctr-page-pane__panel {
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+	}
+	.prctr-page-pane .prctr-page-pane__panel[hidden] {
+		display: none;
+	}
+	.prctr-page-pane .prctr-page-pane__title-row {
+		align-items: baseline;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 12px;
+	}
+	.prctr-page-pane .prctr-page-pane__initials {
+		align-items: center;
+		background: var(--prctr-color-avatar-background);
+		block-size: 56px;
+		border-radius: 50%;
+		color: var(--prctr-color-avatar-foreground);
+		display: flex;
+		flex: none;
+		font-size: 19px;
+		font-weight: var(--prctr-typography-weight-semibold);
+		inline-size: 56px;
+		justify-content: center;
+		overflow: hidden;
+	}
+	.prctr-page-pane .prctr-page-pane__initials img {
+		block-size: 100%;
+		display: block;
+		inline-size: 100%;
+		object-fit: cover;
+	}
+	/* The status word beside a record's title, in its tone. */
+	.prctr-page-pane .prctr-page-pane__status,
+	.prctr-page-pane .prctr-page-pane__record-word {
+		color: var(--prctr-color-text-secondary);
+		font-size: 14px;
+		font-weight: var(--prctr-typography-weight-medium);
+		line-height: 18px;
+		white-space: nowrap;
+	}
+	.prctr-page-pane .prctr-page-pane__record-word {
+		font-size: 13px;
+	}
+	.prctr-page-pane .prctr-page-pane__status[data-tone='attention'],
+	.prctr-page-pane .prctr-page-pane__record-word[data-tone='attention'] {
+		color: var(--prctr-color-status-attention);
+	}
+	.prctr-page-pane .prctr-page-pane__status[data-tone='failure'],
+	.prctr-page-pane .prctr-page-pane__record-word[data-tone='failure'] {
+		color: var(--prctr-color-feedback-error);
+	}
+	.prctr-page-pane .prctr-page-pane__status[data-tone='progress'],
+	.prctr-page-pane .prctr-page-pane__record-word[data-tone='progress'] {
+		color: var(--prctr-color-text-link);
+	}
+	.prctr-page-pane .prctr-page-pane__status[data-tone='safeguard'],
+	.prctr-page-pane .prctr-page-pane__record-word[data-tone='safeguard'] {
+		color: var(--prctr-color-status-safeguard);
+	}
+	/* The record line: short facts joined by "·", wrapping as a whole. */
+	.prctr-page-pane .prctr-page-pane__record {
+		align-items: baseline;
+		color: var(--prctr-color-text-secondary);
+		column-gap: 6px;
+		display: flex;
+		flex-wrap: wrap;
+		font-size: 13px;
+		line-height: 18px;
+		margin: 0;
+	}
+	.prctr-page-pane .prctr-page-pane__record-separator {
+		color: var(--prctr-color-text-tertiary);
+	}
+	.prctr-page-pane .prctr-page-pane__record-mono {
+		color: var(--prctr-color-text-primary);
+		font-family: var(--prctr-typography-font-monospace);
+		font-size: 12.5px;
+	}
+
+	.prctr-page-pane .prctr-page-pane__trail {
+		align-items: center;
+		color: var(--prctr-color-text-secondary);
+		display: flex;
+		flex-wrap: wrap;
+		font-size: 13px;
+		gap: 4px;
+		margin-block-end: -12px;
+	}
+	.prctr-page-pane .prctr-page-pane__trail > .prctr-icon {
+		color: var(--prctr-color-text-tertiary);
+	}
+	.prctr-page-pane .prctr-page-pane__trail-step {
+		background: transparent;
+		border: 0;
+		border-radius: 4px;
+		color: inherit;
+		cursor: pointer;
+		font: inherit;
+		padding: 0 2px;
+	}
+	.prctr-page-pane .prctr-page-pane__trail-step:hover {
+		color: var(--prctr-color-text-primary);
+		text-decoration: underline;
+	}
+	.prctr-page-pane .prctr-page-pane__trail-step:focus-visible {
+		outline: 2px solid var(--prctr-color-border-focus);
+	}
+	.prctr-page-pane .prctr-page-pane__trail-current {
+		color: var(--prctr-color-text-secondary);
+	}
+	/* #endregion */
+
+	@container (max-width: 560px) {
+		.prctr-page-pane .prctr-page-pane__content {
+			padding-inline: 16px;
+		}
+	}
+}
