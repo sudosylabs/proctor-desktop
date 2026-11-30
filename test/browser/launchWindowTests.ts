@@ -404,8 +404,10 @@ export async function runLaunchWindowTests(
 		view.setTimeout = ((handler: () => void, delay?: number, ...rest: unknown[]) => {
 			if ((delay ?? 0) >= 1000) {
 				heldTimers.push(() => handler());
+
 				return 0;
 			}
+
 			return realSetTimeout.call(view, handler, delay, ...rest);
 		}) as typeof view.setTimeout;
 
@@ -425,7 +427,7 @@ export async function runLaunchWindowTests(
 				?.querySelector('[data-prctr-semantic-icon]')
 				?.getAttribute('data-prctr-icon-modifier');
 		check(waitingIcon() === 'spin', 'Waiting for the browser turns at first');
-		for (const run of heldTimers.splice(0)) run();
+		for (const run of heldTimers.splice(0)) { run(); }
 		view.setTimeout = realSetTimeout;
 		await tick();
 		check(
