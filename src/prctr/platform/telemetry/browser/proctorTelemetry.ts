@@ -18,7 +18,7 @@ export const IProctorTelemetryService =
  * Proctor's product events. An event exists only as a classified declaration: its owner, its
  * purpose (`comment`) and the classification of every field, as in VS Code's `publicLog2`; a
  * field without a classification does not compile. No destination is chosen yet, so events go
- * only to the log at Trace level and nothing leaves the device.
+ * only to the log, at Info level, and nothing leaves the device.
  */
 export interface IProctorTelemetryService {
 	readonly _serviceBrand: undefined;
@@ -27,6 +27,12 @@ export interface IProctorTelemetryService {
 		data?: StrictPropertyCheck<T, E>
 	): void;
 }
+
+/**
+ * A closed value: one camelCase word, as a declared enum member is written. Free text, addresses
+ * and identifiers with digits, dots, dashes or spaces never match.
+ */
+const CLOSED_VALUE = /^[a-z][a-zA-Z]{0,39}$/;
 
 export class LogOnlyTelemetryService implements IProctorTelemetryService {
 	declare readonly _serviceBrand: undefined;
@@ -37,17 +43,19 @@ export class LogOnlyTelemetryService implements IProctorTelemetryService {
 		eventName: string,
 		data?: StrictPropertyCheck<T, E>
 	): void {
-		// Field values are classified but not yet cleared to leave: the log keeps names and kinds.
+		// The log keeps numbers, booleans and closed values; any other text only by its field name.
 		const fields =
 			data === undefined || typeof data !== 'object'
 				? ''
 				: Object.entries(data as Record<string, unknown>)
 						.map(([key, value]) =>
-							typeof value === 'number' || typeof value === 'boolean'
+							typeof value === 'number' ||
+							typeof value === 'boolean' ||
+							(typeof value === 'string' && CLOSED_VALUE.test(value))
 								? `${key}=${String(value)}`
 								: key
 						)
 						.join(' ');
-		this.log.trace(`telemetry ${eventName} ${fields}`.trim());
+		this.log.info(`telemetry ${eventName} ${fields}`.trim());
 	}
 }
