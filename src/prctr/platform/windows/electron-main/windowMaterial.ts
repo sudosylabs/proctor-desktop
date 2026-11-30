@@ -63,17 +63,16 @@ export interface WindowMaterialOptions {
 /**
  * Light glass carries a little of the page's own off-white, as AppKit's
  * sidebars carry grey, so it reads as Proctor's surface over any window.
- * Dark glass carries the background CandidateWindow shows in Proctor Dark,
- * dense enough that a bright desktop behind it never lifts the window to grey.
+ * Dark glass refracts the desktop rather than the window's own material, so
+ * it stays glass instead of a flat grey, with Proctor Dark's plum canvas
+ * darkening it.
  */
 function glassOptions(dark: boolean): GlassOptions {
-	return dark
-		? { opaque: true, tintColor: DARK_GLASS_TINT }
-		: { opaque: true, tintColor: '#FBFBFAB3' };
+	return dark ? { tintColor: DARK_GLASS_TINT } : { opaque: true, tintColor: '#FBFBFAB3' };
 }
 
-/** Proctor Dark's editor and sidebar background (`#1B171D`) at 90 % over the glass. */
-const DARK_GLASS_TINT = '#1B171DE6';
+/** Proctor Dark's canvas (`#151117`) at 50 % over the glass. */
+const DARK_GLASS_TINT = '#15111780';
 
 /** The window options a material needs at creation, before the owner can change it. */
 export function windowMaterialCreationOptions(
