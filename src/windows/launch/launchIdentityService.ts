@@ -5,14 +5,14 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, type Event } from '../../../base/common/event.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
+import { Emitter, type Event } from '../../vs/base/common/event.js';
+import { Disposable } from '../../vs/base/common/lifecycle.js';
 import {
 	validateLaunchIdentityProjection,
 	type LaunchIdentityClient,
 	type LaunchIdentityProjection
-} from '../../../platform/identity/common/launchIdentity.js';
-import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
+} from '../../vs/platform/identity/common/launchIdentity.js';
+import { createDecorator } from '../../vs/platform/instantiation/common/instantiation.js';
 
 export const ILaunchIdentityService =
 	createDecorator<ILaunchIdentityService>('launchIdentityService');

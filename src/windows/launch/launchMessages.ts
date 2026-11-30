@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { defineMessage, type MessageDescriptor } from '../../../base/common/localization.js';
+import { defineMessage, type MessageDescriptor } from '../../vs/base/common/localization.js';
 
 /** Window furniture: header, field, server summary, actions. */
 export const launchMessages = Object.freeze({

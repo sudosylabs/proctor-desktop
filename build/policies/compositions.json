@@ -13,7 +13,7 @@
     {
       "id": "launch-window-renderer",
       "kind": "renderer",
-      "entrypoint": "src/vs/code/electron-browser/launch.main.ts",
+      "entrypoint": "src/windows/launch/launch.main.ts",
       "required": ["src/vs/workbench/browser", "src/vs/platform/theme/browser"],
       "forbidden": ["src/vs/platform/native", "src/vs/workbench/common"],
       "allowedDynamicImports": []

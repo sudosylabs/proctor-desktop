@@ -126,7 +126,7 @@ Use these aggregate manifest locations when workbench source lands:
   authenticated/candidate workbench;
 - `src/vs/code/electron-browser/workbench.desktop.main.ts` for shared
   Electron-renderer adapter selection;
-- `src/vs/code/electron-browser/launch.main.ts` for the signed-out
+- `src/windows/launch/launch.main.ts` for the signed-out
   LaunchWindow allowlist;
 - `src/vs/code/electron-browser/authenticated.main.ts` for the general
   AuthenticatedWindow allowlist;

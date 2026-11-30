@@ -7,7 +7,7 @@
     "callers": [
       "src/main/productWindowComposition.ts",
       "src/vs/code/electron-browser/workbench.desktop.main.ts",
-      "src/vs/workbench/browser/launch/launchWindow.ts"
+      "src/windows/launch/launchWindow.ts"
     ],
     "interface": "src/vs/platform/windows/common/windowCoordinator.ts",
     "decision": "docs/architecture/workbench.md"
@@ -236,9 +236,9 @@
       "id": "minimal-launch-window",
       "summary": "LaunchWindow is a fixed 440x600 utility window that follows the operating-system color scheme. It shows the Proctor mark and version, the server field or the selected server with a quiet Change action, a four-step readiness checklist, one status message, and a footer with at most one secondary and one branded primary action. The native drag region shares the canvas with no visible separator. Proctor-owned native menus provide signed-out editing, zoom, window actions, safe connection diagnostics, and exit; the VS Code menubar implementation remains excluded.",
       "localPaths": [
-        "src/vs/workbench/browser/launch/launchWindow.ts",
-        "src/vs/workbench/browser/launch/launchWindow.css",
-        "src/vs/code/electron-browser/launch.main.ts",
+        "src/windows/launch/launchWindow.ts",
+        "src/windows/launch/launchWindow.css",
+        "src/windows/launch/launch.main.ts",
         "src/main/windows/launchWindowMenu.ts"
       ],
       "verificationRefs": ["launch-browser-tests", "real-electron-test", "composition-check"]

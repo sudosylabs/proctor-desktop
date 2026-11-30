@@ -18,8 +18,8 @@ import {
 	LogOnlyTelemetryService,
 	type IProctorTelemetryService
 } from '../../../../src/vs/platform/telemetry/browser/proctorTelemetry.ts';
-import type { ILaunchIdentityService } from '../../../../src/vs/workbench/browser/launch/launchIdentityService.ts';
-import { LaunchTelemetry } from '../../../../src/vs/workbench/browser/launch/launchTelemetry.ts';
+import type { ILaunchIdentityService } from '../../../../src/windows/launch/launchIdentityService.ts';
+import { LaunchTelemetry } from '../../../../src/windows/launch/launchTelemetry.ts';
 
 type Sent = { readonly name: string; readonly data: Record<string, unknown> };
 

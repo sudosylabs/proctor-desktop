@@ -5,12 +5,12 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '../../../base/common/lifecycle.js';
+import { Disposable } from '../../vs/base/common/lifecycle.js';
 import type {
 	LaunchIdentityProjection,
 	LaunchState
-} from '../../../platform/identity/common/launchIdentity.js';
-import { IProctorTelemetryService } from '../../../platform/telemetry/browser/proctorTelemetry.js';
+} from '../../vs/platform/identity/common/launchIdentity.js';
+import { IProctorTelemetryService } from '../../vs/platform/telemetry/browser/proctorTelemetry.js';
 import { ILaunchIdentityService } from './launchIdentityService.js';
 
 /** What the person asked the LaunchWindow to do. */

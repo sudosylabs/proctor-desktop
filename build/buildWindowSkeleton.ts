@@ -15,7 +15,7 @@ await Promise.all([
 	build({
 		absWorkingDir: repositoryRoot,
 		bundle: true,
-		entryPoints: { launch: 'src/vs/code/electron-browser/launch.main.ts' },
+		entryPoints: { launch: 'src/windows/launch/launch.main.ts' },
 		format: 'esm',
 		loader: { '.svg': 'file', '.ttf': 'file', '.woff': 'file', '.woff2': 'file' },
 		outdir,

@@ -5,12 +5,12 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { addDisposableListener } from '../../../base/browser/dom.js';
-import { createElementFactory } from '../../../base/browser/documentElements.js';
-import { TextFieldControl } from '../../../base/browser/ui/field/textField.js';
-import { Emitter } from '../../../base/common/event.js';
-import type { LocalizationContext } from '../../../base/common/localization.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
+import { addDisposableListener } from '../../vs/base/browser/dom.js';
+import { createElementFactory } from '../../vs/base/browser/documentElements.js';
+import { TextFieldControl } from '../../vs/base/browser/ui/field/textField.js';
+import { Emitter } from '../../vs/base/common/event.js';
+import type { LocalizationContext } from '../../vs/base/common/localization.js';
+import { Disposable } from '../../vs/base/common/lifecycle.js';
 import { launchMessages as messages } from './launchMessages.js';
 import { MESSAGE_OFFSET, type LaunchMotion } from './launchMotion.js';
 import './serverField.css';

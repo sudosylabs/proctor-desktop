@@ -5,13 +5,13 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../base/browser/documentElements.js';
-import type { LocalizationContext } from '../../../base/common/localization.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
+import { createElementFactory } from '../../vs/base/browser/documentElements.js';
+import type { LocalizationContext } from '../../vs/base/common/localization.js';
+import { Disposable } from '../../vs/base/common/lifecycle.js';
 import {
 	createSemanticIcon,
 	type SemanticIconControl
-} from '../../../platform/theme/browser/semanticIcon.js';
+} from '../../vs/platform/theme/browser/semanticIcon.js';
 import type { LaunchNotice as LaunchNoticeModel } from './launchPresentation.js';
 import { toneIcons } from './launchStatus.js';
 import './launchNotice.css';

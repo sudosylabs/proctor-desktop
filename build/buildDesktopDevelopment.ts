@@ -42,7 +42,7 @@ await Promise.all([
 		absWorkingDir: repositoryRoot,
 		bundle: true,
 		entryPoints: {
-			launch: 'src/vs/code/electron-browser/launch.main.ts',
+			launch: 'src/windows/launch/launch.main.ts',
 			authenticated: 'src/vs/code/electron-browser/authenticated.main.ts'
 		},
 		format: 'esm',

@@ -5,35 +5,35 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { addDisposableListener } from '../../../base/browser/dom.js';
-import { setUnexpectedErrorHandler } from '../../../base/common/errors.js';
-import { createElementFactory } from '../../../base/browser/documentElements.js';
-import { DomScrollableElement } from '../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { createLocalization, type LocalizationContext } from '../../../base/common/localization.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
-import { ScrollbarVisibility } from '../../../base/common/scrollable.js';
+import { addDisposableListener } from '../../vs/base/browser/dom.js';
+import { setUnexpectedErrorHandler } from '../../vs/base/common/errors.js';
+import { createElementFactory } from '../../vs/base/browser/documentElements.js';
+import { DomScrollableElement } from '../../vs/base/browser/ui/scrollbar/scrollableElement.js';
+import { createLocalization, type LocalizationContext } from '../../vs/base/common/localization.js';
+import { Disposable, DisposableStore, toDisposable } from '../../vs/base/common/lifecycle.js';
+import { ScrollbarVisibility } from '../../vs/base/common/scrollable.js';
 import type {
 	LaunchIdentityClient,
 	LaunchState
-} from '../../../platform/identity/common/launchIdentity.js';
-import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
-import { SyncDescriptor } from '../../../platform/instantiation/common/descriptors.js';
-import { InstantiationService } from '../../../platform/instantiation/common/instantiationService.js';
-import { ServiceCollection } from '../../../platform/instantiation/common/serviceCollection.js';
+} from '../../vs/platform/identity/common/launchIdentity.js';
+import { IInstantiationService } from '../../vs/platform/instantiation/common/instantiation.js';
+import { SyncDescriptor } from '../../vs/platform/instantiation/common/descriptors.js';
+import { InstantiationService } from '../../vs/platform/instantiation/common/instantiationService.js';
+import { ServiceCollection } from '../../vs/platform/instantiation/common/serviceCollection.js';
 import {
 	ForwardingLogService,
 	type LogForwarder
-} from '../../../platform/log/browser/forwardingLogService.js';
-import { ILogService } from '../../../platform/log/common/log.js';
+} from '../../vs/platform/log/browser/forwardingLogService.js';
+import { ILogService } from '../../vs/platform/log/common/log.js';
 import {
 	IProctorTelemetryService,
 	LogOnlyTelemetryService
-} from '../../../platform/telemetry/browser/proctorTelemetry.js';
-import { BrowserThemeService } from '../../../platform/theme/browser/themeService.js';
-import { PROCTOR_SCHEME_THEME_NAMES } from '../../../platform/theme/common/bundledThemes.js';
-import { ProductWindowChrome } from '../../../platform/windows/browser/productWindowChrome.js';
-import type { ProductWindowChromeClient } from '../../../platform/windows/common/windowChrome.js';
-import type { LaunchWindowDescriptor } from '../../../platform/windows/common/windowProtocol.js';
+} from '../../vs/platform/telemetry/browser/proctorTelemetry.js';
+import { BrowserThemeService } from '../../vs/platform/theme/browser/themeService.js';
+import { PROCTOR_SCHEME_THEME_NAMES } from '../../vs/platform/theme/common/bundledThemes.js';
+import { ProductWindowChrome } from '../../vs/platform/windows/browser/productWindowChrome.js';
+import type { ProductWindowChromeClient } from '../../vs/platform/windows/common/windowChrome.js';
+import type { LaunchWindowDescriptor } from '../../vs/platform/windows/common/windowProtocol.js';
 import { allLaunchMessages, launchMessages } from './launchMessages.js';
 import {
 	formatLaunchText,
@@ -41,7 +41,7 @@ import {
 	type LaunchActionKind,
 	type LaunchViewModel
 } from './launchPresentation.js';
-import { prepareWorkbenchDocument } from '../documentLayout.js';
+import { prepareWorkbenchDocument } from '../../vs/workbench/browser/documentLayout.js';
 import { LaunchActions } from './launchActions.js';
 import { LaunchHeader } from './launchHeader.js';
 import { ILaunchIdentityService, LaunchIdentityService } from './launchIdentityService.js';

@@ -5,10 +5,10 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../base/browser/documentElements.js';
-import type { LocalizationContext } from '../../../base/common/localization.js';
-import { Disposable } from '../../../base/common/lifecycle.js';
-import { createProctorMark } from '../proctorMark.js';
+import { createElementFactory } from '../../vs/base/browser/documentElements.js';
+import type { LocalizationContext } from '../../vs/base/common/localization.js';
+import { Disposable } from '../../vs/base/common/lifecycle.js';
+import { createProctorMark } from '../../vs/workbench/browser/proctorMark.js';
 import { launchMessages as messages } from './launchMessages.js';
 import './launchHeader.css';
 

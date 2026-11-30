@@ -50,7 +50,7 @@ import {
 } from '../../src/vs/workbench/services/integratedBrowser/common/integratedBrowser.ts';
 import type { WorkbenchContributionDescriptor } from '../../src/vs/workbench/common/composition.ts';
 import { candidateComposition } from '../../src/vs/workbench/browser/candidateManifest.ts';
-import { bootstrapLaunchWindow } from '../../src/vs/workbench/browser/launch/launchWindow.ts';
+import { bootstrapLaunchWindow } from '../../src/windows/launch/launchWindow.ts';
 import { WorkbenchPaneHost } from '../../src/vs/workbench/browser/paneHost.ts';
 import {
 	WorkbenchItemResolverRegistry,

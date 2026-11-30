@@ -13,12 +13,12 @@ import {
 	launchStates,
 	type LaunchIdentityProjection
 } from '../../../../src/vs/platform/identity/common/launchIdentity.ts';
-import { allLaunchMessages } from '../../../../src/vs/workbench/browser/launch/launchMessages.ts';
+import { allLaunchMessages } from '../../../../src/windows/launch/launchMessages.ts';
 import {
 	formatLaunchText,
 	presentLaunch,
 	type LaunchViewModel
-} from '../../../../src/vs/workbench/browser/launch/launchPresentation.ts';
+} from '../../../../src/windows/launch/launchPresentation.ts';
 
 const localization = createLocalization({ requestedLocale: 'en', messages: allLaunchMessages });
 const origin = 'https://exams.northfield.edu';

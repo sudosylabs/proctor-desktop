@@ -10,7 +10,7 @@ import type {
 	LaunchIdentityClient
 } from '../../src/vs/platform/identity/common/launchIdentity.ts';
 import { launchStates } from '../../src/vs/platform/identity/common/launchIdentity.ts';
-import { bootstrapLaunchWindow } from '../../src/vs/workbench/browser/launch/launchWindow.ts';
+import { bootstrapLaunchWindow } from '../../src/windows/launch/launchWindow.ts';
 
 function check(value: unknown, message: string): asserts value {
 	if (!value) throw new Error(message);

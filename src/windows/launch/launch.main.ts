@@ -6,11 +6,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 // First, so its stylesheet declares the cascade layer order before any other.
-import '../../workbench/browser/documentLayout.js';
-import {
-	bootstrapLaunchWindow,
-	type LaunchRendererClient
-} from '../../workbench/browser/launch/launchWindow.js';
+import '../../vs/workbench/browser/documentLayout.js';
+import { bootstrapLaunchWindow, type LaunchRendererClient } from './launchWindow.js';
 
 const api = (globalThis as unknown as { readonly proctorLaunch?: LaunchRendererClient })
 	.proctorLaunch;
