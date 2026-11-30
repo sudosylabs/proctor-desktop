@@ -37,8 +37,8 @@
     "../src/vs/workbench/services/authenticatedNavigation/common/**/*.ts",
     "../src/vs/workbench/services/serverData/common/**/*.ts",
     "../src/vs/workbench/services/notificationCenter/common/**/*.ts",
-    "../src/vs/workbench/contrib/account/**/common/**/*.ts",
-    "../src/vs/workbench/contrib/examActivity/common/**/*.ts",
+    "../src/windows/authenticated/account/**/common/**/*.ts",
+    "../src/shared/examActivity/**/*.ts",
     "../src/vs/platform/notification/common/**/*.ts",
     "../src/vs/workbench/common/notifications.ts",
     "../src/vs/workbench/services/notification/common/**/*.ts",
@@ -228,7 +228,7 @@
     "../src/vs/platform/serverApi/common/serverEvents.ts",
     "../src/vs/workbench/services/authenticatedHost/common/**/*.ts",
     "../src/vs/workbench/contrib/attemptWorkspace/common/**/*.ts",
-    "../src/vs/workbench/contrib/examActivity/common/**/*.ts"
+    "../src/shared/examActivity/**/*.ts"
   ],
   "compileOnSave": false
 }

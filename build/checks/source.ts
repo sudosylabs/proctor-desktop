@@ -560,8 +560,8 @@ export const compositionCheck: Check = {
 				diagnostic(
 					'source.compositions',
 					'build/policies/compositions.json',
-					'The code layer exists without declared compositions.',
-					'Declare every production entrypoint and its closed roots before adding code-layer source.'
+					'Composition roots exist without declared compositions.',
+					'Declare every production entrypoint and its closed roots before adding a composition root.'
 				)
 			);
 		const graph = analyzeSource(repository);
@@ -673,20 +673,20 @@ export const compositionCheck: Check = {
 			repository,
 			'build/policies/source-boundaries.json'
 		);
-		for (const path of repository
-			.files()
-			.filter(
-				(candidate) =>
-					candidate.startsWith(`${policy.activationPath}/`) &&
-					isTs(candidate) &&
-					!isTest(candidate, sourcePolicy)
-			))
+		for (const path of repository.files().filter(
+			(candidate) =>
+				// The composition roots: files directly in the activation folder.
+				candidate.startsWith(`${policy.activationPath}/`) &&
+				!candidate.slice(policy.activationPath.length + 1).includes('/') &&
+				isTs(candidate) &&
+				!isTest(candidate, sourcePolicy)
+		))
 			if (!allReachable.has(path))
 				diagnostics.push(
 					diagnostic(
 						'source.compositions',
 						path,
-						'Production code-layer source is unreachable from every declared composition.',
+						'A composition root is unreachable from every declared composition.',
 						'Reach it from exactly the intended composition or remove the undeclared production entrypoint.'
 					)
 				);
@@ -714,7 +714,7 @@ export const cssCheck: Check = {
 		const usedRawColorStylesheets = new Set<string>();
 		for (const path of repository
 			.files()
-			.filter((candidate) => candidate.startsWith('src/vs/') && candidate.endsWith('.css'))) {
+			.filter((candidate) => candidate.startsWith('src/') && candidate.endsWith('.css'))) {
 			const owners = graph.cssOwners.get(path) ?? [];
 			if (owners.length !== 1)
 				diagnostics.push(

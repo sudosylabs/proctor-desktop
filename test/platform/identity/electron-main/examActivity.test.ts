@@ -15,7 +15,7 @@ import {
 import { readExamActivityWire } from '../../../../src/main/examActivity/examActivityWire.js';
 import { ExamActivityIpcBridge } from '../../../../src/main/examActivity/examActivityIpc.js';
 import { encodeRequest } from '../../../../src/main/serverApi/requestEncoding.js';
-import { ProductAccess } from '../../../../src/vs/workbench/contrib/examActivity/common/productAccess.js';
+import { ProductAccess } from '../../../../src/shared/examActivity/productAccess.js';
 const id = 'y'.repeat(26);
 const date = '2026-09-11T08:00:00Z';
 void test('exam capability rejects arbitrary paths, binding injection, unsupported actions and excessive cursors', () => {

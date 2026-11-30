@@ -1,6 +1,6 @@
 {
   "$schema": "./schemas/compositions.schema.json",
-  "activationPath": "src/vs/code",
+  "activationPath": "src/main",
   "compositions": [
     {
       "id": "launch-window-main",
@@ -21,7 +21,7 @@
     {
       "id": "authenticated-window-renderer",
       "kind": "renderer",
-      "entrypoint": "src/vs/code/electron-browser/authenticated.main.ts",
+      "entrypoint": "src/windows/authenticated/authenticated.main.ts",
       "required": ["src/vs/workbench/browser", "src/vs/platform/theme/browser"],
       "forbidden": ["src/vs/platform/native"],
       "allowedDynamicImports": []
@@ -29,12 +29,12 @@
     {
       "id": "candidate-window-renderer",
       "kind": "renderer",
-      "entrypoint": "src/vs/code/electron-browser/candidate.main.ts",
+      "entrypoint": "src/windows/candidate/candidate.main.ts",
       "required": ["src/vs/workbench/browser", "src/vs/platform/theme/browser"],
       "forbidden": [
         "src/vs/platform/native",
-        "src/vs/workbench/browser/authenticated",
-        "src/vs/workbench/contrib/account"
+        "src/windows/authenticated",
+        "src/windows/authenticated/account"
       ],
       "allowedDynamicImports": []
     },
@@ -115,7 +115,7 @@
       "kind": "main",
       "entrypoint": "src/main/userSettingsComposition.ts",
       "required": ["src/vs/platform/settings/common", "src/main/settings"],
-      "forbidden": ["src/vs/workbench/contrib/settings", "src/vs/platform/native"],
+      "forbidden": ["src/windows/authenticated/settings", "src/vs/platform/native"],
       "allowedDynamicImports": []
     },
     {

@@ -4,7 +4,7 @@
   "clusterId": "settings-editor-browser-host",
   "admission": {
     "workflow": "Provide source native menu and clipboard behavior through capability-specific isolated Settings transports.",
-    "callers": ["src/vs/workbench/browser/authenticated/authenticatedWindowServices.ts"],
+    "callers": ["src/windows/authenticated/authenticatedWindowServices.ts"],
     "interface": "src/vs/platform/contextview/browser/contextMenuService.ts",
     "decision": "docs/architecture/user-settings.md"
   },

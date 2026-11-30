@@ -1,0 +1,680 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+import { createElementFactory } from '../../../../vs/base/browser/documentElements.js';
+import { isHTMLElement } from '../../../../vs/base/browser/dom.js';
+import { ButtonControl } from '../../../../vs/base/browser/ui/button/buttonControl.js';
+import { TextFieldControl } from '../../../../vs/base/browser/ui/field/textField.js';
+import { SegmentedControl } from '../../../../vs/base/browser/ui/segmented/segmentedControl.js';
+import { SelectControl } from '../../../../vs/base/browser/ui/select/selectControl.js';
+import {
+	Disposable,
+	MutableDisposable,
+	type DisposableStore,
+	type IDisposable
+} from '../../../../vs/base/common/lifecycle.js';
+import type {
+	AdministrationIntentOf,
+	AdministrationValue,
+	desktopPlatforms
+} from '../../../../vs/platform/administration/common/administrationProtocol.js';
+import { IClipboardService } from '../../../../vs/platform/clipboard/common/clipboardService.js';
+import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
+import { proctorIconFactory } from '../../../../vs/platform/theme/browser/proctorIcon.js';
+import type { PageView } from '../../pages/pagePane.js';
+import { IPagePaneContext } from '../../pages/pagePaneContext.js';
+import { PageSection } from '../../pages/pageSection.js';
+import { PageSettings } from '../../pages/pageSettings.js';
+import { PageTable } from '../../pages/pageTable.js';
+import type { ServerRead } from '../../pages/serverRead.js';
+import { IServerDataService } from '../../../../vs/workbench/services/serverData/common/serverData.js';
+import { IAdministrationFormatService } from '../administrationFormat.js';
+import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
+import { AdminFormDialog } from '../widgets/adminFormDialog.js';
+import { administrationRead } from '../widgets/adminReads.js';
+
+type Desktop = AdministrationValue<'desktopCompatibility'>;
+type Build = Desktop['revokedBuilds'][number];
+type Releases = AdministrationValue<'desktopReleases'>;
+type Release = Releases['items'][number];
+type Availability = Desktop['availability'];
+type Platform = (typeof desktopPlatforms)[number];
+
+interface Draft {
+	availability: Availability;
+	message: string;
+	/** Undefined sets no time. */
+	retryAt: number | undefined;
+	minimumRelease: string;
+}
+
+const HOUR = 60 * 60 * 1000;
+
+/**
+ * Which releases of Proctor Desktop may connect, and whether exams are open on Desktop, edited
+ * in place: availability with its message and return time, the oldest release allowed, the
+ * newest release, and the builds blocked from signing in.
+ */
+export class DesktopPage extends Disposable implements PageView {
+	private readonly desktop: ServerRead<'administration', Desktop>;
+	private readonly releaseList: ServerRead<'administration', Releases>;
+	private readonly availability: PageSection;
+	private readonly releases: PageSection;
+	private readonly blocked: PageSection;
+	private readonly availabilityRows: PageSettings;
+	private readonly releaseRows: PageSettings;
+	private readonly builds: PageTable<Build>;
+	private readonly discard: ButtonControl;
+	private readonly save: ButtonControl;
+	private readonly changes: AdminChanges;
+	private readonly dialog = this._register(new MutableDisposable<IDisposable>());
+	private draft: Draft | undefined;
+	private saving = false;
+
+	constructor(
+		body: HTMLElement,
+		headerActions: HTMLElement,
+		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IServerDataService serverData: IServerDataService,
+		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
+		@IPagePaneContext private readonly pane: IPagePaneContext,
+		@IClipboardService private readonly clipboard: IClipboardService
+	) {
+		super();
+		this.changes = this._register(instantiationService.createInstance(AdminChanges));
+		this.discard = this._register(
+			new ButtonControl(headerActions, {
+				variant: 'secondary',
+				label: format.text('settingsDiscard')
+			})
+		);
+		this.save = this._register(
+			new ButtonControl(headerActions, {
+				variant: 'brand',
+				label: format.text('settingsSave'),
+				icon: proctorIconFactory('action.confirm')
+			})
+		);
+		const section = (title: string, description?: string, action?: boolean): PageSection =>
+			this._register(
+				instantiationService.createInstance(PageSection, body, {
+					title,
+					...(description === undefined ? {} : { description }),
+					...(action === true
+						? {
+								action: {
+									label: format.text('desktopBlockBuild'),
+									icon: 'status.prohibited' as const
+								}
+							}
+						: {}),
+					plain: true
+				})
+			);
+		this.availability = section(format.text('desktopAvailability'));
+		this.releases = section(format.text('desktopReleases'));
+		this.blocked = section(
+			format.text('desktopBlocked'),
+			format.text('desktopBlockedNote'),
+			true
+		);
+		const changed = format.text('settingsChanged');
+		this.availabilityRows = this._register(
+			new PageSettings(this.availability.content, changed)
+		);
+		this.releaseRows = this._register(new PageSettings(this.releases.content, changed));
+		this.builds = this._register(
+			new PageTable<Build>(this.blocked.content, {
+				label: format.text('desktopBlocked'),
+				rowId: (build) => build.buildId,
+				pageSize: 20,
+				labels: {
+					previous: format.text('pagerPrevious'),
+					next: format.text('pagerNext'),
+					showing: (first, last, total) =>
+						format.text('listShowing', {
+							range: format.pagerLabels('').range(first, last, total, false)
+						})
+				},
+				actions: {
+					menu: pane.menu,
+					label: (build) => this.buildName(build),
+					actions: (build) => [
+						{
+							label: format.text('desktopCopyBuild'),
+							icon: 'action.copy',
+							run: () => void this.copy(build)
+						},
+						{
+							label: format.text('desktopUnblock'),
+							icon: 'action.unlock',
+							destructive: true,
+							run: () => this.unblock(build)
+						}
+					]
+				},
+				columns: [
+					{
+						label: format.text('desktopBuild'),
+						cell: (build) => ({
+							kind: 'text',
+							primary: this.buildName(build),
+							secondary: format.text('desktopBuildId', { id: build.buildId }),
+							strong: true
+						})
+					},
+					{
+						label: format.text('desktopWhy'),
+						width: '280px',
+						cell: (build) => ({ kind: 'text', primary: build.reason, wrap: true })
+					},
+					{
+						label: format.text('desktopBlockedColumn'),
+						width: '110px',
+						align: 'end',
+						cell: (build) => ({
+							kind: 'text',
+							primary: format.shortDate(build.revokedAt)
+						})
+					}
+				]
+			})
+		);
+		this.desktop = this._register(
+			administrationRead(serverData, { kind: 'desktopCompatibility' })
+		);
+		this.releaseList = this._register(
+			administrationRead(serverData, { kind: 'desktopReleases', limit: 50 })
+		);
+		this._register(this.desktop.onDidChange(() => this.render()));
+		this._register(this.releaseList.onDidChange(() => this.render()));
+		this._register(
+			this.discard.onDidRequest(() => {
+				this.draft = undefined;
+				this.render();
+			})
+		);
+		this._register(this.save.onDidRequest(() => this.requestSave()));
+		this._register(this.blocked.onDidRequestAction(() => this.block()));
+		this.render();
+	}
+
+	setVisible(visible: boolean): void {
+		this.desktop.setActive(visible);
+		this.releaseList.setActive(visible);
+	}
+
+	private fresh(desktop: Desktop): Draft {
+		return {
+			availability: desktop.availability,
+			message: desktop.message,
+			retryAt: desktop.retryAt,
+			minimumRelease: desktop.minimumRelease
+		};
+	}
+
+	private changed(desktop: Desktop, draft: Draft): boolean {
+		return (
+			draft.availability !== desktop.availability ||
+			draft.message.trim() !== desktop.message ||
+			draft.retryAt !== desktop.retryAt ||
+			draft.minimumRelease !== desktop.minimumRelease
+		);
+	}
+
+	private buildName(build: Build): string {
+		return build.release === undefined || build.platform === undefined
+			? build.buildId
+			: this.format.text('desktopBuildFor', {
+					release: build.release,
+					platform: this.platform(build.platform)
+				});
+	}
+
+	private platform(platform: Platform): string {
+		return this.format.text(
+			platform === 'darwin'
+				? 'desktopMac'
+				: platform === 'win32'
+					? 'desktopWindows'
+					: 'desktopLinux'
+		);
+	}
+
+	private availabilityLabel(availability: Availability): string {
+		return this.format.text(
+			availability === 'maintenance' ? 'desktopMaintenance' : 'desktopOpen'
+		);
+	}
+
+	private render(): void {
+		const desktop = this.desktop.data;
+		const retry = () => void this.desktop.refresh();
+		this.availability.setState(this.desktop.state, false, retry);
+		this.releases.setState(this.desktop.state, false, retry);
+		this.blocked.element.hidden = desktop === undefined;
+		this.blocked.setAction(desktop !== undefined && !this.saving);
+		if (desktop === undefined) {
+			this.updateButtons();
+			return;
+		}
+		// A refreshed policy replaces an unchanged draft, never one the person is editing.
+		if (this.draft === undefined || !this.changed(desktop, this.draft))
+			this.draft = this.fresh(desktop);
+		const draft = this.draft;
+		const maintenance = draft.availability === 'maintenance';
+		const availabilityChanged = draft.availability !== desktop.availability;
+		this.availabilityRows.render([
+			{
+				id: 'availability',
+				title: this.format.text('desktopExams'),
+				description: availabilityChanged
+					? this.format.text('desktopChangedFrom', {
+							value: this.availabilityLabel(desktop.availability)
+						})
+					: this.format.text('desktopExamsDescription'),
+				changed: availabilityChanged,
+				control: (host, store) => {
+					const segments = store.add(
+						new SegmentedControl<Availability>(host, {
+							label: this.format.text('desktopExams'),
+							value: draft.availability,
+							disabled: this.saving,
+							options: [
+								{ value: 'ready', label: this.format.text('desktopOpen') },
+								{
+									value: 'maintenance',
+									label: this.format.text('desktopMaintenance')
+								}
+							]
+						})
+					);
+					store.add(
+						segments.onDidChange((value) => {
+							draft.availability = value;
+							this.renderKeepingFocus();
+						})
+					);
+				}
+			},
+			...(maintenance
+				? [
+						{
+							id: 'message',
+							title: this.format.text('desktopMessage'),
+							description: this.format.text('desktopMessageDescription'),
+							changed: draft.message.trim() !== desktop.message,
+							control: (host: HTMLElement, store: DisposableStore) => {
+								const input = store.add(
+									new TextFieldControl(host, {
+										label: this.format.text('desktopMessage'),
+										value: draft.message,
+										disabled: this.saving
+									})
+								);
+								store.add(
+									input.onDidChange((value) => {
+										const before = draft.message.trim() !== desktop.message;
+										draft.message = value;
+										if (before !== (value.trim() !== desktop.message))
+											this.renderKeepingFocus();
+										else this.updateButtons();
+									})
+								);
+							}
+						},
+						{
+							id: 'retryAt',
+							title: this.format.text('desktopBackAt'),
+							description: this.format.text('desktopBackAtDescription'),
+							changed: draft.retryAt !== desktop.retryAt,
+							control: (host: HTMLElement, store: DisposableStore) =>
+								this.retryControl(host, store, draft)
+						}
+					]
+				: [])
+		]);
+		const releases = this.releaseList.data?.items ?? [];
+		const newest = [...releases]
+			.filter((release) => release.newest)
+			.sort((first, second) => second.releasedAt - first.releasedAt)[0];
+		this.releaseRows.render([
+			{
+				id: 'minimumRelease',
+				title: this.format.text('desktopOldest'),
+				description: this.format.text('desktopOldestDescription'),
+				changed: draft.minimumRelease !== desktop.minimumRelease,
+				control: (host, store) => this.releaseControl(host, store, draft, releases)
+			},
+			{
+				id: 'newest',
+				title: this.format.text('desktopNewest'),
+				...(newest === undefined
+					? {}
+					: {
+							description: this.format.text('desktopReleasedOn', {
+								date: this.format.date(newest.releasedAt)
+							})
+						}),
+				control: (host) =>
+					host.append(
+						createElementFactory(host.ownerDocument)(
+							'span.prctr-page-settings__value',
+							{
+								textContent:
+									newest?.release ?? this.format.text('desktopNoReleases')
+							}
+						)
+					)
+			}
+		]);
+		this.blocked.setState(
+			{ kind: 'ready' },
+			desktop.revokedBuilds.length === 0
+				? {
+						title: this.format.text('desktopNoneBlockedTitle'),
+						text: this.format.text('desktopNoneBlockedText')
+					}
+				: false
+		);
+		this.builds.setItems(desktop.revokedBuilds);
+		this.builds.element.hidden = desktop.revokedBuilds.length === 0;
+		this.updateButtons();
+	}
+
+	private retryControl(host: HTMLElement, store: DisposableStore, draft: Draft): void {
+		const now = this.format.now();
+		const next = Math.ceil(now / HOUR) * HOUR;
+		const tomorrow = new Date(now);
+		tomorrow.setDate(tomorrow.getDate() + 1);
+		tomorrow.setHours(9, 0, 0, 0);
+		const times = [next + HOUR, next + 2 * HOUR, next + 4 * HOUR, tomorrow.getTime()];
+		if (draft.retryAt !== undefined && !times.includes(draft.retryAt))
+			times.unshift(draft.retryAt);
+		const select = store.add(
+			new SelectControl<string>(host, {
+				label: this.format.text('desktopBackAt'),
+				value: draft.retryAt === undefined ? '' : String(draft.retryAt),
+				caret: proctorIconFactory('action.expand', 14),
+				disabled: this.saving,
+				choices: [
+					{ value: '', label: this.format.text('desktopBackAtNone') },
+					...times.map((time) => ({
+						value: String(time),
+						label: this.format.relativeStandalone(time)
+					}))
+				]
+			})
+		);
+		store.add(
+			select.onDidChange((value) => {
+				draft.retryAt = value === '' ? undefined : Number(value);
+				this.renderKeepingFocus();
+			})
+		);
+	}
+
+	private releaseControl(
+		host: HTMLElement,
+		store: DisposableStore,
+		draft: Draft,
+		releases: readonly Release[]
+	): void {
+		// One choice per release, dated by its first build; the policy names a release, not a build.
+		const byRelease = new Map<string, number>();
+		for (const release of releases) {
+			const known = byRelease.get(release.release);
+			if (known === undefined || release.releasedAt < known)
+				byRelease.set(release.release, release.releasedAt);
+		}
+		if (draft.minimumRelease !== '' && !byRelease.has(draft.minimumRelease))
+			byRelease.set(draft.minimumRelease, Number.NaN);
+		const select = store.add(
+			new SelectControl<string>(host, {
+				label: this.format.text('desktopOldest'),
+				value: draft.minimumRelease,
+				caret: proctorIconFactory('action.expand', 14),
+				disabled: this.saving,
+				choices: [
+					{ value: '', label: this.format.text('desktopAnyRelease') },
+					...[...byRelease].map(([release, at]) => ({
+						value: release,
+						label: Number.isNaN(at)
+							? release
+							: this.format.text('desktopReleaseOn', {
+									release,
+									date: this.format.shortDate(at)
+								})
+					}))
+				]
+			})
+		);
+		store.add(
+			select.onDidChange((value) => {
+				draft.minimumRelease = value;
+				this.renderKeepingFocus();
+			})
+		);
+	}
+
+	/** Redraws after a change and puts focus back on the setting the person was using. */
+	private renderKeepingFocus(): void {
+		const document = this.availability.element.ownerDocument;
+		const active = document.activeElement;
+		const setting = isHTMLElement(active)
+			? active.closest<HTMLElement>('[data-setting]')?.dataset.setting
+			: undefined;
+		this.render();
+		if (setting === undefined) return;
+		const row = document.querySelector<HTMLElement>(
+			`.prctr-page-settings [data-setting="${CSS.escape(setting)}"]`
+		);
+		row?.querySelector<HTMLElement>('input, select, [aria-checked="true"], button')?.focus();
+	}
+
+	private updateButtons(): void {
+		const desktop = this.desktop.data;
+		const draft = this.draft;
+		const changed =
+			desktop !== undefined && draft !== undefined && this.changed(desktop, draft);
+		const starting = desktop?.availability === 'ready' && draft?.availability === 'maintenance';
+		this.discard.element.hidden = !changed && !this.saving;
+		this.save.element.hidden = !changed && !this.saving;
+		this.discard.setState({
+			label: this.format.text('settingsDiscard'),
+			disabled: this.saving
+		});
+		this.save.element.dataset.variant = starting ? 'danger' : 'brand';
+		this.save.setState({
+			label: this.format.text(starting ? 'desktopStartMaintenance' : 'settingsSave'),
+			icon: proctorIconFactory(starting ? 'action.maintenance' : 'action.confirm'),
+			busy: this.saving
+		});
+	}
+
+	private intent(
+		desktop: Desktop,
+		draft: Draft
+	): AdministrationIntentOf<'replaceDesktopCompatibility'> {
+		return {
+			kind: 'replaceDesktopCompatibility',
+			expectedRevision: desktop.revision,
+			availability: draft.availability,
+			minimumRelease: draft.minimumRelease,
+			message: draft.availability === 'maintenance' ? draft.message.trim() : '',
+			...(draft.availability === 'maintenance' && draft.retryAt !== undefined
+				? { retryAt: draft.retryAt }
+				: {}),
+			revokedBuilds: desktop.revokedBuilds.map(({ buildId, reason }) => ({ buildId, reason }))
+		};
+	}
+
+	private requestSave(): void {
+		const desktop = this.desktop.data;
+		const draft = this.draft;
+		if (desktop === undefined || draft === undefined || this.saving) return;
+		if (desktop.availability === 'ready' && draft.availability === 'maintenance') {
+			this.dialog.value = this.instantiationService.createInstance(
+				AdminConfirmation,
+				{
+					title: this.format.text('desktopMaintenanceTitle'),
+					message: this.format.text('desktopMaintenanceBody'),
+					confirmLabel: this.format.text('desktopStartMaintenance'),
+					confirmIcon: 'action.maintenance',
+					destructive: true,
+					run: () =>
+						this.changes.send(this.intent(desktop, draft), [
+							this.format.text('desktopTitle')
+						]),
+					onDidComplete: (result) => {
+						if (result.kind === 'error')
+							this.pane.toast(this.format.failure(result.reason), {
+								retry: () => this.requestSave()
+							});
+						else this.saved();
+					}
+				},
+				() => this.save.element.focus()
+			);
+			return;
+		}
+		void this.saveDraft(desktop, draft);
+	}
+
+	private async saveDraft(desktop: Desktop, draft: Draft): Promise<void> {
+		this.saving = true;
+		this.render();
+		const result = await this.changes.send(this.intent(desktop, draft), [
+			this.format.text('desktopTitle')
+		]);
+		if (this._store.isDisposed) return;
+		this.saving = false;
+		if (result === 'busy' || result.kind === 'error') {
+			const text = this.changes.describe(result);
+			if (text !== '') this.pane.toast(text, { retry: () => this.requestSave() });
+			this.render();
+			return;
+		}
+		this.saved();
+	}
+
+	private saved(): void {
+		this.draft = undefined;
+		this.pane.toast(this.format.text('policyDesktopSaved'));
+		void this.desktop.refresh();
+	}
+
+	private changeBuilds(
+		revokedBuilds: AdministrationIntentOf<'replaceDesktopCompatibility'>['revokedBuilds']
+	): AdministrationIntentOf<'replaceDesktopCompatibility'> | undefined {
+		const desktop = this.desktop.data;
+		if (desktop === undefined) return undefined;
+		// Blocking or unblocking keeps every other setting as the server has it.
+		return { ...this.intent(desktop, this.fresh(desktop)), revokedBuilds };
+	}
+
+	private block(): void {
+		const desktop = this.desktop.data;
+		if (desktop === undefined) return;
+		const blocked = new Set(desktop.revokedBuilds.map((build) => build.buildId));
+		const candidates = (this.releaseList.data?.items ?? []).filter(
+			(release) => !blocked.has(release.buildId)
+		);
+		this.dialog.value = this.instantiationService.createInstance(AdminFormDialog, {
+			title: this.format.text('desktopBlockTitle'),
+			description: this.format.text('desktopBlockDescription'),
+			confirmLabel: this.format.text('desktopBlockConfirm'),
+			confirmIcon: 'status.prohibited',
+			fields: [
+				candidates.length > 0
+					? {
+							kind: 'select',
+							id: 'build',
+							label: this.format.text('desktopBlockWhich'),
+							value: candidates[0]!.buildId,
+							choices: candidates.map((release) => ({
+								value: release.buildId,
+								label: `${this.format.text('desktopBuildFor', {
+									release: release.release,
+									platform: this.platform(release.platform)
+								})} · ${release.buildId}`
+							}))
+						}
+					: {
+							kind: 'text',
+							id: 'build',
+							label: this.format.text('desktopBlockWhich'),
+							value: '',
+							required: true
+						},
+				{
+					kind: 'text',
+					id: 'reason',
+					label: this.format.text('desktopBlockReason'),
+					value: '',
+					required: true
+				}
+			],
+			submit: (values) =>
+				this.changeBuilds([
+					...desktop.revokedBuilds.map(({ buildId, reason }) => ({ buildId, reason })),
+					{
+						buildId: String(values.build ?? '').trim(),
+						reason: String(values.reason ?? '').trim()
+					}
+				])!,
+			summary: () => [this.format.text('desktopBlockTitle')],
+			onDidComplete: (result) => {
+				this.pane.toast(
+					result.kind === 'error'
+						? this.format.failure(result.reason)
+						: this.format.text('desktopBlockedToast')
+				);
+				void this.desktop.refresh();
+			}
+		});
+	}
+
+	private unblock(build: Build): void {
+		const desktop = this.desktop.data;
+		if (desktop === undefined) return;
+		const name = this.buildName(build);
+		this.dialog.value = this.instantiationService.createInstance(
+			AdminConfirmation,
+			{
+				title: this.format.text('desktopUnblockTitle', { build: name }),
+				message: this.format.text('desktopUnblockBody'),
+				confirmLabel: this.format.text('desktopUnblockConfirm'),
+				confirmIcon: 'action.unlock',
+				destructive: true,
+				run: () =>
+					this.changes.send(
+						this.changeBuilds(
+							desktop.revokedBuilds
+								.filter((other) => other.buildId !== build.buildId)
+								.map(({ buildId, reason }) => ({ buildId, reason }))
+						)!,
+						[name]
+					),
+				onDidComplete: (result) => {
+					this.pane.toast(
+						result.kind === 'error'
+							? this.format.failure(result.reason)
+							: this.format.text('desktopUnblocked')
+					);
+					void this.desktop.refresh();
+				}
+			},
+			() => this.blocked.element.focus()
+		);
+	}
+
+	private async copy(build: Build): Promise<void> {
+		await this.clipboard.writeText(build.buildId);
+		if (!this._store.isDisposed) this.pane.toast(this.format.text('desktopCopied'));
+	}
+}

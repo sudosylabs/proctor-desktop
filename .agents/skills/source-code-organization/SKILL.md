@@ -109,7 +109,7 @@ inspection, generated-schema inputs, and immutable projections under
 protected-cache ownership in Electron main. Put the editing surface in
 `src/vs/workbench/contrib/account/settings/`, the window presentation in
 `src/vs/workbench/contrib/settings/`, and select them only from the
-authenticated manifest and `src/vs/code/electron-browser/authenticated.main.ts`.
+authenticated manifest and `src/windows/authenticated/authenticated.main.ts`.
 Use [`develop-user-settings`](../develop-user-settings/SKILL.md) for its
 authority, Attempt Configuration, and interface rules.
 
@@ -124,13 +124,13 @@ Use these aggregate manifest locations when workbench source lands:
 
 - `src/vs/workbench/workbench.common.main.ts` for mechanics shared by every
   authenticated/candidate workbench;
-- `src/vs/code/electron-browser/workbench.desktop.main.ts` for shared
+- `src/windows/workbench/workbench.desktop.main.ts` for shared
   Electron-renderer adapter selection;
 - `src/windows/launch/launch.main.ts` for the signed-out
   LaunchWindow allowlist;
-- `src/vs/code/electron-browser/authenticated.main.ts` for the general
+- `src/windows/authenticated/authenticated.main.ts` for the general
   AuthenticatedWindow allowlist;
-- `src/vs/code/electron-browser/candidate.main.ts` for the candidate
+- `src/windows/candidate/candidate.main.ts` for the candidate
   contribution allowlist.
 
 Place integrated-browser policy/enforcement/activity modules behind their focused skill. Their renderer contributions enter only

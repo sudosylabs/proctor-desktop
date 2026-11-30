@@ -1090,7 +1090,7 @@
   "rawColorStylesheets": [
     "src/vs/base/browser/ui/segmented/segmentedControl.css",
     "src/vs/base/browser/ui/switch/switchControl.css",
-    "src/vs/workbench/browser/authenticated/pages/media/pageDialog.css",
-    "src/vs/workbench/contrib/account/settings/media/settingsPage.css"
+    "src/windows/authenticated/pages/media/pageDialog.css",
+    "src/windows/authenticated/account/settings/media/settingsPage.css"
   ]
 }

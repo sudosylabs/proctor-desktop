@@ -16,7 +16,7 @@ import {
 	isDone,
 	nextExam,
 	recentlyHandedIn
-} from '../../../../../src/vs/workbench/contrib/examActivity/common/activityModel.ts';
+} from '../../../../../src/shared/examActivity/activityModel.ts';
 
 const NOW = Date.UTC(2026, 10, 9, 12, 0, 0);
 const at = (hours: number): string => new Date(NOW + hours * 3_600_000).toISOString();

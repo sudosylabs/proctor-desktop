@@ -106,7 +106,7 @@ Settings is an Account page (`settings` in `accountPages`), opened from the
 Account sidebar or Ctrl/Cmd+, (`prctr.authenticated.openSettings`). Its three
 tabs — Appearance, Exam editor and Accessibility — are built from
 `SETTINGS_MANIFEST` by
-`src/vs/workbench/contrib/account/settings/common/settingsPresentation.ts`. The exam
+`src/shared/account/settingsPresentation.ts`. The exam
 browser's zoom lives in Appearance › Size beside Interface size. Rows are built
 once and updated in place, so focus stays on the control that changed. A sticky
 tab bar carries Find and the save status; "Saved" appears only after a change on

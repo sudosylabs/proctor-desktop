@@ -4,7 +4,7 @@
   "clusterId": "settings-editor-modal-services",
   "admission": {
     "workflow": "Supply editor resolution, resource labels, dialogs, Quick Input and explicit Settings commands to the modal composition.",
-    "callers": ["src/vs/workbench/browser/authenticated/authenticatedWindowServices.ts"],
+    "callers": ["src/windows/authenticated/authenticatedWindowServices.ts"],
     "interface": "src/vs/workbench/services/quickinput/browser/quickInputService.ts",
     "decision": "docs/architecture/user-settings.md"
   },

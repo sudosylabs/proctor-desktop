@@ -13,8 +13,8 @@ import { runAccountPhotoTests } from './accountPhotoTests.ts';
 import {
 	AccountPane,
 	type AccountModel
-} from '../../src/vs/workbench/contrib/account/accountPane.ts';
-import { accountText } from '../../src/vs/workbench/contrib/account/accountMessages.ts';
+} from '../../src/windows/authenticated/account/accountPane.ts';
+import { accountText } from '../../src/windows/authenticated/account/accountMessages.ts';
 import type { AccountPage } from '../../src/vs/workbench/services/authenticatedNavigation/common/authenticatedNavigationModel.ts';
 import { WorkbenchOverlayHost } from '../../src/vs/workbench/browser/overlayHost.ts';
 import { createLocalization } from '../../src/vs/base/common/localization.ts';

@@ -120,7 +120,7 @@ const refuse = async (): Promise<never> => {
 	examActivity
 };
 
-await import('../../../src/vs/code/electron-browser/authenticated.main.ts');
+await import('../../../src/windows/authenticated/authenticated.main.ts');
 
 const settle = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 /** The control whose own label reads `text`, ignoring a count drawn beside it. */

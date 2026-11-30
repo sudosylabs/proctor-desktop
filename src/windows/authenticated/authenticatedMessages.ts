@@ -1,0 +1,451 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+import { defineMessage } from '../../vs/base/common/localization.js';
+
+/** Text of AuthenticatedWindow's frame: the area rail, contextual sidebar and content top bar. */
+export const authenticatedMessages = Object.freeze({
+	areas: defineMessage({
+		id: 'authenticated.rail.label',
+		defaultMessage: 'Areas',
+		description: 'Accessible name of the rail that switches between product areas and Account.'
+	}),
+	activityArea: defineMessage({
+		id: 'authenticated.rail.activity',
+		defaultMessage: 'Activity',
+		description: 'Rail label of the student exam activity area.'
+	}),
+	managementArea: defineMessage({
+		id: 'authenticated.rail.management',
+		defaultMessage: 'Exams',
+		description: 'Rail label of the exam management area.'
+	}),
+	administrationArea: defineMessage({
+		id: 'authenticated.rail.administration',
+		defaultMessage: 'Admin',
+		description: 'Rail label of the institution administration area.'
+	}),
+	accountButton: defineMessage({
+		id: 'authenticated.rail.account',
+		defaultMessage: 'Account: {name}',
+		description:
+			'Accessible name of the rail photo that opens Account; name is the signed-in user.'
+	}),
+	notifications: defineMessage({
+		id: 'authenticated.notifications.title',
+		defaultMessage: 'Notifications',
+		description: 'Title of the notification panel, and the name of the rail bell that opens it.'
+	}),
+	notificationsUnreadLabel: defineMessage({
+		id: 'authenticated.notifications.bell.unread',
+		defaultMessage: 'Notifications, {count} unread',
+		description: 'Accessible name of the rail bell while some notifications are unread.'
+	}),
+	notificationsShow: defineMessage({
+		id: 'authenticated.notifications.show',
+		defaultMessage: 'Show',
+		description: 'Accessible name of the tabs that choose which notifications are listed.'
+	}),
+	notificationsAll: defineMessage({
+		id: 'authenticated.notifications.all',
+		defaultMessage: 'All',
+		description: 'Tab listing every notification.'
+	}),
+	notificationsUnread: defineMessage({
+		id: 'authenticated.notifications.unread',
+		defaultMessage: 'Unread',
+		description:
+			'Tab listing only unread notifications, and what a screen reader says of an unread one.'
+	}),
+	notificationsMarkAllRead: defineMessage({
+		id: 'authenticated.notifications.mark.all.read',
+		defaultMessage: 'Mark all as read',
+		description: 'Marks every notification as read.'
+	}),
+	notificationsMarkRead: defineMessage({
+		id: 'authenticated.notifications.mark.read',
+		defaultMessage: 'Mark as read',
+		description: 'Marks one notification as read.'
+	}),
+	notificationsDismiss: defineMessage({
+		id: 'authenticated.notifications.dismiss',
+		defaultMessage: 'Dismiss',
+		description: 'Removes one notification from the list.'
+	}),
+	notificationsToday: defineMessage({
+		id: 'authenticated.notifications.today',
+		defaultMessage: 'Today',
+		description: 'Heads the notifications from today.'
+	}),
+	notificationsEarlier: defineMessage({
+		id: 'authenticated.notifications.earlier',
+		defaultMessage: 'Earlier',
+		description: 'Heads the notifications from before today.'
+	}),
+	notificationsEmptyTitle: defineMessage({
+		id: 'authenticated.notifications.empty.title',
+		defaultMessage: 'Nothing new',
+		description: 'Shown in the notification panel when there are no notifications.'
+	}),
+	notificationsEmptyBody: defineMessage({
+		id: 'authenticated.notifications.empty.body',
+		defaultMessage:
+			'Results, exams about to open and anything that needs you will show up here.',
+		description: 'Explains what the empty notification panel will list.'
+	}),
+	notificationsNoneUnreadTitle: defineMessage({
+		id: 'authenticated.notifications.none.unread.title',
+		defaultMessage: 'Nothing unread',
+		description: 'Shown under the Unread tab when every notification has been read.'
+	}),
+	notificationsNoneUnreadBody: defineMessage({
+		id: 'authenticated.notifications.none.unread.body',
+		defaultMessage: 'You’ve read everything here. All keeps the earlier ones.',
+		description: 'Explains the empty Unread tab; All is the other tab.'
+	}),
+	notificationsMarkedAllRead: defineMessage({
+		id: 'authenticated.notifications.marked.all.read',
+		defaultMessage: 'All notifications marked as read',
+		description: 'Announced after Mark all as read.'
+	}),
+	activityTitle: defineMessage({
+		id: 'authenticated.sidebar.activity',
+		defaultMessage: 'Activity',
+		description: 'Sidebar title of the student exam activity area.'
+	}),
+	managementTitle: defineMessage({
+		id: 'authenticated.sidebar.management',
+		defaultMessage: 'Exams',
+		description: 'Sidebar title of the exam management area.'
+	}),
+	administrationTitle: defineMessage({
+		id: 'authenticated.sidebar.administration',
+		defaultMessage: 'Administration',
+		description: 'Sidebar title of the institution administration area.'
+	}),
+	accountTitle: defineMessage({
+		id: 'authenticated.sidebar.account',
+		defaultMessage: 'Account',
+		description: 'Sidebar title of the Account space.'
+	}),
+	overview: defineMessage({
+		id: 'authenticated.nav.overview',
+		defaultMessage: 'Overview',
+		description: 'Sidebar page that summarizes an area.'
+	}),
+	adminUsers: defineMessage({
+		id: 'authenticated.nav.administration.users',
+		defaultMessage: 'Users',
+		description: 'Administration sidebar page listing people.'
+	}),
+	adminInvitations: defineMessage({
+		id: 'authenticated.nav.administration.invitations',
+		defaultMessage: 'Invitations',
+		description: 'Administration sidebar page listing invitations.'
+	}),
+	adminImports: defineMessage({
+		id: 'authenticated.nav.administration.imports',
+		defaultMessage: 'Imports',
+		description: 'Administration sidebar page for onboarding imports.'
+	}),
+	adminStructure: defineMessage({
+		id: 'authenticated.nav.administration.structure',
+		defaultMessage: 'Structure',
+		description: 'Administration sidebar page for academic units, programmes and classes.'
+	}),
+	adminPeriods: defineMessage({
+		id: 'authenticated.nav.administration.periods',
+		defaultMessage: 'Academic periods',
+		description: 'Administration sidebar page for academic periods.'
+	}),
+	adminProgression: defineMessage({
+		id: 'authenticated.nav.administration.progression',
+		defaultMessage: 'Progression',
+		description: 'Administration sidebar page for moving students on to their next class.'
+	}),
+	adminRoles: defineMessage({
+		id: 'authenticated.nav.administration.roles',
+		defaultMessage: 'Roles',
+		description: 'Administration sidebar page for roles.'
+	}),
+	adminInstitution: defineMessage({
+		id: 'authenticated.nav.administration.institution',
+		defaultMessage: 'Institution',
+		description: 'Administration sidebar page for how the institution appears.'
+	}),
+	adminDesktop: defineMessage({
+		id: 'authenticated.nav.administration.desktop',
+		defaultMessage: 'Proctor Desktop',
+		description: 'Administration sidebar page for which Desktop releases may connect.'
+	}),
+	adminIntegrations: defineMessage({
+		id: 'authenticated.nav.administration.integrations',
+		defaultMessage: 'Integrations',
+		description:
+			'Administration sidebar page for the server’s plugins, such as sign-in providers.'
+	}),
+	adminAssistant: defineMessage({
+		id: 'authenticated.nav.administration.assistant',
+		defaultMessage: 'Assistant',
+		description: 'Administration sidebar page for the AI assistant profiles exams can use.'
+	}),
+	adminEnvironments: defineMessage({
+		id: 'authenticated.nav.administration.environments',
+		defaultMessage: 'Code environments',
+		description: 'Administration sidebar page for where candidates’ code runs.'
+	}),
+	adminPolicy: defineMessage({
+		id: 'authenticated.nav.administration.policy',
+		defaultMessage: 'Access policy',
+		description: 'Administration sidebar page for how people sign in.'
+	}),
+	adminAudits: defineMessage({
+		id: 'authenticated.nav.administration.audits',
+		defaultMessage: 'Audits',
+		description: 'Administration sidebar page for the institution’s audit events.'
+	}),
+	adminRetention: defineMessage({
+		id: 'authenticated.nav.administration.retention',
+		defaultMessage: 'Data retention',
+		description: 'Administration sidebar page for how long records are kept.'
+	}),
+	adminJobs: defineMessage({
+		id: 'authenticated.nav.administration.jobs',
+		defaultMessage: 'Jobs',
+		description: 'Administration sidebar page for background jobs.'
+	}),
+	adminMail: defineMessage({
+		id: 'authenticated.nav.administration.mail',
+		defaultMessage: 'Mail',
+		description: 'Administration sidebar page for mail delivery.'
+	}),
+	adminGroupPeople: defineMessage({
+		id: 'authenticated.nav.administration.group.people',
+		defaultMessage: 'People',
+		description: 'Administration sidebar heading over Users, Invitations and Imports.'
+	}),
+	adminGroupOrganisation: defineMessage({
+		id: 'authenticated.nav.administration.group.organisation',
+		defaultMessage: 'Organisation',
+		description: 'Administration sidebar heading over Structure and Academic periods.'
+	}),
+	adminGroupAccess: defineMessage({
+		id: 'authenticated.nav.administration.group.access',
+		defaultMessage: 'Access',
+		description: 'Administration sidebar heading over Roles, Access policy and Integrations.'
+	}),
+	adminGroupExams: defineMessage({
+		id: 'authenticated.nav.administration.group.exams',
+		defaultMessage: 'Exams',
+		description: 'Administration sidebar heading over Assistant and Code environments.'
+	}),
+	adminGroupRecords: defineMessage({
+		id: 'authenticated.nav.administration.group.records',
+		defaultMessage: 'Records',
+		description: 'Administration sidebar heading over Audits and Data retention.'
+	}),
+	adminGroupOperations: defineMessage({
+		id: 'authenticated.nav.administration.group.operations',
+		defaultMessage: 'Operations',
+		description: 'Administration sidebar heading over Jobs and Mail.'
+	}),
+	managementExams: defineMessage({
+		id: 'authenticated.nav.management.exams',
+		defaultMessage: 'Exams',
+		description: 'Exams sidebar page: every exam the person runs.'
+	}),
+	managementLive: defineMessage({
+		id: 'authenticated.nav.management.live',
+		defaultMessage: 'Live now',
+		description: 'Exams sidebar page: sittings running now.'
+	}),
+	managementReview: defineMessage({
+		id: 'authenticated.nav.management.review',
+		defaultMessage: 'To review',
+		description: 'Exams sidebar page: submissions waiting for review.'
+	}),
+	managementSchedule: defineMessage({
+		id: 'authenticated.nav.management.schedule',
+		defaultMessage: 'Schedule',
+		description: 'Exams sidebar page: sittings coming up, by day.'
+	}),
+	activityHome: defineMessage({
+		id: 'authenticated.nav.activity.home',
+		defaultMessage: 'Your exams',
+		description: 'Activity sidebar page: the next exam and what was handed in recently.'
+	}),
+	activityExams: defineMessage({
+		id: 'authenticated.nav.activity.exams',
+		defaultMessage: 'All exams',
+		description: 'Activity sidebar page: every sitting the student is part of.'
+	}),
+	activityResults: defineMessage({
+		id: 'authenticated.nav.activity.results',
+		defaultMessage: 'Results',
+		description: 'Activity sidebar page: released results.'
+	}),
+	profile: defineMessage({
+		id: 'authenticated.account.nav.profile',
+		defaultMessage: 'Profile',
+		description: 'Account page with the signed-in user’s photo and details.'
+	}),
+	security: defineMessage({
+		id: 'authenticated.account.nav.security',
+		defaultMessage: 'Sign-in and security',
+		description: 'Account page about how the user signs in.'
+	}),
+	sessions: defineMessage({
+		id: 'authenticated.account.nav.sessions',
+		defaultMessage: 'Sessions and devices',
+		description: 'Account page listing signed-in sessions and registered desktops.'
+	}),
+	tokens: defineMessage({
+		id: 'authenticated.account.nav.tokens',
+		defaultMessage: 'Access tokens',
+		description: 'Account page for personal access tokens.'
+	}),
+	history: defineMessage({
+		id: 'authenticated.account.nav.history',
+		defaultMessage: 'Account history',
+		description: 'Account page listing what was done with the account.'
+	}),
+	settings: defineMessage({
+		id: 'authenticated.account.nav.settings',
+		defaultMessage: 'Settings',
+		description: 'Account item that opens User Settings.'
+	}),
+	signOut: defineMessage({
+		id: 'authenticated.account.sign.out',
+		defaultMessage: 'Sign out',
+		description: 'Ends the current desktop session.'
+	}),
+	signOutConfirmTitle: defineMessage({
+		id: 'authenticated.account.sign.out.confirm.title',
+		defaultMessage: 'Sign out of Proctor?',
+		description: 'Title of the confirmation before signing out.'
+	}),
+	signOutConfirmBody: defineMessage({
+		id: 'authenticated.account.sign.out.confirm.body',
+		defaultMessage:
+			'You’ll need to sign in with {institution} again to use Proctor on this computer. Nothing you submitted is affected.',
+		description:
+			'What signing out does, in the confirmation. {institution} is the institution’s name.'
+	}),
+	signOutConfirmBodyGeneric: defineMessage({
+		id: 'authenticated.account.sign.out.confirm.body.generic',
+		defaultMessage:
+			'You’ll need to sign in again to use Proctor on this computer. Nothing you submitted is affected.',
+		description: 'What signing out does, when the institution’s name is unknown.'
+	}),
+	closeDialog: defineMessage({
+		id: 'authenticated.dialog.close',
+		defaultMessage: 'Close',
+		description: 'Accessible name of the × that closes a dialog without doing anything.'
+	}),
+	cancel: defineMessage({
+		id: 'authenticated.cancel',
+		defaultMessage: 'Cancel',
+		description: 'Closes a confirmation without doing anything.'
+	}),
+	signOutFailed: defineMessage({
+		id: 'authenticated.account.sign.out.failed',
+		defaultMessage: 'Sign-out could not be completed.',
+		description: 'Shown when ending the desktop session fails.'
+	}),
+	retry: defineMessage({
+		id: 'authenticated.shell.retry',
+		defaultMessage: 'Try again',
+		description: 'In the rail’s note about a problem reaching the server: reads access again.'
+	}),
+	hideSidebar: defineMessage({
+		id: 'authenticated.shell.hide.sidebar',
+		defaultMessage: 'Hide sidebar',
+		description: 'Hides the contextual sidebar.'
+	}),
+	showSidebar: defineMessage({
+		id: 'authenticated.shell.show.sidebar',
+		defaultMessage: 'Show sidebar',
+		description: 'Shows the contextual sidebar.'
+	}),
+	toggleSidebar: defineMessage({
+		id: 'authenticated.shell.toggle.sidebar',
+		defaultMessage: 'Toggle Sidebar Visibility',
+		description: 'Command that shows or hides the contextual sidebar.'
+	}),
+	resizeSidebar: defineMessage({
+		id: 'authenticated.shell.resize.sidebar',
+		defaultMessage: 'Resize sidebar',
+		description: 'Accessible name of the separator that changes the sidebar width.'
+	}),
+	sidebarShown: defineMessage({
+		id: 'authenticated.shell.sidebar.shown',
+		defaultMessage: 'Sidebar shown',
+		description: 'Announcement after the sidebar appears.'
+	}),
+	sidebarHidden: defineMessage({
+		id: 'authenticated.shell.sidebar.hidden',
+		defaultMessage: 'Sidebar hidden',
+		description: 'Announcement after the sidebar is hidden.'
+	}),
+	back: defineMessage({
+		id: 'authenticated.shell.back',
+		defaultMessage: 'Back',
+		description: 'Returns to the previous page.'
+	}),
+	forward: defineMessage({
+		id: 'authenticated.shell.forward',
+		defaultMessage: 'Forward',
+		description: 'Goes to the next page after going back.'
+	}),
+	navigateBack: defineMessage({
+		id: 'authenticated.shell.navigate.back',
+		defaultMessage: 'Go Back',
+		description: 'Command that returns to the previous page.'
+	}),
+	navigateForward: defineMessage({
+		id: 'authenticated.shell.navigate.forward',
+		defaultMessage: 'Go Forward',
+		description: 'Command that goes to the next page after going back.'
+	}),
+	search: defineMessage({
+		id: 'authenticated.shell.search',
+		defaultMessage: 'Search',
+		description: 'Accessible name of the window search field.'
+	}),
+	searchPlaceholder: defineMessage({
+		id: 'authenticated.shell.search.placeholder',
+		defaultMessage: 'Search exams, classes and people',
+		description: 'Placeholder of the window search field.'
+	}),
+	searchUnavailable: defineMessage({
+		id: 'authenticated.shell.search.unavailable',
+		defaultMessage: 'Search isn’t available yet.',
+		description: 'Announced when the user submits a search before search exists.'
+	}),
+	focusSearch: defineMessage({
+		id: 'authenticated.shell.search.focus',
+		defaultMessage: 'Focus Search',
+		description: 'Command that moves focus to the window search field.'
+	}),
+	productName: defineMessage({
+		id: 'authenticated.shell.product',
+		defaultMessage: 'Proctor',
+		description: 'Product name in the Windows title bar.'
+	}),
+	waiting: defineMessage({
+		id: 'authenticated.shell.waiting',
+		defaultMessage: 'Exam activity is not available yet.',
+		description: 'Unavailable examination destination.'
+	}),
+	account: defineMessage({
+		id: 'authenticated.shell.account',
+		defaultMessage: 'Account',
+		description: 'Fallback name of the signed-in user.'
+	})
+});
+
+export type AuthenticatedMessage = keyof typeof authenticatedMessages;

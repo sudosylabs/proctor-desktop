@@ -12,7 +12,7 @@ import {
 	examNeed,
 	sittingClock,
 	sittingsByDay
-} from '../../../../../src/vs/workbench/contrib/examActivity/common/managementModel.ts';
+} from '../../../../../src/shared/examActivity/managementModel.ts';
 
 const NOW = Date.UTC(2026, 10, 9, 12, 0, 0);
 const HOUR = 3_600_000;

@@ -4,7 +4,7 @@
   "clusterId": "workbench-notifications",
   "admission": {
     "workflow": "Per-window nonmodal notification feedback, retained notification center, prompts/actions, progress and accessibility in AuthenticatedWindow and CandidateWindow.",
-    "callers": ["src/vs/code/electron-browser/workbench.desktop.main.ts"],
+    "callers": ["src/windows/workbench/workbench.desktop.main.ts"],
     "interface": "src/vs/platform/notification/common/notification.ts",
     "decision": "docs/architecture/workbench.md"
   },

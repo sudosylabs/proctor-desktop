@@ -531,7 +531,7 @@
         "src/vs/platform/settings/common/attemptConfiguration.ts",
         "src/main/settings/userSettingsCoordinator.ts",
         "src/main/settings/userSettingsIpc.ts",
-        "src/vs/workbench/contrib/settings/settings.contribution.ts",
+        "src/windows/authenticated/settings/settings.contribution.ts",
         "src/vs/workbench/browser/authenticatedManifest.ts",
         "src/preload/authenticatedPreload.ts",
         "build/generators/settingsRegistry.ts",

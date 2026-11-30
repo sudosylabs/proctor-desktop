@@ -43,7 +43,7 @@ await Promise.all([
 		bundle: true,
 		entryPoints: {
 			launch: 'src/windows/launch/launch.main.ts',
-			authenticated: 'src/vs/code/electron-browser/authenticated.main.ts'
+			authenticated: 'src/windows/authenticated/authenticated.main.ts'
 		},
 		format: 'esm',
 		loader: {

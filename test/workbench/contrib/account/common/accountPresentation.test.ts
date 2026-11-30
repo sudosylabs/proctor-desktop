@@ -41,7 +41,7 @@ import {
 	tokenState,
 	twoStepPresentation,
 	validateTokenDraft
-} from '../../../../../src/vs/workbench/contrib/account/common/accountPresentation.ts';
+} from '../../../../../src/shared/account/accountPresentation.ts';
 
 const NOW = new Date(2026, 10, 7, 12, 0, 0).getTime();
 const DAY = 24 * 60 * 60 * 1000;

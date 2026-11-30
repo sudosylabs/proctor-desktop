@@ -6,7 +6,7 @@
     "workflow": "Create one trusted Proctor product window with an immutable sender-bound descriptor, a capability-specific preload, locked production preferences, VS Code-fidelity native window chrome, and main-owned secure transitions.",
     "callers": [
       "src/main/productWindowComposition.ts",
-      "src/vs/code/electron-browser/workbench.desktop.main.ts",
+      "src/windows/workbench/workbench.desktop.main.ts",
       "src/windows/launch/launchWindow.ts"
     ],
     "interface": "src/vs/platform/windows/common/windowCoordinator.ts",

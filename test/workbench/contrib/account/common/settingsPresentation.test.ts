@@ -19,7 +19,7 @@ import {
 	shownValue,
 	type SettingRow,
 	type SettingSearchText
-} from '../../../../../src/vs/workbench/contrib/account/settings/common/settingsPresentation.ts';
+} from '../../../../../src/shared/account/settingsPresentation.ts';
 
 /** Each row's text as the page shows it: the manifest's English and the choice keys as words. */
 function englishText(row: SettingRow): SettingSearchText {

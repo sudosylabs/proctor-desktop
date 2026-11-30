@@ -23,11 +23,11 @@ import type { IInstantiationService } from '../../src/vs/platform/instantiation/
 import { InstantiationService } from '../../src/vs/platform/instantiation/common/instantiationService.ts';
 import { ServiceCollection } from '../../src/vs/platform/instantiation/common/serviceCollection.ts';
 import type { AuthenticatedWindowDescriptor } from '../../src/vs/platform/windows/common/windowProtocol.ts';
-import { IAuthenticatedHoverService } from '../../src/vs/workbench/browser/authenticated/authenticatedHover.ts';
+import { IAuthenticatedHoverService } from '../../src/windows/authenticated/authenticatedHover.ts';
 import {
 	IPageFormatService,
 	PageFormatService
-} from '../../src/vs/workbench/browser/authenticated/pages/pageFormat.ts';
+} from '../../src/windows/authenticated/pages/pageFormat.ts';
 import { authenticatedComposition } from '../../src/vs/workbench/browser/authenticatedManifest.ts';
 import type { WorkbenchOverlayHost } from '../../src/vs/workbench/browser/overlayHost.ts';
 import {
@@ -37,11 +37,11 @@ import {
 import {
 	AccountFormatService,
 	IAccountFormatService
-} from '../../src/vs/workbench/contrib/account/accountFormat.ts';
+} from '../../src/windows/authenticated/account/accountFormat.ts';
 import {
 	AdministrationFormatService,
 	IAdministrationFormatService
-} from '../../src/vs/workbench/contrib/administration/administrationFormat.ts';
+} from '../../src/windows/authenticated/administration/administrationFormat.ts';
 import { IAuthenticatedNavigationService } from '../../src/vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.ts';
 import { NativeClipboardService } from '../../src/vs/workbench/services/clipboard/browser/nativeClipboardService.ts';
 import {

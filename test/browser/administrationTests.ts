@@ -15,13 +15,13 @@ import type {
 	AdministrationResponse,
 	AdministrationValue
 } from '../../src/vs/platform/administration/common/administrationProtocol.ts';
-import { pageMessages } from '../../src/vs/workbench/browser/authenticated/pages/pageMessages.ts';
+import { pageMessages } from '../../src/windows/authenticated/pages/pageMessages.ts';
 import { WorkbenchOverlayHost } from '../../src/vs/workbench/browser/overlayHost.ts';
-import { administrationMessages } from '../../src/vs/workbench/contrib/administration/administrationMessages.ts';
+import { administrationMessages } from '../../src/windows/authenticated/administration/administrationMessages.ts';
 import {
 	AdministrationPane,
 	type AdministrationModel
-} from '../../src/vs/workbench/contrib/administration/administrationPane.ts';
+} from '../../src/windows/authenticated/administration/administrationPane.ts';
 import type { AdministrationPage } from '../../src/vs/workbench/services/authenticatedNavigation/common/authenticatedNavigationModel.ts';
 import { createAccountTestServices } from './accountTestServices.ts';
 

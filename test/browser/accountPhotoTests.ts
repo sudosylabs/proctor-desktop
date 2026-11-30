@@ -7,11 +7,11 @@
 
 import { ToastHost } from '../../src/vs/base/browser/ui/toast/toastHost.ts';
 import { proctorIconFactory } from '../../src/vs/platform/theme/browser/proctorIcon.ts';
-import { AccountPhotoDialog } from '../../src/vs/workbench/contrib/account/profile/photoDialog.ts';
+import { AccountPhotoDialog } from '../../src/windows/authenticated/account/profile/photoDialog.ts';
 import {
 	IPagePaneContext,
 	PagePaneContext
-} from '../../src/vs/workbench/browser/authenticated/pages/pagePaneContext.ts';
+} from '../../src/windows/authenticated/pages/pagePaneContext.ts';
 import { ServiceCollection } from '../../src/vs/platform/instantiation/common/serviceCollection.ts';
 import { createAccountTestServices } from './accountTestServices.ts';
 import { MenuControl } from '../../src/vs/base/browser/ui/menu/menuControl.ts';
@@ -20,10 +20,10 @@ import {
 	inspectPhoto,
 	photoCropRect,
 	decodePhoto
-} from '../../src/vs/workbench/contrib/account/profile/photoImage.ts';
+} from '../../src/windows/authenticated/account/profile/photoImage.ts';
 import { WorkbenchOverlayHost } from '../../src/vs/workbench/browser/overlayHost.ts';
 import { createLocalization } from '../../src/vs/base/common/localization.ts';
-import { accountText } from '../../src/vs/workbench/contrib/account/accountMessages.ts';
+import { accountText } from '../../src/windows/authenticated/account/accountMessages.ts';
 import type {
 	AccountIntent,
 	AccountResponse

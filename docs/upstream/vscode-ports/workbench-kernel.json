@@ -5,8 +5,8 @@
   "admission": {
     "workflow": "Activate one immutable Proctor window composition and provide lifecycle, shell parts, bounded layout, item groups, cancellable pane resolution, safe restoration, and modal or gate mechanics without importing VS Code product aggregates.",
     "callers": [
-      "src/vs/code/electron-browser/authenticated.main.ts",
-      "src/vs/code/electron-browser/candidate.main.ts"
+      "src/windows/authenticated/authenticated.main.ts",
+      "src/windows/candidate/candidate.main.ts"
     ],
     "interface": "src/vs/workbench/common/composition.ts",
     "decision": "docs/architecture/workbench.md"
@@ -159,9 +159,9 @@
         "src/vs/workbench/browser/workbenchKernel.ts",
         "src/vs/workbench/browser/workbenchServices.ts",
         "src/vs/workbench/workbench.common.main.ts",
-        "src/vs/code/electron-browser/workbench.desktop.main.ts",
-        "src/vs/code/electron-browser/authenticated.main.ts",
-        "src/vs/code/electron-browser/candidate.main.ts",
+        "src/windows/workbench/workbench.desktop.main.ts",
+        "src/windows/authenticated/authenticated.main.ts",
+        "src/windows/candidate/candidate.main.ts",
         "build/policies/compositions.json"
       ],
       "verificationRefs": ["composition-check", "workbench-contract-tests", "real-browser-kernel"]

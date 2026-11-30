@@ -8,15 +8,15 @@
 import { bootstrapWorkbench } from '../../src/vs/workbench/browser/bootstrap.js';
 import { authenticatedComposition } from '../../src/vs/workbench/browser/authenticatedManifest.js';
 import { commonWorkbenchContributions } from '../../src/vs/workbench/workbench.common.main.js';
-import { createDesktopWorkbenchContribution } from '../../src/vs/code/electron-browser/workbench.desktop.main.js';
-import { authenticatedFrameContribution } from '../../src/vs/workbench/browser/authenticated/authenticated.contribution.js';
+import { createDesktopWorkbenchContribution } from '../../src/windows/workbench/workbench.desktop.main.js';
+import { authenticatedFrameContribution } from '../../src/windows/authenticated/authenticated.contribution.js';
 import { IAuthenticatedNavigationService } from '../../src/vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
 import { ICommandService } from '../../src/vs/platform/commands/common/commands.js';
 import { isMacintosh } from '../../src/vs/base/common/platform.js';
-import { settingsContribution } from '../../src/vs/workbench/contrib/settings/settings.contribution.js';
+import { settingsContribution } from '../../src/windows/authenticated/settings/settings.contribution.js';
 import type { UserSettingsProjection } from '../../src/vs/platform/settings/common/settingsRendererProtocol.js';
 import { IBrowserThemeService } from '../../src/vs/platform/theme/browser/themeService.js';
-import { authenticatedWindowServices } from '../../src/vs/code/electron-browser/authenticatedServices.js';
+import { authenticatedWindowServices } from '../../src/windows/authenticated/authenticatedServices.js';
 import { INotificationCenterService } from '../../src/vs/workbench/services/notificationCenter/common/notificationCenter.js';
 import {
 	inertContribution,

@@ -12,7 +12,7 @@ import {
 	refusedSetting,
 	settingText,
 	settingValue
-} from '../../../../../src/vs/workbench/contrib/administration/common/pluginSettings.ts';
+} from '../../../../../src/shared/administration/pluginSettings.ts';
 
 void test('a flat schema becomes a form in its order; anything deeper is edited as JSON', () => {
 	const settings = readPluginSchema(

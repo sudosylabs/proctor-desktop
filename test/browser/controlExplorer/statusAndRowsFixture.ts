@@ -12,7 +12,7 @@ import {
 	type StatusBadgeTone
 } from '../../../src/vs/base/browser/ui/badge/statusBadge.ts';
 import { MenuControl } from '../../../src/vs/base/browser/ui/menu/menuControl.ts';
-import { createRowMenuButton } from '../../../src/vs/workbench/browser/authenticated/pages/rowMenuButton.ts';
+import { createRowMenuButton } from '../../../src/windows/authenticated/pages/rowMenuButton.ts';
 import type { ControlFixtureResult } from './manifest.ts';
 
 const tones: readonly [StatusBadgeTone, string][] = [

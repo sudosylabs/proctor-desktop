@@ -9,12 +9,12 @@ import { IBrowserThemeService } from '../../src/vs/platform/theme/browser/themeS
 import { bootstrapWorkbench } from '../../src/vs/workbench/browser/bootstrap.js';
 import { authenticatedComposition } from '../../src/vs/workbench/browser/authenticatedManifest.js';
 import { commonWorkbenchContributions } from '../../src/vs/workbench/workbench.common.main.js';
-import { createDesktopWorkbenchContribution } from '../../src/vs/code/electron-browser/workbench.desktop.main.js';
-import { authenticatedFrameContribution } from '../../src/vs/workbench/browser/authenticated/authenticated.contribution.js';
-import { examActivityContribution } from '../../src/vs/workbench/contrib/examActivity/examActivity.contribution.js';
-import { accountContribution } from '../../src/vs/workbench/contrib/account/account.contribution.js';
+import { createDesktopWorkbenchContribution } from '../../src/windows/workbench/workbench.desktop.main.js';
+import { authenticatedFrameContribution } from '../../src/windows/authenticated/authenticated.contribution.js';
+import { examActivityContribution } from '../../src/windows/authenticated/examActivity/examActivity.contribution.js';
+import { accountContribution } from '../../src/windows/authenticated/account/account.contribution.js';
 import { IAuthenticatedNavigationService } from '../../src/vs/workbench/services/authenticatedNavigation/common/authenticatedNavigation.js';
-import { authenticatedWindowServices } from '../../src/vs/code/electron-browser/authenticatedServices.js';
+import { authenticatedWindowServices } from '../../src/windows/authenticated/authenticatedServices.js';
 import type { SettingsRendererClient } from '../../src/vs/workbench/services/settings/common/settingsRendererClient.js';
 import {
 	inertContribution,

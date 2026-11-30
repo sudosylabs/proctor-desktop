@@ -67,7 +67,7 @@ import type {
 import { ExamSecurityContribution } from '../../src/vs/workbench/contrib/examSecurity/examSecurity.contribution.ts';
 import { IntegratedBrowserContribution } from '../../src/vs/workbench/contrib/integratedBrowser/integratedBrowser.contribution.ts';
 import { commonWorkbenchContributions } from '../../src/vs/workbench/workbench.common.main.ts';
-import { createDesktopWorkbenchContribution } from '../../src/vs/code/electron-browser/workbench.desktop.main.ts';
+import { createDesktopWorkbenchContribution } from '../../src/windows/workbench/workbench.desktop.main.ts';
 import type {
 	IntegratedBrowserIntent,
 	IntegratedBrowserProjection,
