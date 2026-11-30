@@ -372,7 +372,8 @@ void test('a waiting sign-in page can be opened again until the callback arrives
 			started = JSON.parse(String(init?.body));
 			return response(
 				{
-					authorization_url: 'https://example.edu/desktop/authorize?handle=safe',
+					authorization_url:
+						'https://example.edu/authorize/desktop?request=one-use&state=resume-me#proof=spent-on-open',
 					expires_at: new Date(Date.now() + 60000).toISOString()
 				},
 				201
@@ -425,10 +426,14 @@ void test('a waiting sign-in page can be opened again until the callback arrives
 		await service.reopenBrowser();
 		assert.deepEqual(opened, [], 'nothing is reopened before sign-in starts');
 		await service.start(identity, CancellationToken.None);
-		assert.deepEqual(opened, [
-			'https://example.edu/desktop/authorize?handle=safe',
-			'https://example.edu/desktop/authorize?handle=safe'
-		]);
+		assert.deepEqual(
+			opened,
+			[
+				'https://example.edu/authorize/desktop?request=one-use&state=resume-me#proof=spent-on-open',
+				'https://example.edu/authorize/desktop?state=resume-me'
+			],
+			'the page is reopened where the server resumes it, without the spent handle and proof'
+		);
 		await service.reopenBrowser();
 		assert.equal(opened.length, 2, 'a finished sign-in has no page to reopen');
 		await service.signOut();

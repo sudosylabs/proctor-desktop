@@ -280,7 +280,7 @@ export class DesktopAuthorizationService extends Disposable {
 			listener.expireAt(expiresAt);
 			let nonce = credential(started.nonce);
 			if (token.isCancellationRequested) throw new DesktopAuthorizationError('cancelled');
-			this.#pendingSignInPage = { url: authorizationURL.href, expiresAt };
+			this.#pendingSignInPage = { url: resumeURL(authorizationURL), expiresAt };
 			await this.options.openBrowser(authorizationURL.href);
 			const code = await listener.waitForCode();
 			this.#pendingSignInPage = undefined;
@@ -322,7 +322,10 @@ export class DesktopAuthorizationService extends Disposable {
 		}
 	}
 
-	/** Opens the waiting sign-in page again. Does nothing once the callback arrived or the page expired. */
+	/**
+	 * Opens the waiting sign-in page again, at the address the server resumes it from. Does
+	 * nothing once the callback arrived or the page expired.
+	 */
 	async reopenBrowser(): Promise<void> {
 		const page = this.#pendingSignInPage;
 		if (this.#disposed || page === undefined || Date.now() >= page.expiresAt) return;
@@ -749,4 +752,17 @@ export class DesktopAuthorizationService extends Disposable {
 function thumbprint(key: DesktopSigningKey): string {
 	const { crv, kty, x, y } = key.publicJwk;
 	return createHash('sha256').update(JSON.stringify({ crv, kty, x, y })).digest('base64url');
+}
+
+/**
+ * The first address carries a one-use request handle and a proof that the page spends when it
+ * opens, so opening it again only shows that the link no longer works. The server resumes the
+ * same request from its state alone, with the browser bound by its cookie, as it does after an
+ * external sign-in.
+ */
+function resumeURL(authorizationURL: URL): string {
+	const resume = new URL(authorizationURL.href);
+	resume.hash = '';
+	resume.searchParams.delete('request');
+	return resume.href;
 }
