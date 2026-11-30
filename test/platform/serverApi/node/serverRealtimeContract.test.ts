@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { serverEventCatalog } from '../../../../src/vs/platform/serverApi/common/serverEvents.generated.js';
-import { isValidServerEventPayload } from '../../../../src/vs/platform/serverApi/node/serverRealtimeContract.js';
+import { isValidServerEventPayload } from '../../../../src/main/serverApi/serverRealtimeContract.js';
 
 void test('every event copy in the packaged realtime contract has an executable payload schema', () => {
 	const variants = Object.values(serverEventCatalog).flatMap((copies) => Object.values(copies));

@@ -19,6 +19,13 @@ export type SourcePolicy = {
 	readonly defaultEnvironments?: Readonly<Record<string, string>>;
 	/** Where Proctor-authored feature contributions live, one folder per feature. */
 	readonly contributionRoot?: string;
+	/**
+	 * Proctor's own folders beside `sourceRoot`, each one process with one environment:
+	 * main, preload, the windows and shared.
+	 */
+	readonly processRoots?: Readonly<Record<string, string>>;
+	/** Proctor modules that code copied from VS Code may still import. */
+	readonly vsImportAllowlist?: readonly string[];
 	readonly testSegments: readonly string[];
 	readonly productionDynamicImportAllowlist: readonly string[];
 	readonly staticAssetImports?: readonly {

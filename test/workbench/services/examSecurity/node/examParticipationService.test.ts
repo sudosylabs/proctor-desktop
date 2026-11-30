@@ -20,19 +20,19 @@ import type {
 	NativeAgentClip,
 	NativeAgentPhase,
 	NativeAgentSnapshot
-} from '../../../../../src/vs/platform/native/electron-main/nativeAgentService.ts';
-import type { NativeAgentFailure } from '../../../../../src/vs/platform/native/node/nativeAgentConnection.ts';
-import type { ProtectedRecordStore } from '../../../../../src/vs/platform/protectedStorage/node/protectedRecordStore.ts';
+} from '../../../../../src/main/native/nativeAgentService.ts';
+import type { NativeAgentFailure } from '../../../../../src/main/native/nativeAgentConnection.ts';
+import type { ProtectedRecordStore } from '../../../../../src/main/protectedStorage/protectedRecordStore.ts';
 import {
 	ServerCommandError,
 	type IServerEvents,
 	type ServerCommandChannel
 } from '../../../../../src/vs/platform/serverApi/common/serverEvents.ts';
-import type { SessionApi } from '../../../../../src/vs/platform/serverApi/node/sessionApi.ts';
+import type { SessionApi } from '../../../../../src/main/serverApi/sessionApi.ts';
 import {
 	ExamParticipationService,
 	ParticipationError
-} from '../../../../../src/vs/workbench/services/examSecurity/electron-main/examParticipationService.ts';
+} from '../../../../../src/main/examSecurity/examParticipationService.ts';
 
 const SITTING = 'h9nfemqtwz47ydgjcx1ia56br8';
 const ATTEMPT = 'qtwz47ydgjcx1ia56br8kpous3';

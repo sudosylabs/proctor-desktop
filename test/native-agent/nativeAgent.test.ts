@@ -24,11 +24,11 @@ import {
 	NativeAgentConnectionError,
 	unsignedDevelopmentVerifier,
 	type NativeAgentFailure
-} from '../../src/vs/platform/native/node/nativeAgentConnection.ts';
+} from '../../src/main/native/nativeAgentConnection.ts';
 import {
 	NativeAgentService,
 	NativeAgentStateError
-} from '../../src/vs/platform/native/electron-main/nativeAgentService.ts';
+} from '../../src/main/native/nativeAgentService.ts';
 
 const EXECUTABLE = join(
 	process.cwd(),

@@ -95,18 +95,18 @@ export default [
 		}
 	},
 	{
-		files: ['src/vs/**/*.ts'],
+		files: ['src/**/*.ts'],
 		ignores: transferred,
 		rules: { 'proctor/no-sync-fs': 'error' }
 	},
 	{
-		files: ['src/vs/**/browser/**/*.ts', 'src/vs/workbench/**/*.ts'],
+		files: ['src/vs/**/browser/**/*.ts', 'src/vs/workbench/**/*.ts', 'src/windows/**/*.ts'],
 		ignores: transferred,
 		rules: { 'proctor/prefer-dom-helpers': 'error' }
 	},
 	{
 		// Ratchet: files listed in legacyElementCreation.json predate the factory and leave the list as they are touched.
-		files: ['src/vs/**/browser/**/*.ts', 'src/vs/workbench/**/*.ts'],
+		files: ['src/vs/**/browser/**/*.ts', 'src/vs/workbench/**/*.ts', 'src/windows/**/*.ts'],
 		ignores: [
 			...transferred,
 			...legacyElementCreation,
@@ -121,13 +121,20 @@ export default [
 	},
 	{
 		// Reads two small branding files once, before the loopback callback listener starts.
-		files: ['src/vs/workbench/node/desktopAuthCallbackPage.ts'],
+		files: ['src/main/desktopAuthCallbackPage.ts'],
 		rules: { 'proctor/no-sync-fs': 'off' }
 	},
 	{
 		// Proctor services and the classes that take them are created through the window's
 		// instantiation service; ported clusters keep their upstream construction.
-		files: ['src/vs/workbench/**/*.ts', 'src/vs/code/**/*.ts'],
+		files: [
+			'src/vs/workbench/**/*.ts',
+			'src/vs/code/**/*.ts',
+			'src/main/**/*.ts',
+			'src/preload/**/*.ts',
+			'src/windows/**/*.ts',
+			'src/shared/**/*.ts'
+		],
 		ignores: transferred,
 		rules: {
 			'proctor/no-new-injectable': 'error',
@@ -136,19 +143,23 @@ export default [
 	},
 	{
 		// Proctor code logs through ILogService and reports unexpected errors with onUnexpectedError.
-		files: ['src/vs/**/*.ts'],
+		files: ['src/**/*.ts'],
 		ignores: transferred,
 		rules: { 'no-console': 'error' }
 	},
 	{
 		// Startup refusals print to the terminal before any log service exists.
-		files: ['src/vs/code/electron-main/desktopDevelopmentMain.ts'],
+		files: ['src/main/desktopDevelopmentMain.ts'],
 		rules: { 'no-console': 'off' }
 	},
 	{
 		// Pages read and change server data only through IServerDataService, never through a
 		// capability client or a service of its own.
-		files: ['src/vs/workbench/contrib/**/*.ts', 'src/vs/workbench/browser/**/*.ts'],
+		files: [
+			'src/vs/workbench/contrib/**/*.ts',
+			'src/vs/workbench/browser/**/*.ts',
+			'src/windows/**/*.ts'
+		],
 		ignores: [...transferred],
 		rules: {
 			'no-restricted-imports': [

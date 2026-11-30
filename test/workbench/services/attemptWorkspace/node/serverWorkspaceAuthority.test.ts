@@ -8,14 +8,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CancellationToken } from '../../../../../src/vs/base/common/cancellation.js';
-import { SessionApi } from '../../../../../src/vs/platform/serverApi/node/sessionApi.js';
+import { SessionApi } from '../../../../../src/main/serverApi/sessionApi.js';
 
-import type { HttpResponse } from '../../../../../src/vs/platform/serverApi/node/serverHttpTransport.js';
+import type { HttpResponse } from '../../../../../src/main/serverApi/serverHttpTransport.js';
 import {
 	ServerWorkspaceAuthority,
 	digest,
 	workspaceLimitsFromCapacity
-} from '../../../../../src/vs/workbench/services/attemptWorkspace/node/serverWorkspaceAuthority.js';
+} from '../../../../../src/main/attemptWorkspace/serverWorkspaceAuthority.js';
 import {
 	WORKSPACE_V1_DEFAULT_LIMITS,
 	type WorkspaceEntryReference
@@ -246,10 +246,10 @@ void test('in-progress and unknown conflicts preserve uncertain outcome, includi
 });
 void test('workspace foundation composes real server reads and recovery behind a fixed admission lifetime', async () => {
 	const { createWorkspaceFoundation } =
-		await import('../../../../../src/vs/workbench/services/attemptWorkspace/node/workspaceFoundation.js');
+		await import('../../../../../src/main/attemptWorkspace/workspaceFoundation.js');
 	const { Emitter } = await import('../../../../../src/vs/base/common/event.js');
 	const { encodeAttemptConfiguration } =
-		await import('../../../../../src/vs/platform/settings/node/attemptConfigurationWire.js');
+		await import('../../../../../src/main/settings/attemptConfigurationWire.js');
 	const { deriveAttemptConfiguration } =
 		await import('../../../../../src/vs/platform/settings/common/attemptConfiguration.js');
 	const { EffectiveSettings } =
@@ -257,7 +257,7 @@ void test('workspace foundation composes real server reads and recovery behind a
 	const { parseSettingsDocument } =
 		await import('../../../../../src/vs/platform/settings/common/settingsDocument.js');
 	const { canonicalContractDigest } =
-		await import('../../../../../src/vs/platform/serverApi/node/canonicalContract.js');
+		await import('../../../../../src/main/serverApi/canonicalContract.js');
 	const configuration = encodeAttemptConfiguration(
 		deriveAttemptConfiguration(
 			new EffectiveSettings(parseSettingsDocument('{}'), { window: 'candidate' }),

@@ -21,12 +21,12 @@ import {
 	assertProductWindowIpcSender,
 	ElectronProductWindowFactory,
 	lockedBrowserWindowOptions
-} from '../../src/vs/platform/windows/electron-main/electronProductWindowFactory.js';
+} from '../../src/main/windows/electronProductWindowFactory.js';
 import {
 	ElectronWindowChromeBridge,
 	resolveProductWindowChromeConfiguration,
 	type ElectronWindowChromeTarget
-} from '../../src/vs/platform/windows/electron-main/electronWindowChrome.js';
+} from '../../src/main/windows/electronWindowChrome.js';
 import { WINDOW_CHROME_CHANNELS } from '../../src/vs/platform/windows/common/windowChannels.js';
 import type {
 	ProductWindowDescriptor,
@@ -43,19 +43,19 @@ import {
 	type BrowserPolicyInput
 } from '../../src/vs/platform/integratedBrowser/common/browserPolicy.js';
 import type { IntegratedBrowserSurface } from '../../src/vs/platform/integratedBrowser/common/browserProtocol.js';
-import { createElectronBrowserView } from '../../src/vs/platform/integratedBrowser/electron-main/electronBrowserEnforcer.js';
+import { createElectronBrowserView } from '../../src/main/integratedBrowser/electronBrowserEnforcer.js';
 import {
 	IntegratedBrowserCoordinator,
 	type BrowserActivitySink
 } from '../../src/vs/workbench/services/integratedBrowser/common/integratedBrowserCoordinator.js';
-import { IntegratedBrowserIpcBridge } from '../../src/vs/workbench/services/integratedBrowser/electron-main/integratedBrowserIpc.js';
-import { createIntegratedBrowserComposition } from '../../src/vs/code/electron-main/integratedBrowserComposition.js';
-import { createUserSettingsComposition } from '../../src/vs/code/electron-main/userSettingsComposition.js';
-import { ExamSecurityIpcBridge } from '../../src/vs/workbench/services/examSecurity/electron-main/examSecurityIpc.js';
+import { IntegratedBrowserIpcBridge } from '../../src/main/integratedBrowser/integratedBrowserIpc.js';
+import { createIntegratedBrowserComposition } from '../../src/main/integratedBrowserComposition.js';
+import { createUserSettingsComposition } from '../../src/main/userSettingsComposition.js';
+import { ExamSecurityIpcBridge } from '../../src/main/examSecurity/examSecurityIpc.js';
 import { errorHandler, setUnexpectedErrorHandler } from '../../src/vs/base/common/errors.js';
-import { DesktopIdentityCoordinator } from '../../src/vs/platform/identity/electron-main/desktopIdentityCoordinator.js';
+import { DesktopIdentityCoordinator } from '../../src/main/identity/desktopIdentityCoordinator.js';
 import { verifyLaunchWindowScenario } from './launchWindowScenario.js';
-import { installLaunchWindowMenu } from '../../src/vs/platform/windows/electron-main/launchWindowMenu.js';
+import { installLaunchWindowMenu } from '../../src/main/windows/launchWindowMenu.js';
 
 const timeout = setTimeout(() => fail(new Error('window skeleton timeout')), 15_000);
 // Keep this multi-scenario harness alive between the skeleton and real LaunchWindow.

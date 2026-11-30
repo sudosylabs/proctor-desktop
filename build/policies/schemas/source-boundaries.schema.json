@@ -65,6 +65,24 @@
       "description": "The folder of Proctor-authored feature contributions, one folder per feature.",
       "$ref": "#/$defs/path"
     },
+    "processRoots": {
+      "description": "Proctor's own source folders, each with the one environment its process runs in.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/path"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/name"
+      }
+    },
+    "vsImportAllowlist": {
+      "description": "Proctor modules that code copied from VS Code may import.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/path"
+      }
+    },
     "testSegments": {
       "type": "array",
       "minItems": 1,

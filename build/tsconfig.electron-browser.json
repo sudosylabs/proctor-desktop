@@ -11,6 +11,7 @@
     "../src/vs/editor/browser/typings/**/*.d.ts",
     "../src/vs/platform/windows/common/**/*.ts",
     "../src/vs/**/electron-browser/**/*.ts",
+    "../src/preload/**/*.ts",
     "../src/vs/**/browser/**/*.d.ts"
   ]
 }

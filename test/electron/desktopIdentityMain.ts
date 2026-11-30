@@ -5,14 +5,14 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { DesktopIdentityCoordinator } from '../../src/vs/platform/identity/electron-main/desktopIdentityCoordinator.js';
-import { HttpServerReadinessTransport } from '../../src/vs/platform/identity/electron-main/httpServerReadinessTransport.js';
+import { DesktopIdentityCoordinator } from '../../src/main/identity/desktopIdentityCoordinator.js';
+import { HttpServerReadinessTransport } from '../../src/main/identity/httpServerReadinessTransport.js';
 import {
 	createDesktopAuthCallbackPages,
 	callbackPageMessages
-} from '../../src/vs/workbench/node/desktopAuthCallbackPage.js';
+} from '../../src/main/desktopAuthCallbackPage.js';
 import { createLocalization } from '../../src/vs/base/common/localization.js';
-import { acquireDesktopInstanceLock } from '../../src/vs/platform/identity/electron-main/desktopInstanceLock.js';
+import { acquireDesktopInstanceLock } from '../../src/main/identity/desktopInstanceLock.js';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import assert from 'node:assert/strict';
@@ -21,21 +21,21 @@ import { createHash, randomBytes } from 'node:crypto';
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import { loadNativeDesktopKeyCustody } from '../../src/vs/platform/identity/electron-main/nativeDesktopKeyCustody.js';
-import { OsDesktopCredentialStore } from '../../src/vs/platform/identity/electron-main/desktopCredentialStore.js';
-import { DesktopAuthorizationService } from '../../src/vs/platform/identity/electron-main/desktopAuthorizationService.js';
-import { AdministrationService } from '../../src/vs/platform/administration/electron-main/administrationService.js';
-import { UserSettingsServer } from '../../src/vs/platform/settings/electron-main/userSettingsServer.js';
-import { ExamActivityService } from '../../src/vs/platform/examActivity/electron-main/examActivityService.js';
-import { AccountService } from '../../src/vs/platform/account/electron-main/accountService.js';
-import { ServerHttpTransport } from '../../src/vs/platform/serverApi/node/serverHttpTransport.js';
+import { loadNativeDesktopKeyCustody } from '../../src/main/identity/nativeDesktopKeyCustody.js';
+import { OsDesktopCredentialStore } from '../../src/main/identity/osDesktopCredentialStore.js';
+import { DesktopAuthorizationService } from '../../src/main/identity/desktopAuthorizationService.js';
+import { AdministrationService } from '../../src/main/administration/administrationService.js';
+import { UserSettingsServer } from '../../src/main/settings/userSettingsServer.js';
+import { ExamActivityService } from '../../src/main/examActivity/examActivityService.js';
+import { AccountService } from '../../src/main/account/accountService.js';
+import { ServerHttpTransport } from '../../src/main/serverApi/serverHttpTransport.js';
 import {
 	installationKeyScope,
 	createDPoPProof
-} from '../../src/vs/platform/identity/node/desktopSigningKey.js';
+} from '../../src/main/identity/desktopSigningKey.js';
 import { CancellationToken } from '../../src/vs/base/common/cancellation.js';
 import { ProductWindowCoordinator } from '../../src/vs/platform/windows/common/windowCoordinator.js';
-import { ElectronProductWindowFactory } from '../../src/vs/platform/windows/electron-main/electronProductWindowFactory.js';
+import { ElectronProductWindowFactory } from '../../src/main/windows/electronProductWindowFactory.js';
 
 const random = (): string => randomBytes(32).toString('base64url');
 /** Its own identity, so the test never touches a development or installed application's keys. */

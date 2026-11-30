@@ -11,6 +11,7 @@
     "../src/vs/base/common/vscodeBaseCommonGlobals.d.ts",
     "../src/vs/**/browser/**/*.ts",
     "../src/vs/workbench/contrib/**/*.ts",
+    "../src/windows/**/*.ts",
     "../test/browser/**/*.ts"
   ]
 }

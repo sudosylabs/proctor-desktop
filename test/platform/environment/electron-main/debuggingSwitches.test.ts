@@ -10,7 +10,7 @@ import { suite, test } from '../../../base/common/upstream/testAdapter.ts';
 import {
 	isDebuggingArgument,
 	refusedDebuggingSwitch
-} from '../../../../src/vs/platform/environment/electron-main/debuggingSwitches.ts';
+} from '../../../../src/main/environment/debuggingSwitches.ts';
 
 suite('debugging switches', () => {
 	const launch = (built: boolean, switches: readonly string[], argv: readonly string[] = []) => ({

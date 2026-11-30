@@ -12,14 +12,14 @@ import {
 	type CandidateWindowHostEvent,
 	type CandidateWindowState,
 	type PlatformFamily
-} from '../../src/vs/platform/native/electron-main/candidateWindowState.ts';
+} from '../../src/main/native/candidateWindowState.ts';
 import {
 	CandidateWindowEnforcementError,
 	CandidateWindowEnforcer,
 	type CandidateWindowConstraintVerification,
 	type CandidateWindowEnforcementFailure,
 	type CandidateWindowEnforcementHost
-} from '../../src/vs/platform/native/electron-main/candidateWindowEnforcer.ts';
+} from '../../src/main/native/candidateWindowEnforcer.ts';
 
 const generation = 'participation-generation-test-0001';
 

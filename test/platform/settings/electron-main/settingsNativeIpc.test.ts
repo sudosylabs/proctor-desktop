@@ -11,7 +11,7 @@ import type { IpcMainInvokeEvent } from 'electron/main';
 import {
 	SettingsNativeIpcBridge,
 	type SettingsNativeHost
-} from '../../../../src/vs/platform/settings/electron-main/settingsNativeIpc.js';
+} from '../../../../src/main/settings/settingsNativeIpc.js';
 import {
 	SETTINGS_NATIVE_CHANNEL,
 	SETTINGS_CLIPBOARD_LIMIT,

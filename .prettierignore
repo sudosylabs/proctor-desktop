@@ -39,6 +39,13 @@ resources/server-api/asyncapi.json
 /resources/themes/proctor/hc-dark.json
 /resources/themes/proctor/hc-light.json
 /resources/themes/proctor/light.json
+/src/main/desktopAuthCallbackPage.css
+/src/main/desktopAuthCallbackPage.ts
+/src/main/identity/loopbackAuthServer.ts
+/src/main/serverApi/serverContract.generated.ts
+/src/main/serverApi/serverRealtimeContract.generated.ts
+/src/main/windows/electronProductWindowFactory.ts
+/src/main/windows/electronWindowChrome.ts
 /src/vs/base/browser/browser.ts
 /src/vs/base/browser/canIUse.ts
 /src/vs/base/browser/contextmenu.ts
@@ -725,7 +732,6 @@ resources/server-api/asyncapi.json
 /src/vs/platform/hover/browser/hoverService.ts
 /src/vs/platform/hover/browser/hoverWidget.ts
 /src/vs/platform/hover/browser/updatableHoverWidget.ts
-/src/vs/platform/identity/node/loopbackAuthServer.ts
 /src/vs/platform/instantiation/common/descriptors.ts
 /src/vs/platform/instantiation/common/extensions.ts
 /src/vs/platform/instantiation/common/graph.ts
@@ -787,8 +793,6 @@ resources/server-api/asyncapi.json
 /src/vs/platform/request/common/request.ts
 /src/vs/platform/serverApi/common/serverApi.generated.ts
 /src/vs/platform/serverApi/common/serverEvents.generated.ts
-/src/vs/platform/serverApi/node/serverContract.generated.ts
-/src/vs/platform/serverApi/node/serverRealtimeContract.generated.ts
 /src/vs/platform/sign/common/sign.ts
 /src/vs/platform/storage/common/storage.ts
 /src/vs/platform/telemetry/common/commonProperties.ts
@@ -855,8 +859,6 @@ resources/server-api/asyncapi.json
 /src/vs/platform/windows/browser/productWindowChrome.css
 /src/vs/platform/windows/browser/productWindowChrome.ts
 /src/vs/platform/windows/common/windowCoordinator.ts
-/src/vs/platform/windows/electron-main/electronProductWindowFactory.ts
-/src/vs/platform/windows/electron-main/electronWindowChrome.ts
 /src/vs/platform/workspace/common/virtualWorkspace.ts
 /src/vs/platform/workspace/common/workspace.ts
 /src/vs/workbench/browser/media/style.css
@@ -960,8 +962,6 @@ resources/server-api/asyncapi.json
 /src/vs/workbench/contrib/search/common/search.ts
 /src/vs/workbench/contrib/search/common/searchNotebookHelpers.ts
 /src/vs/workbench/contrib/webview/browser/webview.ts
-/src/vs/workbench/node/desktopAuthCallbackPage.css
-/src/vs/workbench/node/desktopAuthCallbackPage.ts
 /src/vs/workbench/services/actions/common/proctorActions.ts
 /src/vs/workbench/services/attemptWorkspace/common/attemptWorkspace.ts
 /src/vs/workbench/services/attemptWorkspace/common/attemptWorkspaceSession.ts

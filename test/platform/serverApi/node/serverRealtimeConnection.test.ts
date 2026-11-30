@@ -14,7 +14,7 @@ import {
 	openRealtimeConnection,
 	type RealtimeClose,
 	type RealtimeFrame
-} from '../../../../src/vs/platform/serverApi/node/serverRealtimeConnection.js';
+} from '../../../../src/main/serverApi/serverRealtimeConnection.js';
 
 const id = 'y'.repeat(26);
 const nonce = 'n'.repeat(43);

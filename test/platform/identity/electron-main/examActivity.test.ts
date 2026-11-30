@@ -12,9 +12,9 @@ import {
 	validateExamActivityResponse,
 	type ExamActivityResponse
 } from '../../../../src/vs/platform/examActivity/common/examActivityProtocol.js';
-import { readExamActivityWire } from '../../../../src/vs/platform/examActivity/electron-main/examActivityWire.js';
-import { ExamActivityIpcBridge } from '../../../../src/vs/platform/examActivity/electron-main/examActivityIpc.js';
-import { encodeRequest } from '../../../../src/vs/platform/serverApi/node/requestEncoding.js';
+import { readExamActivityWire } from '../../../../src/main/examActivity/examActivityWire.js';
+import { ExamActivityIpcBridge } from '../../../../src/main/examActivity/examActivityIpc.js';
+import { encodeRequest } from '../../../../src/main/serverApi/requestEncoding.js';
 import { ProductAccess } from '../../../../src/vs/workbench/contrib/examActivity/common/productAccess.js';
 const id = 'y'.repeat(26);
 const date = '2026-09-11T08:00:00Z';

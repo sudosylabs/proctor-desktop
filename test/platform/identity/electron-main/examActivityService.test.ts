@@ -8,10 +8,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ServerApiError } from '../../../../src/vs/platform/serverApi/common/serverApi.js';
-import { SessionApi } from '../../../../src/vs/platform/serverApi/node/sessionApi.js';
-import type { EncodedApiRequest } from '../../../../src/vs/platform/serverApi/node/requestEncoding.js';
-import type { HttpResponse } from '../../../../src/vs/platform/serverApi/node/serverHttpTransport.js';
-import { ExamActivityService } from '../../../../src/vs/platform/examActivity/electron-main/examActivityService.js';
+import { SessionApi } from '../../../../src/main/serverApi/sessionApi.js';
+import type { EncodedApiRequest } from '../../../../src/main/serverApi/requestEncoding.js';
+import type { HttpResponse } from '../../../../src/main/serverApi/serverHttpTransport.js';
+import { ExamActivityService } from '../../../../src/main/examActivity/examActivityService.js';
 
 const id = 'y'.repeat(26);
 const binding = Object.freeze({ principalId: id, sessionId: 's'.repeat(26) });

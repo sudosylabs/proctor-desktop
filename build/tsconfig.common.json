@@ -7,7 +7,8 @@
     "../src/vs/platform/**/common/**/*.ts",
     "../src/vs/editor/**/common/**/*.ts",
     "../src/vs/workbench/**/common/**/*.ts",
-    "../src/vs/code/**/common/**/*.ts"
+    "../src/vs/code/**/common/**/*.ts",
+    "../src/shared/**/*.ts"
   ],
   "exclude": [
     "../src/vs/editor/common/**/*.ts",

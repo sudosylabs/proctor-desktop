@@ -9,12 +9,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createServer } from 'node:http';
 import { WebSocketServer } from 'ws';
-import { SessionApi } from '../../../../src/vs/platform/serverApi/node/sessionApi.js';
+import { SessionApi } from '../../../../src/main/serverApi/sessionApi.js';
 import {
 	TAG_HINT_INTERVAL_MS,
 	type ReadState
-} from '../../../../src/vs/platform/serverApi/node/sessionReads.js';
-import type { HttpResponse } from '../../../../src/vs/platform/serverApi/node/serverHttpTransport.js';
+} from '../../../../src/main/serverApi/sessionReads.js';
+import type { HttpResponse } from '../../../../src/main/serverApi/serverHttpTransport.js';
 import {
 	ServerApiError,
 	type ApiInput

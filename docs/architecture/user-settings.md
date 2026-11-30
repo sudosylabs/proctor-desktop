@@ -263,7 +263,7 @@ engine; a settings document cannot add a color registration.
 
 LaunchWindow opens before sign-in, so it uses the scheme last chosen on this
 computer. `FileWindowAppearanceStore`
-(`src/vs/platform/windows/node/windowAppearanceStore.ts`) remembers the
+(`src/main/windows/windowAppearanceStore.ts`) remembers the
 signed-in window's scheme in `window-appearance.json` under the user data
 directory, and Electron main applies it through `nativeTheme.themeSource`. That
 file is a device presentation cache, not a User Settings source.

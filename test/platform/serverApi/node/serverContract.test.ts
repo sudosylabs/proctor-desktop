@@ -12,7 +12,7 @@ import {
 	operationContracts,
 	validateNamedSchema,
 	validateSchema
-} from '../../../../src/vs/platform/serverApi/node/serverContract.js';
+} from '../../../../src/main/serverApi/serverContract.js';
 import { ServerApiError } from '../../../../src/vs/platform/serverApi/common/serverApi.js';
 
 void test('every packaged operation has executable request/response schemas, including conditional and non-JSON routes', () => {

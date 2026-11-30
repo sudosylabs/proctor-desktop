@@ -405,8 +405,8 @@
         "native.abnormal-loss-contained"
       ],
       "evidence": [
-        "src/vs/platform/native/electron-main/candidateWindowEnforcer.ts",
-        "src/vs/platform/native/electron-main/electronCandidateWindow.ts",
+        "src/main/native/candidateWindowEnforcer.ts",
+        "src/main/native/electronCandidateWindow.ts",
         "test/checks/candidateWindowEnforcer.test.ts",
         ".github/workflows/foundation.yml",
         "package.json"
@@ -529,8 +529,8 @@
         "src/vs/platform/settings/common/settingsRendererProtocol.ts",
         "src/vs/platform/settings/common/userSettingsService.ts",
         "src/vs/platform/settings/common/attemptConfiguration.ts",
-        "src/vs/platform/settings/electron-main/userSettingsCoordinator.ts",
-        "src/vs/platform/settings/electron-main/userSettingsIpc.ts",
+        "src/main/settings/userSettingsCoordinator.ts",
+        "src/main/settings/userSettingsIpc.ts",
         "src/vs/workbench/contrib/settings/settings.contribution.ts",
         "src/vs/workbench/browser/authenticatedManifest.ts",
         "src/vs/code/electron-browser/authenticatedPreload.ts",
@@ -563,8 +563,8 @@
         "src/vs/platform/integratedBrowser/common/browserActivityLedger.ts",
         "src/vs/platform/integratedBrowser/common/browserProtocol.ts",
         "src/vs/workbench/services/integratedBrowser/common/integratedBrowserCoordinator.ts",
-        "src/vs/platform/integratedBrowser/electron-main/electronBrowserEnforcer.ts",
-        "src/vs/workbench/services/integratedBrowser/electron-main/integratedBrowserIpc.ts",
+        "src/main/integratedBrowser/electronBrowserEnforcer.ts",
+        "src/main/integratedBrowser/integratedBrowserIpc.ts",
         "src/vs/code/electron-browser/candidatePreload.ts",
         "src/vs/workbench/browser/candidateManifest.ts",
         "test/workbench/contrib/integratedBrowser/common/browserPolicy.test.ts",
@@ -615,10 +615,10 @@
         "native/crates/prctr-agent/src/main.rs",
         "native/crates/prctr-agent/src/agent.rs",
         "native/crates/prctr-agent/src/transport.rs",
-        "src/vs/platform/native/node/nativeAgentConnection.ts",
-        "src/vs/platform/native/node/nativeAgentFrames.ts",
-        "src/vs/platform/native/electron-main/nativeAgentService.ts",
-        "src/vs/code/electron-main/nativeAgentComposition.ts",
+        "src/main/native/nativeAgentConnection.ts",
+        "src/main/native/nativeAgentFrames.ts",
+        "src/main/native/nativeAgentService.ts",
+        "src/main/nativeAgentComposition.ts",
         "build/buildNativeAgentTests.ts",
         "test/native-agent/nativeAgent.test.ts"
       ]

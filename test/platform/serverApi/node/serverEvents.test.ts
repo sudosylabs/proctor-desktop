@@ -18,12 +18,12 @@ import {
 	ServerEvents,
 	type RealtimeCheckpoint,
 	type ServerEventsOptions
-} from '../../../../src/vs/platform/serverApi/node/serverEvents.js';
+} from '../../../../src/main/serverApi/serverEvents.js';
 import type {
 	RealtimeFrame,
 	RealtimeRequest,
 	RealtimeSink
-} from '../../../../src/vs/platform/serverApi/node/serverRealtimeConnection.js';
+} from '../../../../src/main/serverApi/serverRealtimeConnection.js';
 
 const first = 'c'.repeat(26);
 const second = 'd'.repeat(26);

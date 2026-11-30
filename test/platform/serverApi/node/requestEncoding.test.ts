@@ -7,11 +7,8 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import {
-	operationContract,
-	resolveSchema
-} from '../../../../src/vs/platform/serverApi/node/serverContract.js';
-import { encodeRequest } from '../../../../src/vs/platform/serverApi/node/requestEncoding.js';
+import { operationContract, resolveSchema } from '../../../../src/main/serverApi/serverContract.js';
+import { encodeRequest } from '../../../../src/main/serverApi/requestEncoding.js';
 
 const origin = 'https://institution.test';
 const id = 'y'.repeat(26);

@@ -24,9 +24,9 @@ import {
 	readAccountSecurity,
 	readRevokedSessionCount,
 	accountHistoryQuery
-} from '../../../../src/vs/platform/account/electron-main/accountWire.js';
-import { encodeRequest } from '../../../../src/vs/platform/serverApi/node/requestEncoding.js';
-import { operationContract } from '../../../../src/vs/platform/serverApi/node/serverContract.js';
+} from '../../../../src/main/account/accountWire.js';
+import { encodeRequest } from '../../../../src/main/serverApi/requestEncoding.js';
+import { operationContract } from '../../../../src/main/serverApi/serverContract.js';
 const historyURL = (query: Parameters<typeof accountHistoryQuery>[0]) =>
 	encodeRequest('https://example.test', 'listCurrentUserAuditEvents', {
 		query: accountHistoryQuery(query)
@@ -96,8 +96,7 @@ void test('profile response is a bounded whitelist, never a raw server user or p
 });
 
 void test('account IPC binds identity, rejects extra arguments, rechecks the sender and fences closed windows', async () => {
-	const { AccountIpcBridge } =
-		await import('../../../../src/vs/platform/account/electron-main/accountIpc.js');
+	const { AccountIpcBridge } = await import('../../../../src/main/account/accountIpc.js');
 	type InvokeEvent = import('electron/main').IpcMainInvokeEvent;
 	let handler: ((event: InvokeEvent, ...args: unknown[]) => unknown) | undefined;
 	let authorized = true;
@@ -179,11 +178,9 @@ void test('profile photo intents bound bytes, media types and exact strong revis
 
 void test('profile photo transport binds image bytes and If-Match without following remote image URLs', async () => {
 	const { ServerHttpTransport } =
-		await import('../../../../src/vs/platform/serverApi/node/serverHttpTransport.js');
-	const { encodeRequest } =
-		await import('../../../../src/vs/platform/serverApi/node/requestEncoding.js');
-	const { decodeResponse } =
-		await import('../../../../src/vs/platform/serverApi/node/responseDecoding.js');
+		await import('../../../../src/main/serverApi/serverHttpTransport.js');
+	const { encodeRequest } = await import('../../../../src/main/serverApi/requestEncoding.js');
+	const { decodeResponse } = await import('../../../../src/main/serverApi/responseDecoding.js');
 	const etag = `"${'a'.repeat(64)}"`;
 	const bytes = Buffer.from('RIFF0000WEBP');
 	let count = 0;
@@ -221,7 +218,7 @@ void test('profile photo transport binds image bytes and If-Match without follow
 
 void test('closing an authenticated window fences settings requests waiting for the initial server read', async () => {
 	const { bindWindowUserSettings } =
-		await import('../../../../src/vs/platform/settings/electron-main/userSettingsWindow.js');
+		await import('../../../../src/main/settings/userSettingsWindow.js');
 	type InvokeEvent = import('electron/main').IpcMainInvokeEvent;
 	type Snapshot =
 		import('../../../../src/vs/platform/settings/common/userSettingsSession.js').UserSettingsSnapshot;
@@ -281,7 +278,7 @@ void test('closing an authenticated window fences settings requests waiting for 
 
 void test('settings changed elsewhere reach an open authenticated window until it closes', async () => {
 	const { bindWindowUserSettings } =
-		await import('../../../../src/vs/platform/settings/electron-main/userSettingsWindow.js');
+		await import('../../../../src/main/settings/userSettingsWindow.js');
 	type Snapshot =
 		import('../../../../src/vs/platform/settings/common/userSettingsSession.js').UserSettingsSnapshot;
 	let latest: Snapshot = { acknowledged: { source: '{}', revision: 'before' }, writable: true };
@@ -780,9 +777,8 @@ void test('history queries use the server filter names and parse a minimized pag
 });
 
 void test('a Session or desktop rename is exact, and a Desktop Session names its registration', async () => {
-	const { AccountService } =
-		await import('../../../../src/vs/platform/account/electron-main/accountService.js');
-	const { SessionApi } = await import('../../../../src/vs/platform/serverApi/node/sessionApi.js');
+	const { AccountService } = await import('../../../../src/main/account/accountService.js');
+	const { SessionApi } = await import('../../../../src/main/serverApi/sessionApi.js');
 	const registration = 'r'.repeat(26);
 	const other = 'b'.repeat(26);
 	for (const value of [
@@ -918,8 +914,7 @@ void test('a Session or desktop rename is exact, and a Desktop Session names its
 });
 
 void test('Sessions and registered desktops refresh on the server event that covers both', async () => {
-	const { AccountService } =
-		await import('../../../../src/vs/platform/account/electron-main/accountService.js');
+	const { AccountService } = await import('../../../../src/main/account/accountService.js');
 	const subscriptions: string[] = [];
 	const polls: number[] = [];
 	const refreshed: unknown[] = [];
@@ -992,9 +987,8 @@ void test('another sign-in is offered only when it is not linked, and linking op
 		{ kind: 'linkProvider', providerId: 'cas', returnTo: 'https://x.test' }
 	])
 		assert.throws(() => validateAccountIntent(value), JSON.stringify(value));
-	const { AccountService } =
-		await import('../../../../src/vs/platform/account/electron-main/accountService.js');
-	const { SessionApi } = await import('../../../../src/vs/platform/serverApi/node/sessionApi.js');
+	const { AccountService } = await import('../../../../src/main/account/accountService.js');
+	const { SessionApi } = await import('../../../../src/main/serverApi/sessionApi.js');
 	const binding = { principalId: id, sessionId: id2 };
 	const opened: string[] = [];
 	let redirect = 'https://sso.example.edu/cas/login?service=x';
@@ -1042,9 +1036,8 @@ void test('another sign-in is offered only when it is not linked, and linking op
 });
 
 void test('the security page reads linked and offered sign-ins with two-step status', async () => {
-	const { AccountService } =
-		await import('../../../../src/vs/platform/account/electron-main/accountService.js');
-	const { SessionApi } = await import('../../../../src/vs/platform/serverApi/node/sessionApi.js');
+	const { AccountService } = await import('../../../../src/main/account/accountService.js');
+	const { SessionApi } = await import('../../../../src/main/serverApi/sessionApi.js');
 	const binding = { principalId: id, sessionId: id2 };
 	const json = (value: unknown) => ({
 		status: 200,

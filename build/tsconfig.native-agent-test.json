@@ -5,6 +5,7 @@
     "../src/vs/base/common/thenable.d.ts",
     "../src/vs/**/node/**/*.ts",
     "../src/vs/**/electron-main/**/*.ts",
+    "../src/main/**/*.ts",
     "../test/native-agent/**/*.ts"
   ]
 }

@@ -14,9 +14,9 @@ import {
 	CancellationToken,
 	CancellationTokenSource
 } from '../../../../src/vs/base/common/cancellation.js';
-import { DesktopIdentityCoordinator } from '../../../../src/vs/platform/identity/electron-main/desktopIdentityCoordinator.js';
-import { HttpServerReadinessTransport } from '../../../../src/vs/platform/identity/electron-main/httpServerReadinessTransport.js';
-import { LaunchIdentityIpcBridge } from '../../../../src/vs/platform/identity/electron-main/launchIdentityIpc.js';
+import { DesktopIdentityCoordinator } from '../../../../src/main/identity/desktopIdentityCoordinator.js';
+import { HttpServerReadinessTransport } from '../../../../src/main/identity/httpServerReadinessTransport.js';
+import { LaunchIdentityIpcBridge } from '../../../../src/main/identity/launchIdentityIpc.js';
 import { LAUNCH_IDENTITY_CHANNELS } from '../../../../src/vs/platform/windows/common/windowChannels.js';
 import {
 	validateLaunchIdentityIntent,
@@ -27,7 +27,7 @@ import {
 	normalizeServerOrigin,
 	validateDesktopReleaseTarget,
 	type ServerReadinessProbe
-} from '../../../../src/vs/platform/identity/electron-main/serverReadiness.js';
+} from '../../../../src/main/identity/serverReadiness.js';
 
 const target = Object.freeze({
 	release: '1.2.3',

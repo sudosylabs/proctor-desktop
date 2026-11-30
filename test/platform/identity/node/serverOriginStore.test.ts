@@ -10,7 +10,7 @@ import { access, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { FileServerOriginStore } from '../../../../src/vs/platform/identity/node/serverOriginStore.ts';
+import { FileServerOriginStore } from '../../../../src/main/identity/serverOriginStore.ts';
 
 void test('the remembered server survives a restart, is forgotten on request, and ignores damage', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'prctr-server-origin-'));

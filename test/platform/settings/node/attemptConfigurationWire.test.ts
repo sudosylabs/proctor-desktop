@@ -8,11 +8,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { canonicalContractDigest } from '../../../../src/vs/platform/serverApi/node/canonicalContract.js';
+import { canonicalContractDigest } from '../../../../src/main/serverApi/canonicalContract.js';
 import {
 	decodeFrozenAttemptConfiguration,
 	encodeAttemptConfiguration
-} from '../../../../src/vs/platform/settings/node/attemptConfigurationWire.js';
+} from '../../../../src/main/settings/attemptConfigurationWire.js';
 import { ATTEMPT_CONFIGURATION_MANIFEST_FINGERPRINT } from '../../../../src/vs/platform/settings/common/attemptConfigurationManifest.js';
 import { deriveAttemptConfiguration } from '../../../../src/vs/platform/settings/common/attemptConfiguration.js';
 import { EffectiveSettings } from '../../../../src/vs/platform/settings/common/settingsResolution.js';

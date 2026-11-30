@@ -26,16 +26,16 @@ import {
 	requiresIdempotencyKey,
 	type AdministrationFileHost,
 	type AdministrationSessionPort
-} from '../../../../src/vs/platform/administration/electron-main/administrationService.js';
-import { AdministrationIpcBridge } from '../../../../src/vs/platform/administration/electron-main/administrationIpc.js';
+} from '../../../../src/main/administration/administrationService.js';
+import { AdministrationIpcBridge } from '../../../../src/main/administration/administrationIpc.js';
 import {
 	ServerApiError,
 	type ApiOperationId
 } from '../../../../src/vs/platform/serverApi/common/serverApi.js';
-import { operationContract } from '../../../../src/vs/platform/serverApi/node/serverContract.js';
-import type { EncodedApiRequest } from '../../../../src/vs/platform/serverApi/node/requestEncoding.js';
-import { SessionApi } from '../../../../src/vs/platform/serverApi/node/sessionApi.js';
-import type { HttpResponse } from '../../../../src/vs/platform/serverApi/node/serverHttpTransport.js';
+import { operationContract } from '../../../../src/main/serverApi/serverContract.js';
+import type { EncodedApiRequest } from '../../../../src/main/serverApi/requestEncoding.js';
+import { SessionApi } from '../../../../src/main/serverApi/sessionApi.js';
+import type { HttpResponse } from '../../../../src/main/serverApi/serverHttpTransport.js';
 
 const id = 'y'.repeat(26);
 const other = 'b'.repeat(26);
@@ -1522,7 +1522,7 @@ void test('an expired preview and lost access to its filter have reasons of thei
 
 void test('Administration reads and changes name the server data they hold and write', async () => {
 	const { administrationChangeTags, administrationReadTags, administrationValueTags } =
-		await import('../../../../src/vs/platform/administration/electron-main/administrationData.js');
+		await import('../../../../src/main/administration/administrationData.js');
 	assert.deepEqual(administrationReadTags({ kind: 'user', id }), [`user/${id}`]);
 	const rows = administrationValueTags({ kind: 'users', limit: 10 });
 	assert.deepEqual(

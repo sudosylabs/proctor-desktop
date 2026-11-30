@@ -18,6 +18,13 @@
     "src/vs/workbench/contrib": "browser"
   },
   "contributionRoot": "src/vs/workbench/contrib",
+  "processRoots": {
+    "src/main": "electron-main",
+    "src/preload": "electron-browser",
+    "src/windows": "browser",
+    "src/shared": "common"
+  },
+  "vsImportAllowlist": [],
   "testSegments": ["test"],
   "productionDynamicImportAllowlist": [],
   "cssImportantOverrides": [

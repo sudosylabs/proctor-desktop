@@ -63,7 +63,7 @@ export const provenanceCheck: Check = {
 			.files()
 			.filter(
 				(candidate) =>
-					(candidate.startsWith('src/vs/') ||
+					(candidate.startsWith('src/') ||
 						candidate.startsWith('resources/') ||
 						/^test\/.+\/upstream\//.test(candidate)) &&
 					/\.(?:ts|js|css)$/.test(candidate)

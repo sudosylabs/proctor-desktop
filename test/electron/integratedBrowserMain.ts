@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { app, BrowserWindow, type WebContentsView } from 'electron';
 import { BrowserHostSupervisor } from '../../src/vs/platform/integratedBrowser/common/browserHostSupervisor.js';
-import { createElectronBrowserHostFactory } from '../../src/vs/platform/integratedBrowser/electron-main/electronBrowserEnforcer.js';
+import { createElectronBrowserHostFactory } from '../../src/main/integratedBrowser/electronBrowserEnforcer.js';
 import {
 	decideBrowserNavigation,
 	validateBrowserPolicy

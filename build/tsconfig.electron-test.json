@@ -10,6 +10,7 @@
     "../src/vs/base/common/thenable.d.ts",
     "../src/vs/**/node/**/*.ts",
     "../src/vs/**/electron-main/**/*.ts",
+    "../src/main/**/*.ts",
     "../test/platform/identity/electron-main/**/*.ts",
     "../test/platform/administration/electron-main/**/*.ts",
     "../test/platform/identity/node/**/*.ts",

@@ -14,7 +14,7 @@ import {
 	ScreenRecordingKeyError,
 	ScreenRecordingKeys,
 	type RecordingKeySeal
-} from '../../../../src/vs/platform/native/node/screenRecordingKey.ts';
+} from '../../../../src/main/native/screenRecordingKey.ts';
 
 /** A reversible stand-in for the OS keystore. */
 const seal: RecordingKeySeal = {

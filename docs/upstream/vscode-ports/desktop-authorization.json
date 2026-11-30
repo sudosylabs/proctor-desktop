@@ -4,8 +4,8 @@
   "clusterId": "desktop-authorization",
   "admission": {
     "workflow": "Real Institution readiness, system-browser approval, native signing custody, Session rotation, and a credential-free authenticated window handoff.",
-    "callers": ["src/vs/code/electron-main/desktopIdentityComposition.ts"],
-    "interface": "src/vs/platform/identity/electron-main/desktopAuthorizationService.ts",
+    "callers": ["src/main/desktopIdentityComposition.ts"],
+    "interface": "src/main/identity/desktopAuthorizationService.ts",
     "decision": "docs/architecture/identity-and-exam-security.md"
   },
   "upstream": {
@@ -28,7 +28,7 @@
       "disposition": "behaviorally-reimplemented",
       "rationale": "Retains ephemeral IPv4 binding, asynchronous start/result/stop, startup deadline and state-bound callback lifecycle. Proctor requires a random exact single route, constant-time independent state validation, one-use completion, cancellation, bounded requests/connections and idempotent bounded shutdown. GitHub signin redirect, arbitrary static-file serving, portable environment and custom VS Code activation are explicitly excluded.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/vs/platform/identity/node/loopbackAuthServer.ts"
+      "localPath": "src/main/identity/loopbackAuthServer.ts"
     },
     {
       "upstreamPath": "extensions/github-authentication/src/test/node/authServer.test.ts",
@@ -61,8 +61,8 @@
       "disposition": "adapted",
       "rationale": "Preserves centered container/content, brand, title and subordinate message composition. Static localized HTML is rendered by the privileged owner with escaped strings and embedded assets. Callback received is distinct from verified Session completion. Confirm it’s you uses the same pages with confirmation wording, since it never signs anyone in. URL-derived product/error/redirect values, script and custom-scheme fallback are excluded by the accepted exact loopback-only flow.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/vs/workbench/node/desktopAuthCallbackPage.ts",
-      "localSha256": "d68f0d013c455ecafca12333d2daaff849ecabeb8722ded9e1a19f9f42c2c040",
+      "localPath": "src/main/desktopAuthCallbackPage.ts",
+      "localSha256": "bf45e1c529cd8f386be4e88b4965a4a3f3bffd52fc910af83f6d69da3754f87c",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
     {
@@ -72,7 +72,7 @@
       "disposition": "adapted",
       "rationale": "Preserves centered flex layout, icon-container spacing and title/subtitle/detail hierarchy using Proctor semantic typography, spacing and color tokens. Scoped selectors and min-height support document scrolling at zoom. The vertical lockup keeps its approved aspect ratio. Decorative rise/glow and Insiders palette are excluded under Proctor motion/branding policy; static content honors reduced motion. Forced colors remain available.",
       "licenseRefs": ["vscode-mit"],
-      "localPath": "src/vs/workbench/node/desktopAuthCallbackPage.css",
+      "localPath": "src/main/desktopAuthCallbackPage.css",
       "localSha256": "9d5b7cd2cf2702764516772f06d20862e80689b1c12f2289bdf8bb38b1c80dc7",
       "mechanicalTransforms": ["namespace-path-translation", "provenance-marker-insertion"]
     },
@@ -115,7 +115,7 @@
     {
       "id": "native-signing",
       "kind": "local-interface",
-      "reference": "src/vs/platform/identity/node/desktopSigningKey.ts",
+      "reference": "src/main/identity/desktopSigningKey.ts",
       "rationale": "Native macOS Security.framework and Windows CNG key references supply P-256 signing and public JWK access with private export disabled."
     }
   ],
@@ -124,8 +124,8 @@
       "id": "proctor-hosted-contract",
       "summary": "Server-hosted authentication method choice and explicit approval replace provider-specific extensions. Exact callback state/path, PKCE, DPoP nonce challenges and no ambiguous one-use retry strengthen the transport. The completion/error document embeds its styles and brand image so assets survive listener shutdown; there is no local static file host, signin redirect, custom protocol, provider API or copyable-code fallback.",
       "localPaths": [
-        "src/vs/platform/identity/node/loopbackAuthServer.ts",
-        "src/vs/platform/identity/electron-main/desktopAuthorizationService.ts"
+        "src/main/identity/loopbackAuthServer.ts",
+        "src/main/identity/desktopAuthorizationService.ts"
       ],
       "verificationRefs": ["authorization-tests", "native-electron"]
     },
@@ -133,8 +133,8 @@
       "id": "native-key-required",
       "summary": "Development and production both require non-exportable OS key custody; only public keys and signatures leave the native adapter. Refresh credentials alone use OS encryption, with a durable rotation-pending barrier. Access credentials remain in main memory and only validated public identity enters the renderer. Windows implementation still requires target-native conformance before a supported release claim.",
       "localPaths": [
-        "src/vs/platform/identity/electron-main/nativeDesktopKeyCustody.ts",
-        "src/vs/platform/identity/electron-main/desktopCredentialStore.ts",
+        "src/main/identity/nativeDesktopKeyCustody.ts",
+        "src/main/identity/osDesktopCredentialStore.ts",
         "native/crates/desktop-key-custody/src/lib.rs"
       ],
       "verificationRefs": ["authorization-tests", "native-electron"]

@@ -62,7 +62,7 @@ await Promise.all([
 	build({
 		absWorkingDir: repositoryRoot,
 		bundle: true,
-		entryPoints: { main: 'src/vs/code/electron-main/desktopDevelopmentMain.ts' },
+		entryPoints: { main: 'src/main/desktopDevelopmentMain.ts' },
 		external: ['electron', 'electron/main'],
 		format: 'esm',
 		loader: { '.css': 'text' },

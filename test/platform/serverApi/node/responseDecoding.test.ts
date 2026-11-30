@@ -7,9 +7,9 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { operationContract } from '../../../../src/vs/platform/serverApi/node/serverContract.js';
-import { decodeResponse } from '../../../../src/vs/platform/serverApi/node/responseDecoding.js';
-import type { HttpResponse } from '../../../../src/vs/platform/serverApi/node/serverHttpTransport.js';
+import { operationContract } from '../../../../src/main/serverApi/serverContract.js';
+import { decodeResponse } from '../../../../src/main/serverApi/responseDecoding.js';
+import type { HttpResponse } from '../../../../src/main/serverApi/serverHttpTransport.js';
 import { ServerApiError } from '../../../../src/vs/platform/serverApi/common/serverApi.js';
 
 const json = (value: unknown, status = 200, headers = {}): HttpResponse => ({

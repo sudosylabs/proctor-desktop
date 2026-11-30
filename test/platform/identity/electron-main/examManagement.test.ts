@@ -12,8 +12,8 @@ import {
 	examManagementRequest,
 	readExamDetailWire,
 	readExamManagementWire
-} from '../../../../src/vs/platform/examActivity/electron-main/examManagementWire.js';
-import { encodeRequest } from '../../../../src/vs/platform/serverApi/node/requestEncoding.js';
+} from '../../../../src/main/examActivity/examManagementWire.js';
+import { encodeRequest } from '../../../../src/main/serverApi/requestEncoding.js';
 
 const id = 'y'.repeat(26);
 const other = 'b'.repeat(26);

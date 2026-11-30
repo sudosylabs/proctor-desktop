@@ -85,13 +85,13 @@
     {
       "id": "server-adapter",
       "kind": "platform-interface",
-      "reference": "src/vs/workbench/services/attemptWorkspace/node/serverWorkspaceAuthority.ts",
+      "reference": "src/main/attemptWorkspace/serverWorkspaceAuthority.ts",
       "rationale": "Shared API client transport validates current Participation binding, frozen limits, complete snapshots, verified content and exact mutation receipts."
     },
     {
       "id": "protected-content-adapter",
       "kind": "platform-interface",
-      "reference": "src/vs/workbench/services/attemptWorkspace/node/protectedWorkspaceContent.ts",
+      "reference": "src/main/attemptWorkspace/protectedWorkspaceContent.ts",
       "rationale": "Workspace-owned records use the shared bounded AES-GCM record store and an OS-wrapped data key; recovery remains distinct from server acknowledgement."
     },
     {

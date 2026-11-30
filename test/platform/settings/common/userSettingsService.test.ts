@@ -21,7 +21,7 @@ import {
 	type ProtectedUserSettingsCachePort,
 	type UserSettingsAuthorityPort,
 	type UserSettingsBinding
-} from '../../../../src/vs/platform/settings/electron-main/userSettingsCoordinator.ts';
+} from '../../../../src/main/settings/userSettingsCoordinator.ts';
 import type { UserSettingsSnapshot } from '../../../../src/vs/platform/settings/common/userSettingsSession.ts';
 
 const binding: UserSettingsBinding = Object.freeze({

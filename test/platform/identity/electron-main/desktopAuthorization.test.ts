@@ -8,7 +8,7 @@
 import {
 	createDesktopAuthCallbackPages,
 	callbackPageMessages
-} from '../../../../src/vs/workbench/node/desktopAuthCallbackPage.js';
+} from '../../../../src/main/desktopAuthCallbackPage.js';
 import { createLocalization } from '../../../../src/vs/base/common/localization.js';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
@@ -26,22 +26,22 @@ import {
 	CancellationTokenSource,
 	CancellationToken
 } from '../../../../src/vs/base/common/cancellation.js';
-import { LoopbackAuthServer } from '../../../../src/vs/platform/identity/node/loopbackAuthServer.js';
-import { UserSettingsServer } from '../../../../src/vs/platform/settings/electron-main/userSettingsServer.js';
-import { AccountService } from '../../../../src/vs/platform/account/electron-main/accountService.js';
-import { ServerHttpTransport } from '../../../../src/vs/platform/serverApi/node/serverHttpTransport.js';
-import { encodeRequest } from '../../../../src/vs/platform/serverApi/node/requestEncoding.js';
-import { decodeResponse } from '../../../../src/vs/platform/serverApi/node/responseDecoding.js';
+import { LoopbackAuthServer } from '../../../../src/main/identity/loopbackAuthServer.js';
+import { UserSettingsServer } from '../../../../src/main/settings/userSettingsServer.js';
+import { AccountService } from '../../../../src/main/account/accountService.js';
+import { ServerHttpTransport } from '../../../../src/main/serverApi/serverHttpTransport.js';
+import { encodeRequest } from '../../../../src/main/serverApi/requestEncoding.js';
+import { decodeResponse } from '../../../../src/main/serverApi/responseDecoding.js';
 import { ServerApiError } from '../../../../src/vs/platform/serverApi/common/serverApi.js';
-import { sendWithDPoP } from '../../../../src/vs/platform/identity/node/dpopExchange.js';
-import { DesktopAuthorizationService } from '../../../../src/vs/platform/identity/electron-main/desktopAuthorizationService.js';
+import { sendWithDPoP } from '../../../../src/main/identity/dpopExchange.js';
+import { DesktopAuthorizationService } from '../../../../src/main/identity/desktopAuthorizationService.js';
 import {
 	createDPoPProof,
 	installationKeyScope,
 	type DesktopSigningKey
-} from '../../../../src/vs/platform/identity/node/desktopSigningKey.js';
-import { DesktopAuthorizationError } from '../../../../src/vs/platform/identity/node/desktopAuthorizationError.js';
-import type { StoredDesktopSession } from '../../../../src/vs/platform/identity/node/desktopCredentialStore.js';
+} from '../../../../src/main/identity/desktopSigningKey.js';
+import { DesktopAuthorizationError } from '../../../../src/main/identity/desktopAuthorizationError.js';
+import type { StoredDesktopSession } from '../../../../src/main/identity/desktopCredentialStore.js';
 
 const accounts = new WeakMap<DesktopAuthorizationService, AccountService>();
 /** The Account capability lent the Session of `service`, one per service as in composition. */
@@ -1717,7 +1717,7 @@ void test('account tokens, email verification and retention notices are bound, s
 
 void test('administration runs on the bound Session: DPoP signed, cached, invalidated by changes and fenced after a rejected credential', async () => {
 	const { AdministrationService } =
-		await import('../../../../src/vs/platform/administration/electron-main/administrationService.js');
+		await import('../../../../src/main/administration/administrationService.js');
 	const key = softwareTestKey();
 	let started: Record<string, unknown> = {};
 	let stored: StoredDesktopSession | undefined;

@@ -5,7 +5,7 @@
   "admission": {
     "workflow": "Parse, inspect, resolve and edit settings through the transferred VS Code configuration models, registry and resource-backed service; adapt persistence through one settings URI and preserve privileged server commits and frozen Attempt Configuration.",
     "callers": [
-      "src/vs/platform/settings/electron-main/userSettingsCoordinator.ts",
+      "src/main/settings/userSettingsCoordinator.ts",
       "src/vs/workbench/contrib/settings/settings.contribution.ts"
     ],
     "interface": "src/vs/platform/settings/common/userSettingsService.ts",
@@ -802,8 +802,8 @@
       "id": "server-document-authority",
       "summary": "The Electron-main coordinator conditionally commits the complete bounded JSONC source against an opaque revision, reuses an ambiguous request identity, caches only acknowledged Principal-bound source, and projects resolved bounded presentation values without exposing constraints; unavailable renderer state is read-only and has no offline queue.",
       "localPaths": [
-        "src/vs/platform/settings/electron-main/userSettingsCoordinator.ts",
-        "src/vs/platform/settings/electron-main/userSettingsIpc.ts",
+        "src/main/settings/userSettingsCoordinator.ts",
+        "src/main/settings/userSettingsIpc.ts",
         "src/vs/platform/settings/common/settingsRendererProtocol.ts"
       ],
       "verificationRefs": ["settings-contract-tests", "real-settings-destination"]

@@ -8,9 +8,9 @@
 import { join } from 'node:path';
 import { writeFileSync } from 'node:fs';
 import { app, BrowserWindow, Menu, MenuItem, nativeTheme } from 'electron';
-import { DesktopIdentityCoordinator } from '../../src/vs/platform/identity/electron-main/desktopIdentityCoordinator.js';
-import { ElectronProductWindowFactory } from '../../src/vs/platform/windows/electron-main/electronProductWindowFactory.js';
-import type { ServerReadinessProbe } from '../../src/vs/platform/identity/electron-main/serverReadiness.js';
+import { DesktopIdentityCoordinator } from '../../src/main/identity/desktopIdentityCoordinator.js';
+import { ElectronProductWindowFactory } from '../../src/main/windows/electronProductWindowFactory.js';
+import type { ServerReadinessProbe } from '../../src/main/identity/serverReadiness.js';
 
 // Development-only preview. The production renderer and native chrome use an in-memory server seam.
 app.setName('Proctor Preview');

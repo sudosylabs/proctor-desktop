@@ -121,7 +121,21 @@ function resolveLocal(repository: Repository, from: string, specifier: string): 
 	return candidates.find((candidate) => repository.exists(candidate));
 }
 
+/** The Proctor folder a path is in (main, preload, windows or shared), if any. */
+function processRoot(path: string, policy: SourcePolicy): string | undefined {
+	return Object.keys(policy.processRoots ?? {}).find((root) => path.startsWith(`${root}/`));
+}
+
+/** Whether a path is application source: under `src/vs` or one of Proctor's folders. */
+function isApplicationSource(path: string, policy: SourcePolicy): boolean {
+	return path.startsWith(`${policy.sourceRoot}/`) || processRoot(path, policy) !== undefined;
+}
+
 function layer(path: string, policy: SourcePolicy): number | undefined {
+	// Proctor's folders sit above every VS Code layer: they build on it, never the reverse.
+	if (processRoot(path, policy) !== undefined) {
+		return policy.layers.length;
+	}
 	const segment = path.slice(policy.sourceRoot.length + 1).split('/')[0];
 	const index = policy.layers.indexOf(segment ?? '');
 	return index < 0 ? undefined : index;
@@ -130,6 +144,10 @@ function layer(path: string, policy: SourcePolicy): number | undefined {
 function environment(path: string, policy: SourcePolicy): string {
 	const exact = policy.environmentOverrides?.[path];
 	if (exact !== undefined) return exact;
+	const root = processRoot(path, policy);
+	if (root !== undefined) {
+		return policy.processRoots?.[root] ?? 'common';
+	}
 	const segments = path.split('/');
 	const named = Object.keys(policy.environments).find((name) => segments.includes(name));
 	if (named !== undefined) return named;
@@ -245,21 +263,21 @@ export function analyzeSource(repository: Repository): Graph {
 	const developmentDependencies = new Set(Object.keys(packageManifest.devDependencies ?? {}));
 	const sourceFiles = repository
 		.files()
-		.filter((path) => path.startsWith(`${policy.sourceRoot}/`) && isTs(path));
+		.filter((path) => isApplicationSource(path, policy) && isTs(path));
 	for (const path of repository
 		.files()
 		.filter(
 			(candidate) =>
 				candidate.startsWith('src/') &&
 				isTs(candidate) &&
-				!candidate.startsWith(`${policy.sourceRoot}/`)
+				!isApplicationSource(candidate, policy)
 		))
 		diagnostics.push(
 			diagnostic(
 				checkId,
 				path,
-				'Application source is outside src/vs.',
-				'Move Proctor-owned source under its accepted namespace.'
+				'Application source is outside src/vs, main, preload, windows and shared.',
+				'Move it into the folder of the process that runs it.'
 			)
 		);
 	for (const path of sourceFiles) {
@@ -433,12 +451,12 @@ export function analyzeSource(repository: Repository): Graph {
 						'Place both modules in a declared layer.'
 					)
 				);
-			else if (toLayer > fromLayer)
+			else if (toLayer > fromLayer && !(policy.vsImportAllowlist ?? []).includes(target))
 				diagnostics.push(
 					diagnostic(
 						checkId,
 						path,
-						`Layer imports upward from ${policy.layers[fromLayer]} to ${policy.layers[toLayer]}.`,
+						`Layer imports upward from ${policy.layers[fromLayer]} to ${policy.layers[toLayer] ?? 'Proctor source'}.`,
 						'Invert the dependency or move the contract to a lower layer.',
 						imported.line
 					)

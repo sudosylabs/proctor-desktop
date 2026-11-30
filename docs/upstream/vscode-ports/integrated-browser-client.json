@@ -99,8 +99,8 @@
       "summary": "A dedicated sandboxed WebContentsView/session denies popups, permissions, downloads, DevTools, external schemes and unlisted subresources; renderer preload exposes only validated projection, intents, events and native-surface updates.",
       "localPaths": [
         "src/vs/platform/integratedBrowser/common/browserEnforcement.ts",
-        "src/vs/platform/integratedBrowser/electron-main/electronBrowserEnforcer.ts",
-        "src/vs/workbench/services/integratedBrowser/electron-main/integratedBrowserIpc.ts",
+        "src/main/integratedBrowser/electronBrowserEnforcer.ts",
+        "src/main/integratedBrowser/integratedBrowserIpc.ts",
         "src/vs/code/electron-browser/candidatePreload.ts"
       ],
       "verificationRefs": ["packaged-browser-test", "source-check"]
@@ -110,8 +110,8 @@
       "summary": "The active Candidate pane publishes exact viewport geometry and visibility; Electron validates sender and shape, converts CSS pixels with the owning renderer zoom, clamps to CandidateWindow content bounds, and keeps the native view hidden while blocked, overlaid, switched, zero-sized, or closing. Separate canOpen and canClose capabilities preserve underlying native ownership while policy gates presentation.",
       "localPaths": [
         "src/vs/platform/integratedBrowser/common/browserProtocol.ts",
-        "src/vs/platform/integratedBrowser/electron-main/electronBrowserEnforcer.ts",
-        "src/vs/workbench/services/integratedBrowser/electron-main/integratedBrowserIpc.ts",
+        "src/main/integratedBrowser/electronBrowserEnforcer.ts",
+        "src/main/integratedBrowser/integratedBrowserIpc.ts",
         "src/vs/workbench/contrib/integratedBrowser/integratedBrowser.contribution.ts"
       ],
       "verificationRefs": ["browser-pane-test", "packaged-browser-test", "source-check"]

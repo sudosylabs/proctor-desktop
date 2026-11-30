@@ -24,7 +24,7 @@ import type {
 import {
 	ScreenClipUploader,
 	clipRange
-} from '../../../../../src/vs/workbench/services/screenClips/node/screenClipUploader.ts';
+} from '../../../../../src/main/screenClips/screenClipUploader.ts';
 
 const CHUNK = 10;
 

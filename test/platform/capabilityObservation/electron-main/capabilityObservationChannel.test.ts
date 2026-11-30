@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { IpcMainInvokeEvent } from 'electron/main';
-import { CapabilityObservationChannel } from '../../../../src/vs/platform/capabilityObservation/electron-main/capabilityObservationChannel.js';
+import { CapabilityObservationChannel } from '../../../../src/main/capabilityObservation/capabilityObservationChannel.js';
 
 void test('observations reauthorize every publication and fence stopped or synchronously rejected subscriptions', () => {
 	let handler!: (event: IpcMainInvokeEvent, ...args: unknown[]) => unknown;
