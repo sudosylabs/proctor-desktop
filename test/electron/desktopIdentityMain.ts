@@ -366,7 +366,14 @@ if (probe) {
 								id: 'e'.repeat(26),
 								name: 'test',
 								displayName: 'Test Institution',
-								description: ''
+								description: '',
+								examCapacity: {
+									resourceMaximumBytes: 1,
+									resourceMaximumCount: 1,
+									workspaceMaximumEntries: 1,
+									workspaceMaximumFileBytes: 1,
+									workspaceMaximumTotalBytes: 1
+								}
 							}
 						}
 					}
