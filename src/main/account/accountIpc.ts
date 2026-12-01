@@ -8,7 +8,7 @@
 import { CapabilityObservationChannel } from '../capabilityObservation/capabilityObservationChannel.js';
 import type { SessionBinding } from '../../shared/serverApi/projection.js';
 import type { IpcMain, IpcMainInvokeEvent } from 'electron/main';
-import type { IAccountMainService } from './account.js';
+import { IAccountMainService } from './account.js';
 import {
 	ACCOUNT_CHANNEL,
 	validateAccountIntent,
@@ -27,8 +27,8 @@ export class AccountIpcBridge {
 	constructor(
 		private readonly ipc: Pick<IpcMain, 'handle' | 'removeHandler'>,
 		binding: SessionBinding,
-		service: IAccountMainService,
-		authorize: (event: IpcMainInvokeEvent) => void
+		authorize: (event: IpcMainInvokeEvent) => void,
+		@IAccountMainService service: IAccountMainService
 	) {
 		const bound = Object.freeze({
 			principalId: binding.principalId,

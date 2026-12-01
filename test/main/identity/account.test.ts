@@ -27,7 +27,8 @@ import {
 } from '../../../src/main/account/accountWire.js';
 import { encodeRequest } from '../../../src/main/serverApi/requestEncoding.js';
 import { operationContract } from '../../../src/main/serverApi/serverContract.js';
-import { createAccountService, fakeAccountService, fakeUserSettingsService } from '../mainTestServices.js';
+import { createAccountService, fakeAccountService, fakeUserSettingsService, withServices } from '../mainTestServices.js';
+import { IAccountMainService } from '../../../src/main/account/account.js';
 const historyURL = (query: Parameters<typeof accountHistoryQuery>[0]) =>
 	encodeRequest('https://example.test', 'listCurrentUserAuditEvents', {
 		query: accountHistoryQuery(query)
@@ -104,30 +105,25 @@ void test('account IPC binds identity, rejects extra arguments, rechecks the sen
 	let calls = 0;
 	let finish: ((value: { kind: 'success' }) => void) | undefined;
 	const removed: string[] = [];
-	const bridge = new AccountIpcBridge(
-		{
-			handle(channel, listener) {
-				if (channel === 'prctr:authenticated:account') { handler = listener; }
-			},
-			removeHandler(channel) {
-				removed.push(channel);
-			}
-		},
-		{ principalId: id, sessionId: id },
-		fakeAccountService({
-			async account(binding) {
-				assert.deepEqual(binding, { principalId: id, sessionId: id });
-				calls++;
+	const bridge = withServices([IAccountMainService, fakeAccountService({
+		async account(binding) {
+			assert.deepEqual(binding, { principalId: id, sessionId: id });
+			calls++;
 
-				return new Promise((resolve) => {
-					finish = resolve;
-				});
-			}
-		}),
-		() => {
-			if (!authorized) { throw new Error('Unauthorized sender'); }
+			return new Promise((resolve) => {
+				finish = resolve;
+			});
 		}
-	);
+	})]).createInstance(AccountIpcBridge, {
+		handle(channel, listener) {
+			if (channel === 'prctr:authenticated:account') { handler = listener; }
+		},
+		removeHandler(channel) {
+			removed.push(channel);
+		}
+	}, { principalId: id, sessionId: id }, () => {
+		if (!authorized) { throw new Error('Unauthorized sender'); }
+	});
 	const event = {} as InvokeEvent;
 	const invoke = (...args: unknown[]) => Promise.resolve(handler!(event, ...args));
 	authorized = false;

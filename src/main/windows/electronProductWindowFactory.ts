@@ -7,10 +7,8 @@
 // Adapted from microsoft/vscode src/vs/platform/windows/electron-main/windows.ts at c89cda63.
 
 import { LogIpcBridge } from '../log/logIpc.js';
-import { IWindowLogSink } from '../log/windowLogSink.js';
 import { IWindowAppearanceStore } from './windowAppearanceStore.js';
 import { ExamActivityIpcBridge } from '../examActivity/examActivityIpc.js';
-import { IExamActivityMainService } from '../examActivity/examActivity.js';
 
 import { bindWindowUserSettings } from '../settings/userSettingsWindow.js';
 import { IUserSettingsSessionService } from '../../shared/settings/userSettingsSession.js';
@@ -30,7 +28,6 @@ import {
 import { AccountIpcBridge } from '../account/accountIpc.js';
 import { IAccountMainService } from '../account/account.js';
 import { AdministrationIpcBridge } from '../administration/administrationIpc.js';
-import { IAdministrationMainService } from '../administration/administration.js';
 import { createElectronSavedFileHost } from '../files/electronSavedFileHost.js';
 import { release } from 'node:os';
 import process from 'node:process';
@@ -331,13 +328,11 @@ class ElectronManagedProductWindow implements ManagedProductWindow {
 		private readonly ipc: Pick<typeof ipcMain, 'handle' | 'removeHandler'>,
 		chromeEnvironment: ElectronWindowChromeEnvironment,
 		material: WindowMaterial | undefined,
+		@IInstantiationService instantiationService: IInstantiationService,
 		@IDesktopIdentityService launchIdentity: IDesktopIdentityService,
 		@IAccountMainService account: IAccountMainService,
 		@IUserSettingsSessionService settings: IUserSettingsSessionService,
-		@IExamActivityMainService examActivity: IExamActivityMainService,
-		@IAdministrationMainService administration: IAdministrationMainService,
-		@IWindowAppearanceStore appearance: IWindowAppearanceStore,
-		@IWindowLogSink log: IWindowLogSink
+		@IWindowAppearanceStore appearance: IWindowAppearanceStore
 	) {
 		this.#window = window;
 		this.descriptor = descriptor;
@@ -384,10 +379,10 @@ class ElectronManagedProductWindow implements ManagedProductWindow {
 				);
 			}
 			if (descriptor.kind === 'launch')
-				this.#launchIdentityBridge = new LaunchIdentityIpcBridge(
+				this.#launchIdentityBridge = instantiationService.createInstance(
+					LaunchIdentityIpcBridge,
 					ipc,
-					window.webContents,
-					launchIdentity
+					window.webContents
 				);
 			if (descriptor.kind === 'authenticated')
 				this.#settings = bindWindowUserSettings(ipc, window.webContents, descriptor, settings);
@@ -396,20 +391,20 @@ class ElectronManagedProductWindow implements ManagedProductWindow {
 			// One save dialog host per window, so Show in Finder finds the last file it saved.
 			const savedFiles = descriptor.kind === 'authenticated' ? createElectronSavedFileHost(window) : undefined;
 			if (descriptor.kind === 'authenticated')
-				this.#examActivityBridge = new ExamActivityIpcBridge(ipc, descriptor, examActivity, authorize, savedFiles);
+				this.#examActivityBridge = instantiationService.createInstance(ExamActivityIpcBridge, ipc, descriptor, authorize, savedFiles);
 			if (descriptor.kind === 'authenticated')
-				this.#accountBridge = new AccountIpcBridge(ipc, descriptor, account, authorize);
+				this.#accountBridge = instantiationService.createInstance(AccountIpcBridge, ipc, descriptor, authorize);
 			if (descriptor.kind === 'authenticated')
-				this.#administrationBridge = new AdministrationIpcBridge(
+				this.#administrationBridge = instantiationService.createInstance(
+					AdministrationIpcBridge,
 					ipc,
 					descriptor,
-					administration,
 					authorize,
 					savedFiles
 				);
 			// Every window logs on the same channel, so the handler is the window's own, not global.
 			if (descriptor.kind === 'authenticated' || descriptor.kind === 'launch')
-				this.#logBridge = new LogIpcBridge(window.webContents.ipc, descriptor.kind, log, authorize);
+				this.#logBridge = instantiationService.createInstance(LogIpcBridge, window.webContents.ipc, descriptor.kind, authorize);
 			if (descriptor.kind === 'authenticated') {
 				const focused = (value: boolean) => {
 					try { account.setApiFocused(descriptor, value); }

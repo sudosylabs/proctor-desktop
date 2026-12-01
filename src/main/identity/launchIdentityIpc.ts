@@ -7,7 +7,7 @@
 
 import type { IpcMain, IpcMainInvokeEvent, WebContents } from 'electron/main';
 import { LAUNCH_IDENTITY_CHANNELS } from '../../shared/windows/windowChannels.js';
-import type { IDesktopIdentityService } from './desktopIdentity.js';
+import { IDesktopIdentityService } from './desktopIdentity.js';
 
 export class LaunchIdentityIpcBridge {
 	private readonly handled: string[] = [];
@@ -16,7 +16,7 @@ export class LaunchIdentityIpcBridge {
 	constructor(
 		private readonly ipc: Pick<IpcMain, 'handle' | 'removeHandler'>,
 		private readonly contents: WebContents,
-		coordinator: IDesktopIdentityService
+		@IDesktopIdentityService coordinator: IDesktopIdentityService
 	) {
 		try {
 			ipc.handle(LAUNCH_IDENTITY_CHANNELS.projection, (event, ...args: unknown[]) => {

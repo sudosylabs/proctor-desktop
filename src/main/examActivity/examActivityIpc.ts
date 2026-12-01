@@ -7,7 +7,7 @@
 
 import { CapabilityObservationChannel } from '../capabilityObservation/capabilityObservationChannel.js';
 import type { IpcMain, IpcMainInvokeEvent } from 'electron/main';
-import type { IExamActivityMainService } from './examActivity.js';
+import { IExamActivityMainService } from './examActivity.js';
 import type { SessionBinding } from '../../shared/serverApi/projection.js';
 import type { SavedFileHost } from '../../shared/files/savedFiles.js';
 import {
@@ -26,10 +26,10 @@ export class ExamActivityIpcBridge {
 	constructor(
 		private readonly ipc: Pick<IpcMain, 'handle' | 'removeHandler'>,
 		binding: SessionBinding,
-		service: IExamActivityMainService,
 		authorize: (event: IpcMainInvokeEvent) => void,
 		/** This window's save dialog and files; without it, nothing can be saved. */
-		files?: SavedFileHost
+		files: SavedFileHost | undefined,
+		@IExamActivityMainService service: IExamActivityMainService
 	) {
 		const bound = Object.freeze({
 			principalId: binding.principalId,

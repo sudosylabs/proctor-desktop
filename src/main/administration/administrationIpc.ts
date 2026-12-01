@@ -8,7 +8,7 @@
 import { CapabilityObservationChannel } from '../capabilityObservation/capabilityObservationChannel.js';
 import type { SessionBinding } from '../../shared/serverApi/projection.js';
 import type { IpcMain, IpcMainInvokeEvent } from 'electron/main';
-import type { IAdministrationMainService } from './administration.js';
+import { IAdministrationMainService } from './administration.js';
 import type { AdministrationFileHost } from './administrationService.js';
 import {
 	ADMINISTRATION_CHANNEL,
@@ -28,10 +28,10 @@ export class AdministrationIpcBridge {
 	constructor(
 		private readonly ipc: Pick<IpcMain, 'handle' | 'removeHandler'>,
 		binding: SessionBinding,
-		service: IAdministrationMainService,
 		authorize: (event: IpcMainInvokeEvent) => void,
 		/** This window's save dialog and files; without it, nothing can be saved. */
-		files?: AdministrationFileHost
+		files: AdministrationFileHost | undefined,
+		@IAdministrationMainService service: IAdministrationMainService
 	) {
 		const bound = Object.freeze({
 			principalId: binding.principalId,

@@ -16,7 +16,8 @@ import { readExamActivityWire } from '../../../src/main/examActivity/examActivit
 import { ExamActivityIpcBridge } from '../../../src/main/examActivity/examActivityIpc.js';
 import { encodeRequest } from '../../../src/main/serverApi/requestEncoding.js';
 import { ProductAccess } from '../../../src/shared/examActivity/productAccess.js';
-import { fakeExamActivityService } from '../mainTestServices.js';
+import { fakeExamActivityService, withServices } from '../mainTestServices.js';
+import { IExamActivityMainService } from '../../../src/main/examActivity/examActivity.js';
 const id = 'y'.repeat(26);
 const date = '2026-09-11T08:00:00Z';
 void test('exam capability rejects arbitrary paths, binding injection, unsupported actions and excessive cursors', () => {
@@ -199,30 +200,25 @@ void test('exam IPC reauthorizes after awaits and fences window disposal', async
 	let authorized = true,
 		requests = 0;
 	const removed: string[] = [];
-	const bridge = new ExamActivityIpcBridge(
-		{
-			handle(channel, callback) {
-				if (channel === 'prctr:authenticated:exam-activity') { handler = callback; }
-			},
-			removeHandler(channel) {
-				removed.push(channel);
-			}
-		},
-		{ principalId: id, sessionId: id },
-		fakeExamActivityService({
-			async examActivity(binding) {
-				assert.deepEqual(binding, { principalId: id, sessionId: id });
-				requests++;
+	const bridge = withServices([IExamActivityMainService, fakeExamActivityService({
+		async examActivity(binding) {
+			assert.deepEqual(binding, { principalId: id, sessionId: id });
+			requests++;
 
-				return new Promise((resolve) => {
-					complete = resolve;
-				});
-			}
-		}),
-		() => {
-			if (!authorized) { throw new Error('Wrong sender'); }
+			return new Promise((resolve) => {
+				complete = resolve;
+			});
 		}
-	);
+	})]).createInstance(ExamActivityIpcBridge, {
+		handle(channel, callback) {
+			if (channel === 'prctr:authenticated:exam-activity') { handler = callback; }
+		},
+		removeHandler(channel) {
+			removed.push(channel);
+		}
+	}, { principalId: id, sessionId: id }, () => {
+		if (!authorized) { throw new Error('Wrong sender'); }
+	}, undefined);
 	const invoke = (...args: unknown[]) => Promise.resolve(handler({} as InvokeEvent, ...args));
 	await assert.rejects(invoke({ kind: 'activity' }, 1));
 	assert.equal(requests, 0);

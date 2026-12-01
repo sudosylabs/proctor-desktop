@@ -26,7 +26,8 @@ import {
 	validateDesktopReleaseTarget,
 	type ServerReadinessProbe
 } from '../../../src/main/identity/serverReadiness.js';
-import { createIdentityCoordinator, createReadinessTransport } from '../mainTestServices.js';
+import { createIdentityCoordinator, createReadinessTransport, withServices } from '../mainTestServices.js';
+import { IDesktopIdentityService } from '../../../src/main/identity/desktopIdentity.js';
 
 const target = Object.freeze({
 	release: '1.2.3',
@@ -609,7 +610,7 @@ void test('Launch IPC authorizes the bound main frame, rejects extra arguments, 
 		allowDevelopmentLoopback: false,
 		transport: { probe: async () => probe() }
 	});
-	const bridge = new LaunchIdentityIpcBridge(ipc, contents, coordinator);
+	const bridge = withServices([IDesktopIdentityService, coordinator]).createInstance(LaunchIdentityIpcBridge, ipc, contents);
 
 	try {
 		const projection = handlers.get(LAUNCH_IDENTITY_CHANNELS.projection)!;
@@ -649,7 +650,7 @@ void test('partial Launch IPC registration rolls back only its installed handler
 	});
 
 	try {
-		assert.throws(() => new LaunchIdentityIpcBridge(ipc, {} as WebContents, coordinator));
+		assert.throws(() => withServices([IDesktopIdentityService, coordinator]).createInstance(LaunchIdentityIpcBridge, ipc, {} as WebContents));
 	} finally {
 		coordinator.dispose();
 	}

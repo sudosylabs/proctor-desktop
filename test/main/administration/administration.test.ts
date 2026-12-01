@@ -32,11 +32,8 @@ import { operationContract } from '../../../src/main/serverApi/serverContract.js
 import type { EncodedApiRequest } from '../../../src/main/serverApi/requestEncoding.js';
 import { SessionApi } from '../../../src/main/serverApi/sessionApi.js';
 import type { HttpResponse } from '../../../src/main/serverApi/serverHttpTransport.js';
-import {
-	createAdministrationService,
-	fakeAdministrationService,
-	type SessionFake
-} from '../mainTestServices.js';
+import { createAdministrationService, fakeAdministrationService, type SessionFake, withServices } from '../mainTestServices.js';
+import { IAdministrationMainService } from '../../../src/main/administration/administration.js';
 
 const id = 'y'.repeat(26);
 const other = 'b'.repeat(26);
@@ -747,34 +744,29 @@ void test('administration IPC binds identity, rejects extra arguments, rechecks 
 	let calls = 0;
 	let finish: ((value: { kind: 'success' }) => void) | undefined;
 	const removed: string[] = [];
-	const bridge = new AdministrationIpcBridge(
-		{
-			handle(channel, listener) {
-				if (channel === 'prctr:authenticated:administration') { handler = listener; }
-			},
-			removeHandler(channel) {
-				removed.push(channel);
-			}
-		},
-		{ principalId: id, sessionId: other },
-		fakeAdministrationService({
-			async administration(value, intent) {
-				assert.deepEqual(value, { principalId: id, sessionId: other });
-				assert.deepEqual(intent, { kind: 'disableUser', id });
-				calls++;
+	const bridge = withServices([IAdministrationMainService, fakeAdministrationService({
+		async administration(value, intent) {
+			assert.deepEqual(value, { principalId: id, sessionId: other });
+			assert.deepEqual(intent, { kind: 'disableUser', id });
+			calls++;
 
-				return new Promise((resolve) => {
-					finish = resolve;
-				});
-			},
-			observeAdministration() {
-				return { dispose() { } };
-			}
-		}),
-		() => {
-			if (!authorized) { throw new Error('Unauthorized sender'); }
+			return new Promise((resolve) => {
+				finish = resolve;
+			});
+		},
+		observeAdministration() {
+			return { dispose() { } };
 		}
-	);
+	})]).createInstance(AdministrationIpcBridge, {
+		handle(channel, listener) {
+			if (channel === 'prctr:authenticated:administration') { handler = listener; }
+		},
+		removeHandler(channel) {
+			removed.push(channel);
+		}
+	}, { principalId: id, sessionId: other }, () => {
+		if (!authorized) { throw new Error('Unauthorized sender'); }
+	}, undefined);
 	const event = {} as IpcMainInvokeEvent;
 	const invoke = (...args: unknown[]) => Promise.resolve(handler!(event, ...args));
 	authorized = false;

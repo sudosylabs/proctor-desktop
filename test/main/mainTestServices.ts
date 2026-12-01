@@ -34,6 +34,7 @@ import {
 import { INativeHostMainService } from '../../src/main/nativeHost/nativeHost.js';
 import { IServerHttpTransport, ServerHttpTransport } from '../../src/main/serverApi/serverHttpTransport.js';
 import { UserSettingsServer } from '../../src/main/settings/userSettingsServer.js';
+import type { ServiceIdentifier } from '../../src/vs/platform/instantiation/common/instantiation.js';
 import { TestInstantiationService } from '../vs/platform/instantiation/common/upstream/instantiationServiceMock.js';
 
 type Fake<T> = Omit<T, '_serviceBrand'>;
@@ -171,3 +172,14 @@ export {
 	fakeExamActivityService,
 	fakeUserSettingsService
 } from './mainServiceFakes.js';
+
+/** An instantiation service holding exactly these services, for creating one class under test. */
+export function withServices(
+	...entries: readonly (readonly [ServiceIdentifier<unknown>, unknown])[]
+): TestInstantiationService {
+	const instantiation = new TestInstantiationService();
+
+	for (const [id, service] of entries) { instantiation.set(id, service); }
+
+	return instantiation;
+}
