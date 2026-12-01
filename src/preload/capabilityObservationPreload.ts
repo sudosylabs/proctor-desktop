@@ -8,8 +8,6 @@
 import { ipcRenderer, type IpcRendererEvent } from 'electron';
 import type { IDisposable } from '../vs/base/common/lifecycle.js';
 
-let sequence = 0;
-
 /** Constructed only for literal, capability-specific channels by the owning preload. */
 export function createCapabilityObserver<I, R>(
 	channel: string,
@@ -17,6 +15,9 @@ export function createCapabilityObserver<I, R>(
 	validateResponse: (value: unknown) => R,
 	failure: R
 ): (intent: I, listener: (response: R) => void) => IDisposable {
+	// Ids only tell this channel's observations apart, so each channel counts its own.
+	let sequence = 0;
+
 	return (intent, listener) => {
 		const request = validateIntent(intent);
 		const id = ++sequence;

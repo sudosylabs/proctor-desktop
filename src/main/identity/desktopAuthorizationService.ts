@@ -51,6 +51,7 @@ import {
 	type DesktopTokens
 } from './desktopAuthProtocol.js';
 import { onUnexpectedError } from '../../vs/base/common/errors.js';
+import { IInstantiationService } from '../../vs/platform/instantiation/common/instantiation.js';
 
 interface CurrentSession {
 	readonly identity: VerifiedServerIdentity;
@@ -87,7 +88,8 @@ export class DesktopAuthorizationService extends Disposable implements IDesktopA
 		@IDesktopCredentialStore private readonly credentials: IDesktopCredentialStore,
 		@IServerHttpTransport private readonly transport: IServerHttpTransport,
 		@INativeHostMainService private readonly nativeHost: INativeHostMainService,
-		@IDesktopAuthCallbackPages private readonly pages: IDesktopAuthCallbackPages
+		@IDesktopAuthCallbackPages private readonly pages: IDesktopAuthCallbackPages,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super();
 	}
@@ -202,7 +204,7 @@ export class DesktopAuthorizationService extends Disposable implements IDesktopA
 			this.session = session;
 			const activeSession = session;
 			const refreshing = () => this._refresh !== undefined;
-			const signer = new SessionRequestSigner(this.transport, {
+			const signer = this.instantiationService.createInstance(SessionRequestSigner, {
 				credentials: () =>
 					this.session === activeSession &&
 						this.generation === generation &&

@@ -168,9 +168,9 @@ export async function runAccountPhotoTests(document: Document): Promise<void> {
 	const pane = services.instantiationService.createChild(
 		new ServiceCollection([
 			IPagePaneContext,
-			new PagePaneContext(
+			services.instantiationService.createInstance(
+				PagePaneContext,
 				document,
-				overlays,
 				menu,
 				new ToastHost(host, {
 					dismissLabel: 'Dismiss',
@@ -181,7 +181,9 @@ export async function runAccountPhotoTests(document: Document): Promise<void> {
 				'Close',
 				() => undefined,
 				(reason: string) => reason,
-				() => undefined
+				() => undefined,
+				() => undefined,
+				{ show: () => undefined, close: () => undefined }
 			)
 		])
 	);

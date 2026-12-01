@@ -8,6 +8,7 @@
 import { Ajv2020, type ValidateFunction } from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import { serverRealtimeSchemas } from './serverRealtimeContract.generated.js';
+import { Lazy } from '../../vs/base/common/lazy.js';
 
 const schemaBase = 'urn:proctor:realtime';
 
@@ -30,11 +31,8 @@ export function isValidServerEventPayload(schema: string | null, data: unknown):
 }
 
 const compiled = new Map<string, ValidateFunction>();
-let instance: Ajv2020 | undefined;
-
-function ajv(): Ajv2020 {
-	if (instance) { return instance; }
-	instance = new Ajv2020({ strict: false, allErrors: false, validateFormats: true });
+const validator = new Lazy(() => {
+	const instance = new Ajv2020({ strict: false, allErrors: false, validateFormats: true });
 	addFormats.default(instance);
 	instance.addSchema({
 		$id: schemaBase,
@@ -42,6 +40,10 @@ function ajv(): Ajv2020 {
 	});
 
 	return instance;
+});
+
+function ajv(): Ajv2020 {
+	return validator.value;
 }
 
 function openSchema(schema: unknown): unknown {

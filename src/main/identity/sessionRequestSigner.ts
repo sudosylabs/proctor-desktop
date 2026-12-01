@@ -7,7 +7,7 @@
 
 import { ServerApiError } from '../../shared/serverApi/serverApi.js';
 import type { EncodedApiRequest } from '../serverApi/requestEncoding.js';
-import type { HttpResponse, IServerHttpTransport } from '../serverApi/serverHttpTransport.js';
+import { IServerHttpTransport, type HttpResponse } from '../serverApi/serverHttpTransport.js';
 import { problemCode, sendWithDPoP } from './dpopExchange.js';
 import { createDPoPProof, type DesktopSigningKey } from './desktopSigningKey.js';
 
@@ -39,8 +39,8 @@ export interface SignedSessionPort {
  */
 export class SessionRequestSigner {
 	constructor(
-		private readonly transport: IServerHttpTransport,
-		private readonly session: SignedSessionPort
+		private readonly session: SignedSessionPort,
+		@IServerHttpTransport private readonly transport: IServerHttpTransport
 	) { }
 
 	async execute(request: EncodedApiRequest): Promise<HttpResponse> {

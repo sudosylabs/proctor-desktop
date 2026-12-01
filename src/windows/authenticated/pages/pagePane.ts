@@ -198,9 +198,9 @@ export class PagePane extends Disposable {
 				dismissIcon: proctorIconFactory('action.close', 14)
 			})
 		);
-		const context = new PagePaneContext(
+		const context = instantiationService.createInstance(
+			PagePaneContext,
 			document,
-			overlays,
 			this.menu,
 			toasts,
 			format.text('retry'),
