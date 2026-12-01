@@ -20,6 +20,6 @@ export async function buildEditorWorker(outdir: string): Promise<void> {
 		platform: 'browser',
 		plugins: [packagedEditorDependencies()],
 		target: chromiumTarget,
-		tsconfig: 'build/tsconfig.editor-worker.json'
+		tsconfig: 'src/tsconfig.json'
 	});
 }

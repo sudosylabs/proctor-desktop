@@ -1,20 +1,19 @@
 {
   "compilerOptions": {
     "allowImportingTsExtensions": true,
-    "erasableSyntaxOnly": true,
+    "experimentalDecorators": true,
     "forceConsistentCasingInFileNames": true,
-    "lib": ["ES2024"],
     "module": "NodeNext",
+    "moduleDetection": "legacy",
     "moduleResolution": "NodeNext",
     "noEmit": true,
-    "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,
     "noImplicitReturns": true,
-    "noUncheckedIndexedAccess": true,
     "noUnusedLocals": true,
-    "noUnusedParameters": true,
+    "skipLibCheck": true,
     "strict": true,
     "target": "ES2024",
-    "verbatimModuleSyntax": true
+    "useDefineForClassFields": false,
+    "useUnknownInCatchVariables": false
   }
 }

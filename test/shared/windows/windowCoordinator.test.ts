@@ -44,7 +44,7 @@ class FakeWindow implements ManagedProductWindow {
 	}
 }
 
-suite('ProductWindowCoordinator', () => {
+void suite('ProductWindowCoordinator', () => {
 	test('destroys authenticated before candidate, preserves binding, and requires departure permission', () => {
 		const log: string[] = [];
 		const windows: FakeWindow[] = [];

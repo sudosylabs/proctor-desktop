@@ -29,7 +29,7 @@ await Promise.all([
 		outdir,
 		platform: 'browser',
 		target: chromiumTarget,
-		tsconfig: 'build/tsconfig.browser.json'
+		tsconfig: 'src/tsconfig.json'
 	}),
 	build({
 		absWorkingDir: repositoryRoot,
@@ -40,7 +40,7 @@ await Promise.all([
 		outdir,
 		platform: 'node',
 		target: nodeTarget,
-		tsconfig: 'build/tsconfig.electron-test.json'
+		tsconfig: 'test/tsconfig.node.json'
 	})
 ]);
 writeFileSync(

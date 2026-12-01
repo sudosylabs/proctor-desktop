@@ -12,7 +12,7 @@ import { settingsRegistry } from '../../../src/shared/settings/settingsRegistry.
 
 const id = 'ybndrfg8ejkmcpqxot1uwisza3';
 
-suite('administration lists setting', () => {
+void suite('administration lists setting', () => {
 	test('remembered page sizes and saved views keep only their known shapes', () => {
 		const value = {
 			pageSizes: { users: 25, audits: 50 },

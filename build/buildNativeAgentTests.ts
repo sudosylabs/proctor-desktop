@@ -44,4 +44,4 @@ copyFileSync(
 	),
 	join(repositoryRoot, NATIVE_AGENT_TEST_BINARY)
 );
-await buildNodeTests('native-agent', 'native-agent-tests', 'build/tsconfig.native-agent-test.json');
+await buildNodeTests('native-agent', 'native-agent-tests', 'test/tsconfig.node.json');

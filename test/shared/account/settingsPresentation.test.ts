@@ -37,7 +37,7 @@ function englishText(row: SettingRow): SettingSearchText {
 	};
 }
 
-test('the page has three tabs and offers each registered setting once', () => {
+void test('the page has three tabs and offers each registered setting once', () => {
 	assert.deepStrictEqual(settingsTabs, ['appearance', 'editor', 'accessibility']);
 	const ids = settingsPageIds();
 	assert.strictEqual(new Set(ids).size, ids.length);
@@ -50,7 +50,7 @@ test('the page has three tabs and offers each registered setting once', () => {
 	}
 });
 
-test('exam browser zoom sits beside interface size on Appearance', () => {
+void test('exam browser zoom sits beside interface size on Appearance', () => {
 	const size = settingsLayout.appearance.find((group) => group.title === 'settingsGroupSize')!;
 	assert.deepStrictEqual(
 		size.rows.map((row) => row.id),
@@ -61,7 +61,7 @@ test('exam browser zoom sits beside interface size on Appearance', () => {
 	assert.strictEqual(zoom.title.defaultMessage, 'Exam browser zoom');
 });
 
-test('find matches titles, descriptions, choices and keywords, naming tab and group', () => {
+void test('find matches titles, descriptions, choices and keywords, naming tab and group', () => {
 	const byTitle = matchingRows('minimap', englishText);
 	assert.deepStrictEqual(
 		byTitle.map((match) => [match.tab, match.group, match.row.id]),
@@ -84,7 +84,7 @@ test('find matches titles, descriptions, choices and keywords, naming tab and gr
 	);
 });
 
-test('find needs every word, ignores case and accents, and nothing for blank queries', () => {
+void test('find needs every word, ignores case and accents, and nothing for blank queries', () => {
 	assert.deepStrictEqual(
 		matchingRows('LINE  height', englishText).map((match) => match.row.id),
 		['editor.lineHeight']
@@ -99,7 +99,7 @@ test('find needs every word, ignores case and accents, and nothing for blank que
 	assert.strictEqual(isSearching(' a '), true);
 });
 
-test('a stored value maps to the choice the control shows', () => {
+void test('a stored value maps to the choice the control shows', () => {
 	const row = (id: string): SettingRow =>
 		settingsTabs
 			.flatMap((tab) => settingsLayout[tab].flatMap((group) => group.rows))

@@ -284,15 +284,13 @@
         "toolchain.single-esm-graph"
       ],
       "evidence": [
-        "build/tsconfig.base.json",
-        "build/tsconfig.common.json",
-        "build/tsconfig.base-common.json",
-        "build/tsconfig.base-common-test.json",
-        "build/tsconfig.common-test.json",
-        "build/tsconfig.browser.json",
-        "build/tsconfig.electron-main.json",
-        "build/tsconfig.electron-test.json",
-        "package.json"
+        "package.json",
+        "tsconfig.json",
+        "src/tsconfig.json",
+        "src/tsconfig.node.json",
+        "test/tsconfig.json",
+        "test/tsconfig.node.json",
+        "build/tsconfig.json"
       ]
     },
     {
@@ -359,13 +357,17 @@
         "src/vs/base/common/cancellation.ts",
         "src/vs/base/common/async.ts",
         "src/vs/base/common/observable.ts",
-        "build/tsconfig.base-common.json",
-        "build/tsconfig.base-common-test.json",
         "build/buildBaseCommonTests.ts",
         "test/vs/base/common/upstream/event.test.ts",
         "test/vs/base/common/upstream/observables/observable.test.ts",
         "test/electron/browserHarness.real.test.ts",
-        "package.json"
+        "package.json",
+        "tsconfig.json",
+        "src/tsconfig.json",
+        "src/tsconfig.node.json",
+        "test/tsconfig.json",
+        "test/tsconfig.node.json",
+        "build/tsconfig.json"
       ]
     },
     {

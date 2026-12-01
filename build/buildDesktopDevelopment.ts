@@ -57,7 +57,7 @@ await Promise.all([
 		outdir,
 		platform: 'browser',
 		target: chromiumTarget,
-		tsconfig: 'build/tsconfig.browser.json'
+		tsconfig: 'src/tsconfig.json'
 	}),
 	build({
 		absWorkingDir: repositoryRoot,
@@ -70,7 +70,7 @@ await Promise.all([
 		platform: 'node',
 		...nodeEsmRuntime,
 		target: nodeTarget,
-		tsconfig: 'build/tsconfig.electron-main.json'
+		tsconfig: 'src/tsconfig.node.json'
 	}),
 	...(['launch', 'authenticated'] as const).map((kind) =>
 		build({
@@ -85,7 +85,7 @@ await Promise.all([
 			outdir,
 			platform: 'node',
 			target: nodeTarget,
-			tsconfig: 'build/tsconfig.electron-browser.json'
+			tsconfig: 'src/tsconfig.node.json'
 		})
 	)
 ]);

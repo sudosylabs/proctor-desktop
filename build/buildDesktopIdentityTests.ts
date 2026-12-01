@@ -24,7 +24,7 @@ await build({
 	platform: 'node',
 	loader: { '.css': 'text' },
 	target: nodeTarget,
-	tsconfig: 'build/tsconfig.electron-test.json'
+	tsconfig: 'test/tsconfig.node.json'
 });
 writeFileSync(
 	`${outdir}/package.json`,

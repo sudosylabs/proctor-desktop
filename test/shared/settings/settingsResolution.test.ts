@@ -10,7 +10,7 @@ import { suite, test } from '../../vs/base/common/upstream/testAdapter.ts';
 import { parseSettingsDocument } from '../../../src/shared/settings/settingsDocument.ts';
 import { EffectiveSettings } from '../../../src/shared/settings/settingsResolution.ts';
 
-suite('Effective User Settings', () => {
+void suite('Effective User Settings', () => {
 	test('applies the complete precedence chain and reports bounded provenance', () => {
 		const document = parseSettingsDocument(
 			'{"window.zoomLevel":110,"editor.fontSize":15,"[typescript]":{"editor.fontSize":16}}'

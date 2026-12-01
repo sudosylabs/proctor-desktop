@@ -7,4 +7,4 @@
 
 import { buildNodeTests } from './lib/nodeTests.ts';
 
-await buildNodeTests('editor', 'editor-core-tests', 'build/tsconfig.editor-core-test.json');
+await buildNodeTests('editor', 'editor-core-tests', 'test/tsconfig.json');

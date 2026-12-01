@@ -12,7 +12,7 @@ import {
 	validateWindowIntent
 } from '../../../src/shared/windows/windowProtocol.ts';
 
-suite('Product window protocol', () => {
+void suite('Product window protocol', () => {
 	test('normalizes HTTPS origins and rejects credentials, paths, and malformed identities', () => {
 		const descriptor = validateWindowDescriptor({
 			kind: 'authenticated',

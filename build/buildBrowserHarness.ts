@@ -41,7 +41,7 @@ await Promise.all([
 		platform: 'browser',
 		sourcemap: false,
 		target: chromiumTarget,
-		tsconfig: 'build/tsconfig.browser.json'
+		tsconfig: 'src/tsconfig.json'
 	}),
 	build({
 		absWorkingDir: repositoryRoot,
@@ -54,7 +54,7 @@ await Promise.all([
 		platform: 'node',
 		sourcemap: false,
 		target: nodeTarget,
-		tsconfig: 'build/tsconfig.electron-main.json'
+		tsconfig: 'src/tsconfig.node.json'
 	})
 ]);
 

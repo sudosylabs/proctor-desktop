@@ -67,7 +67,7 @@ export const bundledThemesGenerator: Generator = {
 			format: 'esm',
 			platform: 'node',
 			target: 'node24',
-			tsconfig: 'build/tsconfig.platform-foundation.json'
+			tsconfig: 'src/tsconfig.json'
 		});
 		const module = (await import(
 			`data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0]!.text).toString('base64')}`
