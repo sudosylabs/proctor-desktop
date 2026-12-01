@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
-import { test } from 'node:test';
+import { test, type TestContext } from 'node:test';
 import type { IpcMainInvokeEvent } from 'electron/main';
 import {
 	administrationChanges,
@@ -136,6 +136,18 @@ function harness(
 			api.dispose();
 		}
 	};
+}
+
+/** A harness the test disposes when it ends. */
+function served(
+	t: TestContext,
+	answer: (request: EncodedApiRequest, index: number) => HttpResponse | Promise<HttpResponse>,
+	port: Partial<SessionFake> = {}
+): Harness {
+	const h = harness(answer, port);
+	t.after(h.dispose);
+
+	return h;
 }
 
 const path = (request: EncodedApiRequest) => {
@@ -333,87 +345,107 @@ void test('reads are whitelist projections bound to one page and one cached quer
 	}
 });
 
-void test('the directory carries summaries and totals, and counts leave out what is hidden', async () => {
-	const unit = 'u'.repeat(26);
-	const h = harness((request) => {
-		const route = path(request);
+const unitId = 'u'.repeat(26);
 
-		if (route.startsWith('GET /api/v1/users?')) {
-			return json({
-				items: [
-					userDto({
-						summary: {
-							affiliations: [
-								{
-									kind: 'student',
-									academic_units: [{ id: unit, name: 'Computer Science' }],
-									academic_units_more: 2
-								}
-							],
-							affiliations_more: 0,
-							roles: [
-								{
-									role_id: unit,
-									display_name: 'Teacher',
-									scope_type: 'academic_unit',
-									scope_id: unit,
-									scope_name: 'Computer Science'
-								}
-							],
-							roles_more: 1
-						}
-					})
-				],
-				total: 10000,
-				total_is_lower_bound: true
-			});
-		}
+function directoryAnswer(request: EncodedApiRequest): HttpResponse {
+	const route = path(request);
 
-		if (route === 'GET /api/v1/administration/counts') { return json({ failed_jobs: 2, failed_jobs_is_lower_bound: false }); }
-
-		throw new Error(`Unexpected ${route}`);
-	});
-
-	try {
-		const users = await h.service.administration(binding, {
-			kind: 'users',
-			affiliation: ['student', 'staff'],
-			academicUnitId: unit,
-			limit: 10
-		});
-		assert.equal(
-			path(h.requests[0]!),
-			`GET /api/v1/users?affiliation=student&affiliation=staff&academic_unit_id=${unit}&limit=10`
-		);
-		assert.ok(users.kind === 'data' && users.data.resource === 'users');
-		assert.equal(users.data.value.total, 10000);
-		assert.equal(users.data.value.totalAtLeast, true);
-		assert.deepEqual(users.data.value.items[0]!.summary, {
-			affiliations: [
-				{
-					kind: 'student',
-					units: [{ id: unit, name: 'Computer Science' }],
-					unitsMore: 2
-				}
+	if (route.startsWith('GET /api/v1/users?')) {
+		return json({
+			items: [
+				userDto({
+					summary: {
+						affiliations: [
+							{
+								kind: 'student',
+								academic_units: [{ id: unitId, name: 'Computer Science' }],
+								academic_units_more: 2
+							}
+						],
+						affiliations_more: 0,
+						roles: [
+							{
+								role_id: unitId,
+								display_name: 'Teacher',
+								scope_type: 'academic_unit',
+								scope_id: unitId,
+								scope_name: 'Computer Science'
+							}
+						],
+						roles_more: 1
+					}
+				})
 			],
-			affiliationsMore: 0,
-			roles: [
-				{
-					roleId: unit,
-					displayName: 'Teacher',
-					scopeType: 'academic_unit',
-					scopeName: 'Computer Science'
-				}
-			],
-			rolesMore: 1
+			total: 10000,
+			total_is_lower_bound: true
 		});
-		assert.deepEqual(await h.service.administration(binding, { kind: 'counts' }), {
-			kind: 'data',
-			data: { resource: 'counts', value: { failedJobs: { count: 2, atLeast: false } } }
-		});
-	} finally {
-		h.dispose();
 	}
+
+	if (route === 'GET /api/v1/administration/counts') { return json({ failed_jobs: 2, failed_jobs_is_lower_bound: false }); }
+
+	throw new Error(`Unexpected ${route}`);
+}
+
+async function readDirectory(t: TestContext) {
+	const h = served(t, directoryAnswer);
+	const users = await h.service.administration(binding, {
+		kind: 'users',
+		affiliation: ['student', 'staff'],
+		academicUnitId: unitId,
+		limit: 10
+	});
+	assert.ok(users.kind === 'data' && users.data.resource === 'users');
+
+	return { h, users: users.data.value };
+}
+
+void test('the directory sends its affiliation and unitId filters in the server names', async (t) => {
+	const { h } = await readDirectory(t);
+
+	assert.equal(
+		path(h.requests[0]!),
+		`GET /api/v1/users?affiliation=student&affiliation=staff&academic_unit_id=${unitId}&limit=10`
+	);
+});
+
+void test('the directory carries its total and whether it is only a lower bound', async (t) => {
+	const { users } = await readDirectory(t);
+
+	assert.equal(users.total, 10000);
+	assert.equal(users.totalAtLeast, true);
+});
+
+void test('each person in the directory carries a summary of their affiliations and roles', async (t) => {
+	const { users } = await readDirectory(t);
+
+	assert.deepEqual(users.items[0]!.summary, {
+		affiliations: [
+			{
+				kind: 'student',
+				units: [{ id: unitId, name: 'Computer Science' }],
+				unitsMore: 2
+			}
+		],
+		affiliationsMore: 0,
+		roles: [
+			{
+				roleId: unitId,
+				displayName: 'Teacher',
+				scopeType: 'academic_unit',
+				scopeName: 'Computer Science'
+			}
+		],
+		rolesMore: 1
+	});
+});
+
+void test('counts say how many jobs failed and whether that is exact', async (t) => {
+	const h = served(t, directoryAnswer);
+
+	assert.deepEqual(await h.service.administration(binding, { kind: 'counts' }), {
+		kind: 'data',
+		data: { resource: 'counts', value: { failedJobs: { count: 2, atLeast: false } } }
+	});
 });
 
 void test('a disable sends its reason, and academic batches carry a key and per-item results', async () => {
@@ -794,12 +826,16 @@ void test('administration IPC binds identity, rejects extra arguments, rechecks 
 	bridge.dispose();
 });
 
-void test('pages a server event keeps current subscribe on the Institution and poll less; others poll', async () => {
-	const subscriptions: { name: string; scope: unknown }[] = [];
-	const polls: number[] = [];
-	const refreshed: unknown[] = [];
-	const listeners: (() => void)[] = [];
-	let accept = true;
+interface ObservedPage {
+	readonly subscriptions: { name: string; scope: unknown }[];
+	readonly polls: number[];
+	readonly refreshed: unknown[];
+	readonly listeners: (() => void)[];
+}
+
+/** Observes one page over a Session whose reads and events only record what they are asked. */
+function observePage(t: TestContext, intent: AdministrationIntent): ObservedPage {
+	const page: ObservedPage = { subscriptions: [], polls: [], refreshed: [], listeners: [] };
 	const api = {
 		reads: {
 			observe: (
@@ -808,19 +844,19 @@ void test('pages a server event keeps current subscribe on the Institution and p
 				_listener: unknown,
 				options: { pollIntervalMs: number }
 			) => {
-				polls.push(options.pollIntervalMs);
+				page.polls.push(options.pollIntervalMs);
 
 				return { dispose() { } };
 			},
-			refresh: (key: unknown) => void refreshed.push(key),
-			refreshTags: (tags: unknown) => void refreshed.push(tags)
+			refresh: (key: unknown) => void page.refreshed.push(key),
+			refreshTags: (tags: unknown) => void page.refreshed.push(tags)
 		},
 		events: {
 			on: (name: string, scope: unknown, listener: () => void) => {
-				subscriptions.push({ name, scope });
-				listeners.push(listener);
+				page.subscriptions.push({ name, scope });
+				page.listeners.push(listener);
 
-				return { accepted: Promise.resolve(scope === undefined || accept), dispose() { } };
+				return { accepted: Promise.resolve(true), dispose() { } };
 			}
 		}
 	};
@@ -832,49 +868,42 @@ void test('pages a server event keeps current subscribe on the Institution and p
 		},
 		cancelReauthentication() { }
 	});
+	t.after(() => service.dispose());
+	const observation = service.observeAdministration(binding, intent, () => { });
+	t.after(() => observation.dispose());
 
-	try {
-		const institution = (action: string) => ({
-			action,
-			resourceType: 'institution',
-			resourceId: id
-		});
-		const jobs = service.observeAdministration(binding, { kind: 'jobs', limit: 10 }, () => { });
-		assert.deepEqual(subscriptions, [{ name: 'job.changed', scope: institution('job.view') }]);
-		assert.deepEqual(polls, [300_000]);
-		listeners[0]!();
-		assert.deepEqual(refreshed, [['job', 'keys']], 'the event hints the tags it names');
-		jobs.dispose();
+	return page;
+}
 
-		subscriptions.length = 0;
-		polls.length = 0;
-		service
-			.observeAdministration(binding, { kind: 'onboardingImports', limit: 10 }, () => { })
-			.dispose();
-		assert.deepEqual(subscriptions, [
-			{ name: 'onboarding_import.changed', scope: institution('onboarding_batch.view') },
+const onInstitution = (action: string) => ({ action, resourceType: 'institution', resourceId: id });
+
+for (const [kind, subscriptions, poll] of [
+	['jobs', [{ name: 'job.changed', scope: onInstitution('job.view') }], 300_000],
+	[
+		'onboardingImports',
+		[
+			{ name: 'onboarding_import.changed', scope: onInstitution('onboarding_batch.view') },
 			{ name: 'onboarding_import.changed', scope: undefined }
-		]);
-		assert.deepEqual(polls, [300_000]);
+		],
+		300_000
+	],
+	['invitations', [{ name: 'invitation.changed', scope: onInstitution('invitation.view') }], 300_000],
+	['users', [], 60_000]
+] as const) {
+	void test(`the ${kind} page subscribes to ${subscriptions.length ? subscriptions[0].name : 'no event'} and polls every ${poll / 1000} s`, (t) => {
+		const page = observePage(t, { kind, limit: 10 } as AdministrationIntent);
 
-		subscriptions.length = 0;
-		polls.length = 0;
-		service
-			.observeAdministration(binding, { kind: 'invitations', limit: 10 }, () => { })
-			.dispose();
-		assert.deepEqual(subscriptions, [
-			{ name: 'invitation.changed', scope: institution('invitation.view') }
-		]);
-		assert.deepEqual(polls, [300_000]);
+		assert.deepEqual(page.subscriptions, subscriptions, 'subscriptions');
+		assert.deepEqual(page.polls, [poll], 'polling');
+	});
+}
 
-		subscriptions.length = 0;
-		polls.length = 0;
-		service.observeAdministration(binding, { kind: 'users', limit: 10 }, () => { }).dispose();
-		assert.deepEqual(subscriptions, []);
-		assert.deepEqual(polls, [60_000]);
-	} finally {
-		service.dispose();
-	}
+void test('a server event refreshes the tags it names', (t) => {
+	const page = observePage(t, { kind: 'jobs', limit: 10 });
+
+	page.listeners[0]!();
+
+	assert.deepEqual(page.refreshed, [['job', 'keys']]);
 });
 
 void test('list orders, page sizes and filters are closed sets from the contract', () => {
@@ -932,600 +961,635 @@ void test('list orders, page sizes and filters are closed sets from the contract
 	);
 });
 
-void test('lists send their order and filters in the server names', async () => {
-	const h = harness(() => json({ items: [] }));
+const after = Date.parse('2026-01-01T00:00:00Z');
+const before = Date.parse('2026-02-01T00:00:00Z');
+const iso = (value: number) => encodeURIComponent(new Date(value).toISOString());
 
-	try {
-		const sent = async (intent: AdministrationIntent) => {
-			await h.service.administration(binding, intent);
+const listRequests: readonly (readonly [AdministrationIntent, string])[] = [
+	[
+		{
+			kind: 'users',
+			limit: 50,
+			roleIds: [id, other],
+			state: 'disabled',
+			neverSignedIn: true,
+			lastActiveAfter: after,
+			lastActiveBefore: before,
+			sort: 'last_active',
+			dir: 'desc'
+		},
+		`GET /api/v1/users?role_id=${id}&role_id=${other}&state=disabled&never_signed_in=true` +
+		`&last_active_after=${iso(after)}&last_active_before=${iso(before)}` +
+		'&sort=last_active&dir=desc&limit=50'
+	],
+	[
+		{
+			kind: 'audits',
+			limit: 25,
+			subjectUserId: id,
+			actions: ['user.manage', 'user.mfa.reset'],
+			status: 'fail',
+			createdBefore: before,
+			order: 'asc'
+		},
+		`GET /api/v1/audits?limit=25&subject_user_id=${id}&action=user.manage&action=user.mfa.reset` +
+		`&status=fail&created_before=${iso(before)}&order=asc`
+	],
+	[
+		{
+			kind: 'mailDeliveries',
+			limit: 10,
+			recipientUserId: id,
+			createdBefore: before,
+			sort: 'created',
+			dir: 'asc'
+		},
+		`GET /api/v1/mail/deliveries?limit=10&recipient_user_id=${id}` +
+		`&created_before=${iso(before)}&sort=created&dir=asc`
+	],
+	[
+		{ kind: 'classMembers', classId: id, limit: 10, sort: 'name', dir: 'desc' },
+		`GET /api/v1/classes/${id}/members?sort=name&dir=desc&limit=10`
+	],
+	[
+		{ kind: 'unitMembers', unitId: id, limit: 10, sort: 'since', dir: 'asc' },
+		`GET /api/v1/academic-units/${id}/members?sort=since&dir=asc&limit=10`
+	],
+	[
+		{ kind: 'academicPeriods', limit: 10, overlapsFrom: after, overlapsUntil: before },
+		`GET /api/v1/academic-periods?overlaps_from=${iso(after)}&overlaps_until=${iso(before)}&limit=10`
+	],
+	[
+		{ kind: 'unitClasses', unitId: id, limit: 10, dir: 'desc' },
+		`GET /api/v1/academic-units/${id}/classes?dir=desc&limit=10`
+	],
+	[
+		{ kind: 'levelClasses', levelId: id, limit: 10, dir: 'desc' },
+		`GET /api/v1/programme-levels/${id}/classes?dir=desc&limit=10`
+	],
+	[{ kind: 'audits', limit: 10, auditKind: 'change' }, 'GET /api/v1/audits?limit=10&kind=change'],
+	[
+		{ kind: 'roleBindings', limit: 10, roleIds: [id, other] },
+		`GET /api/v1/role-bindings?role_id=${id}&role_id=${other}&limit=10`
+	],
+	[{ kind: 'jobs', limit: 10, order: 'asc' }, 'GET /api/v1/jobs?limit=10&order=asc'],
+	[
+		{ kind: 'onboardingImports', limit: 10, order: 'asc' },
+		'GET /api/v1/onboarding-imports?limit=10&order=asc'
+	]
+];
 
-			return path(h.requests.at(-1)!);
-		};
+void test('lists send their order and filters in the server names', async (t) => {
+	const h = served(t, () => json({ items: [] }));
 
-		const after = Date.parse('2026-01-01T00:00:00Z');
-		const before = Date.parse('2026-02-01T00:00:00Z');
-		const iso = (value: number) => encodeURIComponent(new Date(value).toISOString());
-		assert.equal(
-			await sent({
-				kind: 'users',
-				limit: 50,
-				roleIds: [id, other],
-				state: 'disabled',
-				neverSignedIn: true,
-				lastActiveAfter: after,
-				lastActiveBefore: before,
-				sort: 'last_active',
-				dir: 'desc'
-			}),
-			`GET /api/v1/users?role_id=${id}&role_id=${other}&state=disabled&never_signed_in=true` +
-			`&last_active_after=${iso(after)}&last_active_before=${iso(before)}` +
-			'&sort=last_active&dir=desc&limit=50'
-		);
-		assert.equal(
-			await sent({
-				kind: 'audits',
-				limit: 25,
-				subjectUserId: id,
-				actions: ['user.manage', 'user.mfa.reset'],
-				status: 'fail',
-				createdBefore: before,
-				order: 'asc'
-			}),
-			`GET /api/v1/audits?limit=25&subject_user_id=${id}&action=user.manage&action=user.mfa.reset` +
-			`&status=fail&created_before=${iso(before)}&order=asc`
-		);
-		assert.equal(
-			await sent({
-				kind: 'mailDeliveries',
-				limit: 10,
-				recipientUserId: id,
-				createdBefore: before,
-				sort: 'created',
-				dir: 'asc'
-			}),
-			`GET /api/v1/mail/deliveries?limit=10&recipient_user_id=${id}` +
-			`&created_before=${iso(before)}&sort=created&dir=asc`
-		);
-		assert.equal(
-			await sent({ kind: 'classMembers', classId: id, limit: 10, sort: 'name', dir: 'desc' }),
-			`GET /api/v1/classes/${id}/members?sort=name&dir=desc&limit=10`
-		);
-		assert.equal(
-			await sent({ kind: 'unitMembers', unitId: id, limit: 10, sort: 'since', dir: 'asc' }),
-			`GET /api/v1/academic-units/${id}/members?sort=since&dir=asc&limit=10`
-		);
-		assert.equal(
-			await sent({
-				kind: 'academicPeriods',
-				limit: 10,
-				overlapsFrom: after,
-				overlapsUntil: before
-			}),
-			`GET /api/v1/academic-periods?overlaps_from=${iso(after)}` +
-			`&overlaps_until=${iso(before)}&limit=10`
-		);
-		assert.equal(
-			await sent({ kind: 'unitClasses', unitId: id, limit: 10, dir: 'desc' }),
-			`GET /api/v1/academic-units/${id}/classes?dir=desc&limit=10`
-		);
-		assert.equal(
-			await sent({ kind: 'levelClasses', levelId: id, limit: 10, dir: 'desc' }),
-			`GET /api/v1/programme-levels/${id}/classes?dir=desc&limit=10`
-		);
-		assert.equal(
-			await sent({ kind: 'audits', limit: 10, auditKind: 'change' }),
-			'GET /api/v1/audits?limit=10&kind=change'
-		);
-		assert.equal(
-			await sent({ kind: 'roleBindings', limit: 10, roleIds: [id, other] }),
-			`GET /api/v1/role-bindings?role_id=${id}&role_id=${other}&limit=10`
-		);
-		assert.equal(
-			await sent({ kind: 'jobs', limit: 10, order: 'asc' }),
-			'GET /api/v1/jobs?limit=10&order=asc'
-		);
-		assert.equal(
-			await sent({ kind: 'onboardingImports', limit: 10, order: 'asc' }),
-			'GET /api/v1/onboarding-imports?limit=10&order=asc'
-		);
-	} finally {
-		h.dispose();
+	for (const [index, [intent, expected]] of listRequests.entries()) {
+		await h.service.administration(binding, intent);
+		assert.equal(path(h.requests.at(-1)!), expected, `case ${index}: ${intent.kind}`);
 	}
 });
 
-void test('roles count who holds them, and mail names its recipient when the viewer may see them', async () => {
-	const role = {
-		id,
-		name: 'teacher',
-		display_name: 'Teacher',
-		description: '',
-		built_in: true,
-		permissions: ['class.view'],
-		grantable_scope_types: ['institution', 'academic_unit', 'class'],
-		created_at: at,
-		updated_at: at
-	};
-	const delivery = {
-		id,
-		occurrence_id: other,
-		state: 'failed',
-		masked_recipient: 'a***@example.test',
-		template_key: 'identity.verify_email',
-		template_digest: 'd'.repeat(64),
-		attempt_count: 2,
-		message_id: '<m@example.test>',
-		message_date: at,
-		created_at: at,
-		updated_at: at,
-		deadline: at
-	};
-	const h = harness((request) => {
-		const route = path(request);
+const roleDto = {
+	id,
+	name: 'teacher',
+	display_name: 'Teacher',
+	description: '',
+	built_in: true,
+	permissions: ['class.view'],
+	grantable_scope_types: ['institution', 'academic_unit', 'class'],
+	created_at: at,
+	updated_at: at
+};
 
-		if (route.startsWith('GET /api/v1/permissions')) {
-			return json({
-				permissions: [
-					{
-						name: 'audit.view',
-						title: 'View audits',
-						description: 'See the security record.',
-						area: 'records',
-						scope_types: ['institution']
-					},
-					{
-						name: 'user.manage.override',
-						title: 'Change anyone',
-						description: '',
-						area: 'people',
-						scope_types: ['institution'],
-						override_of: 'user.manage'
-					}
-				],
-				areas: [
-					{ area: 'records', title: 'Records' },
-					{ area: 'people', title: 'People' }
-				]
-			});
-		}
+const deliveryDto = {
+	id,
+	occurrence_id: other,
+	state: 'failed',
+	masked_recipient: 'a***@example.test',
+	template_key: 'identity.verify_email',
+	template_digest: 'd'.repeat(64),
+	attempt_count: 2,
+	message_id: '<m@example.test>',
+	message_date: at,
+	created_at: at,
+	updated_at: at,
+	deadline: at
+};
 
-		if (route.startsWith('GET /api/v1/roles')) {
-			return json({
-				items: [
-					{
-						...role,
-						holders: {
-							bindings: 30,
-							bindings_is_lower_bound: false,
-							users: 23,
-							users_is_lower_bound: false,
-							scopes: 6,
-							scopes_is_lower_bound: false
-						}
-					},
-					{ ...role, id: other, name: 'auditor', display_name: 'Auditor' }
-				]
-			});
-		}
+function rolesAndMailAnswer(request: EncodedApiRequest): HttpResponse {
+	const route = path(request);
 
-		if (route.startsWith('GET /api/v1/mail/deliveries')) {
-			return json({
-				items: [
-					{ ...delivery, target_user_id: other, recipient_display_name: 'Ada Lovelace' },
-					{ ...delivery, id: other, target_invitation_id: id }
-				]
-			});
-		}
-
-		throw new Error(`Unexpected ${route}`);
-	});
-
-	try {
-		const roles = await h.service.administration(binding, { kind: 'roles', limit: 10 });
-		assert.ok(roles.kind === 'data' && roles.data.resource === 'roles');
-		assert.deepEqual(roles.data.value.items[0]!.holders, {
-			bindings: 30,
-			bindingsIsLowerBound: false,
-			users: 23,
-			usersIsLowerBound: false,
-			scopes: 6,
-			scopesIsLowerBound: false
-		});
-		// A viewer who may see no bindings gets no counts, not zero.
-		assert.equal(roles.data.value.items[1]!.holders, undefined);
-		assert.deepEqual(roles.data.value.items[0]!.grantableScopeTypes, [
-			'institution',
-			'academic_unit',
-			'class'
-		]);
-
-		// The catalogue keeps the server's names and areas, and an override says what it widens.
-		const catalogue = await h.service.administration(binding, { kind: 'permissions' });
-		assert.ok(catalogue.kind === 'data' && catalogue.data.resource === 'permissions');
-		assert.deepEqual(catalogue.data.value.permissions[0], {
-			name: 'audit.view',
-			title: 'View audits',
-			description: 'See the security record.',
-			area: 'records',
-			scopeTypes: ['institution']
-		});
-		assert.equal(catalogue.data.value.permissions[1]!.overrideOf, 'user.manage');
-		assert.deepEqual(
-			catalogue.data.value.areas.map((area) => area.title),
-			['Records', 'People']
-		);
-
-		const mail = await h.service.administration(binding, { kind: 'mailDeliveries', limit: 10 });
-		assert.ok(mail.kind === 'data' && mail.data.resource === 'mailDeliveries');
-		assert.deepEqual(
-			mail.data.value.items.map((item) => [
-				item.recipientName,
-				item.targetUserId,
-				item.recipient
-			]),
-			[
-				['Ada Lovelace', other, 'a***@example.test'],
-				[undefined, undefined, 'a***@example.test']
+	if (route.startsWith('GET /api/v1/permissions')) {
+		return json({
+			permissions: [
+				{
+					name: 'audit.view',
+					title: 'View audits',
+					description: 'See the security record.',
+					area: 'records',
+					scope_types: ['institution']
+				},
+				{
+					name: 'user.manage.override',
+					title: 'Change anyone',
+					description: '',
+					area: 'people',
+					scope_types: ['institution'],
+					override_of: 'user.manage'
+				}
+			],
+			areas: [
+				{ area: 'records', title: 'Records' },
+				{ area: 'people', title: 'People' }
 			]
-		);
-	} finally {
-		h.dispose();
+		});
 	}
+
+	if (route.startsWith('GET /api/v1/roles')) {
+		return json({
+			items: [
+				{
+					...roleDto,
+					holders: {
+						bindings: 30,
+						bindings_is_lower_bound: false,
+						users: 23,
+						users_is_lower_bound: false,
+						scopes: 6,
+						scopes_is_lower_bound: false
+					}
+				},
+				{ ...roleDto, id: other, name: 'auditor', display_name: 'Auditor' }
+			]
+		});
+	}
+
+	if (route.startsWith('GET /api/v1/mail/deliveries')) {
+		return json({
+			items: [
+				{ ...deliveryDto, target_user_id: other, recipient_display_name: 'Ada Lovelace' },
+				{ ...deliveryDto, id: other, target_invitation_id: id }
+			]
+		});
+	}
+
+	throw new Error(`Unexpected ${route}`);
+}
+
+async function readRoles(t: TestContext) {
+	const roles = await served(t, rolesAndMailAnswer).service.administration(binding, { kind: 'roles', limit: 10 });
+	assert.ok(roles.kind === 'data' && roles.data.resource === 'roles');
+
+	return roles.data.value.items;
+}
+
+async function readPermissions(t: TestContext) {
+	const catalogue = await served(t, rolesAndMailAnswer).service.administration(binding, { kind: 'permissions' });
+	assert.ok(catalogue.kind === 'data' && catalogue.data.resource === 'permissions');
+
+	return catalogue.data.value;
+}
+
+void test('a role says how many bindings, people and scopes hold it', async (t) => {
+	const [teacher] = await readRoles(t);
+
+	assert.deepEqual(teacher!.holders, {
+		bindings: 30,
+		bindingsIsLowerBound: false,
+		users: 23,
+		usersIsLowerBound: false,
+		scopes: 6,
+		scopesIsLowerBound: false
+	});
 });
 
-void test('audits carry their summary, classes their student count, and first pages their total', async () => {
-	const unit = 'u'.repeat(26);
-	const classDto = (n: number) => ({
+void test('a role whose holders the viewer may not see has no counts, not zero', async (t) => {
+	const [, auditor] = await readRoles(t);
+
+	assert.equal(auditor!.holders, undefined);
+});
+
+void test('a role keeps the scopes it can be granted on', async (t) => {
+	const [teacher] = await readRoles(t);
+
+	assert.deepEqual(teacher!.grantableScopeTypes, ['institution', 'academic_unit', 'class']);
+});
+
+void test('the permission catalogue keeps the server’s names and areas', async (t) => {
+	const catalogue = await readPermissions(t);
+
+	assert.deepEqual(catalogue.permissions[0], {
+		name: 'audit.view',
+		title: 'View audits',
+		description: 'See the security record.',
+		area: 'records',
+		scopeTypes: ['institution']
+	});
+	assert.deepEqual(catalogue.areas.map((area) => area.title), ['Records', 'People']);
+});
+
+void test('an override permission says which permission it widens', async (t) => {
+	const catalogue = await readPermissions(t);
+
+	assert.equal(catalogue.permissions[1]!.overrideOf, 'user.manage');
+});
+
+void test('a mail delivery names its recipient only when the viewer may see them', async (t) => {
+	const mail = await served(t, rolesAndMailAnswer).service.administration(binding, {
+		kind: 'mailDeliveries',
+		limit: 10
+	});
+	assert.ok(mail.kind === 'data' && mail.data.resource === 'mailDeliveries');
+
+	assert.deepEqual(
+		mail.data.value.items.map((item) => [item.recipientName, item.targetUserId, item.recipient]),
+		[
+			['Ada Lovelace', other, 'a***@example.test'],
+			[undefined, undefined, 'a***@example.test']
+		]
+	);
+});
+
+function classDto(n: number) {
+	return {
 		id: `${String.fromCharCode(97 + n)}`.repeat(26),
 		name: `c${n}`,
 		display_name: `Class ${n}`,
 		description: '',
 		revision: 1,
-		programme_level_id: unit,
-		academic_period_id: unit,
+		programme_level_id: unitId,
+		academic_period_id: unitId,
 		created_at: at,
 		updated_at: at
-	});
-	const h = harness((request) => {
-		const route = path(request);
+	};
+}
 
-		if (route.startsWith('GET /api/v1/audits')) {
-			return json({
-				items: [
-					{
-						id,
-						action: 'user.disable',
-						status: 'success',
-						summary: 'Ada Lovelace disabled Grace Hopper\u0007.',
-						created_at: at,
-						updated_at: at,
-						resource: { type: 'user', id: other },
-						actor_id: id,
-						actor: { id, display_name: 'Ada Lovelace' },
-						request_id: 'internal'
-					}
-				]
-			});
-		}
+function recordsAnswer(request: EncodedApiRequest): HttpResponse {
+	const route = path(request);
 
-		if (route.startsWith(`GET /api/v1/academic-units/${unit}/classes`)) {
-			return json({
-				items: [
-					{ ...classDto(0), student_count: 10000, student_count_is_lower_bound: true },
-					{ ...classDto(1), student_count: 3, student_count_is_lower_bound: false },
-					classDto(2)
-				],
-				total: 3,
-				total_is_lower_bound: false
-			});
-		}
-
-		if (route.startsWith(`GET /api/v1/classes/${unit}/members`)) {
-			return json({
-				items: Array.from({ length: 11 }, (_, n) => ({
-					id: `${String.fromCharCode(97 + n)}`.repeat(26),
-					user_id: id,
-					class_id: unit,
-					academic_period_id: unit,
-					start_at: at,
-					...(n === 0 ? { disabled_at: at } : {}),
+	if (route.startsWith('GET /api/v1/audits')) {
+		return json({
+			items: [
+				{
+					id,
+					action: 'user.disable',
+					status: 'success',
+					summary: 'Ada Lovelace disabled Grace Hopper\u0007.',
 					created_at: at,
 					updated_at: at,
-					user: { id }
-				})),
-				total: 11
-			});
-		}
-
-		if (route.startsWith('GET /api/v1/role-bindings')) { return json({ items: [], total: 0, total_is_lower_bound: false }); }
-
-		throw new Error(`Unexpected ${route}`);
-	});
-
-	try {
-		const audits = await h.service.administration(binding, { kind: 'audits', limit: 10 });
-		assert.ok(audits.kind === 'data' && audits.data.resource === 'audits');
-		assert.equal(audits.data.value.items[0]!.summary, 'Ada Lovelace disabled Grace Hopper .');
-		// Who did it keeps the name the server gives every reader of the event.
-		assert.equal(audits.data.value.items[0]!.actorName, 'Ada Lovelace');
-		assert.ok(!JSON.stringify(audits).includes('internal'));
-
-		const classes = await h.service.administration(binding, {
-			kind: 'unitClasses',
-			unitId: unit,
-			limit: 10
-		});
-		assert.ok(classes.kind === 'data' && classes.data.resource === 'unitClasses');
-		assert.deepEqual(
-			classes.data.value.items.map((item) => [item.studentCount, item.studentCountAtLeast]),
-			[
-				[10000, true],
-				[3, false],
-				[undefined, undefined]
+					resource: { type: 'user', id: other },
+					actor_id: id,
+					actor: { id, display_name: 'Ada Lovelace' },
+					request_id: 'internal'
+				}
 			]
-		);
-		assert.equal(classes.data.value.total, 3);
-		assert.equal(classes.data.value.totalAtLeast, false);
-
-		// A page longer than the one asked for is refused, and the same page fits a larger size.
-		assert.deepEqual(
-			await h.service.administration(binding, {
-				kind: 'classMembers',
-				classId: unit,
-				limit: 10
-			}),
-			{ kind: 'error', reason: 'unavailable' }
-		);
-		const members = await h.service.administration(binding, {
-			kind: 'classMembers',
-			classId: unit,
-			limit: 25
 		});
-		assert.ok(members.kind === 'data' && members.data.resource === 'classMembers');
-		assert.equal(members.data.value.items.length, 11);
-		assert.equal(members.data.value.total, 11);
-		// A disabled student's enrollment says so, for a viewer the server shows it to.
-		assert.equal(members.data.value.items[0]!.disabledAt, Date.parse(at));
-		assert.equal(members.data.value.items[1]!.disabledAt, undefined);
-
-		const bindings = await h.service.administration(binding, {
-			kind: 'roleBindings',
-			limit: 10
-		});
-		assert.ok(bindings.kind === 'data' && bindings.data.resource === 'roleBindings');
-		assert.equal(bindings.data.value.total, 0);
-	} finally {
-		h.dispose();
 	}
+
+	if (route.startsWith(`GET /api/v1/academic-units/${unitId}/classes`)) {
+		return json({
+			items: [
+				{ ...classDto(0), student_count: 10000, student_count_is_lower_bound: true },
+				{ ...classDto(1), student_count: 3, student_count_is_lower_bound: false },
+				classDto(2)
+			],
+			total: 3,
+			total_is_lower_bound: false
+		});
+	}
+
+	if (route.startsWith(`GET /api/v1/classes/${unitId}/members`)) {
+		return json({
+			items: Array.from({ length: 11 }, (_, n) => ({
+				id: `${String.fromCharCode(97 + n)}`.repeat(26),
+				user_id: id,
+				class_id: unitId,
+				academic_period_id: unitId,
+				start_at: at,
+				...(n === 0 ? { disabled_at: at } : {}),
+				created_at: at,
+				updated_at: at,
+				user: { id }
+			})),
+			total: 11
+		});
+	}
+
+	if (route.startsWith('GET /api/v1/role-bindings')) { return json({ items: [], total: 0, total_is_lower_bound: false }); }
+
+	throw new Error(`Unexpected ${route}`);
+}
+
+async function readAudit(t: TestContext) {
+	const audits = await served(t, recordsAnswer).service.administration(binding, { kind: 'audits', limit: 10 });
+	assert.ok(audits.kind === 'data' && audits.data.resource === 'audits');
+
+	return { audits, audit: audits.data.value.items[0]! };
+}
+
+async function readClasses(t: TestContext) {
+	const classes = await served(t, recordsAnswer).service.administration(binding, {
+		kind: 'unitClasses',
+		unitId,
+		limit: 10
+	});
+	assert.ok(classes.kind === 'data' && classes.data.resource === 'unitClasses');
+
+	return classes.data.value;
+}
+
+async function readClassMembers(t: TestContext) {
+	const members = await served(t, recordsAnswer).service.administration(binding, {
+		kind: 'classMembers',
+		classId: unitId,
+		limit: 25
+	});
+	assert.ok(members.kind === 'data' && members.data.resource === 'classMembers');
+
+	return members.data.value;
+}
+
+void test('an audit carries the server’s summary without control characters', async (t) => {
+	const { audit } = await readAudit(t);
+
+	assert.equal(audit.summary, 'Ada Lovelace disabled Grace Hopper .');
 });
 
-void test('a filter preview is created, read, listed by group, committed once and cancelled', async () => {
-	const preview = 'p'.repeat(26);
-	const job = 'j'.repeat(26);
-	const digest = 'a'.repeat(64);
-	const role = 'r'.repeat(26);
-	const previewDto = {
-		id: preview,
+void test('an audit names who did it as the server names them to every reader', async (t) => {
+	const { audit } = await readAudit(t);
+
+	assert.equal(audit.actorName, 'Ada Lovelace');
+});
+
+void test('an audit leaves out the server’s request id', async (t) => {
+	const { audits } = await readAudit(t);
+
+	assert.ok(!JSON.stringify(audits).includes('internal'));
+});
+
+void test('a class carries its student count and whether that is a lower bound', async (t) => {
+	const classes = await readClasses(t);
+
+	assert.deepEqual(
+		classes.items.map((item) => [item.studentCount, item.studentCountAtLeast]),
+		[
+			[10000, true],
+			[3, false],
+			[undefined, undefined]
+		]
+	);
+});
+
+void test('the first page of classes carries its total', async (t) => {
+	const classes = await readClasses(t);
+
+	assert.equal(classes.total, 3);
+	assert.equal(classes.totalAtLeast, false);
+});
+
+void test('a page longer than the one asked for is refused', async (t) => {
+	const h = served(t, recordsAnswer);
+
+	assert.deepEqual(
+		await h.service.administration(binding, { kind: 'classMembers', classId: unitId, limit: 10 }),
+		{ kind: 'error', reason: 'unavailable' }
+	);
+});
+
+void test('a page that fits the size asked for is read whole with its total', async (t) => {
+	const members = await readClassMembers(t);
+
+	assert.equal(members.items.length, 11);
+	assert.equal(members.total, 11);
+});
+
+void test('a disabled student’s enrollment says when, for a viewer the server shows it to', async (t) => {
+	const members = await readClassMembers(t);
+
+	assert.deepEqual(
+		members.items.slice(0, 2).map((item) => item.disabledAt),
+		[Date.parse(at), undefined]
+	);
+});
+
+void test('role bindings carry their total', async (t) => {
+	const bindings = await served(t, recordsAnswer).service.administration(binding, {
+		kind: 'roleBindings',
+		limit: 10
+	});
+
+	assert.ok(bindings.kind === 'data' && bindings.data.resource === 'roleBindings');
+	assert.equal(bindings.data.value.total, 0);
+});
+
+const previewId = 'p'.repeat(26);
+const previewJob = 'j'.repeat(26);
+const previewDigest = 'a'.repeat(64);
+const previewRole = 'r'.repeat(26);
+const previewDto = {
+	id: previewId,
+	operation: 'role_binding.create',
+	state: 'preview_ready',
+	scope_type: 'institution',
+	scope_id: id,
+	role_id: previewRole,
+	filter: { affiliation: ['teacher'], never_signed_in: true, last_active_before: at },
+	revision: 2,
+	preview_digest: previewDigest,
+	total_rows: 3,
+	succeeded_rows: 0,
+	failed_rows: 0,
+	skipped_rows: 1,
+	no_op_rows: 1,
+	summary: {
+		will_change: 1,
+		no_op: 1,
+		skipped: 1,
+		skip_reasons: [{ reason: 'academic_administration_preview.self', rows: 1 }]
+	},
+	preview_job_id: previewJob,
+	created_at: at,
+	updated_at: at,
+	expires_at: at,
+	preview_expires_at: at
+};
+
+void test('preview intents outside the contract are refused', () => {
+	for (const value of [
+		{ kind: 'createAcademicPreview', operation: 'class.transfer', scopeType: 'class', scopeId: id, filter: {} },
+		{
+			kind: 'createAcademicPreview',
+			operation: 'user.disable',
+			scopeType: 'institution',
+			scopeId: id,
+			filter: { roleIds: Array(17).fill(id) }
+		},
+		{
+			kind: 'createAcademicPreview',
+			operation: 'user.disable',
+			scopeType: 'institution',
+			scopeId: id,
+			filter: { lastActiveAfter: 5, lastActiveBefore: 5 }
+		},
+		{
+			kind: 'academicPreviewRows',
+			id: previewId,
+			group: 'no_op',
+			reason: 'academic_administration_preview.self',
+			limit: 10
+		},
+		{ kind: 'academicPreviewRows', id: previewId, group: 'all', limit: 10 },
+		{ kind: 'commitAcademicPreview', id: previewId, expectedRevision: 2 }
+	]) { assert.throws(() => validateAdministrationIntent(value), JSON.stringify(value)); }
+});
+
+void test('creating a preview sends its operation, scope, filter and role in the server names', async (t) => {
+	const h = served(t, () => json(previewDto, 202));
+
+	assert.deepEqual(
+		await h.service.administration(binding, {
+			kind: 'createAcademicPreview',
+			operation: 'role_binding.create',
+			scopeType: 'institution',
+			scopeId: id,
+			roleId: previewRole,
+			filter: { affiliation: ['teacher'], neverSignedIn: true, lastActiveBefore: Date.parse(at) }
+		}),
+		{ kind: 'created', id: previewId }
+	);
+	assert.equal(path(h.requests[0]!), 'POST /api/v1/academic-administration-previews');
+	assert.deepEqual(JSON.parse(String(h.requests[0]!.body)), {
 		operation: 'role_binding.create',
-		state: 'preview_ready',
 		scope_type: 'institution',
 		scope_id: id,
-		role_id: role,
-		filter: { affiliation: ['teacher'], never_signed_in: true, last_active_before: at },
-		revision: 2,
-		preview_digest: digest,
-		total_rows: 3,
-		succeeded_rows: 0,
-		failed_rows: 0,
-		skipped_rows: 1,
-		no_op_rows: 1,
-		summary: {
-			will_change: 1,
-			no_op: 1,
-			skipped: 1,
-			skip_reasons: [{ reason: 'academic_administration_preview.self', rows: 1 }]
+		filter: {
+			affiliation: ['teacher'],
+			never_signed_in: true,
+			last_active_before: '2026-01-01T00:00:00.000Z'
 		},
-		preview_job_id: job,
-		created_at: at,
-		updated_at: at,
-		expires_at: at,
-		preview_expires_at: at
-	};
-	const answers: HttpResponse[] = [];
-	const h = harness(() => answers.shift()!);
+		role_id: previewRole
+	});
+});
 
-	try {
-		for (const value of [
-			{
-				kind: 'createAcademicPreview',
-				operation: 'class.transfer',
-				scopeType: 'class',
-				scopeId: id,
-				filter: {}
-			},
-			{
-				kind: 'createAcademicPreview',
-				operation: 'user.disable',
-				scopeType: 'institution',
-				scopeId: id,
-				filter: { roleIds: Array(17).fill(id) }
-			},
-			{
-				kind: 'createAcademicPreview',
-				operation: 'user.disable',
-				scopeType: 'institution',
-				scopeId: id,
-				filter: { lastActiveAfter: 5, lastActiveBefore: 5 }
-			},
-			{
-				kind: 'academicPreviewRows',
-				id: preview,
-				group: 'no_op',
-				reason: 'academic_administration_preview.self',
-				limit: 10
-			},
-			{ kind: 'academicPreviewRows', id: preview, group: 'all', limit: 10 },
-			{ kind: 'commitAcademicPreview', id: preview, expectedRevision: 2 }
-		]) { assert.throws(() => validateAdministrationIntent(value), JSON.stringify(value)); }
+void test('a preview is read in the app’s names', async (t) => {
+	const h = served(t, () => json(previewDto));
 
-		answers.push(json(previewDto, 202));
-		assert.deepEqual(
-			await h.service.administration(binding, {
-				kind: 'createAcademicPreview',
+	assert.deepEqual(await h.service.administration(binding, { kind: 'academicPreview', id: previewId }), {
+		kind: 'data',
+		data: {
+			resource: 'academicPreview',
+			value: {
+				id: previewId,
 				operation: 'role_binding.create',
+				state: 'preview_ready',
 				scopeType: 'institution',
 				scopeId: id,
-				roleId: role,
-				filter: {
-					affiliation: ['teacher'],
-					neverSignedIn: true,
-					lastActiveBefore: Date.parse(at)
-				}
-			}),
-			{ kind: 'created', id: preview }
-		);
-		assert.equal(path(h.requests[0]!), 'POST /api/v1/academic-administration-previews');
-		assert.deepEqual(JSON.parse(String(h.requests[0]!.body)), {
-			operation: 'role_binding.create',
-			scope_type: 'institution',
-			scope_id: id,
-			filter: {
-				affiliation: ['teacher'],
-				never_signed_in: true,
-				last_active_before: '2026-01-01T00:00:00.000Z'
-			},
-			role_id: role
-		});
-
-		answers.push(json(previewDto));
-		assert.deepEqual(
-			await h.service.administration(binding, { kind: 'academicPreview', id: preview }),
-			{
-				kind: 'data',
-				data: {
-					resource: 'academicPreview',
-					value: {
-						id: preview,
-						operation: 'role_binding.create',
-						state: 'preview_ready',
-						scopeType: 'institution',
-						scopeId: id,
-						filter: {
-							affiliation: ['teacher'],
-							neverSignedIn: true,
-							lastActiveBefore: Date.parse(at)
-						},
-						roleId: role,
-						revision: 2,
-						previewDigest: digest,
-						totalRows: 3,
-						succeededRows: 0,
-						failedRows: 0,
-						skippedRows: 1,
-						noOpRows: 1,
-						summary: {
-							willChange: 1,
-							noOp: 1,
-							skipped: 1,
-							skipReasons: [
-								{ reason: 'academic_administration_preview.self', rows: 1 }
-							]
-						},
-						previewJobId: job,
-						createdAt: Date.parse(at),
-						updatedAt: Date.parse(at),
-						expiresAt: Date.parse(at),
-						commitBy: Date.parse(at)
-					}
-				}
+				filter: { affiliation: ['teacher'], neverSignedIn: true, lastActiveBefore: Date.parse(at) },
+				roleId: previewRole,
+				revision: 2,
+				previewDigest,
+				totalRows: 3,
+				succeededRows: 0,
+				failedRows: 0,
+				skippedRows: 1,
+				noOpRows: 1,
+				summary: {
+					willChange: 1,
+					noOp: 1,
+					skipped: 1,
+					skipReasons: [{ reason: 'academic_administration_preview.self', rows: 1 }]
+				},
+				previewJobId: previewJob,
+				createdAt: Date.parse(at),
+				updatedAt: Date.parse(at),
+				expiresAt: Date.parse(at),
+				commitBy: Date.parse(at)
 			}
-		);
+		}
+	});
+});
 
-		answers.push(
-			json({
+void test('preview rows are listed by group and reason', async (t) => {
+	const h = served(t, () =>
+		json({
+			items: [
+				{
+					row: 3,
+					user_id: id,
+					username: 'ada',
+					display_name: 'Ada Lovelace',
+					group: 'skipped',
+					status: 'skipped',
+					reason: 'academic_administration_preview.self'
+				}
+			],
+			next_cursor: 'more'
+		})
+	);
+
+	const rows = await h.service.administration(binding, {
+		kind: 'academicPreviewRows',
+		id: previewId,
+		group: 'skipped',
+		reason: 'academic_administration_preview.self',
+		limit: 25
+	});
+
+	assert.equal(
+		path(h.requests[0]!),
+		`GET /api/v1/academic-administration-previews/${previewId}/rows` +
+		'?group=skipped&reason=academic_administration_preview.self&limit=25'
+	);
+	assert.deepEqual(rows, {
+		kind: 'data',
+		data: {
+			resource: 'academicPreviewRows',
+			value: {
 				items: [
 					{
 						row: 3,
-						user_id: id,
+						userId: id,
 						username: 'ada',
-						display_name: 'Ada Lovelace',
+						displayName: 'Ada Lovelace',
 						group: 'skipped',
 						status: 'skipped',
 						reason: 'academic_administration_preview.self'
 					}
 				],
-				next_cursor: 'more'
-			})
-		);
-		const rows = await h.service.administration(binding, {
-			kind: 'academicPreviewRows',
-			id: preview,
-			group: 'skipped',
-			reason: 'academic_administration_preview.self',
-			limit: 25
-		});
-		assert.equal(
-			path(h.requests[2]!),
-			`GET /api/v1/academic-administration-previews/${preview}/rows` +
-			'?group=skipped&reason=academic_administration_preview.self&limit=25'
-		);
-		assert.deepEqual(rows, {
-			kind: 'data',
-			data: {
-				resource: 'academicPreviewRows',
-				value: {
-					items: [
-						{
-							row: 3,
-							userId: id,
-							username: 'ada',
-							displayName: 'Ada Lovelace',
-							group: 'skipped',
-							status: 'skipped',
-							reason: 'academic_administration_preview.self'
-						}
-					],
-					cursor: 'more'
-				}
+				cursor: 'more'
 			}
-		});
+		}
+	});
+});
 
-		assert.ok(requiresIdempotencyKey('commitAcademicAdministrationPreview'));
-		answers.push(json({ ...previewDto, state: 'executing' }, 202));
-		assert.deepEqual(
-			await h.service.administration(binding, {
-				kind: 'commitAcademicPreview',
-				id: preview,
-				expectedRevision: 2,
-				previewDigest: digest
-			}),
-			{ kind: 'success' }
-		);
-		const commit = h.requests[3]!;
-		assert.equal(
-			path(commit),
-			`POST /api/v1/academic-administration-previews/${preview}/commit`
-		);
-		assert.match(commit.headers?.['Idempotency-Key'] ?? '', /^[A-Za-z0-9_-]{43}$/u);
-		assert.deepEqual(JSON.parse(String(commit.body)), {
-			expected_revision: 2,
-			preview_digest: digest
-		});
+void test('committing a preview sends its revision and digest under an idempotency key', async (t) => {
+	const h = served(t, () => json({ ...previewDto, state: 'executing' }, 202));
 
-		answers.push(json({ ...previewDto, state: 'canceled' }));
-		assert.deepEqual(
-			await h.service.administration(binding, {
-				kind: 'cancelAcademicPreview',
-				id: preview
-			}),
-			{ kind: 'success' }
-		);
-		assert.equal(
-			path(h.requests[4]!),
-			`POST /api/v1/academic-administration-previews/${preview}/cancel`
-		);
-	} finally {
-		h.dispose();
-	}
+	assert.deepEqual(
+		await h.service.administration(binding, {
+			kind: 'commitAcademicPreview',
+			id: previewId,
+			expectedRevision: 2,
+			previewDigest
+		}),
+		{ kind: 'success' }
+	);
+
+	const [commit] = h.requests;
+	assert.equal(path(commit!), `POST /api/v1/academic-administration-previews/${previewId}/commit`);
+	assert.match(commit!.headers?.['Idempotency-Key'] ?? '', /^[A-Za-z0-9_-]{43}$/u);
+	assert.deepEqual(JSON.parse(String(commit!.body)), {
+		expected_revision: 2,
+		preview_digest: previewDigest
+	});
+});
+
+void test('cancelling a preview posts its cancel', async (t) => {
+	const h = served(t, () => json({ ...previewDto, state: 'canceled' }));
+
+	assert.deepEqual(await h.service.administration(binding, { kind: 'cancelAcademicPreview', id: previewId }), {
+		kind: 'success'
+	});
+	assert.equal(path(h.requests[0]!), `POST /api/v1/academic-administration-previews/${previewId}/cancel`);
 });
 
 void test('an expired preview and lost access to its filter have reasons of their own', async () => {
@@ -1837,142 +1901,155 @@ void test('the retention records are saved as CSV where the person chose; cancel
 	}
 });
 
-void test('assistant profiles, environments, plugins and records by exam are read in the server names', async () => {
-	const counts = {
-		total: 4,
-		awaiting_deadline: 1,
-		eligible: 1,
-		eligible_exams: 1,
-		held: 1,
-		incomplete: 0,
-		retired: 1,
-		export_protected: 0,
-		supporting_work: 0,
-		unconfigured: 0
-	};
-	const budgets = {
-		turns: 40,
-		tool_calls: 200,
-		commands: 20,
-		command_seconds: 600,
-		command_timeout_seconds: 60,
-		input_tokens: 400000,
-		output_tokens: 60000
-	};
-	const h = harness((request) => {
-		const route = path(request);
+const retentionCounts = {
+	total: 4,
+	awaiting_deadline: 1,
+	eligible: 1,
+	eligible_exams: 1,
+	held: 1,
+	incomplete: 0,
+	retired: 1,
+	export_protected: 0,
+	supporting_work: 0,
+	unconfigured: 0
+};
 
-		if (route.startsWith('GET /api/v1/assistant-profiles?')) {
-			return json({
-				items: [
-					{
-						id,
-						name: 'pair',
-						display_name: 'Pair for capstones',
-						provider: 'anthropic',
-						model: 'claude-opus-5-5',
-						max_level: 'pair',
-						data_handling: 'zero_retention',
-						pseudonymize: true,
-						budgets,
-						created_at: '2026-11-01T10:00:00Z',
-						revision: 1
-					}
-				]
-			});
-		}
+function examServicesAnswer(request: EncodedApiRequest): HttpResponse {
+	const route = path(request);
 
-		if (route.startsWith('GET /api/v1/environment-profiles?')) {
-			return json({
-				items: [
-					{
-						id,
-						name: 'node22',
-						image: 'node22-postgres16',
-						cpu_millis: 2000,
-						memory_bytes: 4 * 1024 ** 3,
-						disk_bytes: 10 * 1024 ** 3,
-						idle_window_seconds: 900,
-						max_terminals: 4,
-						network: 'allowlist',
-						created_at: '2026-11-01T10:00:00Z',
-						retired_at: '2026-11-02T10:00:00Z'
-					}
-				]
-			});
-		}
+	if (route.startsWith('GET /api/v1/assistant-profiles?')) {
+		return json({
+			items: [
+				{
+					id,
+					name: 'pair',
+					display_name: 'Pair for capstones',
+					provider: 'anthropic',
+					model: 'claude-opus-5-5',
+					max_level: 'pair',
+					data_handling: 'zero_retention',
+					pseudonymize: true,
+					budgets: {
+						turns: 40,
+						tool_calls: 200,
+						commands: 20,
+						command_seconds: 600,
+						command_timeout_seconds: 60,
+						input_tokens: 400000,
+						output_tokens: 60000
+					},
+					created_at: '2026-11-01T10:00:00Z',
+					revision: 1
+				}
+			]
+		});
+	}
 
-		if (route.startsWith('GET /api/v1/plugins?')) {
-			return json({
-				items: [
-					{
-						id: 'oidc',
-						name: 'OpenID Connect',
-						enabled: true,
-						enabled_by_default: false,
-						required: false,
-						revision: 0,
-						settings: '{}',
-						settings_schema:
-							'{"type":"object","properties":{"issuer":{"type":"string"}}}',
-						state: 'active'
-					}
-				]
-			});
-		}
+	if (route.startsWith('GET /api/v1/environment-profiles?')) {
+		return json({
+			items: [
+				{
+					id,
+					name: 'node22',
+					image: 'node22-postgres16',
+					cpu_millis: 2000,
+					memory_bytes: 4 * 1024 ** 3,
+					disk_bytes: 10 * 1024 ** 3,
+					idle_window_seconds: 900,
+					max_terminals: 4,
+					network: 'allowlist',
+					created_at: '2026-11-01T10:00:00Z',
+					retired_at: '2026-11-02T10:00:00Z'
+				}
+			]
+		});
+	}
 
-		if (route.startsWith('GET /api/v1/retention/records?')) {
-			return json({
-				as_of: '2026-11-28T10:00:00Z',
-				policy_revision: 3,
-				items: [
-					{
-						exam: { id, display_name: 'Databases midterm' },
-						work: counts,
-						integrity: counts,
-						browser_activity: counts,
-						security_operational: counts
-					}
-				]
-			});
-		}
+	if (route.startsWith('GET /api/v1/plugins?')) {
+		return json({
+			items: [
+				{
+					id: 'oidc',
+					name: 'OpenID Connect',
+					enabled: true,
+					enabled_by_default: false,
+					required: false,
+					revision: 0,
+					settings: '{}',
+					settings_schema: '{"type":"object","properties":{"issuer":{"type":"string"}}}',
+					state: 'active'
+				}
+			]
+		});
+	}
 
-		throw new Error(`Unexpected ${route}`);
+	if (route.startsWith('GET /api/v1/retention/records?')) {
+		return json({
+			as_of: '2026-11-28T10:00:00Z',
+			policy_revision: 3,
+			items: [
+				{
+					exam: { id, display_name: 'Databases midterm' },
+					work: retentionCounts,
+					integrity: retentionCounts,
+					browser_activity: retentionCounts,
+					security_operational: retentionCounts
+				}
+			]
+		});
+	}
+
+	throw new Error(`Unexpected ${route}`);
+}
+
+void test('assistant profiles carry their budgets in the app’s names', async (t) => {
+	const profiles = await served(t, examServicesAnswer).service.administration(binding, {
+		kind: 'assistantProfiles',
+		limit: 10
 	});
 
-	try {
-		const profiles = await h.service.administration(binding, {
-			kind: 'assistantProfiles',
-			limit: 10,
-			includeRetired: true
-		});
-		assert.ok(profiles.kind === 'data' && profiles.data.resource === 'assistantProfiles');
-		assert.equal(profiles.data.value.items[0]!.budgets.toolCalls, 200);
-		const environments = await h.service.administration(binding, {
-			kind: 'environmentProfiles',
-			limit: 10
-		});
-		assert.ok(
-			environments.kind === 'data' && environments.data.resource === 'environmentProfiles'
-		);
-		assert.equal(environments.data.value.items[0]!.cpuMillis, 2000);
-		assert.ok(environments.data.value.items[0]!.retiredAt !== undefined);
-		const plugins = await h.service.administration(binding, { kind: 'plugins', limit: 50 });
-		assert.ok(plugins.kind === 'data' && plugins.data.resource === 'plugins');
-		assert.equal(plugins.data.value.items[0]!.settingsSchema?.includes('issuer'), true);
-		const exams = await h.service.administration(binding, {
-			kind: 'retentionExams',
-			limit: 10
-		});
-		assert.ok(exams.kind === 'data' && exams.data.resource === 'retentionExams');
-		assert.equal(exams.data.value.items[0]!.title, 'Databases midterm');
-		assert.equal(exams.data.value.items[0]!.work.awaitingDeadline, 1);
-		const routes = h.requests.map(path);
-		assert.ok(routes.some((route) => route.includes('include_retired=true')));
-		assert.ok(routes.some((route) => route.includes('group_by=exam')));
-	} finally {
-		h.dispose();
-	}
+	assert.ok(profiles.kind === 'data' && profiles.data.resource === 'assistantProfiles');
+	assert.equal(profiles.data.value.items[0]!.budgets.toolCalls, 200);
+});
+
+void test('assistant profiles ask for retired ones only when told to', async (t) => {
+	const h = served(t, examServicesAnswer);
+
+	await h.service.administration(binding, { kind: 'assistantProfiles', limit: 10, includeRetired: true });
+
+	assert.match(path(h.requests[0]!), /include_retired=true/u);
+});
+
+void test('environment profiles carry their resources and when they were retired', async (t) => {
+	const environments = await served(t, examServicesAnswer).service.administration(binding, {
+		kind: 'environmentProfiles',
+		limit: 10
+	});
+
+	assert.ok(environments.kind === 'data' && environments.data.resource === 'environmentProfiles');
+	assert.equal(environments.data.value.items[0]!.cpuMillis, 2000);
+	assert.equal(environments.data.value.items[0]!.retiredAt, Date.parse('2026-11-02T10:00:00Z'));
+});
+
+void test('plugins carry their settings schema', async (t) => {
+	const plugins = await served(t, examServicesAnswer).service.administration(binding, {
+		kind: 'plugins',
+		limit: 50
+	});
+
+	assert.ok(plugins.kind === 'data' && plugins.data.resource === 'plugins');
+	assert.equal(plugins.data.value.items[0]!.settingsSchema?.includes('issuer'), true);
+});
+
+void test('retention records are read by exam, with its title and counts', async (t) => {
+	const h = served(t, examServicesAnswer);
+
+	const exams = await h.service.administration(binding, { kind: 'retentionExams', limit: 10 });
+
+	assert.match(path(h.requests[0]!), /group_by=exam/u);
+	assert.ok(exams.kind === 'data' && exams.data.resource === 'retentionExams');
+	assert.equal(exams.data.value.items[0]!.title, 'Databases midterm');
+	assert.equal(exams.data.value.items[0]!.work.awaitingDeadline, 1);
 });
 
 void test('a plugin save sends its revision and settings; a refused setting is named', async () => {
