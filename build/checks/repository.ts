@@ -74,7 +74,10 @@ export class FileSystemRepository implements Repository {
 	}
 
 	readLink(path: string): string | undefined {
-		return this.kind(path) === 'symlink' ? readlinkSync(this.absolute(path)) : undefined;
+		// Windows reports link targets with backslashes; the repository records them with '/'.
+		return this.kind(path) === 'symlink'
+			? readlinkSync(this.absolute(path)).replaceAll('\\', '/')
+			: undefined;
 	}
 
 	private absolute(path: string): string {

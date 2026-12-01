@@ -22,7 +22,6 @@ import type {
 	ScreenClipTransport
 } from '../../../src/shared/screenClips/screenClips.ts';
 import { ScreenClipUploader, clipRange } from '../../../src/main/screenClips/screenClipUploader.ts';
-import { settle } from '../../shared/settle.ts';
 
 const CHUNK = 10;
 
@@ -136,11 +135,22 @@ function request(id: string, state = 'requested', fromStart = false): ScreenClip
 
 const signer = { sign: async (digest: string) => `signed-${digest.slice(0, 4)}` };
 
+/**
+ * Resolves once the clip is uploaded or failed. The upload reads a real clip file, so it waits on
+ * the uploader's event, not a number of event-loop turns.
+ */
 function settled(uploader: ScreenClipUploader, clipId: string): Promise<void> {
-	return settle(
-		() => ['uploaded', 'failed'].includes(uploader.state(clipId) ?? ''),
-		`clip ${clipId} uploaded or failed`
-	);
+	const done = () => ['uploaded', 'failed'].includes(uploader.state(clipId) ?? '');
+	if (done()) { return Promise.resolve(); }
+
+	return new Promise((resolve) => {
+		const listener = uploader.onDidChangeState((change) => {
+			if (change.clipId === clipId && done()) {
+				listener.dispose();
+				resolve();
+			}
+		});
+	});
 }
 
 void test('server timestamps become the agent range in unix ms', () => {
