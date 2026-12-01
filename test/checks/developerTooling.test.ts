@@ -166,15 +166,24 @@ void test('the editor discovers configured projects without Node ambient types i
 	service.closeLog();
 });
 
-void test('lint rules reject unsafe forms and accept the supported counterparts', () => {
-	const tester = new RuleTester({ languageOptions: { parser: tseslint.parser } });
+/** Runs one lint rule's valid and invalid cases as their own test. */
+function lintRuleTest(name: string, run: (tester: RuleTester) => void): void {
+	void test(`the ${name} lint rule rejects its unsafe forms and accepts their counterparts`, () => {
+		run(new RuleTester({ languageOptions: { parser: tseslint.parser } }));
+	});
+}
+
+lintRuleTest('no-focused-tests', (tester) =>
 	tester.run('no-focused-tests', noFocusedTests, {
 		valid: ["test('case', () => {});"],
 		invalid: [
 			{ code: "test.only('case', () => {});", errors: [{ messageId: 'focused' }] },
 			{ code: "test('case', { only: true }, () => {});", errors: [{ messageId: 'focused' }] }
 		]
-	});
+	})
+);
+
+lintRuleTest('disposable-ownership', (tester) =>
 	tester.run('disposable-ownership', disposableOwnership, {
 		valid: [
 			'const store = new DisposableStore();',
@@ -187,7 +196,10 @@ void test('lint rules reject unsafe forms and accept the supported counterparts'
 				errors: [{ messageId: 'mutable' }]
 			}
 		]
-	});
+	})
+);
+
+lintRuleTest('no-new-injectable', (tester) =>
 	tester.run('no-new-injectable', noNewInjectable, {
 		valid: [
 			'class Plain { constructor(readonly value: number) {} }\nnew Plain(1);',
@@ -203,7 +215,10 @@ void test('lint rules reject unsafe forms and accept the supported counterparts'
 				errors: [{ messageId: 'injectable' }]
 			}
 		]
-	});
+	})
+);
+
+lintRuleTest('declare-service-brand', (tester) =>
 	tester.run('declare-service-brand', declareServiceBrand, {
 		valid: ['class Service { declare readonly _serviceBrand: undefined; }'],
 		invalid: [
@@ -216,7 +231,10 @@ void test('lint rules reject unsafe forms and accept the supported counterparts'
 				errors: [{ messageId: 'brand' }]
 			}
 		]
-	});
+	})
+);
+
+lintRuleTest('require-leak-checked-tests', (tester) =>
 	tester.run('require-leak-checked-tests', requireLeakCheckedTests, {
 		valid: [
 			"import { x } from './other.ts';",
@@ -229,7 +247,10 @@ void test('lint rules reject unsafe forms and accept the supported counterparts'
 				errors: [{ messageId: 'missing' }]
 			}
 		]
-	});
+	})
+);
+
+lintRuleTest('prefer-dom-helpers', (tester) =>
 	tester.run('prefer-dom-helpers', preferDomHelpers, {
 		valid: [
 			"const node = h('div.card').root;",
@@ -242,7 +263,10 @@ void test('lint rules reject unsafe forms and accept the supported counterparts'
 				errors: [{ messageId: 'global' }]
 			}
 		]
-	});
+	})
+);
+
+lintRuleTest('prefer-element-factory', (tester) =>
 	tester.run('prefer-element-factory', preferElementFactory, {
 		valid: ["const $ = createElementFactory(document);\nconst node = $('div.card');"],
 		invalid: [
@@ -251,21 +275,27 @@ void test('lint rules reject unsafe forms and accept the supported counterparts'
 				errors: [{ messageId: 'raw' }]
 			}
 		]
-	});
+	})
+);
+
+lintRuleTest('no-sync-fs', (tester) =>
 	tester.run('no-sync-fs', noSynchronousFileSystem, {
 		valid: ["await readFile('a');", "await fs.promises.readFile('a');", 'syncState();'],
 		invalid: [
 			{ code: "readFileSync('a');", errors: [{ messageId: 'synchronous' }] },
 			{ code: "fs.existsSync('a');", errors: [{ messageId: 'synchronous' }] }
 		]
-	});
+	})
+);
+
+lintRuleTest('no-unsafe-double-assertion', (tester) =>
 	tester.run('no-unsafe-double-assertion', noUnsafeDoubleAssertion, {
 		valid: ['const data: unknown = input;'],
 		invalid: [
 			{ code: 'const data = input as any as Payload;', errors: [{ messageId: 'assertion' }] }
 		]
-	});
-});
+	})
+);
 
 void test('upstream directive interpretation preserves locations and never rewrites fixtures', () => {
 	const literal = 'const fixture = "// eslint-disable-next-line local/code-no-any-casts";';

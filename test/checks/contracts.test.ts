@@ -753,140 +753,104 @@ void test('dependency admission rejects duplicate ecosystem package records', as
 	}
 });
 
-void test('dependency admission requires pinned npm and Cargo vulnerability audits', async () => {
-	const check = checkMap().get('dependencies.admission');
-	assert.ok(check);
-	const cargoDiagnostics = await run(
-		check,
-		snapshot((files) => {
-			const path = '.github/workflows/foundation.yml';
-			files[path] = String(files[path]).replace(
-				'rustsec/audit-check@858dc40f52ca2b8570b7a997c1c4e35c6fc9a432',
-				'rustsec/audit-check@v2'
-			);
-		})
-	);
-	assert.ok(
-		cargoDiagnostics.some(
-			(item) =>
-				item.path === '.github/workflows/foundation.yml' &&
-				/cargo-audit bootstrap is missing/.test(item.problem)
-		),
-		JSON.stringify(cargoDiagnostics)
-	);
-	const npmDiagnostics = await run(
-		check,
-		snapshot((files) => {
-			const path = 'package.json';
-			const manifest = JSON.parse(String(files[path])) as { scripts: Record<string, string> };
-			manifest.scripts['audit:dependencies'] = 'npm audit --audit-level=critical';
-			files[path] = `${JSON.stringify(manifest, null, 2)}\n`;
-		})
-	);
-	assert.ok(
-		npmDiagnostics.some(
-			(item) =>
-				item.path === 'package.json' && /npm vulnerability audit command/.test(item.problem)
-		),
-		JSON.stringify(npmDiagnostics)
-	);
-	const commentDecoyDiagnostics = await run(
-		check,
-		snapshot((files) => {
-			const path = '.github/workflows/foundation.yml';
-			files[path] = String(files[path]).replace(
+interface AuditWeakening {
+	readonly what: string;
+	readonly path: string;
+	readonly weaken: (text: string) => string;
+	readonly problem: RegExp;
+}
+
+const foundationWorkflow = '.github/workflows/foundation.yml';
+
+const auditWeakenings: readonly AuditWeakening[] = [
+	{
+		what: 'the Rust audit action is not pinned',
+		path: foundationWorkflow,
+		weaken: (text) =>
+			text.replace('rustsec/audit-check@858dc40f52ca2b8570b7a997c1c4e35c6fc9a432', 'rustsec/audit-check@v2'),
+		problem: /cargo-audit bootstrap is missing/u
+	},
+	{
+		what: 'the pinned Rust audit action is only in a comment',
+		path: foundationWorkflow,
+		weaken: (text) =>
+			text.replace(
 				'uses: rustsec/audit-check@858dc40f52ca2b8570b7a997c1c4e35c6fc9a432',
 				'# uses: rustsec/audit-check@858dc40f52ca2b8570b7a997c1c4e35c6fc9a432\n        uses: rustsec/audit-check@v2'
-			);
-		})
-	);
-	assert.ok(
-		commentDecoyDiagnostics.some((item) =>
-			/cargo-audit bootstrap is missing/.test(item.problem)
-		),
-		JSON.stringify(commentDecoyDiagnostics)
-	);
-	const privilegeDiagnostics = await run(
-		check,
-		snapshot((files) => {
-			const path = '.github/workflows/foundation.yml';
-			files[path] = String(files[path]).replace(
-				'permissions:\n  contents: read',
-				'permissions:\n  checks: write\n  contents: read'
-			);
-		})
-	);
-	assert.ok(
-		privilegeDiagnostics.some((item) =>
-			/foundation job has permissions beyond read-only/.test(item.problem)
-		),
-		JSON.stringify(privilegeDiagnostics)
-	);
-	const disabledFoundationDiagnostics = await run(
-		check,
-		snapshot((files) => {
-			const path = '.github/workflows/foundation.yml';
-			files[path] = String(files[path]).replace(
-				'  foundation:\n    name:',
-				'  foundation:\n    if: false\n    name:'
-			);
-		})
-	);
-	assert.ok(
-		disabledFoundationDiagnostics.some((item) =>
-			/npm vulnerability audit is not executed/.test(item.problem)
-		),
-		JSON.stringify(disabledFoundationDiagnostics)
-	);
-	const ignoredNpmAuditDiagnostics = await run(
-		check,
-		snapshot((files) => {
-			const path = '.github/workflows/foundation.yml';
-			files[path] = String(files[path]).replace(
-				'      - name: Audit npm vulnerabilities\n        run: npm run audit:dependencies',
-				'      - name: Audit npm vulnerabilities\n        continue-on-error: true\n        run: npm run audit:dependencies'
-			);
-		})
-	);
-	assert.ok(
-		ignoredNpmAuditDiagnostics.some((item) =>
-			/npm vulnerability audit is not executed/.test(item.problem)
-		),
-		JSON.stringify(ignoredNpmAuditDiagnostics)
-	);
-	const disabledCargoAuditDiagnostics = await run(
-		check,
-		snapshot((files) => {
-			const path = '.github/workflows/foundation.yml';
-			files[path] = String(files[path]).replace(
-				'  dependency-audit:\n    name:',
-				'  dependency-audit:\n    if: false\n    name:'
-			);
-		})
-	);
-	assert.ok(
-		disabledCargoAuditDiagnostics.some((item) =>
-			/cargo-audit bootstrap is missing/.test(item.problem)
-		),
-		JSON.stringify(disabledCargoAuditDiagnostics)
-	);
-	const ignoredCargoAuditDiagnostics = await run(
-		check,
-		snapshot((files) => {
-			const path = '.github/workflows/foundation.yml';
-			files[path] = String(files[path]).replace(
+			),
+		problem: /cargo-audit bootstrap is missing/u
+	},
+	{
+		what: 'the Rust audit job is disabled',
+		path: foundationWorkflow,
+		weaken: (text) => text.replace('  dependency-audit:\n    name:', '  dependency-audit:\n    if: false\n    name:'),
+		problem: /cargo-audit bootstrap is missing/u
+	},
+	{
+		what: 'a failing Rust audit is ignored',
+		path: foundationWorkflow,
+		weaken: (text) =>
+			text.replace(
 				'      - name: Audit locked Rust dependencies\n        uses:',
 				'      - name: Audit locked Rust dependencies\n        continue-on-error: true\n        uses:'
-			);
-		})
-	);
-	assert.ok(
-		ignoredCargoAuditDiagnostics.some((item) =>
-			/cargo-audit bootstrap is missing/.test(item.problem)
-		),
-		JSON.stringify(ignoredCargoAuditDiagnostics)
-	);
-});
+			),
+		problem: /cargo-audit bootstrap is missing/u
+	},
+	{
+		what: 'the npm audit only fails on critical advisories',
+		path: 'package.json',
+		weaken: (text) => {
+			const manifest = JSON.parse(text) as { scripts: Record<string, string> };
+			manifest.scripts['audit:dependencies'] = 'npm audit --audit-level=critical';
+
+			return `${JSON.stringify(manifest, null, 2)}\n`;
+		},
+		problem: /npm vulnerability audit command/u
+	},
+	{
+		what: 'the foundation job that runs the npm audit is disabled',
+		path: foundationWorkflow,
+		weaken: (text) => text.replace('  foundation:\n    name:', '  foundation:\n    if: false\n    name:'),
+		problem: /npm vulnerability audit is not executed/u
+	},
+	{
+		what: 'a failing npm audit is ignored',
+		path: foundationWorkflow,
+		weaken: (text) =>
+			text.replace(
+				'      - name: Audit npm vulnerabilities\n        run: npm run audit:dependencies',
+				'      - name: Audit npm vulnerabilities\n        continue-on-error: true\n        run: npm run audit:dependencies'
+			),
+		problem: /npm vulnerability audit is not executed/u
+	},
+	{
+		what: 'the foundation job can write',
+		path: foundationWorkflow,
+		weaken: (text) => text.replace('permissions:\n  contents: read', 'permissions:\n  checks: write\n  contents: read'),
+		problem: /foundation job has permissions beyond read-only/u
+	}
+];
+
+for (const weakening of auditWeakenings) {
+	void test(`dependency admission fails when ${weakening.what}`, async () => {
+		const check = checkMap().get('dependencies.admission');
+		assert.ok(check);
+		const original = real.read(weakening.path);
+		assert.notEqual(weakening.weaken(original), original, 'the weakening still matches the repository');
+
+		const diagnostics = await run(
+			check,
+			snapshot((files) => {
+				files[weakening.path] = weakening.weaken(original);
+			})
+		);
+
+		assert.ok(
+			diagnostics.some((item) => weakening.problem.test(item.problem)),
+			JSON.stringify(diagnostics)
+		);
+	});
+}
 
 void test('dependency admission requires bootstrap tools before repository package checks', async () => {
 	const check = checkMap().get('dependencies.admission');
