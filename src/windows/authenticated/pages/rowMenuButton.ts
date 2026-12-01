@@ -10,7 +10,7 @@ import { createElementFactory } from '../../workbench/documentElements.js';
 import type { MenuControl, MenuEntry } from '../../workbench/controls/menuControl.js';
 import { Disposable, DisposableStore } from '../../../vs/base/common/lifecycle.js';
 import { createProctorIcon, proctorIconFactory } from '../../workbench/theme/proctorIcon.js';
-import type { IPagePaneContext } from './pagePaneContext.js';
+import { IPagePaneContext } from './pagePaneContext.js';
 import type { PageRowAction } from './pageSection.js';
 import './media/rowMenuButton.css';
 import './media/pageMenuButton.css';
@@ -53,7 +53,7 @@ export class PageMenuButton extends Disposable {
 		host: HTMLElement,
 		label: string,
 		actions: () => readonly PageRowAction[],
-		pane: IPagePaneContext
+		@IPagePaneContext pane: IPagePaneContext
 	) {
 		super();
 		const store = this._register(new DisposableStore());

@@ -21,7 +21,6 @@ import { PageSection } from '../../pages/pageSection.js';
 import { PageSettings, type PageSettingRow } from '../../pages/pageSettings.js';
 import type { ServerRead } from '../../pages/serverRead.js';
 import { IAuthenticatedNavigationService } from '../../../../shared/authenticatedNavigation/authenticatedNavigation.js';
-import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import { AdminChanges } from '../widgets/adminChanges.js';
 import { administrationRead } from '../widgets/adminReads.js';
@@ -71,7 +70,6 @@ export class IntegrationPage extends Disposable implements PageView {
 		headerActions: HTMLElement,
 		private readonly pluginId: string,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IServerDataService serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IPagePaneContext private readonly pane: IPagePaneContext,
 		@IAuthenticatedNavigationService
@@ -111,7 +109,7 @@ export class IntegrationPage extends Disposable implements PageView {
 		this.runningRows = this._register(new PageSettings(this.running.content, changed));
 		this.settingRows = this._register(new PageSettings(this.settings.content, changed));
 		this.plugins = this._register(
-			administrationRead(serverData, { kind: 'plugins', limit: 50 })
+			administrationRead(instantiationService, { kind: 'plugins', limit: 50 })
 		);
 		this._register(this.plugins.onDidChange(() => this.render()));
 		this._register(

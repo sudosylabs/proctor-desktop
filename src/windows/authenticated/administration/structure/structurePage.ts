@@ -121,11 +121,11 @@ export class StructurePage extends Disposable implements PageView {
 		);
 		this._register(periods.onDidRequest(() => navigation.selectAdministrationPage('periods')));
 		this.menu = this._register(
-			new PageMenuButton(
+			this.instantiationService.createInstance(
+				PageMenuButton,
 				headerActions,
 				format.text('classMore'),
-				() => this.unitActions(),
-				pane
+				() => this.unitActions()
 			)
 		);
 		this.menu.element.hidden = true;
@@ -153,7 +153,8 @@ export class StructurePage extends Disposable implements PageView {
 		);
 		this._register(newUnit.onDidRequest(() => this.createUnit(undefined)));
 		this.tree = this._register(
-			new UnitTree(aside, format.text('structureUnits'), serverData, (unit) =>
+			this.instantiationService.createInstance(
+				UnitTree, aside, format.text('structureUnits'), (unit) =>
 				unit.people === undefined
 					? undefined
 					: format.count(unit.people.members) + (unit.people.membersAtLeast ? '+' : '')

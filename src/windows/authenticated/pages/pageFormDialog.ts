@@ -24,6 +24,7 @@ import { PagePeoplePicker, type PagePerson } from './pagePeoplePicker.js';
 import { PageFeedback } from './pageFeedback.js';
 import { pageField, pageTextArea } from './pageForm.js';
 import { IPageFormatService } from './pageFormat.js';
+import { IInstantiationService } from '../../../vs/platform/instantiation/common/instantiation.js';
 import { IPagePaneContext } from './pagePaneContext.js';
 
 /** How a field sits: alone across the form, or `half`, beside the next half field. */
@@ -234,7 +235,8 @@ export class PageFormDialog<
 		private readonly options: PageFormOptions<I, R>,
 		private readonly changes: PageChanges<I, R>,
 		@IPageFormatService private readonly format: IPageFormatService,
-		@IPagePaneContext pane: IPagePaneContext
+		@IPagePaneContext pane: IPagePaneContext,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super();
 		this._register(changes);
@@ -578,7 +580,8 @@ export class PageFormDialog<
 	): FieldView {
 		const field = pageField(host, spec.label, spec.hint);
 		const menu = this._register(
-			new PageDateMenu(
+			this.instantiationService.createInstance(
+				PageDateMenu,
 				field.element,
 				{
 					label: spec.label,
@@ -586,8 +589,7 @@ export class PageFormDialog<
 					...(spec.required === undefined ? {} : { required: spec.required }),
 					...(spec.presets === undefined ? {} : { presets: spec.presets }),
 					...(spec.emptyLabel === undefined ? {} : { emptyLabel: spec.emptyLabel })
-				},
-				this.format
+				}
 			)
 		);
 		field.element.append(field.hint);

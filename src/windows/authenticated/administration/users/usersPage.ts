@@ -631,7 +631,8 @@ export class UsersPage extends Disposable implements PageView {
 		);
 		this.disableButton.element.dataset.secondary = 'true';
 		const more = this._register(
-			new PageMenuButton(
+			this.instantiationService.createInstance(
+				PageMenuButton,
 				host,
 				format.text('usersBulkMore'),
 				() => {
@@ -679,8 +680,7 @@ export class UsersPage extends Disposable implements PageView {
 							]
 							: [])
 					];
-				},
-				this.pane
+				}
 			)
 		);
 		more.element.dataset.overflow = 'true';

@@ -122,7 +122,7 @@ export class ClassPage extends Disposable implements PageView {
 			})
 		);
 		this._register(
-			new PageMenuButton(headerActions, format.text('classMore'), () => this.menu(), pane)
+			this.instantiationService.createInstance(PageMenuButton, headerActions, format.text('classMore'), () => this.menu())
 		);
 
 		// Students, Teachers and Invitations are tabs, each its own list with its count.

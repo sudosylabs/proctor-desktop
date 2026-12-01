@@ -7,7 +7,7 @@
 
 import { Emitter, type Event } from '../../../../vs/base/common/event.js';
 import { Disposable, DisposableMap } from '../../../../vs/base/common/lifecycle.js';
-import { IServerDataService } from '../../../../shared/serverData/serverData.js';
+import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import { administrationRead } from './adminReads.js';
 
 /** Pictures followed at once; each is a decoded image, so only the last few pages' worth. */
@@ -26,7 +26,7 @@ export class AdminPhotos extends Disposable {
 	private readonly _onDidChange = this._register(new Emitter<void>());
 	readonly onDidChange: Event<void> = this._onDidChange.event;
 
-	constructor(@IServerDataService private readonly serverData: IServerDataService) {
+	constructor(@IInstantiationService private readonly instantiationService: IInstantiationService) {
 		super();
 	}
 
@@ -62,7 +62,7 @@ export class AdminPhotos extends Disposable {
 	load(userIds: readonly string[]): void {
 		for (const userId of new Set(userIds)) {
 			if (this.reads.has(userId)) { continue; }
-			const read = administrationRead(this.serverData, { kind: 'userPhoto', userId });
+			const read = administrationRead(this.instantiationService, { kind: 'userPhoto', userId });
 			read.onDidChange(() => {
 				if (read.data !== undefined) { this._onDidChange.fire(); }
 			});
