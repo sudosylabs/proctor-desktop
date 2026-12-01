@@ -12,7 +12,7 @@ import {
 import { createLocalization } from '../../../src/shared/localization.js';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test, type TestContext } from 'node:test';
 import {
 	generateKeyPairSync,
 	randomBytes,
@@ -41,15 +41,25 @@ import {
 } from '../../../src/main/identity/desktopSigningKey.js';
 import { DesktopAuthorizationError } from '../../../src/main/identity/desktopAuthorizationError.js';
 import type { StoredDesktopSession } from '../../../src/main/identity/desktopCredentialStore.js';
-import { createAccountService, createAdministrationService, createAuthorizationService, createUserSettingsServer } from '../mainTestServices.js';
-import { drain } from '../../shared/settle.js';
+import type { DesktopSessionOutcome } from '../../../src/shared/identity/desktopSessionOutcome.js';
+import type { AdministrationService } from '../../../src/main/administration/administrationService.js';
+import {
+	createAccountService,
+	createAdministrationService,
+	createAuthorizationService,
+	createUserSettingsServer
+} from '../mainTestServices.js';
+import { drain, settle } from '../../shared/settle.js';
 
 const accounts = new WeakMap<DesktopAuthorizationService, AccountService>();
 
 /** The Account capability lent the Session of `service`, one per service as in composition. */
 function accountOf(service: DesktopAuthorizationService): AccountService {
 	let account = accounts.get(service);
-	if (!account) { accounts.set(service, (account = createAccountService(service))); }
+
+	if (!account) {
+		accounts.set(service, (account = createAccountService(service)));
+	}
 
 	return account;
 }
@@ -233,6 +243,7 @@ const identity = {
 	institutionName: 'Example University',
 	developmentOrigin: false
 };
+const binding = { principalId: id, sessionId };
 
 function tokens() {
 	return {
@@ -269,6 +280,19 @@ function response(value: unknown, status = 200, nonce = random(), type = 'applic
 	});
 }
 
+function problem(status: number, code: string, title = 'Problem'): Response {
+	return response({ type: 'about:blank', title, status, code }, status);
+}
+
+function nonceChallenge(nonce = random()): Response {
+	return response(
+		{ code: 'authentication.dpop.use_nonce' },
+		401,
+		nonce,
+		'application/problem+json'
+	);
+}
+
 function context() {
 	return {
 		user: {
@@ -289,134 +313,122 @@ function context() {
 	};
 }
 
-void test('hosted authorization uses exact wire fields, persists only refresh custody and hands off sanitized identity', async () => {
-	const key = softwareTestKey();
-	let started: Record<string, unknown>;
-	let stored: StoredDesktopSession | undefined;
-	let authenticated: unknown;
-	let startCount = 0;
-	let exchangeCount = 0;
-	let refreshCount = 0;
-	const http = new ServerHttpTransport(async (input, init) => {
-		const path = new URL(String(input)).pathname;
-		assert.equal(init?.credentials, 'omit');
-		assert.equal(init?.redirect, 'manual');
+/** The claims of the DPoP proof a request carries; fails when it carries none. */
+function proofOf(init: RequestInit | undefined): Record<string, unknown> {
+	const proof = new Headers(init?.headers).get('DPoP');
+	assert.ok(proof, 'the request is sender-constrained');
 
-		if (path.endsWith('/authorizations')) {
-			startCount++;
-			started = JSON.parse(String(init?.body));
+	return JSON.parse(Buffer.from(proof.split('.')[1]!, 'base64url').toString());
+}
 
-			return response(
-				{
-					authorization_url: 'https://example.edu/desktop/authorize?handle=safe',
-					expires_at: new Date(Date.now() + 60000).toISOString()
-				},
-				201
-			);
-		}
+/** Answers one request before the signed-in server does; `undefined` lets it answer. */
+type Route = (
+	path: string,
+	init: RequestInit | undefined,
+	url: URL
+) => Response | undefined | Promise<Response | undefined>;
 
-		if (path.endsWith('/token')) {
-			exchangeCount++;
-			const body = JSON.parse(String(init?.body));
-			assert.equal(body.state, started.state);
-			assert.equal(
-				createHash('sha256').update(body.code_verifier).digest('base64url'),
-				started.code_challenge
-			);
-			assert.deepEqual(body.public_jwk, key.publicJwk);
+interface HarnessOptions {
+	readonly route?: Route;
+	readonly authorizationUrl?: string;
+	/** A session saved by an earlier run, made for the installation key. */
+	readonly stored?: (key: DesktopSigningKey) => StoredDesktopSession;
+	/** Runs before each credential write; throwing fails the write. */
+	readonly beforeWrite?: (value: StoredDesktopSession) => void | Promise<void>;
+	/** Runs before the credentials are deleted; throwing fails the delete. */
+	readonly beforeDelete?: () => void;
+	/** Opens a page; by default the server answers the pending sign-in at once. */
+	readonly openBrowser?: (url: string, harness: Harness) => Promise<void>;
+	readonly onAuthenticated?: (identity: unknown) => Promise<void>;
+}
 
-			return response(tokens());
-		}
+interface Harness {
+	readonly service: DesktopAuthorizationService;
+	readonly key: DesktopSigningKey;
+	readonly stored: StoredDesktopSession | undefined;
+	/** The body of the last authorization or confirmation started. */
+	readonly started: Record<string, unknown>;
+	readonly opened: readonly string[];
+	readonly outcomes: readonly DesktopSessionOutcome[];
+	/** Answers the pending page with a fresh code, as the server's redirect does. */
+	callback(): Promise<Response>;
+}
 
-		if (path.endsWith('/context')) { return response(context()); }
-
-		if (path.endsWith('/refresh')) {
-			refreshCount++;
-			assert.equal(stored?.phase, 'rotationPending');
-
-			return response(tokens());
-		}
-
-		if (path.endsWith('/logout')) { return new Response(null, { status: 204 }); }
-		throw Error('Unexpected route');
-	});
-	const service = createAuthorizationService({
-		applicationId: 'fr.sudosy.proctor.test',
-		target,
-		keys: {
-			async loadOrCreate() {
-				return key;
-			},
-			async delete() { }
-		},
-		credentials: {
-			async read() {
-				return stored;
-			},
-			async write(_scope, value) {
-				stored = value;
-			},
-			async delete() {
-				stored = undefined;
-			}
-		},
-		transport: http,
-		callbackPages,
-		confirmationPages: callbackPages,
-		async openBrowser() {
-			const url = new URL(String(started.callback_url));
-			url.searchParams.set('state', String(started.state));
-			url.searchParams.set('code', random());
-			assert.equal((await fetch(url)).status, 200);
-		},
-		async onAuthenticated(value) {
-			authenticated = value;
-		}
-	});
-
-	try {
-		await service.start(identity, CancellationToken.None);
-		assert.equal(startCount, 1);
-		assert.equal(exchangeCount, 1);
-		assert.equal(stored?.phase, 'usable');
-		assert.equal((authenticated as { principalId: string }).principalId, id);
-		assert.ok(!JSON.stringify(authenticated).includes(stored!.refreshToken));
-		assert.ok(!('accessToken' in stored!));
-		await Promise.all([service.refresh(), service.refresh()]);
-		assert.equal(refreshCount, 1);
-		await service.signOut();
-		assert.equal(stored, undefined);
-	} finally {
-		service.dispose();
-	}
-});
-void test('a waiting sign-in page can be opened again until the callback arrives', async () => {
+/**
+ * A real authorization service over a fake server that signs in, rotates and signs out, with
+ * credential custody in memory. `route` answers first, so a test changes only what it is about.
+ */
+function harness(t: TestContext, options: HarnessOptions = {}): Harness {
 	const key = softwareTestKey();
 	let started: Record<string, unknown> = {};
-	let stored: StoredDesktopSession | undefined;
+	let stored = options.stored?.(key);
 	const opened: string[] = [];
-	const http = new ServerHttpTransport(async (input, init) => {
-		const path = new URL(String(input)).pathname;
+	const outcomes: DesktopSessionOutcome[] = [];
+	const transport = new ServerHttpTransport(async (input, init) => {
+		const url = new URL(String(input));
+		const path = url.pathname;
+
+		if (/\/(authorizations|reauthentications)$/u.test(path)) {
+			started = JSON.parse(String(init?.body));
+		}
+
+		const answer = await options.route?.(path, init, url);
+
+		if (answer) {
+			return answer;
+		}
 
 		if (path.endsWith('/authorizations')) {
-			started = JSON.parse(String(init?.body));
-
 			return response(
 				{
 					authorization_url:
-						'https://example.edu/authorize/desktop?request=one-use&state=resume-me#proof=spent-on-open',
+						options.authorizationUrl ??
+						'https://example.edu/desktop/authorize?handle=safe',
 					expires_at: new Date(Date.now() + 60000).toISOString()
 				},
 				201
 			);
 		}
 
-		if (path.endsWith('/token')) { return response(tokens()); }
-		if (path.endsWith('/context')) { return response(context()); }
-		if (path.endsWith('/logout')) { return new Response(null, { status: 204 }); }
-		throw Error('Unexpected route');
+		if (path.endsWith('/token') || path.endsWith('/refresh')) {
+			return response(tokens());
+		}
+
+		if (path.endsWith('/context')) {
+			return response(context());
+		}
+
+		if (path.endsWith('/logout')) {
+			return new Response(null, { status: 204 });
+		}
+
+		throw new Error(`Unexpected route ${path}`);
 	});
-	let service: DesktopAuthorizationService | undefined;
+
+	const callback = (): Promise<Response> => {
+		const url = new URL(String(started.callback_url));
+		url.searchParams.set('state', String(started.state));
+		url.searchParams.set('code', random());
+
+		return fetch(url);
+	};
+
+	let service!: DesktopAuthorizationService;
+	const result: Harness = {
+		get service() {
+			return service;
+		},
+		key,
+		get stored() {
+			return stored;
+		},
+		get started() {
+			return started;
+		},
+		opened,
+		outcomes,
+		callback
+	};
 	service = createAuthorizationService({
 		applicationId: 'fr.sudosy.proctor.test',
 		target,
@@ -431,452 +443,474 @@ void test('a waiting sign-in page can be opened again until the callback arrives
 				return stored;
 			},
 			async write(_scope, value) {
+				await options.beforeWrite?.(value);
 				stored = value;
 			},
 			async delete() {
+				options.beforeDelete?.();
 				stored = undefined;
 			}
 		},
-		transport: http,
+		transport,
 		callbackPages,
 		confirmationPages: callbackPages,
 		async openBrowser(url) {
 			opened.push(url);
 
-			if (opened.length === 1) {
-				// The first page was closed; the candidate asks Proctor to open it again.
-				await service!.reopenBrowser();
+			if (options.openBrowser) {
+				await options.openBrowser(url, result);
 
 				return;
 			}
 
-			const callback = new URL(String(started.callback_url));
-			callback.searchParams.set('state', String(started.state));
-			callback.searchParams.set('code', random());
-			assert.equal((await fetch(callback)).status, 200);
+			await callback();
 		},
-		async onAuthenticated() { }
+		onAuthenticated: options.onAuthenticated ?? (async () => { })
 	});
-
-	try {
-		await service.reopenBrowser();
-		assert.deepEqual(opened, [], 'nothing is reopened before sign-in starts');
-		await service.start(identity, CancellationToken.None);
-		assert.deepEqual(
-			opened,
-			[
-				'https://example.edu/authorize/desktop?request=one-use&state=resume-me#proof=spent-on-open',
-				'https://example.edu/authorize/desktop?state=resume-me'
-			],
-			'the page is reopened where the server resumes it, without the spent handle and proof'
-		);
-		await service.reopenBrowser();
-		assert.equal(opened.length, 2, 'a finished sign-in has no page to reopen');
-		await service.signOut();
-	} finally {
-		service.dispose();
-	}
-});
-
-void test('a sign-in the institution refuses until two-step is set up opens the security page', async () => {
-	const key = softwareTestKey();
-	let started: Record<string, unknown> = {};
-	let stored: StoredDesktopSession | undefined;
-	const opened: string[] = [];
-	const http = new ServerHttpTransport(async (input, init) => {
-		const path = new URL(String(input)).pathname;
-
-		if (path.endsWith('/authorizations')) {
-			started = JSON.parse(String(init?.body));
-
-			return response(
-				{
-					authorization_url: 'https://example.edu/desktop/authorize?handle=safe',
-					expires_at: new Date(Date.now() + 60000).toISOString()
-				},
-				201
-			);
-		}
-
-		if (path.endsWith('/token')) {
-			return response(
-				{
-					type: 'about:blank',
-					title: 'Two-step verification required',
-					status: 403,
-					code: 'authentication.mfa.enrollment_required'
-				},
-				403
-			);
-		}
-
-		throw Error('Unexpected route');
-	});
-	const service = createAuthorizationService({
-		applicationId: 'fr.sudosy.proctor.test',
-		target,
-		keys: {
-			async loadOrCreate() {
-				return key;
-			},
-			async delete() { }
-		},
-		credentials: {
-			async read() {
-				return stored;
-			},
-			async write(_scope, value) {
-				stored = value;
-			},
-			async delete() {
-				stored = undefined;
-			}
-		},
-		transport: http,
-		callbackPages,
-		confirmationPages: callbackPages,
-		async openBrowser(url) {
-			opened.push(url);
-			if (opened.length > 1) { return; }
-			const callback = new URL(String(started.callback_url));
-			callback.searchParams.set('state', String(started.state));
-			callback.searchParams.set('code', random());
-			assert.equal((await fetch(callback)).status, 200);
-		},
-		async onAuthenticated() {
-			assert.fail('No session is issued');
-		}
-	});
-
-	try {
-		await assert.rejects(
-			service.start(identity, CancellationToken.None),
-			(error: unknown) =>
-				error instanceof DesktopAuthorizationError &&
-				error.reason === 'twoStepSetupRequired'
-		);
-		assert.deepEqual(opened, [
-			'https://example.edu/desktop/authorize?handle=safe',
-			'https://example.edu/account/security'
-		]);
-		assert.equal(stored?.refreshToken, undefined, 'no refresh credential is kept');
-	} finally {
-		service.dispose();
-	}
-});
-
-void test('nonce challenge is retried once with a fresh proof, while ambiguous refresh remains fenced', async () => {
-	for (const failure of ['network', 'storage'] as const) {
-		const key = softwareTestKey();
-		let start: Record<string, unknown>;
-		let stored: StoredDesktopSession | undefined;
-		const proofs: string[] = [];
-		let exchanged = 0;
-		let revoked = false;
-		let rotating = false;
-		const http = new ServerHttpTransport(async (input, init) => {
-			const path = new URL(String(input)).pathname;
-
-			if (path.endsWith('/authorizations')) {
-				start = JSON.parse(String(init?.body));
-
-				return response(
-					{
-						authorization_url: 'https://example.edu/authorize',
-						expires_at: new Date(Date.now() + 60000).toISOString()
-					},
-					201
-				);
-			}
-
-			if (path.endsWith('/token')) {
-				proofs.push(new Headers(init?.headers).get('DPoP')!);
-
-				if (++exchanged === 1) {
-					return response(
-						{ code: 'authentication.dpop.use_nonce' },
-						401,
-						random(),
-						'application/problem+json'
-					);
-				}
-
-				return response(tokens());
-			}
-
-			if (path.endsWith('/context')) { return response(context()); }
-
-			if (path.endsWith('/refresh')) {
-				if (failure === 'network') { throw Error('Response lost after server rotation'); }
-
-				return response(tokens());
-			}
-
-			if (path.endsWith('/logout')) {
-				revoked = true;
-
-				return new Response(null, { status: 204 });
-			}
-
-			throw Error('Unexpected route');
-		});
-		const service = createAuthorizationService({
-			applicationId: 'fr.sudosy.proctor.test',
-			target,
-			keys: {
-				async loadOrCreate() {
-					return key;
-				},
-				async delete() { }
-			},
-			credentials: {
-				async read() {
-					return stored;
-				},
-				async write(_scope, value) {
-					if (rotating && failure === 'storage' && value.phase === 'usable') { throw new DesktopAuthorizationError('storageUnavailable'); }
-
-					stored = value;
-				},
-				async delete() {
-					stored = undefined;
-				}
-			},
-			transport: http,
-			callbackPages,
-			confirmationPages: callbackPages,
-			async openBrowser() {
-				const url = new URL(String(start.callback_url));
-				url.searchParams.set('state', String(start.state));
-				url.searchParams.set('code', random());
-				await fetch(url);
-			},
-			async onAuthenticated() { }
-		});
-		const outcomes: import('../../../src/shared/identity/desktopSessionOutcome.js').DesktopSessionOutcome[] =
-			[];
-		const subscription = service.onDidEndSession((value) => outcomes.push(value));
-
-		try {
-			await service.start(identity, CancellationToken.None);
-			assert.equal(exchanged, 2);
-			assert.notEqual(proofs[0], proofs[1]);
-			rotating = true;
-			await assert.rejects(
-				service.refresh(),
-				failure === 'network' ? /verificationRequired/ : /storageUnavailable/
-			);
-			assert.equal(stored?.phase, 'rotationPending');
-			assert.equal(outcomes.length, 1);
-			assert.equal(
-				outcomes[0]?.credentialReadiness,
-				failure === 'storage' ? 'unavailable' : 'locked'
-			);
-			assert.equal(revoked, false);
-		} finally {
-			subscription.dispose();
-			service.dispose();
-		}
-	}
-});
-
-void test('a saved session resumes when the rotated tokens arrive without a new nonce', async () => {
-	const key = softwareTestKey();
-	const { crv, kty, x, y } = key.publicJwk;
-	const challenge = random();
-	const savedRefresh = random();
-	let stored: StoredDesktopSession | undefined = {
-		phase: 'usable',
-		origin: identity.origin,
-		institutionId: identity.institutionId,
-		installationId: identity.installationId,
-		principalId: id,
-		sessionId,
-		registrationId: registration,
-		keyThumbprint: createHash('sha256')
-			.update(JSON.stringify({ crv, kty, x, y }))
-			.digest('base64url'),
-		refreshToken: savedRefresh,
-		refreshExpiresAt: Date.now() + 3600000
-	};
-	let refreshes = 0;
-	let contextNonce: unknown;
-	let opened = 0;
-	const http = new ServerHttpTransport(async (input, init) => {
-		const path = new URL(String(input)).pathname;
-
-		if (path.endsWith('/refresh')) {
-			if (++refreshes === 1) {
-				return response(
-					{ code: 'authentication.dpop.use_nonce' },
-					401,
-					challenge,
-					'application/problem+json'
-				);
-			}
-
-			// The contract promises no DPoP-Nonce header on a successful rotation.
-			return new Response(JSON.stringify(tokens()), {
-				status: 200,
-				headers: { 'Content-Type': 'application/json' }
-			});
-		}
-
-		if (path.endsWith('/context')) {
-			const proof = new Headers(init?.headers).get('DPoP')!;
-			contextNonce = JSON.parse(
-				Buffer.from(proof.split('.')[1]!, 'base64url').toString()
-			).nonce;
-
-			return response(context());
-		}
-
-		if (path.endsWith('/logout')) { return new Response(null, { status: 204 }); }
-		throw Error('Unexpected route');
-	});
-	const service = createAuthorizationService({
-		applicationId: 'fr.sudosy.proctor.test',
-		target,
-		keys: {
-			async loadOrCreate() {
-				return key;
-			},
-			async delete() { }
-		},
-		credentials: {
-			async read() {
-				return stored;
-			},
-			async write(_scope, value) {
-				stored = value;
-			},
-			async delete() {
-				stored = undefined;
-			}
-		},
-		transport: http,
-		callbackPages,
-		confirmationPages: callbackPages,
-		async openBrowser() {
-			opened++;
-		},
-		async onAuthenticated() { }
-	});
-
-	try {
-		await service.start(identity, CancellationToken.None);
-		assert.equal(refreshes, 2);
-		assert.equal(opened, 0, 'a resumed session needs no browser sign-in');
-		assert.equal(stored?.phase, 'usable');
-		assert.notEqual(stored?.refreshToken, savedRefresh);
-		assert.equal(contextNonce, challenge, 'the accepted nonce is kept for the next proof');
-		await service.signOut();
-	} finally {
-		service.dispose();
-	}
-});
-
-void test('ordinary shutdown drains pending rotation and sign-out without restoring credentials', async () => {
-	const key = softwareTestKey();
-	let started: Record<string, unknown>;
-	let stored: StoredDesktopSession | undefined;
-	let rotating = false;
-	let releaseWrite!: () => void;
-	let reachedWrite!: () => void;
-	const waiting = new Promise<void>((resolve) => {
-		reachedWrite = resolve;
-	});
-	const barrier = new Promise<void>((resolve) => {
-		releaseWrite = resolve;
-	});
-	const http = new ServerHttpTransport(async (input, init) => {
-		const path = new URL(String(input)).pathname;
-
-		if (path.endsWith('/authorizations')) {
-			started = JSON.parse(String(init?.body));
-
-			return response(
-				{
-					authorization_url: 'https://example.edu/authorize',
-					expires_at: new Date(Date.now() + 60000).toISOString()
-				},
-				201
-			);
-		}
-
-		if (path.endsWith('/context')) { return response(context()); }
-		if (path.endsWith('/logout')) { throw Error('Server unavailable'); }
-
-		return response(tokens());
-	});
-	const service = createAuthorizationService({
-		applicationId: 'fr.sudosy.proctor.test',
-		target,
-		keys: {
-			async loadOrCreate() {
-				return key;
-			},
-			async delete() { }
-		},
-		credentials: {
-			async read() {
-				return stored;
-			},
-			async write(_scope, value) {
-				if (rotating && value.phase === 'usable') {
-					reachedWrite();
-					await barrier;
-				}
-
-				stored = value;
-			},
-			async delete() {
-				stored = undefined;
-			}
-		},
-		transport: http,
-		callbackPages,
-		confirmationPages: callbackPages,
-		async openBrowser() {
-			const url = new URL(String(started.callback_url));
-			url.searchParams.set('state', String(started.state));
-			url.searchParams.set('code', random());
-			await fetch(url);
-		},
-		async onAuthenticated() { }
-	});
-	const outcomes: import('../../../src/shared/identity/desktopSessionOutcome.js').DesktopSessionOutcome[] =
-		[];
-	const subscription = service.onDidEndSession((value) => outcomes.push(value));
-
-	try {
-		await service.start(identity, CancellationToken.None);
-		rotating = true;
-		const refresh = service.refresh();
-		const rejected = assert.rejects(refresh, /cancelled/);
-		await waiting;
-		const signedOut = service.signOut();
-		let drained = false;
-		const shutdown = service.shutdown();
-		assert.equal(service.shutdown(), shutdown);
-		void shutdown.then(() => {
-			drained = true;
-		});
-		await assert.rejects(service.start(identity, CancellationToken.None), /rejected/);
-		await new Promise<void>((resolve) => setImmediate(resolve));
-		assert.equal(drained, false);
-		assert.equal(outcomes.at(-1)?.authentication, 'ending');
-		releaseWrite();
-		await Promise.all([rejected, signedOut, shutdown]);
-		assert.equal(drained, true);
-		assert.equal(outcomes.at(-1)?.localCleanup, 'cleared');
-		assert.equal(outcomes.at(-1)?.remoteRevocation, 'unconfirmed');
-		assert.equal(stored, undefined);
-	} finally {
-		releaseWrite();
+	const subscription = service.onDidEndSession((outcome) => outcomes.push(outcome));
+	t.after(() => {
 		subscription.dispose();
 		service.dispose();
+	});
+
+	return result;
+}
+
+async function signedIn(t: TestContext, options: HarnessOptions = {}): Promise<Harness> {
+	const signed = harness(t, options);
+	await signed.service.start(identity, CancellationToken.None);
+
+	return signed;
+}
+
+void test('sign-in starts one authorization and exchanges its code once', async (t) => {
+	const calls: string[] = [];
+	await signedIn(t, {
+		route: (path) => {
+			calls.push(path.split('/').at(-1)!);
+
+			return undefined;
+		}
+	});
+
+	assert.deepEqual(
+		calls.filter((call) => call === 'authorizations' || call === 'token'),
+		['authorizations', 'token']
+	);
+});
+
+void test('the code exchange proves the challenge and state sign-in started with', async (t) => {
+	let exchange: Record<string, unknown> = {};
+	const signed = await signedIn(t, {
+		route: (path, init) => {
+			if (path.endsWith('/token')) {
+				exchange = JSON.parse(String(init?.body));
+			}
+
+			return undefined;
+		}
+	});
+
+	assert.equal(exchange.state, signed.started.state, 'the state');
+	assert.equal(
+		createHash('sha256').update(String(exchange.code_verifier)).digest('base64url'),
+		signed.started.code_challenge,
+		'the verifier'
+	);
+	assert.deepEqual(exchange.public_jwk, signed.key.publicJwk, 'the installation key');
+});
+
+void test('identity requests omit cookies and refuse redirects', async (t) => {
+	const requests: RequestInit[] = [];
+	await signedIn(t, {
+		route: (_path, init) => {
+			requests.push(init ?? {});
+
+			return undefined;
+		}
+	});
+
+	assert.ok(requests.length > 0);
+	assert.ok(requests.every((init) => init.credentials === 'omit' && init.redirect === 'manual'));
+});
+
+void test('sign-in keeps only the refresh credential', async (t) => {
+	const signed = await signedIn(t);
+
+	assert.equal(signed.stored?.phase, 'usable');
+	assert.ok(!('accessToken' in signed.stored!));
+});
+
+void test('the identity handed off after sign-in carries no credential', async (t) => {
+	let authenticated: unknown;
+	const signed = await signedIn(t, {
+		async onAuthenticated(value) {
+			authenticated = value;
+		}
+	});
+
+	assert.equal((authenticated as { principalId: string }).principalId, id);
+	assert.ok(!JSON.stringify(authenticated).includes(signed.stored!.refreshToken));
+});
+
+void test('two refreshes at once rotate the credential once, after marking the rotation', async (t) => {
+	const phases: (string | undefined)[] = [];
+	let signed: Harness | undefined;
+	signed = await signedIn(t, {
+		route: (path) => {
+			if (path.endsWith('/refresh')) {
+				phases.push(signed?.stored?.phase);
+			}
+
+			return undefined;
+		}
+	});
+
+	await Promise.all([signed.service.refresh(), signed.service.refresh()]);
+
+	assert.deepEqual(phases, ['rotationPending']);
+});
+
+void test('sign-out forgets the stored session', async (t) => {
+	const signed = await signedIn(t);
+
+	await signed.service.signOut();
+
+	assert.equal(signed.stored, undefined);
+});
+
+/** Closes the first sign-in page and asks for it again, as a candidate does. */
+const reopenOnce: HarnessOptions = {
+	authorizationUrl:
+		'https://example.edu/authorize/desktop?request=one-use&state=resume-me#proof=spent-on-open',
+	async openBrowser(_url, signed) {
+		if (signed.opened.length === 1) {
+			await signed.service.reopenBrowser();
+
+			return;
+		}
+
+		assert.equal((await signed.callback()).status, 200);
 	}
+};
+
+void test('nothing is reopened before sign-in starts', async (t) => {
+	const signed = harness(t, reopenOnce);
+
+	await signed.service.reopenBrowser();
+
+	assert.deepEqual(signed.opened, []);
+});
+
+void test('a sign-in page opened again resumes where the server left it, without the spent handle and proof', async (t) => {
+	const signed = await signedIn(t, reopenOnce);
+
+	assert.deepEqual(signed.opened, [
+		'https://example.edu/authorize/desktop?request=one-use&state=resume-me#proof=spent-on-open',
+		'https://example.edu/authorize/desktop?state=resume-me'
+	]);
+});
+
+void test('a finished sign-in has no page to open again', async (t) => {
+	const signed = await signedIn(t, reopenOnce);
+
+	await signed.service.reopenBrowser();
+
+	assert.equal(signed.opened.length, 2);
+});
+
+/** The Institution refuses the code exchange until two-step verification is set up. */
+const twoStepRequired: HarnessOptions = {
+	route: (path) =>
+		path.endsWith('/token')
+			? problem(
+				403,
+				'authentication.mfa.enrollment_required',
+				'Two-step verification required'
+			)
+			: undefined,
+	async openBrowser(_url, signed) {
+		if (signed.opened.length > 1) {
+			return;
+		}
+
+		assert.equal((await signed.callback()).status, 200);
+	},
+	async onAuthenticated() {
+		assert.fail('No session is issued');
+	}
+};
+
+async function refusedForTwoStep(t: TestContext): Promise<Harness> {
+	const signed = harness(t, twoStepRequired);
+	await signed.service.start(identity, CancellationToken.None).catch(() => { });
+
+	return signed;
+}
+
+void test('a sign-in refused until two-step is set up fails saying so', async (t) => {
+	const signed = harness(t, twoStepRequired);
+
+	await assert.rejects(
+		signed.service.start(identity, CancellationToken.None),
+		(error: unknown) =>
+			error instanceof DesktopAuthorizationError && error.reason === 'twoStepSetupRequired'
+	);
+});
+
+void test('a sign-in refused until two-step is set up opens the account security page', async (t) => {
+	const signed = await refusedForTwoStep(t);
+
+	assert.deepEqual(signed.opened, [
+		'https://example.edu/desktop/authorize?handle=safe',
+		'https://example.edu/account/security'
+	]);
+});
+
+void test('a sign-in refused until two-step is set up keeps no refresh credential', async (t) => {
+	const signed = await refusedForTwoStep(t);
+
+	assert.equal(signed.stored?.refreshToken, undefined);
+});
+
+void test('a nonce challenge on the code exchange is answered once with a fresh proof', async (t) => {
+	const proofs: string[] = [];
+	await signedIn(t, {
+		route: (path, init) => {
+			if (!path.endsWith('/token')) {
+				return undefined;
+			}
+
+			proofs.push(new Headers(init?.headers).get('DPoP')!);
+
+			return proofs.length === 1 ? nonceChallenge() : undefined;
+		}
+	});
+
+	assert.equal(proofs.length, 2);
+	assert.notEqual(proofs[0], proofs[1]);
+});
+
+for (const [failure, reason, readiness] of [
+	['its answer is lost', /verificationRequired/, 'locked'],
+	['its new credential cannot be stored', /storageUnavailable/, 'unavailable']
+] as const) {
+	void test(`a refresh whose ${failure} stays fenced: pending, ended ${readiness}, never revoked`, async (t) => {
+		let rotating = false;
+		let revoked = false;
+		const signed = await signedIn(t, {
+			route: (path) => {
+				if (path.endsWith('/logout')) {
+					revoked = true;
+				}
+
+				if (path.endsWith('/refresh') && failure === 'its answer is lost') {
+					throw new Error('Response lost after server rotation');
+				}
+
+				return undefined;
+			},
+			beforeWrite: (value) => {
+				if (rotating && failure !== 'its answer is lost' && value.phase === 'usable') {
+					throw new DesktopAuthorizationError('storageUnavailable');
+				}
+			}
+		});
+		rotating = true;
+
+		await assert.rejects(signed.service.refresh(), reason);
+
+		assert.equal(signed.stored?.phase, 'rotationPending', 'the rotation stays pending');
+		assert.deepEqual(
+			signed.outcomes.map((outcome) => outcome.credentialReadiness),
+			[readiness],
+			'the session ends once'
+		);
+		assert.equal(revoked, false, 'nothing is revoked');
+	});
+}
+
+/** A session saved by an earlier run, whose first rotation is challenged for a nonce. */
+function resuming(challenge: string, seenNonces: unknown[]): HarnessOptions {
+	let refreshes = 0;
+
+	return {
+		stored: (key) => {
+			const { crv, kty, x, y } = key.publicJwk;
+
+			return {
+				phase: 'usable',
+				origin: identity.origin,
+				institutionId: identity.institutionId,
+				installationId: identity.installationId,
+				principalId: id,
+				sessionId,
+				registrationId: registration,
+				keyThumbprint: createHash('sha256')
+					.update(JSON.stringify({ crv, kty, x, y }))
+					.digest('base64url'),
+				refreshToken: 'saved-refresh',
+				refreshExpiresAt: Date.now() + 3600000
+			};
+		},
+		route: (path, init) => {
+			if (path.endsWith('/refresh')) {
+				if (++refreshes === 1) {
+					return nonceChallenge(challenge);
+				}
+
+				// The contract promises no DPoP-Nonce header on a successful rotation.
+				return new Response(JSON.stringify(tokens()), {
+					status: 200,
+					headers: { 'Content-Type': 'application/json' }
+				});
+			}
+
+			if (path.endsWith('/context')) {
+				seenNonces.push(proofOf(init).nonce);
+			}
+
+			return undefined;
+		}
+	};
+}
+
+void test('a saved session resumes without opening the browser', async (t) => {
+	const signed = await signedIn(t, resuming(random(), []));
+
+	assert.deepEqual(signed.opened, []);
+	assert.equal(signed.stored?.phase, 'usable');
+});
+
+void test('a resumed session rotates its saved refresh credential', async (t) => {
+	const signed = await signedIn(t, resuming(random(), []));
+
+	assert.notEqual(signed.stored?.refreshToken, 'saved-refresh');
+});
+
+void test('a rotation that brings no nonce keeps the challenged one for the next proof', async (t) => {
+	const challenge = random();
+	const nonces: unknown[] = [];
+
+	await signedIn(t, resuming(challenge, nonces));
+
+	assert.deepEqual(nonces, [challenge]);
+});
+
+interface ShuttingDown {
+	readonly signed: Harness;
+	readonly refresh: Promise<void>;
+	readonly signedOut: Promise<void>;
+	readonly shutdown: Promise<void>;
+	/** Lets the held rotation write finish and waits for everything to settle. */
+	finish(): Promise<void>;
+}
+
+/**
+ * Signs in, starts a rotation whose credential write is held, then signs out and shuts down
+ * while it waits. The server cannot be reached for the sign-out.
+ */
+async function shuttingDown(t: TestContext): Promise<ShuttingDown> {
+	let rotating = false;
+	let release!: () => void;
+	let reached!: () => void;
+	const held = new Promise<void>((resolve) => {
+		release = resolve;
+	});
+	const writing = new Promise<void>((resolve) => {
+		reached = resolve;
+	});
+	const signed = await signedIn(t, {
+		route: (path) => {
+			if (path.endsWith('/logout')) {
+				throw new Error('Server unavailable');
+			}
+
+			return undefined;
+		},
+		beforeWrite: async (value) => {
+			if (rotating && value.phase === 'usable') {
+				reached();
+				await held;
+			}
+		}
+	});
+	t.after(release);
+	rotating = true;
+	const refresh = signed.service.refresh();
+	// The refresh's own rejection is the subject of one test; the others only wait for it.
+	refresh.catch(() => { });
+	await writing;
+	const signedOut = signed.service.signOut();
+	const shutdown = signed.service.shutdown();
+
+	return {
+		signed,
+		refresh,
+		signedOut,
+		shutdown,
+		async finish() {
+			release();
+			await Promise.allSettled([refresh, signedOut, shutdown]);
+		}
+	};
+}
+
+void test('shutdown waits for a held rotation write before it settles', async (t) => {
+	const ending = await shuttingDown(t);
+	let drained = false;
+	void ending.shutdown.then(() => {
+		drained = true;
+	});
+
+	await drain();
+	assert.equal(drained, false, 'not while the write is held');
+	await ending.finish();
+	assert.equal(drained, true, 'once the write finishes');
+});
+
+void test('shutdown asked twice returns the same promise', async (t) => {
+	const ending = await shuttingDown(t);
+
+	assert.equal(ending.signed.service.shutdown(), ending.shutdown);
+	await ending.finish();
+});
+
+void test('sign-in is refused once shutdown begins', async (t) => {
+	const ending = await shuttingDown(t);
+
+	await assert.rejects(ending.signed.service.start(identity, CancellationToken.None), /rejected/);
+	await ending.finish();
+});
+
+void test('a rotation interrupted by shutdown is cancelled', async (t) => {
+	const ending = await shuttingDown(t);
+
+	await ending.finish();
+
+	await assert.rejects(ending.refresh, /cancelled/);
+});
+
+void test('the session reads as ending while shutdown drains', async (t) => {
+	const ending = await shuttingDown(t);
+
+	await drain();
+	assert.equal(ending.signed.outcomes.at(-1)?.authentication, 'ending');
+	await ending.finish();
+});
+
+void test('shutdown never restores the credentials a pending rotation was writing', async (t) => {
+	const ending = await shuttingDown(t);
+
+	await ending.finish();
+
+	assert.equal(ending.signed.stored, undefined, 'nothing is stored');
+	assert.equal(ending.signed.outcomes.at(-1)?.localCleanup, 'cleared', 'local cleanup');
+	assert.equal(
+		ending.signed.outcomes.at(-1)?.remoteRevocation,
+		'unconfirmed',
+		'the unreachable server'
+	);
 });
 
 void test('server expiry shortens the callback deadline', async () => {
@@ -957,117 +991,143 @@ void test('native custody failure stops sign-in before authorization or browser 
 	}
 });
 
-void test('sign-out preserves separate local cleanup and remote revocation outcomes, including stale-access 401', async () => {
-	for (const scenario of [
-		'success',
-		'staleAccess',
-		'networkLost',
-		'localDelete',
-		'both',
-		'barrierOnly'
-	] as const) {
-		const key = softwareTestKey();
-		let started: Record<string, unknown>;
-		let stored: StoredDesktopSession | undefined;
-		let cleanup = false;
-		const outcomes: import('../../../src/shared/identity/desktopSessionOutcome.js').DesktopSessionOutcome[] =
-			[];
-		const http = new ServerHttpTransport(async (input, init) => {
-			const path = new URL(String(input)).pathname;
+interface SignOutCase {
+	readonly when: string;
+	/** How the server answers the logout. */
+	readonly logout: 'revokes' | 'lost' | 'staleAccess';
+	readonly failDelete?: boolean;
+	/** The barrier written before cleanup fails. */
+	readonly failBarrier?: boolean;
+	readonly localCleanup: 'cleared' | 'failed';
+	readonly revoked: boolean;
+}
 
-			if (path.endsWith('/authorizations')) {
-				started = JSON.parse(String(init?.body));
-
-				return response(
-					{
-						authorization_url: 'https://example.edu/authorize',
-						expires_at: new Date(Date.now() + 60000).toISOString()
-					},
-					201
-				);
-			}
-
-			if (path.endsWith('/context')) { return response(context()); }
-
-			if (path.endsWith('/logout')) {
-				if (scenario === 'networkLost') { throw Error('Lost response'); }
-
-				// The server invalidates the old access token during refresh. This does not revoke the Session.
-				if (scenario === 'staleAccess' || scenario === 'both') {
-					return response(
-						{ code: 'authentication.credentials.invalid' },
-						401,
-						random(),
-						'application/problem+json'
-					);
-				}
-
-				return new Response(null, { status: 204 });
-			}
-
-			return response(tokens());
-		});
-		const service = createAuthorizationService({
-			applicationId: 'fr.sudosy.proctor.test',
-			target,
-			keys: {
-				async loadOrCreate() {
-					return key;
-				},
-				async delete() { }
-			},
-			credentials: {
-				async read() {
-					return stored;
-				},
-				async write(_scope, value) {
-					if (cleanup && scenario === 'barrierOnly') { throw Error('Barrier failure'); }
-					stored = value;
-				},
-				async delete() {
-					if (scenario === 'localDelete' || scenario === 'both') { throw Error('Delete failure'); }
-
-					stored = undefined;
-				}
-			},
-			transport: http,
-			callbackPages,
-			confirmationPages: callbackPages,
-			async openBrowser() {
-				const url = new URL(String(started.callback_url));
-				url.searchParams.set('state', String(started.state));
-				url.searchParams.set('code', random());
-				await fetch(url);
-			},
-			async onAuthenticated() { }
-		});
-		const subscription = service.onDidEndSession((value) => outcomes.push(value));
-
-		try {
-			await service.start(identity, CancellationToken.None);
-			cleanup = true;
-			const ending = service.signOut();
-			assert.equal(outcomes[0]?.authentication, 'ending');
-			await assert.rejects(service.refresh(), /rejected/);
-			await ending;
-			assert.equal(outcomes.length, 2);
-			const final = outcomes[1]!;
-			assert.equal(final.authentication, 'signedOut');
-			assert.equal(final.origin, identity.origin);
-			assert.equal(
-				final.localCleanup,
-				scenario === 'localDelete' || scenario === 'both' ? 'failed' : 'cleared'
-			);
-			const revoked =
-				scenario === 'success' || scenario === 'localDelete' || scenario === 'barrierOnly';
-			assert.equal(final.remoteRevocation, revoked ? 'confirmed' : 'unconfirmed');
-			assert.equal(final.sessionValidity, revoked ? 'revoked' : 'verificationRequired');
-			assert.ok(!JSON.stringify(outcomes).includes(key.publicJwk.x));
-		} finally {
-			subscription.dispose();
-			service.dispose();
-		}
+const signOutCases: readonly SignOutCase[] = [
+	{ when: 'the server revokes it', logout: 'revokes', localCleanup: 'cleared', revoked: true },
+	// The server invalidates the old access token during refresh; that does not revoke the Session.
+	{
+		when: 'the access token is stale',
+		logout: 'staleAccess',
+		localCleanup: 'cleared',
+		revoked: false
+	},
+	{ when: 'the answer is lost', logout: 'lost', localCleanup: 'cleared', revoked: false },
+	{
+		when: 'the local delete fails',
+		logout: 'revokes',
+		failDelete: true,
+		localCleanup: 'failed',
+		revoked: true
+	},
+	{
+		when: 'the access token is stale and the local delete fails',
+		logout: 'staleAccess',
+		failDelete: true,
+		localCleanup: 'failed',
+		revoked: false
+	},
+	{
+		when: 'only the cleanup barrier fails',
+		logout: 'revokes',
+		failBarrier: true,
+		localCleanup: 'cleared',
+		revoked: true
 	}
+];
+
+async function signedInFor(
+	t: TestContext,
+	scenario: SignOutCase
+): Promise<Harness & { endSession(): void }> {
+	let ending = false;
+	const signed = await signedIn(t, {
+		route: (path) => {
+			if (!path.endsWith('/logout')) {
+				return undefined;
+			}
+
+			if (scenario.logout === 'lost') {
+				throw new Error('Lost response');
+			}
+
+			return scenario.logout === 'staleAccess'
+				? response(
+					{ code: 'authentication.credentials.invalid' },
+					401,
+					random(),
+					'application/problem+json'
+				)
+				: undefined;
+		},
+		beforeWrite: () => {
+			if (ending && scenario.failBarrier) {
+				throw new Error('Barrier failure');
+			}
+		},
+		beforeDelete: () => {
+			if (scenario.failDelete) {
+				throw new Error('Delete failure');
+			}
+		}
+	});
+
+	return Object.assign(signed, {
+		endSession() {
+			ending = true;
+		}
+	});
+}
+
+for (const scenario of signOutCases) {
+	void test(`sign-out when ${scenario.when} reports local cleanup ${scenario.localCleanup} and revocation ${scenario.revoked ? 'confirmed' : 'unconfirmed'}`, async (t) => {
+		const signed = await signedInFor(t, scenario);
+		signed.endSession();
+
+		await signed.service.signOut();
+
+		const final = signed.outcomes.at(-1)!;
+		assert.equal(final.authentication, 'signedOut', 'signed out');
+		assert.equal(final.origin, identity.origin, 'the origin');
+		assert.equal(final.localCleanup, scenario.localCleanup, 'local cleanup');
+		assert.equal(
+			final.remoteRevocation,
+			scenario.revoked ? 'confirmed' : 'unconfirmed',
+			'revocation'
+		);
+		assert.equal(
+			final.sessionValidity,
+			scenario.revoked ? 'revoked' : 'verificationRequired',
+			'validity'
+		);
+	});
+}
+
+void test('sign-out says the session is ending before it settles', async (t) => {
+	const signed = await signedInFor(t, signOutCases[0]!);
+
+	const ending = signed.service.signOut();
+
+	assert.deepEqual(
+		signed.outcomes.map((outcome) => outcome.authentication),
+		['ending']
+	);
+	await ending;
+});
+
+void test('a refresh during sign-out is rejected', async (t) => {
+	const signed = await signedInFor(t, signOutCases[0]!);
+	const ending = signed.service.signOut();
+
+	await assert.rejects(signed.service.refresh(), /rejected/);
+	await ending;
+});
+
+void test('session outcomes never carry the installation key', async (t) => {
+	const signed = await signedInFor(t, signOutCases[0]!);
+
+	await signed.service.signOut();
+
+	assert.ok(!JSON.stringify(signed.outcomes).includes(signed.key.publicJwk.x));
 });
 
 void test('callback presentation embeds approved branding, escapes translations and supports every theme', () => {
@@ -1113,477 +1173,503 @@ void test('callback presentation embeds approved branding, escapes translations 
 	}
 });
 
-void test('account reads and actions are bound, DPoP signed, nonce retried once, and fenced after sign-out', async () => {
-	const key = softwareTestKey();
-	let started: Record<string, unknown> = {};
-	let stored: StoredDesktopSession | undefined;
-	const seen: { path: string; method: string; proof: Record<string, unknown> }[] = [];
-	let nonceRejected = false;
-	let revokeMode = 'strong';
-	let revokeCount = 0;
-	let opened = '';
-	let profileMode = 'success';
-	let profileReads = 0;
-	let settingsMode = 'success';
-	let settingsWrites = 0;
-	const settingsSource = '{\n  "workbench.colorTheme": "GitHub Dark Dimmed"\n}';
-	const http = new ServerHttpTransport(async (input, init) => {
-		const path = new URL(String(input)).pathname;
-
-		if (path.endsWith('/authorizations')) {
-			started = JSON.parse(String(init?.body));
-
-			return response(
-				{
-					authorization_url: 'https://example.edu/desktop/authorize',
-					expires_at: new Date(Date.now() + 60000).toISOString()
-				},
-				201
-			);
+/**
+ * Answers requests on the bound Session after checking each proof is bound to its method, URI
+ * and access token, and records them as `METHOD /path?query`.
+ */
+function onSession(seen: string[], answer: Route): Route {
+	return (path, init, url) => {
+		if (/\/(authorizations|token|refresh|context|logout)$/u.test(path)) {
+			return undefined;
 		}
 
-		if (path.endsWith('/token') || path.endsWith('/refresh')) {
-			const value = tokens();
-			value.session.desktop_registration_id = 'd'.repeat(26);
-
-			return response(value);
-		}
-
-		if (path.endsWith('/context')) { return response({ ...context(), current_desktop_registration_id: 'd'.repeat(26) }); }
-
-		if (path.endsWith('/logout')) { return new Response(null, { status: 204 }); }
-		const proof = JSON.parse(
-			Buffer.from(
-				new Headers(init?.headers).get('DPoP')!.split('.')[1]!,
-				'base64url'
-			).toString()
-		);
-		seen.push({ path, method: String(init?.method), proof });
+		const proof = proofOf(init);
 		assert.equal(proof.htm, init?.method);
 		assert.equal(proof.htu, `https://example.edu${path}`);
 		assert.equal(typeof proof.ath, 'string');
+		seen.push(`${String(init?.method)} ${path}${url.search}`);
 
-		if (path === `/api/v1/users/me/desktop-registrations/${'d'.repeat(26)}`) { return new Response(null, { status: 204 }); }
+		return answer(path, init, url);
+	};
+}
 
-		if (path === '/api/v1/users/me/settings') {
-			if (init?.method === 'GET') {
-				return response({
+const profile = {
+	id,
+	username: 'candidate',
+	display_name: 'Candidate',
+	first_name: '',
+	last_name: '',
+	created_at: '1970-01-01T00:00:00Z',
+	updated_at: '1970-01-01T00:00:00Z',
+	profile_picture_url: '',
+	profile_picture_kind: 'default',
+	password_hash: 'never project'
+};
+
+const readProfile = { kind: 'read', section: 'profile' } as const;
+
+/** A signed-in server whose `/users/me` answers with `answer`, counting the reads. */
+async function profileServer(
+	t: TestContext,
+	answer: (read: number) => Response
+): Promise<{ readonly signed: Harness; readonly seen: string[]; reads(): number }> {
+	const seen: string[] = [];
+	let reads = 0;
+	const signed = await signedIn(t, {
+		route: onSession(seen, (path) =>
+			path === '/api/v1/users/me' ? answer(++reads) : undefined
+		)
+	});
+
+	return { signed, seen, reads: () => reads };
+}
+
+void test('an account read for another Session ends without a request', async (t) => {
+	const { signed, seen } = await profileServer(t, () => response(profile));
+
+	assert.deepEqual(
+		await accountOf(signed.service).account({ ...binding, sessionId: 'foreign' }, readProfile),
+		{ kind: 'error', reason: 'sessionEnded' }
+	);
+	assert.deepEqual(seen, []);
+});
+
+void test('an account read leaves out what the profile must not show', async (t) => {
+	const { signed } = await profileServer(t, () => response(profile));
+
+	const read = await accountOf(signed.service).account(binding, readProfile);
+
+	assert.equal(read.kind, 'data');
+	assert.ok(!JSON.stringify(read).includes('never project'));
+});
+
+void test('an account read challenged for a nonce is sent again once with a fresh proof', async (t) => {
+	const proofs: Record<string, unknown>[] = [];
+	const signed = await signedIn(t, {
+		route: (path, init) => {
+			if (path !== '/api/v1/users/me') {
+				return undefined;
+			}
+
+			proofs.push(proofOf(init));
+
+			return proofs.length === 1 ? nonceChallenge() : response(profile);
+		}
+	});
+
+	assert.equal((await accountOf(signed.service).account(binding, readProfile)).kind, 'data');
+	assert.equal(proofs.length, 2);
+	assert.notEqual(proofs[0]!.jti, proofs[1]!.jti);
+});
+
+void test('a malformed profile is unavailable and not read again', async (t) => {
+	const { signed, reads } = await profileServer(t, () => response({}));
+
+	assert.deepEqual(await accountOf(signed.service).account(binding, readProfile), {
+		kind: 'error',
+		reason: 'unavailable'
+	});
+	assert.equal(reads(), 1);
+});
+
+void test('a profile behind a failing gateway is read again after its Retry-After', async (t) => {
+	const { signed, reads } = await profileServer(t, (read) =>
+		read === 1
+			? new Response('<html>proxy</html>', {
+				status: 503,
+				headers: { 'Content-Type': 'text/html', 'Retry-After': '1' }
+			})
+			: response(profile)
+	);
+	t.mock.timers.enable({ apis: ['setTimeout'] });
+
+	try {
+		const retrying = accountOf(signed.service).account(binding, readProfile);
+		await settle(() => reads() === 1, 'the first read');
+		await drain();
+		assert.equal(reads(), 1, 'nothing before the Retry-After');
+		t.mock.timers.tick(1000);
+
+		assert.equal((await retrying).kind, 'data', 'the read after it');
+		assert.equal(reads(), 2);
+	} finally {
+		// Cleanup clears the Session's real timers, which a faked clearTimeout cannot reach.
+		t.mock.timers.reset();
+	}
+});
+
+const settingsSource = '{\n  "workbench.colorTheme": "GitHub Dark Dimmed"\n}';
+const settingsWrite = {
+	source: settingsSource,
+	expectedRevision: 'r'.repeat(26),
+	idempotencyKey: 'settings:proof-test'
+};
+
+/** A signed-in server holding settings at revision `r…`, whose commits `commit` answers. */
+async function settingsServer(
+	t: TestContext,
+	commit: (init: RequestInit | undefined) => Response = () =>
+		response({
+			revision: 't'.repeat(26),
+			format_version: 1,
+			updated_at: '2026-01-01T00:00:00Z',
+			changed: true
+		})
+): Promise<{ readonly signed: Harness; readonly seen: string[] }> {
+	const seen: string[] = [];
+	const signed = await signedIn(t, {
+		route: onSession(seen, (path, init) => {
+			if (path !== '/api/v1/users/me/settings') {
+				return undefined;
+			}
+
+			return init?.method === 'GET'
+				? response({
 					source: settingsSource,
 					revision: 'r'.repeat(26),
 					format_version: 1,
-					updated_at: new Date(Date.now()).toISOString(),
+					updated_at: '2026-01-01T00:00:00Z',
 					writable: true
+				})
+				: commit(init);
+		})
+	});
+
+	return { signed, seen };
+}
+
+void test('settings for another Session are not read', async (t) => {
+	const { signed, seen } = await settingsServer(t);
+
+	assert.equal(
+		await createUserSettingsServer(signed.service).readSettings({
+			...binding,
+			sessionId: 'foreign'
+		}),
+		undefined
+	);
+	assert.deepEqual(seen, []);
+});
+
+void test('settings are read on the bound Session', async (t) => {
+	const { signed } = await settingsServer(t);
+
+	const settings = await createUserSettingsServer(signed.service).readSettings(binding);
+
+	assert.equal(settings?.acknowledged.source, settingsSource);
+});
+
+void test('a settings commit sends its source and revision under a hashed idempotency key', async (t) => {
+	let sent: RequestInit | undefined;
+	const { signed } = await settingsServer(t, (init) => {
+		sent = init;
+
+		return response({
+			revision: 't'.repeat(26),
+			format_version: 1,
+			updated_at: '2026-01-01T00:00:00Z',
+			changed: true
+		});
+	});
+
+	assert.deepEqual(
+		await createUserSettingsServer(signed.service).commitSettings(binding, settingsWrite),
+		{ kind: 'success', revision: 't'.repeat(26) }
+	);
+	assert.equal(
+		new Headers(sent?.headers).get('Idempotency-Key'),
+		createHash('sha256').update('settings:proof-test').digest('hex')
+	);
+	assert.deepEqual(JSON.parse(String(sent?.body)), {
+		source: settingsSource,
+		format_version: 1,
+		expected_revision: 'r'.repeat(26)
+	});
+});
+
+void test('a settings commit refused for its revision returns the latest settings', async (t) => {
+	const { signed } = await settingsServer(t, () =>
+		problem(409, 'user_settings.revision_conflict', 'Conflict')
+	);
+	const settings = createUserSettingsServer(signed.service);
+	const latest = await settings.readSettings(binding);
+
+	assert.deepEqual(await settings.commitSettings(binding, settingsWrite), {
+		kind: 'conflict',
+		latest: latest!.acknowledged
+	});
+});
+
+void test('a settings commit whose answer is lost is ambiguous', async (t) => {
+	const { signed } = await settingsServer(t, () => {
+		throw new Error('lost settings acknowledgement');
+	});
+
+	assert.deepEqual(
+		await createUserSettingsServer(signed.service).commitSettings(binding, settingsWrite),
+		{ kind: 'ambiguous' }
+	);
+});
+
+void test('opening security opens the account security page', async (t) => {
+	const signed = await signedIn(t);
+
+	await accountOf(signed.service).account(binding, { kind: 'openSecurity' });
+
+	assert.equal(signed.opened.at(-1), 'https://example.edu/account/security');
+});
+
+const revokeOther = { kind: 'revokeSession', id: 'y'.repeat(26) } as const;
+
+void test('revoking a Session that needs a stronger sign-in says so', async (t) => {
+	const signed = await signedIn(t, {
+		route: onSession([], (path) =>
+			path === '/api/v1/users/me/sessions/revoke'
+				? problem(403, 'authentication.strong_required')
+				: undefined
+		)
+	});
+
+	assert.deepEqual(await accountOf(signed.service).account(binding, revokeOther), {
+		kind: 'error',
+		reason: 'strongAuthenticationRequired'
+	});
+});
+
+void test('revoking a Session whose answer is lost is unconfirmed', async (t) => {
+	const signed = await signedIn(t, {
+		route: onSession([], (path) => {
+			if (path === '/api/v1/users/me/sessions/revoke') {
+				throw new Error('Lost response');
+			}
+
+			return undefined;
+		})
+	});
+
+	assert.deepEqual(await accountOf(signed.service).account(binding, revokeOther), {
+		kind: 'error',
+		reason: 'unconfirmed'
+	});
+});
+
+/** Signs in, then revokes this desktop's own registration. */
+async function revokedThisDesktop(
+	t: TestContext
+): Promise<{ readonly signed: Harness; readonly seen: string[] }> {
+	const seen: string[] = [];
+	const signed = await signedIn(t, {
+		route: onSession(seen, (path) =>
+			path === `/api/v1/users/me/desktop-registrations/${registration}`
+				? new Response(null, { status: 204 })
+				: undefined
+		)
+	});
+	assert.deepEqual(
+		await accountOf(signed.service).account(binding, {
+			kind: 'revokeDesktop',
+			id: registration
+		}),
+		{ kind: 'success' }
+	);
+
+	return { signed, seen };
+}
+
+void test('revoking this desktop signs it out with the revocation confirmed', async (t) => {
+	const { signed } = await revokedThisDesktop(t);
+
+	assert.deepEqual(
+		signed.outcomes.map((outcome) => `${outcome.authentication}:${outcome.remoteRevocation}`),
+		['ending:pending', 'signedOut:confirmed']
+	);
+	assert.equal(signed.stored, undefined);
+});
+
+void test('once this desktop is revoked, account and settings send nothing', async (t) => {
+	const { signed, seen } = await revokedThisDesktop(t);
+	const count = seen.length;
+	const settings = createUserSettingsServer(signed.service);
+
+	assert.equal(await settings.readSettings(binding), undefined, 'settings read');
+	assert.deepEqual(
+		await settings.commitSettings(binding, settingsWrite),
+		{ kind: 'unavailable' },
+		'settings commit'
+	);
+	assert.deepEqual(
+		await accountOf(signed.service).account(binding, readProfile),
+		{ kind: 'error', reason: 'sessionEnded' },
+		'account read'
+	);
+	assert.equal(seen.length, count, 'no request');
+});
+
+interface ConfirmingOptions {
+	readonly strength?: 'single_factor' | 'multi_factor';
+	readonly pageOrigin?: string;
+	/** The candidate leaves the confirmation page open without answering it. */
+	readonly wait?: boolean;
+}
+
+interface Confirming {
+	readonly signed: Harness;
+	readonly completions: Record<string, unknown>[];
+	exchanges(): number;
+	refreshes(): number;
+	confirm(): Promise<unknown>;
+}
+
+/** A signed-in desktop whose server confirms the person in the browser. */
+async function confirming(t: TestContext, options: ConfirmingOptions = {}): Promise<Confirming> {
+	const completions: Record<string, unknown>[] = [];
+	let exchanges = 0;
+	let refreshes = 0;
+	const signed = await signedIn(t, {
+		route: (path, init) => {
+			if (path.endsWith('/token')) {
+				exchanges++;
+			}
+
+			if (path.endsWith('/refresh')) {
+				refreshes++;
+			}
+
+			if (!path.startsWith('/api/v1/auth/desktop/reauthentications')) {
+				return undefined;
+			}
+
+			proofOf(init);
+
+			if (path.endsWith('/complete')) {
+				completions.push(JSON.parse(String(init?.body)));
+
+				return response({
+					recently_authenticated_until: '2026-01-01T00:15:00Z',
+					authentication_strength: options.strength ?? 'single_factor'
 				});
 			}
-
-			settingsWrites++;
-			assert.equal(
-				new Headers(init?.headers).get('Idempotency-Key'),
-				createHash('sha256').update('settings:proof-test').digest('hex')
-			);
-			assert.deepEqual(JSON.parse(String(init?.body)), {
-				source: settingsSource,
-				format_version: 1,
-				expected_revision: 'r'.repeat(26)
-			});
-
-			if (settingsMode === 'conflict') {
-				return response(
-					{
-						type: 'about:blank',
-						title: 'Conflict',
-						status: 409,
-						code: 'user_settings.revision_conflict'
-					},
-					409
-				);
-			}
-
-			if (settingsMode === 'ambiguous') { throw new Error('lost settings acknowledgement'); }
-
-			return response({
-				revision: 't'.repeat(26),
-				format_version: 1,
-				updated_at: new Date(Date.now()).toISOString(),
-				changed: true
-			});
-		}
-
-		if (path === '/api/v1/users/me') {
-			profileReads++;
-			if (profileMode === 'malformed') { return response({}); }
-
-			if (profileMode === 'gateway') {
-				profileMode = 'success';
-
-				return new Response('<html>proxy</html>', {
-					status: 503,
-					headers: { 'Content-Type': 'text/html', 'Retry-After': '1' }
-				});
-			}
-
-			if (!nonceRejected) {
-				nonceRejected = true;
-
-				return response({ code: 'authentication.dpop.use_nonce' }, 401);
-			}
-
-			return response({
-				id,
-				username: 'candidate',
-				display_name: 'Candidate',
-				first_name: '',
-				last_name: '',
-				created_at: '1970-01-01T00:00:00Z',
-				updated_at: '1970-01-01T00:00:00Z',
-				profile_picture_url: '',
-				profile_picture_kind: 'default',
-				password_hash: 'never project'
-			});
-		}
-
-		if (path === '/api/v1/users/me/sessions/revoke') {
-			revokeCount++;
-			if (revokeMode === 'network') { throw new Error('Lost response'); }
 
 			return response(
 				{
-					type: 'about:blank',
-					title: 'Strong authentication required',
-					status: 403,
-					code: 'authentication.strong_required'
+					authorization_url: `${options.pageOrigin ?? 'https://example.edu'}/reauthenticate/desktop?handle=safe`,
+					expires_at: new Date(Date.now() + 60000).toISOString()
 				},
-				403
+				201
 			);
-		}
-
-		throw new Error('Unexpected route');
-	});
-	const service = createAuthorizationService({
-		applicationId: 'fr.sudosy.proctor.test',
-		target,
-		keys: {
-			async loadOrCreate() {
-				return key;
-			},
-			async delete() { }
 		},
-		credentials: {
-			async read() {
-				return stored;
-			},
-			async write(_scope, value) {
-				stored = value;
-			},
-			async delete() {
-				stored = undefined;
-			}
-		},
-		transport: http,
-		callbackPages,
-		confirmationPages: callbackPages,
-		async openBrowser(url) {
-			if (url.endsWith('/account/security')) {
-				opened = url;
-
+		async openBrowser(url, harness) {
+			if (options.wait && url.includes('/reauthenticate/')) {
 				return;
 			}
 
-			const callback = new URL(String(started.callback_url));
-			callback.searchParams.set('state', String(started.state));
-			callback.searchParams.set('code', random());
-			await fetch(callback);
-		},
-		async onAuthenticated() { }
+			await harness.callback();
+		}
 	});
 
-	try {
-		await service.start(identity, CancellationToken.None);
-		const binding = { principalId: id, sessionId };
-		assert.deepEqual(
-			await accountOf(service).account(
-				{ ...binding, sessionId: 'foreign' },
-				{ kind: 'read', section: 'profile' }
-			),
-			{ kind: 'error', reason: 'sessionEnded' }
-		);
-		assert.equal(seen.length, 0);
-		const profile = await accountOf(service).account(binding, {
-			kind: 'read',
-			section: 'profile'
-		});
-		assert.equal(profile.kind, 'data');
-		assert.ok(!JSON.stringify(profile).includes('never project'));
-		assert.equal(seen.length, 2);
-		assert.notEqual(seen[0]!.proof.jti, seen[1]!.proof.jti);
-		await service.apiForSession(binding).reads.invalidate();
-		profileMode = 'malformed';
-		const beforeMalformed = profileReads;
-		assert.deepEqual(
-			await accountOf(service).account(binding, { kind: 'read', section: 'profile' }),
-			{
-				kind: 'error',
-				reason: 'unavailable'
-			}
-		);
-		assert.equal(
-			profileReads,
-			beforeMalformed + 1,
-			'invalid DTOs must not be retried as network failures'
-		);
-		profileMode = 'gateway';
-		const beforeGateway = profileReads;
-		const retrying = accountOf(service).account(binding, { kind: 'read', section: 'profile' });
-		await drain();
-		assert.equal(profileReads, beforeGateway + 1, 'Retry-After prevents immediate retries');
-		assert.equal((await retrying).kind, 'data');
-		assert.equal(
-			profileReads,
-			beforeGateway + 2,
-			'gateway failures remain classified as transient'
-		);
+	return {
+		signed,
+		completions,
+		exchanges: () => exchanges,
+		refreshes: () => refreshes,
+		confirm: () => accountOf(signed.service).account(binding, { kind: 'reauthenticate' })
+	};
+}
 
-		assert.equal(
-			await createUserSettingsServer(service).readSettings({
-				...binding,
-				sessionId: 'foreign'
-			}),
-			undefined
-		);
-		const settings = await createUserSettingsServer(service).readSettings(binding);
-		assert.equal(settings?.acknowledged.source, settingsSource);
-		const write = {
-			source: settingsSource,
-			expectedRevision: 'r'.repeat(26),
-			idempotencyKey: 'settings:proof-test'
-		};
-		assert.deepEqual(await createUserSettingsServer(service).commitSettings(binding, write), {
-			kind: 'success',
-			revision: 't'.repeat(26)
-		});
-		settingsMode = 'conflict';
-		assert.deepEqual(await createUserSettingsServer(service).commitSettings(binding, write), {
-			kind: 'conflict',
-			latest: settings!.acknowledged
-		});
-		settingsMode = 'ambiguous';
-		assert.deepEqual(await createUserSettingsServer(service).commitSettings(binding, write), {
-			kind: 'ambiguous'
-		});
-		assert.equal(settingsWrites, 3);
-		await accountOf(service).account(binding, { kind: 'openSecurity' });
-		assert.equal(opened, 'https://example.edu/account/security');
-		assert.deepEqual(
-			await accountOf(service).account(binding, {
-				kind: 'revokeSession',
-				id: 'y'.repeat(26)
-			}),
-			{ kind: 'error', reason: 'strongAuthenticationRequired' }
-		);
-		revokeMode = 'network';
-		assert.deepEqual(
-			await accountOf(service).account(binding, {
-				kind: 'revokeSession',
-				id: 'y'.repeat(26)
-			}),
-			{ kind: 'error', reason: 'unconfirmed' }
-		);
-		assert.equal(revokeCount, 2);
-		const outcomes: string[] = [];
-		const subscription = service.onDidEndSession((outcome) =>
-			outcomes.push(`${outcome.authentication}:${outcome.remoteRevocation}`)
-		);
-		assert.deepEqual(
-			await accountOf(service).account(binding, {
-				kind: 'revokeDesktop',
-				id: 'd'.repeat(26)
-			}),
-			{ kind: 'success' }
-		);
-		subscription.dispose();
-		assert.deepEqual(outcomes, ['ending:pending', 'signedOut:confirmed']);
-		assert.equal(stored, undefined);
-		const count = seen.length;
-		assert.equal(await createUserSettingsServer(service).readSettings(binding), undefined);
-		assert.deepEqual(await createUserSettingsServer(service).commitSettings(binding, write), {
-			kind: 'unavailable'
-		});
-		assert.deepEqual(
-			await accountOf(service).account(binding, { kind: 'read', section: 'profile' }),
-			{
-				kind: 'error',
-				reason: 'sessionEnded'
-			}
-		);
-		assert.equal(seen.length, count);
-	} finally {
-		service.dispose();
-	}
+void test('Confirm it’s you starts with only a loopback callback, a challenge and a state', async (t) => {
+	const confirmation = await confirming(t);
+
+	assert.deepEqual(await confirmation.confirm(), { kind: 'success' });
+
+	assert.equal(
+		Object.keys(confirmation.signed.started).sort().join(),
+		'callback_url,code_challenge,state'
+	);
+	assert.match(
+		String(confirmation.signed.started.callback_url),
+		/^http:\/\/127\.0\.0\.1:\d+\/[A-Za-z0-9_-]+$/u
+	);
 });
 
-void test('Confirm it’s you refreshes the session in the browser, never issues a session, and can be cancelled', async () => {
-	const key = softwareTestKey();
-	let started: Record<string, unknown> = {};
-	let stored: StoredDesktopSession | undefined;
-	let exchanges = 0;
-	let browser: 'answer' | 'wait' = 'answer';
-	let pageOrigin = 'https://example.edu';
-	const opened: string[] = [];
-	const completions: Record<string, unknown>[] = [];
-	let strength: 'single_factor' | 'multi_factor' = 'single_factor';
-	let refreshes = 0;
-	const http = new ServerHttpTransport(async (input, init) => {
-		const path = new URL(String(input)).pathname;
+void test('Confirm it’s you completes with the verifier for its challenge and its state', async (t) => {
+	const confirmation = await confirming(t);
 
-		if (path.endsWith('/desktop/authorizations')) {
-			started = JSON.parse(String(init?.body));
+	await confirmation.confirm();
 
-			return response(
-				{
-					authorization_url: 'https://example.edu/desktop/authorize',
-					expires_at: new Date(Date.now() + 60000).toISOString()
-				},
-				201
-			);
-		}
-
-		if (path.endsWith('/token')) {
-			exchanges++;
-
-			return response(tokens());
-		}
-
-		if (path.endsWith('/refresh')) {
-			refreshes++;
-
-			return response(tokens());
-		}
-
-		if (path.endsWith('/context')) { return response(context()); }
-		if (path.endsWith('/logout')) { return new Response(null, { status: 204 }); }
-		assert.ok(new Headers(init?.headers).get('DPoP'), `${path} is sender-constrained`);
-
-		if (path === '/api/v1/auth/desktop/reauthentications') {
-			started = JSON.parse(String(init?.body));
-
-			return response(
-				{
-					authorization_url: `${pageOrigin}/reauthenticate/desktop?handle=safe`,
-					expires_at: new Date(Date.now() + 60000).toISOString()
-				},
-				201
-			);
-		}
-
-		if (path === '/api/v1/auth/desktop/reauthentications/complete') {
-			completions.push(JSON.parse(String(init?.body)));
-
-			return response({
-				recently_authenticated_until: '2026-01-01T00:15:00Z',
-				authentication_strength: strength
-			});
-		}
-
-		throw new Error('Unexpected route');
-	});
-	const service = createAuthorizationService({
-		applicationId: 'fr.sudosy.proctor.test',
-		target,
-		keys: {
-			async loadOrCreate() {
-				return key;
-			},
-			async delete() { }
-		},
-		credentials: {
-			async read() {
-				return stored;
-			},
-			async write(_scope, value) {
-				stored = value;
-			},
-			async delete() {
-				stored = undefined;
-			}
-		},
-		transport: http,
-		callbackPages,
-		confirmationPages: callbackPages,
-		async openBrowser(url) {
-			opened.push(url);
-			if (browser === 'wait' && url.includes('/reauthenticate/')) { return; }
-			const callback = new URL(String(started.callback_url));
-			callback.searchParams.set('state', String(started.state));
-			callback.searchParams.set('code', random());
-			await fetch(callback);
-		},
-		async onAuthenticated() { }
-	});
-
-	try {
-		await service.start(identity, CancellationToken.None);
-		const binding = { principalId: id, sessionId };
-		assert.deepEqual(await accountOf(service).account(binding, { kind: 'reauthenticate' }), {
-			kind: 'success'
-		});
-		assert.equal(Object.keys(started).sort().join(), 'callback_url,code_challenge,state');
-		assert.match(String(started.callback_url), /^http:\/\/127\.0\.0\.1:\d+\/[A-Za-z0-9_-]+$/u);
-		const completion = completions[0]!;
-		assert.equal(completion.state, started.state);
-		assert.equal(
-			createHash('sha256').update(String(completion.code_verifier)).digest('base64url'),
-			started.code_challenge,
-			'complete proves the challenge it started with'
-		);
-		assert.ok(opened.at(-1)!.startsWith('https://example.edu/reauthenticate/desktop'));
-		assert.equal(exchanges, 1, 'confirming never issues a new session');
-		assert.equal(refreshes, 0, 'a single-factor confirmation keeps its tokens');
-
-		// With the authenticator code the Session becomes two-step and its old access tokens
-		// are revoked, so the confirmation rotates them before it reports success.
-		strength = 'multi_factor';
-		assert.deepEqual(await accountOf(service).account(binding, { kind: 'reauthenticate' }), {
-			kind: 'success'
-		});
-		assert.equal(refreshes, 1, 'a raised Session is refreshed right after complete');
-		assert.equal(exchanges, 1, 'raising never issues a new session');
-
-		browser = 'wait';
-		const waiting = accountOf(service).account(binding, { kind: 'reauthenticate' });
-		await drain();
-		assert.deepEqual(
-			await accountOf(service).account(binding, { kind: 'cancelReauthentication' }),
-			{
-				kind: 'success'
-			}
-		);
-		assert.deepEqual(await waiting, { kind: 'error', reason: 'cancelled' });
-		assert.equal(completions.length, 2, 'a cancelled confirmation is never completed');
-
-		browser = 'answer';
-		pageOrigin = 'https://elsewhere.example';
-		const before = opened.length;
-		assert.deepEqual(await accountOf(service).account(binding, { kind: 'reauthenticate' }), {
-			kind: 'error',
-			reason: 'invalid'
-		});
-		assert.equal(opened.length, before, 'a page on another origin is never opened');
-	} finally {
-		service.dispose();
-	}
+	const [completion] = confirmation.completions;
+	assert.equal(completion?.state, confirmation.signed.started.state, 'the state');
+	assert.equal(
+		createHash('sha256').update(String(completion?.code_verifier)).digest('base64url'),
+		confirmation.signed.started.code_challenge,
+		'the verifier'
+	);
 });
 
-void test('account tokens, email verification and retention notices are bound, strict and serialized', async () => {
-	const key = softwareTestKey();
-	let started: Record<string, unknown> = {};
-	let stored: StoredDesktopSession | undefined;
-	const tokenId = 'e'.repeat(26);
-	const credential = `pat_${'x'.repeat(40)}`;
-	const seen: string[] = [];
-	let createMode = 'success';
-	let listReads = 0;
-	let releaseCreate: (() => void) | undefined;
-	const token = (overrides: Record<string, unknown> = {}) => ({
+void test('Confirm it’s you opens the server’s confirmation page', async (t) => {
+	const confirmation = await confirming(t);
+
+	await confirmation.confirm();
+
+	assert.ok(
+		confirmation.signed.opened.at(-1)!.startsWith('https://example.edu/reauthenticate/desktop')
+	);
+});
+
+void test('Confirm it’s you never issues a new session', async (t) => {
+	const confirmation = await confirming(t, { strength: 'multi_factor' });
+
+	await confirmation.confirm();
+
+	assert.equal(confirmation.exchanges(), 1);
+});
+
+void test('a single-factor confirmation keeps the session’s tokens', async (t) => {
+	const confirmation = await confirming(t);
+
+	await confirmation.confirm();
+
+	assert.equal(confirmation.refreshes(), 0);
+});
+
+// With the authenticator code the Session becomes two-step and its old access tokens are
+// revoked, so the confirmation rotates them before it reports success.
+void test('a confirmation that raises the session to two-step refreshes it before succeeding', async (t) => {
+	const confirmation = await confirming(t, { strength: 'multi_factor' });
+
+	assert.deepEqual(await confirmation.confirm(), { kind: 'success' });
+
+	assert.equal(confirmation.refreshes(), 1);
+});
+
+void test('a waiting confirmation that is cancelled ends cancelled and is never completed', async (t) => {
+	const confirmation = await confirming(t, { wait: true });
+	const waiting = confirmation.confirm();
+	await drain();
+
+	assert.deepEqual(
+		await accountOf(confirmation.signed.service).account(binding, {
+			kind: 'cancelReauthentication'
+		}),
+		{ kind: 'success' }
+	);
+
+	assert.deepEqual(await waiting, { kind: 'error', reason: 'cancelled' });
+	assert.deepEqual(confirmation.completions, []);
+});
+
+void test('a confirmation page on another origin is refused without opening it', async (t) => {
+	const confirmation = await confirming(t, { pageOrigin: 'https://elsewhere.example' });
+	const opened = confirmation.signed.opened.length;
+
+	assert.deepEqual(await confirmation.confirm(), { kind: 'error', reason: 'invalid' });
+	assert.equal(confirmation.signed.opened.length, opened);
+});
+
+const tokenId = 'e'.repeat(26);
+const tokenCredential = `pat_${'x'.repeat(40)}`;
+
+function accessToken(overrides: Record<string, unknown> = {}) {
+	return {
 		id: tokenId,
 		user_id: id,
 		description: 'Registrar\u0007 tool',
@@ -1592,450 +1678,473 @@ void test('account tokens, email verification and retention notices are bound, s
 		created_at: '2026-01-01T00:00:00Z',
 		updated_at: '2026-01-01T00:00:00Z',
 		...overrides
-	});
-	const http = new ServerHttpTransport(async (input, init) => {
-		const url = new URL(String(input));
-		const path = url.pathname;
+	};
+}
 
-		if (path.endsWith('/authorizations')) {
-			started = JSON.parse(String(init?.body));
+const createToken = {
+	kind: 'createToken',
+	description: 'CI',
+	scopes: ['exam.view'],
+	academicUnitId: registration,
+	expiresAt: Date.parse('2027-01-01T00:00:00Z')
+} as const;
 
-			return response(
-				{
-					authorization_url: 'https://example.edu/desktop/authorize',
-					expires_at: new Date(Date.now() + 60000).toISOString()
-				},
-				201
-			);
-		}
+interface TokenServer {
+	readonly signed: Harness;
+	readonly seen: string[];
+	listReads(): number;
+	account(
+		action: Parameters<AccountService['account']>[1]
+	): ReturnType<AccountService['account']>;
+}
 
-		if (path.endsWith('/token') || path.endsWith('/refresh')) { return response(tokens()); }
-		if (path.endsWith('/context')) { return response(context()); }
-		if (path.endsWith('/logout')) { return new Response(null, { status: 204 }); }
-		assert.ok(new Headers(init?.headers).get('DPoP'));
-		seen.push(`${String(init?.method)} ${path}${url.search}`);
+/**
+ * A signed-in server for access tokens, email verification and retention notices. `created`
+ * answers a token creation, after checking what it was sent.
+ */
+async function tokenServer(
+	t: TestContext,
+	created: () => Response | Promise<Response> = () =>
+		response({ token: accessToken(), credential: tokenCredential }, 201)
+): Promise<TokenServer> {
+	const seen: string[] = [];
+	let listReads = 0;
+	const signed = await signedIn(t, {
+		route: onSession(seen, async (path, init) => {
+			if (path === '/api/v1/users/me/tokens' && init?.method === 'GET') {
+				listReads++;
 
-		if (path === '/api/v1/users/me/tokens' && init?.method === 'GET') {
-			listReads++;
+				return response({ items: [accessToken()], next_cursor: 'later' });
+			}
 
-			return response({ items: [token()], next_cursor: 'later' });
-		}
+			if (path === '/api/v1/users/me/tokens') {
+				assert.deepEqual(JSON.parse(String(init?.body)), {
+					description: 'CI',
+					scopes: ['exam.view'],
+					academic_unit_id: registration,
+					expires_at: '2027-01-01T00:00:00.000Z'
+				});
 
-		if (path === '/api/v1/users/me/tokens') {
-			assert.deepEqual(JSON.parse(String(init?.body)), {
-				description: 'CI',
-				scopes: ['exam.view'],
-				academic_unit_id: registration,
-				expires_at: '2027-01-01T00:00:00.000Z'
-			});
+				return created();
+			}
 
-			if (createMode === 'hold') {
-				await new Promise<void>((resolve) => {
-					releaseCreate = resolve;
+			if (path === `/api/v1/users/me/tokens/${tokenId}/enable`) {
+				return problem(403, 'authentication.reauthentication_required');
+			}
+
+			if (path === `/api/v1/users/me/tokens/${tokenId}/disable`) {
+				return response(accessToken({ disabled_at: '2026-03-01T00:00:00Z' }));
+			}
+
+			if (path === `/api/v1/users/me/tokens/${tokenId}`) {
+				return new Response(null, { status: 204 });
+			}
+
+			if (path === '/api/v1/auth/email-verification/request') {
+				return new Response(null, { status: 202 });
+			}
+
+			if (path === '/api/v1/users/me/retention-notices') {
+				return response({
+					items: [
+						{
+							retirement_id: tokenId,
+							exam_id: registration,
+							exam_title: 'Algorithms final',
+							exam_sitting_id: registration,
+							sitting_start_at: '2025-12-20T09:00:00Z',
+							sitting_end_at: '2025-12-20T12:00:00Z',
+							submission_id: registration,
+							category: 'work',
+							state: 'grace',
+							created_at: '2026-01-01T00:00:00Z',
+							retire_after: '2026-02-01T00:00:00.000Z',
+							delivery_state: 'accepted'
+						}
+					],
+					next_cursor: 'more'
 				});
 			}
 
-			if (createMode === 'malformed') { return response({ token: token() }, 201); }
+			return undefined;
+		})
+	});
 
-			if (createMode === 'foreign') { return response({ token: token({ user_id: sessionId }), credential }, 201); }
+	return {
+		signed,
+		seen,
+		listReads: () => listReads,
+		account: (action) => accountOf(signed.service).account(binding, action)
+	};
+}
 
-			return response({ token: token(), credential }, 201);
-		}
+void test('the token list shows each token without control characters', async (t) => {
+	const server = await tokenServer(t);
 
-		if (path === `/api/v1/users/me/tokens/${tokenId}/enable`) {
-			return response(
+	assert.deepEqual(await server.account({ kind: 'read', section: 'tokens' }), {
+		kind: 'data',
+		data: {
+			section: 'tokens',
+			tokens: [
 				{
-					type: 'about:blank',
-					title: 'Reauthentication required',
-					status: 403,
-					code: 'authentication.reauthentication_required'
-				},
-				403
-			);
-		}
-
-		if (path === `/api/v1/users/me/tokens/${tokenId}/disable`) { return response(token({ disabled_at: '2026-03-01T00:00:00Z' })); }
-
-		if (path === `/api/v1/users/me/tokens/${tokenId}`) { return new Response(null, { status: 204 }); }
-
-		if (path === '/api/v1/auth/email-verification/request') { return new Response(null, { status: 202 }); }
-
-		if (path === '/api/v1/users/me/retention-notices') {
-			return response({
-				items: [
-					{
-						retirement_id: tokenId,
-						exam_id: registration,
-						exam_title: 'Algorithms final',
-						exam_sitting_id: registration,
-						sitting_start_at: '2025-12-20T09:00:00Z',
-						sitting_end_at: '2025-12-20T12:00:00Z',
-						submission_id: registration,
-						category: 'work',
-						state: 'grace',
-						created_at: '2026-01-01T00:00:00Z',
-						retire_after: '2026-02-01T00:00:00.000Z',
-						delivery_state: 'accepted'
-					}
-				],
-				next_cursor: 'more'
-			});
-		}
-
-		throw new Error('Unexpected route');
-	});
-	const service = createAuthorizationService({
-		applicationId: 'fr.sudosy.proctor.test',
-		target,
-		keys: {
-			async loadOrCreate() {
-				return key;
-			},
-			async delete() { }
-		},
-		credentials: {
-			async read() {
-				return stored;
-			},
-			async write(_scope, value) {
-				stored = value;
-			},
-			async delete() {
-				stored = undefined;
-			}
-		},
-		transport: http,
-		callbackPages,
-		confirmationPages: callbackPages,
-		async openBrowser() {
-			const callback = new URL(String(started.callback_url));
-			callback.searchParams.set('state', String(started.state));
-			callback.searchParams.set('code', random());
-			await fetch(callback);
-		},
-		async onAuthenticated() { }
-	});
-
-	try {
-		await service.start(identity, CancellationToken.None);
-		const binding = { principalId: id, sessionId };
-		const list = await accountOf(service).account(binding, { kind: 'read', section: 'tokens' });
-		assert.deepEqual(list, {
-			kind: 'data',
-			data: {
-				section: 'tokens',
-				tokens: [
-					{
-						id: tokenId,
-						description: 'Registrar  tool',
-						scopes: ['exam.view'],
-						expiresAt: Date.parse('2027-01-01T00:00:00Z'),
-						createdAt: Date.parse('2026-01-01T00:00:00Z')
-					}
-				]
-			}
-		});
-		await accountOf(service).account(binding, { kind: 'read', section: 'tokens' });
-		assert.equal(listReads, 1, 'token reads use the shared account cache');
-
-		const create = {
-			kind: 'createToken',
-			description: 'CI',
-			scopes: ['exam.view'],
-			academicUnitId: registration,
-			expiresAt: Date.parse('2027-01-01T00:00:00Z')
-		} as const;
-		createMode = 'hold';
-		const pending = accountOf(service).account(binding, create);
-		await drain();
-		// A second change to the tokens waits for the first instead of running beside it.
-		const revoking = accountOf(service).account(binding, { kind: 'revokeToken', id: tokenId });
-		await drain();
-		assert.ok(
-			!seen.includes(`DELETE /api/v1/users/me/tokens/${tokenId}`),
-			'the revoke is not sent while the creation runs'
-		);
-		releaseCreate?.();
-		const created = await pending;
-		assert.deepEqual(await revoking, { kind: 'success' });
-		assert.equal(created.kind, 'tokenCreated');
-
-		if (created.kind === 'tokenCreated') {
-			assert.equal(created.credential, credential);
-			assert.equal(created.token.id, tokenId);
-		}
-
-		const after = await accountOf(service).account(binding, {
-			kind: 'read',
-			section: 'tokens'
-		});
-		assert.equal(listReads, 2, 'a successful creation invalidates account reads');
-		assert.ok(!JSON.stringify(after).includes(credential), 'the credential is never cached');
-		assert.ok(!JSON.stringify(stored).includes(credential), 'the credential is never stored');
-
-		createMode = 'malformed';
-		assert.deepEqual(await accountOf(service).account(binding, create), {
-			kind: 'error',
-			reason: 'unconfirmed'
-		});
-		createMode = 'foreign';
-		assert.deepEqual(await accountOf(service).account(binding, create), {
-			kind: 'error',
-			reason: 'unconfirmed'
-		});
-		assert.deepEqual(
-			await accountOf(service).account(binding, { kind: 'enableToken', id: tokenId }),
-			{
-				kind: 'error',
-				reason: 'reauthenticationRequired'
-			}
-		);
-		assert.deepEqual(
-			await accountOf(service).account(binding, { kind: 'disableToken', id: tokenId }),
-			{
-				kind: 'success'
-			}
-		);
-		assert.deepEqual(
-			await accountOf(service).account(binding, { kind: 'revokeToken', id: tokenId }),
-			{
-				kind: 'success'
-			}
-		);
-		assert.deepEqual(
-			await accountOf(service).account(binding, { kind: 'requestEmailVerification' }),
-			{
-				kind: 'success'
-			}
-		);
-		assert.deepEqual(
-			await accountOf(service).account(binding, { kind: 'read', section: 'notices' }),
-			{
-				kind: 'data',
-				data: {
-					section: 'notices',
-					notices: [
-						{
-							retirementId: tokenId,
-							examId: registration,
-							examTitle: 'Algorithms final',
-							examSittingId: registration,
-							sittingStartAt: Date.parse('2025-12-20T09:00:00Z'),
-							sittingEndAt: Date.parse('2025-12-20T12:00:00Z'),
-							submissionId: registration,
-							category: 'work',
-							state: 'grace',
-							createdAt: Date.parse('2026-01-01T00:00:00Z'),
-							retireAfter: Date.parse('2026-02-01T00:00:00Z'),
-							deliveryState: 'accepted'
-						}
-					],
-					more: true
+					id: tokenId,
+					description: 'Registrar  tool',
+					scopes: ['exam.view'],
+					expiresAt: Date.parse('2027-01-01T00:00:00Z'),
+					createdAt: Date.parse('2026-01-01T00:00:00Z')
 				}
-			}
-		);
-		assert.ok(seen.includes(`DELETE /api/v1/users/me/tokens/${tokenId}`));
-		assert.ok(seen.includes(`POST /api/v1/users/me/tokens/${tokenId}/disable`));
-		assert.ok(seen.includes('POST /api/v1/auth/email-verification/request'));
-		assert.ok(seen.includes('GET /api/v1/users/me/retention-notices?limit=200'));
-	} finally {
-		service.dispose();
+			]
+		}
+	});
+});
+
+void test('token reads share the account cache', async (t) => {
+	const server = await tokenServer(t);
+
+	await server.account({ kind: 'read', section: 'tokens' });
+	await server.account({ kind: 'read', section: 'tokens' });
+
+	assert.equal(server.listReads(), 1);
+});
+
+void test('a second token change waits for the first instead of running beside it', async (t) => {
+	let release!: () => void;
+	const server = await tokenServer(t, async () => {
+		await new Promise<void>((resolve) => {
+			release = resolve;
+		});
+
+		return response({ token: accessToken(), credential: tokenCredential }, 201);
+	});
+	t.after(() => release?.());
+	const creating = server.account(createToken);
+	await drain();
+
+	const revoking = server.account({ kind: 'revokeToken', id: tokenId });
+	await drain();
+	assert.ok(
+		!server.seen.includes(`DELETE /api/v1/users/me/tokens/${tokenId}`),
+		'not while the creation runs'
+	);
+	release();
+
+	assert.equal((await creating).kind, 'tokenCreated', 'the creation');
+	assert.deepEqual(await revoking, { kind: 'success' }, 'the revoke after it');
+});
+
+void test('a created token returns its credential once', async (t) => {
+	const server = await tokenServer(t);
+
+	const created = await server.account(createToken);
+
+	assert.equal(created.kind, 'tokenCreated');
+
+	if (created.kind === 'tokenCreated') {
+		assert.equal(created.credential, tokenCredential);
+		assert.equal(created.token.id, tokenId);
 	}
 });
 
-void test('administration runs on the bound Session: DPoP signed, cached, invalidated by changes and fenced after a rejected credential', async () => {
-	const key = softwareTestKey();
-	let started: Record<string, unknown> = {};
-	let stored: StoredDesktopSession | undefined;
+void test('a created token makes the token list read again', async (t) => {
+	const server = await tokenServer(t);
+	await server.account({ kind: 'read', section: 'tokens' });
+
+	await server.account(createToken);
+	await server.account({ kind: 'read', section: 'tokens' });
+
+	assert.equal(server.listReads(), 2);
+});
+
+void test('a created token’s credential is never cached or stored', async (t) => {
+	const server = await tokenServer(t);
+
+	await server.account(createToken);
+	const list = await server.account({ kind: 'read', section: 'tokens' });
+
+	assert.ok(!JSON.stringify(list).includes(tokenCredential), 'cached');
+	assert.ok(!JSON.stringify(server.signed.stored).includes(tokenCredential), 'stored');
+});
+
+for (const [answer, created] of [
+	['without its credential', () => response({ token: accessToken() }, 201)],
+	[
+		'with another user’s token',
+		() =>
+			response(
+				{ token: accessToken({ user_id: sessionId }), credential: tokenCredential },
+				201
+			)
+	]
+] as const) {
+	void test(`a token creation answered ${answer} is unconfirmed`, async (t) => {
+		const server = await tokenServer(t, created);
+
+		assert.deepEqual(await server.account(createToken), {
+			kind: 'error',
+			reason: 'unconfirmed'
+		});
+	});
+}
+
+void test('enabling a token that needs a fresh sign-in says so', async (t) => {
+	const server = await tokenServer(t);
+
+	assert.deepEqual(await server.account({ kind: 'enableToken', id: tokenId }), {
+		kind: 'error',
+		reason: 'reauthenticationRequired'
+	});
+});
+
+for (const [change, action, request] of [
+	[
+		'disabling a token',
+		{ kind: 'disableToken', id: tokenId },
+		`POST /api/v1/users/me/tokens/${tokenId}/disable`
+	],
+	[
+		'revoking a token',
+		{ kind: 'revokeToken', id: tokenId },
+		`DELETE /api/v1/users/me/tokens/${tokenId}`
+	],
+	[
+		'asking for email verification',
+		{ kind: 'requestEmailVerification' },
+		'POST /api/v1/auth/email-verification/request'
+	]
+] as const) {
+	void test(`${change} sends ${request}`, async (t) => {
+		const server = await tokenServer(t);
+
+		assert.deepEqual(await server.account(action), { kind: 'success' });
+		assert.ok(server.seen.includes(request));
+	});
+}
+
+void test('retention notices are read 200 at a time and shown with their dates', async (t) => {
+	const server = await tokenServer(t);
+
+	assert.deepEqual(await server.account({ kind: 'read', section: 'notices' }), {
+		kind: 'data',
+		data: {
+			section: 'notices',
+			notices: [
+				{
+					retirementId: tokenId,
+					examId: registration,
+					examTitle: 'Algorithms final',
+					examSittingId: registration,
+					sittingStartAt: Date.parse('2025-12-20T09:00:00Z'),
+					sittingEndAt: Date.parse('2025-12-20T12:00:00Z'),
+					submissionId: registration,
+					category: 'work',
+					state: 'grace',
+					createdAt: Date.parse('2026-01-01T00:00:00Z'),
+					retireAfter: Date.parse('2026-02-01T00:00:00Z'),
+					deliveryState: 'accepted'
+				}
+			],
+			more: true
+		}
+	});
+	assert.ok(server.seen.includes('GET /api/v1/users/me/retention-notices?limit=200'));
+});
+
+interface AdministrationServer {
+	readonly signed: Harness;
+	readonly seen: string[];
+	readonly administration: AdministrationService;
+	institutionReads(): number;
+	/** From now on the server rejects the Session's credential. */
+	revoke(): void;
+}
+
+async function administrationServer(t: TestContext): Promise<AdministrationServer> {
 	const seen: string[] = [];
 	let institutionReads = 0;
 	let revoked = false;
-	const http = new ServerHttpTransport(async (input, init) => {
-		const url = new URL(String(input));
-		const path = url.pathname;
+	const signed = await signedIn(t, {
+		route: onSession(seen, (path, init) => {
+			assert.match(new Headers(init?.headers).get('Authorization') ?? '', /^DPoP /u);
 
-		if (path.endsWith('/authorizations')) {
-			started = JSON.parse(String(init?.body));
-
-			return response(
-				{
-					authorization_url: 'https://example.edu/desktop/authorize',
-					expires_at: new Date(Date.now() + 60000).toISOString()
-				},
-				201
-			);
-		}
-
-		if (path.endsWith('/token') || path.endsWith('/refresh')) { return response(tokens()); }
-		if (path.endsWith('/context')) { return response(context()); }
-		if (path.endsWith('/logout')) { return new Response(null, { status: 204 }); }
-		const headers = new Headers(init?.headers);
-		assert.ok(headers.get('DPoP'));
-		assert.match(headers.get('Authorization') ?? '', /^DPoP /u);
-		seen.push(`${String(init?.method)} ${path}${url.search}`);
-
-		if (revoked) {
-			return response(
-				{ type: 'about:blank', title: 'Gone', status: 401, code: 'authentication.revoked' },
-				401
-			);
-		}
-
-		if (path === '/api/v1/institution') {
-			institutionReads++;
-
-			return response({
-				id: registration,
-				name: 'example',
-				display_name: 'Example University',
-				description: '',
-				exam_capacity: {
-					resource_maximum_bytes: 1,
-					resource_maximum_count: 1,
-					workspace_maximum_entries: 1,
-					workspace_maximum_file_bytes: 1,
-					workspace_maximum_total_bytes: 1
-				},
-				created_at: '2026-01-01T00:00:00Z',
-				updated_at: '2026-01-01T00:00:00Z'
-			});
-		}
-
-		if (path === '/api/v1/roles') {
-			return response(
-				{
-					type: 'about:blank',
-					title: 'Denied',
-					status: 403,
-					code: 'authorization.denied'
-				},
-				403
-			);
-		}
-
-		if (path === '/api/v1/desktop-compatibility-policy') {
-			assert.equal(init?.method, 'PUT');
-			assert.match(headers.get('Idempotency-Key') ?? '', /^[A-Za-z0-9_-]{43}$/u);
-
-			return response({
-				administrator_message: '',
-				availability: 'ready',
-				minimum_desktop_release: '1.0.0',
-				revoked_desktop_builds: [],
-				revision: 2,
-				created_at: '2026-01-01T00:00:00Z',
-				updated_at: '2026-01-01T00:00:00Z'
-			});
-		}
-
-		throw new Error('Unexpected route');
-	});
-	const service = createAuthorizationService({
-		applicationId: 'fr.sudosy.proctor.test',
-		target,
-		keys: {
-			async loadOrCreate() {
-				return key;
-			},
-			async delete() { }
-		},
-		credentials: {
-			async read() {
-				return stored;
-			},
-			async write(_scope, value) {
-				stored = value;
-			},
-			async delete() {
-				stored = undefined;
+			if (revoked) {
+				return problem(401, 'authentication.revoked', 'Gone');
 			}
-		},
-		transport: http,
-		callbackPages,
-		confirmationPages: callbackPages,
-		async openBrowser() {
-			const callback = new URL(String(started.callback_url));
-			callback.searchParams.set('state', String(started.state));
-			callback.searchParams.set('code', random());
-			await fetch(callback);
-		},
-		async onAuthenticated() { }
-	});
-	const administration = createAdministrationService(service);
 
-	try {
-		await service.start(identity, CancellationToken.None);
-		const binding = { principalId: id, sessionId };
-		const institution = {
-			kind: 'data',
-			data: {
-				resource: 'institution',
-				value: {
+			if (path === '/api/v1/institution') {
+				institutionReads++;
+
+				return response({
 					id: registration,
 					name: 'example',
-					displayName: 'Example University',
+					display_name: 'Example University',
 					description: '',
-					examCapacity: {
-						resourceMaximumBytes: 1,
-						resourceMaximumCount: 1,
-						workspaceMaximumEntries: 1,
-						workspaceMaximumFileBytes: 1,
-						workspaceMaximumTotalBytes: 1
-					}
+					exam_capacity: {
+						resource_maximum_bytes: 1,
+						resource_maximum_count: 1,
+						workspace_maximum_entries: 1,
+						workspace_maximum_file_bytes: 1,
+						workspace_maximum_total_bytes: 1
+					},
+					created_at: '2026-01-01T00:00:00Z',
+					updated_at: '2026-01-01T00:00:00Z'
+				});
+			}
+
+			if (path === '/api/v1/roles') {
+				return problem(403, 'authorization.denied', 'Denied');
+			}
+
+			if (path === '/api/v1/desktop-compatibility-policy') {
+				assert.equal(init?.method, 'PUT');
+				assert.match(
+					new Headers(init?.headers).get('Idempotency-Key') ?? '',
+					/^[A-Za-z0-9_-]{43}$/u
+				);
+
+				return response({
+					administrator_message: '',
+					availability: 'ready',
+					minimum_desktop_release: '1.0.0',
+					revoked_desktop_builds: [],
+					revision: 2,
+					created_at: '2026-01-01T00:00:00Z',
+					updated_at: '2026-01-01T00:00:00Z'
+				});
+			}
+
+			return undefined;
+		})
+	});
+	const administration = createAdministrationService(signed.service);
+	t.after(() => administration.dispose());
+
+	return {
+		signed,
+		seen,
+		administration,
+		institutionReads: () => institutionReads,
+		revoke() {
+			revoked = true;
+		}
+	};
+}
+
+const replaceCompatibility = {
+	kind: 'replaceDesktopCompatibility',
+	expectedRevision: 1,
+	availability: 'ready',
+	minimumRelease: '1.0.0',
+	message: '',
+	revokedBuilds: []
+} as const;
+
+void test('the Institution is read on the bound Session and shown in the app’s names', async (t) => {
+	const server = await administrationServer(t);
+
+	assert.deepEqual(await server.administration.administration(binding, { kind: 'institution' }), {
+		kind: 'data',
+		data: {
+			resource: 'institution',
+			value: {
+				id: registration,
+				name: 'example',
+				displayName: 'Example University',
+				description: '',
+				examCapacity: {
+					resourceMaximumBytes: 1,
+					resourceMaximumCount: 1,
+					workspaceMaximumEntries: 1,
+					workspaceMaximumFileBytes: 1,
+					workspaceMaximumTotalBytes: 1
 				}
 			}
-		};
-		assert.deepEqual(
-			await administration.administration(binding, { kind: 'institution' }),
-			institution
-		);
-		await administration.administration(binding, { kind: 'institution' });
-		assert.equal(institutionReads, 1, 'administration reads use the Session cache');
-		assert.deepEqual(
-			await administration.administration(
-				{ principalId: sessionId, sessionId },
-				{ kind: 'institution' }
-			),
-			{ kind: 'error', reason: 'sessionEnded' }
-		);
-		assert.deepEqual(
-			await administration.administration(binding, { kind: 'roles', limit: 10 }),
-			{
-				kind: 'error',
-				reason: 'noAccess'
-			}
-		);
-		assert.deepEqual(
-			await administration.administration(binding, {
-				kind: 'replaceDesktopCompatibility',
-				expectedRevision: 1,
-				availability: 'ready',
-				minimumRelease: '1.0.0',
-				message: '',
-				revokedBuilds: []
-			}),
-			{ kind: 'success' }
-		);
-		await administration.administration(binding, { kind: 'institution' });
-		assert.equal(
-			institutionReads,
-			1,
-			'a change re-reads only what it writes; the Institution keeps its cached data'
-		);
-		revoked = true;
-		assert.deepEqual(
-			await administration.administration(binding, { kind: 'disableUser', id: registration }),
-			{ kind: 'error', reason: 'sessionEnded' }
-		);
-		assert.equal(stored, undefined, 'a rejected credential signs the Session out');
-		assert.deepEqual(await administration.administration(binding, { kind: 'institution' }), {
+		}
+	});
+});
+
+void test('administration reads share the Session cache', async (t) => {
+	const server = await administrationServer(t);
+
+	await server.administration.administration(binding, { kind: 'institution' });
+	await server.administration.administration(binding, { kind: 'institution' });
+
+	assert.equal(server.institutionReads(), 1);
+});
+
+void test('administration for another principal ends without a request', async (t) => {
+	const server = await administrationServer(t);
+
+	assert.deepEqual(
+		await server.administration.administration(
+			{ principalId: sessionId, sessionId },
+			{ kind: 'institution' }
+		),
+		{ kind: 'error', reason: 'sessionEnded' }
+	);
+	assert.deepEqual(server.seen, []);
+});
+
+void test('an administration read the server denies is no access', async (t) => {
+	const server = await administrationServer(t);
+
+	assert.deepEqual(
+		await server.administration.administration(binding, { kind: 'roles', limit: 10 }),
+		{
 			kind: 'error',
-			reason: 'sessionEnded'
-		});
-		assert.ok(seen.includes('PUT /api/v1/desktop-compatibility-policy'));
-		assert.ok(seen.includes(`POST /api/v1/users/${registration}/disable`));
-	} finally {
-		administration.dispose();
-		service.dispose();
-	}
+			reason: 'noAccess'
+		}
+	);
+});
+
+void test('a compatibility change is sent once as a PUT', async (t) => {
+	const server = await administrationServer(t);
+
+	assert.deepEqual(await server.administration.administration(binding, replaceCompatibility), {
+		kind: 'success'
+	});
+	assert.deepEqual(
+		server.seen.filter((request) => request.endsWith('/desktop-compatibility-policy')),
+		['PUT /api/v1/desktop-compatibility-policy']
+	);
+});
+
+void test('a change reads again only what it writes', async (t) => {
+	const server = await administrationServer(t);
+	await server.administration.administration(binding, { kind: 'institution' });
+
+	await server.administration.administration(binding, replaceCompatibility);
+	await server.administration.administration(binding, { kind: 'institution' });
+
+	assert.equal(server.institutionReads(), 1);
+});
+
+void test('a credential the server rejects ends the Session and signs it out', async (t) => {
+	const server = await administrationServer(t);
+	server.revoke();
+
+	assert.deepEqual(
+		await server.administration.administration(binding, {
+			kind: 'disableUser',
+			id: registration
+		}),
+		{ kind: 'error', reason: 'sessionEnded' }
+	);
+	assert.ok(
+		server.seen.includes(`POST /api/v1/users/${registration}/disable`),
+		'the change was sent'
+	);
+	assert.equal(server.signed.stored, undefined, 'signed out');
+});
+
+void test('after a rejected credential, administration ends without a request', async (t) => {
+	const server = await administrationServer(t);
+	server.revoke();
+	await server.administration.administration(binding, { kind: 'disableUser', id: registration });
+	const count = server.seen.length;
+
+	assert.deepEqual(await server.administration.administration(binding, { kind: 'institution' }), {
+		kind: 'error',
+		reason: 'sessionEnded'
+	});
+	assert.equal(server.seen.length, count);
 });
