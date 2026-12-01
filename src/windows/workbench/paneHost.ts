@@ -9,9 +9,10 @@ import { CancellationTokenSource } from '../../vs/base/common/cancellation.js';
 import { Disposable } from '../../vs/base/common/lifecycle.js';
 import type { WorkbenchItem, ResolvedWorkbenchItem } from '../../shared/workbench/workbenchItem.js';
 import { WorkbenchItemResolverRegistry, type WorkbenchPane } from './workbenchPane.js';
+import type { IWorkbenchPaneHostService } from './workbenchServices.js';
 import './paneHost.css';
 
-export class WorkbenchPaneHost extends Disposable {
+export class WorkbenchPaneHost extends Disposable implements IWorkbenchPaneHostService {
 	declare readonly _serviceBrand: undefined;
 	readonly element: HTMLDivElement;
 	private pane: WorkbenchPane | undefined;

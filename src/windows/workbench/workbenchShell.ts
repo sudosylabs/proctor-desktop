@@ -11,6 +11,7 @@ import { onUnexpectedError } from '../../vs/base/common/errors.js';
 import type { WorkbenchComposition, WorkbenchPart } from '../../shared/workbench/composition.js';
 import { WorkbenchOverlayHost } from './overlayHost.js';
 import { IdGenerator } from '../../vs/base/common/idGenerator.js';
+import type { IWorkbenchShellService } from './workbenchServices.js';
 import './workbenchShell.css';
 import '../../vs/workbench/browser/media/style.css';
 
@@ -29,7 +30,7 @@ export interface WorkbenchShellLabels {
 
 const MIN_REGION = 160;
 const shellIds = new IdGenerator('prctr-workbench-');
-export class WorkbenchShell extends Disposable {
+export class WorkbenchShell extends Disposable implements IWorkbenchShellService {
 	declare readonly _serviceBrand: undefined;
 	readonly element: HTMLDivElement;
 	readonly overlayHost: WorkbenchOverlayHost;

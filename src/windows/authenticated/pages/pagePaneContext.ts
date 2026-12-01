@@ -13,7 +13,7 @@ import type { ToastHost, ToastTone } from '../../workbench/controls/toastHost.js
 import type { ProctorIconId } from '../../../shared/theme/proctorIcons.js';
 import { createDecorator } from '../../../vs/platform/instantiation/common/instantiation.js';
 import { proctorIconFactory } from '../../workbench/theme/proctorIcon.js';
-import type { WorkbenchOverlayHost } from '../../workbench/overlayHost.js';
+import type { IWorkbenchOverlayService } from '../../workbench/workbenchServices.js';
 import type { NotificationPost } from '../../../shared/notificationCenter/notificationCenter.js';
 import { IdGenerator } from '../../../vs/base/common/idGenerator.js';
 
@@ -75,7 +75,7 @@ export interface PageToast {
 export interface IPagePaneContext {
 	readonly _serviceBrand: undefined;
 	readonly document: Document;
-	readonly overlays: WorkbenchOverlayHost;
+	readonly overlays: IWorkbenchOverlayService;
 	readonly menu: MenuControl;
 	/** The accessible name of a dialog's × button. */
 	readonly closeLabel: string;
@@ -124,7 +124,7 @@ export class PagePaneContext implements IPagePaneContext {
 
 	constructor(
 		readonly document: Document,
-		readonly overlays: WorkbenchOverlayHost,
+		readonly overlays: IWorkbenchOverlayService,
 		readonly menu: MenuControl,
 		private readonly toasts: ToastHost,
 		private readonly retryLabel: string,

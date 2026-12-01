@@ -175,6 +175,14 @@ const failures: Readonly<
 		},
 		expectedPath: 'src/shared/unlicensed.ts',
 		expectedProblem: /does not open with the AGPL license notice/
+	},
+	'source.service-contract': {
+		mutate: (files) => {
+			files['src/shared/uncontracted.ts'] =
+				'export class Uncontracted {\n\tdeclare readonly _serviceBrand: undefined;\n}\n';
+		},
+		expectedPath: 'src/shared/uncontracted.ts',
+		expectedProblem: /implements no I… contract/
 	}
 };
 

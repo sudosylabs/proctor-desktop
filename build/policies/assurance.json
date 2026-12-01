@@ -126,6 +126,15 @@
       "evidence": ["build/policies/source-boundaries.json"]
     },
     {
+      "id": "service-contracts",
+      "kind": "source",
+      "status": "active",
+      "owner": "source-organization",
+      "invariants": ["source.deep-modules"],
+      "implementation": "source.service-contract",
+      "evidence": ["build/checks/serviceContracts.ts"]
+    },
+    {
       "id": "constructor-injection-lint",
       "kind": "source",
       "status": "active",

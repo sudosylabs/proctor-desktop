@@ -8,6 +8,7 @@
 import type { CancellationToken } from '../../vs/base/common/cancellation.js';
 import type { IDisposable } from '../../vs/base/common/lifecycle.js';
 import type { ResolvedWorkbenchItem, WorkbenchItem } from '../../shared/workbench/workbenchItem.js';
+import type { IWorkbenchItemResolverService } from './workbenchServices.js';
 
 export interface WorkbenchPane extends IDisposable {
 	readonly element: HTMLElement;
@@ -23,7 +24,7 @@ export interface WorkbenchItemResolver {
 	resolve(item: WorkbenchItem, token: CancellationToken): Promise<ResolvedWorkbenchItem>;
 	createPane(document: Document): WorkbenchPane;
 }
-export class WorkbenchItemResolverRegistry {
+export class WorkbenchItemResolverRegistry implements IWorkbenchItemResolverService {
 	declare readonly _serviceBrand: undefined;
 	private readonly resolvers = new Map<string, WorkbenchItemResolver>();
 	register(resolver: WorkbenchItemResolver): IDisposable {

@@ -29,11 +29,14 @@ These are followed exactly. If one seems wrong for a change, stop and ask.
    `common`, `browser`, `node` or `electron-*` folders: the top folder is the
    environment. Tests mirror the source under `test/`.
 
-2. **Inject services through decorated constructors.** A service is a
-   `createDecorator` identifier beside its interface. A class that uses
-   services declares each one as a decorated constructor parameter, after its
-   plain arguments, and is created with `instantiationService.createInstance`.
-   Never pass services by hand, in a bag, or look them up by name.
+2. **Inject services through decorated constructors.** A service is an `I…`
+   interface with its `createDecorator` identifier beside it, and its class
+   implements that interface (`source.service-contract` checks it). A class
+   that uses services declares each one as a decorated constructor parameter,
+   after its plain arguments, and is created with
+   `instantiationService.createInstance`. Never pass services by hand, in a
+   bag, or look them up by name. This holds in every process, Electron main
+   included.
 
    ```ts
    export const IAccountFormatService = createDecorator<IAccountFormatService>('accountFormatService');
@@ -155,6 +158,13 @@ src/shared/<feature>/         DOM-free models and presentation that Node tests i
 
 A feature never imports another feature; share through a service, registry,
 command or context key.
+
+**Contracts.** A reader learns a service from its interface, so write it as the
+members callers use, never as an alias of the class. When the interface and the
+implementation would import each other, put the interface and its decorator in
+their own file (`account.ts` beside `accountService.ts`). Other classes
+implement a shared role interface where one exists (a contribution, a list
+renderer, an action); they never get a one-off interface of their own.
 
 **Services.** Events report what changed (`onDidChange…`); methods do things.
 Window services are registered by the window's composition root through

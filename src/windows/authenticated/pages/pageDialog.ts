@@ -10,7 +10,7 @@ import { addDisposableListener } from '../../../vs/base/browser/dom.js';
 import { Emitter, type Event } from '../../../vs/base/common/event.js';
 import { Disposable } from '../../../vs/base/common/lifecycle.js';
 import { createProctorIcon } from '../../workbench/theme/proctorIcon.js';
-import type { WorkbenchOverlayHost } from '../../workbench/overlayHost.js';
+import type { IWorkbenchOverlayService } from '../../workbench/workbenchServices.js';
 import { IdGenerator } from '../../../vs/base/common/idGenerator.js';
 import './media/pageDialog.css';
 
@@ -31,7 +31,7 @@ export interface PageDialogOptions {
 /** What a dialog needs from the page that opens it. */
 export interface PageDialogHost {
 	readonly document: Document;
-	readonly overlays: WorkbenchOverlayHost;
+	readonly overlays: IWorkbenchOverlayService;
 	/** The accessible name of ×. */
 	readonly closeLabel: string;
 	/** Moves focus to the page, when whatever opened the dialog is gone. */

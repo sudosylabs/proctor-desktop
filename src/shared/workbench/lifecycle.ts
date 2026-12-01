@@ -18,7 +18,14 @@ export const IWorkbenchLifecycleService = createDecorator<IWorkbenchLifecycleSer
 	'workbenchLifecycleService'
 );
 /** The window's lifecycle phase. */
-export type IWorkbenchLifecycleService = WorkbenchLifecycleService;
+export interface IWorkbenchLifecycleService {
+	readonly _serviceBrand: undefined;
+
+	readonly onDidAdvancePhase: Event<WorkbenchLifecyclePhase>;
+	readonly phase: WorkbenchLifecyclePhase | undefined;
+
+	advance(phase: WorkbenchLifecyclePhase): void;
+}
 
 export interface WorkbenchContribution extends WorkbenchContributionDescriptor {
 	activate(): void | Promise<void>;
@@ -30,7 +37,7 @@ export interface ContributionActivationResult {
 	readonly error?: unknown;
 }
 
-export class WorkbenchLifecycleService extends Disposable {
+export class WorkbenchLifecycleService extends Disposable implements IWorkbenchLifecycleService {
 	declare readonly _serviceBrand: undefined;
 	private readonly phaseEmitter = this._register(new Emitter<WorkbenchLifecyclePhase>());
 	readonly onDidAdvancePhase: Event<WorkbenchLifecyclePhase> = this.phaseEmitter.event;
