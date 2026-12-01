@@ -3,14 +3,6 @@
   "activationPath": "src/main",
   "compositions": [
     {
-      "id": "launch-window-main",
-      "kind": "main",
-      "entrypoint": "src/main/launchWindowComposition.ts",
-      "required": ["src/main/identity", "src/main/windows"],
-      "forbidden": [],
-      "allowedDynamicImports": []
-    },
-    {
       "id": "launch-window-renderer",
       "kind": "renderer",
       "entrypoint": "src/windows/launch/launch.main.ts",
@@ -36,14 +28,6 @@
         "src/windows/authenticated",
         "src/windows/authenticated/account"
       ],
-      "allowedDynamicImports": []
-    },
-    {
-      "id": "product-window-main",
-      "kind": "main",
-      "entrypoint": "src/main/productWindowComposition.ts",
-      "required": ["src/shared/windows", "src/main/windows"],
-      "forbidden": [],
       "allowedDynamicImports": []
     },
     {
@@ -111,10 +95,17 @@
       "allowedDynamicImports": []
     },
     {
-      "id": "desktop-identity-main",
+      "id": "proctor-application-main",
       "kind": "main",
-      "entrypoint": "src/main/desktopIdentityComposition.ts",
-      "required": ["src/main/administration", "src/main/identity", "src/main/windows"],
+      "entrypoint": "src/main/proctorApplication.ts",
+      "required": [
+        "src/main/account",
+        "src/main/administration",
+        "src/main/examActivity",
+        "src/main/identity",
+        "src/main/settings",
+        "src/main/windows"
+      ],
       "forbidden": [],
       "allowedDynamicImports": []
     },

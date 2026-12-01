@@ -8,7 +8,7 @@
 import type { IpcMain, WebContents } from 'electron/main';
 import type { IDisposable } from '../../vs/base/common/lifecycle.js';
 import type {
-	UserSettingsSessionService,
+	IUserSettingsSessionService,
 	SettingsSessionBinding
 } from '../../shared/settings/userSettingsSession.js';
 import { UserSettingsCoordinator } from './userSettingsCoordinator.js';
@@ -19,7 +19,7 @@ export function bindWindowUserSettings(
 	ipc: Pick<IpcMain, 'handle' | 'removeHandler'>,
 	contents: WebContents,
 	binding: SettingsSessionBinding,
-	service: UserSettingsSessionService
+	service: IUserSettingsSessionService
 ): { dispose(): void } {
 	let disposed = false;
 	let changes: IDisposable | undefined;

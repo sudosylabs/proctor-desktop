@@ -6,6 +6,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { ServerApiError } from '../../shared/serverApi/serverApi.js';
+import { createDecorator } from '../../vs/platform/instantiation/common/instantiation.js';
 
 export interface HttpRequest {
 	readonly url: string;
@@ -22,8 +23,18 @@ export interface HttpResponse {
 	readonly bytes: Uint8Array;
 }
 
+export const IServerHttpTransport = createDecorator<IServerHttpTransport>('serverHttpTransport');
+
 /** The single HTTP execution boundary. No redirects, cookies, implicit retries or ambient cache. */
-export class ServerHttpTransport {
+export interface IServerHttpTransport {
+	readonly _serviceBrand: undefined;
+
+	send(request: HttpRequest): Promise<HttpResponse>;
+}
+
+export class ServerHttpTransport implements IServerHttpTransport {
+	declare readonly _serviceBrand: undefined;
+
 	constructor(private readonly fetcher: typeof fetch = fetch) { }
 	async send(request: HttpRequest): Promise<HttpResponse> {
 		let url: URL;

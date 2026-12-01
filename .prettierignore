@@ -32,8 +32,8 @@ resources/server-api/asyncapi.json
 /resources/themes/proctor/hc-dark.json
 /resources/themes/proctor/hc-light.json
 /resources/themes/proctor/light.json
-/src/main/desktopAuthCallbackPage.css
-/src/main/desktopAuthCallbackPage.ts
+/src/main/identity/desktopAuthCallbackPages.css
+/src/main/identity/desktopAuthCallbackPages.ts
 /src/main/serverApi/serverContract.generated.ts
 /src/main/serverApi/serverRealtimeContract.generated.ts
 /src/main/windows/electronProductWindowFactory.ts

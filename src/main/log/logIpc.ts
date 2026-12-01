@@ -6,7 +6,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { IpcMain, IpcMainInvokeEvent } from 'electron/main';
-import { LOG_CHANNEL, validateLogEntry, type WindowLogSink } from '../../shared/log/logEntry.js';
+import { LOG_CHANNEL, validateLogEntry } from '../../shared/log/logEntry.js';
+import type { IWindowLogSink } from './windowLogSink.js';
 
 /** One window's log capability: entries from its own main frame, validated, into the sink. */
 export class LogIpcBridge {
@@ -14,7 +15,7 @@ export class LogIpcBridge {
 	constructor(
 		private readonly ipc: Pick<IpcMain, 'handle' | 'removeHandler'>,
 		window: string,
-		sink: WindowLogSink,
+		sink: IWindowLogSink,
 		authorize: (event: IpcMainInvokeEvent) => void
 	) {
 		ipc.handle(LOG_CHANNEL, (event, ...args: unknown[]) => {

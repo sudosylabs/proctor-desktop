@@ -6,11 +6,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { acquireDesktopInstanceLock } from './identity/desktopInstanceLock.js';
-import { FileWindowAppearanceStore } from './windows/windowAppearanceStore.js';
-import { FileServerOriginStore } from './identity/serverOriginStore.js';
 import { app, BrowserWindow } from 'electron';
 import { join } from 'node:path';
-import { createDesktopIdentityComposition } from './desktopIdentityComposition.js';
+import { ProctorMain } from './proctorMain.js';
 import { developmentApplicationId } from '../shared/product/productMetadata.generated.js';
 import {
 	REFUSED_SWITCH_EXIT_CODE,
@@ -68,28 +66,26 @@ else {
 	app.once('will-quit', () => instanceLock.dispose());
 	void app
 		.whenReady()
-		.then(() =>
-			Promise.all([
-				FileWindowAppearanceStore.open(
-					join(app.getPath('userData'), 'window-appearance.json')
-				),
-				FileServerOriginStore.open(join(app.getPath('userData'), 'institution-server.json'))
-			])
-		)
-		.then(([appearance, rememberedServer]) => {
+		.then(() => {
 			const root = app.getAppPath();
-			const desktop = createDesktopIdentityComposition({
-				applicationId: developmentApplicationId,
-				target: {
-					release,
-					buildId,
-					platform: process.platform,
-					architecture: process.arch,
-					realtimeProtocol: 1,
-					authorizationProtocol: 1
-				},
-				window: {
+
+			return new ProctorMain().startup(
+				{
+					applicationId: developmentApplicationId,
+					target: {
+						release,
+						buildId,
+						platform: process.platform,
+						architecture: process.arch,
+						realtimeProtocol: 1,
+						authorizationProtocol: 1
+					},
 					production: false,
+					allowDevelopmentLoopback: allowHttp,
+					locale: app.getLocale(),
+					appRoot: root,
+					stateDirectory: app.getPath('userData'),
+					logsDirectory: app.getPath('logs'),
 					rendererByKind: {
 						launch: join(root, 'launch.html'),
 						authenticated: join(root, 'authenticated.html'),
@@ -99,22 +95,18 @@ else {
 						launch: join(root, 'launchPreload.cjs'),
 						authenticated: join(root, 'authenticatedPreload.cjs'),
 						candidate: join(root, 'candidatePreload.cjs')
-					},
-					appearance
+					}
 				},
-				nativeKeyModule: join(root, 'desktop_key_custody.node'),
-				callbackBrandingDirectory: join(root, 'branding'),
-				stateDirectory: app.getPath('userData'),
-				allowDevelopmentLoopback: allowHttp,
-				rememberedServer,
-				locale: app.getLocale(),
-				onExit: () => app.quit()
-			});
+				() => app.quit()
+			);
+		})
+		.then((application) => {
 			let drained = false;
 			app.on('before-quit', (event) => {
 				if (drained) { return; }
+
 				event.preventDefault();
-				void desktop.shutdown().then(() => {
+				void application.shutdown().then(() => {
 					drained = true;
 					app.quit();
 				});

@@ -7,6 +7,7 @@
 
 import { createHash, randomBytes, createPublicKey, verify } from 'node:crypto';
 import { DesktopAuthorizationError } from './desktopAuthorizationError.js';
+import { createDecorator } from '../../vs/platform/instantiation/common/instantiation.js';
 
 export interface DesktopPublicJwk {
 	readonly kty: 'EC';
@@ -19,7 +20,11 @@ export interface DesktopSigningKey {
 	readonly publicJwk: DesktopPublicJwk;
 	sign(message: Uint8Array): Promise<Uint8Array>;
 }
-export interface DesktopKeyCustody {
+export const IDesktopKeyCustody = createDecorator<IDesktopKeyCustody>('desktopKeyCustody');
+
+export interface IDesktopKeyCustody {
+	readonly _serviceBrand: undefined;
+
 	loadOrCreate(scope: string): Promise<DesktopSigningKey>;
 	delete(scope: string): Promise<void>;
 }

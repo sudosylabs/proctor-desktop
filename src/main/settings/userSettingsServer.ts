@@ -14,27 +14,27 @@ import {
 	readUserSettingsRevision,
 	readUserSettingsWire,
 	type SettingsSessionBinding,
-	type UserSettingsSessionService,
+	IUserSettingsSessionService,
 	type UserSettingsSnapshot
 } from '../../shared/settings/userSettingsSession.js';
 import type {
 	SettingsCommitRequest,
 	SettingsCommitResult
 } from '../../shared/settings/userSettingsService.js';
+import { IDesktopAuthorizationService } from '../identity/desktopAuthorization.js';
 
-/** What the Session owner lends the settings transport. Credentials never leave it. */
-export interface UserSettingsSessionPort {
-	/** The typed client of the bound Session; throws `sessionEnded` once it is not current. */
-	apiForSession(binding: SettingsSessionBinding): Pick<SessionApi, 'request' | 'events'>;
-}
 
 /**
  * The server side of the virtual `settings.json`: reads it and replaces it under a revision
  * fence. A replacement whose outcome is unknown is reported `ambiguous` so the settings owner
  * can reconcile; it is never retried here.
  */
-export class UserSettingsServer implements UserSettingsSessionService {
-	constructor(private readonly session: UserSettingsSessionPort) { }
+export class UserSettingsServer implements IUserSettingsSessionService {
+	declare readonly _serviceBrand: undefined;
+
+	constructor(
+		@IDesktopAuthorizationService private readonly session: IDesktopAuthorizationService
+	) { }
 
 	async readSettings(binding: SettingsSessionBinding): Promise<UserSettingsSnapshot | undefined> {
 		try {

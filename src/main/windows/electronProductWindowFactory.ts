@@ -7,12 +7,13 @@
 // Adapted from microsoft/vscode src/vs/platform/windows/electron-main/windows.ts at c89cda63.
 
 import { LogIpcBridge } from '../log/logIpc.js';
-import type { WindowLogSink } from '../../shared/log/logEntry.js';
-import type { WindowAppearanceStore } from './windowAppearanceStore.js';
-import { ExamActivityIpcBridge, type ExamActivityCapability } from '../examActivity/examActivityIpc.js';
+import { IWindowLogSink } from '../log/windowLogSink.js';
+import { IWindowAppearanceStore } from './windowAppearanceStore.js';
+import { ExamActivityIpcBridge } from '../examActivity/examActivityIpc.js';
+import { IExamActivityMainService } from '../examActivity/examActivity.js';
 
 import { bindWindowUserSettings } from '../settings/userSettingsWindow.js';
-import type { UserSettingsSessionService } from '../../shared/settings/userSettingsSession.js';
+import { IUserSettingsSessionService } from '../../shared/settings/userSettingsSession.js';
 import { SettingsNativeIpcBridge } from '../settings/settingsNativeIpc.js';
 import { createElectronSettingsNativeHost } from '../settings/electronSettingsNativeHost.js';
 
@@ -26,13 +27,17 @@ import {
 	type IpcMainInvokeEvent,
 	type WebContents
 } from 'electron';
-import { AccountIpcBridge, type AccountCapability } from '../account/accountIpc.js';
-import { AdministrationIpcBridge, type AdministrationIpcService } from '../administration/administrationIpc.js';
+import { AccountIpcBridge } from '../account/accountIpc.js';
+import { IAccountMainService } from '../account/account.js';
+import { AdministrationIpcBridge } from '../administration/administrationIpc.js';
+import { IAdministrationMainService } from '../administration/administration.js';
 import { createElectronSavedFileHost } from '../files/electronSavedFileHost.js';
 import { release } from 'node:os';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
-import type { DesktopIdentityCoordinator } from '../identity/desktopIdentityCoordinator.js';
+import { IDesktopIdentityService } from '../identity/desktopIdentity.js';
+import { IEnvironmentMainService } from '../environment/environmentMainService.js';
+import { IInstantiationService } from '../../vs/platform/instantiation/common/instantiation.js';
 import { LaunchIdentityIpcBridge } from '../identity/launchIdentityIpc.js';
 import { getTheme, type ThemeId } from '../../shared/theme/themes.js';
 import type {
@@ -72,20 +77,11 @@ export interface ElectronWindowChromeEnvironment {
 	readonly reducedTransparency?: boolean;
 }
 
-export interface ElectronProductWindowFactoryOptions extends ElectronProductWindowPaths {
-	readonly production: boolean;
+/** What tests and previews may replace; everything else comes from the injected services. */
+export interface ElectronProductWindowFactoryOverrides {
 	readonly runtimeIconPath?: string;
 	readonly ipc?: Pick<typeof ipcMain, 'handle' | 'removeHandler'>;
-	readonly launchIdentity?: DesktopIdentityCoordinator;
-	readonly account?: AccountCapability;
-	readonly administration?: AdministrationIpcService;
-	readonly examActivity?: ExamActivityCapability;
-	readonly settings?: UserSettingsSessionService;
-	/** Where window log entries are written; without it a window's entries are refused. */
-	readonly log?: WindowLogSink;
 	readonly windowChromeEnvironment?: ElectronWindowChromeEnvironment;
-	/** The scheme last chosen in a signed-in window, which LaunchWindow opens with. */
-	readonly appearance?: WindowAppearanceStore;
 }
 
 export function assertProductWindowIpcSender(
@@ -224,11 +220,16 @@ export function electronWindowChromeEnvironment(): ElectronWindowChromeEnvironme
 }
 
 export class ElectronProductWindowFactory implements ProductWindowFactory {
-	readonly #options: ElectronProductWindowFactoryOptions;
+	readonly #overrides: ElectronProductWindowFactoryOverrides;
 
-	constructor(options: ElectronProductWindowFactoryOptions) {
-		this.#options = options;
-		if (options.production) Menu.setApplicationMenu(null);
+	constructor(
+		overrides: ElectronProductWindowFactoryOverrides = {},
+		@IEnvironmentMainService private readonly environment: IEnvironmentMainService,
+		@IWindowAppearanceStore private readonly appearance: IWindowAppearanceStore,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
+	) {
+		this.#overrides = overrides;
+		if (environment.production) Menu.setApplicationMenu(null);
 	}
 
 	create(
@@ -236,25 +237,25 @@ export class ElectronProductWindowFactory implements ProductWindowFactory {
 		onIntent: (intent: ProductWindowIntent) => void,
 		onTerminated: (reason: ProductWindowTerminationReason) => void
 	): ManagedProductWindow {
-		if (this.#options.production && descriptor.kind==='authenticated' && descriptor.developmentOrigin) throw new Error('Production windows cannot use development HTTP');
+		if (this.environment.production && descriptor.kind==='authenticated' && descriptor.developmentOrigin) throw new Error('Production windows cannot use development HTTP');
 		const channels = WINDOW_CHANNELS[descriptor.kind];
 		// LaunchWindow opens in the scheme last chosen on this computer, or the system scheme.
 		if (descriptor.kind === 'launch')
-			nativeTheme.themeSource = this.#options.appearance?.read() ?? 'system';
+			nativeTheme.themeSource = this.appearance.read() ?? 'system';
 		const chromeEnvironment =
-			this.#options.windowChromeEnvironment ?? electronWindowChromeEnvironment();
+			this.#overrides.windowChromeEnvironment ?? electronWindowChromeEnvironment();
 		const window = new BrowserWindow(
 			lockedBrowserWindowOptions(
 				descriptor.kind,
-				this.#options.preloadByKind[descriptor.kind],
-				this.#options.production,
-				this.#options.runtimeIconPath,
+				this.environment.preloadByKind[descriptor.kind],
+				this.environment.production,
+				this.#overrides.runtimeIconPath,
 				chromeEnvironment
 			)
 		);
 		try {
 			if (descriptor.kind !== 'launch') Menu.setApplicationMenu(null);
-			if (this.#options.production) {
+			if (this.environment.production) {
 				window.setMenu(null);
 				window.webContents.setIgnoreMenuShortcuts(descriptor.kind !== 'launch');
 				window.webContents.on('before-input-event', (event, input) => {
@@ -275,8 +276,9 @@ export class ElectronProductWindowFactory implements ProductWindowFactory {
 							theme: nativeTheme,
 							background: proctorBackground
 						});
-			const rendererPath = this.#options.rendererByKind[descriptor.kind];
-			const managed = new ElectronManagedProductWindow(
+			const rendererPath = this.environment.rendererByKind[descriptor.kind];
+			const managed = this.instantiationService.createInstance(
+				ElectronManagedProductWindow,
 				window,
 				descriptor,
 				channels.bootstrap,
@@ -284,16 +286,9 @@ export class ElectronProductWindowFactory implements ProductWindowFactory {
 				rendererPath,
 				onIntent,
 				onTerminated,
-				this.#options.ipc ?? ipcMain,
+				this.#overrides.ipc ?? ipcMain,
 				chromeEnvironment,
-				this.#options.launchIdentity,
-				this.#options.account,
-				this.#options.settings,
-				this.#options.examActivity,
-				this.#options.administration,
-				material,
-				this.#options.appearance,
-				this.#options.log
+				material
 			);
 			void window.loadFile(rendererPath).catch(() => {
 				managed.terminate('loadFailed');
@@ -335,14 +330,14 @@ class ElectronManagedProductWindow implements ManagedProductWindow {
 		private readonly onTerminated: (reason: ProductWindowTerminationReason) => void,
 		private readonly ipc: Pick<typeof ipcMain, 'handle' | 'removeHandler'>,
 		chromeEnvironment: ElectronWindowChromeEnvironment,
-		launchIdentity?: DesktopIdentityCoordinator,
-		account?: AccountCapability,
-		settings?: UserSettingsSessionService,
-		examActivity?: ExamActivityCapability,
-		administration?: AdministrationIpcService,
-		material?: WindowMaterial,
-		appearance?: WindowAppearanceStore,
-		log?: WindowLogSink
+		material: WindowMaterial | undefined,
+		@IDesktopIdentityService launchIdentity: IDesktopIdentityService,
+		@IAccountMainService account: IAccountMainService,
+		@IUserSettingsSessionService settings: IUserSettingsSessionService,
+		@IExamActivityMainService examActivity: IExamActivityMainService,
+		@IAdministrationMainService administration: IAdministrationMainService,
+		@IWindowAppearanceStore appearance: IWindowAppearanceStore,
+		@IWindowLogSink log: IWindowLogSink
 	) {
 		this.#window = window;
 		this.descriptor = descriptor;
@@ -371,7 +366,7 @@ class ElectronManagedProductWindow implements ManagedProductWindow {
 					? undefined
 					: (scheme: 'light' | 'dark' | 'system') => {
 						nativeTheme.themeSource = scheme;
-						appearance?.write(scheme);
+						appearance.write(scheme);
 					};
 				this.#windowChromeBridge = new ElectronWindowChromeBridge(
 					ipc,
@@ -388,23 +383,23 @@ class ElectronManagedProductWindow implements ManagedProductWindow {
 					material
 				);
 			}
-			if (descriptor.kind === 'launch' && launchIdentity)
+			if (descriptor.kind === 'launch')
 				this.#launchIdentityBridge = new LaunchIdentityIpcBridge(
 					ipc,
 					window.webContents,
 					launchIdentity
 				);
-			if (descriptor.kind === 'authenticated' && settings)
+			if (descriptor.kind === 'authenticated')
 				this.#settings = bindWindowUserSettings(ipc, window.webContents, descriptor, settings);
 			if (descriptor.kind === 'authenticated')
 				this.#settingsNativeBridge = new SettingsNativeIpcBridge(ipc, createElectronSettingsNativeHost(window), authorize);
 			// One save dialog host per window, so Show in Finder finds the last file it saved.
 			const savedFiles = descriptor.kind === 'authenticated' ? createElectronSavedFileHost(window) : undefined;
-			if (descriptor.kind === 'authenticated' && examActivity)
+			if (descriptor.kind === 'authenticated')
 				this.#examActivityBridge = new ExamActivityIpcBridge(ipc, descriptor, examActivity, authorize, savedFiles);
-			if (descriptor.kind === 'authenticated' && account)
+			if (descriptor.kind === 'authenticated')
 				this.#accountBridge = new AccountIpcBridge(ipc, descriptor, account, authorize);
-			if (descriptor.kind === 'authenticated' && administration)
+			if (descriptor.kind === 'authenticated')
 				this.#administrationBridge = new AdministrationIpcBridge(
 					ipc,
 					descriptor,
@@ -412,11 +407,12 @@ class ElectronManagedProductWindow implements ManagedProductWindow {
 					authorize,
 					savedFiles
 				);
-			if ((descriptor.kind === 'authenticated' || descriptor.kind === 'launch') && log)
-				this.#logBridge = new LogIpcBridge(ipc, descriptor.kind, log, authorize);
-			if (descriptor.kind === 'authenticated' && account?.setApiFocused) {
+			// Every window logs on the same channel, so the handler is the window's own, not global.
+			if (descriptor.kind === 'authenticated' || descriptor.kind === 'launch')
+				this.#logBridge = new LogIpcBridge(window.webContents.ipc, descriptor.kind, log, authorize);
+			if (descriptor.kind === 'authenticated') {
 				const focused = (value: boolean) => {
-					try { account.setApiFocused!(descriptor, value); }
+					try { account.setApiFocused(descriptor, value); }
 					catch { /* Session teardown has already fenced the client. */ }
 				};
 				window.on('focus', () => focused(true));
@@ -449,7 +445,7 @@ class ElectronManagedProductWindow implements ManagedProductWindow {
 				this.#launchMenu = installLaunchWindowMenu(
 					window,
 					chromeEnvironment.locale,
-					() => launchIdentity?.projection(),
+					() => launchIdentity.projection(),
 					() => {
 						if (!this.#destroyed) onIntent({ kind: 'launch.exit' });
 					}

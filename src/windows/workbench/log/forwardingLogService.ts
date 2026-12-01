@@ -6,7 +6,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { AbstractLogger, LogLevel, type ILogService } from '../../../vs/platform/log/common/log.js';
-import { MAX_LOG_MESSAGE, type LogArea, type LogEntryLevel } from '../../../shared/log/logEntry.js';
+import type { LogArea, LogEntryLevel } from '../../../shared/log/logEntry.js';
+import { describeLogValue, logLine } from '../../../shared/log/logMessage.js';
 
 /** How a window sends one entry to main; it never waits and never throws. */
 export type LogForwarder = (level: LogEntryLevel, area: LogArea, message: string) => void;
@@ -45,25 +46,13 @@ export class ForwardingLogService extends AbstractLogger implements ILogService 
 	}
 
 	error(message: string | Error, ...args: unknown[]): void {
-		if (this.canLog(LogLevel.Error)) { this.send('error', describe(message), args); }
+		if (this.canLog(LogLevel.Error)) { this.send('error', describeLogValue(message), args); }
 	}
 
 	flush(): void { }
 
 	private send(level: LogEntryLevel, message: string, args: readonly unknown[]): void {
-		const text = [message, ...args.flatMap(safeArgument)].join(' ').slice(0, MAX_LOG_MESSAGE);
+		const text = logLine(message, args);
 		if (text.length > 0) { this.forward(level, this.area, text); }
 	}
-}
-
-function describe(value: unknown): string {
-	return value instanceof Error ? `${value.name}: ${value.message}` : String(value);
-}
-
-/** Only values that can't carry personal text: errors by name and message, numbers, booleans. */
-function safeArgument(value: unknown): string[] {
-	if (value instanceof Error) { return [describe(value)]; }
-	if (typeof value === 'number' || typeof value === 'boolean') { return [String(value)]; }
-
-	return [];
 }

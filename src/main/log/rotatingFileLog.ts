@@ -7,7 +7,9 @@
 
 import { appendFile, rename, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { LogEntry, WindowLogSink } from '../../shared/log/logEntry.js';
+import type { LogEntry } from '../../shared/log/logEntry.js';
+import type { IWindowLogSink } from './windowLogSink.js';
+import { IEnvironmentMainService } from '../environment/environmentMainService.js';
 
 /** The log file grows to this size before it is set aside for a fresh one. */
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -16,12 +18,14 @@ const MAX_BYTES = 5 * 1024 * 1024;
  * Proctor's log in the application's logs folder: one line per entry, written in order, and
  * bounded: past 5 MB the file becomes `proctor.1.log`, replacing the previous one.
  */
-export class RotatingFileLog implements WindowLogSink {
+export class RotatingFileLog implements IWindowLogSink {
+	declare readonly _serviceBrand: undefined;
+
 	private readonly path: string;
 	private queue: Promise<void> = Promise.resolve();
 
-	constructor(folder: string) {
-		this.path = join(folder, 'proctor.log');
+	constructor(@IEnvironmentMainService environment: IEnvironmentMainService) {
+		this.path = join(environment.logsDirectory, 'proctor.log');
 	}
 
 	write(window: string, entry: LogEntry): void {

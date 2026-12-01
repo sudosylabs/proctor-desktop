@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { suite, test } from '../../vs/base/common/upstream/testAdapter.ts';
 import { Emitter } from '../../../src/vs/base/common/event.ts';
 import type { SessionApi } from '../../../src/main/serverApi/sessionApi.ts';
-import { UserSettingsServer } from '../../../src/main/settings/userSettingsServer.ts';
+import { createUserSettingsServer } from '../mainTestServices.js';
 
 const binding = Object.freeze({ principalId: 'principal:one', sessionId: 'session:one' });
 
@@ -44,7 +44,7 @@ function fakeEvents() {
 void suite('UserSettingsServer', () => {
 	test('reports announced revisions and missed events until disposed', () => {
 		const fake = fakeEvents();
-		const server = new UserSettingsServer({
+		const server = createUserSettingsServer({
 			apiForSession: () => ({ events: fake.events }) as Pick<SessionApi, 'request' | 'events'>
 		});
 		const seen: (string | undefined)[] = [];
@@ -60,7 +60,7 @@ void suite('UserSettingsServer', () => {
 	});
 
 	test('a Session that already ended reports nothing', () => {
-		const server = new UserSettingsServer({
+		const server = createUserSettingsServer({
 			apiForSession: () => {
 				throw new Error('session ended');
 			}

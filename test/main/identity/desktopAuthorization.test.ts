@@ -8,7 +8,7 @@
 import {
 	createDesktopAuthCallbackPages,
 	callbackPageMessages
-} from '../../../src/main/desktopAuthCallbackPage.js';
+} from '../../../src/main/identity/desktopAuthCallbackPages.js';
 import { createLocalization } from '../../../src/shared/localization.js';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
@@ -27,7 +27,6 @@ import {
 	CancellationToken
 } from '../../../src/vs/base/common/cancellation.js';
 import { LoopbackAuthServer } from '../../../src/main/identity/loopbackAuthServer.js';
-import { UserSettingsServer } from '../../../src/main/settings/userSettingsServer.js';
 import { AccountService } from '../../../src/main/account/accountService.js';
 import { ServerHttpTransport } from '../../../src/main/serverApi/serverHttpTransport.js';
 import { encodeRequest } from '../../../src/main/serverApi/requestEncoding.js';
@@ -42,13 +41,14 @@ import {
 } from '../../../src/main/identity/desktopSigningKey.js';
 import { DesktopAuthorizationError } from '../../../src/main/identity/desktopAuthorizationError.js';
 import type { StoredDesktopSession } from '../../../src/main/identity/desktopCredentialStore.js';
+import { createAccountService, createAdministrationService, createAuthorizationService, createUserSettingsServer } from '../mainTestServices.js';
 
 const accounts = new WeakMap<DesktopAuthorizationService, AccountService>();
 
 /** The Account capability lent the Session of `service`, one per service as in composition. */
 function accountOf(service: DesktopAuthorizationService): AccountService {
 	let account = accounts.get(service);
-	if (!account) { accounts.set(service, (account = new AccountService(service))); }
+	if (!account) { accounts.set(service, (account = createAccountService(service))); }
 
 	return account;
 }
@@ -339,7 +339,7 @@ void test('hosted authorization uses exact wire fields, persists only refresh cu
 		if (path.endsWith('/logout')) { return new Response(null, { status: 204 }); }
 		throw Error('Unexpected route');
 	});
-	const service = new DesktopAuthorizationService({
+	const service = createAuthorizationService({
 		applicationId: 'fr.sudosy.proctor.test',
 		target,
 		keys: {
@@ -416,7 +416,7 @@ void test('a waiting sign-in page can be opened again until the callback arrives
 		throw Error('Unexpected route');
 	});
 	let service: DesktopAuthorizationService | undefined;
-	service = new DesktopAuthorizationService({
+	service = createAuthorizationService({
 		applicationId: 'fr.sudosy.proctor.test',
 		target,
 		keys: {
@@ -511,7 +511,7 @@ void test('a sign-in the institution refuses until two-step is set up opens the 
 
 		throw Error('Unexpected route');
 	});
-	const service = new DesktopAuthorizationService({
+	const service = createAuthorizationService({
 		applicationId: 'fr.sudosy.proctor.test',
 		target,
 		keys: {
@@ -619,7 +619,7 @@ void test('nonce challenge is retried once with a fresh proof, while ambiguous r
 
 			throw Error('Unexpected route');
 		});
-		const service = new DesktopAuthorizationService({
+		const service = createAuthorizationService({
 			applicationId: 'fr.sudosy.proctor.test',
 			target,
 			keys: {
@@ -733,7 +733,7 @@ void test('a saved session resumes when the rotated tokens arrive without a new 
 		if (path.endsWith('/logout')) { return new Response(null, { status: 204 }); }
 		throw Error('Unexpected route');
 	});
-	const service = new DesktopAuthorizationService({
+	const service = createAuthorizationService({
 		applicationId: 'fr.sudosy.proctor.test',
 		target,
 		keys: {
@@ -808,7 +808,7 @@ void test('ordinary shutdown drains pending rotation and sign-out without restor
 
 		return response(tokens());
 	});
-	const service = new DesktopAuthorizationService({
+	const service = createAuthorizationService({
 		applicationId: 'fr.sudosy.proctor.test',
 		target,
 		keys: {
@@ -914,7 +914,7 @@ void test('identity HTTP rejects redirects, oversized JSON, and malformed nonce 
 
 void test('native custody failure stops sign-in before authorization or browser launch', async () => {
 	let crossedBoundary = false;
-	const service = new DesktopAuthorizationService({
+	const service = createAuthorizationService({
 		applicationId: 'fr.sudosy.proctor.test',
 		target,
 		keys: {
@@ -1006,7 +1006,7 @@ void test('sign-out preserves separate local cleanup and remote revocation outco
 
 			return response(tokens());
 		});
-		const service = new DesktopAuthorizationService({
+		const service = createAuthorizationService({
 			applicationId: 'fr.sudosy.proctor.test',
 			target,
 			keys: {
@@ -1258,7 +1258,7 @@ void test('account reads and actions are bound, DPoP signed, nonce retried once,
 
 		throw new Error('Unexpected route');
 	});
-	const service = new DesktopAuthorizationService({
+	const service = createAuthorizationService({
 		applicationId: 'fr.sudosy.proctor.test',
 		target,
 		keys: {
@@ -1343,30 +1343,30 @@ void test('account reads and actions are bound, DPoP signed, nonce retried once,
 		);
 
 		assert.equal(
-			await new UserSettingsServer(service).readSettings({
+			await createUserSettingsServer(service).readSettings({
 				...binding,
 				sessionId: 'foreign'
 			}),
 			undefined
 		);
-		const settings = await new UserSettingsServer(service).readSettings(binding);
+		const settings = await createUserSettingsServer(service).readSettings(binding);
 		assert.equal(settings?.acknowledged.source, settingsSource);
 		const write = {
 			source: settingsSource,
 			expectedRevision: 'r'.repeat(26),
 			idempotencyKey: 'settings:proof-test'
 		};
-		assert.deepEqual(await new UserSettingsServer(service).commitSettings(binding, write), {
+		assert.deepEqual(await createUserSettingsServer(service).commitSettings(binding, write), {
 			kind: 'success',
 			revision: 't'.repeat(26)
 		});
 		settingsMode = 'conflict';
-		assert.deepEqual(await new UserSettingsServer(service).commitSettings(binding, write), {
+		assert.deepEqual(await createUserSettingsServer(service).commitSettings(binding, write), {
 			kind: 'conflict',
 			latest: settings!.acknowledged
 		});
 		settingsMode = 'ambiguous';
-		assert.deepEqual(await new UserSettingsServer(service).commitSettings(binding, write), {
+		assert.deepEqual(await createUserSettingsServer(service).commitSettings(binding, write), {
 			kind: 'ambiguous'
 		});
 		assert.equal(settingsWrites, 3);
@@ -1403,8 +1403,8 @@ void test('account reads and actions are bound, DPoP signed, nonce retried once,
 		assert.deepEqual(outcomes, ['ending:pending', 'signedOut:confirmed']);
 		assert.equal(stored, undefined);
 		const count = seen.length;
-		assert.equal(await new UserSettingsServer(service).readSettings(binding), undefined);
-		assert.deepEqual(await new UserSettingsServer(service).commitSettings(binding, write), {
+		assert.equal(await createUserSettingsServer(service).readSettings(binding), undefined);
+		assert.deepEqual(await createUserSettingsServer(service).commitSettings(binding, write), {
 			kind: 'unavailable'
 		});
 		assert.deepEqual(
@@ -1485,7 +1485,7 @@ void test('Confirm it’s you refreshes the session in the browser, never issues
 
 		throw new Error('Unexpected route');
 	});
-	const service = new DesktopAuthorizationService({
+	const service = createAuthorizationService({
 		applicationId: 'fr.sudosy.proctor.test',
 		target,
 		keys: {
@@ -1683,7 +1683,7 @@ void test('account tokens, email verification and retention notices are bound, s
 
 		throw new Error('Unexpected route');
 	});
-	const service = new DesktopAuthorizationService({
+	const service = createAuthorizationService({
 		applicationId: 'fr.sudosy.proctor.test',
 		target,
 		keys: {
@@ -1843,8 +1843,6 @@ void test('account tokens, email verification and retention notices are bound, s
 });
 
 void test('administration runs on the bound Session: DPoP signed, cached, invalidated by changes and fenced after a rejected credential', async () => {
-	const { AdministrationService } =
-		await import('../../../src/main/administration/administrationService.js');
 	const key = softwareTestKey();
 	let started: Record<string, unknown> = {};
 	let stored: StoredDesktopSession | undefined;
@@ -1931,7 +1929,7 @@ void test('administration runs on the bound Session: DPoP signed, cached, invali
 
 		throw new Error('Unexpected route');
 	});
-	const service = new DesktopAuthorizationService({
+	const service = createAuthorizationService({
 		applicationId: 'fr.sudosy.proctor.test',
 		target,
 		keys: {
@@ -1962,7 +1960,7 @@ void test('administration runs on the bound Session: DPoP signed, cached, invali
 		},
 		async onAuthenticated() { }
 	});
-	const administration = new AdministrationService(service);
+	const administration = createAdministrationService(service);
 
 	try {
 		await service.start(identity, CancellationToken.None);

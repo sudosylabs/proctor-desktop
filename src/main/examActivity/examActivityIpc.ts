@@ -6,8 +6,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { CapabilityObservationChannel } from '../capabilityObservation/capabilityObservationChannel.js';
-import type { IDisposable } from '../../vs/base/common/lifecycle.js';
 import type { IpcMain, IpcMainInvokeEvent } from 'electron/main';
+import type { IExamActivityMainService } from './examActivity.js';
 import type { SessionBinding } from '../../shared/serverApi/projection.js';
 import type { SavedFileHost } from '../../shared/files/savedFiles.js';
 import {
@@ -18,28 +18,15 @@ import {
 	type ExamActivityResponse
 } from '../../shared/examActivity/examActivityProtocol.js';
 
-export interface ExamActivityCapability {
-	observeExamActivity?(
-		binding: SessionBinding,
-		intent: ExamActivityIntent,
-		listener: (response: ExamActivityResponse) => void
-	): IDisposable;
-	setApiFocused?(binding: SessionBinding, focused: boolean): void;
-	examActivity(
-		binding: SessionBinding,
-		intent: ExamActivityIntent,
-		files?: SavedFileHost
-	): Promise<ExamActivityResponse>;
-}
 export class ExamActivityIpcBridge {
 	private disposed = false;
 	private readonly observation:
-		CapabilityObservationChannel<ExamActivityIntent, ExamActivityResponse> | undefined;
+		CapabilityObservationChannel<ExamActivityIntent, ExamActivityResponse>;
 
 	constructor(
 		private readonly ipc: Pick<IpcMain, 'handle' | 'removeHandler'>,
 		binding: SessionBinding,
-		service: ExamActivityCapability,
+		service: IExamActivityMainService,
 		authorize: (event: IpcMainInvokeEvent) => void,
 		/** This window's save dialog and files; without it, nothing can be saved. */
 		files?: SavedFileHost
@@ -49,17 +36,15 @@ export class ExamActivityIpcBridge {
 			sessionId: binding.sessionId
 		});
 
-		if (service.observeExamActivity) {
-			this.observation = new CapabilityObservationChannel(ipc, {
-				channel: `${EXAM_ACTIVITY_CHANNEL}:observe`,
-				validateIntent: validateExamActivityIntent,
-				validateResponse: validateExamActivityResponse,
-				authorize,
-				observe: (intent, listener) =>
-					service.observeExamActivity!(bound, intent, listener),
-				failure: { kind: 'error', reason: 'unavailable' }
-			});
-		}
+		this.observation = new CapabilityObservationChannel(ipc, {
+			channel: `${EXAM_ACTIVITY_CHANNEL}:observe`,
+			validateIntent: validateExamActivityIntent,
+			validateResponse: validateExamActivityResponse,
+			authorize,
+			observe: (intent, listener) =>
+				service.observeExamActivity(bound, intent, listener),
+			failure: { kind: 'error', reason: 'unavailable' }
+		});
 
 		ipc.handle(EXAM_ACTIVITY_CHANNEL, async (event, ...args: unknown[]) => {
 			if (this.disposed) { throw new Error('Exam activity capability is closed'); }
@@ -80,7 +65,7 @@ export class ExamActivityIpcBridge {
 	dispose(): void {
 		if (this.disposed) { return; }
 		this.disposed = true;
-		this.observation?.dispose();
+		this.observation.dispose();
 		this.ipc.removeHandler(EXAM_ACTIVITY_CHANNEL);
 	}
 }

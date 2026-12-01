@@ -7,7 +7,6 @@
 
 import { createHash, randomBytes } from 'node:crypto';
 import { basename, dirname } from 'node:path';
-import type { AccountFailure } from '../../shared/account/accountProtocol.js';
 import {
 	isLostReply,
 	ServerApiError,
@@ -42,6 +41,8 @@ import {
 } from './administrationData.js';
 import * as wire from './administrationWire.js';
 import { savedFileName, type SavedFileHost } from '../../shared/files/savedFiles.js';
+import { IDesktopAuthorizationService } from '../identity/desktopAuthorization.js';
+import type { IAdministrationMainService } from './administration.js';
 
 type AuditAction = components['schemas']['AuditAction'];
 type ResourceType = components['schemas']['ResourceType'];
@@ -53,16 +54,6 @@ export type AdministrationApi = Pick<SessionApi, 'request' | 'reads' | 'events'>
 /** What one window lends Administration to save a file. */
 export type AdministrationFileHost = SavedFileHost;
 
-/** What the Session owner lends Administration; credentials and refresh never leave it. */
-export interface AdministrationSessionPort {
-	/** The typed client of the bound Session; throws `sessionEnded` once it is not current. */
-	apiForSession(binding: SessionBinding): AdministrationApi;
-	/** The Institution the bound Session belongs to. */
-	institutionId(binding: SessionBinding): string;
-	/** Confirm it's you in the system browser; ends when the browser step completes or fails. */
-	reauthenticate(binding: SessionBinding): Promise<'success' | AccountFailure>;
-	cancelReauthentication(binding: SessionBinding): void;
-}
 
 /**
  * Every server operation Administration may send. A route outside this set is refused before
@@ -1464,11 +1455,15 @@ const SAFETY_POLL_MS = 300_000;
  * the bound Session's typed client; replies are whitelist projections, and failures are closed
  * reasons. Changes that touch overlapping data run one after another; the rest run together.
  */
-export class AdministrationService {
+export class AdministrationService implements IAdministrationMainService {
+	declare readonly _serviceBrand: undefined;
+
 	/** One queue per Session, so a change never waits on another Session's. */
 	private readonly queues = new WeakMap<AdministrationApi, TagChangeQueue>();
 	private disposed = false;
-	constructor(private readonly session: AdministrationSessionPort) { }
+	constructor(
+		@IDesktopAuthorizationService private readonly session: IDesktopAuthorizationService
+	) { }
 
 	async administration(
 		binding: SessionBinding,

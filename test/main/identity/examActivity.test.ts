@@ -16,6 +16,7 @@ import { readExamActivityWire } from '../../../src/main/examActivity/examActivit
 import { ExamActivityIpcBridge } from '../../../src/main/examActivity/examActivityIpc.js';
 import { encodeRequest } from '../../../src/main/serverApi/requestEncoding.js';
 import { ProductAccess } from '../../../src/shared/examActivity/productAccess.js';
+import { fakeExamActivityService } from '../mainTestServices.js';
 const id = 'y'.repeat(26);
 const date = '2026-09-11T08:00:00Z';
 void test('exam capability rejects arbitrary paths, binding injection, unsupported actions and excessive cursors', () => {
@@ -196,20 +197,19 @@ void test('exam IPC reauthorizes after awaits and fences window disposal', async
 	let handler!: (event: InvokeEvent, ...args: unknown[]) => unknown;
 	let complete!: (response: ExamActivityResponse) => void;
 	let authorized = true,
-		requests = 0,
-		removed = '';
+		requests = 0;
+	const removed: string[] = [];
 	const bridge = new ExamActivityIpcBridge(
 		{
 			handle(channel, callback) {
-				assert.equal(channel, 'prctr:authenticated:exam-activity');
-				handler = callback;
+				if (channel === 'prctr:authenticated:exam-activity') { handler = callback; }
 			},
 			removeHandler(channel) {
-				removed = channel;
+				removed.push(channel);
 			}
 		},
 		{ principalId: id, sessionId: id },
-		{
+		fakeExamActivityService({
 			async examActivity(binding) {
 				assert.deepEqual(binding, { principalId: id, sessionId: id });
 				requests++;
@@ -218,7 +218,7 @@ void test('exam IPC reauthorizes after awaits and fences window disposal', async
 					complete = resolve;
 				});
 			}
-		},
+		}),
 		() => {
 			if (!authorized) { throw new Error('Wrong sender'); }
 		}
@@ -235,7 +235,7 @@ void test('exam IPC reauthorizes after awaits and fences window disposal', async
 	bridge.dispose();
 	complete({ kind: 'activity', items: [], serverTime: date });
 	assert.deepEqual(await second, { kind: 'error', reason: 'sessionEnded' });
-	assert.equal(removed, 'prctr:authenticated:exam-activity');
+	assert.deepEqual(removed.sort(), ['prctr:authenticated:exam-activity', 'prctr:authenticated:exam-activity:observe']);
 	await assert.rejects(invoke({ kind: 'context' }), /closed/);
 });
 void test('context refresh coalesces concurrent callers, clears stale context, and ignores disposed response', async () => {

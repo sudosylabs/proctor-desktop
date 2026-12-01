@@ -37,6 +37,8 @@ import {
 	readAccountTokens,
 	readRevokedSessionCount
 } from './accountWire.js';
+import { IDesktopAuthorizationService } from '../identity/desktopAuthorization.js';
+import type { IAccountMainService } from './account.js';
 
 type AccountRead = Extract<AccountIntent, { kind: 'read' | 'readPhoto' | 'readHistory' }>;
 type AccountChange = Exclude<AccountIntent, AccountRead>;
@@ -91,20 +93,6 @@ export function accountChangeTags(intent: AccountChange, principalId: string): S
 
 export type AccountApi = Pick<SessionApi, 'origin' | 'request' | 'reads' | 'events' | 'setFocused'>;
 
-/** What the Session owner lends Account. Credentials and refresh never leave it. */
-export interface AccountSessionPort {
-	/** The typed client of the bound Session; throws `sessionEnded` once it is not current. */
-	apiForSession(binding: SessionBinding): AccountApi;
-	/** The Desktop registration the bound Session signed in with. */
-	currentRegistration(binding: SessionBinding): string;
-	signOut(): Promise<void>;
-	/** Ends this Session locally after the server confirmed its Desktop registration is revoked. */
-	endRevokedDesktop(): Promise<void>;
-	/** Confirm it's you in the system browser; ends when the browser step completes or fails. */
-	reauthenticate(binding: SessionBinding): Promise<'success' | AccountFailure>;
-	cancelReauthentication(binding: SessionBinding): void;
-	openBrowser(url: string): Promise<void>;
-}
 
 const sections = {
 	profile: 'getCurrentUserProfile',
@@ -125,10 +113,14 @@ const SAFETY_POLL_MS = 300_000;
  * typed client, replies are whitelist projections, failures are closed reasons, and one change
  * runs at a time. Credentials, URLs and arbitrary requests never cross IPC.
  */
-export class AccountService {
+export class AccountService implements IAccountMainService {
+	declare readonly _serviceBrand: undefined;
+
 	/** One queue per Session, so a change never waits on another Session's. */
 	private readonly queues = new WeakMap<AccountApi, TagChangeQueue>();
-	constructor(private readonly session: AccountSessionPort) { }
+	constructor(
+		@IDesktopAuthorizationService private readonly session: IDesktopAuthorizationService
+	) { }
 
 	async account(binding: SessionBinding, raw: AccountIntent): Promise<AccountResponse> {
 		const intent = validateAccountIntent(raw);

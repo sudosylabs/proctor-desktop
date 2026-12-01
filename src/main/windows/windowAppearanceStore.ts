@@ -7,6 +7,7 @@
 
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
+import { createDecorator } from '../../vs/platform/instantiation/common/instantiation.js';
 
 export type WindowScheme = 'system' | 'light' | 'dark';
 
@@ -14,7 +15,11 @@ export type WindowScheme = 'system' | 'light' | 'dark';
  * The window scheme last chosen on this computer. LaunchWindow opens before sign-in, so it cannot
  * read the account's settings; it uses this instead. It holds no account data.
  */
-export interface WindowAppearanceStore {
+export const IWindowAppearanceStore = createDecorator<IWindowAppearanceStore>('windowAppearanceStore');
+
+export interface IWindowAppearanceStore {
+	readonly _serviceBrand: undefined;
+
 	read(): WindowScheme;
 	write(scheme: WindowScheme): void;
 }
@@ -23,7 +28,9 @@ export interface WindowAppearanceStore {
  * A tiny JSON file under the application's user data directory, read once when the application
  * starts. Unreadable means System. Writes are queued and never block a window.
  */
-export class FileWindowAppearanceStore implements WindowAppearanceStore {
+export class FileWindowAppearanceStore implements IWindowAppearanceStore {
+	declare readonly _serviceBrand: undefined;
+
 	private scheme: WindowScheme;
 	private writing: Promise<void> = Promise.resolve();
 

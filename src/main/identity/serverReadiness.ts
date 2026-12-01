@@ -10,6 +10,7 @@ import type {
 	LaunchIdentityProjection,
 	LaunchState
 } from '../../shared/identity/launchIdentity.js';
+import { createDecorator } from '../../vs/platform/instantiation/common/instantiation.js';
 
 /** Supplied by the trusted release/composition owner, never by renderer input. */
 export interface DesktopReleaseTarget {
@@ -30,7 +31,11 @@ export interface ServerReadinessProbe {
 	readonly system: PublicReadinessResponse;
 	readonly discovery: PublicReadinessResponse;
 }
-export interface ServerReadinessTransport {
+export const IServerReadinessTransport = createDecorator<IServerReadinessTransport>('serverReadinessTransport');
+
+export interface IServerReadinessTransport {
+	readonly _serviceBrand: undefined;
+
 	probe(
 		origin: string,
 		target: DesktopReleaseTarget,

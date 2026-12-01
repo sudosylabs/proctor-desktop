@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { ServerHttpTransport } from '../serverApi/serverHttpTransport.js';
+import { IServerHttpTransport } from '../serverApi/serverHttpTransport.js';
 import { decodeJsonBody } from '../serverApi/responseDecoding.js';
 import { ServerApiError } from '../../shared/serverApi/serverApi.js';
 import type { CancellationToken } from '../../vs/base/common/cancellation.js';
@@ -16,21 +16,22 @@ import {
 	type PublicReadinessResponse,
 	type PublicRequestFailure,
 	type ServerReadinessProbe,
-	type ServerReadinessTransport
+	type IServerReadinessTransport
 } from './serverReadiness.js';
 
 const MAX_RESPONSE_BYTES = 64 * 1024;
 
-/** Public requests only: no credentials, cookies, redirects, retry loop, or arbitrary request API. */
-export class HttpServerReadinessTransport implements ServerReadinessTransport {
-	private readonly transport: ServerHttpTransport;
-	constructor(
-		request: typeof fetch | ServerHttpTransport = fetch,
-		private readonly timeoutMs = 10_000
-	) {
-		this.transport =
-			request instanceof ServerHttpTransport ? request : new ServerHttpTransport(request);
+/** How long a readiness check waits for the server before calling it unreachable. */
+export const READINESS_TIMEOUT_MS = 10_000;
 
+/** Public requests only: no credentials, cookies, redirects, retry loop, or arbitrary request API. */
+export class HttpServerReadinessTransport implements IServerReadinessTransport {
+	declare readonly _serviceBrand: undefined;
+
+	constructor(
+		private readonly timeoutMs: number,
+		@IServerHttpTransport private readonly transport: IServerHttpTransport
+	) {
 		if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 60_000) { throw new TypeError('Invalid readiness deadline'); }
 	}
 

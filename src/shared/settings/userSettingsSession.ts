@@ -6,6 +6,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { IDisposable } from '../../vs/base/common/lifecycle.js';
+import { createDecorator } from '../../vs/platform/instantiation/common/instantiation.js';
 import { parseSettingsDocument } from './settingsDocument.js';
 import type {
 	AcknowledgedUserSettings,
@@ -22,7 +23,13 @@ export interface UserSettingsSnapshot {
 	readonly writable: boolean;
 }
 /** Closed privileged capability. No credential, URL or general request crosses this seam. */
-export interface UserSettingsSessionService {
+export const IUserSettingsSessionService = createDecorator<IUserSettingsSessionService>(
+	'userSettingsSessionService'
+);
+
+export interface IUserSettingsSessionService {
+	readonly _serviceBrand: undefined;
+
 	readSettings(binding: SettingsSessionBinding): Promise<UserSettingsSnapshot | undefined>;
 	commitSettings(
 		binding: SettingsSessionBinding,

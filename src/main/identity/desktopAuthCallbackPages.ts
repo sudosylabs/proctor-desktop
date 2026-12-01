@@ -9,11 +9,17 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { defineMessage, type LocalizationContext } from '../shared/localization.js';
-import { getTheme, type ThemeId } from '../shared/theme/themes.js';
-import { asCssVariableName, type DesignTokenId } from '../shared/theme/tokens.js';
-import type { LoopbackCallbackPages } from './identity/loopbackAuthServer.js';
-import stylesheet from './desktopAuthCallbackPage.css';
+import {
+	createLocalization,
+	defineMessage,
+	type LocalizationContext
+} from '../../shared/localization.js';
+import { getTheme, type ThemeId } from '../../shared/theme/themes.js';
+import { asCssVariableName, type DesignTokenId } from '../../shared/theme/tokens.js';
+import type { LoopbackCallbackPages } from './loopbackAuthServer.js';
+import { createDecorator } from '../../vs/platform/instantiation/common/instantiation.js';
+import { IEnvironmentMainService } from '../environment/environmentMainService.js';
+import stylesheet from './desktopAuthCallbackPages.css';
 
 export const callbackPageMessages = {
 	receivedTitle: defineMessage({
@@ -136,4 +142,34 @@ function escapeHtml(value: string): string {
 		.replaceAll('>', '&gt;')
 		.replaceAll('"', '&quot;')
 		.replaceAll("'", '&#39;');
+}
+
+export const IDesktopAuthCallbackPages = createDecorator<IDesktopAuthCallbackPages>(
+	'desktopAuthCallbackPages'
+);
+
+/** The pages the loopback listener shows the browser when a sign-in or confirmation ends. */
+export interface IDesktopAuthCallbackPages {
+	readonly _serviceBrand: undefined;
+
+	readonly signIn: LoopbackCallbackPages;
+	readonly confirmation: LoopbackCallbackPages;
+}
+
+export class DesktopAuthCallbackPages implements IDesktopAuthCallbackPages {
+	declare readonly _serviceBrand: undefined;
+
+	readonly signIn: LoopbackCallbackPages;
+	readonly confirmation: LoopbackCallbackPages;
+
+	constructor(@IEnvironmentMainService environment: IEnvironmentMainService) {
+		const localization = createLocalization({
+			requestedLocale: environment.locale,
+			messages: Object.values(callbackPageMessages),
+			catalogs: []
+		});
+		const branding = join(environment.appRoot, 'branding');
+		this.signIn = createDesktopAuthCallbackPages(localization, branding);
+		this.confirmation = createDesktopAuthCallbackPages(localization, branding, 'dark', 'confirm');
+	}
 }

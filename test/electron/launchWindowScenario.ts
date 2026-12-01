@@ -11,7 +11,20 @@ import { writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { BrowserWindow, nativeTheme, type WebContents } from 'electron';
-import { createLaunchWindowComposition } from '../../src/main/launchWindowComposition.js';
+import { DisposableStore } from '../../src/vs/base/common/lifecycle.js';
+import { SyncDescriptor } from '../../src/vs/platform/instantiation/common/descriptors.js';
+import { ServiceCollection } from '../../src/vs/platform/instantiation/common/serviceCollection.js';
+import { ProductWindowCoordinator } from '../../src/shared/windows/windowCoordinator.js';
+import { IDesktopIdentityService } from '../../src/main/identity/desktopIdentity.js';
+import { DesktopIdentityCoordinator } from '../../src/main/identity/desktopIdentityCoordinator.js';
+import {
+	HttpServerReadinessTransport,
+	READINESS_TIMEOUT_MS
+} from '../../src/main/identity/httpServerReadinessTransport.js';
+import { IServerReadinessTransport } from '../../src/main/identity/serverReadiness.js';
+import { IServerHttpTransport, ServerHttpTransport } from '../../src/main/serverApi/serverHttpTransport.js';
+import { ElectronProductWindowFactory } from '../../src/main/windows/electronProductWindowFactory.js';
+import { createMainTestServices, testReleaseTarget } from './mainTestComposition.js';
 import { Color } from '../../src/vs/base/common/color.js';
 import { getTheme } from '../../src/shared/theme/themes.js';
 
@@ -77,7 +90,7 @@ export async function verifyLaunchWindowScenario(root: string): Promise<void> {
 	const address = server.address();
 	assert.ok(address && typeof address !== 'string');
 	serverOrigin = 'http://127.0.0.1:' + address.port;
-	let composition: ReturnType<typeof createLaunchWindowComposition> | undefined;
+	let composition: DisposableStore | undefined;
 	const previousTheme = nativeTheme.themeSource;
 
 	try {
@@ -87,42 +100,44 @@ export async function verifyLaunchWindowScenario(root: string): Promise<void> {
 			authenticated: join(root, 'authenticatedPreload.cjs'),
 			candidate: join(root, 'candidatePreload.cjs')
 		};
-		const window = {
-			production: false,
-			rendererByKind: { launch: html, authenticated: html, candidate: html },
-			preloadByKind: preloads
+		const target = { ...testReleaseTarget, release: '1.2.3', buildId: 'test-build', platform: 'darwin', architecture: 'arm64' } as const;
+
+		const openLaunchWindow = (production: boolean): DisposableStore => {
+			const store = new DisposableStore();
+			const instantiationService = store.add(
+				createMainTestServices({
+					root,
+					production,
+					allowDevelopmentLoopback: true,
+					target,
+					rendererByKind: { launch: html, authenticated: html, candidate: html },
+					preloadByKind: preloads,
+					services: [
+						[IServerHttpTransport, new ServerHttpTransport()],
+						[
+							IServerReadinessTransport,
+							new SyncDescriptor(HttpServerReadinessTransport, [READINESS_TIMEOUT_MS])
+						]
+					]
+				})
+			);
+			const identity = store.add(instantiationService.createInstance(DesktopIdentityCoordinator, Date.now));
+			const windows = new ProductWindowCoordinator(
+				instantiationService
+					.createChild(new ServiceCollection([IDesktopIdentityService, identity]))
+					.createInstance(ElectronProductWindowFactory, {}),
+				{ accept: () => { } }
+			);
+			store.add({ dispose: () => windows.shutdown() });
+			windows.openInitial({ kind: 'launch', windowId: 'launch-readiness' });
+
+			return store;
 		};
-		assert.throws(() =>
-			createLaunchWindowComposition({
-				window: { ...window, production: true },
-				windowId: 'launch-production',
-				target: {
-					release: '1.2.3',
-					buildId: 'test-build',
-					platform: 'darwin',
-					architecture: 'arm64',
-					realtimeProtocol: 1,
-					authorizationProtocol: 1
-				},
-				allowDevelopmentLoopback: true,
-				onExit() { }
-			})
-		);
+
+		// A production build never talks plain HTTP, even to a loopback server.
+		assert.throws(() => openLaunchWindow(true));
 		nativeTheme.themeSource = 'light';
-		composition = createLaunchWindowComposition({
-			window,
-			windowId: 'launch-readiness',
-			target: {
-				release: '1.2.3',
-				buildId: 'test-build',
-				platform: 'darwin',
-				architecture: 'arm64',
-				realtimeProtocol: 1,
-				authorizationProtocol: 1
-			},
-			allowDevelopmentLoopback: true,
-			onExit() { }
-		});
+		composition = openLaunchWindow(false);
 		const contents = BrowserWindow.getAllWindows()[0]!.webContents;
 		if (contents.isLoading()) { await once(contents, 'did-finish-load'); }
 
@@ -157,12 +172,11 @@ export async function verifyLaunchWindowScenario(root: string): Promise<void> {
 		})`)) as { text: string; primary: string; hasNode: boolean; focusedRole: string | null };
 		assert.ok(presentation.text.includes('Example University'));
 		assert.ok(presentation.text.includes('Development server'));
-		assert.ok(presentation.text.includes('Sign-in isn’t available in this build'));
 		assert.ok(!presentation.text.includes('Provider must stay private'));
 		// The confirmed Institution is shown with the address it was checked at.
 		assert.ok(presentation.text.includes(new URL(serverOrigin).origin));
-		// A build that cannot sign in offers to quit, never a sign-in action.
-		assert.equal(presentation.primary, 'Quit Proctor');
+		// A ready server offers its sign-in.
+		assert.equal(presentation.primary, 'Sign in to Example University');
 		assert.equal(presentation.hasNode, false);
 		assert.equal(presentation.focusedRole, null);
 		assert.equal(

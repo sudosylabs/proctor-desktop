@@ -129,7 +129,7 @@ export default [
 	},
 	{
 		// Reads two small branding files once, before the loopback callback listener starts.
-		files: ['src/main/desktopAuthCallbackPage.ts'],
+		files: ['src/main/identity/desktopAuthCallbackPages.ts'],
 		rules: { 'proctor/no-sync-fs': 'off' }
 	},
 	{
