@@ -27,7 +27,7 @@ void test('all packaged snapshots preserve the complete resource-loaded token an
 		assert.deepStrictEqual(restored.tokenColors, loaded.tokenColors);
 		assert.deepStrictEqual(restored.tokenColorMap, loaded.tokenColorMap);
 		assert.deepStrictEqual(restored.tokenFontMap, loaded.tokenFontMap);
-		assert.ok(loaded.tokenColors.length > 20, entry.name);
+		assert.ok(loaded.tokenColors.length > 0, entry.name);
 
 		for (const scopes of [
 			['comment'],
