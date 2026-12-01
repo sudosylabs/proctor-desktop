@@ -8,7 +8,7 @@
 import { safeStorage } from 'electron';
 import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
-import type { INativeAgentService } from './native/nativeAgentService.js';
+import type { IInstantiationService } from '../vs/platform/instantiation/common/instantiation.js';
 import { ScreenRecordingKeys } from './native/screenRecordingKey.js';
 import { openOsProtectedRecordStore } from './protectedStorage/osProtectedRecordStore.js';
 import type { SessionApi } from './serverApi/sessionApi.js';
@@ -19,7 +19,6 @@ import { SPOOL_BYTES } from './examSecurity/nativeDeliveryService.js';
 export interface ExamParticipationCompositionOptions {
 	/** The bound Session's client; its realtime events carry the command channel. */
 	readonly api: SessionApi;
-	readonly agent: INativeAgentService;
 	readonly certification: CertificationEvidence;
 	readonly nativeRegistryDigest: string;
 	readonly configurationManifestFingerprint: string;
@@ -34,9 +33,11 @@ export interface ExamParticipationCompositionOptions {
 /**
  * Composes one Session's exam participation: the native delivery spool in OS-protected storage,
  * the per-Attempt screen recording key sealed by the OS keystore, and the realtime command
- * channel. The returned owner must be disposed when the Session ends.
+ * channel, on the native agent the instantiation service provides. The returned owner must be
+ * disposed when the Session ends.
  */
 export function createExamParticipationComposition(
+	instantiationService: IInstantiationService,
 	options: ExamParticipationCompositionOptions
 ): ExamParticipationService {
 	const recordings = new ScreenRecordingKeys(
@@ -44,10 +45,9 @@ export function createExamParticipationComposition(
 		safeStorage
 	);
 
-	return new ExamParticipationService({
+	return instantiationService.createInstance(ExamParticipationService, {
 		api: options.api,
 		events: options.api.events,
-		agent: options.agent,
 		certification: options.certification,
 		nativeRegistryDigest: options.nativeRegistryDigest,
 		configurationManifestFingerprint: options.configurationManifestFingerprint,

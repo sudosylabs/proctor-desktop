@@ -13,7 +13,7 @@ import type {
 	RecordingStart,
 	RuleStatus
 } from '../../shared/native/nativeAgentProtocol.generated.js';
-import type { INativeAgentService, NativeAgentSnapshot } from '../native/nativeAgentService.js';
+import { INativeAgentService, type NativeAgentSnapshot } from '../native/nativeAgentService.js';
 import type { ProtectedRecordStore } from '../protectedStorage/protectedRecordStore.js';
 import type { components } from '../../shared/serverApi/serverApi.generated.js';
 import { ServerApiError } from '../../shared/serverApi/serverApi.js';
@@ -107,7 +107,6 @@ export interface MountedCandidateWindow {
 export interface ExamParticipationOptions {
 	readonly api: Pick<SessionApi, 'request'>;
 	readonly events: Pick<IServerEvents, 'on' | 'openCommandChannel' | 'onDidLoseContinuity'>;
-	readonly agent: INativeAgentService;
 	readonly certification: CertificationEvidence;
 	readonly nativeRegistryDigest: string;
 	readonly configurationManifestFingerprint: string;
@@ -194,22 +193,25 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 	private attemptRevision = 0;
 	private readonly subscriptions: IDisposable[] = [];
 
-	public constructor(private readonly options: ExamParticipationOptions) {
+	public constructor(
+		private readonly options: ExamParticipationOptions,
+		@INativeAgentService private readonly agent: INativeAgentService
+	) {
 		super();
 		this.now = options.now ?? Date.now;
 		this.clock = new AgentClock(this.now);
 		this._register(
-			options.agent.onDidNotify((notification) => void this.notified(notification))
+			agent.onDidNotify((notification) => void this.notified(notification))
 		);
 		this._register(
-			options.agent.onDidChangeContainment(() => {
+			agent.onDidChangeContainment(() => {
 				this.publish();
 			})
 		);
 		this._register(
-			options.agent.onDidRestart((snapshot) => void this.agentRestarted(snapshot))
+			agent.onDidRestart((snapshot) => void this.agentRestarted(snapshot))
 		);
-		this._register(options.agent.onDidFail(() => this.agentFailed()));
+		this._register(agent.onDidFail(() => this.agentFailed()));
 		this._register(
 			options.events.onDidLoseContinuity(() => {
 				void this.recover();
@@ -255,9 +257,9 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 
 	private async openWith(sittingId: string, overview: SecurityPolicyOverview): Promise<void> {
 		const policy = agentPolicy(overview.policy);
-		if (this.options.agent.phase !== 'idle') { await this.options.agent.close('delete'); }
+		if (this.agent.phase !== 'idle') { await this.agent.close('delete'); }
 		const securitySessionId = hex(this.options.randomBytes(16));
-		const snapshot = await this.options.agent.openReadiness(securitySessionId, policy);
+		const snapshot = await this.agent.openReadiness(securitySessionId, policy);
 		this.readiness = {
 			sittingId,
 			overview,
@@ -281,7 +283,7 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 		if (this._phase !== 'readiness') { return; }
 		this.readiness = undefined;
 		this._phase = 'idle';
-		await this.options.agent.close('delete');
+		await this.agent.close('delete');
 		this.publish();
 	}
 
@@ -303,7 +305,7 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 			const prepared = await this.prepare(sittingId, attemptId);
 			const missing = uncertifiedCapabilities(prepared.policy, this.options.certification);
 			if (missing.length > 0) { throw new ParticipationError('uncertified', missing); }
-			const snapshot = await this.options.agent.beginParticipation();
+			const snapshot = await this.agent.beginParticipation();
 			bound = true;
 			this.absorb(snapshot.rules);
 			const reportedAt = this.now();
@@ -319,7 +321,7 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 			this.recheck();
 			await this.connect(sittingId, prepared, result.report_digest);
 		} catch (error) {
-			if (bound && this.options.agent.phase === 'binding') { await this.options.agent.abandonParticipation().catch(() => undefined); }
+			if (bound && this.agent.phase === 'binding') { await this.agent.abandonParticipation().catch(() => undefined); }
 
 			if (this._phase === 'starting') { this._phase = 'readiness'; }
 			this.publish();
@@ -682,7 +684,7 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 
 			if (notification.kind === 'rules') {
 				records.push(
-					...admission.mapper.rules(notification.statuses, this.options.agent.contained)
+					...admission.mapper.rules(notification.statuses, this.agent.contained)
 				);
 			}
 
@@ -716,27 +718,27 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 		if (admission === undefined || this._phase !== 'admitted') { throw new ParticipationError('invalid_state'); }
 
 		admission.window = window.nativeWindow;
-		this.options.agent.sendHostEvent('candidate_window', {
+		this.agent.sendHostEvent('candidate_window', {
 			attach: { window: window.nativeWindow }
 		});
-		const windowFact = await this.options.agent.query('candidate_window');
+		const windowFact = await this.agent.query('candidate_window');
 		await this.deliver(admission, [admission.mapper.fact(windowFact)]);
 		const recording = admission.recording
 			? await this.options.recordings?.open(admission.attemptId)
 			: undefined;
-		const rules = await this.options.agent.confirmParticipation(recording);
+		const rules = await this.agent.confirmParticipation(recording);
 		this.absorb(rules);
 		this._phase = 'participating';
 		await this.deliver(admission, [
 			admission.mapper.participationConfirmed(),
-			...admission.mapper.rules(rules, this.options.agent.contained)
+			...admission.mapper.rules(rules, this.agent.contained)
 		]);
 		this.publish();
 	}
 
 	/** A host event from the CandidateWindow or the print gate, for the agent. */
 	public hostEvent(capability: 'candidate_window' | 'printing', event: unknown): void {
-		if (this._phase === 'participating' || this._phase === 'admitted') { this.options.agent.sendHostEvent(capability, event); }
+		if (this._phase === 'participating' || this._phase === 'admitted') { this.agent.sendHostEvent(capability, event); }
 	}
 
 	/**
@@ -756,7 +758,7 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 
 		if (admission !== undefined && this._phase === 'participating') {
 			if (admission.window !== undefined) {
-				this.options.agent.sendHostEvent('candidate_window', {
+				this.agent.sendHostEvent('candidate_window', {
 					attach: { window: admission.window }
 				});
 			}
@@ -765,7 +767,7 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 				...admission.mapper.restarted(snapshot.facts, () =>
 					hex(this.options.randomBytes(16))
 				),
-				...admission.mapper.rules(snapshot.rules, this.options.agent.contained)
+				...admission.mapper.rules(snapshot.rules, this.agent.contained)
 			]);
 		}
 
@@ -809,7 +811,7 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 		this._phase = 'suspended';
 		this.attemptRevision++;
 		this.publish();
-		await this.options.agent.close('seal').catch(() => undefined);
+		await this.agent.close('seal').catch(() => undefined);
 		admission.pump.notify(admission.security.delivery_stream_id);
 	}
 
@@ -879,7 +881,7 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 		this._phase = 'submitted';
 		this.attemptRevision++;
 		this.publish();
-		await this.options.agent.close('delete').catch(() => undefined);
+		await this.agent.close('delete').catch(() => undefined);
 		await this.options.recordings?.delete(admission.attemptId).catch(() => undefined);
 		admission.pump.notify(admission.security.delivery_stream_id);
 	}
@@ -925,7 +927,7 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 		const participating = this._phase === 'participating';
 		const contained =
 			this.contained ||
-			this.options.agent.contained ||
+			this.agent.contained ||
 			(admission !== undefined && !admission.interactionAllowed) ||
 			(participating && !leaseLive);
 		const conditions = this.conditions();

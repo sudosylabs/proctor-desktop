@@ -15,11 +15,11 @@ import type {
 	Policy,
 	RuleStatus
 } from '../../../src/shared/native/nativeAgentProtocol.generated.ts';
-import type {
+import {
 	INativeAgentService,
-	NativeAgentClip,
-	NativeAgentPhase,
-	NativeAgentSnapshot
+	type NativeAgentClip,
+	type NativeAgentPhase,
+	type NativeAgentSnapshot
 } from '../../../src/main/native/nativeAgentService.ts';
 import type { NativeAgentFailure } from '../../../src/main/native/nativeAgentConnection.ts';
 import type { ProtectedRecordStore } from '../../../src/main/protectedStorage/protectedRecordStore.ts';
@@ -33,6 +33,7 @@ import {
 	ExamParticipationService,
 	ParticipationError
 } from '../../../src/main/examSecurity/examParticipationService.ts';
+import { withServices } from '../mainTestServices.ts';
 
 const SITTING = 'h9nfemqtwz47ydgjcx1ia56br8';
 const ATTEMPT = 'qtwz47ydgjcx1ia56br8kpous3';
@@ -430,10 +431,9 @@ function setup() {
 			recordings.deleted.push(attemptId);
 		}
 	};
-	const service = new ExamParticipationService({
+	const service = withServices([INativeAgentService, agent]).createInstance(ExamParticipationService, {
 		api: server.api(),
 		events: server.events(),
-		agent,
 		certification: { kind: 'development' },
 		nativeRegistryDigest: REGISTRY,
 		configurationManifestFingerprint: DIGEST('8'),
@@ -709,7 +709,7 @@ void test('submission sends the live credentials and deletes the local recording
 void test('a refused Connect reports its server code', async () => {
 	const { server, service } = setup();
 	const events = server.events();
-	const refusing = new ExamParticipationService({
+	const refusing = withServices([INativeAgentService, new FakeAgent()]).createInstance(ExamParticipationService, {
 		api: server.api(),
 		events: {
 			...events,
@@ -722,7 +722,6 @@ void test('a refused Connect reports its server code', async () => {
 				}
 			})
 		},
-		agent: new FakeAgent(),
 		certification: { kind: 'development' },
 		nativeRegistryDigest: REGISTRY,
 		configurationManifestFingerprint: DIGEST('8'),
