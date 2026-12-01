@@ -287,93 +287,123 @@ void test('invocation forwards only opted-in arguments, args take precedence, an
 	}
 });
 
-void test('live menus batch selective context changes, retain snapshots, and refresh registry structure', () =>
-	runWithFakedTimers({}, async () => {
-		const store = new DisposableStore();
+interface LiveMenu {
+	readonly store: DisposableStore;
+	readonly service: MenuService;
+	readonly menu: ReturnType<MenuService['createMenu']>;
+	readonly events: MenuChangeEvent[];
+	readonly keys: {
+		readonly visible: { set(value: boolean): void };
+		readonly enabled: { set(value: boolean): void };
+		readonly checked: { set(value: boolean): void };
+		readonly unrelated: { set(value: boolean): void };
+	};
+}
 
-		try {
-			const keys = contexts.add(new ContextKeyService());
-			const visible = keys.createKey<boolean>('prctr.test.visible', true);
-			const enabled = keys.createKey<boolean>('prctr.test.enabled', true);
-			const checked = keys.createKey<boolean>('prctr.test.checked', false);
-			const unrelated = keys.createKey<boolean>('prctr.test.unrelated', false);
-			store.add(
-				MenuRegistry.appendMenuItem(MenuId.Account, {
-					command: {
-						...command('prctr.test.live'),
-						precondition: ContextKeyExpr.has('prctr.test.enabled'),
-						toggled: { condition: ContextKeyExpr.has('prctr.test.checked') }
-					},
-					when: ContextKeyExpr.has('prctr.test.visible')
-				})
-			);
-			await Promise.resolve();
-			const service = store.add(new MenuService(new RecordingCommandService(), localization));
-			const menu = store.add(
-				service.createMenu(MenuId.Account, keys, { eventDebounceDelay: 10 })
-			);
-			const events: MenuChangeEvent[] = [];
-			store.add(menu.onDidChange((event) => events.push(event)));
-			const initial = menu.getActions()[0]?.[1][0];
-			unrelated.set(true);
-			await timeout(30);
-			assert.strictEqual(events.length, 0);
-			enabled.set(false);
-			checked.set(true);
-			await timeout(30);
-			assert.deepStrictEqual(
-				events
-					.splice(0)
-					.map((event) => [
-						event.menu === menu,
-						event.isStructuralChange,
-						event.isEnablementChange,
-						event.isToggleChange
-					]),
-				[[true, false, true, true]]
-			);
-			assert.strictEqual(initial?.enabled, true);
-			assert.strictEqual(initial?.checked, false);
-			assert.strictEqual(menu.getActions()[0]?.[1][0]?.enabled, false);
-			visible.set(false);
-			await timeout(30);
-			assert.deepStrictEqual(
-				events
-					.splice(0)
-					.map((event) => [
-						event.isStructuralChange,
-						event.isEnablementChange,
-						event.isToggleChange
-					]),
-				[[true, false, false]]
-			);
-			assert.deepStrictEqual(menu.getActions(), []);
-			store.add(
-				MenuRegistry.appendMenuItem(MenuId.Account, {
-					command: command('prctr.test.added')
-				})
-			);
-			await timeout(30);
-			assert.deepStrictEqual(
-				events
-					.splice(0)
-					.map((event) => [
-						event.isStructuralChange,
-						event.isEnablementChange,
-						event.isToggleChange
-					]),
-				[[true, true, true]]
-			);
-			assert.strictEqual(menu.getActions()[0]?.[1][0]?.id, 'prctr.test.added');
-			assert.deepStrictEqual([...service.getMenuContexts(MenuId.Account)].sort(), [
-				'prctr.test.checked',
-				'prctr.test.enabled',
-				'prctr.test.visible'
-			]);
-		} finally {
-			store.dispose();
-		}
-	}));
+/**
+ * Runs `body` on fake time against an observed Account menu holding one item that is shown,
+ * enabled and checked by its own context keys, with a fourth key no item uses.
+ */
+function liveMenuTest(name: string, body: (live: LiveMenu) => Promise<void>): void {
+	void test(name, () =>
+		runWithFakedTimers({}, async () => {
+			const store = new DisposableStore();
+
+			try {
+				const keys = contexts.add(new ContextKeyService());
+				const visible = keys.createKey<boolean>('prctr.test.visible', true);
+				const enabled = keys.createKey<boolean>('prctr.test.enabled', true);
+				const checked = keys.createKey<boolean>('prctr.test.checked', false);
+				const unrelated = keys.createKey<boolean>('prctr.test.unrelated', false);
+				store.add(
+					MenuRegistry.appendMenuItem(MenuId.Account, {
+						command: {
+							...command('prctr.test.live'),
+							precondition: ContextKeyExpr.has('prctr.test.enabled'),
+							toggled: { condition: ContextKeyExpr.has('prctr.test.checked') }
+						},
+						when: ContextKeyExpr.has('prctr.test.visible')
+					})
+				);
+				await Promise.resolve();
+				const service = store.add(new MenuService(new RecordingCommandService(), localization));
+				const menu = store.add(service.createMenu(MenuId.Account, keys, { eventDebounceDelay: 10 }));
+				const events: MenuChangeEvent[] = [];
+				store.add(menu.onDidChange((event) => events.push(event)));
+				await body({ store, service, menu, events, keys: { visible, enabled, checked, unrelated } });
+			} finally {
+				store.dispose();
+			}
+		})
+	);
+}
+
+/** Each change event as [structural, enablement, toggle]. */
+function changes(events: readonly MenuChangeEvent[]): boolean[][] {
+	return events.map((event) => [event.isStructuralChange, event.isEnablementChange, event.isToggleChange]);
+}
+
+liveMenuTest('a live menu ignores context keys its items do not use', async ({ events, keys }) => {
+	keys.unrelated.set(true);
+	await timeout(30);
+
+	assert.deepStrictEqual(events, []);
+});
+
+liveMenuTest('enablement and toggle changes reach the menu as one debounced event', async ({ menu, events, keys }) => {
+	keys.enabled.set(false);
+	keys.checked.set(true);
+	await timeout(30);
+
+	assert.deepStrictEqual(events.map((event) => event.menu === menu), [true], 'one event for this menu');
+	assert.deepStrictEqual(changes(events), [[false, true, true]], 'what changed');
+});
+
+liveMenuTest('an action read before a change keeps its snapshot', async ({ menu, keys }) => {
+	const before = menu.getActions()[0]?.[1][0];
+
+	keys.enabled.set(false);
+	keys.checked.set(true);
+	await timeout(30);
+
+	assert.strictEqual(before?.enabled, true, 'enabled');
+	assert.strictEqual(before?.checked, false, 'checked');
+});
+
+liveMenuTest('actions read after a change show it', async ({ menu, keys }) => {
+	keys.enabled.set(false);
+	await timeout(30);
+
+	assert.strictEqual(menu.getActions()[0]?.[1][0]?.enabled, false);
+});
+
+liveMenuTest('hiding the only item is a structural change that empties the menu', async ({ menu, events, keys }) => {
+	keys.visible.set(false);
+	await timeout(30);
+
+	assert.deepStrictEqual(changes(events), [[true, false, false]], 'the change');
+	assert.deepStrictEqual(menu.getActions(), [], 'the menu');
+});
+
+liveMenuTest('an item added to the registry rebuilds the menu with it', async ({ store, menu, events, keys }) => {
+	keys.visible.set(false);
+	await timeout(30);
+	events.length = 0;
+
+	store.add(MenuRegistry.appendMenuItem(MenuId.Account, { command: command('prctr.test.added') }));
+	await timeout(30);
+
+	assert.deepStrictEqual(changes(events), [[true, true, true]], 'the change');
+	assert.strictEqual(menu.getActions()[0]?.[1][0]?.id, 'prctr.test.added', 'the menu');
+});
+
+liveMenuTest('the menu service knows which context keys a menu’s items use', async ({ service }) => {
+	assert.deepStrictEqual([...service.getMenuContexts(MenuId.Account)].sort(), [
+		'prctr.test.checked',
+		'prctr.test.enabled',
+		'prctr.test.visible'
+	]);
+});
 
 void test('unobserved menus do not subscribe to context; disposal cancels pending changes and rebuilds', () =>
 	runWithFakedTimers({}, async () => {
