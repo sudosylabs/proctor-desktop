@@ -74,12 +74,10 @@ void suite('Attempt Configuration', () => {
 		);
 	});
 
-	test('re-entry accepts compatible patched builds without changing frozen provenance', () => {
-		const effective = new EffectiveSettings(parseSettingsDocument('{}'), {
-			window: 'candidate'
-		});
+	/** A configuration the server froze on build 1 for Windows. */
+	function frozenConfiguration(): FrozenAttemptConfiguration {
 		const base = deriveAttemptConfiguration(
-			effective,
+			new EffectiveSettings(parseSettingsDocument('{}'), { window: 'candidate' }),
 			{
 				registryFingerprint: settingsRegistry.fingerprint,
 				desktopBuild: '1',
@@ -89,57 +87,69 @@ void suite('Attempt Configuration', () => {
 			[],
 			[]
 		);
-		const frozen = Object.freeze({
+
+		return Object.freeze({
 			...base,
 			attemptConfigurationRevision: 'a1',
 			digest: 'sha256:server'
 		}) as FrozenAttemptConfiguration;
+	}
+
+	test('a frozen configuration is accepted exactly as the server froze it', () => {
+		const frozen = frozenConfiguration();
+
 		assert.deepStrictEqual(validateFrozenAttemptConfiguration(frozen), frozen);
-		assert.deepStrictEqual(
-			checkAttemptConfigurationCompatibility(frozen, {
-				manifestFingerprint: ATTEMPT_CONFIGURATION_MANIFEST_FINGERPRINT,
-				registryFingerprint: settingsRegistry.fingerprint,
-				desktopBuild: '1',
-				desktopTarget: 'win32-x64'
-			}),
-			{ compatible: true }
-		);
-		assert.deepStrictEqual(
-			checkAttemptConfigurationCompatibility(frozen, {
-				manifestFingerprint: ATTEMPT_CONFIGURATION_MANIFEST_FINGERPRINT,
-				registryFingerprint: settingsRegistry.fingerprint,
-				desktopBuild: '2',
-				desktopTarget: 'win32-x64'
-			}),
-			{ compatible: true }
-		);
+	});
+
+	test('re-entry accepts the build the configuration was frozen on and a patched one', () => {
+		for (const desktopBuild of ['1', '2']) {
+			assert.deepStrictEqual(
+				checkAttemptConfigurationCompatibility(frozenConfiguration(), {
+					manifestFingerprint: ATTEMPT_CONFIGURATION_MANIFEST_FINGERPRINT,
+					registryFingerprint: settingsRegistry.fingerprint,
+					desktopBuild,
+					desktopTarget: 'win32-x64'
+				}),
+				{ compatible: true },
+				`build ${desktopBuild}`
+			);
+		}
+	});
+
+	test('a local constraint strengthens the projection without changing what was frozen', () => {
+		const frozen = frozenConfiguration();
+
 		const projection = projectFrozenAttemptConfiguration(frozen, [
 			{ id: 'accessibility.reducedMotion', value: true, reason: 'OS request' }
 		]);
-		assert.strictEqual(projection.presentation.reducedMotion, true);
-		assert.strictEqual(frozen.presentation.reducedMotion, false);
+
+		assert.strictEqual(projection.presentation.reducedMotion, true, 'the projection');
+		assert.strictEqual(frozen.presentation.reducedMotion, false, 'the frozen configuration');
+	});
+
+	test('constraints apply their values and keep their reasons on one line', () => {
+		const frozen = frozenConfiguration();
+
+		const strengthened = projectFrozenAttemptConfiguration(frozen, [
+			{ id: 'workbench.preferHighContrast', value: true, reason: '  OS\ncontrast request  ' },
+			{ id: 'editor.fontSize', value: frozen.presentation.editorFontSize + 2, reason: 'larger type' }
+		]);
+
+		assert.strictEqual(strengthened.presentation.preferHighContrast, true, 'contrast');
+		assert.strictEqual(strengthened.presentation.editorFontSize, frozen.presentation.editorFontSize + 2, 'type');
+		assert.deepStrictEqual(strengthened.appliedConstraintReasons, ['OS contrast request', 'larger type']);
+	});
+
+	test('a constraint on a setting that is not candidate-safe is refused', () => {
 		assert.throws(() =>
-			projectFrozenAttemptConfiguration(frozen, [
+			projectFrozenAttemptConfiguration(frozenConfiguration(), [
 				{ id: 'editor.tabSize', value: 2, reason: 'not candidate-safe' }
 			])
 		);
-		const strengthened = projectFrozenAttemptConfiguration(frozen, [
-			{ id: 'workbench.preferHighContrast', value: true, reason: '  OS\ncontrast request  ' },
-			{
-				id: 'editor.fontSize',
-				value: frozen.presentation.editorFontSize + 2,
-				reason: 'larger type'
-			}
-		]);
-		assert.strictEqual(strengthened.presentation.preferHighContrast, true);
-		assert.strictEqual(
-			strengthened.presentation.editorFontSize,
-			frozen.presentation.editorFontSize + 2
-		);
-		assert.deepStrictEqual(strengthened.appliedConstraintReasons, [
-			'OS contrast request',
-			'larger type'
-		]);
+	});
+
+	test('a constraint that would weaken an already strong setting is refused', () => {
+		const frozen = frozenConfiguration();
 		const alreadyStrong = {
 			...frozen,
 			presentation: {
@@ -149,47 +159,38 @@ void suite('Attempt Configuration', () => {
 				announcementMode: 'auto' as const
 			}
 		};
+
+		for (const constraint of [
+			{ id: 'accessibility.reducedMotion', value: false, reason: 'weaker' },
+			{ id: 'accessibility.screenReaderMode', value: 'off', reason: 'weaker' },
+			{ id: 'accessibility.announcementMode', value: 'minimal', reason: 'weaker' }
+		] as const) {
+			assert.throws(
+				() => projectFrozenAttemptConfiguration(alreadyStrong, [constraint]),
+				/preserve or strengthen/u,
+				constraint.id
+			);
+		}
+	});
+
+	test('a constraint whose value has the wrong type is refused', () => {
 		assert.throws(
 			() =>
-				projectFrozenAttemptConfiguration(alreadyStrong, [
-					{ id: 'accessibility.reducedMotion', value: false, reason: 'weaker' }
-				]),
-			/preserve or strengthen/u
-		);
-		assert.throws(
-			() =>
-				projectFrozenAttemptConfiguration(alreadyStrong, [
-					{ id: 'accessibility.screenReaderMode', value: 'off', reason: 'weaker' }
-				]),
-			/preserve or strengthen/u
-		);
-		assert.throws(
-			() =>
-				projectFrozenAttemptConfiguration(alreadyStrong, [
-					{ id: 'accessibility.announcementMode', value: 'minimal', reason: 'weaker' }
-				]),
-			/preserve or strengthen/u
-		);
-		assert.throws(
-			() =>
-				projectFrozenAttemptConfiguration(frozen, [
+				projectFrozenAttemptConfiguration(frozenConfiguration(), [
 					{ id: 'window.zoomLevel', value: 'large', reason: 'invalid' } as never
 				]),
 			/preserve or strengthen/u
 		);
+	});
+
+	test('the same setting constrained twice is refused', () => {
+		const frozen = frozenConfiguration();
+
 		assert.throws(
 			() =>
 				projectFrozenAttemptConfiguration(frozen, [
-					{
-						id: 'window.zoomLevel',
-						value: frozen.presentation.zoomPercent,
-						reason: 'one'
-					},
-					{
-						id: 'window.zoomLevel',
-						value: frozen.presentation.zoomPercent,
-						reason: 'two'
-					}
+					{ id: 'window.zoomLevel', value: frozen.presentation.zoomPercent, reason: 'one' },
+					{ id: 'window.zoomLevel', value: frozen.presentation.zoomPercent, reason: 'two' }
 				]),
 			/duplicated/u
 		);
