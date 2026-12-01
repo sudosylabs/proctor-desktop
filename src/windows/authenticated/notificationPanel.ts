@@ -21,11 +21,12 @@ import {
 import { authenticatedMessages as m, type AuthenticatedMessage } from './authenticatedMessages.js';
 import { IAuthenticatedHoverService } from './authenticatedHover.js';
 import { IPageFormatService } from './pages/pageFormat.js';
+import { IdGenerator } from '../../vs/base/common/idGenerator.js';
 import './media/notificationPanel.css';
 
 type Filter = 'all' | 'unread';
 
-let panelSequence = 0;
+const panelIds = new IdGenerator('prctr-notification-center-');
 
 /**
  * The notification panel the rail's bell opens beside the rail, its foot level with the bell:
@@ -44,7 +45,7 @@ export class NotificationPanel extends Disposable {
 	private readonly emptyTitle: HTMLElement;
 	private readonly emptyBody: HTMLElement;
 	private readonly rows = this._register(new DisposableStore());
-	private readonly id = ++panelSequence;
+	private readonly id = panelIds.nextId();
 	private filter: Filter = 'all';
 
 	constructor(
@@ -61,8 +62,8 @@ export class NotificationPanel extends Disposable {
 		const document = host.ownerDocument;
 		const $ = createElementFactory(document);
 		const ids = {
-			title: `prctr-notification-center-${this.id}-title`,
-			list: `prctr-notification-center-${this.id}-list`
+			title: `${this.id}-title`,
+			list: `${this.id}-list`
 		};
 		this.title = $('h2.prctr-notification-center__title', {
 			id: ids.title,
@@ -290,7 +291,7 @@ export class NotificationPanel extends Disposable {
 	private renderGroup(key: string, label: string, entries: readonly NotificationEntry[]): void {
 		if (entries.length === 0) { return; }
 		const $ = createElementFactory(this.element.ownerDocument);
-		const labelId = `prctr-notification-center-${this.id}-${key}`;
+		const labelId = `${this.id}-${key}`;
 		const group = $(
 			'div.prctr-notification-center__group',
 			{ attrs: { role: 'group', 'aria-labelledby': labelId } },

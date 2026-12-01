@@ -15,8 +15,9 @@ import { createDecorator } from '../../../vs/platform/instantiation/common/insta
 import { proctorIconFactory } from '../../workbench/theme/proctorIcon.js';
 import type { WorkbenchOverlayHost } from '../../workbench/overlayHost.js';
 import type { NotificationPost } from '../../../shared/notificationCenter/notificationCenter.js';
+import { IdGenerator } from '../../../vs/base/common/idGenerator.js';
 
-let toastSequence = 0;
+const toastIds = new IdGenerator('toast:');
 
 export const IPagePaneContext = createDecorator<IPagePaneContext>('pagePaneContext');
 
@@ -163,7 +164,7 @@ export class PagePaneContext implements IPagePaneContext {
 
 	toastUndo(title: string, undo: () => void): void {
 		this.record({
-			id: `toast:${Date.now()}:${++toastSequence}`,
+			id: toastIds.nextId(),
 			icon: 'status.success',
 			title,
 			read: true
@@ -184,7 +185,7 @@ export class PagePaneContext implements IPagePaneContext {
 	notify(toast: PageToast): void {
 		if (toast.tone !== 'progress') {
 			this.record({
-				id: `toast:${Date.now()}:${++toastSequence}`,
+				id: toastIds.nextId(),
 				icon: toast.icon,
 				title: toast.title,
 				...(toast.body === undefined ? {} : { detail: toast.body }),
@@ -212,7 +213,7 @@ export class PagePaneContext implements IPagePaneContext {
 
 	toast(title: string, failure?: PageToastFailure): void {
 		this.record({
-			id: `toast:${Date.now()}:${++toastSequence}`,
+			id: toastIds.nextId(),
 			icon: failure === undefined ? 'status.success' : 'status.attention',
 			title,
 			...(failure?.body === undefined ? {} : { detail: failure.body }),

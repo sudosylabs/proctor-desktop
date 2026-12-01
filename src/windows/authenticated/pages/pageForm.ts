@@ -6,9 +6,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { createElementFactory } from '../../workbench/documentElements.js';
+import { IdGenerator } from '../../../vs/base/common/idGenerator.js';
 import './media/pageForm.css';
 
-let fieldSequence = 0;
+const fieldIds = new IdGenerator('prctr-page-field-');
 
 /** One labelled form field in a page dialog, with an optional hint below it. */
 export function pageField(
@@ -17,7 +18,7 @@ export function pageField(
 	hint?: string
 ): { readonly element: HTMLElement; readonly id: string; readonly hint: HTMLElement } {
 	const $ = createElementFactory(host.ownerDocument);
-	const id = `prctr-page-field-${++fieldSequence}`;
+	const id = fieldIds.nextId();
 	const hintElement = $('p.prctr-page-form__hint', {
 		id: `${id}-hint`,
 		textContent: hint ?? '',

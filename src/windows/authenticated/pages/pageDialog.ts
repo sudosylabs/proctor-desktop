@@ -11,6 +11,7 @@ import { Emitter, type Event } from '../../../vs/base/common/event.js';
 import { Disposable } from '../../../vs/base/common/lifecycle.js';
 import { createProctorIcon } from '../../workbench/theme/proctorIcon.js';
 import type { WorkbenchOverlayHost } from '../../workbench/overlayHost.js';
+import { IdGenerator } from '../../../vs/base/common/idGenerator.js';
 import './media/pageDialog.css';
 
 export interface PageDialogOptions {
@@ -37,7 +38,7 @@ export interface PageDialogHost {
 	focusPage(): void;
 }
 
-let dialogSequence = 0;
+const dialogIds = new IdGenerator('prctr-page-dialog-');
 
 /**
  * A modal dialog over AuthenticatedWindow, in three bands: a header with the title, one line
@@ -75,7 +76,7 @@ export class PageDialog extends Disposable {
 		const active = document.activeElement;
 		this.returnFocus = active instanceof HTMLElement ? active : undefined;
 		const $ = createElementFactory(document);
-		const id = `prctr-page-dialog-${++dialogSequence}`;
+		const id = dialogIds.nextId();
 		const title = $('h2.prctr-page-dialog__title', {
 			id: `${id}-title`,
 			textContent: options.title

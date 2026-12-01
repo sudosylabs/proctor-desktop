@@ -8,6 +8,7 @@
 import { Emitter, type Event } from '../../../vs/base/common/event.js';
 import { Disposable } from '../../../vs/base/common/lifecycle.js';
 import { addDisposableListener } from '../../../vs/base/browser/dom.js';
+import { IdGenerator } from '../../../vs/base/common/idGenerator.js';
 import './toggleControl.css';
 
 export interface ToggleState {
@@ -20,7 +21,7 @@ export interface ToggleOptions extends ToggleState {
 	readonly label: string;
 	readonly description?: string;
 }
-let toggleSequence = 0;
+const toggleIds = new IdGenerator('prctr-toggle-');
 
 export class ToggleControl extends Disposable {
 	readonly element: HTMLDivElement;
@@ -33,7 +34,7 @@ export class ToggleControl extends Disposable {
 	constructor(host: HTMLElement, options: ToggleOptions) {
 		super();
 		const document = host.ownerDocument;
-		const id = `prctr-toggle-${++toggleSequence}`;
+		const id = toggleIds.nextId();
 		this.element = document.createElement('div');
 		this.element.className = 'prctr-toggle';
 		this.input = document.createElement('input');

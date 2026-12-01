@@ -19,6 +19,7 @@ import {
 } from '../../shared/authenticatedNavigation/authenticatedNavigationModel.js';
 import { authenticatedMessages as m, type AuthenticatedMessage } from './authenticatedMessages.js';
 import { RovingFocus } from './rovingFocus.js';
+import { IdGenerator } from '../../vs/base/common/idGenerator.js';
 import './media/areaRail.css';
 
 const areaPresentation: Readonly<
@@ -47,7 +48,7 @@ export interface RailNotice {
 /** Only the server's normalized WebP rendition is shown as the account photo. */
 const PHOTO_PATTERN = /^data:image\/webp;base64,/u;
 
-let noteSequence = 0;
+const noteIds = new IdGenerator('prctr-area-rail-note-');
 
 /**
  * The slim rail on the window material: one entry per available product area and
@@ -144,7 +145,7 @@ export class AreaRail extends Disposable {
 			createProctorIcon(document, { id: 'status.info', size: 18 })
 		);
 		this.noteTitle = $('strong.prctr-area-rail__note-title', {
-			id: `prctr-area-rail-note-${++noteSequence}`
+			id: noteIds.nextId()
 		});
 		this.noteDetail = $('p.prctr-area-rail__note-detail');
 		this.noteRetry = $('button.prctr-area-rail__note-retry', { type: 'button' });

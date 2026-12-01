@@ -7,6 +7,7 @@
 
 import { createElementFactory } from '../../workbench/documentElements.js';
 import { Disposable, DisposableStore } from '../../../vs/base/common/lifecycle.js';
+import { IdGenerator } from '../../../vs/base/common/idGenerator.js';
 import './media/pageSettings.css';
 
 /** One setting a page edits in place: what it is, and the control that changes it. */
@@ -22,7 +23,7 @@ export interface PageSettingRow {
 	control(host: HTMLElement, store: DisposableStore): void;
 }
 
-let settingSequence = 0;
+const settingIds = new IdGenerator('prctr-page-setting-');
 
 /**
  * Settings a page edits in place, one per row: its title and description, its control on the
@@ -47,7 +48,7 @@ export class PageSettings extends Disposable {
 		this.controls.clear();
 		this.element.replaceChildren(
 			...rows.map((row) => {
-				const id = `prctr-page-setting-${++settingSequence}`;
+				const id = settingIds.nextId();
 				const host = $('div.prctr-page-settings__control');
 				const element = $(
 					'div.prctr-page-settings__row',
