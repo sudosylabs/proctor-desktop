@@ -77,7 +77,7 @@ void test('Exams reads ask the server for exactly their list', () => {
 	);
 });
 
-void test('Exams reads project only what the pages show', () => {
+function readExams() {
 	const exams = readExamManagementWire(
 		{ kind: 'exams', tab: 'active' },
 		{
@@ -115,56 +115,38 @@ void test('Exams reads project only what the pages show', () => {
 			next_cursor: 'n1'
 		}
 	);
-	assert.ok(!JSON.stringify(exams).includes('secret'));
-	assert.ok(!JSON.stringify(exams).includes('aokafor'), 'usernames are not needed here');
-	assert.deepEqual(exams.kind === 'exams' && exams.items[0]!.toReview, {
-		count: 50,
-		atLeast: true
-	});
-	assert.equal(exams.kind === 'exams' && exams.items[0]!.sitting?.className, 'Databases (CS204)');
-	assert.equal(exams.kind === 'exams' && exams.nextCursor, 'n1');
+	assert.ok(exams.kind === 'exams');
 
-	const sittings = readExamManagementWire(
-		{ kind: 'sittings', window: 'live' },
-		{
-			server_time: date,
-			items: [
-				{
-					id,
-					exam: { id: other, display_name: 'Databases midterm' },
-					academic_unit_id: other,
-					class: { id: other, display_name: 'Databases (CS204)' },
-					state: 'open',
-					revision: 1,
-					scheduled_start_at: date,
-					scheduled_end_at: date,
-					needs_attention_count: 2,
-					counts: {
-						total: 62,
-						with_failed_checks: 0,
-						with_attention: 2,
-						by_presence_state: {
-							not_started: 2,
-							ready: 1,
-							connected: 55,
-							reconnecting: 2,
-							lease_expired: 0,
-							suspended: 0,
-							submitted: 2
-						}
-					}
-				}
-			]
-		}
-	);
-	assert.deepEqual(sittings.kind === 'sittings' && sittings.items[0]!.candidates, {
+	return exams;
+}
+
+const sittingDto = {
+	id,
+	exam: { id: other, display_name: 'Databases midterm' },
+	academic_unit_id: other,
+	class: { id: other, display_name: 'Databases (CS204)' },
+	state: 'open',
+	revision: 1,
+	scheduled_start_at: date,
+	scheduled_end_at: date,
+	needs_attention_count: 2,
+	counts: {
 		total: 62,
-		working: 57,
-		notStarted: 3,
-		submitted: 2,
-		stopped: 0
-	});
+		with_failed_checks: 0,
+		with_attention: 2,
+		by_presence_state: {
+			not_started: 2,
+			ready: 1,
+			connected: 55,
+			reconnecting: 2,
+			lease_expired: 0,
+			suspended: 0,
+			submitted: 2
+		}
+	}
+};
 
+function readSubmissions() {
 	const submissions = readExamManagementWire(
 		{ kind: 'submissions' },
 		{
@@ -186,9 +168,47 @@ void test('Exams reads project only what the pages show', () => {
 			counts: { total: 31, flagged_submissions: 12, flags: 20 }
 		}
 	);
-	assert.equal(submissions.kind === 'submissions' && submissions.items[0]!.review, 'none');
-	assert.equal(submissions.kind === 'submissions' && submissions.total, 31);
-	assert.ok(!JSON.stringify(submissions).includes('7K2P'), 'receipts stay on the review page');
+	assert.ok(submissions.kind === 'submissions');
+
+	return submissions;
+}
+
+void test('an exam row leaves out what the page does not show: private notes and usernames', () => {
+	const exams = JSON.stringify(readExams());
+
+	assert.ok(!exams.includes('secret'), 'private notes');
+	assert.ok(!exams.includes('aokafor'), 'usernames');
+});
+
+void test('an exam row says how many submissions await review and whether that is a lower bound', () => {
+	assert.deepEqual(readExams().items[0]!.toReview, { count: 50, atLeast: true });
+});
+
+void test('an exam row names the class of its next sitting', () => {
+	assert.equal(readExams().items[0]!.sitting?.className, 'Databases (CS204)');
+});
+
+void test('the exams list carries its next cursor', () => {
+	assert.equal(readExams().nextCursor, 'n1');
+});
+
+void test('a sitting groups its candidates by what they are doing', () => {
+	const sittings = readExamManagementWire(
+		{ kind: 'sittings', window: 'live' },
+		{ server_time: date, items: [sittingDto] }
+	);
+
+	assert.ok(sittings.kind === 'sittings');
+	assert.deepEqual(sittings.items[0]!.candidates, {
+		total: 62,
+		working: 57,
+		notStarted: 3,
+		submitted: 2,
+		stopped: 0
+	});
+});
+
+void test('a sitting whose id is a path is refused', () => {
 	assert.throws(() =>
 		readExamManagementWire(
 			{ kind: 'sittings', window: 'live' },
@@ -197,8 +217,20 @@ void test('Exams reads project only what the pages show', () => {
 	);
 });
 
-void test('an exam page projects its draft, versions, sittings with class names and managers', () => {
-	const revision = (number: number, revisionId: string) => ({
+void test('a submission no one has reviewed reads as not reviewed', () => {
+	assert.equal(readSubmissions().items[0]!.review, 'none');
+});
+
+void test('the submissions list carries its total', () => {
+	assert.equal(readSubmissions().total, 31);
+});
+
+void test('a submission row leaves its receipt to the review page', () => {
+	assert.ok(!JSON.stringify(readSubmissions()).includes('7K2P'));
+});
+
+function examRevision(number: number, revisionId: string) {
+	return {
 		id: revisionId,
 		number,
 		source_draft_revision: number * 2,
@@ -206,7 +238,11 @@ void test('an exam page projects its draft, versions, sittings with class names 
 		published_by: { id: other, display_name: 'Priya Raman' },
 		publication_kind: 'standard',
 		policy_digest: 'secret-digest'
-	});
+	};
+}
+
+/** An exam whose draft 7 came after version 3, which was published from draft 6. */
+function readExamPage() {
 	const detail = readExamDetailWire({
 		exam: {
 			exam: { id, academic_unit_id: other },
@@ -259,7 +295,7 @@ void test('an exam page projects its draft, versions, sittings with class names 
 			]
 		},
 		classes: { items: [{ id: other, class: { id, display_name: 'Databases (CS204)' } }] },
-		revisions: { items: [revision(2, 'm'.repeat(26)), revision(3, 'n'.repeat(26))] },
+		revisions: { items: [examRevision(2, 'm'.repeat(26)), examRevision(3, 'n'.repeat(26))] },
 		managers: {
 			items: [
 				{
@@ -273,16 +309,45 @@ void test('an exam page projects its draft, versions, sittings with class names 
 		resources: { items: [{ id, display_name: 'Schema', media_type: 'image/png', size: 10 }] },
 		starter: { items: [{ id, kind: 'directory', path: 'src' }] }
 	});
-	assert.equal(detail.kind, 'exam');
-	if (detail.kind !== 'exam') { return; }
-	assert.equal(detail.version, 3);
-	assert.equal(detail.changedSinceVersion, true, 'draft 7 is after version 3’s draft 6');
-	assert.equal(detail.sittings[0]!.className, 'Databases (CS204)');
-	assert.equal(detail.sittings[0]!.version, 3);
-	assert.equal(detail.rules.assistant.level, 'off', 'a disabled assistant reads as off');
-	assert.equal(detail.rules.focus.windowMinutes, 10);
-	assert.equal(detail.rules.browser.sites[0]!.address, 'https://docs.example/v1/');
-	assert.equal(detail.rules.browser.sites[0]!.flagWhenBlocked, true);
-	assert.equal(detail.starterFiles[0]!.size, null);
-	assert.ok(!JSON.stringify(detail).includes('secret-digest'));
+	assert.ok(detail.kind === 'exam');
+
+	return detail;
+}
+
+void test('an exam page shows its latest version', () => {
+	assert.equal(readExamPage().version, 3);
+});
+
+void test('an exam page says its draft changed after the latest version', () => {
+	assert.equal(readExamPage().changedSinceVersion, true);
+});
+
+void test('an exam page’s sitting names its class and the version it runs', () => {
+	const [sitting] = readExamPage().sittings;
+
+	assert.equal(sitting!.className, 'Databases (CS204)');
+	assert.equal(sitting!.version, 3);
+});
+
+void test('a disabled assistant reads as off', () => {
+	assert.equal(readExamPage().rules.assistant.level, 'off');
+});
+
+void test('the focus rule’s window is shown in minutes', () => {
+	assert.equal(readExamPage().rules.focus.windowMinutes, 10);
+});
+
+void test('an allowed site is one address that flags blocked navigation', () => {
+	const [site] = readExamPage().rules.browser.sites;
+
+	assert.equal(site!.address, 'https://docs.example/v1/');
+	assert.equal(site!.flagWhenBlocked, true);
+});
+
+void test('a starter folder has no size', () => {
+	assert.equal(readExamPage().starterFiles[0]!.size, null);
+});
+
+void test('an exam page leaves out policy digests', () => {
+	assert.ok(!JSON.stringify(readExamPage()).includes('secret-digest'));
 });

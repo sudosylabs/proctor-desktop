@@ -6,7 +6,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test, type TestContext } from 'node:test';
 import { ServerApiError } from '../../../src/shared/serverApi/serverApi.js';
 import { SessionApi } from '../../../src/main/serverApi/sessionApi.js';
 import type { EncodedApiRequest } from '../../../src/main/serverApi/requestEncoding.js';
@@ -234,94 +234,106 @@ const sittingId = 'e'.repeat(26);
 const submissionId = 'u'.repeat(26);
 const scope = { examId: id, sittingId, submissionId };
 
-void test('a review reads its assistant use, previews and late records, and leaves out what it may not see', async () => {
-	const h = harness((request) => {
-		const path = new URL(request.url).pathname;
+/** A submission whose review reads assistant use, preview use and one late record, but no waiver. */
+function reviewAnswer(request: EncodedApiRequest): HttpResponse {
+	const path = new URL(request.url).pathname;
 
-		if (path.endsWith('/assistant-usage')) {
-			return json({
-				approved: 3,
-				commands: 3,
-				declined: 0,
-				edits_applied: 0,
-				edits_proposed: 1,
-				estimated: false,
-				expired: 0,
-				gaps: 1,
-				input_tokens: 40000,
-				output_tokens: 8200,
-				messages: 14,
-				output_replaced: 0,
-				output_rewritten: 0,
-				replies: 14,
-				session_inputs: 0,
-				session_seconds: 0,
-				sessions: 0,
-				tools: { run_command: 3 }
-			});
-		}
-
-		if (path.endsWith('/preview-usage')) {
-			return json({
-				submission_id: submissionId,
-				ports: [
-					{
-						port: 3000,
-						connections: 6,
-						bytes_in: 400,
-						bytes_out: 1000,
-						first_used_at: '2026-11-28T10:12:00Z',
-						last_used_at: '2026-11-28T10:41:00Z'
-					}
-				]
-			});
-		}
-
-		if (path.endsWith('/integrity-discrepancies')) {
-			return json({
-				items: [
-					{
-						id,
-						kind: 'browser_activity_gap',
-						exam_attempt_id: id,
-						participation_id: id,
-						generation: 1,
-						received_at: '2026-11-28T11:02:00Z',
-						unresolved_count: 3,
-						gap_reason: 'delivery_incomplete'
-					}
-				]
-			});
-		}
-
-		// The waiver is the records manager's; another reviewer is refused it.
-		return problem(403);
-	});
-
-	try {
-		const use = await h.service.examActivity(binding, { kind: 'reviewUse', ...scope });
-		assert.equal(use.kind, 'reviewUse');
-		if (use.kind !== 'reviewUse') { return; }
-		assert.deepEqual(use.assistant, {
-			messages: 14,
-			replies: 14,
-			commands: 3,
+	if (path.endsWith('/assistant-usage')) {
+		return json({
 			approved: 3,
+			commands: 3,
 			declined: 0,
-			editsProposed: 1,
-			editsApplied: 0,
+			edits_applied: 0,
+			edits_proposed: 1,
+			estimated: false,
+			expired: 0,
 			gaps: 1,
-			tokens: 48200
+			input_tokens: 40000,
+			output_tokens: 8200,
+			messages: 14,
+			output_replaced: 0,
+			output_rewritten: 0,
+			replies: 14,
+			session_inputs: 0,
+			session_seconds: 0,
+			sessions: 0,
+			tools: { run_command: 3 }
 		});
-		assert.equal(use.previews?.[0]?.bytes, 1400);
-		assert.deepEqual(
-			use.lateRecords?.map((record) => [record.kind, record.missing]),
-			[['browser_activity_gap', 3]]
-		);
-		assert.equal(use.waiver, null);
-	} finally {
-		h.dispose();
 	}
+
+	if (path.endsWith('/preview-usage')) {
+		return json({
+			submission_id: submissionId,
+			ports: [
+				{
+					port: 3000,
+					connections: 6,
+					bytes_in: 400,
+					bytes_out: 1000,
+					first_used_at: '2026-11-28T10:12:00Z',
+					last_used_at: '2026-11-28T10:41:00Z'
+				}
+			]
+		});
+	}
+
+	if (path.endsWith('/integrity-discrepancies')) {
+		return json({
+			items: [
+				{
+					id,
+					kind: 'browser_activity_gap',
+					exam_attempt_id: id,
+					participation_id: id,
+					generation: 1,
+					received_at: '2026-11-28T11:02:00Z',
+					unresolved_count: 3,
+					gap_reason: 'delivery_incomplete'
+				}
+			]
+		});
+	}
+
+	// The waiver is the records manager's; another reviewer is refused it.
+	return problem(403);
+}
+
+async function readReviewUse(t: TestContext) {
+	const h = harness(reviewAnswer);
+	t.after(h.dispose);
+	const use = await h.service.examActivity(binding, { kind: 'reviewUse', ...scope });
+	assert.ok(use.kind === 'reviewUse');
+
+	return use;
+}
+
+void test('a review totals the assistant’s use and its tokens', async (t) => {
+	assert.deepEqual((await readReviewUse(t)).assistant, {
+		messages: 14,
+		replies: 14,
+		commands: 3,
+		approved: 3,
+		declined: 0,
+		editsProposed: 1,
+		editsApplied: 0,
+		gaps: 1,
+		tokens: 48200
+	});
+});
+
+void test('a review totals the bytes each preview port carried', async (t) => {
+	assert.equal((await readReviewUse(t)).previews?.[0]?.bytes, 1400);
+});
+
+void test('a review lists late records with how many are missing', async (t) => {
+	assert.deepEqual(
+		(await readReviewUse(t)).lateRecords?.map((record) => [record.kind, record.missing]),
+		[['browser_activity_gap', 3]]
+	);
+});
+
+void test('a review the waiver is refused to shows no waiver', async (t) => {
+	assert.equal((await readReviewUse(t)).waiver, null);
 });
 
 void test('a waiver sends the inventory it was decided on, with a key', async () => {
