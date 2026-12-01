@@ -6,7 +6,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test, type TestContext } from 'node:test';
 import { CancellationToken } from '../../../src/vs/base/common/cancellation.js';
 import { SessionApi } from '../../../src/main/serverApi/sessionApi.js';
 
@@ -21,6 +21,14 @@ import {
 	type WorkspaceEntryReference
 } from '../../../src/shared/attemptWorkspace/attemptWorkspace.js';
 import { workspacePath } from '../../../src/shared/attemptWorkspace/path.js';
+import { createWorkspaceFoundation } from '../../../src/main/attemptWorkspace/workspaceFoundation.js';
+import { Emitter } from '../../../src/vs/base/common/event.js';
+import { encodeAttemptConfiguration } from '../../../src/main/settings/attemptConfigurationWire.js';
+import { deriveAttemptConfiguration } from '../../../src/shared/settings/attemptConfiguration.js';
+import { EffectiveSettings } from '../../../src/shared/settings/settingsResolution.js';
+import { parseSettingsDocument } from '../../../src/shared/settings/settingsDocument.js';
+import { canonicalContractDigest } from '../../../src/main/serverApi/canonicalContract.js';
+import { ServerApiError } from '../../../src/shared/serverApi/serverApi.js';
 
 const testBinding = { principalId: 'p'.repeat(26), sessionId: 's'.repeat(26) };
 const id = 'y'.repeat(26);
@@ -195,7 +203,6 @@ void test('mutation uses exact metadata and retains acknowledgement independent 
 	}
 });
 void test('in-progress and unknown conflicts preserve uncertain outcome, including replay', async () => {
-	const { ServerApiError } = await import('../../../src/shared/serverApi/serverApi.js');
 	let requests = 0;
 	const api = new SessionApi({
 		binding: testBinding,
@@ -248,20 +255,14 @@ void test('in-progress and unknown conflicts preserve uncertain outcome, includi
 		api.dispose();
 	}
 });
-void test('workspace foundation composes real server reads and recovery behind a fixed admission lifetime', async () => {
-	const { createWorkspaceFoundation } =
-		await import('../../../src/main/attemptWorkspace/workspaceFoundation.js');
-	const { Emitter } = await import('../../../src/vs/base/common/event.js');
-	const { encodeAttemptConfiguration } =
-		await import('../../../src/main/settings/attemptConfigurationWire.js');
-	const { deriveAttemptConfiguration } =
-		await import('../../../src/shared/settings/attemptConfiguration.js');
-	const { EffectiveSettings } =
-		await import('../../../src/shared/settings/settingsResolution.js');
-	const { parseSettingsDocument } =
-		await import('../../../src/shared/settings/settingsDocument.js');
-	const { canonicalContractDigest } =
-		await import('../../../src/main/serverApi/canonicalContract.js');
+interface ComposedFoundation {
+	readonly foundation: Awaited<ReturnType<typeof createWorkspaceFoundation>>;
+	/** Moves the admission to a new epoch, as a re-entry does. */
+	readmit(): void;
+}
+
+/** The real workspace foundation over a server that serves one file and in-memory recovery. */
+async function composedFoundation(t: TestContext): Promise<ComposedFoundation> {
 	const configuration = encodeAttemptConfiguration(
 		deriveAttemptConfiguration(
 			new EffectiveSettings(parseSettingsDocument('{}'), { window: 'candidate' }),
@@ -350,28 +351,39 @@ void test('workspace foundation composes real server reads and recovery behind a
 			}
 		}
 	});
-
-	try {
-		assert.deepEqual(
-			(await foundation.session.read({ reference: entryId as WorkspaceEntryReference }))
-				.content,
-			content
-		);
-		current = { ...current, epoch: 2 };
-		gate.fire();
-		assert.equal(foundation.session.observe().current.access.read, false);
-		await assert.rejects(
-			foundation.session.read({ reference: entryId as WorkspaceEntryReference })
-		);
-	} finally {
+	t.after(() => {
 		foundation.dispose();
 		gate.dispose();
 		api.dispose();
-	}
+	});
+
+	return {
+		foundation,
+		readmit() {
+			current = { ...current, epoch: 2 };
+			gate.fire();
+		}
+	};
+}
+
+void test('the workspace foundation reads a file through the server', async (t) => {
+	const { foundation } = await composedFoundation(t);
+
+	const read = await foundation.session.read({ reference: entryId as WorkspaceEntryReference });
+
+	assert.deepEqual(read.content, content);
+});
+
+void test('a new admission epoch closes reading the workspace it was opened for', async (t) => {
+	const { foundation, readmit } = await composedFoundation(t);
+
+	readmit();
+
+	assert.equal(foundation.session.observe().current.access.read, false, 'access');
+	await assert.rejects(foundation.session.read({ reference: entryId as WorkspaceEntryReference }), 'a read');
 });
 
 void test('a committed mutation remains uncertain if refreshing its snapshot is denied', async () => {
-	const { ServerApiError } = await import('../../../src/shared/serverApi/serverApi.js');
 	const api = new SessionApi({
 		binding: testBinding,
 		origin: 'https://institution.test',
@@ -406,10 +418,15 @@ void test('a committed mutation remains uncertain if refreshing its snapshot is 
 	}
 });
 
-void test('move, delete and rate limits map one mutation per batch and its own change', async () => {
-	const { ServerApiError } = await import('../../../src/shared/serverApi/serverApi.js');
+interface Mutating {
+	readonly authority: ServerWorkspaceAuthority;
+	/** The manifest of each batch sent, in order. */
+	readonly manifests: unknown[];
+}
+
+/** An authority whose server answers each batch with `reply`; batches carry no content. */
+function mutating(t: TestContext, reply: () => HttpResponse): Mutating {
 	const manifests: unknown[] = [];
-	let reply: () => HttpResponse = () => json({});
 	const api = new SessionApi({
 		binding: testBinding,
 		origin: 'https://institution.test',
@@ -427,93 +444,99 @@ void test('move, delete and rate limits map one mutation per batch and its own c
 		current: () => binding,
 		limits: WORKSPACE_V1_DEFAULT_LIMITS
 	});
-	const move = {
-		kind: 'move' as const,
-		reference: entryId as WorkspaceEntryReference,
-		currentPath: workspacePath('answer.txt'),
-		destination: workspacePath('final.txt'),
-		expectDestinationAbsent: true as const,
-		idempotencyKey: 'move-one'
-	};
-	const moved = {
-		...created,
-		cursor: 2,
-		operation: 'move_entry',
-		old_path: 'answer.txt',
-		new_path: 'final.txt'
-	};
+	t.after(() => {
+		authority.dispose();
+		api.dispose();
+	});
 
-	try {
-		reply = () => json(batch(moved));
-		const result = await authority.dispatch(move, CancellationToken.None);
-		assert.equal(result.kind, 'acknowledged');
-		assert.equal(
-			result.kind === 'acknowledged' ? result.acknowledgedEntry?.path : undefined,
-			'final.txt'
-		);
-		// A change for a different path than the one requested is not an acknowledgement.
-		reply = () => json(batch({ ...moved, new_path: 'other.txt' }));
-		assert.equal(
-			(await authority.dispatch(move, CancellationToken.None)).kind,
-			'outcomeUnknown'
-		);
-		reply = () =>
-			json(
-				batch({
-					...created,
-					cursor: 3,
-					operation: 'delete_entry',
-					kind: 'directory',
-					old_path: 'src',
-					new_path: undefined,
-					content_version: undefined,
-					recursive: true
-				})
-			);
-		const deleted = await authority.dispatch(
-			{
-				kind: 'delete',
-				reference: entryId as WorkspaceEntryReference,
-				expectedPath: workspacePath('src'),
-				recursive: true,
-				expectedWorkspaceCursor: 2 as never,
-				idempotencyKey: 'delete-one'
-			},
-			CancellationToken.None
-		);
-		assert.equal(deleted.kind, 'acknowledged');
-		assert.deepEqual(manifests.at(-1), {
+	return { authority, manifests };
+}
+
+const move = {
+	kind: 'move' as const,
+	reference: entryId as WorkspaceEntryReference,
+	currentPath: workspacePath('answer.txt'),
+	destination: workspacePath('final.txt'),
+	expectDestinationAbsent: true as const,
+	idempotencyKey: 'move-one'
+};
+const moved = {
+	...created,
+	cursor: 2,
+	operation: 'move_entry',
+	old_path: 'answer.txt',
+	new_path: 'final.txt'
+};
+const deleteSource = {
+	kind: 'delete' as const,
+	reference: entryId as WorkspaceEntryReference,
+	expectedPath: workspacePath('src'),
+	recursive: true,
+	expectedWorkspaceCursor: 2 as never,
+	idempotencyKey: 'delete-one'
+};
+const deletedSource = batch({
+	...created,
+	cursor: 3,
+	operation: 'delete_entry',
+	kind: 'directory',
+	old_path: 'src',
+	new_path: undefined,
+	content_version: undefined,
+	recursive: true
+});
+
+void test('a move acknowledged for its destination reports the entry at its new path', async (t) => {
+	const { authority } = mutating(t, () => json(batch(moved)));
+
+	const result = await authority.dispatch(move, CancellationToken.None);
+
+	assert.ok(result.kind === 'acknowledged');
+	assert.equal(result.acknowledgedEntry?.path, 'final.txt');
+});
+
+// A change for a different path than the one requested is not an acknowledgement.
+void test('a move answered with a change to another path has an unknown outcome', async (t) => {
+	const { authority } = mutating(t, () => json(batch({ ...moved, new_path: 'other.txt' })));
+
+	assert.equal((await authority.dispatch(move, CancellationToken.None)).kind, 'outcomeUnknown');
+});
+
+void test('a recursive delete answered with its change is acknowledged', async (t) => {
+	const { authority } = mutating(t, () => json(deletedSource));
+
+	assert.equal((await authority.dispatch(deleteSource, CancellationToken.None)).kind, 'acknowledged');
+});
+
+void test('a delete is sent as one mutation with its expected path and workspace cursor', async (t) => {
+	const { authority, manifests } = mutating(t, () => json(deletedSource));
+
+	await authority.dispatch(deleteSource, CancellationToken.None);
+
+	assert.deepEqual(manifests, [
+		{
 			participation_id: id,
 			generation: 1,
 			expected_workspace_cursor: 2,
 			mutations: [
-				{
-					operation: 'delete_entry',
-					entry_id: entryId,
-					expected_path: 'src',
-					recursive: true
-				}
+				{ operation: 'delete_entry', entry_id: entryId, expected_path: 'src', recursive: true }
 			]
-		});
+		}
+	]);
+});
 
-		reply = () => {
-			throw new ServerApiError('server', {
+void test('a mutation the server refuses as too fast is not dispatched', async (t) => {
+	const { authority } = mutating(t, () => {
+		throw new ServerApiError('server', {
+			status: 429,
+			problem: {
+				code: 'exam.attempt.workspace.rate_limited',
 				status: 429,
-				problem: {
-					code: 'exam.attempt.workspace.rate_limited',
-					status: 429,
-					title: 'Too fast',
-					type: 'about:blank'
-				}
-			});
-		};
+				title: 'Too fast',
+				type: 'about:blank'
+			}
+		});
+	});
 
-		assert.equal(
-			(await authority.dispatch(move, CancellationToken.None)).kind,
-			'notDispatched'
-		);
-	} finally {
-		authority.dispose();
-		api.dispose();
-	}
+	assert.equal((await authority.dispatch(move, CancellationToken.None)).kind, 'notDispatched');
 });
