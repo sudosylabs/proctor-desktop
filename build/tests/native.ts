@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 
-import { repositoryRoot } from './lib/paths.ts';
+import { repositoryRoot } from '../lib/paths.ts';
 
 const MANIFEST = 'native/Cargo.toml';
 

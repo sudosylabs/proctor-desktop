@@ -11,7 +11,7 @@ import {
 	parseNativeTestArguments,
 	planNativeTestCommands,
 	validateNativeTestSelection
-} from '../../build/testNative.ts';
+} from '../../build/tests/native.ts';
 
 void test('native test command accepts exact package and target selectors', () => {
 	assert.deepEqual(
