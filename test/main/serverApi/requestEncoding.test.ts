@@ -36,66 +36,87 @@ void test('operation inputs reject unknown routes/parameters, traversal and rend
 	);
 });
 
-void test('multipart content keeps bytes and metadata encoding separate', async () => {
-	const operation = operationContract('applyCandidateExamWorkspaceBatch');
-	const schema = resolveSchema(operation.requestBody!.content['multipart/form-data'].schema!);
-	assert.ok(schema.properties?.content);
-	const header = {
-		'X-Proctor-Attempt-Credential': 'a'.repeat(43),
-		'X-Proctor-Attempt-Connection-ID': id,
-		'Idempotency-Key': 'upload-1'
-	};
-	// An invalid manifest is rejected before any network request.
+const workspaceHeader = {
+	'X-Proctor-Attempt-Credential': 'a'.repeat(43),
+	'X-Proctor-Attempt-Connection-ID': id,
+	'Idempotency-Key': 'upload-1'
+};
+
+function createdFile(path: string, size: number) {
+	return { operation: 'create_file', path, media_type: 'text/plain', size, sha256: 'a'.repeat(64) };
+}
+
+/** A workspace batch creating two files, so two content parts follow the manifest. */
+function workspaceUpload() {
+	const upload = encodeRequest(origin, 'applyCandidateExamWorkspaceBatch', {
+		path: { exam_attempt_id: id },
+		header: workspaceHeader,
+		body: {
+			content: [new Uint8Array([0, 255]), new Uint8Array([7])],
+			manifest: {
+				participation_id: id,
+				generation: 1,
+				mutations: [createdFile('main.ts', 2), createdFile('notes.txt', 1)]
+			}
+		}
+	});
+	assert.ok(upload.body instanceof FormData);
+
+	return { upload, body: upload.body };
+}
+
+async function wire(request: ReturnType<typeof encodeRequest>): Promise<string> {
+	return new Request(request.url, { method: request.method, body: request.body }).text();
+}
+
+void test('a workspace batch with an invalid manifest is refused before any request', () => {
 	assert.throws(() =>
-		encodeRequest(origin, operation.id, {
+		encodeRequest(origin, 'applyCandidateExamWorkspaceBatch', {
 			path: { exam_attempt_id: id },
-			header,
+			header: workspaceHeader,
 			body: { content: [new Uint8Array([0, 255])], manifest: {} }
 		})
 	);
-	// Content parts are an ordered list of bytes, never one bare body.
+});
+
+void test('workspace content is an ordered list of parts, never one bare body', () => {
+	const operation = operationContract('applyCandidateExamWorkspaceBatch');
+	assert.ok(resolveSchema(operation.requestBody!.content['multipart/form-data'].schema!).properties?.content);
+
 	assert.throws(() =>
 		encodeRequest(origin, operation.id, {
 			path: { exam_attempt_id: id },
-			header,
+			header: workspaceHeader,
 			body: {
 				content: new Uint8Array([0, 255]),
 				manifest: { participation_id: id, generation: 1, mutations: [] }
 			}
 		})
 	);
-	const file = (path: string, size: number) => ({
-		operation: 'create_file',
-		path,
-		media_type: 'text/plain',
-		size,
-		sha256: 'a'.repeat(64)
-	});
-	const upload = encodeRequest(origin, 'applyCandidateExamWorkspaceBatch', {
-		path: { exam_attempt_id: id },
-		header,
-		body: {
-			content: [new Uint8Array([0, 255]), new Uint8Array([7])],
-			manifest: {
-				participation_id: id,
-				generation: 1,
-				mutations: [file('main.ts', 2), file('notes.txt', 1)]
-			}
-		}
-	});
-	assert.ok(upload.body instanceof FormData);
-	assert.deepEqual([...upload.body.keys()], ['manifest', 'content', 'content']);
-	const manifest = upload.body.get('manifest');
-	const [content, second] = upload.body.getAll('content');
-	assert.ok(manifest instanceof Blob && content instanceof Blob && second instanceof Blob);
-	assert.equal(JSON.parse(await manifest.text()).mutations[0].size, 2);
-	assert.deepEqual(new Uint8Array(await second.arrayBuffer()), new Uint8Array([7]));
-	const encoded = await new Request(upload.url, {
-		method: upload.method,
-		body: upload.body
-	}).text();
-	assert.match(encoded, /name="manifest"\r\nContent-Type: application\/json/);
-	assert.ok(encoded.indexOf('name="manifest"') < encoded.indexOf('name="content"'));
+});
+
+void test('a workspace batch sends its manifest first, then each content part in order', () => {
+	assert.deepEqual([...workspaceUpload().body.keys()], ['manifest', 'content', 'content']);
+});
+
+void test('workspace content parts keep their bytes exactly', async () => {
+	const [first, second] = workspaceUpload().body.getAll('content');
+	assert.ok(first instanceof Blob && second instanceof Blob);
+
+	assert.deepEqual(new Uint8Array(await first.arrayBuffer()), new Uint8Array([0, 255]), 'first');
+	assert.deepEqual(new Uint8Array(await second.arrayBuffer()), new Uint8Array([7]), 'second');
+});
+
+void test('the workspace manifest is sent as JSON describing each part', async () => {
+	const { upload, body } = workspaceUpload();
+	const manifest = body.get('manifest');
+	assert.ok(manifest instanceof Blob);
+
+	assert.equal(JSON.parse(await manifest.text()).mutations[0].size, 2, 'the manifest');
+	assert.match(await wire(upload), /name="manifest"\r\nContent-Type: application\/json/u, 'its type');
+});
+
+void test('a correction resource sends its metadata as JSON beside its content', async () => {
 	const correction = encodeRequest(origin, 'stageExamSittingCorrectionResourceContent', {
 		path: { exam_id: id, exam_sitting_id: id },
 		header: { 'Idempotency-Key': 'stage-1' },
@@ -110,21 +131,21 @@ void test('multipart content keeps bytes and metadata encoding separate', async 
 			content: new Uint8Array([1, 2])
 		}
 	});
-	const correctionWire = await new Request(correction.url, {
-		method: correction.method,
-		body: correction.body
-	}).text();
-	assert.match(correctionWire, /name="metadata"\r\nContent-Type: application\/json/);
-	assert.ok(correctionWire.includes('"target_kind":"addition"'));
 
-	assert.deepEqual(new Uint8Array(await content.arrayBuffer()), new Uint8Array([0, 255]));
+	const sent = await wire(correction);
 
+	assert.match(sent, /name="metadata"\r\nContent-Type: application\/json/u);
+	assert.ok(sent.includes('"target_kind":"addition"'));
+});
+
+void test('a profile photo is sent as its bytes with its media type', () => {
 	const photo = encodeRequest(origin, 'uploadUserProfilePicture', {
 		path: { user_id: id },
 		header: { 'If-Match': `"${'a'.repeat(64)}"` },
 		mediaType: 'image/png',
 		body: new Uint8Array([1, 2, 3])
 	});
+
 	assert.deepEqual(photo.body, new Uint8Array([1, 2, 3]));
 	assert.equal(photo.headers?.['Content-Type'], 'image/png');
 });

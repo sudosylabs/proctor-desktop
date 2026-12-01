@@ -252,7 +252,8 @@ function openClip(clip: ClipReady): Buffer[] {
 	return chunks;
 }
 
-void test('the recorder records from confirmation, cuts a requested clip, and deletes at submission', async () => {
+// One recording serves every fact, in the order an attempt meets them; each is its own subtest.
+void test('the recorder records from confirmation, cuts a requested clip, and deletes at submission', async (t) => {
 	const directory = join(mkdtempSync(join(tmpdir(), 'prctr-recording-')), 'attempt');
 	const recording: RecordingStart = {
 		recording_id: 'recording-0001',
@@ -281,50 +282,71 @@ void test('the recorder records from confirmation, cuts a requested clip, and de
 			end_ms: Date.now() + 2_500
 		});
 		const delivered = await clip;
-		assert.equal(delivered.outcome.kind, 'ready');
-		if (delivered.outcome.kind !== 'ready') { return; }
+		assert.ok(delivered.outcome.kind === 'ready', 'the clip is ready');
 		const ready = delivered.outcome;
 		const chunks = openClip(ready);
-		const mp4 = Buffer.concat(chunks);
-		assert.equal(mp4.length, ready.size_bytes);
-		assert.equal(mp4.subarray(4, 8).toString('latin1'), 'ftyp', 'an MP4 file');
-		assert.deepEqual(
-			chunks.map((chunk) => createHash('sha256').update(chunk).digest('hex')),
-			ready.chunk_sha256
-		);
-		const digest = createHash('sha256');
-		digest.update(
-			`proctor-screen-clip-v1\nvideo/mp4\n${ready.size_bytes}\n${ready.chunk_bytes}\n`
-		);
-		for (const chunk of ready.chunk_sha256) { digest.update(`${chunk}\n`); }
-		assert.equal(digest.digest('hex'), ready.content_digest, 'the server formula');
-		assert.ok(ready.end_ms - ready.start_ms >= 2_000, 'it waited for the future part');
+
+		await t.test('a requested clip decrypts to an MP4 of the size it reports', () => {
+			const mp4 = Buffer.concat(chunks);
+			assert.equal(mp4.length, ready.size_bytes);
+			assert.equal(mp4.subarray(4, 8).toString('latin1'), 'ftyp');
+		});
+
+		await t.test('each chunk matches its hash', () => {
+			assert.deepEqual(
+				chunks.map((chunk) => createHash('sha256').update(chunk).digest('hex')),
+				ready.chunk_sha256
+			);
+		});
+
+		await t.test('the content digest follows the server’s formula', () => {
+			const digest = createHash('sha256');
+			digest.update(`proctor-screen-clip-v1\nvideo/mp4\n${ready.size_bytes}\n${ready.chunk_bytes}\n`);
+			for (const chunk of ready.chunk_sha256) { digest.update(`${chunk}\n`); }
+			assert.equal(digest.digest('hex'), ready.content_digest);
+		});
+
+		await t.test('a clip waits for the part of its range still to come', () => {
+			assert.ok(ready.end_ms - ready.start_ms >= 2_000);
+		});
 
 		await service.recorderRelease('clip-request-0001');
-		await assert.rejects(
-			service.recorderSave('clip-request-0002', { from_session_start: false, end_ms: 5 }),
-			(error: unknown) => error instanceof Error && /invalid_range/.test(error.message)
-		);
+
+		await t.test('a clip that ends before the recording began is refused as an invalid range', async () => {
+			await assert.rejects(
+				service.recorderSave('clip-request-0002', { from_session_start: false, end_ms: 5 }),
+				(error: unknown) => error instanceof Error && /invalid_range/.test(error.message)
+			);
+		});
 
 		await service.close('seal');
-		assert.ok(existsSync(join(directory, 'index.seal')), 'kept for re-entry');
-		assert.ok(!existsSync(ready.path), 'the released clip is gone');
+
+		await t.test('sealing keeps the recording for re-entry and removes released clips', () => {
+			assert.ok(existsSync(join(directory, 'index.seal')), 'kept for re-entry');
+			assert.ok(!existsSync(ready.path), 'the released clip is gone');
+		});
 
 		const resumed = new NativeAgentService({ launch: LAUNCH });
 
 		try {
 			await resumed.openReadiness(COLLECTION, POLICY);
 			await resumed.beginParticipation();
-			const restarted = next<Notification>(
-				resumed.onDidNotify,
-				(notification) =>
-					notification.kind === 'recorder' &&
-					notification.gaps.some((gap) => gap.reason === 'restart')
-			);
-			await resumed.confirmParticipation(recording);
-			await restarted;
-			await resumed.close('delete');
-			assert.ok(!existsSync(directory), 'deleted at submission');
+
+			await t.test('a re-entry records again and reports the restart as a gap', async () => {
+				const restarted = next<Notification>(
+					resumed.onDidNotify,
+					(notification) =>
+						notification.kind === 'recorder' &&
+						notification.gaps.some((gap) => gap.reason === 'restart')
+				);
+				await resumed.confirmParticipation(recording);
+				await restarted;
+			});
+
+			await t.test('closing at submission deletes the recording', async () => {
+				await resumed.close('delete');
+				assert.ok(!existsSync(directory));
+			});
 		} finally {
 			resumed.dispose();
 		}

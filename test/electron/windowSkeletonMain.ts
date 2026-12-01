@@ -425,8 +425,7 @@ async function verifyLaunchWindowMenu(): Promise<void> {
 				state: 'checking',
 				origin: 'https://example.edu',
 				developmentOrigin: false,
-				canSignIn: false,
-				authorizationAvailable: false
+				canSignIn: false
 			}),
 			() => {
 				exits++;

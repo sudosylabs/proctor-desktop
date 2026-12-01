@@ -11,7 +11,16 @@ import { electronExecutable as preparedElectron } from '../../build/lib/electron
 import { repositoryRoot } from '../../build/lib/paths.ts';
 import test from 'node:test';
 
-void test('sandboxed Chromium renderer runs deterministic browser fixtures', () => {
+interface HarnessReport {
+	readonly chrome?: unknown;
+	readonly electron?: unknown;
+	readonly preferences?: unknown;
+	readonly renderer?: Record<string, unknown>;
+	readonly zoomFactor?: unknown;
+}
+
+/** Launches Electron once on the browser harness and returns what its renderer reported. */
+function runHarness(): HarnessReport {
 	const electronExecutable: unknown = preparedElectron();
 
 	if (typeof electronExecutable !== 'string') {
@@ -23,54 +32,63 @@ void test('sandboxed Chromium renderer runs deterministic browser fixtures', () 
 		cwd: repositoryRoot,
 		timeout: 50_000
 	}).trim();
-	const result = JSON.parse(output) as {
-		readonly chrome?: unknown;
-		readonly electron?: unknown;
-		readonly preferences?: unknown;
-		readonly renderer?: unknown;
-		readonly zoomFactor?: unknown;
-	};
-	assert.equal(result.electron, '44.11.3');
-	assert.equal(result.chrome, '152.0.7977.169');
-	assert.equal(result.zoomFactor, 2);
-	assert.deepEqual(result.preferences, {
-		contextIsolation: true,
-		nodeIntegration: false,
-		nodeIntegrationInSubFrames: false,
-		nodeIntegrationInWorker: false,
-		sandbox: true,
-		webSecurity: true,
-		webviewTag: false
+	const report = JSON.parse(output) as HarnessReport;
+	assert.ok(typeof report.renderer === 'object' && report.renderer !== null, 'the renderer reported');
+
+	return report;
+}
+
+// One launch serves every fact; each is its own subtest so a failure names it.
+void test('sandboxed Chromium renderer runs deterministic browser fixtures', async (t) => {
+	const report = runHarness();
+	const renderer = report.renderer!;
+
+	await t.test('it runs the pinned Electron and Chromium', () => {
+		assert.equal(report.electron, '44.11.3');
+		assert.equal(report.chrome, '152.0.7977.169');
+		assert.match(String(renderer.userAgent), /\bChrome\/152\.0\.7977\.169\b/u);
+		assert.match(String(renderer.userAgent), /\bElectron\/44\.11\.3\b/u);
 	});
-	assert.ok(typeof result.renderer === 'object' && result.renderer !== null);
-	const { userAgent, ...renderer } = result.renderer as Record<string, unknown>;
 
-	if (typeof userAgent !== 'string') {
-		throw new TypeError('Renderer did not report a string user agent');
-	}
+	await t.test('its web preferences stay locked', () => {
+		assert.deepEqual(report.preferences, {
+			contextIsolation: true,
+			nodeIntegration: false,
+			nodeIntegrationInSubFrames: false,
+			nodeIntegrationInWorker: false,
+			sandbox: true,
+			webSecurity: true,
+			webviewTag: false
+		});
+	});
 
-	assert.match(userAgent, /\bChrome\/152\.0\.7977\.169\b/u);
-	assert.match(userAgent, /\bElectron\/44\.11\.3\b/u);
-	assert.deepEqual(renderer, {
-		activations: '1',
-		browserOwnerTests: '130',
-		controlExplorer: '{"fixtures":7,"states":88,"interactions":91,"themes":4}',
-		direction: 'rtl',
-		fixture: 'browser-harness',
-		hasNodeProcess: false,
-		hasNodeRequire: false,
-		heading: 'بيئة اختبار Proctor',
-		locale: 'ar',
-		motionDuration: '0ms',
-		overlayBackdrop: '#ffffff',
-		presentation: {
+	await t.test('its page reaches no Node', () => {
+		assert.equal(renderer.hasNodeProcess, false, 'process');
+		assert.equal(renderer.hasNodeRequire, false, 'require');
+	});
+
+	await t.test('it lays out Arabic right to left at double zoom', () => {
+		assert.equal(report.zoomFactor, 2, 'zoom');
+		assert.equal(renderer.locale, 'ar', 'locale');
+		assert.equal(renderer.direction, 'rtl', 'direction');
+		assert.equal(renderer.heading, 'بيئة اختبار Proctor', 'heading');
+	});
+
+	await t.test('it applies the requested high-contrast, reduced-motion presentation once', () => {
+		assert.deepEqual(renderer.presentation, {
 			density: 'compact',
 			motion: 'reduced',
 			theme: 'highContrastLight',
 			themeContrast: 'high',
 			transparency: 'reduced'
-		},
-		semanticIcons: [
+		});
+		assert.equal(renderer.motionDuration, '0ms', 'motion');
+		assert.equal(renderer.overlayBackdrop, '#ffffff', 'backdrop');
+		assert.equal(renderer.themeChanges, '1', 'theme changes');
+	});
+
+	await t.test('its semantic icons carry the codicon font and their accessible names', () => {
+		assert.deepEqual(renderer.semanticIcons, [
 			{
 				ariaHidden: 'true',
 				ariaLabel: null,
@@ -89,9 +107,41 @@ void test('sandboxed Chromium renderer runs deterministic browser fixtures', () 
 				role: 'img',
 				size: '20px'
 			}
-		],
-		ready: 'true',
-		themeChanges: '1',
-		workbenchKernelTests: '27'
+		]);
+	});
+
+	await t.test('its renderer reports nothing beyond these facts', () => {
+		assert.deepEqual(Object.keys(renderer).sort(), [
+			'activations',
+			'browserOwnerTests',
+			'controlExplorer',
+			'direction',
+			'fixture',
+			'hasNodeProcess',
+			'hasNodeRequire',
+			'heading',
+			'locale',
+			'motionDuration',
+			'overlayBackdrop',
+			'presentation',
+			'ready',
+			'semanticIcons',
+			'themeChanges',
+			'userAgent',
+			'workbenchKernelTests'
+		]);
+	});
+
+	await t.test('every browser fixture suite ran to completion', () => {
+		assert.equal(renderer.fixture, 'browser-harness', 'fixture');
+		assert.equal(renderer.ready, 'true', 'ready');
+		assert.equal(renderer.activations, '1', 'activations');
+		assert.equal(renderer.browserOwnerTests, '130', 'browser owner tests');
+		assert.equal(renderer.workbenchKernelTests, '27', 'workbench kernel tests');
+		assert.equal(
+			renderer.controlExplorer,
+			'{"fixtures":7,"states":88,"interactions":91,"themes":4}',
+			'Control Explorer'
+		);
 	});
 });

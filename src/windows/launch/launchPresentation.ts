@@ -329,25 +329,6 @@ function presentReady(
 	server: LaunchServer,
 	development: boolean
 ): LaunchViewModel {
-	if (!projection.authorizationAvailable) {
-		return {
-			stage: 'server',
-			fieldInvalid: false,
-			development,
-			server,
-			checklistTitle: checks.title,
-			steps: steps(projection, 'ddda', checks.notInThisBuild),
-			status: {
-				tone: 'attention',
-				head: { message: status.notInBuildHead },
-				body: { message: status.notInBuildBody },
-				canReopenBrowser: false
-			},
-			// Nothing here can make sign-in work: the next step is installing another version.
-			primary: action('quit', labels.quit, true)
-		};
-	}
-
 	return {
 		stage: 'server',
 		fieldInvalid: false,

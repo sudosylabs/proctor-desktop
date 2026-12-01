@@ -38,7 +38,6 @@ function harness(initial: LaunchState = 'selectingServer') {
 			state,
 			developmentOrigin: false,
 			canSignIn: false,
-			authorizationAvailable: true,
 			...extra
 		};
 	}

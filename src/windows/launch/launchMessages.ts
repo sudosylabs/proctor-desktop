@@ -271,11 +271,6 @@ export const checklistMessages = Object.freeze({
 		defaultMessage: 'Opens in your browser',
 		description: 'Sign-in check passed.'
 	}),
-	notInThisBuild: defineMessage({
-		id: 'launch.checks.detail.notinbuild',
-		defaultMessage: 'Not in this build',
-		description: 'This build has no sign-in owner.'
-	}),
 	turnedOff: defineMessage({
 		id: 'launch.checks.detail.turnedoff',
 		defaultMessage: 'Turned off',
@@ -340,16 +335,6 @@ export const statusMessages = Object.freeze({
 		defaultMessage:
 			'Sign-in continues in your browser. Proctor never asks for your password in this window.',
 		description: 'Explains browser sign-in.'
-	}),
-	notInBuildHead: defineMessage({
-		id: 'launch.status.notinbuild',
-		defaultMessage: 'Sign-in isn’t available in this build',
-		description: 'No sign-in owner is connected.'
-	}),
-	notInBuildBody: defineMessage({
-		id: 'launch.status.notinbuild.body',
-		defaultMessage: 'Install the version of Proctor your institution provides.',
-		description: 'Next step when sign-in is missing from the build.'
 	}),
 	maintenanceHead: defineMessage({
 		id: 'launch.status.maintenance',

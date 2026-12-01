@@ -99,99 +99,79 @@ void test('context and released result whitelist fields and verify immutable ses
 		})
 	);
 });
-void test('activity exposes no withheld review information and bounds collection state', () => {
-	const entry = {
-		exam_sitting_id: id,
-		title: 'Algorithms',
-		academic_unit: { id, display_name: 'Computing' },
-		class: { id, display_name: 'Year 2' },
-		scheduled_start_at: date,
-		scheduled_end_at: date,
-		sitting_state: 'closed',
-		activity_state: 'submitted',
-		access_state: 'submitted',
-		allowed_actions: [],
-		attempt: { id, state: 'submitted', suspension_reason_code: null },
-		submission: {
-			submitted_at: date,
-			receipt_code: '7K2P-9QXR-M4TA-61BD',
-			provenance: 'candidate_submitted'
-		},
-		result: null,
-		private_review: 'secret'
-	};
-	const response = readExamActivityWire(
-		{ kind: 'activity' },
-		{ server_time: date, items: [entry] },
-		id,
-		id
-	);
-	assert.equal(response.kind, 'activity');
-	assert.ok(!JSON.stringify(response).includes('secret'));
-	assert.deepEqual(response.kind === 'activity' && response.items[0]!.attempt, {
+const submittedEntry = {
+	exam_sitting_id: id,
+	title: 'Algorithms',
+	academic_unit: { id, display_name: 'Computing' },
+	class: { id, display_name: 'Year 2' },
+	scheduled_start_at: date,
+	scheduled_end_at: date,
+	sitting_state: 'closed',
+	activity_state: 'submitted',
+	access_state: 'submitted',
+	allowed_actions: [],
+	attempt: { id, state: 'submitted', suspension_reason_code: null },
+	submission: {
+		submitted_at: date,
+		receipt_code: '7K2P-9QXR-M4TA-61BD',
+		provenance: 'candidate_submitted'
+	},
+	result: null,
+	private_review: 'secret'
+};
+
+function readActivity(items: readonly unknown[]) {
+	const response = readExamActivityWire({ kind: 'activity' }, { server_time: date, items }, id, id);
+	assert.ok(response.kind === 'activity');
+
+	return response;
+}
+
+void test('activity leaves out review information the server withholds', () => {
+	assert.ok(!JSON.stringify(readActivity([submittedEntry])).includes('secret'));
+});
+
+void test('a submitted attempt reads with no save, suspension or reallowance', () => {
+	assert.deepEqual(readActivity([submittedEntry]).items[0]!.attempt, {
 		state: 'submitted',
 		savedAt: null,
 		suspendedAt: null,
 		reallowedAt: null,
 		suspensionReason: null
 	});
-	assert.equal(
-		response.kind === 'activity' && response.items[0]!.receiptCode,
-		'7K2P-9QXR-M4TA-61BD'
-	);
-	assert.equal(
-		response.kind === 'activity' && response.items[0]!.handedIn,
-		'candidate_submitted'
-	);
-	const waiting = readExamActivityWire(
-		{ kind: 'activity' },
+});
+
+void test('a submission keeps its receipt and how it was handed in', () => {
+	const [item] = readActivity([submittedEntry]).items;
+
+	assert.equal(item!.receiptCode, '7K2P-9QXR-M4TA-61BD');
+	assert.equal(item!.handedIn, 'candidate_submitted');
+});
+
+void test('a sitting not yet open says when joining opens and that it has no close', () => {
+	const [item] = readActivity([
 		{
-			server_time: date,
-			items: [
-				{
-					...entry,
-					sitting_state: 'scheduled',
-					activity_state: 'available',
-					access_state: 'waiting',
-					attempt: null,
-					submission: null,
-					join_window: { opens_at: date }
-				}
-			]
-		},
-		id,
-		id
-	);
-	assert.equal(waiting.kind === 'activity' && waiting.items[0]!.joinOpensAt, date);
-	assert.equal(waiting.kind === 'activity' && waiting.items[0]!.joinClosesAt, null);
-	assert.equal(waiting.kind === 'activity' && waiting.items[0]!.access, 'waiting');
-	assert.throws(() =>
-		readExamActivityWire(
-			{ kind: 'activity' },
-			{ server_time: date, items: [{ ...entry, activity_state: 'under_review' }] },
-			id,
-			id
-		)
-	);
-	assert.throws(() =>
-		readExamActivityWire(
-			{ kind: 'activity' },
-			{ server_time: date, items: Array(21).fill(entry) },
-			id,
-			id
-		)
-	);
-	assert.throws(() =>
-		readExamActivityWire(
-			{ kind: 'activity' },
-			{
-				server_time: date,
-				items: [{ ...entry, allowed_actions: ['view_result'], attempt: null }]
-			},
-			id,
-			id
-		)
-	);
+			...submittedEntry,
+			sitting_state: 'scheduled',
+			activity_state: 'available',
+			access_state: 'waiting',
+			attempt: null,
+			submission: null,
+			join_window: { opens_at: date }
+		}
+	]).items;
+
+	assert.equal(item!.access, 'waiting');
+	assert.equal(item!.joinOpensAt, date);
+	assert.equal(item!.joinClosesAt, null);
+});
+
+void test('activity pages the server could not have sent are refused', () => {
+	for (const [what, items] of [
+		['an unknown activity state', [{ ...submittedEntry, activity_state: 'under_review' }]],
+		['more than a page', Array(21).fill(submittedEntry)],
+		['a result offered without an attempt', [{ ...submittedEntry, allowed_actions: ['view_result'], attempt: null }]]
+	] as const) { assert.throws(() => readActivity(items), what); }
 });
 void test('exam IPC reauthorizes after awaits and fences window disposal', async () => {
 	type InvokeEvent = import('electron/main').IpcMainInvokeEvent;

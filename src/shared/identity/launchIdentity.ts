@@ -59,7 +59,6 @@ export interface LaunchIdentityProjection {
 	| 'buildUnrecognized'
 	| 'unknown';
 	readonly canSignIn: boolean;
-	readonly authorizationAvailable: boolean;
 	readonly sessionOutcome?: DesktopSessionOutcome;
 	readonly authorizationFailure?:
 	| 'cancelled'
@@ -123,8 +122,7 @@ export function validateLaunchIdentityProjection(value: unknown): LaunchIdentity
 		!launchStates.includes(value.state as LaunchState) ||
 		typeof value.developmentOrigin !== 'boolean' ||
 		typeof value.canSignIn !== 'boolean' ||
-		typeof value.authorizationAvailable !== 'boolean' ||
-		(value.canSignIn && (value.state !== 'ready' || !value.authorizationAvailable))
+		(value.canSignIn && value.state !== 'ready')
 	) {
 		throw new TypeError('Invalid LaunchWindow projection');
 	}
@@ -184,7 +182,6 @@ export function validateLaunchIdentityProjection(value: unknown): LaunchIdentity
 		state: value.state as LaunchState,
 		developmentOrigin: value.developmentOrigin,
 		canSignIn: value.canSignIn,
-		authorizationAvailable: value.authorizationAvailable,
 		...(value.sessionOutcome === undefined
 			? {}
 			: { sessionOutcome: validateDesktopSessionOutcome(value.sessionOutcome) }),

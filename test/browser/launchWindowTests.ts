@@ -58,8 +58,7 @@ export async function runLaunchWindowTests(
 		revision: 0,
 		state: 'selectingServer',
 		developmentOrigin: false,
-		canSignIn: false,
-		authorizationAvailable: false
+		canSignIn: false
 	};
 
 	const publish = (
@@ -71,7 +70,6 @@ export async function runLaunchWindowTests(
 			state,
 			developmentOrigin: false,
 			canSignIn: false,
-			authorizationAvailable: false,
 			...extra
 		};
 		listener?.(projection);
@@ -80,7 +78,6 @@ export async function runLaunchWindowTests(
 	let cancels = 0;
 	let reopens = 0;
 	let signInWaits = false;
-	let exits = 0;
 	const identity: LaunchIdentityClient = {
 		projection: async () => projection,
 		onDidChange: (accept) => {
@@ -153,9 +150,7 @@ export async function runLaunchWindowTests(
 		},
 		identity,
 		log: () => { },
-		exit: async () => {
-			exits++;
-		}
+		exit: async () => { }
 	});
 	const counts = (): { cancels: number; reopens: number } => ({ cancels, reopens });
 	const view = owner.defaultView!;
@@ -324,13 +319,6 @@ export async function runLaunchWindowTests(
 			) === null,
 			'Server text became markup'
 		);
-		check(
-			!button('Quit Proctor').disabled &&
-			owner.body.textContent?.includes('Sign-in isn’t available in this build'),
-			'A build without a sign-in owner explains itself and offers to quit instead of a dead button'
-		);
-		button('Quit Proctor').click();
-		check(exits === 1, 'Quit Proctor must reach the window client');
 		listener?.(stale);
 		check(
 			launch.element.dataset.state === 'ready',
@@ -341,7 +329,6 @@ export async function runLaunchWindowTests(
 			origin: 'https://example.edu',
 			institutionName: 'Example University',
 			canSignIn: true,
-			authorizationAvailable: true,
 			build: { release: '0.1.0', platform: 'windows' }
 		});
 		await frameTick();
@@ -416,8 +403,7 @@ export async function runLaunchWindowTests(
 		await tick();
 		publish('authorizing', {
 			origin: 'https://example.edu',
-			institutionName: 'Example University',
-			authorizationAvailable: true
+			institutionName: 'Example University'
 		});
 		button('Open the sign-in page again').click();
 		await tick();
@@ -471,7 +457,6 @@ export async function runLaunchWindowTests(
 			origin: ending.origin,
 			institutionName: ending.institutionName,
 			canSignIn: true,
-			authorizationAvailable: true,
 			sessionOutcome: {
 				...ending,
 				authentication: 'signedOut',
@@ -503,7 +488,6 @@ export async function runLaunchWindowTests(
 					: {
 						origin: 'https://example.edu',
 						institutionName: 'Example University',
-						authorizationAvailable: true,
 						canSignIn: state === 'ready'
 					}
 			);
@@ -609,7 +593,6 @@ async function verifySnapshotRace(document: Document): Promise<void> {
 		revision: 0,
 		state: 'selectingServer',
 		developmentOrigin: false,
-		authorizationAvailable: false,
 		canSignIn: false
 	};
 	const launch = await bootstrapLaunchWindow(owner, {

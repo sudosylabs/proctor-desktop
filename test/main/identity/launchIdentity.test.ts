@@ -144,13 +144,11 @@ void test('server remains compatibility authority and unrelated discovery fields
 		assert.equal(projection.state, 'ready');
 		assert.equal(projection.institutionName, 'Example University');
 		assert.equal(projection.canSignIn, true);
-		assert.equal(projection.authorizationAvailable, true);
 		assert.ok(Object.isFrozen(projection));
 		assert.deepEqual(projection.build, { release: '1.2.3', platform: 'macos' });
 		assert.deepEqual(
 			Object.keys(projection).sort(),
 			[
-				'authorizationAvailable',
 				'build',
 				'canSignIn',
 				'developmentOrigin',
@@ -457,8 +455,7 @@ void test('protocol validators enforce closed intents and strip arbitrary projec
 		revision: 0,
 		state: 'selectingServer',
 		developmentOrigin: false,
-		canSignIn: false,
-		authorizationAvailable: false
+		canSignIn: false
 	};
 	assert.deepEqual(validateLaunchIdentityProjection({ ...base, credentials: 'private' }), base);
 	assert.throws(() => validateLaunchIdentityProjection({ ...base, canSignIn: true }));

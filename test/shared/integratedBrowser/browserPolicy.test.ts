@@ -171,111 +171,81 @@ test('redirect permission is checked against the source rule and activity locati
 	);
 });
 
-test('renderer browser projections use an exact bounded schema with consistent state capabilities', () => {
-	const open = {
-		state: 'open',
-		policyRevision: 'browser:1',
-		location: { scheme: 'https', host: 'docs.example.test', port: '', path: '/reference' },
-		matchedRuleId: 'docs',
-		canOpen: false,
-		canClose: true,
-		canGoBack: true,
-		canGoForward: false,
-		canReload: true
-	};
-	assert.deepStrictEqual(validateIntegratedBrowserProjection(open), open);
+const openProjection = {
+	state: 'open',
+	policyRevision: 'browser:1',
+	location: { scheme: 'https', host: 'docs.example.test', port: '', path: '/reference' },
+	matchedRuleId: 'docs',
+	canOpen: false,
+	canClose: true,
+	canGoBack: true,
+	canGoForward: false,
+	canReload: true
+};
+const closedProjection = {
+	state: 'closed',
+	policyRevision: 'browser:1',
+	canOpen: false,
+	canClose: false,
+	canGoBack: false,
+	canGoForward: false,
+	canReload: false
+};
+const pausedProjection = {
+	state: 'blocked',
+	policyRevision: 'browser:1',
+	canOpen: false,
+	canClose: true,
+	canGoBack: false,
+	canGoForward: false,
+	canReload: false,
+	blockedReason: 'paused'
+};
 
-	for (const invalid of [
-		{ ...open, unexpected: 'leak' },
-		{ ...open, location: { ...open.location, path: `/${'x'.repeat(2048)}` } },
-		{ ...open, location: { ...open.location, host: 'bad..example.test' } },
-		{ ...open, location: { ...open.location, host: 'Docs.example.test' } },
-		{ ...open, location: { ...open.location, port: '443' } },
-		{ ...open, location: { ...open.location, path: '/reference/../admin' } },
-		{ ...open, location: { ...open.location, path: '/reference\\admin' } },
-		{ ...open, state: 'closed' },
-		{ ...open, state: 'blocked' },
-		{ ...open, matchedRuleId: undefined },
-		{ ...open, canReload: false }
-	]) {
+test('an open, closed or blocked browser projection reaches the renderer as sent', () => {
+	for (const projection of [openProjection, closedProjection, pausedProjection]) { assert.deepStrictEqual(validateIntegratedBrowserProjection(projection), projection, projection.state); }
+});
+
+test('an open projection with an unsafe location, extra field or another state’s shape is refused', () => {
+	const location = openProjection.location;
+
+	for (const [what, invalid] of [
+		['an extra field', { ...openProjection, unexpected: 'leak' }],
+		['an oversized path', { ...openProjection, location: { ...location, path: `/${'x'.repeat(2048)}` } }],
+		['an empty host label', { ...openProjection, location: { ...location, host: 'bad..example.test' } }],
+		['an uppercase host', { ...openProjection, location: { ...location, host: 'Docs.example.test' } }],
+		['the default port spelled out', { ...openProjection, location: { ...location, port: '443' } }],
+		['a dot segment', { ...openProjection, location: { ...location, path: '/reference/../admin' } }],
+		['a backslash', { ...openProjection, location: { ...location, path: '/reference\\admin' } }],
+		['a closed state with a location', { ...openProjection, state: 'closed' }],
+		['a blocked state with a location', { ...openProjection, state: 'blocked' }],
+		['no matched rule', { ...openProjection, matchedRuleId: undefined }],
+		['an open page that cannot reload', { ...openProjection, canReload: false }]
+	] as const) {
 		assert.throws(
 			() => validateIntegratedBrowserProjection(invalid),
-			/projection|location|host|state/u
+			/projection|location|host|state/u,
+			what
 		);
 	}
+});
 
+test('a projection whose fields are boxed strings is refused', () => {
 	assert.throws(
-		() => validateIntegratedBrowserProjection({ ...open, state: new String('open') }),
-		/projection/u
-	);
-	assert.deepStrictEqual(
-		validateIntegratedBrowserProjection({
-			state: 'closed',
-			policyRevision: 'browser:1',
-			canOpen: false,
-			canClose: false,
-			canGoBack: false,
-			canGoForward: false,
-			canReload: false
-		}),
-		{
-			state: 'closed',
-			policyRevision: 'browser:1',
-			canOpen: false,
-			canClose: false,
-			canGoBack: false,
-			canGoForward: false,
-			canReload: false
-		}
+		() => validateIntegratedBrowserProjection({ ...openProjection, state: new String('open') }),
+		/projection/u,
+		'state'
 	);
 	assert.throws(
-		() =>
-			validateIntegratedBrowserProjection({
-				state: 'blocked',
-				policyRevision: 'browser:1',
-				canOpen: false,
-				canClose: true,
-				canGoBack: false,
-				canGoForward: false,
-				canReload: false,
-				blockedReason: new String('paused')
-			}),
-		/reason/u
+		() => validateIntegratedBrowserProjection({ ...pausedProjection, blockedReason: new String('paused') }),
+		/reason/u,
+		'blocked reason'
 	);
-	assert.deepStrictEqual(
-		validateIntegratedBrowserProjection({
-			state: 'blocked',
-			policyRevision: 'browser:1',
-			canOpen: false,
-			canClose: true,
-			canGoBack: false,
-			canGoForward: false,
-			canReload: false,
-			blockedReason: 'paused'
-		}),
-		{
-			state: 'blocked',
-			policyRevision: 'browser:1',
-			canOpen: false,
-			canClose: true,
-			canGoBack: false,
-			canGoForward: false,
-			canReload: false,
-			blockedReason: 'paused'
-		}
-	);
+});
+
+test('a blocked browser that offers to open is refused as inconsistent', () => {
 	assert.throws(
-		() =>
-			validateIntegratedBrowserProjection({
-				state: 'blocked',
-				policyRevision: 'browser:1',
-				canOpen: true,
-				canClose: true,
-				canGoBack: false,
-				canGoForward: false,
-				canReload: false,
-				blockedReason: 'paused'
-			}),
+		() => validateIntegratedBrowserProjection({ ...pausedProjection, canOpen: true }),
 		/inconsistent/u
 	);
 });

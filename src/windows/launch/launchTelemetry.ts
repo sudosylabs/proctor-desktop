@@ -15,7 +15,7 @@ import { ILaunchIdentityService } from './launchIdentityService.js';
 
 /** What the person asked the LaunchWindow to do. */
 export type LaunchIntent =
-	'continue' | 'retry' | 'signIn' | 'cancel' | 'changeServer' | 'reopenBrowser' | 'quit';
+	'continue' | 'retry' | 'signIn' | 'cancel' | 'changeServer' | 'reopenBrowser';
 
 /** What started a readiness check: an intent, or the window opening on the remembered server. */
 type CheckTrigger = 'continue' | 'retry' | 'signIn' | 'opened';

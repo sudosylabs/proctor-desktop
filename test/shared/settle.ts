@@ -8,10 +8,14 @@
 /** How many turns of the event loop a test waits for work it started to finish. */
 const MAX_TURNS = 200;
 
+/** The real timer, kept before any test fakes the global one, so a turn still lets zero-delay tasks run. */
+const realSetTimeout = globalThis.setTimeout;
+
 /**
  * Waits until `condition` holds while work the test started runs on fakes: microtasks and
- * zero-delay tasks, never the clock. Bounded by turns rather than time, so it is as fast and as
- * certain on a slow machine as on a fast one, and it fails saying what never happened.
+ * zero-delay tasks, never the clock, and it still turns while a test fakes its timers. Bounded by
+ * turns rather than time, so it is as fast and as certain on a slow machine as on a fast one,
+ * and it fails saying what never happened.
  */
 export async function settle(condition: () => boolean, what: string): Promise<void> {
 	for (let turn = 0; turn < MAX_TURNS; turn++) {
@@ -22,7 +26,7 @@ export async function settle(condition: () => boolean, what: string): Promise<vo
 		await Promise.resolve();
 
 		if (turn % 10 === 9) {
-			await new Promise<void>((resolve) => setTimeout(resolve, 0));
+			await new Promise<void>((resolve) => realSetTimeout(resolve, 0));
 		}
 	}
 
@@ -40,7 +44,7 @@ export async function drain(): Promise<void> {
 		await Promise.resolve();
 
 		if (turn % 10 === 9) {
-			await new Promise<void>((resolve) => setTimeout(resolve, 0));
+			await new Promise<void>((resolve) => realSetTimeout(resolve, 0));
 		}
 	}
 }

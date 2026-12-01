@@ -1834,47 +1834,73 @@ test('discarding a path collision restores the complete authoritative hierarchy'
 	session.dispose();
 });
 
-test('conflict, rejection, protection failure, revocation, paths and size limits remain explicit', async () => {
-	const { authority, protectedContent, session } = await harness();
+/** Replaces the content of `src/main.ts` and settles it to the server. */
+async function persistReplacement(session: AttemptWorkspaceSession, text: string) {
 	const reference = entry(session, 'src/main.ts').reference;
-	authority.dispatchBehaviors.push('conflict');
-	const conflictChange = session.change({
+	const change = session.change({
 		kind: 'replaceContent',
 		reference,
-		content: encoder.encode('conflict'),
+		content: encoder.encode(text),
 		mediaType: 'text/plain'
 	});
-	if (!conflictChange.accepted) { throw new Error('not accepted'); }
-	const conflict = await session.settle({
-		kind: 'persist',
-		throughGeneration: conflictChange.generation
-	});
-	assert.strictEqual(
-		conflict.blockers.some((value) => value.kind === 'conflicted'),
-		true
-	);
-	assert.strictEqual(protectedContent.records.size, 1);
-	const resolution = await session.resolveConflict(reference, 'local');
+	if (!change.accepted) { throw new Error('not accepted'); }
+
+	return session.settle({ kind: 'persist', throughGeneration: change.generation });
+}
+
+test('a change the server answers with a conflict is held as conflicted and protected', async () => {
+	const { authority, protectedContent, session } = await harness();
+	authority.dispatchBehaviors.push('conflict');
+
+	const conflict = await persistReplacement(session, 'conflict');
+
+	assert.strictEqual(conflict.blockers.some((value) => value.kind === 'conflicted'), true, 'conflicted');
+	assert.strictEqual(protectedContent.records.size, 1, 'protected');
+	session.dispose();
+});
+
+test('a conflict can be resolved by keeping the local content', async () => {
+	const { authority, session } = await harness();
+	authority.dispatchBehaviors.push('conflict');
+	await persistReplacement(session, 'conflict');
+
+	const resolution = await session.resolveConflict(entry(session, 'src/main.ts').reference, 'local');
+
 	assert.strictEqual(resolution.accepted, true);
+	session.dispose();
+});
+
+test('a close whose work cannot be protected says so', async () => {
+	const { authority, protectedContent, session } = await harness();
+	authority.dispatchBehaviors.push('conflict');
+	await persistReplacement(session, 'conflict');
+	await session.resolveConflict(entry(session, 'src/main.ts').reference, 'local');
 	protectedContent.failWrites = true;
+
 	const close = await session.settle({
 		kind: 'controlledClose',
 		throughGeneration: session.observe().current.generation
 	});
-	assert.strictEqual(close.protected, false);
+
+	assert.strictEqual(close.protected, false, 'protected');
+	assert.strictEqual(close.blockers.some((value) => value.kind === 'protectionFailed'), true, 'the blocker');
+	session.dispose();
+});
+
+test('a file whose path leaves the workspace is refused', async () => {
+	const { session } = await harness();
+
 	assert.strictEqual(
-		close.blockers.some((value) => value.kind === 'protectionFailed'),
-		true
-	);
-	assert.strictEqual(
-		session.change({
-			kind: 'createFile',
-			path: '../escape',
-			content: new Uint8Array(),
-			mediaType: 'text/plain'
-		}).accepted,
+		session.change({ kind: 'createFile', path: '../escape', content: new Uint8Array(), mediaType: 'text/plain' })
+			.accepted,
 		false
 	);
+	session.dispose();
+});
+
+test('a file over the size limit is refused', async () => {
+	const { session } = await harness();
+
 	assert.strictEqual(
 		session.change({
 			kind: 'createFile',
@@ -1884,6 +1910,11 @@ test('conflict, rejection, protection failure, revocation, paths and size limits
 		}).accepted,
 		false
 	);
+	session.dispose();
+});
+
+test('a change the server no longer allows is refused once reconciled', async () => {
+	const { authority, session } = await harness();
 	authority.access = Object.freeze({
 		read: true,
 		createDirectory: false,
@@ -1893,16 +1924,19 @@ test('conflict, rejection, protection failure, revocation, paths and size limits
 		delete: false
 	}) as WorkspaceAccess;
 	authority.changeFeedMode = 'gap';
-	await session.settle({
-		kind: 'reconcile',
-		throughGeneration: session.observe().current.generation
-	});
-	assert.strictEqual(session.change({ kind: 'delete', reference }).accepted, false);
+
+	await session.settle({ kind: 'reconcile', throughGeneration: session.observe().current.generation });
+
+	assert.strictEqual(session.change({ kind: 'delete', reference: entry(session, 'src/main.ts').reference }).accepted, false);
+	session.dispose();
+});
+
+test('content over the editor-model limit cannot open in the editor', () => {
 	assert.throws(
 		() =>
 			assertEditorModelEligible(
 				{
-					reference,
+					reference: 'entry:a' as WorkspaceEntryReference,
 					content: new Uint8Array(),
 					contentVersion: 'v' as never,
 					mediaType: 'text/plain',
@@ -1913,7 +1947,6 @@ test('conflict, rejection, protection failure, revocation, paths and size limits
 			),
 		/editor-model limit/u
 	);
-	session.dispose();
 });
 
 test('non-overlapping text conflicts preserve all sides and create a reported local rebase', async () => {
