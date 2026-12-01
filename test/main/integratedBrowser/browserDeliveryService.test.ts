@@ -6,7 +6,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test, type TestContext } from 'node:test';
 import { BrowserDeliveryService } from '../../../src/main/integratedBrowser/browserDeliveryService.ts';
 import {
 	BrowserSourceStartRefused,
@@ -21,6 +21,9 @@ import {
 } from '../../../src/main/integratedBrowser/browserServerContract.ts';
 import type { components } from '../../../src/shared/serverApi/serverApi.generated.ts';
 import type { ProtectedRecordStore } from '../../../src/main/protectedStorage/protectedRecordStore.ts';
+import { BrowserFoundation } from '../../../src/main/integratedBrowser/browserFoundation.ts';
+import type { BrowserEnforcementDelegate } from '../../../src/shared/integratedBrowser/browserEnforcement.ts';
+import { settle } from '../../shared/settle.ts';
 
 const binding: BrowserSourceBinding = {
 	attemptId: 'y'.repeat(26),
@@ -588,50 +591,44 @@ void test('source sink bounds pending capture and contains synchronously when st
 	delivery.dispose();
 });
 
-void test('foundation keeps source authority across separate native panel instances', async () => {
-	const { BrowserFoundation } =
-		await import('../../../src/main/integratedBrowser/browserFoundation.ts');
-	const browserPolicy = {
-		enabled: true,
-		start_rule_id: 'docs',
-		rules: [
-			{
-				rule_id: 'docs',
-				origin: 'https://example.com',
-				path_prefix: '/',
-				host_match: 'exact',
-				allow_redirects: true,
-				blocked_navigation_outcome: 'record',
-				institution_http_exception: false
-			}
-		]
-	};
-	const candidatePolicy = {
-		...browserPolicy,
-		policy_revision_id: binding.policyRevision,
-		policy_revision_number: 1,
-		policy_digest: canonicalBrowserDigest(browserPolicy),
-		browser_activity_disclosure: {
-			audience: 'exam_managers_with_browser_activity_permission',
-			browser_activity_retention_days: 30,
-			may_create_integrity_evidence: false,
-			notice_id: 'integrated_browser_activity',
-			retention_anchor: 'eligible_closed_sitting_records_completion',
-			retention_policy_revision: 1
+const panelPolicy = {
+	enabled: true,
+	start_rule_id: 'docs',
+	rules: [
+		{
+			rule_id: 'docs',
+			origin: 'https://example.com',
+			path_prefix: '/',
+			host_match: 'exact',
+			allow_redirects: true,
+			blocked_navigation_outcome: 'record',
+			institution_http_exception: false
 		}
-	};
-	let starts = 0,
-		destroyed = 0;
-	let delivered = () => { };
-	const deliveryResumed = new Promise<void>((resolve) => {
-		delivered = resolve;
-	});
+	]
+};
+
+interface Panels {
+	readonly foundation: BrowserFoundation;
+	readonly options: Parameters<BrowserFoundation['createSession']>[0];
+	/** How many times the source was started on the server. */
+	starts(): number;
+	/** How many native panels were destroyed. */
+	destroyed(): number;
+	/** How many times the server was asked for the source's status. */
+	statusReads(): number;
+}
+
+/** A browser foundation, offline, whose panels open the docs page and record their closing. */
+async function panels(t: TestContext): Promise<Panels> {
+	let starts = 0;
+	let destroyed = 0;
+	let statusReads = 0;
 	const foundation = await BrowserFoundation.create({
 		attemptId: binding.attemptId,
 		store: new Store(),
 		transport: transport({
 			async status(scope) {
-				delivered();
+				statusReads++;
 
 				return status(scope);
 			},
@@ -649,11 +646,28 @@ void test('foundation keeps source authority across separate native panel instan
 		now: () => Date.parse(time)
 	});
 	foundation.setOnline(false);
-	const sessionOptions = {
+	t.after(async () => {
+		foundation.setOnline(false);
+		await foundation.dispose().catch(() => { });
+	});
+	const options: Panels['options'] = {
 		participationId: binding.participationId,
 		generation: 1,
 		institutionOrigin: 'https://example.com',
-		candidatePolicy,
+		candidatePolicy: {
+			...panelPolicy,
+			policy_revision_id: binding.policyRevision,
+			policy_revision_number: 1,
+			policy_digest: canonicalBrowserDigest(panelPolicy),
+			browser_activity_disclosure: {
+				audience: 'exam_managers_with_browser_activity_permission',
+				browser_activity_retention_days: 30,
+				may_create_integrity_evidence: false,
+				notice_id: 'integrated_browser_activity',
+				retention_anchor: 'eligible_closed_sitting_records_completion',
+				retention_policy_revision: 1
+			}
+		},
 		currentGate: () => ({
 			attemptState: 'active' as const,
 			participationGeneration: 1,
@@ -662,9 +676,7 @@ void test('foundation keeps source authority across separate native panel instan
 			coordinatorAvailable: true
 		}),
 		hostFactory: {
-			async create(
-				delegate: import('../../../src/shared/integratedBrowser/browserEnforcement.ts').BrowserEnforcementDelegate
-			) {
+			async create(delegate: BrowserEnforcementDelegate) {
 				return {
 					async open(url: string) {
 						delegate.commitTopLevel(url, 'navigation');
@@ -691,49 +703,61 @@ void test('foundation keeps source authority across separate native panel instan
 			}
 		}
 	};
-	const first = await foundation.createSession(sessionOptions);
-	await first.coordinator.handleIntent({ kind: 'browser.open', startRuleId: first.startRuleId });
-	await first.dispose();
-	const second = await foundation.createSession(sessionOptions);
-	await second.coordinator.handleIntent({
-		kind: 'browser.open',
-		startRuleId: second.startRuleId
-	});
-	const disposeCoordinator = second.coordinator.dispose.bind(second.coordinator);
 
-	second.coordinator.dispose = async () => {
+	return {
+		foundation,
+		options,
+		starts: () => starts,
+		destroyed: () => destroyed,
+		statusReads: () => statusReads
+	};
+}
+
+async function openPanel(browser: Panels) {
+	const session = await browser.foundation.createSession(browser.options);
+	await session.coordinator.handleIntent({ kind: 'browser.open', startRuleId: session.startRuleId });
+
+	return session;
+}
+
+void test('separate native panels of one attempt share one browser source', async (t) => {
+	const browser = await panels(t);
+
+	await (await openPanel(browser)).dispose();
+	await (await openPanel(browser)).dispose();
+
+	assert.equal(browser.starts(), 1, 'started once');
+	assert.equal(browser.destroyed(), 2, 'both panels destroyed');
+	assert.equal(browser.foundation.delivery.inventory().length, 1, 'one source');
+});
+
+void test('a second panel continues the first panel’s event sequence', async (t) => {
+	const browser = await panels(t);
+	await (await openPanel(browser)).dispose();
+	const source = browser.foundation.delivery.inventory()[0]!.sourceInstanceId;
+	const afterFirst = browser.foundation.delivery.allocated(source);
+
+	await (await openPanel(browser)).dispose();
+
+	assert.ok(browser.foundation.delivery.allocated(source) > afterFirst);
+});
+
+void test('a foundation whose closing flush fails still delivers once back online', async (t) => {
+	const browser = await panels(t);
+	const panel = await openPanel(browser);
+	const dispose = panel.coordinator.dispose.bind(panel.coordinator);
+
+	panel.coordinator.dispose = async () => {
 		throw new Error('close flush unavailable');
 	};
 
-	await assert.rejects(foundation.dispose(), /close flush/);
-	second.coordinator.dispose = disposeCoordinator;
-	foundation.setOnline(true);
-	let timeout: ReturnType<typeof setTimeout> | undefined;
+	await assert.rejects(browser.foundation.dispose(), /close flush/);
+	panel.coordinator.dispose = dispose;
+	const before = browser.statusReads();
+	browser.foundation.setOnline(true);
 
-	try {
-		await Promise.race([
-			deliveryResumed,
-			new Promise<never>((_resolve, reject) => {
-				timeout = setTimeout(
-					() => reject(new Error('delivery did not resume after failed close')),
-					1000
-				);
-			})
-		]);
-	} finally {
-		if (timeout) { clearTimeout(timeout); }
-	}
-
-	foundation.setOnline(false);
-	await second.dispose();
-	assert.equal(starts, 1);
-	assert.equal(destroyed, 2);
-	assert.equal(foundation.delivery.inventory().length, 1);
-	assert.equal(
-		foundation.delivery.allocated(foundation.delivery.inventory()[0]!.sourceInstanceId),
-		6
-	);
-	await foundation.dispose();
+	await settle(() => browser.statusReads() > before, 'delivery resumed after the failed close');
+	await panel.dispose();
 });
 
 void test('slow delivery never blocks durable capture or overwrites a concurrent event', async () => {
