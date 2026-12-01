@@ -167,8 +167,9 @@ cover (as LaunchWindow's presentation does), and keep the view a renderer of it.
 **Readable code.** One statement per line. Name things for what they are
 (`serverTitle`, not `el2`); booleans read as questions (`isReady`). Give a
 multi-step handler a named method. Narrow untrusted input with a validator,
-not `as`. Open a file with a short comment saying what it is. Comments explain a
-non-obvious why, never restate the code or cite a document.
+not `as`. A file's name and folder say what it is, so it needs no opening
+comment. Comment only code whose why is not evident; never restate the code or
+cite a document.
 
 ## Review questions
 
