@@ -24,6 +24,7 @@ import type {
 	RealtimeRequest,
 	RealtimeSink
 } from '../../../src/main/serverApi/serverRealtimeConnection.js';
+import { drain, settle } from '../../shared/settle.js';
 
 const first = 'c'.repeat(26);
 const second = 'd'.repeat(26);
@@ -81,13 +82,8 @@ const refused = (sequence: number, code = 'websocket.subscription.denied'): Real
 });
 const tick = () => new Promise<void>((resolve) => setImmediate(resolve));
 
-async function until(condition: () => boolean): Promise<void> {
-	for (let attempt = 0; attempt < 500; attempt++) {
-		if (condition()) { return; }
-		await new Promise((resolve) => setTimeout(resolve, 2));
-	}
-
-	throw new Error('Condition not reached');
+function until(condition: () => boolean): Promise<void> {
+	return settle(condition, 'server events reached the expected state');
 }
 
 function fixture(options: Partial<ServerEventsOptions> = {}, refuse?: () => unknown) {
@@ -481,7 +477,7 @@ void test('a revoked Session or refused upgrade ends events for good', async () 
 		const dial = await f.open();
 		dial.sink.closed('ended');
 		assert.equal(f.events.state, 'ended');
-		await new Promise((resolve) => setTimeout(resolve, 20));
+		await drain();
 		assert.equal(f.dials.length, 1);
 		const late = f.events.on('user_profile_picture_changed', undefined, () => { });
 		assert.equal(await late.accepted, false);
@@ -516,7 +512,7 @@ void test('offline pauses reconnects; the connection closes once nothing needs i
 		f.events.setOnline(false);
 		assert.equal(dial.disposed, true);
 		assert.equal(f.events.state, 'offline');
-		await new Promise((resolve) => setTimeout(resolve, 20));
+		await drain();
 		assert.equal(f.dials.length, 1);
 		f.events.setOnline(true);
 		await f.open(first, true, 2);

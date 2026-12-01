@@ -6,7 +6,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'node:assert';
-import { test } from 'node:test';
+import { mock, test } from 'node:test';
 import {
 	ServerDataService,
 	stableKey,
@@ -122,8 +122,8 @@ void test('an unchanged row keeps its object across answers, and a changed one i
 	service.dispose();
 });
 
-void test('a read says it is slow, then fails; a later failure keeps the data as stale', async () => {
-	const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+void test('a read says it is slow, then fails; a later failure keeps the data as stale', () => {
+	mock.timers.enable({ apis: ['setTimeout'] });
 	const fake = fakeClients();
 	let now = 1000;
 	const service = new ServerDataService(fake.clients, {
@@ -133,15 +133,17 @@ void test('a read says it is slow, then fails; a later failure keeps the data as
 	});
 	const slow = service.observe('administration', { kind: 'institution' });
 	assert.deepStrictEqual(slow.state.get(), { kind: 'loading', slow: false });
-	await wait(35);
+	mock.timers.tick(19);
+	assert.deepStrictEqual(slow.state.get(), { kind: 'loading', slow: false }, 'not slow before slowMs');
+	mock.timers.tick(1);
 	assert.deepStrictEqual(slow.state.get(), { kind: 'loading', slow: true });
-	await wait(50);
+	mock.timers.tick(40);
 	assert.deepStrictEqual(slow.state.get(), { kind: 'failed', reason: 'unavailable' });
 	const answered = service.observe('administration', { kind: 'counts' });
 	const listener = fake.observations[1]!.listener;
 	listener({ kind: 'success' });
 	assert.deepStrictEqual(answered.state.get(), { kind: 'ready' });
-	await wait(80);
+	mock.timers.tick(80);
 	assert.deepStrictEqual(
 		answered.state.get(),
 		{ kind: 'ready' },
@@ -158,6 +160,7 @@ void test('a read says it is slow, then fails; a later failure keeps the data as
 	slow.dispose();
 	answered.dispose();
 	service.dispose();
+	mock.timers.reset();
 });
 
 void test('a read without an observation reads once, refreshes on demand and drops late answers', async () => {

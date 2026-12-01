@@ -31,6 +31,7 @@ declare module 'node:test' {
 	export const before: (...arguments_: any[]) => any;
 	export const afterEach: (...arguments_: any[]) => any;
 	export const beforeEach: (...arguments_: any[]) => any;
+	export const mock: any;
 	export const suite: any;
 	export const test: any;
 }

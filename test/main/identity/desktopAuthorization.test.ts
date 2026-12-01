@@ -42,6 +42,7 @@ import {
 import { DesktopAuthorizationError } from '../../../src/main/identity/desktopAuthorizationError.js';
 import type { StoredDesktopSession } from '../../../src/main/identity/desktopCredentialStore.js';
 import { createAccountService, createAdministrationService, createAuthorizationService, createUserSettingsServer } from '../mainTestServices.js';
+import { drain } from '../../shared/settle.js';
 
 const accounts = new WeakMap<DesktopAuthorizationService, AccountService>();
 
@@ -1333,7 +1334,7 @@ void test('account reads and actions are bound, DPoP signed, nonce retried once,
 		profileMode = 'gateway';
 		const beforeGateway = profileReads;
 		const retrying = accountOf(service).account(binding, { kind: 'read', section: 'profile' });
-		await new Promise((resolve) => setTimeout(resolve, 100));
+		await drain();
 		assert.equal(profileReads, beforeGateway + 1, 'Retry-After prevents immediate retries');
 		assert.equal((await retrying).kind, 'data');
 		assert.equal(
@@ -1549,7 +1550,7 @@ void test('Confirm it’s you refreshes the session in the browser, never issues
 
 		browser = 'wait';
 		const waiting = accountOf(service).account(binding, { kind: 'reauthenticate' });
-		await new Promise((resolve) => setTimeout(resolve, 30));
+		await drain();
 		assert.deepEqual(
 			await accountOf(service).account(binding, { kind: 'cancelReauthentication' }),
 			{
@@ -1746,10 +1747,10 @@ void test('account tokens, email verification and retention notices are bound, s
 		} as const;
 		createMode = 'hold';
 		const pending = accountOf(service).account(binding, create);
-		await new Promise((resolve) => setTimeout(resolve, 20));
+		await drain();
 		// A second change to the tokens waits for the first instead of running beside it.
 		const revoking = accountOf(service).account(binding, { kind: 'revokeToken', id: tokenId });
-		await new Promise((resolve) => setTimeout(resolve, 20));
+		await drain();
 		assert.ok(
 			!seen.includes(`DELETE /api/v1/users/me/tokens/${tokenId}`),
 			'the revoke is not sent while the creation runs'

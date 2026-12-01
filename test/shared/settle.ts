@@ -30,3 +30,17 @@ export async function settle(condition: () => boolean, what: string): Promise<vo
 		throw new Error(`Never settled: ${what}`);
 	}
 }
+
+/**
+ * Lets work the test started run until nothing more is pending on microtasks or zero-delay
+ * tasks, without a condition: for asserting that something did not happen yet.
+ */
+export async function drain(): Promise<void> {
+	for (let turn = 0; turn < MAX_TURNS; turn++) {
+		await Promise.resolve();
+
+		if (turn % 10 === 9) {
+			await new Promise<void>((resolve) => setTimeout(resolve, 0));
+		}
+	}
+}
