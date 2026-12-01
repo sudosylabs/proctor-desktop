@@ -266,7 +266,6 @@ export class DesktopIdentityCoordinator extends Disposable implements IDesktopId
 				platform: launchPlatform(this.target.platform)
 			},
 			developmentOrigin: presentation.origin?.startsWith('http:') ?? false,
-			authorizationAvailable: true,
 			canSignIn:
 				presentation.state === 'ready' &&
 				!this.signingIn

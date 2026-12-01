@@ -33,7 +33,6 @@ function projection(
 		state,
 		developmentOrigin: false,
 		canSignIn: false,
-		authorizationAvailable: true,
 		build: { release: '0.1.0', platform: 'macos' },
 		...(state === 'selectingServer' || state === 'invalidServer'
 			? {}
@@ -125,14 +124,6 @@ test('ready names the Institution, the platform and the browser hand-off', () =>
 		projection('ready', { canSignIn: true, build: { release: '0.1.0', platform: 'windows' } })
 	);
 	assert.strictEqual(text(windows.steps[2]?.detail), 'Windows');
-});
-
-test('a build without sign-in says so and offers to quit, never a dead button', () => {
-	const model = presentLaunch(projection('ready', { authorizationAvailable: false }));
-	assert.strictEqual(progress(model), 'ddda');
-	assert.strictEqual(text(model.status?.head), 'Sign-in isn’t available in this build');
-	assert.strictEqual(model.primary?.kind, 'quit');
-	assert.strictEqual(model.primary?.enabled, true);
 });
 
 test('an unconfirmed Institution is never named', () => {

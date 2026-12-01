@@ -534,8 +534,7 @@ export async function runWorkbenchKernelBrowserTests(document: Document): Promis
 				origin: 'https://institution.example.test',
 				institutionName: 'Example University',
 				developmentOrigin: false,
-				canSignIn: true,
-				authorizationAvailable: true
+				canSignIn: true
 			}),
 			onDidChange: () => ({ dispose() { } }),
 			selectServer: async () => { },

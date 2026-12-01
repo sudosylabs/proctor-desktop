@@ -97,7 +97,6 @@ export class LaunchWindow extends Disposable {
 	constructor(
 		document: Document,
 		private readonly localization: LocalizationContext,
-		private readonly quit: () => void,
 		@ILaunchIdentityService private readonly identity: ILaunchIdentityService,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@ILogService private readonly logService: ILogService
@@ -291,11 +290,6 @@ export class LaunchWindow extends Disposable {
 			case 'cancel':
 				this.telemetry.intent('cancel');
 				this.identity.cancel();
-
-				return;
-			case 'quit':
-				this.telemetry.intent('quit');
-				this.quit();
 
 				return;
 		}
@@ -541,8 +535,7 @@ export async function bootstrapLaunchWindow(
 			instantiationService.createInstance(
 				LaunchWindow,
 				document,
-				localization,
-				() => void client.exit()
+				localization
 			)
 		);
 		disposables.add(
