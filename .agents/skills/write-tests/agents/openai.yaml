@@ -1,0 +1,4 @@
+interface:
+  display_name: "Write Tests"
+  short_description: "Write, review and prune Proctor Desktop tests"
+  default_prompt: "Use $write-tests to write or review these Proctor Desktop tests: their level, doubles, time control, names and whether each is worth keeping."
