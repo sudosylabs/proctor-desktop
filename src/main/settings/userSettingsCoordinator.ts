@@ -26,6 +26,7 @@ import {
 } from '../../shared/settings/userSettingsService.js';
 import type { SettingsResolutionContext } from '../../shared/settings/settingsResolution.js';
 import type { UserSettingsSnapshot } from '../../shared/settings/userSettingsSession.js';
+import { onUnexpectedError } from '../../vs/base/common/errors.js';
 
 export interface UserSettingsBinding {
 	readonly principalId: string;
@@ -118,7 +119,7 @@ export class UserSettingsCoordinator {
 			cacheLease
 		);
 
-		if (options.acknowledged !== undefined) { await coordinator.persistAcknowledged(coordinator.acknowledged).catch(() => { }); }
+		if (options.acknowledged !== undefined) { await coordinator.persistAcknowledged(coordinator.acknowledged).catch(onUnexpectedError); }
 
 		if (!coordinator.ownsBinding()) {
 			await coordinator.dispose();
@@ -284,7 +285,7 @@ export class UserSettingsCoordinator {
 		this.inMemory = acknowledged;
 		this._effective.updateAcknowledged(this.inMemory);
 		this.change.fire(this.projection());
-		await this.persistAcknowledged(acknowledged).catch(() => { });
+		await this.persistAcknowledged(acknowledged).catch(onUnexpectedError);
 	}
 
 	private persistAcknowledged(acknowledged: AcknowledgedUserSettings): Promise<void> {
@@ -292,6 +293,7 @@ export class UserSettingsCoordinator {
 			if (!this.ownsBinding() || this.disposed) { return; }
 			await this.cache.store(this.binding, acknowledged);
 		});
+		// The caller receives the failure; the lane only waits for the write to finish.
 		this.cacheLease.lane.serial = operation.catch(() => { });
 
 		return operation;

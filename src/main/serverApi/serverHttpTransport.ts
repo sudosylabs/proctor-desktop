@@ -110,6 +110,7 @@ export class ServerHttpTransport implements IServerHttpTransport {
 						chunks.push(chunk.value);
 					}
 				} finally {
+					// The body may already be closed; there is nothing left to release then.
 					await reader.cancel().catch(() => { });
 					reader.releaseLock();
 				}

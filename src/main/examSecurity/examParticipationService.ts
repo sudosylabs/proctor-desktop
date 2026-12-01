@@ -48,6 +48,7 @@ import {
 	type NativeDeliveryAccess
 } from './nativeDeliveryTransport.js';
 import type { ExamSecurityIpcModel } from './examSecurityIpc.js';
+import { onUnexpectedError } from '../../vs/base/common/errors.js';
 
 type Schemas = components['schemas'];
 export type SecurityPolicyOverview = Schemas['SecurityPolicyOverviewResponse'];
@@ -321,7 +322,7 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 			this.recheck();
 			await this.connect(sittingId, prepared, result.report_digest);
 		} catch (error) {
-			if (bound && this.agent.phase === 'binding') { await this.agent.abandonParticipation().catch(() => undefined); }
+			if (bound && this.agent.phase === 'binding') { await this.agent.abandonParticipation().catch(onUnexpectedError); }
 
 			if (this._phase === 'starting') { this._phase = 'readiness'; }
 			this.publish();
@@ -811,7 +812,7 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 		this._phase = 'suspended';
 		this.attemptRevision++;
 		this.publish();
-		await this.agent.close('seal').catch(() => undefined);
+		await this.agent.close('seal').catch(onUnexpectedError);
 		admission.pump.notify(admission.security.delivery_stream_id);
 	}
 
@@ -881,8 +882,8 @@ export class ExamParticipationService extends Disposable implements ExamSecurity
 		this._phase = 'submitted';
 		this.attemptRevision++;
 		this.publish();
-		await this.agent.close('delete').catch(() => undefined);
-		await this.options.recordings?.delete(admission.attemptId).catch(() => undefined);
+		await this.agent.close('delete').catch(onUnexpectedError);
+		await this.options.recordings?.delete(admission.attemptId).catch(onUnexpectedError);
 		admission.pump.notify(admission.security.delivery_stream_id);
 	}
 

@@ -6,6 +6,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { join } from 'node:path';
+import { setUnexpectedErrorHandler } from '../vs/base/common/errors.js';
 import { SyncDescriptor } from '../vs/platform/instantiation/common/descriptors.js';
 import { InstantiationService } from '../vs/platform/instantiation/common/instantiationService.js';
 import { ServiceCollection } from '../vs/platform/instantiation/common/serviceCollection.js';
@@ -48,6 +49,10 @@ export class ProctorMain {
 		services.set(IServerOriginStore, rememberedServer);
 
 		const instantiationService = new InstantiationService(services, true);
+		const logService = instantiationService.invokeFunction((accessor) => accessor.get(ILogService));
+		// An error nobody caught reaches the log by its name and code only: in main an error's
+		// message can carry a file path, and a path can carry the person's account name.
+		setUnexpectedErrorHandler((error) => logService.error(`Unexpected error: ${errorKind(error)}`));
 		const application = instantiationService.createInstance(ProctorApplication, onExit);
 		application.startup();
 
@@ -55,4 +60,14 @@ export class ProctorMain {
 			shutdown: () => application.shutdown().then(() => instantiationService.dispose())
 		};
 	}
+}
+
+function errorKind(error: unknown): string {
+	if (!(error instanceof Error)) {
+		return 'non-error value';
+	}
+
+	const code = (error as { readonly code?: unknown }).code;
+
+	return typeof code === 'string' ? `${error.name} ${code}` : error.name;
 }

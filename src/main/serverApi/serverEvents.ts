@@ -311,6 +311,7 @@ export class ServerEvents extends Disposable implements IServerEvents {
 			this.subscriptions.delete(key);
 			for (const resolve of subscription.waiters.splice(0)) { resolve(false); }
 
+			// The connection may close first; the server then drops the subscription itself.
 			if (subscription.status === 'active' && this.isLive()) { void this.request('unsubscribe', subscriptionBody(subscription)).catch(() => { }); }
 			else if (subscription.sentOn !== undefined) { this.forgotten.set(key, subscription); }
 		}
@@ -540,6 +541,7 @@ export class ServerEvents extends Disposable implements IServerEvents {
 			.map((subscription) => this.subscribe(subscription));
 
 		if (resumed) {
+			// The connection may close first; the server then drops the subscription itself.
 			for (const subscription of this.forgotten.values()) { void this.request('unsubscribe', subscriptionBody(subscription)).catch(() => { }); }
 		}
 

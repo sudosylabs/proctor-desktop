@@ -251,6 +251,7 @@ export class EncryptedRecordStore implements ProtectedRecordStore {
 				throw new ProtectedStorageError('unavailable');
 			}
 		});
+		// The caller receives the failure; the chain only waits for the operation to finish.
 		this.serial = result.catch(() => undefined);
 
 		return result;

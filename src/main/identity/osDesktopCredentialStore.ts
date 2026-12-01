@@ -89,6 +89,7 @@ export class OsDesktopCredentialStore implements IDesktopCredentialStore {
 		} catch {
 			throw new DesktopAuthorizationError('storageUnavailable');
 		} finally {
+			// The temporary file may never have been created.
 			if (temporary) { await unlink(temporary).catch(() => undefined); }
 		}
 	}

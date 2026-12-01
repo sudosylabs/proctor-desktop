@@ -15,6 +15,7 @@ import { ConfirmItsYouDialog, type ReauthenticationPort } from './confirmItsYouD
 import { PageDialog } from './pageDialog.js';
 import { IPageFormatService } from './pageFormat.js';
 import { IPagePaneContext } from './pagePaneContext.js';
+import { onUnexpectedError } from '../../../vs/base/common/errors.js';
 
 const OPEN_ICON = proctorIconFactory('action.openExternal');
 
@@ -199,7 +200,7 @@ export class TwoStepDialog extends Disposable {
 			);
 			this._register(
 				open.onDidRequest(() => {
-					void openSecurity().catch(() => undefined);
+					void openSecurity().catch(onUnexpectedError);
 					this.finish();
 				})
 			);

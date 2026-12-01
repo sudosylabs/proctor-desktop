@@ -24,6 +24,7 @@ import {
 	type BrowserStartTransition,
 	type BrowserWireRecord
 } from './browserServerContract.js';
+import { Sequencer } from '../../vs/base/common/async.js';
 
 type AllocatedRecord = BrowserWireRecord extends infer T
 	? T extends BrowserWireRecord
@@ -62,8 +63,8 @@ export class BrowserSpoolCapacityError extends Error {
  * Server settlement never stands in for an exact content receipt.
  */
 export class BrowserDeliveryService {
-	private serial: Promise<unknown> = Promise.resolve();
-	private deliverySerial: Promise<unknown> = Promise.resolve();
+	private readonly serial = new Sequencer();
+	private readonly deliverySerial = new Sequencer();
 	private readonly sources = new Map<string, SourceSnapshot>();
 	private disposed = false;
 	private constructor(
@@ -298,7 +299,7 @@ export class BrowserDeliveryService {
 
 	/** Send a bounded window once. The shared delivery scheduler owns retries/backoff and pacing. */
 	deliver(source: string): Promise<number> {
-		const pending = this.deliverySerial.then(async () => {
+		return this.deliverySerial.queue(async () => {
 			let state = this.source(source);
 			const status = await this.transport.status(state.binding);
 			assertBrowserSourceStatus(state.binding, status);
@@ -347,9 +348,6 @@ export class BrowserDeliveryService {
 
 			return events.length;
 		});
-		this.deliverySerial = pending.catch(() => { });
-
-		return pending;
 	}
 
 	/** Recover exact receipts after a lost response, including accepted content beyond a permanent gap. */
@@ -677,14 +675,11 @@ export class BrowserDeliveryService {
 	}
 
 	private enqueue<T>(operation: () => Promise<T>): Promise<T> {
-		const pending = this.serial.then(() => {
+		return this.serial.queue(async () => {
 			if (this.disposed) { throw new Error('Browser delivery owner is disposed'); }
 
 			return operation();
 		});
-		this.serial = pending.catch(() => { });
-
-		return pending;
 	}
 
 	dispose(): void {

@@ -50,6 +50,7 @@ import {
 	type DesktopExchangeResult,
 	type DesktopTokens
 } from './desktopAuthProtocol.js';
+import { onUnexpectedError } from '../../vs/base/common/errors.js';
 
 interface CurrentSession {
 	readonly identity: VerifiedServerIdentity;
@@ -246,7 +247,8 @@ export class DesktopAuthorizationService extends Disposable implements IDesktopA
 			}
 
 			if (session) {
-				await this.credentials.delete(scope).catch(() => undefined);
+				await this.credentials.delete(scope).catch(onUnexpectedError);
+				// The server may be unreachable; the deleted credential already ends the Session here.
 				await this.revoke(session).catch(() => undefined);
 			}
 
@@ -332,7 +334,7 @@ export class DesktopAuthorizationService extends Disposable implements IDesktopA
 				) {
 					await this.nativeHost
 						.openExternal(new URL('/account/security', identity.origin).href)
-						.catch(() => undefined);
+						.catch(onUnexpectedError);
 				}
 
 				throw error;
@@ -408,7 +410,7 @@ export class DesktopAuthorizationService extends Disposable implements IDesktopA
 			return next;
 		} catch (error) {
 			if (token.isCancellationRequested) {
-				await this.credentials.delete(scope).catch(() => undefined);
+				await this.credentials.delete(scope).catch(onUnexpectedError);
 				throw new DesktopAuthorizationError('cancelled');
 			}
 
@@ -650,7 +652,7 @@ export class DesktopAuthorizationService extends Disposable implements IDesktopA
 
 			return 'unavailable';
 		} finally {
-			await listener?.stop().catch(() => undefined);
+			await listener?.stop().catch(onUnexpectedError);
 			if (this.reauthentication === source) { this.reauthentication = undefined; }
 			source.dispose();
 		}
@@ -661,7 +663,7 @@ export class DesktopAuthorizationService extends Disposable implements IDesktopA
 		if (!this.session) { return; }
 		this.refreshTimer = setTimeout(
 			() => {
-				void this.refresh().catch(() => undefined);
+				void this.refresh().catch(onUnexpectedError);
 			},
 			Math.max(
 				1000,
@@ -756,6 +758,7 @@ export class DesktopAuthorizationService extends Disposable implements IDesktopA
 		};
 		this.ended.fire(pending);
 		// Join cancelled rotation before cleanup; a late write must not restore the Session.
+		// Its failure was already reported where the rotation ran.
 		await this._refresh?.catch(() => undefined);
 		const [local, remote] = await Promise.allSettled([
 			this.forget(session),

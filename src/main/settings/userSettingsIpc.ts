@@ -12,6 +12,7 @@ import {
 	validateUserSettingsPreviewIntent
 } from '../../shared/settings/settingsRendererProtocol.js';
 import type { UserSettingsCoordinator } from './userSettingsCoordinator.js';
+import { onUnexpectedError } from '../../vs/base/common/errors.js';
 
 export class UserSettingsIpcBridge {
 	private changeSubscription: { dispose(): void } | undefined;
@@ -76,7 +77,7 @@ export class UserSettingsIpcBridge {
 				});
 			};
 
-			if (coordinator instanceof Promise) { void coordinator.then(subscribe).catch(() => undefined); }
+			if (coordinator instanceof Promise) { void coordinator.then(subscribe).catch(onUnexpectedError); }
 			else { subscribe(coordinator); }
 		} catch (error) {
 			const cleanupErrors = rollbackSettingsIpc(ipcMain, handled, this.changeSubscription);

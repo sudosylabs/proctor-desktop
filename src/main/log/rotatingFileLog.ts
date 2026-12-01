@@ -30,6 +30,7 @@ export class RotatingFileLog implements IWindowLogSink {
 
 	write(window: string, entry: LogEntry): void {
 		const line = `${new Date().toISOString()} [${entry.level}] ${window}/${entry.area}: ${entry.message.replace(/[\r\n]+/gu, ' ')}\n`;
+		// A line that can't be written is lost: there is nowhere else to report it.
 		this.queue = this.queue.then(() => this.append(line)).catch(() => undefined);
 	}
 

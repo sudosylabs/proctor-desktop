@@ -48,6 +48,7 @@ export function createCapabilityObserver<I, R>(
 				if (disposed) { return; }
 				disposed = true;
 				ipcRenderer.removeListener(`${channel}:change`, changed);
+				// The window may be closing; main stops the observation with the window then.
 				void ipcRenderer.invoke(channel, { kind: 'stop', id }).catch(() => { });
 			}
 		};

@@ -8,6 +8,7 @@
 import { onUnexpectedError } from '../../vs/base/common/errors.js';
 import type { BrowserEnforcementDelegate, PrivilegedBrowserEngine } from './browserEnforcement.js';
 import type { IntegratedBrowserSurface } from './browserProtocol.js';
+import { Sequencer } from '../../vs/base/common/async.js';
 
 export interface SupervisedBrowserHost extends PrivilegedBrowserEngine {
 	setSurface(surface: IntegratedBrowserSurface): void;
@@ -27,7 +28,7 @@ export class BrowserHostSupervisor implements SupervisedBrowserHost {
 	private host: SupervisedBrowserHost | undefined;
 	private focusRegistration: { dispose(): void } | undefined;
 	private readonly focusListeners = new Set<(focused: boolean) => void>();
-	private serial: Promise<unknown> = Promise.resolve();
+	private readonly serial = new Sequencer();
 	private teardown: Promise<void> | undefined;
 	private blocked = true;
 	private closed = false;
@@ -156,6 +157,7 @@ export class BrowserHostSupervisor implements SupervisedBrowserHost {
 			.finally(() => {
 				if (this.teardown === operation) { this.teardown = undefined; }
 			})
+			// The caller receives the failure through `teardown`.
 			.catch(() => { });
 
 		return operation;
@@ -232,9 +234,6 @@ export class BrowserHostSupervisor implements SupervisedBrowserHost {
 	}
 
 	private enqueue<T>(operation: () => Promise<T>): Promise<T> {
-		const pending = this.serial.then(operation);
-		this.serial = pending.catch(() => { });
-
-		return pending;
+		return this.serial.queue(operation);
 	}
 }

@@ -65,6 +65,7 @@ import { ContentTopBar, type TopBarAction } from './contentTopBar.js';
 import { SidebarSash } from './sidebarSash.js';
 import { UnavailablePage } from './unavailablePage.js';
 import { WindowTitle } from './windowTitle.js';
+import { onUnexpectedError } from '../../vs/base/common/errors.js';
 import './media/authenticatedWindow.css';
 
 /** Below this window width the sidebar stops docking and opens over the content instead. */
@@ -815,7 +816,7 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 			!this.productPages && destination !== 'account' && destination !== 'administration';
 		this.unavailable.show(unavailable ? this.text(destinationTitles[destination]) : undefined);
 		this.paneHost.element.hidden = unavailable;
-		if (unavailable) { void this.paneHost.clear().catch(() => undefined); }
+		if (unavailable) { void this.paneHost.clear().catch(onUnexpectedError); }
 	}
 }
 

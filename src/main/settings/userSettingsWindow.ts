@@ -13,6 +13,7 @@ import type {
 } from '../../shared/settings/userSettingsSession.js';
 import { UserSettingsCoordinator } from './userSettingsCoordinator.js';
 import { UserSettingsIpcBridge } from './userSettingsIpc.js';
+import { onUnexpectedError } from '../../vs/base/common/errors.js';
 
 /** One authenticated window owns its source, drafts and IPC. The next window refetches authority. */
 export function bindWindowUserSettings(
@@ -24,6 +25,7 @@ export function bindWindowUserSettings(
 	let disposed = false;
 	let changes: IDisposable | undefined;
 	const ready = (async () => {
+		// No snapshot means the window starts with settings unavailable, which it shows.
 		const snapshot = await service.readSettings(binding).catch(() => undefined);
 		const coordinator = await UserSettingsCoordinator.create({
 			binding,
@@ -51,7 +53,7 @@ export function bindWindowUserSettings(
 
 		// Settings changed on another computer or in another Session reach this window live.
 		changes = service.onDidChangeSettings(binding, (revision) => {
-			void coordinator.reconcile(revision).catch(() => undefined);
+			void coordinator.reconcile(revision).catch(onUnexpectedError);
 		});
 
 		return coordinator;
@@ -62,7 +64,7 @@ export function bindWindowUserSettings(
 		bridge = new UserSettingsIpcBridge(ipc, contents, ready);
 	} catch (error) {
 		disposed = true;
-		void ready.then((c) => c.dispose()).catch(() => undefined);
+		void ready.then((c) => c.dispose()).catch(onUnexpectedError);
 		throw error;
 	}
 
@@ -75,7 +77,7 @@ export function bindWindowUserSettings(
 			try {
 				bridge.dispose();
 			} finally {
-				void ready.then((c) => c.dispose()).catch(() => undefined);
+				void ready.then((c) => c.dispose()).catch(onUnexpectedError);
 			}
 		}
 	};

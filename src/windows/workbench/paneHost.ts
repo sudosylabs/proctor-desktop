@@ -48,6 +48,7 @@ export class WorkbenchPaneHost extends Disposable implements IWorkbenchPaneHostS
 		this.assignment = assignment;
 		const resolver = this.resolvers.get(item.typeId);
 		const resolved = Promise.resolve(resolver.resolve(item, assignment.token));
+		// Awaited below; this only keeps a rejection from going unhandled if the assignment ends first.
 		void resolved.catch(() => { });
 		let model: ResolvedWorkbenchItem;
 
