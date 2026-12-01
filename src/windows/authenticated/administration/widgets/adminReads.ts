@@ -16,6 +16,7 @@ import type { AdministrationResponse } from '../../../../shared/administration/a
 import { PageRead } from '../../pages/pageRead.js';
 import { ServerRead, serverDataSource } from '../../pages/serverRead.js';
 import type { IServerDataService } from '../../../../shared/serverData/serverData.js';
+import type { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import { administrationFailureWithdraws } from '../../../../shared/administration/administrationPresentation.js';
 import type { AdminListItem, AdminListKind, AdminListQuery } from './adminList.js';
 
@@ -215,14 +216,18 @@ export function unitLabel(unit: AdminUnitChoice): string {
  * the value is the resource the read asked for.
  */
 export function administrationRead<K extends AdministrationReadKind>(
-	serverData: IServerDataService,
+	instantiationService: IInstantiationService,
 	intent: AdministrationIntentOf<K>
 ): ServerRead<'administration', AdministrationValue<K>> {
 	const kind: string = (intent as { readonly kind: string }).kind;
 
-	return new ServerRead(serverData, 'administration', intent, (answer) =>
-		answer.kind === 'data' && answer.data.resource === kind
-			? (answer.data.value as AdministrationValue<K>)
-			: undefined
+	return instantiationService.createInstance(
+		ServerRead<'administration', AdministrationValue<K>>,
+		'administration',
+		intent,
+		(answer) =>
+			answer.kind === 'data' && answer.data.resource === kind
+				? (answer.data.value as AdministrationValue<K>)
+				: undefined
 	);
 }

@@ -1,22 +1,20 @@
 {
   "files": [],
   "references": [
-    { "path": "./build/tsconfig.json" },
-    { "path": "./build/tsconfig.common.json" },
-    { "path": "./build/tsconfig.base-common.json" },
-    { "path": "./build/tsconfig.base-common-test.json" },
-    { "path": "./build/tsconfig.platform-foundation.json" },
-    { "path": "./build/tsconfig.platform-foundation-test.json" },
-    { "path": "./build/tsconfig.editor-core.json" },
-    { "path": "./build/tsconfig.editor-core-test.json" },
-    { "path": "./build/tsconfig.editor-node-test.json" },
-    { "path": "./build/tsconfig.editor-worker.json" },
-    { "path": "./build/tsconfig.common-test.json" },
-    { "path": "./build/tsconfig.browser.json" },
-    { "path": "./build/tsconfig.electron-browser.json" },
-    { "path": "./build/tsconfig.electron-main.json" },
-    { "path": "./build/tsconfig.electron-test.json" },
-    { "path": "./build/tsconfig.native-agent-test.json" },
-    { "path": "./build/tsconfig.resource-preview-test.json" }
+    {
+      "path": "./src/tsconfig.json"
+    },
+    {
+      "path": "./src/tsconfig.node.json"
+    },
+    {
+      "path": "./test/tsconfig.json"
+    },
+    {
+      "path": "./test/tsconfig.node.json"
+    },
+    {
+      "path": "./build/tsconfig.json"
+    }
   ]
 }

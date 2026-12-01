@@ -56,6 +56,13 @@ import { errorHandler, setUnexpectedErrorHandler } from '../../src/vs/base/commo
 import { DesktopIdentityCoordinator } from '../../src/main/identity/desktopIdentityCoordinator.js';
 import { verifyLaunchWindowScenario } from './launchWindowScenario.js';
 import { installLaunchWindowMenu } from '../../src/main/windows/launchWindowMenu.js';
+import { ServiceCollection } from '../../src/vs/platform/instantiation/common/serviceCollection.js';
+import type { IInstantiationService } from '../../src/vs/platform/instantiation/common/instantiation.js';
+import { IUserSettingsSessionService } from '../../src/shared/settings/userSettingsSession.js';
+import { IDesktopIdentityService } from '../../src/main/identity/desktopIdentity.js';
+import { IServerReadinessTransport } from '../../src/main/identity/serverReadiness.js';
+import { fakeUserSettingsService } from '../main/mainServiceFakes.js';
+import { createMainTestServices, testReleaseTarget } from './mainTestComposition.js';
 
 const timeout = setTimeout(() => fail(new Error('window skeleton timeout')), 15_000);
 // Keep this multi-scenario harness alive between the skeleton and real LaunchWindow.
@@ -65,52 +72,49 @@ void app.whenReady().then(run).catch(fail);
 async function run(): Promise<void> {
 	const root = app.getAppPath();
 	const html = join(root, 'index.html');
-	const launchIdentity = new DesktopIdentityCoordinator({
-		target: {
-			release: '1.0.0',
-			buildId: 'test-build',
-			platform: 'darwin',
-			architecture: 'arm64',
-			realtimeProtocol: 1,
-			authorizationProtocol: 1
+	const settings = fakeUserSettingsService({
+		async readSettings() {
+			return {
+				acknowledged: {
+					source: '{"window.theme":"dark"}',
+					revision: 'r'.repeat(26)
+				},
+				writable: true
+			};
 		},
-		allowDevelopmentLoopback: false,
-		transport: {
-			probe: async () => ({
-				system: { ok: false, reason: 'unreachable' },
-				discovery: { ok: false, reason: 'unreachable' }
-			})
-		}
-	});
-	const factory = new ElectronProductWindowFactory({
-		launchIdentity,
-		settings: {
-			async readSettings() {
-				return {
-					acknowledged: {
-						source: '{"window.theme":"dark"}',
-						revision: 'r'.repeat(26)
-					},
-					writable: true
-				};
-			},
-			async commitSettings(_binding, request) {
-				if (request.expectedRevision !== 'r'.repeat(26)) { throw new Error('Settings revision lost'); }
+		async commitSettings(_binding, request) {
+			if (request.expectedRevision !== 'r'.repeat(26)) { throw new Error('Settings revision lost'); }
 
-				return { kind: 'success', revision: 't'.repeat(26) };
-			},
-			onDidChangeSettings() {
-				return { dispose() { } };
-			}
+			return { kind: 'success', revision: 't'.repeat(26) };
 		},
-		production: true,
-		rendererByKind: { launch: html, authenticated: html, candidate: html },
-		preloadByKind: {
-			launch: join(root, 'launchPreload.cjs'),
-			authenticated: join(root, 'authenticatedPreload.cjs'),
-			candidate: join(root, 'candidatePreload.cjs')
+		onDidChangeSettings() {
+			return { dispose() { } };
 		}
 	});
+	const instantiationService = createMainTestServices({
+		root,
+		production: true,
+		target: { ...testReleaseTarget, buildId: 'test-build', platform: 'darwin', architecture: 'arm64' },
+		rendererByKind: { launch: html, authenticated: html, candidate: html },
+		services: [
+			[IUserSettingsSessionService, settings],
+			[
+				IServerReadinessTransport,
+				{
+					_serviceBrand: undefined,
+					probe: async () => ({
+						system: { ok: false, reason: 'unreachable' },
+						discovery: { ok: false, reason: 'unreachable' }
+					})
+				}
+			]
+		]
+	});
+	const launchIdentity = instantiationService.createInstance(DesktopIdentityCoordinator, Date.now);
+	const windowServices = instantiationService.createChild(
+		new ServiceCollection([IDesktopIdentityService, launchIdentity])
+	);
+	const factory = windowServices.createInstance(ElectronProductWindowFactory, {});
 	const results: unknown[] = [];
 	const managedWindows: ReturnType<typeof factory.create>[] = [];
 	const bridges: IntegratedBrowserIpcBridge[] = [];
@@ -279,7 +283,8 @@ async function run(): Promise<void> {
 		authenticatedContents,
 		candidateContents,
 		root,
-		html
+		html,
+		windowServices
 	);
 	for (const bridge of bridges.reverse()) { bridge.dispose(); }
 	for (const managed of managedWindows.reverse()) { managed.destroy(); }
@@ -477,7 +482,8 @@ async function verifyTransactionalRollback(
 	authenticatedContents: WebContents,
 	candidateContents: WebContents,
 	root: string,
-	html: string
+	html: string,
+	windowServices: IInstantiationService
 ): Promise<unknown> {
 	const settingsIpc = failingIpc(3);
 	let settingsRejected = false;
@@ -542,16 +548,7 @@ async function verifyTransactionalRollback(
 	let productRejected = false;
 
 	try {
-		new ElectronProductWindowFactory({
-			production: true,
-			rendererByKind: { launch: html, authenticated: html, candidate: html },
-			preloadByKind: {
-				launch: join(root, 'launchPreload.cjs'),
-				authenticated: join(root, 'authenticatedPreload.cjs'),
-				candidate: join(root, 'candidatePreload.cjs')
-			},
-			ipc: productIpc.ipc
-		}).create(
+		windowServices.createInstance(ElectronProductWindowFactory, { ipc: productIpc.ipc }).create(
 			descriptor('launch'),
 			() => { },
 			() => { }

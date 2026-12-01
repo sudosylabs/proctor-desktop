@@ -7,13 +7,18 @@
 
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
+import { createDecorator } from '../../vs/platform/instantiation/common/instantiation.js';
 
 /**
  * The Institution origin last verified on this computer, so LaunchWindow starts from it instead
  * of an empty address. It is public server identity, never a credential or account data. Its
  * owner normalizes what it reads, as it would a typed address.
  */
-export interface ServerOriginStore {
+export const IServerOriginStore = createDecorator<IServerOriginStore>('serverOriginStore');
+
+export interface IServerOriginStore {
+	readonly _serviceBrand: undefined;
+
 	read(): string | undefined;
 	write(origin: string): void;
 	clear(): void;
@@ -26,7 +31,9 @@ const MAX_ORIGIN_LENGTH = 2048;
  * A tiny JSON file under the application's user data directory, read once when the application
  * starts. Unreadable means nothing is remembered. Writes are queued and never block a window.
  */
-export class FileServerOriginStore implements ServerOriginStore {
+export class FileServerOriginStore implements IServerOriginStore {
+	declare readonly _serviceBrand: undefined;
+
 	private origin: string | undefined;
 	private writing: Promise<void> = Promise.resolve();
 

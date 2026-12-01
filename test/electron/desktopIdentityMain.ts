@@ -6,12 +6,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { DesktopIdentityCoordinator } from '../../src/main/identity/desktopIdentityCoordinator.js';
-import { HttpServerReadinessTransport } from '../../src/main/identity/httpServerReadinessTransport.js';
 import {
-	createDesktopAuthCallbackPages,
-	callbackPageMessages
-} from '../../src/main/desktopAuthCallbackPage.js';
-import { createLocalization } from '../../src/shared/localization.js';
+	HttpServerReadinessTransport,
+	READINESS_TIMEOUT_MS
+} from '../../src/main/identity/httpServerReadinessTransport.js';
+import { DesktopAuthCallbackPages, IDesktopAuthCallbackPages } from '../../src/main/identity/desktopAuthCallbackPages.js';
 import { acquireDesktopInstanceLock } from '../../src/main/identity/desktopInstanceLock.js';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -28,7 +27,7 @@ import { AdministrationService } from '../../src/main/administration/administrat
 import { UserSettingsServer } from '../../src/main/settings/userSettingsServer.js';
 import { ExamActivityService } from '../../src/main/examActivity/examActivityService.js';
 import { AccountService } from '../../src/main/account/accountService.js';
-import { ServerHttpTransport } from '../../src/main/serverApi/serverHttpTransport.js';
+import { IServerHttpTransport, ServerHttpTransport } from '../../src/main/serverApi/serverHttpTransport.js';
 import {
 	installationKeyScope,
 	createDPoPProof
@@ -36,6 +35,21 @@ import {
 import { CancellationToken } from '../../src/vs/base/common/cancellation.js';
 import { ProductWindowCoordinator } from '../../src/shared/windows/windowCoordinator.js';
 import { ElectronProductWindowFactory } from '../../src/main/windows/electronProductWindowFactory.js';
+import { Event } from '../../src/vs/base/common/event.js';
+import { SyncDescriptor } from '../../src/vs/platform/instantiation/common/descriptors.js';
+import type { IInstantiationService } from '../../src/vs/platform/instantiation/common/instantiation.js';
+import { ServiceCollection } from '../../src/vs/platform/instantiation/common/serviceCollection.js';
+import { IUserSettingsSessionService } from '../../src/shared/settings/userSettingsSession.js';
+import { IAccountMainService } from '../../src/main/account/account.js';
+import { IAdministrationMainService } from '../../src/main/administration/administration.js';
+import { IExamActivityMainService } from '../../src/main/examActivity/examActivity.js';
+import { IDesktopAuthorizationService } from '../../src/main/identity/desktopAuthorization.js';
+import { IDesktopCredentialStore } from '../../src/main/identity/desktopCredentialStore.js';
+import { IDesktopIdentityService } from '../../src/main/identity/desktopIdentity.js';
+import { IDesktopKeyCustody } from '../../src/main/identity/desktopSigningKey.js';
+import { IServerReadinessTransport } from '../../src/main/identity/serverReadiness.js';
+import { INativeHostMainService } from '../../src/main/nativeHost/nativeHost.js';
+import { createMainTestServices } from './mainTestComposition.js';
 
 const random = (): string => randomBytes(32).toString('base64url');
 /** Its own identity, so the test never touches a development or installed application's keys. */
@@ -79,6 +93,7 @@ if (probe) {
 			let service: DesktopAuthorizationService | undefined;
 			let windows: ProductWindowCoordinator | undefined;
 			let launch: DesktopIdentityCoordinator | undefined;
+			let windowServices: IInstantiationService | undefined;
 
 			try {
 				const key = await keys.loadOrCreate(scope);
@@ -89,41 +104,33 @@ if (probe) {
 				const createWindows = (): ProductWindowCoordinator => {
 					if (!service) { throw new Error('Authorization service is not initialized'); }
 					launch?.dispose();
-					launch = new DesktopIdentityCoordinator({
-						target: {
-							release: '1.0.0',
-							buildId: 'test',
-							platform: process.platform,
-							architecture: process.arch,
-							realtimeProtocol: 1,
-							authorizationProtocol: 1
-						},
-						transport: new HttpServerReadinessTransport(async () => {
-							throw Error('Readiness network is outside this authentication fixture');
-						}),
-						allowDevelopmentLoopback: false,
-						authorization: service
+					const instantiationService = createMainTestServices({
+						root,
+						services: [
+							[IDesktopAuthorizationService, service],
+							[IAccountMainService, new SyncDescriptor(AccountService)],
+							[IAdministrationMainService, new SyncDescriptor(AdministrationService)],
+							[IExamActivityMainService, new SyncDescriptor(ExamActivityService)],
+							[IUserSettingsSessionService, new SyncDescriptor(UserSettingsServer)],
+							[
+								IServerHttpTransport,
+								new ServerHttpTransport(async () => {
+									throw Error('Readiness network is outside this authentication fixture');
+								})
+							],
+							[
+								IServerReadinessTransport,
+								new SyncDescriptor(HttpServerReadinessTransport, [READINESS_TIMEOUT_MS])
+							]
+						]
 					});
+					launch = instantiationService.createInstance(DesktopIdentityCoordinator, Date.now);
+					windowServices = instantiationService;
 
 					return new ProductWindowCoordinator(
-						new ElectronProductWindowFactory({
-							production: false,
-							account: new AccountService(service),
-							administration: new AdministrationService(service),
-							examActivity: new ExamActivityService(service),
-							settings: new UserSettingsServer(service),
-							launchIdentity: launch,
-							rendererByKind: {
-								launch: join(root, 'launch.html'),
-								authenticated: join(root, 'authenticated.html'),
-								candidate: join(root, 'unavailable.html')
-							},
-							preloadByKind: {
-								launch: join(root, 'launchPreload.cjs'),
-								authenticated: join(root, 'authenticatedPreload.cjs'),
-								candidate: join(root, 'unavailable.cjs')
-							}
-						}),
+						instantiationService
+							.createChild(new ServiceCollection([IDesktopIdentityService, launch]))
+							.createInstance(ElectronProductWindowFactory, {}),
 						{ accept: () => { } }
 					);
 				};
@@ -291,44 +298,35 @@ if (probe) {
 					if (path.endsWith('/logout')) { return new Response(null, { status: 204 }); }
 					throw new Error('Unexpected test route');
 				});
-				const createService = () =>
-					new DesktopAuthorizationService({
-						applicationId,
-						target: {
-							release: '1.0.0',
-							buildId: 'test',
-							platform: process.platform,
-							architecture: process.arch,
-							realtimeProtocol: 1,
-							authorizationProtocol: 1
-						},
-						keys,
-						credentials,
-						transport: http,
-						callbackPages: createDesktopAuthCallbackPages(
-							createLocalization({
-								requestedLocale: 'en',
-								messages: Object.values(callbackPageMessages)
-							}),
-							join(root, 'branding')
-						),
-						confirmationPages: createDesktopAuthCallbackPages(
-							createLocalization({
-								requestedLocale: 'en',
-								messages: Object.values(callbackPageMessages)
-							}),
-							join(root, 'branding'),
-							'dark',
-							'confirm'
-						),
-						async openBrowser() {
-							browserOpens++;
-							const callback = new URL(String(started.callback_url));
-							callback.searchParams.set('state', String(started.state));
-							callback.searchParams.set('code', random());
-							assert.equal((await fetch(callback)).status, 200);
-						},
-						async onAuthenticated(identity) {
+
+				const createService = (): DesktopAuthorizationService => {
+					const authorization = createMainTestServices({
+						root,
+						services: [
+							[IDesktopKeyCustody, keys],
+							[IDesktopCredentialStore, credentials],
+							[IServerHttpTransport, http],
+							[IDesktopAuthCallbackPages, new SyncDescriptor(DesktopAuthCallbackPages)],
+							[
+								INativeHostMainService,
+								{
+									_serviceBrand: undefined,
+									onDidResume: Event.None,
+									isOnline: () => true,
+									openExternal: async () => {
+										browserOpens++;
+										const callback = new URL(String(started.callback_url));
+										callback.searchParams.set('state', String(started.state));
+										callback.searchParams.set('code', random());
+										assert.equal((await fetch(callback)).status, 200);
+									}
+								}
+							]
+						]
+					}).createInstance(DesktopAuthorizationService);
+					authorization.onDidAuthenticate((event) => {
+						const identity = event.identity;
+						event.join((async () => {
 							windows!.completeSignIn({
 								kind: 'authenticated',
 								windowId: 'identity-test-account',
@@ -338,8 +336,12 @@ if (probe) {
 								initialDestination: 'account',
 								identity
 							});
-						}
+						})());
 					});
+
+					return authorization;
+				};
+
 				service = createService();
 				windows = createWindows();
 				windows.openInitial({
@@ -433,7 +435,7 @@ if (probe) {
 				);
 				assert.equal(
 					(
-						await new ExamActivityService(service).examActivity(
+						await windowServices!.createInstance(ExamActivityService).examActivity(
 							{ principalId: 'b'.repeat(26), sessionId },
 							{ kind: 'context' }
 						)
@@ -470,7 +472,7 @@ if (probe) {
 				await service.refresh();
 				await service.signOut();
 				assert.deepEqual(
-					await new ExamActivityService(service).examActivity(
+					await windowServices!.createInstance(ExamActivityService).examActivity(
 						{ principalId, sessionId },
 						{ kind: 'activity' }
 					),

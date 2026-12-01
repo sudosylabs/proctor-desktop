@@ -27,6 +27,8 @@ import {
 } from '../../../src/main/account/accountWire.js';
 import { encodeRequest } from '../../../src/main/serverApi/requestEncoding.js';
 import { operationContract } from '../../../src/main/serverApi/serverContract.js';
+import { createAccountService, fakeAccountService, fakeUserSettingsService, withServices } from '../mainTestServices.js';
+import { IAccountMainService } from '../../../src/main/account/account.js';
 const historyURL = (query: Parameters<typeof accountHistoryQuery>[0]) =>
 	encodeRequest('https://example.test', 'listCurrentUserAuditEvents', {
 		query: accountHistoryQuery(query)
@@ -102,32 +104,26 @@ void test('account IPC binds identity, rejects extra arguments, rechecks the sen
 	let authorized = true;
 	let calls = 0;
 	let finish: ((value: { kind: 'success' }) => void) | undefined;
-	let removed = '';
-	const bridge = new AccountIpcBridge(
-		{
-			handle(channel, listener) {
-				assert.equal(channel, 'prctr:authenticated:account');
-				handler = listener;
-			},
-			removeHandler(channel) {
-				removed = channel;
-			}
-		},
-		{ principalId: id, sessionId: id },
-		{
-			async account(binding) {
-				assert.deepEqual(binding, { principalId: id, sessionId: id });
-				calls++;
+	const removed: string[] = [];
+	const bridge = withServices([IAccountMainService, fakeAccountService({
+		async account(binding) {
+			assert.deepEqual(binding, { principalId: id, sessionId: id });
+			calls++;
 
-				return new Promise((resolve) => {
-					finish = resolve;
-				});
-			}
-		},
-		() => {
-			if (!authorized) { throw new Error('Unauthorized sender'); }
+			return new Promise((resolve) => {
+				finish = resolve;
+			});
 		}
-	);
+	})]).createInstance(AccountIpcBridge, {
+		handle(channel, listener) {
+			if (channel === 'prctr:authenticated:account') { handler = listener; }
+		},
+		removeHandler(channel) {
+			removed.push(channel);
+		}
+	}, { principalId: id, sessionId: id }, () => {
+		if (!authorized) { throw new Error('Unauthorized sender'); }
+	});
 	const event = {} as InvokeEvent;
 	const invoke = (...args: unknown[]) => Promise.resolve(handler!(event, ...args));
 	authorized = false;
@@ -140,7 +136,7 @@ void test('account IPC binds identity, rejects extra arguments, rechecks the sen
 	bridge.dispose();
 	finish?.({ kind: 'success' });
 	assert.deepEqual(await pending, { kind: 'error', reason: 'sessionEnded' });
-	assert.equal(removed, 'prctr:authenticated:account');
+	assert.deepEqual(removed.sort(), ['prctr:authenticated:account', 'prctr:authenticated:account:observe']);
 	await assert.rejects(invoke({ kind: 'openSecurity' }), /closed/);
 	bridge.dispose();
 });
@@ -253,7 +249,7 @@ void test('closing an authenticated window fences settings requests waiting for 
 		},
 		contents,
 		{ principalId: id, sessionId: id },
-		{
+		fakeUserSettingsService({
 			readSettings: async () => read,
 			commitSettings: async () => {
 				commits++;
@@ -261,7 +257,7 @@ void test('closing an authenticated window fences settings requests waiting for 
 				return { kind: 'success', revision: 'revision' };
 			},
 			onDidChangeSettings: () => ({ dispose() { } })
-		}
+		})
 	);
 	const pending = Promise.resolve(
 		handlers.get('prctr:authenticated:settings:commit')!(event, {
@@ -301,7 +297,7 @@ void test('settings changed elsewhere reach an open authenticated window until i
 		{ handle: () => { }, removeHandler: () => { } },
 		contents,
 		{ principalId: id, sessionId: id },
-		{
+		fakeUserSettingsService({
 			readSettings: async () => latest,
 			commitSettings: async () => ({ kind: 'unavailable' }),
 			onDidChangeSettings: (_binding, listener) => {
@@ -314,7 +310,7 @@ void test('settings changed elsewhere reach an open authenticated window until i
 					}
 				};
 			}
-		}
+		})
 	);
 	while (!announce) { await new Promise((resolve) => setImmediate(resolve)); }
 	assert.equal(subscriptions, 1);
@@ -790,7 +786,6 @@ void test('history queries use the server filter names and parse a minimized pag
 });
 
 void test('a Session or desktop rename is exact, and a Desktop Session names its registration', async () => {
-	const { AccountService } = await import('../../../src/main/account/accountService.js');
 	const { SessionApi } = await import('../../../src/main/serverApi/sessionApi.js');
 	const registration = 'r'.repeat(26);
 	const other = 'b'.repeat(26);
@@ -864,7 +859,7 @@ void test('a Session or desktop rename is exact, and a Desktop Session names its
 			return answers.shift() as never;
 		}
 	});
-	const service = new AccountService({
+	const service = createAccountService({
 		apiForSession: () => api,
 		currentRegistration: () => registration
 	} as never);
@@ -930,7 +925,6 @@ void test('a Session or desktop rename is exact, and a Desktop Session names its
 });
 
 void test('Sessions and registered desktops refresh on the server event that covers both', async () => {
-	const { AccountService } = await import('../../../src/main/account/accountService.js');
 	const subscriptions: string[] = [];
 	const polls: number[] = [];
 	const refreshed: unknown[] = [];
@@ -958,7 +952,7 @@ void test('Sessions and registered desktops refresh on the server event that cov
 			}
 		}
 	};
-	const service = new AccountService({
+	const service = createAccountService({
 		apiForSession: () => api as never,
 		currentRegistration: () => id,
 		signOut: async () => { },
@@ -1007,7 +1001,6 @@ void test('another sign-in is offered only when it is not linked, and linking op
 		{ kind: 'linkProvider', providerId: 'cas', returnTo: 'https://x.test' }
 	]) { assert.throws(() => validateAccountIntent(value), JSON.stringify(value)); }
 
-	const { AccountService } = await import('../../../src/main/account/accountService.js');
 	const { SessionApi } = await import('../../../src/main/serverApi/sessionApi.js');
 	const binding = { principalId: id, sessionId: id2 };
 	const opened: string[] = [];
@@ -1032,7 +1025,7 @@ void test('another sign-in is offered only when it is not linked, and linking op
 			};
 		}
 	});
-	const service = new AccountService({
+	const service = createAccountService({
 		apiForSession: () => api,
 		currentRegistration: () => id,
 		openBrowser: async (url: string) => void opened.push(url)
@@ -1058,7 +1051,6 @@ void test('another sign-in is offered only when it is not linked, and linking op
 });
 
 void test('the security page reads linked and offered sign-ins with two-step status', async () => {
-	const { AccountService } = await import('../../../src/main/account/accountService.js');
 	const { SessionApi } = await import('../../../src/main/serverApi/sessionApi.js');
 	const binding = { principalId: id, sessionId: id2 };
 	const json = (value: unknown) => ({
@@ -1085,7 +1077,7 @@ void test('the security page reads linked and offered sign-ins with two-step sta
 			});
 		}
 	});
-	const service = new AccountService({
+	const service = createAccountService({
 		apiForSession: () => api,
 		currentRegistration: () => id
 	} as never);

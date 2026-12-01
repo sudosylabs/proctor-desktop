@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["DOM", "DOM.Iterable", "ES2024", "ESNext.Disposable", "WebWorker.ImportScripts"],
+    "types": ["trusted-types", "@webgpu/types", "wicg-file-system-access"]
+  },
+  "include": ["./windows/**/*.ts", "./shared/**/*.ts", "./vs/**/*.ts", "../test/browser/**/*.ts"],
+  "exclude": [
+    "./vs/**/node/**",
+    "./vs/**/electron-main/**",
+    "./vs/**/electron-utility/**",
+    "./vs/**/electron-browser/**"
+  ]
+}

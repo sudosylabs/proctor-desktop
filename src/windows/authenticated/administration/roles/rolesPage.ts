@@ -89,11 +89,11 @@ export class RolesPage extends Disposable implements PageView {
 		);
 		this._register(create.onDidRequest(() => this.edit(undefined)));
 		this.menu = this._register(
-			new PageMenuButton(
+			this.instantiationService.createInstance(
+				PageMenuButton,
 				headerActions,
 				format.text('classMore'),
-				() => this.menuActions(),
-				pane
+				() => this.menuActions()
 			)
 		);
 		this.menu.element.hidden = true;

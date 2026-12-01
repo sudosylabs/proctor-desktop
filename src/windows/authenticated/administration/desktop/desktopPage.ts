@@ -31,7 +31,6 @@ import { PageSection } from '../../pages/pageSection.js';
 import { PageSettings } from '../../pages/pageSettings.js';
 import { PageTable } from '../../pages/pageTable.js';
 import type { ServerRead } from '../../pages/serverRead.js';
-import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
 import { AdminFormDialog } from '../widgets/adminFormDialog.js';
@@ -79,7 +78,6 @@ export class DesktopPage extends Disposable implements PageView {
 		body: HTMLElement,
 		headerActions: HTMLElement,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IServerDataService serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IPagePaneContext private readonly pane: IPagePaneContext,
 		@IClipboardService private readonly clipboard: IClipboardService
@@ -185,10 +183,10 @@ export class DesktopPage extends Disposable implements PageView {
 			})
 		);
 		this.desktop = this._register(
-			administrationRead(serverData, { kind: 'desktopCompatibility' })
+			administrationRead(instantiationService, { kind: 'desktopCompatibility' })
 		);
 		this.releaseList = this._register(
-			administrationRead(serverData, { kind: 'desktopReleases', limit: 50 })
+			administrationRead(instantiationService, { kind: 'desktopReleases', limit: 50 })
 		);
 		this._register(this.desktop.onDidChange(() => this.render()));
 		this._register(this.releaseList.onDidChange(() => this.render()));

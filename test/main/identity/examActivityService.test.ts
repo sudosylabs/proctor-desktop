@@ -11,7 +11,7 @@ import { ServerApiError } from '../../../src/shared/serverApi/serverApi.js';
 import { SessionApi } from '../../../src/main/serverApi/sessionApi.js';
 import type { EncodedApiRequest } from '../../../src/main/serverApi/requestEncoding.js';
 import type { HttpResponse } from '../../../src/main/serverApi/serverHttpTransport.js';
-import { ExamActivityService } from '../../../src/main/examActivity/examActivityService.js';
+import { createExamActivityService } from '../mainTestServices.js';
 
 const id = 'y'.repeat(26);
 const binding = Object.freeze({ principalId: id, sessionId: 's'.repeat(26) });
@@ -34,7 +34,7 @@ function harness(answer: (request: EncodedApiRequest) => HttpResponse) {
 			return answer(request);
 		}
 	});
-	const service = new ExamActivityService({
+	const service = createExamActivityService({
 		apiForSession(value) {
 			if (value.sessionId !== binding.sessionId) { throw new ServerApiError('sessionEnded'); }
 

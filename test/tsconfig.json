@@ -1,0 +1,20 @@
+{
+  "extends": "../src/tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["DOM", "DOM.Iterable", "ES2024", "ESNext.Disposable"],
+    "types": ["node"]
+  },
+  "include": [
+    "./**/*.ts",
+    "../src/vs/base/common/thenable.d.ts",
+    "../src/vs/base/browser/styleSheets.d.ts"
+  ],
+  "exclude": [
+    "./browser/**",
+    "./checks/**",
+    "./main/**",
+    "./electron/**",
+    "./native-agent/**",
+    "./vs/base/common/upstream/nodeBuiltins.d.ts"
+  ]
+}

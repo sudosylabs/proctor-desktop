@@ -8,6 +8,7 @@
 import { Emitter, type Event } from '../../../vs/base/common/event.js';
 import { Disposable } from '../../../vs/base/common/lifecycle.js';
 import { addDisposableListener } from '../../../vs/base/browser/dom.js';
+import { IdGenerator } from '../../../vs/base/common/idGenerator.js';
 import './textField.css';
 
 export interface TextFieldState {
@@ -28,7 +29,7 @@ export interface TextFieldOptions extends TextFieldState {
 	readonly prefix?: string;
 }
 
-let fieldSequence = 0;
+const fieldIds = new IdGenerator('prctr-field-');
 export class TextFieldControl extends Disposable {
 	readonly element: HTMLDivElement;
 	readonly input: HTMLInputElement;
@@ -41,7 +42,7 @@ export class TextFieldControl extends Disposable {
 	constructor(host: HTMLElement, options: TextFieldOptions) {
 		super();
 		const document = host.ownerDocument;
-		const id = `prctr-field-${++fieldSequence}`;
+		const id = fieldIds.nextId();
 		this.element = document.createElement('div');
 		this.element.className = 'prctr-text-field';
 		const label = document.createElement('label');

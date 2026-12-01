@@ -8,7 +8,7 @@
 import { createRequire } from 'node:module';
 import { createPublicKey, createHash } from 'node:crypto';
 import type {
-	DesktopKeyCustody,
+	IDesktopKeyCustody,
 	DesktopSigningKey,
 	DesktopPublicJwk
 } from './desktopSigningKey.js';
@@ -21,7 +21,7 @@ interface NativeKeys {
 }
 
 /** Module location comes only from the trusted process composition, never IPC. */
-export function loadNativeDesktopKeyCustody(modulePath: string): DesktopKeyCustody {
+export function loadNativeDesktopKeyCustody(modulePath: string): IDesktopKeyCustody {
 	const value: unknown = createRequire(import.meta.url)(modulePath);
 
 	if (
@@ -38,6 +38,7 @@ export function loadNativeDesktopKeyCustody(modulePath: string): DesktopKeyCusto
 	const native = value as NativeKeys;
 
 	return {
+		_serviceBrand: undefined,
 		async loadOrCreate(scope): Promise<DesktopSigningKey> {
 			try {
 				const point = Buffer.from(native.publicKey(scope));

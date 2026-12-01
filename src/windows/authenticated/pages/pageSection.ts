@@ -19,9 +19,10 @@ import { PageFeedback } from './pageFeedback.js';
 import { IPagePaneContext } from './pagePaneContext.js';
 import type { PageReadState } from './pageRead.js';
 import { createRowMenuButton } from './rowMenuButton.js';
+import { IdGenerator } from '../../../vs/base/common/idGenerator.js';
 import './media/pageSection.css';
 
-let sectionSequence = 0;
+const sectionIds = new IdGenerator('prctr-page-section-');
 
 export interface PageRowAction {
 	readonly label: string;
@@ -184,7 +185,7 @@ export class PageSection extends Disposable {
 		this.failure = options.failure;
 		const document = host.ownerDocument;
 		const $ = createElementFactory(document);
-		const id = `prctr-page-section-${++sectionSequence}`;
+		const id = sectionIds.nextId();
 		this.heading = $('h2.prctr-page-section__title', {
 			id,
 			tabIndex: -1,

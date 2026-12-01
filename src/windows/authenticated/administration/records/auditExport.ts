@@ -78,7 +78,7 @@ export class AuditExport extends Disposable {
 		this.changes = this._register(instantiationService.createInstance(AdminChanges));
 		// How long a file can be downloaded, for a viewer who may read the retention policy.
 		this.retention = this._register(
-			administrationRead(serverData, { kind: 'retentionPolicy' })
+			administrationRead(instantiationService, { kind: 'retentionPolicy' })
 		);
 	}
 
@@ -142,7 +142,7 @@ export class AuditExport extends Disposable {
 				format: this.formatName(format)
 			})
 		});
-		const read = administrationRead(this.serverData, { kind: 'auditExport', id });
+		const read = administrationRead(this.instantiationService, { kind: 'auditExport', id });
 		let timer: ReturnType<typeof setTimeout> | undefined;
 
 		const settle = () => {

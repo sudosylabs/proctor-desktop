@@ -54,7 +54,6 @@ import {
 	IWorkbenchShellService,
 	IWorkbenchWindowService
 } from './workbenchServices.js';
-import type { WorkbenchShell } from './workbenchShell.js';
 
 export const RESET_LAYOUT_COMMAND_ID = 'prctr.workbench.resetLayout';
 export const WORKBENCH_RESET_LAYOUT_MESSAGE = defineMessage({
@@ -255,7 +254,7 @@ function bindWorkbenchContextKeys(service: IContextKeyService): BoundWorkbenchCo
 
 function focusedPart(
 	document: Document,
-	shell: WorkbenchShell,
+	shell: IWorkbenchShellService,
 	target: EventTarget | null
 ): WorkbenchPartId | '' {
 	const HTMLElementConstructor = document.defaultView?.HTMLElement;

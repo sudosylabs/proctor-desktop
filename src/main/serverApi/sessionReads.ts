@@ -15,6 +15,7 @@ import {
 import { Disposable, toDisposable, type IDisposable } from '../../vs/base/common/lifecycle.js';
 import { ServerApiError } from '../../shared/serverApi/serverApi.js';
 import { anyTagCovered, type ServerDataTag } from '../../shared/serverApi/serverDataTags.js';
+import { onUnexpectedError } from '../../vs/base/common/errors.js';
 
 /** A capability-owned cache key. Its first element names the capability that owns the read. */
 export type ReadKey = readonly [capability: string, ...rest: readonly unknown[]];
@@ -294,7 +295,7 @@ export class SessionReads extends Disposable {
 			.finally(() => {
 				this.refreshing = false;
 			})
-			.catch(() => { });
+			.catch(onUnexpectedError);
 	}
 
 	setFocused(value: boolean): void {
@@ -321,6 +322,7 @@ export class SessionReads extends Disposable {
 						.map((query) => query.promise)
 				)
 			);
+			// Only waiting for reads in flight: each read reports its own failure to its observers.
 			await Promise.all([...pending].map((promise) => promise?.catch(() => { })));
 			if (this.ended) { return; }
 			await Promise.all(

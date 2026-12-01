@@ -8,7 +8,7 @@
 import { Emitter, Event } from '../../../../base/common/event.js';
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
 import type { IWorkbenchColorTheme } from '../../../../platform/theme/common/workbenchThemeService.js';
-import type { BrowserThemeService } from '../../../../../windows/workbench/theme/themeService.js';
+import type { IBrowserThemeService } from '../../../../../windows/workbench/theme/themeService.js';
 import type {
 	IColorTheme,
 	IFileIconTheme,
@@ -39,7 +39,7 @@ export class EditorThemeService extends Disposable implements IEditorThemeServic
 	private readonly fileIcons: PackagedFileIconTheme;
 
 	constructor(
-		private readonly presentation: BrowserThemeService,
+		private readonly presentation: IBrowserThemeService,
 		document: Document
 	) {
 		super();

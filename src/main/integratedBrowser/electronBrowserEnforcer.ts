@@ -301,7 +301,7 @@ export class ElectronBrowserEnforcer implements PrivilegedBrowserEngine {
 			);
 			this.contents.setIgnoreMenuShortcuts(true);
 			this.contents.setZoomMode('isolated');
-			this.contents.setVisualZoomLevelLimits(1, 3).catch(() => { });
+			this.contents.setVisualZoomLevelLimits(1, 3).catch(onUnexpectedError);
 			this.contents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
 			this.setInputBlocked(true);
 		} catch (error) {

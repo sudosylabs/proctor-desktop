@@ -5,6 +5,8 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
+import { createDecorator } from '../../vs/platform/instantiation/common/instantiation.js';
+
 export interface StoredDesktopSession {
 	readonly phase: 'usable' | 'rotationPending';
 	readonly origin: string;
@@ -18,7 +20,11 @@ export interface StoredDesktopSession {
 	readonly refreshExpiresAt: number;
 }
 /** OS-encrypted credentials; access tokens are intentionally not accepted. */
-export interface DesktopCredentialStore {
+export const IDesktopCredentialStore = createDecorator<IDesktopCredentialStore>('desktopCredentialStore');
+
+export interface IDesktopCredentialStore {
+	readonly _serviceBrand: undefined;
+
 	read(scope: string): Promise<StoredDesktopSession | undefined>;
 	write(scope: string, value: StoredDesktopSession): Promise<void>;
 	delete(scope: string): Promise<void>;

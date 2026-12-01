@@ -6,9 +6,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { CapabilityObservationChannel } from '../capabilityObservation/capabilityObservationChannel.js';
-import type { IDisposable } from '../../vs/base/common/lifecycle.js';
 import type { SessionBinding } from '../../shared/serverApi/projection.js';
 import type { IpcMain, IpcMainInvokeEvent } from 'electron/main';
+import { IAccountMainService } from './account.js';
 import {
 	ACCOUNT_CHANNEL,
 	validateAccountIntent,
@@ -17,43 +17,32 @@ import {
 	type AccountResponse
 } from '../../shared/account/accountProtocol.js';
 
-export interface AccountCapability {
-	observeAccount?(
-		binding: SessionBinding,
-		intent: AccountIntent,
-		listener: (response: AccountResponse) => void
-	): IDisposable;
-	setApiFocused?(binding: SessionBinding, focused: boolean): void;
-	account(binding: SessionBinding, intent: AccountIntent): Promise<AccountResponse>;
-}
 
 /** One capability owned by one authenticated main frame and immutable Session Binding. */
 export class AccountIpcBridge {
 	private disposed = false;
 	private readonly observation:
-		CapabilityObservationChannel<AccountIntent, AccountResponse> | undefined;
+		CapabilityObservationChannel<AccountIntent, AccountResponse>;
 
 	constructor(
 		private readonly ipc: Pick<IpcMain, 'handle' | 'removeHandler'>,
 		binding: SessionBinding,
-		service: AccountCapability,
-		authorize: (event: IpcMainInvokeEvent) => void
+		authorize: (event: IpcMainInvokeEvent) => void,
+		@IAccountMainService service: IAccountMainService
 	) {
 		const bound = Object.freeze({
 			principalId: binding.principalId,
 			sessionId: binding.sessionId
 		});
 
-		if (service.observeAccount) {
-			this.observation = new CapabilityObservationChannel(ipc, {
-				channel: `${ACCOUNT_CHANNEL}:observe`,
-				validateIntent: validateAccountIntent,
-				validateResponse: validateAccountResponse,
-				authorize,
-				observe: (intent, listener) => service.observeAccount!(bound, intent, listener),
-				failure: { kind: 'error', reason: 'unavailable' }
-			});
-		}
+		this.observation = new CapabilityObservationChannel(ipc, {
+			channel: `${ACCOUNT_CHANNEL}:observe`,
+			validateIntent: validateAccountIntent,
+			validateResponse: validateAccountResponse,
+			authorize,
+			observe: (intent, listener) => service.observeAccount(bound, intent, listener),
+			failure: { kind: 'error', reason: 'unavailable' }
+		});
 
 		ipc.handle(ACCOUNT_CHANNEL, async (event, ...args: unknown[]) => {
 			if (this.disposed) { throw new Error('Account capability is closed'); }
@@ -70,7 +59,7 @@ export class AccountIpcBridge {
 	dispose(): void {
 		if (this.disposed) { return; }
 		this.disposed = true;
-		this.observation?.dispose();
+		this.observation.dispose();
 		this.ipc.removeHandler(ACCOUNT_CHANNEL);
 	}
 }

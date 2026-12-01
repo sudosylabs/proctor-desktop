@@ -45,6 +45,7 @@ import type { PageView } from '../../pages/pagePane.js';
 import './media/settingsPage.css';
 import { SettingRowView, type SettingRowChoice, type SettingValue } from './settingRow.js';
 import { EditorPreview, editorThemeName, type EditorPreviewState } from './settingsPreview.js';
+import { onUnexpectedError } from '../../../../vs/base/common/errors.js';
 
 /** The scheme aliases are for the exam window's own choice; the page lists named themes. */
 const SCHEME_ALIASES = new Set(['light', 'dark', 'hcLight', 'hcDark']);
@@ -437,7 +438,7 @@ export class SettingsPage extends Disposable implements PageView {
 	private previewDraft(): void {
 		const draft = this.draft;
 		if (draft === undefined) { return; }
-		void this.client.preview({ source: draft.source }).catch(() => undefined);
+		void this.client.preview({ source: draft.source }).catch(onUnexpectedError);
 	}
 
 	private scheduleSave(): void {

@@ -34,13 +34,7 @@ import {
 } from '../../build/lint/rules.ts';
 
 void test('test commands include every Node suite and close each Electron prerequisite', () => {
-	assert.deepEqual(selectSuites('unit'), [
-		'checks',
-		'base',
-		'platform',
-		'editor',
-		'native-agent'
-	]);
+	assert.deepEqual(selectSuites('unit'), ['checks', 'node', 'native-agent']);
 	assert.deepEqual(selectSuites('electron'), [
 		'browser',
 		'window-skeleton',

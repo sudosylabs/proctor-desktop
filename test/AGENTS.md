@@ -6,8 +6,8 @@ Check selection and completion evidence follow the root
 Suites and their build prerequisites are defined in `build/lib/testSuites.ts` and
 run with `node scripts/test.ts <suite>`.
 
-- Test through the module's public interface and assert observable behavior,
-  failure, and recovery. Name each test for the behavior it proves.
+- How to write a test, at which level, with which doubles, and when to delete
+  one: [`write-tests`](../.agents/skills/write-tests/SKILL.md).
 - A test file that imports `base/common/lifecycle` calls
   `ensureNoDisposablesAreLeakedInTestSuite()` from
   `test/vs/base/common/upstream/upstreamTestUtils.ts`, and adds what it creates to

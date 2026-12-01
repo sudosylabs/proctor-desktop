@@ -12,7 +12,7 @@ import {
 	refusedDebuggingSwitch
 } from '../../../src/main/environment/debuggingSwitches.ts';
 
-suite('debugging switches', () => {
+void suite('debugging switches', () => {
 	const launch = (built: boolean, switches: readonly string[], argv: readonly string[] = []) => ({
 		built,
 		argv,

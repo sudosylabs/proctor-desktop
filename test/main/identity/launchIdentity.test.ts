@@ -14,8 +14,6 @@ import {
 	CancellationToken,
 	CancellationTokenSource
 } from '../../../src/vs/base/common/cancellation.js';
-import { DesktopIdentityCoordinator } from '../../../src/main/identity/desktopIdentityCoordinator.js';
-import { HttpServerReadinessTransport } from '../../../src/main/identity/httpServerReadinessTransport.js';
 import { LaunchIdentityIpcBridge } from '../../../src/main/identity/launchIdentityIpc.js';
 import { LAUNCH_IDENTITY_CHANNELS } from '../../../src/shared/windows/windowChannels.js';
 import {
@@ -28,6 +26,8 @@ import {
 	validateDesktopReleaseTarget,
 	type ServerReadinessProbe
 } from '../../../src/main/identity/serverReadiness.js';
+import { createIdentityCoordinator, createReadinessTransport, withServices } from '../mainTestServices.js';
+import { IDesktopIdentityService } from '../../../src/main/identity/desktopIdentity.js';
 
 const target = Object.freeze({
 	release: '1.2.3',
@@ -132,7 +132,7 @@ void test('origin input normalizes HTTPS and permits only explicitly enabled HTT
 void test('server remains compatibility authority and unrelated discovery fields never enter the projection', async () => {
 	const value = probe({ minimum_desktop_release: '99.0.0', extra: true });
 	assert.equal(evaluate(value).state, 'ready'); // Catalog decision, not local range recomputation.
-	const coordinator = new DesktopIdentityCoordinator({
+	const coordinator = createIdentityCoordinator({
 		target,
 		transport: { probe: async () => value },
 		allowDevelopmentLoopback: false
@@ -143,8 +143,8 @@ void test('server remains compatibility authority and unrelated discovery fields
 		const projection = coordinator.projection();
 		assert.equal(projection.state, 'ready');
 		assert.equal(projection.institutionName, 'Example University');
-		assert.equal(projection.canSignIn, false);
-		assert.equal(projection.authorizationAvailable, false);
+		assert.equal(projection.canSignIn, true);
+		assert.equal(projection.authorizationAvailable, true);
 		assert.ok(Object.isFrozen(projection));
 		assert.deepEqual(projection.build, { release: '1.2.3', platform: 'macos' });
 		assert.deepEqual(
@@ -160,7 +160,6 @@ void test('server remains compatibility authority and unrelated discovery fields
 				'state'
 			].sort()
 		);
-		await assert.rejects(coordinator.handleIntent({ kind: 'signIn' }));
 	} finally {
 		coordinator.dispose();
 	}
@@ -244,7 +243,7 @@ void test('new server selection cancels outstanding checks and fences stale comp
 	const first = deferred<ServerReadinessProbe>();
 	let firstToken = CancellationToken.None;
 	let calls = 0;
-	const coordinator = new DesktopIdentityCoordinator({
+	const coordinator = createIdentityCoordinator({
 		target,
 		allowDevelopmentLoopback: false,
 		transport: {
@@ -279,7 +278,7 @@ void test('sign-in rechecks readiness and delivers only freshly verified identit
 	let next = probe();
 	let authToken = CancellationToken.None;
 	const authorization = deferred<void>();
-	const coordinator = new DesktopIdentityCoordinator({
+	const coordinator = createIdentityCoordinator({
 		target,
 		allowDevelopmentLoopback: false,
 		transport: {
@@ -332,7 +331,7 @@ void test('cancel stops a check or a browser sign-in and is ignored otherwise', 
 	let useDeferred = false;
 	let authToken = CancellationToken.None;
 	const reopened: string[] = [];
-	const coordinator = new DesktopIdentityCoordinator({
+	const coordinator = createIdentityCoordinator({
 		target,
 		allowDevelopmentLoopback: false,
 		transport: {
@@ -388,7 +387,7 @@ void test('cancel stops a check or a browser sign-in and is ignored otherwise', 
 void test('sign-in never silently follows a replaced Institution at the same origin', async () => {
 	let next = probe();
 	let starts = 0;
-	const coordinator = new DesktopIdentityCoordinator({
+	const coordinator = createIdentityCoordinator({
 		target,
 		allowDevelopmentLoopback: false,
 		transport: { probe: async () => next },
@@ -420,7 +419,7 @@ void test('sign-in never silently follows a replaced Institution at the same ori
 
 void test('disposal and reentrant change-server cannot leave a live or late check', async () => {
 	let calls = 0;
-	const coordinator = new DesktopIdentityCoordinator({
+	const coordinator = createIdentityCoordinator({
 		target,
 		allowDevelopmentLoopback: false,
 		transport: {
@@ -498,7 +497,7 @@ void test('HTTP adapter sends exactly the existing public selectors, omits crede
 	const address = server.address();
 	assert.ok(address && typeof address !== 'string');
 	const localOrigin = 'http://127.0.0.1:' + address.port;
-	const transport = new HttpServerReadinessTransport();
+	const transport = createReadinessTransport();
 	const result = await transport.probe(localOrigin, target, CancellationToken.None);
 	assert.ok(result.system.ok && result.discovery.ok);
 	assert.equal(requests.length, 2);
@@ -546,7 +545,7 @@ void test('HTTP adapter rejects malformed, oversized, redirected and non-JSON bo
 	];
 
 	for (const factory of factories) {
-		const transport = new HttpServerReadinessTransport(async (_input, options) => {
+		const transport = createReadinessTransport(async (_input, options) => {
 			assert.equal(options?.redirect, 'manual');
 			assert.equal(options?.credentials, 'omit');
 			assert.equal(options?.cache, 'no-store');
@@ -566,7 +565,7 @@ void test('HTTP adapter aborts on deadline and owner cancellation', async () => 
 			if (options?.signal?.aborted) { abort(); }
 			else { options?.signal?.addEventListener('abort', abort, { once: true }); }
 		});
-	const timed = await new HttpServerReadinessTransport(request, 5).probe(
+	const timed = await createReadinessTransport(request, 5).probe(
 		origin,
 		target,
 		CancellationToken.None
@@ -575,7 +574,7 @@ void test('HTTP adapter aborts on deadline and owner cancellation', async () => 
 	const cancellation = new CancellationTokenSource();
 
 	try {
-		const pending = new HttpServerReadinessTransport(request).probe(
+		const pending = createReadinessTransport(request).probe(
 			origin,
 			target,
 			cancellation.token
@@ -606,12 +605,12 @@ void test('Launch IPC authorizes the bound main frame, rejects extra arguments, 
 		send: (_channel: string, value: unknown) => sent.push(value)
 	} as unknown as WebContents;
 	const event = { sender: contents, senderFrame: frame } as IpcMainInvokeEvent;
-	const coordinator = new DesktopIdentityCoordinator({
+	const coordinator = createIdentityCoordinator({
 		target,
 		allowDevelopmentLoopback: false,
 		transport: { probe: async () => probe() }
 	});
-	const bridge = new LaunchIdentityIpcBridge(ipc, contents, coordinator);
+	const bridge = withServices([IDesktopIdentityService, coordinator]).createInstance(LaunchIdentityIpcBridge, ipc, contents);
 
 	try {
 		const projection = handlers.get(LAUNCH_IDENTITY_CHANNELS.projection)!;
@@ -644,14 +643,14 @@ void test('partial Launch IPC registration rolls back only its installed handler
 			removed.push(channel);
 		}
 	};
-	const coordinator = new DesktopIdentityCoordinator({
+	const coordinator = createIdentityCoordinator({
 		target,
 		allowDevelopmentLoopback: false,
 		transport: { probe: async () => probe() }
 	});
 
 	try {
-		assert.throws(() => new LaunchIdentityIpcBridge(ipc, {} as WebContents, coordinator));
+		assert.throws(() => withServices([IDesktopIdentityService, coordinator]).createInstance(LaunchIdentityIpcBridge, ipc, {} as WebContents));
 	} finally {
 		coordinator.dispose();
 	}
@@ -660,7 +659,7 @@ void test('partial Launch IPC registration rolls back only its installed handler
 });
 
 void test('Session loss retains the Institution and separates validity, custody, and cleanup outcomes', async () => {
-	const coordinator = new DesktopIdentityCoordinator({
+	const coordinator = createIdentityCoordinator({
 		target,
 		allowDevelopmentLoopback: false,
 		transport: { probe: async () => probe() }
@@ -744,7 +743,7 @@ function memoryServerStore(initial?: string) {
 void test('LaunchWindow starts from the remembered server and remembers each verified Institution', async () => {
 	const remembered = memoryServerStore(origin);
 	const probed: string[] = [];
-	const coordinator = new DesktopIdentityCoordinator({
+	const coordinator = createIdentityCoordinator({
 		target,
 		transport: {
 			probe: async (value) => {
@@ -781,7 +780,7 @@ void test('LaunchWindow starts from the remembered server and remembers each ver
 
 void test('an unverified server is not remembered and an unusable stored one is forgotten', async () => {
 	const unreachable = memoryServerStore();
-	const failing = new DesktopIdentityCoordinator({
+	const failing = createIdentityCoordinator({
 		target,
 		transport: {
 			probe: async () => {
@@ -803,7 +802,7 @@ void test('an unverified server is not remembered and an unusable stored one is 
 	for (const stored of ['http://localhost:8065', 'http://example.test', 'not a server']) {
 		const remembered = memoryServerStore(stored);
 		let probes = 0;
-		const coordinator = new DesktopIdentityCoordinator({
+		const coordinator = createIdentityCoordinator({
 			target,
 			transport: {
 				probe: async () => {

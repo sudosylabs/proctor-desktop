@@ -174,7 +174,7 @@ export const dependencyCheck: Check = {
 			);
 		}
 
-		if (manifest.scripts?.['test:native'] !== 'node build/testNative.ts') {
+		if (manifest.scripts?.['test:native'] !== 'node build/tests/native.ts') {
 			diagnostics.push(
 				diagnostic(
 					'dependencies.admission',

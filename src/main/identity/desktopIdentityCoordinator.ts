@@ -10,10 +10,12 @@ import {
 	type DesktopSessionOutcome
 } from '../../shared/identity/desktopSessionOutcome.js';
 import { DesktopAuthorizationError } from './desktopAuthorizationError.js';
-import type { ServerOriginStore } from './serverOriginStore.js';
+import { IServerOriginStore } from './serverOriginStore.js';
+import { IDesktopAuthorizationService } from './desktopAuthorization.js';
+import { IEnvironmentMainService } from '../environment/environmentMainService.js';
+import type { IDesktopIdentityService } from './desktopIdentity.js';
 import {
-	CancellationTokenSource,
-	type CancellationToken
+	CancellationTokenSource
 } from '../../vs/base/common/cancellation.js';
 import { Emitter } from '../../vs/base/common/event.js';
 import { Disposable } from '../../vs/base/common/lifecycle.js';
@@ -28,30 +30,13 @@ import {
 	normalizeServerOrigin,
 	validateDesktopReleaseTarget,
 	type DesktopReleaseTarget,
-	type ServerReadinessTransport,
+	IServerReadinessTransport,
 	type VerifiedServerIdentity
 } from './serverReadiness.js';
 
-export interface DesktopIdentityCoordinatorOptions {
-	readonly target: DesktopReleaseTarget;
-	readonly transport: ServerReadinessTransport;
-	readonly allowDevelopmentLoopback: boolean;
-	/** The hosted-auth owner supplies this only when its complete privileged flow is available. */
-	readonly authorization?: {
-		start(identity: VerifiedServerIdentity, token: CancellationToken): Promise<void>;
-		/** Opens the pending sign-in page again; does nothing when no sign-in is waiting. */
-		reopenBrowser(): Promise<void>;
-	};
-	readonly now?: () => number;
-	/**
-	 * The origin last verified on this computer. LaunchWindow starts by checking it; a verified
-	 * Institution replaces it and Change server forgets it.
-	 */
-	readonly rememberedServer?: ServerOriginStore;
-}
+export class DesktopIdentityCoordinator extends Disposable implements IDesktopIdentityService {
+	declare readonly _serviceBrand: undefined;
 
-/** Privileged owner of selected-server readiness; renderers cannot assert readiness or choose build metadata. */
-export class DesktopIdentityCoordinator extends Disposable {
 	private readonly changes = this._register(new Emitter<LaunchIdentityProjection>());
 	readonly onDidChange = this.changes.event;
 	private readonly target: DesktopReleaseTarget;
@@ -65,11 +50,17 @@ export class DesktopIdentityCoordinator extends Disposable {
 	/** The last session outcome, shown until the candidate acts. */
 	private sessionOutcome: DesktopSessionOutcome | undefined;
 
-	constructor(private readonly options: DesktopIdentityCoordinatorOptions) {
-		const target = validateDesktopReleaseTarget(options.target);
+	constructor(
+		now: () => number,
+		@IEnvironmentMainService private readonly environment: IEnvironmentMainService,
+		@IServerReadinessTransport private readonly transport: IServerReadinessTransport,
+		@IDesktopAuthorizationService private readonly authorization: IDesktopAuthorizationService,
+		@IServerOriginStore private readonly rememberedServer: IServerOriginStore
+	) {
+		const target = validateDesktopReleaseTarget(environment.target);
 		super();
 		this.target = target;
-		this.now = options.now ?? Date.now;
+		this.now = now;
 		this._projection = this.makeProjection({ state: 'selectingServer' }, 0);
 		const remembered = this.rememberedOrigin();
 		if (remembered !== undefined) { void this.check(remembered, false); }
@@ -77,14 +68,14 @@ export class DesktopIdentityCoordinator extends Disposable {
 
 	/** The stored origin, held to the same rules as a typed address; anything else is forgotten. */
 	private rememberedOrigin(): string | undefined {
-		const store = this.options.rememberedServer;
-		const stored = store?.read();
+		const store = this.rememberedServer;
+		const stored = store.read();
 		if (stored === undefined) { return undefined; }
 
 		try {
-			return normalizeServerOrigin(stored, this.options.allowDevelopmentLoopback);
+			return normalizeServerOrigin(stored, this.environment.allowDevelopmentLoopback);
 		} catch {
-			store?.clear();
+			store.clear();
 
 			return undefined;
 		}
@@ -127,7 +118,7 @@ export class DesktopIdentityCoordinator extends Disposable {
 		switch (intent.kind) {
 			case 'changeServer':
 				this.cancel();
-				this.options.rememberedServer?.clear();
+				this.rememberedServer.clear();
 				this.publish({ state: 'selectingServer' });
 
 				return;
@@ -139,7 +130,7 @@ export class DesktopIdentityCoordinator extends Disposable {
 				try {
 					origin = normalizeServerOrigin(
 						intent.address,
-						this.options.allowDevelopmentLoopback
+						this.environment.allowDevelopmentLoopback
 					);
 				} catch {
 					this.publish({ state: 'invalidServer' });
@@ -157,7 +148,7 @@ export class DesktopIdentityCoordinator extends Disposable {
 
 				return;
 			case 'reopenBrowser':
-				if (this._projection.state === 'authorizing') { await this.options.authorization?.reopenBrowser(); }
+				if (this._projection.state === 'authorizing') { await this.authorization.reopenBrowser(); }
 
 				return;
 			case 'retry':
@@ -174,8 +165,7 @@ export class DesktopIdentityCoordinator extends Disposable {
 				if (
 					!this._projection.canSignIn ||
 					this.signingIn ||
-					!this._projection.origin ||
-					!this.options.authorization
+					!this._projection.origin
 				) {
 					throw new Error('Sign-in is not available');
 				}
@@ -199,7 +189,7 @@ export class DesktopIdentityCoordinator extends Disposable {
 
 		try {
 			if (!current()) { return; }
-			const probe = await this.options.transport.probe(origin, this.target, operation.token);
+			const probe = await this.transport.probe(origin, this.target, operation.token);
 			if (!current()) { return; }
 			const evaluation = evaluateServerReadiness(origin, this.target, probe, this.now());
 			const { identity, ...presentation } = evaluation;
@@ -218,19 +208,18 @@ export class DesktopIdentityCoordinator extends Disposable {
 			}
 
 			this.verifiedIdentity = identity;
-			if (identity) { this.options.rememberedServer?.write(identity.origin); }
+			if (identity) { this.rememberedServer.write(identity.origin); }
 
 			if (
 				startAuthorization &&
 				identity &&
-				evaluation.state === 'ready' &&
-				this.options.authorization
+				evaluation.state === 'ready'
 			) {
 				this.publish({ ...presentation, state: 'authorizing', origin });
 				if (!current()) { return; }
 
 				try {
-					await this.options.authorization.start(identity, operation.token);
+					await this.authorization.start(identity, operation.token);
 				} catch (error) {
 					if (current()) {
 						this.publish({
@@ -277,10 +266,9 @@ export class DesktopIdentityCoordinator extends Disposable {
 				platform: launchPlatform(this.target.platform)
 			},
 			developmentOrigin: presentation.origin?.startsWith('http:') ?? false,
-			authorizationAvailable: this.options.authorization !== undefined,
+			authorizationAvailable: true,
 			canSignIn:
 				presentation.state === 'ready' &&
-				this.options.authorization !== undefined &&
 				!this.signingIn
 		});
 	}

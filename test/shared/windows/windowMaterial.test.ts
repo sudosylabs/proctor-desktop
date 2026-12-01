@@ -14,7 +14,7 @@ import {
 
 const open = { reducedTransparency: false, highContrast: false };
 
-suite('Window material', () => {
+void suite('Window material', () => {
 	test('uses vibrancy on macOS and Mica on Windows 11', () => {
 		assert.strictEqual(resolveWindowMaterial('darwin', '25.0.0', open), 'vibrancy');
 		assert.strictEqual(resolveWindowMaterial('darwin', '27.2.0', open), 'vibrancy');

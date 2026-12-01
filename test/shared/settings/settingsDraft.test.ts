@@ -9,7 +9,7 @@ import assert from 'node:assert';
 import { suite, test } from '../../vs/base/common/upstream/testAdapter.ts';
 import { SettingsDraft, mergeSettingsSources } from '../../../src/shared/settings/settingsDraft.ts';
 
-suite('Settings draft', () => {
+void suite('Settings draft', () => {
 	test('structured and JSONC editing share one source', async () => {
 		const draft = new SettingsDraft('{\n  // font\n  "editor.fontSize": 14\n}', 'rev-1');
 		await draft.set('editor.fontSize', 18);

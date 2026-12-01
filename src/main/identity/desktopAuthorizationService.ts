@@ -12,7 +12,7 @@ import {
 	type ApiOperationId
 } from '../../shared/serverApi/serverApi.js';
 import type { SessionBinding } from '../../shared/serverApi/projection.js';
-import type { ServerHttpTransport } from '../serverApi/serverHttpTransport.js';
+import { IServerHttpTransport } from '../serverApi/serverHttpTransport.js';
 import { decodeResponse } from '../serverApi/responseDecoding.js';
 import { encodeRequest, type ApiRequestInput } from '../serverApi/requestEncoding.js';
 import { problemCode, sendWithDPoP, type DPoPBinding } from './dpopExchange.js';
@@ -21,22 +21,26 @@ import type { DesktopSessionOutcome } from '../../shared/identity/desktopSession
 import { createHash, randomBytes } from 'node:crypto';
 import { CancellationToken, CancellationTokenSource } from '../../vs/base/common/cancellation.js';
 import { Emitter } from '../../vs/base/common/event.js';
+import type { DesktopAuthenticationEvent, IDesktopAuthorizationService } from './desktopAuthorization.js';
+import { IEnvironmentMainService } from '../environment/environmentMainService.js';
+import { INativeHostMainService } from '../nativeHost/nativeHost.js';
+import { IDesktopAuthCallbackPages } from './desktopAuthCallbackPages.js';
 import { Disposable } from '../../vs/base/common/lifecycle.js';
 import {
 	validateAuthenticatedIdentity,
 	type AuthenticatedIdentity
 } from '../../shared/identity/authenticatedIdentity.js';
-import type { DesktopReleaseTarget, VerifiedServerIdentity } from './serverReadiness.js';
-import { LoopbackAuthServer, type LoopbackCallbackPages } from './loopbackAuthServer.js';
+import type { VerifiedServerIdentity } from './serverReadiness.js';
+import { LoopbackAuthServer } from './loopbackAuthServer.js';
 import { DesktopAuthorizationError } from './desktopAuthorizationError.js';
 import type { AccountFailure } from '../../shared/account/accountProtocol.js';
 import { accountFailure } from '../account/accountService.js';
 import {
 	installationKeyScope,
-	type DesktopSigningKey,
-	type DesktopKeyCustody
+	IDesktopKeyCustody,
+	type DesktopSigningKey
 } from './desktopSigningKey.js';
-import type { DesktopCredentialStore, StoredDesktopSession } from './desktopCredentialStore.js';
+import { IDesktopCredentialStore, type StoredDesktopSession } from './desktopCredentialStore.js';
 import {
 	record,
 	boundedText,
@@ -46,6 +50,8 @@ import {
 	type DesktopExchangeResult,
 	type DesktopTokens
 } from './desktopAuthProtocol.js';
+import { onUnexpectedError } from '../../vs/base/common/errors.js';
+import { IInstantiationService } from '../../vs/platform/instantiation/common/instantiation.js';
 
 interface CurrentSession {
 	readonly identity: VerifiedServerIdentity;
@@ -54,22 +60,11 @@ interface CurrentSession {
 	tokens: DesktopTokens;
 	stored: StoredDesktopSession;
 }
-export interface DesktopAuthorizationOptions {
-	readonly target: DesktopReleaseTarget;
-	/** The running application's identity, which keeps its installation keys apart. */
-	readonly applicationId: string;
-	readonly keys: DesktopKeyCustody;
-	readonly credentials: DesktopCredentialStore;
-	/** The single HTTP boundary every authentication and Session request goes through. */
-	readonly transport: ServerHttpTransport;
-	readonly openBrowser: (url: string) => Promise<void>;
-	readonly callbackPages: LoopbackCallbackPages;
-	/** The same pages worded for Confirm it's you, which never signs anyone in. */
-	readonly confirmationPages: LoopbackCallbackPages;
-	readonly onAuthenticated: (identity: AuthenticatedIdentity) => Promise<void>;
-}
-/** Owns credentials and exchange effects in main; emitted state never contains credentials. */
-export class DesktopAuthorizationService extends Disposable {
+export class DesktopAuthorizationService extends Disposable implements IDesktopAuthorizationService {
+	declare readonly _serviceBrand: undefined;
+
+	private readonly authenticated = this._register(new Emitter<DesktopAuthenticationEvent>());
+	readonly onDidAuthenticate = this.authenticated.event;
 	private readonly ended = this._register(new Emitter<DesktopSessionOutcome>());
 	readonly onDidEndSession = this.ended.event;
 	private session: CurrentSession | undefined;
@@ -87,7 +82,15 @@ export class DesktopAuthorizationService extends Disposable {
 	/** The sign-in page a browser is completing, kept so it can be opened again until it expires. */
 	private pendingSignInPage: { readonly url: string; readonly expiresAt: number } | undefined;
 	private api: SessionApi | undefined;
-	constructor(private readonly options: DesktopAuthorizationOptions) {
+	constructor(
+		@IEnvironmentMainService private readonly environment: IEnvironmentMainService,
+		@IDesktopKeyCustody private readonly keys: IDesktopKeyCustody,
+		@IDesktopCredentialStore private readonly credentials: IDesktopCredentialStore,
+		@IServerHttpTransport private readonly transport: IServerHttpTransport,
+		@INativeHostMainService private readonly nativeHost: INativeHostMainService,
+		@IDesktopAuthCallbackPages private readonly pages: IDesktopAuthCallbackPages,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
+	) {
 		super();
 	}
 
@@ -125,19 +128,19 @@ export class DesktopAuthorizationService extends Disposable {
 		};
 
 		const scope = installationKeyScope(
-			this.options.applicationId,
+			this.environment.applicationId,
 			identity.origin,
 			identity.institutionId
 		);
 		current();
-		const key = await this.options.keys.loadOrCreate(scope);
+		const key = await this.keys.loadOrCreate(scope);
 		current();
-		let saved = await this.options.credentials.read(scope);
+		let saved = await this.credentials.read(scope);
 		current();
 
 		if (saved?.phase === 'rotationPending') {
 			// A previous ambiguous rotation already requires a new interactive transaction.
-			await this.options.credentials.delete(scope);
+			await this.credentials.delete(scope);
 			current();
 			saved = undefined;
 		}
@@ -154,7 +157,7 @@ export class DesktopAuthorizationService extends Disposable {
 					saved.keyThumbprint !== thumbprint(key) ||
 					saved.refreshExpiresAt <= Date.now()
 				) {
-					await this.options.credentials.delete(scope);
+					await this.credentials.delete(scope);
 					throw new DesktopAuthorizationError('verificationRequired');
 				}
 
@@ -196,12 +199,12 @@ export class DesktopAuthorizationService extends Disposable {
 			current();
 			const projection = await this.context(session, cancellation);
 			current();
-			await this.options.credentials.write(scope, session.stored);
+			await this.credentials.write(scope, session.stored);
 			current();
 			this.session = session;
 			const activeSession = session;
 			const refreshing = () => this._refresh !== undefined;
-			const signer = new SessionRequestSigner(this.options.transport, {
+			const signer = this.instantiationService.createInstance(SessionRequestSigner, {
 				credentials: () =>
 					this.session === activeSession &&
 						this.generation === generation &&
@@ -233,7 +236,9 @@ export class DesktopAuthorizationService extends Disposable {
 				execute: (request) => signer.execute(request),
 				authorizeUpgrade: (url, challenge) => signer.authorizeUpgrade(url, challenge)
 			});
-			await this.options.onAuthenticated(projection);
+			const work: Promise<void>[] = [];
+			this.authenticated.fire({ identity: projection, join: (promise) => work.push(promise) });
+			await Promise.all(work);
 			current();
 			this.scheduleRefresh();
 		} catch (error) {
@@ -244,7 +249,8 @@ export class DesktopAuthorizationService extends Disposable {
 			}
 
 			if (session) {
-				await this.options.credentials.delete(scope).catch(() => undefined);
+				await this.credentials.delete(scope).catch(onUnexpectedError);
+				// The server may be unreachable; the deleted credential already ends the Session here.
 				await this.revoke(session).catch(() => undefined);
 			}
 
@@ -261,7 +267,7 @@ export class DesktopAuthorizationService extends Disposable {
 	): Promise<DesktopTokens> {
 		const state = randomBytes(32).toString('base64url');
 		const verifier = randomBytes(32).toString('base64url');
-		const listener = await LoopbackAuthServer.start(state, this.options.callbackPages, token);
+		const listener = await LoopbackAuthServer.start(state, this.pages.signIn, token);
 
 		try {
 			const target = this.selectors();
@@ -297,7 +303,7 @@ export class DesktopAuthorizationService extends Disposable {
 			let nonce = credential(started.nonce);
 			if (token.isCancellationRequested) { throw new DesktopAuthorizationError('cancelled'); }
 			this.pendingSignInPage = { url: resumeURL(authorizationURL), expiresAt };
-			await this.options.openBrowser(authorizationURL.href);
+			await this.nativeHost.openExternal(authorizationURL.href);
 			const code = await listener.waitForCode();
 			this.pendingSignInPage = undefined;
 			if (Date.now() >= expiresAt) { throw new DesktopAuthorizationError('timedOut'); }
@@ -328,9 +334,9 @@ export class DesktopAuthorizationService extends Disposable {
 					error instanceof DesktopAuthorizationError &&
 					error.reason === 'twoStepSetupRequired'
 				) {
-					await this.options
-						.openBrowser(new URL('/account/security', identity.origin).href)
-						.catch(() => undefined);
+					await this.nativeHost
+						.openExternal(new URL('/account/security', identity.origin).href)
+						.catch(onUnexpectedError);
 				}
 
 				throw error;
@@ -348,11 +354,11 @@ export class DesktopAuthorizationService extends Disposable {
 	async reopenBrowser(): Promise<void> {
 		const page = this.pendingSignInPage;
 		if (this.disposed || page === undefined || Date.now() >= page.expiresAt) { return; }
-		await this.options.openBrowser(page.url);
+		await this.nativeHost.openExternal(page.url);
 	}
 
 	private selectors(): Record<string, string | number> {
-		const target = this.options.target;
+		const target = this.environment.target;
 
 		return {
 			desktop_release: target.release,
@@ -372,7 +378,7 @@ export class DesktopAuthorizationService extends Disposable {
 	): Promise<DesktopTokens> {
 		// Persist the uncertainty barrier before sending a one-use refresh credential.
 		if (token.isCancellationRequested) { throw new DesktopAuthorizationError('cancelled'); }
-		await this.options.credentials.write(scope, { ...saved, phase: 'rotationPending' });
+		await this.credentials.write(scope, { ...saved, phase: 'rotationPending' });
 
 		try {
 			if (token.isCancellationRequested) { throw new DesktopAuthorizationError('cancelled'); }
@@ -395,7 +401,7 @@ export class DesktopAuthorizationService extends Disposable {
 			) { throw new DesktopAuthorizationError('verificationRequired'); }
 
 			if (token.isCancellationRequested) { throw new DesktopAuthorizationError('cancelled'); }
-			await this.options.credentials.write(scope, {
+			await this.credentials.write(scope, {
 				...saved,
 				phase: 'usable',
 				refreshToken: next.refreshToken,
@@ -406,7 +412,7 @@ export class DesktopAuthorizationService extends Disposable {
 			return next;
 		} catch (error) {
 			if (token.isCancellationRequested) {
-				await this.options.credentials.delete(scope).catch(() => undefined);
+				await this.credentials.delete(scope).catch(onUnexpectedError);
 				throw new DesktopAuthorizationError('cancelled');
 			}
 
@@ -435,7 +441,7 @@ export class DesktopAuthorizationService extends Disposable {
 		try {
 			const request = encodeRequest(origin, id, input as ApiRequestInput);
 			const exchange = await sendWithDPoP(
-				this.options.transport,
+				this.transport,
 				{ ...request, signal: controller.signal },
 				binding,
 				nonce
@@ -530,7 +536,7 @@ export class DesktopAuthorizationService extends Disposable {
 	}
 
 	openBrowser(url: string): Promise<void> {
-		return this.options.openBrowser(url);
+		return this.nativeHost.openExternal(url);
 	}
 
 	cancelReauthentication(binding: SessionBinding): void {
@@ -601,7 +607,7 @@ export class DesktopAuthorizationService extends Disposable {
 		try {
 			listener = await LoopbackAuthServer.start(
 				state,
-				this.options.confirmationPages,
+				this.pages.confirmation,
 				source.token
 			);
 			const started = await api.request('startDesktopReauthentication', {
@@ -619,7 +625,7 @@ export class DesktopAuthorizationService extends Disposable {
 
 			listener.expireAt(expiry(value.expires_at));
 			current();
-			await this.options.openBrowser(page.href);
+			await this.nativeHost.openExternal(page.href);
 			const code = await listener.waitForCode();
 			current();
 			const completed = await api.request('completeDesktopReauthentication', {
@@ -648,7 +654,7 @@ export class DesktopAuthorizationService extends Disposable {
 
 			return 'unavailable';
 		} finally {
-			await listener?.stop().catch(() => undefined);
+			await listener?.stop().catch(onUnexpectedError);
 			if (this.reauthentication === source) { this.reauthentication = undefined; }
 			source.dispose();
 		}
@@ -659,7 +665,7 @@ export class DesktopAuthorizationService extends Disposable {
 		if (!this.session) { return; }
 		this.refreshTimer = setTimeout(
 			() => {
-				void this.refresh().catch(() => undefined);
+				void this.refresh().catch(onUnexpectedError);
 			},
 			Math.max(
 				1000,
@@ -754,6 +760,7 @@ export class DesktopAuthorizationService extends Disposable {
 		};
 		this.ended.fire(pending);
 		// Join cancelled rotation before cleanup; a late write must not restore the Session.
+		// Its failure was already reported where the rotation ran.
 		await this._refresh?.catch(() => undefined);
 		const [local, remote] = await Promise.allSettled([
 			this.forget(session),
@@ -771,11 +778,11 @@ export class DesktopAuthorizationService extends Disposable {
 
 	private async forget(session: CurrentSession): Promise<void> {
 		// If deletion is interrupted, a surviving barrier requires fresh verification.
-		await this.options.credentials
+		await this.credentials
 			.write(session.scope, { ...session.stored, phase: 'rotationPending' })
 			.catch(() => undefined);
 		// Successful deletion confirms cleanup even when writing the barrier failed.
-		await this.options.credentials.delete(session.scope);
+		await this.credentials.delete(session.scope);
 	}
 
 	private async revoke(session: CurrentSession): Promise<void> {

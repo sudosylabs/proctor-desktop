@@ -15,7 +15,7 @@ import {
 	type LogEntryLevel
 } from '../../../src/shared/log/logEntry.ts';
 
-suite('Window log entries', () => {
+void suite('Window log entries', () => {
 	test('an entry is exactly a known level, a known area and a bounded message', () => {
 		assert.deepStrictEqual(
 			validateLogEntry({

@@ -96,7 +96,7 @@ async function create(writable = true) {
 	return { authority, cache, coordinator };
 }
 
-suite('UserSettingsCoordinator', () => {
+void suite('UserSettingsCoordinator', () => {
 	test('renderer projections expose only exact bounded effective presentation values', () => {
 		const projection = {
 			source: '{}',

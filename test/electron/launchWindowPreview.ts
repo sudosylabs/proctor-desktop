@@ -11,6 +11,12 @@ import { app, BrowserWindow, Menu, MenuItem, nativeTheme } from 'electron';
 import { DesktopIdentityCoordinator } from '../../src/main/identity/desktopIdentityCoordinator.js';
 import { ElectronProductWindowFactory } from '../../src/main/windows/electronProductWindowFactory.js';
 import type { ServerReadinessProbe } from '../../src/main/identity/serverReadiness.js';
+import { ServiceCollection } from '../../src/vs/platform/instantiation/common/serviceCollection.js';
+import { IDesktopAuthorizationService } from '../../src/main/identity/desktopAuthorization.js';
+import { IDesktopIdentityService } from '../../src/main/identity/desktopIdentity.js';
+import { IServerReadinessTransport } from '../../src/main/identity/serverReadiness.js';
+import { fakeAuthorizationService } from '../main/mainServiceFakes.js';
+import { createMainTestServices, testReleaseTarget } from './mainTestComposition.js';
 
 // Development-only preview. The production renderer and native chrome use an in-memory server seam.
 app.setName('Proctor Preview');
@@ -24,93 +30,85 @@ void app
 	.then(async () => {
 		const root = app.getAppPath();
 		nativeTheme.themeSource = 'dark';
-		const identity = new DesktopIdentityCoordinator({
-			target: {
-				release: '1.0.0',
-				buildId: 'preview',
-				platform: process.platform,
-				architecture: process.arch,
-				realtimeProtocol: 1,
-				authorizationProtocol: 1
-			},
+		const renderer = join(root, 'launch.html');
+		const instantiationService = createMainTestServices({
+			root,
 			allowDevelopmentLoopback: true,
-			transport: {
-				probe: async (selectedOrigin): Promise<ServerReadinessProbe> => {
-					await new Promise((resolve) => setTimeout(resolve, 500));
+			target: { ...testReleaseTarget, buildId: 'preview' },
+			rendererByKind: { launch: renderer, authenticated: renderer, candidate: renderer },
+			services: [
+				[IServerReadinessTransport, {
+					_serviceBrand: undefined,
+					probe: async (selectedOrigin: string): Promise<ServerReadinessProbe> => {
+						await new Promise((resolve) => setTimeout(resolve, 500));
 
-					if (!reachable) {
+						if (!reachable) {
+							return {
+								system: { ok: false, reason: 'unreachable' },
+								discovery: { ok: false, reason: 'unreachable' }
+							};
+						}
+
 						return {
-							system: { ok: false, reason: 'unreachable' },
-							discovery: { ok: false, reason: 'unreachable' }
-						};
-					}
-
-					return {
-						system: {
-							ok: true,
-							value: {
-								schema_version: 1,
-								server_time: '2026-09-08T12:00:00Z',
-								availability,
-								reason: availability,
-								compatibility,
-								compatibility_reason:
-									compatibility === 'compatible'
-										? 'compatible'
-										: 'release_too_old',
-								...(availability === 'maintenance'
-									? {
-										administrator_message:
-											'Scheduled maintenance. Please try again later.'
+							system: {
+								ok: true,
+								value: {
+									schema_version: 1,
+									server_time: '2026-09-08T12:00:00Z',
+									availability,
+									reason: availability,
+									compatibility,
+									compatibility_reason:
+										compatibility === 'compatible'
+											? 'compatible'
+											: 'release_too_old',
+									...(availability === 'maintenance'
+										? {
+											administrator_message:
+												'Scheduled maintenance. Please try again later.'
+										}
+										: {})
+								}
+							},
+							discovery: {
+								ok: true,
+								value: {
+									discovery_version: 1,
+									canonical_origin: selectedOrigin,
+									installation_id: 'preview-installation',
+									initialized: true,
+									institution: {
+										id: 'preview-institution',
+										name: 'Northbridge',
+										display_name: institutionName
+									},
+									capabilities: { desktop_authorization: true },
+									desktop_authorization: {
+										protocol: 'proctor-desktop-authorization',
+										minimum_version: 1,
+										maximum_version: 1
 									}
-									: {})
-							}
-						},
-						discovery: {
-							ok: true,
-							value: {
-								discovery_version: 1,
-								canonical_origin: selectedOrigin,
-								installation_id: 'preview-installation',
-								initialized: true,
-								institution: {
-									id: 'preview-institution',
-									name: 'Northbridge',
-									display_name: institutionName
-								},
-								capabilities: { desktop_authorization: true },
-								desktop_authorization: {
-									protocol: 'proctor-desktop-authorization',
-									minimum_version: 1,
-									maximum_version: 1
 								}
 							}
-						}
-					};
-				}
-			},
-			authorization: {
-				start: async (_identity, token) =>
-					new Promise<void>((resolve) => {
-						const subscription = token.onCancellationRequested(() => {
-							subscription.dispose();
-							resolve();
-						});
-					}),
-				reopenBrowser: async () => { }
-			}
+						};
+					}
+				}],
+				[IDesktopAuthorizationService, fakeAuthorizationService({
+					start: async (_identity, token) =>
+						new Promise<void>((resolve) => {
+							const subscription = token.onCancellationRequested(() => {
+								subscription.dispose();
+								resolve();
+							});
+						}),
+					reopenBrowser: async () => { }
+				})]
+			]
 		});
-		const renderer = join(root, 'launch.html');
-		const factory = new ElectronProductWindowFactory({
-			production: false,
-			launchIdentity: identity,
-			rendererByKind: { launch: renderer, authenticated: renderer, candidate: renderer },
-			preloadByKind: {
-				launch: join(root, 'launchPreload.cjs'),
-				authenticated: join(root, 'authenticatedPreload.cjs'),
-				candidate: join(root, 'candidatePreload.cjs')
-			}
-		});
+		const identity = instantiationService.createInstance(DesktopIdentityCoordinator, Date.now);
+		const factory = instantiationService
+			.createChild(new ServiceCollection([IDesktopIdentityService, identity]))
+			.createInstance(ElectronProductWindowFactory, {});
 		const managed = factory.create(
 			{ kind: 'launch', windowId: 'launch-preview' },
 			() => app.quit(),

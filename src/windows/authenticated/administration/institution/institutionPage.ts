@@ -23,7 +23,6 @@ import { PageSection } from '../../pages/pageSection.js';
 import { PageSettings, type PageSettingRow } from '../../pages/pageSettings.js';
 import type { ServerRead } from '../../pages/serverRead.js';
 import { IWorkbenchWindowService } from '../../../workbench/workbenchServices.js';
-import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
 import { administrationRead } from '../widgets/adminReads.js';
 import { AdminChanges } from '../widgets/adminChanges.js';
@@ -107,7 +106,6 @@ export class InstitutionPage extends Disposable implements PageView {
 		body: HTMLElement,
 		headerActions: HTMLElement,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IServerDataService serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IWorkbenchWindowService windowService: IWorkbenchWindowService,
 		@IPagePaneContext private readonly pane: IPagePaneContext
@@ -148,7 +146,7 @@ export class InstitutionPage extends Disposable implements PageView {
 		const changed = format.text('settingsChanged');
 		this.identityRows = this._register(new PageSettings(this.identity.content, changed));
 		this.limitRows = this._register(new PageSettings(this.limits.content, changed));
-		this.institution = this._register(administrationRead(serverData, { kind: 'institution' }));
+		this.institution = this._register(administrationRead(instantiationService, { kind: 'institution' }));
 		this._register(this.institution.onDidChange(() => this.render()));
 		this._register(
 			this.discard.onDidRequest(() => {

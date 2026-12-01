@@ -224,6 +224,9 @@ Use these repository skills when their trigger matches:
   package metadata, dependencies, TypeScript or esbuild configuration,
   generators, tests, Electron packaging, native builds, updates, signing, CI,
   or release provenance.
+- [`write-tests`](.agents/skills/write-tests/SKILL.md) when adding, changing,
+  reviewing or deleting a test: its level, doubles, time control and naming, and
+  whether it is worth keeping.
 - [`commit-organization`](.agents/skills/commit-organization/SKILL.md) when
   committing work, splitting a large change, or planning a commit series.
 - [`cross-platform-validation`](.agents/skills/cross-platform-validation/SKILL.md)

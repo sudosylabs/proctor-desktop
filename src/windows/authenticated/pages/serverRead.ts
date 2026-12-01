@@ -13,12 +13,12 @@ import {
 	type IDisposable
 } from '../../../vs/base/common/lifecycle.js';
 import { autorun } from '../../../vs/base/common/observable.js';
-import type {
-	IQueryObservation,
+import {
 	IServerDataService,
-	ServerDataCapabilities,
-	ServerDataCapability,
-	ServerDataValue
+	type IQueryObservation,
+	type ServerDataCapabilities,
+	type ServerDataCapability,
+	type ServerDataValue
 } from '../../../shared/serverData/serverData.js';
 import type { SignInStanding } from '../../../shared/identity/signInStanding.js';
 import type { PageReadSource, PageReadState } from './pageRead.js';
@@ -73,10 +73,10 @@ export class ServerRead<C extends ServerDataCapability, D> extends Disposable {
 	private value: D | undefined;
 
 	constructor(
-		private readonly serverData: IServerDataService,
 		private readonly capability: C,
 		private readonly intent: ServerDataCapabilities[C]['intent'],
-		private readonly interpret: (answer: ServerDataValue<C>) => D | undefined
+		private readonly interpret: (answer: ServerDataValue<C>) => D | undefined,
+		@IServerDataService private readonly serverData: IServerDataService
 	) {
 		super();
 	}

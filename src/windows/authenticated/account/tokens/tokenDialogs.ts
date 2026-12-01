@@ -45,12 +45,13 @@ import {
 import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import { PageDialog } from '../../pages/pageDialog.js';
 import { PageFeedback } from '../../pages/pageFeedback.js';
+import { IdGenerator } from '../../../../vs/base/common/idGenerator.js';
 import './media/tokenDialogs.css';
 
 const SELECT_CARET = proctorIconFactory('action.expand', 14);
 const CREATE_ICON = proctorIconFactory('action.add');
 
-let scopeSequence = 0;
+const tokenIds = new IdGenerator('prctr-account-token-');
 
 const NO_LIMIT = '';
 
@@ -137,7 +138,7 @@ export class NewTokenDialog extends Disposable {
 		const legend = $('legend.prctr-account-token-form__legend', {
 			textContent: this.format.text('tokenScopes')
 		});
-		const scopeId = `prctr-account-token-scopes-${++scopeSequence}`;
+		const scopeId = `${tokenIds.nextId()}-scopes`;
 		this.scopeError = $('p.prctr-account-token-form__error', {
 			id: `${scopeId}-error`,
 			hidden: true
@@ -286,7 +287,7 @@ export class NewTokenDialog extends Disposable {
 		};
 
 		for (const [index, area] of tokenScopeAreas(grantable.scopes).entries()) {
-			const nameId = `${this.scopeList.id || 'prctr-token-grid'}-${++scopeSequence}`;
+			const nameId = `${this.scopeList.id || 'prctr-token-grid'}-${tokenIds.nextId()}`;
 			const named = tokenAreaMessage(area.area);
 			const label =
 				named === undefined

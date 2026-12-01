@@ -25,6 +25,7 @@ import {
 	IntegratedBrowserCoordinator,
 	type IntegratedBrowserGate
 } from '../../../src/shared/integratedBrowser/integratedBrowserCoordinator.ts';
+import { settle } from '../settle.ts';
 
 class Store implements ProtectedBrowserActivityPort {
 	state: BrowserActivityState | undefined;
@@ -408,7 +409,7 @@ test('browser lifecycle serializes pending open and navigation commands before c
 		kind: 'browser.open',
 		startRuleId: 'docs'
 	});
-	await waitFor(() => openingFixture.engine.opened.length === 1);
+	await settle(() => openingFixture.engine.opened.length === 1, 'openingFixture.engine.opened.length === 1');
 	const closeDuringOpen = openingFixture.coordinator.closeBrowser();
 	assert.strictEqual(openingFixture.engine.closed, false);
 	releaseOpen();
@@ -426,7 +427,7 @@ test('browser lifecycle serializes pending open and navigation commands before c
 		kind: 'browser.navigate',
 		url: 'https://docs.example.test/reference/pending'
 	});
-	await waitFor(() => navigationFixture.engine.navigated.length === 1);
+	await settle(() => navigationFixture.engine.navigated.length === 1, 'navigationFixture.engine.navigated.length === 1');
 	const closeDuringNavigation = navigationFixture.coordinator.closeBrowser();
 	assert.strictEqual(navigationFixture.engine.closed, false);
 	releaseNavigation();
@@ -753,14 +754,6 @@ class RetryableSink {
 	}
 }
 
-async function waitFor(predicate: () => boolean): Promise<void> {
-	for (let index = 0; index < 50; index++) {
-		if (predicate()) { return; }
-		await Promise.resolve();
-	}
-
-	throw new Error('Browser operation did not reach the expected state');
-}
 
 function applyMutations(
 	current: BrowserActivityState | undefined,

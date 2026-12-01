@@ -19,6 +19,7 @@ import type {
 	NativeDeliveryTransport,
 	NativeSecurityBatch
 } from './nativeDeliveryTransport.js';
+import { Sequencer } from '../../vs/base/common/async.js';
 
 /** One Participation's native stream, as the server admitted it. */
 export interface NativeStreamBinding {
@@ -87,7 +88,7 @@ function bytes(value: unknown): number {
  * never invented.
  */
 export class NativeDeliveryService {
-	private serial: Promise<unknown> = Promise.resolve();
+	private readonly serial = new Sequencer();
 	private disposed = false;
 
 	private constructor(
@@ -325,10 +326,8 @@ export class NativeDeliveryService {
 
 	private exclusive<T>(work: () => Promise<T>): Promise<T> {
 		if (this.disposed) { return Promise.reject(new Error('the native delivery stream is closed')); }
-		const run = this.serial.then(work, work);
-		this.serial = run.catch(() => undefined);
 
-		return run;
+		return this.serial.queue(work);
 	}
 }
 

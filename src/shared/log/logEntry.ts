@@ -16,6 +16,7 @@ export type LogEntryLevel = (typeof logLevels)[number];
  * invent one.
  */
 export const logAreas = [
+	'main',
 	'workbench',
 	'launch',
 	'administration',
@@ -58,9 +59,4 @@ export function validateLogEntry(value: unknown): LogEntry {
 		area: area as LogArea,
 		message
 	});
-}
-
-/** Where a window's log entries are written. */
-export interface WindowLogSink {
-	write(window: string, entry: LogEntry): void;
 }

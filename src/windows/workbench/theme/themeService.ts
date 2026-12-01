@@ -59,9 +59,38 @@ export interface SystemThemes {
 
 export const IBrowserThemeService = createDecorator<IBrowserThemeService>('browserThemeService');
 /** The window's Proctor theme, presentation preferences and zoom. */
-export type IBrowserThemeService = BrowserThemeService;
+export interface IBrowserThemeService {
+	readonly _serviceBrand: undefined;
 
-export class BrowserThemeService extends Disposable {
+	readonly onDidChangeTheme: Event<ResolvedTheme>;
+	readonly onDidChangePresentation: Event<void>;
+	readonly presentationPreferences: PresentationPreferences;
+	readonly theme: ResolvedTheme;
+	readonly followsSystemColorScheme: boolean;
+	readonly forcedColorsActive: boolean;
+	readonly reducedMotionActive: boolean;
+
+	setTheme(
+		id: string,
+		customizations?: IColorCustomizations,
+		tokenCustomizations?: ITokenColorCustomizations,
+		semanticCustomizations?: ISemanticTokenColorCustomizations
+	): void;
+	/**
+	 * Follow the operating-system scheme with the system themes, keeping the given
+	 * customizations. A later explicit selection through `setTheme` stops following.
+	 */
+	followSystemTheme(
+		customizations?: IColorCustomizations,
+		tokenCustomizations?: ITokenColorCustomizations,
+		semanticCustomizations?: ISemanticTokenColorCustomizations
+	): void;
+	setPreferences(preferences: PresentationPreferences): void;
+	setMotionPreference(motion: MotionPreference): void;
+	setZoomPercent(zoomPercent: number): void;
+}
+
+export class BrowserThemeService extends Disposable implements IBrowserThemeService {
 	declare readonly _serviceBrand: undefined;
 	private readonly changeEmitter = this._register(new Emitter<ResolvedTheme>());
 	readonly onDidChangeTheme: Event<ResolvedTheme> = this.changeEmitter.event;

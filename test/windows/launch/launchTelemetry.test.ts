@@ -79,7 +79,7 @@ function harness(initial: LaunchState = 'selectingServer') {
 	};
 }
 
-suite('LaunchWindow telemetry', () => {
+void suite('LaunchWindow telemetry', () => {
 	test('a check reports what started it, how it ended and how long it took', () => {
 		const h = harness();
 		h.launch.intent('continue');

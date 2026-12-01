@@ -6,11 +6,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { acquireDesktopInstanceLock } from './identity/desktopInstanceLock.js';
-import { FileWindowAppearanceStore } from './windows/windowAppearanceStore.js';
-import { FileServerOriginStore } from './identity/serverOriginStore.js';
 import { app, BrowserWindow } from 'electron';
 import { join } from 'node:path';
-import { createDesktopIdentityComposition } from './desktopIdentityComposition.js';
+import { ProctorMain } from './proctorMain.js';
 import { developmentApplicationId } from '../shared/product/productMetadata.generated.js';
 import {
 	REFUSED_SWITCH_EXIT_CODE,
@@ -26,25 +24,13 @@ const refused = refusedDebuggingSwitch({
 });
 
 if (refused !== undefined) {
-	console.error(`Proctor does not accept ${refused}.`);
+	process.stderr.write(`Proctor does not accept ${refused}.\n`);
 	// Synchronously, so nothing below runs and Electron never becomes ready.
 	process.exit(REFUSED_SWITCH_EXIT_CODE);
 }
 
 // Closed development entrypoint. Build selectors are main-process arguments, never renderer data.
-const args = process.argv.slice(2);
-let release = '0.0.0-private';
-let buildId = 'development';
-let allowHttp = false;
-
-for (let i = 0; i < args.length; i++) {
-	if (args[i] === '--release' && args[i + 1]) { release = args[++i]!; }
-	else if (args[i] === '--build-id' && args[i + 1]) { buildId = args[++i]!; }
-	else if (args[i] === '--allow-http-loopback') { allowHttp = true; }
-	// A checkout keeps its debugging switches (see above); Chromium and Node read them, not us.
-	else if (isDebuggingArgument(args[i]!)) { continue; }
-	else { throw new Error('Unknown Desktop development argument'); }
-}
+const { release, buildId, allowHttp } = parseArguments(process.argv.slice(2));
 
 app.setName('Proctor Development');
 // Windows groups taskbar buttons and notifications by this id, apart from an installed release.
@@ -68,28 +54,26 @@ else {
 	app.once('will-quit', () => instanceLock.dispose());
 	void app
 		.whenReady()
-		.then(() =>
-			Promise.all([
-				FileWindowAppearanceStore.open(
-					join(app.getPath('userData'), 'window-appearance.json')
-				),
-				FileServerOriginStore.open(join(app.getPath('userData'), 'institution-server.json'))
-			])
-		)
-		.then(([appearance, rememberedServer]) => {
+		.then(() => {
 			const root = app.getAppPath();
-			const desktop = createDesktopIdentityComposition({
-				applicationId: developmentApplicationId,
-				target: {
-					release,
-					buildId,
-					platform: process.platform,
-					architecture: process.arch,
-					realtimeProtocol: 1,
-					authorizationProtocol: 1
-				},
-				window: {
+
+			return new ProctorMain().startup(
+				{
+					applicationId: developmentApplicationId,
+					target: {
+						release,
+						buildId,
+						platform: process.platform,
+						architecture: process.arch,
+						realtimeProtocol: 1,
+						authorizationProtocol: 1
+					},
 					production: false,
+					allowDevelopmentLoopback: allowHttp,
+					locale: app.getLocale(),
+					appRoot: root,
+					stateDirectory: app.getPath('userData'),
+					logsDirectory: app.getPath('logs'),
 					rendererByKind: {
 						launch: join(root, 'launch.html'),
 						authenticated: join(root, 'authenticated.html'),
@@ -99,29 +83,46 @@ else {
 						launch: join(root, 'launchPreload.cjs'),
 						authenticated: join(root, 'authenticatedPreload.cjs'),
 						candidate: join(root, 'candidatePreload.cjs')
-					},
-					appearance
+					}
 				},
-				nativeKeyModule: join(root, 'desktop_key_custody.node'),
-				callbackBrandingDirectory: join(root, 'branding'),
-				stateDirectory: app.getPath('userData'),
-				allowDevelopmentLoopback: allowHttp,
-				rememberedServer,
-				locale: app.getLocale(),
-				onExit: () => app.quit()
-			});
+				() => app.quit()
+			);
+		})
+		.then((application) => {
 			let drained = false;
 			app.on('before-quit', (event) => {
 				if (drained) { return; }
+
 				event.preventDefault();
-				void desktop.shutdown().then(() => {
+				void application.shutdown().then(() => {
 					drained = true;
 					app.quit();
 				});
 			});
 		})
 		.catch(() => {
-			console.error('Desktop startup failed.');
+			process.stderr.write('Desktop startup failed.\n');
 			app.exit(1);
 		});
+}
+
+function parseArguments(args: readonly string[]): {
+	readonly release: string;
+	readonly buildId: string;
+	readonly allowHttp: boolean;
+} {
+	let release = '0.0.0-private';
+	let buildId = 'development';
+	let allowHttp = false;
+
+	for (let i = 0; i < args.length; i++) {
+		if (args[i] === '--release' && args[i + 1]) { release = args[++i]!; }
+		else if (args[i] === '--build-id' && args[i + 1]) { buildId = args[++i]!; }
+		else if (args[i] === '--allow-http-loopback') { allowHttp = true; }
+		// A checkout keeps its debugging switches (see above); Chromium and Node read them, not us.
+		else if (isDebuggingArgument(args[i]!)) { continue; }
+		else { throw new Error('Unknown Desktop development argument'); }
+	}
+
+	return { release, buildId, allowHttp };
 }

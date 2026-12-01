@@ -35,6 +35,6 @@ export class AdminFormDialog extends PageFormDialog<
 		@IPagePaneContext pane: IPagePaneContext,
 		@IInstantiationService instantiationService: IInstantiationService
 	) {
-		super(options, instantiationService.createInstance(AdminChanges), format, pane);
+		super(options, instantiationService.createInstance(AdminChanges), format, pane, instantiationService);
 	}
 }

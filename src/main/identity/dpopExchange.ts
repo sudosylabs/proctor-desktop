@@ -9,7 +9,7 @@ import { ServerApiError } from '../../shared/serverApi/serverApi.js';
 import type {
 	HttpRequest,
 	HttpResponse,
-	ServerHttpTransport
+	IServerHttpTransport
 } from '../serverApi/serverHttpTransport.js';
 import { parseStrictContractJson } from '../serverApi/canonicalContract.js';
 import { createDPoPProof, type DesktopSigningKey } from './desktopSigningKey.js';
@@ -38,7 +38,7 @@ export interface DPoPExchange {
  * request is sent unsigned and only its nonce is read.
  */
 export async function sendWithDPoP(
-	transport: ServerHttpTransport,
+	transport: IServerHttpTransport,
 	request: HttpRequest,
 	binding: DPoPBinding | undefined,
 	nonce: string | undefined

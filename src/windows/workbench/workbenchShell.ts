@@ -10,6 +10,8 @@ import { addDisposableListener } from '../../vs/base/browser/dom.js';
 import { onUnexpectedError } from '../../vs/base/common/errors.js';
 import type { WorkbenchComposition, WorkbenchPart } from '../../shared/workbench/composition.js';
 import { WorkbenchOverlayHost } from './overlayHost.js';
+import { IdGenerator } from '../../vs/base/common/idGenerator.js';
+import type { IWorkbenchShellService } from './workbenchServices.js';
 import './workbenchShell.css';
 import '../../vs/workbench/browser/media/style.css';
 
@@ -27,8 +29,8 @@ export interface WorkbenchShellLabels {
 }
 
 const MIN_REGION = 160;
-let shellSequence = 0;
-export class WorkbenchShell extends Disposable {
+const shellIds = new IdGenerator('prctr-workbench-');
+export class WorkbenchShell extends Disposable implements IWorkbenchShellService {
 	declare readonly _serviceBrand: undefined;
 	readonly element: HTMLDivElement;
 	readonly overlayHost: WorkbenchOverlayHost;
@@ -53,7 +55,7 @@ export class WorkbenchShell extends Disposable {
 		super();
 		this.composition = composition;
 		const document = host.ownerDocument;
-		const shellId = `prctr-workbench-${++shellSequence}`;
+		const shellId = shellIds.nextId();
 		this.element = document.createElement('div');
 		this.element.className = 'prctr-workbench';
 		this.element.dataset.windowKind = composition.windowKind;

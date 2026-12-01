@@ -19,7 +19,7 @@ import { parseSettingsDocument } from '../../../src/shared/settings/settingsDocu
 import { EffectiveSettings } from '../../../src/shared/settings/settingsResolution.ts';
 import { settingsRegistry } from '../../../src/shared/settings/settingsRegistry.ts';
 
-suite('Attempt Configuration', () => {
+void suite('Attempt Configuration', () => {
 	test('derives a closed immutable candidate-safe object', () => {
 		const effective = new EffectiveSettings(
 			parseSettingsDocument('{"editor.fontSize":18,"editor.tabSize":2,"http.proxy":"x"}'),

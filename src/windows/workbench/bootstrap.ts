@@ -49,6 +49,7 @@ import {
 	IWorkbenchWindowService
 } from './workbenchServices.js';
 import { WorkbenchShell, type WorkbenchShellLabels } from './workbenchShell.js';
+import { onUnexpectedError } from '../../vs/base/common/errors.js';
 
 const messages = Object.freeze({
 	titlebar: defineMessage({
@@ -315,7 +316,7 @@ async function createWindowChrome(
 	);
 	disposables.add(
 		shell.overlayHost.onDidChangeVisibility((visible) => {
-			void chrome.setDimmed(visible).catch(() => undefined);
+			void chrome.setDimmed(visible).catch(onUnexpectedError);
 		})
 	);
 	await chrome.setDimmed(shell.overlayHost.visible);

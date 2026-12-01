@@ -9,69 +9,60 @@ export interface TestSuite {
 	readonly patterns: readonly string[];
 	readonly build?: string;
 	readonly output?: string;
+	/** The TypeScript project a bundled suite compiles with. */
+	readonly tsconfig?: string;
 	readonly runtime: 'node' | 'electron';
 }
 
 export const testSuites = {
 	checks: { patterns: ['test/checks/**/*.test.ts'], runtime: 'node' },
-	base: {
-		patterns: ['test/vs/base/common/**/*.test.ts'],
-		build: 'build/buildBaseCommonTests.ts',
-		output: '.build/base-common-tests/**/*.test.js',
-		runtime: 'node'
-	},
-	platform: {
+	node: {
 		patterns: [
-			'test/vs/platform/**/*.test.ts',
-			'test/vs/workbench/**/*.test.ts',
+			'test/vs/**/*.test.ts',
 			'test/main/**/*.test.ts',
 			'test/shared/**/*.test.ts',
 			'test/windows/**/*.test.ts'
 		],
-		build: 'build/buildPlatformFoundationTests.ts',
-		output: '.build/platform-foundation-tests/**/*.test.js',
-		runtime: 'node'
-	},
-	editor: {
-		patterns: ['test/vs/editor/**/*.test.ts'],
-		build: 'build/buildEditorCoreTests.ts',
-		output: '.build/editor-core-tests/**/*.test.js',
+		build: 'build/tests/nodeTests.ts',
+		output: '.build/node-tests/**/*.test.js',
+		tsconfig: 'test/tsconfig.json',
 		runtime: 'node'
 	},
 	'native-agent': {
 		patterns: ['test/native-agent/**/*.test.ts'],
-		build: 'build/buildNativeAgentTests.ts',
+		build: 'build/tests/nativeAgent.ts',
 		output: '.build/native-agent-tests/**/*.test.js',
+		tsconfig: 'test/tsconfig.node.json',
 		runtime: 'node'
 	},
 	browser: {
 		patterns: ['test/electron/browserHarness.real.test.ts'],
-		build: 'build/buildBrowserHarness.ts',
+		build: 'build/tests/browserHarness.ts',
 		runtime: 'electron'
 	},
 	'window-skeleton': {
 		patterns: ['test/electron/windowSkeleton.real.test.ts'],
-		build: 'build/buildWindowSkeleton.ts',
+		build: 'build/tests/windowSkeleton.ts',
 		runtime: 'electron'
 	},
 	'integrated-browser': {
 		patterns: ['test/electron/integratedBrowser.real.test.ts'],
-		build: 'build/buildIntegratedBrowserTests.ts',
+		build: 'build/tests/integratedBrowser.ts',
 		runtime: 'electron'
 	},
 	'resource-preview': {
 		patterns: ['test/electron/resourcePreview.real.test.ts'],
-		build: 'build/buildResourcePreviewTests.ts',
+		build: 'build/tests/resourcePreview.ts',
 		runtime: 'electron'
 	},
 	'editor-worker': {
 		patterns: ['test/electron/editorWorker.real.test.ts'],
-		build: 'build/buildEditorWorkerTests.ts',
+		build: 'build/tests/editorWorker.ts',
 		runtime: 'electron'
 	},
 	'desktop-identity': {
 		patterns: ['test/electron/desktopIdentity.real.test.ts'],
-		build: 'build/buildDesktopIdentityTests.ts',
+		build: 'build/tests/desktopIdentity.ts',
 		runtime: 'electron'
 	}
 } as const satisfies Record<string, TestSuite>;

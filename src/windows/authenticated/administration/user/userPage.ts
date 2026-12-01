@@ -125,11 +125,11 @@ export class UserPage extends Disposable implements PageView {
 		);
 		this._register(this.resetButton.onDidRequest(() => this.resetTwoStep()));
 		this._register(
-			new PageMenuButton(
+			this.instantiationService.createInstance(
+				PageMenuButton,
 				headerActions,
 				format.text('userMore'),
-				() => this.menuActions(),
-				pane
+				() => this.menuActions()
 			)
 		);
 

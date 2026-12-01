@@ -16,7 +16,7 @@ import {
 	NotificationsFilter
 } from '../../../src/vs/platform/notification/common/notification.ts';
 
-suite('Notification service boundary', () => {
+void suite('Notification service boundary', () => {
 	test('filters retain notifications and urgent messages bypass ordinary suppression', () => {
 		const service = new NotificationService(new NotificationStorage());
 

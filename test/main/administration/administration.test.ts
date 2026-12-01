@@ -25,7 +25,6 @@ import {
 	guardAdministrationApi,
 	requiresIdempotencyKey,
 	type AdministrationFileHost,
-	type AdministrationSessionPort
 } from '../../../src/main/administration/administrationService.js';
 import { AdministrationIpcBridge } from '../../../src/main/administration/administrationIpc.js';
 import { ServerApiError, type ApiOperationId } from '../../../src/shared/serverApi/serverApi.js';
@@ -33,6 +32,8 @@ import { operationContract } from '../../../src/main/serverApi/serverContract.js
 import type { EncodedApiRequest } from '../../../src/main/serverApi/requestEncoding.js';
 import { SessionApi } from '../../../src/main/serverApi/sessionApi.js';
 import type { HttpResponse } from '../../../src/main/serverApi/serverHttpTransport.js';
+import { createAdministrationService, fakeAdministrationService, type SessionFake, withServices } from '../mainTestServices.js';
+import { IAdministrationMainService } from '../../../src/main/administration/administration.js';
 
 const id = 'y'.repeat(26);
 const other = 'b'.repeat(26);
@@ -101,7 +102,7 @@ interface Harness {
 
 function harness(
 	answer: (request: EncodedApiRequest, index: number) => HttpResponse | Promise<HttpResponse>,
-	port: Partial<AdministrationSessionPort> = {}
+	port: Partial<SessionFake> = {}
 ): Harness {
 	const requests: EncodedApiRequest[] = [];
 	const api = new SessionApi({
@@ -113,7 +114,7 @@ function harness(
 			return answer(request, requests.length - 1);
 		}
 	});
-	const service = new AdministrationService({
+	const service = createAdministrationService({
 		apiForSession(value) {
 			if (value.principalId !== binding.principalId || value.sessionId !== binding.sessionId) { throw new ServerApiError('sessionEnded'); }
 
@@ -743,34 +744,29 @@ void test('administration IPC binds identity, rejects extra arguments, rechecks 
 	let calls = 0;
 	let finish: ((value: { kind: 'success' }) => void) | undefined;
 	const removed: string[] = [];
-	const bridge = new AdministrationIpcBridge(
-		{
-			handle(channel, listener) {
-				if (channel === 'prctr:authenticated:administration') { handler = listener; }
-			},
-			removeHandler(channel) {
-				removed.push(channel);
-			}
-		},
-		{ principalId: id, sessionId: other },
-		{
-			async administration(value, intent) {
-				assert.deepEqual(value, { principalId: id, sessionId: other });
-				assert.deepEqual(intent, { kind: 'disableUser', id });
-				calls++;
+	const bridge = withServices([IAdministrationMainService, fakeAdministrationService({
+		async administration(value, intent) {
+			assert.deepEqual(value, { principalId: id, sessionId: other });
+			assert.deepEqual(intent, { kind: 'disableUser', id });
+			calls++;
 
-				return new Promise((resolve) => {
-					finish = resolve;
-				});
-			},
-			observeAdministration() {
-				return { dispose() { } };
-			}
+			return new Promise((resolve) => {
+				finish = resolve;
+			});
 		},
-		() => {
-			if (!authorized) { throw new Error('Unauthorized sender'); }
+		observeAdministration() {
+			return { dispose() { } };
 		}
-	);
+	})]).createInstance(AdministrationIpcBridge, {
+		handle(channel, listener) {
+			if (channel === 'prctr:authenticated:administration') { handler = listener; }
+		},
+		removeHandler(channel) {
+			removed.push(channel);
+		}
+	}, { principalId: id, sessionId: other }, () => {
+		if (!authorized) { throw new Error('Unauthorized sender'); }
+	}, undefined);
 	const event = {} as IpcMainInvokeEvent;
 	const invoke = (...args: unknown[]) => Promise.resolve(handler!(event, ...args));
 	authorized = false;
@@ -828,7 +824,7 @@ void test('pages a server event keeps current subscribe on the Institution and p
 			}
 		}
 	};
-	const service = new AdministrationService({
+	const service = createAdministrationService({
 		apiForSession: () => api as never,
 		institutionId: () => id,
 		async reauthenticate() {

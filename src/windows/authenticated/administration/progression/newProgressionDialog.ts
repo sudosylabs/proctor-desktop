@@ -70,10 +70,10 @@ export class NewProgressionDialog extends Disposable {
 		this._register(this.to.onDidChange(() => this.destinationChanged()));
 		const whenField = pageField(body, format.text('newWhen'));
 		this.when = this._register(
-			new PageDateMenu(
+			instantiationService.createInstance(
+				PageDateMenu,
 				whenField.element,
-				{ label: format.text('newWhen'), value: today(format.now()), required: true },
-				pageFormat
+				{ label: format.text('newWhen'), value: today(format.now()), required: true }
 			)
 		);
 		this._register(this.when.onDidChange(() => this.update()));

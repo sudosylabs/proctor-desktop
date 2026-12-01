@@ -10,12 +10,13 @@ import { test } from 'node:test';
 import { generateKeyPairSync, randomBytes, sign } from 'node:crypto';
 import { ServerApiError } from '../../../src/shared/serverApi/serverApi.js';
 import { encodeRequest } from '../../../src/main/serverApi/requestEncoding.js';
-import { ServerHttpTransport } from '../../../src/main/serverApi/serverHttpTransport.js';
+import { IServerHttpTransport, ServerHttpTransport } from '../../../src/main/serverApi/serverHttpTransport.js';
 import {
 	SessionRequestSigner,
 	type SessionCredentials
 } from '../../../src/main/identity/sessionRequestSigner.js';
 import type { DesktopSigningKey } from '../../../src/main/identity/desktopSigningKey.js';
+import { withServices } from '../mainTestServices.js';
 
 const origin = 'https://example.edu';
 const random = (): string => randomBytes(32).toString('base64url');
@@ -51,29 +52,26 @@ function harness(answer: (headers: Headers, count: number) => Response) {
 	};
 	let refreshes = 0;
 	let ended = 0;
-	const signer = new SessionRequestSigner(
-		new ServerHttpTransport(async (_input, init) => {
-			const headers = new Headers(init?.headers);
-			sent.push(headers);
+	const signer = withServices([IServerHttpTransport, new ServerHttpTransport(async (_input, init) => {
+		const headers = new Headers(init?.headers);
+		sent.push(headers);
 
-			return answer(headers, sent.length);
-		}),
-		{
-			credentials: () => credentials,
-			recordNonce(nonce) {
-				credentials = credentials && { ...credentials, nonce };
-			},
-			async refresh() {
-				refreshes++;
-				credentials = credentials && { ...credentials, accessToken: random() };
-			},
-			refreshing: false,
-			endSession() {
-				ended++;
-				credentials = undefined;
-			}
+		return answer(headers, sent.length);
+	})]).createInstance(SessionRequestSigner, {
+		credentials: () => credentials,
+		recordNonce(nonce) {
+			credentials = credentials && { ...credentials, nonce };
+		},
+		async refresh() {
+			refreshes++;
+			credentials = credentials && { ...credentials, accessToken: random() };
+		},
+		refreshing: false,
+		endSession() {
+			ended++;
+			credentials = undefined;
 		}
-	);
+	});
 
 	return {
 		signer,

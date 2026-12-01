@@ -42,9 +42,9 @@ export class UnitTree extends Disposable {
 	constructor(
 		host: HTMLElement,
 		label: string,
-		private readonly serverData: IServerDataService,
 		/** How many people a unit has, as its row shows it; nothing when the viewer may not see. */
-		private readonly people: (unit: AdminUnit) => string | undefined
+		private readonly people: (unit: AdminUnit) => string | undefined,
+		@IServerDataService private readonly serverData: IServerDataService
 	) {
 		super();
 		const $ = createElementFactory(host.ownerDocument);

@@ -9,9 +9,10 @@ import { CancellationTokenSource } from '../../vs/base/common/cancellation.js';
 import { Disposable } from '../../vs/base/common/lifecycle.js';
 import type { WorkbenchItem, ResolvedWorkbenchItem } from '../../shared/workbench/workbenchItem.js';
 import { WorkbenchItemResolverRegistry, type WorkbenchPane } from './workbenchPane.js';
+import type { IWorkbenchPaneHostService } from './workbenchServices.js';
 import './paneHost.css';
 
-export class WorkbenchPaneHost extends Disposable {
+export class WorkbenchPaneHost extends Disposable implements IWorkbenchPaneHostService {
 	declare readonly _serviceBrand: undefined;
 	readonly element: HTMLDivElement;
 	private pane: WorkbenchPane | undefined;
@@ -47,6 +48,7 @@ export class WorkbenchPaneHost extends Disposable {
 		this.assignment = assignment;
 		const resolver = this.resolvers.get(item.typeId);
 		const resolved = Promise.resolve(resolver.resolve(item, assignment.token));
+		// Awaited below; this only keeps a rejection from going unhandled if the assignment ends first.
 		void resolved.catch(() => { });
 		let model: ResolvedWorkbenchItem;
 

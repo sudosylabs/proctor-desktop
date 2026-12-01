@@ -21,7 +21,7 @@ import {
 	userSettingsResource
 } from '../../../src/shared/settings/settingsResource.ts';
 
-suite('Proctor settings configuration adapters', () => {
+void suite('Proctor settings configuration adapters', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('structured edits preserve comments, queue updates, remove defaults, and edit language overrides', async () => {

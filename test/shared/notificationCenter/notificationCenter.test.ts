@@ -47,7 +47,7 @@ function withCenter(
 	}
 }
 
-test('a posted notification is listed unread, newest first, and counted', () => {
+void test('a posted notification is listed unread, newest first, and counted', () => {
 	withCenter((center) => {
 		let changes = 0;
 		const listener = center.onDidChange(() => changes++);
@@ -66,7 +66,7 @@ test('a posted notification is listed unread, newest first, and counted', () => 
 	});
 });
 
-test('posting the same news again changes nothing; new content updates it in place', () => {
+void test('posting the same news again changes nothing; new content updates it in place', () => {
 	withCenter((center) => {
 		let changes = 0;
 		const listener = center.onDidChange(() => changes++);
@@ -82,7 +82,7 @@ test('posting the same news again changes nothing; new content updates it in pla
 	});
 });
 
-test('a notification without a time takes the time it was first heard of', () => {
+void test('a notification without a time takes the time it was first heard of', () => {
 	let now = 7_000;
 	withCenter(
 		(center) => {
@@ -96,7 +96,7 @@ test('a notification without a time takes the time it was first heard of', () =>
 	);
 });
 
-test('a success toast arrives read; a failure arrives unread and marked as a failure', () => {
+void test('a success toast arrives read; a failure arrives unread and marked as a failure', () => {
 	withCenter((center) => {
 		center.post({ id: 'ok', icon: 'status.success', title: 'Saved', read: true });
 		center.post({ id: 'bad', icon: 'status.attention', title: 'Not saved', failure: true });
@@ -111,7 +111,7 @@ test('a success toast arrives read; a failure arrives unread and marked as a fai
 	});
 });
 
-test('mark all as read clears the count; dismiss removes one for good', () => {
+void test('mark all as read clears the count; dismiss removes one for good', () => {
 	withCenter((center) => {
 		center.post(result('a'));
 		center.post(result('b'));
@@ -126,7 +126,7 @@ test('mark all as read clears the count; dismiss removes one for good', () => {
 	});
 });
 
-test('withdrawn news leaves the list but keeps its read state if it comes back', () => {
+void test('withdrawn news leaves the list but keeps its read state if it comes back', () => {
 	withCenter((center) => {
 		center.post(result('a'));
 		center.markRead('a');
@@ -137,7 +137,7 @@ test('withdrawn news leaves the list but keeps its read state if it comes back',
 	});
 });
 
-test('read and dismissed state survive a new window; content does not', () => {
+void test('read and dismissed state survive a new window; content does not', () => {
 	const storage = memoryStorage();
 	withCenter((center) => {
 		center.post(result('a'));
@@ -160,7 +160,7 @@ test('read and dismissed state survive a new window; content does not', () => {
 	}, storage);
 });
 
-test('unreadable or malformed storage starts afresh', () => {
+void test('unreadable or malformed storage starts afresh', () => {
 	const storage = memoryStorage();
 	storage.items.set('key', '{not json');
 	withCenter((center) => {
@@ -194,7 +194,7 @@ test('unreadable or malformed storage starts afresh', () => {
 	center.dispose();
 });
 
-test('remembered state is bounded to the newest ids', () => {
+void test('remembered state is bounded to the newest ids', () => {
 	const storage = memoryStorage();
 	withCenter((center) => {
 		for (let index = 0; index < NOTIFICATION_STATE_LIMIT + 20; index++) { center.post(result(`n${index}`, index)); }

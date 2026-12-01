@@ -11,7 +11,7 @@ import { developmentLaunch } from '../build/lib/electron.ts';
 import { repositoryRoot } from '../build/lib/paths.ts';
 
 if (process.argv.length > 2) { throw new Error('Usage: npm run preview:launch'); }
-runNode(['build/buildWindowSkeleton.ts']);
+runNode(['build/tests/windowSkeleton.ts']);
 const launch = developmentLaunch(['.build/window-skeleton/preview.js']);
 const child = spawn(launch.command, launch.args, {
 	cwd: repositoryRoot,

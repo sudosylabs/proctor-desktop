@@ -14,7 +14,7 @@ import {
 	settingsRegistry
 } from '../../../src/shared/settings/settingsRegistry.ts';
 
-suite('Proctor settings registry', () => {
+void suite('Proctor settings registry', () => {
 	test('is finite, immutable, unique, and fingerprinted deterministically', () => {
 		assert.strictEqual(
 			new Set(SETTINGS_MANIFEST.map((item) => item.id)).size,

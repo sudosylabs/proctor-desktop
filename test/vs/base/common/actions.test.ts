@@ -16,7 +16,7 @@ import {
 } from '../../../../src/vs/base/common/actions.ts';
 import { suite, test } from './upstream/testAdapter.ts';
 
-suite('Actions', () => {
+void suite('Actions', () => {
 	test('Action publishes only changed state and runs its callback', async () => {
 		const seen: unknown[] = [];
 		const action = new Action('prctr.test', 'Initial', '', true, (value) => seen.push(value));

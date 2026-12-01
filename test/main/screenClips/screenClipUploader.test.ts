@@ -22,6 +22,7 @@ import type {
 	ScreenClipTransport
 } from '../../../src/shared/screenClips/screenClips.ts';
 import { ScreenClipUploader, clipRange } from '../../../src/main/screenClips/screenClipUploader.ts';
+import { settle } from '../../shared/settle.ts';
 
 const CHUNK = 10;
 
@@ -135,12 +136,11 @@ function request(id: string, state = 'requested', fromStart = false): ScreenClip
 
 const signer = { sign: async (digest: string) => `signed-${digest.slice(0, 4)}` };
 
-async function settled(uploader: ScreenClipUploader, clipId: string): Promise<void> {
-	for (
-		let attempt = 0;
-		attempt < 200 && !['uploaded', 'failed'].includes(uploader.state(clipId) ?? '');
-		attempt += 1
-	) { await new Promise((resolve) => setTimeout(resolve, 5)); }
+function settled(uploader: ScreenClipUploader, clipId: string): Promise<void> {
+	return settle(
+		() => ['uploaded', 'failed'].includes(uploader.state(clipId) ?? ''),
+		`clip ${clipId} uploaded or failed`
+	);
 }
 
 void test('server timestamps become the agent range in unix ms', () => {

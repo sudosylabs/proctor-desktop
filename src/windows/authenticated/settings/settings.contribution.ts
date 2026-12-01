@@ -15,8 +15,7 @@ import { parseSettingsDocument } from '../../../shared/settings/settingsDocument
 import { settingsRegistry } from '../../../shared/settings/settingsRegistry.js';
 import type { UserSettingsProjection } from '../../../shared/settings/settingsRendererProtocol.js';
 import {
-	IBrowserThemeService,
-	type BrowserThemeService
+	IBrowserThemeService
 } from '../../workbench/theme/themeService.js';
 import { PROCTOR_SCHEME_THEME_NAMES } from '../../../shared/theme/bundledThemes.js';
 import type { WorkbenchContributionRegistration } from '../../workbench/bootstrap.js';
@@ -114,7 +113,7 @@ export const settingsContribution: WorkbenchContributionRegistration = Object.fr
 
 /** Applies a projection's window theme, colors, token customizations, motion and zoom. */
 export function applySettingsPresentation(
-	presentation: BrowserThemeService,
+	presentation: IBrowserThemeService,
 	next: UserSettingsProjection,
 	view: Pick<Window, 'matchMedia'> | null
 ): void {

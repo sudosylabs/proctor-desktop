@@ -15,6 +15,7 @@ import {
 import { Emitter, type Event } from '../../vs/base/common/event.js';
 import { addDisposableListener } from '../../vs/base/browser/dom.js';
 import { ButtonControl } from './controls/buttonControl.js';
+import type { IWorkbenchOverlayService } from './workbenchServices.js';
 import './overlayHost.css';
 
 export interface OverlayAction {
@@ -36,7 +37,7 @@ export interface ModalOverlayOptions {
 	readonly close?: { readonly label: string; readonly icon: ControlIconFactory };
 }
 
-export class WorkbenchOverlayHost extends Disposable {
+export class WorkbenchOverlayHost extends Disposable implements IWorkbenchOverlayService {
 	declare readonly _serviceBrand: undefined;
 	readonly element: HTMLDivElement;
 	readonly notificationLayer: HTMLDivElement;

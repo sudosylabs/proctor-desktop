@@ -9,11 +9,13 @@ import { safeStorage } from 'electron';
 import { mkdir, lstat, readFile, rename, unlink, open } from 'node:fs/promises';
 import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
-import type { DesktopCredentialStore, StoredDesktopSession } from './desktopCredentialStore.js';
+import type { IDesktopCredentialStore, StoredDesktopSession } from './desktopCredentialStore.js';
 import { DesktopAuthorizationError } from './desktopAuthorizationError.js';
 
 /** Refresh credentials are encrypted by Keychain/DPAPI; signing keys stay in native custody. */
-export class OsDesktopCredentialStore implements DesktopCredentialStore {
+export class OsDesktopCredentialStore implements IDesktopCredentialStore {
+	declare readonly _serviceBrand: undefined;
+
 	constructor(private readonly directory: string) { }
 	private async path(scope: string): Promise<string> {
 		if (!/^[0-9a-f]{64}$/.test(scope)) { throw new DesktopAuthorizationError('storageUnavailable'); }
@@ -87,6 +89,7 @@ export class OsDesktopCredentialStore implements DesktopCredentialStore {
 		} catch {
 			throw new DesktopAuthorizationError('storageUnavailable');
 		} finally {
+			// The temporary file may never have been created.
 			if (temporary) { await unlink(temporary).catch(() => undefined); }
 		}
 	}

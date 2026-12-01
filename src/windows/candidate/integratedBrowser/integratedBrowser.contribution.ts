@@ -28,6 +28,8 @@ import type {
 } from '../../../shared/workbench/workbenchItem.js';
 import { IIntegratedBrowserService } from '../../../shared/integratedBrowser/integratedBrowser.js';
 import { ILocalizationService } from '../../../shared/localization/localization.js';
+import { Sequencer } from '../../../vs/base/common/async.js';
+import { onUnexpectedError } from '../../../vs/base/common/errors.js';
 import './media/integratedBrowser.css';
 
 interface ResolvedIntegratedBrowserItem extends ResolvedWorkbenchItem {
@@ -153,7 +155,7 @@ class IntegratedBrowserPane implements WorkbenchPane {
 	private projectionEventEpoch = 0;
 	private intentEpoch = 0;
 	private focusEventEpoch = 0;
-	private surfaceSerial: Promise<void> = Promise.resolve();
+	private readonly surfaceSerial = new Sequencer();
 	private visible = false;
 	private surfaceFocused = false;
 	private disposed = false;
@@ -431,10 +433,8 @@ class IntegratedBrowserPane implements WorkbenchPane {
 				height: Math.max(0, Math.ceil(rect.height))
 			})
 		});
-		const operation = this.surfaceSerial.then(() => this.client.surface(surface));
-		this.surfaceSerial = operation.catch(() => { });
 
-		return operation;
+		return this.surfaceSerial.queue(() => this.client.surface(surface));
 	}
 
 	private reportSurfaceFailure(): void {
@@ -444,7 +444,7 @@ class IntegratedBrowserPane implements WorkbenchPane {
 	dispose(): void {
 		if (this.disposed) { return; }
 		this.surfaceFocused = false;
-		void this.syncSurface(true).catch(() => { });
+		void this.syncSurface(true).catch(onUnexpectedError);
 		this.disposed = true;
 		this.disposeChange();
 		for (const listener of this.listeners.splice(0).reverse()) { listener.dispose(); }

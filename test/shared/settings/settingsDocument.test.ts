@@ -12,7 +12,7 @@ import {
 	parseSettingsDocument
 } from '../../../src/shared/settings/settingsDocument.ts';
 
-suite('User Settings JSONC document', () => {
+void suite('User Settings JSONC document', () => {
 	test('preserves source, accepts comments/trailing commas, and keeps unknown keys inactive', () => {
 		const source =
 			'{\n  // preserved\n  "editor.fontSize": 18,\n  "future.safeSetting": true,\n}';
@@ -87,7 +87,7 @@ suite('User Settings JSONC document', () => {
 	});
 });
 
-suite('User Settings recursive work limits', () => {
+void suite('User Settings recursive work limits', () => {
 	test('rejects extreme nesting before recursive parsing and retains the editable source', () => {
 		const source = '{"unknown":' + '['.repeat(10000) + '0' + ']'.repeat(10000) + '}';
 		const result = parseSettingsDocument(source);

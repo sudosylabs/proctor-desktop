@@ -11,7 +11,7 @@ import { SelectControl, type SelectChoice } from '../../workbench/controls/selec
 import { Emitter, type Event } from '../../../vs/base/common/event.js';
 import { Disposable } from '../../../vs/base/common/lifecycle.js';
 import { proctorIconFactory } from '../../workbench/theme/proctorIcon.js';
-import type { IPageFormatService } from './pageFormat.js';
+import { IPageFormatService } from './pageFormat.js';
 
 export interface PageDateMenuOptions {
 	readonly label: string;
@@ -51,7 +51,7 @@ export class PageDateMenu extends Disposable {
 	constructor(
 		host: HTMLElement,
 		private readonly options: PageDateMenuOptions,
-		private readonly format: IPageFormatService
+		@IPageFormatService private readonly format: IPageFormatService
 	) {
 		super();
 		this.current = options.value;

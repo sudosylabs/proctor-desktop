@@ -39,6 +39,8 @@ import {
 	readReviewDetailWire,
 	readSittingDetailWire
 } from './examManagementWire.js';
+import { IDesktopAuthorizationService } from '../identity/desktopAuthorization.js';
+import type { IExamActivityMainService } from './examActivity.js';
 
 /** Every intent that reads; changes go through their own routine. */
 type ReadIntent = Exclude<ExamActivityIntent, ExamChangeIntent | ExamRecordsChangeIntent>;
@@ -47,13 +49,6 @@ const isReadIntent = (intent: ExamActivityIntent): intent is ReadIntent =>
 
 export type ExamActivityApi = Pick<SessionApi, 'request' | 'reads' | 'events' | 'setFocused'>;
 
-/** What the Session owner lends Exam Activity. Credentials and refresh never leave it. */
-export interface ExamActivitySessionPort {
-	/** The typed client of the bound Session; throws `sessionEnded` once it is not current. */
-	apiForSession(binding: SessionBinding): ExamActivityApi;
-	/** The Desktop registration the bound Session signed in with. */
-	currentRegistration(binding: SessionBinding): string;
-}
 
 const PAGE_SIZE = 20;
 
@@ -61,8 +56,12 @@ const PAGE_SIZE = 20;
  * The read-only Exam Activity capability of an authenticated Session: navigation context,
  * the candidate's activity and released results, each a whitelist projection.
  */
-export class ExamActivityService {
-	constructor(private readonly session: ExamActivitySessionPort) { }
+export class ExamActivityService implements IExamActivityMainService {
+	declare readonly _serviceBrand: undefined;
+
+	constructor(
+		@IDesktopAuthorizationService private readonly session: IDesktopAuthorizationService
+	) { }
 
 	async examActivity(
 		binding: SessionBinding,

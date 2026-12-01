@@ -36,7 +36,7 @@ export const tokenCustomizationsGenerator: Generator = {
 			format: 'esm',
 			platform: 'node',
 			target: 'node24',
-			tsconfig: 'build/tsconfig.platform-foundation.json'
+			tsconfig: 'src/tsconfig.json'
 		});
 		const source = (await import(
 			`data:text/javascript;base64,${Buffer.from(result.outputFiles[0]!.text).toString('base64')}`
