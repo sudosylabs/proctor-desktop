@@ -7,9 +7,9 @@
 
 import { writeFile } from 'node:fs/promises';
 import { build } from 'esbuild';
-import { buildResourcePreviewAssets } from './buildResourcePreviewAssets.ts';
-import { resetBuildOutput } from './lib/paths.ts';
-import { resourcePreviewBrowserOptions } from './lib/resourcePreviewBrowser.ts';
+import { buildResourcePreviewAssets } from '../buildResourcePreviewAssets.ts';
+import { resetBuildOutput } from '../lib/paths.ts';
+import { resourcePreviewBrowserOptions } from '../lib/resourcePreviewBrowser.ts';
 const output = resetBuildOutput('resource-preview-tests');
 await buildResourcePreviewAssets(`${output}/assets.json`);
 await build({

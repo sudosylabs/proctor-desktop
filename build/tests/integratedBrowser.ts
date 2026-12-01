@@ -7,7 +7,7 @@
 
 import { writeFile } from 'node:fs/promises';
 import { build } from 'esbuild';
-import { resetBuildOutput } from './lib/paths.ts';
+import { resetBuildOutput } from '../lib/paths.ts';
 
 const output = resetBuildOutput('integrated-browser-tests');
 await build({

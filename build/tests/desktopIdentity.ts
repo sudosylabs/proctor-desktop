@@ -5,11 +5,11 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { nodeEsmRuntime } from './lib/nodeEsmRuntime.ts';
+import { nodeEsmRuntime } from '../lib/nodeEsmRuntime.ts';
 import { writeFileSync } from 'node:fs';
 import { build } from 'esbuild';
-import { runNode } from './lib/process.ts';
-import { nodeTarget, repositoryRoot, resetBuildOutput } from './lib/paths.ts';
+import { runNode } from '../lib/process.ts';
+import { nodeTarget, repositoryRoot, resetBuildOutput } from '../lib/paths.ts';
 
 runNode(['build/buildDesktopDevelopment.ts']);
 const outdir = resetBuildOutput('desktop-identity-tests');

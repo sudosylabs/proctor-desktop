@@ -5,28 +5,26 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { nodeEsmRuntime } from './nodeEsmRuntime.ts';
+import { nodeEsmRuntime } from '../lib/nodeEsmRuntime.ts';
 import { build } from 'esbuild';
-import { nodeTarget, repositoryRoot, resetBuildOutput, selectFiles } from './paths.ts';
-import { testSuites } from './testSuites.ts';
+import { nodeTarget, repositoryRoot, resetBuildOutput, selectFiles } from '../lib/paths.ts';
+import { testSuites } from '../lib/testSuites.ts';
 
-export async function buildNodeTests(
-	suite: 'base' | 'platform' | 'editor' | 'native-agent',
-	outputName: string,
-	tsconfig: string,
-	external: string[] = []
-): Promise<void> {
+/** Bundles one Node test suite, each test file to its own module under the suite's output. */
+export async function buildNodeTests(suite: 'node' | 'native-agent', external: string[] = []): Promise<void> {
+	const { patterns, output, tsconfig } = testSuites[suite];
+
 	await build({
 		absWorkingDir: repositoryRoot,
 		bundle: true,
 		external,
 		entryNames: '[dir]/[name]',
-		entryPoints: selectFiles(testSuites[suite].patterns),
+		entryPoints: selectFiles(patterns),
 		format: 'esm',
 		...nodeEsmRuntime,
 		logLevel: 'info',
 		outbase: 'test',
-		outdir: resetBuildOutput(outputName),
+		outdir: resetBuildOutput(output.split('/')[1]!),
 		platform: 'node',
 		loader: { '.css': 'text' },
 		sourcemap: false,
@@ -34,3 +32,5 @@ export async function buildNodeTests(
 		tsconfig
 	});
 }
+
+if (import.meta.main) { await buildNodeTests('node'); }

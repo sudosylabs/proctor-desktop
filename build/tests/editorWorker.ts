@@ -7,10 +7,10 @@
 
 import { writeFileSync } from 'node:fs';
 import { build } from 'esbuild';
-import { packagedEditorDependencies } from './lib/packagedEditorDependencies.ts';
-import { buildEditorWorker } from './lib/editorWorker.ts';
-import { buildTextMateWorker } from './lib/textMateWorker.ts';
-import { chromiumTarget, nodeTarget, repositoryRoot, resetBuildOutput } from './lib/paths.ts';
+import { packagedEditorDependencies } from '../lib/packagedEditorDependencies.ts';
+import { buildEditorWorker } from '../lib/editorWorker.ts';
+import { buildTextMateWorker } from '../lib/textMateWorker.ts';
+import { chromiumTarget, nodeTarget, repositoryRoot, resetBuildOutput } from '../lib/paths.ts';
 
 const outdir = resetBuildOutput('editor-worker-tests');
 await Promise.all([

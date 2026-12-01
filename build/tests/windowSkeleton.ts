@@ -5,10 +5,10 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { nodeEsmRuntime } from './lib/nodeEsmRuntime.ts';
+import { nodeEsmRuntime } from '../lib/nodeEsmRuntime.ts';
 import { writeFileSync } from 'node:fs';
 import { build } from 'esbuild';
-import { chromiumTarget, nodeTarget, repositoryRoot, resetBuildOutput } from './lib/paths.ts';
+import { chromiumTarget, nodeTarget, repositoryRoot, resetBuildOutput } from '../lib/paths.ts';
 
 const outdir = resetBuildOutput('window-skeleton');
 await Promise.all([

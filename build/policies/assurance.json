@@ -306,7 +306,7 @@
         "source.interface-tests"
       ],
       "evidence": [
-        "build/buildBrowserHarness.ts",
+        "build/tests/browserHarness.ts",
         "test/browser/rendererHarness.html",
         "test/browser/rendererHarness.ts",
         "test/electron/browserHarnessMain.ts",
@@ -357,7 +357,7 @@
         "src/vs/base/common/cancellation.ts",
         "src/vs/base/common/async.ts",
         "src/vs/base/common/observable.ts",
-        "build/buildBaseCommonTests.ts",
+        "build/tests/nodeTests.ts",
         "test/vs/base/common/upstream/event.test.ts",
         "test/vs/base/common/upstream/observables/observable.test.ts",
         "test/electron/browserHarness.real.test.ts",
@@ -621,7 +621,7 @@
         "src/main/native/nativeAgentFrames.ts",
         "src/main/native/nativeAgentService.ts",
         "src/main/nativeAgentComposition.ts",
-        "build/buildNativeAgentTests.ts",
+        "build/tests/nativeAgent.ts",
         "test/native-agent/nativeAgent.test.ts"
       ]
     },

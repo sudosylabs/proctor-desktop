@@ -5,9 +5,9 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { buildEditorWorker } from './lib/editorWorker.ts';
-import { buildTextMateWorker } from './lib/textMateWorker.ts';
-import { packagedEditorDependencies } from './lib/packagedEditorDependencies.ts';
+import { buildEditorWorker } from '../lib/editorWorker.ts';
+import { buildTextMateWorker } from '../lib/textMateWorker.ts';
+import { packagedEditorDependencies } from '../lib/packagedEditorDependencies.ts';
 import { copyFileSync, writeFileSync } from 'node:fs';
 import { build } from 'esbuild';
 import {
@@ -16,7 +16,7 @@ import {
 	repositoryRoot,
 	repositoryPath,
 	resetBuildOutput
-} from './lib/paths.ts';
+} from '../lib/paths.ts';
 
 const outputDirectory = resetBuildOutput('browser-harness');
 

@@ -9,8 +9,8 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
-import { buildNodeTests } from './lib/nodeTests.ts';
-import { repositoryRoot } from './lib/paths.ts';
+import { buildNodeTests } from './nodeTests.ts';
+import { repositoryRoot } from '../lib/paths.ts';
 
 /** The native agent built with the test-only scripted capability, at a fixed path for the tests. */
 export const NATIVE_AGENT_TEST_BINARY = join(
@@ -44,4 +44,4 @@ copyFileSync(
 	),
 	join(repositoryRoot, NATIVE_AGENT_TEST_BINARY)
 );
-await buildNodeTests('native-agent', 'native-agent-tests', 'test/tsconfig.node.json');
+await buildNodeTests('native-agent');
