@@ -34,6 +34,7 @@ import {
 	ParticipationError
 } from '../../../src/main/examSecurity/examParticipationService.ts';
 import { withServices } from '../mainTestServices.ts';
+import { settle } from '../../shared/settle.ts';
 
 const SITTING = 'h9nfemqtwz47ydgjcx1ia56br8';
 const ATTEMPT = 'qtwz47ydgjcx1ia56br8kpous3';
@@ -446,11 +447,6 @@ function setup() {
 	return { server, agent, service, recordings };
 }
 
-async function settle(predicate: () => boolean): Promise<void> {
-	const deadline = Date.now() + 2_000;
-
-	while (!predicate() && Date.now() < deadline) { await new Promise((resolve) => setTimeout(resolve, 5)); }
-}
 
 void test('readiness, Start and Connect bind the agent, report in activation order and admit', async () => {
 	const { server, agent, service } = setup();
@@ -501,7 +497,7 @@ void test('the mounted window fact reaches the server before participation_confi
 		event: { attach: { window: '4242' } }
 	});
 	assert.equal(service.phase, 'participating');
-	await settle(() => server.calls.some((call) => call.operation === 'appendNativeDelivery'));
+	await settle(() => server.calls.some((call) => call.operation === 'appendNativeDelivery'), 'server.calls.some((call) => call.operation === "appendNativeDelivery")');
 	const kinds = server.calls
 		.filter((call) => call.operation === 'appendNativeDelivery')
 		.flatMap(
@@ -565,7 +561,7 @@ void test('a restart during participation re-attaches the window, resets each st
 			.filter((call) => call.operation === 'appendNativeDelivery')
 			.flatMap((call) => (call.input['body'] as { records: Sent[] }).records)
 			.filter((record) => record.capability === 'display');
-	await settle(() => display().some((record) => record.source_instance_id === 'display00002'));
+	await settle(() => display().some((record) => record.source_instance_id === 'display00002'), 'display().some((record) => record.source_instance_id === "display00002")');
 	assert.deepEqual(
 		display().map((record) => [
 			record.kind,
@@ -674,7 +670,7 @@ void test('suspension seals the recording and ends live access; reallow allows a
 		state: 'suspended',
 		changed_at: '2026-11-13T09:01:00.000Z'
 	});
-	await settle(() => agent.calls.includes('close:seal'));
+	await settle(() => agent.calls.includes('close:seal'), 'agent.calls.includes("close:seal")');
 	assert.equal(service.phase, 'suspended');
 	assert.equal(service.access(), undefined);
 	assert.equal(service.projection().attemptState, 'suspended');
@@ -684,7 +680,7 @@ void test('suspension seals the recording and ends live access; reallow allows a
 		state: 'active',
 		changed_at: '2026-11-13T09:02:00.000Z'
 	});
-	await settle(() => service.phase === 'idle');
+	await settle(() => service.phase === 'idle', 'service.phase === "idle"');
 	assert.equal(service.rejoinAttemptId(), ATTEMPT);
 	service.dispose();
 });

@@ -24,6 +24,7 @@ import {
 	InMemoryWorkspaceAuthority,
 	type InitialFile
 } from './inMemoryAdapters.ts';
+import { settle } from '../settle.ts';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -122,7 +123,7 @@ test('late authoritative reads cannot replace a newer working view or outlive th
 		releaseRead = resolve;
 	});
 	const pending = session.read({ reference });
-	await waitFor(() => authority.readCalls === 2);
+	await settle(() => authority.readCalls === 2, 'authority.readCalls === 2');
 	const changed = session.change({
 		kind: 'replaceContent',
 		reference,
@@ -148,7 +149,7 @@ test('late authoritative reads cannot replace a newer working view or outlive th
 		releaseDeleteRead = resolve;
 	});
 	const deletedRead = deleteSession.read({ reference: deleteReference });
-	await waitFor(() => deleteAuthority.readCalls === 1);
+	await settle(() => deleteAuthority.readCalls === 1, 'deleteAuthority.readCalls === 1');
 	const deleted = deleteSession.change({ kind: 'delete', reference: deleteReference });
 	if (!deleted.accepted) { throw new Error('delete rejected'); }
 	releaseDeleteRead();
@@ -169,7 +170,7 @@ test('late authoritative reads cannot replace a newer working view or outlive th
 		releaseDisposedRead = resolve;
 	});
 	const disposedRead = disposedSession.read({ reference: disposedReference });
-	await waitFor(() => disposedAuthority.readCalls === 1);
+	await settle(() => disposedAuthority.readCalls === 1, 'disposedAuthority.readCalls === 1');
 	disposedSession.dispose();
 	releaseDisposedRead();
 	await assert.rejects(disposedRead, /disposed/u);
@@ -191,7 +192,7 @@ test('a read cannot complete after concurrent authoritative access revocation', 
 		releaseRead = resolve;
 	});
 	const pending = session.read({ reference });
-	await waitFor(() => authority.readCalls === 1);
+	await settle(() => authority.readCalls === 1, 'authority.readCalls === 1');
 	authority.access = Object.freeze({
 		read: false,
 		createDirectory: true,
@@ -261,7 +262,7 @@ test('disposal fences protected-store and authoritative continuations without re
 		kind: 'protect',
 		throughGeneration: protectingChange.generation
 	});
-	await waitFor(() => protecting.protectedContent.putCalls === 1);
+	await settle(() => protecting.protectedContent.putCalls === 1, 'protecting.protectedContent.putCalls === 1');
 	protecting.session.dispose();
 	releaseProtection();
 	await assert.rejects(protection, /disposed/u);
@@ -292,7 +293,7 @@ test('disposal fences protected-store and authoritative continuations without re
 		kind: 'persist',
 		throughGeneration: second.generation
 	});
-	await waitFor(() => dispatched.authority.dispatchLog.length === 1);
+	await settle(() => dispatched.authority.dispatchLog.length === 1, 'dispatched.authority.dispatchLog.length === 1');
 	dispatched.session.dispose();
 	releaseDispatch();
 	await assert.rejects(persistence, /disposed/u);
@@ -1053,7 +1054,7 @@ test('discard serializes behind an in-flight recovery write and cannot recreate 
 		releaseWrite = resolve;
 	});
 	const protecting = session.settle({ kind: 'protect', throughGeneration: changed.generation });
-	await waitFor(() => protectedContent.putCalls === 1);
+	await settle(() => protectedContent.putCalls === 1, 'protectedContent.putCalls === 1');
 	const discarding = session.discard(reference);
 	releaseWrite();
 	await protecting;
@@ -1408,7 +1409,7 @@ test('late independent acknowledgement cannot roll the authoritative cursor back
 	});
 	if (!first.accepted || !second.accepted) { throw new Error('not accepted'); }
 	const pending = session.settle({ kind: 'persist', throughGeneration: second.generation });
-	await waitFor(() => session.observe().current.cursor === 2);
+	await settle(() => session.observe().current.cursor === 2, 'session.observe().current.cursor === 2');
 	releaseFirst();
 	const settled = await pending;
 	assert.strictEqual(settled.cursor, 2);
@@ -1453,7 +1454,7 @@ test('a late acknowledgement advances dependent content from its own snapshot', 
 	if (!first.accepted || !dependent.accepted || !independent.accepted) { throw new Error('not accepted'); }
 
 	const pending = session.settle({ kind: 'persist', throughGeneration: independent.generation });
-	await waitFor(() => session.observe().current.cursor === 3);
+	await settle(() => session.observe().current.cursor === 3, 'session.observe().current.cursor === 3');
 	releaseFirst();
 	const settled = await pending;
 	assert.strictEqual(
@@ -2068,14 +2069,6 @@ test('workspace v1 advertises unsupported contract extensions instead of simulat
 	});
 });
 
-async function waitFor(predicate: () => boolean): Promise<void> {
-	for (let index = 0; index < 50; index++) {
-		if (predicate()) { return; }
-		await Promise.resolve();
-	}
-
-	throw new Error('Asynchronous Workspace operation did not reach the expected state');
-}
 
 test('participation gating denies cached content, edits and pending dispatch synchronously', async () => {
 	const { Emitter } = await import('../../../src/vs/base/common/event.ts');
