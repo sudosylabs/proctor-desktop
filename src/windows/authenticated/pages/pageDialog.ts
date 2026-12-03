@@ -9,6 +9,7 @@ import { createElementFactory } from '../../workbench/documentElements.js';
 import { addDisposableListener } from '../../../vs/base/browser/dom.js';
 import { Emitter, type Event } from '../../../vs/base/common/event.js';
 import { Disposable } from '../../../vs/base/common/lifecycle.js';
+import { WorkbenchMotion } from '../../workbench/workbenchMotion.js';
 import { createProctorIcon } from '../../workbench/theme/proctorIcon.js';
 import type { IWorkbenchOverlayService } from '../../workbench/workbenchServices.js';
 import { IdGenerator } from '../../../vs/base/common/idGenerator.js';
@@ -68,10 +69,12 @@ export class PageDialog extends Disposable {
 	/** The dialog is closing on purpose, so its close event is not a request to cancel. */
 	private hiding = false;
 	private readonly fallbackFocus: () => void;
+	private readonly motion: WorkbenchMotion;
 
 	constructor(host: PageDialogHost, options: PageDialogOptions) {
 		super();
 		const document = host.document;
+		this.motion = this._register(new WorkbenchMotion(document));
 		this.fallbackFocus = () => host.focusPage();
 		const active = document.activeElement;
 		this.returnFocus = active instanceof HTMLElement ? active : undefined;
@@ -153,11 +156,15 @@ export class PageDialog extends Disposable {
 	hide(): void {
 		if (!this.element.open) { return; }
 		this.hiding = true;
+		this.motion.stop(this.element);
 		this.element.close();
 	}
 
 	show(initialFocus: HTMLElement): void {
 		this.element.showModal();
+		// The scrim fades in while the dialog grows from its top edge; focus doesn't wait.
+		this.motion.fadeIn(this.element, '::backdrop');
+		this.motion.pop(this.element, 'top', 'slow');
 		initialFocus.focus();
 		// The body hides its scrollbar, so a body taller than the dialog takes focus and the
 		// arrow keys instead.
@@ -198,11 +205,36 @@ export class PageDialog extends Disposable {
 		if (this._store.isDisposed) { return; }
 		const hadFocus = this.element.contains(this.element.ownerDocument.activeElement);
 		this.hide();
-		this.element.remove();
+		removeAfterFade(this.element);
 		super.dispose();
 		if (!hadFocus) { return; }
 
 		if (this.returnFocus?.isConnected && !this.returnFocus.closest('[inert],[hidden]')) { this.returnFocus.focus(); }
 		else { this.fallbackFocus(); }
 	}
+}
+
+/** Removes a closed dialog once it and its scrim have faded out, as its style draws them. */
+function removeAfterFade(dialog: HTMLDialogElement): void {
+	dialog.inert = true;
+	// Only the dialog's own fade and its scrim's count: a spinner inside never ends.
+	const fading =
+		typeof dialog.getAnimations === 'function'
+			? dialog
+				.getAnimations({ subtree: true })
+				.filter(
+					(animation) =>
+						animation instanceof CSSTransition &&
+						animation.effect instanceof KeyframeEffect &&
+						animation.effect.target === dialog
+				)
+			: [];
+
+	if (fading.length === 0) {
+		dialog.remove();
+
+		return;
+	}
+
+	void Promise.allSettled(fading.map((animation) => animation.finished)).then(() => dialog.remove());
 }

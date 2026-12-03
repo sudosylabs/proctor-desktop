@@ -22,6 +22,7 @@ import { authenticatedMessages as m, type AuthenticatedMessage } from './authent
 import { IAuthenticatedHoverService } from './authenticatedHover.js';
 import { IPageFormatService } from './pages/pageFormat.js';
 import { IdGenerator } from '../../vs/base/common/idGenerator.js';
+import { WorkbenchMotion } from '../workbench/workbenchMotion.js';
 import './media/notificationPanel.css';
 
 type Filter = 'all' | 'unread';
@@ -47,6 +48,8 @@ export class NotificationPanel extends Disposable {
 	private readonly rows = this._register(new DisposableStore());
 	private readonly id = panelIds.nextId();
 	private filter: Filter = 'all';
+	private shown = false;
+	private readonly motion: WorkbenchMotion;
 
 	constructor(
 		host: HTMLElement,
@@ -59,6 +62,7 @@ export class NotificationPanel extends Disposable {
 		@IAuthenticatedHoverService private readonly hover: IAuthenticatedHoverService
 	) {
 		super();
+		this.motion = this._register(new WorkbenchMotion(host.ownerDocument));
 		const document = host.ownerDocument;
 		const $ = createElementFactory(document);
 		const ids = {
@@ -117,7 +121,7 @@ export class NotificationPanel extends Disposable {
 	}
 
 	get visible(): boolean {
-		return !this.element.hidden;
+		return this.shown;
 	}
 
 	toggle(): void {
@@ -125,20 +129,28 @@ export class NotificationPanel extends Disposable {
 	}
 
 	setVisible(visible: boolean, restoreFocus = true): void {
-		if (visible === this.visible) { return; }
-		this.element.hidden = !visible;
+		if (visible === this.shown) { return; }
+		this.shown = visible;
 		this.onDidChangeVisibility(visible);
 
 		if (!visible) {
-			this.rows.clear();
+			// Focus returns at once; the panel fades out behind it.
 			if (restoreFocus) { this.anchor.focus(); }
+			this.motion.leave(this.element, () => {
+				if (this.shown) { return; }
+				this.element.hidden = true;
+				this.rows.clear();
+			});
 
 			return;
 		}
 
+		this.element.hidden = false;
+		this.element.inert = false;
 		this.filter = 'all';
 		this.position();
 		this.render();
+		this.motion.pop(this.element, this.anchor);
 		// Focus starts on the chosen tab, so Tab reaches Mark all as read and then the list.
 		this.tabs[this.filter].focus();
 	}

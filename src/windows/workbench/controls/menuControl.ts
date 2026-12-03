@@ -9,6 +9,7 @@ import { addDisposableListener } from '../../../vs/base/browser/dom.js';
 import { Disposable, DisposableStore } from '../../../vs/base/common/lifecycle.js';
 import { Emitter, type Event } from '../../../vs/base/common/event.js';
 import { layoutMenuPopup } from './menuPopupLayout.js';
+import { WorkbenchMotion } from '../workbenchMotion.js';
 import './menuControl.css';
 export interface MenuEffects {
 	readonly onActionError: () => void;
@@ -42,11 +43,13 @@ export class MenuControl extends Disposable {
 	readonly onDidChangeVisibility = this.visibility.event;
 	private readonly active = this._register(new DisposableStore());
 	private root: HTMLElement | undefined;
+	private readonly motion: WorkbenchMotion;
 	constructor(
 		private readonly host: HTMLElement,
 		private readonly effects: MenuEffects
 	) {
 		super();
+		this.motion = this._register(new WorkbenchMotion(host.ownerDocument));
 		this._register(
 			effects.onDidChangeInteraction(() => {
 				if (!effects.canInteract()) { this.hide(false); }
@@ -218,6 +221,7 @@ export class MenuControl extends Disposable {
 		render(entries);
 
 		position();
+		this.motion.pop(root, anchor);
 		this.active.add(
 			addDisposableListener(
 				root.ownerDocument,
@@ -238,8 +242,8 @@ export class MenuControl extends Disposable {
 		this.active.add({ dispose: () => observer.disconnect() });
 		this.active.add({
 			dispose: () => {
-				root.remove();
 				if (this.root === root) { this.root = undefined; }
+				this.motion.leave(root, () => root.remove());
 			}
 		});
 
@@ -263,3 +267,4 @@ export class MenuControl extends Disposable {
 		super.dispose();
 	}
 }
+

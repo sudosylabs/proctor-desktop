@@ -32,6 +32,7 @@ import {
 	type PageSide
 } from './pagePaneContext.js';
 import { ButtonControl } from '../../workbench/controls/buttonControl.js';
+import { WorkbenchMotion } from '../../workbench/workbenchMotion.js';
 import './media/pagePane.css';
 
 /** One page in the content area. Its pane shows it and says when it is visible. */
@@ -63,6 +64,8 @@ export interface PagePaneOptions {
 	readonly className: string;
 	/** How the area's failure reasons read in sections and dialogs. */
 	describeFailure(reason: string): string;
+	/** Changing page crossfades in place, as the area's accepted motion draws it. */
+	readonly crossfade?: boolean;
 }
 
 /**
@@ -75,6 +78,12 @@ export class PagePane extends Disposable {
 	readonly element: HTMLElement;
 
 	private readonly viewport: HTMLElement;
+	private readonly content: HTMLElement;
+	private readonly motion: WorkbenchMotion;
+	/** The page shown before is fading out over the one being built. */
+	private replacing = false;
+	private disposing = false;
+	private readonly crossfade: boolean;
 	private readonly scroll: DomScrollableElement;
 	private readonly heading: HTMLHeadingElement;
 	private readonly description: HTMLElement;
@@ -107,6 +116,7 @@ export class PagePane extends Disposable {
 	) {
 		super();
 		const $ = createElementFactory(document);
+		this.motion = this._register(new WorkbenchMotion(document));
 		this.heading = $('h1.prctr-page-pane__title', { tabIndex: -1 });
 		this.description = $('p.prctr-page-pane__description');
 		this.record = $('p.prctr-page-pane__record', { hidden: true });
@@ -134,11 +144,8 @@ export class PagePane extends Disposable {
 			),
 			this.headerActions
 		);
-		this.viewport = $(
-			'div.prctr-page-pane__viewport',
-			{ tabIndex: -1 },
-			$('div.prctr-page-pane__content', {}, this.trail, header, this.body)
-		);
+		this.content = $('div.prctr-page-pane__content', {}, this.trail, header, this.body);
+		this.viewport = $('div.prctr-page-pane__viewport', { tabIndex: -1 }, this.content);
 		this.scroll = this._register(
 			new DomScrollableElement(this.viewport, {
 				className: 'prctr-page-pane__scroll',
@@ -184,6 +191,7 @@ export class PagePane extends Disposable {
 		);
 		this.element = $('section.prctr-page-pane', {}, this.scroll.getDomNode(), this.side);
 		this.element.classList.add(options.className);
+		this.crossfade = options.crossfade === true;
 		this.menu = this._register(
 			new MenuControl(this.element, {
 				canInteract: () => !overlays.visible,
@@ -303,6 +311,12 @@ export class PagePane extends Disposable {
 		);
 		this.page.value.setVisible(this.visible);
 		this.scroll.setScrollPosition({ scrollTop: 0 });
+
+		// Pages are peers: the new one fades in, in place, as the old one fades out over it.
+		if (this.replacing) {
+			this.replacing = false;
+			this.motion.fadeIn(this.content);
+		}
 	}
 
 	/** Renames the shown page, such as when a record's page learns the record's name. */
@@ -386,12 +400,30 @@ export class PagePane extends Disposable {
 	}
 
 	clear(): void {
+		if (this.crossfade && this.page.value !== undefined && this.visible && !this.disposing) { this.leavePage(); }
 		this.menu.hide(false);
 		this.closeSide();
 		this.page.clear();
 		this.trailStore.clear();
 		this.body.replaceChildren();
 		this.headerActions.replaceChildren();
+	}
+
+	/** Leaves a still picture of the page shown, which fades out while the next one arrives. */
+	private leavePage(): void {
+		const ghost = this.viewport.cloneNode(true) as HTMLElement;
+		ghost.classList.add('prctr-page-pane__leaving');
+		ghost.removeAttribute('tabindex');
+		ghost.setAttribute('aria-hidden', 'true');
+		ghost.inert = true;
+
+		for (const element of [ghost, ...ghost.querySelectorAll('[id]')]) { element.removeAttribute('id'); }
+
+		const scrollTop = this.viewport.scrollTop;
+		this.scroll.getDomNode().append(ghost);
+		ghost.scrollTop = scrollTop;
+		this.replacing = true;
+		this.motion.leave(ghost, () => ghost.remove());
 	}
 
 	setVisible(visible: boolean): void {
@@ -411,6 +443,7 @@ export class PagePane extends Disposable {
 
 	override dispose(): void {
 		if (this._store.isDisposed) { return; }
+		this.disposing = true;
 		this.clear();
 		super.dispose();
 		this.element.remove();

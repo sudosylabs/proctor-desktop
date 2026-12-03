@@ -392,6 +392,7 @@ export class HistoryPage extends Disposable implements PageView {
 		const changingPage = this.loaded && this.entries.length > 0;
 		this.loaded = true;
 		this.loadingPage = changingPage;
+		this.section.setRefreshing(changingPage);
 
 		if (!changingPage) {
 			this.entries = [];
@@ -414,6 +415,7 @@ export class HistoryPage extends Disposable implements PageView {
 		if (this._store.isDisposed || sequence !== this.sequence) { return; }
 		this.slow.clear();
 		this.loadingPage = false;
+		this.section.setRefreshing(false);
 
 		if (response.kind === 'data' && response.data.section === 'history') {
 			const data = response.data;

@@ -5,23 +5,20 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
+import { WorkbenchMotion } from '../workbench/workbenchMotion.js';
+
 /** How far a step travels into place, in pixels. */
 export const STEP_OFFSET = 8;
 /** How far a message travels into place, in pixels. */
 export const MESSAGE_OFFSET = 4;
 
 /**
- * The LaunchWindow's motion, from the design system's motion tokens. Each motion has a cause
- * (an action or a state change), only animates opacity and transform, never blocks input, and
- * is cancelled by the next change rather than waited for. With reduced motion, movement becomes
- * a fade and nothing waits in a stagger.
+ * The LaunchWindow's own motions on top of the window's shared ones: steps and messages that
+ * arrive, result marks that land together, and an indicator for work that runs long.
  */
-export class LaunchMotion {
-	constructor(private readonly root: HTMLElement) { }
-
-	/** Whether the window currently reduces motion, from the system or the user's setting. */
-	get reduced(): boolean {
-		return this.root.ownerDocument.documentElement.dataset.prctrMotion === 'reduced';
+export class LaunchMotion extends WorkbenchMotion {
+	constructor(root: HTMLElement) {
+		super(root.ownerDocument);
 	}
 
 	/**
@@ -85,59 +82,5 @@ export class LaunchMotion {
 			easing: this.easing('standard'),
 			fill: 'backwards'
 		});
-	}
-
-	/** Shows `target` as it is now, ending any motion still running or waiting on it. */
-	stop(target: HTMLElement): void {
-		if (typeof target.getAnimations !== 'function') { return; }
-		for (const running of target.getAnimations()) { running.cancel(); }
-	}
-
-	/** The pause between results that land together; none with reduced motion. */
-	get staggerDelay(): number {
-		return this.reduced ? 0 : this.token('--prctr-motion-delay-stagger');
-	}
-
-	private get indicatorDelay(): number {
-		return this.token('--prctr-motion-delay-indicator');
-	}
-
-	private duration(role: 'normal' | 'slow' | 'fade'): number {
-		return this.token(`--prctr-motion-duration-${role}`);
-	}
-
-	private easing(role: 'standard' | 'entrance'): string {
-		const value = this.style()?.getPropertyValue(`--prctr-motion-easing-${role}`).trim() ?? '';
-
-		return value === '' ? 'linear' : value;
-	}
-
-	private token(variable: string): number {
-		const value = Number.parseFloat(this.style()?.getPropertyValue(variable) ?? '');
-
-		return Number.isFinite(value) && value > 0 ? value : 0;
-	}
-
-	/** The root's computed style, or nothing for a document that is not shown in a window. */
-	private style(): CSSStyleDeclaration | undefined {
-		const view = this.root.ownerDocument.defaultView;
-
-		return view?.getComputedStyle(this.root.ownerDocument.documentElement);
-	}
-
-	private animate(
-		target: HTMLElement,
-		keyframes: Keyframe[],
-		options: KeyframeAnimationOptions
-	): Animation | undefined {
-		// A zero-length motion is no motion, and an environment without the Web Animations API
-		// shows the change at once.
-		if (typeof target.animate !== 'function') { return undefined; }
-		// The newest motion of an element replaces the one before, so a quick result never
-		// waits behind a spinner that had not yet appeared.
-		this.stop(target);
-		if (options.duration === 0) { return undefined; }
-
-		return target.animate(keyframes, options);
 	}
 }
