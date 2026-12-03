@@ -570,12 +570,23 @@ export class HistoryPage extends Disposable implements PageView {
 		}
 
 		const client =
-			entry.client === undefined ? undefined : this.format.text(clientKind(entry.client));
+			entry.client === undefined
+				? undefined
+				: this.format.text(clientKind(entry.client));
+		// With no app recorded, an administrator's change came from Administration and the
+		// system's from Proctor itself.
+		const origin =
+			client ??
+			(entry.actor === 'administrator'
+				? this.format.text('historyFromAdministration')
+				: entry.actor === 'system'
+					? this.format.text('historyFromProctor')
+					: undefined);
 		const where = $(
 			'span.prctr-account-history__what',
 			{},
 			$('span', {
-				textContent: client ?? entry.ipAddress ?? this.format.text('historyWhereUnknown')
+				textContent: origin ?? entry.ipAddress ?? this.format.text('historyWhereUnknown')
 			})
 		);
 
@@ -594,7 +605,7 @@ export class HistoryPage extends Disposable implements PageView {
 			'tr.prctr-account-history__row',
 			{ data: { failed: String(entry.failed) } },
 			$('td.prctr-account-history__when', {
-				textContent: this.format.relativeStandalone(entry.createdAt),
+				textContent: this.format.momentStandalone(entry.createdAt),
 				title: this.format.dateTime(entry.createdAt)
 			}),
 			$('td', {}, what),

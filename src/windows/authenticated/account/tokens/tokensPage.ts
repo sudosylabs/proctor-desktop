@@ -223,6 +223,7 @@ export class TokensPage extends Disposable implements PageView {
 	 */
 	private detail(token: AccountToken, state: TokenState): string {
 		const date = (time: number): string => this.format.date(time);
+		const shortDate = (time: number): string => this.format.shortDate(time);
 
 		if (state === 'revoked') {
 			return this.format.text('tokenRevokedOn', {
@@ -237,12 +238,12 @@ export class TokensPage extends Disposable implements PageView {
 		if (state === 'disabled') {
 			parts.push(
 				this.format.text('tokenDisabledOn', {
-					date: date(token.disabledAt ?? token.createdAt)
+					date: shortDate(token.disabledAt ?? token.createdAt)
 				})
 			);
 		}
 
-		parts.push(this.format.text('tokenExpires', { date: date(token.expiresAt) }));
+		parts.push(this.format.text('tokenExpires', { date: shortDate(token.expiresAt) }));
 
 		if (state === 'active') {
 			parts.push(

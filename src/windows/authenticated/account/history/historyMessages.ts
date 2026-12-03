@@ -139,6 +139,16 @@ export const historyMessages = Object.freeze({
 		defaultMessage: 'Did not succeed',
 		description: 'Note under a change that was attempted and failed.'
 	}),
+	historyFromAdministration: defineMessage({
+		id: 'account.history.from.administration',
+		defaultMessage: 'Administration',
+		description: 'The From cell of a change an administrator made to this account.'
+	}),
+	historyFromProctor: defineMessage({
+		id: 'account.history.from.proctor',
+		defaultMessage: 'Proctor',
+		description: 'The From cell of a change Proctor itself made, such as registering a computer.'
+	}),
 	historyWhereUnknown: defineMessage({
 		id: 'account.history.where.unknown',
 		defaultMessage: '—',

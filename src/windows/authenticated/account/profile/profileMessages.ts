@@ -191,6 +191,12 @@ export const profileMessages = Object.freeze({
 		description:
 			'Second line of a retention notice under the exam title: the record kind and the sitting’s start date.'
 	}),
+	noticeKindDuring: defineMessage({
+		id: 'account.notice.kind.during',
+		defaultMessage: '{category} during the sitting on {date}',
+		description:
+			'Second line of a retention notice for what happened during a sitting, such as browser activity: the record kind and the sitting’s start date.'
+	}),
 	noticeDeletionCanceledUndated: defineMessage({
 		id: 'account.notice.deletion.canceled.undated',
 		defaultMessage: 'Deletion canceled',

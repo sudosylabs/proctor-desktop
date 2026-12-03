@@ -161,6 +161,10 @@ export class AdministrationFormatService implements IAdministrationFormatService
 		return this.page.shortDate(time);
 	}
 
+	longDate(time: number): string {
+		return this.page.longDate(time);
+	}
+
 	dateRange(start: number, end: number): string {
 		return this.page.dateRange(start, end);
 	}
@@ -183,6 +187,10 @@ export class AdministrationFormatService implements IAdministrationFormatService
 
 	relativeStandalone(time: number): string {
 		return this.page.relativeStandalone(time);
+	}
+
+	momentStandalone(time: number): string {
+		return this.page.momentStandalone(time);
 	}
 
 	languageName(locale: string): string {

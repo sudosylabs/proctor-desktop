@@ -132,6 +132,11 @@ export const pageMessages = Object.freeze({
 		defaultMessage: 'yesterday, {time}',
 		description: 'A time yesterday, as in "last active yesterday, 17:20".'
 	}),
+	dateAtTime: defineMessage({
+		id: 'page.time.date.at',
+		defaultMessage: '{date}, {time}',
+		description: 'A day and a time of day shown on their own, as in "5 Nov, 21:03".'
+	}),
 	relativeTodayStandalone: defineMessage({
 		id: 'page.time.today.standalone',
 		defaultMessage: 'Today, {time}',
