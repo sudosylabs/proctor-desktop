@@ -12,7 +12,6 @@ import { isTahoeOrNewer } from '../../vs/base/common/platform.js';
 import { getTheme, type ThemeId } from '../../shared/theme/themes.js';
 import {
 	AUTHENTICATED_MACOS_TITLEBAR_HEIGHT,
-	AUTHENTICATED_MACOS_TRAFFIC_LIGHT_X,
 	AUTHENTICATED_TITLEBAR_HEIGHT,
 	DEFAULT_PRODUCT_TITLEBAR_HEIGHT,
 	LAUNCH_MACOS_TITLEBAR_HEIGHT,
@@ -88,7 +87,6 @@ export function resolveProductWindowChromeConfiguration(
 
 export class ElectronWindowChromeBridge {
 	readonly #channels: (typeof WINDOW_CHROME_CHANNELS)[ChromeCapableProductWindowKind];
-	readonly #kind: ChromeCapableProductWindowKind;
 	readonly #configuration: ProductWindowChromeConfiguration;
 	readonly #ipc: Pick<typeof ipcMain, 'handle' | 'removeHandler'>;
 	readonly #target: ElectronWindowChromeTarget;
@@ -114,7 +112,6 @@ export class ElectronWindowChromeBridge {
 		this.#ipc = ipc;
 		this.#target = target;
 		this.#channels = WINDOW_CHROME_CHANNELS[kind];
-		this.#kind = kind;
 		this.#configuration = configuration;
 		this.#authorize = authorize;
 		this.#material = material;
@@ -223,8 +220,8 @@ export class ElectronWindowChromeBridge {
 			// Only the pre-Tahoe standard title bar uses the taller pre-Tahoe button frame.
 			const buttonHeight = this.#configuration.titlebarHeight === MACOS_PRODUCT_TITLEBAR_HEIGHT ? 16 : 14;
 			const offset = Math.floor((titlebarHeight - buttonHeight) / 2);
-			// AuthenticatedWindow centres the traffic lights in its area rail rather than the title bar.
-			const x = this.#kind === 'authenticated' ? AUTHENTICATED_MACOS_TRAFFIC_LIGHT_X : offset + 1;
+			// The leading inset equals the top one, so the lights follow the window corner.
+			const x = offset + 1;
 			this.#target.window.setWindowButtonPosition(
 				offset === 0 ? null : { x, y: offset }
 			);

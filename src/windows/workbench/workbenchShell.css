@@ -154,13 +154,14 @@
 	 * above it; on macOS the traffic lights sit at the top of the rail.
 	 */
 	.prctr-workbench[data-window-kind='authenticated'] {
-		--prctr-workbench-rail-size: 76px;
+		--prctr-workbench-rail-size: 92px;
 		--prctr-workbench-control-radius: 4px;
-		/*
-		 * The rail and an open sidebar are one frame, as the boards draw it. With the sidebar
-		 * closed, the rail's edge runs the window's full height against the content.
-		 */
-		--prctr-workbench-rail-edge: linear-gradient(transparent, transparent) 0 0 / 0 0 no-repeat;
+		/* A hairline runs the window's full height between the rail and what follows it. */
+		--prctr-workbench-rail-edge: linear-gradient(
+				var(--prctr-color-frame-divider),
+				var(--prctr-color-frame-divider)
+			)
+			calc(var(--prctr-workbench-rail-size) - 1px) 0 / 1px 100% no-repeat;
 		background: var(--prctr-workbench-rail-edge), var(--prctr-color-frame-background);
 		grid-template-columns:
 			var(--prctr-workbench-rail-size) var(--prctr-workbench-sidebar-size)
@@ -168,20 +169,18 @@
 		grid-template-rows: auto auto minmax(0, 1fr);
 	}
 	.prctr-workbench[data-window-kind='authenticated']:not([data-sidebar-presentation='docked']) {
-		--prctr-workbench-rail-edge: linear-gradient(
-				var(--prctr-color-frame-divider),
-				var(--prctr-color-frame-divider)
-			)
-			calc(var(--prctr-workbench-rail-size) - 1px) 0 / 1px 100% no-repeat;
 		grid-template-columns: var(--prctr-workbench-rail-size) 0 minmax(0, 1fr);
 	}
-	:root:is([data-window-material='vibrancy'], [data-window-material='mica'])
-		.prctr-workbench[data-window-kind='authenticated']:not(.vs-dark, .hc-black) {
-		/*
-		 * In light themes the material shows through a tint of the frame colour, as drawn. Dark
-		 * frames stay opaque: the dark material turns grey with the wallpaper behind it, and the
-		 * frame would no longer be the plum the boards draw.
-		 */
+	/*
+	 * Over vibrancy or Mica the rail and sidebar are glass: the material shows through a tint of
+	 * the frame colour, in either theme. With no material, or transparency turned off, the frame
+	 * is the opaque frame colour.
+	 */
+	:root[data-prctr-transparency='full']:is(
+			[data-window-material='vibrancy'],
+			[data-window-material='mica']
+		)
+		.prctr-workbench[data-window-kind='authenticated']:not(.hc-black, .hc-light) {
 		background:
 			var(--prctr-workbench-rail-edge),
 			color-mix(in srgb, var(--prctr-color-frame-background) 80%, transparent);
@@ -208,7 +207,7 @@
 		padding-block-start: 12px;
 	}
 	.prctr-workbench[data-window-kind='authenticated'] .prctr-workbench__sidebar {
-		/* The rail and sidebar share the frame's one tint; the rail's edge keeps them apart. */
+		/* The rail and sidebar share the frame's one tint; hairlines keep them apart. */
 		background: transparent;
 		box-shadow: inset -1px 0 0 var(--prctr-color-frame-divider);
 		grid-column: 2;

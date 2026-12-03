@@ -22,8 +22,6 @@ export const LAUNCH_TITLEBAR_HEIGHT = 32;
 export const AUTHENTICATED_MACOS_TITLEBAR_HEIGHT = 52;
 /** AuthenticatedWindow's title bar strip above the frame on Windows and Linux. */
 export const AUTHENTICATED_TITLEBAR_HEIGHT = 32;
-/** The traffic lights' leading inset, which centres them in the 76px area rail. */
-export const AUTHENTICATED_MACOS_TRAFFIC_LIGHT_X = 12;
 export const MACOS_TRAFFIC_LIGHT_INSET = 70;
 export const PRODUCT_WINDOW_TITLE = 'Proctor';
 

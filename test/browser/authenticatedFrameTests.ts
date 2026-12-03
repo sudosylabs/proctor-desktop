@@ -260,7 +260,7 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 		await frameLayout();
 		const bounds = root.getBoundingClientRect();
 		const contentBounds = content.getBoundingClientRect();
-		close(rail.getBoundingClientRect().width, 76, 'rail width');
+		close(rail.getBoundingClientRect().width, 92, 'rail width');
 		close(sidebar.getBoundingClientRect().width, 236, 'default sidebar width');
 		const rtl = document.defaultView!.getComputedStyle(root).direction === 'rtl';
 		const sidebarBounds = sidebar.getBoundingClientRect();
@@ -386,7 +386,7 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			rtl
 				? bounds.right - content.getBoundingClientRect().right
 				: content.getBoundingClientRect().left - bounds.left,
-			76,
+			92,
 			'hidden sidebar releases its column'
 		);
 		topButton('showSidebar').click();
