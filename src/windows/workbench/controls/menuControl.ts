@@ -243,7 +243,7 @@ export class MenuControl extends Disposable {
 		this.active.add({
 			dispose: () => {
 				if (this.root === root) { this.root = undefined; }
-				this.motion.leave(root, () => root.remove());
+				this.motion.leave(root, () => root.remove(), { toward: anchor });
 			}
 		});
 

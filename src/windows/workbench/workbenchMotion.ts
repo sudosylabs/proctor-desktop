@@ -10,6 +10,16 @@ import { Disposable } from '../../vs/base/common/lifecycle.js';
 export type MotionDuration = 'fast' | 'normal' | 'slow' | 'fade';
 export type MotionEasing = 'standard' | 'entrance' | 'exit';
 
+/** How something leaves, as the reverse of how it came. */
+export interface LeaveOptions {
+	/** The control that opened an overlay, or a CSS `transform-origin`, to shrink back towards. */
+	readonly toward?: Element | string;
+	/** How far a note sinks as it goes, in pixels. */
+	readonly offset?: number;
+	/** Leaves in the short duration, and at once with reduced motion. */
+	readonly quick?: boolean;
+}
+
 /** How small an overlay starts as it grows into place: never from zero. */
 const POP_SCALE = 0.96;
 
@@ -74,17 +84,33 @@ export class WorkbenchMotion extends Disposable {
 	}
 
 	/**
-	 * Something leaves: it stops taking input at once, fades out on the exit curve, and then
-	 * `done` removes or hides it. With reduced motion it goes at once. A new motion of the same element ends the fade early, so
-	 * `done` checks whether the element is still meant to go.
+	 * Content takes the place of something leaving quickly: it fades in once that is nearly
+	 * gone, so the two barely show at once and nothing goes blank between them.
 	 */
-	leave(target: HTMLElement, done: () => void): void {
+	fadeInAfterQuickLeave(target: Element): Animation | undefined {
+		return this.animate(target, [{ opacity: 0 }, { opacity: 1 }], {
+			delay: this.duration('fast') / 2,
+			duration: this.duration('fade'),
+			easing: this.easing('standard'),
+			fill: 'backwards'
+		});
+	}
+
+	/**
+	 * Something leaves: it stops taking input at once, then mirrors how it came. An overlay
+	 * shrinks back towards what opened it (`toward`), a note sinks `offset` pixels, and both fade
+	 * out on a curve that starts at once and settles. A `quick` leave, such as a page making way
+	 * for the next, takes the short duration. With reduced motion it goes at once. Then `done`
+	 * removes or hides it. A new motion of the same element ends the fade early, so `done` checks whether the
+	 * element is still meant to go.
+	 */
+	leave(target: HTMLElement, done: () => void, options: LeaveOptions = {}): void {
 		target.inert = true;
 		const animation = this._store.isDisposed
 			? undefined
-			: this.animate(target, [{ opacity: 1 }, { opacity: 0 }], {
-				duration: this.duration('fast'),
-				easing: this.easing('exit'),
+			: this.animate(target, this.leaveKeyframes(target, options), {
+				duration: this.duration(options.quick === true ? 'fast' : 'normal'),
+				easing: this.easing('standard'),
 				fill: 'forwards'
 			});
 
@@ -151,6 +177,28 @@ export class WorkbenchMotion extends Disposable {
 		return target.animate(keyframes, options);
 	}
 
+	private leaveKeyframes(target: Element, options: LeaveOptions): Keyframe[] {
+		if (options.quick === true) { return [{ opacity: 1 }, { opacity: 0 }]; }
+
+		if (options.toward !== undefined) {
+			const origin = typeof options.toward === 'string' ? options.toward : originAt(options.toward, target);
+
+			return [
+				{ opacity: 1, transform: 'none', transformOrigin: origin },
+				{ opacity: 0, transform: `scale(${POP_SCALE})`, transformOrigin: origin }
+			];
+		}
+
+		if (options.offset !== undefined) {
+			return [
+				{ opacity: 1, transform: 'none' },
+				{ opacity: 0, transform: `translateY(${options.offset}px)` }
+			];
+		}
+
+		return [{ opacity: 1 }, { opacity: 0 }];
+	}
+
 	override dispose(): void {
 		for (const finish of [...this.leaving]) { finish(); }
 		super.dispose();
@@ -172,7 +220,7 @@ export class WorkbenchMotion extends Disposable {
 function originAt(anchor: Element, popup: Element): string {
 	const from = anchor.getBoundingClientRect();
 	const to = popup.getBoundingClientRect();
-	if (to.width === 0 || to.height === 0) { return 'top'; }
+	if (!anchor.isConnected || to.width === 0 || to.height === 0) { return 'top'; }
 	const x = ((from.left + from.width / 2 - to.left) / to.width) * 100;
 	const y = ((from.top + from.height / 2 - to.top) / to.height) * 100;
 

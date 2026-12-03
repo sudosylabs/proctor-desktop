@@ -140,7 +140,7 @@ export class NotificationPanel extends Disposable {
 				if (this.shown) { return; }
 				this.element.hidden = true;
 				this.rows.clear();
-			});
+			}, { toward: this.anchor });
 
 			return;
 		}

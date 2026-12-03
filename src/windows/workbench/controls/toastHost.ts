@@ -124,7 +124,7 @@ export class ToastHost extends Disposable {
 		// A toast that replaces another rises in the same place while the other fades.
 		this.element.append(element);
 		this.motion.rise(element, TOAST_RISE);
-		store.add(toDisposable(() => this.motion.leave(element, () => element.remove())));
+		store.add(toDisposable(() => this.motion.leave(element, () => element.remove(), { offset: TOAST_RISE })));
 
 		if (toast.tone === 'success' && toast.persistent !== true) {
 			const timer = setTimeout(() => {

@@ -82,6 +82,8 @@ export class PagePane extends Disposable {
 	private readonly motion: WorkbenchMotion;
 	/** The page shown before is fading out over the one being built. */
 	private replacing = false;
+	/** The page arriving after another, until it has faded in. */
+	private entering: Animation | undefined;
 	private disposing = false;
 	private readonly crossfade: boolean;
 	private readonly scroll: DomScrollableElement;
@@ -312,10 +314,10 @@ export class PagePane extends Disposable {
 		this.page.value.setVisible(this.visible);
 		this.scroll.setScrollPosition({ scrollTop: 0 });
 
-		// Pages are peers: the new one fades in, in place, as the old one fades out over it.
+		// Pages are peers: the old one fades out, then the new one fades in, in place.
 		if (this.replacing) {
 			this.replacing = false;
-			this.motion.fadeIn(this.content);
+			this.entering = this.motion.fadeInAfterQuickLeave(this.content);
 		}
 	}
 
@@ -402,7 +404,12 @@ export class PagePane extends Disposable {
 	clear(): void {
 		// The host hides the pane while it swaps pages, within one frame, so the page shown last
 		// is the one to fade out whether or not the pane is visible right now.
-		if (this.crossfade && this.page.value !== undefined && !this.disposing) { this.leavePage(); }
+		if (this.crossfade && this.page.value !== undefined && !this.disposing) {
+			// A page still fading in was never seen, so the one already leaving stays the one to go.
+			if (this.entering?.playState === 'running') { this.replacing = true; }
+			else { this.leavePage(); }
+		}
+
 		this.menu.hide(false);
 		this.closeSide();
 		this.page.clear();
@@ -411,7 +418,7 @@ export class PagePane extends Disposable {
 		this.headerActions.replaceChildren();
 	}
 
-	/** Leaves a still picture of the page shown, which fades out while the next one arrives. */
+	/** Leaves a still picture of the page shown, which fades out quickly before the next one fades in. */
 	private leavePage(): void {
 		const ghost = this.viewport.cloneNode(true) as HTMLElement;
 		ghost.classList.add('prctr-page-pane__leaving');
@@ -425,7 +432,7 @@ export class PagePane extends Disposable {
 		this.scroll.getDomNode().append(ghost);
 		ghost.scrollTop = scrollTop;
 		this.replacing = true;
-		this.motion.leave(ghost, () => ghost.remove());
+		this.motion.leave(ghost, () => ghost.remove(), { quick: true });
 	}
 
 	setVisible(visible: boolean): void {

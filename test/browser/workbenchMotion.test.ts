@@ -97,6 +97,19 @@ suite('Window motion', () => {
 		assert.ok(!toast.isConnected);
 	});
 
+	test('an overlay leaves the way it came, shrinking back towards the control that opened it', () => {
+		const motion = store.add(new WorkbenchMotion(window));
+		const button = box(180, 10, 20, 20);
+		const menu = box(0, 34, 200, 100);
+
+		motion.leave(menu, () => menu.remove(), { toward: button });
+
+		const [, last] = keyframes(menu.getAnimations()[0]);
+		assert.strictEqual(last?.opacity, '0');
+		assert.strictEqual(last?.transform, 'scale(0.96)');
+		assert.strictEqual(last?.transformOrigin, '95% -14%');
+	});
+
 	test('its owner going away finishes whatever is still leaving', () => {
 		const motion = new WorkbenchMotion(window);
 		const panel = box(0, 0, 100, 100);

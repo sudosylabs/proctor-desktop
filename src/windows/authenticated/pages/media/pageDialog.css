@@ -27,15 +27,22 @@
 		max-block-size: calc(100vh - 96px);
 		overflow: hidden;
 		padding: 0;
-		/* A closed dialog and its scrim stay drawn while they fade out. */
+		/* A closed dialog and its scrim stay drawn while they leave: the dialog shrinks back
+		 * towards its top edge as it fades, the reverse of how it opened. With reduced motion they
+		 * go at once. */
+		transform-origin: top;
 		transition:
-			opacity var(--prctr-motion-duration-fast) var(--prctr-motion-easing-exit),
-			overlay var(--prctr-motion-duration-fast) allow-discrete,
-			display var(--prctr-motion-duration-fast) allow-discrete;
+			opacity var(--prctr-motion-duration-normal) var(--prctr-motion-easing-standard),
+			transform var(--prctr-motion-duration-normal) var(--prctr-motion-easing-standard),
+			overlay var(--prctr-motion-duration-normal) allow-discrete,
+			display var(--prctr-motion-duration-normal) allow-discrete;
 	}
 	.prctr-page-dialog:not([open]) {
 		display: none;
 		opacity: 0;
+	}
+	:root:not([data-prctr-motion='reduced']) .prctr-page-dialog:not([open]) {
+		transform: scale(0.96);
 	}
 	/* A short form with a panel of facts, such as a new address for an invitation. */
 	.prctr-page-dialog[data-size='compact'] {
@@ -70,9 +77,9 @@
 	.prctr-page-dialog::backdrop {
 		background: var(--prctr-color-overlay-backdrop);
 		transition:
-			opacity var(--prctr-motion-duration-fast) var(--prctr-motion-easing-exit),
-			overlay var(--prctr-motion-duration-fast) allow-discrete,
-			display var(--prctr-motion-duration-fast) allow-discrete;
+			opacity var(--prctr-motion-duration-normal) var(--prctr-motion-easing-standard),
+			overlay var(--prctr-motion-duration-normal) allow-discrete,
+			display var(--prctr-motion-duration-normal) allow-discrete;
 	}
 	.prctr-page-dialog:not([open])::backdrop {
 		opacity: 0;
