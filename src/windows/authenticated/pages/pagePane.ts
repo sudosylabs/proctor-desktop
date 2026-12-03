@@ -400,7 +400,9 @@ export class PagePane extends Disposable {
 	}
 
 	clear(): void {
-		if (this.crossfade && this.page.value !== undefined && this.visible && !this.disposing) { this.leavePage(); }
+		// The host hides the pane while it swaps pages, within one frame, so the page shown last
+		// is the one to fade out whether or not the pane is visible right now.
+		if (this.crossfade && this.page.value !== undefined && !this.disposing) { this.leavePage(); }
 		this.menu.hide(false);
 		this.closeSide();
 		this.page.clear();

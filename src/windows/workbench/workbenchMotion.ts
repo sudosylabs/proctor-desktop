@@ -101,6 +101,8 @@ export class WorkbenchMotion extends Disposable {
 			finished = true;
 			this.leaving.delete(finish);
 			done();
+			// Once hidden or gone, it keeps no faded-out style for the next time it shows.
+			animation.cancel();
 		};
 
 		this.leaving.add(finish);
