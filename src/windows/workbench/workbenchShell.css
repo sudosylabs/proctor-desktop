@@ -172,18 +172,25 @@
 		grid-template-columns: var(--prctr-workbench-rail-size) 0 minmax(0, 1fr);
 	}
 	/*
-	 * Over vibrancy or Mica the rail and sidebar are glass: the material shows through a tint of
-	 * the frame colour, in either theme. With no material, or transparency turned off, the frame
-	 * is the opaque frame colour.
+	 * Over vibrancy or Mica the rail and sidebar are the window's material, as in LaunchWindow.
+	 * Light vibrancy turns mid-grey over a dark desktop, too dark for secondary text, so it takes
+	 * the same veil of the canvas LaunchWindow lays over it; dark and Mica need none. With no
+	 * material, or transparency turned off, the frame is the opaque frame colour.
 	 */
 	:root[data-prctr-transparency='full']:is(
 			[data-window-material='vibrancy'],
 			[data-window-material='mica']
 		)
 		.prctr-workbench[data-window-kind='authenticated']:not(.hc-black, .hc-light) {
+		background: var(--prctr-workbench-rail-edge);
+	}
+	:root[data-prctr-transparency='full']:not(
+			[data-prctr-theme='dark']
+		)[data-window-material='vibrancy']
+		.prctr-workbench[data-window-kind='authenticated']:not(.hc-black, .hc-light) {
 		background:
 			var(--prctr-workbench-rail-edge),
-			color-mix(in srgb, var(--prctr-color-frame-background) 80%, transparent);
+			color-mix(in srgb, var(--prctr-color-background-canvas) 60%, transparent);
 	}
 	.prctr-workbench[data-window-kind='authenticated'] .prctr-workbench__titlebar {
 		background: transparent;
