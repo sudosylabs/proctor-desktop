@@ -75,8 +75,8 @@ const SOFT = { light: [0.955, 0.025], dark: [0.27, 0.04] } as const;
 
 /**
  * Values the boards fix by hand rather than by step: the desk behind the window, the window
- * glass, the selected row, and the solid red of a destructive button. The glass is opaque here:
- * the shell lays it over the window material at 80%, as the boards draw it.
+ * glass, the selected row, and the solid red of a destructive button. The glass is the frame's
+ * opaque colour where no window material shows.
  */
 const FIXED = {
 	light: {

@@ -172,21 +172,16 @@
 		grid-template-columns: var(--prctr-workbench-rail-size) 0 minmax(0, 1fr);
 	}
 	/*
-	 * Over vibrancy or Mica the rail and sidebar are the window's material, as in LaunchWindow.
-	 * Light vibrancy turns mid-grey over a dark desktop, too dark for secondary text, so it takes
-	 * the same veil of the canvas LaunchWindow lays over it; dark and Mica need none. With no
-	 * material, or transparency turned off, the frame is the opaque frame colour.
+	 * Over vibrancy or Mica the rail and sidebar are the window's material. Vibrancy follows the
+	 * desktop behind it, too far for secondary text, so in both schemes it takes one veil of the
+	 * canvas at the same strength; Mica is already tinted and needs none. With no material, or
+	 * transparency turned off, the frame is the opaque frame colour.
 	 */
-	:root[data-prctr-transparency='full']:is(
-			[data-window-material='vibrancy'],
-			[data-window-material='mica']
-		)
+	:root[data-prctr-transparency='full'][data-window-material='mica']
 		.prctr-workbench[data-window-kind='authenticated']:not(.hc-black, .hc-light) {
 		background: var(--prctr-workbench-rail-edge);
 	}
-	:root[data-prctr-transparency='full']:not(
-			[data-prctr-theme='dark']
-		)[data-window-material='vibrancy']
+	:root[data-prctr-transparency='full'][data-window-material='vibrancy']
 		.prctr-workbench[data-window-kind='authenticated']:not(.hc-black, .hc-light) {
 		background:
 			var(--prctr-workbench-rail-edge),
