@@ -129,8 +129,9 @@ preview is not the visual acceptance surface.
 
 Every section uses one states pattern:
 
-- after 1 s without an answer, skeleton rows shaped like the content appear;
-  pages never show a spinner, and only a busy button spins;
+- a section with nothing read yet shows skeleton rows shaped like the content
+  at once; a read seen before in the window shows its last answer at once while
+  the new one comes; pages never show a spinner, and only a busy button spins;
 - at 8 s a "Still waiting for {institution}…" note offers Try again;
 - at 15 s the read fails inline in its section with Try again;
 - a failed refresh keeps the rows already shown and adds a note;

@@ -122,6 +122,26 @@ void test('an unchanged row keeps its object across answers, and a changed one i
 	service.dispose();
 });
 
+void test('a read seen before shows its last answer at once while the new one comes', () => {
+	const fake = fakeClients();
+	const service = new ServerDataService(fake.clients);
+	const first = service.observe('administration', { kind: 'users', limit: 10 });
+	assert.deepStrictEqual(first.state.get(), { kind: 'loading', slow: false }, 'nothing to show yet');
+	fake.observations[0]!.listener(page([{ id: 'a', name: 'Ada' }]));
+	const answer = first.data.get();
+	first.dispose();
+
+	const again = service.observe('administration', { limit: 10, kind: 'users' });
+
+	assert.strictEqual(again.data.get(), answer);
+	assert.deepStrictEqual(again.state.get(), { kind: 'refreshing' });
+	assert.strictEqual(fake.observations.length, 2, 'it still reads again');
+	fake.observations[1]!.listener(page([{ id: 'a', name: 'Ada Lovelace' }]));
+	assert.deepStrictEqual(again.state.get(), { kind: 'ready' });
+	again.dispose();
+	service.dispose();
+});
+
 void test('a read says it is slow, then fails; a later failure keeps the data as stale', () => {
 	mock.timers.enable({ apis: ['setTimeout'] });
 	const fake = fakeClients();

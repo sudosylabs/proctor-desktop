@@ -331,11 +331,7 @@
 	}
 	/* #endregion */
 
-	/* #region Loading: grey rows shaped like the content, shown only after 1 s */
-	.prctr-page-section .prctr-page-section__skeleton {
-		animation: prctr-page-skeleton-appear 0s linear 1s forwards;
-		opacity: 0;
-	}
+	/* #region Loading: grey rows shaped like the content, shown while nothing has been read */
 	.prctr-page-section .prctr-page-section__skeleton-row {
 		align-items: center;
 		box-sizing: border-box;
@@ -423,11 +419,6 @@
 	}
 	.prctr-page-section .prctr-page-section__skeleton[data-kind='details'] [data-width='6'] {
 		inline-size: 38%;
-	}
-	@keyframes prctr-page-skeleton-appear {
-		to {
-			opacity: 1;
-		}
 	}
 	/* #endregion */
 
