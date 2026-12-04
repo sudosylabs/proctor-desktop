@@ -18,6 +18,7 @@ import type { IColorCustomizations } from '../../../shared/theme/colorCustomizat
 import { asCssVariableName as asThemeColorVariable } from '../../../vs/platform/theme/common/colorUtils.js';
 import { Emitter, type Event } from '../../../vs/base/common/event.js';
 import { Disposable } from '../../../vs/base/common/lifecycle.js';
+import { onUnexpectedError } from '../../../vs/base/common/errors.js';
 import { createDecorator } from '../../../vs/platform/instantiation/common/instantiation.js';
 import { asCssVariableName, getDesignTokenDefinitions } from '../../../shared/theme/tokens.js';
 import {
@@ -56,6 +57,12 @@ export interface SystemThemes {
 	readonly highContrastLight?: string;
 	readonly highContrastDark?: string;
 }
+
+/**
+ * Sets the window's native scheme and answers with the scheme the window now shows. While a
+ * scheme is pinned the page cannot see the system's own, so following the system asks first.
+ */
+export type ColorSchemeAuthority = (scheme: 'light' | 'dark' | 'system') => Promise<'light' | 'dark'>;
 
 export const IBrowserThemeService = createDecorator<IBrowserThemeService>('browserThemeService');
 /** The window's Proctor theme, presentation preferences and zoom. */
@@ -114,6 +121,9 @@ export class BrowserThemeService extends Disposable implements IBrowserThemeServ
 	private readonly reducedTransparencyQuery: MediaQueryList | undefined;
 	private followsSystem: boolean;
 	private readonly systemThemes: SystemThemes;
+	private colorSchemeAuthority: ColorSchemeAuthority | undefined;
+	/** The newest scheme request; an older answer is dropped. */
+	private schemeRequest = 0;
 
 	constructor(
 		private readonly document: Document,
@@ -150,7 +160,7 @@ export class BrowserThemeService extends Disposable implements IBrowserThemeServ
 		this.reducedTransparencyQuery = matchMedia?.('(prefers-reduced-transparency: reduce)');
 		this.currentTheme = getTheme(
 			this.followsSystem && this.colorSchemeQuery !== undefined
-				? this.systemTheme(this.colorSchemeQuery)
+				? this.systemTheme(this.colorSchemeQuery.matches)
 				: initialTheme
 		);
 		this.listen(this.forcedColorsQuery, () => {
@@ -205,6 +215,8 @@ export class BrowserThemeService extends Disposable implements IBrowserThemeServ
 		]);
 		const followed = this.followsSystem;
 		this.followsSystem = false;
+		// The material takes the page's scheme at once; the page doesn't wait for it.
+		void this.requestScheme(theme.isDark ? 'dark' : 'light');
 
 		if (
 			theme.settingsId === this.currentTheme.settingsId &&
@@ -227,6 +239,14 @@ export class BrowserThemeService extends Disposable implements IBrowserThemeServ
 	}
 
 	/**
+	 * Lets main own the window's native scheme. A chosen theme pins it; following the system
+	 * releases it first and shows the scheme main then reports, never the pinned one.
+	 */
+	setColorSchemeAuthority(authority: ColorSchemeAuthority | undefined): void {
+		this.colorSchemeAuthority = authority;
+	}
+
+	/**
 	 * Follow the operating-system scheme with the system themes, keeping the given
 	 * customizations. A later explicit selection through `setTheme` stops following.
 	 */
@@ -235,6 +255,20 @@ export class BrowserThemeService extends Disposable implements IBrowserThemeServ
 		tokenCustomizations: ITokenColorCustomizations = {},
 		semanticCustomizations?: ISemanticTokenColorCustomizations
 	): void {
+		const authority = this.colorSchemeAuthority;
+
+		if (authority !== undefined) {
+			const followed = this.followsSystem;
+			this.followsSystem = true;
+			const request = this.requestScheme('system');
+			void request?.then((scheme) => {
+				if (this._store.isDisposed || !this.followsSystem) { return; }
+				this.showSystemTheme(scheme === 'dark', followed, customizations, tokenCustomizations, semanticCustomizations);
+			});
+
+			return;
+		}
+
 		if (this.colorSchemeQuery === undefined) {
 			this.setTheme(
 				this.systemThemes.light,
@@ -248,6 +282,22 @@ export class BrowserThemeService extends Disposable implements IBrowserThemeServ
 
 		const followed = this.followsSystem;
 		this.followsSystem = true;
+		this.showSystemTheme(
+			this.colorSchemeQuery.matches,
+			followed,
+			customizations,
+			tokenCustomizations,
+			semanticCustomizations
+		);
+	}
+
+	private showSystemTheme(
+		dark: boolean,
+		followed: boolean,
+		customizations: IColorCustomizations,
+		tokenCustomizations: ITokenColorCustomizations,
+		semanticCustomizations: ISemanticTokenColorCustomizations | undefined
+	): void {
 		this.customizations = customizations;
 		this.tokenCustomizations = tokenCustomizations;
 		this.semanticCustomizations = semanticCustomizations;
@@ -257,7 +307,7 @@ export class BrowserThemeService extends Disposable implements IBrowserThemeServ
 			semanticCustomizations
 		]);
 		const theme = getTheme(
-			this.systemTheme(this.colorSchemeQuery),
+			this.systemTheme(dark),
 			customizations,
 			tokenCustomizations,
 			semanticCustomizations
@@ -382,7 +432,7 @@ export class BrowserThemeService extends Disposable implements IBrowserThemeServ
 	private applySystemColorScheme(): void {
 		if (!this.followsSystem || this.colorSchemeQuery === undefined) { return; }
 		const theme = getTheme(
-			this.systemTheme(this.colorSchemeQuery),
+			this.systemTheme(this.colorSchemeQuery.matches),
 			this.customizations,
 			this.tokenCustomizations,
 			this.semanticCustomizations
@@ -399,10 +449,30 @@ export class BrowserThemeService extends Disposable implements IBrowserThemeServ
 		this.presentationChangeEmitter.fire();
 	}
 
-	private systemTheme(query: MediaQueryList): string {
+	/**
+	 * Asks main for a scheme, if it owns it, and answers with the scheme shown; the answer to a
+	 * request a newer one replaced, or one that failed, is the page's own reading instead.
+	 */
+	private requestScheme(scheme: 'light' | 'dark' | 'system'): Promise<'light' | 'dark'> | undefined {
+		const authority = this.colorSchemeAuthority;
+		if (authority === undefined) { return undefined; }
+		const request = ++this.schemeRequest;
+		const ownReading = (): 'light' | 'dark' => this.colorSchemeQuery?.matches === true ? 'dark' : 'light';
+
+		return authority(scheme).then(
+			(answer) => request === this.schemeRequest ? answer : new Promise<never>(() => undefined),
+			(error: unknown) => {
+				onUnexpectedError(error);
+
+				return request === this.schemeRequest ? ownReading() : new Promise<never>(() => undefined);
+			}
+		);
+	}
+
+	private systemTheme(dark: boolean): string {
 		const themes = this.systemThemes;
 		const high = this.contrastQuery?.matches === true;
-		if (query.matches) { return (high ? themes.highContrastDark : undefined) ?? themes.dark; }
+		if (dark) { return (high ? themes.highContrastDark : undefined) ?? themes.dark; }
 
 		return (high ? themes.highContrastLight : undefined) ?? themes.light;
 	}

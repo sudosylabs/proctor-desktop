@@ -70,6 +70,8 @@ export class WindowMaterial extends Disposable {
 	readonly onDidChange = this.changeEmitter.event;
 
 	private current: WindowBackgroundMaterial = 'none';
+	/** What was last set on the window, so a scheme change alone doesn't rebuild the backdrop. */
+	private applied: { readonly material: WindowBackgroundMaterial; readonly background: string } | undefined;
 
 	constructor(
 		private readonly window: MaterialWindow,
@@ -102,20 +104,24 @@ export class WindowMaterial extends Disposable {
 			highContrast: theme.shouldUseHighContrastColors
 		});
 
+		const background = material === 'none' ? this.options.background(dark) : '#00000000';
+
 		try {
-			if (platform === 'darwin') {
-				this.window.setVibrancy(material === 'vibrancy' ? 'sidebar' : null);
-			} else if (supportedWindowMaterial(platform, osRelease) === 'mica') {
-				this.window.setBackgroundMaterial(material === 'mica' ? 'mica' : 'none');
+			if (this.applied?.material !== material) {
+				if (platform === 'darwin') {
+					this.window.setVibrancy(material === 'vibrancy' ? 'sidebar' : null);
+				} else if (supportedWindowMaterial(platform, osRelease) === 'mica') {
+					this.window.setBackgroundMaterial(material === 'mica' ? 'mica' : 'none');
+				}
 			}
 
-			this.window.setBackgroundColor(
-				material === 'none' ? this.options.background(dark) : '#00000000'
-			);
+			if (this.applied?.background !== background) { this.window.setBackgroundColor(background); }
+			this.applied = { material, background };
 		} catch {
 			// A supported system can still refuse composition; the window stays opaque.
 			material = 'none';
 			this.window.setBackgroundColor(this.options.background(dark));
+			this.applied = undefined;
 		}
 
 		if (material !== this.current) {

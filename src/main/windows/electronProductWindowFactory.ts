@@ -355,17 +355,20 @@ class ElectronManagedProductWindow implements ManagedProductWindow {
 			handled.push(intentChannel);
 			if (descriptor.kind !== 'candidate') {
 				// LaunchWindow never pins the native theme itself; it opens in the remembered scheme.
-				// AuthenticatedWindow pins it only while a chosen theme overrides the system scheme,
-				// so its material matches the page, and that choice is remembered for LaunchWindow.
-				const synchronizeTheme = descriptor.kind === 'launch'
-					? undefined
-					: (scheme: 'light' | 'dark' | 'system') => {
+				// AuthenticatedWindow pins it while a chosen theme overrides the system scheme, so its
+				// material matches the page, and that choice is remembered for LaunchWindow. Either
+				// answers with the scheme shown, which follows the system only once nothing pins it.
+				const colorScheme = (scheme: 'light' | 'dark' | 'system'): 'light' | 'dark' => {
+					if (descriptor.kind !== 'launch' && nativeTheme.themeSource !== scheme) {
 						nativeTheme.themeSource = scheme;
 						appearance.write(scheme);
-					};
+					}
+
+					return nativeTheme.shouldUseDarkColors ? 'dark' : 'light';
+				};
 				this.#windowChromeBridge = new ElectronWindowChromeBridge(
 					ipc,
-					{ window, contents: window.webContents, synchronizeTheme },
+					{ window, contents: window.webContents, colorScheme },
 					descriptor.kind,
 					resolveProductWindowChromeConfiguration(
 						chromeEnvironment.platform,

@@ -133,6 +133,12 @@ export async function runLaunchWindowTests(
 				};
 			},
 			zoomFactor: () => 1,
+			setColorScheme: async (scheme) =>
+				scheme !== 'system'
+					? scheme
+					: matchMedia('(prefers-color-scheme: dark)').matches
+						? 'dark'
+						: 'light',
 			onDidChangeMaterial: () => ({ dispose() { } }),
 			onDidChangeFullscreen: (accept) => {
 				fullscreenListener = accept;
@@ -607,6 +613,12 @@ async function verifySnapshotRace(document: Document): Promise<void> {
 				material: 'none' as const
 			}),
 			zoomFactor: () => 1,
+			setColorScheme: async (scheme) =>
+				scheme !== 'system'
+					? scheme
+					: matchMedia('(prefers-color-scheme: dark)').matches
+						? 'dark'
+						: 'light',
 			onDidChangeMaterial: () => ({ dispose() { } }),
 			onDidChangeFullscreen: () => ({ dispose() { } }),
 			update: async () => { }

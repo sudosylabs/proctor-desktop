@@ -167,6 +167,12 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 						material: 'none' as const
 					};
 				},
+				setColorScheme: async (scheme) =>
+					scheme !== 'system'
+						? scheme
+						: matchMedia('(prefers-color-scheme: dark)').matches
+							? 'dark'
+							: 'light',
 				onDidChangeMaterial: () => ({ dispose() { } }),
 				onDidChangeFullscreen: () => ({ dispose() { } }),
 				zoomFactor: () => 1,

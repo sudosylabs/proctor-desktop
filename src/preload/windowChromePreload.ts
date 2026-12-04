@@ -10,8 +10,11 @@ import {
 	type ChromeCapableProductWindowKind,
 	type ProductWindowChromeClient,
 	type ProductWindowChromeUpdate,
+	type ProductWindowColorScheme,
 	validateProductWindowChromeConfiguration,
 	validateProductWindowChromeUpdate,
+	validateProductWindowColorScheme,
+	validateProductWindowResolvedColorScheme,
 	validateProductWindowChromeZoomFactor
 } from '../shared/windows/windowChrome.js';
 import { WINDOW_CHROME_CHANNELS } from '../shared/windows/windowChannels.js';
@@ -56,6 +59,13 @@ export function createWindowChromePreloadClient(
 			});
 		},
 		zoomFactor: () => validateProductWindowChromeZoomFactor(webFrame.getZoomFactor()),
+		setColorScheme: async (scheme: ProductWindowColorScheme) =>
+			validateProductWindowResolvedColorScheme(
+				await ipcRenderer.invoke(
+					channels.colorScheme,
+					validateProductWindowColorScheme(scheme)
+				)
+			),
 		update: async (value: ProductWindowChromeUpdate) => {
 			const update = validateProductWindowChromeUpdate(value);
 			await ipcRenderer.invoke(

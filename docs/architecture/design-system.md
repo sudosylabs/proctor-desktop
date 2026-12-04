@@ -306,8 +306,10 @@ retain operating-system material and selection rendering.
 
 Proctor Light and Proctor Dark carry the warm neutral palette of the accepted
 LaunchWindow design. They include the GitHub Light Default and Dark Default
-themes for every role they do not set, including syntax colors. The chosen
-scheme also sets the native scheme so the window material matches.
+themes for every role they do not set, including syntax colors. Electron main
+owns the native scheme: a chosen scheme pins it so the window material matches,
+and System releases it first, then shows the scheme main reports, because a page
+under a pinned scheme cannot see the system's own.
 CandidateWindow keeps its Attempt Configuration scheme.
 Roles VS Code has no color for (tertiary text, pending glyphs, the disabled
 primary fill and the development-server stripes) are registered as `proctor.*`

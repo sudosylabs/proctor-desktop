@@ -24,12 +24,14 @@ export const WINDOW_CHROME_CHANNELS = Object.freeze({
 	launch: Object.freeze({
 		configuration: 'prctr:launch:window-chrome:configuration',
 		update: 'prctr:launch:window-chrome:update',
+		colorScheme: 'prctr:launch:window-chrome:color-scheme',
 		fullscreenChanged: 'prctr:launch:window-chrome:fullscreen-changed',
 		materialChanged: 'prctr:launch:window-chrome:material-changed'
 	}),
 	authenticated: Object.freeze({
 		configuration: 'prctr:authenticated:window-chrome:configuration',
 		update: 'prctr:authenticated:window-chrome:update',
+		colorScheme: 'prctr:authenticated:window-chrome:color-scheme',
 		fullscreenChanged: 'prctr:authenticated:window-chrome:fullscreen-changed',
 		materialChanged: 'prctr:authenticated:window-chrome:material-changed'
 	})

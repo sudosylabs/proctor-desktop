@@ -206,7 +206,7 @@ async function run(): Promise<void> {
       if (bootstrap.kind !== 'candidate') {
         windowChrome = await api.windowChrome.configuration();
         const subscription = api.windowChrome.onDidChangeFullscreen(() => {});
-        await api.windowChrome.update({ theme: 'dark', titlebarHeight: windowChrome.titlebarHeight, dimmed: false, followsSystemScheme: false });
+        await api.windowChrome.update({ theme: 'dark', titlebarHeight: windowChrome.titlebarHeight, dimmed: false });
         subscription.dispose();
       }
       if (bootstrap.kind === 'launch') {
@@ -996,6 +996,7 @@ function createChromeBridgeFixture(platform: 'darwin' | 'win32'): {
 		}
 	};
 	const target: ElectronWindowChromeTarget = {
+		colorScheme: (scheme) => (scheme === 'dark' ? 'dark' : 'light'),
 		window: windowTarget,
 		contents: {
 			id: 1,
@@ -1048,8 +1049,7 @@ function invokeChromeUpdate(
 		update({} as IpcMainInvokeEvent, {
 			theme: 'dark',
 			titlebarHeight,
-			dimmed,
-			followsSystemScheme: false
+			dimmed
 		});
 	} catch (error) {
 		if (

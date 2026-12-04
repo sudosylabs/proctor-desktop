@@ -121,6 +121,8 @@ function testWindowChromeClient(updates?: ProductWindowChromeUpdate[]): ProductW
 		onDidChangeMaterial: () => ({ dispose() { } }),
 		onDidChangeFullscreen: () => ({ dispose() { } }),
 		zoomFactor: () => 1,
+		setColorScheme: async (scheme: 'light' | 'dark' | 'system') =>
+			scheme === 'dark' ? 'dark' : 'light',
 		update: async (update: ProductWindowChromeUpdate) => {
 			updates?.push(update);
 		}
@@ -1002,6 +1004,38 @@ async function runThemePreferenceTest(document: Document): Promise<void> {
 			'Explicit packaged theme selection did not stop automatic scheme following'
 		);
 	}
+
+	// While main pins the scheme the page's own reading is the pinned one, so following the
+	// system shows what main answers once it releases the pin, and nothing before.
+	const requests: string[] = [];
+	const answers: ((scheme: 'light' | 'dark') => void)[] = [];
+	service.setColorSchemeAuthority((requested) => {
+		requests.push(requested);
+
+		return new Promise((resolve) => answers.push(resolve));
+	});
+	scheme.setMatches(false);
+	service.setTheme('light');
+	service.followSystemTheme();
+
+	if (themeId() !== 'light' || requests.join() !== 'light,system') { throw new Error('Following the system did not ask main before showing a scheme'); }
+
+	answers[0]!('light');
+	answers[1]!('dark');
+	await Promise.resolve();
+	await Promise.resolve();
+
+	if (themeId() !== 'dark') { throw new Error('Following the system did not show the scheme main reported'); }
+
+	service.followSystemTheme();
+	service.setTheme('light');
+	answers[2]!('dark');
+	await Promise.resolve();
+	await Promise.resolve();
+
+	if (themeId() !== 'light') { throw new Error('A replaced request to follow the system still changed the theme'); }
+
+	service.setColorSchemeAuthority(undefined);
 
 	service.setTheme('GitHub Dark Default', {
 		'menu.background': '#112233',
