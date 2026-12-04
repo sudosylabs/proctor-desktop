@@ -91,7 +91,7 @@
     "vscode-oniguruma": "1.7.0",
     "vscode-textmate": "9.3.2",
     "vscode-uri": "3.1.0",
-    "ws": "8.21.3",
+    "ws": "8.23.1",
     "yaml": "2.9.0"
   },
   "devDependencies": {
@@ -122,6 +122,9 @@
     "typescript-eslint": "8.66.0"
   },
   "overrides": {
+    "node-gyp": {
+      "tar": "8.0.2"
+    },
     "sinon": {
       "@sinonjs/commons": "1.8.3",
       "type-detect": "4.0.8",
