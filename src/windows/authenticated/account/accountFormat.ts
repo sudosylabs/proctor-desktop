@@ -83,6 +83,10 @@ export class AccountFormatService implements IAccountFormatService {
 		return this.page.shortDate(time);
 	}
 
+	longDate(time: number): string {
+		return this.page.longDate(time);
+	}
+
 	dateRange(start: number, end: number): string {
 		return this.page.dateRange(start, end);
 	}
@@ -105,6 +109,10 @@ export class AccountFormatService implements IAccountFormatService {
 
 	relativeStandalone(time: number): string {
 		return this.page.relativeStandalone(time);
+	}
+
+	momentStandalone(time: number): string {
+		return this.page.momentStandalone(time);
 	}
 
 	languageName(locale: string): string {

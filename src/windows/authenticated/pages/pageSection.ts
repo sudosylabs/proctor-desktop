@@ -11,7 +11,13 @@ import { PagerControl } from '../../workbench/controls/pagerControl.js';
 import { ButtonControl } from '../../workbench/controls/buttonControl.js';
 import type { StatusBadgeTone } from '../../workbench/controls/statusBadge.js';
 import { Emitter, type Event } from '../../../vs/base/common/event.js';
-import { Disposable, DisposableStore } from '../../../vs/base/common/lifecycle.js';
+import {
+	Disposable,
+	DisposableStore,
+	MutableDisposable,
+	toDisposable
+} from '../../../vs/base/common/lifecycle.js';
+import { WorkbenchMotion } from '../../workbench/workbenchMotion.js';
 import { createProctorIcon, proctorIconFactory } from '../../workbench/theme/proctorIcon.js';
 import type { ProctorIconId } from '../../../shared/theme/proctorIcons.js';
 import { IPageFormatService } from './pageFormat.js';
@@ -131,6 +137,8 @@ export class PageSection extends Disposable {
 	private readonly list: HTMLUListElement;
 	private readonly columns: HTMLElement | undefined;
 	private readonly skeleton: HTMLElement;
+	private readonly motion: WorkbenchMotion;
+	private readonly refreshing = this._register(new MutableDisposable());
 	private readonly state: HTMLElement;
 	private readonly stateText: HTMLElement;
 	private readonly stateIcon;
@@ -320,9 +328,11 @@ export class PageSection extends Disposable {
 					$('span', { textContent: options.columns.end ?? '' })
 				);
 		this.content = $('div.prctr-page-section__content');
+		this.motion = this._register(new WorkbenchMotion(host.ownerDocument));
 		this.card = $(
 			'div.prctr-page-section__card',
 			{ data: { plain: String(options.plain === true) } },
+			$('span.prctr-page-section__line', { attrs: { 'aria-hidden': 'true' } }),
 			this.content,
 			this.columns ?? '',
 			this.list,
@@ -499,6 +509,25 @@ export class PageSection extends Disposable {
 		}
 
 		if (empty !== false) { this.showState('empty', typeof empty === 'string' ? { text: empty } : empty); }
+	}
+
+	/**
+	 * Says a newer read is on its way while the rows stay. One that takes longer than the
+	 * indicator delay dims the rows under a moving line; the rows that arrive cross in.
+	 */
+	setRefreshing(refreshing: boolean): void {
+		this.refreshing.clear();
+
+		if (refreshing) {
+			const timer = setTimeout(() => {
+				this.card.dataset.refreshing = 'true';
+			}, this.motion.indicatorDelay);
+			this.refreshing.value = toDisposable(() => clearTimeout(timer));
+
+			return;
+		}
+
+		delete this.card.dataset.refreshing;
 	}
 
 	setRows(rows: readonly PageRowModel[]): void {

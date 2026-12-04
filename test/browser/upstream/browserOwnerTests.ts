@@ -6,6 +6,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import '../editor/styleSheet.test.ts';
+import '../workbenchMotion.test.ts';
 import './controls/dialog.test.ts';
 import './controls/toggle.test.ts';
 import './controls/selectBox.test.ts';

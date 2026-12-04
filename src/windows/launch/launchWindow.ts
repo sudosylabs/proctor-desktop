@@ -130,7 +130,7 @@ export class LaunchWindow extends Disposable {
 		this._register(instantiationService.createInstance(LaunchHeader, content, localization));
 		this.step = $('div.prctr-launch-window__step');
 		content.append(this.step);
-		this.motion = new LaunchMotion(content);
+		this.motion = this._register(new LaunchMotion(content));
 		this.notice = this._register(
 			instantiationService.createInstance(LaunchNotice, this.step, localization)
 		);

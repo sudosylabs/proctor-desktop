@@ -60,7 +60,10 @@
 		border-color: var(--prctr-color-border-control);
 	}
 	.prctr-button[data-variant='secondary']:hover:not(:disabled) {
-		background: var(--prctr-color-interaction-hover);
+		background-image: linear-gradient(
+			var(--prctr-color-interaction-hover),
+			var(--prctr-color-interaction-hover)
+		);
 	}
 	.prctr-button[data-variant='ghost'] {
 		color: var(--prctr-color-text-secondary);

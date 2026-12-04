@@ -34,7 +34,8 @@ export class AccountPane extends Disposable implements WorkbenchPane {
 		this.pane = this._register(
 			instantiationService.createInstance(PagePane, document, {
 				className: 'prctr-account',
-				describeFailure: (reason) => format.failure(accountFailureOf(reason))
+				describeFailure: (reason) => format.failure(accountFailureOf(reason)),
+				crossfade: true
 			})
 		);
 	}

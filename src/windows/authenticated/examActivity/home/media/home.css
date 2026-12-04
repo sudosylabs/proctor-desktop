@@ -131,12 +131,10 @@
 		display: none;
 	}
 
-	/* #region Loading: three grey bars in the block's shape, shown only after 1 s */
+	/* #region Loading: three grey bars in the block's shape, shown while nothing has been read */
 	.prctr-next-exam .prctr-next-exam__skeleton {
-		animation: prctr-next-exam-appear 0s linear 1s forwards;
 		display: flex;
 		flex-direction: column;
-		opacity: 0;
 	}
 	.prctr-next-exam .prctr-next-exam__bar {
 		background: var(--prctr-color-background-raised);
@@ -154,11 +152,6 @@
 		block-size: 36px;
 		inline-size: 180px;
 		margin-block-start: 22px;
-	}
-	@keyframes prctr-next-exam-appear {
-		to {
-			opacity: 1;
-		}
 	}
 	/* #endregion */
 

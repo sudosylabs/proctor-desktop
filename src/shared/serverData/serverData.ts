@@ -30,6 +30,8 @@ import { createDecorator } from '../../vs/platform/instantiation/common/instanti
 export const SERVER_DATA_SLOW_MS = 8_000;
 /** No first answer by now counts as the server being unavailable. */
 export const SERVER_DATA_DEADLINE_MS = 15_000;
+/** How many reads no view follows any more still keep their last answer to show at once. */
+export const SERVER_DATA_REMEMBERED_READS = 64;
 
 /** What each capability reads and changes through the service. */
 export interface ServerDataCapabilities {
@@ -121,6 +123,12 @@ interface Client {
 	observe?(intent: unknown, listener: (response: AnyResponse) => void): IDisposable;
 }
 
+/** A read's last good answer, and when it arrived. */
+interface Remembered {
+	readonly data: unknown;
+	readonly at: number;
+}
+
 /** One shared read: its observables, its source and how many views use it. */
 class Entry extends Disposable {
 	readonly state: ISettableObservable<QueryState>;
@@ -133,11 +141,18 @@ class Entry extends Disposable {
 	constructor(
 		private readonly client: Client,
 		private readonly intent: unknown,
-		private readonly options: Required<ServerDataOptions>
+		private readonly options: Required<ServerDataOptions>,
+		remembered: Remembered | undefined,
+		private readonly onDidRead: (answer: Remembered) => void
 	) {
 		super();
-		this.state = observableValue<QueryState>(this, { kind: 'loading', slow: false });
-		this.data = observableValue<unknown>(this, undefined);
+		// A read seen before shows its last answer at once while the new one is on its way.
+		this.state = observableValue<QueryState>(
+			this,
+			remembered === undefined ? { kind: 'loading', slow: false } : { kind: 'refreshing' }
+		);
+		this.data = observableValue<unknown>(this, remembered?.data);
+		this.lastGood = remembered?.at ?? 0;
 		this._register(toDisposable(() => this.clearTimers()));
 		this.startDeadline();
 		const subscription = client.observe?.(intent, (response) => {
@@ -169,6 +184,7 @@ class Entry extends Disposable {
 				this.data.set(structuralShare(this.data.get(), response), tx);
 				this.lastGood = this.options.now();
 				this.state.set({ kind: 'ready' }, tx);
+				this.onDidRead({ data: this.data.get(), at: this.lastGood });
 
 				return;
 			}
@@ -205,6 +221,8 @@ export class ServerDataService extends Disposable implements IServerDataService 
 	declare readonly _serviceBrand: undefined;
 
 	private readonly entries = new Map<string, Entry>();
+	/** The last good answer of each recent read, newest last; the window's memory only. */
+	private readonly remembered = new Map<string, Remembered>();
 	private readonly options: Required<ServerDataOptions>;
 
 	constructor(
@@ -221,6 +239,7 @@ export class ServerDataService extends Disposable implements IServerDataService 
 			toDisposable(() => {
 				for (const entry of this.entries.values()) { entry.dispose(); }
 				this.entries.clear();
+				this.remembered.clear();
 			})
 		);
 	}
@@ -234,7 +253,13 @@ export class ServerDataService extends Disposable implements IServerDataService 
 		let entry = this.entries.get(key);
 
 		if (!entry) {
-			entry = new Entry(this.client(capability), intent, this.options);
+			entry = new Entry(
+				this.client(capability),
+				intent,
+				this.options,
+				this.remembered.get(key),
+				(answer) => this.remember(key, answer)
+			);
 			this.entries.set(key, entry);
 		}
 
@@ -289,6 +314,16 @@ export class ServerDataService extends Disposable implements IServerDataService 
 		} catch {
 			// The reply was lost, so the change may have been applied.
 			return { kind: 'error', reason: 'unconfirmed' } as Response<C>;
+		}
+	}
+
+	private remember(key: string, answer: Remembered): void {
+		this.remembered.delete(key);
+		this.remembered.set(key, answer);
+
+		for (const oldest of this.remembered.keys()) {
+			if (this.remembered.size <= SERVER_DATA_REMEMBERED_READS) { break; }
+			this.remembered.delete(oldest);
 		}
 	}
 

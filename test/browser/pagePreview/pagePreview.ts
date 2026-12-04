@@ -88,6 +88,12 @@ const refuse = async (): Promise<never> => {
 				material: 'none'
 			};
 		},
+		setColorScheme: async (scheme: 'light' | 'dark' | 'system') =>
+			scheme !== 'system'
+				? scheme
+				: matchMedia('(prefers-color-scheme: dark)').matches
+					? 'dark'
+					: 'light',
 		onDidChangeMaterial: () => ({ dispose() { } }),
 		onDidChangeFullscreen: () => ({ dispose() { } }),
 		zoomFactor: () => 1,

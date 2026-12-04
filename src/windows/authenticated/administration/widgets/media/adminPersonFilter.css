@@ -25,7 +25,10 @@
 		padding: 0 10px;
 	}
 	.prctr-admin-person-filter[data-part='pill']:hover {
-		background: var(--prctr-color-interaction-hover);
+		background-image: linear-gradient(
+			var(--prctr-color-interaction-hover),
+			var(--prctr-color-interaction-hover)
+		);
 	}
 	.prctr-admin-person-filter[data-part='pill']:focus-visible {
 		outline: 2px solid var(--prctr-color-border-focus);

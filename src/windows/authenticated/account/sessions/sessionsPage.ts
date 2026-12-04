@@ -273,7 +273,7 @@ export class SessionsPage extends Disposable implements PageView {
 			...(session.current ? { here: this.format.text('currentBadge') } : {}),
 			...(sessionUnidentified(session)
 				? {
-					titleBadge: {
+					status: {
 						text: this.format.text('unidentifiedBadge'),
 						tone: 'attention' as const
 					}
@@ -304,7 +304,7 @@ export class SessionsPage extends Disposable implements PageView {
 		const detail = [
 			this.format.text('clientDesktop'),
 			this.format.text(platformKind(desktop.platform)),
-			this.format.text('desktopRegistered', { date: this.format.date(desktop.createdAt) }),
+			this.format.text('desktopRegistered', { date: this.format.shortDate(desktop.createdAt) }),
 			this.format.text('desktopLastUsed', {
 				when: this.format.relative(desktop.lastUsedAt)
 			})

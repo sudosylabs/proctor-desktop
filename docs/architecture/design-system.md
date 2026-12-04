@@ -32,7 +32,7 @@ who do not use an IDE. It uses a Proctor-owned rail-and-sidebar frame:
   server makes available (Activity, Exams, Admin) as icon-and-label entries,
   with the account photo or initials at the bottom. The photo opens Account and
   carries the accent ring while Account is open. On macOS the traffic lights sit
-  at the top of the rail.
+  at the top of the rail, centred across it and 6px above the title bar's middle.
 - A **contextual sidebar** (default 236px, resizable from 200 to 320px with a
   keyboard-operable separator, hideable) shows the current area's title and
   pages; in Account it ends with Sign out. Below a 1000px window width it stops
@@ -129,8 +129,9 @@ preview is not the visual acceptance surface.
 
 Every section uses one states pattern:
 
-- after 1 s without an answer, skeleton rows shaped like the content appear;
-  pages never show a spinner, and only a busy button spins;
+- a section with nothing read yet shows skeleton rows shaped like the content
+  at once; a read seen before in the window shows its last answer at once while
+  the new one comes; pages never show a spinner, and only a busy button spins;
 - at 8 s a "Still waiting for {institution}…" note offers Try again;
 - at 15 s the read fails inline in its section with Try again;
 - a failed refresh keeps the rows already shown and adds a note;
@@ -305,8 +306,10 @@ retain operating-system material and selection rendering.
 
 Proctor Light and Proctor Dark carry the warm neutral palette of the accepted
 LaunchWindow design. They include the GitHub Light Default and Dark Default
-themes for every role they do not set, including syntax colors. The chosen
-scheme also sets the native scheme so the window material matches.
+themes for every role they do not set, including syntax colors. Electron main
+owns the native scheme: a chosen scheme pins it so the window material matches,
+and System releases it first, then shows the scheme main reports, because a page
+under a pinned scheme cannot see the system's own.
 CandidateWindow keeps its Attempt Configuration scheme.
 Roles VS Code has no color for (tertiary text, pending glyphs, the disabled
 primary fill and the development-server stripes) are registered as `proctor.*`

@@ -12,6 +12,14 @@
 		max-inline-size: calc(100% - 40px);
 		position: absolute;
 		z-index: 2600;
+		display: grid;
+	}
+
+	/* A toast that replaces another shares its place while the other fades out. */
+	.prctr-toast-host > .prctr-toast {
+		grid-area: 1 / 1;
+		align-self: end;
+		justify-self: end;
 	}
 
 	.prctr-toast-host .prctr-toast {

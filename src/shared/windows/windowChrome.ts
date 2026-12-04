@@ -17,13 +17,11 @@ export const LAUNCH_MACOS_TITLEBAR_HEIGHT = 36;
 export const LAUNCH_TITLEBAR_HEIGHT = 32;
 /**
  * AuthenticatedWindow's top region on macOS: the area rail's top holds the traffic
- * lights, centred on the sidebar title row, and the content top bar is the same height.
+ * lights, centred across it and a little above its middle, and the content top bar is the same height.
  */
 export const AUTHENTICATED_MACOS_TITLEBAR_HEIGHT = 52;
 /** AuthenticatedWindow's title bar strip above the frame on Windows and Linux. */
 export const AUTHENTICATED_TITLEBAR_HEIGHT = 32;
-/** The traffic lights' leading inset, which centres them in the 76px area rail. */
-export const AUTHENTICATED_MACOS_TRAFFIC_LIGHT_X = 12;
 export const MACOS_TRAFFIC_LIGHT_INSET = 70;
 export const PRODUCT_WINDOW_TITLE = 'Proctor';
 
@@ -50,8 +48,6 @@ export interface ProductWindowChromeColors {
 export interface ProductWindowChromeUpdate {
 	readonly colors?: ProductWindowChromeColors;
 	readonly theme: ProductWindowChromeTheme;
-	/** The page follows the operating-system scheme, so the native scheme must not be pinned. */
-	readonly followsSystemScheme: boolean;
 	readonly titlebarHeight: number;
 	readonly dimmed: boolean;
 }
@@ -64,6 +60,11 @@ export interface ProductWindowChromeClient {
 	};
 	zoomFactor(): number;
 	update(value: ProductWindowChromeUpdate): Promise<void>;
+	/**
+	 * Sets the window's native scheme and answers with the scheme it now shows. Only once nothing
+	 * pins the scheme can the answer be the system's own.
+	 */
+	setColorScheme(scheme: ProductWindowColorScheme): Promise<ProductWindowResolvedColorScheme>;
 }
 
 export type ChromeCapableProductWindowKind = Exclude<ProductWindowKind, 'candidate'>;
@@ -98,8 +99,7 @@ export function validateProductWindowChromeUpdate(value: unknown): ProductWindow
 		!isThemeId(value.theme) ||
 		!isPhysicalTitlebarHeight(value.titlebarHeight) ||
 		typeof value.dimmed !== 'boolean' ||
-		typeof value.followsSystemScheme !== 'boolean' ||
-		Object.keys(value).length !== (value.colors === undefined ? 4 : 5) ||
+		Object.keys(value).length !== (value.colors === undefined ? 3 : 4) ||
 		(value.colors !== undefined && !validChromeColors(value.colors))
 	) { throw new TypeError('Invalid product window chrome update'); }
 
@@ -109,9 +109,27 @@ export function validateProductWindowChromeUpdate(value: unknown): ProductWindow
 			? {}
 			: { colors: Object.freeze({ ...(value.colors as ProductWindowChromeColors) }) }),
 		titlebarHeight: value.titlebarHeight,
-		dimmed: value.dimmed,
-		followsSystemScheme: value.followsSystemScheme
+		dimmed: value.dimmed
 	});
+}
+
+/** The scheme a window asks for: one it pins, or the system's. */
+export type ProductWindowColorScheme = 'light' | 'dark' | 'system';
+/** The scheme a window shows once its request is applied. */
+export type ProductWindowResolvedColorScheme = 'light' | 'dark';
+
+export function validateProductWindowColorScheme(value: unknown): ProductWindowColorScheme {
+	if (value !== 'light' && value !== 'dark' && value !== 'system') { throw new TypeError('Invalid product window color scheme'); }
+
+	return value;
+}
+
+export function validateProductWindowResolvedColorScheme(
+	value: unknown
+): ProductWindowResolvedColorScheme {
+	if (value !== 'light' && value !== 'dark') { throw new TypeError('Invalid resolved product window color scheme'); }
+
+	return value;
 }
 
 export function validateProductWindowChromeZoomFactor(value: unknown): number {

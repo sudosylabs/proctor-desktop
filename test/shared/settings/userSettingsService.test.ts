@@ -269,6 +269,25 @@ void suite('UserSettingsCoordinator', () => {
 		);
 		await coordinator.dispose();
 	});
+	test('a save that lands while a newer change is previewed keeps showing the newer change', async () => {
+		const { authority, coordinator } = await create();
+		let release!: () => void;
+		authority.barrier = new Promise((resolve) => (release = resolve));
+		authority.results.push({ kind: 'success', revision: 'r2' });
+		const light = '{"window.theme":"light"}';
+		coordinator.preview({ source: light });
+		const saving = coordinator.commit({
+			source: light,
+			expectedRevision: 'r1',
+			idempotencyKey: 'save-key-light'
+		});
+		coordinator.preview({ source: '{"window.theme":"dark"}' });
+		release();
+		await saving;
+		assert.strictEqual(coordinator.projection().revision, 'r2');
+		assert.strictEqual(coordinator.projection().presentation.windowTheme, 'dark');
+		await coordinator.dispose();
+	});
 	test('a rejected authority call reverts the active preview before surfacing failure', async () => {
 		const { authority, coordinator } = await create();
 		coordinator.preview({ source: '{"editor.fontSize":18}' });

@@ -392,6 +392,7 @@ export class HistoryPage extends Disposable implements PageView {
 		const changingPage = this.loaded && this.entries.length > 0;
 		this.loaded = true;
 		this.loadingPage = changingPage;
+		this.section.setRefreshing(changingPage);
 
 		if (!changingPage) {
 			this.entries = [];
@@ -414,6 +415,7 @@ export class HistoryPage extends Disposable implements PageView {
 		if (this._store.isDisposed || sequence !== this.sequence) { return; }
 		this.slow.clear();
 		this.loadingPage = false;
+		this.section.setRefreshing(false);
 
 		if (response.kind === 'data' && response.data.section === 'history') {
 			const data = response.data;
@@ -570,12 +572,23 @@ export class HistoryPage extends Disposable implements PageView {
 		}
 
 		const client =
-			entry.client === undefined ? undefined : this.format.text(clientKind(entry.client));
+			entry.client === undefined
+				? undefined
+				: this.format.text(clientKind(entry.client));
+		// With no app recorded, an administrator's change came from Administration and the
+		// system's from Proctor itself.
+		const origin =
+			client ??
+			(entry.actor === 'administrator'
+				? this.format.text('historyFromAdministration')
+				: entry.actor === 'system'
+					? this.format.text('historyFromProctor')
+					: undefined);
 		const where = $(
 			'span.prctr-account-history__what',
 			{},
 			$('span', {
-				textContent: client ?? entry.ipAddress ?? this.format.text('historyWhereUnknown')
+				textContent: origin ?? entry.ipAddress ?? this.format.text('historyWhereUnknown')
 			})
 		);
 
@@ -594,7 +607,7 @@ export class HistoryPage extends Disposable implements PageView {
 			'tr.prctr-account-history__row',
 			{ data: { failed: String(entry.failed) } },
 			$('td.prctr-account-history__when', {
-				textContent: this.format.relativeStandalone(entry.createdAt),
+				textContent: this.format.momentStandalone(entry.createdAt),
 				title: this.format.dateTime(entry.createdAt)
 			}),
 			$('td', {}, what),

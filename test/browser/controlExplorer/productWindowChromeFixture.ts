@@ -97,6 +97,12 @@ export function productWindowChromeFixture(host: HTMLElement): ControlFixtureRes
 		updates.set(variant.id, variantUpdates);
 		const client: ProductWindowChromeClient = {
 			configuration: async () => variant.configuration,
+			setColorScheme: async (scheme) =>
+				scheme !== 'system'
+					? scheme
+					: matchMedia('(prefers-color-scheme: dark)').matches
+						? 'dark'
+						: 'light',
 			onDidChangeMaterial: () => ({ dispose() { } }),
 			onDidChangeFullscreen: (listener) => {
 				fullscreenListeners.set(variant.id, listener);
@@ -365,6 +371,12 @@ async function verifyFailedSetupCleanup(
 			host,
 			{
 				configuration: async () => variants[0]!.configuration,
+				setColorScheme: async (scheme) =>
+					scheme !== 'system'
+						? scheme
+						: matchMedia('(prefers-color-scheme: dark)').matches
+							? 'dark'
+							: 'light',
 				onDidChangeMaterial: () => ({ dispose() { } }),
 				onDidChangeFullscreen: () => ({
 					dispose: () => {
@@ -377,7 +389,6 @@ async function verifyFailedSetupCleanup(
 			{
 				theme: themeService.theme,
 				forcedColorsActive: themeService.forcedColorsActive,
-				followsSystemColorScheme: false,
 				onDidChangeTheme: () => {
 					throw setupFailure;
 				},
@@ -413,6 +424,12 @@ async function verifyFailedConstructionCleanup(
 			host,
 			{
 				configuration: async () => variants[0]!.configuration,
+				setColorScheme: async (scheme) =>
+					scheme !== 'system'
+						? scheme
+						: matchMedia('(prefers-color-scheme: dark)').matches
+							? 'dark'
+							: 'light',
 				onDidChangeMaterial: () => ({ dispose() { } }),
 				onDidChangeFullscreen: () => ({ dispose() { } }),
 				zoomFactor: () => 1,
@@ -445,6 +462,12 @@ async function verifyDimmedRetry(document: Document): Promise<void> {
 		host,
 		{
 			configuration: async () => variants[0]!.configuration,
+			setColorScheme: async (scheme) =>
+				scheme !== 'system'
+					? scheme
+					: matchMedia('(prefers-color-scheme: dark)').matches
+						? 'dark'
+						: 'light',
 			onDidChangeMaterial: () => ({ dispose() { } }),
 			onDidChangeFullscreen: () => ({ dispose() { } }),
 			zoomFactor: () => 1,
@@ -489,6 +512,12 @@ async function verifyDisposalFence(document: Document): Promise<void> {
 		host,
 		{
 			configuration: async () => variants[0]!.configuration,
+			setColorScheme: async (scheme) =>
+				scheme !== 'system'
+					? scheme
+					: matchMedia('(prefers-color-scheme: dark)').matches
+						? 'dark'
+						: 'light',
 			onDidChangeMaterial: () => ({ dispose() { } }),
 			onDidChangeFullscreen: () => ({ dispose() { } }),
 			zoomFactor: () => 1,

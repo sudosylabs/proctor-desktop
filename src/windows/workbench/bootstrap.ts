@@ -314,6 +314,9 @@ async function createWindowChrome(
 	const chrome = disposables.add(
 		await ProductWindowChrome.create(shell.part('titlebar'), client, themeService)
 	);
+	// Main owns the native scheme, so a theme choice reaches the window's material with the page.
+	themeService.setColorSchemeAuthority((scheme) => client.setColorScheme(scheme));
+	disposables.add({ dispose: () => themeService.setColorSchemeAuthority(undefined) });
 	disposables.add(
 		shell.overlayHost.onDidChangeVisibility((visible) => {
 			void chrome.setDimmed(visible).catch(onUnexpectedError);

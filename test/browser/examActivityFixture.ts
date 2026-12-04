@@ -166,6 +166,12 @@ export async function mountExamActivityFixture(
 						material: 'none' as const
 					};
 				},
+				setColorScheme: async (scheme) =>
+					scheme !== 'system'
+						? scheme
+						: matchMedia('(prefers-color-scheme: dark)').matches
+							? 'dark'
+							: 'light',
 				onDidChangeMaterial: () => ({ dispose() { } }),
 				onDidChangeFullscreen() {
 					return { dispose() { } };

@@ -12,7 +12,6 @@ import { isTahoeOrNewer } from '../../vs/base/common/platform.js';
 import { getTheme, type ThemeId } from '../../shared/theme/themes.js';
 import {
 	AUTHENTICATED_MACOS_TITLEBAR_HEIGHT,
-	AUTHENTICATED_MACOS_TRAFFIC_LIGHT_X,
 	AUTHENTICATED_TITLEBAR_HEIGHT,
 	DEFAULT_PRODUCT_TITLEBAR_HEIGHT,
 	LAUNCH_MACOS_TITLEBAR_HEIGHT,
@@ -23,7 +22,10 @@ import {
 	type ProductWindowChromeConfiguration,
 	type ProductWindowChromePlatform,
 	type ProductWindowChromeColors,
-	validateProductWindowChromeUpdate
+	type ProductWindowColorScheme,
+	type ProductWindowResolvedColorScheme,
+	validateProductWindowChromeUpdate,
+	validateProductWindowColorScheme
 } from '../../shared/windows/windowChrome.js';
 import { WINDOW_CHROME_CHANNELS } from '../../shared/windows/windowChannels.js';
 import type { WindowBackgroundMaterial } from '../../shared/windows/windowMaterial.js';
@@ -36,9 +38,45 @@ export interface ElectronWindowMaterialSource {
 
 export type ElectronPlatform = ProductWindowChromePlatform;
 
+/** What the bridge needs beyond the window: its backdrop, and the macOS release its traffic lights follow. */
+export interface ElectronWindowChromeOptions {
+	readonly material?: ElectronWindowMaterialSource;
+	readonly macOsRelease?: string;
+}
+
+/** AuthenticatedWindow's area rail, as wide as on the Account boards at 100 %. */
+const AUTHENTICATED_RAIL_WIDTH = 92;
+/** How far above the title bar's middle AuthenticatedWindow's traffic lights sit, at 100 %. */
+const AUTHENTICATED_TRAFFIC_LIGHT_LIFT = 6;
+
+/**
+ * Where AuthenticatedWindow's traffic lights go: centred across the area rail and a little above
+ * the title bar's middle, scaled with the title bar when the interface is zoomed. The group's
+ * width and button height are the native frames: three 14-point buttons 23.5 points apart from
+ * macOS 26 Tahoe, three 14 by 16-point buttons 20 points apart before it.
+ */
+export function authenticatedTrafficLightPosition(
+	titlebarHeight: number,
+	macOsRelease: string
+): { readonly x: number; readonly y: number } {
+	const tahoe = isTahoeOrNewer(macOsRelease);
+	const groupWidth = tahoe ? 61 : 54;
+	const buttonHeight = tahoe ? 14 : 16;
+	const scale = titlebarHeight / AUTHENTICATED_MACOS_TITLEBAR_HEIGHT;
+	const centre = titlebarHeight / 2 - AUTHENTICATED_TRAFFIC_LIGHT_LIFT * scale;
+
+	return {
+		x: Math.max(0, Math.round((AUTHENTICATED_RAIL_WIDTH * scale - groupWidth) / 2)),
+		y: Math.max(0, Math.round(centre - buttonHeight / 2))
+	};
+}
+
 export interface ElectronWindowChromeTarget {
-	/** Pins the native scheme to the page's, or releases it while the page follows the system. */
-	readonly synchronizeTheme?: (scheme: 'light' | 'dark' | 'system') => void;
+	/**
+	 * Pins the native scheme, or releases it to follow the system, and answers with the scheme
+	 * the window now shows. A window that never pins only answers.
+	 */
+	readonly colorScheme: (scheme: ProductWindowColorScheme) => ProductWindowResolvedColorScheme;
 	readonly window: {
 		isFullScreen(): boolean;
 		isDestroyed(): boolean;
@@ -88,16 +126,17 @@ export function resolveProductWindowChromeConfiguration(
 
 export class ElectronWindowChromeBridge {
 	readonly #channels: (typeof WINDOW_CHROME_CHANNELS)[ChromeCapableProductWindowKind];
-	readonly #kind: ChromeCapableProductWindowKind;
 	readonly #configuration: ProductWindowChromeConfiguration;
 	readonly #ipc: Pick<typeof ipcMain, 'handle' | 'removeHandler'>;
 	readonly #target: ElectronWindowChromeTarget;
 	readonly #authorize: (event: IpcMainInvokeEvent) => void;
 	readonly #material: ElectronWindowMaterialSource | undefined;
+	readonly #kind: ChromeCapableProductWindowKind;
+	readonly #macOsRelease: string;
 	#materialSubscription: { dispose(): void } | undefined;
 	#disposed = false;
 	#lastUpdate:
-		| { readonly theme: ThemeId; readonly titlebarHeight: number; readonly dimmed: boolean; readonly followsSystemScheme: boolean; readonly colors?: ProductWindowChromeColors }
+		| { readonly theme: ThemeId; readonly titlebarHeight: number; readonly dimmed: boolean; readonly colors?: ProductWindowChromeColors }
 		| undefined;
 	readonly #onDidEnterFullScreen = (): void => this.#sendFullscreen(true);
 	readonly #onDidLeaveFullScreen = (): void => this.#sendFullscreen(false);
@@ -109,18 +148,19 @@ export class ElectronWindowChromeBridge {
 		configuration: ProductWindowChromeConfiguration,
 		initialTheme: ThemeId,
 		authorize: (event: IpcMainInvokeEvent) => void,
-		material?: ElectronWindowMaterialSource
+		{ material, macOsRelease = '' }: ElectronWindowChromeOptions = {}
 	) {
 		this.#ipc = ipc;
 		this.#target = target;
 		this.#channels = WINDOW_CHROME_CHANNELS[kind];
-		this.#kind = kind;
 		this.#configuration = configuration;
 		this.#authorize = authorize;
 		this.#material = material;
+		this.#kind = kind;
+		this.#macOsRelease = macOsRelease;
 		const handled: string[] = [];
 		try {
-			this.#apply(initialTheme, configuration.titlebarHeight, false, true);
+			this.#apply(initialTheme, configuration.titlebarHeight, false);
 			target.window.on('enter-full-screen', this.#onDidEnterFullScreen);
 			target.window.on('leave-full-screen', this.#onDidLeaveFullScreen);
 			ipc.handle(this.#channels.configuration, (event) => {
@@ -135,9 +175,14 @@ export class ElectronWindowChromeBridge {
 			ipc.handle(this.#channels.update, (event, value: unknown) => {
 				this.#authorize(event);
 				const update = validateProductWindowChromeUpdate(value);
-				this.#apply(update.theme, update.titlebarHeight, update.dimmed, update.followsSystemScheme, update.colors);
+				this.#apply(update.theme, update.titlebarHeight, update.dimmed, update.colors);
 			});
 			handled.push(this.#channels.update);
+			ipc.handle(this.#channels.colorScheme, (event, value: unknown) => {
+				this.#authorize(event);
+				return this.#target.colorScheme(validateProductWindowColorScheme(value));
+			});
+			handled.push(this.#channels.colorScheme);
 			this.#materialSubscription = material?.onDidChange((value) => {
 				this.#sendMaterial(value);
 			});
@@ -156,6 +201,7 @@ export class ElectronWindowChromeBridge {
 		if (this.#disposed) return;
 		this.#disposed = true;
 		const errors = this.#releaseResources([
+			this.#channels.colorScheme,
 			this.#channels.update,
 			this.#channels.configuration
 		]);
@@ -192,22 +238,19 @@ export class ElectronWindowChromeBridge {
 		if (last !== undefined && this.#configuration.mode === 'nativeOverlay') {
 			// The caption buttons' background follows the material, so apply the last update again.
 			this.#lastUpdate = undefined;
-			this.#apply(last.theme, last.titlebarHeight, last.dimmed, last.followsSystemScheme, last.colors);
+			this.#apply(last.theme, last.titlebarHeight, last.dimmed, last.colors);
 		}
 	}
 
-	#apply(themeId: ThemeId, titlebarHeight: number, dimmed: boolean, followsSystemScheme: boolean, colors?: ProductWindowChromeColors): void {
+	#apply(themeId: ThemeId, titlebarHeight: number, dimmed: boolean, colors?: ProductWindowChromeColors): void {
 		if (this.#disposed || this.#target.window.isDestroyed()) return;
 		if (
 			this.#lastUpdate?.theme === themeId &&
 			this.#lastUpdate.titlebarHeight === titlebarHeight &&
 			this.#lastUpdate.dimmed === dimmed &&
-			this.#lastUpdate.followsSystemScheme === followsSystemScheme &&
 			JSON.stringify(this.#lastUpdate.colors) === JSON.stringify(colors)
 		)
 			return;
-		// A pinned scheme would hide later system changes from a page that follows them.
-		this.#target.synchronizeTheme?.(followsSystemScheme ? 'system' : getTheme(themeId).isDark ? 'dark' : 'light');
 		if (this.#configuration.mode === 'nativeOverlay') {
 			const theme = getTheme(themeId);
 			const background = colors?.background ?? theme.values['color.background.canvas'];
@@ -219,18 +262,23 @@ export class ElectronWindowChromeBridge {
 				symbolColor: dimmed ? dimColor(foreground) : foreground,
 				height: titlebarHeight - 1
 			});
+		} else if (this.#kind === 'authenticated') {
+			this.#target.window.setWindowButtonPosition(
+				authenticatedTrafficLightPosition(titlebarHeight, this.#macOsRelease)
+			);
+			this.#target.window.setSheetOffset(this.#configuration.titlebarHeight);
 		} else {
 			// Only the pre-Tahoe standard title bar uses the taller pre-Tahoe button frame.
 			const buttonHeight = this.#configuration.titlebarHeight === MACOS_PRODUCT_TITLEBAR_HEIGHT ? 16 : 14;
 			const offset = Math.floor((titlebarHeight - buttonHeight) / 2);
-			// AuthenticatedWindow centres the traffic lights in its area rail rather than the title bar.
-			const x = this.#kind === 'authenticated' ? AUTHENTICATED_MACOS_TRAFFIC_LIGHT_X : offset + 1;
+			// The leading inset equals the top one, so the lights follow the window corner.
+			const x = offset + 1;
 			this.#target.window.setWindowButtonPosition(
 				offset === 0 ? null : { x, y: offset }
 			);
 			this.#target.window.setSheetOffset(this.#configuration.titlebarHeight);
 		}
-		this.#lastUpdate = Object.freeze({ theme: themeId, titlebarHeight, dimmed, followsSystemScheme, ...(colors ? { colors } : {}) });
+		this.#lastUpdate = Object.freeze({ theme: themeId, titlebarHeight, dimmed, ...(colors ? { colors } : {}) });
 	}
 }
 

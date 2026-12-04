@@ -172,7 +172,7 @@ const sharedMessages = Object.freeze({
 	}),
 	noticeBrowserActivity: defineMessage({
 		id: 'account.notice.browser.activity',
-		defaultMessage: 'Browser activity during an exam',
+		defaultMessage: 'Browser activity',
 		description: 'Retention notice category: integrated browser activity.'
 	}),
 	noticeSecurityOperational: defineMessage({

@@ -31,6 +31,8 @@ export interface PageFormat {
 	/** The locale's plural category for a count, as in "one" for 1 in English. */
 	plural(count: number): Intl.LDMLPluralRule;
 	date(time: number): string;
+	/** "4 September 2025": a date written out in full. */
+	longDate(time: number): string;
 	/** "27 Oct" within this year, "27 Oct 2025" otherwise. */
 	shortDate(time: number): string;
 	/** Two days as one compact range: "15 Sep – 12 Dec 2026", "16 – 27 Aug 2027". */
@@ -44,6 +46,8 @@ export interface PageFormat {
 	relative(time: number): string;
 	/** "Today, 08:41", "Yesterday, 17:20", or a date, for a value shown on its own. */
 	relativeStandalone(time: number): string;
+	/** "Today, 08:41", "Yesterday, 17:20" or "5 Nov, 21:03": a moment shown on its own. */
+	momentStandalone(time: number): string;
 	languageName(locale: string): string;
 	/** The text of a pager under the list called `list`. */
 	pagerLabels(list: string): PagerLabels;
@@ -116,6 +120,10 @@ export class PageFormatService implements IPageFormatService {
 		return new Intl.DateTimeFormat(this.locale, { dateStyle: 'medium' }).format(time);
 	}
 
+	longDate(time: number): string {
+		return new Intl.DateTimeFormat(this.locale, { dateStyle: 'long' }).format(time);
+	}
+
 	dateTime(time: number): string {
 		return new Intl.DateTimeFormat(this.locale, {
 			dateStyle: 'long',
@@ -129,6 +137,13 @@ export class PageFormatService implements IPageFormatService {
 
 	relativeStandalone(time: number): string {
 		return this.relativeTime(time, 'relativeTodayStandalone', 'relativeYesterdayStandalone');
+	}
+
+	momentStandalone(time: number): string {
+		if (relativeDay(time, this.now()) !== 'other') { return this.relativeStandalone(time); }
+		const clock = new Intl.DateTimeFormat(this.locale, { timeStyle: 'short' }).format(time);
+
+		return this.text('dateAtTime', { date: this.shortDate(time), time: clock });
 	}
 
 	languageName(locale: string): string {

@@ -34,7 +34,10 @@
 	}
 
 	.prctr-stepper .prctr-stepper__button:hover:not(:disabled) {
-		background: var(--prctr-color-interaction-hover);
+		background-image: linear-gradient(
+			var(--prctr-color-interaction-hover),
+			var(--prctr-color-interaction-hover)
+		);
 	}
 
 	.prctr-stepper .prctr-stepper__button:disabled {

@@ -47,6 +47,8 @@ export const plumPalette = {
 		"glass": "#F4EFF6",
 		"glassEdge": "#201C221A",
 		"glassSelected": "#201C2212",
+		"glassHover": "#201C220A",
+		"glassPressed": "#201C221F",
 		"selectedRow": "#F6F0FC",
 		"redSolid": "#B3261E",
 		"shadow": "#00000029"
@@ -90,6 +92,8 @@ export const plumPalette = {
 		"glass": "#1B171D",
 		"glassEdge": "#FFFFFF1A",
 		"glassSelected": "#FFFFFF17",
+		"glassHover": "#FFFFFF0D",
+		"glassPressed": "#FFFFFF24",
 		"selectedRow": "#2A2338",
 		"redSolid": "#C9463D",
 		"shadow": "#0000008C"

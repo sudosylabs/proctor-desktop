@@ -167,6 +167,12 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 						material: 'none' as const
 					};
 				},
+				setColorScheme: async (scheme) =>
+					scheme !== 'system'
+						? scheme
+						: matchMedia('(prefers-color-scheme: dark)').matches
+							? 'dark'
+							: 'light',
 				onDidChangeMaterial: () => ({ dispose() { } }),
 				onDidChangeFullscreen: () => ({ dispose() { } }),
 				zoomFactor: () => 1,
@@ -260,7 +266,7 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 		await frameLayout();
 		const bounds = root.getBoundingClientRect();
 		const contentBounds = content.getBoundingClientRect();
-		close(rail.getBoundingClientRect().width, 76, 'rail width');
+		close(rail.getBoundingClientRect().width, 92, 'rail width');
 		close(sidebar.getBoundingClientRect().width, 236, 'default sidebar width');
 		const rtl = document.defaultView!.getComputedStyle(root).direction === 'rtl';
 		const sidebarBounds = sidebar.getBoundingClientRect();
@@ -386,7 +392,7 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			rtl
 				? bounds.right - content.getBoundingClientRect().right
 				: content.getBoundingClientRect().left - bounds.left,
-			76,
+			92,
 			'hidden sidebar releases its column'
 		);
 		topButton('showSidebar').click();
@@ -570,9 +576,10 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			.querySelector<HTMLButtonElement>('.prctr-notification-center__open')!
 			.click();
 		check(
-			panel.hidden && nav().current === 'account' && nav().accountPage === 'history',
+			panel.inert && nav().current === 'account' && nav().accountPage === 'history',
 			'A row opens what it is about and closes the panel'
 		);
+		await eventually(() => panel.hidden === true, 'A closed panel fades out, then hides');
 		check(count.hidden, 'Opening the last unread notification clears the count');
 		bell.click();
 		check(
@@ -583,7 +590,7 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 		);
 		key(document.activeElement as HTMLElement, 'Escape', { code: 'Escape' });
 		check(
-			panel.hidden && document.activeElement === bell,
+			panel.inert && document.activeElement === bell,
 			'Escape closes the panel and returns focus to the bell'
 		);
 		center.post({ id: `test.more:${run}`, icon: 'status.time', title: 'Another', at: now });
@@ -593,7 +600,7 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 		content.dispatchEvent(
 			new PointerEvent('pointerdown', { button: 0, pointerId: 1, bubbles: true })
 		);
-		check(panel.hidden, 'A click outside closes the panel');
+		check(panel.inert, 'A click outside closes the panel');
 		for (const id of ['result', 'opens', 'toast', 'more']) { center.dismiss(`test.${id}:${run}`); }
 
 		step('Cmd/Ctrl+K focuses search; a modal blocks frame shortcuts.');

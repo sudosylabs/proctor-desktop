@@ -46,6 +46,7 @@ import './media/settingsPage.css';
 import { SettingRowView, type SettingRowChoice, type SettingValue } from './settingRow.js';
 import { EditorPreview, editorThemeName, type EditorPreviewState } from './settingsPreview.js';
 import { onUnexpectedError } from '../../../../vs/base/common/errors.js';
+import { WorkbenchMotion } from '../../../workbench/workbenchMotion.js';
 
 /** The scheme aliases are for the exam window's own choice; the page lists named themes. */
 const SCHEME_ALIASES = new Set(['light', 'dark', 'hcLight', 'hcDark']);
@@ -112,6 +113,7 @@ export class SettingsPage extends Disposable implements PageView {
 	private readonly pending = new Map<EffectiveSettingId, SettingValue | undefined>();
 	private saving = false;
 	private saveStatus: SettingsSaveStatus = 'idle';
+	private readonly motion: WorkbenchMotion;
 	/** “Saved” is said only once this visit has changed something. */
 	private changedThisVisit = false;
 	private timer: ReturnType<typeof setTimeout> | undefined;
@@ -127,6 +129,7 @@ export class SettingsPage extends Disposable implements PageView {
 	) {
 		super();
 		const document = body.ownerDocument;
+		this.motion = this._register(new WorkbenchMotion(document));
 		const $ = createElementFactory(document);
 		this.root = $('div.prctr-settings-page');
 		body.append(this.root);
@@ -543,8 +546,11 @@ export class SettingsPage extends Disposable implements PageView {
 	}
 
 	private setStatus(status: SettingsSaveStatus): void {
+		const previous = statusPresentation[this.saveStatus];
 		this.saveStatus = status;
 		const entry = statusPresentation[status];
+		// A new word crosses in where the old one was.
+		if (entry?.text !== previous?.text) { this.motion.fadeIn(this.status); }
 		this.status.dataset.status = status;
 
 		// At rest it is a fact on the page, not news: only a change this visit is announced.

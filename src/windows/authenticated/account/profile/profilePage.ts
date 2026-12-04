@@ -289,7 +289,7 @@ export class ProfilePage extends Disposable implements PageView {
 				)
 			},
 			{ label: this.format.text('timeZone'), ...value(profile.timezone) },
-			{ label: this.format.text('memberSince'), value: this.format.date(profile.createdAt) },
+			{ label: this.format.text('memberSince'), value: this.format.longDate(profile.createdAt) },
 			...(current === undefined
 				? []
 				: [
@@ -327,12 +327,12 @@ export class ProfilePage extends Disposable implements PageView {
 						? 'object.browserActivity'
 						: 'object.file',
 				title: notice.examTitle,
-				detail: this.format.join(
-					this.format.text('noticeKind', {
+				detail: this.format.text(
+					notice.category === 'browser_activity' ? 'noticeKindDuring' : 'noticeKind',
+					{
 						category: this.format.text(presentation.category),
 						date: this.format.date(notice.sittingStartAt)
-					}),
-					this.format.date(notice.createdAt)
+					}
 				),
 				status: {
 					text: this.noticeWhen(presentation.when, presentation.date),
@@ -350,7 +350,7 @@ export class ProfilePage extends Disposable implements PageView {
 		if (when === 'noticeDeleted') { return this.format.text('noticeDeleted'); }
 		if (date === undefined) { return this.format.text('noticeDeletionCanceledUndated'); }
 
-		return this.format.text(when, { date: this.format.date(date) });
+		return this.format.text(when, { date: this.format.shortDate(date) });
 	}
 
 	// #region Photo

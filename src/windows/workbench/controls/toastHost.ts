@@ -14,10 +14,13 @@ import {
 	toDisposable
 } from '../../../vs/base/common/lifecycle.js';
 import type { ControlIconFactory } from './controlIcon.js';
+import { WorkbenchMotion } from '../workbenchMotion.js';
 import './toastHost.css';
 
 /** How long a success stays before it leaves on its own. A failure stays until dismissed. */
 export const TOAST_SUCCESS_MS = 5_000;
+/** How far a toast rises into place, in pixels. */
+const TOAST_RISE = 8;
 
 export interface ToastAction {
 	readonly label: string;
@@ -54,12 +57,14 @@ export interface ToastHostOptions {
 export class ToastHost extends Disposable {
 	readonly element: HTMLDivElement;
 	private readonly current = this._register(new MutableDisposable<DisposableStore>());
+	private readonly motion: WorkbenchMotion;
 
 	constructor(
 		host: HTMLElement,
 		private readonly options: ToastHostOptions
 	) {
 		super();
+		this.motion = this._register(new WorkbenchMotion(host.ownerDocument));
 		this.element = createElementFactory(host.ownerDocument)('div.prctr-toast-host');
 		host.append(this.element);
 		this._register(toDisposable(() => this.element.remove()));
@@ -116,8 +121,10 @@ export class ToastHost extends Disposable {
 		);
 		store.add(addDisposableListener(close, 'click', () => this.dismiss()));
 		element.append(close);
-		this.element.replaceChildren(element);
-		store.add(toDisposable(() => element.remove()));
+		// A toast that replaces another rises in the same place while the other fades.
+		this.element.append(element);
+		this.motion.rise(element, TOAST_RISE);
+		store.add(toDisposable(() => this.motion.leave(element, () => element.remove(), { offset: TOAST_RISE })));
 
 		if (toast.tone === 'success' && toast.persistent !== true) {
 			const timer = setTimeout(() => {

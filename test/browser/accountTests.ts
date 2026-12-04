@@ -902,13 +902,11 @@ export async function runAccountTests(document: Document): Promise<void> {
 
 		account.reads.set('sessions', () => failure('unavailable'));
 		assign('sessions');
-		await wait(() => section('Signed in').dataset.state === 'failed', 'sessions fail');
+		await wait(() => section('Signed in').dataset.state === 'stale', 'sessions stale');
 		check(
-			section('Signed in').textContent!.includes('Couldn’t load your sessions') &&
-			section('Signed in').textContent!.includes(
-				'Northfield University didn’t answer in time. Nothing has changed.'
-			),
-			'A failed sessions read says the institution didn’t answer'
+			section('Signed in').textContent!.includes('Lab PC 14') &&
+			section('Signed in').textContent!.includes('Showing what Proctor last read'),
+			'Sessions seen before show their last rows at once, and say so when the new read fails'
 		);
 		account.reads.set('sessions', sessions);
 		// #endregion

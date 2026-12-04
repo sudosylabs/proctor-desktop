@@ -110,6 +110,10 @@ void test('sandboxed Chromium renderer runs deterministic browser fixtures', asy
 		]);
 	});
 
+	await t.test('none of its browser tests threw', () => {
+		assert.equal(renderer.browserOwnerError, undefined, String(renderer.browserOwnerError));
+	});
+
 	await t.test('its renderer reports nothing beyond these facts', () => {
 		assert.deepEqual(Object.keys(renderer).sort(), [
 			'activations',
@@ -136,7 +140,7 @@ void test('sandboxed Chromium renderer runs deterministic browser fixtures', asy
 		assert.equal(renderer.fixture, 'browser-harness', 'fixture');
 		assert.equal(renderer.ready, 'true', 'ready');
 		assert.equal(renderer.activations, '1', 'activations');
-		assert.equal(renderer.browserOwnerTests, '130', 'browser owner tests');
+		assert.equal(renderer.browserOwnerTests, '135', 'browser owner tests');
 		assert.equal(renderer.workbenchKernelTests, '27', 'workbench kernel tests');
 		assert.equal(
 			renderer.controlExplorer,
