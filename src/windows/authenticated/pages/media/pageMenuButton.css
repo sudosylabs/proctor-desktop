@@ -24,7 +24,10 @@
 	}
 	.prctr-page-menu-button:hover,
 	.prctr-page-menu-button[aria-expanded='true'] {
-		background: var(--prctr-color-interaction-hover);
+		background-image: linear-gradient(
+			var(--prctr-color-interaction-hover),
+			var(--prctr-color-interaction-hover)
+		);
 	}
 	.prctr-page-menu-button:focus-visible {
 		outline: 2px solid var(--prctr-color-border-focus);

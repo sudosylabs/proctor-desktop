@@ -84,6 +84,8 @@ const FIXED = {
 		glass: '#F4EFF6',
 		glassEdge: '#201C221A',
 		glassSelected: '#201C2212',
+		glassHover: '#201C220A',
+		glassPressed: '#201C221F',
 		selectedRow: '#F6F0FC',
 		redSolid: '#B3261E',
 		shadow: '#00000029'
@@ -93,6 +95,8 @@ const FIXED = {
 		glass: '#1B171D',
 		glassEdge: '#FFFFFF1A',
 		glassSelected: '#FFFFFF17',
+		glassHover: '#FFFFFF0D',
+		glassPressed: '#FFFFFF24',
 		selectedRow: '#2A2338',
 		redSolid: '#C9463D',
 		shadow: '#0000008C'
@@ -165,6 +169,10 @@ export interface PlumMode {
 	readonly glass: string;
 	readonly glassEdge: string;
 	readonly glassSelected: string;
+	/** Laid over any surface or the window material: half the selected overlay. */
+	readonly glassHover: string;
+	/** Laid over any surface while pressed: past the selected overlay. */
+	readonly glassPressed: string;
 	readonly selectedRow: string;
 	readonly shadow: string;
 }
@@ -356,8 +364,8 @@ function themeColors(mode: Mode, p: PlumMode): Record<string, string> {
 		'button.border': n(6),
 		'textLink.foreground': accent,
 		'textLink.activeForeground': accent,
-		'toolbar.hoverBackground': panel,
-		'toolbar.activeBackground': hair,
+		'toolbar.hoverBackground': p.glassHover,
+		'toolbar.activeBackground': p.glassPressed,
 		'scrollbarSlider.background': `${ink}26`,
 		'scrollbarSlider.hoverBackground': `${ink}47`,
 		'scrollbarSlider.activeBackground': `${ink}47`,
