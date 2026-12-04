@@ -38,6 +38,39 @@ export interface ElectronWindowMaterialSource {
 
 export type ElectronPlatform = ProductWindowChromePlatform;
 
+/** What the bridge needs beyond the window: its backdrop, and the macOS release its traffic lights follow. */
+export interface ElectronWindowChromeOptions {
+	readonly material?: ElectronWindowMaterialSource;
+	readonly macOsRelease?: string;
+}
+
+/** AuthenticatedWindow's area rail, as wide as on the Account boards at 100 %. */
+const AUTHENTICATED_RAIL_WIDTH = 92;
+/** How far above the title bar's middle AuthenticatedWindow's traffic lights sit, at 100 %. */
+const AUTHENTICATED_TRAFFIC_LIGHT_LIFT = 6;
+
+/**
+ * Where AuthenticatedWindow's traffic lights go: centred across the area rail and a little above
+ * the title bar's middle, scaled with the title bar when the interface is zoomed. The group's
+ * width and button height are the native frames: three 14-point buttons 23.5 points apart from
+ * macOS 26 Tahoe, three 14 by 16-point buttons 20 points apart before it.
+ */
+export function authenticatedTrafficLightPosition(
+	titlebarHeight: number,
+	macOsRelease: string
+): { readonly x: number; readonly y: number } {
+	const tahoe = isTahoeOrNewer(macOsRelease);
+	const groupWidth = tahoe ? 61 : 54;
+	const buttonHeight = tahoe ? 14 : 16;
+	const scale = titlebarHeight / AUTHENTICATED_MACOS_TITLEBAR_HEIGHT;
+	const centre = titlebarHeight / 2 - AUTHENTICATED_TRAFFIC_LIGHT_LIFT * scale;
+
+	return {
+		x: Math.max(0, Math.round((AUTHENTICATED_RAIL_WIDTH * scale - groupWidth) / 2)),
+		y: Math.max(0, Math.round(centre - buttonHeight / 2))
+	};
+}
+
 export interface ElectronWindowChromeTarget {
 	/**
 	 * Pins the native scheme, or releases it to follow the system, and answers with the scheme
@@ -98,6 +131,8 @@ export class ElectronWindowChromeBridge {
 	readonly #target: ElectronWindowChromeTarget;
 	readonly #authorize: (event: IpcMainInvokeEvent) => void;
 	readonly #material: ElectronWindowMaterialSource | undefined;
+	readonly #kind: ChromeCapableProductWindowKind;
+	readonly #macOsRelease: string;
 	#materialSubscription: { dispose(): void } | undefined;
 	#disposed = false;
 	#lastUpdate:
@@ -113,7 +148,7 @@ export class ElectronWindowChromeBridge {
 		configuration: ProductWindowChromeConfiguration,
 		initialTheme: ThemeId,
 		authorize: (event: IpcMainInvokeEvent) => void,
-		material?: ElectronWindowMaterialSource
+		{ material, macOsRelease = '' }: ElectronWindowChromeOptions = {}
 	) {
 		this.#ipc = ipc;
 		this.#target = target;
@@ -121,6 +156,8 @@ export class ElectronWindowChromeBridge {
 		this.#configuration = configuration;
 		this.#authorize = authorize;
 		this.#material = material;
+		this.#kind = kind;
+		this.#macOsRelease = macOsRelease;
 		const handled: string[] = [];
 		try {
 			this.#apply(initialTheme, configuration.titlebarHeight, false);
@@ -225,6 +262,11 @@ export class ElectronWindowChromeBridge {
 				symbolColor: dimmed ? dimColor(foreground) : foreground,
 				height: titlebarHeight - 1
 			});
+		} else if (this.#kind === 'authenticated') {
+			this.#target.window.setWindowButtonPosition(
+				authenticatedTrafficLightPosition(titlebarHeight, this.#macOsRelease)
+			);
+			this.#target.window.setSheetOffset(this.#configuration.titlebarHeight);
 		} else {
 			// Only the pre-Tahoe standard title bar uses the taller pre-Tahoe button frame.
 			const buttonHeight = this.#configuration.titlebarHeight === MACOS_PRODUCT_TITLEBAR_HEIGHT ? 16 : 14;

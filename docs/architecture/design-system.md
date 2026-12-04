@@ -32,7 +32,7 @@ who do not use an IDE. It uses a Proctor-owned rail-and-sidebar frame:
   server makes available (Activity, Exams, Admin) as icon-and-label entries,
   with the account photo or initials at the bottom. The photo opens Account and
   carries the accent ring while Account is open. On macOS the traffic lights sit
-  at the top of the rail.
+  at the top of the rail, centred across it and 6px above the title bar's middle.
 - A **contextual sidebar** (default 236px, resizable from 200 to 320px with a
   keyboard-operable separator, hideable) shows the current area's title and
   pages; in Account it ends with Sign out. Below a 1000px window width it stops

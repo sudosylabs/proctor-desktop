@@ -17,7 +17,7 @@ export const LAUNCH_MACOS_TITLEBAR_HEIGHT = 36;
 export const LAUNCH_TITLEBAR_HEIGHT = 32;
 /**
  * AuthenticatedWindow's top region on macOS: the area rail's top holds the traffic
- * lights, centred on the sidebar title row, and the content top bar is the same height.
+ * lights, centred across it and a little above its middle, and the content top bar is the same height.
  */
 export const AUTHENTICATED_MACOS_TITLEBAR_HEIGHT = 52;
 /** AuthenticatedWindow's title bar strip above the frame on Windows and Linux. */

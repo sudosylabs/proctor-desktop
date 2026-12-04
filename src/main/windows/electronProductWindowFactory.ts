@@ -378,7 +378,7 @@ class ElectronManagedProductWindow implements ManagedProductWindow {
 					),
 					chromeEnvironment.initialTheme,
 					authorize,
-					material
+					{ material, macOsRelease: chromeEnvironment.macOsRelease }
 				);
 			}
 			if (descriptor.kind === 'launch')
