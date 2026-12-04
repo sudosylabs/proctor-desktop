@@ -79,9 +79,11 @@ export class DefaultUserSettingsService implements UserSettingsService {
 
 	updateAcknowledged(acknowledged: AcknowledgedUserSettings): void {
 		this.acknowledged = acknowledged;
-		this.previewSource = undefined;
+		// A save that lands while a newer change is previewed must not take that change away:
+		// the preview stays until its own save is acknowledged.
+		if (this.previewSource === acknowledged.source) { this.previewSource = undefined; }
 		this.effective = new EffectiveSettings(
-			parseSettingsDocument(acknowledged.source),
+			parseSettingsDocument(this.previewSource ?? acknowledged.source),
 			this.context
 		);
 		this.changeEmitter.fire();
