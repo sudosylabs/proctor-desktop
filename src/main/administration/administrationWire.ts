@@ -325,7 +325,22 @@ export function academicUnit(u: Schema<'AcademicUnitResponse'>): Item<'academicU
 }
 
 export function programme(p: Schema<'ProgrammeResponse'>): Item<'unitProgrammes'> {
-	return { ...structured(p), unitId: p.academic_unit_id };
+	return {
+		...structured(p),
+		unitId: p.academic_unit_id,
+		...(p.level_count === undefined
+			? {}
+			: { levelCount: p.level_count, levelCountAtLeast: p.level_count_is_lower_bound === true }),
+		...(p.class_count === undefined
+			? {}
+			: { classCount: p.class_count, classCountAtLeast: p.class_count_is_lower_bound === true }),
+		...(p.student_count === undefined
+			? {}
+			: {
+				studentCount: p.student_count,
+				studentCountAtLeast: p.student_count_is_lower_bound === true
+			})
+	};
 }
 
 export function programmeLevel(l: Schema<'ProgrammeLevelResponse'>): Item<'programmeLevels'> {

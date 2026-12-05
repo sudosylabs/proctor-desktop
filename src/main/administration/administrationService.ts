@@ -837,7 +837,7 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 		'searchClasses',
 		(i) => ({
 			path: { academic_unit_id: i.unitId },
-			query: { ...page(i), q: i.q, dir: i.dir }
+			query: { ...page(i), q: i.q, academic_period_id: i.academicPeriodId, dir: i.dir }
 		}),
 		(v) => wire.projectPage('unitClasses', v, wire.classOf)
 	),

@@ -2164,3 +2164,57 @@ void test('a person reads with their two-step verification and named memberships
 		}
 	});
 });
+
+void test('a programme reads with its counts, and a unit lists its classes in one period', async (t) => {
+	const h = served(t, (request) =>
+		path(request).startsWith(`GET /api/v1/academic-units/${id}/programmes`)
+			? json({
+				items: [
+					{
+						id: other,
+						revision: 1,
+						created_at: at,
+						updated_at: at,
+						academic_unit_id: id,
+						kind: 'undergraduate',
+						name: 'bsc-computing',
+						display_name: 'BSc Computing',
+						description: '',
+						level_count: 3,
+						class_count: 11,
+						student_count: 10000,
+						student_count_is_lower_bound: true
+					}
+				]
+			})
+			: json({ items: [] })
+	);
+
+	const programmes = await h.service.administration(binding, {
+		kind: 'unitProgrammes',
+		unitId: id,
+		limit: 10
+	});
+	const programme =
+		programmes.kind === 'data' && programmes.data.resource === 'unitProgrammes'
+			? programmes.data.value.items[0]
+			: undefined;
+	assert.deepEqual(
+		{
+			levels: programme?.levelCount,
+			classes: programme?.classCount,
+			classesAtLeast: programme?.classCountAtLeast,
+			students: programme?.studentCount,
+			studentsAtLeast: programme?.studentCountAtLeast
+		},
+		{ levels: 3, classes: 11, classesAtLeast: false, students: 10000, studentsAtLeast: true }
+	);
+
+	await h.service.administration(binding, {
+		kind: 'unitClasses',
+		unitId: id,
+		academicPeriodId: other,
+		limit: 10
+	});
+	assert.match(path(h.requests.at(-1)!), new RegExp(`[?&]academic_period_id=${other}(&|$)`));
+});

@@ -645,7 +645,13 @@ export const administrationReads = {
 		sort: { optional: unitMemberSorts },
 		...dir
 	},
-	unitClasses: { ...page, unitId: 'id', q: { optional: 'search' }, ...dir },
+	unitClasses: {
+		...page,
+		unitId: 'id',
+		q: { optional: 'search' },
+		academicPeriodId: { optional: 'id' },
+		...dir
+	},
 	unitProgrammes: { ...page, unitId: 'id', q: { optional: 'search' } },
 	programmeLevels: { ...page, programmeId: 'id', q: { optional: 'search' } },
 	levelClasses: { ...page, levelId: 'id', ...dir },
@@ -1326,7 +1332,17 @@ const unitShape = {
 		}
 	}
 } as const;
-const programmeShape = { ...structured, unitId: 'id' } as const;
+const programmeShape = {
+	...structured,
+	unitId: 'id',
+	/** Its years, classes and current students, each counted when the viewer may see them, stopped at 10,000. */
+	levelCount: { optional: 'count' },
+	levelCountAtLeast: { optional: 'flag' },
+	classCount: { optional: 'count' },
+	classCountAtLeast: { optional: 'flag' },
+	studentCount: { optional: 'count' },
+	studentCountAtLeast: { optional: 'flag' }
+} as const;
 const levelShape = { ...structured, programmeId: 'id' } as const;
 const classShape = {
 	...structured,
