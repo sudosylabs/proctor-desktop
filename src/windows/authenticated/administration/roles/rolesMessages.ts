@@ -41,17 +41,17 @@ export const rolesMessages = Object.freeze({
 	}),
 	rolesGrantedIn: defineMessage({
 		id: 'administration.access.granted.in',
-		defaultMessage: 'Can be granted in',
+		defaultMessage: 'Can be granted at',
 		description: 'Label of where a role may be granted.'
 	}),
 	rolesGrantedAnywhere: defineMessage({
 		id: 'administration.access.granted.anywhere',
-		defaultMessage: 'The institution, a unit or a class',
+		defaultMessage: 'The institution, an academic unit or a class',
 		description: 'A role that may be granted at any level.'
 	}),
 	rolesGrantedInstitution: defineMessage({
 		id: 'administration.access.granted.institution',
-		defaultMessage: 'The institution only',
+		defaultMessage: 'The institution',
 		description: 'A role that may be granted only for the whole institution.'
 	}),
 	rolesScopeInstitution: defineMessage({
@@ -71,13 +71,79 @@ export const rolesMessages = Object.freeze({
 	}),
 	rolesGivenTo: defineMessage({
 		id: 'administration.access.given.to',
-		defaultMessage: 'Given to',
+		defaultMessage: 'Held by',
 		description: 'Label of who holds a role now.'
 	}),
 	rolesGivenToPeople: defineMessage({
 		id: 'administration.access.given.to.people',
-		defaultMessage: '{people} in {places}',
-		description: 'Who holds a role, as in "23 people in 6 places".'
+		defaultMessage: '{people} · {grants} in {places}',
+		description: 'Under Held by: how many people hold a role, how many grants and where, as in "23 people · 31 grants in 6 places".'
+	}),
+	rolesHeldAtInstitution: defineMessage({
+		id: 'administration.roles.held.institution',
+		defaultMessage: '{people} · {grants} at the institution',
+		description: 'Under Held by, for a role granted only at the institution, as in "3 people · 3 grants at the institution".'
+	}),
+	rolesGrantsOne: defineMessage({
+		id: 'administration.roles.grants.one',
+		defaultMessage: '{count} grant',
+		description: 'How many times a role is granted, for one.'
+	}),
+	rolesGrants: defineMessage({
+		id: 'administration.roles.grants',
+		defaultMessage: '{count} grants',
+		description: 'How many times a role is granted, as in "31 grants".'
+	}),
+	rolesNeverChanged: defineMessage({
+		id: 'administration.roles.never.changed',
+		defaultMessage: 'Never: Proctor keeps it',
+		description: 'Last changed, for a built-in role, which only Proctor changes.'
+	}),
+	rolesMachineName: defineMessage({
+		id: 'administration.roles.machine.name',
+		defaultMessage: 'Name',
+		description: 'Role detail: its machine name, as in "teaching_assistant".'
+	}),
+	rolesNameColumn: defineMessage({
+		id: 'administration.roles.column.name',
+		defaultMessage: 'Name',
+		description: 'Column of a permission’s machine name, as in "exam.view".'
+	}),
+	rolesAreaColumn: defineMessage({
+		id: 'administration.roles.column.area',
+		defaultMessage: 'Area',
+		description: 'Column of permission areas, for a role that allows everything.'
+	}),
+	rolesAreaCountColumn: defineMessage({
+		id: 'administration.roles.column.area.count',
+		defaultMessage: 'Permissions',
+		description: 'Column of how many permissions in an area a role allows.'
+	}),
+	rolesAllInArea: defineMessage({
+		id: 'administration.roles.area.all',
+		defaultMessage: 'All {count}',
+		description: 'A role allows every permission in an area, as in "All 8".'
+	}),
+	rolesSomeInArea: defineMessage({
+		id: 'administration.roles.area.some',
+		defaultMessage: '{count} of {total}',
+		description: 'A role allows some of an area’s permissions, as in "3 of 8".'
+	}),
+	rolesAllowsEverything: defineMessage({
+		id: 'administration.roles.allows.everything',
+		defaultMessage:
+			'Every permission Proctor has, including the administrator path that overrides exam managers. It can’t be edited or deleted; duplicate it to start a narrower role.',
+		description: 'Under What it allows, for a built-in role that holds every permission.'
+	}),
+	rolesNothingElse: defineMessage({
+		id: 'administration.roles.nothing.else',
+		defaultMessage: 'Nothing in the other areas',
+		description: 'After the areas a role allows something in.'
+	}),
+	rolesNothingElseText: defineMessage({
+		id: 'administration.roles.nothing.else.text',
+		defaultMessage: 'It grants nothing in {areas}.',
+		description: 'The areas a role allows nothing in, as in "It grants nothing in Records, People and Access."'
 	}),
 	rolesGivenToNobody: defineMessage({
 		id: 'administration.access.given.to.nobody',
@@ -117,28 +183,13 @@ export const rolesMessages = Object.freeze({
 	}),
 	rolesPermissions: defineMessage({
 		id: 'administration.access.permissions',
-		defaultMessage: 'Permissions',
+		defaultMessage: 'What it allows',
 		description: 'Section with what a role allows.'
-	}),
-	rolesPermissionsDescription: defineMessage({
-		id: 'administration.access.permissions.description',
-		defaultMessage: 'What people with this role can do, by area.',
-		description: 'Description of the permissions section.'
 	}),
 	rolesNoPermissions: defineMessage({
 		id: 'administration.access.permissions.none',
 		defaultMessage: 'This role allows nothing yet.',
 		description: 'A role with no permissions.'
-	}),
-	rolesAllowed: defineMessage({
-		id: 'administration.access.allowed',
-		defaultMessage: 'Allowed',
-		description: 'A permission the role has.'
-	}),
-	rolesNotAllowed: defineMessage({
-		id: 'administration.access.not.allowed',
-		defaultMessage: 'Not allowed',
-		description: 'A permission the role lacks.'
 	}),
 	rolesEdit: defineMessage({
 		id: 'administration.access.edit',
@@ -147,28 +198,18 @@ export const rolesMessages = Object.freeze({
 	}),
 	rolesDelete: defineMessage({
 		id: 'administration.access.delete',
-		defaultMessage: 'Delete role',
+		defaultMessage: 'Delete…',
 		description: 'Deletes a custom role after confirming.'
 	}),
 	rolesKindBuiltIn: defineMessage({
 		id: 'administration.access.kind.built.in',
-		defaultMessage: 'Built-in',
+		defaultMessage: 'Built in',
 		description: 'Role type: it comes with Proctor.'
 	}),
 	rolesKindCustom: defineMessage({
 		id: 'administration.access.kind.custom',
 		defaultMessage: 'Custom',
 		description: 'Role type: the institution made it.'
-	}),
-	rolesChanges: defineMessage({
-		id: 'administration.access.changes',
-		defaultMessage: 'Changes',
-		description: 'Role detail of a built-in role: who may change it.'
-	}),
-	rolesChangesBuiltIn: defineMessage({
-		id: 'administration.access.changes.built.in',
-		defaultMessage: 'Only Proctor changes built-in roles',
-		description: 'Who may change a built-in role.'
 	}),
 	rolesLastChanged: defineMessage({
 		id: 'administration.access.last.changed',

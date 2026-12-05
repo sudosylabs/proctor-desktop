@@ -33,12 +33,13 @@ import {
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
 import { renderDetails } from '../../pages/pageDetails.js';
 import { AdminFormDialog } from '../widgets/adminFormDialog.js';
-import { PageMenuButton } from '../../pages/rowMenuButton.js';
+import { PageTable, type PageTableColumn } from '../../pages/pageTable.js';
 import { readOnce, readPages } from '../widgets/adminReads.js';
 import './media/rolesPage.css';
 
 type Role = AdministrationValue<'roles'>['items'][number];
 type Catalogue = AdministrationValue<'permissions'>;
+type PermissionItem = PermissionGroup['items'][number];
 
 /** The places a role can be granted, in the server's order. */
 const GRANT_SCOPES: readonly { readonly type: string; readonly label: AdministrationText }[] = [
@@ -58,7 +59,9 @@ export class RolesPage extends Disposable implements PageView {
 	private readonly listStore = this._register(new DisposableStore());
 	private readonly details: PageSection;
 	private readonly permissions: PageSection;
-	private readonly menu: PageMenuButton;
+	private readonly tables: HTMLElement;
+	private readonly nothingElse: HTMLElement;
+	private readonly nothingElseText: HTMLElement;
 	private readonly changes: AdminChanges;
 	private readonly dialog = this._register(new MutableDisposable<IDisposable>());
 	private readonly gridStore = this._register(new DisposableStore());
@@ -88,15 +91,6 @@ export class RolesPage extends Disposable implements PageView {
 			})
 		);
 		this._register(create.onDidRequest(() => this.edit(undefined)));
-		this.menu = this._register(
-			this.instantiationService.createInstance(
-				PageMenuButton,
-				headerActions,
-				format.text('classMore'),
-				() => this.menuActions()
-			)
-		);
-		this.menu.element.hidden = true;
 
 		const $ = createElementFactory(body.ownerDocument);
 		this.list = $('div.prctr-admin-roles__list', {
@@ -121,10 +115,19 @@ export class RolesPage extends Disposable implements PageView {
 		this.permissions = this._register(
 			instantiationService.createInstance(PageSection, main, {
 				title: format.text('rolesPermissions'),
-				description: format.text('rolesPermissionsDescription')
+				plain: true
 			})
 		);
 		this.permissions.hidden = true;
+		this.tables = $('div.prctr-admin-roles__tables');
+		this.nothingElseText = $('span.prctr-admin-roles__none-text');
+		this.nothingElse = $(
+			'div.prctr-admin-roles__none',
+			{ attrs: { role: 'status' } },
+			$('span.prctr-admin-roles__none-title', { textContent: format.text('rolesNothingElse') }),
+			this.nothingElseText
+		);
+		this.permissions.content.append(this.tables, this.nothingElse);
 		this._register(
 			addDisposableListener(this.list, 'keydown', (event) => this.onKeyDown(event))
 		);
@@ -276,7 +279,6 @@ export class RolesPage extends Disposable implements PageView {
 
 	private renderRole(): void {
 		const role = this.roles.find((candidate) => candidate.id === this.chosen);
-		this.menu.element.hidden = role === undefined || role.builtIn;
 		this.permissions.hidden = role === undefined;
 
 		if (role === undefined) {
@@ -291,22 +293,37 @@ export class RolesPage extends Disposable implements PageView {
 			role.displayName,
 			role.description || (role.builtIn ? this.format.text('rolesBuiltInNote') : undefined)
 		);
-		this.details.setActions([
-			...(role.builtIn
-				? []
-				: [
-					{
-						label: this.format.text('rolesEdit'),
-						icon: 'action.edit' as const,
-						run: () => this.edit(role)
-					}
-				]),
+		this.details.setActions(this.roleActions(role));
+		renderDetails(this.details.content, [
+			{ label: this.format.text('rolesMachineName'), value: role.name, mono: true },
 			{
-				label: this.format.text('rolesDuplicate'),
-				icon: 'action.copy',
-				run: () => this.edit(undefined, role)
+				label: this.format.text('rolesKind'),
+				value: this.format.text(role.builtIn ? 'rolesKindBuiltIn' : 'rolesKindCustom')
+			},
+			{
+				label: this.format.text('rolesGrantedIn'),
+				value: this.grantedIn(role.grantableScopeTypes)
 			},
 			...(role.holders === undefined
+				? []
+				: [{ label: this.format.text('rolesGivenTo'), value: this.heldBy(role) }]),
+			{
+				label: this.format.text('rolesLastChanged'),
+				value: role.builtIn
+					? this.format.text('rolesNeverChanged')
+					: this.format.text('rolesLastChangedBy', {
+						when: this.format.shortDate(role.updatedAt),
+						name: role.updatedBy?.displayName ?? this.format.text('rolesFormerUser')
+					})
+			}
+		]);
+		this.renderAllowed(role);
+	}
+
+	/** A built-in role can only be copied and looked up; a custom one is also edited and deleted. */
+	private roleActions(role: Role): readonly (PageRowAction & { run(): void })[] {
+		const seeWho =
+			role.holders === undefined
 				? []
 				: [
 					{
@@ -318,51 +335,47 @@ export class RolesPage extends Disposable implements PageView {
 								`${ROLE_SUBJECT}${role.id}`
 							)
 					}
-				])
-		]);
-		renderDetails(this.details.content, [
+				];
+		const duplicate = {
+			label: this.format.text('rolesDuplicate'),
+			icon: 'action.copy' as const,
+			run: () => this.edit(undefined, role)
+		};
+
+		if (role.builtIn) { return [duplicate, ...seeWho]; }
+
+		return [
+			{ label: this.format.text('rolesEdit'), icon: 'action.edit', run: () => this.edit(role) },
+			duplicate,
+			...seeWho,
 			{
-				label: this.format.text('rolesKind'),
-				value: this.format.text(role.builtIn ? 'rolesKindBuiltIn' : 'rolesKindCustom')
-			},
-			{
-				label: this.format.text('rolesGrantedIn'),
-				value: this.grantedIn(role.grantableScopeTypes)
-			},
-			...(role.holders === undefined
-				? []
-				: [
-					{
-						label: this.format.text('rolesGivenTo'),
-						value:
-							role.holders.users === 0
-								? this.format.text('rolesGivenToNobody')
-								: this.format.text('rolesGivenToPeople', {
-									people: this.people(
-										role.holders.users,
-										role.holders.usersIsLowerBound
-									),
-									places: this.places(
-										role.holders.scopes,
-										role.holders.scopesIsLowerBound
-									)
-								})
-					}
-				]),
-			role.builtIn
-				? {
-					label: this.format.text('rolesChanges'),
-					value: this.format.text('rolesChangesBuiltIn')
-				}
-				: {
-					label: this.format.text('rolesLastChanged'),
-					value: this.format.text('rolesLastChangedBy', {
-						when: this.format.date(role.updatedAt),
-						name: role.updatedBy?.displayName ?? this.format.text('rolesFormerUser')
-					})
-				}
-		]);
-		this.renderGrid(role);
+				label: this.format.text('rolesDelete'),
+				icon: 'action.delete',
+				run: () => this.remove(role)
+			}
+		];
+	}
+
+	/** "23 people · 31 grants in 6 places", or "3 grants at the institution" for one granted only there. */
+	private heldBy(role: Role): string {
+		const holders = role.holders;
+
+		if (holders === undefined) { return ''; }
+
+		if (holders.users === 0) { return this.format.text('rolesGivenToNobody'); }
+
+		const people = this.people(holders.users, holders.usersIsLowerBound);
+		const grants = holders.bindingsIsLowerBound
+			? this.format.text('rolesGrants', { count: this.amount(holders.bindings, true) })
+			: this.format.counted('rolesGrants', holders.bindings);
+
+		if (role.grantableScopeTypes.length === 1 && role.grantableScopeTypes[0] === 'institution') { return this.format.text('rolesHeldAtInstitution', { people, grants }); }
+
+		return this.format.text('rolesGivenToPeople', {
+			people,
+			grants,
+			places: this.places(holders.scopes, holders.scopesIsLowerBound)
+		});
 	}
 
 	/** Where the role may be granted, as the board says it. */
@@ -423,66 +436,105 @@ export class RolesPage extends Disposable implements PageView {
 	}
 
 	/**
-	 * What the role allows, grouped by the server's areas: each permission by its own title, a
-	 * tick where the role holds it and a dash where it doesn't.
+	 * What the role allows: a role holding everything reads as one row per area, any other as one
+	 * table per area it holds, each permission by its title and name, then the areas it holds
+	 * nothing in.
 	 */
-	private renderGrid(role: Role): void {
+	private renderAllowed(role: Role): void {
 		this.gridStore.clear();
+		this.tables.replaceChildren();
 		this.permissions.setState({ kind: 'ready' }, false);
-		const $ = createElementFactory(this.permissions.content.ownerDocument);
-		const allowed = this.format.text('rolesAllowed');
-		const notAllowed = this.format.text('rolesNotAllowed');
-		const areas = this.groups(role.permissions).map((group) =>
-			$(
-				'section.prctr-admin-roles__area',
-				{},
-				$('h3.prctr-admin-roles__area-title', { textContent: group.title }),
-				$(
-					'ul.prctr-admin-roles__perms',
-					{ attrs: { 'aria-label': group.title } },
-					...group.items.map((item) => {
-						const mark = item.held
-							? this.gridStore.add(
-								createProctorIcon(this.permissions.content.ownerDocument, {
-									id: 'action.confirm',
-									size: 14
-								})
-							).element
-							: $('span', { textContent: '—' });
-						mark.classList.add('prctr-admin-roles__perm-mark');
-						mark.setAttribute('role', 'img');
-						mark.setAttribute('aria-label', item.held ? allowed : notAllowed);
+		const groups = this.groups(role.permissions);
+		const everything = groups.every((group) => group.items.every((item) => item.held));
 
-						return $(
-							'li.prctr-admin-roles__perm',
-							{
-								data: { held: String(item.held) },
-								...(item.description === undefined || item.description === ''
-									? {}
-									: { title: item.description })
-							},
-							mark,
-							$('span.prctr-admin-roles__perm-title', { textContent: item.title })
-						);
+		if (everything) {
+			this.permissions.setHeading(
+				this.format.text('rolesPermissions'),
+				role.builtIn ? this.format.text('rolesAllowsEverything') : undefined
+			);
+			this.table<PermissionGroup>(groups, this.format.text('rolesPermissions'), (group) => group.title, [
+				{
+					label: this.format.text('rolesAreaColumn'),
+					cell: (group) => ({ kind: 'text', primary: group.title, strong: true })
+				},
+				{
+					label: this.format.text('rolesAreaCountColumn'),
+					width: '200px',
+					align: 'end',
+					cell: (group) => ({
+						kind: 'text',
+						primary: this.format.text('rolesAllInArea', {
+							count: this.format.count(group.items.length)
+						}),
+						quiet: true
 					})
-				)
-			)
-		);
-		this.permissions.content.replaceChildren($('div.prctr-admin-roles__grid', {}, ...areas));
+				}
+			]);
+			this.nothingElse.hidden = true;
+
+			return;
+		}
+
+		this.permissions.setHeading(this.format.text('rolesPermissions'));
+		const held = groups.filter((group) => group.items.some((item) => item.held));
+
+		for (const group of held) {
+			this.table<PermissionItem>(
+				group.items.filter((item) => item.held),
+				group.title,
+				(item) => item.name,
+				[
+					{
+						label: group.title,
+						cell: (item) => ({
+							kind: 'text',
+							primary: item.title,
+							...(item.description === undefined || item.description === ''
+								? {}
+								: { secondary: item.description }),
+							strong: true,
+							wrap: true
+						})
+					},
+					{
+						label: this.format.text('rolesNameColumn'),
+						width: '300px',
+						cell: (item) => ({ kind: 'text', primary: item.name, code: true, quiet: true })
+					}
+				]
+			);
+		}
+
+		const none = groups.filter((group) => !held.includes(group)).map((group) => group.title);
+		this.nothingElse.hidden = none.length === 0;
+		this.nothingElseText.textContent = this.format.text('rolesNothingElseText', {
+			areas: this.format.list(none)
+		});
 	}
 
-	private menuActions(): readonly PageRowAction[] {
-		const role = this.roles.find((candidate) => candidate.id === this.chosen);
-		if (role === undefined || role.builtIn) { return []; }
-
-		return [
-			{
-				label: this.format.text('rolesDelete'),
-				icon: 'action.delete',
-				destructive: true,
-				run: () => this.remove(role)
-			}
-		];
+	private table<T>(
+		items: readonly T[],
+		label: string,
+		rowId: (item: T) => string,
+		columns: PageTableColumn<T>[]
+	): void {
+		const table = this.gridStore.add(
+			new PageTable<T>(this.tables, {
+				label,
+				rowId,
+				pageSize: 200,
+				labels: {
+					previous: this.format.text('pagerPrevious'),
+					next: this.format.text('pagerNext'),
+					showing: (first, last, total) =>
+						this.format.text('listShowing', {
+							range: this.format.pagerLabels('').range(first, last, total, false)
+						})
+				},
+				columns
+			})
+		);
+		table.setItems(items);
 	}
 
 	/** Edits `role`, or starts a new one, empty or from the permissions of `from`. */

@@ -186,7 +186,7 @@ const sharedMessages = Object.freeze({
 	rolesDescription: defineMessage({
 		id: 'administration.page.roles.description',
 		defaultMessage:
-			'What each role lets people do. Built-in roles can’t be changed; custom roles can.',
+			'What each role lets people do where it’s granted. Built-in roles can’t be changed; the institution writes the rest.',
 		description: 'One-line description under the Roles heading.'
 	}),
 	policyTitle: defineMessage({

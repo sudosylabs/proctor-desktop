@@ -10,6 +10,7 @@ import type {
 	AdministrationIntent,
 	AdministrationResponse
 } from '../../../src/shared/administration/administrationProtocol.ts';
+import { BOARD_PERMISSION_AREAS, BOARD_PERMISSIONS } from './boardPermissions.ts';
 
 /*
  * The server as the design boards draw it: Northbridge University, the people and records the
@@ -948,137 +949,124 @@ export class BoardAdministration implements AdministrationClient {
 						}))
 				});
 
-			case 'permissions': {
-				// The server's catalogue as it names it, in its area order.
-				const entry = (name: string, title: string, area: string) => ({
-					name,
-					title,
-					description: '',
-					area,
-					scopeTypes: ['institution', 'academic_unit', 'class']
-				});
-
+			case 'permissions':
+				// The server's catalogue as the Roles board names it, in its area order.
 				return data('permissions', {
-					permissions: [
-						entry('exam.create', 'Create exams', 'exams'),
-						entry('exam.manage', 'Manage exams', 'exams'),
-						entry('exam.publish', 'Publish exams', 'exams'),
-						entry('exam.view', 'View exams', 'exams'),
-						entry('exam.sitting.create', 'Schedule exam sittings', 'sittings'),
-						entry('exam.sitting.manage', 'Manage exam sittings', 'sittings'),
-						entry('exam.sitting.view', 'View exam sittings', 'sittings'),
-						entry(
-							'exam.attempt.browser_activity.view',
-							'View browser activity',
-							'sittings'
-						),
-						entry('submission.release', 'Release results', 'submissions'),
-						entry('submission.review', 'Review submissions', 'submissions'),
-						entry('submission.view', 'View submissions', 'submissions'),
-						entry('exam.records.complete', 'Complete exam records', 'records'),
-						entry('exam.records.export', 'Export exam records', 'records'),
-						entry('audit.view', 'View audit history', 'records'),
-						entry('user.view', 'View users', 'people'),
-						entry('class.manage', 'Manage classes', 'structure'),
-						entry('class.view', 'View classes', 'structure'),
-						entry('role.view', 'View roles', 'access')
-					],
-					areas: [
-						{ area: 'exams', title: 'Exams' },
-						{ area: 'sittings', title: 'Sittings' },
-						{ area: 'submissions', title: 'Submissions' },
-						{ area: 'records', title: 'Records' },
-						{ area: 'people', title: 'People' },
-						{ area: 'structure', title: 'Structure' },
-						{ area: 'access', title: 'Access' },
-						{ area: 'operations', title: 'Operations' }
-					]
+					permissions: BOARD_PERMISSIONS.map(([area, name, title, description]) => ({
+						name,
+						title,
+						description,
+						area: area as never,
+						// An override is the administrator path, granted only at the institution.
+						scopeTypes: name.endsWith('.override')
+							? ['institution']
+							: ['institution', 'academic_unit', 'class'],
+						...(name.endsWith('.override')
+							? { overrideOf: name.slice(0, -'.override'.length) }
+							: {})
+					})),
+					areas: BOARD_PERMISSION_AREAS.map(([area, title]) => ({
+						area: area as never,
+						title
+					}))
 				});
-			}
 
 			case 'roles': {
-				const all = [
-					'exam.view',
-					'exam.create',
-					'exam.manage',
-					'exam.publish',
-					'exam.sitting.view',
-					'exam.sitting.create',
-					'exam.sitting.manage',
-					'submission.view',
-					'submission.release',
-					'submission.review',
-					'exam.records.complete',
-					'exam.records.export',
-					'exam.attempt.browser_activity.view',
-					'class.view',
-					'class.manage'
-				];
+				// The Roles board's five: System Administrator is the one built in.
 				const role = (
 					index: number,
+					displayName: string,
 					name: string,
-					builtIn: boolean,
 					description: string,
+					users: number,
+					[bindings, scopes]: readonly [number, number],
 					permissions: readonly string[]
 				) => ({
 					id: boardId(700 + index),
-					name: name.toLowerCase().replace(/ /g, '_'),
-					displayName: name,
+					name,
+					displayName,
 					description,
-					builtIn,
+					builtIn: index === 0,
 					permissions,
 					grantableScopeTypes:
-						name === 'System administrator'
-							? ['institution']
-							: ['institution', 'academic_unit', 'class']
+						index === 0 ? ['institution'] : ['institution', 'academic_unit', 'class'],
+					updatedAt: Date.UTC(2026, 9, 3, 11),
+					...(index === 0
+						? {}
+						: { updatedBy: { id: boardId(1650), displayName: 'Priya Raman' } }),
+					holders: {
+						bindings,
+						bindingsIsLowerBound: false,
+						users,
+						usersIsLowerBound: false,
+						scopes,
+						scopesIsLowerBound: false
+					}
 				});
 
 				return data('roles', {
 					items: [
 						role(
 							0,
-							'Institution administrator',
-							true,
-							'Runs Proctor for the institution.',
-							all
+							'System Administrator',
+							'system_admin',
+							'Protected administrator role for this Proctor installation.',
+							3,
+							[3, 1],
+							BOARD_PERMISSIONS.map(([, name]) => name)
 						),
 						role(
 							1,
-							'Exam manager',
-							true,
-							'Runs the exams of the places they’re granted in: creating, publishing and supervising them.',
-							all.filter((code) => !code.startsWith('exam.records.'))
+							'Exam author',
+							'exam_author',
+							'Writes and publishes exams for the units they’re granted in.',
+							41,
+							[44, 7],
+							[
+								'exam.create',
+								'exam.view',
+								'exam.manage',
+								'exam.publish',
+								'exam.sitting.create',
+								'exam.sitting.view',
+								'exam.sitting.manage'
+							]
 						),
-						role(2, 'Teacher', true, 'Teaches classes and supervises their sittings.', [
-							'exam.view',
-							'exam.create',
-							'exam.sitting.view',
-							'submission.view',
-							'submission.review',
-							'class.view'
-						]),
+						role(
+							2,
+							'Head of department',
+							'head_of_department',
+							'Runs a unit’s classes, people and records.',
+							9,
+							[9, 9],
+							['academic_unit.view', 'academic_unit.members.view', 'class.view']
+						),
 						role(
 							3,
+							'Records officer',
+							'records_officer',
+							'Completes, holds and exports exam records.',
+							3,
+							[3, 1],
+							['exam.records.complete', 'exam.records.export', 'exam.records.hold']
+						),
+						role(
+							4,
 							'Teaching assistant',
-							false,
+							'teaching_assistant',
 							'Helps a teacher supervise sittings and review submissions, without publishing anything.',
+							23,
+							[31, 6],
 							[
 								'exam.view',
 								'exam.sitting.view',
 								'exam.sitting.manage',
+								'exam.attempt.browser_activity.view',
 								'submission.view',
 								'submission.review',
-								'exam.records.export',
-								'exam.attempt.browser_activity.view',
-								'class.view'
+								'class.view',
+								'class.members.view'
 							]
-						),
-						role(
-							4,
-							'Records officer',
-							false,
-							'Keeps exam records complete and exports them.',
-							['exam.records.complete', 'exam.records.export', 'class.view']
 						)
 					]
 				});
