@@ -9,6 +9,37 @@ import { defineMessage } from '../../../../shared/localization.js';
 
 /** Text of one user’s page. */
 export const userMessages = Object.freeze({
+	userTwoStep: defineMessage({
+		id: 'administration.user.two.step',
+		defaultMessage: 'Two-step verification',
+		description: 'Profile field: whether the account has two-step verification.'
+	}),
+	userTwoStepAuthenticator: defineMessage({
+		id: 'administration.user.two.step.authenticator',
+		defaultMessage: 'Authenticator app',
+		description: 'The second step an account uses: an authenticator app.'
+	}),
+	userTwoStepOn: defineMessage({
+		id: 'administration.user.two.step.on',
+		defaultMessage: 'On',
+		description: 'Beside the second step an account uses: two-step verification is on.'
+	}),
+	userTwoStepOff: defineMessage({
+		id: 'administration.user.two.step.off',
+		defaultMessage: 'Off',
+		description: 'Two-step verification is off for this account.'
+	}),
+	userLastSeenIn: defineMessage({
+		id: 'administration.user.last.seen.in',
+		defaultMessage: '{when} · {client}',
+		description: 'When someone was last seen and in which app: “Today, 09:12 · Proctor Desktop”.'
+	}),
+	userAffiliationAt: defineMessage({
+		id: 'administration.user.affiliation.at',
+		defaultMessage: '{kind} · {where}',
+		description:
+			'An affiliation and where it belongs: “Student · BSc Computing, Year 2” or “Staff · Registry”.'
+	}),
 	userSince: defineMessage({
 		id: 'administration.user.since',
 		defaultMessage: 'Since {date}',
@@ -272,6 +303,11 @@ export const userMessages = Object.freeze({
 		id: 'administration.user.period',
 		defaultMessage: 'From {start} to {end}',
 		description: 'Detail of an affiliation or role with an end.'
+	}),
+	userPeriodEnded: defineMessage({
+		id: 'administration.user.period.ended',
+		defaultMessage: 'From {start} · Ended {end}',
+		description: 'Detail of an affiliation or role that has ended.'
 	}),
 	userCurrent: defineMessage({
 		id: 'administration.user.current',

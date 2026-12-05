@@ -128,6 +128,7 @@ const icons = {
 	'object.class': 'graduation-cap',
 	'object.csv': 'file-csv',
 	'object.student': 'student',
+	'object.staff': 'identification-card',
 	'object.file': 'file-text',
 	'object.image': 'image',
 	'object.institution': 'buildings',

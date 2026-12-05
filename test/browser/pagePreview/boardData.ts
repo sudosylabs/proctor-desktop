@@ -405,13 +405,23 @@ function defaultPicture(name: string, dark: boolean): string {
 	const palettes = PICTURE_PALETTES[dark ? 'dark' : 'light'];
 	const sum = [...name].reduce((total, character) => total + character.charCodeAt(0), 0);
 	const [background, head, body] = palettes[sum % palettes.length]!;
-	const svg =
-		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">` +
-		`<rect width="100" height="100" fill="${background}"/>` +
-		`<circle cx="50" cy="39" r="19" fill="${head}"/>` +
-		`<ellipse cx="50" cy="94" rx="36" ry="30" fill="${body}"/></svg>`;
+	// Main accepts only the WebP the server renders, so the picture is drawn as one.
+	const canvas = document.createElement('canvas');
+	canvas.width = 112;
+	canvas.height = 112;
+	const context = canvas.getContext('2d')!;
+	context.fillStyle = background;
+	context.fillRect(0, 0, 112, 112);
+	context.fillStyle = head;
+	context.beginPath();
+	context.arc(56, 43.7, 21.3, 0, Math.PI * 2);
+	context.fill();
+	context.fillStyle = body;
+	context.beginPath();
+	context.ellipse(56, 105.3, 40.3, 33.6, 0, 0, Math.PI * 2);
+	context.fill();
 
-	return `data:image/svg+xml;base64,${btoa(svg)}`;
+	return canvas.toDataURL('image/webp');
 }
 
 /** Administration answering every read the boards draw; a change succeeds without doing anything. */
@@ -457,7 +467,12 @@ export class BoardAdministration implements AdministrationClient {
 				if (person === undefined) { return { kind: 'error', reason: 'notFound' }; }
 				const { summary: _summary, ...user } = userEntry(person, index);
 
-				return data('user', { ...user, locale: 'en-GB', timezone: 'Europe/London' });
+				return data('user', {
+					...user,
+					locale: 'en-GB',
+					timezone: 'Europe/London',
+					mfa: { enabled: true, enabledAt: Date.UTC(2025, 8, 2), method: 'authenticator_app' }
+				});
 			}
 
 			case 'affiliations':
@@ -466,7 +481,27 @@ export class BoardAdministration implements AdministrationClient {
 						{
 							id: boardId(1800),
 							kind: 'student',
-							startAt: Date.UTC(2025, 8, 15)
+							startAt: Date.UTC(2025, 8, 1)
+						},
+						{
+							id: boardId(1801),
+							kind: 'staff',
+							startAt: Date.UTC(2024, 8, 1),
+							endAt: Date.UTC(2025, 7, 31, 12)
+						}
+					]
+				});
+			case 'userMemberships':
+				return data('userMemberships', {
+					items: [
+						{
+							id: boardId(1820),
+							kind: 'class',
+							startAt: Date.UTC(2025, 8, 1),
+							className: 'BSc Computing, Year 2',
+							programmeName: 'BSc Computing',
+							levelName: 'Year 2',
+							periodName: '2025–26'
 						}
 					]
 				});
@@ -484,7 +519,29 @@ export class BoardAdministration implements AdministrationClient {
 					]
 				});
 			case 'userSessions':
-				return data('userSessions', { items: [] });
+				return data('userSessions', {
+					items: [
+						{
+							id: boardId(1830),
+							client: 'desktop',
+							method: 'external',
+							strength: 'mfa',
+							platform: 'macos',
+							createdAt: Date.UTC(2026, 10, 9, 9, 12),
+							lastActivityAt: Date.UTC(2026, 10, 9, 9, 12),
+							expiresAt: BOARD_NOW + DAY
+						},
+						{
+							id: boardId(1831),
+							client: 'web',
+							method: 'external',
+							strength: 'mfa',
+							createdAt: Date.UTC(2026, 10, 8, 18, 20),
+							lastActivityAt: BOARD_NOW - 2 * HOUR,
+							expiresAt: BOARD_NOW + DAY
+						}
+					]
+				});
 			case 'invitations':
 				return data('invitations', {
 					items: INVITATIONS.map(invitation).slice(0, intent.limit),
