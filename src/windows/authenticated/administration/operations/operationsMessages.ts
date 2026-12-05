@@ -22,7 +22,7 @@ export const operationsMessages = Object.freeze({
 	jobsDone: defineMessage({
 		id: 'administration.operations.jobs.done',
 		defaultMessage: 'Done',
-		description: 'Jobs filter choice: jobs that finished or were cancelled.'
+		description: 'Jobs filter choice: jobs that finished or were canceled.'
 	}),
 	jobsDoneNote: defineMessage({
 		id: 'administration.operations.jobs.done.note',
@@ -71,7 +71,7 @@ export const operationsMessages = Object.freeze({
 	}),
 	jobCanceled: defineMessage({
 		id: 'administration.operations.job.canceled',
-		defaultMessage: 'Cancelled',
+		defaultMessage: 'Canceled',
 		description: 'Job status.'
 	}),
 	jobsTable: defineMessage({
@@ -359,7 +359,7 @@ export const operationsMessages = Object.freeze({
 	}),
 	mailCanceledState: defineMessage({
 		id: 'administration.operations.mail.canceled',
-		defaultMessage: 'Cancelled',
+		defaultMessage: 'Canceled',
 		description: 'Delivery state.'
 	}),
 	mailRecipient: defineMessage({
@@ -706,8 +706,8 @@ export const operationsMessages = Object.freeze({
 	}),
 	attemptCanceled: defineMessage({
 		id: 'administration.operations.attempt.canceled',
-		defaultMessage: 'Cancelled',
-		description: 'An attempt that was cancelled.'
+		defaultMessage: 'Canceled',
+		description: 'An attempt that was canceled.'
 	}),
 	attemptLeaseExpired: defineMessage({
 		id: 'administration.operations.attempt.lease.expired',

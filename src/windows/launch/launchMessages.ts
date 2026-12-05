@@ -288,8 +288,8 @@ export const checklistMessages = Object.freeze({
 	}),
 	cancelled: defineMessage({
 		id: 'launch.checks.detail.cancelled',
-		defaultMessage: 'Cancelled',
-		description: 'Sign-in cancelled.'
+		defaultMessage: 'Canceled',
+		description: 'Sign-in canceled.'
 	}),
 	expired: defineMessage({
 		id: 'launch.checks.detail.expired',
@@ -494,8 +494,8 @@ export const statusMessages = Object.freeze({
 	}),
 	cancelledHead: defineMessage({
 		id: 'launch.status.cancelled',
-		defaultMessage: 'Sign-in was cancelled',
-		description: 'Sign-in cancelled.'
+		defaultMessage: 'Sign-in was canceled',
+		description: 'Sign-in canceled.'
 	}),
 	cancelledBody: defineMessage({
 		id: 'launch.status.cancelled.body',

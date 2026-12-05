@@ -352,7 +352,7 @@ export const activityMessages = Object.freeze({
 	done: defineMessage({
 		id: 'activity.tab.done',
 		defaultMessage: 'Done',
-		description: 'All exams tab: exams handed in, over or cancelled.'
+		description: 'All exams tab: exams handed in, over or canceled.'
 	}),
 	getReady: defineMessage({
 		id: 'activity.action.get.ready',
@@ -496,14 +496,14 @@ export const activityMessages = Object.freeze({
 	}),
 	canceledTitle: defineMessage({
 		id: 'activity.exam.canceled',
-		defaultMessage: 'This sitting was cancelled',
-		description: 'A cancelled sitting.'
+		defaultMessage: 'This sitting was canceled',
+		description: 'A canceled sitting.'
 	}),
 	canceledDetail: defineMessage({
 		id: 'activity.exam.canceled.detail',
 		defaultMessage:
 			'Nothing was handed in and nothing is needed from you. If it’s rescheduled, the new sitting appears in Your exams.',
-		description: 'What a cancelled sitting means for the student.'
+		description: 'What a canceled sitting means for the student.'
 	}),
 	notEligibleTitle: defineMessage({
 		id: 'activity.exam.not.eligible',
@@ -646,7 +646,7 @@ export const activityMessages = Object.freeze({
 	}),
 	wordCanceled: defineMessage({
 		id: 'activity.word.canceled',
-		defaultMessage: 'Cancelled',
+		defaultMessage: 'Canceled',
 		description: 'Status word: the exam was canceled.'
 	}),
 	wordNotEligible: defineMessage({

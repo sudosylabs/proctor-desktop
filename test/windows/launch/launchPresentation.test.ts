@@ -165,7 +165,7 @@ test('checking and browser sign-in can be cancelled, and only sign-in can reopen
 
 test('each sign-in failure explains itself and offers to try again', () => {
 	const failures = {
-		cancelled: 'Sign-in was cancelled',
+		cancelled: 'Sign-in was canceled',
 		timedOut: 'Sign-in took too long',
 		callbackInvalid: 'Proctor couldn’t verify the sign-in',
 		unavailable: 'Sign-in is unavailable',

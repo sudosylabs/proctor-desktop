@@ -828,8 +828,8 @@ const sharedMessages = Object.freeze({
 	}),
 	failureCancelled: defineMessage({
 		id: 'administration.failure.cancelled',
-		defaultMessage: 'Cancelled.',
-		description: 'The person cancelled a confirmation.'
+		defaultMessage: 'Canceled.',
+		description: 'The person canceled a confirmation.'
 	}),
 	failureNotUnitMember: defineMessage({
 		id: 'administration.failure.not.unit.member',

@@ -108,8 +108,8 @@ export const progressionMessages = Object.freeze({
 	}),
 	stateCancelled: defineMessage({
 		id: 'administration.progression.state.cancelled',
-		defaultMessage: 'Cancelled',
-		description: 'A progression that was cancelled.'
+		defaultMessage: 'Canceled',
+		description: 'A progression that was canceled.'
 	}),
 	stateFailed: defineMessage({
 		id: 'administration.progression.state.failed',
@@ -308,7 +308,7 @@ export const progressionMessages = Object.freeze({
 	}),
 	reviewCancelled: defineMessage({
 		id: 'administration.progression.review.cancelled',
-		defaultMessage: 'Progression cancelled',
+		defaultMessage: 'Progression canceled',
 		description: 'Toast after cancelling a progression.'
 	}),
 	reviewSkipped: defineMessage({

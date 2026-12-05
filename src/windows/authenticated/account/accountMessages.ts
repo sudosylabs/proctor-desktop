@@ -143,7 +143,7 @@ const sharedMessages = Object.freeze({
 	failureCancelled: defineMessage({
 		id: 'account.failure.cancelled',
 		defaultMessage: 'Stopped before it finished. Nothing changed.',
-		description: 'The person cancelled a browser step, or it was cancelled in Proctor.'
+		description: 'The person canceled a browser step, or it was canceled in Proctor.'
 	}),
 	failureExpired: defineMessage({
 		id: 'account.failure.expired',

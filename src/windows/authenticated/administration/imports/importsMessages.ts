@@ -174,8 +174,8 @@ export const importsMessages = Object.freeze({
 	}),
 	importCancelled: defineMessage({
 		id: 'administration.imports.cancelled',
-		defaultMessage: 'The import is cancelled',
-		description: 'Toast after an import is cancelled.'
+		defaultMessage: 'The import is canceled',
+		description: 'Toast after an import is canceled.'
 	}),
 	importNewFile: defineMessage({
 		id: 'administration.imports.new.file',
@@ -214,7 +214,7 @@ export const importsMessages = Object.freeze({
 	}),
 	importStateCanceled: defineMessage({
 		id: 'administration.imports.state.canceled',
-		defaultMessage: 'Cancelled',
+		defaultMessage: 'Canceled',
 		description: 'Import state.'
 	}),
 	importStateFailed: defineMessage({

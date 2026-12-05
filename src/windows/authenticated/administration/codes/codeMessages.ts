@@ -189,7 +189,7 @@ export const problemCodeMessages = Object.freeze({
 	}),
 	problemJobCanceled: defineMessage({
 		id: 'administration.code.problem.job.canceled',
-		defaultMessage: 'The job was cancelled.',
+		defaultMessage: 'The job was canceled.',
 		description: 'Why the server refused or stopped something, for the code `job.canceled`.'
 	}),
 	problemJobCheckpointInvalid: defineMessage({
@@ -212,7 +212,7 @@ export const problemCodeMessages = Object.freeze({
 	}),
 	problemMailDeliveryCanceled: defineMessage({
 		id: 'administration.code.problem.mail.delivery.canceled',
-		defaultMessage: 'Delivery was cancelled.',
+		defaultMessage: 'Delivery was canceled.',
 		description:
 			'Why the server refused or stopped something, for the code `mail.delivery.canceled`.'
 	}),
@@ -845,7 +845,7 @@ export const mailTemplateMessages = Object.freeze({
 	}),
 	mailKindExamSittingCanceled: defineMessage({
 		id: 'administration.code.mail.exam.sitting.canceled',
-		defaultMessage: 'Sitting cancelled',
+		defaultMessage: 'Sitting canceled',
 		description: 'A kind of email Proctor sends, for `exam.sitting_canceled`.'
 	}),
 	mailKindExamSittingRescheduled: defineMessage({
