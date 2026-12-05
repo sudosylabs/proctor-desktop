@@ -60,6 +60,11 @@ export const progressionMessages = Object.freeze({
 		defaultMessage: 'A class',
 		description: 'Stands in for a class whose name isn’t known.'
 	}),
+	progressionPeriods: defineMessage({
+		id: 'administration.progression.periods',
+		defaultMessage: '{source} → {destination}',
+		description: 'Under a progression: the academic periods it moves students between, as in "Autumn 2026 → Spring 2027".'
+	}),
 	progressionChecked: defineMessage({
 		id: 'administration.progression.checked',
 		defaultMessage: 'Checked {when}',
@@ -101,10 +106,10 @@ export const progressionMessages = Object.freeze({
 		defaultMessage: 'Moved',
 		description: 'A progression that has finished.'
 	}),
-	stateMovedWithProblems: defineMessage({
-		id: 'administration.progression.state.moved.problems',
-		defaultMessage: 'Moved, some didn’t',
-		description: 'A finished progression in which some students didn’t move.'
+	stateMovedMissed: defineMessage({
+		id: 'administration.progression.state.moved.missed',
+		defaultMessage: 'Moved, {count} didn’t',
+		description: 'A finished progression in which some students didn’t move; count is how many, as in "Moved, 2 didn’t".'
 	}),
 	stateCancelled: defineMessage({
 		id: 'administration.progression.state.cancelled',

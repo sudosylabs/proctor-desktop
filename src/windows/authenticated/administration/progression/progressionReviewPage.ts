@@ -30,7 +30,7 @@ import { IAdministrationFormatService } from '../administrationFormat.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
 import { renderDetails } from '../../pages/pageDetails.js';
 import { adminRead } from '../widgets/adminReads.js';
-import { PROGRESSION_STATE, progressionName } from './progressionPage.js';
+import { progressionName, progressionStatus } from './progressionPage.js';
 
 type Progression = AdministrationValue<'studentProgression'>;
 
@@ -149,7 +149,7 @@ export class ProgressionReviewPage extends Disposable implements PageView {
 			return;
 		}
 
-		const shown = PROGRESSION_STATE[data.state];
+		const shown = progressionStatus(this.format, data);
 		this.pane.setHeading({
 			title: progressionName(this.format, data),
 			description: this.format.text('reviewDescription', {
@@ -161,7 +161,7 @@ export class ProgressionReviewPage extends Disposable implements PageView {
 			}),
 			trail,
 			status: {
-				text: this.format.text(shown.text),
+				text: shown.text,
 				tone: shown.tone
 			}
 		});

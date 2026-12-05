@@ -876,67 +876,76 @@ export class BoardAdministration implements AdministrationClient {
 					total: 36,
 					totalAtLeast: false
 				});
-			case 'studentProgressions':
+
+			case 'studentProgressions': {
+				// Autumn 2025, Autumn 2026 and Spring 2027, as the periods case names them.
+				const [lastAutumn, autumn, spring] = [boardId(1105), PERIOD, boardId(1101)];
+
 				return data('studentProgressions', {
 					items: (
 						[
-							[
-								'Programming 1',
-								'Programming 2',
-								Date.UTC(2027, 0, 11),
-								131,
-								'preview_ready'
-							],
-							['Calculus 1', 'Calculus 2', Date.UTC(2027, 0, 11), 88, 'parsing'],
-							[
-								'Databases',
-								'Distributed Systems',
-								Date.UTC(2026, 8, 1),
-								124,
-								'completed'
-							],
-							[
-								'Modern History 1',
-								'Modern History 2',
-								Date.UTC(2026, 8, 1),
-								57,
-								'canceled'
-							]
+							['Programming 1', 'Programming 2', autumn, spring, Date.UTC(2027, 0, 11), 131, 'preview_ready', 0],
+							['Calculus 1', 'Calculus 2', autumn, spring, Date.UTC(2027, 0, 11), 88, 'parsing', 0],
+							['Databases', 'Distributed Systems', lastAutumn, autumn, Date.UTC(2026, 8, 1), 124, 'completed', 0],
+							['Modern History 1', 'Modern History 2', lastAutumn, autumn, Date.UTC(2026, 8, 1), 57, 'canceled', 0],
+							['Physics 1', 'Physics 2', lastAutumn, autumn, Date.UTC(2026, 8, 1), 64, 'completed_with_errors', 2],
+							['Statistics 1', 'Statistics 2', lastAutumn, autumn, Date.UTC(2026, 8, 1), 0, 'failed', 0]
 						] as const
-					).map(([source, destination, effectiveAt, students, state], index) => ({
-						...onboardingImport(IMPORTS[0]!, index),
-						id: boardId(1700 + index),
-						mode: 'student_progression',
-						fileName: undefined,
-						state,
-						totalRows: students,
-						sourceClassName: source,
-						destinationClassName: destination,
-						effectiveAt
-					}))
+					).map(
+						([source, destination, from, to, effectiveAt, students, state, failed], index) => ({
+							...onboardingImport(IMPORTS[0]!, index),
+							id: boardId(1700 + index),
+							mode: 'student_progression',
+							fileName: undefined,
+							state,
+							totalRows: students,
+							invalidRows: 0,
+							failedRows: failed,
+							sourceClassName: source,
+							destinationClassName: destination,
+							sourcePeriodId: from,
+							destinationPeriodId: to,
+							effectiveAt
+						})
+					)
 				});
+			}
+
 			case 'academicPeriods':
 				return data('academicPeriods', {
 					items: (
 						[
-							['Autumn 2026', -1, Date.UTC(2026, 8, 15), Date.UTC(2026, 11, 12)],
-							['Spring 2027', -1, Date.UTC(2027, 0, 11), Date.UTC(2027, 3, 2)],
-							['Summer 2027', -1, Date.UTC(2027, 3, 26), Date.UTC(2027, 5, 18)],
+							['Autumn 2026', -1, Date.UTC(2026, 8, 15), Date.UTC(2026, 11, 12), 212],
+							['Spring 2027', -1, Date.UTC(2027, 0, 11), Date.UTC(2027, 3, 2), 198],
+							['Summer 2027', -1, Date.UTC(2027, 3, 26), Date.UTC(2027, 5, 18), 0],
 							[
 								'MSc Data Science 2026–27',
 								3,
 								Date.UTC(2026, 8, 21),
-								Date.UTC(2027, 8, 10)
+								Date.UTC(2027, 8, 10),
+								3
 							],
-							['Resit period 2027', 2, Date.UTC(2027, 7, 16), Date.UTC(2027, 7, 27)]
+							['Resit period 2027', 2, Date.UTC(2027, 7, 16), Date.UTC(2027, 7, 27), 0],
+							// Last year's autumn, which the older progressions move from.
+							['Autumn 2025', -1, Date.UTC(2025, 8, 15), Date.UTC(2025, 11, 12), 204]
 						] as const
-					).map(([name, owner, startAt, endAt], index) => ({
-						...structured(index === 0 ? PERIOD : boardId(1100 + index), name),
-						ownerType: owner < 0 ? 'institution' : 'academic_unit',
-						ownerId: owner < 0 ? boardId(900) : unitId(owner),
-						startAt,
-						endAt
-					}))
+					)
+						.map((period, index) => [period, index] as const)
+						// A year chosen on the Periods page keeps only the periods inside it.
+						.filter(
+							([[, , startAt, endAt]]) =>
+								(intent.overlapsFrom === undefined || endAt > intent.overlapsFrom) &&
+								(intent.overlapsUntil === undefined || startAt < intent.overlapsUntil)
+						)
+						.map(([[name, owner, startAt, endAt, classes], index]) => ({
+							...structured(index === 0 ? PERIOD : boardId(1100 + index), name),
+							ownerType: owner < 0 ? 'institution' : 'academic_unit',
+							ownerId: owner < 0 ? boardId(900) : unitId(owner),
+							startAt,
+							endAt,
+							classCount: classes,
+							classCountAtLeast: false
+						}))
 				});
 
 			case 'permissions': {
