@@ -63,6 +63,10 @@ export class AccountFormatService implements IAccountFormatService {
 		return this.page.list(items);
 	}
 
+	listPlain(items: readonly string[]): string {
+		return this.page.listPlain(items);
+	}
+
 	listOr(items: readonly string[]): string {
 		return this.page.listOr(items);
 	}

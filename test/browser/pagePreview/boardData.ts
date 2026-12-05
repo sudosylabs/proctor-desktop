@@ -290,21 +290,24 @@ function onboardingImport(
 }
 
 /** The Structure board's units: name, parent (by index), and Computer Science's contents. */
-const UNITS: readonly (readonly [string, number | undefined])[] = [
-	['Northbridge University', undefined],
-	['Faculty of Arts', 0],
-	['Faculty of Science', 0],
-	['Computer Science', 2],
-	['Software Engineering', 3],
-	['Mathematics', 2],
-	['Physics', 2],
-	['Registry', 0]
+type UnitKind = 'faculty' | 'school' | 'department' | 'office' | 'other';
+/** The Structure board's tree: name, parent, kind, and its people as members, students and staff. */
+const UNITS: readonly (readonly [string, number | undefined, UnitKind, number, number, number])[] = [
+	['Northbridge University', undefined, 'other', 6812, 6290, 522],
+	['Faculty of Arts', 0, 'faculty', 1940, 1802, 138],
+	['Faculty of Science', 0, 'faculty', 2380, 2196, 184],
+	['Computer Science', 2, 'department', 412, 376, 36],
+	['Software Engineering', 3, 'department', 96, 88, 8],
+	['Mathematics', 2, 'department', 318, 291, 27],
+	['Physics', 2, 'department', 204, 186, 18],
+	['Registry', 0, 'office', 22, 0, 22]
 ];
 const unitId = (index: number): string => boardId(1000 + index);
 const PERIOD = boardId(1100);
+/** Name, description, then its years, classes and students, as the Structure board. */
 const PROGRAMMES = [
-	['BSc Computing', 'Undergraduate · Years 1 to 3'],
-	['MSc Data Science', 'Postgraduate · Year 1']
+	['BSc Computing', 'Undergraduate · Years 1 to 3', 3, 11, 318],
+	['MSc Data Science', 'Postgraduate · Year 1', 1, 3, 58]
 ] as const;
 const LEVELS = [
 	['Year 1', 0],
@@ -772,14 +775,37 @@ export class BoardAdministration implements AdministrationClient {
 						: undefined;
 
 				return data(intent.kind, {
-					items: UNITS.flatMap(([name, parent], index) =>
+					items: UNITS.flatMap(([name, parent, kind, members, students, staff], index) =>
 						parent === parentIndex
 							? [
 								{
 									...structured(unitId(index), name),
 									...(parent === undefined
 										? {}
-										: { parentId: unitId(parent) })
+										: { parentId: unitId(parent) }),
+									kind,
+									people: {
+										members,
+										membersAtLeast: false,
+										students,
+										studentsAtLeast: false,
+										teachers: 0,
+										teachersAtLeast: false,
+										staff,
+										staffAtLeast: false
+									},
+									// Computer Science names its two administrators, as the board.
+									...(index === 3
+										? {
+											administrators: {
+												first: [
+													{ id: boardId(1650), displayName: 'Priya Raman' },
+													{ id: boardId(1651), displayName: 'Ahmed Farouk' }
+												],
+												more: 0
+											}
+										}
+										: {})
 								}
 							]
 							: []
@@ -791,11 +817,19 @@ export class BoardAdministration implements AdministrationClient {
 				return data('unitProgrammes', {
 					items:
 						intent.unitId === unitId(3)
-							? PROGRAMMES.map(([name, description], index) => ({
+							? PROGRAMMES.map(([name, description, years, classes, students], index) => ({
 								...structured(boardId(1200 + index), name, description),
-								unitId: unitId(3)
+								unitId: unitId(3),
+								levelCount: years,
+								levelCountAtLeast: false,
+								classCount: classes,
+								classCountAtLeast: false,
+								studentCount: students,
+								studentCountAtLeast: false
 							}))
-							: []
+							: [],
+					total: intent.unitId === unitId(3) ? PROGRAMMES.length : 0,
+					totalAtLeast: false
 				});
 			case 'programmeLevels':
 				return data('programmeLevels', {

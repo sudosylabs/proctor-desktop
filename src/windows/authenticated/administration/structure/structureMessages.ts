@@ -51,7 +51,7 @@ export const structureMessages = Object.freeze({
 	}),
 	structureKind: defineMessage({
 		id: 'administration.structure.unit.kind',
-		defaultMessage: 'Type',
+		defaultMessage: 'Kind',
 		description: 'Unit detail: what kind of unit it is.'
 	}),
 	structureKindFaculty: defineMessage({
@@ -124,6 +124,26 @@ export const structureMessages = Object.freeze({
 		id: 'administration.structure.unit.owns',
 		defaultMessage: 'Owns',
 		description: 'Unit detail: the programmes and classes it holds.'
+	}),
+	structureMachineName: defineMessage({
+		id: 'administration.structure.machine.name',
+		defaultMessage: 'Name',
+		description: 'Unit detail: the unit’s machine name, used in exports and integrations.'
+	}),
+	structureOwnsValueIn: defineMessage({
+		id: 'administration.structure.owns.value.in',
+		defaultMessage: '{programmes} · {classes} in {period}',
+		description: 'What a unit holds, with its classes in the current academic period, as in "2 programmes · 14 classes in Autumn 2026".'
+	}),
+	structureClassesIn: defineMessage({
+		id: 'administration.structure.classes.in',
+		defaultMessage: 'Classes in {period}',
+		description: 'Section with a unit’s classes in the current academic period, as in "Classes in Autumn 2026".'
+	}),
+	structureClassCountColumn: defineMessage({
+		id: 'administration.structure.column.class.count',
+		defaultMessage: 'Classes',
+		description: 'Programmes table column: how many classes a programme has.'
 	}),
 	structureOwnsValue: defineMessage({
 		id: 'administration.structure.unit.owns.value',
@@ -294,8 +314,8 @@ export const structureMessages = Object.freeze({
 	}),
 	structureLevelColumn: defineMessage({
 		id: 'administration.structure.column.level',
-		defaultMessage: 'Programme level',
-		description: 'Classes table column.'
+		defaultMessage: 'Programme and year',
+		description: 'Classes table column: the programme and the year a class belongs to.'
 	}),
 	structureStudentsColumn: defineMessage({
 		id: 'administration.structure.column.students',

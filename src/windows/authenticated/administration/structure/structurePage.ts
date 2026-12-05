@@ -95,6 +95,8 @@ export class StructurePage extends Disposable implements PageView {
 	private programme: Programme | undefined;
 	private levelsByProgramme = new Map<string, readonly Level[]>();
 	private periodNames = new Map<string, string>();
+	/** The institution's period running today, whose classes a unit lists; none between periods. */
+	private currentPeriod: { readonly id: string; readonly name: string } | undefined;
 	private periodChoices: readonly { readonly value: string; readonly label: string }[] = [];
 	private visible = false;
 	private sequence = 0;
@@ -207,11 +209,44 @@ export class StructurePage extends Disposable implements PageView {
 						align: 'end',
 						cell: (programme) => ({
 							kind: 'text',
-							primary: format.count(
-								this.levelsByProgramme.get(programme.id)?.length ?? 0
+							primary: this.counted(
+								programme.levelCount ??
+								this.levelsByProgramme.get(programme.id)?.length ??
+								0,
+								programme.levelCountAtLeast
 							),
 							mono: true
 						})
+					},
+					{
+						label: format.text('structureClassCountColumn'),
+						width: '72px',
+						align: 'end',
+						cell: (programme) =>
+							programme.classCount === undefined
+								? { kind: 'text', primary: '—', quiet: true }
+								: {
+									kind: 'text',
+									primary: this.counted(programme.classCount, programme.classCountAtLeast),
+									mono: true
+								}
+					},
+					{
+						label: format.text('structureStudentsColumn'),
+						width: '80px',
+						align: 'end',
+						// Shown only to a viewer who can see the classes' members.
+						cell: (programme) =>
+							programme.studentCount === undefined
+								? { kind: 'text', primary: '—', quiet: true }
+								: {
+									kind: 'text',
+									primary: this.counted(
+										programme.studentCount,
+										programme.studentCountAtLeast
+									),
+									mono: true
+								}
 					}
 				],
 				actions: {
@@ -273,6 +308,16 @@ export class StructurePage extends Disposable implements PageView {
 			this.periodNames = new Map(
 				periods.value.items.map((period) => [period.id, period.displayName])
 			);
+			const now = this.format.now();
+			const running = live
+				.filter((period) => period.startAt <= now && now < period.endAt)
+				.sort(
+					(first, second) =>
+						Number(second.ownerType === 'institution') -
+						Number(first.ownerType === 'institution')
+				)[0];
+			this.currentPeriod =
+				running === undefined ? undefined : { id: running.id, name: running.displayName };
 			this.periodChoices = live.map((period) => ({
 				value: period.id,
 				label: period.displayName
@@ -320,7 +365,12 @@ export class StructurePage extends Disposable implements PageView {
 		const limit = ADMINISTRATION_PAGE_SIZE;
 		const [members, classes, programmes] = await Promise.all([
 			total({ kind: 'unitMembers', unitId: unit.id, limit }),
-			total({ kind: 'unitClasses', unitId: unit.id, limit }),
+			total({
+				kind: 'unitClasses',
+				unitId: unit.id,
+				limit,
+				...(this.currentPeriod === undefined ? {} : { academicPeriodId: this.currentPeriod.id })
+			}),
 			total({ kind: 'unitProgrammes', unitId: unit.id, limit })
 		]);
 		if (this._store.isDisposed || serial !== this.sequence) { return; }
@@ -381,13 +431,20 @@ export class StructurePage extends Disposable implements PageView {
 			}
 		]);
 		this.renderUnitDetails(unit, undefined);
+		const period = this.currentPeriod;
 		this.classes.value = this.instantiationService.createInstance(
 			AdminList<'unitClasses'>,
 			this.classesHost,
 			'unitClasses',
-			{ unitId: unit.id },
 			{
-				title: this.format.text('structureClasses'),
+				unitId: unit.id,
+				...(period === undefined ? {} : { academicPeriodId: period.id })
+			},
+			{
+				title:
+					period === undefined
+						? this.format.text('structureClasses')
+						: this.format.text('structureClassesIn', { period: period.name }),
 				fixedPageSize: true,
 				label: this.format.text('structureClasses'),
 				action: { label: this.format.text('structureNewClass'), icon: 'action.add' },
@@ -404,16 +461,21 @@ export class StructurePage extends Disposable implements PageView {
 					},
 					{
 						label: this.format.text('structureLevelColumn'),
-						width: '30%',
+						width: '220px',
 						cell: (klass) => ({ kind: 'text', primary: this.levelName(klass.levelId) })
 					},
-					{
-						label: this.format.text('structurePeriodColumn'),
-						cell: (klass) => ({
-							kind: 'text',
-							primary: this.periodNames.get(klass.academicPeriodId) ?? ''
-						})
-					},
+					// Between periods the list holds every period's classes, so it names each one's.
+					...(period === undefined
+						? [
+							{
+								label: this.format.text('structurePeriodColumn'),
+								cell: (klass: AdministrationValue<'class'>) => ({
+									kind: 'text' as const,
+									primary: this.periodNames.get(klass.academicPeriodId) ?? ''
+								})
+							}
+						]
+						: []),
 					{
 						label: this.format.text('structureStudentsColumn'),
 						width: '104px',
@@ -711,6 +773,7 @@ export class StructurePage extends Disposable implements PageView {
 				label: this.format.text('structureKind'),
 				value: this.format.text(KIND_TEXT[unit.kind])
 			},
+			{ label: this.format.text('structureMachineName'), value: unit.name, mono: true },
 			{
 				label: this.format.text('structurePartOf'),
 				value:
@@ -732,7 +795,7 @@ export class StructurePage extends Disposable implements PageView {
 										this.format.count(people.members) +
 										(people.membersAtLeast ? '+' : ''),
 									// Each group that has anyone, as people say it; some are in several.
-									groups: this.format.list(
+									groups: this.format.listPlain(
 										(
 											[
 												[
@@ -768,13 +831,19 @@ export class StructurePage extends Disposable implements PageView {
 						value:
 							owns.programmes.count === 0 && owns.classes.count === 0
 								? this.format.text('structureOwnsNone')
-								: this.format.text('structureOwnsValue', {
-									programmes: counted(
-										'structureProgrammeCount',
-										owns.programmes
-									),
-									classes: counted('structureClassCount', owns.classes)
-								})
+								: this.format.text(
+									this.currentPeriod === undefined
+										? 'structureOwnsValue'
+										: 'structureOwnsValueIn',
+									{
+										programmes: counted(
+											'structureProgrammeCount',
+											owns.programmes
+										),
+										classes: counted('structureClassCount', owns.classes),
+										period: this.currentPeriod?.name ?? ''
+									}
+								)
 					}
 				]),
 			...(administrators === undefined || names === undefined
@@ -787,10 +856,10 @@ export class StructurePage extends Disposable implements PageView {
 								? this.format.text('structureAdministratorsNone')
 								: administrators.more > 0
 									? this.format.text('structureAdministratorsMore', {
-										names: this.format.list(names),
+										names: this.format.listPlain(names),
 										count: this.format.count(administrators.more)
 									})
-									: this.format.list(names)
+									: this.format.listPlain(names)
 					}
 				])
 		]);
@@ -886,6 +955,8 @@ export class StructurePage extends Disposable implements PageView {
 		);
 		this.programmeTable.setItems(this.programmeList);
 		this.programmeTable.element.hidden = this.programmeList.length === 0;
+		// An empty list offers New programme itself, so the heading does only beside programmes.
+		this.programmes.setAction(this.programmeList.length > 0);
 
 		if (this.programme !== undefined) { this.showLevels(this.programmeList.find((p) => p.id === this.programme!.id)); }
 	}
@@ -974,6 +1045,11 @@ export class StructurePage extends Disposable implements PageView {
 			}))
 		);
 		this.levels.focusHeading();
+	}
+
+	/** A count the server stopped at its bound reads with a plus: "10,000+". */
+	private counted(count: number, atLeast: boolean | undefined): string {
+		return this.format.count(count) + (atLeast === true ? '+' : '');
 	}
 
 	private levelName(levelId: string): string {

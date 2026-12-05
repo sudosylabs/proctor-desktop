@@ -24,6 +24,8 @@ export interface PageFormat {
 	join(first: string, second: string): string;
 	/** Names in a sentence: "Firefox, Lab PC 14 and Proctor CLI". */
 	list(items: readonly string[]): string;
+	/** Items side by side, with no joining word: "376 students, 36 staff". */
+	listPlain(items: readonly string[]): string;
 	/** Choices in a sentence: "a unit or a class". */
 	listOr(items: readonly string[]): string;
 	/** A whole number with the locale's grouping, as in "10,000". */
@@ -102,6 +104,10 @@ export class PageFormatService implements IPageFormatService {
 
 	list(items: readonly string[]): string {
 		return new Intl.ListFormat(this.locale, { type: 'conjunction' }).format(items);
+	}
+
+	listPlain(items: readonly string[]): string {
+		return new Intl.ListFormat(this.locale, { type: 'unit' }).format(items);
 	}
 
 	listOr(items: readonly string[]): string {

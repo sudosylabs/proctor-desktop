@@ -141,6 +141,10 @@ export class AdministrationFormatService implements IAdministrationFormatService
 		return this.page.list(items);
 	}
 
+	listPlain(items: readonly string[]): string {
+		return this.page.listPlain(items);
+	}
+
 	listOr(items: readonly string[]): string {
 		return this.page.listOr(items);
 	}
