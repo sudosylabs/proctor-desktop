@@ -1016,6 +1016,10 @@ const listRequests: readonly (readonly [AdministrationIntent, string])[] = [
 		`GET /api/v1/academic-units/${id}/members?sort=since&dir=asc&limit=10`
 	],
 	[
+		{ kind: 'userMemberships', userId: id, limit: 10 },
+		`GET /api/v1/users/${id}/memberships?limit=10`
+	],
+	[
 		{ kind: 'academicPeriods', limit: 10, overlapsFrom: after, overlapsUntil: before },
 		`GET /api/v1/academic-periods?overlaps_from=${iso(after)}&overlaps_until=${iso(before)}&limit=10`
 	],
@@ -2089,4 +2093,74 @@ void test('a plugin save sends its revision and settings; a refused setting is n
 	} finally {
 		h.dispose();
 	}
+});
+
+void test('a person reads with their two-step verification and named memberships', async (t) => {
+	const h = served(t, (request) =>
+		path(request) === `GET /api/v1/users/${id}`
+			? json(
+				userDto({
+					mfa: { enabled: true, enabled_at: at, method: 'authenticator_app' }
+				})
+			)
+			: json({
+				items: [
+					{
+						id: other,
+						kind: 'class',
+						start_at: at,
+						class: { id, display_name: 'BSc Computing, Year 2' },
+						programme: { id, display_name: 'BSc Computing' },
+						programme_level: { id, display_name: 'Year 2' },
+						academic_period: { id, display_name: '2025–26' }
+					},
+					{
+						id,
+						kind: 'academic_unit',
+						start_at: at,
+						end_at: at,
+						academic_unit: { id, display_name: 'Computer Science' }
+					}
+				]
+			})
+	);
+
+	const person = await h.service.administration(binding, { kind: 'user', id });
+	assert.deepEqual(person.kind === 'data' && person.data.resource === 'user' && person.data.value.mfa, {
+		enabled: true,
+		enabledAt: Date.parse(at),
+		method: 'authenticator_app'
+	});
+
+	const memberships = await h.service.administration(binding, {
+		kind: 'userMemberships',
+		userId: id,
+		limit: 10
+	});
+	assert.deepEqual(memberships, {
+		kind: 'data',
+		data: {
+			resource: 'userMemberships',
+			value: {
+				items: [
+					{
+						id: other,
+						kind: 'class',
+						startAt: Date.parse(at),
+						className: 'BSc Computing, Year 2',
+						programmeName: 'BSc Computing',
+						levelName: 'Year 2',
+						periodName: '2025–26'
+					},
+					{
+						id,
+						kind: 'academic_unit',
+						startAt: Date.parse(at),
+						endAt: Date.parse(at),
+						unitName: 'Computer Science'
+					}
+				]
+			}
+		}
+	});
 });

@@ -611,6 +611,7 @@ export const administrationReads = {
 	userPhoto: { userId: 'id' },
 	userSessions: { ...page, userId: 'id', includeRevoked: { optional: 'flag' } },
 	affiliations: { ...page, userId: 'id' },
+	userMemberships: { ...page, userId: 'id' },
 	invitations: {
 		...page,
 		purpose: { optional: invitationPurposes },
@@ -1107,7 +1108,29 @@ const userShape = {
 	createdAt: 'instant',
 	disabledAt: { optional: 'instant' },
 	lastLoginAt: { optional: 'instant' },
-	lastActivityAt: { optional: 'instant' }
+	lastActivityAt: { optional: 'instant' },
+	/** Left out for a reader who may not see it; never says "off" to anyone else. */
+	mfa: {
+		optional: {
+			shape: {
+				enabled: 'flag',
+				enabledAt: { optional: 'instant' },
+				method: { optional: 'code' }
+			}
+		}
+	}
+} as const;
+/** One current unit membership or class enrolment, named for reading. */
+const userMembershipShape = {
+	id: 'id',
+	kind: ['academic_unit', 'class'],
+	startAt: 'instant',
+	endAt: { optional: 'instant' },
+	unitName: { optional: 'text' },
+	className: { optional: 'text' },
+	programmeName: { optional: 'text' },
+	levelName: { optional: 'text' },
+	periodName: { optional: 'text' }
 } as const;
 /** One category of an Exam's records, counted as a retention preview counts them. */
 const retentionExamCounts = {
@@ -1558,6 +1581,7 @@ export const administrationResources = {
 	userPhoto: { dataUrl: 'photo', etag: 'etag' },
 	userSessions: pageOf(userSessionShape),
 	affiliations: pageOf(affiliationShape),
+	userMemberships: pageOf(userMembershipShape),
 	invitations: pageOf(invitationShape),
 	invitation: invitationShape,
 	onboardingImports: pageOf(importSummaryShape),

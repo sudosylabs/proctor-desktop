@@ -49,6 +49,7 @@ const reads: { readonly [K in ReadKind]: ReadTags<K> } = {
 	userPhoto: { tags: (i) => [`user/${i.userId}/photo`] },
 	userSessions: { tags: (i) => [`user/${i.userId}/sessions`] },
 	affiliations: { tags: (i) => [`user/${i.userId}/affiliations`] },
+	userMemberships: { tags: (i) => [`user/${i.userId}/memberships`, 'structure'] },
 	invitations: { tags: fixed('invitation'), rows: 'invitation' },
 	invitation: { tags: (i) => [`invitation/${i.id}`] },
 	onboardingImports: { tags: fixed('import'), rows: 'import' },

@@ -93,6 +93,7 @@ export const administrationOperations: ReadonlySet<ApiOperationId> = new Set<Api
 	'changeUserEmail',
 	'verifyUserEmailPrivileged',
 	'listAffiliations',
+	'listUserMemberships',
 	'createAffiliation',
 	'endAffiliation',
 	'listInvitations',
@@ -442,6 +443,11 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 		'listAffiliations',
 		(i) => ({ path: { user_id: i.userId }, query: page(i) }),
 		(v) => wire.projectPage('affiliations', v, wire.affiliation)
+	),
+	userMemberships: route(
+		'listUserMemberships',
+		(i) => ({ path: { user_id: i.userId }, query: page(i) }),
+		(v) => wire.projectPage('userMemberships', v, wire.userMembership)
 	),
 	updateUser: route(
 		'updateUserProfile',

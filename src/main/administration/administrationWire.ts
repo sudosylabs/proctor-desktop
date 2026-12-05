@@ -87,7 +87,29 @@ export function user(
 		createdAt: at(u.created_at),
 		disabledAt: optionalAt(u.disabled_at),
 		lastLoginAt: optionalAt(u.last_login_at),
-		lastActivityAt: optionalAt(u.last_activity_at)
+		lastActivityAt: optionalAt(u.last_activity_at),
+		mfa:
+			'mfa' in u && u.mfa !== undefined
+				? {
+					enabled: u.mfa.enabled,
+					enabledAt: optionalAt(u.mfa.enabled_at),
+					method: u.mfa.method
+				}
+				: undefined
+	};
+}
+
+export function userMembership(m: Schema<'UserMembershipResponse'>): Item<'userMemberships'> {
+	return {
+		id: m.id,
+		kind: m.kind,
+		startAt: at(m.start_at),
+		endAt: optionalAt(m.end_at),
+		unitName: m.academic_unit?.display_name,
+		className: m.class?.display_name,
+		programmeName: m.programme?.display_name,
+		levelName: m.programme_level?.display_name,
+		periodName: m.academic_period?.display_name
 	};
 }
 
