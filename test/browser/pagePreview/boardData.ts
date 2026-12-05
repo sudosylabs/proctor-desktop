@@ -279,7 +279,8 @@ function onboardingImport(
 		invalidRows: state === 'completed_with_errors' ? 0 : missed,
 		succeededRows: state.startsWith('completed') ? rows - missed : 0,
 		failedRows: state === 'completed_with_errors' ? missed : 0,
-		skippedRows: 0,
+		// The spring import's one row for someone already in the class.
+		skippedRows: state === 'preview_ready' ? 1 : 0,
 		noOpRows: 0,
 		...(failureCode === undefined ? {} : { failureCode }),
 		createdAt: at,
@@ -493,11 +494,8 @@ export class BoardAdministration implements AdministrationClient {
 				});
 			case 'jobs':
 				return data('jobs', {
-					items: [
-						job(1, 'retention.cleanup', Date.UTC(2026, 10, 9, 9, 16)),
-						job(2, 'mail.rekey', Date.UTC(2026, 10, 9, 9, 12))
-					],
-					total: 2,
+					items: [job(1, 'retention.purge', Date.UTC(2026, 10, 9, 9, 16))],
+					total: 1,
 					totalAtLeast: false
 				});
 			case 'mailDeliveries':
@@ -506,7 +504,7 @@ export class BoardAdministration implements AdministrationClient {
 						id: boardId(300 + index),
 						state: 'failed',
 						recipient: `r***@northbridge-alumni.example`,
-						template: 'access.invitation',
+						template: 'access.student_class_invitation',
 						attempts: 3,
 						createdAt: BOARD_NOW - (index + 2) * HOUR,
 						updatedAt: BOARD_NOW - (index + 1) * HOUR,
@@ -543,7 +541,16 @@ export class BoardAdministration implements AdministrationClient {
 				});
 			case 'retentionRecords':
 				return data('retentionRecords', {
-					items: [],
+					// Records of 38 exams, all due since 2 Nov.
+					items: Array.from({ length: 38 }, (_, index) => ({
+						submissionId: boardId(1000 + index),
+						examId: boardId(1100 + index),
+						sittingId: boardId(1200 + index),
+						category: 'work',
+						blocker: '',
+						held: false,
+						eligibleAt: Date.UTC(2026, 10, 2, 0)
+					})).slice(0, intent.limit),
 					asOf: BOARD_NOW,
 					policyRevision: 4
 				});
@@ -586,7 +593,7 @@ export class BoardAdministration implements AdministrationClient {
 			case 'retentionControl':
 				return data('retentionControl', {
 					revision: 3,
-					state: 'paused',
+					state: 'disabled',
 					updatedAt: Date.UTC(2026, 10, 2, 10)
 				});
 
@@ -681,7 +688,7 @@ export class BoardAdministration implements AdministrationClient {
 			case 'counts':
 				return data('counts', {
 					pendingInvitations: { count: 18, atLeast: false },
-					failedJobs: { count: 2, atLeast: false },
+					failedJobs: { count: 1, atLeast: false },
 					failedMailDeliveries: { count: 0, atLeast: false },
 					openImports: { count: 1, atLeast: false }
 				});

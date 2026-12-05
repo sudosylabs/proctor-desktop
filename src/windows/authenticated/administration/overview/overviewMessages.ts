@@ -61,13 +61,8 @@ export const overviewMessages = Object.freeze({
 	}),
 	overviewBounced: defineMessage({
 		id: 'administration.overview.bounced',
-		defaultMessage: 'Mail bounced',
-		description: 'Stat: emails that couldn’t be delivered.'
-	}),
-	overviewLastDay: defineMessage({
-		id: 'administration.overview.last.day',
-		defaultMessage: 'Last 24 hours',
-		description: 'Note under Mail bounced: the period counted.'
+		defaultMessage: 'Email failed',
+		description: 'Stat: emails that couldn’t be delivered in the last 7 days.'
 	}),
 	overviewImportReady: defineMessage({
 		id: 'administration.overview.import.ready',
@@ -78,6 +73,22 @@ export const overviewMessages = Object.freeze({
 		id: 'administration.overview.import.detail',
 		defaultMessage: '{rows} rows · Uploaded {when}',
 		description: 'Detail of an import waiting for review.'
+	}),
+	overviewImportDetailIssues: defineMessage({
+		id: 'administration.overview.import.detail.issues',
+		defaultMessage: '{rows} rows · {issues} · Uploaded {when}',
+		description:
+			'Detail of an import waiting for review whose rows left some out or skipped some, such as “6 left out, 1 skipped”.'
+	}),
+	overviewImportLeftOut: defineMessage({
+		id: 'administration.overview.import.left.out',
+		defaultMessage: '{count} left out',
+		description: 'Rows of an import that are invalid and won’t be imported.'
+	}),
+	overviewImportSkipped: defineMessage({
+		id: 'administration.overview.import.skipped',
+		defaultMessage: '{count} skipped',
+		description: 'Rows of an import that will be skipped.'
 	}),
 	overviewReviewImport: defineMessage({
 		id: 'administration.overview.review.import',
@@ -123,13 +134,19 @@ export const overviewMessages = Object.freeze({
 	}),
 	overviewJobsFailedOne: defineMessage({
 		id: 'administration.overview.jobs.failed.one',
-		defaultMessage: 'A job failed',
+		defaultMessage: '1 job failed',
 		description: 'Attention item: one background job failed.'
 	}),
 	overviewJobsFailed: defineMessage({
 		id: 'administration.overview.jobs.failed',
 		defaultMessage: '{count} jobs failed',
 		description: 'Attention item: several jobs failed; count may read “10 or more”.'
+	}),
+	overviewJobDetail: defineMessage({
+		id: 'administration.overview.job.detail',
+		defaultMessage: '{job} · After {attempts} of {maximum} attempts at {time}',
+		description:
+			'Detail of one failed job: what it is, how many tries it had, and when the last one failed.'
 	}),
 	overviewJobsDetail: defineMessage({
 		id: 'administration.overview.jobs.detail',
@@ -140,6 +157,26 @@ export const overviewMessages = Object.freeze({
 		id: 'administration.overview.jobs.open',
 		defaultMessage: 'Open jobs',
 		description: 'Opens Jobs.'
+	}),
+	overviewInvitationMailFailedOne: defineMessage({
+		id: 'administration.overview.invitation.mail.failed.one',
+		defaultMessage: '1 invitation email failed',
+		description: 'Attention item: one invitation email couldn’t be delivered.'
+	}),
+	overviewInvitationMailFailed: defineMessage({
+		id: 'administration.overview.invitation.mail.failed',
+		defaultMessage: '{count} invitation emails failed',
+		description: 'Attention item: several invitation emails couldn’t be delivered.'
+	}),
+	overviewMailDomain: defineMessage({
+		id: 'administration.overview.mail.domain',
+		defaultMessage: 'All to addresses at {domain}',
+		description: 'Detail of failed emails that all went to one domain.'
+	}),
+	overviewMailAttempts: defineMessage({
+		id: 'administration.overview.mail.attempts',
+		defaultMessage: 'Failed after {attempts} attempts',
+		description: 'Detail of failed emails that each had the same number of tries.'
 	}),
 	overviewMailFailedOne: defineMessage({
 		id: 'administration.overview.mail.failed.one',
@@ -185,6 +222,21 @@ export const overviewMessages = Object.freeze({
 		id: 'administration.overview.cleanup.paused',
 		defaultMessage: 'Record cleanup is paused',
 		description: 'Attention item: automatic deletion is paused.'
+	}),
+	overviewCleanupWaiting: defineMessage({
+		id: 'administration.overview.cleanup.waiting',
+		defaultMessage: 'Record cleanup is waiting for approval',
+		description: 'Attention item: records are due for deletion and no cleanup is approved.'
+	}),
+	overviewCleanupDue: defineMessage({
+		id: 'administration.overview.cleanup.due',
+		defaultMessage: 'Records of {count} exams became due on {date}',
+		description: 'Detail of cleanup waiting for approval: how many exams have records due, and since when.'
+	}),
+	overviewCleanupDueOne: defineMessage({
+		id: 'administration.overview.cleanup.due.one',
+		defaultMessage: 'Records of 1 exam became due on {date}',
+		description: 'Detail of cleanup waiting for approval, for one exam.'
 	}),
 	overviewCleanupDetail: defineMessage({
 		id: 'administration.overview.cleanup.detail',
