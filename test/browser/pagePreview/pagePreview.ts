@@ -11,7 +11,7 @@ import type { ProductArea } from '../../../src/shared/identity/authenticatedIden
 import type { UserSettingsProjection } from '../../../src/shared/settings/settingsRendererProtocol.ts';
 import { BoardAccount } from './boardAccount.ts';
 import { BoardActivity } from './boardActivity.ts';
-import { BoardAdministration, BOARD_NOW } from './boardData.ts';
+import { BoardAdministration, BOARD_NOW, BOARD_VIEW_UNITS } from './boardData.ts';
 
 /*
  * The real AuthenticatedWindow with the design boards' data instead of a server. The shot names
@@ -36,8 +36,23 @@ const areas: readonly ProductArea[] =
 		? ['account', 'settings', 'student_activity']
 		: ['account', 'settings', 'student_activity', 'exam_management', 'administration'];
 const examActivity: ExamActivityClient = new BoardActivity(areas);
+// The Users board's two saved views.
+const boardSettings = {
+	'administration.lists': {
+		userViews: [
+			{
+				name: 'New in Computer Science',
+				filter: { academicUnitId: BOARD_VIEW_UNITS.computerScience, lastActive: 'never' }
+			},
+			{
+				name: 'Teachers in Physics',
+				filter: { affiliation: ['teacher'], academicUnitId: BOARD_VIEW_UNITS.physics }
+			}
+		]
+	}
+};
 const projection: UserSettingsProjection = {
-	source: '{}',
+	source: JSON.stringify(boardSettings, undefined, '\t'),
 	revision: 'revision:preview',
 	availability: 'available',
 	writable: true,
@@ -123,7 +138,7 @@ const refuse = async (): Promise<never> => {
 	},
 	account,
 	log() { },
-	administration: new BoardAdministration(),
+	administration: new BoardAdministration(theme === 'dark' || theme === 'hcDark'),
 	examActivity
 };
 

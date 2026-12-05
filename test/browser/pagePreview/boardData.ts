@@ -374,10 +374,61 @@ function data(resource: string, value: unknown): AdministrationResponse {
 	return { kind: 'data', data: { resource, value } as never };
 }
 
+/** The units the Users board's two saved views filter on. */
+export const BOARD_VIEW_UNITS = Object.freeze({
+	computerScience: boardId(900),
+	physics: boardId(901)
+});
+
+// The default picture the server draws for someone without their own, coloured by their name.
+const PICTURE_PALETTES = {
+	light: [
+		['#EADDF8', '#7A45A8', '#9C72C6'],
+		['#F8E2D8', '#A2513F', '#C47E6C'],
+		['#DBEAF5', '#3D6E98', '#6A97BE'],
+		['#E2F0DA', '#4D7A3A', '#78A266'],
+		['#F5E2EB', '#9A3E68', '#BF6E93'],
+		['#EFEAD9', '#7A6530', '#A38E58']
+	],
+	dark: [
+		['#3A2A4E', '#C9A8F0', '#8E6BBE'],
+		['#4A2E2A', '#F0B7A8', '#B9786A'],
+		['#24384A', '#A8CDEB', '#6E98BE'],
+		['#2E4030', '#B6DCA8', '#7DA470'],
+		['#46283A', '#EBA8C9', '#B56E92'],
+		['#3E3A2A', '#E3D3A0', '#AA9A66']
+	]
+} as const;
+
+function defaultPicture(name: string, dark: boolean): string {
+	const palettes = PICTURE_PALETTES[dark ? 'dark' : 'light'];
+	const sum = [...name].reduce((total, character) => total + character.charCodeAt(0), 0);
+	const [background, head, body] = palettes[sum % palettes.length]!;
+	const svg =
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">` +
+		`<rect width="100" height="100" fill="${background}"/>` +
+		`<circle cx="50" cy="39" r="19" fill="${head}"/>` +
+		`<ellipse cx="50" cy="94" rx="36" ry="30" fill="${body}"/></svg>`;
+
+	return `data:image/svg+xml;base64,${btoa(svg)}`;
+}
+
 /** Administration answering every read the boards draw; a change succeeds without doing anything. */
 export class BoardAdministration implements AdministrationClient {
+	constructor(private readonly dark = false) { }
+
 	async request(intent: AdministrationIntent): Promise<AdministrationResponse> {
 		switch (intent.kind) {
+			case 'userPhoto': {
+				const person = PEOPLE.find((_, i) => boardId(i + 1) === intent.userId);
+				if (person === undefined) { return { kind: 'error', reason: 'notFound' }; }
+
+				return data('userPhoto', {
+					dataUrl: defaultPicture(person.name, this.dark),
+					etag: `"picture-${intent.userId}"`
+				});
+			}
+
 			case 'users': {
 				const affiliation = intent.affiliation?.[0];
 
@@ -386,11 +437,15 @@ export class BoardAdministration implements AdministrationClient {
 					cursor: 'page-2',
 					// Everyone, or the board's 1,201 students and 83 staff (some are both).
 					total:
-						affiliation === 'student'
-							? 1201
-							: affiliation === 'staff'
-								? 113
-								: PEOPLE_TOTAL,
+						intent.academicUnitId === BOARD_VIEW_UNITS.physics
+							? 24
+							: intent.academicUnitId === BOARD_VIEW_UNITS.computerScience
+								? 37
+								: affiliation === 'student'
+									? 1201
+									: affiliation === 'staff'
+										? 113
+										: PEOPLE_TOTAL,
 					totalAtLeast: false
 				});
 			}
