@@ -754,7 +754,14 @@ export class BoardAdministration implements AdministrationClient {
 					id: boardId(900),
 					name: 'northbridge',
 					displayName: 'Northbridge University',
-					description: ''
+					description: 'Est. 1891 · Manchester',
+					examCapacity: {
+						resourceMaximumCount: 10,
+						resourceMaximumBytes: 10 * 1024 * 1024,
+						workspaceMaximumEntries: 500,
+						workspaceMaximumFileBytes: 10 * 1024 * 1024,
+						workspaceMaximumTotalBytes: 50 * 1024 * 1024
+					}
 				});
 			case 'academicUnits':
 

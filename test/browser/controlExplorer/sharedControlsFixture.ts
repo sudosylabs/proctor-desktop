@@ -73,6 +73,14 @@ export function controlsFixture(host: HTMLElement): ControlFixtureResult {
 	);
 	store.add(
 		new TextFieldControl(fields, {
+			label: 'Largest file for candidates',
+			value: '10',
+			suffix: 'MiB',
+			inputMode: 'numeric'
+		})
+	);
+	store.add(
+		new TextFieldControl(fields, {
 			label: 'Assigned Institution',
 			value: 'Example University',
 			readOnly: true

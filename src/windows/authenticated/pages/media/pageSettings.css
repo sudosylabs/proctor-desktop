@@ -85,7 +85,34 @@
 		border-radius: 6px;
 		font-size: 13px;
 	}
+	.prctr-page-settings .prctr-page-settings__control .prctr-text-field__box {
+		block-size: 32px;
+		box-sizing: border-box;
+		border-radius: 6px;
+		font-size: 13px;
+	}
+	.prctr-page-settings
+		.prctr-page-settings__control
+		.prctr-text-field__box
+		.prctr-text-field__input {
+		block-size: 30px;
+	}
+	.prctr-page-settings
+		.prctr-page-settings__row[data-short='true']
+		.prctr-page-settings__control
+		> .prctr-text-field {
+		inline-size: 160px;
+	}
+	.prctr-page-settings
+		.prctr-page-settings__row[data-mono='true']
+		.prctr-text-field
+		:is(.prctr-text-field__input, .prctr-text-field__suffix) {
+		font-family: var(--prctr-typography-font-monospace);
+		font-size: 12.5px;
+	}
 	/* The row names the field; its own label stays for screen readers only. */
+	/* The row says what is wrong in place of its description; the field's own copy is for screen readers. */
+	.prctr-page-settings .prctr-page-settings__control .prctr-text-field__error,
 	.prctr-page-settings .prctr-page-settings__control .prctr-text-field__label,
 	.prctr-page-settings .prctr-page-settings__control .prctr-text-field__description:empty {
 		block-size: 1px;

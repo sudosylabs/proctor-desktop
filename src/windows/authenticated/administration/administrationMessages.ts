@@ -247,58 +247,49 @@ const sharedMessages = Object.freeze({
 	}),
 	institutionDescription: defineMessage({
 		id: 'administration.page.institution.description',
-		defaultMessage: 'How {institution} appears in Proctor, and how large an exam may be.',
+		defaultMessage: 'How {institution} is named in Proctor, and how large any of its exams may be.',
 		description: 'One-line description under the Institution heading.'
 	}),
 	institutionDescriptionGeneric: defineMessage({
 		id: 'administration.page.institution.description.generic',
-		defaultMessage: 'How your institution appears in Proctor, and how large an exam may be.',
+		defaultMessage: 'How your institution is named in Proctor, and how large any of its exams may be.',
 		description: 'Institution description when the name is unknown.'
 	}),
 	institutionIdentity: defineMessage({
 		id: 'administration.institution.identity',
-		defaultMessage: 'Identity',
-		description: 'Section of the institution’s name and description.'
+		defaultMessage: 'Name',
+		description: 'Section of the institution’s names and description.'
 	}),
 	institutionName: defineMessage({
 		id: 'administration.institution.name',
-		defaultMessage: 'Name',
-		description: 'The institution’s name.'
+		defaultMessage: 'Display name',
+		description: 'The name people see for the institution.'
 	}),
 	institutionDescriptionLabel: defineMessage({
 		id: 'administration.institution.description.label',
 		defaultMessage: 'Description',
 		description: 'The institution’s description.'
 	}),
-	institutionServer: defineMessage({
-		id: 'administration.institution.server',
-		defaultMessage: 'Server',
-		description: 'Where Proctor Desktop connects for this institution.'
-	}),
 	institutionNameDescription: defineMessage({
 		id: 'administration.institution.name.description',
-		defaultMessage: 'Used in sign-in pages, email and exports.',
-		description: 'Under the institution’s Name.'
+		defaultMessage: 'How people see the institution: on sign-in pages, in email and in exports. 128 characters at most.',
+		description: 'Under the institution’s Display name.'
 	}),
 	institutionShortName: defineMessage({
 		id: 'administration.institution.short.name',
-		defaultMessage: 'Short name',
-		description: 'The institution’s short name.'
+		defaultMessage: 'Name',
+		description: 'The institution’s machine name, used in exports and integrations.'
 	}),
 	institutionShortNameDescription: defineMessage({
 		id: 'administration.institution.short.name.description',
-		defaultMessage: 'Shown where space is tight, such as the exam window.',
-		description: 'Under the institution’s Short name.'
+		defaultMessage:
+			'Used in exports and integrations. Lowercase letters, numbers, - and _; 64 at most.',
+		description: 'Under the institution’s machine Name.'
 	}),
 	institutionDescriptionDescription: defineMessage({
 		id: 'administration.institution.description.description',
-		defaultMessage: 'Shown on the sign-in page under the name.',
+		defaultMessage: 'Optional, 1,024 characters at most.',
 		description: 'Under the institution’s Description.'
-	}),
-	institutionServerDescription: defineMessage({
-		id: 'administration.institution.server.description',
-		defaultMessage: 'Where Proctor Desktop connects for this institution.',
-		description: 'Under the institution’s Server.'
 	}),
 	institutionLimits: defineMessage({
 		id: 'administration.institution.limits',
@@ -323,7 +314,7 @@ const sharedMessages = Object.freeze({
 	}),
 	institutionResourceCountDescription: defineMessage({
 		id: 'administration.institution.resource.count.description',
-		defaultMessage: 'How many read-only files one exam may give candidates.',
+		defaultMessage: 'Read-only files one exam may give candidates. 1 to 100.',
 		description: 'Under Files for candidates.'
 	}),
 	institutionResourceBytes: defineMessage({
@@ -333,7 +324,7 @@ const sharedMessages = Object.freeze({
 	}),
 	institutionResourceBytesDescription: defineMessage({
 		id: 'administration.institution.resource.bytes.description',
-		defaultMessage: 'Each file an exam gives candidates.',
+		defaultMessage: 'Each file an exam gives candidates. Up to 100 MiB.',
 		description: 'Under Largest file for candidates.'
 	}),
 	institutionWorkspaceEntries: defineMessage({
@@ -343,7 +334,7 @@ const sharedMessages = Object.freeze({
 	}),
 	institutionWorkspaceEntriesDescription: defineMessage({
 		id: 'administration.institution.workspace.entries.description',
-		defaultMessage: 'Files and folders in one candidate’s workspace.',
+		defaultMessage: 'Files and folders in one candidate’s workspace. 1 to 5,000.',
 		description: 'Under Files in a workspace.'
 	}),
 	institutionWorkspaceFileBytes: defineMessage({
@@ -353,7 +344,7 @@ const sharedMessages = Object.freeze({
 	}),
 	institutionWorkspaceFileBytesDescription: defineMessage({
 		id: 'administration.institution.workspace.file.bytes.description',
-		defaultMessage: 'Each file a candidate writes.',
+		defaultMessage: 'Each file a candidate writes. Up to 100 MiB.',
 		description: 'Under Largest file in a workspace.'
 	}),
 	institutionWorkspaceTotalBytes: defineMessage({
@@ -363,18 +354,28 @@ const sharedMessages = Object.freeze({
 	}),
 	institutionWorkspaceTotalBytesDescription: defineMessage({
 		id: 'administration.institution.workspace.total.bytes.description',
-		defaultMessage: 'Everything in one candidate’s workspace together.',
+		defaultMessage: 'Everything in one candidate’s workspace together. Up to 1 GiB.',
 		description: 'Under Workspace size.'
 	}),
-	institutionFiles: defineMessage({
-		id: 'administration.institution.files',
-		defaultMessage: '{count} files',
-		description: 'A number of files, as “20 files”.'
+	institutionUnitFiles: defineMessage({
+		id: 'administration.institution.unit.files',
+		defaultMessage: 'files',
+		description: 'The unit after a number of files, as in “10 files”.'
 	}),
-	institutionMegabytes: defineMessage({
-		id: 'administration.institution.megabytes',
-		defaultMessage: '{count} MB',
-		description: 'A size in megabytes, as “25 MB”.'
+	institutionUnitEntries: defineMessage({
+		id: 'administration.institution.unit.entries',
+		defaultMessage: 'entries',
+		description: 'The unit after a number of files and folders, as in “500 entries”.'
+	}),
+	institutionUnitMebibytes: defineMessage({
+		id: 'administration.institution.unit.mebibytes',
+		defaultMessage: 'MiB',
+		description: 'The unit after a size in mebibytes, as in “10 MiB”.'
+	}),
+	institutionLimitRange: defineMessage({
+		id: 'administration.institution.limit.range',
+		defaultMessage: 'Must be between 1 and {maximum}.',
+		description: 'In place of an exam limit’s description when its value is out of range; maximum is a number, with its unit for sizes.'
 	}),
 	institutionSaved: defineMessage({
 		id: 'administration.institution.saved',

@@ -19,6 +19,10 @@ export interface PageSettingRow {
 	readonly changed?: boolean;
 	/** Why the server refused this setting, shown in place of the description. */
 	readonly error?: string;
+	/** The value is a name or a number a person types exactly: drawn in the mono face. */
+	readonly mono?: boolean;
+	/** A short value, such as a number with its unit, takes a narrower field. */
+	readonly short?: boolean;
 	/** Builds the row's control in `host`; what it creates belongs to `store`. */
 	control(host: HTMLElement, store: DisposableStore): void;
 }
@@ -52,7 +56,14 @@ export class PageSettings extends Disposable {
 				const host = $('div.prctr-page-settings__control');
 				const element = $(
 					'div.prctr-page-settings__row',
-					{ data: { setting: row.id, changed: String(row.changed === true) } },
+					{
+						data: {
+							setting: row.id,
+							changed: String(row.changed === true),
+							mono: String(row.mono === true),
+							short: String(row.short === true)
+						}
+					},
 					$(
 						'div.prctr-page-settings__text',
 						{},

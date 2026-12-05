@@ -46,6 +46,28 @@
 		padding-inline-start: var(--prctr-spacing-control-inline);
 		user-select: none;
 	}
+	.prctr-text-field .prctr-text-field__suffix {
+		color: var(--prctr-theme-input-foreground);
+		flex: none;
+		padding-inline-end: var(--prctr-spacing-control-inline);
+		user-select: none;
+	}
+	/* The value ends where its suffix starts, as one phrase: "10 files". */
+	.prctr-text-field
+		.prctr-text-field__box:has(> .prctr-text-field__suffix)
+		.prctr-text-field__input {
+		field-sizing: content;
+		flex: 0 1 auto;
+		min-inline-size: 1ch;
+		padding-inline-end: 0.5ch;
+	}
+	.prctr-text-field .prctr-text-field__box:has(> .prctr-text-field__suffix) {
+		cursor: text;
+	}
+	.prctr-text-field .prctr-text-field__box:has(> .prctr-text-field__suffix)::after {
+		content: '';
+		flex: 1;
+	}
 	.prctr-text-field .prctr-text-field__box .prctr-text-field__input {
 		background: transparent;
 		border: 0;
@@ -53,6 +75,10 @@
 		flex: 1;
 		outline: none;
 		padding-inline-start: 1px;
+	}
+	/* A box with only a suffix starts its value where a plain field would. */
+	.prctr-text-field .prctr-text-field__box > .prctr-text-field__input:first-child {
+		padding-inline-start: var(--prctr-spacing-control-inline);
 	}
 	/* A value that carries its own prefix starts where the prefix would. */
 	.prctr-text-field .prctr-text-field__prefix[hidden] + .prctr-text-field__input {

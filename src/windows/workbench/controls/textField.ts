@@ -27,6 +27,8 @@ export interface TextFieldOptions extends TextFieldState {
 	readonly autocomplete?: AutoFill;
 	/** Fixed text shown inside the box before the value, such as a URL scheme. It is not part of the value. */
 	readonly prefix?: string;
+	/** Fixed text shown inside the box after the value, such as its unit. It is not part of the value. */
+	readonly suffix?: string;
 }
 
 const fieldIds = new IdGenerator('prctr-field-');
@@ -67,7 +69,7 @@ export class TextFieldControl extends Disposable {
 		this.unavailable.id = `${id}-unavailable`;
 		this.element.append(
 			label,
-			this.createBox(document, options.prefix),
+			this.createBox(document, options.prefix, options.suffix),
 			description,
 			this.error,
 			this.unavailable
@@ -121,20 +123,37 @@ export class TextFieldControl extends Disposable {
 		if (this.prefix !== undefined) { this.prefix.hidden = !visible; }
 	}
 
-	/** The input alone, or the input inside a box that also shows the fixed prefix. */
-	private createBox(document: Document, prefix: string | undefined): HTMLElement {
-		if (prefix === undefined) {
+	/** The input alone, or the input inside a box that also shows its fixed prefix or suffix. */
+	private createBox(
+		document: Document,
+		prefix: string | undefined,
+		suffix: string | undefined
+	): HTMLElement {
+		if (prefix === undefined && suffix === undefined) {
 			return this.input;
 		}
 
 		const box = document.createElement('div');
 		box.className = 'prctr-text-field__box';
-		const prefixElement = document.createElement('span');
-		prefixElement.className = 'prctr-text-field__prefix';
-		prefixElement.setAttribute('aria-hidden', 'true');
-		prefixElement.textContent = prefix;
-		this.prefix = prefixElement;
-		box.append(prefixElement, this.input);
+
+		if (prefix !== undefined) {
+			const prefixElement = document.createElement('span');
+			prefixElement.className = 'prctr-text-field__prefix';
+			prefixElement.setAttribute('aria-hidden', 'true');
+			prefixElement.textContent = prefix;
+			this.prefix = prefixElement;
+			box.append(prefixElement);
+		}
+
+		box.append(this.input);
+
+		if (suffix !== undefined) {
+			const suffixElement = document.createElement('span');
+			suffixElement.className = 'prctr-text-field__suffix';
+			suffixElement.setAttribute('aria-hidden', 'true');
+			suffixElement.textContent = suffix;
+			box.append(suffixElement);
+		}
 
 		return box;
 	}
