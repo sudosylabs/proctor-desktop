@@ -7,11 +7,11 @@
 
 import { defineMessage } from '../../../../shared/localization.js';
 
-/** Text of the Integrations pages and Records by exam. */
+/** Text of the Plugins pages and Records by exam. */
 export const integrationsMessages = Object.freeze({
 	integrationsTitle: defineMessage({
 		id: 'administration.integrations.title',
-		defaultMessage: 'Integrations',
+		defaultMessage: 'Plugins',
 		description: 'Heading of the page of the server’s plugins.'
 	}),
 	integrationsDescription: defineMessage({
@@ -22,7 +22,7 @@ export const integrationsMessages = Object.freeze({
 	}),
 	integrationsTable: defineMessage({
 		id: 'administration.integrations.table',
-		defaultMessage: 'Integrations',
+		defaultMessage: 'Plugins',
 		description: 'Accessible name of the table of plugins.'
 	}),
 	integrationsNote: defineMessage({
@@ -109,12 +109,12 @@ export const integrationsMessages = Object.freeze({
 	}),
 	integrationTitle: defineMessage({
 		id: 'administration.integration.title',
-		defaultMessage: 'Integration',
+		defaultMessage: 'Plugin',
 		description: 'Heading of a plugin’s page before it is read.'
 	}),
 	integrationTrail: defineMessage({
 		id: 'administration.integration.trail',
-		defaultMessage: 'Integrations',
+		defaultMessage: 'Plugins',
 		description: 'The page above a plugin’s settings.'
 	}),
 	integrationEnabled: defineMessage({

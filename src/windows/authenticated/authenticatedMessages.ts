@@ -184,7 +184,7 @@ export const authenticatedMessages = Object.freeze({
 	}),
 	adminIntegrations: defineMessage({
 		id: 'authenticated.nav.administration.integrations',
-		defaultMessage: 'Integrations',
+		defaultMessage: 'Plugins',
 		description:
 			'Administration sidebar page for the server’s plugins, such as sign-in providers.'
 	}),
@@ -247,6 +247,11 @@ export const authenticatedMessages = Object.freeze({
 		id: 'authenticated.nav.administration.group.records',
 		defaultMessage: 'Records',
 		description: 'Administration sidebar heading over Audits and Data retention.'
+	}),
+	adminGroupServer: defineMessage({
+		id: 'authenticated.nav.administration.group.server',
+		defaultMessage: 'Server',
+		description: 'Administration sidebar heading over the server’s own pages, such as Plugins.'
 	}),
 	adminGroupOperations: defineMessage({
 		id: 'authenticated.nav.administration.group.operations',

@@ -8,10 +8,6 @@
 /* Account's own page content: the profile's file input and feedback, and notices. The pane,
  * sections and rows are the shell's page parts. */
 @layer contributions {
-	/* Most Account pages are shorter than the window, so they start lower than a list page. */
-	.prctr-account .prctr-page-pane__content {
-		padding-block-start: 48px;
-	}
 	/* #region Profile */
 	.prctr-account .prctr-account-profile[hidden] {
 		display: none;

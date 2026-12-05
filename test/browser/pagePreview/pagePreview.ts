@@ -34,7 +34,7 @@ const account: AccountClient = new BoardAccount();
 const areas: readonly ProductArea[] =
 	area === 'activity'
 		? ['account', 'settings', 'student_activity']
-		: ['account', 'settings', 'exam_management', 'administration'];
+		: ['account', 'settings', 'student_activity', 'exam_management', 'administration'];
 const examActivity: ExamActivityClient = new BoardActivity(areas);
 const projection: UserSettingsProjection = {
 	source: '{}',

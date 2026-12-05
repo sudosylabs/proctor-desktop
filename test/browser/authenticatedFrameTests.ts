@@ -338,7 +338,7 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			[...sidebar.querySelectorAll('.prctr-area-sidebar__section-title')]
 				.filter((title) => !title.closest('[hidden]'))
 				.map((title) => title.textContent)
-				.join() === 'People,Organisation,Access,Exams,Records,Operations',
+				.join() === 'People,Organisation,Access,Exams,Records,Operations,Server',
 			'Administration groups its pages under their headings'
 		);
 		entry('users')!.click();

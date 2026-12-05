@@ -129,7 +129,7 @@
 		inline-size: 100%;
 		margin-inline: auto;
 		max-inline-size: calc(760px + 80px);
-		padding: 12px 40px 40px;
+		padding: 48px 40px 40px;
 	}
 	.prctr-page-pane[data-width='record'] .prctr-page-pane__content {
 		max-inline-size: calc(880px + 80px);
