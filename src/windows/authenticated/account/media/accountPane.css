@@ -12,10 +12,6 @@
 	.prctr-account .prctr-account-profile[hidden] {
 		display: none;
 	}
-	/* Account's rows are a little tighter than a record's: 10 px above and below, 60 px with two lines. */
-	.prctr-account .prctr-page-section .prctr-page-row {
-		padding-block: 10px;
-	}
 	/* Your own photo is drawn larger than a record's. */
 	.prctr-account .prctr-page-pane__header .prctr-page-pane__initials {
 		block-size: 64px;
