@@ -203,10 +203,10 @@ export const invitationsMessages = Object.freeze({
 		defaultMessage: 'Replaced',
 		description: 'Invitation replaced by a newer one.'
 	}),
-	invitationBounced: defineMessage({
-		id: 'administration.invitations.state.bounced',
-		defaultMessage: 'Bounced',
-		description: 'The invitation email could not be delivered.'
+	invitationEmailFailed: defineMessage({
+		id: 'administration.invitations.delivery.failed',
+		defaultMessage: 'Email failed',
+		description: "Under a pending invitation's expiry date when its email could not be delivered."
 	}),
 	invitationKindStudent: defineMessage({
 		id: 'administration.invitations.kind.student',
