@@ -226,6 +226,12 @@ export class ServerSettingsPage extends Disposable implements PageView {
 			this.pickerIcon('action.expand')
 		);
 		this._register(addDisposableListener(this.picker, 'click', () => this.showPicker()));
+		// The page's scroll area takes every wheel inside it; a list that can scroll keeps its own.
+		this._register(
+			addDisposableListener(this.aside, 'wheel', (event) => {
+				if (this.aside.scrollHeight > this.aside.clientHeight) { event.stopPropagation(); }
+			}, { passive: true })
+		);
 		body.append(
 			$(
 				'div.prctr-admin-settings',
