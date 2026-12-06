@@ -863,23 +863,14 @@ export class BoardAdministration implements AdministrationClient {
 			case 'audits':
 				return data('audits', {
 					items: [
-						audit(
-							1,
-							'Grace Adeyemi gave Priya Raman the role Exam manager at Computer Science',
-							Date.UTC(2026, 10, 9, 8, 40)
-						),
-						audit(
-							2,
-							'Kwame Boateng disabled the account of Sofia Novak',
-							Date.UTC(2026, 9, 28, 16, 2),
-							'Left the programme'
-						),
-						audit(
-							3,
-							'Amara Okafor changed the access policy',
-							Date.UTC(2026, 9, 27, 11, 15),
-							'Revision 14 · Proctor password, invited people may set a password'
-						)
+						audit(1, 'Grace Adeyemi gave Priya Raman the role Exam author at Computer Science', Date.UTC(2026, 10, 9, 8, 40)),
+						audit(2, 'Sign-in to Lucas Moreau (failed)', Date.UTC(2026, 10, 9, 8, 12), 'Wrong password', 'web', true),
+						audit(3, 'Priya Raman published a revision of Databases midterm', Date.UTC(2026, 10, 8, 17, 2), undefined, 'desktop'),
+						audit(4, 'Ahmed Farouk rescheduled or canceled Algorithms final', Date.UTC(2026, 10, 8, 14, 20), 'Moved to the spring term', 'desktop'),
+						audit(5, 'Kwame Boateng managed an onboarding batch at Linear Algebra (MA101)', Date.UTC(2026, 10, 5, 10, 5)),
+						audit(6, 'Kwame Boateng reset two-step verification for Hannah Lee', Date.UTC(2026, 10, 5, 9, 41), 'Lost the phone with the authenticator app'),
+						audit(7, 'Tomás Ortega released review results for Linear Algebra quiz 2', Date.UTC(2026, 10, 4, 16, 30)),
+						audit(8, 'Priya Raman resent or revoked an invitation at Databases (CS204)', Date.UTC(2026, 10, 4, 12, 10))
 					]
 				});
 			case 'counts':

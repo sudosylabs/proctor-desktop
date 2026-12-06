@@ -103,9 +103,32 @@ export class PageFilters extends Disposable {
 	 */
 	addDate(label: string): HTMLInputElement {
 		const $ = createElementFactory(this.element.ownerDocument);
-		const input = $('input.prctr-page-filters__date-input', { type: 'date' });
+		const input = $('input.prctr-page-filters__date-input', {
+			type: 'date',
+			data: { empty: 'true' }
+		});
+		const icon = this._register(
+			createProctorIcon(this.element.ownerDocument, { id: 'action.goToDate', size: 14 })
+		);
+		// The calendar glyph stands where the picker opens, in place of the browser's own.
+		this._register(
+			addDisposableListener(icon.element, 'click', (event) => {
+				event.preventDefault();
+				input.showPicker();
+			})
+		);
+		this._register(
+			addDisposableListener(input, 'change', () => {
+				input.dataset.empty = String(input.value === '');
+			})
+		);
 		this.element.append(
-			$('label.prctr-page-filters__date', {}, $('span', { textContent: label }), input)
+			$(
+				'label.prctr-page-filters__date',
+				{},
+				$('span', { textContent: label }),
+				$('span.prctr-page-filters__date-field', {}, icon.element, input)
+			)
 		);
 
 		return input;
