@@ -190,7 +190,16 @@ export const administrationOperations: ReadonlySet<ApiOperationId> = new Set<Api
 	'createEnvironmentProfile',
 	'retireEnvironmentProfile',
 	'listPlugins',
-	'replacePluginSettings'
+	'replacePluginSettings',
+	'getInstallationSettingsSchema',
+	'getInstallationSettings',
+	'listInstallationSettingsHistory',
+	'getInstallationSettingsStatus',
+	'previewInstallationSettings',
+	'saveInstallationSettings',
+	'testInstallationSettings',
+	'rollbackInstallationSettings',
+	'cancelPendingSettings'
 ]);
 
 /** Refuses any operation outside {@link administrationOperations} before it is sent. */
@@ -325,6 +334,17 @@ const accessSettings = (intent: Omit<AdministrationIntentOf<'replaceAccessPolicy
 	session_idle_minutes: intent.sessionIdleMinutes ?? null,
 	session_absolute_minutes: intent.sessionAbsoluteMinutes ?? null,
 	revoke_existing_sessions: intent.revokeExistingSessions
+});
+
+/** Each category's revision, as the server names them. */
+const revisions = (
+	list: AdministrationIntentOf<'saveSettings'>['expectedRevisions']
+): Record<string, number> =>
+	Object.fromEntries(list.map((item) => [item.category, item.revision]));
+/** A settings draft: the category's value as the object the server reads, and its revisions. */
+const settingsDraft = (intent: Omit<AdministrationIntentOf<'previewSettings'>, 'kind'>) => ({
+	value: JSON.parse(intent.value) as Record<string, never>,
+	expected_revisions: revisions(intent.expectedRevisions)
 });
 
 const routes: { readonly [I in RoutedKind]: Route<I> } = {
@@ -1280,6 +1300,61 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 		}),
 		success
 	),
+	// Server settings
+	settingsSchema: route(
+		'getInstallationSettingsSchema',
+		() => ({}),
+		(v) => wire.projectData('settingsSchema', wire.settingsSchema(v))
+	),
+	settings: route(
+		'getInstallationSettings',
+		() => ({}),
+		(v) => wire.projectData('settings', wire.settings(v))
+	),
+	settingsHistory: route(
+		'listInstallationSettingsHistory',
+		(i) => ({ path: { category: i.category }, query: page(i) }),
+		(v) => wire.settingsHistory(v)
+	),
+	settingsPending: route(
+		'getInstallationSettingsStatus',
+		() => ({}),
+		(v) => wire.projectData('settingsPending', wire.settingsPending(v))
+	),
+	previewSettings: route(
+		'previewInstallationSettings',
+		(i) => ({ path: { category: i.category }, body: settingsDraft(i) }),
+		(v) => wire.projectData('settingsPreview', wire.settingsPreview(v))
+	),
+	saveSettings: route(
+		'saveInstallationSettings',
+		(i) => ({
+			path: { category: i.category },
+			body: body({ ...settingsDraft(i), apply_when_idle: i.applyWhenIdle })
+		}),
+		(v) => wire.projectData('settingsSaved', wire.settingsSaved(v))
+	),
+	testSettings: route(
+		'testInstallationSettings',
+		(i) => ({
+			path: { category: i.category },
+			body: body({ ...settingsDraft(i), send_to_me: i.sendToMe })
+		}),
+		(v) => wire.projectData('settingsTest', wire.settingsTest(v))
+	),
+	rollbackSettings: route(
+		'rollbackInstallationSettings',
+		(i) => ({
+			path: { category: i.category },
+			body: { revision: i.revision, expected_revisions: revisions(i.expectedRevisions) }
+		}),
+		(v) => wire.projectData('settingsSaved', wire.settingsSaved(v))
+	),
+	cancelPendingSettings: route(
+		'cancelPendingSettings',
+		(i) => ({ path: { pending_id: i.id } }),
+		success
+	),
 	// Jobs
 	jobs: route(
 		'listJobs',
@@ -1430,7 +1505,9 @@ const failureCodes: Readonly<Record<string, AdministrationFailure>> = {
 	'audit.export.limit': 'tooMany',
 	'audit.export.policy_unconfigured': 'notConfigured',
 	'audit.export.expired': 'expired',
-	'retention.invalid': 'tooMany'
+	'retention.invalid': 'tooMany',
+	'settings.storage_move_conflict': 'storageInUse',
+	'settings.test.rate_limited': 'busy'
 };
 
 /**
@@ -1596,6 +1673,12 @@ export class AdministrationService implements IAdministrationMainService {
 			case 'plugins':
 				return events.on('plugin_settings_changed', institution('plugin.manage'), () =>
 					hint(administrationEventTags.plugin_settings_changed)
+				);
+			case 'settings':
+			case 'settingsHistory':
+			case 'settingsPending':
+				return events.on('settings.changed', institution('settings.view'), () =>
+					hint(administrationEventTags['settings.changed'])
 				);
 			default:
 				return undefined;

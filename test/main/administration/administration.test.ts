@@ -2218,3 +2218,144 @@ void test('a programme reads with its counts, and a unit lists its classes in on
 	});
 	assert.match(path(h.requests.at(-1)!), new RegExp(`[?&]academic_period_id=${other}(&|$)`));
 });
+
+const settingsField = {
+	path: 'Mail.SMTP.Address',
+	type: 'string',
+	label_key: 'settings.mail.smtp.address',
+	help_key: 'settings.mail.smtp.address.help',
+	label: 'Address',
+	help: 'The SMTP server, as host:port.',
+	limits: { format: 'host:port' },
+	secret: false,
+	apply: 'live',
+	affects_exams: false,
+	lockout_risk: false,
+	reauthenticate: true,
+	enables_feature: false,
+	notify_administrators: true,
+	visible_when: { path: 'Mail.Enabled', values: ['true'] }
+};
+
+function settingsAnswer(request: EncodedApiRequest): HttpResponse {
+	const route = path(request);
+
+	if (route === 'GET /api/v1/settings/schema') {
+		return json({
+			schema_version: 1,
+			categories: [
+				{
+					category: 'Mail',
+					label_key: 'settings.mail',
+					help_key: 'settings.mail.help',
+					label: 'Mail',
+					help: 'How Proctor sends email.',
+					permission: 'settings.mail.manage',
+					editable_in_desktop: true,
+					test_available: true,
+					fields: [settingsField]
+				}
+			]
+		});
+	}
+
+	if (route === 'GET /api/v1/settings') {
+		return json({
+			categories: [
+				{
+					category: 'Mail',
+					revision: 14,
+					value: { SMTP: { Address: 'smtp.example:587', Password: '********' } },
+					updated_at: at
+				}
+			],
+			revisions: { Mail: 14, Server: 6 }
+		});
+	}
+
+	throw new Error(`Unexpected ${route}`);
+}
+
+void test('server settings carry the schema’s fields and each category as JSON text', async (t) => {
+	const h = served(t, settingsAnswer);
+
+	const schema = await h.service.administration(binding, { kind: 'settingsSchema' });
+	const settings = await h.service.administration(binding, { kind: 'settings' });
+
+	assert.ok(schema.kind === 'data' && schema.data.resource === 'settingsSchema');
+	const field = schema.data.value.categories[0]!.fields[0]!;
+	assert.equal(field.format, 'host:port');
+	assert.deepEqual(field.visibleWhen, { path: 'Mail.Enabled', values: ['true'] });
+	assert.ok(settings.kind === 'data' && settings.data.resource === 'settings');
+	assert.deepEqual(JSON.parse(settings.data.value.categories[0]!.value), {
+		SMTP: { Address: 'smtp.example:587', Password: '********' }
+	});
+});
+
+void test('a settings save sends the category as an object with every revision it was made from', async () => {
+	const h = harness((request) => {
+		assert.equal(path(request), 'PUT /api/v1/settings/VFS');
+		assert.deepEqual(JSON.parse(String(request.body)), {
+			value: { Backend: 'local' },
+			expected_revisions: { VFS: 3, Mail: 14 },
+			apply_when_idle: true
+		});
+
+		return problem(409, 'settings.storage_move_conflict');
+	});
+
+	try {
+		assert.deepEqual(
+			await h.service.administration(binding, {
+				kind: 'saveSettings',
+				category: 'VFS',
+				value: '{"Backend":"local"}',
+				expectedRevisions: [
+					{ category: 'VFS', revision: 3 },
+					{ category: 'Mail', revision: 14 }
+				],
+				applyWhenIdle: true
+			}),
+			{ kind: 'error', reason: 'storageInUse' }
+		);
+	} finally {
+		h.dispose();
+	}
+});
+
+void test('a settings preview names each problem in the server’s words', async () => {
+	const h = harness((request) => {
+		assert.equal(path(request), 'POST /api/v1/settings/Mail/preview');
+
+		return json({
+			changes: [
+				{
+					path: 'Mail.FromAddress',
+					apply: 'live',
+					affects_exams: false,
+					reauthenticate: false,
+					lockout_risk: false,
+					notify_administrators: false
+				}
+			],
+			errors: [{ path: 'Mail.FromAddress', message: 'Must be one plain email address.' }],
+			affects_exams: false,
+			lockout_risk: false,
+			reauthenticate: false
+		});
+	});
+
+	try {
+		const preview = await h.service.administration(binding, {
+			kind: 'previewSettings',
+			category: 'Mail',
+			value: '{"FromAddress":"Exams <x@example>"}',
+			expectedRevisions: [{ category: 'Mail', revision: 14 }]
+		});
+
+		assert.ok(preview.kind === 'data' && preview.data.resource === 'settingsPreview');
+		assert.equal(preview.data.value.errors[0]!.message, 'Must be one plain email address.');
+	} finally {
+		h.dispose();
+	}
+});

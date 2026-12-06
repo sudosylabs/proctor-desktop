@@ -1028,3 +1028,141 @@ export function retentionExams(
 }
 
 // #endregion
+
+// #region Server settings
+
+export function settingsSchema(
+	p: Schema<'SettingsSchemaResponse'>
+): AdministrationValue<'settingsSchema'> {
+	return {
+		categories: p.categories.map((c) => ({
+			category: c.category,
+			label: c.label,
+			help: c.help,
+			editable: c.editable_in_desktop,
+			testable: c.test_available,
+			fields: c.fields.map(settingField)
+		}))
+	};
+}
+
+function settingField(f: Schema<'SettingsField'>) {
+	const limits = f.limits;
+
+	return {
+		path: f.path,
+		type: f.type,
+		label: f.label,
+		help: f.help,
+		secret: f.secret,
+		apply: f.apply,
+		affectsExams: f.affects_exams,
+		lockoutRisk: f.lockout_risk,
+		reauthenticate: f.reauthenticate,
+		notifyAdministrators: f.notify_administrators,
+		...(limits.allowed_values === undefined ? {} : { allowedValues: limits.allowed_values }),
+		...(limits.format === undefined ? {} : { format: limits.format }),
+		...(limits.minimum === undefined ? {} : { minimum: limits.minimum }),
+		...(limits.maximum === undefined ? {} : { maximum: limits.maximum }),
+		...(limits.minimum_duration === undefined
+			? {}
+			: { minimumDuration: limits.minimum_duration }),
+		...(limits.maximum_duration === undefined
+			? {}
+			: { maximumDuration: limits.maximum_duration }),
+		...(limits.maximum_length === undefined ? {} : { maximumLength: limits.maximum_length }),
+		...(f.visible_when === undefined
+			? {}
+			: { visibleWhen: { path: f.visible_when.path, values: f.visible_when.values } })
+	};
+}
+
+function settingsValue(c: Schema<'SettingsCategoryResponse'>) {
+	return {
+		category: c.category,
+		revision: c.revision,
+		value: JSON.stringify(c.value),
+		updatedAt: at(c.updated_at)
+	};
+}
+
+export function settings(p: Schema<'SettingsSnapshotResponse'>): AdministrationValue<'settings'> {
+	return { categories: p.categories.map(settingsValue) };
+}
+
+export function settingsHistory(p: Schema<'SettingsHistoryResponse'>): AdministrationResponse {
+	return projectPage('settingsHistory', p, (item) => ({
+		revision: item.revision,
+		createdAt: at(item.created_at),
+		authorKind: item.author.kind,
+		...(item.author.user_id === undefined ? {} : { authorId: item.author.user_id }),
+		changedPaths: item.changed_paths
+	}));
+}
+
+export function settingsPending(
+	p: Schema<'SettingsStatusResponse'>
+): AdministrationValue<'settingsPending'> {
+	return {
+		items: p.pending.map((pending) => ({
+			id: pending.id,
+			category: pending.category,
+			authorId: pending.author_id,
+			createdAt: at(pending.created_at)
+		}))
+	};
+}
+
+export function settingsPreview(
+	p: Schema<'SettingsPreviewResponse'>
+): AdministrationValue<'settingsPreview'> {
+	return {
+		changes: p.changes.map((change) => ({
+			path: change.path,
+			apply: change.apply,
+			affectsExams: change.affects_exams,
+			lockoutRisk: change.lockout_risk,
+			reauthenticate: change.reauthenticate,
+			notifyAdministrators: change.notify_administrators
+		})),
+		errors: p.errors.map((error) => ({ path: error.path, message: error.message })),
+		affectsExams: p.affects_exams,
+		lockoutRisk: p.lockout_risk,
+		reauthenticate: p.reauthenticate,
+		...(p.activity === undefined
+			? {}
+			: {
+				activity: {
+					openSittings: p.activity.open_sittings,
+					activeAttempts: p.activity.active_attempts,
+					liveEnvironments: p.activity.live_environments
+				}
+			})
+	};
+}
+
+export function settingsSaved(
+	p: Schema<'SettingsChangedResponse'>
+): AdministrationValue<'settingsSaved'> {
+	return {
+		category: p.category,
+		revision: p.revision,
+		lockoutRisk: p.lockout_risk,
+		...(p.pending_id === undefined ? {} : { pendingId: p.pending_id }),
+		warnings: p.warnings ?? []
+	};
+}
+
+export function settingsTest(p: Schema<'SettingsTestResponse'>): AdministrationValue<'settingsTest'> {
+	return {
+		testedOn: p.tested_on.hostname,
+		checks: p.checks.map((check) => ({
+			code: check.code,
+			passed: check.passed,
+			message: check.message,
+			...(check.field === undefined ? {} : { field: check.field })
+		}))
+	};
+}
+
+// #endregion
