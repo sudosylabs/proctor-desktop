@@ -400,7 +400,7 @@ export const executionMessages = Object.freeze({
 	environmentsDescription: defineMessage({
 		id: 'administration.environments.description',
 		defaultMessage:
-			'Where candidates’ code runs during an exam: the image, its resources and its network. An environment is fixed once saved.',
+			'Where candidates’ code runs during an exam: the image, its resources and its network. An environment is fixed once saved: to change one, add a new one and retire the old.',
 		description: 'Under the Code environments heading.'
 	}),
 	environmentsNew: defineMessage({
@@ -416,7 +416,7 @@ export const executionMessages = Object.freeze({
 	environmentsNote: defineMessage({
 		id: 'administration.environments.note',
 		defaultMessage:
-			'Published exams keep the environment they named, even after it’s retired. None: no network at all. Allowlist: only the hosts the execution servers allow.',
+			'Published exams keep the environment they named, even after it’s retired. None: no network at all. Allowlist: only what the execution host’s allowlist lets through.',
 		description: 'Under the table of code environments.'
 	}),
 	environmentColumn: defineMessage({
@@ -426,7 +426,7 @@ export const executionMessages = Object.freeze({
 	}),
 	environmentResources: defineMessage({
 		id: 'administration.environments.column.resources',
-		defaultMessage: 'Resources',
+		defaultMessage: 'Resources for each candidate',
 		description: 'Column heading: CPU, memory and disk.'
 	}),
 	environmentNetwork: defineMessage({
@@ -452,7 +452,7 @@ export const executionMessages = Object.freeze({
 	environmentResourcesValue: defineMessage({
 		id: 'administration.environments.resources.value',
 		defaultMessage: '{cpu} · {memory} · {disk} disk',
-		description: 'Resources, as "2 CPUs · 4 GB · 10 GB disk".'
+		description: 'Resources, as "2 CPUs · 4 GiB · 10 GiB disk".'
 	}),
 	cpuCount: defineMessage({
 		id: 'administration.environments.cpu',
@@ -471,13 +471,13 @@ export const executionMessages = Object.freeze({
 	}),
 	gigabytes: defineMessage({
 		id: 'administration.environments.gb',
-		defaultMessage: '{count} GB',
-		description: 'A size in gigabytes.'
+		defaultMessage: '{count} GiB',
+		description: 'A size in gibibytes.'
 	}),
 	megabytes: defineMessage({
 		id: 'administration.environments.mb',
-		defaultMessage: '{count} MB',
-		description: 'A size in megabytes.'
+		defaultMessage: '{count} MiB',
+		description: 'A size in mebibytes.'
 	}),
 	environmentsEmpty: defineMessage({
 		id: 'administration.environments.empty',
@@ -487,7 +487,7 @@ export const executionMessages = Object.freeze({
 	environmentsEmptyText: defineMessage({
 		id: 'administration.environments.empty.text',
 		defaultMessage:
-			'Exams can’t let candidates run code until there’s an environment. The images it can use come from the execution hosts.',
+			'Exams can’t let candidates run code until there’s an environment. It runs on the execution hosts set up in Settings › Execution.',
 		description: 'Under No code environments yet.'
 	}),
 	environmentRetireTitle: defineMessage({
@@ -627,11 +627,11 @@ export const executionMessages = Object.freeze({
 	assistantShowRetired: defineMessage({
 		id: 'administration.assistant.show.retired',
 		defaultMessage: 'Show retired',
-		description: 'Shows retired profiles in the list.'
+		description: 'Shows retired profiles or environments in the list.'
 	}),
 	assistantHideRetired: defineMessage({
 		id: 'administration.assistant.hide.retired',
 		defaultMessage: 'Hide retired',
-		description: 'Hides retired profiles from the list.'
+		description: 'Hides retired profiles or environments from the list.'
 	})
 });

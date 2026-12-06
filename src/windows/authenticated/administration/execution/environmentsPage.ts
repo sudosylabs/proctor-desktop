@@ -43,6 +43,8 @@ export class EnvironmentsPage extends Disposable implements PageView {
 	private readonly create: ButtonControl;
 	private readonly changes: AdminChanges;
 	private readonly dialog = this._register(new MutableDisposable<IDisposable>());
+	private readonly retiredToggle: ButtonControl;
+	private showRetired = false;
 
 	constructor(
 		body: HTMLElement,
@@ -61,13 +63,23 @@ export class EnvironmentsPage extends Disposable implements PageView {
 			})
 		);
 		this.create.element.hidden = true;
+		this.retiredToggle = this._register(
+			new ButtonControl(headerActions, {
+				variant: 'secondary',
+				label: format.text('assistantShowRetired'),
+				icon: proctorIconFactory('filter.show')
+			})
+		);
+		this.retiredToggle.element.hidden = true;
+		this._register(this.retiredToggle.onDidRequest(() => this.toggleRetired()));
+		headerActions.prepend(this.retiredToggle.element);
 		this._register(this.create.onDidRequest(() => this.newEnvironment()));
 		this.list = this._register(
 			instantiationService.createInstance(
 				AdminList<'environmentProfiles'>,
 				body,
 				'environmentProfiles',
-				{ includeRetired: true },
+				{ includeRetired: false },
 				{
 					label: format.text('environmentsTable'),
 					description: format.text('environmentsNote'),
@@ -81,23 +93,23 @@ export class EnvironmentsPage extends Disposable implements PageView {
 								kind: 'text',
 								primary: environment.name,
 								secondary: environment.image,
+								code: true,
 								secondaryMono: true,
 								strong: true
 							})
 						},
 						{
 							label: format.text('environmentResources'),
-							width: '230px',
+							width: '250px',
 							priority: 2,
 							cell: (environment) => ({
 								kind: 'text',
-								primary: this.resources(environment),
-								mono: true
+								primary: this.resources(environment)
 							})
 						},
 						{
 							label: format.text('environmentNetwork'),
-							width: '120px',
+							width: '110px',
 							priority: 3,
 							cell: (environment) => ({
 								kind: 'text',
@@ -117,14 +129,15 @@ export class EnvironmentsPage extends Disposable implements PageView {
 						},
 						{
 							label: format.text('assistantStatus'),
-							width: '100px',
+							width: '110px',
 							cell: (environment) => ({
 								kind: 'status',
-								text: format.text(
+								text:
 									environment.retiredAt === undefined
-										? 'assistantActive'
-										: 'assistantRetired'
-								),
+										? format.text('assistantActive')
+										: format.text('assistantRetiredOn', {
+											date: format.shortDate(environment.retiredAt)
+										}),
 								tone: 'neutral'
 							})
 						}
@@ -156,9 +169,21 @@ export class EnvironmentsPage extends Disposable implements PageView {
 		);
 		this._register(
 			this.list.onDidLoad((environments) => {
-				this.create.element.hidden = environments.length === 0;
+				// The header offers its actions once there is a list to act on.
+				const empty = environments.length === 0 && !this.showRetired;
+				this.create.element.hidden = empty;
+				this.retiredToggle.element.hidden = empty;
 			})
 		);
+	}
+
+	private toggleRetired(): void {
+		this.showRetired = !this.showRetired;
+		this.retiredToggle.setState({
+			label: this.format.text(this.showRetired ? 'assistantHideRetired' : 'assistantShowRetired'),
+			icon: proctorIconFactory('filter.show')
+		});
+		this.list.setQuery({ includeRetired: this.showRetired });
 	}
 
 	setVisible(visible: boolean): void {

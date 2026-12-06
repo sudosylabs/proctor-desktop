@@ -725,6 +725,35 @@ export class BoardAdministration implements AdministrationClient {
 				});
 			}
 
+			case 'environmentProfiles': {
+				const GiB = 1024 ** 3;
+				const environments = [
+					['python-313', 'python-3.13', 1000, 2, 5, 'none', 3, 15, Date.UTC(2026, 8, 1), undefined],
+					['node22-postgres', 'node-22', 2000, 4, 10, 'allowlist', 4, 30, Date.UTC(2026, 8, 12), undefined],
+					['java21-maven', 'temurin-21', 2000, 4, 10, 'allowlist', 3, 30, Date.UTC(2026, 8, 12), undefined],
+					['go-125', 'go-1.25', 1000, 2, 5, 'none', 2, 15, Date.UTC(2026, 9, 2), undefined],
+					['python-311', 'python-3.11', 1000, 2, 5, 'none', 3, 15, Date.UTC(2026, 0, 4), Date.UTC(2026, 8, 1)]
+				] as const;
+
+				return data('environmentProfiles', {
+					items: environments
+						.map(([name, image, cpuMillis, memory, disk, network, maxTerminals, idle, createdAt, retiredAt], i) => ({
+							id: boardId(1400 + i),
+							name,
+							image,
+							cpuMillis,
+							memoryBytes: memory * GiB,
+							diskBytes: disk * GiB,
+							idleWindowSeconds: idle * 60,
+							maxTerminals,
+							network,
+							createdAt,
+							...(retiredAt === undefined ? {} : { retiredAt })
+						}))
+						.filter((environment) => intent.includeRetired === true || environment.retiredAt === undefined)
+				});
+			}
+
 			case 'assistantUsage':
 				return data('assistantUsage', {
 					attempts: 412,
