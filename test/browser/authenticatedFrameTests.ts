@@ -29,13 +29,20 @@ function check(value: unknown, message: string): asserts value {
 	if (!value) { throw new Error(`Authenticated frame: ${message}`); }
 }
 
-/** Waits up to two seconds for `predicate`; on timeout the error adds what `observed` reports. */
+/**
+ * A resize reaches the frame only through its resize observer, on the next rendering frame, and
+ * a CI runner without a GPU took close to three seconds to draw that frame.
+ */
+const RESIZE_BUDGET = 10_000;
+
+/** Waits for `predicate`, two seconds unless told otherwise; a timeout adds what `observed` reports. */
 async function eventually(
 	predicate: () => boolean,
 	message: string,
-	observed?: () => string
+	observed?: () => string,
+	budget = 2000
 ): Promise<void> {
-	const deadline = performance.now() + 2000;
+	const deadline = performance.now() + budget;
 
 	while (!predicate()) {
 		if (performance.now() > deadline) {
@@ -446,47 +453,14 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			'Narrow windows hide the sidebar without overwriting the preference, then overlay it.'
 		);
 		frame.style.width = '800px';
-		// PROBE: frames delivered while waiting, and when the sidebar finally hides.
-		const probeWindow = root.ownerDocument.defaultView!;
-		let probeFrames = 0;
-		let probeOuterFrames = 0;
-		const probeStart = performance.now();
-
-		const probeLoop = (): void => {
-			probeFrames++;
-			if (performance.now() - probeStart < 12000) { probeWindow.requestAnimationFrame(probeLoop); }
-		};
-
-		probeWindow.requestAnimationFrame(probeLoop);
-
-		const probeOuter = (): void => {
-			probeOuterFrames++;
-			if (performance.now() - probeStart < 12000) { requestAnimationFrame(probeOuter); }
-		};
-
-		requestAnimationFrame(probeOuter);
-
-		while (presentation() !== 'hidden' && performance.now() - probeStart < 12000) {
-			await new Promise((resolve) => setTimeout(resolve, 20));
-		}
-
-		const probeTook = Math.round(performance.now() - probeStart);
-
-		if (probeTook > 1500) {
-			throw new Error(
-				`PROBE hid after ${probeTook}ms as ${presentation()}; frames ${probeFrames} inner, ` +
-				`${probeOuterFrames} outer; visibility ${root.ownerDocument.visibilityState}, ` +
-				`focus ${String(document.hasFocus())}`
-			);
-		}
-
 		await eventually(
 			() => presentation() === 'hidden',
 			'Narrow window hides the sidebar',
 			() =>
 				`presentation ${presentation()}, shell ${root.clientWidth} of ${root.scrollWidth}, ` +
 				`frame ${frame.getBoundingClientRect().width}, viewport ` +
-				`${root.ownerDocument.documentElement.clientWidth}`
+				`${root.ownerDocument.documentElement.clientWidth}`,
+			RESIZE_BUDGET
 		);
 		check(
 			document.defaultView!.localStorage.getItem(LAYOUT_KEYS[0]!) === 'true',
@@ -507,7 +481,12 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			'Choosing a page closes the overlay'
 		);
 		frame.style.width = '1180px';
-		await eventually(() => presentation() === 'docked', 'Wide window docks the sidebar again');
+		await eventually(
+			() => presentation() === 'docked',
+			'Wide window docks the sidebar again',
+			() => `presentation ${presentation()}, shell ${root.clientWidth}`,
+			RESIZE_BUDGET
+		);
 
 		step('Areas follow fresh server context.');
 		navigation.setProductAreas(['account']);
