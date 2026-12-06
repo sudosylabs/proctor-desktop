@@ -171,7 +171,7 @@ export const administrationPageRegistry: Readonly<
 	),
 	desktop: list(
 		'desktopTitle',
-		(f) => f.text('desktopDescription'),
+		(f) => f.institutionText('desktopDescription', 'desktopDescriptionGeneric'),
 		'record',
 		(i, body, actions) => i.createInstance(DesktopPage, body, actions)
 	),

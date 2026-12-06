@@ -31,6 +31,8 @@ export interface TextFieldOptions extends TextFieldState {
 	readonly suffix?: string;
 	/** Shown while the box is empty, such as what an empty value means. */
 	readonly placeholder?: string;
+	/** Values offered as the person types; any other value can still be typed. */
+	readonly suggestions?: readonly string[];
 }
 
 const fieldIds = new IdGenerator('prctr-field-');
@@ -77,6 +79,22 @@ export class TextFieldControl extends Disposable {
 			this.error,
 			this.unavailable
 		);
+
+		if (options.suggestions !== undefined && options.suggestions.length > 0) {
+			const list = document.createElement('datalist');
+			list.id = `${id}-suggestions`;
+			list.append(
+				...options.suggestions.map((value) => {
+					const option = document.createElement('option');
+					option.value = value;
+
+					return option;
+				})
+			);
+			this.element.append(list);
+			this.input.setAttribute('list', list.id);
+		}
+
 		host.append(this.element);
 		this._register(
 			addDisposableListener(this.input, 'input', () => this.change.fire(this.input.value))

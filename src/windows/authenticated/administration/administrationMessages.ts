@@ -405,7 +405,7 @@ const sharedMessages = Object.freeze({
 	desktopDescription: defineMessage({
 		id: 'administration.page.desktop.description',
 		defaultMessage:
-			'Which releases of Proctor Desktop may connect, and whether exams are open on Desktop right now.',
+			'Which builds of Proctor Desktop may connect to {institution}, and whether exams are open on Desktop right now.',
 		description: 'One-line description under the Proctor Desktop heading.'
 	}),
 	desktopAvailability: defineMessage({
@@ -420,17 +420,12 @@ const sharedMessages = Object.freeze({
 	}),
 	desktopOpen: defineMessage({
 		id: 'administration.desktop.open',
-		defaultMessage: 'Open',
+		defaultMessage: 'Ready',
 		description: 'Exams can start on Desktop.'
-	}),
-	desktopNoNewExams: defineMessage({
-		id: 'administration.desktop.no.new',
-		defaultMessage: 'No new exams start',
-		description: 'Note beside maintenance.'
 	}),
 	desktopMessage: defineMessage({
 		id: 'administration.desktop.message',
-		defaultMessage: 'Message for candidates',
+		defaultMessage: 'Message for Proctor Desktop',
 		description: 'Shown in Proctor Desktop during maintenance.'
 	}),
 	desktopReleases: defineMessage({
@@ -440,13 +435,8 @@ const sharedMessages = Object.freeze({
 	}),
 	desktopOldest: defineMessage({
 		id: 'administration.desktop.oldest',
-		defaultMessage: 'Oldest release allowed',
+		defaultMessage: 'Oldest release accepted',
 		description: 'Older releases are asked to update.'
-	}),
-	desktopAnyRelease: defineMessage({
-		id: 'administration.desktop.any',
-		defaultMessage: 'Any release',
-		description: 'No oldest release is set.'
 	}),
 	desktopBlocked: defineMessage({
 		id: 'administration.desktop.blocked',
@@ -455,13 +445,8 @@ const sharedMessages = Object.freeze({
 	}),
 	desktopBlockedNote: defineMessage({
 		id: 'administration.desktop.blocked.note',
-		defaultMessage: 'A blocked build can’t sign in, whatever the oldest release allowed.',
+		defaultMessage: 'A blocked build can’t sign in, whatever the oldest release accepted.',
 		description: 'Explains blocked builds.'
-	}),
-	desktopNoneBlocked: defineMessage({
-		id: 'administration.desktop.none.blocked',
-		defaultMessage: 'No builds are blocked.',
-		description: 'Shown when no build is blocked.'
 	}),
 	desktopBuild: defineMessage({
 		id: 'administration.desktop.build',
@@ -475,7 +460,7 @@ const sharedMessages = Object.freeze({
 	}),
 	desktopExamsDescription: defineMessage({
 		id: 'administration.desktop.exams.description',
-		defaultMessage: 'Maintenance stops new exams from starting on Desktop.',
+		defaultMessage: 'Maintenance stops Desktop signing in and starting attempts.',
 		description: 'Under Exams on Proctor Desktop.'
 	}),
 	desktopMaintenance: defineMessage({
@@ -485,17 +470,17 @@ const sharedMessages = Object.freeze({
 	}),
 	desktopMessageDescription: defineMessage({
 		id: 'administration.desktop.message.description',
-		defaultMessage: 'Shown in Proctor Desktop instead of the sign-in button.',
+		defaultMessage: 'Plain text Desktop shows with its status, at most 500 characters. Empty shows none.',
 		description: 'Under Message for candidates.'
 	}),
 	desktopBackAt: defineMessage({
 		id: 'administration.desktop.back.at',
-		defaultMessage: 'Back at',
+		defaultMessage: 'Try again at',
 		description: 'When Desktop tries again after maintenance.'
 	}),
 	desktopBackAtDescription: defineMessage({
 		id: 'administration.desktop.back.at.description',
-		defaultMessage: 'Desktop tries again by itself then.',
+		defaultMessage: 'Desktop tries again by itself then. Optional.',
 		description: 'Under Back at.'
 	}),
 	desktopBackAtNone: defineMessage({
@@ -505,28 +490,8 @@ const sharedMessages = Object.freeze({
 	}),
 	desktopOldestDescription: defineMessage({
 		id: 'administration.desktop.oldest.description',
-		defaultMessage: 'Older releases are asked to update before they sign in.',
+		defaultMessage: 'A plain version such as 1.4.0. Suggestions are the releases this server verifies; you can type another. Empty accepts any.',
 		description: 'Under Oldest release allowed.'
-	}),
-	desktopReleaseOn: defineMessage({
-		id: 'administration.desktop.release.on',
-		defaultMessage: '{release} · {date}',
-		description: 'A release and the day it came out, as “1.4.0 · 2 Oct 2026”.'
-	}),
-	desktopNewest: defineMessage({
-		id: 'administration.desktop.newest',
-		defaultMessage: 'Newest release',
-		description: 'The newest release this server verifies.'
-	}),
-	desktopReleasedOn: defineMessage({
-		id: 'administration.desktop.released.on',
-		defaultMessage: 'Released {date}',
-		description: 'Under Newest release.'
-	}),
-	desktopNoReleases: defineMessage({
-		id: 'administration.desktop.no.releases',
-		defaultMessage: 'No signed releases yet',
-		description: 'Newest release when the server verifies none.'
 	}),
 	desktopBlockBuild: defineMessage({
 		id: 'administration.desktop.block.build',
@@ -540,13 +505,8 @@ const sharedMessages = Object.freeze({
 	}),
 	desktopBuildFor: defineMessage({
 		id: 'administration.desktop.build.for',
-		defaultMessage: '{release} for {platform}',
+		defaultMessage: '{release} · {platform}',
 		description: 'A release on a platform, as “1.5.1 for Windows”.'
-	}),
-	desktopBuildId: defineMessage({
-		id: 'administration.desktop.build.id',
-		defaultMessage: 'Build {id}',
-		description: 'A build identifier under its release.'
 	}),
 	desktopMac: defineMessage({
 		id: 'administration.desktop.platform.mac',
@@ -581,7 +541,7 @@ const sharedMessages = Object.freeze({
 	}),
 	desktopChangedFrom: defineMessage({
 		id: 'administration.desktop.changed.from',
-		defaultMessage: 'Changed from “{value}”.',
+		defaultMessage: 'Changed from {value}.',
 		description: 'Under a changed setting: what it was.'
 	}),
 	desktopCopyBuild: defineMessage({
@@ -602,7 +562,7 @@ const sharedMessages = Object.freeze({
 	desktopUnblockBody: defineMessage({
 		id: 'administration.desktop.unblock.body',
 		defaultMessage:
-			'It can sign in again, so it only needs to meet the oldest release allowed.',
+			'It can sign in again, so it only needs to meet the oldest release accepted.',
 		description: 'Body of the unblock confirmation.'
 	}),
 	desktopUnblockConfirm: defineMessage({
@@ -652,12 +612,12 @@ const sharedMessages = Object.freeze({
 	}),
 	desktopNoneBlockedTitle: defineMessage({
 		id: 'administration.desktop.none.blocked.title',
-		defaultMessage: 'No builds are blocked',
+		defaultMessage: 'No blocked builds',
 		description: 'Title of the empty Blocked builds section.'
 	}),
 	desktopNoneBlockedText: defineMessage({
 		id: 'administration.desktop.none.blocked.text',
-		defaultMessage: 'Block a build if it has a problem. It can’t sign in until you unblock it.',
+		defaultMessage: 'Every verified build at or above the oldest release accepted can sign in.',
 		description: 'Under No builds are blocked.'
 	}),
 	periodsOwner: defineMessage({
@@ -872,7 +832,92 @@ export const administrationMessages = Object.freeze({
 	...problemCodeMessages,
 	...jobTypeMessages,
 	...jobStageMessages,
-	...mailTemplateMessages
+	...mailTemplateMessages,
+	desktopDescriptionGeneric: defineMessage({
+		id: 'administration.page.desktop.description.generic',
+		defaultMessage: 'Which builds of Proctor Desktop may connect, and whether exams are open on Desktop right now.',
+		description: 'Proctor Desktop description when the institution name is unknown.'
+	}),
+	desktopOldestNoReleases: defineMessage({
+		id: 'administration.desktop.oldest.no.releases',
+		defaultMessage: 'A plain version such as 1.4.0. This server verifies no releases yet, so there’s nothing to suggest; empty accepts any.',
+		description: 'Under Oldest release accepted when the server verifies no releases.'
+	}),
+	desktopOldestInvalid: defineMessage({
+		id: 'administration.desktop.oldest.invalid',
+		defaultMessage: 'Must be a plain version such as 1.4.0.',
+		description: 'The oldest release typed isn’t a plain version.'
+	}),
+	desktopPlatformArch: defineMessage({
+		id: 'administration.desktop.platform.arch',
+		defaultMessage: '{platform} {architecture}',
+		description: 'A platform and processor, as in "Windows x64".'
+	}),
+	desktopPlatformLine: defineMessage({
+		id: 'administration.desktop.platform.line',
+		defaultMessage: '{platform} · {architecture}',
+		description: 'A platform and processor in the releases table, as in "macOS · arm64".'
+	}),
+	desktopUnknownBuild: defineMessage({
+		id: 'administration.desktop.unknown.build',
+		defaultMessage: 'Not a build this server lists',
+		description: 'Under a blocked build the server’s catalogue doesn’t name.'
+	}),
+	desktopVerified: defineMessage({
+		id: 'administration.desktop.verified',
+		defaultMessage: 'Verified releases',
+		description: 'Heading of the builds this server verifies.'
+	}),
+	desktopVerifiedNote: defineMessage({
+		id: 'administration.desktop.verified.note',
+		defaultMessage: 'The builds this server checks, as it was released with them. The newest for each platform is marked.',
+		description: 'Under Verified releases.'
+	}),
+	desktopReleaseColumn: defineMessage({
+		id: 'administration.desktop.column.release',
+		defaultMessage: 'Release',
+		description: 'Column heading: a Proctor Desktop release.'
+	}),
+	desktopPlatformColumn: defineMessage({
+		id: 'administration.desktop.column.platform',
+		defaultMessage: 'Platform',
+		description: 'Column heading: a build’s platform.'
+	}),
+	desktopReleasedColumn: defineMessage({
+		id: 'administration.desktop.column.released',
+		defaultMessage: 'Released',
+		description: 'Column heading: when a build was released.'
+	}),
+	desktopNewestMark: defineMessage({
+		id: 'administration.desktop.newest.mark',
+		defaultMessage: 'Newest',
+		description: 'Marks the newest build for its platform.'
+	}),
+	desktopNoReleasesTitle: defineMessage({
+		id: 'administration.desktop.no.releases.title',
+		defaultMessage: 'No verified releases',
+		description: 'Verified releases when the server lists none.'
+	}),
+	desktopNoReleasesText: defineMessage({
+		id: 'administration.desktop.no.releases.text',
+		defaultMessage: 'This server release lists no Proctor Desktop builds. Desktop builds can still be blocked by their build ID.',
+		description: 'Under No verified releases.'
+	}),
+	desktopMaintenanceBanner: defineMessage({
+		id: 'administration.desktop.maintenance.banner',
+		defaultMessage: 'During maintenance Proctor Desktop can’t sign in or start an attempt. Candidates already in an attempt keep working.',
+		description: 'Banner while maintenance is chosen but not yet started.'
+	}),
+	desktopRevision: defineMessage({
+		id: 'administration.desktop.revision',
+		defaultMessage: 'Revision {revision}',
+		description: 'On the record line: the Desktop policy’s revision.'
+	}),
+	desktopChangedOn: defineMessage({
+		id: 'administration.desktop.changed.on',
+		defaultMessage: 'Changed on {date}',
+		description: 'On the record line: when the Desktop policy last changed.'
+	})
 });
 
 export type AdministrationMessage = keyof typeof administrationMessages;

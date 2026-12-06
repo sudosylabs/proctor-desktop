@@ -666,18 +666,50 @@ export class BoardAdministration implements AdministrationClient {
 				});
 			case 'desktopCompatibility':
 				return data('desktopCompatibility', {
-					revision: 3,
+					revision: 6,
 					availability: 'ready',
-					minimumRelease: '1.4.0',
+					minimumRelease: '1.6.0',
 					message: '',
 					revokedBuilds: [
 						{
-							buildId: '2026.10.14-win-x64',
-							reason: 'Screen recording could be paused'
+							buildId: '1.5.1-win32-x64',
+							reason: 'Screen recording could be paused from the tray.',
+							release: '1.5.1',
+							platform: 'win32',
+							architecture: 'x64',
+							revokedAt: Date.UTC(2026, 9, 16, 10)
+						},
+						{
+							buildId: '2026.11.03-dev',
+							reason: 'Internal test build seen on a student laptop.',
+							revokedAt: Date.UTC(2026, 10, 4, 15)
 						}
 					],
-					updatedAt: Date.UTC(2026, 9, 1, 10)
+					updatedAt: Date.UTC(2026, 9, 16, 10)
 				});
+
+			case 'desktopReleases': {
+				const builds = [
+					['1.6.2', 'darwin', 'arm64', Date.UTC(2026, 10, 18), true],
+					['1.6.2', 'darwin', 'x64', Date.UTC(2026, 10, 18), true],
+					['1.6.2', 'win32', 'x64', Date.UTC(2026, 10, 18), true],
+					['1.6.2', 'linux', 'x64', Date.UTC(2026, 10, 18), true],
+					['1.6.1', 'win32', 'x64', Date.UTC(2026, 10, 2), false],
+					['1.5.1', 'win32', 'x64', Date.UTC(2026, 9, 14), false]
+				] as const;
+
+				return data('desktopReleases', {
+					items: builds.map(([release, platform, architecture, releasedAt, newest]) => ({
+						buildId: `${release}-${platform}-${architecture}`,
+						release,
+						platform,
+						architecture,
+						newest,
+						releasedAt
+					}))
+				});
+			}
+
 			case 'retentionControl':
 				return data('retentionControl', {
 					revision: 3,

@@ -5,8 +5,8 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../workbench/documentElements.js';
 import { isHTMLElement } from '../../../../vs/base/browser/dom.js';
+import { BannerControl } from '../../../workbench/controls/bannerControl.js';
 import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import { TextFieldControl } from '../../../workbench/controls/textField.js';
 import { SegmentedControl } from '../../../workbench/controls/segmentedControl.js';
@@ -20,6 +20,7 @@ import {
 import type {
 	AdministrationIntentOf,
 	AdministrationValue,
+	desktopArchitectures,
 	desktopPlatforms
 } from '../../../../shared/administration/administrationProtocol.js';
 import { IClipboardService } from '../../../../vs/platform/clipboard/common/clipboardService.js';
@@ -42,6 +43,7 @@ type Releases = AdministrationValue<'desktopReleases'>;
 type Release = Releases['items'][number];
 type Availability = Desktop['availability'];
 type Platform = (typeof desktopPlatforms)[number];
+type Architecture = (typeof desktopArchitectures)[number];
 
 interface Draft {
 	availability: Availability;
@@ -52,11 +54,13 @@ interface Draft {
 }
 
 const HOUR = 60 * 60 * 1000;
+/** A plain release version, as the server takes it: "1.4.0". */
+const VERSION = /^\d+\.\d+\.\d+$/;
 
 /**
- * Which releases of Proctor Desktop may connect, and whether exams are open on Desktop, edited
- * in place: availability with its message and return time, the oldest release allowed, the
- * newest release, and the builds blocked from signing in.
+ * Which builds of Proctor Desktop may connect, and whether exams are open on Desktop, edited in
+ * place: availability with its message and return time, the oldest release accepted, the builds
+ * blocked from signing in, and the releases this server verifies.
  */
 export class DesktopPage extends Disposable implements PageView {
 	private readonly desktop: ServerRead<'administration', Desktop>;
@@ -64,9 +68,12 @@ export class DesktopPage extends Disposable implements PageView {
 	private readonly availability: PageSection;
 	private readonly releases: PageSection;
 	private readonly blocked: PageSection;
+	private readonly verified: PageSection;
+	private readonly banner: BannerControl;
 	private readonly availabilityRows: PageSettings;
 	private readonly releaseRows: PageSettings;
 	private readonly builds: PageTable<Build>;
+	private readonly releaseTable: PageTable<Release>;
 	private readonly discard: ButtonControl;
 	private readonly save: ButtonControl;
 	private readonly changes: AdminChanges;
@@ -86,8 +93,8 @@ export class DesktopPage extends Disposable implements PageView {
 		this.changes = this._register(instantiationService.createInstance(AdminChanges));
 		this.discard = this._register(
 			new ButtonControl(headerActions, {
-				variant: 'secondary',
-				label: format.text('settingsDiscard')
+				variant: 'ghost',
+				label: format.text('policyDiscard')
 			})
 		);
 		this.save = this._register(
@@ -113,6 +120,7 @@ export class DesktopPage extends Disposable implements PageView {
 					plain: true
 				})
 			);
+		this.banner = this._register(new BannerControl(body));
 		this.availability = section(format.text('desktopAvailability'));
 		this.releases = section(format.text('desktopReleases'));
 		this.blocked = section(
@@ -120,6 +128,7 @@ export class DesktopPage extends Disposable implements PageView {
 			format.text('desktopBlockedNote'),
 			true
 		);
+		this.verified = section(format.text('desktopVerified'), format.text('desktopVerifiedNote'));
 		const changed = format.text('settingsChanged');
 		this.availabilityRows = this._register(
 			new PageSettings(this.availability.content, changed)
@@ -158,25 +167,92 @@ export class DesktopPage extends Disposable implements PageView {
 				columns: [
 					{
 						label: format.text('desktopBuild'),
-						cell: (build) => ({
-							kind: 'text',
-							primary: this.buildName(build),
-							secondary: format.text('desktopBuildId', { id: build.buildId }),
-							strong: true
-						})
+						cell: (build) =>
+							build.release === undefined
+								? {
+									kind: 'text',
+									primary: build.buildId,
+									secondary: format.text('desktopUnknownBuild'),
+									strong: true,
+									code: true
+								}
+								: {
+									kind: 'text',
+									primary: this.buildName(build),
+									secondary: build.buildId,
+									secondaryMono: true,
+									strong: true
+								}
 					},
 					{
 						label: format.text('desktopWhy'),
-						width: '280px',
+						width: '260px',
 						cell: (build) => ({ kind: 'text', primary: build.reason, wrap: true })
 					},
 					{
 						label: format.text('desktopBlockedColumn'),
-						width: '110px',
-						align: 'end',
+						width: '150px',
 						cell: (build) => ({
 							kind: 'text',
 							primary: format.shortDate(build.revokedAt)
+						})
+					}
+				]
+			})
+		);
+		this.releaseTable = this._register(
+			new PageTable<Release>(this.verified.content, {
+				label: format.text('desktopVerified'),
+				rowId: (release) => release.buildId,
+				pageSize: 50,
+				labels: {
+					previous: format.text('pagerPrevious'),
+					next: format.text('pagerNext'),
+					showing: (first, last, total) =>
+						format.text('listShowing', {
+							range: format.pagerLabels('').range(first, last, total, false)
+						})
+				},
+				columns: [
+					{
+						label: format.text('desktopReleaseColumn'),
+						cell: (release) => ({
+							kind: 'text',
+							primary: release.release,
+							secondary: release.buildId,
+							secondaryMono: true,
+							strong: true,
+							code: true
+						})
+					},
+					{
+						label: '',
+						width: '90px',
+						cell: (release) => ({
+							kind: 'text',
+							primary: release.newest ? format.text('desktopNewestMark') : '',
+							quiet: true
+						})
+					},
+					{
+						label: format.text('desktopPlatformColumn'),
+						width: '150px',
+						cell: (release) => ({
+							kind: 'text',
+							primary: format.text('desktopPlatformLine', {
+								platform: this.platform(release.platform),
+								architecture: release.architecture
+							})
+						})
+					},
+					{
+						label: format.text('desktopReleasedColumn'),
+						width: '100px',
+						align: 'end',
+						cell: (release) => ({
+							kind: 'text',
+							primary: format.shortDate(release.releasedAt),
+							mono: true
 						})
 					}
 				]
@@ -220,7 +296,7 @@ export class DesktopPage extends Disposable implements PageView {
 			draft.availability !== desktop.availability ||
 			draft.message.trim() !== desktop.message ||
 			draft.retryAt !== desktop.retryAt ||
-			draft.minimumRelease !== desktop.minimumRelease
+			draft.minimumRelease.trim() !== desktop.minimumRelease
 		);
 	}
 
@@ -229,7 +305,17 @@ export class DesktopPage extends Disposable implements PageView {
 			? build.buildId
 			: this.format.text('desktopBuildFor', {
 				release: build.release,
-				platform: this.platform(build.platform)
+				platform: this.platformWith(build.platform, build.architecture)
+			});
+	}
+
+	/** "Windows x64", or the platform alone when the processor isn't known. */
+	private platformWith(platform: Platform, architecture: Architecture | undefined): string {
+		return architecture === undefined
+			? this.platform(platform)
+			: this.format.text('desktopPlatformArch', {
+				platform: this.platform(platform),
+				architecture
 			});
 	}
 
@@ -256,12 +342,22 @@ export class DesktopPage extends Disposable implements PageView {
 		this.releases.setState(this.desktop.state, false, retry);
 		this.blocked.element.hidden = desktop === undefined;
 		this.blocked.setAction(desktop !== undefined && !this.saving);
+		this.renderReleases();
 
 		if (desktop === undefined) {
 			this.updateButtons();
 
 			return;
 		}
+
+		this.pane.setHeading({
+			title: this.format.text('desktopTitle'),
+			description: this.format.institutionText('desktopDescription', 'desktopDescriptionGeneric'),
+			record: [
+				this.format.text('desktopRevision', { revision: String(desktop.revision) }),
+				this.format.text('desktopChangedOn', { date: this.format.shortDate(desktop.updatedAt) })
+			]
+		});
 
 		// A refreshed policy replaces an unchanged draft, never one the person is editing.
 		if (this.draft === undefined || !this.changed(desktop, this.draft)) { this.draft = this.fresh(desktop); }
@@ -302,37 +398,38 @@ export class DesktopPage extends Disposable implements PageView {
 					);
 				}
 			},
+			{
+				id: 'message',
+				title: this.format.text('desktopMessage'),
+				description: this.format.text('desktopMessageDescription'),
+				changed: draft.message.trim() !== desktop.message,
+				control: (host: HTMLElement, store: DisposableStore) => {
+					const input = store.add(
+						new TextFieldControl(host, {
+							label: this.format.text('desktopMessage'),
+							value: draft.message,
+							disabled: this.saving
+						})
+					);
+					store.add(
+						input.onDidChange((value) => {
+							const before = draft.message.trim() !== desktop.message;
+							draft.message = value;
+
+							if (before !== (value.trim() !== desktop.message)) { this.renderKeepingFocus(); }
+							else { this.updateButtons(); }
+						})
+					);
+				}
+			},
 			...(maintenance
 				? [
-					{
-						id: 'message',
-						title: this.format.text('desktopMessage'),
-						description: this.format.text('desktopMessageDescription'),
-						changed: draft.message.trim() !== desktop.message,
-						control: (host: HTMLElement, store: DisposableStore) => {
-							const input = store.add(
-								new TextFieldControl(host, {
-									label: this.format.text('desktopMessage'),
-									value: draft.message,
-									disabled: this.saving
-								})
-							);
-							store.add(
-								input.onDidChange((value) => {
-									const before = draft.message.trim() !== desktop.message;
-									draft.message = value;
-
-									if (before !== (value.trim() !== desktop.message)) { this.renderKeepingFocus(); }
-									else { this.updateButtons(); }
-								})
-							);
-						}
-					},
 					{
 						id: 'retryAt',
 						title: this.format.text('desktopBackAt'),
 						description: this.format.text('desktopBackAtDescription'),
 						changed: draft.retryAt !== desktop.retryAt,
+						short: 'choice' as const,
 						control: (host: HTMLElement, store: DisposableStore) =>
 							this.retryControl(host, store, draft)
 					}
@@ -340,37 +437,19 @@ export class DesktopPage extends Disposable implements PageView {
 				: [])
 		]);
 		const releases = this.releaseList.data?.items ?? [];
-		const newest = [...releases]
-			.filter((release) => release.newest)
-			.sort((first, second) => second.releasedAt - first.releasedAt)[0];
+		const invalid = this.invalidRelease(draft);
 		this.releaseRows.render([
 			{
 				id: 'minimumRelease',
 				title: this.format.text('desktopOldest'),
-				description: this.format.text('desktopOldestDescription'),
-				changed: draft.minimumRelease !== desktop.minimumRelease,
-				control: (host, store) => this.releaseControl(host, store, draft, releases)
-			},
-			{
-				id: 'newest',
-				title: this.format.text('desktopNewest'),
-				...(newest === undefined
-					? {}
-					: {
-						description: this.format.text('desktopReleasedOn', {
-							date: this.format.date(newest.releasedAt)
-						})
-					}),
-				control: (host) =>
-					host.append(
-						createElementFactory(host.ownerDocument)(
-							'span.prctr-page-settings__value',
-							{
-								textContent:
-									newest?.release ?? this.format.text('desktopNoReleases')
-							}
-						)
-					)
+				description: this.format.text(
+					releases.length === 0 ? 'desktopOldestNoReleases' : 'desktopOldestDescription'
+				),
+				changed: draft.minimumRelease.trim() !== desktop.minimumRelease,
+				...(invalid ? { error: this.format.text('desktopOldestInvalid') } : {}),
+				mono: true,
+				short: 'choice',
+				control: (host, store) => this.releaseControl(host, store, draft, releases, invalid)
 			}
 		]);
 		this.blocked.setState(
@@ -420,48 +499,62 @@ export class DesktopPage extends Disposable implements PageView {
 		);
 	}
 
+	/** The oldest release accepted, typed, with this server's verified releases suggested. */
 	private releaseControl(
 		host: HTMLElement,
 		store: DisposableStore,
 		draft: Draft,
-		releases: readonly Release[]
+		releases: readonly Release[],
+		invalid: boolean
 	): void {
-		// One choice per release, dated by its first build; the policy names a release, not a build.
-		const byRelease = new Map<string, number>();
-
-		for (const release of releases) {
-			const known = byRelease.get(release.release);
-
-			if (known === undefined || release.releasedAt < known) { byRelease.set(release.release, release.releasedAt); }
-		}
-
-		if (draft.minimumRelease !== '' && !byRelease.has(draft.minimumRelease)) { byRelease.set(draft.minimumRelease, Number.NaN); }
-
-		const select = store.add(
-			new SelectControl<string>(host, {
+		const input = store.add(
+			new TextFieldControl(host, {
 				label: this.format.text('desktopOldest'),
 				value: draft.minimumRelease,
-				caret: proctorIconFactory('action.expand', 14),
+				suggestions: [...new Set(releases.map((release) => release.release))],
 				disabled: this.saving,
-				choices: [
-					{ value: '', label: this.format.text('desktopAnyRelease') },
-					...[...byRelease].map(([release, at]) => ({
-						value: release,
-						label: Number.isNaN(at)
-							? release
-							: this.format.text('desktopReleaseOn', {
-								release,
-								date: this.format.shortDate(at)
-							})
-					}))
-				]
+				...(invalid ? { error: this.format.text('desktopOldestInvalid') } : {})
 			})
 		);
 		store.add(
-			select.onDidChange((value) => {
+			input.onDidChange((value) => {
+				const desktop = this.desktop.data;
+				const before = this.invalidRelease(draft);
+				const wasChanged = draft.minimumRelease.trim() !== desktop?.minimumRelease;
 				draft.minimumRelease = value;
-				this.renderKeepingFocus();
+
+				// Only a change of mark or error redraws, so typing keeps focus.
+				if (
+					before !== this.invalidRelease(draft) ||
+					wasChanged !== (value.trim() !== desktop?.minimumRelease)
+				) { this.renderKeepingFocus(); }
+				else { this.updateButtons(); }
 			})
+		);
+	}
+
+	private invalidRelease(draft: Draft): boolean {
+		const typed = draft.minimumRelease.trim();
+
+		return typed !== '' && !VERSION.test(typed);
+	}
+
+	/** The releases this server verifies, newest first, or why there are none. */
+	private renderReleases(): void {
+		const releases = this.releaseList.data?.items;
+		this.verified.setState(
+			this.releaseList.state,
+			releases !== undefined && releases.length === 0
+				? {
+					title: this.format.text('desktopNoReleasesTitle'),
+					text: this.format.text('desktopNoReleasesText')
+				}
+				: false,
+			() => void this.releaseList.refresh()
+		);
+		this.releaseTable.element.hidden = releases === undefined || releases.length === 0;
+		this.releaseTable.setItems(
+			[...(releases ?? [])].sort((first, second) => second.releasedAt - first.releasedAt)
 		);
 	}
 
@@ -486,16 +579,26 @@ export class DesktopPage extends Disposable implements PageView {
 		const changed =
 			desktop !== undefined && draft !== undefined && this.changed(desktop, draft);
 		const starting = desktop?.availability === 'ready' && draft?.availability === 'maintenance';
+
+		if (starting) {
+			this.banner.show({
+				tone: 'warning',
+				icon: proctorIconFactory('status.warning', 18),
+				text: this.format.text('desktopMaintenanceBanner')
+			});
+		} else { this.banner.hide(); }
+
 		this.discard.element.hidden = !changed && !this.saving;
 		this.save.element.hidden = !changed && !this.saving;
 		this.discard.setState({
-			label: this.format.text('settingsDiscard'),
+			label: this.format.text('policyDiscard'),
 			disabled: this.saving
 		});
 		this.save.element.dataset.variant = starting ? 'danger' : 'brand';
 		this.save.setState({
 			label: this.format.text(starting ? 'desktopStartMaintenance' : 'settingsSave'),
 			icon: proctorIconFactory(starting ? 'action.maintenance' : 'action.confirm'),
+			disabled: draft !== undefined && this.invalidRelease(draft),
 			busy: this.saving
 		});
 	}
@@ -508,8 +611,8 @@ export class DesktopPage extends Disposable implements PageView {
 			kind: 'replaceDesktopCompatibility',
 			expectedRevision: desktop.revision,
 			availability: draft.availability,
-			minimumRelease: draft.minimumRelease,
-			message: draft.availability === 'maintenance' ? draft.message.trim() : '',
+			minimumRelease: draft.minimumRelease.trim(),
+			message: draft.message.trim(),
 			...(draft.availability === 'maintenance' && draft.retryAt !== undefined
 				? { retryAt: draft.retryAt }
 				: {}),
