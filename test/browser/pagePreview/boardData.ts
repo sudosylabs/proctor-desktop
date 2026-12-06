@@ -621,21 +621,48 @@ export class BoardAdministration implements AdministrationClient {
 					localLogin: true,
 					publicRegistration: false,
 					invitationAdmission: true,
-					invitationLocalCredential: true,
+					invitationLocalCredential: false,
 					desktopAuthorization: true,
 					durableMail: true,
 					roleHolderMfaRequired: false,
 					roleHolderMfaEnforced: true,
 					sessionIdleDefault: 720,
 					sessionIdleMaximum: 1440,
+					sessionAbsoluteMinutes: 20160,
 					sessionAbsoluteDefault: 43200,
-					sessionAbsoluteMaximum: 129600,
+					sessionAbsoluteMaximum: 43200,
 					providers: [
-						{ id: 'entra', displayName: 'Northbridge single sign-on', type: 'oidc' }
+						{ id: 'microsoft', displayName: 'Microsoft', type: 'oidc' },
+						{ id: 'campus-cas', displayName: 'Campus sign-in', type: 'cas' }
 					],
-					providerAdmissions: [{ providerId: 'entra', mode: 'linked_only' }],
-					history: [],
+					providerAdmissions: [{ providerId: 'microsoft', mode: 'auto_provision' }],
+					history: [
+						{
+							fromRevision: 12,
+							toRevision: 13,
+							changedAt: Date.UTC(2026, 8, 4, 10, 2),
+							actorId: boardId(PEOPLE.findIndex((person) => person.name === 'Grace Adeyemi') + 1),
+							changedFields: ['session_idle_minutes']
+						},
+						{
+							fromRevision: 13,
+							toRevision: 14,
+							changedAt: Date.UTC(2026, 9, 27, 11, 15),
+							actorId: 'p'.repeat(26),
+							changedFields: ['local_login_enabled', 'invitation_local_credential_enabled']
+						}
+					],
 					updatedAt: Date.UTC(2026, 9, 27, 11, 15)
+				});
+			case 'preflightAccessPolicy':
+				return data('accessPolicyPreflight', {
+					blockers:
+						intent.localLogin ||
+							intent.providerAdmissions.some((admission) => admission.mode !== 'linked_only')
+							? []
+							: [{ code: 'last_system_administrator_path' }],
+					roleHoldersWithoutMfa: 14,
+					singleFactorSessions: 41
 				});
 			case 'desktopCompatibility':
 				return data('desktopCompatibility', {

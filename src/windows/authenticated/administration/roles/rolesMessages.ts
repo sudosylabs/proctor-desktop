@@ -322,7 +322,7 @@ export const rolesMessages = Object.freeze({
 	}),
 	policyDiscard: defineMessage({
 		id: 'administration.access.discard',
-		defaultMessage: 'Discard changes',
+		defaultMessage: 'Discard',
 		description: 'Puts the access policy back as it was.'
 	}),
 	policySignIn: defineMessage({
@@ -337,7 +337,7 @@ export const rolesMessages = Object.freeze({
 	}),
 	policyLocalLoginDescription: defineMessage({
 		id: 'administration.access.local.login.description',
-		defaultMessage: 'For people without single sign-on, such as external examiners.',
+		defaultMessage: 'People may sign in with a password Proctor keeps.',
 		description: 'Description of the password setting.'
 	}),
 	policyRegistration: defineMessage({
@@ -347,7 +347,7 @@ export const rolesMessages = Object.freeze({
 	}),
 	policyRegistrationDescription: defineMessage({
 		id: 'administration.access.registration.description',
-		defaultMessage: 'Anyone can create an account without an invitation.',
+		defaultMessage: 'Anyone may create their own account. They have no affiliation until one is added.',
 		description: 'Description of the open registration setting.'
 	}),
 	policyInvitations: defineMessage({
@@ -357,7 +357,7 @@ export const rolesMessages = Object.freeze({
 	}),
 	policyInvitationsDescription: defineMessage({
 		id: 'administration.access.invitations.description',
-		defaultMessage: 'People join only when invited by email or imported.',
+		defaultMessage: 'Pending invitations can be accepted to let people in.',
 		description: 'Description of the invitation setting.'
 	}),
 	policyInvitationPassword: defineMessage({
@@ -367,7 +367,7 @@ export const rolesMessages = Object.freeze({
 	}),
 	policyInvitationPasswordDescription: defineMessage({
 		id: 'administration.access.invitation.password.description',
-		defaultMessage: 'Otherwise they must use single sign-on to accept.',
+		defaultMessage: 'Someone accepting an invitation may set a Proctor password instead of using external sign-in.',
 		description: 'Description of the setting.'
 	}),
 	policyDesktop: defineMessage({
@@ -378,88 +378,37 @@ export const rolesMessages = Object.freeze({
 	policyDesktopDescription: defineMessage({
 		id: 'administration.access.desktop.description',
 		defaultMessage:
-			'Lets Proctor Desktop sign in through the browser. Needed for exams on Desktop.',
+			'Proctor Desktop may sign in through the browser. Exams on Desktop need it.',
 		description: 'Description of the Desktop sign-in setting.'
-	}),
-	policyProtection: defineMessage({
-		id: 'administration.policy.protection',
-		defaultMessage: 'Extra protection',
-		description: 'Section of two-step verification and session lengths.'
 	}),
 	policyJoining: defineMessage({
 		id: 'administration.policy.joining',
 		defaultMessage: 'Joining',
 		description: 'Section of how people join: invitations and registration.'
 	}),
-	policyTwoStepOptional: defineMessage({
-		id: 'administration.policy.two.step.optional',
-		defaultMessage: 'Optional',
-		description: 'Two-step verification is up to each person.'
-	}),
-	policyTwoStepRoles: defineMessage({
-		id: 'administration.policy.two.step.roles',
-		defaultMessage: 'Required for roles',
-		description: 'Anyone who holds a role must use two-step verification.'
-	}),
-	policyNoProviders: defineMessage({
-		id: 'administration.policy.no.providers',
-		defaultMessage: 'Single sign-on',
-		description: 'Row shown when no single sign-on provider is set up.'
-	}),
-	policyNoProvidersDescription: defineMessage({
-		id: 'administration.policy.no.providers.description',
-		defaultMessage:
-			'Providers are set up on the server. Until then, people sign in with a Proctor password.',
-		description: 'Under Single sign-on when none is set up.'
-	}),
-	policyNotSetUp: defineMessage({
-		id: 'administration.policy.not.set.up',
-		defaultMessage: 'Not set up',
-		description: 'Value of Single sign-on when none is set up.'
-	}),
-	policyProviders: defineMessage({
-		id: 'administration.access.providers',
-		defaultMessage: 'Sign-in providers',
-		description: 'Section with single sign-on providers.'
-	}),
-	policyProvidersEmpty: defineMessage({
-		id: 'administration.access.providers.empty',
-		defaultMessage: 'No single sign-on providers are set up on the server.',
-		description: 'Shown when there are no providers.'
-	}),
 	policyLinkedOnly: defineMessage({
 		id: 'administration.access.linked.only',
-		defaultMessage: 'Existing accounts only',
+		defaultMessage: 'Linked accounts only',
 		description: 'Provider admission: only accounts already linked.'
 	}),
 	policyInvitationRequired: defineMessage({
 		id: 'administration.access.invitation.required',
-		defaultMessage: 'With an invitation',
+		defaultMessage: 'By invitation',
 		description: 'Provider admission: new people need an invitation.'
 	}),
 	policyAutoProvision: defineMessage({
 		id: 'administration.access.auto.provision',
-		defaultMessage: 'Anyone from the provider',
+		defaultMessage: 'Anyone it proves, with a new account',
 		description: 'Provider admission: anyone the provider signs in gets an account.'
-	}),
-	policyAfterApply: defineMessage({
-		id: 'administration.access.after.apply',
-		defaultMessage: 'When you apply',
-		description: 'Section with what applying also does.'
-	}),
-	policyRevoke: defineMessage({
-		id: 'administration.access.revoke',
-		defaultMessage: 'Sign everyone out who no longer qualifies',
-		description: 'Option: end sessions that the new policy would not allow.'
 	}),
 	policyPreviewing: defineMessage({
 		id: 'administration.access.previewing',
-		defaultMessage: 'You’re changing the access policy. Nothing happens until you apply it.',
+		defaultMessage: 'Nothing has changed yet. Applying checks the change with the server first.',
 		description: 'Banner while the policy has unapplied changes.'
 	}),
 	policyBlocked: defineMessage({
 		id: 'administration.access.blocked',
-		defaultMessage: 'This change can’t be applied: {reasons}',
+		defaultMessage: 'This change can’t be applied as it is. Fix what’s listed under “What would change”.',
 		description: 'Shown when the server’s check finds problems.'
 	}),
 	policyBlockerProvider: defineMessage({
@@ -469,17 +418,17 @@ export const rolesMessages = Object.freeze({
 	}),
 	policyBlockerAdmission: defineMessage({
 		id: 'administration.access.blocker.admission',
-		defaultMessage: '{provider} can’t admit people that way',
+		defaultMessage: '{provider} can’t let people in that way',
 		description: 'A provider that does not support the chosen admission.'
 	}),
 	policyBlockerMail: defineMessage({
 		id: 'administration.access.blocker.mail',
-		defaultMessage: 'invitations need mail, which isn’t set up',
+		defaultMessage: 'Invitations need mail, which isn’t set up',
 		description: 'Invitations cannot work without mail.'
 	}),
 	policyBlockerAdmin: defineMessage({
 		id: 'administration.access.blocker.admin',
-		defaultMessage: 'no system administrator would be able to sign in',
+		defaultMessage: 'No System Administrator could sign in',
 		description: 'The change would lock out every administrator.'
 	}),
 	policyApplied: defineMessage({
@@ -504,23 +453,13 @@ export const rolesMessages = Object.freeze({
 	}),
 	policyHistory: defineMessage({
 		id: 'administration.access.history',
-		defaultMessage: 'Changes',
+		defaultMessage: 'Changes to this policy',
 		description: 'Section with the policy’s past changes.'
 	}),
 	policyHistoryEmpty: defineMessage({
 		id: 'administration.access.history.empty',
 		defaultMessage: 'The policy hasn’t changed yet.',
 		description: 'Shown when the policy has no history.'
-	}),
-	policyHistoryRow: defineMessage({
-		id: 'administration.access.history.row',
-		defaultMessage: 'Revision {revision}',
-		description: 'A past change of the policy.'
-	}),
-	policyHistoryDetail: defineMessage({
-		id: 'administration.access.history.detail',
-		defaultMessage: '{fields} · {when}',
-		description: 'Detail of a past change.'
 	}),
 	policyDesktopSection: defineMessage({
 		id: 'administration.access.desktop.section',
@@ -599,13 +538,13 @@ export const rolesMessages = Object.freeze({
 	}),
 	policyStaffMfa: defineMessage({
 		id: 'administration.policy.staff.mfa',
-		defaultMessage: 'Two-step verification',
+		defaultMessage: 'Required for everyone with a role',
 		description:
 			'Access policy switch: everyone who holds a role must use two-step verification.'
 	}),
 	policyStaffMfaDescription: defineMessage({
 		id: 'administration.policy.staff.mfa.description',
-		defaultMessage: 'Ask for a second step at sign-in.',
+		defaultMessage: 'Off. People choose for themselves.',
 		description: 'Explains the staff two-step switch.'
 	}),
 	policyStaffMfaWaiting: defineMessage({
@@ -616,28 +555,23 @@ export const rolesMessages = Object.freeze({
 	}),
 	policySessionIdle: defineMessage({
 		id: 'administration.policy.session.idle',
-		defaultMessage: 'Session ends after inactivity',
+		defaultMessage: 'Ends after no use for',
 		description: 'Access policy choice: how long a sign-in lasts without activity.'
 	}),
 	policySessionIdleDescription: defineMessage({
 		id: 'administration.policy.session.idle.description',
-		defaultMessage: 'A sign-in with no activity for this long ends.',
+		defaultMessage: 'Empty uses the server’s {default} minutes ({length}). At most {maximum}.',
 		description: 'Explains the idle session length.'
 	}),
 	policySessionAbsolute: defineMessage({
 		id: 'administration.policy.session.absolute',
-		defaultMessage: 'Longest session',
+		defaultMessage: 'Ends after, at most',
 		description: 'Access policy choice: the most a sign-in lasts, active or not.'
 	}),
 	policySessionAbsoluteDescription: defineMessage({
 		id: 'administration.policy.session.absolute.description',
-		defaultMessage: 'Every sign-in ends after this, active or not.',
+		defaultMessage: 'From sign-in, active or not. Empty uses the server’s {default} minutes ({length}). At most {maximum}.',
 		description: 'Explains the overall session length.'
-	}),
-	policySessionDefault: defineMessage({
-		id: 'administration.policy.session.default',
-		defaultMessage: 'Default · {length}',
-		description: 'The deployment’s default session length, as in "Default · 12 hours".'
 	}),
 	policyMinutes: defineMessage({
 		id: 'administration.policy.minutes',
@@ -666,49 +600,328 @@ export const rolesMessages = Object.freeze({
 	}),
 	policyBlockerMfa: defineMessage({
 		id: 'administration.policy.blocker.mfa',
-		defaultMessage: 'two-step verification is off on this server',
+		defaultMessage: 'Two-step verification is off on this server',
 		description:
 			'Why the change can’t be applied: the server has two-step verification turned off.'
 	}),
 	policyBlockerOther: defineMessage({
 		id: 'administration.policy.blocker.other',
-		defaultMessage: 'the server refused it ({code})',
+		defaultMessage: 'The server refused it ({code})',
 		description: 'Why the change can’t be applied, for a reason the desktop doesn’t know yet.'
 	}),
 	policyEffectTitle: defineMessage({
 		id: 'administration.policy.effect.title',
-		defaultMessage: 'Apply this access policy?',
+		defaultMessage: 'Apply the access policy?',
 		description: 'Confirms an access policy change that affects people.'
-	}),
-	policyEffectStaff: defineMessage({
-		id: 'administration.policy.effect.staff',
-		defaultMessage:
-			'{count} staff must set up two-step verification before they can open Proctor.',
-		description: 'What requiring two-step does to staff without it.'
-	}),
-	policyEffectSessions: defineMessage({
-		id: 'administration.policy.effect.sessions',
-		defaultMessage: '{count} staff sessions without a second step end.',
-		description: 'What requiring two-step does to open sessions.'
 	}),
 	policyEffectShorter: defineMessage({
 		id: 'administration.policy.effect.shorter',
 		defaultMessage: 'Open sessions get the shorter length too.',
 		description: 'What shortening a session length does.'
 	}),
-	policyApplying: defineMessage({
-		id: 'administration.policy.applying',
-		defaultMessage: 'Applying…',
-		description: 'The apply button while the access policy change runs.'
+	policyExternal: defineMessage({
+		id: 'administration.policy.external',
+		defaultMessage: 'External sign-in',
+		description: 'Heading of the providers people may sign in with.'
 	}),
-	policyApplyingTime: defineMessage({
-		id: 'administration.policy.applying.time',
-		defaultMessage: 'Usually under a minute.',
-		description: 'Beside the buttons while the access policy change runs.'
+	policyExternalDescription: defineMessage({
+		id: 'administration.policy.external.description',
+		defaultMessage: 'The providers set up in Settings › Authentication. Off: it can’t be used to sign in. Linked accounts only: people whose account is already linked. By invitation: also new people accepting an invitation. Anyone it proves: also creates an account, where the provider allows it.',
+		description: 'Under External sign-in: what each choice means.'
 	}),
-	policyEffectConfirm: defineMessage({
-		id: 'administration.policy.effect.confirm',
-		defaultMessage: 'Apply changes',
+	policyProviderColumn: defineMessage({
+		id: 'administration.policy.column.provider',
+		defaultMessage: 'Provider',
+		description: 'Column heading: the external sign-in provider.'
+	}),
+	policyAdmissionColumn: defineMessage({
+		id: 'administration.policy.column.admission',
+		defaultMessage: 'Who it lets in',
+		description: 'Column heading: whom an external provider lets in.'
+	}),
+	policyOff: defineMessage({
+		id: 'administration.policy.provider.off',
+		defaultMessage: 'Off',
+		description: 'An external provider that can’t be used to sign in.'
+	}),
+	policyProviderLine: defineMessage({
+		id: 'administration.policy.provider.line',
+		defaultMessage: '{id} · {type}',
+		description: 'A provider’s identifier and kind, as in "microsoft · oidc".'
+	}),
+	policyTwoStep: defineMessage({
+		id: 'administration.policy.two.step',
+		defaultMessage: 'Two-step verification',
+		description: 'Heading of the two-step verification setting.'
+	}),
+	policyStaffMfaOn: defineMessage({
+		id: 'administration.policy.staff.mfa.on',
+		defaultMessage: 'In force. Anyone holding a role at any scope must use a second step.',
+		description: 'Two-step verification is required for role holders.'
+	}),
+	policyStaffMfaChanged: defineMessage({
+		id: 'administration.policy.staff.mfa.changed',
+		defaultMessage: 'Changed. Anyone holding a role at any scope must use a second step.',
+		description: 'The draft turns the requirement on.'
+	}),
+	policyStaffMfaOffChanged: defineMessage({
+		id: 'administration.policy.staff.mfa.off.changed',
+		defaultMessage: 'Changed. People choose for themselves.',
+		description: 'The draft turns the requirement off.'
+	}),
+	policySessions: defineMessage({
+		id: 'administration.policy.sessions',
+		defaultMessage: 'Sessions',
+		description: 'Heading of the session lengths.'
+	}),
+	policyServerDefault: defineMessage({
+		id: 'administration.policy.server.default',
+		defaultMessage: 'Server default',
+		description: 'Placeholder of an empty session length: the server’s default applies.'
+	}),
+	policyMinutesUnit: defineMessage({
+		id: 'administration.policy.minutes.unit',
+		defaultMessage: 'minutes',
+		description: 'Unit after a session length.'
+	}),
+	policySessionRange: defineMessage({
+		id: 'administration.policy.session.range',
+		defaultMessage: 'Must be a whole number from 1 to {maximum}.',
+		description: 'A session length outside what the server allows.'
+	}),
+	policyWouldChange: defineMessage({
+		id: 'administration.policy.would.change',
+		defaultMessage: 'What would change',
+		description: 'Heading of what applying the draft does.'
+	}),
+	policyChecked: defineMessage({
+		id: 'administration.policy.checked',
+		defaultMessage: 'Checked with the server: nothing blocks this change. Nothing has changed yet; below is what applying it does.',
+		description: 'Banner while a checked change is previewed.'
+	}),
+	policyEffectStaffTitle: defineMessage({
+		id: 'administration.policy.effect.staff.title',
+		defaultMessage: '{count} people with a role have no second step',
+		description: 'Preview: role holders who must set up two-step verification.'
+	}),
+	policyEffectStaffTitleOne: defineMessage({
+		id: 'administration.policy.effect.staff.title.one',
+		defaultMessage: '{count} person with a role has no second step',
+		description: 'Preview: one role holder must set up two-step verification.'
+	}),
+	policyEffectStaffDetail: defineMessage({
+		id: 'administration.policy.effect.staff.detail',
+		defaultMessage: 'They’re asked to set one up at their next sign-in, and can’t use their roles until they do.',
+		description: 'Under the role holders without a second step.'
+	}),
+	policyEffectSessionsTitle: defineMessage({
+		id: 'administration.policy.effect.sessions.title',
+		defaultMessage: '{count} of their sessions haven’t proved a second step',
+		description: 'Preview: role holders’ sessions without a second step.'
+	}),
+	policyEffectSessionsTitleOne: defineMessage({
+		id: 'administration.policy.effect.sessions.title.one',
+		defaultMessage: '{count} of their sessions hasn’t proved a second step',
+		description: 'Preview: one session without a second step.'
+	}),
+	policyEffectSessionsDetail: defineMessage({
+		id: 'administration.policy.effect.sessions.detail',
+		defaultMessage: 'Choose when you apply whether they end now or at their next sign-in.',
+		description: 'Under the sessions without a second step.'
+	}),
+	policyEffectOthers: defineMessage({
+		id: 'administration.policy.effect.others',
+		defaultMessage: 'People without a role aren’t affected',
+		description: 'Preview: two-step verification only concerns role holders.'
+	}),
+	policyEffectOthersDetail: defineMessage({
+		id: 'administration.policy.effect.others.detail',
+		defaultMessage: 'Their sign-in stays as it is.',
+		description: 'Under People without a role aren’t affected.'
+	}),
+	policyEffectShorterTitle: defineMessage({
+		id: 'administration.policy.effect.shorter.title',
+		defaultMessage: 'Sessions get shorter',
+		description: 'Preview: a session length goes down.'
+	}),
+	policyEffectNone: defineMessage({
+		id: 'administration.policy.effect.none',
+		defaultMessage: 'Nobody is signed out',
+		description: 'Preview: the change ends no session.'
+	}),
+	policyEffectNoneDetail: defineMessage({
+		id: 'administration.policy.effect.none.detail',
+		defaultMessage: 'The change applies from each person’s next sign-in.',
+		description: 'Under Nobody is signed out.'
+	}),
+	policyBlockerAdminDetail: defineMessage({
+		id: 'administration.policy.blocker.admin.detail',
+		defaultMessage: 'With these settings no System Administrator has a way left to sign in. Keep one of them on.',
+		description: 'Under No System Administrator could sign in.'
+	}),
+	policyHistoryDescription: defineMessage({
+		id: 'administration.policy.history.description',
+		defaultMessage: 'The server keeps the last 100 changes.',
+		description: 'Under Changes to this policy.'
+	}),
+	policyRevisionColumn: defineMessage({
+		id: 'administration.policy.column.revision',
+		defaultMessage: 'Revision',
+		description: 'Column heading: the revisions a change went between.'
+	}),
+	policyChangeColumn: defineMessage({
+		id: 'administration.policy.column.change',
+		defaultMessage: 'Change',
+		description: 'Column heading: what a change did.'
+	}),
+	policyWhenColumn: defineMessage({
+		id: 'administration.policy.column.when',
+		defaultMessage: 'When',
+		description: 'Column heading: when a change was made.'
+	}),
+	policyRevisions: defineMessage({
+		id: 'administration.policy.revisions',
+		defaultMessage: '{from} → {to}',
+		description: 'The revisions a change went between, as in "13 → 14".'
+	}),
+	policyChangeByYou: defineMessage({
+		id: 'administration.policy.change.you',
+		defaultMessage: 'You changed {fields}.',
+		description: 'A change the viewer made, with the settings it changed.'
+	}),
+	policyChangeBy: defineMessage({
+		id: 'administration.policy.change.by',
+		defaultMessage: '{name} changed {fields}.',
+		description: 'A change someone made, with the settings it changed.'
+	}),
+	policyChangeByFormer: defineMessage({
+		id: 'administration.policy.change.former',
+		defaultMessage: 'A former user changed {fields}.',
+		description: 'A change by someone no longer listed.'
+	}),
+	policyRevision: defineMessage({
+		id: 'administration.policy.revision',
+		defaultMessage: 'Revision {revision}',
+		description: 'On the record line: the policy’s revision.'
+	}),
+	policyChangedByYou: defineMessage({
+		id: 'administration.policy.changed.you',
+		defaultMessage: 'Changed by you on {date}',
+		description: 'On the record line: the viewer made the last change.'
+	}),
+	policyChangedBy: defineMessage({
+		id: 'administration.policy.changed.by',
+		defaultMessage: 'Changed by {name} on {date}',
+		description: 'On the record line: who made the last change.'
+	}),
+	policyChangedOn: defineMessage({
+		id: 'administration.policy.changed.on',
+		defaultMessage: 'Changed on {date}',
+		description: 'On the record line: the last change, by someone unknown.'
+	}),
+	policyFieldLocalLogin: defineMessage({
+		id: 'administration.policy.field.local.login',
+		defaultMessage: 'Proctor password',
+		description: 'A changed setting in a policy change sentence.'
+	}),
+	policyFieldRegistration: defineMessage({
+		id: 'administration.policy.field.registration',
+		defaultMessage: 'who may register',
+		description: 'A changed setting in a policy change sentence.'
+	}),
+	policyFieldInvitations: defineMessage({
+		id: 'administration.policy.field.invitations',
+		defaultMessage: 'invitations',
+		description: 'A changed setting in a policy change sentence.'
+	}),
+	policyFieldInvitationPassword: defineMessage({
+		id: 'administration.policy.field.invitation.password',
+		defaultMessage: 'whether invited people may set a password',
+		description: 'A changed setting in a policy change sentence.'
+	}),
+	policyFieldDesktop: defineMessage({
+		id: 'administration.policy.field.desktop',
+		defaultMessage: 'Proctor Desktop sign-in',
+		description: 'A changed setting in a policy change sentence.'
+	}),
+	policyFieldProviders: defineMessage({
+		id: 'administration.policy.field.providers',
+		defaultMessage: 'external sign-in',
+		description: 'A changed setting in a policy change sentence.'
+	}),
+	policyFieldMfa: defineMessage({
+		id: 'administration.policy.field.mfa',
+		defaultMessage: 'two-step verification for role holders',
+		description: 'A changed setting in a policy change sentence.'
+	}),
+	policyFieldIdle: defineMessage({
+		id: 'administration.policy.field.idle',
+		defaultMessage: 'how long an unused session lasts',
+		description: 'A changed setting in a policy change sentence.'
+	}),
+	policyFieldAbsolute: defineMessage({
+		id: 'administration.policy.field.absolute',
+		defaultMessage: 'how long a session lasts at most',
+		description: 'A changed setting in a policy change sentence.'
+	}),
+	policyFieldRevoke: defineMessage({
+		id: 'administration.policy.field.revoke',
+		defaultMessage: 'which sessions end',
+		description: 'A changed setting in a policy change sentence.'
+	}),
+	policyApplyBody: defineMessage({
+		id: 'administration.policy.apply.body',
+		defaultMessage: 'Revision {from} becomes {to}. Two-step verification becomes required for everyone with a role.',
+		description: 'The apply dialog when the change requires two-step verification.'
+	}),
+	policyApplyHolders: defineMessage({
+		id: 'administration.policy.apply.holders',
+		defaultMessage: 'Role holders without a second step',
+		description: 'Label in the apply dialog.'
+	}),
+	policyApplySessions: defineMessage({
+		id: 'administration.policy.apply.sessions',
+		defaultMessage: 'Their sessions without one',
+		description: 'Label in the apply dialog.'
+	}),
+	policyApplySessionsCount: defineMessage({
+		id: 'administration.policy.apply.sessions.count',
+		defaultMessage: '{count} sessions',
+		description: 'How many sessions lack a second step.'
+	}),
+	policyApplySessionsCountOne: defineMessage({
+		id: 'administration.policy.apply.sessions.count.one',
+		defaultMessage: '{count} session',
+		description: 'One session lacks a second step.'
+	}),
+	policyApplyPeople: defineMessage({
+		id: 'administration.policy.apply.people',
+		defaultMessage: '{count} people',
+		description: 'How many role holders lack a second step.'
+	}),
+	policyApplyPeopleOne: defineMessage({
+		id: 'administration.policy.apply.people.one',
+		defaultMessage: '{count} person',
+		description: 'One role holder lacks a second step.'
+	}),
+	policyApplySignOut: defineMessage({
+		id: 'administration.policy.apply.sign.out',
+		defaultMessage: 'Sign those {count} sessions out now',
+		description: 'Check in the apply dialog.'
+	}),
+	policyApplySignOutHint: defineMessage({
+		id: 'administration.policy.apply.sign.out.hint',
+		defaultMessage: 'Otherwise each ends at its next sign-in. A candidate in an exam whose session ends is suspended until a supervisor lets them back in.',
+		description: 'Under the sign-out check.'
+	}),
+	policyApplyRevision: defineMessage({
+		id: 'administration.policy.apply.revision',
+		defaultMessage: 'Apply revision {revision}',
 		description: 'Confirms the access policy change.'
+	}),
+	policyWhen: defineMessage({
+		id: 'administration.policy.when',
+		defaultMessage: '{date}, {time}',
+		description: 'When a policy change was made, as in "27 Oct, 11:15".'
 	})
 });

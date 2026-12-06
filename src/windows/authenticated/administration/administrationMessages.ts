@@ -196,12 +196,12 @@ const sharedMessages = Object.freeze({
 	}),
 	policyDescription: defineMessage({
 		id: 'administration.page.policy.description',
-		defaultMessage: 'How people sign in to {institution}’s Proctor, and who may join.',
+		defaultMessage: 'How people sign in to {institution}’s Proctor, how long sessions last, and who may join.',
 		description: 'One-line description under the Access policy heading.'
 	}),
 	policyDescriptionGeneric: defineMessage({
 		id: 'administration.page.policy.description.generic',
-		defaultMessage: 'How people sign in and who may join.',
+		defaultMessage: 'How people sign in, how long sessions last, and who may join.',
 		description: 'Access policy description when the institution name is unknown.'
 	}),
 	auditsTitle: defineMessage({
