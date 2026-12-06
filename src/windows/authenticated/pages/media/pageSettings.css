@@ -104,11 +104,24 @@
 		inline-size: 160px;
 	}
 	.prctr-page-settings
+		.prctr-page-settings__row[data-short='choice']
+		.prctr-page-settings__control
+		> .prctr-text-field {
+		inline-size: 200px;
+	}
+	.prctr-page-settings
 		.prctr-page-settings__row[data-mono='true']
 		.prctr-text-field
 		:is(.prctr-text-field__input, .prctr-text-field__suffix) {
 		font-family: var(--prctr-typography-font-monospace);
 		font-size: 12.5px;
+	}
+	/* What an empty value means is words, not a value: it keeps the interface face. */
+	.prctr-page-settings
+		.prctr-page-settings__row[data-mono='true']
+		.prctr-text-field__input::placeholder {
+		font-family: var(--prctr-typography-font-application);
+		font-size: 13px;
 	}
 	/* The row names the field; its own label stays for screen readers only. */
 	/* The row says what is wrong in place of its description; the field's own copy is for screen readers. */

@@ -21,8 +21,11 @@ export interface PageSettingRow {
 	readonly error?: string;
 	/** The value is a name or a number a person types exactly: drawn in the mono face. */
 	readonly mono?: boolean;
-	/** A short value, such as a number with its unit, takes a narrower field. */
-	readonly short?: boolean;
+	/**
+	 * A short value takes a narrower field: `true` (160) for a number with its unit, `choice`
+	 * (200) for one that may also be empty and say so, as a choice's width.
+	 */
+	readonly short?: boolean | 'choice';
 	/** Builds the row's control in `host`; what it creates belongs to `store`. */
 	control(host: HTMLElement, store: DisposableStore): void;
 }
@@ -61,7 +64,7 @@ export class PageSettings extends Disposable {
 							setting: row.id,
 							changed: String(row.changed === true),
 							mono: String(row.mono === true),
-							short: String(row.short === true)
+							short: row.short === 'choice' ? 'choice' : String(row.short === true)
 						}
 					},
 					$(

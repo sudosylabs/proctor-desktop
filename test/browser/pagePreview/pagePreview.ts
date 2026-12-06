@@ -207,6 +207,20 @@ byText('button, a, [role="treeitem"]', PAGE_LABELS[page] ?? page)?.click();
 await settle(1200);
 
 for (const row of rows) {
+	// "~Heading" scrolls the page until that text is at the top, as a person reading on would.
+	if (row.startsWith('~')) {
+		byText('*', row.slice(1))?.scrollIntoView({ block: 'start' });
+		await settle(300);
+		continue;
+	}
+
+	// "@Name" presses the control with that accessible name, such as a setting's switch.
+	if (row.startsWith('@')) {
+		document.querySelector<HTMLElement>(`[aria-label="${CSS.escape(row.slice(1))}"]`)?.click();
+		await settle(1200);
+		continue;
+	}
+
 	byText(
 		'button, a, [role="link"], [role="treeitem"], [role="menuitem"], [role="tab"], [tabindex]',
 		row

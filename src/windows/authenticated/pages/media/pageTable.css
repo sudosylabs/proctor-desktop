@@ -168,6 +168,20 @@
 		font-size: var(--prctr-typography-label-small-size);
 		line-height: 18px;
 	}
+	.prctr-page-table
+		.prctr-page-table__text[data-secondary-mono='true']
+		.prctr-page-table__secondary {
+		font-family: var(--prctr-typography-font-monospace);
+		font-size: 12px;
+	}
+	.prctr-page-table .prctr-page-table__control {
+		align-items: center;
+		display: flex;
+		min-inline-size: 0;
+	}
+	.prctr-page-table td[data-align='end'] .prctr-page-table__control {
+		justify-content: flex-end;
+	}
 	.prctr-page-table .prctr-page-table__word {
 		color: var(--prctr-color-text-secondary);
 		font-size: 13px;

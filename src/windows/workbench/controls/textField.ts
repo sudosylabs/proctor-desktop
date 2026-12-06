@@ -29,6 +29,8 @@ export interface TextFieldOptions extends TextFieldState {
 	readonly prefix?: string;
 	/** Fixed text shown inside the box after the value, such as its unit. It is not part of the value. */
 	readonly suffix?: string;
+	/** Shown while the box is empty, such as what an empty value means. */
+	readonly placeholder?: string;
 }
 
 const fieldIds = new IdGenerator('prctr-field-');
@@ -56,6 +58,7 @@ export class TextFieldControl extends Disposable {
 		this.input.id = id;
 		this.input.type = 'text';
 		this.input.inputMode = options.inputMode ?? 'text';
+		if (options.placeholder !== undefined) { this.input.placeholder = options.placeholder; }
 		this.input.autocomplete = options.autocomplete ?? 'off';
 		const description = document.createElement('p');
 		description.className = 'prctr-text-field__description';

@@ -29,12 +29,14 @@
 		padding: 0 34px 0 12px;
 	}
 
+	/* As wide as the chosen label, up to the room it is given. */
 	.prctr-select[data-fit] {
+		max-inline-size: 100%;
 		min-inline-size: 0;
 	}
 	.prctr-select[data-fit] .prctr-select__input {
 		field-sizing: content;
-		max-inline-size: 260px;
+		max-inline-size: 100%;
 	}
 
 	.prctr-select[data-icon] .prctr-select__input {

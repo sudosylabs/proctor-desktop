@@ -68,6 +68,18 @@
 		content: '';
 		flex: 1;
 	}
+	/* An empty value shows its placeholder across the box, without a unit beside nothing. */
+	.prctr-text-field
+		.prctr-text-field__box:has(> .prctr-text-field__input:placeholder-shown)
+		> .prctr-text-field__suffix {
+		display: none;
+	}
+	.prctr-text-field
+		.prctr-text-field__box:has(> .prctr-text-field__suffix)
+		> .prctr-text-field__input:placeholder-shown {
+		field-sizing: fixed;
+		flex: 1;
+	}
 	.prctr-text-field .prctr-text-field__box .prctr-text-field__input {
 		background: transparent;
 		border: 0;

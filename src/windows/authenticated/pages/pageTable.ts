@@ -27,6 +27,8 @@ export type PageTableCell =
 		readonly primary: string;
 		/** A quieter second line, such as an email under a name. */
 		readonly secondary?: string;
+		/** Sets the second line in the monospace face, as for an identifier. */
+		readonly secondaryMono?: boolean;
 		readonly strong?: boolean;
 		/** Identifiers, counts and times. */
 		readonly mono?: boolean;
@@ -40,7 +42,9 @@ export type PageTableCell =
 	}
 	| { readonly kind: 'word'; readonly text: string; readonly tone: StatusBadgeTone }
 	/** A small button for the row's one action, such as View result; empty when undefined. */
-	| { readonly kind: 'button'; readonly label?: string; readonly run?: () => void };
+	| { readonly kind: 'button'; readonly label?: string; readonly run?: () => void }
+	/** A control the row edits in place, such as a choice; the table owns what it registers. */
+	| { readonly kind: 'control'; render(host: HTMLElement, store: DisposableStore): void };
 
 export interface PageTableColumn<T> {
 	readonly label: string;
@@ -354,6 +358,13 @@ export class PageTable<T> extends Disposable {
 			return host;
 		}
 
+		if (cell.kind === 'control') {
+			const host = $('div.prctr-page-table__control');
+			cell.render(host, this.rowStore);
+
+			return host;
+		}
+
 		if (cell.kind === 'word') {
 			return $('span.prctr-page-table__word', {
 				textContent: cell.text,
@@ -370,7 +381,8 @@ export class PageTable<T> extends Disposable {
 					code: String(cell.code === true),
 					tone: cell.tone ?? 'neutral',
 					quiet: String(cell.quiet === true),
-					wrap: String(cell.wrap === true)
+					wrap: String(cell.wrap === true),
+					secondaryMono: String(cell.secondaryMono === true)
 				}
 			},
 			$('span.prctr-page-table__primary', { textContent: cell.primary }),
