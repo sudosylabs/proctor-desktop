@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "sha256": "c247d699534db31fb8dc4d276449aedaadee0fd2ff2f3561af3e9b985ebef5d8",
-  "paths": 314,
+  "sha256": "09c9bccf402bdba9a0ce86f18e1d08cff34212cc18fccf4039dfe17209745e20",
+  "paths": 331,
   "operations": [
     {
       "operationId": "runAcademicAdministrationBatch",
@@ -766,6 +766,12 @@
       "transport": "http"
     },
     {
+      "operationId": "requestExamAttemptHelp",
+      "method": "POST",
+      "path": "/api/v1/exam-attempts/{exam_attempt_id}/help-requests",
+      "transport": "http"
+    },
+    {
       "operationId": "getCandidateExamPresentation",
       "method": "GET",
       "path": "/api/v1/exam-attempts/{exam_attempt_id}/presentation",
@@ -973,6 +979,12 @@
       "operationId": "configureExamDraftFocusLoss",
       "method": "PUT",
       "path": "/api/v1/exams/{exam_id}/draft/policies/focus-loss",
+      "transport": "http"
+    },
+    {
+      "operationId": "configureExamDraftHelp",
+      "method": "PUT",
+      "path": "/api/v1/exams/{exam_id}/draft/policies/help",
       "transport": "http"
     },
     {
@@ -1210,6 +1222,18 @@
       "transport": "http"
     },
     {
+      "operationId": "acknowledgeExamAttemptHelp",
+      "method": "POST",
+      "path": "/api/v1/exams/{exam_id}/sittings/{exam_sitting_id}/attempts/{exam_attempt_id}/help-requests/{help_request_id}/acknowledge",
+      "transport": "http"
+    },
+    {
+      "operationId": "disregardExamAttemptHelp",
+      "method": "POST",
+      "path": "/api/v1/exams/{exam_id}/sittings/{exam_sitting_id}/attempts/{exam_attempt_id}/help-requests/{help_request_id}/disregard",
+      "transport": "http"
+    },
+    {
       "operationId": "listLiveAttemptIntegrityFlags",
       "method": "GET",
       "path": "/api/v1/exams/{exam_id}/sittings/{exam_sitting_id}/attempts/{exam_attempt_id}/integrity-flags",
@@ -1405,6 +1429,12 @@
       "operationId": "waiveSubmissionReview",
       "method": "POST",
       "path": "/api/v1/exams/{exam_id}/sittings/{exam_sitting_id}/submissions/{submission_id}/review-waiver",
+      "transport": "http"
+    },
+    {
+      "operationId": "listExecutionHosts",
+      "method": "GET",
+      "path": "/api/v1/execution-hosts",
       "transport": "http"
     },
     {
@@ -1816,6 +1846,78 @@
       "transport": "http"
     },
     {
+      "operationId": "getInstallationSettings",
+      "method": "GET",
+      "path": "/api/v1/settings",
+      "transport": "http"
+    },
+    {
+      "operationId": "forgetSettingsNode",
+      "method": "DELETE",
+      "path": "/api/v1/settings/nodes/{hostname}",
+      "transport": "http"
+    },
+    {
+      "operationId": "cancelPendingSettings",
+      "method": "DELETE",
+      "path": "/api/v1/settings/pending/{pending_id}",
+      "transport": "http"
+    },
+    {
+      "operationId": "getInstallationSettingsSchema",
+      "method": "GET",
+      "path": "/api/v1/settings/schema",
+      "transport": "http"
+    },
+    {
+      "operationId": "getInstallationSettingsStatus",
+      "method": "GET",
+      "path": "/api/v1/settings/status",
+      "transport": "http"
+    },
+    {
+      "operationId": "getInstallationSettingsCategory",
+      "method": "GET",
+      "path": "/api/v1/settings/{category}",
+      "transport": "http"
+    },
+    {
+      "operationId": "saveInstallationSettings",
+      "method": "PUT",
+      "path": "/api/v1/settings/{category}",
+      "transport": "http"
+    },
+    {
+      "operationId": "listInstallationSettingsHistory",
+      "method": "GET",
+      "path": "/api/v1/settings/{category}/history",
+      "transport": "http"
+    },
+    {
+      "operationId": "getInstallationSettingsRevision",
+      "method": "GET",
+      "path": "/api/v1/settings/{category}/history/{revision}",
+      "transport": "http"
+    },
+    {
+      "operationId": "previewInstallationSettings",
+      "method": "POST",
+      "path": "/api/v1/settings/{category}/preview",
+      "transport": "http"
+    },
+    {
+      "operationId": "rollbackInstallationSettings",
+      "method": "POST",
+      "path": "/api/v1/settings/{category}/rollback",
+      "transport": "http"
+    },
+    {
+      "operationId": "testInstallationSettings",
+      "method": "POST",
+      "path": "/api/v1/settings/{category}/test",
+      "transport": "http"
+    },
+    {
       "operationId": "listStudentProgressions",
       "method": "GET",
       "path": "/api/v1/student-progressions",
@@ -1939,6 +2041,12 @@
       "operationId": "reopenExamIntegrityReview",
       "method": "POST",
       "path": "/api/v1/submissions/{submission_id}/review/reopen",
+      "transport": "http"
+    },
+    {
+      "operationId": "getSystemActivity",
+      "method": "GET",
+      "path": "/api/v1/system/activity",
       "transport": "http"
     },
     {

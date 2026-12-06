@@ -347,7 +347,8 @@ async function composedFoundation(t: TestContext): Promise<ComposedFoundation> {
 					current_revision_id: id,
 					acknowledgement_required: false
 				},
-				departure: { allowed: false, reason: 'attempt_in_progress' }
+				departure: { allowed: false, reason: 'attempt_in_progress' },
+				help: { enabled: false, last_answer: null, limit: 0, used: 0, waiting: null }
 			}
 		}
 	});
