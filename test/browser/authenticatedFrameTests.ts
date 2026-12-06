@@ -446,6 +446,40 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			'Narrow windows hide the sidebar without overwriting the preference, then overlay it.'
 		);
 		frame.style.width = '800px';
+		// PROBE: frames delivered while waiting, and when the sidebar finally hides.
+		const probeWindow = root.ownerDocument.defaultView!;
+		let probeFrames = 0;
+		let probeOuterFrames = 0;
+		const probeStart = performance.now();
+
+		const probeLoop = (): void => {
+			probeFrames++;
+			if (performance.now() - probeStart < 12000) { probeWindow.requestAnimationFrame(probeLoop); }
+		};
+
+		probeWindow.requestAnimationFrame(probeLoop);
+
+		const probeOuter = (): void => {
+			probeOuterFrames++;
+			if (performance.now() - probeStart < 12000) { requestAnimationFrame(probeOuter); }
+		};
+
+		requestAnimationFrame(probeOuter);
+
+		while (presentation() !== 'hidden' && performance.now() - probeStart < 12000) {
+			await new Promise((resolve) => setTimeout(resolve, 20));
+		}
+
+		const probeTook = Math.round(performance.now() - probeStart);
+
+		if (probeTook > 1500) {
+			throw new Error(
+				`PROBE hid after ${probeTook}ms as ${presentation()}; frames ${probeFrames} inner, ` +
+				`${probeOuterFrames} outer; visibility ${root.ownerDocument.visibilityState}, ` +
+				`focus ${String(document.hasFocus())}`
+			);
+		}
+
 		await eventually(
 			() => presentation() === 'hidden',
 			'Narrow window hides the sidebar',
