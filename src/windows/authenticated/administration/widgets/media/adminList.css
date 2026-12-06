@@ -315,6 +315,10 @@
 	.prctr-admin-list .prctr-admin-list__primary[data-mono='true'] {
 		font-variant-numeric: tabular-nums;
 	}
+	.prctr-admin-list .prctr-admin-list__primary[data-code='true'] {
+		font-family: var(--prctr-typography-font-monospace);
+		font-size: 13px;
+	}
 	.prctr-admin-list .prctr-admin-list__secondary {
 		color: var(--prctr-color-text-secondary);
 		font-size: var(--prctr-typography-label-size);

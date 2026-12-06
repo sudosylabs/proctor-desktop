@@ -87,6 +87,8 @@ export class AssistantsPage extends Disposable implements PageView {
 	private readonly dialog = this._register(new MutableDisposable<IDisposable>());
 	/** Each profile's use, read once its row is shown. */
 	private readonly usage = new Map<string, Usage | 'failed'>();
+	private readonly retiredToggle: ButtonControl;
+	private showRetired = false;
 	private open: string | undefined;
 
 	constructor(
@@ -107,13 +109,23 @@ export class AssistantsPage extends Disposable implements PageView {
 			})
 		);
 		this.create.element.hidden = true;
+		this.retiredToggle = this._register(
+			new ButtonControl(headerActions, {
+				variant: 'secondary',
+				label: format.text('assistantShowRetired'),
+				icon: proctorIconFactory('filter.show')
+			})
+		);
+		this.retiredToggle.element.hidden = true;
+		this._register(this.retiredToggle.onDidRequest(() => this.toggleRetired()));
+		headerActions.prepend(this.retiredToggle.element);
 		this._register(this.create.onDidRequest(() => this.newProfile()));
 		this.list = this._register(
 			instantiationService.createInstance(
 				AdminList<'assistantProfiles'>,
 				body,
 				'assistantProfiles',
-				{ includeRetired: true },
+				{ includeRetired: false },
 				{
 					label: format.text('assistantTable'),
 					description: format.text('assistantNote'),
@@ -126,17 +138,23 @@ export class AssistantsPage extends Disposable implements PageView {
 							cell: (profile) => ({
 								kind: 'text',
 								primary: profile.displayName,
-								secondary: format.text('assistantModelBy', {
-									model: profile.model,
-									provider: profile.provider
+								secondary: format.text('assistantNameModel', {
+									name: profile.name,
+									model: profile.model
 								}),
 								secondaryMono: true,
 								strong: true
 							})
 						},
 						{
+							label: format.text('assistantProvider'),
+							width: '150px',
+							priority: 3,
+							cell: (profile) => ({ kind: 'text', primary: profile.provider, code: true })
+						},
+						{
 							label: format.text('assistantLevel'),
-							width: '130px',
+							width: '120px',
 							priority: 2,
 							cell: (profile) => ({
 								kind: 'text',
@@ -145,8 +163,8 @@ export class AssistantsPage extends Disposable implements PageView {
 						},
 						{
 							label: format.text('assistantKeeps'),
-							width: '190px',
-							priority: 3,
+							width: '170px',
+							priority: 4,
 							cell: (profile) => ({
 								kind: 'text',
 								primary: format.text(keeps[profile.dataHandling]),
@@ -154,37 +172,16 @@ export class AssistantsPage extends Disposable implements PageView {
 							})
 						},
 						{
-							label: format.text('assistantAttempts'),
-							width: '90px',
-							align: 'end',
-							priority: 4,
-							cell: (profile) => {
-								const used = this.usage.get(profile.id);
-
-								return {
-									kind: 'text',
-									primary:
-										used === undefined || used === 'failed'
-											? '—'
-											: format.count(used.attempts),
-									mono: true,
-									quiet:
-										used === undefined ||
-										used === 'failed' ||
-										used.attempts === 0
-								};
-							}
-						},
-						{
 							label: format.text('assistantStatus'),
 							width: '100px',
 							cell: (profile) => ({
 								kind: 'status',
-								text: format.text(
+								text:
 									profile.retiredAt === undefined
-										? 'assistantActive'
-										: 'assistantRetired'
-								),
+										? format.text('assistantActive')
+										: format.text('assistantRetiredOn', {
+											date: format.shortDate(profile.retiredAt)
+										}),
 								tone: 'neutral'
 							})
 						}
@@ -218,10 +215,10 @@ export class AssistantsPage extends Disposable implements PageView {
 		);
 		this._register(
 			this.list.onDidLoad((profiles) => {
-				// The header offers New profile once there is a list to add to.
-				this.create.element.hidden = profiles.length === 0;
-
-				for (const profile of profiles) { if (!this.usage.has(profile.id)) { void this.readUsage(profile.id); } }
+				// The header offers its actions once there is a list to act on.
+				const empty = profiles.length === 0 && !this.showRetired;
+				this.create.element.hidden = empty;
+				this.retiredToggle.element.hidden = empty;
 			})
 		);
 	}
@@ -230,11 +227,21 @@ export class AssistantsPage extends Disposable implements PageView {
 		this.list.setActive(visible);
 	}
 
-	private async readUsage(id: string): Promise<void> {
-		const usage = await readOnce(this.serverData, { kind: 'assistantUsage', id });
+	private toggleRetired(): void {
+		this.showRetired = !this.showRetired;
+		this.retiredToggle.setState({
+			label: this.format.text(this.showRetired ? 'assistantHideRetired' : 'assistantShowRetired'),
+			icon: proctorIconFactory('filter.show')
+		});
+		this.list.setQuery({ includeRetired: this.showRetired });
+	}
+
+	/** Reads a profile's use for its panel, and shows it again once it arrives. */
+	private async readUsage(profile: Profile): Promise<void> {
+		const usage = await readOnce(this.serverData, { kind: 'assistantUsage', id: profile.id });
 		if (this._store.isDisposed) { return; }
-		this.usage.set(id, usage.kind === 'data' ? usage.value : 'failed');
-		this.list.redraw();
+		this.usage.set(profile.id, usage.kind === 'data' ? usage.value : 'failed');
+		if (this.open === profile.id) { this.show(profile); }
 	}
 
 	private show(profile: Profile): void {
@@ -242,6 +249,7 @@ export class AssistantsPage extends Disposable implements PageView {
 		this.open = profile.id;
 		this.list.setCurrent(profile.id);
 		const used = this.usage.get(profile.id);
+		if (used === undefined) { void this.readUsage(profile); }
 		const tokens = (input: number, output: number) =>
 			format.text('assistantTokensInOut', {
 				input: format.count(input),

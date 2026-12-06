@@ -48,7 +48,7 @@ export const executionMessages = Object.freeze({
 	}),
 	assistantKeeps: defineMessage({
 		id: 'administration.assistant.column.keeps',
-		defaultMessage: 'What the provider keeps',
+		defaultMessage: 'Provider keeps',
 		description: 'Column heading: what the model provider keeps of what is sent.'
 	}),
 	assistantAttempts: defineMessage({
@@ -118,12 +118,12 @@ export const executionMessages = Object.freeze({
 	}),
 	keepsSelfHosted: defineMessage({
 		id: 'administration.assistant.keeps.selfhosted',
-		defaultMessage: 'Runs on our servers',
+		defaultMessage: 'Self-hosted',
 		description: 'What the provider keeps: the model is hosted by the institution.'
 	}),
 	keepsNothing: defineMessage({
 		id: 'administration.assistant.keeps.nothing',
-		defaultMessage: 'Nothing',
+		defaultMessage: 'Nothing (zero retention)',
 		description: 'What the provider keeps: zero retention.'
 	}),
 	keeps30Days: defineMessage({
@@ -133,7 +133,7 @@ export const executionMessages = Object.freeze({
 	}),
 	keepsOther: defineMessage({
 		id: 'administration.assistant.keeps.other',
-		defaultMessage: 'Other terms',
+		defaultMessage: 'Something else',
 		description: 'What the provider keeps: something else, in the provider’s own terms.'
 	}),
 	keepsNothingChoice: defineMessage({
@@ -613,5 +613,25 @@ export const executionMessages = Object.freeze({
 		id: 'administration.environments.name.invalid',
 		defaultMessage: 'Start with a lowercase letter; then lowercase letters, digits or hyphens.',
 		description: 'When an environment name isn’t in the server’s form.'
+	}),
+	assistantNameModel: defineMessage({
+		id: 'administration.assistant.name.model',
+		defaultMessage: '{name} · {model}',
+		description: 'Under a profile’s name: its identifier and model, as in "tutor-reviewer · claude-sonnet-5-5".'
+	}),
+	assistantRetiredOn: defineMessage({
+		id: 'administration.assistant.retired.on',
+		defaultMessage: 'Retired {date}',
+		description: 'A retired profile’s status, with when it was retired.'
+	}),
+	assistantShowRetired: defineMessage({
+		id: 'administration.assistant.show.retired',
+		defaultMessage: 'Show retired',
+		description: 'Shows retired profiles in the list.'
+	}),
+	assistantHideRetired: defineMessage({
+		id: 'administration.assistant.hide.retired',
+		defaultMessage: 'Hide retired',
+		description: 'Hides retired profiles from the list.'
 	})
 });

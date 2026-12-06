@@ -688,6 +688,54 @@ export class BoardAdministration implements AdministrationClient {
 					updatedAt: Date.UTC(2026, 9, 16, 10)
 				});
 
+			case 'assistantProfiles': {
+				const budgets = {
+					turns: 200,
+					toolCalls: 400,
+					commands: 100,
+					commandSeconds: 1800,
+					commandTimeoutSeconds: 60,
+					inputTokens: 2_000_000,
+					outputTokens: 400_000
+				};
+				const profiles = [
+					['Tutor and reviewer', 'tutor-reviewer', 'anthropic', 'claude-sonnet-5-5', 'reviewer', 'zero_retention', undefined],
+					['Pair for capstones', 'capstone-pair', 'anthropic', 'claude-opus-5-5', 'pair', 'zero_retention', undefined],
+					['Campus model', 'campus-agent', 'campus-vllm', 'qwen-coder-32b', 'agent', 'self_hosted', undefined],
+					['Tutor (spring)', 'tutor-spring', 'anthropic', 'claude-sonnet-5', 'tutor', 'zero_retention', Date.UTC(2026, 8, 1)]
+				] as const;
+
+				return data('assistantProfiles', {
+					items: profiles
+						.map(([displayName, name, provider, model, maxLevel, dataHandling, retiredAt], i) => ({
+							id: boardId(1300 + i),
+							name,
+							displayName,
+							provider,
+							model,
+							maxLevel,
+							dataHandling,
+							pseudonymize: true,
+							budgets,
+							createdAt: Date.UTC(2026, 7, 20 + i),
+							...(retiredAt === undefined ? {} : { retiredAt }),
+							revision: 1
+						}))
+						.filter((profile) => intent.includeRetired === true || profile.retiredAt === undefined)
+				});
+			}
+
+			case 'assistantUsage':
+				return data('assistantUsage', {
+					attempts: 412,
+					turns: 9840,
+					toolCalls: 15_220,
+					commands: 3110,
+					commandMilliseconds: 5_400_000,
+					inputTokens: 182_000_000,
+					outputTokens: 21_500_000
+				});
+
 			case 'desktopReleases': {
 				const builds = [
 					['1.6.2', 'darwin', 'arm64', Date.UTC(2026, 10, 18), true],

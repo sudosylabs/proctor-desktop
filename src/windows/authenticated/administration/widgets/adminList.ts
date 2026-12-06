@@ -87,6 +87,8 @@ export type AdminCell =
 		readonly strong?: boolean;
 		/** Dates and counts line up as tabular figures. */
 		readonly mono?: boolean;
+		/** An identifier, such as a provider's name in the server's configuration, in the monospace face. */
+		readonly code?: boolean;
 		/** Ordinary text reads in the primary colour; the rest of a row is quieter. */
 		readonly quiet?: boolean;
 		/** The second line names a problem, or something that lapses soon. */
@@ -1040,6 +1042,7 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 						data: {
 							strong: String(cell.strong === true),
 							mono: String(cell.mono === true),
+							code: String(cell.code === true),
 							// A cell with nothing to say ("—") is as quiet as the boards draw it.
 							quiet: String(cell.quiet === true || cell.primary === '—')
 						}
