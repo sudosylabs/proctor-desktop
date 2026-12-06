@@ -99,6 +99,8 @@ export interface IPagePaneContext {
 	showSide(side: PageSide): void;
 	/** Closes the record beside the page, when one is open. */
 	closeSide(): void;
+	/** Scrolls the page so the element starts near the top, as a jump to a section does. */
+	reveal(element: HTMLElement): void;
 }
 
 /** A record shown beside its list, as the boards draw a row's panel. */
@@ -135,6 +137,7 @@ export class PagePaneContext implements IPagePaneContext {
 		/** Keeps each toast in the notification center once it has gone. */
 		private readonly record: (notification: NotificationPost) => void,
 		private readonly side: PageSideHost,
+		private readonly scrollTo: (element: HTMLElement) => void,
 		@IWorkbenchOverlayService readonly overlays: IWorkbenchOverlayService
 	) { }
 
@@ -144,6 +147,10 @@ export class PagePaneContext implements IPagePaneContext {
 
 	closeSide(): void {
 		this.side.close();
+	}
+
+	reveal(element: HTMLElement): void {
+		this.scrollTo(element);
 	}
 
 	focusPage(): void {

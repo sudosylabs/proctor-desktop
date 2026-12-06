@@ -433,8 +433,9 @@ export class PageSection extends Disposable {
 		this.description.hidden = !description;
 	}
 
-	focusHeading(): void {
-		this.heading.focus();
+	/** `preventScroll` when the page has already scrolled the section into view itself. */
+	focusHeading(options?: FocusOptions): void {
+		this.heading.focus(options);
 	}
 
 	/**

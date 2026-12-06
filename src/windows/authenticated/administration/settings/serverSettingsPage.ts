@@ -36,6 +36,7 @@ import {
 } from '../../../../shared/administration/serverSettings.js';
 import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { BannerControl } from '../../../workbench/controls/bannerControl.js';
+import type { MenuEntry } from '../../../workbench/controls/menuControl.js';
 import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import { SegmentedControl } from '../../../workbench/controls/segmentedControl.js';
 import { SelectControl } from '../../../workbench/controls/selectControl.js';
@@ -155,6 +156,9 @@ export class ServerSettingsPage extends Disposable implements PageView {
 	private readonly state: PageSection;
 	private readonly blockStore = this._register(new DisposableStore());
 	private readonly asideStore = this._register(new DisposableStore());
+	/** Stands in for the aside when the page is too narrow for it, or a side panel is open. */
+	private readonly picker: HTMLButtonElement;
+	private readonly pickerValue: HTMLElement;
 	private readonly discard: ButtonControl;
 	private readonly history: ButtonControl;
 	private readonly test: ButtonControl;
@@ -212,7 +216,23 @@ export class ServerSettingsPage extends Disposable implements PageView {
 			attrs: { 'aria-label': format.text('serverSettingsAside') }
 		});
 		this.main = $('div.prctr-admin-settings__main');
-		body.append($('div.prctr-admin-settings', {}, this.aside, this.main));
+		this.pickerValue = $('span.prctr-admin-settings__picker-value');
+		this.picker = $(
+			'button.prctr-admin-settings__picker',
+			{ type: 'button', attrs: { 'aria-haspopup': 'menu' } },
+			this.pickerIcon('admin.settings'),
+			$('span.prctr-admin-settings__picker-label', { textContent: format.text('serverSettingsAside') }),
+			this.pickerValue,
+			this.pickerIcon('action.expand')
+		);
+		this._register(addDisposableListener(this.picker, 'click', () => this.showPicker()));
+		body.append(
+			$(
+				'div.prctr-admin-settings',
+				{},
+				$('div.prctr-admin-settings__layout', {}, this.picker, this.aside, this.main)
+			)
+		);
 		this.banner = this._register(new BannerControl(this.main));
 		this.state = this._register(
 			instantiationService.createInstance(PageSection, this.main, {
@@ -381,6 +401,30 @@ export class ServerSettingsPage extends Disposable implements PageView {
 		}
 
 		this.aside.replaceChildren(...items);
+		this.pickerValue.textContent = open?.label ?? '';
+	}
+
+	private pickerIcon(id: 'admin.settings' | 'action.expand'): HTMLElement {
+		const icon = this._register(
+			proctorIconFactory(id, id === 'admin.settings' ? 16 : 14)(this.aside.ownerDocument)
+		);
+
+		return icon.element;
+	}
+
+	/** The categories as a menu, grouped as the aside groups them, the open one checked. */
+	private showPicker(): void {
+		const schema = this.schema.data;
+		if (schema === undefined) { return; }
+		const entries: MenuEntry[] = asideGroups(schema).flatMap(({ categories }, index) =>
+			categories.map((category, position) => ({
+				label: category.label,
+				checked: category.category === this.category,
+				separatorBefore: index > 0 && position === 0,
+				run: () => this.open(category.category)
+			}))
+		);
+		this.pane.menu.show(this.picker, entries, this.format.text('serverSettingsAside'));
 	}
 
 	/** The open category's titled groups, so a long category can be jumped through. */
@@ -394,8 +438,9 @@ export class ServerSettingsPage extends Disposable implements PageView {
 			this.asideStore.add(
 				addDisposableListener(link, 'click', () => {
 					const block = this.blocks.find((candidate) => candidate.group === group.key);
-					block?.section.element.scrollIntoView({ block: 'start' });
-					block?.section.focusHeading();
+					if (block === undefined) { return; }
+					this.pane.reveal(block.section.element);
+					block.section.focusHeading({ preventScroll: true });
 				})
 			);
 

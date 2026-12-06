@@ -7,21 +7,71 @@
 
 /* The server's Settings: the categories beside the open one's groups of settings. */
 @layer contributions {
+	/* Its own width, not the window's, decides the layout, so a side panel counts too. */
 	.prctr-admin-settings {
+		container-name: prctr-admin-settings;
+		container-type: inline-size;
+	}
+	.prctr-admin-settings .prctr-admin-settings__layout {
 		align-items: flex-start;
 		display: flex;
-		gap: 32px;
 	}
+	/* The hairline between them runs the settings' full height (on the settings, below), however
+	   short the aside. The categories stay in view while the settings scroll, and scroll on their own when long:
+	   below the window's top bar (52px), with the page's 24px above and below. */
 	.prctr-admin-settings .prctr-admin-settings__aside {
-		align-self: stretch;
-		box-shadow: inset -1px 0 0 var(--prctr-color-border-default);
 		box-sizing: border-box;
 		display: flex;
 		flex: none;
 		flex-direction: column;
 		gap: 1px;
 		inline-size: 232px;
+		inset-block-start: 24px;
+		max-block-size: calc(100vh - 52px - 48px);
+		overflow-y: auto;
+		overscroll-behavior: contain;
 		padding-inline-end: 16px;
+		position: sticky;
+		scrollbar-width: thin;
+	}
+	/* Each keeps its height when the aside is capped; the aside scrolls instead. */
+	.prctr-admin-settings .prctr-admin-settings__aside > * {
+		flex: none;
+	}
+	.prctr-admin-settings .prctr-admin-settings__picker {
+		align-items: center;
+		background: var(--prctr-color-background-card);
+		block-size: 36px;
+		border: 0;
+		border-radius: 6px;
+		box-shadow: inset 0 0 0 1px var(--prctr-color-border-field);
+		box-sizing: border-box;
+		color: var(--prctr-color-text-primary);
+		cursor: pointer;
+		display: none;
+		font: inherit;
+		font-size: 13.5px;
+		gap: 8px;
+		inline-size: 100%;
+		padding: 0 12px;
+	}
+	.prctr-admin-settings .prctr-admin-settings__picker:hover {
+		background: var(--prctr-color-interaction-hover);
+	}
+	.prctr-admin-settings .prctr-admin-settings__picker:focus-visible {
+		outline: 2px solid var(--prctr-color-border-focus);
+		outline-offset: 2px;
+	}
+	.prctr-admin-settings .prctr-admin-settings__picker-label {
+		color: var(--prctr-color-text-secondary);
+	}
+	.prctr-admin-settings .prctr-admin-settings__picker-value {
+		flex: 1;
+		font-weight: var(--prctr-typography-weight-medium);
+		overflow: hidden;
+		text-align: start;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	.prctr-admin-settings .prctr-admin-settings__aside-title {
 		align-items: center;
@@ -81,11 +131,14 @@
 		outline-offset: -2px;
 	}
 	.prctr-admin-settings .prctr-admin-settings__main {
+		align-self: stretch;
+		box-shadow: inset 1px 0 0 var(--prctr-color-border-default);
 		display: flex;
 		flex: 1;
 		flex-direction: column;
 		gap: 28px;
 		min-inline-size: 0;
+		padding-inline-start: 32px;
 	}
 	/* A value shown rather than typed, such as a secret's Set, with the button that changes it. */
 	.prctr-admin-settings .prctr-admin-settings__value-line {
@@ -179,22 +232,34 @@
 			inset 0 0 0 1.5px var(--prctr-color-brand-accent),
 			0 0 0 3px var(--prctr-color-border-focus);
 	}
-	@container (max-width: 760px) {
-		.prctr-admin-settings {
+	/* Too narrow for the aside, such as beside a side panel: a picker above the settings. */
+	@container prctr-admin-settings (max-width: 760px) {
+		.prctr-admin-settings .prctr-admin-settings__layout {
+			align-items: stretch;
 			flex-direction: column;
+			gap: 16px;
 		}
 		.prctr-admin-settings .prctr-admin-settings__aside {
-			box-shadow: inset 0 -1px 0 var(--prctr-color-border-default);
-			inline-size: 100%;
-			padding: 0 0 12px;
+			display: none;
+		}
+		.prctr-admin-settings .prctr-admin-settings__picker {
+			display: flex;
+		}
+		.prctr-admin-settings .prctr-admin-settings__main {
+			box-shadow: none;
+			padding-inline-start: 0;
 		}
 	}
 	@media (forced-colors: active) {
 		.prctr-admin-settings .prctr-admin-settings__aside-item[aria-current='page'] {
 			outline: 1px solid Highlight;
 		}
-		.prctr-admin-settings .prctr-admin-settings__chips {
+		.prctr-admin-settings .prctr-admin-settings__chips,
+		.prctr-admin-settings .prctr-admin-settings__picker {
 			border: 1px solid CanvasText;
+		}
+		.prctr-admin-settings .prctr-admin-settings__main {
+			border-inline-start: 1px solid CanvasText;
 		}
 	}
 }
