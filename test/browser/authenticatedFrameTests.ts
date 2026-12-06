@@ -29,11 +29,20 @@ function check(value: unknown, message: string): asserts value {
 	if (!value) { throw new Error(`Authenticated frame: ${message}`); }
 }
 
-async function eventually(predicate: () => boolean, message: string): Promise<void> {
+/** Waits up to two seconds for `predicate`; on timeout the error adds what `observed` reports. */
+async function eventually(
+	predicate: () => boolean,
+	message: string,
+	observed?: () => string
+): Promise<void> {
 	const deadline = performance.now() + 2000;
 
 	while (!predicate()) {
-		if (performance.now() > deadline) { throw new Error(`Authenticated frame: ${message}`); }
+		if (performance.now() > deadline) {
+			const detail = observed === undefined ? '' : ` (${observed()})`;
+			throw new Error(`Authenticated frame: ${message}${detail}`);
+		}
+
 		await new Promise((resolve) => setTimeout(resolve, 10));
 	}
 }
@@ -437,7 +446,14 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			'Narrow windows hide the sidebar without overwriting the preference, then overlay it.'
 		);
 		frame.style.width = '800px';
-		await eventually(() => presentation() === 'hidden', 'Narrow window hides the sidebar');
+		await eventually(
+			() => presentation() === 'hidden',
+			'Narrow window hides the sidebar',
+			() =>
+				`presentation ${presentation()}, shell ${root.clientWidth} of ${root.scrollWidth}, ` +
+				`frame ${frame.getBoundingClientRect().width}, viewport ` +
+				`${root.ownerDocument.documentElement.clientWidth}`
+		);
 		check(
 			document.defaultView!.localStorage.getItem(LAYOUT_KEYS[0]!) === 'true',
 			'Responsive hiding keeps the preference'
