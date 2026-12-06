@@ -32,7 +32,8 @@
 		overscroll-behavior: contain;
 		padding-inline-end: 16px;
 		position: sticky;
-		scrollbar-width: thin;
+		/* It scrolls by wheel, trackpad and keyboard focus, without a scrollbar of its own. */
+		scrollbar-width: none;
 	}
 	/* Each keeps its height when the aside is capped; the aside scrolls instead. */
 	.prctr-admin-settings .prctr-admin-settings__aside > * {
