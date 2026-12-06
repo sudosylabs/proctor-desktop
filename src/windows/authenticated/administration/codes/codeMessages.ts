@@ -614,7 +614,7 @@ export const jobTypeMessages = Object.freeze({
 	}),
 	jobTypeMailDeliver: defineMessage({
 		id: 'administration.code.job.mail.deliver',
-		defaultMessage: 'Email delivery',
+		defaultMessage: 'Sending email',
 		description: 'A kind of background job, for `mail.deliver`.'
 	}),
 	jobTypeMailDeliverCredential: defineMessage({
@@ -644,7 +644,7 @@ export const jobTypeMessages = Object.freeze({
 	}),
 	jobTypeOnboardingImportParse: defineMessage({
 		id: 'administration.code.job.onboarding.import.parse',
-		defaultMessage: 'Import check',
+		defaultMessage: 'Checking an import',
 		description: 'A kind of background job, for `onboarding_import.parse`.'
 	}),
 	jobTypeProfilePictureGenerateDefault: defineMessage({
@@ -684,7 +684,7 @@ export const jobTypeMessages = Object.freeze({
 	}),
 	jobTypeStudentProgressionPreview: defineMessage({
 		id: 'administration.code.job.student.progression.preview',
-		defaultMessage: 'Progression check',
+		defaultMessage: 'Student progression',
 		description: 'A kind of background job, for `student_progression.preview`.'
 	})
 });

@@ -224,6 +224,9 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 	private readonly selectionEmitter = this._register(new Emitter<readonly AdminListItem<K>[]>());
 	/** The chosen rows changed. */
 	readonly onDidChangeSelection: Event<readonly AdminListItem<K>[]> = this.selectionEmitter.event;
+	private readonly sortEmitter = this._register(new Emitter<AdminSort>());
+	/** The order changed, from a column header or `sortBy`. */
+	readonly onDidChangeSort: Event<AdminSort> = this.sortEmitter.event;
 
 	private query: AdminListQuery<K>;
 	/** The cursor that reads each page; the first page needs none. */
@@ -478,11 +481,18 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 		this.renderRows();
 	}
 
+	/** Orders the list as a control beside it asks, such as an Order filter. */
+	sortBy(sort: AdminSort): void {
+		if (this.sort?.key === sort.key && this.sort.dir === sort.dir) { return; }
+		this.sort = sort;
+		this.restart();
+		this.sortEmitter.fire(sort);
+	}
+
 	private setSort(key: string, first: AdminSortDirection): void {
 		const dir: AdminSortDirection =
 			this.sort?.key === key ? (this.sort.dir === 'asc' ? 'desc' : 'asc') : first;
-		this.sort = { key, dir };
-		this.restart();
+		this.sortBy({ key, dir });
 	}
 
 	private applyPageSize(size: AdministrationPageSize): void {

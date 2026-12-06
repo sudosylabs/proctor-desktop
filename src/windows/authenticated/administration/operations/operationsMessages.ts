@@ -16,17 +16,12 @@ export const operationsMessages = Object.freeze({
 	}),
 	jobsNotDone: defineMessage({
 		id: 'administration.operations.jobs.notdone',
-		defaultMessage: 'Not done',
+		defaultMessage: 'Queued, Running, Failed',
 		description: 'Jobs filter choice, the default: waiting, running or failed jobs.'
-	}),
-	jobsDone: defineMessage({
-		id: 'administration.operations.jobs.done',
-		defaultMessage: 'Done',
-		description: 'Jobs filter choice: jobs that finished or were canceled.'
 	}),
 	jobsDoneNote: defineMessage({
 		id: 'administration.operations.jobs.done.note',
-		defaultMessage: 'Finished and routine runs are under Status: Done.',
+		defaultMessage: 'A failed or canceled job can be retried; a queued or running one can be canceled. A running job stops at its next safe point.',
 		description: 'Explains the Jobs list above its table.'
 	}),
 	jobsKind: defineMessage({
@@ -41,7 +36,7 @@ export const operationsMessages = Object.freeze({
 	}),
 	jobsAny: defineMessage({
 		id: 'administration.operations.jobs.any',
-		defaultMessage: 'Any status',
+		defaultMessage: 'Any',
 		description: 'Filter choice: every job.'
 	}),
 	jobQueued: defineMessage({
@@ -56,12 +51,12 @@ export const operationsMessages = Object.freeze({
 	}),
 	jobCancelRequested: defineMessage({
 		id: 'administration.operations.job.cancel.requested',
-		defaultMessage: 'Cancelling',
+		defaultMessage: 'Cancel requested',
 		description: 'Job status.'
 	}),
 	jobSucceeded: defineMessage({
 		id: 'administration.operations.job.succeeded',
-		defaultMessage: 'Done',
+		defaultMessage: 'Succeeded',
 		description: 'Job status.'
 	}),
 	jobFailed: defineMessage({
@@ -84,25 +79,10 @@ export const operationsMessages = Object.freeze({
 		defaultMessage: 'Job',
 		description: 'Jobs column.'
 	}),
-	jobsProgress: defineMessage({
-		id: 'administration.operations.jobs.column.progress',
-		defaultMessage: 'Progress',
-		description: 'Jobs column.'
-	}),
-	jobsUpdated: defineMessage({
-		id: 'administration.operations.jobs.column.updated',
-		defaultMessage: 'Updated',
-		description: 'Jobs column.'
-	}),
 	jobsStatusColumn: defineMessage({
 		id: 'administration.operations.jobs.column.status',
 		defaultMessage: 'Status',
 		description: 'Jobs column.'
-	}),
-	jobsAttempts: defineMessage({
-		id: 'administration.operations.jobs.attempts',
-		defaultMessage: 'Attempt {attempt} of {maximum}',
-		description: 'How many times a job has run.'
 	}),
 	jobsStage: defineMessage({
 		id: 'administration.operations.jobs.stage',
@@ -111,12 +91,12 @@ export const operationsMessages = Object.freeze({
 	}),
 	jobsEmpty: defineMessage({
 		id: 'administration.operations.jobs.empty',
-		defaultMessage: 'No jobs yet',
+		defaultMessage: 'Nothing queued, running or failed',
 		description: 'Title of the empty Jobs list.'
 	}),
 	jobsEmptyText: defineMessage({
 		id: 'administration.operations.jobs.empty.text',
-		defaultMessage: 'Imports, exports and cleanup show here once they start.',
+		defaultMessage: 'Every job has finished. Choose Status: Any to see finished and canceled jobs.',
 		description: 'Explains the empty Jobs list.'
 	}),
 	jobsNoMatch: defineMessage({
@@ -134,30 +114,25 @@ export const operationsMessages = Object.freeze({
 		defaultMessage: 'The job is queued again',
 		description: 'Toast after retrying a job.'
 	}),
-	jobCancel: defineMessage({
-		id: 'administration.operations.job.cancel',
-		defaultMessage: 'Cancel',
-		description: 'Cancels a job after confirming.'
-	}),
 	jobCancelTitle: defineMessage({
 		id: 'administration.operations.job.cancel.title',
 		defaultMessage: 'Cancel this job?',
-		description: 'Confirmation title before cancelling a job.'
+		description: 'Confirmation title before canceling a job.'
 	}),
 	jobCancelBody: defineMessage({
 		id: 'administration.operations.job.cancel.body',
 		defaultMessage: 'It stops at its next safe point. Work already done stays.',
-		description: 'Confirmation body before cancelling a job.'
+		description: 'Confirmation body before canceling a job.'
 	}),
 	jobCancelConfirm: defineMessage({
 		id: 'administration.operations.job.cancel.confirm',
 		defaultMessage: 'Cancel job',
-		description: 'Confirms cancelling a job.'
+		description: 'Confirms canceling a job.'
 	}),
 	jobCancelled: defineMessage({
 		id: 'administration.operations.job.cancelled',
-		defaultMessage: 'The job is cancelling',
-		description: 'Toast after cancelling a job.'
+		defaultMessage: 'Cancel requested. The job stops at its next safe point.',
+		description: 'Toast after canceling a job.'
 	}),
 	mailRecipientFilter: defineMessage({
 		id: 'administration.operations.mail.filter.recipient',
@@ -416,7 +391,7 @@ export const operationsMessages = Object.freeze({
 	mailCancelled: defineMessage({
 		id: 'administration.operations.mail.cancelled',
 		defaultMessage: 'The message won’t be sent',
-		description: 'Toast after cancelling a delivery.'
+		description: 'Toast after canceling a delivery.'
 	}),
 	mailKeys: defineMessage({
 		id: 'administration.operations.mail.keys',
@@ -518,16 +493,6 @@ export const operationsMessages = Object.freeze({
 		defaultMessage: 'Confirm it’s you to see and rotate the mail and two-step keys.',
 		description: 'Why the keys are hidden and the way on, when the sign-in isn’t recent enough.'
 	}),
-	jobsStarted: defineMessage({
-		id: 'administration.operations.jobs.started',
-		defaultMessage: 'Started',
-		description: 'Column of when a job started.'
-	}),
-	jobsTook: defineMessage({
-		id: 'administration.operations.jobs.took',
-		defaultMessage: 'Took',
-		description: 'Column of how long a job ran.'
-	}),
 	jobsAttemptsColumn: defineMessage({
 		id: 'administration.operations.jobs.attempts.column',
 		defaultMessage: 'Attempts',
@@ -537,21 +502,6 @@ export const operationsMessages = Object.freeze({
 		id: 'administration.operations.jobs.attempts.of',
 		defaultMessage: '{attempt} of {maximum}',
 		description: 'How many tries a job used, as in "2 of 3".'
-	}),
-	jobsStartedBy: defineMessage({
-		id: 'administration.operations.jobs.started.by',
-		defaultMessage: 'Started by {name}',
-		description: 'Under a job: who started it.'
-	}),
-	jobsStartedByProctor: defineMessage({
-		id: 'administration.jobs.started.by.proctor',
-		defaultMessage: 'Started by Proctor',
-		description: 'Under a job no person started: Proctor runs it by itself.'
-	}),
-	jobsStillRunning: defineMessage({
-		id: 'administration.operations.jobs.still.running',
-		defaultMessage: 'Running',
-		description: 'In the Took column: the job hasn’t finished.'
 	}),
 	jobsNotStarted: defineMessage({
 		id: 'administration.operations.jobs.not.started',
@@ -825,5 +775,50 @@ export const operationsMessages = Object.freeze({
 		id: 'administration.mail.delivery.status.attempt.one',
 		defaultMessage: '{state} after {count} attempt',
 		description: 'A delivery’s state after a single try, as in "Delivered after 1 attempt".'
+	}),
+	jobsStartedByColumn: defineMessage({
+		id: 'administration.jobs.column.started.by',
+		defaultMessage: 'Started by',
+		description: 'Column heading: who started the job.'
+	}),
+	jobsProctor: defineMessage({
+		id: 'administration.jobs.proctor',
+		defaultMessage: 'Proctor',
+		description: 'Started by: Proctor itself, not a person.'
+	}),
+	jobsCreated: defineMessage({
+		id: 'administration.jobs.column.created',
+		defaultMessage: 'Created',
+		description: 'Column heading: when the job was created.'
+	}),
+	jobsOrder: defineMessage({
+		id: 'administration.jobs.order',
+		defaultMessage: 'Order',
+		description: 'Filter: the order of the list.'
+	}),
+	jobsNewest: defineMessage({
+		id: 'administration.jobs.order.newest',
+		defaultMessage: 'Newest first',
+		description: 'Order: the newest job first.'
+	}),
+	jobsOldest: defineMessage({
+		id: 'administration.jobs.order.oldest',
+		defaultMessage: 'Oldest first',
+		description: 'Order: the oldest job first.'
+	}),
+	jobRunningProgress: defineMessage({
+		id: 'administration.jobs.running.progress',
+		defaultMessage: 'Running · {current} of {total}',
+		description: 'A running job and how far it has got.'
+	}),
+	jobQueuedRetry: defineMessage({
+		id: 'administration.jobs.queued.retry',
+		defaultMessage: 'Queued · retry at {time}',
+		description: 'A job waiting to try again at a time.'
+	}),
+	jobsShowEvery: defineMessage({
+		id: 'administration.jobs.show.every',
+		defaultMessage: 'Show every status',
+		description: 'Sets the Status filter to Any.'
 	})
 });

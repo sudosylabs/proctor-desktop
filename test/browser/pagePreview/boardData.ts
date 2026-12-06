@@ -344,9 +344,9 @@ function job(index: number, type: string, at: number) {
 		revision: 3,
 		attempts: 3,
 		maximumAttempts: 3,
-		createdAt: at - HOUR,
+		createdAt: at,
 		updatedAt: at,
-		availableAt: at - HOUR,
+		availableAt: at,
 		completedAt: at,
 		errorCode: 'job.failed'
 	};
@@ -553,12 +553,47 @@ export class BoardAdministration implements AdministrationClient {
 					total: 18,
 					totalAtLeast: false
 				});
+
 			case 'jobs':
-				return data('jobs', {
-					items: [job(1, 'retention.purge', Date.UTC(2026, 10, 9, 9, 16))],
-					total: 1,
-					totalAtLeast: false
-				});
+				{
+					const person = (name: string) => ({
+						createdById: boardId(PEOPLE.findIndex((entry) => entry.name === name) + 1),
+						createdByName: name
+					});
+					const at = (hour: number, minute: number) => Date.UTC(2026, 10, 9, hour, minute);
+					const items = [
+						job(1, 'retention.purge', at(9, 12)),
+						{
+							...job(2, 'mfa.rekey', at(8, 55)),
+							...person('Grace Adeyemi'),
+							status: 'running',
+							attempts: 1,
+							progress: { stage: 'rekey', current: 480, total: 1184 }
+						},
+						{
+							...job(3, 'student_progression.preview', at(8, 30)),
+							...person('Kwame Boateng'),
+							status: 'cancel_requested',
+							attempts: 1
+						},
+						{
+							...job(4, 'onboarding_import.parse', at(8, 2)),
+							...person('Ama Mensah'),
+							status: 'queued',
+							attempts: 0
+						},
+						{
+							...job(5, 'mail.deliver', at(8, 1)),
+							status: 'queued',
+							attempts: 2,
+							maximumAttempts: 5,
+							availableAt: at(12, 16)
+						}
+					].filter((item) => intent.status === undefined || intent.status.includes(item.status as never));
+
+					return data('jobs', { items, total: items.length, totalAtLeast: false });
+				}
+
 			case 'mailDeliveries':
 				return data('mailDeliveries', {
 					items: [0, 1, 2, 3].map((index) => ({

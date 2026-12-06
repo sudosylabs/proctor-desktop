@@ -237,7 +237,7 @@ const sharedMessages = Object.freeze({
 	jobsDescription: defineMessage({
 		id: 'administration.page.jobs.description',
 		defaultMessage:
-			'Work Proctor runs in the background, such as imports, cleanup and key rotation.',
+			'Work Proctor runs in the background: imports, cleanup, key rotation and mail.',
 		description: 'One-line description under the Jobs heading.'
 	}),
 	institutionTitle: defineMessage({
