@@ -648,7 +648,7 @@ const sharedMessages = Object.freeze({
 	mailDescription: defineMessage({
 		id: 'administration.page.mail.description',
 		defaultMessage:
-			'Email Proctor sends for {institution}: invitations, verification and sign-in help.',
+			'Email Proctor sends for {institution}: invitations, notices and account help.',
 		description: 'One-line description under the Mail heading.'
 	}),
 	keysTitle: defineMessage({
@@ -664,7 +664,7 @@ const sharedMessages = Object.freeze({
 	}),
 	mailDescriptionGeneric: defineMessage({
 		id: 'administration.page.mail.description.generic',
-		defaultMessage: 'Email Proctor sends: invitations, verification and sign-in help.',
+		defaultMessage: 'Email Proctor sends: invitations, notices and account help.',
 		description: 'Mail description when the institution name is unknown.'
 	}),
 	importTitle: defineMessage({

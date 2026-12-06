@@ -612,33 +612,53 @@ export class BoardAdministration implements AdministrationClient {
 					return data('jobs', { items, total: items.length, totalAtLeast: false });
 				}
 
-			case 'mailDeliveries':
+			case 'mailDeliveries': {
+				const delivery = (
+					index: number,
+					recipient: string,
+					template: string,
+					updatedAt: number,
+					invitation: boolean
+				) => ({
+					id: boardId(300 + index),
+					state: 'failed' as const,
+					recipient,
+					...(invitation ? {} : { targetUserId: boardId(index + 1) }),
+					template,
+					attempts: 3,
+					createdAt: updatedAt - HOUR,
+					updatedAt,
+					deadline: BOARD_NOW + DAY,
+					failedAt: updatedAt,
+					failureCode: 'mail.delivery.failed'
+				});
+
 				return data('mailDeliveries', {
-					items: [0, 1, 2, 3].map((index) => ({
-						id: boardId(300 + index),
-						state: 'failed',
-						recipient: `r***@northbridge-alumni.example`,
-						template: 'access.student_class_invitation',
-						attempts: 3,
-						createdAt: BOARD_NOW - (index + 2) * HOUR,
-						updatedAt: BOARD_NOW - (index + 1) * HOUR,
-						deadline: BOARD_NOW + DAY,
-						failedAt: BOARD_NOW - (index + 1) * HOUR,
-						failureCode: 'mail.bounced'
-					})),
+					items: [
+						delivery(0, 'r***@northbridge-alumni.example', 'access.student_class_invitation', Date.UTC(2026, 10, 9, 9, 20), true),
+						delivery(1, 'j***@northbridge-alumni.example', 'access.student_class_invitation', Date.UTC(2026, 10, 9, 9, 20), true),
+						delivery(2, 'p***@northbridge.example', 'exam.sitting_scheduled', Date.UTC(2026, 10, 9, 9, 19), false),
+						delivery(3, 'a***@northbridge.example', 'identity.account_disabled', Date.UTC(2026, 10, 8, 17, 2), false)
+					],
 					total: 4,
 					totalAtLeast: false
 				});
+			}
+
 			case 'mailMetrics':
 				return data('mailMetrics', {
 					health: 'mail.healthy',
-					queues: [],
+					queues: [
+						{ state: 'queued', count: 3, oldestAgeMs: 12_000, health: 'mail.healthy', truncated: false },
+						{ state: 'sending', count: 1, oldestAgeMs: 2_000, health: 'mail.healthy', truncated: false }
+					],
 					deliveries: [
-						{ state: 'accepted', count: 1200, outcome: '' },
-						{ state: 'failed', count: 4, outcome: 'mail.bounced' },
-						{ state: 'queued', count: 12, outcome: '' }
+						{ state: 'accepted', count: 17940, outcome: '' },
+						{ state: 'failed', count: 31, outcome: 'mail.delivery.failed' },
+						{ state: 'suppressed', count: 12, outcome: 'mail.delivery.suppressed_disabled' }
 					]
 				});
+
 			case 'retentionPolicy':
 				return data('retentionPolicy', {
 					revision: 9,

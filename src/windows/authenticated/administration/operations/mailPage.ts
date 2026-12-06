@@ -24,6 +24,8 @@ import type { PageView } from '../../pages/pagePane.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
 import type { PageRead } from '../../pages/pageRead.js';
 import { PageSection, type PageRowAction } from '../../pages/pageSection.js';
+import { PageTable } from '../../pages/pageTable.js';
+import type { SelectControl } from '../../../workbench/controls/selectControl.js';
 import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
@@ -39,12 +41,15 @@ import {
 } from '../widgets/adminList.js';
 import { AdminPersonFilter } from '../widgets/adminPersonFilter.js';
 import { mailTemplates } from '../codes/codeMessages.js';
-import { AdminPhotos } from '../widgets/adminPhotos.js';
 import { adminRead } from '../widgets/adminReads.js';
 
 type Delivery = AdminListItem<'mailDeliveries'>;
 type State = (typeof mailDeliveryStates)[number];
 type Metrics = AdministrationValue<'mailMetrics'>;
+type Queue = Metrics['queues'][number];
+type Outcome = Metrics['deliveries'][number];
+type Period = 'day' | 'week' | 'month' | 'any';
+type Tab = 'deliveries' | 'health';
 
 const STATE: Readonly<
 	Record<State, { readonly text: AdministrationText; readonly tone: AdminTone }>
@@ -57,30 +62,38 @@ const STATE: Readonly<
 	canceled: { text: 'mailCanceledState', tone: 'neutral' }
 };
 const ANY = 'any';
+/** The page opens on what may need you: email that failed in the last week. */
+const INITIAL_STATE: State = 'failed';
+const INITIAL_PERIOD: Period = 'week';
 
 const DAY = 24 * 60 * 60 * 1000;
 
 /** The deliveries since a day, a week or a month ago; any period reads them all. */
-function mailSince(
-	period: 'day' | 'week' | 'month' | 'any',
-	now: number
-): AdminListQuery<'mailDeliveries'> {
+function mailSince(period: Period, now: number): AdminListQuery<'mailDeliveries'> {
 	if (period === 'any') { return {}; }
 
 	return { createdAfter: now - (period === 'day' ? 1 : period === 'week' ? 7 : 30) * DAY };
 }
 
 /**
- * Whether the institution's mail is delivered: its health, the deliveries with retry and
- * cancel, and a test message to oneself.
+ * Whether the institution's email is delivered. Deliveries lists each email with retry and
+ * cancel; Health shows what this server has sent since it started and what waits now. A test
+ * email goes to the person's own address.
  */
 export class MailPage extends Disposable implements PageView {
 	private readonly metrics: PageRead<Metrics, AdministrationFailure, AdministrationResponse>;
 	private readonly banner: BannerControl;
-	private readonly health: PageSection;
-	private readonly stats: PageStats;
+	private readonly tabs: PageTabs<Tab>;
+	private readonly filters: PageFilters;
 	private readonly list: AdminList<'mailDeliveries'>;
-	private readonly photos: AdminPhotos;
+	private readonly sent: PageSection;
+	private readonly stats: PageStats;
+	private readonly waiting: PageSection;
+	private readonly waitingTable: PageTable<Queue>;
+	private readonly outcomes: PageSection;
+	private readonly outcomesTable: PageTable<Outcome>;
+	private readonly stateFilter: SelectControl<State | typeof ANY>;
+	private readonly periodFilter: SelectControl<Period>;
 	private query: AdminListQuery<'mailDeliveries'>;
 	private readonly changes: AdminChanges;
 	private readonly dialog = this._register(new MutableDisposable<IDisposable>());
@@ -103,18 +116,22 @@ export class MailPage extends Disposable implements PageView {
 			})
 		);
 		this._register(test.onDidRequest(() => void this.sendTest(test)));
-		this._register(
-			new PageTabs(
+		this.tabs = this._register(
+			new PageTabs<Tab>(
 				body,
 				format.text('mailTitleViews'),
 				[
-					{ id: 'deliveries', label: format.text('mailTabDeliveries') }
+					{ id: 'deliveries', label: format.text('mailTabDeliveries') },
+					{ id: 'health', label: format.text('mailTabHealth') }
 				],
 				'deliveries'
 			)
 		);
-		this.query = mailSince('week', format.now());
+		this._register(this.tabs.onDidChange(() => this.showTab()));
+		this.banner = this._register(new BannerControl(body));
+		this.query = { state: [INITIAL_STATE], ...mailSince(INITIAL_PERIOD, format.now()) };
 		const filters = this._register(new PageFilters(body));
+		this.filters = filters;
 		// Recipient is a person, never a typed address.
 		this._register(
 			instantiationService.createInstance(AdminPersonFilter, filters.addSlot(), {
@@ -129,7 +146,7 @@ export class MailPage extends Disposable implements PageView {
 				}
 			})
 		);
-		filters.addSelect<State | typeof ANY>(
+		this.stateFilter = filters.addSelect<State | typeof ANY>(
 			format.text('mailState'),
 			'status.success',
 			[
@@ -140,11 +157,8 @@ export class MailPage extends Disposable implements PageView {
 				}))
 			],
 			ANY,
-			(state) => {
-				const { state: _state, ...rest } = this.query;
-				this.query = state === ANY ? rest : { ...rest, state: [state] };
-				this.list.setQuery(this.query);
-			}
+			(state) => this.setState(state),
+			{ initial: INITIAL_STATE }
 		);
 		// Every email the desktop has words for, by those words.
 		const kinds = Object.keys(mailTemplates)
@@ -161,34 +175,19 @@ export class MailPage extends Disposable implements PageView {
 				this.list.setQuery(this.query);
 			}
 		);
-		filters.addSelect<'day' | 'week' | 'month' | 'any'>(
-			format.text('auditsPeriod'),
+		this.periodFilter = filters.addSelect<Period>(
+			format.text('mailCreated'),
 			'object.calendar',
 			[
-				{ value: 'week', label: format.text('auditsPeriodWeek') },
 				{ value: 'day', label: format.text('auditsPeriodDay') },
+				{ value: 'week', label: format.text('auditsPeriodWeek') },
 				{ value: 'month', label: format.text('auditsPeriodMonth') },
 				{ value: 'any', label: format.text('auditsPeriodAny') }
 			],
 			'any',
-			(period) => {
-				const { createdAfter: _after, ...rest } = this.query;
-				this.query = { ...rest, ...mailSince(period, format.now()) };
-				this.list.setQuery(this.query);
-			},
-			// The list opens on the last week, shown as a filter that is set.
-			{ initial: 'week' }
+			(period) => this.setPeriod(period),
+			{ initial: INITIAL_PERIOD }
 		);
-		this.banner = this._register(new BannerControl(body));
-		this.health = this._register(
-			instantiationService.createInstance(PageSection, body, {
-				title: format.text('mailHealth'),
-				plain: true
-			})
-		);
-		this.health.setState({ kind: 'ready' }, false);
-		this.stats = this._register(new PageStats(this.health.content));
-		this.photos = this._register(instantiationService.createInstance(AdminPhotos));
 		this.list = this._register(
 			instantiationService.createInstance(
 				AdminList<'mailDeliveries'>,
@@ -196,49 +195,43 @@ export class MailPage extends Disposable implements PageView {
 				'mailDeliveries',
 				this.query,
 				{
-					title: format.text('mailTabDeliveries'),
 					label: format.text('mailDeliveries'),
+					description: format.text('mailMaskedNote'),
+					fixedPageSize: true,
 					filters,
+					filtered: (query) =>
+						query.recipientUserId !== undefined ||
+						query.templateKey !== undefined ||
+						query.state?.length !== 1 ||
+						query.state[0] !== INITIAL_STATE ||
+						this.periodFilter.value !== INITIAL_PERIOD,
 					columns: [
 						{
 							label: format.text('mailColumnTo'),
 							min: 220,
-							cell: (delivery) => {
-								// The person's name and picture above the masked address; an invitee
-								// has only the address.
-								const photo =
-									delivery.targetUserId === undefined
-										? undefined
-										: this.photos.get(delivery.targetUserId);
-
-								return {
-									kind: 'person',
-									name: delivery.recipientName ?? delivery.recipient,
-									detail:
-										delivery.failureCode === undefined
-											? delivery.recipientName === undefined
-												? ''
-												: delivery.recipient
-											: format.code('problem', delivery.failureCode),
-									...(delivery.failureCode === undefined
-										? {}
-										: { detailTone: 'fail' as const }),
-									...(photo === undefined ? {} : { photo })
-								};
-							}
+							cell: (delivery) => ({
+								kind: 'text',
+								primary: delivery.recipient,
+								strong: true,
+								// An invitee has no account yet, so the email is an invitation.
+								...(delivery.targetUserId === undefined
+									? { secondary: format.text('mailAnInvitation') }
+									: {})
+							})
 						},
 						{
 							label: format.text('mailColumnKind'),
-							width: '200px',
+							width: '250px',
 							priority: 2,
 							cell: (delivery) => ({
 								kind: 'text',
-								primary: format.code('mailKind', delivery.template)
+								primary: delivery.template,
+								code: true
 							})
 						},
 						{
 							label: format.text('mailStatus'),
-							width: '90px',
+							width: '100px',
 							cell: (delivery) => ({
 								kind: 'status',
 								text: format.text(STATE[delivery.state].text),
@@ -253,14 +246,13 @@ export class MailPage extends Disposable implements PageView {
 							cell: (delivery) => ({
 								kind: 'text',
 								primary: format.relativeStandalone(delivery.updatedAt),
-								mono: true,
-								quiet: true
+								mono: true
 							})
 						}
 					],
 					open: (delivery) => this.openDelivery(delivery),
 					rowId: (delivery) => delivery.id,
-					rowName: (delivery) => delivery.recipientName ?? delivery.recipient,
+					rowName: (delivery) => delivery.recipient,
 					sorting: {
 						initial: { key: 'updated', dir: 'desc' },
 						params: (sort) => ({ sort: 'updated' as const, dir: sort.dir })
@@ -272,44 +264,170 @@ export class MailPage extends Disposable implements PageView {
 						title: format.text('mailEmpty'),
 						text: format.text('mailEmptyText'),
 						action: {
-							label: format.text('mailSendTest'),
-							icon: 'admin.mail',
-							run: () => void this.sendTest(test)
+							label: format.text('mailClearFilters'),
+							icon: 'action.close',
+							run: () => this.clearFilters()
 						}
 					},
 					filteredEmpty: format.text('mailNoMatch')
 				}
 			)
 		);
-		this._register(
-			this.list.onDidLoad((deliveries) =>
-				this.photos.load(
-					deliveries.flatMap((delivery) =>
-						delivery.targetUserId === undefined || delivery.recipientName === undefined
-							? []
-							: [delivery.targetUserId]
-					)
-				)
-			)
+
+		const section = (title: AdministrationText, description?: AdministrationText) => {
+			const created = this._register(
+				instantiationService.createInstance(PageSection, body, {
+					title: format.text(title),
+					...(description === undefined ? {} : { description: format.text(description) }),
+					plain: true
+				})
+			);
+			created.setState({ kind: 'loading' }, false);
+
+			return created;
+		};
+
+		this.sent = section('mailSinceStarted');
+		this.stats = this._register(new PageStats(this.sent.content));
+		this.waiting = section('mailWaitingNow', 'mailWaitingNote');
+		this.waitingTable = this._register(
+			new PageTable<Queue>(this.waiting.content, {
+				label: format.text('mailWaitingNow'),
+				rowId: (queue) => queue.state,
+				pageSize: 20,
+				labels: this.tableLabels(),
+				columns: [
+					{
+						label: format.text('mailStatus'),
+						cell: (queue) => ({ kind: 'text', primary: format.text(STATE[queue.state].text) })
+					},
+					{
+						label: format.text('mailHowMany'),
+						width: '100px',
+						align: 'end',
+						cell: (queue) => ({
+							kind: 'text',
+							primary: format.count(queue.count),
+							mono: true
+						})
+					},
+					{
+						label: format.text('mailOldest'),
+						width: '110px',
+						align: 'end',
+						cell: (queue) => ({
+							kind: 'text',
+							primary: this.age(queue.oldestAgeMs),
+							mono: true,
+							...(queue.health === 'mail.healthy' || queue.health === ''
+								? {}
+								: { tone: 'attention' as const })
+						})
+					}
+				]
+			})
 		);
-		this._register(this.photos.onDidChange(() => this.list.redraw()));
+		this.outcomes = section('mailSentSince', 'mailSentNote');
+		this.outcomesTable = this._register(
+			new PageTable<Outcome>(this.outcomes.content, {
+				label: format.text('mailSentSince'),
+				rowId: (outcome) => `${outcome.state}:${outcome.outcome}`,
+				pageSize: 20,
+				labels: this.tableLabels(),
+				columns: [
+					{
+						label: format.text('mailOutcome'),
+						cell: (outcome) => ({
+							kind: 'text',
+							primary: format.text(STATE[outcome.state].text),
+							...(outcome.outcome === ''
+								? {}
+								: { secondary: outcome.outcome, secondaryMono: true }),
+							...(outcome.state === 'failed' ? { tone: 'failure' as const } : {})
+						})
+					},
+					{
+						label: format.text('mailHowMany'),
+						width: '100px',
+						align: 'end',
+						cell: (outcome) => ({
+							kind: 'text',
+							primary: format.count(outcome.count),
+							mono: true
+						})
+					}
+				]
+			})
+		);
 		this.metrics = this._register(adminRead(serverData, { kind: 'mailMetrics' }));
 		this._register(this.metrics.onDidChange(() => this.renderHealth()));
 		this.renderHealth();
+		this.showTab();
 	}
 
 	setVisible(visible: boolean): void {
 		this.metrics.setActive(visible);
-		this.list.setActive(visible);
+		this.list.setActive(visible && this.tabs.value === 'deliveries');
+	}
+
+	private showTab(): void {
+		const health = this.tabs.value === 'health';
+		this.filters.element.hidden = health;
+		this.list.section.element.hidden = health;
+		this.list.setActive(!health);
+		for (const section of [this.sent, this.waiting, this.outcomes]) { section.hidden = !health; }
+	}
+
+	private setState(state: State | typeof ANY): void {
+		const { state: _state, ...rest } = this.query;
+		this.query = state === ANY ? rest : { ...rest, state: [state] };
+		this.list.setQuery(this.query);
+	}
+
+	private setPeriod(period: Period): void {
+		const { createdAfter: _after, ...rest } = this.query;
+		this.query = { ...rest, ...mailSince(period, this.format.now()) };
+		this.list.setQuery(this.query);
+	}
+
+	/** Every status and every day, which the empty first view offers. */
+	private clearFilters(): void {
+		this.stateFilter.setValue(ANY);
+		this.periodFilter.setValue('any');
+		const { state: _state, createdAfter: _after, ...rest } = this.query;
+		this.query = rest;
+		this.list.setQuery(this.query);
+	}
+
+	private tableLabels() {
+		const format = this.format;
+
+		return {
+			previous: format.text('pagerPrevious'),
+			next: format.text('pagerNext'),
+			showing: (first: number, last: number, total: number) =>
+				format.text('listShowing', {
+					range: format.pagerLabels('').range(first, last, total, false)
+				})
+		};
+	}
+
+	/** How long the oldest email has waited, as "12 s", "38 min" or "3 h". */
+	private age(ms: number): string {
+		const seconds = Math.round(ms / 1000);
+		if (seconds < 60) { return this.format.text('mailAgeSeconds', { count: this.format.count(seconds) }); }
+		const minutes = Math.round(seconds / 60);
+		if (minutes < 60) { return this.format.text('mailAgeMinutes', { count: this.format.count(minutes) }); }
+
+		return this.format.text('mailAgeHours', { count: this.format.count(Math.round(minutes / 60)) });
 	}
 
 	/**
-	 * The last day's email as four figures: sent, the share delivered, bounced and waiting. A
-	 * banner appears only when mail isn't healthy.
+	 * What this server has sent since it started, by outcome, and what waits now. A banner
+	 * appears on both tabs only when mail isn't healthy.
 	 */
 	private renderHealth(): void {
 		const metrics = this.metrics.data;
-		this.health.element.hidden = metrics === undefined;
 		if (metrics === undefined) { return; }
 		const health: Readonly<
 			Record<
@@ -335,43 +453,37 @@ export class MailPage extends Disposable implements PageView {
 			});
 		}
 
-		const count = (...states: readonly State[]): number =>
+		const count = (state: State): number =>
 			metrics.deliveries
-				.filter((entry) => states.includes(entry.state))
+				.filter((entry) => entry.state === state)
 				.reduce((sum, entry) => sum + entry.count, 0);
-		const sent = count('accepted', 'failed', 'suppressed');
-		const bounced = count('failed', 'suppressed');
-		const waiting = count('queued', 'sending');
-		const delivered = sent === 0 ? undefined : ((sent - bounced) / sent) * 100;
+		const failed = count('failed');
+		this.sent.setState({ kind: 'ready' }, false);
 		this.stats.set([
-			{ id: 'sent', label: this.format.text('mailStatSent'), value: this.format.count(sent) },
 			{
-				id: 'delivered',
-				label: this.format.text('mailStatDelivered'),
-				value:
-					delivered === undefined
-						? '—'
-						: this.format.text('mailPercent', {
-							value: new Intl.NumberFormat(undefined, {
-								maximumFractionDigits: 1
-							}).format(delivered)
-						}),
-				note: this.format.text('mailStatOfSent')
+				id: 'accepted',
+				label: this.format.text('mailStatAccepted'),
+				value: this.format.count(count('accepted'))
 			},
 			{
-				id: 'bounced',
-				label: this.format.text('mailStatBounced'),
-				value: this.format.count(bounced),
-				note: this.format.text('mailStatNotRetried'),
-				...(bounced > 0 ? { tone: 'failure' as const } : {})
+				id: 'failed',
+				label: this.format.text('mailFailedState'),
+				value: this.format.count(failed),
+				note: this.format.text('mailStatNotSent'),
+				...(failed > 0 ? { tone: 'failure' as const } : {})
 			},
 			{
-				id: 'waiting',
-				label: this.format.text('mailStatWaiting'),
-				value: this.format.count(waiting),
-				note: this.format.text('mailStatQueued')
+				id: 'suppressed',
+				label: this.format.text('mailSuppressed'),
+				value: this.format.count(count('suppressed')),
+				note: this.format.text('mailStatTurnedOff')
 			}
 		]);
+		const waiting = metrics.queues.filter((queue) => queue.count > 0);
+		this.waiting.setState({ kind: 'ready' }, waiting.length === 0 ? { text: this.format.text('mailWaitingNone') } : false);
+		this.waitingTable.setItems(waiting);
+		this.outcomes.setState({ kind: 'ready' }, metrics.deliveries.length === 0 ? { text: this.format.text('mailSentNone') } : false);
+		this.outcomesTable.setItems([...metrics.deliveries].sort((a, b) => b.count - a.count));
 	}
 
 	private openDelivery(delivery: Delivery): void {

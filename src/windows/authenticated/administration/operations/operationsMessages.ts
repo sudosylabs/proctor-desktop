@@ -154,61 +154,6 @@ export const operationsMessages = Object.freeze({
 		defaultMessage: 'Deliveries',
 		description: 'Tab listing every email Proctor sent.'
 	}),
-	mailTabKeys: defineMessage({
-		id: 'administration.operations.mail.tab.keys',
-		defaultMessage: 'Keys',
-		description: 'Tab of the keys protecting mail and two-step secrets.'
-	}),
-	mailStatSent: defineMessage({
-		id: 'administration.operations.mail.stat.sent',
-		defaultMessage: 'Sent',
-		description: 'Emails Proctor handed to the mail server.'
-	}),
-	mailStatDelivered: defineMessage({
-		id: 'administration.operations.mail.stat.delivered',
-		defaultMessage: 'Delivered',
-		description: 'Share of sent emails that were delivered.'
-	}),
-	mailPercent: defineMessage({
-		id: 'administration.operations.mail.percent',
-		defaultMessage: '{value}%',
-		description: 'A percentage: “98.7%”.'
-	}),
-	mailStatOfSent: defineMessage({
-		id: 'administration.operations.mail.stat.of.sent',
-		defaultMessage: 'Of those sent',
-		description: 'Note under the delivered share.'
-	}),
-	mailStatBounced: defineMessage({
-		id: 'administration.operations.mail.stat.bounced',
-		defaultMessage: 'Bounced',
-		description: 'Emails that could not be delivered.'
-	}),
-	mailStatNotRetried: defineMessage({
-		id: 'administration.operations.mail.stat.not.retried',
-		defaultMessage: 'Not retried',
-		description: 'Note under bounced emails.'
-	}),
-	mailStatWaiting: defineMessage({
-		id: 'administration.operations.mail.stat.waiting',
-		defaultMessage: 'Waiting',
-		description: 'Emails not yet sent.'
-	}),
-	mailStatQueued: defineMessage({
-		id: 'administration.operations.mail.stat.queued',
-		defaultMessage: 'Queued to send',
-		description: 'Note under waiting emails.'
-	}),
-	mailHealth: defineMessage({
-		id: 'administration.operations.mail.health',
-		defaultMessage: 'All email, last 24 hours',
-		description: 'Section of mail delivery figures over the last day.'
-	}),
-	mailHealthy: defineMessage({
-		id: 'administration.operations.mail.healthy',
-		defaultMessage: 'Mail is being delivered.',
-		description: 'Mail health.'
-	}),
 	mailDisabled: defineMessage({
 		id: 'administration.operations.mail.disabled',
 		defaultMessage:
@@ -224,16 +169,6 @@ export const operationsMessages = Object.freeze({
 		id: 'administration.operations.mail.delayed',
 		defaultMessage: 'Mail is delayed. Messages are waiting longer than usual.',
 		description: 'Mail health.'
-	}),
-	mailUnknown: defineMessage({
-		id: 'administration.operations.mail.unknown',
-		defaultMessage: 'Mail health isn’t known yet.',
-		description: 'Mail health.'
-	}),
-	mailQueue: defineMessage({
-		id: 'administration.operations.mail.queue',
-		defaultMessage: '{state}: {count}',
-		description: 'How many deliveries are in one state.'
 	}),
 	mailSendTest: defineMessage({
 		id: 'administration.operations.mail.test',
@@ -289,7 +224,7 @@ export const operationsMessages = Object.freeze({
 	}),
 	mailState: defineMessage({
 		id: 'administration.operations.mail.filter.state',
-		defaultMessage: 'Status',
+		defaultMessage: 'State',
 		description: 'Filter over deliveries.'
 	}),
 	mailKind: defineMessage({
@@ -304,7 +239,7 @@ export const operationsMessages = Object.freeze({
 	}),
 	mailAny: defineMessage({
 		id: 'administration.operations.mail.any',
-		defaultMessage: 'Any status',
+		defaultMessage: 'Any',
 		description: 'Filter choice: every delivery.'
 	}),
 	mailQueued: defineMessage({
@@ -319,12 +254,12 @@ export const operationsMessages = Object.freeze({
 	}),
 	mailAccepted: defineMessage({
 		id: 'administration.operations.mail.accepted',
-		defaultMessage: 'Delivered',
+		defaultMessage: 'Accepted',
 		description: 'Delivery state.'
 	}),
 	mailFailedState: defineMessage({
 		id: 'administration.operations.mail.failed',
-		defaultMessage: 'Not delivered',
+		defaultMessage: 'Failed',
 		description: 'Delivery state.'
 	}),
 	mailSuppressed: defineMessage({
@@ -337,16 +272,6 @@ export const operationsMessages = Object.freeze({
 		defaultMessage: 'Canceled',
 		description: 'Delivery state.'
 	}),
-	mailRecipient: defineMessage({
-		id: 'administration.operations.mail.column.recipient',
-		defaultMessage: 'Recipient',
-		description: 'Deliveries column.'
-	}),
-	mailTemplate: defineMessage({
-		id: 'administration.operations.mail.column.template',
-		defaultMessage: 'Message',
-		description: 'Deliveries column.'
-	}),
 	mailUpdated: defineMessage({
 		id: 'administration.operations.mail.column.updated',
 		defaultMessage: 'Updated',
@@ -354,18 +279,18 @@ export const operationsMessages = Object.freeze({
 	}),
 	mailStatus: defineMessage({
 		id: 'administration.operations.mail.column.status',
-		defaultMessage: 'Status',
+		defaultMessage: 'State',
 		description: 'Deliveries column.'
 	}),
 	mailEmpty: defineMessage({
 		id: 'administration.operations.mail.empty',
-		defaultMessage: 'No email sent yet',
+		defaultMessage: 'No failed email in the last 7 days',
 		description: 'Title of the empty list of mail deliveries.'
 	}),
 	mailEmptyText: defineMessage({
 		id: 'administration.operations.mail.empty.text',
 		defaultMessage:
-			'Invitations, verification and sign-in help show here once Proctor sends them.',
+			'Every email created in that time was accepted, is still on its way or was suppressed.',
 		description: 'Explains the empty list of mail deliveries.'
 	}),
 	mailNoMatch: defineMessage({
@@ -862,5 +787,110 @@ export const operationsMessages = Object.freeze({
 		id: 'administration.operations.keys.rotate.mfa',
 		defaultMessage: 'A job re-seals every authenticator secret with the primary key. Sign-in keeps working while it runs; follow it under Jobs.',
 		description: 'Confirmation body before rotating the two-step key.'
+	}),
+	mailTabHealth: defineMessage({
+		id: 'administration.operations.mail.tab.health',
+		defaultMessage: 'Health',
+		description: 'Tab with what the server has sent and what waits.'
+	}),
+	mailCreated: defineMessage({
+		id: 'administration.operations.mail.created',
+		defaultMessage: 'Created',
+		description: 'Filter of when the email was created.'
+	}),
+	mailMaskedNote: defineMessage({
+		id: 'administration.operations.mail.masked',
+		defaultMessage: 'Addresses are shown with their first part hidden. Filter by a person to see their name.',
+		description: 'Note over the deliveries list.'
+	}),
+	mailAnInvitation: defineMessage({
+		id: 'administration.operations.mail.invitation',
+		defaultMessage: 'An invitation',
+		description: 'Under an address that has no account yet.'
+	}),
+	mailClearFilters: defineMessage({
+		id: 'administration.operations.mail.clear',
+		defaultMessage: 'Clear filters',
+		description: 'Shows every status and every day.'
+	}),
+	mailSinceStarted: defineMessage({
+		id: 'administration.operations.mail.since',
+		defaultMessage: 'On this server, since it started',
+		description: 'Heading over the sent figures.'
+	}),
+	mailStatAccepted: defineMessage({
+		id: 'administration.operations.mail.stat.accepted',
+		defaultMessage: 'Accepted by the SMTP server',
+		description: 'Figure of email the mail server took.'
+	}),
+	mailStatNotSent: defineMessage({
+		id: 'administration.operations.mail.stat.notsent',
+		defaultMessage: 'Not sent',
+		description: 'Under the failed figure.'
+	}),
+	mailStatTurnedOff: defineMessage({
+		id: 'administration.operations.mail.stat.off',
+		defaultMessage: 'Mail turned off for them',
+		description: 'Under the suppressed figure.'
+	}),
+	mailWaitingNow: defineMessage({
+		id: 'administration.operations.mail.waiting',
+		defaultMessage: 'Waiting now',
+		description: 'Table of email still to send.'
+	}),
+	mailWaitingNote: defineMessage({
+		id: 'administration.operations.mail.waiting.note',
+		defaultMessage: 'From the queue monitor’s last check.',
+		description: 'Description of Waiting now.'
+	}),
+	mailWaitingNone: defineMessage({
+		id: 'administration.operations.mail.waiting.none',
+		defaultMessage: 'Nothing is waiting to be sent.',
+		description: 'When no email waits.'
+	}),
+	mailSentSince: defineMessage({
+		id: 'administration.operations.mail.sent',
+		defaultMessage: 'Sent since this server started',
+		description: 'Table of outcomes since the server started.'
+	}),
+	mailSentNote: defineMessage({
+		id: 'administration.operations.mail.sent.note',
+		defaultMessage: 'Counted by each server since it last started; another server counts its own. Accepted means the SMTP server took it, not that it reached the inbox.',
+		description: 'Description of the sent table.'
+	}),
+	mailSentNone: defineMessage({
+		id: 'administration.operations.mail.sent.none',
+		defaultMessage: 'This server hasn’t sent any email since it started.',
+		description: 'When nothing has been sent.'
+	}),
+	mailHowMany: defineMessage({
+		id: 'administration.operations.mail.howmany',
+		defaultMessage: 'How many',
+		description: 'Column of counts.'
+	}),
+	mailOldest: defineMessage({
+		id: 'administration.operations.mail.oldest',
+		defaultMessage: 'Oldest',
+		description: 'Column of how long the oldest email has waited.'
+	}),
+	mailOutcome: defineMessage({
+		id: 'administration.operations.mail.outcome',
+		defaultMessage: 'Outcome',
+		description: 'Column of how sending ended.'
+	}),
+	mailAgeSeconds: defineMessage({
+		id: 'administration.operations.mail.age.seconds',
+		defaultMessage: '{count} s',
+		description: 'A wait in seconds, abbreviated.'
+	}),
+	mailAgeMinutes: defineMessage({
+		id: 'administration.operations.mail.age.minutes',
+		defaultMessage: '{count} min',
+		description: 'A wait in minutes, abbreviated.'
+	}),
+	mailAgeHours: defineMessage({
+		id: 'administration.operations.mail.age.hours',
+		defaultMessage: '{count} h',
+		description: 'A wait in hours, abbreviated.'
 	})
 });
