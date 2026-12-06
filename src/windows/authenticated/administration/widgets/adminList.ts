@@ -109,6 +109,8 @@ export type AdminCell =
 		readonly label: string;
 		/** Every button has an icon, except Cancel. */
 		readonly icon?: ProctorIconId;
+		/** Drawn as its icon alone, quietly, with the label as its name: a way into the row. */
+		readonly iconOnly?: boolean;
 		readonly run: () => void;
 	}
 	| { readonly kind: 'empty' };
@@ -1103,11 +1105,14 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 
 			case 'button': {
 				const holder = $('span.prctr-admin-list__button');
+				if (cell.iconOnly === true) { holder.dataset.iconOnly = 'true'; }
 				const button = this.rowStore.add(
 					new ButtonControl(holder, {
-						variant: 'secondary',
+						variant: cell.iconOnly === true ? 'ghost' : 'secondary',
 						size: 'small',
-						label: cell.label,
+						...(cell.iconOnly === true
+							? { label: '', accessibleLabel: cell.label }
+							: { label: cell.label }),
 						...(cell.icon === undefined
 							? {}
 							: { icon: proctorIconFactory(cell.icon, 14) })

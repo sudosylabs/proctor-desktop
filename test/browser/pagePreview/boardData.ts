@@ -554,6 +554,24 @@ export class BoardAdministration implements AdministrationClient {
 					totalAtLeast: false
 				});
 
+			case 'plugins':
+				return data('plugins', {
+					items: [
+						{
+							id: 'export.zip',
+							name: 'Zip export',
+							enabled: true,
+							enabledByDefault: true,
+							required: true,
+							revision: 0,
+							settings: {},
+							state: 'active'
+						}
+					],
+					total: 1,
+					totalAtLeast: false
+				});
+
 			case 'mailKeys':
 				return data('mailKeys', {
 					primaryKeyId: '8d41a7c3e5f20b6d9a18c4e7f03bc02f',

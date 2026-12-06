@@ -397,6 +397,13 @@
 	.prctr-admin-list .prctr-admin-list__button {
 		display: inline-flex;
 	}
+	/* A way into the row, drawn as its icon alone in a 28 pixel square. */
+	.prctr-admin-list .prctr-admin-list__button[data-icon-only='true'] .prctr-button {
+		inline-size: 28px;
+		min-block-size: 28px;
+		min-inline-size: 28px;
+		padding: 0;
+	}
 	/* Next's label ends on the column's edge, so the footer reaches past it by the button's padding. */
 	.prctr-admin-list .prctr-admin-list__foot {
 		align-items: center;

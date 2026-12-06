@@ -18,23 +18,28 @@ import { AdminList, type AdminListItem } from '../widgets/adminList.js';
 
 export type Plugin = AdminListItem<'plugins'>;
 
-/** A plugin's state as its status word: On, Off, or Couldn't start when it should run but failed. */
+/** A plugin's state as its status word: Running, Off, or Couldn't start when it should run but failed. */
 export function pluginStatus(
 	format: IAdministrationFormatService,
 	plugin: Plugin
 ): { readonly text: string; readonly tone: AdminTone } {
 	if (plugin.state === 'failed') { return { text: format.text('integrationFailed'), tone: 'failure' }; }
 
-	if (plugin.required) { return { text: format.text('integrationAlwaysOn'), tone: 'neutral' }; }
-
 	return {
-		text: format.text(plugin.enabled ? 'integrationOn' : 'integrationOff'),
+		text: format.text(plugin.state === 'active' ? 'integrationRunning' : 'integrationOff'),
 		tone: 'neutral'
 	};
 }
 
+/** Whether a plugin should run: always when it's required, else its saved choice. */
+export function pluginRuns(format: IAdministrationFormatService, plugin: Plugin): string {
+	if (plugin.required) { return format.text('integrationAlwaysOn'); }
+
+	return format.text(plugin.enabled ? 'integrationOn' : 'integrationOff');
+}
+
 /**
- * The server's plugins, such as sign-in providers: whether each runs, and a way to its settings.
+ * The plugins compiled into the server: whether each runs, its saved settings, and a way in.
  * A plugin that should run but couldn't start is named in a banner above the list.
  */
 export class IntegrationsPage extends Disposable implements PageView {
@@ -77,33 +82,39 @@ export class IntegrationsPage extends Disposable implements PageView {
 							})
 						},
 						{
-							label: format.text('integrationStatus'),
-							width: '150px',
-							cell: (plugin) => ({ kind: 'status', ...pluginStatus(format, plugin) })
+							label: format.text('integrationRuns'),
+							width: '220px',
+							priority: 2,
+							cell: (plugin) => ({ kind: 'text', primary: pluginRuns(format, plugin) })
 						},
 						{
 							label: format.text('integrationSaved'),
-							width: '150px',
-							align: 'end',
-							priority: 2,
-							cell: (plugin) => ({
-								kind: 'text',
-								primary:
-									plugin.revision === 0
-										? format.text('integrationNeverSaved')
-										: format.text('integrationRevision', {
+							width: '200px',
+							priority: 3,
+							cell: (plugin) =>
+								plugin.revision === 0
+									? { kind: 'text', primary: format.text('integrationNeverSaved'), quiet: true }
+									: {
+										kind: 'text',
+										primary: format.text('integrationRevision', {
 											count: format.count(plugin.revision)
-										}),
-								quiet: true
-							})
+										})
+									}
+						},
+						{
+							label: format.text('integrationStatus'),
+							width: '140px',
+							cell: (plugin) => ({ kind: 'status', ...pluginStatus(format, plugin) })
 						},
 						{
 							label: '',
-							width: '96px',
+							width: '32px',
 							align: 'end',
 							cell: (plugin) => ({
 								kind: 'button',
-								label: format.text('integrationOpen'),
+								label: format.text('integrationOpenNamed', { name: plugin.name }),
+								icon: 'action.forward',
+								iconOnly: true,
 								run: () => open(plugin)
 							})
 						}
@@ -149,7 +160,7 @@ export class IntegrationsPage extends Disposable implements PageView {
 		const first = failed[0]!;
 		const action = new ButtonControl(this.banner.actions, {
 			variant: 'secondary',
-			label: this.format.text('integrationOpenSettings'),
+			label: this.format.text('integrationOpenSettings', { name: first.name }),
 			icon: proctorIconFactory('action.continue')
 		});
 		action.onDidRequest(() =>

@@ -247,8 +247,11 @@ export class IntegrationPage extends Disposable implements PageView {
 			status: { text: status.text, tone: status.tone === 'failure' ? 'failure' : 'neutral' },
 			record: [
 				{ text: plugin.id, mono: true },
+				plugin.required
+					? format.text('integrationRecordRequired')
+					: format.text(plugin.enabled ? 'integrationRecordOn' : 'integrationRecordOff'),
 				plugin.revision === 0
-					? format.text('integrationNeverSaved')
+					? format.text('integrationRecordNeverSaved')
 					: format.text('integrationRevision', { count: format.count(plugin.revision) })
 			]
 		});
@@ -256,9 +259,9 @@ export class IntegrationPage extends Disposable implements PageView {
 			{
 				id: 'enabled',
 				title: format.text('integrationEnabled'),
-				description: format.text(
-					plugin.required ? 'integrationRequired' : 'integrationEnabledDescription'
-				),
+				description: plugin.required
+					? format.text('integrationRequired', { name: plugin.name })
+					: format.text('integrationEnabledDescription'),
 				changed: draft.enabled !== plugin.enabled,
 				control: (host, store) => {
 					const toggle = store.add(
@@ -277,12 +280,16 @@ export class IntegrationPage extends Disposable implements PageView {
 				}
 			}
 		]);
-		this.settings.setState({ kind: 'ready' }, false);
-		this.settings.setDescription(
+		this.settings.setState(
+			{ kind: 'ready' },
 			settings !== undefined && settings.length === 0
-				? format.text('integrationNoSettings')
-				: ''
+				? {
+					title: format.text('integrationNoSettingsTitle'),
+					text: format.text('integrationNoSettings', { name: plugin.name })
+				}
+				: false
 		);
+		this.secrets.setState({ kind: 'ready' }, false);
 		this.settingRows.render(
 			settings === undefined
 				? [this.rawRow(plugin, draft)]

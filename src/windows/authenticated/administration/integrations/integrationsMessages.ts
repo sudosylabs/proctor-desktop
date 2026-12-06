@@ -17,7 +17,7 @@ export const integrationsMessages = Object.freeze({
 	integrationsDescription: defineMessage({
 		id: 'administration.integrations.description',
 		defaultMessage:
-			'Parts of Proctor that can be turned on, such as signing in with your organisation’s account. Their secrets stay in the server’s configuration file.',
+			'Parts compiled into this Proctor server. A plugin’s settings apply on every server at once. Its secrets are kept sealed in Settings › Plugins and need a restart.',
 		description: 'Under the Integrations heading.'
 	}),
 	integrationsTable: defineMessage({
@@ -28,12 +28,12 @@ export const integrationsMessages = Object.freeze({
 	integrationsNote: defineMessage({
 		id: 'administration.integrations.note',
 		defaultMessage:
-			'A change applies on every server within about five seconds, without a restart.',
+			'A plugin is turned on or off here, unless it is required. Which plugins exist is decided when the server is built.',
 		description: 'Under the table of plugins.'
 	}),
 	integrationColumn: defineMessage({
 		id: 'administration.integrations.column.integration',
-		defaultMessage: 'Integration',
+		defaultMessage: 'Plugin',
 		description: 'Column heading: the plugin’s name.'
 	}),
 	integrationStatus: defineMessage({
@@ -63,12 +63,12 @@ export const integrationsMessages = Object.freeze({
 	}),
 	integrationAlwaysOn: defineMessage({
 		id: 'administration.integrations.alwayson',
-		defaultMessage: 'Always on',
+		defaultMessage: 'Required, always',
 		description: 'Second line of a required plugin.'
 	}),
 	integrationNeverSaved: defineMessage({
 		id: 'administration.integrations.neversaved',
-		defaultMessage: 'Never changed',
+		defaultMessage: 'Nothing saved',
 		description: 'A plugin nobody has configured.'
 	}),
 	integrationRevision: defineMessage({
@@ -76,35 +76,30 @@ export const integrationsMessages = Object.freeze({
 		defaultMessage: 'Revision {count}',
 		description: 'How many times a plugin’s settings were saved.'
 	}),
-	integrationOpen: defineMessage({
-		id: 'administration.integrations.open',
-		defaultMessage: 'Settings',
-		description: 'Row button that opens a plugin’s settings.'
-	}),
 	integrationsEmpty: defineMessage({
 		id: 'administration.integrations.empty',
-		defaultMessage: 'No integrations',
+		defaultMessage: 'No plugins',
 		description: 'Shown when the server has no plugins.'
 	}),
 	integrationsEmptyText: defineMessage({
 		id: 'administration.integrations.empty.text',
-		defaultMessage: 'This server was built without any integrations.',
+		defaultMessage: 'This server was built without any plugins.',
 		description: 'Under No integrations.'
 	}),
 	integrationsFailedBanner: defineMessage({
 		id: 'administration.integrations.failed.banner',
-		defaultMessage: '{name} couldn’t start on this server. Open its settings to check them.',
+		defaultMessage: '{name} couldn’t start on this server. Open it to see why.',
 		description: 'Banner when a plugin failed to start.'
 	}),
 	integrationsFailedMany: defineMessage({
 		id: 'administration.integrations.failed.many',
 		defaultMessage:
-			'{count} integrations couldn’t start on this server. Open their settings to check them.',
+			'{count} plugins couldn’t start on this server. Open them to see why.',
 		description: 'Banner when several plugins failed to start.'
 	}),
 	integrationOpenSettings: defineMessage({
 		id: 'administration.integrations.opensettings',
-		defaultMessage: 'Open settings',
+		defaultMessage: 'Open {name}',
 		description: 'Banner action that opens a failed plugin’s settings.'
 	}),
 	integrationTitle: defineMessage({
@@ -124,12 +119,12 @@ export const integrationsMessages = Object.freeze({
 	}),
 	integrationEnabledDescription: defineMessage({
 		id: 'administration.integration.enabled.description',
-		defaultMessage: 'Whether it runs on every server.',
+		defaultMessage: 'Whether it runs, on every server at once.',
 		description: 'Under Turned on.'
 	}),
 	integrationRequired: defineMessage({
 		id: 'administration.integration.required',
-		defaultMessage: 'Required: it always runs.',
+		defaultMessage: '{name} is required, so it always runs and can’t be turned off.',
 		description: 'Under Turned on, for a required plugin.'
 	}),
 	integrationSettings: defineMessage({
@@ -139,7 +134,7 @@ export const integrationsMessages = Object.freeze({
 	}),
 	integrationNoSettings: defineMessage({
 		id: 'administration.integration.nosettings',
-		defaultMessage: 'It has no settings of its own.',
+		defaultMessage: '{name} has no settings of its own.',
 		description: 'When a plugin has no settings.'
 	}),
 	integrationRaw: defineMessage({
@@ -175,7 +170,7 @@ export const integrationsMessages = Object.freeze({
 	integrationSecrets: defineMessage({
 		id: 'administration.integration.secrets',
 		defaultMessage:
-			'Secrets, such as a client secret, are set in the server’s configuration file. Proctor never shows them or keeps them here.',
+			'Secrets for any plugin are kept sealed in Settings, under Plugins, and need a restart. Proctor never shows them here.',
 		description: 'Under Secrets.'
 	}),
 	integrationSaveChanges: defineMessage({
@@ -411,5 +406,45 @@ export const integrationsMessages = Object.freeze({
 		id: 'administration.retention.records.empty.text',
 		defaultMessage: 'Exams appear here once candidates hand in work.',
 		description: 'Under No exam has records yet.'
+	}),
+	integrationRuns: defineMessage({
+		id: 'administration.integrations.runs',
+		defaultMessage: 'Runs',
+		description: 'Column saying whether a plugin should run.'
+	}),
+	integrationRunning: defineMessage({
+		id: 'administration.integrations.running',
+		defaultMessage: 'Running',
+		description: 'A plugin running on this server.'
+	}),
+	integrationOpenNamed: defineMessage({
+		id: 'administration.integrations.open.named',
+		defaultMessage: 'Open {name}',
+		description: 'Accessible name of the button that opens a plugin.'
+	}),
+	integrationRecordRequired: defineMessage({
+		id: 'administration.integration.record.required',
+		defaultMessage: 'Required, always runs',
+		description: 'Record line part for a required plugin.'
+	}),
+	integrationRecordOn: defineMessage({
+		id: 'administration.integration.record.on',
+		defaultMessage: 'Turned on',
+		description: 'Record line part for a plugin that is turned on.'
+	}),
+	integrationRecordOff: defineMessage({
+		id: 'administration.integration.record.off',
+		defaultMessage: 'Turned off',
+		description: 'Record line part for a plugin that is turned off.'
+	}),
+	integrationRecordNeverSaved: defineMessage({
+		id: 'administration.integration.record.never',
+		defaultMessage: 'No settings saved',
+		description: 'Record line part while nobody has saved the plugin\'s settings.'
+	}),
+	integrationNoSettingsTitle: defineMessage({
+		id: 'administration.integration.nosettings.title',
+		defaultMessage: 'No settings',
+		description: 'Title when a plugin has no settings.'
 	})
 });
