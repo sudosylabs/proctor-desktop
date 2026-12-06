@@ -304,17 +304,17 @@ export const progressionMessages = Object.freeze({
 	reviewCancelTitle: defineMessage({
 		id: 'administration.progression.review.cancel.title',
 		defaultMessage: 'Cancel this progression?',
-		description: 'Title of the confirmation before cancelling a progression.'
+		description: 'Title of the confirmation before canceling a progression.'
 	}),
 	reviewCancelBody: defineMessage({
 		id: 'administration.progression.review.cancel.body',
 		defaultMessage: 'Nobody moves. You can start a new one later.',
-		description: 'Explains cancelling a progression.'
+		description: 'Explains canceling a progression.'
 	}),
 	reviewCancelled: defineMessage({
 		id: 'administration.progression.review.cancelled',
 		defaultMessage: 'Progression canceled',
-		description: 'Toast after cancelling a progression.'
+		description: 'Toast after canceling a progression.'
 	}),
 	reviewSkipped: defineMessage({
 		id: 'administration.progression.review.skipped',

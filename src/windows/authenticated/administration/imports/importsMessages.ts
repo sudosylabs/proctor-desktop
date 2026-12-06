@@ -160,17 +160,17 @@ export const importsMessages = Object.freeze({
 	importCancelTitle: defineMessage({
 		id: 'administration.imports.cancel.title',
 		defaultMessage: 'Cancel this import?',
-		description: 'Confirmation title before cancelling an import.'
+		description: 'Confirmation title before canceling an import.'
 	}),
 	importCancelBody: defineMessage({
 		id: 'administration.imports.cancel.body',
 		defaultMessage: 'Rows not yet imported are left out. Anything already imported stays.',
-		description: 'Confirmation body before cancelling an import.'
+		description: 'Confirmation body before canceling an import.'
 	}),
 	importCancelConfirm: defineMessage({
 		id: 'administration.imports.cancel.confirm',
 		defaultMessage: 'Cancel import',
-		description: 'Confirms cancelling an import.'
+		description: 'Confirms canceling an import.'
 	}),
 	importCancelled: defineMessage({
 		id: 'administration.imports.cancelled',

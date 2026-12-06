@@ -500,7 +500,7 @@ export const statusMessages = Object.freeze({
 	cancelledBody: defineMessage({
 		id: 'launch.status.cancelled.body',
 		defaultMessage: 'Nothing was saved. Try again when you’re ready.',
-		description: 'Next step after cancelling.'
+		description: 'Next step after canceling.'
 	}),
 	expiredHead: defineMessage({
 		id: 'launch.status.expired',
