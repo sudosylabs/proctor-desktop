@@ -588,18 +588,44 @@ export class BoardAdministration implements AdministrationClient {
 				});
 			case 'retentionPolicy':
 				return data('retentionPolicy', {
-					revision: 4,
-					auditDays: 2557,
+					revision: 9,
+					auditDays: 2555,
 					browserActivityDays: 90,
 					deletionGraceDays: 14,
-					exportDays: 30,
+					exportDays: 7,
 					integrityDays: 365,
 					securityOperationalDays: 365,
-					submissionDays: 2191,
+					submissionDays: 2190,
 					candidateNotices: true,
 					automaticDeletion: false,
-					updatedAt: Date.UTC(2026, 9, 3, 10)
+					updatedAt: Date.UTC(2026, 10, 2, 10)
 				});
+			case 'createRetentionPreview':
+				return { kind: 'created', id: boardId(1500) };
+
+			case 'retentionPreview': {
+				const counts = (eligible: number, awaitingDeadline: number, held: number, total: number) => ({
+					total,
+					eligible,
+					held,
+					awaitingDeadline,
+					unconfigured: 0
+				});
+
+				return data('retentionPreview', {
+					id: boardId(1500),
+					policyRevision: 9,
+					createdAt: Date.UTC(2026, 10, 9, 10, 24),
+					expiresAt: Date.UTC(2026, 10, 9, 10, 54),
+					work: counts(2146, 18_698, 71, 23_641),
+					integrity: counts(212, 10_838, 71, 11_531),
+					browserActivity: counts(4880, 14_770, 71, 22_447),
+					securityOperational: counts(4880, 14_770, 71, 22_447),
+					audit: counts(0, 1_824_402, 0, 1_824_814),
+					receipts: counts(0, 9712, 0, 9715)
+				});
+			}
+
 			case 'retentionRecords':
 				return data('retentionRecords', {
 					// Records of 38 exams, all due since 2 Nov.

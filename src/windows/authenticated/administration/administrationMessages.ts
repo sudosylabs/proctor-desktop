@@ -226,7 +226,7 @@ const sharedMessages = Object.freeze({
 	}),
 	retentionDescription: defineMessage({
 		id: 'administration.page.retention.description',
-		defaultMessage: 'How long Proctor keeps examination records, and when it may delete them.',
+		defaultMessage: 'How long Proctor keeps examination records, and whether cleanup may retire them.',
 		description: 'One-line description under the Data retention heading.'
 	}),
 	jobsTitle: defineMessage({

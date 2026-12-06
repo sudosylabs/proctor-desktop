@@ -216,80 +216,60 @@ export const recordsMessages = Object.freeze({
 	}),
 	retentionSubmissionsDescription: defineMessage({
 		id: 'administration.retention.submissions.description',
-		defaultMessage: 'Counted from when the sitting closes.',
+		defaultMessage: '0 keeps it with no expiry. Work that supports integrity evidence stays with it.',
 		description: 'Under Submissions and results.'
 	}),
 	retentionIntegrityDescription: defineMessage({
 		id: 'administration.retention.integrity.description',
-		defaultMessage: 'Counted from when its review is final.',
+		defaultMessage: 'Evidence, reviews and released remarks. 0 means no period is set, and they aren’t retired.',
 		description: 'Under Integrity evidence.'
 	}),
 	retentionBrowserDescription: defineMessage({
 		id: 'administration.retention.browser.description',
-		defaultMessage: 'Counted from when the sitting closes.',
+		defaultMessage: '0 means no period is set, and it isn’t retired.',
 		description: 'Under Browser activity.'
 	}),
 	retentionSecurityDescription: defineMessage({
 		id: 'administration.retention.security.description',
-		defaultMessage: 'What the computer checks recorded during each sitting.',
+		defaultMessage: 'What Proctor Desktop checked during each attempt. 0 means no period is set.',
 		description: 'Under Security records.'
 	}),
 	retentionExportsDescription: defineMessage({
 		id: 'administration.retention.exports.description',
-		defaultMessage: 'How long a prepared file stays ready to download.',
+		defaultMessage: 'How long a prepared export can be downloaded, from 1 to 7. 0 means no export can be made.',
 		description: 'Under Exports.'
 	}),
 	retentionAuditDescription: defineMessage({
 		id: 'administration.retention.audit.description',
-		defaultMessage: 'What happened, and who did it.',
+		defaultMessage: 'Counted from each event. 0 keeps them with no expiry.',
 		description: 'Under Audits.'
 	}),
 	retentionBefore: defineMessage({
 		id: 'administration.retention.before',
-		defaultMessage: 'Before anything is deleted',
+		defaultMessage: 'Before anything is retired',
 		description: 'Section of what happens before records are deleted.'
-	}),
-	retentionAutomatic: defineMessage({
-		id: 'administration.retention.automatic',
-		defaultMessage: 'Delete automatically',
-		description: 'Whether cleanup deletes due records by itself.'
-	}),
-	retentionAutomaticOff: defineMessage({
-		id: 'administration.retention.automatic.off',
-		defaultMessage: 'Off: cleanup waits until an administrator approves what it would delete.',
-		description: 'Under Delete automatically, while it is off.'
-	}),
-	retentionAutomaticOn: defineMessage({
-		id: 'administration.retention.automatic.on',
-		defaultMessage: 'On: due records are deleted after the grace period.',
-		description: 'Under Delete automatically, while it is on.'
 	}),
 	retentionGraceDescription: defineMessage({
 		id: 'administration.retention.grace.description',
-		defaultMessage: 'Records stay this long after they become due.',
+		defaultMessage: 'Each record waits this long once it’s due. Cleanup can’t be approved while it’s 0.',
 		description: 'Under Grace period.'
 	}),
 	retentionNoticesDescription: defineMessage({
 		id: 'administration.retention.notices.description',
-		defaultMessage: 'Candidates hear before their work is deleted.',
+		defaultMessage: 'Exam managers and operators are always told when records enter grace.',
 		description: 'Under Tell candidates first.'
-	}),
-	retentionChangedFromShort: defineMessage({
-		id: 'administration.retention.changed.from.short',
-		defaultMessage: 'Changed from “{value}”.',
-		description: 'Under a changed period: what it was.'
 	}),
 	retentionPolicy: defineMessage({
 		id: 'administration.records.retention.policy',
-		defaultMessage: 'How long records are kept',
+		defaultMessage: 'Kept after a sitting’s records are completed',
 		description: 'Section with the retention periods.'
 	}),
-	retentionSubmissions: defineMessage({
+	retentionSubmissionWork: defineMessage({
 		id: 'administration.records.retention.submissions',
-		defaultMessage: 'Submissions and results',
+		defaultMessage: 'Submission work',
 		description: 'Retention period.'
 	}),
-	retentionIntegrity: defineMessage({
+	retentionIntegrityEvidence: defineMessage({
 		id: 'administration.records.retention.integrity',
 		defaultMessage: 'Integrity evidence',
 		description: 'Retention period.'
@@ -306,18 +286,13 @@ export const recordsMessages = Object.freeze({
 	}),
 	retentionAudit: defineMessage({
 		id: 'administration.records.retention.audit',
-		defaultMessage: 'Audits',
+		defaultMessage: 'Audit events',
 		description: 'Retention period.'
 	}),
 	retentionExports: defineMessage({
 		id: 'administration.records.retention.exports',
-		defaultMessage: 'Exports',
+		defaultMessage: 'Export files',
 		description: 'Retention period.'
-	}),
-	retentionExportsOff: defineMessage({
-		id: 'administration.records.retention.exports.off',
-		defaultMessage: 'Off',
-		description: 'An export lifetime of zero days: nobody can export.'
 	}),
 	retentionGrace: defineMessage({
 		id: 'administration.records.retention.grace',
@@ -326,7 +301,7 @@ export const recordsMessages = Object.freeze({
 	}),
 	retentionNotices: defineMessage({
 		id: 'administration.records.retention.notices',
-		defaultMessage: 'Tell candidates first',
+		defaultMessage: 'Tell candidates too',
 		description: 'Whether candidates are told when their records will be deleted.'
 	}),
 	retentionYears: defineMessage({
@@ -349,36 +324,6 @@ export const recordsMessages = Object.freeze({
 		defaultMessage: '{count} days',
 		description: 'A number of days.'
 	}),
-	retentionNever: defineMessage({
-		id: 'administration.records.retention.never',
-		defaultMessage: 'Kept until deleted by hand',
-		description: 'A retention period of zero days.'
-	}),
-	retentionOn: defineMessage({
-		id: 'administration.records.retention.on',
-		defaultMessage: 'On',
-		description: 'A setting that is on.'
-	}),
-	retentionOff: defineMessage({
-		id: 'administration.records.retention.off',
-		defaultMessage: 'Off',
-		description: 'A setting that is off.'
-	}),
-	retentionEdit: defineMessage({
-		id: 'administration.records.retention.edit',
-		defaultMessage: 'Edit',
-		description: 'Edits the retention policy.'
-	}),
-	retentionEditTitle: defineMessage({
-		id: 'administration.records.retention.edit.title',
-		defaultMessage: 'How long records are kept',
-		description: 'Title of the retention policy dialog.'
-	}),
-	retentionDaysHint: defineMessage({
-		id: 'administration.records.retention.days.hint',
-		defaultMessage: 'Whole days. 0 keeps them until deleted by hand.',
-		description: 'Hint under a retention period.'
-	}),
 	retentionDaysInvalid: defineMessage({
 		id: 'administration.records.retention.days.invalid',
 		defaultMessage: 'Enter a whole number of days from 0 to 36500.',
@@ -389,126 +334,15 @@ export const recordsMessages = Object.freeze({
 		defaultMessage: 'The retention policy is saved',
 		description: 'Toast after saving the policy.'
 	}),
-	retentionPreviewing: defineMessage({
-		id: 'administration.records.retention.draft.banner',
-		defaultMessage:
-			'Previewing a change to how long records are kept. Nothing is saved until you apply it.',
-		description: 'Banner while a retention policy change is previewed.'
-	}),
-	retentionDiscard: defineMessage({
-		id: 'administration.records.retention.draft.discard',
-		defaultMessage: 'Discard',
-		description: 'Drops the previewed retention change.'
-	}),
-	retentionApply: defineMessage({
-		id: 'administration.records.retention.draft.apply',
-		defaultMessage: 'Apply',
-		description: 'Saves the previewed retention change.'
-	}),
-	retentionChangedFrom: defineMessage({
-		id: 'administration.records.retention.draft.changed',
-		defaultMessage: 'Changed from {value}',
-		description: 'Note on a previewed setting with its current value.'
-	}),
-	retentionEffect: defineMessage({
-		id: 'administration.records.retention.effect',
-		defaultMessage: 'Effect of this change',
-		description: 'Section listing what a previewed retention change would do.'
-	}),
-	retentionEffectSooner: defineMessage({
-		id: 'administration.records.retention.effect.sooner',
-		defaultMessage: 'Due for deletion {count} days sooner',
-		description: 'A period made shorter.'
-	}),
-	retentionEffectLonger: defineMessage({
-		id: 'administration.records.retention.effect.longer',
-		defaultMessage: 'Kept {count} days longer',
-		description: 'A period made longer.'
-	}),
-	retentionEffectForever: defineMessage({
-		id: 'administration.records.retention.effect.forever',
-		defaultMessage: 'Kept until deleted by hand; nothing is deleted automatically',
-		description: 'A period set to zero.'
-	}),
-	retentionEffectNowDeleted: defineMessage({
-		id: 'administration.records.retention.effect.now',
-		defaultMessage: 'Deleted automatically after {count} days; until now they were kept',
-		description: 'A period set from zero to some days.'
-	}),
-	retentionEffectNoticesOn: defineMessage({
-		id: 'administration.records.retention.effect.notices.on',
-		defaultMessage: 'Candidates are told before their records are deleted',
-		description: 'Candidate notices turned on.'
-	}),
-	retentionEffectNoticesOff: defineMessage({
-		id: 'administration.records.retention.effect.notices.off',
-		defaultMessage: 'Candidates are no longer told before their records are deleted',
-		description: 'Candidate notices turned off.'
-	}),
-	retentionEffectNone: defineMessage({
-		id: 'administration.records.retention.effect.none',
-		defaultMessage: 'This change keeps every setting as it is.',
-		description: 'No setting differs.'
-	}),
 	retentionCleanup: defineMessage({
 		id: 'administration.records.retention.cleanup',
-		defaultMessage: 'Automatic cleanup',
-		description: 'Section with whether eligible records are deleted.'
-	}),
-	retentionStateDisabled: defineMessage({
-		id: 'administration.records.retention.state.disabled',
-		defaultMessage: 'Never turned on',
-		description: 'Cleanup state.'
-	}),
-	retentionStateEnabled: defineMessage({
-		id: 'administration.records.retention.state.enabled',
-		defaultMessage: 'Running',
-		description: 'Cleanup state.'
-	}),
-	retentionStatePaused: defineMessage({
-		id: 'administration.records.retention.state.paused',
-		defaultMessage: 'Paused',
-		description: 'Cleanup state.'
-	}),
-	retentionState: defineMessage({
-		id: 'administration.records.retention.state',
 		defaultMessage: 'Cleanup',
-		description: 'Cleanup detail.'
-	}),
-	retentionPreview: defineMessage({
-		id: 'administration.records.retention.preview',
-		defaultMessage: 'Review cleanup',
-		description: 'Asks the server what cleanup would delete.'
-	}),
-	retentionPreviewTitle: defineMessage({
-		id: 'administration.records.retention.preview.title',
-		defaultMessage: 'What cleanup would delete',
-		description: 'Section with a cleanup preview.'
-	}),
-	retentionPreviewExpires: defineMessage({
-		id: 'administration.records.retention.preview.expires',
-		defaultMessage: 'This preview expires {when}.',
-		description: 'Description of a cleanup preview.'
-	}),
-	retentionEligible: defineMessage({
-		id: 'administration.records.retention.eligible',
-		defaultMessage: '{eligible} of {total} eligible · {held} held',
-		description: 'Counts for one kind of record.'
-	}),
-	retentionWork: defineMessage({
-		id: 'administration.records.retention.work',
-		defaultMessage: 'Work',
-		description: 'Category of records.'
+		description: 'Section with whether eligible records are deleted.'
 	}),
 	retentionReceipts: defineMessage({
 		id: 'administration.records.retention.receipts',
-		defaultMessage: 'Receipts',
+		defaultMessage: 'Retirement receipts',
 		description: 'Category of records.'
-	}),
-	retentionEnable: defineMessage({
-		id: 'administration.records.retention.enable',
-		defaultMessage: 'Turn on cleanup',
-		description: 'Turns automatic cleanup on after confirming.'
 	}),
 	retentionRecordCountOne: defineMessage({
 		id: 'administration.records.retention.record.count.one',
@@ -548,7 +382,7 @@ export const recordsMessages = Object.freeze({
 	}),
 	retentionEnableTitle: defineMessage({
 		id: 'administration.records.retention.enable.title',
-		defaultMessage: 'Turn on automatic cleanup?',
+		defaultMessage: 'Approve cleanup for revision {revision}?',
 		description: 'Confirmation title before turning cleanup on.'
 	}),
 	retentionEnableBody: defineMessage({
@@ -559,74 +393,13 @@ export const recordsMessages = Object.freeze({
 	}),
 	retentionEnableConfirm: defineMessage({
 		id: 'administration.records.retention.enable.confirm',
-		defaultMessage: 'Turn on cleanup',
+		defaultMessage: 'Approve cleanup',
 		description: 'Confirms turning cleanup on.'
 	}),
 	retentionPause: defineMessage({
 		id: 'administration.records.retention.pause',
 		defaultMessage: 'Pause cleanup',
 		description: 'Pauses automatic cleanup.'
-	}),
-	retentionChanged: defineMessage({
-		id: 'administration.records.retention.changed',
-		defaultMessage: 'Cleanup is {state}',
-		description: 'Toast after changing cleanup.'
-	}),
-	retentionNeedsPreview: defineMessage({
-		id: 'administration.records.retention.needs.preview',
-		defaultMessage: 'Preview cleanup first, then turn it on from the preview.',
-		description: 'Note before cleanup can be turned on.'
-	}),
-	retentionRecords: defineMessage({
-		id: 'administration.records.retention.records',
-		defaultMessage: 'Records',
-		description: 'Section with each submission’s retention.'
-	}),
-	retentionRecordsEmptyTitle: defineMessage({
-		id: 'administration.records.retention.records.empty.title',
-		defaultMessage: 'No records are due',
-		description: 'Title of an empty section: Shown when there are no records.'
-	}),
-	retentionRecordsEmpty: defineMessage({
-		id: 'administration.records.retention.records.empty',
-		defaultMessage:
-			'Records show here once their retention period ends. Nothing is deleted until you review it.',
-		description: 'Shown when there are no records.'
-	}),
-	retentionSubmission: defineMessage({
-		id: 'administration.records.retention.column.submission',
-		defaultMessage: 'Submission',
-		description: 'Records column.'
-	}),
-	retentionCategory: defineMessage({
-		id: 'administration.records.retention.column.category',
-		defaultMessage: 'Type',
-		description: 'Records column.'
-	}),
-	retentionStatus: defineMessage({
-		id: 'administration.records.retention.column.status',
-		defaultMessage: 'Status',
-		description: 'Records column.'
-	}),
-	retentionHeld: defineMessage({
-		id: 'administration.records.retention.held',
-		defaultMessage: 'Held',
-		description: 'A record kept by a preservation hold.'
-	}),
-	retentionEligibleOn: defineMessage({
-		id: 'administration.records.retention.eligible.on',
-		defaultMessage: 'Eligible {date}',
-		description: 'A record that becomes eligible on a date.'
-	}),
-	retentionRetired: defineMessage({
-		id: 'administration.records.retention.retired',
-		defaultMessage: 'Deleted {date}',
-		description: 'A record already deleted.'
-	}),
-	retentionKept: defineMessage({
-		id: 'administration.records.retention.kept',
-		defaultMessage: 'Kept',
-		description: 'A record not yet eligible.'
 	}),
 	auditsPeriod: defineMessage({
 		id: 'administration.audits.period',
@@ -877,5 +650,235 @@ export const recordsMessages = Object.freeze({
 		id: 'administration.audits.export.file.name.generic',
 		defaultMessage: 'Audits {date}',
 		description: 'Suggested file name.'
+	}),
+	retentionClock: defineMessage({
+		id: 'administration.retention.clock',
+		defaultMessage: 'Kept on their own clock',
+		description: 'Section of periods counted from each record itself.'
+	}),
+	retentionChangedFromDays: defineMessage({
+		id: 'administration.retention.changed.from.days',
+		defaultMessage: 'Changed from {value}. {description}',
+		description: 'A changed period’s description: its saved value, then what it means.'
+	}),
+	retentionDaysUnit: defineMessage({
+		id: 'administration.retention.days.unit',
+		defaultMessage: 'days',
+		description: 'Unit after a typed number of days.'
+	}),
+	retentionDaysUnitOne: defineMessage({
+		id: 'administration.retention.days.unit.one',
+		defaultMessage: 'day',
+		description: 'Unit after a typed 1.'
+	}),
+	retentionDaysYears: defineMessage({
+		id: 'administration.retention.days.years',
+		defaultMessage: 'days ({years})',
+		description: 'Unit after a typed number of days that is whole years, as "days (6 years)".'
+	}),
+	retentionExportDaysInvalid: defineMessage({
+		id: 'administration.retention.export.invalid',
+		defaultMessage: 'Enter a whole number of days from 0 to 7.',
+		description: 'Error under Export files.'
+	}),
+	retentionRevision: defineMessage({
+		id: 'administration.retention.revision',
+		defaultMessage: 'Revision {revision}',
+		description: 'Record line: the policy revision.'
+	}),
+	retentionChangedOn: defineMessage({
+		id: 'administration.retention.changed.on',
+		defaultMessage: 'Changed on {date}',
+		description: 'Record line: when the policy last changed.'
+	}),
+	retentionWordOn: defineMessage({
+		id: 'administration.retention.word.on',
+		defaultMessage: 'Cleanup on',
+		description: 'Record line: cleanup is approved and running.'
+	}),
+	retentionWordPaused: defineMessage({
+		id: 'administration.retention.word.paused',
+		defaultMessage: 'Cleanup paused',
+		description: 'Record line: cleanup was paused.'
+	}),
+	retentionWordWaiting: defineMessage({
+		id: 'administration.retention.word.waiting',
+		defaultMessage: 'Cleanup waits for approval',
+		description: 'Record line: nobody approved cleanup for this revision.'
+	}),
+	retentionBannerWaiting: defineMessage({
+		id: 'administration.retention.banner.waiting',
+		defaultMessage: 'Cleanup isn’t approved, so nothing is retired under revision {revision}.',
+		description: 'Banner while cleanup waits for approval.'
+	}),
+	retentionBannerWaitingAction: defineMessage({
+		id: 'administration.retention.banner.waiting.action',
+		defaultMessage: 'See what cleanup would retire',
+		description: 'Banner button that counts what cleanup would retire.'
+	}),
+	retentionBannerPaused: defineMessage({
+		id: 'administration.retention.banner.paused',
+		defaultMessage: 'Cleanup is paused: nothing new is scheduled. Records already in grace keep waiting and are retired when it ends.',
+		description: 'Banner while cleanup is paused.'
+	}),
+	retentionBannerPausedAction: defineMessage({
+		id: 'administration.retention.banner.paused.action',
+		defaultMessage: 'Turn cleanup back on',
+		description: 'Banner button that counts again and approves cleanup.'
+	}),
+	retentionBannerSaving: defineMessage({
+		id: 'administration.retention.banner.saving',
+		defaultMessage: 'Saving makes revision {next}. Cleanup was approved for revision {revision}, so it stops until someone approves revision {next}.',
+		description: 'Banner while the policy has unsaved changes and cleanup was approved.'
+	}),
+	retentionBannerSavingPlain: defineMessage({
+		id: 'administration.retention.banner.saving.plain',
+		defaultMessage: 'Saving makes revision {next}.',
+		description: 'Banner while the policy has unsaved changes.'
+	}),
+	retentionSaveChanges: defineMessage({
+		id: 'administration.retention.save.changes',
+		defaultMessage: 'Save {count} changes',
+		description: 'Saves the changed periods.'
+	}),
+	retentionSaveChangesOne: defineMessage({
+		id: 'administration.retention.save.changes.one',
+		defaultMessage: 'Save {count} change',
+		description: 'Saves the one changed period.'
+	}),
+	retentionCleanupWaiting: defineMessage({
+		id: 'administration.retention.cleanup.waiting',
+		defaultMessage: 'Not approved',
+		description: 'Cleanup row title while nobody approved it.'
+	}),
+	retentionCleanupWaitingText: defineMessage({
+		id: 'administration.retention.cleanup.waiting.text',
+		defaultMessage: 'Count what cleanup would retire under this revision, then approve it.',
+		description: 'Under Not approved.'
+	}),
+	retentionCleanupOn: defineMessage({
+		id: 'administration.retention.cleanup.on',
+		defaultMessage: 'On for revision {revision}',
+		description: 'Cleanup row title while it runs.'
+	}),
+	retentionCleanupOnText: defineMessage({
+		id: 'administration.retention.cleanup.on.text',
+		defaultMessage: 'Approved on {date}. Saving a new revision stops it until that one is approved.',
+		description: 'Under On for revision N.'
+	}),
+	retentionCleanupPaused: defineMessage({
+		id: 'administration.retention.cleanup.paused',
+		defaultMessage: 'Paused',
+		description: 'Cleanup row title while it is paused.'
+	}),
+	retentionCleanupPausedText: defineMessage({
+		id: 'administration.retention.cleanup.paused.text',
+		defaultMessage: 'Approved for revision {revision}, then paused on {date}.',
+		description: 'Under Paused.'
+	}),
+	retentionCountApprove: defineMessage({
+		id: 'administration.retention.cleanup.count',
+		defaultMessage: 'Count and approve',
+		description: 'Counts what cleanup would retire, to approve it.'
+	}),
+	retentionPauseShort: defineMessage({
+		id: 'administration.retention.cleanup.pause',
+		defaultMessage: 'Pause',
+		description: 'Pauses cleanup.'
+	}),
+	retentionTurnOn: defineMessage({
+		id: 'administration.retention.cleanup.turn.on',
+		defaultMessage: 'Turn on',
+		description: 'Counts again to turn paused cleanup back on.'
+	}),
+	retentionReviewTitle: defineMessage({
+		id: 'administration.retention.review.title',
+		defaultMessage: 'Records cleanup could retire',
+		description: 'Heading while reviewing what cleanup would retire.'
+	}),
+	retentionReviewDescription: defineMessage({
+		id: 'administration.retention.review.description',
+		defaultMessage: 'Counted with revision {revision} of the policy. Nothing is deleted until you approve cleanup.',
+		description: 'Under Records cleanup could retire.'
+	}),
+	retentionCountedAt: defineMessage({
+		id: 'administration.retention.review.counted',
+		defaultMessage: 'Counted {when}',
+		description: 'Record line: when the count was made.'
+	}),
+	retentionUsableUntil: defineMessage({
+		id: 'administration.retention.review.until',
+		defaultMessage: 'Usable until {time}',
+		description: 'Record line: until when the count can approve cleanup.'
+	}),
+	retentionApprove: defineMessage({
+		id: 'administration.retention.review.approve',
+		defaultMessage: 'Approve cleanup',
+		description: 'Approves cleanup from this count.'
+	}),
+	retentionReviewBanner: defineMessage({
+		id: 'administration.retention.review.banner',
+		defaultMessage: 'Approving starts cleanup for revision {revision}. Each record first waits {grace} in grace, and candidates are told; then it’s retired. Holds keep their records whatever happens.',
+		description: 'Banner on the count, when candidates are told.'
+	}),
+	retentionReviewBannerQuiet: defineMessage({
+		id: 'administration.retention.review.banner.quiet',
+		defaultMessage: 'Approving starts cleanup for revision {revision}. Each record first waits {grace} in grace; then it’s retired. Holds keep their records whatever happens.',
+		description: 'Banner on the count, when candidates aren’t told.'
+	}),
+	retentionExamRecords: defineMessage({
+		id: 'administration.retention.review.exam',
+		defaultMessage: 'Exam records',
+		description: 'Table of a submission’s kinds of records.'
+	}),
+	retentionExamRecordsNote: defineMessage({
+		id: 'administration.retention.review.exam.note',
+		defaultMessage: 'Each submission has four kinds of records, each on its own clock from the sitting’s records completion. A record is counted once, under the first reason it stays.',
+		description: 'Under Exam records.'
+	}),
+	retentionAuditRecords: defineMessage({
+		id: 'administration.retention.review.audit',
+		defaultMessage: 'Audits and receipts',
+		description: 'Table of audit events and receipts.'
+	}),
+	retentionColumnRecords: defineMessage({
+		id: 'administration.retention.review.column.records',
+		defaultMessage: 'Records',
+		description: 'Column heading: the kind of record.'
+	}),
+	retentionCouldGo: defineMessage({
+		id: 'administration.retention.review.column.eligible',
+		defaultMessage: 'Could go now',
+		description: 'Column heading: records cleanup could retire now.'
+	}),
+	retentionNotOver: defineMessage({
+		id: 'administration.retention.review.column.awaiting',
+		defaultMessage: 'Period not over',
+		description: 'Column heading: records still inside their period.'
+	}),
+	retentionColumnHeld: defineMessage({
+		id: 'administration.retention.review.column.held',
+		defaultMessage: 'Held',
+		description: 'Column heading: records a hold keeps.'
+	}),
+	retentionColumnTotal: defineMessage({
+		id: 'administration.retention.review.column.total',
+		defaultMessage: 'Total',
+		description: 'Column heading: every record of the kind.'
+	}),
+	retentionIntegrityRecords: defineMessage({
+		id: 'administration.retention.review.integrity',
+		defaultMessage: 'Integrity records',
+		description: 'A kind of record: evidence, reviews and remarks.'
+	}),
+	retentionAuditCounted: defineMessage({
+		id: 'administration.retention.review.audit.counted',
+		defaultMessage: 'Counted from each event',
+		description: 'Under Audit events.'
+	}),
+	retentionReceiptsDetail: defineMessage({
+		id: 'administration.retention.review.receipts.detail',
+		defaultMessage: 'One for each record cleanup retires',
+		description: 'Under Retirement receipts.'
 	})
 });
