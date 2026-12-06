@@ -554,6 +554,24 @@ export class BoardAdministration implements AdministrationClient {
 					totalAtLeast: false
 				});
 
+			case 'mailKeys':
+				return data('mailKeys', {
+					primaryKeyId: '8d41a7c3e5f20b6d9a18c4e7f03bc02f',
+					keys: [
+						{ keyId: '8d41a7c3e5f20b6d9a18c4e7f03bc02f', references: 3410 },
+						{ keyId: '51aa0c9e7b3d42f6a8e15d2c94a7e9b0', references: 12 }
+					]
+				});
+
+			case 'mfaKeys':
+				return data('mfaKeys', {
+					primaryKeyId: '4be1f09a3c7d52e8b6a41d0e9c5f77a0',
+					keys: [
+						{ keyId: '4be1f09a3c7d52e8b6a41d0e9c5f77a0', configured: true, credentials: 0 },
+						{ keyId: '0f9c2d8e6a1b47c3f5e90a7d1b843e21', configured: true, credentials: 1184 }
+					]
+				});
+
 			case 'jobs':
 				{
 					const person = (name: string) => ({

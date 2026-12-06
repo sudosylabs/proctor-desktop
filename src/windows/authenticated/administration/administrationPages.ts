@@ -32,6 +32,7 @@ import { JobsPage } from './operations/jobsPage.js';
 import { ProgressionPage } from './progression/progressionPage.js';
 import { ProgressionReviewPage } from './progression/progressionReviewPage.js';
 import { MailPage } from './operations/mailPage.js';
+import { KeysPage } from './operations/keysPage.js';
 import { StructurePage } from './structure/structurePage.js';
 import { UserPage } from './user/userPage.js';
 import { UsersPage } from './users/usersPage.js';
@@ -228,5 +229,11 @@ export const administrationPageRegistry: Readonly<
 		(f) => f.institutionText('mailDescription', 'mailDescriptionGeneric'),
 		'wide',
 		(i, body, actions) => i.createInstance(MailPage, body, actions)
+	),
+	keys: list(
+		'keysTitle',
+		(f) => f.text('keysDescription'),
+		'wide',
+		(i, body, actions) => i.createInstance(KeysPage, body, actions)
 	)
 });

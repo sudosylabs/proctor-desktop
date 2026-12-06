@@ -75,7 +75,8 @@ export const administrationPages = [
 	'retentionRecords',
 	'jobs',
 	'job',
-	'mail'
+	'mail',
+	'keys'
 ] as const;
 export type AdministrationPage = (typeof administrationPages)[number];
 

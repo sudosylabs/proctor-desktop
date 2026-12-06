@@ -370,7 +370,8 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 			'audits',
 			'retention',
 			'jobs',
-			'mail'
+			'mail',
+			'keys'
 		] as const) {
 			assign(page);
 			await new Promise<void>((resolve) => setTimeout(resolve, 30));

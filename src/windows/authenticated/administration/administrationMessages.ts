@@ -651,6 +651,17 @@ const sharedMessages = Object.freeze({
 			'Email Proctor sends for {institution}: invitations, verification and sign-in help.',
 		description: 'One-line description under the Mail heading.'
 	}),
+	keysTitle: defineMessage({
+		id: 'administration.page.keys.title',
+		defaultMessage: 'Keys',
+		description: 'Heading of the Administration Keys page.'
+	}),
+	keysDescription: defineMessage({
+		id: 'administration.page.keys.description',
+		defaultMessage:
+			'The keys that seal what Proctor stores for mail and two-step verification. Rotating re-seals everything with the primary key, so an old key can be removed from the configuration.',
+		description: 'One-line description under the Keys heading.'
+	}),
 	mailDescriptionGeneric: defineMessage({
 		id: 'administration.page.mail.description.generic',
 		defaultMessage: 'Email Proctor sends: invitations, verification and sign-in help.',

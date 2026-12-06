@@ -23,12 +23,9 @@ import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import type { PageView } from '../../pages/pagePane.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
 import type { PageRead } from '../../pages/pageRead.js';
-import { PageSection, type PageRowAction, type PageRowModel } from '../../pages/pageSection.js';
-import { readSignIn } from '../../pages/serverRead.js';
+import { PageSection, type PageRowAction } from '../../pages/pageSection.js';
 import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
-import { strongSignInStep } from '../../../../shared/identity/signInStanding.js';
-import type { SignInRequirement } from '../../pages/signInCheck.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
 import { PageStats } from '../../pages/pageStats.js';
 import { PageTabs } from '../../pages/pageTabs.js';
@@ -43,7 +40,7 @@ import {
 import { AdminPersonFilter } from '../widgets/adminPersonFilter.js';
 import { mailTemplates } from '../codes/codeMessages.js';
 import { AdminPhotos } from '../widgets/adminPhotos.js';
-import { adminRead, readOnce } from '../widgets/adminReads.js';
+import { adminRead } from '../widgets/adminReads.js';
 
 type Delivery = AdminListItem<'mailDeliveries'>;
 type State = (typeof mailDeliveryStates)[number];
@@ -75,23 +72,18 @@ function mailSince(
 
 /**
  * Whether the institution's mail is delivered: its health, the deliveries with retry and
- * cancel, a test message to oneself, and the keys protecting stored mail and two-step secrets.
- * Keys need a sign-in with two-step verification; without one the section says so.
+ * cancel, and a test message to oneself.
  */
 export class MailPage extends Disposable implements PageView {
 	private readonly metrics: PageRead<Metrics, AdministrationFailure, AdministrationResponse>;
 	private readonly banner: BannerControl;
 	private readonly health: PageSection;
 	private readonly stats: PageStats;
-	private readonly tabs: PageTabs<'deliveries' | 'keys'>;
-	private readonly filters: PageFilters;
 	private readonly list: AdminList<'mailDeliveries'>;
 	private readonly photos: AdminPhotos;
 	private query: AdminListQuery<'mailDeliveries'>;
-	private readonly keys: PageSection;
 	private readonly changes: AdminChanges;
 	private readonly dialog = this._register(new MutableDisposable<IDisposable>());
-	private keysLoaded = false;
 
 	constructor(
 		body: HTMLElement,
@@ -111,21 +103,18 @@ export class MailPage extends Disposable implements PageView {
 			})
 		);
 		this._register(test.onDidRequest(() => void this.sendTest(test)));
-		this.tabs = this._register(
+		this._register(
 			new PageTabs(
 				body,
 				format.text('mailTitleViews'),
 				[
-					{ id: 'deliveries', label: format.text('mailTabDeliveries') },
-					{ id: 'keys', label: format.text('mailTabKeys') }
+					{ id: 'deliveries', label: format.text('mailTabDeliveries') }
 				],
 				'deliveries'
 			)
 		);
-		this._register(this.tabs.onDidChange(() => this.showTab()));
 		this.query = mailSince('week', format.now());
 		const filters = this._register(new PageFilters(body));
-		this.filters = filters;
 		// Recipient is a person, never a typed address.
 		this._register(
 			instantiationService.createInstance(AdminPersonFilter, filters.addSlot(), {
@@ -304,38 +293,14 @@ export class MailPage extends Disposable implements PageView {
 			)
 		);
 		this._register(this.photos.onDidChange(() => this.list.redraw()));
-		this.keys = this._register(
-			instantiationService.createInstance(PageSection, body, {
-				title: format.text('mailKeys'),
-				description: format.text('mailKeysDescription')
-			})
-		);
 		this.metrics = this._register(adminRead(serverData, { kind: 'mailMetrics' }));
 		this._register(this.metrics.onDidChange(() => this.renderHealth()));
 		this.renderHealth();
-		this.showTab();
-	}
-
-	/** Deliveries show the figures, filters and list; Keys shows the encryption keys alone. */
-	private showTab(): void {
-		const keys = this.tabs.value === 'keys';
-		this.health.element.hidden = keys || this.metrics.data === undefined;
-		this.filters.element.hidden = keys;
-		this.list.section.element.hidden = keys;
-		this.keys.element.hidden = !keys;
-
-		if (keys) { this.banner.hide(); }
-		else { this.renderHealth(); }
 	}
 
 	setVisible(visible: boolean): void {
 		this.metrics.setActive(visible);
 		this.list.setActive(visible);
-
-		if (visible && !this.keysLoaded) {
-			this.keysLoaded = true;
-			void this.loadKeys();
-		}
 	}
 
 	/**
@@ -344,9 +309,8 @@ export class MailPage extends Disposable implements PageView {
 	 */
 	private renderHealth(): void {
 		const metrics = this.metrics.data;
-		const keys = this.tabs.value === 'keys';
-		this.health.element.hidden = keys || metrics === undefined;
-		if (metrics === undefined || keys) { return; }
+		this.health.element.hidden = metrics === undefined;
+		if (metrics === undefined) { return; }
 		const health: Readonly<
 			Record<
 				Metrics['health'],
@@ -527,172 +491,6 @@ export class MailPage extends Disposable implements PageView {
 				}
 			},
 			() => button.focus()
-		);
-	}
-
-	private async loadKeys(): Promise<void> {
-		this.keys.setState({ kind: 'loading' }, false);
-		const [mail, mfa] = await Promise.all([
-			readOnce(this.serverData, { kind: 'mailKeys' }),
-			readOnce(this.serverData, { kind: 'mfaKeys' })
-		]);
-		if (this._store.isDisposed) { return; }
-
-		if (mail.kind === 'failure' && mfa.kind === 'failure') {
-			if (mail.reason === 'strongRequired' || mail.reason === 'reauthenticationRequired') {
-				await this.showKeysLocked(mail.reason === 'strongRequired' ? 'twoStep' : 'recent');
-
-				return;
-			}
-
-			this.keys.setState(
-				{ kind: 'failed', reason: mail.reason },
-				false,
-				mail.reason === 'noAccess' ? undefined : () => void this.loadKeys()
-			);
-
-			return;
-		}
-
-		const rows: PageRowModel[] = [];
-
-		if (mail.kind === 'data') {
-			for (const key of mail.value.keys) {
-				rows.push(
-					this.keyRow(
-						key.keyId,
-						key.references,
-						key.keyId === mail.value.primaryKeyId,
-						'mailKeyMail',
-						'startMailRekey'
-					)
-				);
-			}
-		}
-
-		if (mfa.kind === 'data') {
-			for (const key of mfa.value.keys) {
-				rows.push(
-					this.keyRow(
-						key.keyId,
-						key.credentials,
-						key.keyId === mfa.value.primaryKeyId,
-						'mailKeyMfa',
-						'startMfaRekey'
-					)
-				);
-			}
-		}
-
-		this.keys.setState(
-			{ kind: 'ready' },
-			rows.length === 0
-				? {
-					title: this.format.text('mailKeysEmptyTitle'),
-					text: this.format.text('mailKeysEmpty')
-				}
-				: false
-		);
-		this.keys.setRows(rows);
-	}
-
-	/**
-	 * Keys this sign-in can't read: a lock, why, and Confirm it's you, which reads them again
-	 * once it's done. A sign-in that can't reach two-step verification learns why instead.
-	 */
-	private async showKeysLocked(requirement: SignInRequirement): Promise<void> {
-		const title = this.format.text('mailKeys');
-		const label = this.format.text('confirmItsYouTitle');
-		const standing = requirement === 'twoStep' ? await readSignIn(this.serverData) : undefined;
-		if (this._store.isDisposed) { return; }
-		const step = standing === undefined ? 'confirm' : strongSignInStep(standing);
-		this.keys.setState({ kind: 'ready' }, false);
-		this.keys.setRows([
-			{
-				id: 'keysLocked',
-				glyph: 'status.locked',
-				title: this.format.text('mailKeysLocked'),
-				detail: this.format.text(
-					requirement === 'recent'
-						? 'mailKeysLockedRecent'
-						: step === 'turnOn'
-							? 'mailKeysLockedTurnOn'
-							: step === 'unavailable'
-								? 'mailKeysLockedUnavailable'
-								: 'mailKeysLockedCode'
-				),
-				button: {
-					label,
-					icon: 'action.openExternal',
-					run: () =>
-						void this.changes.checkSignIn(requirement, [title]).then((confirmed) => {
-							if (confirmed && !this._store.isDisposed) { void this.loadKeys(); }
-						})
-				}
-			}
-		]);
-	}
-
-	private keyRow(
-		keyId: string,
-		uses: number,
-		primary: boolean,
-		title: AdministrationText,
-		kind: 'startMailRekey' | 'startMfaRekey'
-	): PageRowModel {
-		const short = keyId.slice(0, 8);
-
-		return {
-			id: `${kind}:${keyId}`,
-			glyph: 'object.key',
-			title: this.format.text(title, { key: short }),
-			detail: this.format.text('mailKeyUses', { count: this.format.count(uses) }),
-			...(primary
-				? {
-					status: {
-						text: this.format.text('mailKeyPrimary'),
-						tone: 'neutral' as const
-					}
-				}
-				: {}),
-			actions: primary
-				? []
-				: [
-					{
-						label: this.format.text('mailKeyRetire'),
-						icon: 'action.delete',
-						destructive: true,
-						run: () =>
-							this.retire(kind, keyId, this.format.text(title, { key: short }))
-					}
-				]
-		};
-	}
-
-	private retire(
-		kind: 'startMailRekey' | 'startMfaRekey',
-		retiringKeyId: string,
-		name: string
-	): void {
-		this.dialog.value = this.instantiationService.createInstance(
-			AdminConfirmation,
-			{
-				title: this.format.text('mailKeyRetireTitle'),
-				message: this.format.text('mailKeyRetireBody'),
-				confirmLabel: this.format.text('mailKeyRetireConfirm'),
-				confirmIcon: 'action.delete',
-				destructive: true,
-				run: () => this.changes.send({ kind, retiringKeyId }, [name]),
-				onDidComplete: (result) => {
-					this.pane.toast(
-						result.kind === 'error'
-							? this.format.failure(result.reason)
-							: this.format.text('mailKeyRetiring')
-					);
-					void this.loadKeys();
-				}
-			},
-			() => this.pane.focusPage()
 		);
 	}
 }

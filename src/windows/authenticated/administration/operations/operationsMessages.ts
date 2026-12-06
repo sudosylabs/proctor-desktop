@@ -393,91 +393,33 @@ export const operationsMessages = Object.freeze({
 		defaultMessage: 'The message won’t be sent',
 		description: 'Toast after canceling a delivery.'
 	}),
-	mailKeys: defineMessage({
-		id: 'administration.operations.mail.keys',
-		defaultMessage: 'Encryption keys',
-		description: 'Section with the keys that protect stored mail and two-step secrets.'
-	}),
-	mailKeysDescription: defineMessage({
-		id: 'administration.operations.mail.keys.description',
-		defaultMessage:
-			'Retiring a key re-encrypts what it protects with the primary key, then removes it.',
-		description: 'Description of the keys section.'
-	}),
-	mailKeysEmptyTitle: defineMessage({
-		id: 'administration.mail.keys.empty.title',
-		defaultMessage: 'No signing keys yet',
-		description: 'Title when no mail or sign-in signing key exists yet.'
-	}),
-	mailKeysEmpty: defineMessage({
-		id: 'administration.mail.keys.empty',
-		defaultMessage:
-			'Proctor creates one when it first sends mail, and replaces it on schedule.',
-		description: 'Under No signing keys yet.'
-	}),
-	mailKeyMail: defineMessage({
-		id: 'administration.operations.mail.key.mail',
-		defaultMessage: 'Mail key {key}',
-		description: 'A key protecting stored mail.'
-	}),
-	mailKeyMfa: defineMessage({
-		id: 'administration.operations.mail.key.mfa',
-		defaultMessage: 'Two-step key {key}',
-		description: 'A key protecting two-step secrets.'
-	}),
 	mailKeyPrimary: defineMessage({
 		id: 'administration.operations.mail.key.primary',
 		defaultMessage: 'Primary',
 		description: 'The key new data uses.'
 	}),
-	mailKeyUses: defineMessage({
-		id: 'administration.operations.mail.key.uses',
-		defaultMessage: 'Protects {count} items',
-		description: 'How much a key protects.'
-	}),
-	mailKeyRetire: defineMessage({
-		id: 'administration.operations.mail.key.retire',
-		defaultMessage: 'Retire',
-		description: 'Starts retiring a key after confirming.'
-	}),
-	mailKeyRetireTitle: defineMessage({
-		id: 'administration.operations.mail.key.retire.title',
-		defaultMessage: 'Retire this key?',
-		description: 'Confirmation title before retiring a key.'
-	}),
-	mailKeyRetireBody: defineMessage({
-		id: 'administration.operations.mail.key.retire.body',
-		defaultMessage:
-			'A job re-encrypts what it protects with the primary key. Follow it under Jobs.',
-		description: 'Confirmation body before retiring a key.'
-	}),
-	mailKeyRetireConfirm: defineMessage({
-		id: 'administration.operations.mail.key.retire.confirm',
-		defaultMessage: 'Retire key',
-		description: 'Confirms retiring a key.'
-	}),
 	mailKeyRetiring: defineMessage({
 		id: 'administration.operations.mail.key.retiring',
-		defaultMessage: 'Retiring the key. Follow it under Jobs.',
+		defaultMessage: 'Rotating the key. Follow it under Jobs.',
 		description: 'Toast after starting to retire a key.'
 	}),
 	mailKeysLocked: defineMessage({
 		id: 'administration.operations.mail.keys.locked',
-		defaultMessage: 'Shown only to a sign-in with two-step verification',
+		defaultMessage: 'Shown only to a recent sign-in with two-step verification',
 		description:
 			'Title of the row that stands in for the keys when this sign-in can’t read them.'
 	}),
 	mailKeysLockedCode: defineMessage({
 		id: 'administration.operations.mail.keys.locked.code',
 		defaultMessage:
-			'Your current sign-in didn’t use it. Confirm it’s you with your authenticator code to see and rotate the mail and two-step keys.',
+			'Your current sign-in didn’t use it. Confirm it’s you with your authenticator code to see and rotate the keys.',
 		description:
 			'Why the keys are hidden and the way on, when this sign-in hasn’t used two-step verification.'
 	}),
 	mailKeysLockedTurnOn: defineMessage({
 		id: 'administration.operations.mail.keys.locked.turnon',
 		defaultMessage:
-			'Your account doesn’t have two-step verification yet. Turn it on, then confirm it’s you with the new code to see and rotate the mail and two-step keys.',
+			'Your account doesn’t have two-step verification yet. Turn it on, then confirm it’s you with the new code to see and rotate the keys.',
 		description:
 			'Why the keys are hidden and the way on, when the account has no two-step verification.'
 	}),
@@ -490,7 +432,7 @@ export const operationsMessages = Object.freeze({
 	}),
 	mailKeysLockedRecent: defineMessage({
 		id: 'administration.operations.mail.keys.locked.recent',
-		defaultMessage: 'Confirm it’s you to see and rotate the mail and two-step keys.',
+		defaultMessage: 'Confirm it’s you to see and rotate the keys.',
 		description: 'Why the keys are hidden and the way on, when the sign-in isn’t recent enough.'
 	}),
 	jobsAttemptsColumn: defineMessage({
@@ -820,5 +762,105 @@ export const operationsMessages = Object.freeze({
 		id: 'administration.jobs.show.every',
 		defaultMessage: 'Show every status',
 		description: 'Sets the Status filter to Any.'
+	}),
+	keysOpenJob: defineMessage({
+		id: 'administration.operations.keys.job',
+		defaultMessage: 'Open job',
+		description: 'Opens the job re-sealing two-step secrets.'
+	}),
+	keysMail: defineMessage({
+		id: 'administration.operations.keys.mail',
+		defaultMessage: 'Mail',
+		description: 'Section with the keys that seal stored mail.'
+	}),
+	keysMailDescription: defineMessage({
+		id: 'administration.operations.keys.mail.description',
+		defaultMessage: 'Queued and recent messages are sealed while they wait.',
+		description: 'Description of the mail keys when every message uses the primary key.'
+	}),
+	keysMailDescriptionRotate: defineMessage({
+		id: 'administration.operations.keys.mail.description.rotate',
+		defaultMessage: 'Queued and recent messages are sealed while they wait. Rotating re-seals the {count} still on {key}.',
+		description: 'Description of the mail keys when an old key still seals messages. {key} is a shortened key id.'
+	}),
+	keysMfa: defineMessage({
+		id: 'administration.operations.keys.mfa',
+		defaultMessage: 'Two-step verification',
+		description: 'Section with the keys that seal authenticator app secrets.'
+	}),
+	keysMfaDescription: defineMessage({
+		id: 'administration.operations.keys.mfa.description',
+		defaultMessage: 'Every authenticator app secret is sealed with one of these. Each server needs every key in its configuration until the rotation proves an old one is unused.',
+		description: 'Description of the two-step keys.'
+	}),
+	keysKey: defineMessage({
+		id: 'administration.operations.keys.key',
+		defaultMessage: 'Key',
+		description: 'Column of the shortened key ids.'
+	}),
+	keysSeals: defineMessage({
+		id: 'administration.operations.keys.seals',
+		defaultMessage: 'Seals',
+		description: 'Column of how many items a key seals.'
+	}),
+	keysInUseMessages: defineMessage({
+		id: 'administration.operations.keys.seals.messages',
+		defaultMessage: '{count} messages',
+		description: 'How many messages a key seals.'
+	}),
+	keysInUseMessagesOne: defineMessage({
+		id: 'administration.operations.keys.seals.messages.one',
+		defaultMessage: '{count} message',
+		description: 'How many messages a key seals, for one.'
+	}),
+	keysInUseSecrets: defineMessage({
+		id: 'administration.operations.keys.seals.secrets',
+		defaultMessage: '{count} secrets',
+		description: 'How many authenticator secrets a key seals.'
+	}),
+	keysInUseSecretsOne: defineMessage({
+		id: 'administration.operations.keys.seals.secrets.one',
+		defaultMessage: '{count} secret',
+		description: 'How many authenticator secrets a key seals, for one.'
+	}),
+	keysOnThisServer: defineMessage({
+		id: 'administration.operations.keys.server',
+		defaultMessage: 'On this server',
+		description: 'Column saying whether this server has the key in its configuration.'
+	}),
+	keysConfigured: defineMessage({
+		id: 'administration.operations.keys.configured',
+		defaultMessage: 'Configured',
+		description: 'The server has this key in its configuration.'
+	}),
+	keysMissing: defineMessage({
+		id: 'administration.operations.keys.missing',
+		defaultMessage: 'Not configured',
+		description: 'The server lacks this key in its configuration.'
+	}),
+	keysMfaRotating: defineMessage({
+		id: 'administration.operations.keys.mfa.rotating',
+		defaultMessage: 'Re-sealing two-step secrets with {key}. Sign-in keeps working while it runs.',
+		description: 'Banner while a job re-seals two-step secrets. {key} is a shortened key id.'
+	}),
+	keysRotate: defineMessage({
+		id: 'administration.operations.keys.rotate',
+		defaultMessage: 'Rotate to the primary key',
+		description: 'Starts re-sealing what an old key seals with the primary key.'
+	}),
+	keysRotateTitle: defineMessage({
+		id: 'administration.operations.keys.rotate.title',
+		defaultMessage: 'Re-seal what {key} holds?',
+		description: 'Confirmation title before rotating. {key} is a shortened key id.'
+	}),
+	keysRotateMailBody: defineMessage({
+		id: 'administration.operations.keys.rotate.mail',
+		defaultMessage: 'A job re-seals the waiting messages with the primary key. Mail keeps sending while it runs; follow it under Jobs.',
+		description: 'Confirmation body before rotating the mail key.'
+	}),
+	keysRotateMfaBody: defineMessage({
+		id: 'administration.operations.keys.rotate.mfa',
+		defaultMessage: 'A job re-seals every authenticator secret with the primary key. Sign-in keeps working while it runs; follow it under Jobs.',
+		description: 'Confirmation body before rotating the two-step key.'
 	})
 });

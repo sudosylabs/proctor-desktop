@@ -223,6 +223,11 @@ export const authenticatedMessages = Object.freeze({
 		defaultMessage: 'Mail',
 		description: 'Administration sidebar page for mail delivery.'
 	}),
+	adminKeys: defineMessage({
+		id: 'authenticated.nav.administration.keys',
+		defaultMessage: 'Keys',
+		description: 'Administration sidebar page for the keys that seal mail and two-step secrets.'
+	}),
 	adminGroupPeople: defineMessage({
 		id: 'authenticated.nav.administration.group.people',
 		defaultMessage: 'People',

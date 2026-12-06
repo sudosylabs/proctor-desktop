@@ -138,6 +138,7 @@ const sidebarAreas: readonly SidebarArea[] = Object.freeze([
 			{ id: 'retention', label: 'adminRetention', icon: 'admin.retention' },
 			{ id: 'jobs', label: 'adminJobs', icon: 'admin.jobs', group: 'adminGroupOperations' },
 			{ id: 'mail', label: 'adminMail', icon: 'admin.mail' },
+			{ id: 'keys', label: 'adminKeys', icon: 'object.key' },
 			{
 				id: 'integrations',
 				label: 'adminIntegrations',
