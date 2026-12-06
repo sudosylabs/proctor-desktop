@@ -188,6 +188,7 @@ const PAGE_LABELS: Readonly<Record<string, string>> = {
 	jobs: 'Jobs',
 	mail: 'Mail',
 	keys: 'Keys',
+	serverSettings: 'Settings',
 	assistants: 'Assistant',
 	environments: 'Code environments',
 	integrations: 'Plugins',

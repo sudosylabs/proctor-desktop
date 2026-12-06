@@ -71,7 +71,8 @@ const failureMessages: Readonly<Record<string, AdministrationText>> = Object.fre
 	busy: 'busy',
 	notUnitMember: 'failureNotUnitMember',
 	tooMany: 'failureTooMany',
-	notConfigured: 'failureNotConfigured'
+	notConfigured: 'failureNotConfigured',
+	storageInUse: 'failureStorageInUse'
 });
 
 export class AdministrationFormatService implements IAdministrationFormatService {

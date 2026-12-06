@@ -11,6 +11,12 @@ import type {
 	AdministrationResponse
 } from '../../../src/shared/administration/administrationProtocol.ts';
 import { BOARD_PERMISSION_AREAS, BOARD_PERMISSIONS } from './boardPermissions.ts';
+import {
+	BOARD_SETTINGS_REVISIONS,
+	BOARD_SETTINGS_SCHEMA,
+	BOARD_SETTINGS_VALUES
+} from './boardSettings.ts';
+
 
 /*
  * The server as the design boards draw it: Northbridge University, the people and records the
@@ -570,6 +576,52 @@ export class BoardAdministration implements AdministrationClient {
 					],
 					total: 1,
 					totalAtLeast: false
+				});
+
+			case 'settingsSchema':
+				return data('settingsSchema', BOARD_SETTINGS_SCHEMA);
+
+			case 'settings':
+				return data('settings', {
+					categories: Object.entries(BOARD_SETTINGS_VALUES).map(([category, value]) => ({
+						category,
+						revision: BOARD_SETTINGS_REVISIONS[category] ?? 1,
+						value: JSON.stringify(value),
+						updatedAt: BOARD_NOW - 20 * 24 * HOUR
+					}))
+				});
+
+			case 'settingsPending':
+				return data('settingsPending', { items: [] });
+
+			case 'settingsHistory': {
+				const current = BOARD_SETTINGS_REVISIONS[intent.category] ?? 1;
+				// Grace Adeyemi and Kwame Boateng saved them, as the boards say.
+				const items =
+					intent.category === 'Mail'
+						? [
+							{ revision: 14, createdAt: BOARD_NOW - 38 * 24 * HOUR, authorKind: 'user', authorId: boardId(5), changedPaths: ['Mail.SMTP.Address', 'Mail.SMTP.Password'] },
+							{ revision: 13, createdAt: BOARD_NOW - 52 * 24 * HOUR, authorKind: 'user', authorId: boardId(3), changedPaths: ['Mail.FromName', 'Mail.SupportAddress'] },
+							{ revision: 12, createdAt: BOARD_NOW - 69 * 24 * HOUR, authorKind: 'operator', changedPaths: ['Mail.SecretSealing.EncryptionKey', 'Mail.SecretSealing.DecryptionKeys'] }
+						]
+						: [{ revision: current, createdAt: BOARD_NOW - 20 * 24 * HOUR, authorKind: 'user', authorId: boardId(3), changedPaths: [] }];
+
+				return data('settingsHistory', { items });
+			}
+
+			case 'previewSettings':
+				return data('settingsPreview', {
+					changes: [],
+					errors: [],
+					affectsExams: false,
+					lockoutRisk: false,
+					reauthenticate: true
+				});
+
+			case 'testSettings':
+				return data('settingsTest', {
+					testedOn: 'app-1',
+					checks: [{ code: 'validation', passed: true, message: 'The settings are valid.' }]
 				});
 
 			case 'mailKeys':

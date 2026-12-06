@@ -51,6 +51,9 @@ const icons = {
 	'admin.assistant': 'sparkle',
 	'admin.environments': 'terminal-window',
 	'admin.integrations': 'plugs-connected',
+	'admin.settings': 'sliders-horizontal',
+	'action.history': 'clock-counter-clockwise',
+	'action.test': 'list-checks',
 
 	'action.add': 'plus',
 	'action.saveView': 'bookmark-simple',

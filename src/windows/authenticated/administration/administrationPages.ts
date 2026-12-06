@@ -33,6 +33,7 @@ import { ProgressionPage } from './progression/progressionPage.js';
 import { ProgressionReviewPage } from './progression/progressionReviewPage.js';
 import { MailPage } from './operations/mailPage.js';
 import { KeysPage } from './operations/keysPage.js';
+import { ServerSettingsPage } from './settings/serverSettingsPage.js';
 import { StructurePage } from './structure/structurePage.js';
 import { UserPage } from './user/userPage.js';
 import { UsersPage } from './users/usersPage.js';
@@ -235,5 +236,11 @@ export const administrationPageRegistry: Readonly<
 		(f) => f.text('keysDescription'),
 		'wide',
 		(i, body, actions) => i.createInstance(KeysPage, body, actions)
+	),
+	serverSettings: list(
+		'serverSettingsTitle',
+		() => '',
+		'wide',
+		(i, body, actions) => i.createInstance(ServerSettingsPage, body, actions)
 	)
 });

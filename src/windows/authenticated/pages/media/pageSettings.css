@@ -12,6 +12,8 @@
 		box-shadow:
 			inset 0 1px 0 var(--prctr-color-border-default),
 			inset 0 -1px 0 var(--prctr-color-border-default);
+		container-name: prctr-page-settings;
+		container-type: inline-size;
 		display: flex;
 		flex-direction: column;
 	}
@@ -69,6 +71,66 @@
 	}
 	.prctr-page-settings .prctr-page-settings__description[data-tone='failure'] {
 		color: var(--prctr-color-feedback-error);
+	}
+	.prctr-page-settings .prctr-page-settings__tags {
+		color: var(--prctr-color-text-tertiary);
+		font-size: 12px;
+		line-height: 16px;
+		padding-block-start: 2px;
+	}
+	/* A refused setting: its edge in red instead of the accent. */
+	.prctr-page-settings .prctr-page-settings__row[data-error='true'][data-changed='true'] {
+		box-shadow: inset 2px 0 0 var(--prctr-color-feedback-error);
+	}
+	.prctr-page-settings
+		.prctr-page-settings__row
+		+ .prctr-page-settings__row[data-error='true'][data-changed='true'] {
+		box-shadow:
+			inset 2px 0 0 var(--prctr-color-feedback-error),
+			inset 0 1px 0 var(--prctr-color-border-default);
+	}
+	/* A field as wide as its value's form needs, as the boards draw them. */
+	.prctr-page-settings
+		.prctr-page-settings__row[data-width='140']
+		.prctr-page-settings__control
+		> * {
+		inline-size: 140px;
+	}
+	.prctr-page-settings
+		.prctr-page-settings__row[data-width='180']
+		.prctr-page-settings__control
+		> * {
+		inline-size: 180px;
+	}
+	.prctr-page-settings
+		.prctr-page-settings__row[data-width='216']
+		.prctr-page-settings__control
+		> * {
+		inline-size: 216px;
+	}
+	.prctr-page-settings
+		.prctr-page-settings__row[data-width='240']
+		.prctr-page-settings__control
+		> * {
+		inline-size: 240px;
+	}
+	.prctr-page-settings
+		.prctr-page-settings__row[data-width='260']
+		.prctr-page-settings__control
+		> * {
+		inline-size: 260px;
+	}
+	.prctr-page-settings
+		.prctr-page-settings__row[data-width='300']
+		.prctr-page-settings__control
+		> * {
+		inline-size: 300px;
+	}
+	.prctr-page-settings
+		.prctr-page-settings__row[data-width='380']
+		.prctr-page-settings__control
+		> * {
+		inline-size: 380px;
 	}
 	.prctr-page-settings .prctr-page-settings__control {
 		display: flex;
@@ -155,6 +217,17 @@
 		}
 		.prctr-page-settings .prctr-page-settings__row[data-changed='true'] {
 			border-inline-start: 2px solid Highlight;
+		}
+	}
+	/* Too narrow for the text and the control side by side, such as beside a side panel. */
+	@container prctr-page-settings (max-width: 560px) {
+		.prctr-page-settings .prctr-page-settings__row {
+			align-items: flex-start;
+			flex-direction: column;
+			gap: 8px;
+		}
+		.prctr-page-settings .prctr-page-settings__text {
+			align-self: stretch;
 		}
 	}
 }

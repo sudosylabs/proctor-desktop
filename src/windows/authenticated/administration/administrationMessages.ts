@@ -15,6 +15,7 @@ import {
 import { executionMessages } from './execution/executionMessages.js';
 import { importsMessages } from './imports/importsMessages.js';
 import { integrationsMessages } from './integrations/integrationsMessages.js';
+import { settingsMessages } from './settings/settingsMessages.js';
 import { operationsMessages } from './operations/operationsMessages.js';
 import { overviewMessages } from './overview/overviewMessages.js';
 import { progressionMessages } from './progression/progressionMessages.js';
@@ -839,6 +840,7 @@ export const administrationMessages = Object.freeze({
 	...operationsMessages,
 	...executionMessages,
 	...integrationsMessages,
+	...settingsMessages,
 	...progressionMessages,
 	...problemCodeMessages,
 	...jobTypeMessages,

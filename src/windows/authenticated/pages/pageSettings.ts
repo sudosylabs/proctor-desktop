@@ -26,9 +26,18 @@ export interface PageSettingRow {
 	 * (200) for one that may also be empty and say so, as a choice's width.
 	 */
 	readonly short?: boolean | 'choice';
+	/** A field's width in pixels, when the value's form sets it, as a URL's or a number's. */
+	readonly width?: PageSettingWidth;
+	/** What changing it does, in a quiet line under the description. */
+	readonly tags?: string;
+	/** Replaces "Changed" beside the title, as "Replaced" for a secret. */
+	readonly mark?: string;
 	/** Builds the row's control in `host`; what it creates belongs to `store`. */
 	control(host: HTMLElement, store: DisposableStore): void;
 }
+
+/** The widths a setting's field takes, as the boards draw them. */
+export type PageSettingWidth = 140 | 180 | 216 | 240 | 260 | 300 | 380;
 
 const settingIds = new IdGenerator('prctr-page-setting-');
 
@@ -64,7 +73,9 @@ export class PageSettings extends Disposable {
 							setting: row.id,
 							changed: String(row.changed === true),
 							mono: String(row.mono === true),
-							short: row.short === 'choice' ? 'choice' : String(row.short === true)
+							short: row.short === 'choice' ? 'choice' : String(row.short === true),
+							error: String(row.error !== undefined),
+							...(row.width === undefined ? {} : { width: String(row.width) })
 						}
 					},
 					$(
@@ -76,7 +87,7 @@ export class PageSettings extends Disposable {
 							$('span.prctr-page-settings__title', { id, textContent: row.title }),
 							row.changed === true
 								? $('span.prctr-page-settings__changed', {
-									textContent: this.changedLabel
+									textContent: row.mark ?? this.changedLabel
 								})
 								: ''
 						),
@@ -89,7 +100,10 @@ export class PageSettings extends Disposable {
 								? ''
 								: $('span.prctr-page-settings__description', {
 									textContent: row.description
-								})
+								}),
+						row.tags === undefined || row.tags === ''
+							? ''
+							: $('span.prctr-page-settings__tags', { textContent: row.tags })
 					),
 					host
 				);

@@ -371,7 +371,8 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 			'retention',
 			'jobs',
 			'mail',
-			'keys'
+			'keys',
+			'serverSettings'
 		] as const) {
 			assign(page);
 			await new Promise<void>((resolve) => setTimeout(resolve, 30));
