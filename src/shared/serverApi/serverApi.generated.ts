@@ -17816,6 +17816,7 @@ export interface components {
             readonly destination_fields?: readonly string[];
             readonly enables_feature: boolean;
             readonly help: string;
+            /** @description Empty when the label needs no explanation; help is then empty too. */
             readonly help_key: string;
             readonly label: string;
             readonly label_key: string;

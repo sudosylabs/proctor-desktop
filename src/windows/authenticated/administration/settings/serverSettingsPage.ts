@@ -1222,7 +1222,7 @@ export class ServerSettingsPage extends Disposable implements PageView {
 	 */
 	private localDialog(
 		title: string,
-		description: string,
+		description: string | undefined,
 		fields: readonly PageFormField[],
 		confirmLabel: string,
 		apply: (
@@ -1234,7 +1234,7 @@ export class ServerSettingsPage extends Disposable implements PageView {
 			PageFormDialog<{ readonly kind: 'draft' }, AdministrationResponse>,
 			{
 				title,
-				description,
+				...(description === undefined ? {} : { description }),
 				fields,
 				confirmLabel,
 				confirmIcon: 'action.confirm',

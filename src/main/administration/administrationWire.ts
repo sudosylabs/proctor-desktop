@@ -1053,7 +1053,7 @@ function settingField(f: Schema<'SettingsField'>) {
 		path: f.path,
 		type: f.type,
 		label: f.label,
-		help: f.help,
+		...(f.help === '' ? {} : { help: f.help }),
 		secret: f.secret,
 		apply: f.apply,
 		affectsExams: f.affects_exams,

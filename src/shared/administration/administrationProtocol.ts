@@ -1178,7 +1178,8 @@ const settingFieldShape = {
 	...settingEffectShape,
 	type: settingTypes,
 	label: 'text',
-	help: 'longText',
+	/** Absent when the label says everything, such as a timeout's. */
+	help: { optional: 'longText' },
 	secret: 'flag',
 	allowedValues: { optional: { list: 'text', max: 64 } },
 	/** How a string is written, such as `url`, `email` or `host:port`. */

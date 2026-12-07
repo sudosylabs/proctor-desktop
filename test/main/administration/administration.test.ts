@@ -2292,6 +2292,45 @@ void test('server settings carry the schema’s fields and each category as JSON
 	});
 });
 
+void test('a setting whose label needs no help reaches the page without one', async (t) => {
+	const timeout = {
+		...settingsField,
+		path: 'Mail.SMTP.Timeout',
+		type: 'duration',
+		label_key: 'settings.mail.smtp.timeout',
+		help_key: '',
+		label: 'Timeout',
+		help: '',
+		limits: {}
+	};
+	const h = served(t, () =>
+		json({
+			schema_version: 1,
+			categories: [
+				{
+					category: 'Mail',
+					label_key: 'settings.mail',
+					help_key: 'settings.mail.help',
+					label: 'Mail',
+					help: 'How Proctor sends email.',
+					permission: 'settings.mail.manage',
+					editable_in_desktop: true,
+					test_available: true,
+					fields: [settingsField, timeout]
+				}
+			]
+		})
+	);
+
+	const schema = await h.service.administration(binding, { kind: 'settingsSchema' });
+
+	assert.ok(schema.kind === 'data' && schema.data.resource === 'settingsSchema');
+	const [address, timeoutField] = schema.data.value.categories[0]!.fields;
+	assert.equal(address!.help, 'The SMTP server, as host:port.');
+	assert.equal(timeoutField!.label, 'Timeout');
+	assert.ok(!('help' in timeoutField!));
+});
+
 void test('a settings save sends the category as an object with every revision it was made from', async () => {
 	const h = harness((request) => {
 		assert.equal(path(request), 'PUT /api/v1/settings/VFS');
