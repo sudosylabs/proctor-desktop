@@ -160,6 +160,9 @@
 	.prctr-page-table .prctr-page-table__text[data-tone='attention'] .prctr-page-table__primary {
 		color: var(--prctr-color-status-attention);
 	}
+	.prctr-page-table .prctr-page-table__text[data-tone='failure'] .prctr-page-table__primary {
+		color: var(--prctr-color-feedback-error);
+	}
 	.prctr-page-table .prctr-page-table__text[data-quiet='true'] .prctr-page-table__primary,
 	.prctr-page-table .prctr-page-table__secondary {
 		color: var(--prctr-color-text-secondary);
