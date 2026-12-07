@@ -1356,9 +1356,9 @@ export class ServerSettingsPage extends Disposable implements PageView {
 		const fields = new Map(category.fields.map((field) => [field.path, field]));
 		const restart = preview.changes.some((change) => change.apply === 'restart');
 		const notes = [
-			format.text(restart ? 'serverSettingsReviewRestart' : 'serverSettingsReviewLive', {
-				revision: format.count(saved.revision)
-			}),
+			restart
+				? format.text('serverSettingsReviewRestart', { revision: format.count(saved.revision) })
+				: format.text('serverSettingsReviewLive'),
 			format.text(preview.affectsExams ? 'serverSettingsReviewExams' : 'serverSettingsReviewQuiet')
 		];
 		const pairs = paths.map((path) => {

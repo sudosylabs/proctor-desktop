@@ -52,6 +52,24 @@ function user(seed: number, extra: Partial<User> = {}): User {
 	};
 }
 
+const liveEffect = {
+	apply: 'live',
+	affectsExams: false,
+	lockoutRisk: false,
+	reauthenticate: false,
+	notifyAdministrators: false
+} as const;
+
+/** One category whose only setting applies at once, without a restart. */
+const metricsSchema = {
+	category: 'Metrics',
+	label: 'Metrics',
+	help: 'A Prometheus endpoint for monitoring this installation.',
+	editable: true,
+	testable: false,
+	fields: [{ ...liveEffect, path: 'Metrics.Enabled', type: 'boolean', label: 'Metrics endpoint', secret: false }]
+} as const;
+
 const refuse: AccountClient = Object.freeze({
 	async request() {
 		return { kind: 'error' as const, reason: 'unavailable' as const };
@@ -115,6 +133,24 @@ class FakeAdministration implements AdministrationClient {
 					displayName: 'Northfield University',
 					description: ''
 				});
+			case 'settingsSchema':
+				return data('settingsSchema', { categories: [metricsSchema] });
+			case 'settings':
+				return data('settings', {
+					categories: [
+						{ category: 'Metrics', revision: 4, value: '{"Enabled":false}', updatedAt: NOW - DAY }
+					]
+				});
+			case 'settingsStatus':
+				return data('settingsStatus', { checklist: [], nodes: [], pending: [] });
+			case 'previewSettings':
+				return data('settingsPreview', {
+					changes: [{ ...liveEffect, path: 'Metrics.Enabled' }],
+					errors: [],
+					affectsExams: false,
+					lockoutRisk: false,
+					reauthenticate: false
+				});
 			case 'disableUser':
 				this.people = this.people.map((person) =>
 					person.id === intent.id ? { ...person, disabledAt: NOW } : person
@@ -138,6 +174,10 @@ function data<
 	| 'academicUnits'
 	| 'unitChildren'
 	| 'institution'
+	| 'settingsSchema'
+	| 'settings'
+	| 'settingsStatus'
+	| 'settingsPreview'
 >(resource: R, value: unknown): AdministrationResponse {
 	return { kind: 'data', data: { resource, value } as never };
 }
@@ -378,6 +418,29 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 			await new Promise<void>((resolve) => setTimeout(resolve, 30));
 			check((root.querySelector('h1')?.textContent ?? '') !== '', `${page} has a heading`);
 		}
+
+		// A change that applies at once opens the review, which says so and offers to save it.
+		assign('serverSettings', 'Metrics');
+		const toggle = (): HTMLButtonElement | null =>
+			root.querySelector<HTMLButtonElement>('[role="switch"][aria-label="Metrics endpoint"]');
+		await wait(() => toggle() !== null, 'Metrics endpoint switch');
+		toggle()!.click();
+		await wait(() => button('Review 1 change') !== undefined, 'review button with one change');
+		button('Review 1 change')!.click();
+		const review = (): HTMLDialogElement | null => host.querySelector('dialog[open]');
+		await wait(() => review() !== null, 'review of a live change');
+		check(
+			review()!.textContent?.includes('They apply at once on every server.'),
+			'The review says a live change applies at once'
+		);
+		check(button('Save change', review()!) !== undefined, 'The review offers to save the change');
+		check(
+			administration.intents.some((intent) => intent.kind === 'previewSettings') &&
+			!administration.intents.some((intent) => intent.kind === 'saveSettings'),
+			'Reviewing asks the server what the change would do, and saves nothing'
+		);
+		button('Cancel', review()!)!.click();
+		await wait(() => review() === null, 'review closed');
 
 		assign('class', id(1));
 		await wait(() => root.querySelector('h1')?.textContent !== '', 'class heading');
