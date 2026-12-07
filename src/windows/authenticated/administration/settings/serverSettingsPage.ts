@@ -8,12 +8,14 @@
 import { addDisposableListener, isHTMLElement } from '../../../../vs/base/browser/dom.js';
 import { Disposable, DisposableStore } from '../../../../vs/base/common/lifecycle.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
-import type {
-	AdministrationChangeIntent,
-	AdministrationResponse,
-	AdministrationValue,
-	SettingsCategory
+import {
+	settingsCategories,
+	type AdministrationChangeIntent,
+	type AdministrationResponse,
+	type AdministrationValue,
+	type SettingsCategory
 } from '../../../../shared/administration/administrationProtocol.js';
+import { IAuthenticatedNavigationService } from '../../../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import {
 	asideGroups,
 	changedPaths as changedFieldPaths,
@@ -147,7 +149,7 @@ function textWidth(format: string | undefined): PageSettingWidth {
 export class ServerSettingsPage extends Disposable implements PageView {
 	private readonly schema: ServerRead<'administration', AdministrationValue<'settingsSchema'>>;
 	private readonly values: ServerRead<'administration', AdministrationValue<'settings'>>;
-	private readonly pending: ServerRead<'administration', AdministrationValue<'settingsPending'>>;
+	private readonly pending: ServerRead<'administration', AdministrationValue<'settingsStatus'>>;
 	private readonly changes: AdminChanges;
 	private readonly aside: HTMLElement;
 	private readonly main: HTMLElement;
@@ -181,9 +183,20 @@ export class ServerSettingsPage extends Disposable implements PageView {
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IPagePaneContext private readonly pane: IPagePaneContext,
-		@IServerDataService private readonly serverData: IServerDataService
+		@IServerDataService private readonly serverData: IServerDataService,
+		@IAuthenticatedNavigationService navigation: IAuthenticatedNavigationService
 	) {
 		super();
+		// Opened from Server status at the category a check or a server names.
+		const subject = navigation.administration.subject;
+
+		if (
+			navigation.administration.page === 'serverSettings' &&
+			settingsCategories.includes(subject as SettingsCategory)
+		) {
+			this.category = subject as SettingsCategory;
+		}
+
 		this.changes = this._register(instantiationService.createInstance(AdminChanges));
 		this.discard = this._register(
 			new ButtonControl(headerActions, { variant: 'ghost', label: format.text('settingsDiscard') })
@@ -251,7 +264,7 @@ export class ServerSettingsPage extends Disposable implements PageView {
 		this.schema = this._register(administrationRead(instantiationService, { kind: 'settingsSchema' }));
 		this.values = this._register(administrationRead(instantiationService, { kind: 'settings' }));
 		this.pending = this._register(
-			administrationRead(instantiationService, { kind: 'settingsPending' })
+			administrationRead(instantiationService, { kind: 'settingsStatus' })
 		);
 		this._register(this.schema.onDidChange(() => this.render()));
 		this._register(this.values.onDidChange(() => this.render()));
@@ -497,7 +510,7 @@ export class ServerSettingsPage extends Disposable implements PageView {
 		this.bannerStore.clear();
 		const draft = this.draft();
 		const refused = (draft?.errors.size ?? 0) + this.local.size;
-		const waiting = this.pending.data?.items.find((item) => item.category === category.category);
+		const waiting = this.pending.data?.pending.find((item) => item.category === category.category);
 
 		if (!category.editable) {
 			this.banner.show({

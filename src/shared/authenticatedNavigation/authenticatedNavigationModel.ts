@@ -77,6 +77,7 @@ export const administrationPages = [
 	'job',
 	'mail',
 	'keys',
+	'serverStatus',
 	'serverSettings'
 ] as const;
 export type AdministrationPage = (typeof administrationPages)[number];
@@ -266,9 +267,10 @@ export class AuthenticatedNavigationModel extends Disposable {
 				}
 				: {
 					administrationPage: page,
-					// Users may open narrowed to a role, as "role:⟨id⟩"; other lists take none.
+					// Users may open narrowed to a role, as "role:⟨id⟩", and Settings at a category;
+					// other lists take none.
 					administrationSubject:
-						administrationPageNeedsSubject(page) || page === 'users'
+						administrationPageNeedsSubject(page) || page === 'users' || page === 'serverSettings'
 							? subject
 							: undefined
 				};

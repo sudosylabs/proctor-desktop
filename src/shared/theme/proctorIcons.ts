@@ -52,6 +52,7 @@ const icons = {
 	'admin.environments': 'terminal-window',
 	'admin.integrations': 'plugs-connected',
 	'admin.settings': 'sliders-horizontal',
+	'admin.status': 'hard-drives',
 	'action.history': 'clock-counter-clockwise',
 	'action.test': 'list-checks',
 
@@ -81,6 +82,7 @@ const icons = {
 	'action.move': 'arrows-left-right',
 	'action.more': 'dots-three',
 	'action.openExternal': 'arrow-square-out',
+	'action.remove': 'minus-circle',
 	'action.reset': 'arrow-counter-clockwise',
 	'action.retry': 'arrow-clockwise',
 	'action.reveal': 'folder-open',

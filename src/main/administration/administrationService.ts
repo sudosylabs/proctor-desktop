@@ -199,7 +199,11 @@ export const administrationOperations: ReadonlySet<ApiOperationId> = new Set<Api
 	'saveInstallationSettings',
 	'testInstallationSettings',
 	'rollbackInstallationSettings',
-	'cancelPendingSettings'
+	'cancelPendingSettings',
+	'forgetSettingsNode',
+	'getSystemVersion',
+	'getSystemActivity',
+	'listExecutionHosts'
 ]);
 
 /** Refuses any operation outside {@link administrationOperations} before it is sent. */
@@ -1316,10 +1320,26 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 		(i) => ({ path: { category: i.category }, query: page(i) }),
 		(v) => wire.settingsHistory(v)
 	),
-	settingsPending: route(
+	settingsStatus: route(
 		'getInstallationSettingsStatus',
 		() => ({}),
-		(v) => wire.projectData('settingsPending', wire.settingsPending(v))
+		(v) => wire.projectData('settingsStatus', wire.settingsStatus(v))
+	),
+	systemVersion: route(
+		'getSystemVersion',
+		() => ({}),
+		(v) => wire.projectData('systemVersion', wire.systemVersion(v))
+	),
+	systemActivity: route(
+		'getSystemActivity',
+		() => ({}),
+		(v) => wire.projectData('systemActivity', wire.systemActivity(v))
+	),
+	// A few hosts at most; the first page holds them all.
+	executionHosts: route(
+		'listExecutionHosts',
+		() => ({ query: { limit: 200 } }),
+		(v) => wire.projectData('executionHosts', wire.executionHosts(v))
 	),
 	previewSettings: route(
 		'previewInstallationSettings',
@@ -1353,6 +1373,11 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 	cancelPendingSettings: route(
 		'cancelPendingSettings',
 		(i) => ({ path: { pending_id: i.id } }),
+		success
+	),
+	forgetSettingsNode: route(
+		'forgetSettingsNode',
+		(i, k) => ({ header: key(k), path: { hostname: i.hostname } }),
 		success
 	),
 	// Jobs
@@ -1507,6 +1532,7 @@ const failureCodes: Readonly<Record<string, AdministrationFailure>> = {
 	'audit.export.expired': 'expired',
 	'retention.invalid': 'tooMany',
 	'settings.storage_move_conflict': 'storageInUse',
+	'settings.node_online': 'nodeOnline',
 	'settings.test.rate_limited': 'busy'
 };
 
@@ -1676,7 +1702,7 @@ export class AdministrationService implements IAdministrationMainService {
 				);
 			case 'settings':
 			case 'settingsHistory':
-			case 'settingsPending':
+			case 'settingsStatus':
 				return events.on('settings.changed', institution('settings.view'), () =>
 					hint(administrationEventTags['settings.changed'])
 				);

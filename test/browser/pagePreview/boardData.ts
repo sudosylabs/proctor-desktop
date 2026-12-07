@@ -385,6 +385,84 @@ function data(resource: string, value: unknown): AdministrationResponse {
 	return { kind: 'data', data: { resource, value } as never };
 }
 
+const GIB = 2 ** 30;
+
+/** The Server status boards' servers, changes and setup, for one board. */
+function boardSettingsStatus(board: string): unknown {
+	const today = (hours: number, minutes: number) => Date.UTC(2026, 10, 9, hours, minutes);
+	const key = '7c1e9a04d2b8f63e5a1c0b7d9e3f40a2';
+	const node = (n: number, extra: object = {}) => ({
+		hostname: `app-${n}`,
+		address: `10.0.1.1${n}:8065`,
+		state: 'online',
+		settingsKeyId: key,
+		startedAt: today(6, n === 1 ? 2 : 4),
+		lastSeenAt: BOARD_NOW,
+		pendingRestarts: [],
+		failures: [],
+		...extra
+	});
+	const setup = board === 'Setup';
+	const nodes = setup
+		? [node(1)]
+		: [
+			node(1),
+			node(2, board === 'Keys'
+				? { settingsKeyId: '92bd5f17c3e0a8d64b2c4a6e8f010e15' }
+				: board === 'Attention'
+					? { failures: [{ category: 'Mail', savedRevision: 15, appliedRevision: 14 }] }
+					: {}),
+			board === 'Offline' || board.startsWith('Remove') || board === 'NodeMenu'
+				? node(3, { state: 'offline', lastSeenAt: today(8, 14) })
+				: board === 'Stopped' || board === 'RemoveStopped'
+					? node(3, { state: 'stopped', lastSeenAt: today(7, 30) })
+					: node(3)
+		];
+	const checks = ['public_url', 'mail', 'sign_in', 'shared_file_storage', 'setup_secret'];
+
+	return {
+		checklist: checks.map((check, i) => ({ key: check, done: !setup || i < 1 })),
+		nodes,
+		pending: board === 'Waiting' || board === 'Cancel'
+			? [{ id: boardId(7001), category: 'Execution', authorId: boardId(3), createdAt: today(10, 42) }]
+			: []
+	};
+}
+
+/** The Server status boards' execution hosts, for one board. */
+function boardExecutionHosts(board: string): unknown[] {
+	if (board === 'NoHosts' || board === 'Setup') { return []; }
+
+	const resources = (cpus: number, memory: number, disk: number) => ({
+		cpuMillis: cpus * 1000,
+		memoryBytes: memory * GIB,
+		diskBytes: disk * GIB
+	});
+
+	return [
+		{
+			name: 'exec-1',
+			reachable: true,
+			usable: true,
+			images: ['python-3.13', 'node-22', 'temurin-21', 'go-1.25'],
+			networks: ['allowlist', 'none'],
+			free: resources(14, 48, 820),
+			grantMax: resources(4, 8, 0)
+		},
+		board === 'HostDown'
+			? { name: 'exec-2', reachable: false, usable: false, images: [], networks: [], free: resources(0, 0, 0), grantMax: resources(0, 0, 0) }
+			: {
+				name: 'exec-2',
+				reachable: true,
+				usable: board !== 'HostBusy',
+				images: ['python-3.13', 'node-22', 'temurin-21', 'go-1.25'],
+				networks: ['allowlist', 'none'],
+				free: board === 'HostBusy' ? resources(0, 2, 610) : resources(9, 30, 610),
+				grantMax: resources(4, 8, 20)
+			}
+	];
+}
+
 /** The units the Users board's two saved views filter on. */
 export const BOARD_VIEW_UNITS = Object.freeze({
 	computerScience: boardId(900),
@@ -436,7 +514,11 @@ function defaultPicture(name: string, dark: boolean): string {
 
 /** Administration answering every read the boards draw; a change succeeds without doing anything. */
 export class BoardAdministration implements AdministrationClient {
-	constructor(private readonly dark = false) { }
+	constructor(
+		private readonly dark = false,
+		/** Which Server status board to draw, by its board name without "AdmSrvStatus". */
+		private readonly status = ''
+	) { }
 
 	async request(intent: AdministrationIntent): Promise<AdministrationResponse> {
 		switch (intent.kind) {
@@ -591,8 +673,29 @@ export class BoardAdministration implements AdministrationClient {
 					}))
 				});
 
-			case 'settingsPending':
-				return data('settingsPending', { items: [] });
+			case 'settingsStatus':
+				return this.status === 'Error'
+					? { kind: 'error', reason: 'unavailable' }
+					: this.status === 'Loading'
+						? new Promise(() => undefined)
+						: data('settingsStatus', boardSettingsStatus(this.status));
+
+			case 'systemVersion':
+				return data('systemVersion', { version: 'Proctor 1.6.2', commit: '3f1c9a2e8b7d', builtAt: '2026-08-20T09:12:00Z' });
+
+			case 'systemActivity':
+				return data('systemActivity', this.status === 'Setup'
+					? { openSittings: 0, activeAttempts: 0, liveEnvironments: 0 }
+					: { openSittings: 3, activeAttempts: 214, liveEnvironments: 9 });
+
+			case 'executionHosts':
+				return data('executionHosts', { items: boardExecutionHosts(this.status) });
+
+			case 'forgetSettingsNode':
+				return this.status === 'RemoveOnline' ? { kind: 'error', reason: 'nodeOnline' } : { kind: 'success' };
+
+			case 'cancelPendingSettings':
+				return { kind: 'success' };
 
 			case 'settingsHistory': {
 				const current = BOARD_SETTINGS_REVISIONS[intent.category] ?? 1;

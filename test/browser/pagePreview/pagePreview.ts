@@ -15,10 +15,11 @@ import { BoardAdministration, BOARD_NOW, BOARD_VIEW_UNITS } from './boardData.ts
 
 /*
  * The real AuthenticatedWindow with the design boards' data instead of a server. The shot names
- * the area, the page and the theme (light, dark, hcLight or hcDark), as `administration/users,dark`; once the page has its data
+ * the area, the page, the theme (light, dark, hcLight or hcDark) and optionally a board's data, as
+ * `administration/users,dark` or `administration/serverStatus,light,Keys`; once the page has its data
  * it marks the document ready for its capture.
  */
-const [place = 'administration/users', theme = 'light'] = (
+const [place = 'administration/users', theme = 'light', board = ''] = (
 	new URLSearchParams(location.search).get('shot') ?? ''
 ).split(',');
 const [area = 'administration', target = 'users'] = place.split('/');
@@ -138,7 +139,7 @@ const refuse = async (): Promise<never> => {
 	},
 	account,
 	log() { },
-	administration: new BoardAdministration(theme === 'dark' || theme === 'hcDark'),
+	administration: new BoardAdministration(theme === 'dark' || theme === 'hcDark', board),
 	examActivity
 };
 
@@ -174,6 +175,7 @@ const AREA_LABELS: Readonly<Record<string, string>> = {
 const PAGE_LABELS: Readonly<Record<string, string>> = {
 	overview: 'Overview',
 	users: 'Users',
+	serverStatus: 'Status',
 	invitations: 'Invitations',
 	imports: 'Imports',
 	institution: 'Institution',

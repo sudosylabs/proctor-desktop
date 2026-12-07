@@ -22,7 +22,13 @@ export type PageChangeResult<R> = R | 'busy';
 
 /** A failure after which the page's data may be out of date, so it is read again. */
 export function changeFailureNeedsRead(reason: string): boolean {
-	return reason === 'unconfirmed' || reason === 'conflict' || reason === 'notFound';
+	return (
+		reason === 'unconfirmed' ||
+		reason === 'conflict' ||
+		reason === 'notFound' ||
+		// A server came back online while it was being removed from the list.
+		reason === 'nodeOnline'
+	);
 }
 
 /**

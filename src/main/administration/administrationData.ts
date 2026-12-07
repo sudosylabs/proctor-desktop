@@ -102,7 +102,10 @@ const reads: { readonly [K in ReadKind]: ReadTags<K> } = {
 	settingsSchema: { tags: fixed('settings') },
 	settings: { tags: fixed('settings') },
 	settingsHistory: { tags: (i) => [`settings/${i.category}`] },
-	settingsPending: { tags: fixed('settings') }
+	settingsStatus: { tags: fixed('settings') },
+	systemVersion: { tags: fixed('server') },
+	systemActivity: { tags: fixed('server') },
+	executionHosts: { tags: fixed('server') }
 };
 
 type ChangeTagsOf<K extends ChangeKind> = (intent: AdministrationIntentOf<K>) => ServerChangeTags;
@@ -205,6 +208,7 @@ const changes: { readonly [K in ChangeKind]: ChangeTagsOf<K> } = {
 	saveSettings: (i) => changeTags(`settings/${i.category}`, 'settings'),
 	rollbackSettings: (i) => changeTags(`settings/${i.category}`, 'settings'),
 	cancelPendingSettings: all('settings'),
+	forgetSettingsNode: all('settings'),
 	revealSavedFile: all(),
 	reauthenticate: all(),
 	cancelReauthentication: all()

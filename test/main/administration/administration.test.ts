@@ -283,7 +283,8 @@ void test('only allow-listed operations can be sent, and every route is on the l
 
 	for (const operation of administrationOperations) {
 		const declared = operationContract(operation);
-		assert.notEqual(declared.auth, 'public', operation);
+		// The build of the server that answers is public; Server status reads it with the rest.
+		if (operation !== 'getSystemVersion') { assert.notEqual(declared.auth, 'public', operation); }
 		assert.ok(!declared.path.startsWith('/api/v1/users/me'), operation);
 	}
 });
@@ -2397,4 +2398,77 @@ void test('a settings preview names each problem in the server’s words', async
 	} finally {
 		h.dispose();
 	}
+});
+
+void test('server status names each server’s failed categories, with the revision it kept', async (t) => {
+	const node = {
+		id: 'node-2',
+		hostname: 'app-2',
+		advertised_address: '10.0.1.12:8065',
+		state: 'online',
+		settings_key_id: '7c1e9a04d2b8f63e5a1c0b7d9e3f40a2',
+		started_at: '2026-11-09T06:04:00Z',
+		last_seen_at: '2026-11-09T12:00:00Z',
+		applied_revisions: { Mail: 14 },
+		apply_errors: { Mail: 'settings.apply_failed', VFS: 'settings.apply_failed' },
+		pending_restarts: ['Execution'],
+		fallbacks: [{ category: 'Mail', current_revision: 15, applied_revision: 14 }]
+	};
+	const h = served(t, (request) => {
+		assert.equal(path(request), 'GET /api/v1/settings/status');
+
+		return json({ checklist: [{ key: 'mail', done: true }], nodes: [node], pending: [] });
+	});
+
+	const status = await h.service.administration(binding, { kind: 'settingsStatus' });
+
+	assert.ok(status.kind === 'data' && status.data.resource === 'settingsStatus');
+	const [server] = status.data.value.nodes;
+	assert.equal(server!.address, '10.0.1.12:8065');
+	assert.deepEqual(server!.pendingRestarts, ['Execution']);
+	assert.deepEqual(server!.failures, [
+		{ category: 'Mail', savedRevision: 15, appliedRevision: 14 },
+		{ category: 'VFS' }
+	]);
+});
+
+void test('execution hosts are read in one page of up to 200', async (t) => {
+	const resources = { cpu_millis: 4000, memory_bytes: 8 * 2 ** 30, disk_bytes: 0 };
+	const h = served(t, (request) => {
+		assert.equal(path(request), 'GET /api/v1/execution-hosts?limit=200');
+
+		return json({
+			items: [
+				{
+					name: 'exec-1',
+					reachable: true,
+					usable: false,
+					images: ['python-3.13'],
+					networks: ['none'],
+					free: resources,
+					grant_max: resources
+				}
+			]
+		});
+	});
+
+	const hosts = await h.service.administration(binding, { kind: 'executionHosts' });
+
+	assert.ok(hosts.kind === 'data' && hosts.data.resource === 'executionHosts');
+	assert.deepEqual(hosts.data.value.items[0]!.grantMax, { cpuMillis: 4000, memoryBytes: 8 * 2 ** 30, diskBytes: 0 });
+	assert.equal(hosts.data.value.items[0]!.usable, false);
+});
+
+void test('removing a server that came back online says so', async (t) => {
+	const h = served(t, (request) => {
+		assert.equal(path(request), 'DELETE /api/v1/settings/nodes/app-3');
+		assert.match(request.headers?.['Idempotency-Key'] ?? '', /^[A-Za-z0-9_-]{43}$/u);
+
+		return problem(409, 'settings.node_online');
+	});
+
+	assert.deepEqual(await h.service.administration(binding, { kind: 'forgetSettingsNode', hostname: 'app-3' }), {
+		kind: 'error',
+		reason: 'nodeOnline'
+	});
 });

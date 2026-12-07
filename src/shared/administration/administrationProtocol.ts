@@ -810,8 +810,17 @@ export const administrationReads = {
 	/** Every settings category's current value, secrets masked, with its revision. */
 	settings: {},
 	settingsHistory: { ...page, category: settingsCategories },
-	/** Changes saved to apply once no exam is running. */
-	settingsPending: {},
+	/**
+	 * How the server is running: each server it has heard from, what setup still needs, and the
+	 * changes saved to apply once no exam is running.
+	 */
+	settingsStatus: {},
+	/** The release and build of the server that answers. */
+	systemVersion: {},
+	/** What is running across the installation now. */
+	systemActivity: {},
+	/** The hosts that run code environments, as the server that answers last heard from them. */
+	executionHosts: {},
 	/** Each Exam's records, counted by category; the Exams with records, by Exam ID. */
 	retentionExams: page
 } as const satisfies Record<string, Shape>;
@@ -1101,6 +1110,8 @@ export const administrationChanges = {
 		expectedRevisions: settingsRevisions
 	},
 	cancelPendingSettings: byId,
+	/** Removes a stopped or offline server from the status list; it rejoins if it starts again. */
+	forgetSettingsNode: { hostname: 'label' },
 	// Confirm it's you, for a change that needs a recent sign-in
 	reauthenticate: {},
 	cancelReauthentication: {}
@@ -1193,6 +1204,48 @@ const settingFieldShape = {
 	visibleWhen: {
 		optional: { shape: { path: 'settingPath', values: { list: 'text', max: 64 } } }
 	}
+} as const;
+
+/** What setup still needs, by the server's names. */
+export const setupChecks = [
+	'public_url',
+	'mail',
+	'sign_in',
+	'shared_file_storage',
+	'setup_secret'
+] as const;
+export type SetupCheck = (typeof setupChecks)[number];
+/** One server the installation has heard from, known by its hostname across restarts. */
+const settingsNodeShape = {
+	hostname: 'text',
+	address: 'text',
+	/** Online holds a serving lease; stopped shut down cleanly; offline went quiet. */
+	state: ['online', 'stopped', 'offline'],
+	/** The key it reads saved secrets with, by its identifier. */
+	settingsKeyId: 'text',
+	startedAt: 'instant',
+	/** Now for an online server, its shutdown for a stopped one, its last report otherwise. */
+	lastSeenAt: 'instant',
+	/** Categories waiting for it to restart. */
+	pendingRestarts: { list: settingsCategories, max: settingsCategories.length },
+	/**
+	 * Categories it couldn't apply; when it kept an earlier revision, the one saved and the one
+	 * it still uses.
+	 */
+	failures: {
+		list: {
+			shape: {
+				category: settingsCategories,
+				savedRevision: { optional: 'count' },
+				appliedRevision: { optional: 'count' }
+			}
+		},
+		max: settingsCategories.length
+	}
+} as const;
+/** CPU in thousandths of a core, memory and disk in bytes. */
+const hostResourcesShape = {
+	shape: { cpuMillis: 'count', memoryBytes: 'count', diskBytes: 'count' }
 } as const;
 
 function pageOf<S extends Shape>(item: S) {
@@ -2022,8 +2075,16 @@ export const administrationResources = {
 		authorId: { optional: 'id' },
 		changedPaths: { list: 'settingPath', max: 256 }
 	}),
-	settingsPending: {
-		items: {
+	settingsStatus: {
+		/** What setup still needs, in the server's order. */
+		checklist: {
+			list: { shape: { key: setupChecks, done: 'flag' } },
+			max: setupChecks.length
+		},
+		/** Online servers first, then the others by when they were last seen. */
+		nodes: { list: { shape: settingsNodeShape }, max: 256 },
+		/** Changes saved to apply once no exam is running. */
+		pending: {
 			list: {
 				shape: {
 					id: 'id',
@@ -2033,6 +2094,27 @@ export const administrationResources = {
 				}
 			},
 			max: 64
+		}
+	},
+	systemVersion: { version: 'text', commit: 'text', builtAt: 'text' },
+	systemActivity: { openSittings: 'count', activeAttempts: 'count', liveEnvironments: 'count' },
+	executionHosts: {
+		items: {
+			list: {
+				shape: {
+					name: 'text',
+					/** Whether the host answered its last check; if not, nothing else is known. */
+					reachable: 'flag',
+					/** Whether it takes new code environments. */
+					usable: 'flag',
+					images: { list: 'text', max: 256 },
+					networks: { list: 'text', max: 64 },
+					free: hostResourcesShape,
+					/** The most one machine may ask for; zero is no limit. */
+					grantMax: hostResourcesShape
+				}
+			},
+			max: 200
 		}
 	},
 	settingsPreview: {
@@ -2153,7 +2235,9 @@ export const administrationFailures = [
 	/** Exports aren't available until the retention policy sets how long they are kept. */
 	'notConfigured',
 	/** File storage can't move to another backend while it holds files. */
-	'storageInUse'
+	'storageInUse',
+	/** A server can't be removed from the list while it is online. */
+	'nodeOnline'
 ] as const;
 export type AdministrationFailure = (typeof administrationFailures)[number];
 

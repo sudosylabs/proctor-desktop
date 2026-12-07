@@ -228,6 +228,11 @@ export const authenticatedMessages = Object.freeze({
 		defaultMessage: 'Keys',
 		description: 'Administration sidebar page for the keys that seal mail and two-step secrets.'
 	}),
+	adminServerStatus: defineMessage({
+		id: 'authenticated.nav.administration.server.status',
+		defaultMessage: 'Status',
+		description: 'Administration sidebar page: how the server and its machines are running.'
+	}),
 	adminServerSettings: defineMessage({
 		id: 'authenticated.nav.administration.server.settings',
 		defaultMessage: 'Settings',

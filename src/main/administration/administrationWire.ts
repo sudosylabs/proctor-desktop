@@ -9,6 +9,7 @@ import type { components } from '../../shared/serverApi/serverApi.generated.js';
 import { projectionInstant } from '../../shared/serverApi/projection.js';
 import {
 	ADMINISTRATION_MAX_PAGE_SIZE,
+	settingsCategories,
 	validateAdministrationResponse,
 	type AdministrationBatchResult,
 	type AdministrationResource,
@@ -1100,15 +1101,79 @@ export function settingsHistory(p: Schema<'SettingsHistoryResponse'>): Administr
 	}));
 }
 
-export function settingsPending(
+/** A category the server fell back on, or couldn't apply at all, once each in category order. */
+function settingsNodeFailures(node: Schema<'SettingsNode'>) {
+	const fallbacks = new Map(node.fallbacks.map((fallback) => [fallback.category, fallback]));
+
+	return settingsCategories
+		.filter((category) => fallbacks.has(category) || node.apply_errors[category] !== undefined)
+		.map((category) => {
+			const fallback = fallbacks.get(category);
+
+			return fallback === undefined
+				? { category }
+				: {
+					category,
+					savedRevision: fallback.current_revision,
+					appliedRevision: fallback.applied_revision
+				};
+		});
+}
+
+export function settingsStatus(
 	p: Schema<'SettingsStatusResponse'>
-): AdministrationValue<'settingsPending'> {
+): AdministrationValue<'settingsStatus'> {
 	return {
-		items: p.pending.map((pending) => ({
+		checklist: p.checklist.map((check) => ({ key: check.key, done: check.done })),
+		nodes: p.nodes.map((node) => ({
+			hostname: node.hostname,
+			address: node.advertised_address,
+			state: node.state,
+			settingsKeyId: node.settings_key_id,
+			startedAt: at(node.started_at),
+			lastSeenAt: at(node.last_seen_at),
+			pendingRestarts: node.pending_restarts,
+			failures: settingsNodeFailures(node)
+		})),
+		pending: p.pending.map((pending) => ({
 			id: pending.id,
 			category: pending.category,
 			authorId: pending.author_id,
 			createdAt: at(pending.created_at)
+		}))
+	};
+}
+
+export function systemVersion(p: Schema<'BuildInfoResponse'>): AdministrationValue<'systemVersion'> {
+	return { version: p.version, commit: p.commit, builtAt: p.build_time };
+}
+
+export function systemActivity(
+	p: Schema<'SystemActivityResponse'>
+): AdministrationValue<'systemActivity'> {
+	return {
+		openSittings: p.open_sittings,
+		activeAttempts: p.active_attempts,
+		liveEnvironments: p.live_environments
+	};
+}
+
+function hostResources(p: Schema<'ExecutionHostResources'>) {
+	return { cpuMillis: p.cpu_millis, memoryBytes: p.memory_bytes, diskBytes: p.disk_bytes };
+}
+
+export function executionHosts(
+	p: Schema<'ExecutionHostListResponse'>
+): AdministrationValue<'executionHosts'> {
+	return {
+		items: p.items.map((host) => ({
+			name: host.name,
+			reachable: host.reachable,
+			usable: host.usable,
+			images: host.images,
+			networks: host.networks,
+			free: hostResources(host.free),
+			grantMax: hostResources(host.grant_max)
 		}))
 	};
 }
