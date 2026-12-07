@@ -21,12 +21,11 @@ import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
 import { AdminFormDialog } from '../widgets/adminFormDialog.js';
 import { AdminList, type AdminListItem } from '../widgets/adminList.js';
 import { SHORT_NAME } from './assistantsPage.js';
+import { cpuText, GB, MB, sizeText } from './resourceText.js';
 
 type Environment = AdminListItem<'environmentProfiles'>;
 type Network = (typeof environmentNetworks)[number];
 
-const GB = 1024 ** 3;
-const MB = 1024 ** 2;
 /** The image names the execution hosts accept. */
 const IMAGE = /^[A-Za-z0-9._:-]{1,64}$/u;
 const cpus = [500, 1000, 2000, 4000, 8000];
@@ -195,18 +194,11 @@ export class EnvironmentsPage extends Disposable implements PageView {
 	}
 
 	private cpu(millis: number): string {
-		const count = millis / 1000;
-		if (count === 1) { return this.format.text('cpuCountOne'); }
-
-		if (!Number.isInteger(count)) { return this.format.text('cpuFraction', { count: String(Math.round(count * 10) / 10) }); }
-
-		return this.format.text('cpuCount', { count: this.format.count(count) });
+		return cpuText(this.format, millis);
 	}
 
 	private size(bytes: number): string {
-		return bytes >= GB
-			? this.format.text('gigabytes', { count: String(Math.round((bytes / GB) * 10) / 10) })
-			: this.format.text('megabytes', { count: this.format.count(Math.round(bytes / MB)) });
+		return sizeText(this.format, bytes);
 	}
 
 	private resources(environment: Environment): string {
