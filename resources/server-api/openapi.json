@@ -3403,6 +3403,29 @@
         },
         "description": "One page of the User's Affiliations."
       },
+      "AssistantModelListOK": {
+        "content": {
+          "application/json": {
+            "example": {
+              "items": [
+                {
+                  "display_name": "Claude Sonnet 4.5",
+                  "id": "claude-sonnet-4-5"
+                }
+              ]
+            },
+            "schema": {
+              "$ref": "#/components/schemas/AssistantModelListResponse"
+            }
+          }
+        },
+        "description": "The models the provider serves.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/PrivateNoStore"
+          }
+        }
+      },
       "AssistantProfileListOK": {
         "content": {
           "application/json": {
@@ -3473,6 +3496,30 @@
           }
         },
         "description": "The assistant profile.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/PrivateNoStore"
+          }
+        }
+      },
+      "AssistantProviderListOK": {
+        "content": {
+          "application/json": {
+            "example": {
+              "items": [
+                {
+                  "display_name": "Campus models",
+                  "kind": "openai_compatible",
+                  "name": "campus"
+                }
+              ]
+            },
+            "schema": {
+              "$ref": "#/components/schemas/AssistantProviderListResponse"
+            }
+          }
+        },
+        "description": "The configured assistant providers.",
         "headers": {
           "Cache-Control": {
             "$ref": "#/components/headers/PrivateNoStore"
@@ -4468,11 +4515,14 @@
                     "color_theme": "dark",
                     "cursor_blinking": "blink",
                     "cursor_style": "line",
+                    "editor_font_family": "ibm-plex-mono",
+                    "editor_font_ligatures": false,
                     "editor_font_size_px": 14,
                     "editor_line_height_px": 22,
                     "prefer_high_contrast": false,
                     "reduced_motion": false,
                     "screen_reader_mode": "auto",
+                    "ui_font_family": "ibm-plex-sans",
                     "zoom_percent": 100
                   }
                 },
@@ -5845,11 +5895,14 @@
                     "color_theme": "dark",
                     "cursor_blinking": "blink",
                     "cursor_style": "line",
+                    "editor_font_family": "ibm-plex-mono",
+                    "editor_font_ligatures": false,
                     "editor_font_size_px": 14,
                     "editor_line_height_px": 22,
                     "prefer_high_contrast": false,
                     "reduced_motion": false,
                     "screen_reader_mode": "auto",
+                    "ui_font_family": "ibm-plex-sans",
                     "zoom_percent": 100
                   }
                 },
@@ -9260,6 +9313,130 @@
           }
         }
       },
+      "NotificationChangesOK": {
+        "content": {
+          "application/json": {
+            "example": {
+              "items": [
+                {
+                  "body": "2 candidates are waiting for help in Data Structures Midterm.",
+                  "created_at": "2026-09-14T09:12:40Z",
+                  "id": "5ebqfbnezgahdbx9oy7rfr6oro",
+                  "kind": "exam_sitting.help_waiting",
+                  "params": {
+                    "count": 2
+                  },
+                  "read_at": "2026-09-14T09:15:30Z",
+                  "resolved_at": "2026-09-14T09:20:11Z",
+                  "severity": "attention",
+                  "subject": {
+                    "id": "39kqk53i4cswfzbi7hbai1r8qg",
+                    "type": "exam_sitting"
+                  },
+                  "title": "Help requested",
+                  "updated_at": "2026-09-14T09:20:11Z"
+                }
+              ],
+              "sync_cursor": 1209
+            },
+            "schema": {
+              "$ref": "#/components/schemas/NotificationChangesResponse"
+            }
+          }
+        },
+        "description": "Notification changes after a sync cursor",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/PrivateNoStore"
+          }
+        }
+      },
+      "NotificationInboxOK": {
+        "content": {
+          "application/json": {
+            "example": {
+              "items": [
+                {
+                  "body": "2 candidates are waiting for help in Data Structures Midterm.",
+                  "created_at": "2026-09-14T09:12:40Z",
+                  "id": "5ebqfbnezgahdbx9oy7rfr6oro",
+                  "kind": "exam_sitting.help_waiting",
+                  "params": {
+                    "count": 2
+                  },
+                  "severity": "attention",
+                  "subject": {
+                    "id": "39kqk53i4cswfzbi7hbai1r8qg",
+                    "type": "exam_sitting"
+                  },
+                  "title": "Help requested",
+                  "updated_at": "2026-09-14T09:14:02Z"
+                }
+              ],
+              "sync_cursor": 1207,
+              "unread_count": 1
+            },
+            "schema": {
+              "$ref": "#/components/schemas/NotificationInboxResponse"
+            }
+          }
+        },
+        "description": "A page of the notification inbox",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/PrivateNoStore"
+          }
+        }
+      },
+      "NotificationInboxStateOK": {
+        "content": {
+          "application/json": {
+            "example": {
+              "sync_cursor": 1210,
+              "unread_count": 0
+            },
+            "schema": {
+              "$ref": "#/components/schemas/NotificationInboxState"
+            }
+          }
+        },
+        "description": "The inbox after the change",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/PrivateNoStore"
+          }
+        }
+      },
+      "NotificationOK": {
+        "content": {
+          "application/json": {
+            "example": {
+              "body": "Lab laptop 4 was registered to your account. If this wasn't you, end its session.",
+              "created_at": "2026-09-14T08:02:11Z",
+              "id": "8kpous3h9nfemqtwz47ydgjcx1",
+              "kind": "account.desktop_registered",
+              "params": {},
+              "read_at": "2026-09-14T08:40:00Z",
+              "severity": "attention",
+              "subject": {
+                "id": "qtwz47ydgjcx1ia56br8kpous3",
+                "type": "desktop_registration"
+              },
+              "title": "New Desktop signed in",
+              "updated_at": "2026-09-14T08:02:11Z"
+            },
+            "schema": {
+              "$ref": "#/components/schemas/Notification"
+            }
+          }
+        },
+        "description": "The notification",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/PrivateNoStore"
+          }
+        }
+      },
       "OnboardingImportAccepted": {
         "content": {
           "application/json": {
@@ -11597,6 +11774,31 @@
           }
         }
       },
+      "SystemLocalesOK": {
+        "content": {
+          "application/json": {
+            "example": {
+              "items": [
+                {
+                  "tag": "en"
+                }
+              ]
+            },
+            "schema": {
+              "$ref": "#/components/schemas/SystemLocalesResponse"
+            }
+          }
+        },
+        "description": "The languages people can choose",
+        "headers": {
+          "Cache-Control": {
+            "description": "Always `private, max-age=3600`. The list changes only with a server release.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "SystemPingOK": {
         "content": {
           "application/json": {
@@ -11652,6 +11854,34 @@
         "headers": {
           "Cache-Control": {
             "$ref": "#/components/headers/NoStore"
+          }
+        }
+      },
+      "SystemTimezonesOK": {
+        "content": {
+          "application/json": {
+            "example": {
+              "items": [
+                {
+                  "name": "Africa/Abidjan"
+                },
+                {
+                  "name": "Africa/Accra"
+                }
+              ]
+            },
+            "schema": {
+              "$ref": "#/components/schemas/SystemTimezonesResponse"
+            }
+          }
+        },
+        "description": "The time zones people can choose",
+        "headers": {
+          "Cache-Control": {
+            "description": "Always `private, max-age=3600`. The list changes only with a server release.",
+            "schema": {
+              "type": "string"
+            }
           }
         }
       },
@@ -13147,7 +13377,7 @@
             "type": "string"
           },
           "locale": {
-            "description": "The account's language, as a language tag such as `en`.",
+            "description": "The account's language, as a tag from `GET /api/v1/system/locales` such as `en`.",
             "maxLength": 35,
             "type": "string"
           },
@@ -13156,7 +13386,7 @@
             "type": "string"
           },
           "timezone": {
-            "description": "The account's time zone, such as `Europe/Paris`. Omit it to use the time zone the inviter suggested.",
+            "description": "The account's time zone, a name from `GET /api/v1/system/timezones` such as `Europe/Paris`. Omit it to use the time zone the inviter suggested.",
             "maxLength": 64,
             "type": "string"
           },
@@ -14139,6 +14369,47 @@
         ],
         "type": "object"
       },
+      "AssistantModel": {
+        "additionalProperties": false,
+        "description": "One model a provider serves.",
+        "properties": {
+          "display_name": {
+            "description": "The provider's name for the model, or its ID when the provider gives none.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "id": {
+            "description": "The model ID to put in an assistant profile's `model`.",
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "display_name"
+        ],
+        "type": "object"
+      },
+      "AssistantModelListResponse": {
+        "additionalProperties": false,
+        "description": "One page of a provider's models, ordered by ID.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AssistantModel"
+            },
+            "type": "array"
+          },
+          "next_cursor": {
+            "$ref": "#/components/schemas/NextCursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
       "AssistantPolicy": {
         "additionalProperties": false,
         "description": "Frozen assistant allowances. Instructions and avoided concepts are visible to managers only. Only Tutor is currently available.",
@@ -14464,6 +14735,58 @@
           "tool_calls",
           "commands",
           "command_milliseconds"
+        ],
+        "type": "object"
+      },
+      "AssistantProvider": {
+        "additionalProperties": false,
+        "description": "One configured model provider.",
+        "properties": {
+          "display_name": {
+            "description": "What people see; the name when the operator set none.",
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "kind": {
+            "description": "The protocol the server speaks to the provider.",
+            "enum": [
+              "openai_compatible",
+              "openai_responses",
+              "anthropic"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "description": "The provider's configured name, which an assistant profile's `provider` names.",
+            "maxLength": 63,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "display_name",
+          "kind"
+        ],
+        "type": "object"
+      },
+      "AssistantProviderListResponse": {
+        "additionalProperties": false,
+        "description": "One page of the configured assistant providers, ordered by name.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AssistantProvider"
+            },
+            "type": "array"
+          },
+          "next_cursor": {
+            "$ref": "#/components/schemas/NextCursor"
+          }
+        },
+        "required": [
+          "items"
         ],
         "type": "object"
       },
@@ -14971,6 +15294,23 @@
             ],
             "type": "string"
           },
+          "editor_font_family": {
+            "description": "Font for the code editor, from the fonts the Desktop bundles.",
+            "enum": [
+              "ibm-plex-mono",
+              "jetbrains-mono",
+              "fira-code",
+              "cascadia-code",
+              "source-code-pro",
+              "atkinson-hyperlegible-mono",
+              "opendyslexic-mono"
+            ],
+            "type": "string"
+          },
+          "editor_font_ligatures": {
+            "description": "Whether the code editor joins character pairs such as =\u003e into ligatures, where the font has them.",
+            "type": "boolean"
+          },
           "editor_font_size_px": {
             "default": 14,
             "description": "Editor font size, in pixels.",
@@ -15002,6 +15342,16 @@
             ],
             "type": "string"
           },
+          "ui_font_family": {
+            "description": "Font for the interface, from the fonts the Desktop bundles. system uses the operating system's interface font. Identifiers and codes keep the Desktop's monospace font.",
+            "enum": [
+              "ibm-plex-sans",
+              "atkinson-hyperlegible",
+              "opendyslexic",
+              "system"
+            ],
+            "type": "string"
+          },
           "zoom_percent": {
             "default": 100,
             "description": "Interface zoom, as a percentage.",
@@ -15020,7 +15370,10 @@
           "screen_reader_mode",
           "announcement_mode",
           "cursor_style",
-          "cursor_blinking"
+          "cursor_blinking",
+          "ui_font_family",
+          "editor_font_family",
+          "editor_font_ligatures"
         ],
         "type": "object"
       },
@@ -15788,11 +16141,11 @@
             "type": "string"
           },
           "locale": {
-            "description": "Optional language tag, such as `en`. Defaults to `en`.",
+            "description": "Optional language, a tag from `GET /api/v1/system/locales` such as `en`. Defaults to `en`.",
             "type": "string"
           },
           "timezone": {
-            "description": "Optional time zone name, such as `Europe/Paris`. Defaults to `UTC`.",
+            "description": "Optional time zone, a name from `GET /api/v1/system/timezones` such as `Europe/Paris`. Defaults to `UTC`.",
             "type": "string"
           },
           "username": {
@@ -16717,7 +17070,7 @@
             "type": "string"
           },
           "locale": {
-            "description": "The account's language, as a language tag such as `en`.",
+            "description": "The account's language, as a tag from `GET /api/v1/system/locales` such as `en`.",
             "maxLength": 35,
             "type": "string"
           },
@@ -16726,7 +17079,7 @@
             "type": "string"
           },
           "timezone": {
-            "description": "The account's time zone, such as `Europe/Paris`. Omit it to use the time zone the inviter suggested.",
+            "description": "The account's time zone, a name from `GET /api/v1/system/timezones` such as `Europe/Paris`. Omit it to use the time zone the inviter suggested.",
             "maxLength": 64,
             "type": "string"
           },
@@ -21756,6 +22109,10 @@
             ],
             "type": "string"
           },
+          "blocked": {
+            "description": "True when the current Desktop Compatibility Policy revokes this build.",
+            "type": "boolean"
+          },
           "build_id": {
             "description": "The build ID, as `revoked_desktop_builds` names it.",
             "type": "string"
@@ -21788,7 +22145,8 @@
           "platform",
           "architecture",
           "released_at",
-          "newest"
+          "newest",
+          "blocked"
         ],
         "type": "object"
       },
@@ -23311,6 +23669,8 @@
           "assistant_profile.name_in_use",
           "assistant_profile.not_found",
           "assistant_profile.unavailable",
+          "assistant_provider.not_found",
+          "assistant_provider.unavailable",
           "audit.export.expired",
           "audit.export.limit",
           "audit.export.not_found",
@@ -23613,6 +23973,7 @@
           "mail.test.rate_limited",
           "mail.unavailable",
           "mfa.required_by_policy",
+          "notification.unavailable",
           "onboarding_batch.duplicate",
           "onboarding_import.conflict",
           "onboarding_import.file_invalid",
@@ -28698,12 +29059,12 @@
             "type": "string"
           },
           "suggested_locale": {
-            "description": "The language of the Invitation email, as a language tag such as `en`. Only for `student_class.create` and `teacher_academic_unit.create`.",
+            "description": "The language of the Invitation email, as a tag from `GET /api/v1/system/locales` such as `en`. Only for `student_class.create` and `teacher_academic_unit.create`.",
             "maxLength": 35,
             "type": "string"
           },
           "suggested_timezone": {
-            "description": "The time zone the new account gets if the invitee gives none when accepting, such as `Europe/Paris`. Only for `student_class.create` and `teacher_academic_unit.create`.",
+            "description": "The time zone the new account gets if the invitee gives none when accepting, a name from `GET /api/v1/system/timezones` such as `Europe/Paris`. Only for `student_class.create` and `teacher_academic_unit.create`.",
             "maxLength": 64,
             "type": "string"
           },
@@ -29106,12 +29467,12 @@
             "type": "string"
           },
           "suggested_locale": {
-            "description": "The language of the Invitation email, as a language tag such as `en`.",
+            "description": "The language of the Invitation email, as a tag from `GET /api/v1/system/locales` such as `en`.",
             "maxLength": 35,
             "type": "string"
           },
           "suggested_timezone": {
-            "description": "The time zone the new account gets if the invitee gives none when accepting, such as `Europe/Paris`.",
+            "description": "The time zone the new account gets if the invitee gives none when accepting, a name from `GET /api/v1/system/timezones` such as `Europe/Paris`.",
             "maxLength": 64,
             "type": "string"
           },
@@ -29173,12 +29534,12 @@
             "type": "string"
           },
           "suggested_locale": {
-            "description": "The language of the Invitation email, as a language tag such as `en`.",
+            "description": "The language of the Invitation email, as a tag from `GET /api/v1/system/locales` such as `en`.",
             "maxLength": 35,
             "type": "string"
           },
           "suggested_timezone": {
-            "description": "The time zone the new account gets if the invitee gives none when accepting, such as `Europe/Paris`.",
+            "description": "The time zone the new account gets if the invitee gives none when accepting, a name from `GET /api/v1/system/timezones` such as `Europe/Paris`.",
             "maxLength": 64,
             "type": "string"
           },
@@ -33157,6 +33518,273 @@
         "minLength": 1,
         "type": "string"
       },
+      "Notification": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "description": "One or two sentences in your preferred language.",
+            "type": "string"
+          },
+          "created_at": {
+            "description": "When the news first happened.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "dismissed_at": {
+            "description": "When you dismissed it.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "$ref": "#/components/schemas/NotificationID"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/NotificationKind"
+          },
+          "params": {
+            "$ref": "#/components/schemas/NotificationParams"
+          },
+          "read_at": {
+            "description": "When you read it.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "resolved_at": {
+            "description": "When what it reports was settled, for example when the last help request was answered.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/NotificationSeverity"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/NotificationSubject"
+          },
+          "title": {
+            "description": "A short title in your preferred language. It never names a person.",
+            "type": "string"
+          },
+          "updated_at": {
+            "description": "When it last changed, for example when it happened again or was resolved.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "severity",
+          "title",
+          "body",
+          "params",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "NotificationChangesResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Notification"
+            },
+            "maxItems": 200,
+            "type": "array"
+          },
+          "next_cursor": {
+            "description": "Present when more changes follow; send it as `cursor`.",
+            "type": "string"
+          },
+          "sync_cursor": {
+            "description": "The last change in this page; send it as `cursor` when you next sync.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "sync_cursor"
+        ],
+        "type": "object"
+      },
+      "NotificationID": {
+        "description": "A notification ID.",
+        "pattern": "^[a-z0-9]{26}$",
+        "type": "string"
+      },
+      "NotificationInboxResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Notification"
+            },
+            "maxItems": 200,
+            "type": "array"
+          },
+          "next_cursor": {
+            "description": "Present when more notifications may follow.",
+            "type": "string"
+          },
+          "sync_cursor": {
+            "description": "The latest change in your inbox. Send it as `cursor` to `/changes`, or as `up_to` to mark all read.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "unread_count": {
+            "description": "How many undismissed, unresolved items you haven't read.",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "unread_count",
+          "sync_cursor"
+        ],
+        "type": "object"
+      },
+      "NotificationInboxState": {
+        "additionalProperties": false,
+        "properties": {
+          "sync_cursor": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "unread_count": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "unread_count",
+          "sync_cursor"
+        ],
+        "type": "object"
+      },
+      "NotificationKind": {
+        "description": "What the notification is about. New kinds may be added; show an unknown kind by its title and body.",
+        "enum": [
+          "account.desktop_registered",
+          "account.role_changed",
+          "account.session_ended",
+          "account.token_expiring",
+          "desktop_release.revoked",
+          "exam_sitting.closed",
+          "exam_sitting.help_waiting",
+          "exam_sitting.needs_attention",
+          "execution_host.unreachable",
+          "job.failed",
+          "mail.delivery_failing",
+          "onboarding_import.completed_with_errors",
+          "onboarding_import.failed"
+        ],
+        "type": "string"
+      },
+      "NotificationParams": {
+        "additionalProperties": false,
+        "description": "The values the text was written from, for a client that formats its own. Each kind sets only the fields it uses; a hidden item has none. They hold IDs, counts and fixed words, never a person's name.",
+        "properties": {
+          "change": {
+            "description": "What happened to the role, for `account.role_changed`.",
+            "enum": [
+              "granted",
+              "ended"
+            ],
+            "type": "string"
+          },
+          "count": {
+            "description": "How many, for the counted kinds.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ended_by": {
+            "description": "Who ended the session, for `account.session_ended`.",
+            "enum": [
+              "administrator",
+              "account"
+            ],
+            "type": "string"
+          },
+          "host": {
+            "description": "The execution host's name, for `execution_host.unreachable`.",
+            "maxLength": 128,
+            "type": "string"
+          },
+          "mail_delivery_id": {
+            "description": "The newest failed delivery, for `mail.delivery_failing`.",
+            "maxLength": 128,
+            "type": "string"
+          },
+          "role_id": {
+            "description": "The role, for `account.role_changed`.",
+            "maxLength": 128,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "NotificationReadAllRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "up_to": {
+            "description": "A `sync_cursor` you were shown. Items changed after it stay unread.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "up_to"
+        ],
+        "type": "object"
+      },
+      "NotificationSeverity": {
+        "description": "How much the notification asks of you: `info` tells you something happened, `attention` asks you to look or act, and `failure` reports that something failed.",
+        "enum": [
+          "info",
+          "attention",
+          "failure"
+        ],
+        "type": "string"
+      },
+      "NotificationSubject": {
+        "additionalProperties": false,
+        "description": "What to open for this notification. Absent when you can no longer see it.",
+        "properties": {
+          "id": {
+            "description": "The subject's ID, or its name for an execution host.",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "type": {
+            "description": "What kind of thing the ID names. New types may be added.",
+            "enum": [
+              "desktop_compatibility_policy",
+              "desktop_registration",
+              "exam_sitting",
+              "execution_host",
+              "job",
+              "mail_deliveries",
+              "onboarding_import",
+              "personal_access_token",
+              "role_binding",
+              "session"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "type": "object"
+      },
       "OnboardingImportCommitRequest": {
         "additionalProperties": false,
         "description": "The revision and SHA-256 digest of the preview you reviewed, and how to treat invalid rows.",
@@ -35251,12 +35879,12 @@
             "type": "string"
           },
           "suggested_locale": {
-            "description": "The language of the Invitation email, as a language tag such as `en`.",
+            "description": "The language of the Invitation email, as a tag from `GET /api/v1/system/locales` such as `en`.",
             "maxLength": 35,
             "type": "string"
           },
           "suggested_timezone": {
-            "description": "The time zone the new account gets if the invitee gives none when accepting, such as `Europe/Paris`.",
+            "description": "The time zone the new account gets if the invitee gives none when accepting, a name from `GET /api/v1/system/timezones` such as `Europe/Paris`.",
             "maxLength": 64,
             "type": "string"
           },
@@ -38723,6 +39351,30 @@
         },
         "type": "object"
       },
+      "SettingsFieldProblem": {
+        "additionalProperties": false,
+        "description": "One invalid setting. The message is translated for the caller's language and never repeats the setting's value.",
+        "properties": {
+          "code": {
+            "description": "The stable problem, such as `between` or `required`, for clients that map it themselves.",
+            "type": "string"
+          },
+          "message": {
+            "description": "A sentence that says what to enter.",
+            "type": "string"
+          },
+          "path": {
+            "description": "The draft path with list positions as numbers, such as `Assistant.Providers.0.Timeout`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
       "SettingsHistoryItem": {
         "additionalProperties": false,
         "properties": {
@@ -38970,20 +39622,7 @@
           },
           "errors": {
             "items": {
-              "additionalProperties": false,
-              "properties": {
-                "message": {
-                  "type": "string"
-                },
-                "path": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "path",
-                "message"
-              ],
-              "type": "object"
+              "$ref": "#/components/schemas/SettingsFieldProblem"
             },
             "type": "array"
           },
@@ -39199,6 +39838,13 @@
             },
             "type": "array"
           },
+          "errors": {
+            "description": "When the draft is invalid, the same problems a preview reports, next to a failed `settings.check.validation` check. Empty otherwise.",
+            "items": {
+              "$ref": "#/components/schemas/SettingsFieldProblem"
+            },
+            "type": "array"
+          },
           "tested_on": {
             "additionalProperties": false,
             "properties": {
@@ -39218,7 +39864,8 @@
         },
         "required": [
           "tested_on",
-          "checks"
+          "checks",
+          "errors"
         ],
         "type": "object"
       },
@@ -40216,6 +40863,41 @@
         ],
         "type": "object"
       },
+      "SystemLocale": {
+        "additionalProperties": false,
+        "description": "One language people can choose.",
+        "properties": {
+          "tag": {
+            "description": "The BCP 47 tag, as profiles and invitations store it.",
+            "maxLength": 35,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "tag"
+        ],
+        "type": "object"
+      },
+      "SystemLocalesResponse": {
+        "additionalProperties": false,
+        "description": "One page of the languages people can choose, ordered by tag.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SystemLocale"
+            },
+            "type": "array"
+          },
+          "next_cursor": {
+            "$ref": "#/components/schemas/NextCursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
       "SystemPingResponse": {
         "additionalProperties": false,
         "description": "Whether the server is available, and whether the Desktop build in the request can use it.",
@@ -40343,6 +41025,41 @@
           "items": {
             "items": {
               "$ref": "#/components/schemas/SystemPlugin"
+            },
+            "type": "array"
+          },
+          "next_cursor": {
+            "$ref": "#/components/schemas/NextCursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "SystemTimezone": {
+        "additionalProperties": false,
+        "description": "One time zone people can choose.",
+        "properties": {
+          "name": {
+            "description": "The IANA zone name, such as `Africa/Lagos` or `UTC`.",
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "SystemTimezonesResponse": {
+        "additionalProperties": false,
+        "description": "One page of the time zones people can choose, ordered by name.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SystemTimezone"
             },
             "type": "array"
           },
@@ -40892,14 +41609,14 @@
             ]
           },
           "locale": {
-            "description": "New language tag, such as `en` or `fr-CA`. Omit or send null to keep it.",
+            "description": "New language, a tag from `GET /api/v1/system/locales` such as `en`. Omit or send null to keep it.",
             "type": [
               "string",
               "null"
             ]
           },
           "timezone": {
-            "description": "New time zone name, such as `Europe/Paris`. Omit or send null to keep it.",
+            "description": "New time zone, a name from `GET /api/v1/system/timezones` such as `Europe/Paris`. Omit or send null to keep it.",
             "type": [
               "string",
               "null"
@@ -41032,7 +41749,7 @@
             "type": "string"
           },
           "locale": {
-            "description": "Preferred language tag, such as `en`.",
+            "description": "Preferred language, a tag from `GET /api/v1/system/locales` such as `en`.",
             "type": "string"
           },
           "mfa": {
@@ -41054,7 +41771,7 @@
             "$ref": "#/components/schemas/UserDirectorySummary"
           },
           "timezone": {
-            "description": "Preferred time zone name, such as `Europe/Paris`.",
+            "description": "Preferred time zone, a name from `GET /api/v1/system/timezones` such as `Europe/Paris`.",
             "type": "string"
           },
           "updated_at": {
@@ -41394,7 +42111,7 @@
             "type": "string"
           },
           "locale": {
-            "description": "Preferred language tag, such as `en` or `fr-CA`. Defaults to `en`.",
+            "description": "Preferred language, a tag from `GET /api/v1/system/locales` such as `en`. Defaults to `en`.",
             "type": "string"
           },
           "mfa": {
@@ -41413,7 +42130,7 @@
             "type": "string"
           },
           "timezone": {
-            "description": "Preferred time zone name, such as `Europe/Paris`. Defaults to `UTC`.",
+            "description": "Preferred time zone, a name from `GET /api/v1/system/timezones` such as `Europe/Paris`. Defaults to `UTC`.",
             "type": "string"
           },
           "updated_at": {
@@ -44677,6 +45394,157 @@
           "authentication.dpop.unavailable",
           "assistant_profile.invalid",
           "assistant_profile.not_found"
+        ],
+        "x-proctor-idempotency": "none"
+      }
+    },
+    "/api/v1/assistant-providers": {
+      "get": {
+        "description": "Lists the model providers the operator configured, ordered by name. They are exactly the providers an assistant profile may name. It needs assistant_profile.manage on the Institution, as creating a profile does. Credentials and addresses are never listed.",
+        "operationId": "listAssistantProviders",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PageLimit"
+          },
+          {
+            "$ref": "#/components/parameters/PageCursor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/AssistantProviderListOK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "dpopAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "List the configured assistant providers",
+        "tags": [
+          "Administration"
+        ],
+        "x-proctor-auth": "principal_required",
+        "x-proctor-error-codes": [
+          "authorization.denied",
+          "authorization.request.invalid",
+          "authorization.unavailable",
+          "assistant_profile.unavailable",
+          "request.invalid",
+          "resource.not_found",
+          "authentication.required",
+          "authentication.token_invalid",
+          "authentication.credential_ambiguous",
+          "authentication.dpop.invalid",
+          "authentication.dpop.replayed",
+          "authentication.dpop.use_nonce",
+          "authentication.dpop.unavailable"
+        ],
+        "x-proctor-idempotency": "none"
+      }
+    },
+    "/api/v1/assistant-providers/{provider_name}/models": {
+      "get": {
+        "description": "Asks the configured provider which models it serves and lists them by ID, at most 1000. The list only helps people pick: a profile accepts any well-formed model ID, and a provider that lists nothing is an empty page. Each node keeps a provider's answer for up to a minute. It needs assistant_profile.manage on the Institution.",
+        "operationId": "listAssistantProviderModels",
+        "parameters": [
+          {
+            "description": "The provider's configured name.",
+            "in": "path",
+            "name": "provider_name",
+            "required": true,
+            "schema": {
+              "maxLength": 63,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PageLimit"
+          },
+          {
+            "$ref": "#/components/parameters/PageCursor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/AssistantModelListOK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "dpopAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "List the models a provider serves",
+        "tags": [
+          "Administration"
+        ],
+        "x-proctor-auth": "principal_required",
+        "x-proctor-error-codes": [
+          "authorization.denied",
+          "authorization.request.invalid",
+          "authorization.unavailable",
+          "assistant_profile.unavailable",
+          "request.invalid",
+          "resource.not_found",
+          "assistant_provider.not_found",
+          "assistant_provider.unavailable",
+          "authentication.required",
+          "authentication.token_invalid",
+          "authentication.credential_ambiguous",
+          "authentication.dpop.invalid",
+          "authentication.dpop.replayed",
+          "authentication.dpop.use_nonce",
+          "authentication.dpop.unavailable"
         ],
         "x-proctor-idempotency": "none"
       }
@@ -48528,9 +49396,19 @@
     },
     "/api/v1/desktop-releases": {
       "get": {
-        "description": "Lists the verified Proctor Desktop builds compiled into this server release, newest release first, with when each was released and which is the newest for its platform and architecture. The Desktop Compatibility Policy can only narrow this list. It needs access_policy.view on the Institution, as reading the policy does. It is empty until signed releases exist.",
+        "description": "Lists the verified Proctor Desktop builds compiled into this server release, newest release first, with when each was released, which is the newest for its platform and architecture, and which the current policy revokes. The Desktop Compatibility Policy can only narrow this list. It needs access_policy.view on the Institution, as reading the policy does.",
         "operationId": "listDesktopReleases",
         "parameters": [
+          {
+            "description": "Search text, trimmed and matched ignoring case. A build matches when its release starts with it, its build ID contains it, or its platform equals it. A cursor continues only the search it came from.",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "maxLength": 64,
+              "type": "string"
+            }
+          },
           {
             "$ref": "#/components/parameters/PageLimit"
           },
@@ -48546,6 +49424,7 @@
                   "items": [
                     {
                       "architecture": "arm64",
+                      "blocked": false,
                       "build_id": "desktop-1.4.0-darwin-arm64",
                       "newest": true,
                       "platform": "darwin",
@@ -48554,6 +49433,7 @@
                     },
                     {
                       "architecture": "arm64",
+                      "blocked": true,
                       "build_id": "desktop-1.3.2-darwin-arm64",
                       "newest": false,
                       "platform": "darwin",
@@ -67333,10 +68213,15 @@
             }
           },
           {
-            "description": "Return only Bindings at this kind of scope, `institution`, `academic_unit` or `class`. Send it with `scope_id`.",
+            "description": "Return only Bindings at this kind of scope. Send it with `scope_id`.",
             "in": "query",
             "name": "scope_type",
             "schema": {
+              "enum": [
+                "institution",
+                "academic_unit",
+                "class"
+              ],
               "type": "string"
             }
           },
@@ -69478,6 +70363,7 @@
                       "passed": true
                     }
                   ],
+                  "errors": [],
                   "tested_on": {
                     "hostname": "node-a",
                     "id": "ybndrfg8ejkmcpqxot1uwisza3"
@@ -71589,6 +72475,64 @@
         "x-proctor-idempotency": "none"
       }
     },
+    "/api/v1/system/locales": {
+      "get": {
+        "description": "Lists the languages this server has messages for, ordered by tag. A profile, an invitation, an import row and the default language accept only these tags. Any signed-in caller may read the list; it changes only with a server release.",
+        "operationId": "listSystemLocales",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PageLimit"
+          },
+          {
+            "$ref": "#/components/parameters/PageCursor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/SystemLocalesOK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "dpopAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "List the languages people can choose",
+        "tags": [
+          "System"
+        ],
+        "x-proctor-auth": "principal_required",
+        "x-proctor-error-codes": [
+          "request.invalid",
+          "authentication.required",
+          "authentication.token_invalid",
+          "authentication.credential_ambiguous",
+          "authentication.dpop.invalid",
+          "authentication.dpop.replayed",
+          "authentication.dpop.use_nonce",
+          "authentication.dpop.unavailable"
+        ],
+        "x-proctor-idempotency": "none"
+      }
+    },
     "/api/v1/system/ping": {
       "get": {
         "description": "Tells a Proctor Desktop build whether the server is available and whether that build can work with it. When the server can't decide, the answer is not compatible. The build details are what Desktop reports about itself, and the server does not verify the binary. Every well-formed request gets 200, even for an unsupported build or while the server is unavailable. Malformed parameters get a Problem Details error. The response never reveals the installation's identity, sign-in settings, identity providers, build details or update locations.",
@@ -71721,6 +72665,64 @@
           "System"
         ],
         "x-proctor-auth": "session_required",
+        "x-proctor-error-codes": [
+          "request.invalid",
+          "authentication.required",
+          "authentication.token_invalid",
+          "authentication.credential_ambiguous",
+          "authentication.dpop.invalid",
+          "authentication.dpop.replayed",
+          "authentication.dpop.use_nonce",
+          "authentication.dpop.unavailable"
+        ],
+        "x-proctor-idempotency": "none"
+      }
+    },
+    "/api/v1/system/timezones": {
+      "get": {
+        "description": "Lists the IANA time zones a profile, an invitation or an import row may name, ordered by name. Aliases such as `US/Eastern` are not listed and are refused. No offset is returned, because it depends on the date; clients compute it. Any signed-in caller may read the list; it changes only with a server release.",
+        "operationId": "listSystemTimezones",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PageLimit"
+          },
+          {
+            "$ref": "#/components/parameters/PageCursor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/SystemTimezonesOK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "dpopAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "List the time zones people can choose",
+        "tags": [
+          "System"
+        ],
+        "x-proctor-auth": "principal_required",
         "x-proctor-error-codes": [
           "request.invalid",
           "authentication.required",
@@ -72974,6 +73976,379 @@
           "authentication.dpop.unavailable",
           "authentication.csrf.invalid",
           "authentication.reauthentication_required"
+        ],
+        "x-proctor-idempotency": "none"
+      }
+    },
+    "/api/v1/users/me/notifications": {
+      "get": {
+        "description": "Lists your notification inbox, newest change first, without the items you dismissed. Titles and bodies are written in your preferred language when you read them. An item you may no longer see, because you lost access to its subject, is dismissed and left out. `unread_count` and `sync_cursor` describe the whole inbox; keep `sync_cursor` to read later changes from `/changes`.",
+        "operationId": "listCurrentUserNotifications",
+        "parameters": [
+          {
+            "description": "Maximum number of notifications to return in this page.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The `next_cursor` from the previous page, sent back unchanged. If the server rejects it, start again from the first page.",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/NotificationInboxOK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "dpopAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "List the signed-in User's notifications",
+        "tags": [
+          "Users"
+        ],
+        "x-proctor-auth": "principal_required",
+        "x-proctor-error-codes": [
+          "request.invalid",
+          "notification.unavailable",
+          "authentication.required",
+          "authentication.token_invalid",
+          "authentication.credential_ambiguous",
+          "authentication.dpop.invalid",
+          "authentication.dpop.replayed",
+          "authentication.dpop.use_nonce",
+          "authentication.dpop.unavailable"
+        ],
+        "x-proctor-idempotency": "none"
+      }
+    },
+    "/api/v1/users/me/notifications/changes": {
+      "get": {
+        "description": "Returns every notification whose state changed for you after `cursor`, oldest change first, including items you read, dismissed or that were resolved, so another device can catch up. Send a `sync_cursor` you hold as `cursor`, or none to read every change. While `next_cursor` is present, read again with it; then keep `sync_cursor`. An item you may no longer see is returned dismissed, with neutral text and without its params or subject.",
+        "operationId": "listCurrentUserNotificationChanges",
+        "parameters": [
+          {
+            "description": "Maximum number of changes to return.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "A `sync_cursor` from this API or from a `current_user.notifications.changed` event, or the `next_cursor` of the previous page. Leave it out to read every change.",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "pattern": "^[0-9]{1,19}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/NotificationChangesOK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "dpopAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "List what changed in the signed-in User's notifications",
+        "tags": [
+          "Users"
+        ],
+        "x-proctor-auth": "principal_required",
+        "x-proctor-error-codes": [
+          "request.invalid",
+          "notification.unavailable",
+          "authentication.required",
+          "authentication.token_invalid",
+          "authentication.credential_ambiguous",
+          "authentication.dpop.invalid",
+          "authentication.dpop.replayed",
+          "authentication.dpop.use_nonce",
+          "authentication.dpop.unavailable"
+        ],
+        "x-proctor-idempotency": "none"
+      }
+    },
+    "/api/v1/users/me/notifications/read": {
+      "post": {
+        "description": "Marks read every notification at or before `up_to`, a `sync_cursor` you were shown. News that arrived after it stays unread. Sending the same request again changes nothing.",
+        "operationId": "markCurrentUserNotificationsRead",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "up_to": 1207
+              },
+              "schema": {
+                "$ref": "#/components/schemas/NotificationReadAllRequest"
+              }
+            }
+          },
+          "description": "The newest `sync_cursor` the reader was shown.",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/NotificationInboxStateOK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "dpopAuth": []
+          },
+          {
+            "csrfToken": [],
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Mark the signed-in User's notifications read",
+        "tags": [
+          "Users"
+        ],
+        "x-proctor-auth": "principal_required",
+        "x-proctor-error-codes": [
+          "request.invalid",
+          "notification.unavailable",
+          "authentication.required",
+          "authentication.token_invalid",
+          "authentication.credential_ambiguous",
+          "authentication.csrf.invalid",
+          "authentication.dpop.invalid",
+          "authentication.dpop.replayed",
+          "authentication.dpop.use_nonce",
+          "authentication.dpop.unavailable"
+        ],
+        "x-proctor-idempotency": "none"
+      }
+    },
+    "/api/v1/users/me/notifications/{notification_id}/dismiss": {
+      "post": {
+        "description": "Removes one notification from your inbox on every device. A notification that isn't in your inbox gives `resource.not_found`. Sending the same request again changes nothing.",
+        "operationId": "dismissCurrentUserNotification",
+        "parameters": [
+          {
+            "description": "The notification's ID.",
+            "in": "path",
+            "name": "notification_id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/NotificationID"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The notification is dismissed."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "dpopAuth": []
+          },
+          {
+            "csrfToken": [],
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Dismiss one notification",
+        "tags": [
+          "Users"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "source": "curl --request POST \\\n  --url 'https://proctor.example.edu/api/v1/users/me/notifications/rn8g4qz7xbfkjdy3w1m6c5hpae/dismiss' \\\n  --header 'Authorization: Bearer \u003ctoken\u003e'"
+          }
+        ],
+        "x-proctor-auth": "principal_required",
+        "x-proctor-error-codes": [
+          "request.invalid",
+          "resource.not_found",
+          "notification.unavailable",
+          "authentication.required",
+          "authentication.token_invalid",
+          "authentication.credential_ambiguous",
+          "authentication.csrf.invalid",
+          "authentication.dpop.invalid",
+          "authentication.dpop.replayed",
+          "authentication.dpop.use_nonce",
+          "authentication.dpop.unavailable"
+        ],
+        "x-proctor-idempotency": "none"
+      }
+    },
+    "/api/v1/users/me/notifications/{notification_id}/read": {
+      "post": {
+        "description": "Marks one notification in your inbox read and returns it. A notification that isn't in your inbox gives `resource.not_found`. Sending the same request again changes nothing.",
+        "operationId": "markCurrentUserNotificationRead",
+        "parameters": [
+          {
+            "description": "The notification's ID.",
+            "in": "path",
+            "name": "notification_id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/NotificationID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/NotificationOK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "dpopAuth": []
+          },
+          {
+            "csrfToken": [],
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Mark one notification read",
+        "tags": [
+          "Users"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "source": "curl --request POST \\\n  --url 'https://proctor.example.edu/api/v1/users/me/notifications/rn8g4qz7xbfkjdy3w1m6c5hpae/read' \\\n  --header 'Authorization: Bearer \u003ctoken\u003e'"
+          }
+        ],
+        "x-proctor-auth": "principal_required",
+        "x-proctor-error-codes": [
+          "request.invalid",
+          "resource.not_found",
+          "notification.unavailable",
+          "authentication.required",
+          "authentication.token_invalid",
+          "authentication.credential_ambiguous",
+          "authentication.csrf.invalid",
+          "authentication.dpop.invalid",
+          "authentication.dpop.replayed",
+          "authentication.dpop.use_nonce",
+          "authentication.dpop.unavailable"
         ],
         "x-proctor-idempotency": "none"
       }

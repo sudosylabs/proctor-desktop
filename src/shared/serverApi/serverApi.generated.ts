@@ -583,6 +583,46 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/v1/assistant-providers": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /**
+         * List the configured assistant providers
+         * @description Lists the model providers the operator configured, ordered by name. They are exactly the providers an assistant profile may name. It needs assistant_profile.manage on the Institution, as creating a profile does. Credentials and addresses are never listed.
+         */
+        readonly get: operations["listAssistantProviders"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/assistant-providers/{provider_name}/models": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /**
+         * List the models a provider serves
+         * @description Asks the configured provider which models it serves and lists them by ID, at most 1000. The list only helps people pick: a profile accepts any well-formed model ID, and a provider that lists nothing is an empty page. Each node keeps a provider's answer for up to a minute. It needs assistant_profile.manage on the Institution.
+         */
+        readonly get: operations["listAssistantProviderModels"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/v1/audits": {
         readonly parameters: {
             readonly query?: never;
@@ -1729,7 +1769,7 @@ export interface paths {
         };
         /**
          * List the Proctor Desktop builds this server verifies
-         * @description Lists the verified Proctor Desktop builds compiled into this server release, newest release first, with when each was released and which is the newest for its platform and architecture. The Desktop Compatibility Policy can only narrow this list. It needs access_policy.view on the Institution, as reading the policy does. It is empty until signed releases exist.
+         * @description Lists the verified Proctor Desktop builds compiled into this server release, newest release first, with when each was released, which is the newest for its platform and architecture, and which the current policy revokes. The Desktop Compatibility Policy can only narrow this list. It needs access_policy.view on the Institution, as reading the policy does.
          */
         readonly get: operations["listDesktopReleases"];
         readonly put?: never;
@@ -6738,6 +6778,26 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/v1/system/locales": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /**
+         * List the languages people can choose
+         * @description Lists the languages this server has messages for, ordered by tag. A profile, an invitation, an import row and the default language accept only these tags. Any signed-in caller may read the list; it changes only with a server release.
+         */
+        readonly get: operations["listSystemLocales"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/v1/system/ping": {
         readonly parameters: {
             readonly query?: never;
@@ -6770,6 +6830,26 @@ export interface paths {
          * @description Lists the optional features compiled into the server that are active on the serving node, ordered by name, so a client can show only what this server supports. A plugin that is turned off, failed to activate, or has since failed is not listed. The response carries no plugin settings or diagnostics.
          */
         readonly get: operations["listActiveSystemPlugins"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/system/timezones": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /**
+         * List the time zones people can choose
+         * @description Lists the IANA time zones a profile, an invitation or an import row may name, ordered by name. Aliases such as `US/Eastern` are not listed and are refused. No offset is returned, because it depends on the date; clients compute it. Any signed-in caller may read the list; it changes only with a server release.
+         */
+        readonly get: operations["listSystemTimezones"];
         readonly put?: never;
         readonly post?: never;
         readonly delete?: never;
@@ -7056,6 +7136,106 @@ export interface paths {
          * @description Starts setting up an authenticator app for two-step verification. It creates a short-lived pending setup, replacing any earlier one, and returns its secret and provisioning URI once so the app can be set up. Two-step verification is not on until a valid code is sent to the activate operation.
          */
         readonly post: operations["setupMFA"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/users/me/notifications": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /**
+         * List the signed-in User's notifications
+         * @description Lists your notification inbox, newest change first, without the items you dismissed. Titles and bodies are written in your preferred language when you read them. An item you may no longer see, because you lost access to its subject, is dismissed and left out. `unread_count` and `sync_cursor` describe the whole inbox; keep `sync_cursor` to read later changes from `/changes`.
+         */
+        readonly get: operations["listCurrentUserNotifications"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/users/me/notifications/changes": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /**
+         * List what changed in the signed-in User's notifications
+         * @description Returns every notification whose state changed for you after `cursor`, oldest change first, including items you read, dismissed or that were resolved, so another device can catch up. Send a `sync_cursor` you hold as `cursor`, or none to read every change. While `next_cursor` is present, read again with it; then keep `sync_cursor`. An item you may no longer see is returned dismissed, with neutral text and without its params or subject.
+         */
+        readonly get: operations["listCurrentUserNotificationChanges"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/users/me/notifications/read": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        /**
+         * Mark the signed-in User's notifications read
+         * @description Marks read every notification at or before `up_to`, a `sync_cursor` you were shown. News that arrived after it stays unread. Sending the same request again changes nothing.
+         */
+        readonly post: operations["markCurrentUserNotificationsRead"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/users/me/notifications/{notification_id}/dismiss": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        /**
+         * Dismiss one notification
+         * @description Removes one notification from your inbox on every device. A notification that isn't in your inbox gives `resource.not_found`. Sending the same request again changes nothing.
+         */
+        readonly post: operations["dismissCurrentUserNotification"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/users/me/notifications/{notification_id}/read": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        /**
+         * Mark one notification read
+         * @description Marks one notification in your inbox read and returns it. A notification that isn't in your inbox gives `resource.not_found`. Sending the same request again changes nothing.
+         */
+        readonly post: operations["markCurrentUserNotificationRead"];
         readonly delete?: never;
         readonly options?: never;
         readonly head?: never;
@@ -8206,11 +8386,11 @@ export interface components {
             readonly first_name?: string;
             /** @description The account holder's last name. */
             readonly last_name?: string;
-            /** @description The account's language, as a language tag such as `en`. */
+            /** @description The account's language, as a tag from `GET /api/v1/system/locales` such as `en`. */
             readonly locale?: string;
             /** @description The password for the new account. It must meet the password policy. */
             readonly password: string;
-            /** @description The account's time zone, such as `Europe/Paris`. Omit it to use the time zone the inviter suggested. */
+            /** @description The account's time zone, a name from `GET /api/v1/system/timezones` such as `Europe/Paris`. Omit it to use the time zone the inviter suggested. */
             readonly timezone?: string;
             /** @description The username for the new account. */
             readonly username: string;
@@ -8574,6 +8754,18 @@ export interface components {
             /** Format: int64 */
             readonly records: number;
         };
+        /** @description One model a provider serves. */
+        readonly AssistantModel: {
+            /** @description The provider's name for the model, or its ID when the provider gives none. */
+            readonly display_name: string;
+            /** @description The model ID to put in an assistant profile's `model`. */
+            readonly id: string;
+        };
+        /** @description One page of a provider's models, ordered by ID. */
+        readonly AssistantModelListResponse: {
+            readonly items: readonly components["schemas"]["AssistantModel"][];
+            readonly next_cursor?: components["schemas"]["NextCursor"];
+        };
         /** @description Frozen assistant allowances. Instructions and avoided concepts are visible to managers only. Only Tutor is currently available. */
         readonly AssistantPolicy: {
             /** @enum {string} */
@@ -8660,6 +8852,23 @@ export interface components {
             readonly tool_calls: number;
             /** Format: int64 */
             readonly turns: number;
+        };
+        /** @description One configured model provider. */
+        readonly AssistantProvider: {
+            /** @description What people see; the name when the operator set none. */
+            readonly display_name: string;
+            /**
+             * @description The protocol the server speaks to the provider.
+             * @enum {string}
+             */
+            readonly kind: "openai_compatible" | "openai_responses" | "anthropic";
+            /** @description The provider's configured name, which an assistant profile's `provider` names. */
+            readonly name: string;
+        };
+        /** @description One page of the configured assistant providers, ordered by name. */
+        readonly AssistantProviderListResponse: {
+            readonly items: readonly components["schemas"]["AssistantProvider"][];
+            readonly next_cursor?: components["schemas"]["NextCursor"];
         };
         /** @description One transcript record, a turn or a tool call. Gap marks a record the server wrote for a turn that ended abnormally, such as at a seal or a provider failure. */
         readonly AssistantRecord: {
@@ -8822,6 +9031,13 @@ export interface components {
              */
             readonly cursor_style: "line" | "block" | "underline";
             /**
+             * @description Font for the code editor, from the fonts the Desktop bundles.
+             * @enum {string}
+             */
+            readonly editor_font_family: "ibm-plex-mono" | "jetbrains-mono" | "fira-code" | "cascadia-code" | "source-code-pro" | "atkinson-hyperlegible-mono" | "opendyslexic-mono";
+            /** @description Whether the code editor joins character pairs such as => into ligatures, where the font has them. */
+            readonly editor_font_ligatures: boolean;
+            /**
              * @description Editor font size, in pixels.
              * @default 14
              */
@@ -8840,6 +9056,11 @@ export interface components {
              * @enum {string}
              */
             readonly screen_reader_mode: "auto" | "on" | "off";
+            /**
+             * @description Font for the interface, from the fonts the Desktop bundles. system uses the operating system's interface font. Identifiers and codes keep the Desktop's monospace font.
+             * @enum {string}
+             */
+            readonly ui_font_family: "ibm-plex-sans" | "atkinson-hyperlegible" | "opendyslexic" | "system";
             /**
              * @description Interface zoom, as a percentage.
              * @default 100
@@ -9109,9 +9330,9 @@ export interface components {
             readonly first_name?: string;
             /** @description Optional family name. */
             readonly last_name?: string;
-            /** @description Optional language tag, such as `en`. Defaults to `en`. */
+            /** @description Optional language, a tag from `GET /api/v1/system/locales` such as `en`. Defaults to `en`. */
             readonly locale?: string;
-            /** @description Optional time zone name, such as `Europe/Paris`. Defaults to `UTC`. */
+            /** @description Optional time zone, a name from `GET /api/v1/system/timezones` such as `Europe/Paris`. Defaults to `UTC`. */
             readonly timezone?: string;
             /** @description Sign-in name for the first administrator. */
             readonly username: string;
@@ -9516,11 +9737,11 @@ export interface components {
             readonly handle: string;
             /** @description The account holder's last name. */
             readonly last_name?: string;
-            /** @description The account's language, as a language tag such as `en`. */
+            /** @description The account's language, as a tag from `GET /api/v1/system/locales` such as `en`. */
             readonly locale?: string;
             /** @description The password for the new account. It must meet the password policy. */
             readonly password: string;
-            /** @description The account's time zone, such as `Europe/Paris`. Omit it to use the time zone the inviter suggested. */
+            /** @description The account's time zone, a name from `GET /api/v1/system/timezones` such as `Europe/Paris`. Omit it to use the time zone the inviter suggested. */
             readonly timezone?: string;
             /** @description The username for the new account. */
             readonly username: string;
@@ -11627,6 +11848,8 @@ export interface components {
         readonly DesktopRelease: {
             /** @enum {string} */
             readonly architecture: "arm64" | "x64";
+            /** @description True when the current Desktop Compatibility Policy revokes this build. */
+            readonly blocked: boolean;
             /** @description The build ID, as `revoked_desktop_builds` names it. */
             readonly build_id: string;
             /** @description True for the highest release this server verifies for the build's platform and architecture. */
@@ -11973,7 +12196,7 @@ export interface components {
          * @description Machine-readable error code. Later versions may add values. Show your own label for each value, and a general message for one you don't recognize.
          * @enum {string}
          */
-        readonly ErrorCode: "academic_administration_preview.authorization_lost" | "academic_administration_preview.conflict" | "academic_administration_preview.expired" | "academic_administration_preview.target_conflict" | "academic_administration_preview.too_many_users" | "academic_period.conflict" | "academic_period.invalid" | "academic_unit.conflict" | "academic_unit.invalid" | "academic_unit_member.conflict" | "academic_unit_member.invalid" | "access_policy.blocked" | "access_policy.invalid" | "access_policy.revision_conflict" | "access_policy.unavailable" | "administration.unavailable" | "administrator_recovery.invalid" | "administrator_recovery.unavailable" | "affiliation.conflict" | "affiliation.invalid" | "affiliation.student_has_active_enrollment" | "assistant_profile.invalid" | "assistant_profile.limit_reached" | "assistant_profile.name_in_use" | "assistant_profile.not_found" | "assistant_profile.unavailable" | "audit.export.expired" | "audit.export.limit" | "audit.export.not_found" | "audit.export.not_ready" | "audit.export.policy_unconfigured" | "audit.export.unavailable" | "audit.internal" | "audit.query.invalid" | "audit.unavailable" | "authentication.account_recovery.unavailable" | "authentication.account_token.invalid" | "authentication.client_type.invalid" | "authentication.credential_ambiguous" | "authentication.credentials_invalid" | "authentication.csrf.invalid" | "authentication.desktop_authorization.account_session_locked" | "authentication.desktop_authorization.disabled" | "authentication.desktop_authorization.incompatible" | "authentication.desktop_authorization.invalid" | "authentication.desktop_authorization.rejected" | "authentication.desktop_authorization.unavailable" | "authentication.desktop_reauthentication.denied" | "authentication.desktop_reauthentication.invalid" | "authentication.dpop.invalid" | "authentication.dpop.replayed" | "authentication.dpop.unavailable" | "authentication.dpop.use_nonce" | "authentication.email_change_undo.conflict" | "authentication.external.account_conflict" | "authentication.external.account_not_linked" | "authentication.external.invalid" | "authentication.external.provider_not_found" | "authentication.external.rejected" | "authentication.external.request.invalid" | "authentication.external.second_factor_expired" | "authentication.external.unavailable" | "authentication.internal" | "authentication.method.conflict" | "authentication.method.disabled" | "authentication.method.last_usable" | "authentication.method.not_found" | "authentication.method.provider_conflict" | "authentication.method.unavailable" | "authentication.mfa.code_invalid" | "authentication.mfa.conflict" | "authentication.mfa.disabled" | "authentication.mfa.enrollment_required" | "authentication.mfa.not_found" | "authentication.mfa.rekey.conflict" | "authentication.mfa.rekey.invalid" | "authentication.mfa.required" | "authentication.mfa.reset_invalid" | "authentication.mfa.unavailable" | "authentication.password.common_invalid" | "authentication.password.identity_invalid" | "authentication.password.invalid" | "authentication.password.pattern_invalid" | "authentication.password.reused" | "authentication.rate_limit_unavailable" | "authentication.rate_limited" | "authentication.reauthentication_method_required" | "authentication.reauthentication_required" | "authentication.registration.invalid" | "authentication.registration.invitation_required" | "authentication.registration.unavailable" | "authentication.required" | "authentication.session.invalid" | "authentication.session_required" | "authentication.sessions.maximum_reached" | "authentication.strong_required" | "authentication.token_invalid" | "authentication.user.conflict" | "authentication.user.invalid" | "authorization.denied" | "authorization.request.invalid" | "authorization.unavailable" | "class.conflict" | "class.enrollment_conflict" | "class.invalid" | "class_member.invalid" | "class_member.student_affiliation_required" | "desktop_compatibility_policy.invalid" | "desktop_compatibility_policy.revision_conflict" | "desktop_compatibility_policy.unavailable" | "desktop_registration.invalid" | "desktop_registration.revoked" | "desktop_registration.unavailable" | "environment_profile.invalid" | "environment_profile.limit_reached" | "environment_profile.name_in_use" | "environment_profile.not_found" | "environment_profile.unavailable" | "exam.archived" | "exam.assistant.disabled" | "exam.assistant.profile_unusable" | "exam.attempt.already_connected" | "exam.attempt.assistant_approval_conflict" | "exam.attempt.assistant_approval_not_found" | "exam.attempt.assistant_budget_exhausted" | "exam.attempt.assistant_busy" | "exam.attempt.assistant_disabled" | "exam.attempt.assistant_session_limit" | "exam.attempt.assistant_session_not_found" | "exam.attempt.assistant_turn_not_found" | "exam.attempt.assistant_unavailable" | "exam.attempt.browser_activity_conflict" | "exam.attempt.configuration_frozen" | "exam.attempt.configuration_required" | "exam.attempt.configuration_stale" | "exam.attempt.configuration_unsupported" | "exam.attempt.conflict" | "exam.attempt.connection_closed" | "exam.attempt.connection_lost" | "exam.attempt.continuity_invalid" | "exam.attempt.correction_conflict" | "exam.attempt.desktop_incompatible" | "exam.attempt.environment_changed" | "exam.attempt.environment_ended" | "exam.attempt.environment_not_found" | "exam.attempt.environment_not_running" | "exam.attempt.environment_unavailable" | "exam.attempt.focus_loss_conflict" | "exam.attempt.help_disabled" | "exam.attempt.help_limit_reached" | "exam.attempt.help_request_waiting" | "exam.attempt.invalid" | "exam.attempt.join_closed" | "exam.attempt.management_authority_conflict" | "exam.attempt.not_found" | "exam.attempt.preview_connection_ended" | "exam.attempt.preview_limit_reached" | "exam.attempt.preview_not_allowed" | "exam.attempt.preview_port_closed" | "exam.attempt.registered_desktop_required" | "exam.attempt.renewal_conflict" | "exam.attempt.revision_conflict" | "exam.attempt.screen_clip_incomplete" | "exam.attempt.screen_clip_limit_reached" | "exam.attempt.screen_clip_too_large" | "exam.attempt.screen_recording_off" | "exam.attempt.sitting_not_open" | "exam.attempt.state_conflict" | "exam.attempt.suspension_conflict" | "exam.attempt.terminal_exited" | "exam.attempt.terminal_limit_reached" | "exam.attempt.terminal_not_found" | "exam.attempt.unavailable" | "exam.attempt.workspace.content_conflict" | "exam.attempt.workspace.cursor_conflict" | "exam.attempt.workspace.directory_not_empty" | "exam.attempt.workspace.entry_conflict" | "exam.attempt.workspace.entry_limit" | "exam.attempt.workspace.object_conflict" | "exam.attempt.workspace.path_conflict" | "exam.attempt.workspace.rate_limited" | "exam.attempt.workspace.size_limit" | "exam.browser.source_budget_exhausted" | "exam.conflict" | "exam.delivery.append_rate_limited" | "exam.delivery.batch_conflict" | "exam.delivery.control_rate_limited" | "exam.delivery.declaration_conflict" | "exam.delivery.detail_budget_exhausted" | "exam.delivery.metadata_capacity" | "exam.delivery.pending_capacity" | "exam.delivery.replay_window_exceeded" | "exam.delivery.sequence_limit" | "exam.delivery.summary_rate_limited" | "exam.delivery.upload_expired" | "exam.draft.no_changes" | "exam.draft.revision_conflict" | "exam.execution.disabled" | "exam.execution.profile_unusable" | "exam.export.claim_lost" | "exam.export.conflict" | "exam.export.expired" | "exam.export.limit" | "exam.export.not_found" | "exam.export.not_ready" | "exam.export.policy_unconfigured" | "exam.export.scope_changed" | "exam.export.source_retired" | "exam.export.unavailable" | "exam.integrity_review.incomplete" | "exam.integrity_review.invalid" | "exam.integrity_review.not_found" | "exam.integrity_review.result_released" | "exam.integrity_review.revision_conflict" | "exam.integrity_review.state_conflict" | "exam.integrity_review.too_large" | "exam.integrity_review.unavailable" | "exam.integrity_review.upload_window_conflict" | "exam.invalid" | "exam.manager.candidate_conflict" | "exam.manager.exists" | "exam.manager.ineligible" | "exam.manager.not_found" | "exam.manager.owner_protected" | "exam.not_found" | "exam.owner.no_changes" | "exam.resource.conflict" | "exam.resource.content_invalid" | "exam.resource.invalid" | "exam.resource.limit" | "exam.resource.no_changes" | "exam.resource.not_found" | "exam.resource.order_invalid" | "exam.resource.revision_conflict" | "exam.resource.unavailable" | "exam.resource.upload_invalid" | "exam.revision.capacity_exceeded" | "exam.revision.no_changes" | "exam.revision_conflict" | "exam.security.attempt_not_ready" | "exam.security.catalog_missing" | "exam.security.configuration_unsupported" | "exam.security.control_conflict" | "exam.security.interaction_blocked" | "exam.security.policy_changed" | "exam.security.preflight_consumed" | "exam.security.preflight_expired" | "exam.security.preflight_rate_limited" | "exam.security.preflight_report_changed" | "exam.security.preflight_required" | "exam.security.preflight_superseded" | "exam.security.readiness_unmet" | "exam.security.resume_required" | "exam.security.session_changed" | "exam.security.unsupported_capability" | "exam.sitting.class_ineligible" | "exam.sitting.conflict" | "exam.sitting.correction.conflict" | "exam.sitting.correction.content_invalid" | "exam.sitting.correction.invalid" | "exam.sitting.correction.limit" | "exam.sitting.correction.manifest_conflict" | "exam.sitting.correction.no_changes" | "exam.sitting.correction.not_found" | "exam.sitting.correction.stage_conflict" | "exam.sitting.correction.unavailable" | "exam.sitting.deadline_reached" | "exam.sitting.extension_not_later" | "exam.sitting.invalid" | "exam.sitting.no_changes" | "exam.sitting.not_found" | "exam.sitting.revision_conflict" | "exam.sitting.schedule_not_future" | "exam.sitting.schedule_outside_period" | "exam.sitting.state_conflict" | "exam.sitting.unavailable" | "exam.starter_workspace.conflict" | "exam.starter_workspace.content_conflict" | "exam.starter_workspace.directory_not_empty" | "exam.starter_workspace.entry_kind" | "exam.starter_workspace.entry_limit" | "exam.starter_workspace.invalid" | "exam.starter_workspace.move_conflict" | "exam.starter_workspace.no_changes" | "exam.starter_workspace.not_found" | "exam.starter_workspace.object_conflict" | "exam.starter_workspace.parent_not_found" | "exam.starter_workspace.path_conflict" | "exam.starter_workspace.total_size_limit" | "exam.starter_workspace.unavailable" | "exam.starter_workspace.upload_expired" | "exam.unavailable" | "file.storage_moving" | "health.not_live" | "health.not_ready" | "idempotency.conflict" | "idempotency.in_progress" | "idempotency.key_invalid" | "idempotency.key_required" | "idempotency.not_supported" | "installation.already_initialized" | "installation.bootstrap_denied" | "installation.unavailable" | "institution.conflict" | "institution.invalid" | "invitation.address_mismatch" | "invitation.class_period_conflict" | "invitation.conflict" | "invitation.invalid" | "invitation.mail_unavailable" | "invitation.query.invalid" | "invitation.role_not_delegable" | "invitation.unavailable" | "invitation.user_invalid" | "job.cancel.unsupported" | "job.conflict" | "job.query.invalid" | "job.retry.unsupported" | "job.unavailable" | "mail.conflict" | "mail.query.invalid" | "mail.recipient_ineligible" | "mail.recipient_unverified" | "mail.rekey.conflict" | "mail.rekey.invalid" | "mail.test.rate_limited" | "mail.unavailable" | "mfa.required_by_policy" | "onboarding_batch.duplicate" | "onboarding_import.conflict" | "onboarding_import.file_invalid" | "onboarding_import.unavailable" | "personal_access_token.invalid" | "personal_access_token.maximum_reached" | "personal_access_token.unavailable" | "plugin.invalid" | "plugin.not_found" | "plugin.required" | "plugin.revision_conflict" | "plugin.unavailable" | "profile_picture.invalid" | "profile_picture.unavailable" | "programme.conflict" | "programme.invalid" | "programme_level.conflict" | "programme_level.invalid" | "request.invalid" | "request.too_large" | "resource.not_found" | "retention.conflict" | "retention.invalid" | "retention.unavailable" | "retention_policy.invalid" | "retention_policy.revision_conflict" | "retention_policy.unavailable" | "role.built_in.protected" | "role.conflict" | "role.invalid" | "role.permission.invalid" | "role_binding.conflict" | "role_binding.invalid" | "role_binding.last_system_admin" | "role_binding.scope_member_required" | "role_binding.system_admin_scope_invalid" | "route.method_not_allowed" | "route.not_found" | "search.query.invalid" | "server.internal" | "service.busy" | "session.desktop_named_by_registration" | "session.id.invalid" | "session.invalid" | "session.not_found" | "settings.data_key_conflict" | "settings.editing_unavailable" | "settings.invalid" | "settings.node_online" | "settings.not_found" | "settings.revision_conflict" | "settings.storage_move_conflict" | "settings.test.failed" | "settings.test.rate_limited" | "settings.unavailable" | "student_progression.conflict" | "student_progression.effective_date_conflict" | "student_progression.lineage_conflict" | "student_progression.roster_too_large" | "student_progression.target_conflict" | "student_progression.unavailable" | "user.conflict" | "user.invalid" | "user.last_system_admin" | "user_settings.format_unsupported" | "user_settings.invalid" | "user_settings.revision_conflict" | "user_settings.unavailable" | "websocket.action.unknown" | "websocket.internal" | "websocket.origin.invalid" | "websocket.rate_limited" | "websocket.request.invalid" | "websocket.subscription.invalid" | "websocket.subscription.limit" | "websocket.unavailable";
+        readonly ErrorCode: "academic_administration_preview.authorization_lost" | "academic_administration_preview.conflict" | "academic_administration_preview.expired" | "academic_administration_preview.target_conflict" | "academic_administration_preview.too_many_users" | "academic_period.conflict" | "academic_period.invalid" | "academic_unit.conflict" | "academic_unit.invalid" | "academic_unit_member.conflict" | "academic_unit_member.invalid" | "access_policy.blocked" | "access_policy.invalid" | "access_policy.revision_conflict" | "access_policy.unavailable" | "administration.unavailable" | "administrator_recovery.invalid" | "administrator_recovery.unavailable" | "affiliation.conflict" | "affiliation.invalid" | "affiliation.student_has_active_enrollment" | "assistant_profile.invalid" | "assistant_profile.limit_reached" | "assistant_profile.name_in_use" | "assistant_profile.not_found" | "assistant_profile.unavailable" | "assistant_provider.not_found" | "assistant_provider.unavailable" | "audit.export.expired" | "audit.export.limit" | "audit.export.not_found" | "audit.export.not_ready" | "audit.export.policy_unconfigured" | "audit.export.unavailable" | "audit.internal" | "audit.query.invalid" | "audit.unavailable" | "authentication.account_recovery.unavailable" | "authentication.account_token.invalid" | "authentication.client_type.invalid" | "authentication.credential_ambiguous" | "authentication.credentials_invalid" | "authentication.csrf.invalid" | "authentication.desktop_authorization.account_session_locked" | "authentication.desktop_authorization.disabled" | "authentication.desktop_authorization.incompatible" | "authentication.desktop_authorization.invalid" | "authentication.desktop_authorization.rejected" | "authentication.desktop_authorization.unavailable" | "authentication.desktop_reauthentication.denied" | "authentication.desktop_reauthentication.invalid" | "authentication.dpop.invalid" | "authentication.dpop.replayed" | "authentication.dpop.unavailable" | "authentication.dpop.use_nonce" | "authentication.email_change_undo.conflict" | "authentication.external.account_conflict" | "authentication.external.account_not_linked" | "authentication.external.invalid" | "authentication.external.provider_not_found" | "authentication.external.rejected" | "authentication.external.request.invalid" | "authentication.external.second_factor_expired" | "authentication.external.unavailable" | "authentication.internal" | "authentication.method.conflict" | "authentication.method.disabled" | "authentication.method.last_usable" | "authentication.method.not_found" | "authentication.method.provider_conflict" | "authentication.method.unavailable" | "authentication.mfa.code_invalid" | "authentication.mfa.conflict" | "authentication.mfa.disabled" | "authentication.mfa.enrollment_required" | "authentication.mfa.not_found" | "authentication.mfa.rekey.conflict" | "authentication.mfa.rekey.invalid" | "authentication.mfa.required" | "authentication.mfa.reset_invalid" | "authentication.mfa.unavailable" | "authentication.password.common_invalid" | "authentication.password.identity_invalid" | "authentication.password.invalid" | "authentication.password.pattern_invalid" | "authentication.password.reused" | "authentication.rate_limit_unavailable" | "authentication.rate_limited" | "authentication.reauthentication_method_required" | "authentication.reauthentication_required" | "authentication.registration.invalid" | "authentication.registration.invitation_required" | "authentication.registration.unavailable" | "authentication.required" | "authentication.session.invalid" | "authentication.session_required" | "authentication.sessions.maximum_reached" | "authentication.strong_required" | "authentication.token_invalid" | "authentication.user.conflict" | "authentication.user.invalid" | "authorization.denied" | "authorization.request.invalid" | "authorization.unavailable" | "class.conflict" | "class.enrollment_conflict" | "class.invalid" | "class_member.invalid" | "class_member.student_affiliation_required" | "desktop_compatibility_policy.invalid" | "desktop_compatibility_policy.revision_conflict" | "desktop_compatibility_policy.unavailable" | "desktop_registration.invalid" | "desktop_registration.revoked" | "desktop_registration.unavailable" | "environment_profile.invalid" | "environment_profile.limit_reached" | "environment_profile.name_in_use" | "environment_profile.not_found" | "environment_profile.unavailable" | "exam.archived" | "exam.assistant.disabled" | "exam.assistant.profile_unusable" | "exam.attempt.already_connected" | "exam.attempt.assistant_approval_conflict" | "exam.attempt.assistant_approval_not_found" | "exam.attempt.assistant_budget_exhausted" | "exam.attempt.assistant_busy" | "exam.attempt.assistant_disabled" | "exam.attempt.assistant_session_limit" | "exam.attempt.assistant_session_not_found" | "exam.attempt.assistant_turn_not_found" | "exam.attempt.assistant_unavailable" | "exam.attempt.browser_activity_conflict" | "exam.attempt.configuration_frozen" | "exam.attempt.configuration_required" | "exam.attempt.configuration_stale" | "exam.attempt.configuration_unsupported" | "exam.attempt.conflict" | "exam.attempt.connection_closed" | "exam.attempt.connection_lost" | "exam.attempt.continuity_invalid" | "exam.attempt.correction_conflict" | "exam.attempt.desktop_incompatible" | "exam.attempt.environment_changed" | "exam.attempt.environment_ended" | "exam.attempt.environment_not_found" | "exam.attempt.environment_not_running" | "exam.attempt.environment_unavailable" | "exam.attempt.focus_loss_conflict" | "exam.attempt.help_disabled" | "exam.attempt.help_limit_reached" | "exam.attempt.help_request_waiting" | "exam.attempt.invalid" | "exam.attempt.join_closed" | "exam.attempt.management_authority_conflict" | "exam.attempt.not_found" | "exam.attempt.preview_connection_ended" | "exam.attempt.preview_limit_reached" | "exam.attempt.preview_not_allowed" | "exam.attempt.preview_port_closed" | "exam.attempt.registered_desktop_required" | "exam.attempt.renewal_conflict" | "exam.attempt.revision_conflict" | "exam.attempt.screen_clip_incomplete" | "exam.attempt.screen_clip_limit_reached" | "exam.attempt.screen_clip_too_large" | "exam.attempt.screen_recording_off" | "exam.attempt.sitting_not_open" | "exam.attempt.state_conflict" | "exam.attempt.suspension_conflict" | "exam.attempt.terminal_exited" | "exam.attempt.terminal_limit_reached" | "exam.attempt.terminal_not_found" | "exam.attempt.unavailable" | "exam.attempt.workspace.content_conflict" | "exam.attempt.workspace.cursor_conflict" | "exam.attempt.workspace.directory_not_empty" | "exam.attempt.workspace.entry_conflict" | "exam.attempt.workspace.entry_limit" | "exam.attempt.workspace.object_conflict" | "exam.attempt.workspace.path_conflict" | "exam.attempt.workspace.rate_limited" | "exam.attempt.workspace.size_limit" | "exam.browser.source_budget_exhausted" | "exam.conflict" | "exam.delivery.append_rate_limited" | "exam.delivery.batch_conflict" | "exam.delivery.control_rate_limited" | "exam.delivery.declaration_conflict" | "exam.delivery.detail_budget_exhausted" | "exam.delivery.metadata_capacity" | "exam.delivery.pending_capacity" | "exam.delivery.replay_window_exceeded" | "exam.delivery.sequence_limit" | "exam.delivery.summary_rate_limited" | "exam.delivery.upload_expired" | "exam.draft.no_changes" | "exam.draft.revision_conflict" | "exam.execution.disabled" | "exam.execution.profile_unusable" | "exam.export.claim_lost" | "exam.export.conflict" | "exam.export.expired" | "exam.export.limit" | "exam.export.not_found" | "exam.export.not_ready" | "exam.export.policy_unconfigured" | "exam.export.scope_changed" | "exam.export.source_retired" | "exam.export.unavailable" | "exam.integrity_review.incomplete" | "exam.integrity_review.invalid" | "exam.integrity_review.not_found" | "exam.integrity_review.result_released" | "exam.integrity_review.revision_conflict" | "exam.integrity_review.state_conflict" | "exam.integrity_review.too_large" | "exam.integrity_review.unavailable" | "exam.integrity_review.upload_window_conflict" | "exam.invalid" | "exam.manager.candidate_conflict" | "exam.manager.exists" | "exam.manager.ineligible" | "exam.manager.not_found" | "exam.manager.owner_protected" | "exam.not_found" | "exam.owner.no_changes" | "exam.resource.conflict" | "exam.resource.content_invalid" | "exam.resource.invalid" | "exam.resource.limit" | "exam.resource.no_changes" | "exam.resource.not_found" | "exam.resource.order_invalid" | "exam.resource.revision_conflict" | "exam.resource.unavailable" | "exam.resource.upload_invalid" | "exam.revision.capacity_exceeded" | "exam.revision.no_changes" | "exam.revision_conflict" | "exam.security.attempt_not_ready" | "exam.security.catalog_missing" | "exam.security.configuration_unsupported" | "exam.security.control_conflict" | "exam.security.interaction_blocked" | "exam.security.policy_changed" | "exam.security.preflight_consumed" | "exam.security.preflight_expired" | "exam.security.preflight_rate_limited" | "exam.security.preflight_report_changed" | "exam.security.preflight_required" | "exam.security.preflight_superseded" | "exam.security.readiness_unmet" | "exam.security.resume_required" | "exam.security.session_changed" | "exam.security.unsupported_capability" | "exam.sitting.class_ineligible" | "exam.sitting.conflict" | "exam.sitting.correction.conflict" | "exam.sitting.correction.content_invalid" | "exam.sitting.correction.invalid" | "exam.sitting.correction.limit" | "exam.sitting.correction.manifest_conflict" | "exam.sitting.correction.no_changes" | "exam.sitting.correction.not_found" | "exam.sitting.correction.stage_conflict" | "exam.sitting.correction.unavailable" | "exam.sitting.deadline_reached" | "exam.sitting.extension_not_later" | "exam.sitting.invalid" | "exam.sitting.no_changes" | "exam.sitting.not_found" | "exam.sitting.revision_conflict" | "exam.sitting.schedule_not_future" | "exam.sitting.schedule_outside_period" | "exam.sitting.state_conflict" | "exam.sitting.unavailable" | "exam.starter_workspace.conflict" | "exam.starter_workspace.content_conflict" | "exam.starter_workspace.directory_not_empty" | "exam.starter_workspace.entry_kind" | "exam.starter_workspace.entry_limit" | "exam.starter_workspace.invalid" | "exam.starter_workspace.move_conflict" | "exam.starter_workspace.no_changes" | "exam.starter_workspace.not_found" | "exam.starter_workspace.object_conflict" | "exam.starter_workspace.parent_not_found" | "exam.starter_workspace.path_conflict" | "exam.starter_workspace.total_size_limit" | "exam.starter_workspace.unavailable" | "exam.starter_workspace.upload_expired" | "exam.unavailable" | "file.storage_moving" | "health.not_live" | "health.not_ready" | "idempotency.conflict" | "idempotency.in_progress" | "idempotency.key_invalid" | "idempotency.key_required" | "idempotency.not_supported" | "installation.already_initialized" | "installation.bootstrap_denied" | "installation.unavailable" | "institution.conflict" | "institution.invalid" | "invitation.address_mismatch" | "invitation.class_period_conflict" | "invitation.conflict" | "invitation.invalid" | "invitation.mail_unavailable" | "invitation.query.invalid" | "invitation.role_not_delegable" | "invitation.unavailable" | "invitation.user_invalid" | "job.cancel.unsupported" | "job.conflict" | "job.query.invalid" | "job.retry.unsupported" | "job.unavailable" | "mail.conflict" | "mail.query.invalid" | "mail.recipient_ineligible" | "mail.recipient_unverified" | "mail.rekey.conflict" | "mail.rekey.invalid" | "mail.test.rate_limited" | "mail.unavailable" | "mfa.required_by_policy" | "notification.unavailable" | "onboarding_batch.duplicate" | "onboarding_import.conflict" | "onboarding_import.file_invalid" | "onboarding_import.unavailable" | "personal_access_token.invalid" | "personal_access_token.maximum_reached" | "personal_access_token.unavailable" | "plugin.invalid" | "plugin.not_found" | "plugin.required" | "plugin.revision_conflict" | "plugin.unavailable" | "profile_picture.invalid" | "profile_picture.unavailable" | "programme.conflict" | "programme.invalid" | "programme_level.conflict" | "programme_level.invalid" | "request.invalid" | "request.too_large" | "resource.not_found" | "retention.conflict" | "retention.invalid" | "retention.unavailable" | "retention_policy.invalid" | "retention_policy.revision_conflict" | "retention_policy.unavailable" | "role.built_in.protected" | "role.conflict" | "role.invalid" | "role.permission.invalid" | "role_binding.conflict" | "role_binding.invalid" | "role_binding.last_system_admin" | "role_binding.scope_member_required" | "role_binding.system_admin_scope_invalid" | "route.method_not_allowed" | "route.not_found" | "search.query.invalid" | "server.internal" | "service.busy" | "session.desktop_named_by_registration" | "session.id.invalid" | "session.invalid" | "session.not_found" | "settings.data_key_conflict" | "settings.editing_unavailable" | "settings.invalid" | "settings.node_online" | "settings.not_found" | "settings.revision_conflict" | "settings.storage_move_conflict" | "settings.test.failed" | "settings.test.rate_limited" | "settings.unavailable" | "student_progression.conflict" | "student_progression.effective_date_conflict" | "student_progression.lineage_conflict" | "student_progression.roster_too_large" | "student_progression.target_conflict" | "student_progression.unavailable" | "user.conflict" | "user.invalid" | "user.last_system_admin" | "user_settings.format_unsupported" | "user_settings.invalid" | "user_settings.revision_conflict" | "user_settings.unavailable" | "websocket.action.unknown" | "websocket.internal" | "websocket.origin.invalid" | "websocket.rate_limited" | "websocket.request.invalid" | "websocket.subscription.invalid" | "websocket.subscription.limit" | "websocket.unavailable";
         /** @description An Attempt Connection. */
         readonly ExamAttemptConnectionResponse: {
             /** @description Why the Connection closed. Present only when state is closed. */
@@ -14280,9 +14503,9 @@ export interface components {
             readonly suggested_first_name?: string;
             /** @description A last name to suggest for the new account. Only for `student_class.create` and `teacher_academic_unit.create`. */
             readonly suggested_last_name?: string;
-            /** @description The language of the Invitation email, as a language tag such as `en`. Only for `student_class.create` and `teacher_academic_unit.create`. */
+            /** @description The language of the Invitation email, as a tag from `GET /api/v1/system/locales` such as `en`. Only for `student_class.create` and `teacher_academic_unit.create`. */
             readonly suggested_locale?: string;
-            /** @description The time zone the new account gets if the invitee gives none when accepting, such as `Europe/Paris`. Only for `student_class.create` and `teacher_academic_unit.create`. */
+            /** @description The time zone the new account gets if the invitee gives none when accepting, a name from `GET /api/v1/system/timezones` such as `Europe/Paris`. Only for `student_class.create` and `teacher_academic_unit.create`. */
             readonly suggested_timezone?: string;
             /** @description A username to suggest; the invitee chooses their own when accepting. Only for `student_class.create` and `teacher_academic_unit.create`. */
             readonly suggested_username?: string;
@@ -14459,9 +14682,9 @@ export interface components {
             readonly suggested_first_name?: string;
             /** @description A last name to suggest for the new account. */
             readonly suggested_last_name?: string;
-            /** @description The language of the Invitation email, as a language tag such as `en`. */
+            /** @description The language of the Invitation email, as a tag from `GET /api/v1/system/locales` such as `en`. */
             readonly suggested_locale?: string;
-            /** @description The time zone the new account gets if the invitee gives none when accepting, such as `Europe/Paris`. */
+            /** @description The time zone the new account gets if the invitee gives none when accepting, a name from `GET /api/v1/system/timezones` such as `Europe/Paris`. */
             readonly suggested_timezone?: string;
             /** @description A username to suggest. The invitee chooses their own username when accepting. */
             readonly suggested_username?: string;
@@ -14492,9 +14715,9 @@ export interface components {
             readonly suggested_first_name?: string;
             /** @description A last name to suggest for the new account. */
             readonly suggested_last_name?: string;
-            /** @description The language of the Invitation email, as a language tag such as `en`. */
+            /** @description The language of the Invitation email, as a tag from `GET /api/v1/system/locales` such as `en`. */
             readonly suggested_locale?: string;
-            /** @description The time zone the new account gets if the invitee gives none when accepting, such as `Europe/Paris`. */
+            /** @description The time zone the new account gets if the invitee gives none when accepting, a name from `GET /api/v1/system/timezones` such as `Europe/Paris`. */
             readonly suggested_timezone?: string;
             /** @description A username to suggest. The invitee chooses their own username when accepting. */
             readonly suggested_username?: string;
@@ -15638,6 +15861,122 @@ export interface components {
         };
         /** @description Token for the next page. Send it back unchanged as `cursor`, and do not parse it. Omitted on the last page. */
         readonly NextCursor: string;
+        readonly Notification: {
+            /** @description One or two sentences in your preferred language. */
+            readonly body: string;
+            /**
+             * Format: date-time
+             * @description When the news first happened.
+             */
+            readonly created_at: string;
+            /**
+             * Format: date-time
+             * @description When you dismissed it.
+             */
+            readonly dismissed_at?: string;
+            readonly id: components["schemas"]["NotificationID"];
+            readonly kind: components["schemas"]["NotificationKind"];
+            readonly params: components["schemas"]["NotificationParams"];
+            /**
+             * Format: date-time
+             * @description When you read it.
+             */
+            readonly read_at?: string;
+            /**
+             * Format: date-time
+             * @description When what it reports was settled, for example when the last help request was answered.
+             */
+            readonly resolved_at?: string;
+            readonly severity: components["schemas"]["NotificationSeverity"];
+            readonly subject?: components["schemas"]["NotificationSubject"];
+            /** @description A short title in your preferred language. It never names a person. */
+            readonly title: string;
+            /**
+             * Format: date-time
+             * @description When it last changed, for example when it happened again or was resolved.
+             */
+            readonly updated_at: string;
+        };
+        readonly NotificationChangesResponse: {
+            readonly items: readonly components["schemas"]["Notification"][];
+            /** @description Present when more changes follow; send it as `cursor`. */
+            readonly next_cursor?: string;
+            /**
+             * Format: int64
+             * @description The last change in this page; send it as `cursor` when you next sync.
+             */
+            readonly sync_cursor: number;
+        };
+        /** @description A notification ID. */
+        readonly NotificationID: string;
+        readonly NotificationInboxResponse: {
+            readonly items: readonly components["schemas"]["Notification"][];
+            /** @description Present when more notifications may follow. */
+            readonly next_cursor?: string;
+            /**
+             * Format: int64
+             * @description The latest change in your inbox. Send it as `cursor` to `/changes`, or as `up_to` to mark all read.
+             */
+            readonly sync_cursor: number;
+            /** @description How many undismissed, unresolved items you haven't read. */
+            readonly unread_count: number;
+        };
+        readonly NotificationInboxState: {
+            /** Format: int64 */
+            readonly sync_cursor: number;
+            readonly unread_count: number;
+        };
+        /**
+         * @description What the notification is about. New kinds may be added; show an unknown kind by its title and body.
+         * @enum {string}
+         */
+        readonly NotificationKind: "account.desktop_registered" | "account.role_changed" | "account.session_ended" | "account.token_expiring" | "desktop_release.revoked" | "exam_sitting.closed" | "exam_sitting.help_waiting" | "exam_sitting.needs_attention" | "execution_host.unreachable" | "job.failed" | "mail.delivery_failing" | "onboarding_import.completed_with_errors" | "onboarding_import.failed";
+        /** @description The values the text was written from, for a client that formats its own. Each kind sets only the fields it uses; a hidden item has none. They hold IDs, counts and fixed words, never a person's name. */
+        readonly NotificationParams: {
+            /**
+             * @description What happened to the role, for `account.role_changed`.
+             * @enum {string}
+             */
+            readonly change?: "granted" | "ended";
+            /**
+             * Format: int64
+             * @description How many, for the counted kinds.
+             */
+            readonly count?: number;
+            /**
+             * @description Who ended the session, for `account.session_ended`.
+             * @enum {string}
+             */
+            readonly ended_by?: "administrator" | "account";
+            /** @description The execution host's name, for `execution_host.unreachable`. */
+            readonly host?: string;
+            /** @description The newest failed delivery, for `mail.delivery_failing`. */
+            readonly mail_delivery_id?: string;
+            /** @description The role, for `account.role_changed`. */
+            readonly role_id?: string;
+        };
+        readonly NotificationReadAllRequest: {
+            /**
+             * Format: int64
+             * @description A `sync_cursor` you were shown. Items changed after it stay unread.
+             */
+            readonly up_to: number;
+        };
+        /**
+         * @description How much the notification asks of you: `info` tells you something happened, `attention` asks you to look or act, and `failure` reports that something failed.
+         * @enum {string}
+         */
+        readonly NotificationSeverity: "info" | "attention" | "failure";
+        /** @description What to open for this notification. Absent when you can no longer see it. */
+        readonly NotificationSubject: {
+            /** @description The subject's ID, or its name for an execution host. */
+            readonly id: string;
+            /**
+             * @description What kind of thing the ID names. New types may be added.
+             * @enum {string}
+             */
+            readonly type: "desktop_compatibility_policy" | "desktop_registration" | "exam_sitting" | "execution_host" | "job" | "mail_deliveries" | "onboarding_import" | "personal_access_token" | "role_binding" | "session";
+        };
         /** @description The revision and SHA-256 digest of the preview you reviewed, and how to treat invalid rows. */
         readonly OnboardingImportCommitRequest: {
             /**
@@ -16444,9 +16783,9 @@ export interface components {
             readonly suggested_first_name?: string;
             /** @description A last name to suggest for the new account. */
             readonly suggested_last_name?: string;
-            /** @description The language of the Invitation email, as a language tag such as `en`. */
+            /** @description The language of the Invitation email, as a tag from `GET /api/v1/system/locales` such as `en`. */
             readonly suggested_locale?: string;
-            /** @description The time zone the new account gets if the invitee gives none when accepting, such as `Europe/Paris`. */
+            /** @description The time zone the new account gets if the invitee gives none when accepting, a name from `GET /api/v1/system/timezones` such as `Europe/Paris`. */
             readonly suggested_timezone?: string;
             /** @description A username to suggest. The invitee chooses their own username when accepting. */
             readonly suggested_username?: string;
@@ -17842,6 +18181,15 @@ export interface components {
             readonly minimum?: number;
             readonly minimum_duration?: string;
         };
+        /** @description One invalid setting. The message is translated for the caller's language and never repeats the setting's value. */
+        readonly SettingsFieldProblem: {
+            /** @description The stable problem, such as `between` or `required`, for clients that map it themselves. */
+            readonly code: string;
+            /** @description A sentence that says what to enter. */
+            readonly message: string;
+            /** @description The draft path with list positions as numbers, such as `Assistant.Providers.0.Timeout`. */
+            readonly path: string;
+        };
         readonly SettingsHistoryItem: {
             readonly author: {
                 /** @enum {string} */
@@ -17921,10 +18269,7 @@ export interface components {
                 readonly path: string;
                 readonly reauthenticate: boolean;
             }[];
-            readonly errors: readonly {
-                readonly message: string;
-                readonly path: string;
-            }[];
+            readonly errors: readonly components["schemas"]["SettingsFieldProblem"][];
             readonly lockout_risk: boolean;
             readonly reauthenticate: boolean;
         };
@@ -17980,6 +18325,8 @@ export interface components {
                 readonly message: string;
                 readonly passed: boolean;
             }[];
+            /** @description When the draft is invalid, the same problems a preview reports, next to a failed `settings.check.validation` check. Empty otherwise. */
+            readonly errors: readonly components["schemas"]["SettingsFieldProblem"][];
             readonly tested_on: {
                 readonly hostname: string;
                 readonly id: string;
@@ -18423,6 +18770,16 @@ export interface components {
              */
             readonly open_sittings: number;
         };
+        /** @description One language people can choose. */
+        readonly SystemLocale: {
+            /** @description The BCP 47 tag, as profiles and invitations store it. */
+            readonly tag: string;
+        };
+        /** @description One page of the languages people can choose, ordered by tag. */
+        readonly SystemLocalesResponse: {
+            readonly items: readonly components["schemas"]["SystemLocale"][];
+            readonly next_cursor?: components["schemas"]["NextCursor"];
+        };
         /** @description Whether the server is available, and whether the Desktop build in the request can use it. */
         readonly SystemPingResponse: {
             /** @description Plain-text message from the Institution's administrators. Omitted when there is none. */
@@ -18481,6 +18838,16 @@ export interface components {
         /** @description One page of the active plugins, ordered by name. */
         readonly SystemPluginsResponse: {
             readonly items: readonly components["schemas"]["SystemPlugin"][];
+            readonly next_cursor?: components["schemas"]["NextCursor"];
+        };
+        /** @description One time zone people can choose. */
+        readonly SystemTimezone: {
+            /** @description The IANA zone name, such as `Africa/Lagos` or `UTC`. */
+            readonly name: string;
+        };
+        /** @description One page of the time zones people can choose, ordered by name. */
+        readonly SystemTimezonesResponse: {
+            readonly items: readonly components["schemas"]["SystemTimezone"][];
             readonly next_cursor?: components["schemas"]["NextCursor"];
         };
         /** @description The Review to finalize or release, and its current revision. */
@@ -18695,9 +19062,9 @@ export interface components {
             readonly first_name?: string | null;
             /** @description New family name. Omit or send null to keep it. */
             readonly last_name?: string | null;
-            /** @description New language tag, such as `en` or `fr-CA`. Omit or send null to keep it. */
+            /** @description New language, a tag from `GET /api/v1/system/locales` such as `en`. Omit or send null to keep it. */
             readonly locale?: string | null;
-            /** @description New time zone name, such as `Europe/Paris`. Omit or send null to keep it. */
+            /** @description New time zone, a name from `GET /api/v1/system/timezones` such as `Europe/Paris`. Omit or send null to keep it. */
             readonly timezone?: string | null;
             /** @description New sign-in name. It is stored in lowercase and may use only letters, digits, `.`, `_` and `-`. Omit or send null to keep it. */
             readonly username?: string | null;
@@ -18765,7 +19132,7 @@ export interface components {
             readonly last_login_at?: string;
             /** @description Family name. It can be empty. */
             readonly last_name: string;
-            /** @description Preferred language tag, such as `en`. */
+            /** @description Preferred language, a tag from `GET /api/v1/system/locales` such as `en`. */
             readonly locale?: string;
             readonly mfa?: components["schemas"]["UserMFAResponse"];
             /**
@@ -18777,7 +19144,7 @@ export interface components {
             /** @description Relative URL of the User's profile picture. */
             readonly profile_picture_url: string;
             readonly summary?: components["schemas"]["UserDirectorySummary"];
-            /** @description Preferred time zone name, such as `Europe/Paris`. */
+            /** @description Preferred time zone, a name from `GET /api/v1/system/timezones` such as `Europe/Paris`. */
             readonly timezone?: string;
             /**
              * Format: date-time
@@ -18927,7 +19294,7 @@ export interface components {
             readonly last_login_at?: string;
             /** @description Family name. It can be empty. */
             readonly last_name: string;
-            /** @description Preferred language tag, such as `en` or `fr-CA`. Defaults to `en`. */
+            /** @description Preferred language, a tag from `GET /api/v1/system/locales` such as `en`. Defaults to `en`. */
             readonly locale?: string;
             readonly mfa?: components["schemas"]["UserMFAResponse"];
             /**
@@ -18938,7 +19305,7 @@ export interface components {
             readonly profile_picture_kind: components["schemas"]["ProfilePictureKind"];
             /** @description Relative URL of the User's profile picture. Once a picture has been uploaded, the URL carries a version query that changes with each account change, so a new upload or removal gets a new URL. */
             readonly profile_picture_url: string;
-            /** @description Preferred time zone name, such as `Europe/Paris`. Defaults to `UTC`. */
+            /** @description Preferred time zone, a name from `GET /api/v1/system/timezones` such as `Europe/Paris`. Defaults to `UTC`. */
             readonly timezone?: string;
             /**
              * Format: date-time
@@ -19680,6 +20047,26 @@ export interface components {
                 readonly "application/json": components["schemas"]["AffiliationListResponse"];
             };
         };
+        /** @description The models the provider serves. */
+        readonly AssistantModelListOK: {
+            headers: {
+                readonly "Cache-Control": components["headers"]["PrivateNoStore"];
+                readonly [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "items": [
+                 *         {
+                 *           "display_name": "Claude Sonnet 4.5",
+                 *           "id": "claude-sonnet-4-5"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                readonly "application/json": components["schemas"]["AssistantModelListResponse"];
+            };
+        };
         /** @description The assistant profiles. */
         readonly AssistantProfileListOK: {
             headers: {
@@ -19748,6 +20135,27 @@ export interface components {
                  *     }
                  */
                 readonly "application/json": components["schemas"]["AssistantProfileResponse"];
+            };
+        };
+        /** @description The configured assistant providers. */
+        readonly AssistantProviderListOK: {
+            headers: {
+                readonly "Cache-Control": components["headers"]["PrivateNoStore"];
+                readonly [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "items": [
+                 *         {
+                 *           "display_name": "Campus models",
+                 *           "kind": "openai_compatible",
+                 *           "name": "campus"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                readonly "application/json": components["schemas"]["AssistantProviderListResponse"];
             };
         };
         /** @description One page of an assistant transcript and the inventory that binds all of it */
@@ -20639,11 +21047,14 @@ export interface components {
                  *             "color_theme": "dark",
                  *             "cursor_blinking": "blink",
                  *             "cursor_style": "line",
+                 *             "editor_font_family": "ibm-plex-mono",
+                 *             "editor_font_ligatures": false,
                  *             "editor_font_size_px": 14,
                  *             "editor_line_height_px": 22,
                  *             "prefer_high_contrast": false,
                  *             "reduced_motion": false,
                  *             "screen_reader_mode": "auto",
+                 *             "ui_font_family": "ibm-plex-sans",
                  *             "zoom_percent": 100
                  *           }
                  *         },
@@ -21887,11 +22298,14 @@ export interface components {
                  *             "color_theme": "dark",
                  *             "cursor_blinking": "blink",
                  *             "cursor_style": "line",
+                 *             "editor_font_family": "ibm-plex-mono",
+                 *             "editor_font_ligatures": false,
                  *             "editor_font_size_px": 14,
                  *             "editor_line_height_px": 22,
                  *             "prefer_high_contrast": false,
                  *             "reduced_motion": false,
                  *             "screen_reader_mode": "auto",
+                 *             "ui_font_family": "ibm-plex-sans",
                  *             "zoom_percent": 100
                  *           }
                  *         },
@@ -24933,6 +25347,118 @@ export interface components {
                 readonly "application/problem+json": components["schemas"]["ProblemDetails"];
             };
         };
+        /** @description Notification changes after a sync cursor */
+        readonly NotificationChangesOK: {
+            headers: {
+                readonly "Cache-Control": components["headers"]["PrivateNoStore"];
+                readonly [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "items": [
+                 *         {
+                 *           "body": "2 candidates are waiting for help in Data Structures Midterm.",
+                 *           "created_at": "2026-09-14T09:12:40Z",
+                 *           "id": "5ebqfbnezgahdbx9oy7rfr6oro",
+                 *           "kind": "exam_sitting.help_waiting",
+                 *           "params": {
+                 *             "count": 2
+                 *           },
+                 *           "read_at": "2026-09-14T09:15:30Z",
+                 *           "resolved_at": "2026-09-14T09:20:11Z",
+                 *           "severity": "attention",
+                 *           "subject": {
+                 *             "id": "39kqk53i4cswfzbi7hbai1r8qg",
+                 *             "type": "exam_sitting"
+                 *           },
+                 *           "title": "Help requested",
+                 *           "updated_at": "2026-09-14T09:20:11Z"
+                 *         }
+                 *       ],
+                 *       "sync_cursor": 1209
+                 *     }
+                 */
+                readonly "application/json": components["schemas"]["NotificationChangesResponse"];
+            };
+        };
+        /** @description A page of the notification inbox */
+        readonly NotificationInboxOK: {
+            headers: {
+                readonly "Cache-Control": components["headers"]["PrivateNoStore"];
+                readonly [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "items": [
+                 *         {
+                 *           "body": "2 candidates are waiting for help in Data Structures Midterm.",
+                 *           "created_at": "2026-09-14T09:12:40Z",
+                 *           "id": "5ebqfbnezgahdbx9oy7rfr6oro",
+                 *           "kind": "exam_sitting.help_waiting",
+                 *           "params": {
+                 *             "count": 2
+                 *           },
+                 *           "severity": "attention",
+                 *           "subject": {
+                 *             "id": "39kqk53i4cswfzbi7hbai1r8qg",
+                 *             "type": "exam_sitting"
+                 *           },
+                 *           "title": "Help requested",
+                 *           "updated_at": "2026-09-14T09:14:02Z"
+                 *         }
+                 *       ],
+                 *       "sync_cursor": 1207,
+                 *       "unread_count": 1
+                 *     }
+                 */
+                readonly "application/json": components["schemas"]["NotificationInboxResponse"];
+            };
+        };
+        /** @description The inbox after the change */
+        readonly NotificationInboxStateOK: {
+            headers: {
+                readonly "Cache-Control": components["headers"]["PrivateNoStore"];
+                readonly [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "sync_cursor": 1210,
+                 *       "unread_count": 0
+                 *     }
+                 */
+                readonly "application/json": components["schemas"]["NotificationInboxState"];
+            };
+        };
+        /** @description The notification */
+        readonly NotificationOK: {
+            headers: {
+                readonly "Cache-Control": components["headers"]["PrivateNoStore"];
+                readonly [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "body": "Lab laptop 4 was registered to your account. If this wasn't you, end its session.",
+                 *       "created_at": "2026-09-14T08:02:11Z",
+                 *       "id": "8kpous3h9nfemqtwz47ydgjcx1",
+                 *       "kind": "account.desktop_registered",
+                 *       "params": {},
+                 *       "read_at": "2026-09-14T08:40:00Z",
+                 *       "severity": "attention",
+                 *       "subject": {
+                 *         "id": "qtwz47ydgjcx1ia56br8kpous3",
+                 *         "type": "desktop_registration"
+                 *       },
+                 *       "title": "New Desktop signed in",
+                 *       "updated_at": "2026-09-14T08:02:11Z"
+                 *     }
+                 */
+                readonly "application/json": components["schemas"]["Notification"];
+            };
+        };
         /** @description The onboarding import. Its validation or commit now runs in the background; poll the import to follow it. */
         readonly OnboardingImportAccepted: {
             headers: {
@@ -26916,6 +27442,26 @@ export interface components {
                 readonly "application/json": components["schemas"]["SystemActivityResponse"];
             };
         };
+        /** @description The languages people can choose */
+        readonly SystemLocalesOK: {
+            headers: {
+                /** @description Always `private, max-age=3600`. The list changes only with a server release. */
+                readonly "Cache-Control"?: string;
+                readonly [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "items": [
+                 *         {
+                 *           "tag": "en"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                readonly "application/json": components["schemas"]["SystemLocalesResponse"];
+            };
+        };
         /** @description Availability and compatibility for the Desktop build in the request */
         readonly SystemPingOK: {
             headers: {
@@ -26966,6 +27512,29 @@ export interface components {
                  *     }
                  */
                 readonly "application/json": components["schemas"]["SystemPluginsResponse"];
+            };
+        };
+        /** @description The time zones people can choose */
+        readonly SystemTimezonesOK: {
+            headers: {
+                /** @description Always `private, max-age=3600`. The list changes only with a server release. */
+                readonly "Cache-Control"?: string;
+                readonly [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "items": [
+                 *         {
+                 *           "name": "Africa/Abidjan"
+                 *         },
+                 *         {
+                 *           "name": "Africa/Accra"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                readonly "application/json": components["schemas"]["SystemTimezonesResponse"];
             };
         };
         /** @description Rate limited */
@@ -30064,6 +30633,55 @@ export interface operations {
             readonly 503: components["responses"]["ServiceUnavailable"];
         };
     };
+    readonly listAssistantProviders: {
+        readonly parameters: {
+            readonly query?: {
+                /** @description Maximum number of items to return in this page. */
+                readonly limit?: components["parameters"]["PageLimit"];
+                /** @description The `next_cursor` from the previous page, sent back exactly as received. Omit it to get the first page. */
+                readonly cursor?: components["parameters"]["PageCursor"];
+            };
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            readonly 200: components["responses"]["AssistantProviderListOK"];
+            readonly 400: components["responses"]["BadRequest"];
+            readonly 401: components["responses"]["Unauthorized"];
+            readonly 403: components["responses"]["Forbidden"];
+            readonly 404: components["responses"]["NotFound"];
+            readonly 500: components["responses"]["InternalError"];
+            readonly 503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    readonly listAssistantProviderModels: {
+        readonly parameters: {
+            readonly query?: {
+                /** @description Maximum number of items to return in this page. */
+                readonly limit?: components["parameters"]["PageLimit"];
+                /** @description The `next_cursor` from the previous page, sent back exactly as received. Omit it to get the first page. */
+                readonly cursor?: components["parameters"]["PageCursor"];
+            };
+            readonly header?: never;
+            readonly path: {
+                /** @description The provider's configured name. */
+                readonly provider_name: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            readonly 200: components["responses"]["AssistantModelListOK"];
+            readonly 400: components["responses"]["BadRequest"];
+            readonly 401: components["responses"]["Unauthorized"];
+            readonly 403: components["responses"]["Forbidden"];
+            readonly 404: components["responses"]["NotFound"];
+            readonly 500: components["responses"]["InternalError"];
+            readonly 503: components["responses"]["ServiceUnavailable"];
+        };
+    };
     readonly listAuditEvents: {
         readonly parameters: {
             readonly query?: {
@@ -31313,6 +31931,8 @@ export interface operations {
     readonly listDesktopReleases: {
         readonly parameters: {
             readonly query?: {
+                /** @description Search text, trimmed and matched ignoring case. A build matches when its release starts with it, its build ID contains it, or its platform equals it. A cursor continues only the search it came from. */
+                readonly q?: string;
                 /** @description Maximum number of items to return in this page. */
                 readonly limit?: components["parameters"]["PageLimit"];
                 /** @description The `next_cursor` from the previous page, sent back exactly as received. Omit it to get the first page. */
@@ -31336,6 +31956,7 @@ export interface operations {
                      *       "items": [
                      *         {
                      *           "architecture": "arm64",
+                     *           "blocked": false,
                      *           "build_id": "desktop-1.4.0-darwin-arm64",
                      *           "newest": true,
                      *           "platform": "darwin",
@@ -31344,6 +31965,7 @@ export interface operations {
                      *         },
                      *         {
                      *           "architecture": "arm64",
+                     *           "blocked": true,
                      *           "build_id": "desktop-1.3.2-darwin-arm64",
                      *           "newest": false,
                      *           "platform": "darwin",
@@ -37446,8 +38068,8 @@ export interface operations {
             readonly query?: {
                 /** @description Return only Bindings for this User. */
                 readonly user_id?: components["schemas"]["ID"];
-                /** @description Return only Bindings at this kind of scope, `institution`, `academic_unit` or `class`. Send it with `scope_id`. */
-                readonly scope_type?: string;
+                /** @description Return only Bindings at this kind of scope. Send it with `scope_id`. */
+                readonly scope_type?: "institution" | "academic_unit" | "class";
                 /** @description Return only Bindings at this Institution, Academic Unit or Class. Send it with `scope_type`. */
                 readonly scope_id?: components["schemas"]["ID"];
                 /** @description Return the current Bindings of any listed Role inside your role_binding.view scopes. Repeat the parameter for up to 16 Roles. A repeated Role counts once. You need Institution-wide role.view, and every Role must exist and not be archived, or the request fails with `request.invalid` on `role_id`. You can't combine it with `user_id`, `scope_type` or `scope_id`. */
@@ -38328,6 +38950,7 @@ export interface operations {
                      *           "passed": true
                      *         }
                      *       ],
+                     *       "errors": [],
                      *       "tested_on": {
                      *         "hostname": "node-a",
                      *         "id": "ybndrfg8ejkmcpqxot1uwisza3"
@@ -38987,6 +39610,27 @@ export interface operations {
             readonly 503: components["responses"]["ServiceUnavailable"];
         };
     };
+    readonly listSystemLocales: {
+        readonly parameters: {
+            readonly query?: {
+                /** @description Maximum number of items to return in this page. */
+                readonly limit?: components["parameters"]["PageLimit"];
+                /** @description The `next_cursor` from the previous page, sent back exactly as received. Omit it to get the first page. */
+                readonly cursor?: components["parameters"]["PageCursor"];
+            };
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            readonly 200: components["responses"]["SystemLocalesOK"];
+            readonly 400: components["responses"]["BadRequest"];
+            readonly 401: components["responses"]["Unauthorized"];
+            readonly 500: components["responses"]["InternalError"];
+            readonly 503: components["responses"]["ServiceUnavailable"];
+        };
+    };
     readonly pingSystem: {
         readonly parameters: {
             readonly query: {
@@ -39027,6 +39671,27 @@ export interface operations {
         readonly requestBody?: never;
         readonly responses: {
             readonly 200: components["responses"]["SystemPluginsOK"];
+            readonly 400: components["responses"]["BadRequest"];
+            readonly 401: components["responses"]["Unauthorized"];
+            readonly 500: components["responses"]["InternalError"];
+            readonly 503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    readonly listSystemTimezones: {
+        readonly parameters: {
+            readonly query?: {
+                /** @description Maximum number of items to return in this page. */
+                readonly limit?: components["parameters"]["PageLimit"];
+                /** @description The `next_cursor` from the previous page, sent back exactly as received. Omit it to get the first page. */
+                readonly cursor?: components["parameters"]["PageCursor"];
+            };
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            readonly 200: components["responses"]["SystemTimezonesOK"];
             readonly 400: components["responses"]["BadRequest"];
             readonly 401: components["responses"]["Unauthorized"];
             readonly 500: components["responses"]["InternalError"];
@@ -39365,6 +40030,123 @@ export interface operations {
             readonly 409: components["responses"]["Conflict"];
             readonly 500: components["responses"]["InternalError"];
             readonly 501: components["responses"]["NotImplemented"];
+            readonly 503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    readonly listCurrentUserNotifications: {
+        readonly parameters: {
+            readonly query?: {
+                /** @description Maximum number of notifications to return in this page. */
+                readonly limit?: number;
+                /** @description The `next_cursor` from the previous page, sent back unchanged. If the server rejects it, start again from the first page. */
+                readonly cursor?: string;
+            };
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            readonly 200: components["responses"]["NotificationInboxOK"];
+            readonly 400: components["responses"]["BadRequest"];
+            readonly 401: components["responses"]["Unauthorized"];
+            readonly 500: components["responses"]["InternalError"];
+            readonly 503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    readonly listCurrentUserNotificationChanges: {
+        readonly parameters: {
+            readonly query?: {
+                /** @description Maximum number of changes to return. */
+                readonly limit?: number;
+                /** @description A `sync_cursor` from this API or from a `current_user.notifications.changed` event, or the `next_cursor` of the previous page. Leave it out to read every change. */
+                readonly cursor?: string;
+            };
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            readonly 200: components["responses"]["NotificationChangesOK"];
+            readonly 400: components["responses"]["BadRequest"];
+            readonly 401: components["responses"]["Unauthorized"];
+            readonly 500: components["responses"]["InternalError"];
+            readonly 503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    readonly markCurrentUserNotificationsRead: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /** @description The newest `sync_cursor` the reader was shown. */
+        readonly requestBody: {
+            readonly content: {
+                /**
+                 * @example {
+                 *       "up_to": 1207
+                 *     }
+                 */
+                readonly "application/json": components["schemas"]["NotificationReadAllRequest"];
+            };
+        };
+        readonly responses: {
+            readonly 200: components["responses"]["NotificationInboxStateOK"];
+            readonly 400: components["responses"]["BadRequest"];
+            readonly 401: components["responses"]["Unauthorized"];
+            readonly 403: components["responses"]["Forbidden"];
+            readonly 500: components["responses"]["InternalError"];
+            readonly 503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    readonly dismissCurrentUserNotification: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                /** @description The notification's ID. */
+                readonly notification_id: components["schemas"]["NotificationID"];
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description The notification is dismissed. */
+            readonly 204: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            readonly 400: components["responses"]["BadRequest"];
+            readonly 401: components["responses"]["Unauthorized"];
+            readonly 403: components["responses"]["Forbidden"];
+            readonly 404: components["responses"]["NotFound"];
+            readonly 500: components["responses"]["InternalError"];
+            readonly 503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    readonly markCurrentUserNotificationRead: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                /** @description The notification's ID. */
+                readonly notification_id: components["schemas"]["NotificationID"];
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            readonly 200: components["responses"]["NotificationOK"];
+            readonly 400: components["responses"]["BadRequest"];
+            readonly 401: components["responses"]["Unauthorized"];
+            readonly 403: components["responses"]["Forbidden"];
+            readonly 404: components["responses"]["NotFound"];
+            readonly 500: components["responses"]["InternalError"];
             readonly 503: components["responses"]["ServiceUnavailable"];
         };
     };

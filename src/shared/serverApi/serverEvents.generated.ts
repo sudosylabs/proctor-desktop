@@ -1262,6 +1262,15 @@ export interface components {
             readonly required_reservation_bytes: number;
         };
         /**
+         * Notifications changed
+         * @description The User's notification inbox changed. sync_cursor is the highest change the inbox holds; a client whose own cursor is lower reads the changes after its own.
+         */
+        readonly notifications_changed: {
+            /** @constant */
+            readonly schema_version: 1;
+            readonly sync_cursor: number;
+        };
+        /**
          * Onboarding import changed
          * @description Names an onboarding import that entered a new state. Rows, counts and the file name are never included.
          */
@@ -1500,6 +1509,7 @@ export const serverEventCatalog = {
 	"candidate.exam_activity.changed": { "@user": "collection_invalidation" },
 	"class.changed": { "class.view": "class_changed" },
 	"current_user.context.changed": { "@user": "collection_invalidation" },
+	"current_user.notifications.changed": { "@user": "notifications_changed" },
 	"current_user.sessions.changed": { "@user": "collection_invalidation" },
 	"desktop_compatibility_policy.changed": { "desktop_compatibility_policy.manage": null },
 	"exam.counts.changed": { "exam.view": "exam_counts_changed" },
@@ -1568,6 +1578,7 @@ export interface ServerEventVariants {
 	"candidate.exam_activity.changed": { "@user": components['schemas']["collection_invalidation"] };
 	"class.changed": { "class.view": components['schemas']["class_changed"] };
 	"current_user.context.changed": { "@user": components['schemas']["collection_invalidation"] };
+	"current_user.notifications.changed": { "@user": components['schemas']["notifications_changed"] };
 	"current_user.sessions.changed": { "@user": components['schemas']["collection_invalidation"] };
 	"desktop_compatibility_policy.changed": { "desktop_compatibility_policy.manage": undefined };
 	"exam.counts.changed": { "exam.view": components['schemas']["exam_counts_changed"] };

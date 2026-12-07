@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "sha256": "13bdd7bfb7ae77255d7917504f46b94997b68af1e8de688a21b0c71bd5156cda",
-  "paths": 331,
+  "sha256": "077ee7437552ce65c662d168d082446c56c64caa5a39a9eb3988dcc7e22855cb",
+  "paths": 340,
   "operations": [
     {
       "operationId": "runAcademicAdministrationBatch",
@@ -211,6 +211,18 @@
       "operationId": "getAssistantProfileUsage",
       "method": "GET",
       "path": "/api/v1/assistant-profiles/{assistant_profile_id}/usage",
+      "transport": "http"
+    },
+    {
+      "operationId": "listAssistantProviders",
+      "method": "GET",
+      "path": "/api/v1/assistant-providers",
+      "transport": "http"
+    },
+    {
+      "operationId": "listAssistantProviderModels",
+      "method": "GET",
+      "path": "/api/v1/assistant-providers/{provider_name}/models",
       "transport": "http"
     },
     {
@@ -2050,6 +2062,12 @@
       "transport": "http"
     },
     {
+      "operationId": "listSystemLocales",
+      "method": "GET",
+      "path": "/api/v1/system/locales",
+      "transport": "http"
+    },
+    {
       "operationId": "pingSystem",
       "method": "GET",
       "path": "/api/v1/system/ping",
@@ -2059,6 +2077,12 @@
       "operationId": "listActiveSystemPlugins",
       "method": "GET",
       "path": "/api/v1/system/plugins",
+      "transport": "http"
+    },
+    {
+      "operationId": "listSystemTimezones",
+      "method": "GET",
+      "path": "/api/v1/system/timezones",
       "transport": "http"
     },
     {
@@ -2149,6 +2173,36 @@
       "operationId": "setupMFA",
       "method": "POST",
       "path": "/api/v1/users/me/mfa/setup",
+      "transport": "http"
+    },
+    {
+      "operationId": "listCurrentUserNotifications",
+      "method": "GET",
+      "path": "/api/v1/users/me/notifications",
+      "transport": "http"
+    },
+    {
+      "operationId": "listCurrentUserNotificationChanges",
+      "method": "GET",
+      "path": "/api/v1/users/me/notifications/changes",
+      "transport": "http"
+    },
+    {
+      "operationId": "markCurrentUserNotificationsRead",
+      "method": "POST",
+      "path": "/api/v1/users/me/notifications/read",
+      "transport": "http"
+    },
+    {
+      "operationId": "dismissCurrentUserNotification",
+      "method": "POST",
+      "path": "/api/v1/users/me/notifications/{notification_id}/dismiss",
+      "transport": "http"
+    },
+    {
+      "operationId": "markCurrentUserNotificationRead",
+      "method": "POST",
+      "path": "/api/v1/users/me/notifications/{notification_id}/read",
       "transport": "http"
     },
     {
