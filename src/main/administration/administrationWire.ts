@@ -1190,7 +1190,7 @@ export function settingsPreview(
 			reauthenticate: change.reauthenticate,
 			notifyAdministrators: change.notify_administrators
 		})),
-		errors: p.errors.map((error) => ({ path: error.path, message: error.message })),
+		errors: p.errors.map((error) => ({ path: error.path, code: error.code, message: error.message })),
 		affectsExams: p.affects_exams,
 		lockoutRisk: p.lockout_risk,
 		reauthenticate: p.reauthenticate,

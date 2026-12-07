@@ -738,7 +738,7 @@ export const administrationReads = {
 		/** Everyone holding any of these Roles now; not with a user or scope. */
 		roleIds: { optional: { list: 'id', max: 16 } },
 		userId: { optional: 'id' },
-		scopeType: { optional: 'code' },
+		scopeType: { optional: invitationScopeTypes },
 		scopeId: { optional: 'id' }
 	},
 	accessPolicy: {},
@@ -2119,8 +2119,8 @@ export const administrationResources = {
 	},
 	settingsPreview: {
 		changes: { list: { shape: settingEffectShape }, max: 256 },
-		/** Each problem in the server's own words, by the setting it names. */
-		errors: { list: { shape: { path: 'settingPath', message: 'longText' } }, max: 256 },
+		/** Each problem in the server's own words, by the setting it names; logic keys on `code`. */
+		errors: { list: { shape: { path: 'settingPath', code: 'code', message: 'longText' } }, max: 256 },
 		affectsExams: 'flag',
 		lockoutRisk: 'flag',
 		reauthenticate: 'flag',

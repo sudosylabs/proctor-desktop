@@ -1,6 +1,6 @@
 {
   "generatedBy": "settings.registry",
-  "registryFingerprint": "fnv1a64:5bc454d7cdb1a13a",
+  "registryFingerprint": "fnv1a64:3ff76ac629d5b305",
   "settings": [
     {
       "id": "workbench.hover.delay",
@@ -151,6 +151,23 @@
       "candidate": "policyConstrained"
     },
     {
+      "id": "workbench.fontFamily",
+      "title": "App font",
+      "titleMessageId": "settings.appfont.title",
+      "description": "For Proctor’s pages, exams included. Codes, times and usernames stay in IBM Plex Mono.",
+      "descriptionMessageId": "settings.appfont.description",
+      "default": "ibm-plex-sans",
+      "storage": "portableUser",
+      "domain": "appearance",
+      "windows": [
+        "authenticated",
+        "candidate"
+      ],
+      "languageOverride": false,
+      "activation": "immediate",
+      "candidate": "eligible"
+    },
+    {
       "id": "window.zoomLevel",
       "title": "Interface size",
       "titleMessageId": "settings.zoom.title",
@@ -166,6 +183,40 @@
       "languageOverride": false,
       "activation": "immediate",
       "candidate": "policyConstrained"
+    },
+    {
+      "id": "editor.fontFamily",
+      "title": "Font",
+      "titleMessageId": "settings.editor.fontfamily.title",
+      "description": "For code in the exam editor.",
+      "descriptionMessageId": "settings.editor.fontfamily.description",
+      "default": "ibm-plex-mono",
+      "storage": "portableUser",
+      "domain": "editor",
+      "windows": [
+        "authenticated",
+        "candidate"
+      ],
+      "languageOverride": false,
+      "activation": "immediate",
+      "candidate": "eligible"
+    },
+    {
+      "id": "editor.fontLigatures",
+      "title": "Font ligatures",
+      "titleMessageId": "settings.editor.fontligatures.title",
+      "description": "Draws pairs such as -> and != as one sign, in fonts that have them.",
+      "descriptionMessageId": "settings.editor.fontligatures.description",
+      "default": false,
+      "storage": "portableUser",
+      "domain": "editor",
+      "windows": [
+        "authenticated",
+        "candidate"
+      ],
+      "languageOverride": false,
+      "activation": "immediate",
+      "candidate": "eligible"
     },
     {
       "id": "editor.fontSize",

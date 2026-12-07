@@ -270,6 +270,29 @@ export const SETTINGS_MANIFEST = [
 		})
 	},
 	{
+		id: 'workbench.fontFamily',
+		type: 'string',
+		default: 'ibm-plex-sans',
+		enum: ['ibm-plex-sans', 'atkinson-hyperlegible', 'opendyslexic', 'system'],
+		storage: 'portableUser',
+		domain: 'appearance',
+		windows: ['authenticated', 'candidate'],
+		languageOverride: false,
+		activation: 'immediate',
+		candidate: 'eligible',
+		title: defineMessage({
+			id: 'settings.appfont.title',
+			defaultMessage: 'App font',
+			description: 'Title for the font Proctor uses for its own pages.'
+		}),
+		description: defineMessage({
+			id: 'settings.appfont.description',
+			defaultMessage:
+				'For Proctor’s pages, exams included. Codes, times and usernames stay in IBM Plex Mono.',
+			description: 'Description of the app font setting.'
+		})
+	},
+	{
 		id: 'window.zoomLevel',
 		type: 'integer',
 		default: 100,
@@ -290,6 +313,57 @@ export const SETTINGS_MANIFEST = [
 			id: 'settings.zoom.description',
 			defaultMessage: 'Makes everything in Proctor larger or smaller.',
 			description: 'Description of the interface zoom setting.'
+		})
+	},
+	{
+		id: 'editor.fontFamily',
+		type: 'string',
+		default: 'ibm-plex-mono',
+		enum: [
+			'ibm-plex-mono',
+			'jetbrains-mono',
+			'fira-code',
+			'cascadia-code',
+			'source-code-pro',
+			'atkinson-hyperlegible-mono',
+			'opendyslexic-mono'
+		],
+		storage: 'portableUser',
+		domain: 'editor',
+		windows: ['authenticated', 'candidate'],
+		languageOverride: false,
+		activation: 'immediate',
+		candidate: 'eligible',
+		title: defineMessage({
+			id: 'settings.editor.fontfamily.title',
+			defaultMessage: 'Font',
+			description: 'Title for the editor font setting.'
+		}),
+		description: defineMessage({
+			id: 'settings.editor.fontfamily.description',
+			defaultMessage: 'For code in the exam editor.',
+			description: 'Description of the editor font setting.'
+		})
+	},
+	{
+		id: 'editor.fontLigatures',
+		type: 'boolean',
+		default: false,
+		storage: 'portableUser',
+		domain: 'editor',
+		windows: ['authenticated', 'candidate'],
+		languageOverride: false,
+		activation: 'immediate',
+		candidate: 'eligible',
+		title: defineMessage({
+			id: 'settings.editor.fontligatures.title',
+			defaultMessage: 'Font ligatures',
+			description: 'Title for the editor font ligatures setting.'
+		}),
+		description: defineMessage({
+			id: 'settings.editor.fontligatures.description',
+			defaultMessage: 'Draws pairs such as -> and != as one sign, in fonts that have them.',
+			description: 'Description of the editor font ligatures setting.'
 		})
 	},
 	{
@@ -686,6 +760,24 @@ export const SETTINGS_MANIFEST = [
 	}
 ] as const satisfies readonly SettingDeclaration[];
 
+export const APP_FONT_FAMILIES = [
+	'ibm-plex-sans',
+	'atkinson-hyperlegible',
+	'opendyslexic',
+	'system'
+] as const;
+export type AppFontFamily = (typeof APP_FONT_FAMILIES)[number];
+export const EDITOR_FONT_FAMILIES = [
+	'ibm-plex-mono',
+	'jetbrains-mono',
+	'fira-code',
+	'cascadia-code',
+	'source-code-pro',
+	'atkinson-hyperlegible-mono',
+	'opendyslexic-mono'
+] as const;
+export type EditorFontFamily = (typeof EDITOR_FONT_FAMILIES)[number];
+
 export type SettingId = (typeof SETTINGS_MANIFEST)[number]['id'];
 export type EffectiveSettingId = Exclude<
 	SettingId,
@@ -703,6 +795,9 @@ export interface SettingValueMap {
 	readonly 'administration.lists': AdministrationLists;
 	readonly 'workbench.preferHighContrast': boolean;
 	readonly 'window.zoomLevel': number;
+	readonly 'workbench.fontFamily': AppFontFamily;
+	readonly 'editor.fontFamily': EditorFontFamily;
+	readonly 'editor.fontLigatures': boolean;
 	readonly 'editor.fontSize': number;
 	readonly 'editor.lineHeight': number;
 	readonly 'editor.tabSize': number;

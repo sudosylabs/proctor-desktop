@@ -1,6 +1,6 @@
 {
   "generatedBy": "settings.registry",
-  "registryFingerprint": "fnv1a64:5bc454d7cdb1a13a",
+  "registryFingerprint": "fnv1a64:3ff76ac629d5b305",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "additionalProperties": true,
@@ -136,6 +136,18 @@
       "title": "High contrast",
       "description": "Stronger borders and text, for either theme."
     },
+    "workbench.fontFamily": {
+      "type": "string",
+      "default": "ibm-plex-sans",
+      "enum": [
+        "ibm-plex-sans",
+        "atkinson-hyperlegible",
+        "opendyslexic",
+        "system"
+      ],
+      "title": "App font",
+      "description": "For Proctor’s pages, exams included. Codes, times and usernames stay in IBM Plex Mono."
+    },
     "window.zoomLevel": {
       "type": "integer",
       "default": 100,
@@ -143,6 +155,27 @@
       "maximum": 200,
       "title": "Interface size",
       "description": "Makes everything in Proctor larger or smaller."
+    },
+    "editor.fontFamily": {
+      "type": "string",
+      "default": "ibm-plex-mono",
+      "enum": [
+        "ibm-plex-mono",
+        "jetbrains-mono",
+        "fira-code",
+        "cascadia-code",
+        "source-code-pro",
+        "atkinson-hyperlegible-mono",
+        "opendyslexic-mono"
+      ],
+      "title": "Font",
+      "description": "For code in the exam editor."
+    },
+    "editor.fontLigatures": {
+      "type": "boolean",
+      "default": false,
+      "title": "Font ligatures",
+      "description": "Draws pairs such as -> and != as one sign, in fonts that have them."
     },
     "editor.fontSize": {
       "type": "integer",

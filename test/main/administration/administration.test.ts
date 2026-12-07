@@ -2378,7 +2378,13 @@ void test('a settings preview names each problem in the server’s words', async
 					notify_administrators: false
 				}
 			],
-			errors: [{ path: 'Mail.FromAddress', message: 'Must be one plain email address.' }],
+			errors: [
+				{
+					path: 'Mail.FromAddress',
+					code: 'email',
+					message: 'Enter a plain email address, such as help@example.edu.'
+				}
+			],
 			affects_exams: false,
 			lockout_risk: false,
 			reauthenticate: false
@@ -2394,7 +2400,11 @@ void test('a settings preview names each problem in the server’s words', async
 		});
 
 		assert.ok(preview.kind === 'data' && preview.data.resource === 'settingsPreview');
-		assert.equal(preview.data.value.errors[0]!.message, 'Must be one plain email address.');
+		assert.deepEqual(preview.data.value.errors[0], {
+			path: 'Mail.FromAddress',
+			code: 'email',
+			message: 'Enter a plain email address, such as help@example.edu.'
+		});
 	} finally {
 		h.dispose();
 	}
