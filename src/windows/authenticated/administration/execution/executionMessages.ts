@@ -360,11 +360,6 @@ export const executionMessages = Object.freeze({
 		defaultMessage: 'Provider',
 		description: 'Field: the model provider, by its name in the server’s configuration.'
 	}),
-	assistantProviderHint: defineMessage({
-		id: 'administration.assistant.field.provider.hint',
-		defaultMessage: 'As the server’s configuration names it, such as anthropic.',
-		description: 'Under the Provider field.'
-	}),
 	assistantModel: defineMessage({
 		id: 'administration.assistant.field.model',
 		defaultMessage: 'Model',
@@ -412,15 +407,75 @@ export const executionMessages = Object.freeze({
 		defaultMessage: 'Save profile',
 		description: 'Saves a new profile.'
 	}),
+	assistantProvidersLoading: defineMessage({
+		id: 'administration.assistant.providers.loading',
+		defaultMessage: 'Loading providers…',
+		description: 'The Provider field while the configured providers load.'
+	}),
+	assistantProvidersFailed: defineMessage({
+		id: 'administration.assistant.providers.failed',
+		defaultMessage: 'The providers couldn’t be loaded.',
+		description: 'Under Provider when the providers failed to load.'
+	}),
+	assistantProvidersNone: defineMessage({
+		id: 'administration.assistant.providers.none',
+		defaultMessage: 'No providers set up',
+		description: 'The Provider field when the server has no provider configured.'
+	}),
+	assistantProvidersNoneHint: defineMessage({
+		id: 'administration.assistant.providers.none.hint',
+		defaultMessage: 'Set one up in Server settings first.',
+		description: 'Under Provider when none is configured.'
+	}),
+	assistantProvidersOpenSettings: defineMessage({
+		id: 'administration.assistant.providers.open.settings',
+		defaultMessage: 'Open Assistant settings',
+		description: 'Opens Server settings at Assistant, where providers are set up.'
+	}),
+	assistantModelWaiting: defineMessage({
+		id: 'administration.assistant.model.waiting',
+		defaultMessage: 'Choose a provider first',
+		description: 'The Model field until a provider is chosen.'
+	}),
+	assistantModelLoading: defineMessage({
+		id: 'administration.assistant.model.loading',
+		defaultMessage: 'Loading models…',
+		description: 'The Model field while the provider’s models load.'
+	}),
+	assistantModelFind: defineMessage({
+		id: 'administration.assistant.model.find',
+		defaultMessage: 'Find a model',
+		description: 'The find field over a provider’s models.'
+	}),
+	assistantModelUnreachable: defineMessage({
+		id: 'administration.assistant.model.unreachable',
+		defaultMessage: '{provider} can’t be reached, so its models can’t be listed.',
+		description: 'Under Model when the provider didn’t answer.'
+	}),
+	assistantModelFailed: defineMessage({
+		id: 'administration.assistant.model.failed',
+		defaultMessage: 'The models couldn’t be loaded.',
+		description: 'Under Model when its list failed to load for another reason.'
+	}),
+	assistantProviderGone: defineMessage({
+		id: 'administration.assistant.provider.gone',
+		defaultMessage: '{provider} is no longer set up. Choose another provider.',
+		description: 'Under Provider when the chosen provider was removed from the server.'
+	}),
+	assistantModelsNone: defineMessage({
+		id: 'administration.assistant.models.none',
+		defaultMessage: '{provider} lists no models.',
+		description: 'In the model list when the provider lists none.'
+	}),
+	assistantModelNoMatch: defineMessage({
+		id: 'administration.assistant.model.no.match',
+		defaultMessage: 'No model matches “{text}”.',
+		description: 'In the model list when nothing matches what was typed.'
+	}),
 	assistantNameInvalid: defineMessage({
 		id: 'administration.assistant.name.invalid',
 		defaultMessage: 'Start with a letter.',
 		description: 'When a profile’s name gives no usable short name.'
-	}),
-	assistantProviderInvalid: defineMessage({
-		id: 'administration.assistant.provider.invalid',
-		defaultMessage: 'Lowercase letters, digits and hyphens, starting with a letter.',
-		description: 'When a provider name isn’t in the server’s form.'
 	}),
 	numberRange: defineMessage({
 		id: 'administration.number.range',
@@ -572,20 +627,65 @@ export const executionMessages = Object.freeze({
 		defaultMessage: 'Lowercase letters, digits and hyphens, such as node22-postgres.',
 		description: 'Under the Name field.'
 	}),
+	environmentImageFind: defineMessage({
+		id: 'administration.environments.image.find',
+		defaultMessage: 'Find an image',
+		description: 'The find field over the images the execution hosts have.'
+	}),
+	environmentImageLoading: defineMessage({
+		id: 'administration.environments.image.loading',
+		defaultMessage: 'Loading images…',
+		description: 'The Image field while the execution hosts are read.'
+	}),
+	environmentImageFailed: defineMessage({
+		id: 'administration.environments.image.failed',
+		defaultMessage: 'The images couldn’t be loaded.',
+		description: 'Under Image when the execution hosts couldn’t be read.'
+	}),
+	environmentImagesNone: defineMessage({
+		id: 'administration.environments.images.none',
+		defaultMessage: 'No images listed',
+		description: 'The Image field when no host lists an image.'
+	}),
+	environmentImagesNoneHint: defineMessage({
+		id: 'administration.environments.images.none.hint',
+		defaultMessage: 'No execution host lists an image yet. Check Execution hosts.',
+		description: 'Under Image when no host lists an image.'
+	}),
+	environmentImageNoMatch: defineMessage({
+		id: 'administration.environments.image.no.match',
+		defaultMessage: 'No image matches “{text}”.',
+		description: 'In the image list when nothing matches what was typed.'
+	}),
+	environmentImageEveryHost: defineMessage({
+		id: 'administration.environments.image.every.host',
+		defaultMessage: 'Every host',
+		description: 'Beside an image every usable host has.'
+	}),
+	environmentImageSomeHosts: defineMessage({
+		id: 'administration.environments.image.some.hosts',
+		defaultMessage: '{count} of {total} hosts',
+		description: 'Beside an image only some usable hosts have.'
+	}),
+	environmentImageNoHost: defineMessage({
+		id: 'administration.environments.image.no.host',
+		defaultMessage: 'No usable host',
+		description: 'Beside an image no usable host has; it can’t be chosen.'
+	}),
+	environmentImageOnEvery: defineMessage({
+		id: 'administration.environments.image.on.every',
+		defaultMessage: 'On every host.',
+		description: 'Under Image once an image every usable host has is chosen.'
+	}),
+	environmentImageOnSome: defineMessage({
+		id: 'administration.environments.image.on.some',
+		defaultMessage: 'On {count} of {total} hosts. Attempts run only on those.',
+		description: 'Under Image once an image only some hosts have is chosen.'
+	}),
 	environmentImage: defineMessage({
 		id: 'administration.environments.field.image',
 		defaultMessage: 'Image',
 		description: 'Field: the execution image, by the name the hosts offer.'
-	}),
-	environmentImageHint: defineMessage({
-		id: 'administration.environments.field.image.hint',
-		defaultMessage: 'As the execution hosts name it.',
-		description: 'Under the Image field.'
-	}),
-	environmentImageInvalid: defineMessage({
-		id: 'administration.environments.image.invalid',
-		defaultMessage: 'Letters, digits, dots, underscores, colons or hyphens.',
-		description: 'When an image name isn’t in the hosts’ form.'
 	}),
 	environmentCpu: defineMessage({
 		id: 'administration.environments.field.cpu',

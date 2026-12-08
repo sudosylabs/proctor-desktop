@@ -197,6 +197,14 @@ class FakeAdministration implements AdministrationClient {
 				return data('settingsStatus', { checklist: [], nodes: [], pending: [] });
 			case 'systemLocales':
 				return data('systemLocales', { items: ['en', 'fr-CA', 'fr-FR'] });
+			case 'assistantProviders':
+				return data('assistantProviders', {
+					items: [{ name: 'anthropic', displayName: 'Anthropic', kind: 'anthropic' }]
+				});
+			case 'assistantModels':
+				return intent.provider === 'anthropic'
+					? data('assistantModels', { items: [{ id: 'model-a', displayName: 'Model A' }] })
+					: { kind: 'error', reason: 'notFound' };
 			case 'desktopCompatibility':
 				return data('desktopCompatibility', {
 					revision: 1,
@@ -251,6 +259,8 @@ function data<
 	| 'settingsStatus'
 	| 'settingsPreview'
 	| 'systemLocales'
+	| 'assistantProviders'
+	| 'assistantModels'
 	| 'desktopCompatibility'
 	| 'desktopReleases'
 >(resource: R, value: unknown): AdministrationResponse {
@@ -858,6 +868,34 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 		newProfile()!.click();
 		const form = (): HTMLDialogElement | null => host.querySelector('dialog[open]');
 		await wait(() => form()?.querySelector('[aria-label^="Turns"]') !== null && form() !== null, 'profile form');
+		// A profile's model is chosen from its provider's list, once a provider is chosen.
+		const pickers = (): readonly HTMLButtonElement[] => [
+			...(form()?.querySelectorAll<HTMLButtonElement>('.prctr-list-picker__trigger') ?? [])
+		];
+		await wait(() => pickers().length === 2 && !pickers()[0]!.disabled, 'the server’s providers');
+		check(pickers()[1]!.disabled, 'Model waits for a provider');
+		const saveProfile = (): HTMLButtonElement | undefined =>
+			[...form()!.querySelectorAll<HTMLButtonElement>('button')].find((candidate) =>
+				candidate.textContent?.includes('Save profile'));
+		check(saveProfile()?.disabled === true, 'A profile waits for its provider and model');
+		const profileChoices = (): readonly HTMLElement[] => [
+			...([...document.querySelectorAll('.prctr-menu')].at(-1)?.querySelectorAll<HTMLElement>('[role="option"], [role="menuitemcheckbox"]') ?? [])
+		];
+		pickers()[0]!.click();
+		await wait(() => profileChoices().length === 1, 'the provider list');
+		profileChoices()[0]!.click();
+		await wait(() => pickers()[0]!.textContent?.includes('Anthropic') === true, 'the provider chosen');
+		await wait(() => !pickers()[1]!.disabled, 'the provider’s models');
+		check(
+			administration.intents.some((intent) => intent.kind === 'assistantModels' && intent.provider === 'anthropic'),
+			'The models are read for the chosen provider'
+		);
+		pickers()[1]!.click();
+		await wait(() => profileChoices().length === 1, 'the model list');
+		profileChoices()[0]!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+		await wait(() => pickers()[1]!.textContent?.includes('Model A') === true, 'the model chosen');
+		check(saveProfile()?.disabled === false, 'With a provider and model, the profile can be saved');
+
 		check(
 			[...form()!.querySelectorAll('.prctr-value-picker__value')]
 				.slice(0, 5)

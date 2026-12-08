@@ -8,6 +8,7 @@
 import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import {
 	Disposable,
+	DisposableStore,
 	MutableDisposable,
 	type IDisposable
 } from '../../../../vs/base/common/lifecycle.js';
@@ -21,13 +22,15 @@ import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
 import { AdminFormDialog } from '../widgets/adminFormDialog.js';
 import { AdminList, type AdminListItem } from '../widgets/adminList.js';
 import { SHORT_NAME } from './assistantsPage.js';
+import type { PageFormField } from '../../pages/pageFormDialog.js';
+import { loadPickerList } from '../../pages/pageListPicker.js';
+import { readOnce } from '../widgets/adminReads.js';
+import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { cpuText, GB, MB, sizeText } from './resourceText.js';
 
 type Environment = AdminListItem<'environmentProfiles'>;
 type Network = (typeof environmentNetworks)[number];
 
-/** The image names the execution hosts accept. */
-const IMAGE = /^[A-Za-z0-9._:-]{1,64}$/u;
 const cpus = [500, 1000, 2000, 4000, 8000];
 const memories = [512 * MB, GB, 2 * GB, 4 * GB, 8 * GB, 16 * GB];
 const disks = [GB, 2 * GB, 5 * GB, 10 * GB, 20 * GB, 50 * GB];
@@ -50,7 +53,8 @@ export class EnvironmentsPage extends Disposable implements PageView {
 		headerActions: HTMLElement,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
-		@IPagePaneContext private readonly pane: IPagePaneContext
+		@IPagePaneContext private readonly pane: IPagePaneContext,
+		@IServerDataService private readonly serverData: IServerDataService
 	) {
 		super();
 		this.changes = this._register(instantiationService.createInstance(AdminChanges));
@@ -176,6 +180,97 @@ export class EnvironmentsPage extends Disposable implements PageView {
 		);
 	}
 
+	/**
+	 * Image, from what the execution hosts have, each counted over the hosts that take new
+	 * environments; one no usable host has is listed but can't be chosen.
+	 */
+	private imageField(): PageFormField {
+		const f = this.format;
+		let images: readonly { readonly name: string; readonly hosts: number }[] = [];
+		let usable = 0;
+
+		const where = (hosts: number): string =>
+			hosts === 0
+				? f.text('environmentImageNoHost')
+				: hosts === usable
+					? f.text('environmentImageEveryHost')
+					: f.text('environmentImageSomeHosts', { count: hosts, total: usable });
+
+		return {
+			kind: 'list',
+			id: 'image',
+			label: f.text('environmentImage'),
+			required: true,
+			picker: {
+				placeholder: f.text('environmentImageFind'),
+				emptyText: f.text('listChoose'),
+				icon: 'object.disk',
+				textFor: (name) => name,
+				entries: (text, value) => {
+					const wanted = text.toLocaleLowerCase();
+					const found = images.filter((image) => wanted === '' || image.name.toLocaleLowerCase().includes(wanted));
+
+					if (found.length === 0) { return [{ kind: 'note', text: f.text('environmentImageNoMatch', { text }) }]; }
+
+					return found.map((image) => ({
+						kind: 'choice',
+						id: image.name,
+						label: image.name,
+						hint: where(image.hosts),
+						checked: image.name === value,
+						...(image.hosts === 0 ? { disabled: true } : {})
+					}));
+				}
+			},
+			bind: (picker, below) => {
+				const store = new DisposableStore();
+				store.add(
+					picker.onDidChange((name) => {
+						const hosts = images.find((image) => image.name === name)?.hosts ?? 0;
+						below.textContent =
+							hosts === usable
+								? f.text('environmentImageOnEvery')
+								: f.text('environmentImageOnSome', { count: hosts, total: usable });
+					})
+				);
+				store.add(
+					loadPickerList(
+						picker,
+						below,
+						{ loading: f.text('environmentImageLoading'), emptyText: f.text('listChoose'), retry: f.text('retry') },
+						async () => {
+							const read = await readOnce(this.serverData, { kind: 'executionHosts' });
+							if (read.kind === 'failure') { return f.text('environmentImageFailed'); }
+							const counts = new Map<string, number>();
+							const open = read.value.items.filter((host) => host.reachable && host.usable);
+							usable = open.length;
+
+							for (const host of read.value.items) {
+								for (const image of host.images) {
+									counts.set(image, (counts.get(image) ?? 0) + (host.reachable && host.usable ? 1 : 0));
+								}
+							}
+
+							// The ones that can run first, then by name.
+							images = [...counts]
+								.map(([name, hosts]) => ({ name, hosts }))
+								.sort((a, b) => Number(b.hosts > 0) - Number(a.hosts > 0) || a.name.localeCompare(b.name));
+
+							return undefined;
+						},
+						() => {
+							if (images.length > 0) { return; }
+							picker.setUnavailable(f.text('environmentImagesNone'));
+							below.textContent = f.text('environmentImagesNoneHint');
+						}
+					)
+				);
+
+				return store;
+			}
+		};
+	}
+
 	private toggleRetired(): void {
 		this.showRetired = !this.showRetired;
 		this.retiredToggle.setState({
@@ -241,6 +336,7 @@ export class EnvironmentsPage extends Disposable implements PageView {
 			confirmLabel: f.text('environmentSave'),
 			confirmIcon: 'action.confirm',
 			footnote: () => f.text('assistantFootnote'),
+			ready: (values) => values.image !== undefined,
 			fields: [
 				{
 					kind: 'text',
@@ -250,14 +346,7 @@ export class EnvironmentsPage extends Disposable implements PageView {
 					required: true,
 					mono: true
 				},
-				{
-					kind: 'text',
-					id: 'image',
-					label: f.text('environmentImage'),
-					hint: f.text('environmentImageHint'),
-					required: true,
-					mono: true
-				},
+				this.imageField(),
 				select(
 					'cpu',
 					f.text('environmentCpu'),
@@ -329,8 +418,6 @@ export class EnvironmentsPage extends Disposable implements PageView {
 				if (!SHORT_NAME.test(name)) { return { field: 'name', error: f.text('environmentNameInvalid') }; }
 
 				const image = String(values.image ?? '');
-
-				if (!IMAGE.test(image)) { return { field: 'image', error: f.text('environmentImageInvalid') }; }
 
 				saved = name;
 

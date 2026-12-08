@@ -433,6 +433,27 @@ function boardSettingsStatus(board: string): unknown {
 function boardExecutionHosts(board: string): unknown[] {
 	if (board === 'NoHosts' || board === 'Setup') { return []; }
 
+	// The image boards: three usable hosts, one image on only two, one on a host that's stopped.
+	if (board === 'Images') {
+		const host = (name: string, usable: boolean, images: readonly string[]) => ({
+			name,
+			reachable: true,
+			usable,
+			images,
+			networks: ['none'],
+			free: { cpuMillis: 8000, memoryBytes: 16 * GIB, diskBytes: 200 * GIB },
+			grantMax: { cpuMillis: 4000, memoryBytes: 8 * GIB, diskBytes: 0 }
+		});
+		const common = ['node22', 'node22-postgres', 'python3.13', 'jdk21'];
+
+		return [
+			host('exec-1', true, [...common, 'python3.13-data']),
+			host('exec-2', true, [...common, 'python3.13-data']),
+			host('exec-3', true, common),
+			host('exec-4', false, ['dotnet9'])
+		];
+	}
+
 	const resources = (cpus: number, memory: number, disk: number) => ({
 		cpuMillis: cpus * 1000,
 		memoryBytes: memory * GIB,

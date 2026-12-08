@@ -11,6 +11,7 @@ import { Disposable, DisposableStore, MutableDisposable, type IDisposable } from
 import { ButtonControl } from '../../workbench/controls/buttonControl.js';
 import type { ProctorIconId } from '../../../shared/theme/proctorIcons.js';
 import { createElementFactory } from '../../workbench/documentElements.js';
+import type { MenuEntry } from '../../workbench/controls/menuControl.js';
 import { createProctorIcon, proctorIconFactory } from '../../workbench/theme/proctorIcon.js';
 import { PageFindList, type PageFindEntry } from './pageFindList.js';
 import { IPagePaneContext } from './pagePaneContext.js';
@@ -39,6 +40,8 @@ export interface PageListPickerOptions {
 	readonly popoverWidth?: number;
 	/** The id of the hint under the field, read with it. */
 	readonly describedBy?: string;
+	/** A short list opens as a plain menu, with no find field. */
+	readonly find?: false;
 }
 
 /**
@@ -163,6 +166,13 @@ export class PageListPicker extends Disposable {
 
 	private open(): void {
 		if (this.unavailable !== undefined) { return; }
+
+		if (this.options.find === false) {
+			this.openMenu();
+
+			return;
+		}
+
 		const $ = createElementFactory(this.element.ownerDocument);
 		const panel = $('div');
 		const list = new PageFindList(panel, {
@@ -188,6 +198,40 @@ export class PageListPicker extends Disposable {
 		this.trigger.setAttribute('aria-expanded', 'true');
 		list.focus();
 	}
+
+	/** The few choices as a menu, as a select opens. */
+	private openMenu(): void {
+		const answer = this.options.entries('', this.current);
+		if (answer instanceof Promise) { return; }
+		const entries: MenuEntry[] = [];
+		let separator = false;
+
+		for (const entry of answer) {
+			if (entry.kind === 'separator') {
+				separator = true;
+				continue;
+			}
+
+			if (entry.kind !== 'choice') { continue; }
+			entries.push({
+				label: entry.label,
+				checked: entry.checked === true,
+				...(entry.hint === undefined ? {} : { hint: entry.hint }),
+				...(entry.disabled === true ? { enabled: false } : {}),
+				...(separator ? { separatorBefore: true } : {}),
+				run: () => {
+					this.current = entry.id;
+					this.render();
+					this.changeEmitter.fire(entry.id);
+				}
+			});
+			separator = false;
+		}
+
+		this.ownsMenu = true;
+		this.pane.menu.show(this.trigger, entries, this.options.label, { matchWidth: true });
+		this.trigger.setAttribute('aria-expanded', 'true');
+	}
 }
 
 /**
@@ -198,7 +242,8 @@ export function loadPickerList(
 	picker: PageListPicker,
 	below: HTMLElement,
 	texts: { readonly loading: string; readonly emptyText: string; readonly retry: string },
-	load: () => Promise<string | undefined>
+	load: () => Promise<string | { readonly text: string; readonly final: true } | undefined>,
+	loaded?: () => void
 ): IDisposable {
 	const store = new DisposableStore();
 	const line = store.add(new DisposableStore());
@@ -215,6 +260,7 @@ export function loadPickerList(
 
 		if (failure === undefined) {
 			picker.setUnavailable(undefined);
+			loaded?.();
 
 			return;
 		}
@@ -224,7 +270,11 @@ export function loadPickerList(
 		const warning = line.add(createProctorIcon(below.ownerDocument, { id: 'status.attention', size: 16 }));
 		below.dataset.error = 'true';
 		below.setAttribute('role', 'alert');
-		below.append(warning.element, $('span', { textContent: failure }));
+		below.append(warning.element, $('span', { textContent: typeof failure === 'string' ? failure : failure.text }));
+
+		// A failure that trying again can't mend, such as a provider that was removed.
+		if (typeof failure !== 'string') { return; }
+
 		const retry = line.add(
 			new ButtonControl(below, {
 				variant: 'ghost',
