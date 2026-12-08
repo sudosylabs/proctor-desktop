@@ -30,6 +30,8 @@ function runHarness(): HarnessReport {
 	const output = execFileSync(electronExecutable, ['.build/browser-harness'], {
 		encoding: 'utf8',
 		cwd: repositoryRoot,
+		// Chromium on Linux takes its regional format from these rather than from --lang.
+		env: { ...process.env, LANG: 'en_GB.UTF-8', LANGUAGE: 'en_GB', LC_ALL: 'en_GB.UTF-8' },
 		timeout: 50_000
 	}).trim();
 	const report = JSON.parse(output) as HarnessReport;
