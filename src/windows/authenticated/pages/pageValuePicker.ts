@@ -33,6 +33,8 @@ export interface PageValueNamed {
 	readonly value: number;
 	readonly label: string;
 	readonly hint?: string;
+	/** What the closed field says when this value is chosen, as "Server default · 1 hour". */
+	readonly shown?: string;
 }
 
 /** A custom value while it is being typed, kept by the page across a redraw. */
@@ -71,7 +73,7 @@ export function valueWords(
 	options: Pick<PageValuePickerOptions, 'named' | 'count'> = {}
 ): string {
 	const named = options.named?.find((entry) => entry.value === value);
-	if (named !== undefined) { return named.label; }
+	if (named !== undefined) { return named.shown ?? named.label; }
 
 	const { amount, unit } = valueAmount(scale, value);
 	const shown = format.count(amount);

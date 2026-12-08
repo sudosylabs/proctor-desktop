@@ -490,7 +490,7 @@ export const rolesMessages = Object.freeze({
 	}),
 	policySessionIdleDescription: defineMessage({
 		id: 'administration.policy.session.idle.description',
-		defaultMessage: 'Empty uses the server’s {default} minutes ({length}). At most {maximum}.',
+		defaultMessage: 'At most {maximum}.',
 		description: 'Explains the idle session length.'
 	}),
 	policySessionAbsolute: defineMessage({
@@ -500,33 +500,8 @@ export const rolesMessages = Object.freeze({
 	}),
 	policySessionAbsoluteDescription: defineMessage({
 		id: 'administration.policy.session.absolute.description',
-		defaultMessage: 'From sign-in, active or not. Empty uses the server’s {default} minutes ({length}). At most {maximum}.',
+		defaultMessage: 'From sign-in, active or not. At most {maximum}.',
 		description: 'Explains the overall session length.'
-	}),
-	policyMinutes: defineMessage({
-		id: 'administration.policy.minutes',
-		defaultMessage: '{count} minutes',
-		description: 'A session length in minutes.'
-	}),
-	policyHour: defineMessage({
-		id: 'administration.policy.hours',
-		defaultMessage: '{count} hours',
-		description: 'A session length in hours.'
-	}),
-	policyHourOne: defineMessage({
-		id: 'administration.policy.hour.one',
-		defaultMessage: '{count} hour',
-		description: 'A session length of one hour.'
-	}),
-	policyDay: defineMessage({
-		id: 'administration.policy.days',
-		defaultMessage: '{count} days',
-		description: 'A session length in days.'
-	}),
-	policyDayOne: defineMessage({
-		id: 'administration.policy.day.one',
-		defaultMessage: '{count} day',
-		description: 'A session length of one day.'
 	}),
 	policyBlockerMfa: defineMessage({
 		id: 'administration.policy.blocker.mfa',
@@ -608,16 +583,6 @@ export const rolesMessages = Object.freeze({
 		id: 'administration.policy.server.default',
 		defaultMessage: 'Server default',
 		description: 'Placeholder of an empty session length: the server’s default applies.'
-	}),
-	policyMinutesUnit: defineMessage({
-		id: 'administration.policy.minutes.unit',
-		defaultMessage: 'minutes',
-		description: 'Unit after a session length.'
-	}),
-	policySessionRange: defineMessage({
-		id: 'administration.policy.session.range',
-		defaultMessage: 'Must be a whole number from 1 to {maximum}.',
-		description: 'A session length outside what the server allows.'
 	}),
 	policyWouldChange: defineMessage({
 		id: 'administration.policy.would.change',

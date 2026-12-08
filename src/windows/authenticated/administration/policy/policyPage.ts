@@ -9,7 +9,9 @@ import { BannerControl } from '../../../workbench/controls/bannerControl.js';
 import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import { SelectControl } from '../../../workbench/controls/selectControl.js';
 import { SwitchControl } from '../../../workbench/controls/switchControl.js';
-import { TextFieldControl } from '../../../workbench/controls/textField.js';
+import { IPageFormatService } from '../../pages/pageFormat.js';
+import { PageValuePicker, valueWords, type PageValueTyping } from '../../pages/pageValuePicker.js';
+import { parseValue, valueProblem, type ValueRange } from '../../../../shared/values/valueScale.js';
 import { PageSettings, type PageSettingRow } from '../../pages/pageSettings.js';
 import {
 	Disposable,
@@ -67,8 +69,8 @@ interface Draft {
 	/** Undefined keeps the deployment's default. */
 	sessionIdleMinutes: number | undefined;
 	sessionAbsoluteMinutes: number | undefined;
-	/** What was typed into a length that isn't a number the server takes, kept until fixed. */
-	typed: Partial<Record<Length, string>>;
+	/** A length being typed as a custom value, kept across a redraw until it is finished. */
+	typed: Partial<Record<Length, PageValueTyping>>;
 }
 
 /** What the server said of the draft: nothing yet, checking, or its answer. */
@@ -102,20 +104,24 @@ const LENGTHS: readonly {
 	readonly description: AdministrationText;
 	readonly fallback: 'sessionIdleDefault' | 'sessionAbsoluteDefault';
 	readonly maximum: 'sessionIdleMaximum' | 'sessionAbsoluteMaximum';
+	/** Lengths worth offering, in minutes; the server's maximum is added to them. */
+	readonly suggestions: readonly number[];
 }[] = [
 		{
 			length: 'sessionIdleMinutes',
 			title: 'policySessionIdle',
 			description: 'policySessionIdleDescription',
 			fallback: 'sessionIdleDefault',
-			maximum: 'sessionIdleMaximum'
+			maximum: 'sessionIdleMaximum',
+			suggestions: [15, 30, 60, 4 * 60, 8 * 60]
 		},
 		{
 			length: 'sessionAbsoluteMinutes',
 			title: 'policySessionAbsolute',
 			description: 'policySessionAbsoluteDescription',
 			fallback: 'sessionAbsoluteDefault',
-			maximum: 'sessionAbsoluteMaximum'
+			maximum: 'sessionAbsoluteMaximum',
+			suggestions: [8 * 60, 24 * 60, 7 * 24 * 60, 14 * 24 * 60]
 		}
 	];
 
@@ -136,14 +142,9 @@ const FIELD_TEXT: Readonly<Record<string, AdministrationText>> = {
 /** How long the page waits after a change before asking the server what it would do. */
 const CHECK_DELAY = 400;
 
-/** A typed session length, or undefined when it isn't a whole number from 1 to `maximum`. */
-function parseLength(text: string, maximum: number): number | undefined {
-	const trimmed = text.trim();
-	if (!/^\d+$/.test(trimmed)) { return undefined; }
-	const minutes = Number(trimmed);
-
-	return minutes >= 1 && minutes <= maximum ? minutes : undefined;
-}
+const MINUTE = 60;
+/** The picker's value for "Server default": no length the server takes is this short. */
+const SERVER_DEFAULT = 0;
 
 /**
  * Who can sign in and how, how long sessions last, and who may join. Changes are a draft the
@@ -187,7 +188,8 @@ export class PolicyPage extends Disposable implements PageView {
 		@IServerDataService private readonly serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IPagePaneContext private readonly pane: IPagePaneContext,
-		@IWorkbenchWindowService windowService: IWorkbenchWindowService
+		@IWorkbenchWindowService windowService: IWorkbenchWindowService,
+		@IPageFormatService private readonly pageFormat: IPageFormatService
 	) {
 		super();
 		const binding = windowService.binding;
@@ -352,7 +354,7 @@ export class PolicyPage extends Disposable implements PageView {
 			draft.roleHolderMfaRequired !== policy.roleHolderMfaRequired ||
 			draft.sessionIdleMinutes !== policy.sessionIdleMinutes ||
 			draft.sessionAbsoluteMinutes !== policy.sessionAbsoluteMinutes ||
-			Object.keys(draft.typed).length > 0
+			this.hasTypingErrors()
 		) { return true; }
 
 		const current = new Map(
@@ -525,99 +527,134 @@ export class PolicyPage extends Disposable implements PageView {
 		};
 	}
 
-	/** A session length in minutes; empty keeps the server's default. */
+	/** A session length, chosen from suggested lengths with the server's default first. */
 	private lengthRow(policy: Policy, entry: (typeof LENGTHS)[number]): PageSettingRow {
 		const draft = this.draft!;
 		const { length, title, description } = entry;
-		const fallback = policy[entry.fallback];
-		const maximum = policy[entry.maximum];
-		const error = this.lengthError(length, maximum);
+		const fallback = this.lengthWords(policy[entry.fallback] * MINUTE);
+		const error = this.lengthError(policy, entry);
+		const typing = draft.typed[length];
+		const defaultLabel = this.format.text('policyServerDefault');
 
 		return {
 			id: length,
 			title: this.format.text(title),
 			description: this.format.text(description, {
-				default: this.format.count(fallback),
-				length: this.length(fallback),
-				maximum: this.format.count(maximum)
+				maximum: this.lengthWords(policy[entry.maximum] * MINUTE)
 			}),
-			changed: draft.typed[length] !== undefined || draft[length] !== policy[length],
+			changed: typing !== undefined || draft[length] !== policy[length],
 			...(error === undefined ? {} : { error }),
-			mono: true,
 			short: 'choice',
 			control: (host, store) => {
-				const input = store.add(
-					new TextFieldControl(host, {
+				const picker = store.add(
+					this.instantiationService.createInstance(PageValuePicker, host, {
 						label: this.format.text(title),
-						value: draft.typed[length] ?? (draft[length] === undefined ? '' : String(draft[length])),
-						placeholder: this.format.text('policyServerDefault'),
-						suffix: this.format.text('policyMinutesUnit'),
-						inputMode: 'numeric',
+						scale: 'seconds',
+						range: this.lengthRange(policy, entry),
+						value: draft[length] === undefined ? SERVER_DEFAULT : draft[length] * MINUTE,
+						suggestions: entry.suggestions.map((minutes) => minutes * MINUTE),
+						named: [
+							{
+								value: SERVER_DEFAULT,
+								label: defaultLabel,
+								hint: fallback,
+								shown: this.pageFormat.join(defaultLabel, fallback)
+							}
+						],
+						...(typing === undefined ? {} : { typing }),
+						invalid: error !== undefined,
 						disabled: this.working,
-						...(error === undefined ? {} : { error })
+						width: 216
 					})
 				);
 				store.add(
-					input.onDidChange((value) => {
-						const before = this.lengthError(length, maximum);
-						const wasChanged = draft.typed[length] !== undefined || draft[length] !== policy[length];
-						const parsed = parseLength(value, maximum);
-
-						if (value.trim() === '') {
-							delete draft.typed[length];
-							draft[length] = undefined;
-						} else if (parsed === undefined) {
-							draft.typed[length] = value;
-						} else {
-							delete draft.typed[length];
-							draft[length] = parsed;
-						}
-
-						const nowChanged = draft.typed[length] !== undefined || draft[length] !== policy[length];
-
-						// Only a change of mark or error redraws, so typing keeps focus.
-						if (before !== this.lengthError(length, maximum) || wasChanged !== nowChanged) { this.editedKeepingFocus(length); }
-						else {
-							this.check = this.changed() ? { kind: 'checking' } : { kind: 'none' };
-							this.checks++;
-							this.checkTimer.cancelAndSet(() => void this.runCheck(), CHECK_DELAY);
-							this.updateButtons();
-						}
+					picker.onDidChoose((seconds) => {
+						delete draft.typed[length];
+						draft[length] = seconds === SERVER_DEFAULT ? undefined : seconds / MINUTE;
+						this.edited();
+					})
+				);
+				store.add(picker.onDidType((next) => this.typeLength(policy, entry, next, error)));
+				store.add(
+					picker.onDidCancelTyping(() => {
+						delete draft.typed[length];
+						this.edited();
 					})
 				);
 			}
 		};
 	}
 
-	private lengthError(length: Length, maximum: number): string | undefined {
-		return this.draft?.typed[length] === undefined
-			? undefined
-			: this.format.text('policySessionRange', { maximum: this.format.count(maximum) });
+	private lengthRange(policy: Policy, entry: (typeof LENGTHS)[number]): ValueRange {
+		return { minimum: MINUTE, maximum: policy[entry.maximum] * MINUTE };
+	}
+
+	/** A length being typed counts once it is valid; only a change of error redraws. */
+	private typeLength(
+		policy: Policy,
+		entry: (typeof LENGTHS)[number],
+		typing: PageValueTyping,
+		shownError: string | undefined
+	): void {
+		const draft = this.draft!;
+		draft.typed[entry.length] = typing;
+		const error = this.lengthError(policy, entry);
+		const seconds = parseValue('seconds', typing.text, typing.unit);
+		if (error === undefined && seconds !== undefined) { draft[entry.length] = seconds / MINUTE; }
+
+		if (error !== shownError) {
+			this.editedKeepingFocus(entry.length);
+
+			return;
+		}
+
+		this.check = this.changed() ? { kind: 'checking' } : { kind: 'none' };
+		this.checks++;
+		this.checkTimer.cancelAndSet(() => void this.runCheck(), CHECK_DELAY);
+		this.updateButtons();
+	}
+
+	/** Why a length being typed can't be kept, in place of its description. */
+	private lengthError(policy: Policy, entry: (typeof LENGTHS)[number]): string | undefined {
+		const typing = this.draft?.typed[entry.length];
+		if (typing === undefined) { return undefined; }
+
+		const name = this.format.text(entry.title);
+		const seconds = parseValue('seconds', typing.text, typing.unit);
+
+		if (seconds === undefined || seconds % MINUTE !== 0) {
+			return this.pageFormat.text('valueNotNumber', { name, example: '30' });
+		}
+
+		const range = this.lengthRange(policy, entry);
+
+		switch (valueProblem(seconds, range)) {
+			case 'tooLarge':
+				return this.pageFormat.text('valueTooLarge', { name, maximum: this.lengthWords(range.maximum) });
+			case 'tooSmall':
+				return this.pageFormat.text('valueTooSmall', { name, minimum: this.lengthWords(range.minimum) });
+			default:
+				return undefined;
+		}
 	}
 
 	/** Redraws after a change and puts focus back in the length the person was typing. */
 	private editedKeepingFocus(length: Length): void {
-		const input = this.sessions.content.querySelector<HTMLInputElement>(
-			`[data-setting="${CSS.escape(length)}"] input`
-		);
-		const caret = input?.selectionStart ?? undefined;
+		const selector = `[data-setting="${CSS.escape(length)}"] :is(input, .prctr-value-picker__trigger)`;
+		const input = this.sessions.content.querySelector<HTMLInputElement>(selector);
+		const caret = input instanceof HTMLInputElement ? input.selectionStart ?? undefined : undefined;
 		this.edited();
-		const next = this.sessions.content.querySelector<HTMLInputElement>(
-			`[data-setting="${CSS.escape(length)}"] input`
-		);
+		const next = this.sessions.content.querySelector<HTMLElement>(selector);
 
 		if (input !== null && next !== null) {
 			next.focus();
-			if (caret !== undefined) { next.setSelectionRange(caret, caret); }
+			if (caret !== undefined && next instanceof HTMLInputElement) { next.setSelectionRange(caret, caret); }
 		}
 	}
 
 	/** "12 hours", "30 days", "90 minutes". */
-	private length(minutes: number): string {
-		if (minutes % 1440 === 0) { return this.format.counted('policyDay', minutes / 1440); }
-		if (minutes % 60 === 0) { return this.format.counted('policyHour', minutes / 60); }
-
-		return this.format.text('policyMinutes', { count: this.format.count(minutes) });
+	private lengthWords(seconds: number): string {
+		return valueWords(this.pageFormat, 'seconds', seconds);
 	}
 
 	/** Asks the server what the draft would do; a later edit makes this answer stale. */
@@ -652,7 +689,12 @@ export class PolicyPage extends Disposable implements PageView {
 	}
 
 	private hasTypingErrors(): boolean {
-		return Object.keys(this.draft?.typed ?? {}).length > 0;
+		const policy = this.policy.data;
+
+		return (
+			policy !== undefined &&
+			LENGTHS.some((entry) => this.lengthError(policy, entry) !== undefined)
+		);
 	}
 
 	private blocked(): boolean {
