@@ -197,6 +197,22 @@ class FakeAdministration implements AdministrationClient {
 				return data('settingsStatus', { checklist: [], nodes: [], pending: [] });
 			case 'systemLocales':
 				return data('systemLocales', { items: ['en', 'fr-CA', 'fr-FR'] });
+			case 'desktopCompatibility':
+				return data('desktopCompatibility', {
+					revision: 1,
+					availability: 'ready',
+					minimumRelease: '',
+					message: '',
+					revokedBuilds: [{ buildId: 'b-old', reason: 'Crashes on start.', release: '1.0.0', platform: 'win32', architecture: 'x64', revokedAt: NOW - DAY }],
+					updatedAt: NOW - DAY
+				});
+			case 'desktopReleases':
+				return data('desktopReleases', {
+					items: [
+						{ buildId: 'b-new', release: '1.1.0', platform: 'darwin', architecture: 'arm64', newest: true, blocked: false, releasedAt: NOW - DAY },
+						{ buildId: 'b-old', release: '1.0.0', platform: 'win32', architecture: 'x64', newest: false, blocked: true, releasedAt: NOW - 9 * DAY }
+					]
+				});
 			case 'previewSettings':
 				return data('settingsPreview', {
 					changes: [{ ...liveEffect, path: 'Metrics.Enabled' }],
@@ -235,6 +251,8 @@ function data<
 	| 'settingsStatus'
 	| 'settingsPreview'
 	| 'systemLocales'
+	| 'desktopCompatibility'
+	| 'desktopReleases'
 >(resource: R, value: unknown): AdministrationResponse {
 	return { kind: 'data', data: { resource, value } as never };
 }
@@ -751,6 +769,27 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 		);
 		button('Cancel', review()!)!.click();
 		await wait(() => review() === null, 'review closed');
+
+		// A build to block is chosen from the server's builds; one already blocked can't be chosen.
+		assign('desktop');
+		await wait(() => button('Block a build') !== undefined, 'Block a build');
+		button('Block a build')!.click();
+		const blockDialog = (): HTMLDialogElement | null => host.querySelector('dialog[open]');
+		const buildField = (): HTMLButtonElement | null =>
+			blockDialog()?.querySelector<HTMLButtonElement>('.prctr-list-picker__trigger') ?? null;
+		await wait(() => buildField() !== null, 'the block dialog');
+		check(button('Block build', blockDialog()!)?.disabled === true, 'Block build waits until a build is chosen');
+		buildField()!.click();
+		const buildList = (): readonly HTMLElement[] => [
+			...([...document.querySelectorAll('.prctr-menu')].at(-1)?.querySelectorAll<HTMLElement>('[role="option"]') ?? [])
+		];
+		await wait(() => buildList().length === 2, 'the server’s builds');
+		check(buildList()[1]!.getAttribute('aria-disabled') === 'true', 'A blocked build is listed but can’t be chosen');
+		buildList()[0]!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+		await wait(() => buildField()?.textContent?.includes('b-new') === true, 'the build chosen');
+		check(button('Block build', blockDialog()!)?.disabled === false, 'Once chosen, the build can be blocked');
+		button('Cancel', blockDialog()!)!.click();
+		await wait(() => blockDialog() === null, 'the block dialog closed');
 
 		// An exam limit is chosen from suggested values, or typed and checked against the range.
 		assign('institution');

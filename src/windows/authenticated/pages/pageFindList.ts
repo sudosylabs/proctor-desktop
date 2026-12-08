@@ -121,6 +121,9 @@ export class PageFindList extends Disposable {
 
 	private update(): void {
 		const serial = ++this.serial;
+		// The foot says how the whole list is ordered; a search has its own order.
+		const foot = this.element.querySelector<HTMLElement>('.prctr-find-list__foot');
+		if (foot !== null) { foot.hidden = this.input.value.trim() !== ''; }
 		clearTimeout(this.timer);
 		const answer = this.options.entries(this.input.value.trim());
 

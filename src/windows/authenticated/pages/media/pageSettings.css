@@ -133,6 +133,12 @@
 		inline-size: 320px;
 	}
 	.prctr-page-settings
+		.prctr-page-settings__row[data-width='340']
+		.prctr-page-settings__control
+		> * {
+		inline-size: 340px;
+	}
+	.prctr-page-settings
 		.prctr-page-settings__row[data-width='380']
 		.prctr-page-settings__control
 		> * {

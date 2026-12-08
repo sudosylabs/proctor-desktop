@@ -555,11 +555,6 @@ const sharedMessages = Object.freeze({
 		defaultMessage: 'No set time',
 		description: 'Back at choice: no time given.'
 	}),
-	desktopOldestDescription: defineMessage({
-		id: 'administration.desktop.oldest.description',
-		defaultMessage: 'A plain version such as 1.4.0. Suggestions are the releases this server verifies; you can type another. Empty accepts any.',
-		description: 'Under Oldest release allowed.'
-	}),
 	desktopBlockBuild: defineMessage({
 		id: 'administration.desktop.block.build',
 		defaultMessage: 'Block a build',
@@ -913,16 +908,6 @@ export const administrationMessages = Object.freeze({
 		defaultMessage: 'Which builds of Proctor Desktop may connect, and whether exams are open on Desktop right now.',
 		description: 'Proctor Desktop description when the institution name is unknown.'
 	}),
-	desktopOldestNoReleases: defineMessage({
-		id: 'administration.desktop.oldest.no.releases',
-		defaultMessage: 'A plain version such as 1.4.0. This server verifies no releases yet, so there’s nothing to suggest; empty accepts any.',
-		description: 'Under Oldest release accepted when the server verifies no releases.'
-	}),
-	desktopOldestInvalid: defineMessage({
-		id: 'administration.desktop.oldest.invalid',
-		defaultMessage: 'Must be a plain version such as 1.4.0.',
-		description: 'The oldest release typed isn’t a plain version.'
-	}),
 	desktopPlatformArch: defineMessage({
 		id: 'administration.desktop.platform.arch',
 		defaultMessage: '{platform} {architecture}',
@@ -962,6 +947,81 @@ export const administrationMessages = Object.freeze({
 		id: 'administration.desktop.column.released',
 		defaultMessage: 'Released',
 		description: 'Column heading: when a build was released.'
+	}),
+	desktopOldestHelp: defineMessage({
+		id: 'administration.desktop.oldest.help',
+		defaultMessage: 'Older releases can’t sign in. Any release accepts every one this server lists.',
+		description: 'Under Oldest release accepted.'
+	}),
+	desktopAnyRelease: defineMessage({
+		id: 'administration.desktop.any.release',
+		defaultMessage: 'Any release',
+		description: 'The oldest release choice that accepts every release.'
+	}),
+	desktopReleaseFind: defineMessage({
+		id: 'administration.desktop.release.find',
+		defaultMessage: 'Find a release',
+		description: 'The find field over this server’s releases.'
+	}),
+	desktopReleaseLoading: defineMessage({
+		id: 'administration.desktop.release.loading',
+		defaultMessage: 'Loading releases…',
+		description: 'While the server finds releases matching what was typed.'
+	}),
+	desktopReleaseFoot: defineMessage({
+		id: 'administration.desktop.release.foot',
+		defaultMessage: 'Newest first. Type to find an older one.',
+		description: 'Under the release list: its order, and that older ones are found by typing.'
+	}),
+	desktopReleasesNone: defineMessage({
+		id: 'administration.desktop.releases.none',
+		defaultMessage: 'This server lists no releases yet, so any release can sign in.',
+		description: 'In the release list when the server lists none.'
+	}),
+	desktopReleaseNoMatch: defineMessage({
+		id: 'administration.desktop.release.no.match',
+		defaultMessage: 'No release matches “{text}”.',
+		description: 'In the release list when nothing matches what was typed.'
+	}),
+	desktopReleaseDetail: defineMessage({
+		id: 'administration.desktop.release.detail',
+		defaultMessage: '{date} · {count} platforms',
+		description: 'Under a release: when it came out and on how many platforms.'
+	}),
+	desktopReleaseDetailOne: defineMessage({
+		id: 'administration.desktop.release.detail.one',
+		defaultMessage: '{date} · {count} platform',
+		description: 'Under a release on one platform.'
+	}),
+	desktopBuildFind: defineMessage({
+		id: 'administration.desktop.build.find',
+		defaultMessage: 'Find by release, platform or build ID',
+		description: 'The find field over this server’s builds.'
+	}),
+	desktopBuildFoot: defineMessage({
+		id: 'administration.desktop.build.foot',
+		defaultMessage: 'Newest first. Blocked builds can’t be chosen again.',
+		description: 'Under the build list.'
+	}),
+	desktopBuildsNone: defineMessage({
+		id: 'administration.desktop.builds.none',
+		defaultMessage: 'No builds listed',
+		description: 'The build field when the server lists no builds.'
+	}),
+	desktopBuildsNoneHint: defineMessage({
+		id: 'administration.desktop.builds.none.hint',
+		defaultMessage: 'This server lists no builds yet, so there’s nothing to block.',
+		description: 'Under the build field when the server lists no builds.'
+	}),
+	desktopBuildNoMatch: defineMessage({
+		id: 'administration.desktop.build.no.match',
+		defaultMessage: 'No build matches “{text}”.',
+		description: 'In the build list when nothing matches what was typed.'
+	}),
+	desktopBuildChosen: defineMessage({
+		id: 'administration.desktop.build.chosen',
+		defaultMessage: '{build} · {id}',
+		description: 'The chosen build: its release and platform, then its build ID.'
 	}),
 	desktopNewestMark: defineMessage({
 		id: 'administration.desktop.newest.mark',
