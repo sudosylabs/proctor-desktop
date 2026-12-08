@@ -604,5 +604,10 @@ export const importsMessages = Object.freeze({
 		id: 'administration.imports.unnamed',
 		defaultMessage: 'A CSV file',
 		description: 'An import whose file name isn’t known.'
+	}),
+	importsDropFile: defineMessage({
+		id: 'administration.imports.drop',
+		defaultMessage: 'Drop the file to choose it',
+		description: 'On the file card while a file is dragged over it.'
 	})
 });

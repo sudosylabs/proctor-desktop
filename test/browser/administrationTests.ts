@@ -1037,6 +1037,34 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 			.click();
 		await wait(() => form() === null, 'progression form closed');
 
+		// A file dropped on the card is chosen and its rows counted; one over 10 MB is refused at once.
+		assign('imports');
+		await wait(() => button('Upload a file') !== undefined, 'Upload a file');
+		button('Upload a file')!.click();
+		const card = (): HTMLElement | null => form()?.querySelector<HTMLElement>('.prctr-admin-import-form__file-card') ?? null;
+		await wait(() => card() !== null, 'the upload dialog');
+
+		const drop = (file: File): void => {
+			const transfer = new DataTransfer();
+			transfer.items.add(file);
+			card()!.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: transfer }));
+			check(card()!.textContent?.includes('Drop the file to choose it'), 'A file over the card is offered to it');
+			card()!.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }));
+		};
+
+		drop(new File(['email,first name,last name\na@example.edu,A,B\nc@example.edu,C,D\n'], 'year1.csv', { type: 'text/csv' }));
+		await wait(() => card()!.textContent?.includes('2 rows') === true, 'the dropped file counted');
+		check(card()!.textContent?.includes('year1.csv'), 'The card names the dropped file');
+		drop(new File([new Uint8Array(10 * 1024 * 1024 + 1)], 'everyone.csv', { type: 'text/csv' }));
+		await wait(
+			() => form()!.textContent?.includes('That file is larger than 10 MB.') === true,
+			'a file over 10 MB refused when chosen'
+		);
+		check(card()!.dataset.error === 'true', 'The card is marked');
+		check(button('Upload and check', form()!)?.disabled === true, 'A file over 10 MB can’t be uploaded');
+		button('Cancel', form()!)!.click();
+		await wait(() => form() === null, 'upload dialog closed');
+
 		assign('class', id(1));
 		await wait(() => root.querySelector('h1')?.textContent !== '', 'class heading');
 		assign('import', id(1));
