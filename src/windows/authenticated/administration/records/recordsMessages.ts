@@ -304,31 +304,6 @@ export const recordsMessages = Object.freeze({
 		defaultMessage: 'Tell candidates too',
 		description: 'Whether candidates are told when their records will be deleted.'
 	}),
-	retentionYears: defineMessage({
-		id: 'administration.records.retention.years',
-		defaultMessage: '{count} years',
-		description: 'A number of years records are kept.'
-	}),
-	retentionYearsOne: defineMessage({
-		id: 'administration.records.retention.years.one',
-		defaultMessage: '{count} year',
-		description: 'One year records are kept.'
-	}),
-	retentionDaysOne: defineMessage({
-		id: 'administration.records.retention.days.one',
-		defaultMessage: '{count} day',
-		description: 'One day.'
-	}),
-	retentionDays: defineMessage({
-		id: 'administration.records.retention.days',
-		defaultMessage: '{count} days',
-		description: 'A number of days.'
-	}),
-	retentionDaysInvalid: defineMessage({
-		id: 'administration.records.retention.days.invalid',
-		defaultMessage: 'Enter a whole number of days from 0 to 36500.',
-		description: 'Error for an invalid number of days.'
-	}),
 	retentionSaved: defineMessage({
 		id: 'administration.records.retention.saved',
 		defaultMessage: 'The retention policy is saved',
@@ -660,26 +635,6 @@ export const recordsMessages = Object.freeze({
 		id: 'administration.retention.changed.from.days',
 		defaultMessage: 'Changed from {value}. {description}',
 		description: 'A changed period’s description: its saved value, then what it means.'
-	}),
-	retentionDaysUnit: defineMessage({
-		id: 'administration.retention.days.unit',
-		defaultMessage: 'days',
-		description: 'Unit after a typed number of days.'
-	}),
-	retentionDaysUnitOne: defineMessage({
-		id: 'administration.retention.days.unit.one',
-		defaultMessage: 'day',
-		description: 'Unit after a typed 1.'
-	}),
-	retentionDaysYears: defineMessage({
-		id: 'administration.retention.days.years',
-		defaultMessage: 'days ({years})',
-		description: 'Unit after a typed number of days that is whole years, as "days (6 years)".'
-	}),
-	retentionExportDaysInvalid: defineMessage({
-		id: 'administration.retention.export.invalid',
-		defaultMessage: 'Enter a whole number of days from 0 to 7.',
-		description: 'Error under Export files.'
 	}),
 	retentionRevision: defineMessage({
 		id: 'administration.retention.revision',

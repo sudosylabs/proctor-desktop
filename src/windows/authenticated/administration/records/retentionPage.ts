@@ -8,7 +8,6 @@
 import { BannerControl } from '../../../workbench/controls/bannerControl.js';
 import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import { SwitchControl } from '../../../workbench/controls/switchControl.js';
-import { TextFieldControl } from '../../../workbench/controls/textField.js';
 import {
 	Disposable,
 	MutableDisposable,
@@ -28,6 +27,9 @@ import type { PageRead } from '../../pages/pageRead.js';
 import { PageSection } from '../../pages/pageSection.js';
 import { PageSettings, type PageSettingRow } from '../../pages/pageSettings.js';
 import { PageTable, type PageTableCell } from '../../pages/pageTable.js';
+import { IPageFormatService } from '../../pages/pageFormat.js';
+import { PageValuePicker, valueWords, type PageValueTyping } from '../../pages/pageValuePicker.js';
+import { parseValue, valueProblem, type ValueRange } from '../../../../shared/values/valueScale.js';
 import { IAuthenticatedNavigationService } from '../../../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
@@ -54,6 +56,8 @@ interface Period {
 	readonly description: AdministrationText;
 	/** The longest period the server takes; Export files allows a week. */
 	readonly maximum: number;
+	/** Periods to offer where the usual ladder doesn't fit, as for Export files. */
+	readonly suggestions?: readonly number[];
 }
 
 const MAXIMUM_DAYS = 36_500;
@@ -61,8 +65,9 @@ const period = (
 	field: DaysField,
 	label: AdministrationText,
 	description: AdministrationText,
-	maximum = MAXIMUM_DAYS
-): Period => ({ field, label, description, maximum });
+	maximum = MAXIMUM_DAYS,
+	suggestions?: readonly number[]
+): Period => ({ field, label, description, maximum, ...(suggestions === undefined ? {} : { suggestions }) });
 
 /** Periods counted from a sitting's records completion. */
 const AFTER_COMPLETION: readonly Period[] = [
@@ -74,7 +79,7 @@ const AFTER_COMPLETION: readonly Period[] = [
 /** Periods counted from each record itself. */
 const OWN_CLOCK: readonly Period[] = [
 	period('auditDays', 'retentionAudit', 'retentionAuditDescription'),
-	period('exportDays', 'retentionExports', 'retentionExportsDescription', 7)
+	period('exportDays', 'retentionExports', 'retentionExportsDescription', 7, [1, 2, 3, 5, 7])
 ];
 const GRACE = period('deletionGraceDays', 'retentionGrace', 'retentionGraceDescription');
 const PERIODS = [...AFTER_COMPLETION, ...OWN_CLOCK, GRACE];
@@ -105,10 +110,10 @@ interface CountRow {
 	readonly counts: Counts;
 }
 
-/** What is being typed in the periods, kept as typed until it is a whole number in range. */
+/** The periods chosen, and any being typed as a custom value, kept across a redraw. */
 interface Draft {
 	readonly values: Partial<Record<DaysField, number>>;
-	readonly typed: Partial<Record<DaysField, string>>;
+	readonly typed: Partial<Record<DaysField, PageValueTyping>>;
 	candidateNotices?: boolean;
 }
 
@@ -152,7 +157,8 @@ export class RetentionPage extends Disposable implements PageView {
 		@IServerDataService private readonly serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IPagePaneContext private readonly pane: IPagePaneContext,
-		@IAuthenticatedNavigationService navigation: IAuthenticatedNavigationService
+		@IAuthenticatedNavigationService navigation: IAuthenticatedNavigationService,
+		@IPageFormatService private readonly pageFormat: IPageFormatService
 	) {
 		super();
 		this.changes = this._register(instantiationService.createInstance(AdminChanges));
@@ -422,97 +428,130 @@ export class RetentionPage extends Disposable implements PageView {
 		this.bannerAction.element.hidden = false;
 	}
 
-	/** A period typed in days, with its years beside it when it is whole years. */
+	/** A period chosen from suggested lengths, or typed in days or years. */
 	private periodRow(policy: Policy, entry: Period): PageSettingRow {
-		const { field, label, description, maximum } = entry;
-		const typed = this.draft.typed[field];
+		const { field, label, description } = entry;
+		const typing = this.draft.typed[field];
 		const value = this.draft.values[field] ?? policy[field];
-		const changed = typed !== undefined || value !== policy[field];
-		const invalid = typed !== undefined;
+		const changed = typing !== undefined || value !== policy[field];
+		const error = this.periodError(entry);
 
 		return {
 			id: field,
 			title: this.format.text(label),
 			description: changed
 				? this.format.text('retentionChangedFromDays', {
-					value: this.days(policy[field]),
+					value: valueWords(this.pageFormat, 'days', policy[field]),
 					description: this.format.text(description)
 				})
 				: this.format.text(description),
-			...(invalid
-				? {
-					error: this.format.text(
-						maximum === MAXIMUM_DAYS ? 'retentionDaysInvalid' : 'retentionExportDaysInvalid'
-					)
-				}
-				: {}),
+			...(error === undefined ? {} : { error }),
 			changed,
-			mono: true,
 			short: 'choice',
 			control: (host, store) => {
-				const input = store.add(
-					new TextFieldControl(host, {
+				const picker = store.add(
+					this.instantiationService.createInstance(PageValuePicker, host, {
 						label: this.format.text(label),
-						value: typed ?? String(value),
-						suffix: this.unit(invalid ? undefined : value),
-						inputMode: 'numeric',
-						disabled: this.working
+						scale: 'days',
+						range: this.range(entry),
+						value,
+						...(entry.suggestions === undefined ? {} : { suggestions: entry.suggestions }),
+						...(typing === undefined ? {} : { typing }),
+						invalid: error !== undefined,
+						disabled: this.working,
+						width: 216
 					})
 				);
-				store.add(input.onDidChange((text) => this.type(policy, entry, text)));
+				store.add(picker.onDidChoose((chosen) => this.choose(policy, entry, chosen, error)));
+				store.add(picker.onDidType((next) => this.type(entry, next, error)));
+				store.add(picker.onDidCancelTyping(() => this.type(entry, undefined, error)));
 			}
 		};
 	}
 
-	private type(policy: Policy, { field, maximum }: Period, text: string): void {
-		const trimmed = text.trim();
-		const parsed = /^\d{1,6}$/u.test(trimmed) ? Number(trimmed) : undefined;
+	private range({ maximum }: Period): ValueRange {
+		return { minimum: 0, maximum };
+	}
+
+	/** Why a period being typed can't be kept, in place of its description. */
+	private periodError(entry: Period): string | undefined {
+		const typing = this.draft.typed[entry.field];
+		if (typing === undefined) { return undefined; }
+
+		const name = this.format.text(entry.label);
+		const value = parseValue('days', typing.text, typing.unit);
+
+		if (value === undefined || !Number.isInteger(value)) {
+			return this.pageFormat.text('valueNotNumber', { name, example: '30' });
+		}
+
+		const range = this.range(entry);
+
+		switch (valueProblem(value, range)) {
+			case 'tooLarge':
+				return this.pageFormat.text('valueTooLarge', {
+					name,
+					maximum: valueWords(this.pageFormat, 'days', range.maximum)
+				});
+			case 'tooSmall':
+				return this.pageFormat.text('valueTooSmall', {
+					name,
+					minimum: valueWords(this.pageFormat, 'days', range.minimum)
+				});
+			default:
+				return undefined;
+		}
+	}
+
+	private choose(policy: Policy, { field }: Period, chosen: number, shownError: string | undefined): void {
 		const values = { ...this.draft.values };
 		const typed = { ...this.draft.typed };
+		delete typed[field];
 
-		if (parsed === undefined || parsed > maximum) {
-			typed[field] = text;
-			delete values[field];
-		} else {
-			delete typed[field];
-
-			if (parsed === policy[field]) { delete values[field]; }
-			else { values[field] = parsed; }
-		}
+		if (chosen === policy[field]) { delete values[field]; }
+		else { values[field] = chosen; }
 
 		this.draft = { ...this.draft, values, typed };
-		this.renderKeepingFocus(field);
+		this.redrawPeriod(field, shownError);
 	}
 
-	/** Redraws after a keystroke and puts the caret back where the person was typing. */
-	private renderKeepingFocus(field: DaysField): void {
-		const selector = `[data-setting="${CSS.escape(field)}"] input`;
+	private type(entry: Period, typing: PageValueTyping | undefined, shownError: string | undefined): void {
+		const typed = { ...this.draft.typed };
+		const values = { ...this.draft.values };
+
+		if (typing === undefined) { delete typed[entry.field]; }
+		else { typed[entry.field] = typing; }
+
+		this.draft = { ...this.draft, typed };
+		const value = typing === undefined ? undefined : parseValue('days', typing.text, typing.unit);
+
+		// A valid typed period counts as chosen, so it can be saved without leaving the field.
+		if (value !== undefined && this.periodError(entry) === undefined) {
+			if (value === this.policy.data?.[entry.field]) { delete values[entry.field]; }
+			else { values[entry.field] = value; }
+
+			this.draft = { ...this.draft, values };
+		}
+
+		this.redrawPeriod(entry.field, shownError);
+	}
+
+	/** Redraws only when the row's error changed, keeping focus where the person was. */
+	private redrawPeriod(field: DaysField, shownError: string | undefined): void {
+		const entry = PERIODS.find((candidate) => candidate.field === field)!;
 		const root = this.afterSection.element.parentElement;
-		const input = root?.querySelector<HTMLInputElement>(selector);
-		const caret = input?.selectionStart ?? undefined;
+		const selector = `[data-setting="${CSS.escape(field)}"] :is(input, .prctr-value-picker__trigger)`;
+		const hadFocus = root?.querySelector(selector)?.contains(root.ownerDocument.activeElement) === true;
+		const typing = this.draft.typed[field] !== undefined;
+
+		if (typing && this.periodError(entry) === shownError) {
+			this.renderButtons();
+
+			return;
+		}
+
 		this.render();
-		const next = root?.querySelector<HTMLInputElement>(selector);
-
-		if (input !== null && input !== undefined && next !== null && next !== undefined) {
-			next.focus();
-			if (caret !== undefined) { next.setSelectionRange(caret, caret); }
-		}
-	}
-
-	/** The unit after a typed number: "days", or "days (6 years)" for whole years. */
-	private unit(days: number | undefined): string {
-		if (days !== undefined && days > 0 && days % 365 === 0) {
-			return this.format.text('retentionDaysYears', {
-				years: this.format.counted('retentionYears', days / 365)
-			});
-		}
-
-		return this.format.text(days === 1 ? 'retentionDaysUnitOne' : 'retentionDaysUnit');
-	}
-
-	/** A saved period in words, for "Changed from 2,190 days". */
-	private days(value: number): string {
-		return this.format.counted('retentionDays', value);
+		if (hadFocus) { root?.querySelector<HTMLElement>(selector)?.focus(); }
 	}
 
 	private renderCleanup(policy: Policy, control: Control | undefined): void {
@@ -571,7 +610,7 @@ export class RetentionPage extends Disposable implements PageView {
 		this.save.setState({
 			label: this.format.counted('retentionSaveChanges', Math.max(changes, 1)),
 			icon: proctorIconFactory('action.confirm'),
-			disabled: this.working || Object.keys(this.draft.typed).length > 0,
+			disabled: this.working || PERIODS.some((entry) => this.periodError(entry) !== undefined),
 			busy: this.working && editing
 		});
 		this.approve.setState({
@@ -601,7 +640,7 @@ export class RetentionPage extends Disposable implements PageView {
 
 	private async saveDraft(): Promise<void> {
 		const policy = this.policy.data;
-		if (policy === undefined || this.working || Object.keys(this.draft.typed).length > 0) { return; }
+		if (policy === undefined || this.working || PERIODS.some((entry) => this.periodError(entry) !== undefined)) { return; }
 		const value = (field: DaysField) => this.draft.values[field] ?? policy[field];
 		const intent: Replace = {
 			kind: 'replaceRetentionPolicy',
@@ -694,7 +733,7 @@ export class RetentionPage extends Disposable implements PageView {
 			icon: proctorIconFactory('status.info', 18),
 			text: this.format.text(
 				policy.candidateNotices ? 'retentionReviewBanner' : 'retentionReviewBannerQuiet',
-				{ revision, grace: this.days(policy.deletionGraceDays) }
+				{ revision, grace: valueWords(this.pageFormat, 'days', policy.deletionGraceDays) }
 			)
 		});
 		this.examSection.setState({ kind: 'ready' }, false);

@@ -105,6 +105,9 @@ export class PageValuePicker extends Disposable {
 	private typing: PageValueTyping | undefined;
 	private value: number;
 
+	/** Whether the shared page menu is showing this picker's values, not another control's. */
+	private ownsMenu = false;
+
 	constructor(
 		host: HTMLElement,
 		private readonly options: PageValuePickerOptions,
@@ -170,9 +173,11 @@ export class PageValuePicker extends Disposable {
 			})
 		);
 		this.view.add(
-			this.pane.menu.onDidChangeVisibility((visible) =>
-				trigger.setAttribute('aria-expanded', String(visible && trigger.isConnected))
-			)
+			this.pane.menu.onDidChangeVisibility((visible) => {
+				if (!visible) { this.ownsMenu = false; }
+
+				trigger.setAttribute('aria-expanded', String(visible && this.ownsMenu));
+			})
 		);
 	}
 
@@ -217,6 +222,8 @@ export class PageValuePicker extends Disposable {
 			}
 		];
 		this.pane.menu.show(trigger, entries, this.options.label, { matchWidth: true });
+		this.ownsMenu = true;
+		trigger.setAttribute('aria-expanded', 'true');
 	}
 
 	// #endregion
