@@ -1603,7 +1603,7 @@ export class ServerSettingsPage extends Disposable implements PageView {
 					if (typeof item[key] !== 'string' || item[key] === '') { continue; }
 					const moved = fields.find(
 						(peer) =>
-							field.destinationFields?.includes(itemKey(peer)) === true &&
+							field.destinationFields?.includes(peer.path) === true &&
 							JSON.stringify(next[itemKey(peer)] ?? '') !== JSON.stringify(item[itemKey(peer)] ?? '')
 					);
 

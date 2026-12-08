@@ -2568,7 +2568,12 @@ export const BOARD_SETTINGS_SCHEMA = {
 					"type": "string",
 					"label": "Token",
 					"secret": true,
-					"destinationFields": ["Name", "Address", "ServerName", "CAPEM"],
+					"destinationFields": [
+						"Execution.Hosts[].Name",
+						"Execution.Hosts[].Address",
+						"Execution.Hosts[].ServerName",
+						"Execution.Hosts[].CAPEM"
+					],
 					"apply": "live",
 					"affectsExams": true,
 					"lockoutRisk": false,

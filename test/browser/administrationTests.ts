@@ -89,7 +89,7 @@ const executionSchema = {
 			type: 'string',
 			label: 'Token',
 			secret: true,
-			destinationFields: ['Name', 'Address']
+			destinationFields: ['Execution.Hosts[].Name', 'Execution.Hosts[].Address']
 		}
 	]
 } as const;

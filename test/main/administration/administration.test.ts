@@ -2332,6 +2332,47 @@ void test('a setting whose label needs no help reaches the page without one', as
 	assert.ok(!('help' in timeoutField!));
 });
 
+void test('a secret names the fields bound to it by their full paths, as the server sends them', async (t) => {
+	const token = {
+		...settingsField,
+		path: 'Execution.Hosts[].Token',
+		type: 'string',
+		label_key: 'settings.execution.hosts.token',
+		help_key: '',
+		label: 'Token',
+		help: '',
+		secret: true,
+		destination_fields: ['Execution.Hosts[].Name', 'Execution.Hosts[].Address'],
+		limits: {}
+	};
+	const h = served(t, () =>
+		json({
+			schema_version: 1,
+			categories: [
+				{
+					category: 'Execution',
+					label_key: 'settings.execution',
+					help_key: 'settings.execution.help',
+					label: 'Execution',
+					help: 'The hosts that run candidates’ code during exams.',
+					permission: 'settings.execution.manage',
+					editable_in_desktop: true,
+					test_available: true,
+					fields: [token]
+				}
+			]
+		})
+	);
+
+	const schema = await h.service.administration(binding, { kind: 'settingsSchema' });
+
+	assert.ok(schema.kind === 'data' && schema.data.resource === 'settingsSchema');
+	assert.deepEqual(schema.data.value.categories[0]!.fields[0]!.destinationFields, [
+		'Execution.Hosts[].Name',
+		'Execution.Hosts[].Address'
+	]);
+});
+
 void test('a settings save sends the category as an object with every revision it was made from', async () => {
 	const h = harness((request) => {
 		assert.equal(path(request), 'PUT /api/v1/settings/VFS');
