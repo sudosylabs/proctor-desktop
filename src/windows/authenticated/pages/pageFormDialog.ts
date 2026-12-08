@@ -798,8 +798,8 @@ export class PageFormDialog<
 			})
 		);
 		field.element.append(field.hint);
-		const words = (value: number): string =>
-			valueWords(this.format, spec.scale, value, spec.count === undefined ? {} : { count: spec.count });
+		// The field's name already says what is counted, as "Turns can be at most 2,000."
+		const words = (value: number): string => valueWords(this.format, spec.scale, value);
 
 		const problem = (): string | undefined => {
 			const typing = picker.typedValue;

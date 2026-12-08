@@ -497,6 +497,13 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 		newProfile()!.click();
 		const form = (): HTMLDialogElement | null => host.querySelector('dialog[open]');
 		await wait(() => form()?.querySelector('[aria-label^="Turns"]') !== null && form() !== null, 'profile form');
+		check(
+			[...form()!.querySelectorAll('.prctr-value-picker__value')]
+				.slice(0, 5)
+				.map((value) => value.textContent)
+				.join(', ') === '40 turns, 200 tool calls, 400,000 tokens, 60,000 tokens, 20 commands',
+			'Assistant limits say what each one counts'
+		);
 		form()!.querySelector<HTMLButtonElement>('[aria-label^="Turns"]')!.click();
 		await wait(() => form()!.querySelector('.prctr-menu') !== null, 'menu inside the dialog');
 		[...form()!.querySelectorAll<HTMLElement>('[role="menuitem"]')]

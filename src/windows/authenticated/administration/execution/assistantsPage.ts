@@ -381,6 +381,13 @@ export class AssistantsPage extends Disposable implements PageView {
 	private newProfile(): void {
 		const f = this.format;
 
+		const countKeys: Readonly<Record<string, AdministrationMessage>> = {
+			turns: 'assistantCountTurns',
+			toolCalls: 'assistantCountToolCalls',
+			inputTokens: 'assistantCountTokens',
+			outputTokens: 'assistantCountTokens',
+			commands: 'assistantCountCommands'
+		};
 		const limit = (
 			id: string,
 			label: AdministrationMessage,
@@ -396,7 +403,8 @@ export class AssistantsPage extends Disposable implements PageView {
 			range,
 			value,
 			suggestions,
-			half: true
+			half: true,
+			...(scale === 'count' ? { count: (_amount: string, count: number) => f.counted(countKeys[id]!, count) } : {})
 		});
 		let saved = '';
 		this.dialog.value = this.instantiationService.createInstance(AdminFormDialog, {

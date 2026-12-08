@@ -228,6 +228,46 @@ export const executionMessages = Object.freeze({
 		defaultMessage: 'Commands',
 		description: 'How many commands the assistant may run.'
 	}),
+	assistantCountTurns: defineMessage({
+		id: 'administration.assistant.count.turns',
+		defaultMessage: '{count} turns',
+		description: 'A number of questions a candidate may ask, as a limit reads.'
+	}),
+	assistantCountTurnsOne: defineMessage({
+		id: 'administration.assistant.count.turns.one',
+		defaultMessage: '{count} turn',
+		description: 'One of the questions a candidate may ask, as a limit reads.'
+	}),
+	assistantCountToolCalls: defineMessage({
+		id: 'administration.assistant.count.toolcalls',
+		defaultMessage: '{count} tool calls',
+		description: 'A number of tool uses the assistant may make, as a limit reads.'
+	}),
+	assistantCountToolCallsOne: defineMessage({
+		id: 'administration.assistant.count.toolcalls.one',
+		defaultMessage: '{count} tool call',
+		description: 'One of the tool uses the assistant may make, as a limit reads.'
+	}),
+	assistantCountTokens: defineMessage({
+		id: 'administration.assistant.count.tokens',
+		defaultMessage: '{count} tokens',
+		description: 'A number of tokens the assistant may read or write, as a limit reads.'
+	}),
+	assistantCountTokensOne: defineMessage({
+		id: 'administration.assistant.count.tokens.one',
+		defaultMessage: '{count} token',
+		description: 'One of the tokens the assistant may read or write, as a limit reads.'
+	}),
+	assistantCountCommands: defineMessage({
+		id: 'administration.assistant.count.commands',
+		defaultMessage: '{count} commands',
+		description: 'A number of commands the assistant may run, as a limit reads.'
+	}),
+	assistantCountCommandsOne: defineMessage({
+		id: 'administration.assistant.count.commands.one',
+		defaultMessage: '{count} command',
+		description: 'One of the commands the assistant may run, as a limit reads.'
+	}),
 	assistantCommandTime: defineMessage({
 		id: 'administration.assistant.commandtime',
 		defaultMessage: 'Command time',
