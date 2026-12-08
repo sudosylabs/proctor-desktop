@@ -50,10 +50,8 @@ import {
 import { proctorIconFactory } from '../workbench/theme/proctorIcon.js';
 import type { ProctorIconId } from '../../shared/theme/proctorIcons.js';
 import { IInstantiationService } from '../../vs/platform/instantiation/common/instantiation.js';
-import {
-	INotificationCenterService,
-	type NotificationTarget
-} from '../../shared/notificationCenter/notificationCenter.js';
+import type { NotificationTarget } from '../../shared/notificationCenter/notificationCenter.js';
+import { INotificationInboxService } from './notificationInbox.js';
 import { AreaRail } from './areaRail.js';
 import { NotificationPanel } from './notificationPanel.js';
 import { AreaSidebar, type SidebarArea, type SidebarSelection } from './areaSidebar.js';
@@ -221,7 +219,7 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		@IAuthenticatedHostService private readonly host: IAuthenticatedHostService,
 		@IServerDataService private readonly serverData: IServerDataService,
 		@IAuthenticatedHoverService hoverService: IAuthenticatedHoverService,
-		@INotificationCenterService private readonly notificationCenter: INotificationCenterService,
+		@INotificationInboxService private readonly inbox: INotificationInboxService,
 		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
@@ -257,10 +255,11 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 				this.shell.part('navigation'),
 				this.rail.bell,
 				(target: NotificationTarget) => this.openNotification(target),
-				(open: boolean) => this.rail.setNotificationsOpen(open)
+				(open: boolean) => this.rail.setNotificationsOpen(open),
+				() => this.selectAccountPage('settings')
 			)
 		);
-		this.rail.setUnreadNotifications(this.notificationCenter.unreadCount);
+		this.rail.setUnreadNotifications(this.inbox.unreadCount);
 		this.sidebar = this._register(
 			new AreaSidebar(sidebarPart, this.localization, sidebarAreas, hover)
 		);
@@ -561,8 +560,8 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		this._register(this.rail.onDidSelect((destination) => this.select(destination)));
 		this._register(this.rail.onDidPressBell(() => this.notifications.toggle()));
 		this._register(
-			this.notificationCenter.onDidChange(() =>
-				this.rail.setUnreadNotifications(this.notificationCenter.unreadCount)
+			this.inbox.onDidChange(() =>
+				this.rail.setUnreadNotifications(this.inbox.unreadCount)
 			)
 		);
 		this._register(this.sidebar.onDidSelect((selection) => this.onSidebarSelect(selection)));

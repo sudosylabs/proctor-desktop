@@ -91,12 +91,6 @@ export const authenticatedMessages = Object.freeze({
 		defaultMessage: 'Nothing new',
 		description: 'Shown in the notification panel when there are no notifications.'
 	}),
-	notificationsEmptyBody: defineMessage({
-		id: 'authenticated.notifications.empty.body',
-		defaultMessage:
-			'Results, exams about to open and anything that needs you will show up here.',
-		description: 'Explains what the empty notification panel will list.'
-	}),
 	notificationsNoneUnreadTitle: defineMessage({
 		id: 'authenticated.notifications.none.unread.title',
 		defaultMessage: 'Nothing unread',
@@ -106,6 +100,51 @@ export const authenticatedMessages = Object.freeze({
 		id: 'authenticated.notifications.none.unread.body',
 		defaultMessage: 'You’ve read everything here. All keeps the earlier ones.',
 		description: 'Explains the empty Unread tab; All is the other tab.'
+	}),
+	notificationsSettings: defineMessage({
+		id: 'authenticated.notifications.settings',
+		defaultMessage: 'Notification settings',
+		description: 'Opens Settings › Notifications from the notification panel.'
+	}),
+	notificationsResolved: defineMessage({
+		id: 'authenticated.notifications.resolved',
+		defaultMessage: 'Resolved',
+		description: 'Shown in place of the time on a notification whose problem was settled.'
+	}),
+	notificationsShowMore: defineMessage({
+		id: 'authenticated.notifications.show.more',
+		defaultMessage: 'Show more',
+		description: 'Reads older notifications at the end of the panel.'
+	}),
+	notificationsLoading: defineMessage({
+		id: 'authenticated.notifications.loading',
+		defaultMessage: 'Loading notifications',
+		description: 'Names the placeholder rows while notifications load.'
+	}),
+	notificationsFailedTitle: defineMessage({
+		id: 'authenticated.notifications.failed.title',
+		defaultMessage: 'Couldn’t load your notifications',
+		description: 'Shown when the notification inbox could not be read.'
+	}),
+	notificationsFailedBody: defineMessage({
+		id: 'authenticated.notifications.failed.body',
+		defaultMessage: '{institution} didn’t answer in time.',
+		description: 'Explains a failed notification read; {institution} is the institution’s name.'
+	}),
+	notificationsFailedBodyServer: defineMessage({
+		id: 'authenticated.notifications.failed.body.server',
+		defaultMessage: 'Your server didn’t answer in time.',
+		description: 'Explains a failed notification read when the institution has no name.'
+	}),
+	notificationsTryAgain: defineMessage({
+		id: 'authenticated.notifications.try.again',
+		defaultMessage: 'Try again',
+		description: 'Reads the notification inbox again after it failed.'
+	}),
+	notificationsOffline: defineMessage({
+		id: 'authenticated.notifications.offline',
+		defaultMessage: 'You’re offline. These are your notifications as of {time}; you can mark them read once Proctor reconnects.',
+		description: 'Shown above the notification list while the server cannot be reached; {time} is when it was last read, such as 10:58.'
 	}),
 	notificationsMarkedAllRead: defineMessage({
 		id: 'authenticated.notifications.marked.all.read',

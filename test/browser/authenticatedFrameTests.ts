@@ -18,9 +18,14 @@ import type { UserSettingsProjection } from '../../src/shared/settings/settingsR
 import { IBrowserThemeService } from '../../src/windows/workbench/theme/themeService.js';
 import { authenticatedWindowServices } from '../../src/windows/authenticated/authenticatedServices.js';
 import { INotificationCenterService } from '../../src/shared/notificationCenter/notificationCenter.js';
+import type {
+	AccountClient,
+	AccountIntent,
+	AccountNotification,
+	AccountResponse
+} from '../../src/shared/account/accountProtocol.js';
 import {
 	inertContribution,
-	unavailableAccount,
 	unavailableAdministration,
 	unusedClipboard
 } from './authenticatedTestServices.js';
@@ -99,8 +104,97 @@ export async function runAuthenticatedFrameTests(): Promise<void> {
 	}
 }
 
+/** An inbox page as main sends it; its items are named by the letter their ids repeat. */
+function inboxPage(
+	items: readonly AccountNotification[],
+	unreadCount: number,
+	cursor?: string
+): AccountResponse {
+	return {
+		kind: 'data',
+		data: {
+			section: 'notifications',
+			items,
+			unreadCount,
+			syncCursor: 40,
+			...(cursor === undefined ? {} : { cursor })
+		}
+	};
+}
+
+function serverNotification(
+	letter: string,
+	title: string,
+	at: number,
+	fields: Partial<AccountNotification> = {}
+): AccountNotification {
+	return {
+		id: letter.repeat(26),
+		kind: 'job.failed',
+		severity: 'info',
+		title,
+		body: `${title}, in a sentence.`,
+		createdAt: at,
+		updatedAt: at,
+		read: false,
+		resolved: false,
+		...fields
+	};
+}
+
+/**
+ * Account for the frame: the server inbox answers from `page` and pushes it again on `publish`;
+ * every other read is unavailable. Changes are recorded and succeed.
+ */
+function inboxAccount() {
+	let page = inboxPage([], 0);
+	const listeners = new Set<(response: AccountResponse) => void>();
+	const changes: AccountIntent[] = [];
+	const older: AccountResponse[] = [];
+	const client: AccountClient = {
+		async request(intent) {
+			if (intent.kind === 'readNotifications') { return intent.cursor === undefined ? page : (older.shift() ?? inboxPage([], 0)); }
+
+			if (
+				intent.kind === 'markNotificationRead' ||
+				intent.kind === 'markNotificationsRead' ||
+				intent.kind === 'dismissNotification'
+			) {
+				changes.push(intent);
+
+				return { kind: 'success' };
+			}
+
+			return { kind: 'error', reason: 'unavailable' };
+		},
+		observe(intent, listener) {
+			if (intent.kind !== 'readNotifications') {
+				void Promise.resolve().then(() => listener({ kind: 'error', reason: 'unavailable' }));
+
+				return { dispose() { } };
+			}
+
+			listeners.add(listener);
+			void Promise.resolve().then(() => listener(page));
+
+			return { dispose: () => listeners.delete(listener) };
+		}
+	};
+
+	return {
+		client,
+		changes,
+		older,
+		publish(next: AccountResponse) {
+			if (next.kind === 'data') { page = next; }
+			for (const listener of listeners) { listener(next); }
+		}
+	};
+}
+
 async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Promise<void> {
 	let signOuts = 0;
+	const inbox = inboxAccount();
 	const settingsListeners = new Set<(projection: UserSettingsProjection) => void>();
 	let resolveSnapshot!: (projection: UserSettingsProjection) => void;
 	const projection = (
@@ -201,7 +295,7 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 					signOuts++;
 					throw new Error('sign-out unavailable');
 				},
-				account: unavailableAccount,
+				account: inbox.client,
 				administration: unavailableAdministration,
 				settings: settingsClient,
 				clipboard: unusedClipboard
@@ -632,6 +726,105 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 		);
 		check(panel.inert, 'A click outside closes the panel');
 		for (const id of ['result', 'opens', 'toast', 'more']) { center.dismiss(`test.${id}:${run}`); }
+
+		step('The panel lists the server inbox with its severity, and changes it on the server.');
+		const sent = inbox.changes.length;
+		inbox.older.push(
+			inboxPage(
+				[
+					serverNotification('d', 'Your access changed', now - 6 * 86_400_000, {
+						read: true
+					})
+				],
+				0
+			)
+		);
+		inbox.publish(
+			inboxPage(
+				[
+					serverNotification('a', 'Mail isn’t being delivered', now - 60_000, {
+						kind: 'mail.delivery_failing',
+						severity: 'failure',
+						subject: { type: 'mail_deliveries', id: 'mail' }
+					}),
+					serverNotification('b', 'Import finished with errors', now - 120_000, {
+						kind: 'onboarding_import.completed_with_errors',
+						severity: 'attention'
+					}),
+					serverNotification('c', 'Execution host unreachable', now - 3 * 86_400_000, {
+						kind: 'execution_host.unreachable',
+						severity: 'failure',
+						read: true,
+						resolved: true
+					})
+				],
+				2,
+				'older'
+			)
+		);
+		await eventually(() => countText() === '2', 'the server’s unread count');
+		bell.click();
+		const serverRow = (title: string) => row(title).dataset;
+		check(
+			rowTitles().join('|') ===
+			'Mail isn’t being delivered|Import finished with errors|Execution host unreachable',
+			'Server notifications are listed newest change first'
+		);
+		check(
+			serverRow('Mail isn’t').severity === 'failure' &&
+			serverRow('Import finished').severity === 'attention' &&
+			serverRow('Execution host').resolved === 'true' &&
+			row('Execution host').textContent!.includes('Resolved') &&
+			!row('Execution host').querySelector('time'),
+			'Severity colours the glyph, and a settled one says Resolved in place of its time'
+		);
+		const more = panel.querySelector<HTMLButtonElement>('.prctr-notification-center__more')!;
+		check(more.checkVisibility(), 'Show more is offered while older notifications remain');
+		more.click();
+		await eventually(
+			() => rowTitles().includes('Your access changed'),
+			'an older page after Show more'
+		);
+		check(!more.checkVisibility(), 'Show more goes once the last page is shown');
+		row('Import finished')
+			.querySelector<HTMLButtonElement>('[aria-label="Dismiss"]')!
+			.click();
+		check(
+			!rowTitles().includes('Import finished with errors') && countText() === '1',
+			'Dismiss removes a server notification at once'
+		);
+		panel.querySelector<HTMLButtonElement>('.prctr-notification-center__mark-all')!.click();
+		await eventually(
+			() => inbox.changes.length === sent + 2,
+			'the dismiss and read-all changes',
+			() =>
+				`${JSON.stringify(inbox.changes)}, mark all ${panel.querySelector<HTMLElement>('.prctr-notification-center__mark-all')!.hidden ? 'hidden' : 'shown'}`
+		);
+		check(
+			JSON.stringify(inbox.changes.slice(sent)) ===
+			JSON.stringify([
+				{ kind: 'dismissNotification', id: 'b'.repeat(26) },
+				{ kind: 'markNotificationsRead', upTo: 40 }
+			]) && count.hidden,
+			'Dismiss and Mark all as read are sent to the server, up to what was shown'
+		);
+		inbox.publish({ kind: 'error', reason: 'unavailable' });
+		await eventually(
+			() =>
+				panel.querySelector<HTMLElement>('.prctr-notification-center__offline')!.checkVisibility(),
+			'the offline notice'
+		);
+		check(
+			rowTitles().includes('Mail isn’t being delivered') &&
+			!row('Mail isn’t').querySelector('[aria-label="Dismiss"]'),
+			'Offline, the last list stays and server notifications can’t be changed'
+		);
+		panel.querySelector<HTMLButtonElement>('[aria-label="Notification settings"]')!.click();
+		check(
+			panel.inert && nav().current === 'account' && nav().accountPage === 'settings',
+			'The gear opens Settings'
+		);
+		inbox.publish(inboxPage([], 0));
 
 		step('Cmd/Ctrl+K focuses search; a modal blocks frame shortcuts.');
 		key(document.body, 'k', { code: 'KeyK', metaKey: isMacintosh, ctrlKey: !isMacintosh });

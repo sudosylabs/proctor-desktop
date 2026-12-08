@@ -219,6 +219,13 @@ for (const row of rows) {
 		continue;
 	}
 
+	// "!bell" opens the notification panel, whose bell's name changes with the unread count.
+	if (row === '!bell') {
+		document.querySelector<HTMLElement>('.prctr-area-rail__bell')?.click();
+		await settle(1200);
+		continue;
+	}
+
 	// "@Name" presses the control with that accessible name, such as a setting's switch.
 	if (row.startsWith('@')) {
 		document.querySelector<HTMLElement>(`[aria-label="${CSS.escape(row.slice(1))}"]`)?.click();

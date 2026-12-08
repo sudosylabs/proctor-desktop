@@ -50,6 +50,7 @@ import {
 } from '../../shared/settings/settingsRendererClient.js';
 
 import { INotificationCenterService } from '../../shared/notificationCenter/notificationCenter.js';
+import { INotificationInboxService, NotificationInbox } from './notificationInbox.js';
 import { NotificationCenterService } from '../workbench/notificationCenter/notificationCenterService.js';
 
 /** The AuthenticatedWindow preload's capabilities. */
@@ -92,6 +93,7 @@ export function authenticatedWindowServices(
 		);
 		services.set(IPageFormatService, new SyncDescriptor(PageFormatService, [Date.now]));
 		services.set(INotificationCenterService, new SyncDescriptor(NotificationCenterService));
+		services.set(INotificationInboxService, new SyncDescriptor(NotificationInbox));
 		services.set(IAccountFormatService, new SyncDescriptor(AccountFormatService));
 		services.set(IAdministrationFormatService, new SyncDescriptor(AdministrationFormatService));
 

@@ -16,6 +16,7 @@ import {
 } from '../../shared/serverApi/serverDataTags.js';
 import { TagChangeQueue } from '../../shared/serverApi/tagChangeQueue.js';
 import {
+	ACCOUNT_NOTIFICATION_PAGE,
 	validateAccountIntent,
 	validateAccountResponse,
 	type AccountFailure,
@@ -34,13 +35,17 @@ import {
 	readAccountSessions,
 	readAccountToken,
 	readAccountTokenCreation,
+	readAccountNotifications,
 	readAccountTokens,
 	readRevokedSessionCount
 } from './accountWire.js';
 import { IDesktopAuthorizationService } from '../identity/desktopAuthorization.js';
 import type { IAccountMainService } from './account.js';
 
-type AccountRead = Extract<AccountIntent, { kind: 'read' | 'readPhoto' | 'readHistory' }>;
+type AccountRead = Extract<
+	AccountIntent,
+	{ kind: 'read' | 'readPhoto' | 'readHistory' | 'readNotifications' }
+>;
 type AccountChange = Exclude<AccountIntent, AccountRead>;
 
 /** What each Account read holds, as server data tags under the signed-in person's `account`. */
@@ -52,6 +57,8 @@ function accountReadTags(intent: AccountRead): readonly ServerDataTag[] {
 			return ['account/profile'];
 		case 'readHistory':
 			return ['account/history'];
+		case 'readNotifications':
+			return ['account/notifications'];
 	}
 }
 
@@ -74,8 +81,17 @@ const accountChanges: {
 	requestEmailVerification: ['account/profile'],
 	linkProvider: ['account/security'],
 	reauthenticate: [],
-	cancelReauthentication: []
+	cancelReauthentication: [],
+	markNotificationRead: ['account/notifications'],
+	markNotificationsRead: ['account/notifications'],
+	dismissNotification: ['account/notifications']
 };
+/** Reading or dismissing a notification is not recorded in the person's history. */
+const unrecordedChanges: ReadonlySet<AccountChange['kind']> = new Set([
+	'markNotificationRead',
+	'markNotificationsRead',
+	'dismissNotification'
+]);
 
 /**
  * The tags an Account change writes and locks. A change that writes anything is recorded in the
@@ -84,6 +100,8 @@ const accountChanges: {
 export function accountChangeTags(intent: AccountChange, principalId: string): ServerChangeTags {
 	const tags = accountChanges[intent.kind];
 	if (!tags.length) { return changeTags(); }
+
+	if (unrecordedChanges.has(intent.kind)) { return { writes: tags, locks: tags }; }
 
 	return {
 		writes: [...tags, 'account/history', `user/${principalId}`, 'audit'],
@@ -144,7 +162,11 @@ export class AccountService implements IAccountMainService {
 	): IDisposable {
 		const intent = validateAccountIntent(raw);
 
-		if (intent.kind !== 'read' && intent.kind !== 'readPhoto') { throw new ServerApiError('invalidRequest'); }
+		if (
+			intent.kind !== 'read' &&
+			intent.kind !== 'readPhoto' &&
+			intent.kind !== 'readNotifications'
+		) { throw new ServerApiError('invalidRequest'); }
 
 		const api = this.session.apiForSession(binding);
 		const key = ['account', intent] as const;
@@ -152,12 +174,15 @@ export class AccountService implements IAccountMainService {
 		// A Session renamed or ended and a desktop renamed or removed share one event, so both
 		// sections refresh on it. The profile has no event for its other fields.
 		const event =
-			intent.kind === 'readPhoto' || (intent.kind === 'read' && intent.section === 'profile')
-				? 'user_profile_picture_changed'
-				: intent.kind === 'read' &&
-					(intent.section === 'sessions' || intent.section === 'desktops')
-					? 'current_user.sessions.changed'
-					: undefined;
+			intent.kind === 'readNotifications'
+				? 'current_user.notifications.changed'
+				: intent.kind === 'readPhoto' ||
+					(intent.kind === 'read' && intent.section === 'profile')
+					? 'user_profile_picture_changed'
+					: intent.kind === 'read' &&
+						(intent.section === 'sessions' || intent.section === 'desktops')
+						? 'current_user.sessions.changed'
+						: undefined;
 		const observation = api.reads.observe(
 			key,
 			(signal) => this.read(binding, intent, signal),
@@ -170,9 +195,11 @@ export class AccountService implements IAccountMainService {
 		if (!event) { return observation; }
 		const changes = api.events.on(event, undefined, () =>
 			api.reads.refreshTags(
-				event === 'user_profile_picture_changed'
-					? ['account/profile']
-					: ['account/sessions', 'account/desktops']
+				event === 'current_user.notifications.changed'
+					? ['account/notifications']
+					: event === 'user_profile_picture_changed'
+						? ['account/profile']
+						: ['account/sessions', 'account/desktops']
 			)
 		);
 
@@ -198,6 +225,21 @@ export class AccountService implements IAccountMainService {
 			);
 
 			return readPhoto(result.value, result.headers.etag);
+		}
+
+		if (intent.kind === 'readNotifications') {
+			const result = await api.request(
+				'listCurrentUserNotifications',
+				{
+					query: {
+						limit: ACCOUNT_NOTIFICATION_PAGE,
+						...(intent.cursor === undefined ? {} : { cursor: intent.cursor })
+					}
+				},
+				{ signal }
+			);
+
+			return { kind: 'data', data: readAccountNotifications(result.value) };
 		}
 
 		if (intent.kind === 'readHistory') {
@@ -459,12 +501,38 @@ export class AccountService implements IAccountMainService {
 				await api.request('requestEmailVerification', {});
 
 				return { kind: 'success' };
+
+			case 'markNotificationRead':
+				await api.request('markCurrentUserNotificationRead', {
+					path: { notification_id: intent.id }
+				});
+
+				return { kind: 'success' };
+
+			case 'markNotificationsRead':
+				await api.request('markCurrentUserNotificationsRead', {
+					body: { up_to: intent.upTo }
+				});
+
+				return { kind: 'success' };
+
+			case 'dismissNotification':
+				await api.request('dismissCurrentUserNotification', {
+					path: { notification_id: intent.id }
+				});
+
+				return { kind: 'success' };
 		}
 	}
 }
 
 function isRead(intent: AccountIntent): intent is AccountRead {
-	return intent.kind === 'read' || intent.kind === 'readPhoto' || intent.kind === 'readHistory';
+	return (
+		intent.kind === 'read' ||
+		intent.kind === 'readPhoto' ||
+		intent.kind === 'readHistory' ||
+		intent.kind === 'readNotifications'
+	);
 }
 
 /** Reads the picture as WebP bytes; anything else is refused rather than displayed. */
