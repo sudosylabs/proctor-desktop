@@ -552,6 +552,7 @@ export function desktopRelease(r: Schema<'DesktopRelease'>): Item<'desktopReleas
 		platform: r.platform,
 		architecture: r.architecture,
 		newest: r.newest,
+		blocked: r.blocked,
 		releasedAt: at(r.released_at)
 	};
 }
@@ -1179,6 +1180,10 @@ export function executionHosts(
 			grantMax: hostResources(host.grant_max)
 		}))
 	};
+}
+
+export function assistantProvider(p: Schema<'AssistantProvider'>) {
+	return { name: p.name, displayName: p.display_name, kind: p.kind };
 }
 
 export function settingsPreview(

@@ -24,8 +24,13 @@ export type PageFindEntry =
 		readonly photo?: { readonly src?: string; readonly initials: string };
 		/** The current choice, ticked. */
 		readonly checked?: boolean;
+		/** One quiet word or code at the row's end, such as a language tag or "Newest". */
+		readonly hint?: string;
+		/** Listed but not choosable now, dimmed; the hint says why. */
+		readonly disabled?: boolean;
 	}
 	| { readonly kind: 'heading'; readonly text: string }
+	| { readonly kind: 'separator' }
 	| { readonly kind: 'note'; readonly text: string };
 
 export interface PageFindListOptions {
@@ -40,6 +45,12 @@ export interface PageFindListOptions {
 	entries(text: string): readonly PageFindEntry[] | Promise<readonly PageFindEntry[]>;
 	/** Whether a choice shows a photo place, as people do. */
 	readonly people?: boolean;
+	/** What a search that is still out says, as "Loading releases…"; people show grey rows instead. */
+	readonly finding?: string;
+	/** A quiet line under the list, such as how it is ordered. */
+	readonly foot?: string;
+	/** The popover's width in pixels, when it matches the field it opens from. */
+	readonly width?: number;
 	pick(id: string): void;
 }
 
@@ -93,8 +104,10 @@ export class PageFindList extends Disposable {
 			'div.prctr-find-list',
 			{ data: { people: String(options.people === true) } },
 			$('label.prctr-find-list__field', {}, icon.element, this.input),
-			this.list
+			this.list,
+			...(options.foot === undefined ? [] : [$('div.prctr-find-list__foot', { textContent: options.foot })])
 		);
+		if (options.width !== undefined) { this.element.style.inlineSize = `${options.width}px`; }
 		host.append(this.element);
 		this._register(toDisposable(() => clearTimeout(this.timer)));
 		this._register(addDisposableListener(this.input, 'input', () => this.update()));
@@ -135,6 +148,17 @@ export class PageFindList extends Disposable {
 		this.active = -1;
 		this.input.removeAttribute('aria-activedescendant');
 		this.list.setAttribute('aria-busy', 'true');
+
+		if (this.options.finding !== undefined) {
+			const spinner = this.rows.add(createProctorIcon(this.list.ownerDocument, { id: 'status.busy', size: 16 }));
+			spinner.element.classList.add('prctr-find-list__spinner');
+			this.list.replaceChildren(
+				$('div.prctr-find-list__note', { attrs: { role: 'presentation' }, data: { busy: 'true' } }, spinner.element, $('span', { textContent: this.options.finding }))
+			);
+
+			return;
+		}
+
 		this.list.replaceChildren(
 			...[0, 1, 2].map(() =>
 				$(
@@ -161,6 +185,8 @@ export class PageFindList extends Disposable {
 
 				if (entry.kind === 'note') { return $('div.prctr-find-list__note', { textContent: entry.text, attrs: { role: 'presentation' } }); }
 
+				if (entry.kind === 'separator') { return $('div.prctr-find-list__separator', { attrs: { role: 'separator' } }); }
+
 				const index = choices.push(entry) - 1;
 				const tick = $('span.prctr-find-list__tick', { attrs: { 'aria-hidden': 'true' } });
 
@@ -170,7 +196,12 @@ export class PageFindList extends Disposable {
 					'div.prctr-find-list__choice',
 					{
 						id: `${this.list.id}-${index}`,
-						attrs: { role: 'option', 'aria-selected': 'false', 'aria-checked': String(entry.checked === true) },
+						attrs: {
+							role: 'option',
+							'aria-selected': 'false',
+							'aria-checked': String(entry.checked === true),
+							...(entry.disabled === true ? { 'aria-disabled': 'true' } : {})
+						},
 						data: { detail: String(entry.detail !== undefined) }
 					},
 					tick,
@@ -190,8 +221,12 @@ export class PageFindList extends Disposable {
 						{},
 						$('span.prctr-find-list__label', { textContent: entry.label }),
 						...(entry.detail === undefined ? [] : [$('span.prctr-find-list__detail', { textContent: entry.detail })])
-					)
+					),
+					...(entry.hint === undefined ? [] : [$('span.prctr-find-list__hint', { textContent: entry.hint })])
 				);
+
+				if (entry.disabled === true) { return option; }
+
 				// Pressed, not clicked, so the field keeps focus until the popover closes.
 				this.rows.add(
 					addDisposableListener(option, 'mousedown', (event) => {
@@ -211,8 +246,9 @@ export class PageFindList extends Disposable {
 			})
 		);
 		this.choices = choices;
-		const checked = choices.findIndex((choice) => choice.checked === true);
-		this.active = choices.length === 0 ? -1 : this.input.value.trim() === '' && checked >= 0 ? checked : 0;
+		const checked = choices.findIndex((choice) => choice.checked === true && choice.disabled !== true);
+		const first = choices.findIndex((choice) => choice.disabled !== true);
+		this.active = this.input.value.trim() === '' && checked >= 0 ? checked : first;
 		this.highlight(true);
 	}
 
@@ -221,8 +257,15 @@ export class PageFindList extends Disposable {
 
 		if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
 			event.preventDefault();
-			if (count === 0) { return; }
-			this.active = (this.active + (event.key === 'ArrowDown' ? 1 : -1) + count) % count;
+			const step = event.key === 'ArrowDown' ? 1 : -1;
+
+			// Rows that can't be chosen are passed over.
+			for (let tried = 0; tried < count; tried++) {
+				this.active = (this.active + step + count) % count;
+				if (this.choices[this.active]?.disabled !== true) { break; }
+			}
+
+			if (this.choices[this.active]?.disabled === true) { this.active = -1; }
 			this.highlight(true);
 
 			return;
@@ -231,7 +274,7 @@ export class PageFindList extends Disposable {
 		if (event.key === 'Enter') {
 			event.preventDefault();
 			const choice = this.choices[this.active];
-			if (choice !== undefined) { this.options.pick(choice.id); }
+			if (choice !== undefined && choice.disabled !== true) { this.options.pick(choice.id); }
 		}
 	}
 

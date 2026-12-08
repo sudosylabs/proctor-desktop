@@ -39,7 +39,7 @@ export interface PageSettingRow {
 }
 
 /** The widths a setting's field takes, as the boards draw them. */
-export type PageSettingWidth = 140 | 180 | 216 | 240 | 260 | 300 | 380;
+export type PageSettingWidth = 140 | 180 | 216 | 240 | 260 | 300 | 320 | 380;
 
 const settingIds = new IdGenerator('prctr-page-setting-');
 

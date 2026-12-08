@@ -2469,6 +2469,45 @@ void test('execution hosts are read in one page of up to 200', async (t) => {
 	assert.equal(hosts.data.value.items[0]!.usable, false);
 });
 
+void test('a picker list follows its cursor until the list ends', async (t) => {
+	const h = served(t, (request) => {
+		switch (path(request)) {
+			case 'GET /api/v1/system/timezones?limit=200':
+				return json({ items: [{ name: 'Africa/Lagos' }], next_cursor: 'c2' });
+			case 'GET /api/v1/system/timezones?limit=200&cursor=c2':
+				return json({ items: [{ name: 'UTC' }] });
+			default:
+				throw new Error(`unexpected ${path(request)}`);
+		}
+	});
+
+	const zones = await h.service.administration(binding, { kind: 'systemTimezones' });
+
+	assert.ok(zones.kind === 'data' && zones.data.resource === 'systemTimezones');
+	assert.deepEqual(zones.data.value.items, ['Africa/Lagos', 'UTC']);
+});
+
+void test('a picker list whose cursor never ends is refused', async (t) => {
+	const h = served(t, () => json({ items: [{ tag: 'en' }], next_cursor: 'again' }));
+
+	const locales = await h.service.administration(binding, { kind: 'systemLocales' });
+
+	assert.equal(locales.kind, 'error');
+});
+
+void test('a provider’s models are read under its name', async (t) => {
+	const h = served(t, (request) => {
+		assert.equal(path(request), 'GET /api/v1/assistant-providers/anthropic-main/models?limit=200');
+
+		return json({ items: [{ id: 'claude-sonnet-5-5', display_name: 'Claude Sonnet 5.5' }] });
+	});
+
+	const models = await h.service.administration(binding, { kind: 'assistantModels', provider: 'anthropic-main' });
+
+	assert.ok(models.kind === 'data' && models.data.resource === 'assistantModels');
+	assert.deepEqual(models.data.value.items, [{ id: 'claude-sonnet-5-5', displayName: 'Claude Sonnet 5.5' }]);
+});
+
 void test('removing a server that came back online says so', async (t) => {
 	const h = served(t, (request) => {
 		assert.equal(path(request), 'DELETE /api/v1/settings/nodes/app-3');

@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import type { SelectChoice } from '../../../workbench/controls/selectControl.js';
+import { languageField, timezoneField } from '../widgets/serverLists.js';
 import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import {
 	Disposable,
@@ -820,24 +820,20 @@ export class UserPage extends Disposable implements PageView {
 					mono: true,
 					hint: this.format.text('userUsernameHint')
 				},
-				{
-					kind: 'select',
+				languageField(this.serverData, this.format, {
 					id: 'locale',
 					label: this.format.text('userLanguage'),
-					value: user.locale ?? '',
-					choices: this.languageChoices(user.locale),
-					icon: 'object.language',
+					value: user.locale,
+					followLabel: this.format.text('userLanguageDefault'),
 					half: true
-				},
-				{
-					kind: 'select',
+				}),
+				timezoneField(this.serverData, this.format, {
 					id: 'timezone',
 					label: this.format.text('userTimezone'),
-					value: user.timezone ?? '',
-					choices: this.timezoneChoices(user.timezone),
-					icon: 'object.timezone',
+					value: user.timezone,
+					followLabel: this.format.text('userTimezoneDefault'),
 					half: true
-				}
+				})
 			],
 			submit: (values) => {
 				const text = (key: string) => values[key] as string | undefined;
@@ -863,28 +859,6 @@ export class UserPage extends Disposable implements PageView {
 			toast: this.format.text('userSaved', { name }),
 			after: () => void this.user.refresh()
 		});
-	}
-
-	/** The languages offered: the institution's, the common ones and the person's own. */
-	private languageChoices(current: string | undefined): readonly SelectChoice<string>[] {
-		const tags = [...new Set([...COMMON_LANGUAGES, ...(current ? [current] : [])])];
-		const names = new Intl.DisplayNames(undefined, { type: 'language' });
-		const named = tags
-			.map((tag) => ({ value: tag, label: safeName(names, tag) }))
-			.sort((a, b) => a.label.localeCompare(b.label));
-
-		return [{ value: '', label: this.format.text('userLanguageDefault') }, ...named];
-	}
-
-	/** Every time zone the system knows, after the institution's. */
-	private timezoneChoices(current: string | undefined): readonly SelectChoice<string>[] {
-		const zones = Intl.supportedValuesOf('timeZone');
-		const all = current && !zones.includes(current) ? [current, ...zones] : zones;
-
-		return [
-			{ value: '', label: this.format.text('userTimezoneDefault') },
-			...all.map((zone) => ({ value: zone, label: zone }))
-		];
 	}
 
 	/** Today, at local midnight, as a date menu offers it. */
@@ -1220,33 +1194,4 @@ function changed<K extends string>(
 	if (next === undefined || next === (current ?? '')) { return {}; }
 
 	return { [key]: next } as Partial<Record<K, string>>;
-}
-
-/** The languages offered besides a person's own: common ones Proctor is used in. */
-const COMMON_LANGUAGES = [
-	'ar',
-	'de',
-	'en',
-	'en-GB',
-	'en-US',
-	'es',
-	'fr',
-	'ha',
-	'ig',
-	'it',
-	'ja',
-	'nl',
-	'pt',
-	'sw',
-	'yo',
-	'zh'
-] as const;
-
-/** A language's name in the window's language, or its tag when it has none. */
-function safeName(names: Intl.DisplayNames, tag: string): string {
-	try {
-		return names.of(tag) ?? tag;
-	} catch {
-		return tag;
-	}
 }

@@ -29,6 +29,71 @@ import { usersMessages } from './users/usersMessages.js';
 
 /** Text every Administration page shares: page headings and failures. */
 const sharedMessages = Object.freeze({
+	listChoose: defineMessage({
+		id: 'administration.list.choose',
+		defaultMessage: 'Choose…',
+		description: 'A list field with nothing chosen yet.'
+	}),
+	languageDefaultHelp: defineMessage({
+		id: 'administration.language.default.help',
+		defaultMessage: 'The language messages and pages use unless a person chooses another.',
+		description: 'Server settings: what the default language setting does, now that it is chosen from a list.'
+	}),
+	languageFind: defineMessage({
+		id: 'administration.language.find',
+		defaultMessage: 'Find a language',
+		description: 'The find field over the server’s languages.'
+	}),
+	languageLoading: defineMessage({
+		id: 'administration.language.loading',
+		defaultMessage: 'Loading languages…',
+		description: 'A language field while the server’s languages load.'
+	}),
+	languageFailed: defineMessage({
+		id: 'administration.language.failed',
+		defaultMessage: 'The languages couldn’t be loaded.',
+		description: 'Under a language field when its list failed to load.'
+	}),
+	languageNone: defineMessage({
+		id: 'administration.language.none',
+		defaultMessage: 'The server lists no languages.',
+		description: 'In the language list when the server lists none.'
+	}),
+	languageNoMatch: defineMessage({
+		id: 'administration.language.no.match',
+		defaultMessage: 'No language matches “{text}”.',
+		description: 'In the language list when nothing matches what was typed.'
+	}),
+	timezoneFind: defineMessage({
+		id: 'administration.timezone.find',
+		defaultMessage: 'Find a time zone',
+		description: 'The find field over the server’s time zones.'
+	}),
+	timezoneLoading: defineMessage({
+		id: 'administration.timezone.loading',
+		defaultMessage: 'Loading time zones…',
+		description: 'A time zone field while the server’s zones load.'
+	}),
+	timezoneFailed: defineMessage({
+		id: 'administration.timezone.failed',
+		defaultMessage: 'The time zones couldn’t be loaded.',
+		description: 'Under a time zone field when its list failed to load.'
+	}),
+	timezoneNone: defineMessage({
+		id: 'administration.timezone.none',
+		defaultMessage: 'The server lists no other time zones.',
+		description: 'In the time zone list when the server lists none.'
+	}),
+	timezoneNoMatch: defineMessage({
+		id: 'administration.timezone.no.match',
+		defaultMessage: 'No time zone matches “{text}”.',
+		description: 'In the time zone list when nothing matches what was typed.'
+	}),
+	timezoneOffset: defineMessage({
+		id: 'administration.timezone.offset',
+		defaultMessage: 'GMT{offset}',
+		description: 'A time zone’s offset from GMT now, as in "GMT+1" or "GMT+5:30".'
+	}),
 	listShowing: defineMessage({
 		id: 'administration.list.showing',
 		defaultMessage: 'Showing {range}',

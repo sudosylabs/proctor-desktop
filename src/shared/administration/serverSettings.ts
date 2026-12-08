@@ -278,6 +278,17 @@ function settingName(path: string): string {
 	return path.slice(path.lastIndexOf('.') + 1);
 }
 
+/** The server lists that settings choose from, by the settings that take one of them. */
+const settingServerLists: Readonly<Record<string, 'locale' | 'timezone'>> = {
+	'Localization.DefaultLocale': 'locale',
+	'Mail.DisplayTimezone': 'timezone'
+};
+
+/** The server list a setting's value comes from, so it is chosen rather than typed. */
+export function settingServerList(field: SettingField): 'locale' | 'timezone' | undefined {
+	return field.type === 'string' ? settingServerLists[field.path] : undefined;
+}
+
 /**
  * How an integer or a duration setting is offered: a duration in seconds; an integer named for
  * bytes, KiB or MB as a size; one named for days as days; any other integer as a count. A number

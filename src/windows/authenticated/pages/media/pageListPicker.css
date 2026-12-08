@@ -1,0 +1,93 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+/* One choice from a server's list: closed like a select, opened as a find field over the list. */
+@layer contributions {
+	.prctr-list-picker {
+		display: inline-flex;
+		flex: none;
+		inline-size: 240px;
+		max-inline-size: 100%;
+	}
+
+	.prctr-list-picker[data-fill='true'] {
+		inline-size: 100%;
+	}
+
+	.prctr-list-picker .prctr-list-picker__trigger {
+		align-items: center;
+		background: var(--prctr-theme-input-background);
+		block-size: 32px;
+		border: var(--prctr-shape-stroke-default) solid var(--prctr-theme-input-border, transparent);
+		border-radius: var(--prctr-shape-radius-small);
+		box-sizing: border-box;
+		color: var(--prctr-theme-input-foreground);
+		cursor: default;
+		display: flex;
+		font: var(--prctr-typography-weight-regular) 13.5px/18px
+			var(--prctr-typography-font-application);
+		font-variant-numeric: tabular-nums;
+		gap: 8px;
+		inline-size: 100%;
+		min-inline-size: 0;
+		padding: 0 8px 0 10px;
+		text-align: start;
+	}
+
+	.prctr-list-picker .prctr-list-picker__lead {
+		color: var(--prctr-color-text-secondary);
+		display: inline-flex;
+		flex: none;
+	}
+
+	.prctr-list-picker .prctr-list-picker__text {
+		flex: 1;
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.prctr-list-picker .prctr-list-picker__caret {
+		color: var(--prctr-color-text-secondary);
+		flex: none;
+	}
+
+	.prctr-list-picker .prctr-list-picker__trigger[data-empty='true'] .prctr-list-picker__text {
+		color: var(--prctr-theme-input-placeholderForeground);
+	}
+
+	.prctr-list-picker .prctr-list-picker__trigger:focus-visible,
+	.prctr-list-picker .prctr-list-picker__trigger[aria-expanded='true'] {
+		border-color: var(--prctr-color-border-focus);
+		outline: var(--prctr-shape-stroke-strong) solid var(--prctr-color-border-focus);
+		outline-offset: 1px;
+	}
+
+	.prctr-list-picker .prctr-list-picker__trigger[aria-invalid='true'] {
+		border-color: var(--prctr-theme-inputValidation-errorBorder);
+	}
+
+	/* Can't open yet: loading, or waiting on another choice. */
+	.prctr-list-picker .prctr-list-picker__trigger:disabled {
+		background: var(--prctr-color-background-panel);
+		border-color: transparent;
+	}
+
+	.prctr-list-picker .prctr-list-picker__trigger:disabled,
+	.prctr-list-picker .prctr-list-picker__trigger:disabled .prctr-list-picker__lead,
+	.prctr-list-picker .prctr-list-picker__trigger:disabled .prctr-list-picker__caret {
+		color: var(--prctr-color-text-tertiary);
+	}
+
+	@media (forced-colors: active) {
+		.prctr-list-picker .prctr-list-picker__trigger:disabled {
+			border-color: GrayText;
+			color: GrayText;
+		}
+	}
+}

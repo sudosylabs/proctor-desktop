@@ -12,7 +12,7 @@ import { SelectControl, type SelectChoice } from '../../workbench/controls/selec
 import { addDisposableListener } from '../../../vs/base/browser/dom.js';
 import { SegmentedControl } from '../../workbench/controls/segmentedControl.js';
 import { onUnexpectedError } from '../../../vs/base/common/errors.js';
-import { Disposable } from '../../../vs/base/common/lifecycle.js';
+import { Disposable, type IDisposable } from '../../../vs/base/common/lifecycle.js';
 import { createProctorIcon, proctorIconFactory } from '../../workbench/theme/proctorIcon.js';
 import type { ProctorIconId } from '../../../shared/theme/proctorIcons.js';
 import type { PageChanges } from './pageChanges.js';
@@ -22,6 +22,7 @@ import { PageRangePicker } from './pageRangePicker.js';
 import { renderDetails, type PageDetail } from './pageDetails.js';
 import { PageDialog } from './pageDialog.js';
 import { PagePeoplePicker, type PagePerson } from './pagePeoplePicker.js';
+import { PageListPicker, type PageListPickerOptions } from './pageListPicker.js';
 import { PageFeedback } from './pageFeedback.js';
 import { PageValuePicker, valueWords, type PageValueNamed } from './pageValuePicker.js';
 import {
@@ -167,6 +168,19 @@ export type PageFormField = PageFormPlacement &
 			readonly count?: (amount: string, value: number) => string;
 			readonly hint?: string;
 		}
+		/**
+		 * One choice from a list the server gives, found by typing; the value is the choice's id.
+		 * `bind` gets the picker and a place under its hint, to show the list loading or failing.
+		 */
+		| {
+			readonly kind: 'list';
+			readonly id: string;
+			readonly label: string;
+			readonly picker: Omit<PageListPickerOptions, 'label' | 'describedBy' | 'width'>;
+			readonly hint?: string;
+			readonly required?: boolean;
+			readonly bind?: (picker: PageListPicker, below: HTMLElement) => IDisposable | undefined;
+		}
 		/** People found by name and kept as chips; the value is their ids. */
 		| {
 			readonly kind: 'people';
@@ -246,6 +260,8 @@ export interface PageFormOptions<I extends { readonly kind: string }, R> {
 	 * 680, for a form with a table.
 	 */
 	readonly size?: 'small' | 'compact' | 'medium' | 'wide' | 'large';
+	/** Whether the values are complete enough to send; the confirm button waits until they are. */
+	readonly ready?: (values: PageFormValues) => boolean;
 	/** A line beside the buttons that follows the values, such as "3 permissions". */
 	readonly footnote?: (values: PageFormValues) => string | undefined;
 	/**
@@ -351,19 +367,13 @@ export class PageFormDialog<
 		this._register(this.dialog.onDidRequestCancel(() => this.close()));
 		this._register(this.confirm.onDidRequest(() => void this.submit()));
 
-		if (options.footnote !== undefined || options.confirmLabelFor !== undefined) {
-			const { footnote, confirmLabelFor } = options;
+		if (options.footnote !== undefined || options.confirmLabelFor !== undefined || options.ready !== undefined) {
+			const { footnote } = options;
 
 			const update = (): void => {
 				const values = this.values();
 				if (footnote !== undefined) { this.dialog.setFootnote(footnote(values)); }
-
-				if (confirmLabelFor !== undefined && !this.working) {
-					this.confirm.setState({
-						label: confirmLabelFor(values),
-						icon: proctorIconFactory(options.confirmIcon)
-					});
-				}
+				if (!this.working) { this.confirm.setState(this.confirmState(values, false)); }
 			};
 
 			this._register(addDisposableListener(this.dialog.body, 'input', update));
@@ -565,6 +575,38 @@ export class PageFormDialog<
 				};
 			}
 
+			case 'list': {
+				const field = pageField(host, spec.label, spec.hint);
+				const picker = this._register(
+					this.instantiationService.createInstance(PageListPicker, field.element, {
+						...spec.picker,
+						label: spec.label,
+						describedBy: field.hint.id,
+						width: 'fill'
+					})
+				);
+				const below = $('div.prctr-page-form__below');
+				field.element.append(field.hint, below);
+				// A choice is made in a popover outside the form; the form hears it as a change.
+				this._register(
+					picker.onDidChange(() =>
+						picker.element.dispatchEvent(new Event('change', { bubbles: true }))
+					)
+				);
+				const bound = spec.bind?.(picker, below);
+				if (bound !== undefined) { this._register(bound); }
+
+				return {
+					spec,
+					value: () => picker.value || undefined,
+					setError: (error) => {
+						picker.setInvalid(error !== undefined);
+						this.setHint(field.hint, picker.element.querySelector('button') ?? picker.element, spec.hint, error);
+					},
+					focus: () => picker.focus()
+				};
+			}
+
 			case 'people': {
 				const field = pageField(host, spec.label, spec.hint);
 				const picker = this._register(
@@ -589,7 +631,7 @@ export class PageFormDialog<
 							: picker.people.map((person) => person.id),
 					setError: (error) => {
 						picker.setInvalid(error !== undefined);
-						this.setHint(field.hint, picker.element, spec.hint, error);
+						this.setHint(field.hint, picker.element.querySelector('button') ?? picker.element, spec.hint, error);
 					},
 					focus: () => picker.focus()
 				};
@@ -1064,11 +1106,16 @@ export class PageFormDialog<
 			label: this.format.text('cancel'),
 			disabled: working
 		});
-		this.confirm.setState({
-			label: this.options.confirmLabelFor?.(this.values()) ?? this.options.confirmLabel,
+		this.confirm.setState(this.confirmState(this.values(), working));
+	}
+
+	private confirmState(values: PageFormValues, busy: boolean) {
+		return {
+			label: this.options.confirmLabelFor?.(values) ?? this.options.confirmLabel,
 			icon: proctorIconFactory(this.options.confirmIcon),
-			busy: working
-		});
+			busy,
+			disabled: !busy && this.options.ready?.(values) === false
+		};
 	}
 
 	private close(): void {

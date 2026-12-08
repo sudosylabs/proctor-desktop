@@ -29,6 +29,25 @@
 	.prctr-page-form .prctr-page-form__hint[data-error='true'] {
 		color: var(--prctr-color-feedback-error);
 	}
+	/* Under a list field: why its list can't be offered, with what to do. */
+	.prctr-page-form .prctr-page-form__below {
+		align-items: center;
+		color: var(--prctr-color-text-secondary);
+		display: flex;
+		font-size: 13px;
+		gap: 4px;
+		line-height: 18px;
+	}
+	/* What to do, such as Try again, sits at the line's end. */
+	.prctr-page-form .prctr-page-form__below > :last-child:not(:first-child) {
+		margin-inline-start: auto;
+	}
+	.prctr-page-form .prctr-page-form__below:empty {
+		display: none;
+	}
+	.prctr-page-form .prctr-page-form__below[data-error='true'] {
+		color: var(--prctr-color-feedback-error);
+	}
 	.prctr-page-form .prctr-page-form__check {
 		align-items: flex-start;
 		display: flex;

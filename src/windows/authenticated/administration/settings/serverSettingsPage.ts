@@ -22,6 +22,7 @@ import {
 	commonEffects,
 	helpWithoutUnit,
 	settingMeasure,
+	settingServerList,
 	type SettingMeasure,
 	effectsOf,
 	isShown,
@@ -67,6 +68,8 @@ import { PageSettings, type PageSettingRow, type PageSettingWidth } from '../../
 import { renderSideRecord } from '../../pages/pageSideRecord.js';
 import { PageTable } from '../../pages/pageTable.js';
 import type { ServerRead } from '../../pages/serverRead.js';
+import { PageListPicker } from '../../pages/pageListPicker.js';
+import { languagePicker, timezonePicker } from '../widgets/serverLists.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
 import type { AdministrationMessage } from '../administrationMessages.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
@@ -215,6 +218,8 @@ export class ServerSettingsPage extends Disposable implements PageView {
 	private readonly schema: ServerRead<'administration', AdministrationValue<'settingsSchema'>>;
 	private readonly values: ServerRead<'administration', AdministrationValue<'settings'>>;
 	private readonly pending: ServerRead<'administration', AdministrationValue<'settingsStatus'>>;
+	private visible = false;
+	private readonly lists = new Map<'locale' | 'timezone', ServerRead<'administration', { readonly items: readonly string[] }>>();
 	private readonly changes: AdminChanges;
 	private readonly aside: HTMLElement;
 	private readonly main: HTMLElement;
@@ -356,6 +361,8 @@ export class ServerSettingsPage extends Disposable implements PageView {
 		this.schema.setActive(visible);
 		this.values.setActive(visible);
 		this.pending.setActive(visible);
+		this.visible = visible;
+		for (const list of this.lists.values()) { list.setActive(visible); }
 	}
 
 	// #region Reading
@@ -848,6 +855,9 @@ export class ServerSettingsPage extends Disposable implements PageView {
 		const measure = settingMeasure(field);
 		if (measure !== undefined) { return this.measureRow(base, field, measure, value, disabled); }
 
+		const list = settingServerList(field);
+		if (list !== undefined) { return this.listRow(base, field, list, value, disabled); }
+
 		const numeric = field.type === 'integer' || field.type === 'number';
 		const text = value === undefined || value === null ? '' : String(value);
 
@@ -891,6 +901,73 @@ export class ServerSettingsPage extends Disposable implements PageView {
 				store.add(input.onDidChange((typed) => this.editText(field, typed)));
 			}
 		};
+	}
+
+	/** A language or a time zone, chosen from the server's list. */
+	private listRow(
+		base: Omit<PageSettingRow, 'control'>,
+		field: SettingField,
+		list: 'locale' | 'timezone',
+		value: unknown,
+		disabled: boolean
+	): PageSettingRow {
+		const read = this.serverList(list);
+		const items = (): readonly string[] => read.data?.items ?? [];
+		const spec = {
+			value: typeof value === 'string' ? value : '',
+			emptyText: this.format.text('serverSettingsNotSet')
+		};
+		const options =
+			list === 'locale'
+				? languagePicker(this.format, spec, items)
+				: timezonePicker(this.format, spec, items);
+
+		return {
+			...base,
+			// The server's help says to type a tag; here it is chosen by name.
+			...(list === 'locale' ? { description: this.format.text('languageDefaultHelp') } : {}),
+			width: 320,
+			control: (host, store) => {
+				const picker = store.add(
+					this.instantiationService.createInstance(PageListPicker, host, {
+						...options,
+						label: field.label,
+						width: 'fill',
+						popoverWidth: 320
+					})
+				);
+				const state = read.state;
+
+				if (disabled) { picker.setUnavailable(picker.value === '' ? spec.emptyText : options.textFor(spec.value)); }
+				else if (state.kind === 'loading') {
+					picker.setUnavailable(this.format.text(list === 'locale' ? 'languageLoading' : 'timezoneLoading'), true);
+				} else if (state.kind === 'failed') {
+					picker.setUnavailable(this.format.text(list === 'locale' ? 'languageFailed' : 'timezoneFailed'));
+				}
+
+				store.add(picker.onDidChange((chosen) => this.edit(field.path, chosen)));
+			}
+		};
+	}
+
+	/** One of the server's lists, read once while the page shows a setting that takes it. */
+	private serverList(list: 'locale' | 'timezone'): ServerRead<'administration', { readonly items: readonly string[] }> {
+		let read = this.lists.get(list);
+
+		if (read === undefined) {
+			read = this._register(
+				administrationRead(this.instantiationService, { kind: list === 'locale' ? 'systemLocales' : 'systemTimezones' })
+			);
+			this._register(read.onDidChange(() => this.render()));
+			this.lists.set(list, read);
+			// Read once the row asks for it, after this render.
+			const created = read;
+			queueMicrotask(() => {
+				if (!this._store.isDisposed) { created.setActive(this.visible); }
+			});
+		}
+
+		return read;
 	}
 
 	/**

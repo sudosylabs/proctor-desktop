@@ -105,7 +105,11 @@ const reads: { readonly [K in ReadKind]: ReadTags<K> } = {
 	settingsStatus: { tags: fixed('settings') },
 	systemVersion: { tags: fixed('server') },
 	systemActivity: { tags: fixed('server') },
-	executionHosts: { tags: fixed('server') }
+	executionHosts: { tags: fixed('server') },
+	systemLocales: { tags: fixed('server') },
+	systemTimezones: { tags: fixed('server') },
+	assistantProviders: { tags: fixed('assistant') },
+	assistantModels: { tags: fixed('assistant') }
 };
 
 type ChangeTagsOf<K extends ChangeKind> = (intent: AdministrationIntentOf<K>) => ServerChangeTags;

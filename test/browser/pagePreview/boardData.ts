@@ -691,6 +691,47 @@ export class BoardAdministration implements AdministrationClient {
 			case 'executionHosts':
 				return data('executionHosts', { items: boardExecutionHosts(this.status) });
 
+			// The server's lists, as the Parts boards draw them; ListsEmpty and ListsFailed for their states.
+			case 'systemLocales':
+				if (this.status === 'ListsFailed') { return { kind: 'error', reason: 'unavailable' }; }
+
+				return data('systemLocales', {
+					items: this.status === 'ListsEmpty' ? [] : ['de', 'en-GB', 'en-US', 'es', 'fr-CA', 'fr-FR', 'it', 'nl']
+				});
+
+			case 'systemTimezones':
+				if (this.status === 'ListsFailed') { return { kind: 'error', reason: 'unavailable' }; }
+
+				return data('systemTimezones', {
+					items: this.status === 'ListsEmpty'
+						? []
+						: ['Africa/Accra', 'Africa/Lagos', 'America/New_York', 'Asia/Kolkata', 'Europe/Berlin', 'Europe/Lisbon', 'Europe/London', 'Europe/Paris']
+				});
+
+			case 'assistantProviders':
+				return data('assistantProviders', {
+					items: this.status === 'ListsEmpty'
+						? []
+						: [
+							{ name: 'anthropic', displayName: 'Anthropic', kind: 'anthropic' },
+							{ name: 'northbridge-local', displayName: 'Northbridge models', kind: 'openai_compatible' }
+						]
+				});
+
+			case 'assistantModels':
+				if (this.status === 'ListsFailed') { return { kind: 'error', reason: 'unavailable' }; }
+
+				return data('assistantModels', {
+					items: this.status === 'ListsEmpty'
+						? []
+						: [
+							{ id: 'claude-opus-5-5', displayName: 'Claude Opus 5.5' },
+							{ id: 'claude-sonnet-5-5', displayName: 'Claude Sonnet 5.5' },
+							{ id: 'claude-haiku-5-5', displayName: 'Claude Haiku 5.5' },
+							{ id: 'claude-fable-5-2', displayName: 'Claude Fable 5.2' }
+						]
+				});
+
 			case 'forgetSettingsNode':
 				return this.status === 'RemoveOnline' ? { kind: 'error', reason: 'nodeOnline' } : { kind: 'success' };
 
@@ -1065,15 +1106,26 @@ export class BoardAdministration implements AdministrationClient {
 					['1.5.1', 'win32', 'x64', Date.UTC(2026, 9, 14), false]
 				] as const;
 
+				const wanted = intent.q?.toLowerCase();
+
 				return data('desktopReleases', {
-					items: builds.map(([release, platform, architecture, releasedAt, newest]) => ({
-						buildId: `${release}-${platform}-${architecture}`,
-						release,
-						platform,
-						architecture,
-						newest,
-						releasedAt
-					}))
+					items: (this.status === 'ListsEmpty' ? [] : builds)
+						.map(([release, platform, architecture, releasedAt, newest]) => ({
+							buildId: `${release}-${platform}-${architecture}`,
+							release,
+							platform,
+							architecture,
+							newest,
+							blocked: release === '1.5.1',
+							releasedAt
+						}))
+						.filter(
+							(build) =>
+								wanted === undefined ||
+								build.release.startsWith(wanted) ||
+								build.buildId.toLowerCase().includes(wanted) ||
+								build.platform === wanted
+						)
 				});
 			}
 

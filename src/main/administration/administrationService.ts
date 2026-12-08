@@ -203,7 +203,11 @@ export const administrationOperations: ReadonlySet<ApiOperationId> = new Set<Api
 	'forgetSettingsNode',
 	'getSystemVersion',
 	'getSystemActivity',
-	'listExecutionHosts'
+	'listExecutionHosts',
+	'listSystemLocales',
+	'listSystemTimezones',
+	'listAssistantProviders',
+	'listAssistantProviderModels'
 ]);
 
 /** Refuses any operation outside {@link administrationOperations} before it is sent. */
@@ -294,6 +298,40 @@ const iso = (value: number | undefined): string | undefined =>
 /** A request body without the fields the intent left out. */
 function body<T extends object>(value: T): T {
 	return Object.fromEntries(Object.entries(value).filter(([, item]) => item !== undefined)) as T;
+}
+
+/** The most pages one whole-list read follows, so a looping cursor cannot run forever. */
+const WHOLE_LIST_PAGES = 16;
+
+type PageItems<K extends ApiOperationId> = Success<K> extends { readonly items: readonly (infer T)[] } ? T : never;
+
+/**
+ * A short list read in full, following its cursor, for a picker that filters as the person
+ * types. The projection's own bounds refuse a list longer than the picker can hold.
+ */
+function wholeList<I extends RoutedKind, K extends ApiOperationId>(
+	operation: K,
+	input: (cursor: string | undefined, intent: AdministrationIntentOf<I>) => ApiInput<K>,
+	project: (items: readonly PageItems<K>[]) => AdministrationResponse
+): Route<I> {
+	return {
+		operation,
+		async call(api, intent, _idempotencyKey, signal) {
+			const items: PageItems<K>[] = [];
+			let cursor: string | undefined;
+
+			for (let pages = 0; pages < WHOLE_LIST_PAGES; pages++) {
+				const result = await api.request(operation, input(cursor, intent), { signal });
+				const value = result.value as { readonly items: readonly PageItems<K>[]; readonly next_cursor?: string };
+				items.push(...value.items);
+				cursor = value.next_cursor;
+
+				if (cursor === undefined) { return project(items); }
+			}
+
+			throw new ServerApiError('invalidResponse');
+		}
+	};
 }
 
 const page = (intent: { readonly limit: number; readonly cursor?: string }) => ({
@@ -1087,7 +1125,7 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 	),
 	desktopReleases: route(
 		'listDesktopReleases',
-		(i) => ({ query: page(i) }),
+		(i) => ({ query: { ...page(i), q: i.q } }),
 		(v) => wire.projectPage('desktopReleases', v, wire.desktopRelease)
 	),
 	replaceDesktopCompatibility: route(
@@ -1340,6 +1378,30 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 		'listExecutionHosts',
 		() => ({ query: { limit: 200 } }),
 		(v) => wire.projectData('executionHosts', wire.executionHosts(v))
+	),
+	// Short closed lists a picker filters as the person types
+	systemLocales: wholeList(
+		'listSystemLocales',
+		(cursor) => ({ query: { limit: 200, cursor } }),
+		(items) => wire.projectData('systemLocales', { items: items.map((item) => item.tag) })
+	),
+	systemTimezones: wholeList(
+		'listSystemTimezones',
+		(cursor) => ({ query: { limit: 200, cursor } }),
+		(items) => wire.projectData('systemTimezones', { items: items.map((item) => item.name) })
+	),
+	assistantProviders: wholeList(
+		'listAssistantProviders',
+		(cursor) => ({ query: { limit: 200, cursor } }),
+		(items) => wire.projectData('assistantProviders', { items: items.map(wire.assistantProvider) })
+	),
+	assistantModels: wholeList(
+		'listAssistantProviderModels',
+		(cursor, i) => ({ path: { provider_name: i.provider }, query: { limit: 200, cursor } }),
+		(items) =>
+			wire.projectData('assistantModels', {
+				items: items.map((model) => ({ id: model.id, displayName: model.display_name }))
+			})
 	),
 	previewSettings: route(
 		'previewInstallationSettings',

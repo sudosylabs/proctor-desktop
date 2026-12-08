@@ -94,6 +94,18 @@ const executionSchema = {
 	]
 } as const;
 
+/** The default language, chosen from the server's languages. */
+const localizationSchema = {
+	category: 'Localization',
+	label: 'Language',
+	help: 'The language Proctor uses when a person hasn’t chosen one.',
+	editable: true,
+	testable: false,
+	fields: [
+		{ ...liveEffect, path: 'Localization.DefaultLocale', type: 'string', label: 'Default language', secret: false }
+	]
+} as const;
+
 const refuse: AccountClient = Object.freeze({
 	async request() {
 		return { kind: 'error' as const, reason: 'unavailable' as const };
@@ -167,11 +179,12 @@ class FakeAdministration implements AdministrationClient {
 					}
 				});
 			case 'settingsSchema':
-				return data('settingsSchema', { categories: [metricsSchema, executionSchema] });
+				return data('settingsSchema', { categories: [metricsSchema, executionSchema, localizationSchema] });
 			case 'settings':
 				return data('settings', {
 					categories: [
 						{ category: 'Metrics', revision: 4, value: '{"Enabled":false}', updatedAt: NOW - DAY },
+						{ category: 'Localization', revision: 1, value: '{"DefaultLocale":"en"}', updatedAt: NOW - DAY },
 						{
 							category: 'Execution',
 							revision: 2,
@@ -182,6 +195,8 @@ class FakeAdministration implements AdministrationClient {
 				});
 			case 'settingsStatus':
 				return data('settingsStatus', { checklist: [], nodes: [], pending: [] });
+			case 'systemLocales':
+				return data('systemLocales', { items: ['en', 'fr-CA', 'fr-FR'] });
 			case 'previewSettings':
 				return data('settingsPreview', {
 					changes: [{ ...liveEffect, path: 'Metrics.Enabled' }],
@@ -219,6 +234,7 @@ function data<
 	| 'settings'
 	| 'settingsStatus'
 	| 'settingsPreview'
+	| 'systemLocales'
 >(resource: R, value: unknown): AdministrationResponse {
 	return { kind: 'data', data: { resource, value } as never };
 }
@@ -686,6 +702,32 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 			() => root.querySelector('tr[data-marked="true"]')?.textContent?.includes('Changed') === true,
 			'the changed host marked until saved'
 		);
+
+		// The default language is chosen from the server's languages, found by name or tag.
+		const languageLink = (): HTMLElement | undefined =>
+			[...root.querySelectorAll<HTMLElement>('a, button')].find((candidate) => candidate.textContent?.trim() === 'Language');
+		await wait(() => languageLink() !== undefined, 'the Language category');
+		languageLink()!.click();
+		const language = (): HTMLButtonElement | null =>
+			root.querySelector<HTMLButtonElement>('.prctr-list-picker__trigger[aria-label^="Default language"]');
+		await wait(() => language() !== null && !language()!.disabled, 'the default language, once the list is read');
+		check(language()!.textContent?.includes('English'), 'The language reads by its name');
+		language()!.click();
+		const find = (): HTMLInputElement | null =>
+			[...document.querySelectorAll('.prctr-menu')].at(-1)?.querySelector<HTMLInputElement>('.prctr-find-list__input') ?? null;
+		await wait(() => find() !== null, 'the language list');
+		find()!.value = 'fr';
+		find()!.dispatchEvent(new Event('input', { bubbles: true }));
+		const options = [...[...document.querySelectorAll('.prctr-menu')].at(-1)!.querySelectorAll<HTMLElement>('[role="option"]')];
+		check(
+			options.map((option) => option.querySelector('.prctr-find-list__hint')?.textContent).join(',') === 'fr-CA,fr-FR',
+			'Typing a tag finds the languages it begins'
+		);
+		options[0]!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+		await wait(() => language()?.textContent?.includes('Français (Canada)') === true, 'the language chosen');
+		await wait(() => button('Review 1 change') !== undefined, 'the language waiting for review');
+		button('Discard')!.click();
+		await wait(() => button('Review 1 change') === undefined, 'the language change discarded');
 
 		// A change that applies at once opens the review, which says so and offers to save it.
 		assign('serverSettings', 'Metrics');

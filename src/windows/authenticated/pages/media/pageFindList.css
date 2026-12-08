@@ -134,6 +134,40 @@
 		padding: 8px 10px;
 		text-wrap: pretty;
 	}
+	.prctr-find-list .prctr-find-list__hint {
+		color: var(--prctr-color-text-tertiary);
+		flex: none;
+		font-size: 12.5px;
+		font-variant-numeric: tabular-nums;
+		margin-inline-start: auto;
+		padding-inline-start: 16px;
+	}
+	.prctr-find-list .prctr-find-list__choice[aria-disabled='true'],
+	.prctr-find-list .prctr-find-list__choice[aria-disabled='true'] .prctr-find-list__detail {
+		color: var(--prctr-color-text-tertiary);
+	}
+	.prctr-find-list .prctr-find-list__separator {
+		background: var(--prctr-color-border-default);
+		block-size: 1px;
+		flex: none;
+		margin: 5px -5px;
+	}
+	.prctr-find-list .prctr-find-list__note[data-busy='true'] {
+		align-items: center;
+		display: flex;
+		gap: 10px;
+	}
+	.prctr-find-list .prctr-find-list__spinner {
+		color: var(--prctr-color-text-tertiary);
+		flex: none;
+	}
+	.prctr-find-list .prctr-find-list__foot {
+		box-shadow: inset 0 1px 0 var(--prctr-color-border-default);
+		color: var(--prctr-color-text-tertiary);
+		font: 12.5px/16px var(--prctr-typography-font-application);
+		margin: 5px -5px -5px;
+		padding: 9px 15px;
+	}
 	/* Finding: grey rows shaped like the people to come. */
 	.prctr-find-list .prctr-find-list__finding {
 		align-items: center;

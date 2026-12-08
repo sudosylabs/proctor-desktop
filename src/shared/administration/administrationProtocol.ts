@@ -414,6 +414,8 @@ export const accessPolicyBlockers = [
 ] as const;
 export const desktopAvailabilities = ['ready', 'maintenance'] as const;
 export const desktopArchitectures = ['arm64', 'x64'] as const;
+/** The protocols the server speaks to an assistant model provider. */
+export const assistantProviderKinds = ['openai_compatible', 'openai_responses', 'anthropic'] as const;
 /** The server's groups of role permissions, in the order a role editor shows them. */
 export const permissionAreas = [
 	'exams',
@@ -748,7 +750,8 @@ export const administrationReads = {
 	},
 	accessPolicy: {},
 	desktopCompatibility: {},
-	desktopReleases: page,
+	/** Search matches a release's start, a build ID within, or a platform exactly. */
+	desktopReleases: { ...page, q: { optional: 'search' } },
 	audits: {
 		...page,
 		actorId: { optional: 'id' },
@@ -826,6 +829,14 @@ export const administrationReads = {
 	systemActivity: {},
 	/** The hosts that run code environments, as the server that answers last heard from them. */
 	executionHosts: {},
+	/** The languages people may choose, in full. */
+	systemLocales: {},
+	/** The time zones people may choose, in full. */
+	systemTimezones: {},
+	/** The assistant model providers the server is configured with, in full. */
+	assistantProviders: {},
+	/** One provider's models, in full. */
+	assistantModels: { provider: 'code' },
 	/** Each Exam's records, counted by category; the Exams with records, by Exam ID. */
 	retentionExams: page
 } as const satisfies Record<string, Shape>;
@@ -1889,6 +1900,8 @@ export const administrationResources = {
 		platform: desktopPlatforms,
 		architecture: desktopArchitectures,
 		newest: 'flag',
+		/** Whether the current Desktop Compatibility Policy refuses this build. */
+		blocked: 'flag',
 		releasedAt: 'instant'
 	}),
 	audits: pageOf(auditShape),
@@ -2124,6 +2137,15 @@ export const administrationResources = {
 			max: 200
 		}
 	},
+	systemLocales: { items: { list: 'code', max: 256 } },
+	systemTimezones: { items: { list: 'text', max: 1024 } },
+	assistantProviders: {
+		items: {
+			list: { shape: { name: 'code', displayName: 'text', kind: assistantProviderKinds } },
+			max: 64
+		}
+	},
+	assistantModels: { items: { list: { shape: { id: 'text', displayName: 'text' } }, max: 1000 } },
 	settingsPreview: {
 		changes: { list: { shape: settingEffectShape }, max: 256 },
 		/** Each problem in the server's own words, by the setting it names; logic keys on `code`. */
