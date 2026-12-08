@@ -31,6 +31,8 @@ import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
 import { PageStats } from '../../pages/pageStats.js';
 import { PageTabs } from '../../pages/pageTabs.js';
 import { PageFilters } from '../../pages/pageFilters.js';
+import { rangeBounds } from '../../pages/pageFilters.js';
+import type { PageDateRange } from '../../pages/pageRangePicker.js';
 import type { PageFilterPill } from '../../pages/pageFilterPill.js';
 import { DeliveryDialog } from './deliveryDialog.js';
 import {
@@ -93,7 +95,7 @@ export class MailPage extends Disposable implements PageView {
 	private readonly outcomes: PageSection;
 	private readonly outcomesTable: PageTable<Outcome>;
 	private readonly stateFilter: PageFilterPill<State | typeof ANY>;
-	private readonly periodFilter: PageFilterPill<Period>;
+	private readonly periodFilter: PageFilterPill<string>;
 	private query: AdminListQuery<'mailDeliveries'>;
 	private readonly changes: AdminChanges;
 	private readonly dialog = this._register(new MutableDisposable<IDisposable>());
@@ -175,7 +177,7 @@ export class MailPage extends Disposable implements PageView {
 				this.list.setQuery(this.query);
 			}
 		);
-		this.periodFilter = filters.addSelect<Period>(
+		this.periodFilter = filters.addPeriod<Period>(
 			format.text('mailCreated'),
 			'object.calendar',
 			[
@@ -384,9 +386,13 @@ export class MailPage extends Disposable implements PageView {
 		this.list.setQuery(this.query);
 	}
 
-	private setPeriod(period: Period): void {
-		const { createdAfter: _after, ...rest } = this.query;
-		this.query = { ...rest, ...mailSince(period, this.format.now()) };
+	private setPeriod(period: Period | PageDateRange): void {
+		const { createdAfter: _after, createdBefore: _before, ...rest } = this.query;
+		const bounds = typeof period === 'string' ? undefined : rangeBounds(period);
+		this.query =
+			bounds === undefined
+				? { ...rest, ...mailSince(period as Period, this.format.now()) }
+				: { ...rest, createdAfter: bounds.after, createdBefore: bounds.before };
 		this.list.setQuery(this.query);
 	}
 
@@ -394,7 +400,7 @@ export class MailPage extends Disposable implements PageView {
 	private clearFilters(): void {
 		this.stateFilter.setValue(ANY);
 		this.periodFilter.setValue('any');
-		const { state: _state, createdAfter: _after, ...rest } = this.query;
+		const { state: _state, createdAfter: _after, createdBefore: _before, ...rest } = this.query;
 		this.query = rest;
 		this.list.setQuery(this.query);
 	}

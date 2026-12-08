@@ -514,6 +514,32 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 		clearBy.click();
 		await wait(() => byPill()?.textContent?.includes('Anyone') === true, 'the person cleared');
 
+		// A period can be a custom range, which narrows the list on both sides.
+		const periodPill = [...root.querySelectorAll<HTMLButtonElement>('.prctr-filter-pill__button')].find(
+			(pill) => pill.querySelector('.prctr-filter-pill__label')?.textContent === 'Period'
+		);
+		check(periodPill !== undefined, 'The Period filter is in the bar');
+		periodPill.click();
+		const customRange = [
+			...[...document.querySelectorAll<HTMLElement>('.prctr-menu')].at(-1)!.querySelectorAll<HTMLElement>('[role^="menuitem"]')
+		].find((item) => item.textContent?.trim() === 'Custom range…');
+		check(customRange !== undefined, 'The period offers a custom range');
+		customRange.click();
+		await wait(() => document.querySelectorAll('.prctr-calendar [role="grid"]').length === 2, 'the range chooser');
+		const openDay = (index: number): HTMLButtonElement =>
+			[...document.querySelectorAll<HTMLButtonElement>('.prctr-calendar__day:not([disabled])')][index]!;
+		openDay(0).click();
+		openDay(2).click();
+		[...document.querySelectorAll<HTMLButtonElement>('.prctr-range-picker__footer button')]
+			.find((candidate) => candidate.textContent?.trim() === 'Apply')!
+			.click();
+		await wait(() => periodPill.textContent?.includes('–') === true, 'the pill names the range');
+		const ranged = administration.intents.filter((intent) => intent.kind === 'audits').at(-1);
+		check(
+			ranged?.kind === 'audits' && ranged.createdAfter !== undefined && ranged.createdBefore !== undefined,
+			'A custom range sends both of its bounds'
+		);
+
 		// A change that applies at once opens the review, which says so and offers to save it.
 		assign('serverSettings', 'Metrics');
 		const toggle = (): HTMLButtonElement | null =>

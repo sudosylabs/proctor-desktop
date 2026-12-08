@@ -39,6 +39,8 @@ export interface PageFormat {
 	shortDate(time: number): string;
 	/** Two days as one compact range: "15 Sep – 12 Dec 2026", "16 – 27 Aug 2027". */
 	dateRange(start: number, end: number): string;
+	/** A range as a filter pill names it: "1 – 14 Nov" within this year, with the year otherwise. */
+	shortDateRange(start: number, end: number): string;
 	/** The time of day, as "09:12". */
 	time(time: number): string;
 	/** "Tuesday 24 November", as a schedule heads a day. */
@@ -229,6 +231,17 @@ export class PageFormatService implements IPageFormatService {
 			day: 'numeric',
 			month: 'short',
 			year: 'numeric'
+		}).formatRange(start, end);
+	}
+
+	shortDateRange(start: number, end: number): string {
+		const year = new Date(this.now()).getFullYear();
+		const thisYear = new Date(start).getFullYear() === year && new Date(end).getFullYear() === year;
+
+		return new Intl.DateTimeFormat(this.locale, {
+			day: 'numeric',
+			month: 'short',
+			...(thisYear ? {} : { year: 'numeric' as const })
 		}).formatRange(start, end);
 	}
 

@@ -35,8 +35,13 @@ export interface PageFilterPillOptions<T extends string> {
 	readonly find?: PageFilterFind;
 	/** The accessible name of the × that takes the filter out of the bar, when it can leave. */
 	readonly removeLabel?: string;
-	/** The accessible name of the × that sets a chosen filter back, as a person filter has. */
+	/**
+	 * The accessible name of the × that sets the filter back, shown while its value is one found
+	 * outside the choices, as a person or a custom range is.
+	 */
 	readonly clearLabel?: string;
+	/** A last entry after the choices that opens a chooser of its own, as Custom range… does. */
+	readonly custom?: { readonly label: string; readonly icon: ProctorIconId; run(anchor: HTMLElement): void };
 }
 
 export interface PageFilterFind {
@@ -171,9 +176,12 @@ export class PageFilterPill<T extends string> extends Disposable {
 		this.element.dataset.set = String(set);
 
 		// The × that sets the filter back shows only while it is set; it takes the caret's place.
+		// Beside a custom chooser it shows only for a custom value, since a choice is changed in the menu.
 		if (this.options.clearLabel !== undefined && this.remove !== undefined) {
-			this.remove.hidden = !set;
-			this.element.dataset.clearable = String(set);
+			const clearable =
+				this.options.custom === undefined ? set : !this.choices.some((choice) => choice.value === this.current);
+			this.remove.hidden = !clearable;
+			this.element.dataset.clearable = String(clearable);
 		}
 	}
 
@@ -182,13 +190,27 @@ export class PageFilterPill<T extends string> extends Disposable {
 		this.button.setAttribute('aria-expanded', 'true');
 
 		if (find === undefined) {
+			const custom = this.options.custom;
 			menu.show(
 				this.button,
-				this.choices.map((choice) => ({
-					label: choice.label,
-					checked: choice.value === this.current,
-					run: () => this.choose(choice.value)
-				})),
+				[
+					...this.choices.map((choice) => ({
+						label: choice.label,
+						checked: choice.value === this.current,
+						run: () => this.choose(choice.value)
+					})),
+					...(custom === undefined
+						? []
+						: [
+							{
+								label: custom.label,
+								separatorBefore: true,
+								accent: true,
+								icon: proctorIconFactory(custom.icon, 16),
+								run: () => custom.run(this.button)
+							}
+						])
+				],
 				label
 			);
 
@@ -244,6 +266,17 @@ export class PageFilterPill<T extends string> extends Disposable {
 			...(choice.detail === undefined ? {} : { detail: choice.detail }),
 			checked: choice.value === this.current
 		}));
+	}
+
+	/** Chooses a value as a person would, reporting it. */
+	pick(value: T): void {
+		this.choose(value);
+	}
+
+	/** Sets a value found outside the choices, named by `label`, and reports it. */
+	chooseFound(value: T, label: string): void {
+		this.found.set(value, label);
+		this.choose(value);
 	}
 
 	private choose(value: T): void {

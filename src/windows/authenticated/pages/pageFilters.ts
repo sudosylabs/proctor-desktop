@@ -8,9 +8,12 @@
 import { createElementFactory } from '../../workbench/documentElements.js';
 import { addDisposableListener } from '../../../vs/base/browser/dom.js';
 import { ButtonControl } from '../../workbench/controls/buttonControl.js';
-import { PageFilterPill, type PageFilterChoice } from './pageFilterPill.js';
+import { PageFilterPill, type PageFilterChoice, type PageFilterPillOptions } from './pageFilterPill.js';
 import { IPagePaneContext } from './pagePaneContext.js';
 import { IPageFormatService } from './pageFormat.js';
+import { openRangeChooser, type PageDateRange } from './pageRangePicker.js';
+import { IInstantiationService } from '../../../vs/platform/instantiation/common/instantiation.js';
+import { addDays, dayOf, timeOf } from '../../../shared/values/calendarDays.js';
 import { Disposable, toDisposable } from '../../../vs/base/common/lifecycle.js';
 import { createProctorIcon, proctorIconFactory } from '../../workbench/theme/proctorIcon.js';
 import type { ProctorIconId } from '../../../shared/theme/proctorIcons.js';
@@ -52,7 +55,8 @@ export class PageFilters extends Disposable {
 	constructor(
 		host: HTMLElement,
 		@IPagePaneContext private readonly pane: IPagePaneContext,
-		@IPageFormatService private readonly format: IPageFormatService
+		@IPageFormatService private readonly format: IPageFormatService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super();
 		const $ = createElementFactory(host.ownerDocument);
@@ -246,8 +250,14 @@ export class PageFilters extends Disposable {
 		{
 			more = false,
 			initial = value,
-			find
-		}: { readonly more?: boolean; readonly initial?: T; readonly find?: string } = {}
+			find,
+			custom
+		}: {
+			readonly more?: boolean;
+			readonly initial?: T;
+			readonly find?: string;
+			readonly custom?: PageFilterPillOptions<T>['custom'];
+		} = {}
 	): PageFilterPill<T> {
 		const holder = createElementFactory(this.element.ownerDocument)(
 			'span.prctr-page-filters__select'
@@ -273,7 +283,10 @@ export class PageFilters extends Disposable {
 							noMatch: (text: string) => this.format.text('filtersNoMatch', { text })
 						}
 					}),
-				...(more ? { removeLabel: this.format.text('filtersRemove', { name: label }) } : {})
+				...(more ? { removeLabel: this.format.text('filtersRemove', { name: label }) } : {}),
+				...(custom === undefined
+					? {}
+					: { custom, clearLabel: this.format.text('filtersClearOne', { name: label }) })
 			})
 		);
 		this._register(
@@ -311,6 +324,72 @@ export class PageFilters extends Disposable {
 			}
 		});
 		this.updateClear();
+
+		return pill;
+	}
+
+	/**
+	 * A period filter: its named periods, then Custom range… for two days chosen on a calendar,
+	 * none after today. `onChange` hears a named period or the range, whose end is the last day
+	 * it includes.
+	 */
+	addPeriod<T extends string>(
+		label: string,
+		icon: ProctorIconId,
+		choices: readonly PageFilterChoice<T>[],
+		value: T,
+		onChange: (period: T | PageDateRange) => void,
+		{ initial = value }: { readonly initial?: T } = {}
+	): PageFilterPill<string> {
+		const ranges = new Map<string, PageDateRange>();
+		let pill: PageFilterPill<string> | undefined;
+		pill = this.addSelect<string>(
+			label,
+			icon,
+			choices,
+			value,
+			(next) => onChange(ranges.get(next) ?? (next as T)),
+			{
+				initial,
+				custom: {
+					label: this.format.text('filtersCustomRange'),
+					icon: 'object.calendar',
+					run: (anchor) => {
+						let preset: T | undefined;
+						openRangeChooser(
+							this.pane.menu,
+							this.instantiationService,
+							anchor,
+							{
+								label,
+								...(ranges.has(pill!.value) ? { range: ranges.get(pill!.value)! } : {}),
+								presets: choices.map((choice) => ({
+									label: choice.label,
+									range: () => {
+										preset = choice.value;
+
+										return undefined;
+									}
+								})),
+								latest: this.format.now(),
+								confirmLabel: this.format.text('filtersApply')
+							},
+							(range) => {
+								if (range === undefined) {
+									if (preset !== undefined) { pill!.pick(preset); }
+
+									return;
+								}
+
+								const id = `range:${range.start}:${range.end}`;
+								ranges.set(id, range);
+								pill!.chooseFound(id, this.format.shortDateRange(range.start, range.end));
+							}
+						);
+					}
+				}
+			}
+		);
 
 		return pill;
 	}
@@ -405,4 +484,9 @@ export class PageFilters extends Disposable {
 	setNote(text: string): void {
 		this.note.textContent = text;
 	}
+}
+
+/** A range's bounds as instants: from its first day's start to the start of the day after its last. */
+export function rangeBounds(range: PageDateRange): { readonly after: number; readonly before: number } {
+	return { after: range.start, before: timeOf(addDays(dayOf(range.end), 1)) };
 }

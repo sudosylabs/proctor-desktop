@@ -175,6 +175,10 @@ export class AdministrationFormatService implements IAdministrationFormatService
 		return this.page.dateRange(start, end);
 	}
 
+	shortDateRange(start: number, end: number): string {
+		return this.page.shortDateRange(start, end);
+	}
+
 	time(time: number): string {
 		return this.page.time(time);
 	}

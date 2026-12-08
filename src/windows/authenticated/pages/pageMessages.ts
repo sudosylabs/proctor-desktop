@@ -197,6 +197,21 @@ export const pageMessages = Object.freeze({
 		defaultMessage: 'Clear filters',
 		description: 'Sets every filter of a list back to showing everything.'
 	}),
+	filtersClearOne: defineMessage({
+		id: 'page.filters.clear.one',
+		defaultMessage: 'Clear {name}',
+		description: 'The accessible name of the × that sets one filter back, as in "Clear Period".'
+	}),
+	filtersCustomRange: defineMessage({
+		id: 'page.filters.custom.range',
+		defaultMessage: 'Custom range…',
+		description: 'The last choice of a period filter: two days chosen on a calendar.'
+	}),
+	filtersApply: defineMessage({
+		id: 'page.filters.apply',
+		defaultMessage: 'Apply',
+		description: 'Confirms a custom range for a period filter.'
+	}),
 	filtersRemove: defineMessage({
 		id: 'page.filters.remove',
 		defaultMessage: 'Remove the {name} filter',
