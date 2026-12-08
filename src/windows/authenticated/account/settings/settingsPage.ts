@@ -337,7 +337,8 @@ export class SettingsPage extends Disposable implements PageView {
 					larger: this.format.text('larger'),
 					pixels: (value) => this.format.text('pixels', { value })
 				},
-				fallback
+				fallback,
+				this.pane.menu
 			)
 		);
 		const id = row.id;
@@ -816,10 +817,28 @@ export class SettingsPage extends Disposable implements PageView {
 		const control = row.control;
 		if (control.kind !== 'segmented' && control.kind !== 'select') { return []; }
 
-		return control.choices.map((choice) => ({
-			value: choice.value,
-			label: this.choiceLabel(choice)
-		}));
+		return control.choices.map((choice) => {
+			const hint = this.choiceHint(choice);
+
+			return {
+				value: choice.value,
+				label: this.choiceLabel(choice),
+				...(hint === undefined ? {} : { hint })
+			};
+		});
+	}
+
+	/** The System font names the font it is on this computer; Linux desktops vary, so no hint. */
+	private choiceHint(choice: SettingChoice): string | undefined {
+		if (choice.hint === undefined) { return undefined; }
+
+		if (choice.hint === 'fontHintSystem') {
+			if (isMacintosh) { return this.format.text('fontHintSystemMac'); }
+
+			return isWindows ? this.format.text('fontHintSystemWindows') : '';
+		}
+
+		return this.format.text(choice.hint as AccountMessage);
 	}
 
 	/** How a value reads on its own, as Reset names the default: “14 px”, “On”, “System”. */

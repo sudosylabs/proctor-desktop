@@ -1401,10 +1401,28 @@ export async function runAccountTests(document: Document): Promise<void> {
 			root.querySelector<HTMLElement>('.prctr-settings-page__code')?.offsetParent !== null,
 			'The editor tab previews code'
 		);
-		const editorFont = settingRow('editor.fontFamily').querySelector('select')!;
+		const editorFont = settingRow('editor.fontFamily').querySelector<HTMLButtonElement>(
+			'.prctr-choice-picker__button'
+		)!;
+		editorFont.click();
+		await wait(() => document.querySelector('.prctr-menu') !== null, 'the editor font menu');
+		const fontItems = [...document.querySelectorAll<HTMLElement>('.prctr-menu [role="menuitemcheckbox"]')];
 		check(
-			[...editorFont.options].map((option) => option.text).join(', ') ===
+			editorFont.getAttribute('aria-expanded') === 'true' &&
+			fontItems.map((item) => item.querySelector('.prctr-menu__label')!.textContent).join(', ') ===
 			'IBM Plex Mono, JetBrains Mono, Fira Code, Cascadia Code, Source Code Pro, Atkinson Hyperlegible Mono, Comic Mono' &&
+			fontItems[0]!.getAttribute('aria-checked') === 'true' &&
+			fontItems[0]!.querySelector('.prctr-menu__hint')?.textContent === 'Default' &&
+			fontItems[1]!.querySelector('.prctr-menu__hint')?.textContent === 'Ligatures' &&
+			fontItems[4]!.querySelector('.prctr-menu__hint') === null &&
+			fontItems[5]!.querySelector('.prctr-menu__hint')?.textContent === 'Easy to tell letters apart',
+			'The editor font menu ticks the chosen font and says what sets each one apart'
+		);
+		fontItems[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+		await wait(() => document.querySelector('.prctr-menu') === null, 'the font menu closes');
+		check(
+			editorFont.getAttribute('aria-expanded') === 'false' &&
+			editorFont.textContent === 'IBM Plex Mono' &&
 			root
 				.querySelector<HTMLElement>('.prctr-settings-page__code')!
 				.style.fontFamily.startsWith('"IBM Plex Mono"') &&

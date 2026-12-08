@@ -39,6 +39,8 @@ export interface SettingChoice {
 	readonly value: string | number | boolean;
 	readonly label: string;
 	readonly icon?: ProctorIconId;
+	/** A message key for a quiet word after the choice in its menu, such as "Default". */
+	readonly hint?: string;
 }
 
 export type SettingControl =
@@ -102,11 +104,15 @@ export const settingsLayout: Readonly<Record<SettingsTab, readonly SettingGroup[
 						control: {
 							kind: 'select',
 							choices: [
-								{ value: 'ibm-plex-sans', label: 'fontIbmPlexSans' },
-								{ value: 'atkinson-hyperlegible', label: 'fontAtkinsonHyperlegible' },
+								{ value: 'ibm-plex-sans', label: 'fontIbmPlexSans', hint: 'fontHintDefault' },
+								{
+									value: 'atkinson-hyperlegible',
+									label: 'fontAtkinsonHyperlegible',
+									hint: 'fontHintLegible'
+								},
 								{ value: 'lexend', label: 'fontLexend' },
-								{ value: 'opendyslexic', label: 'fontOpenDyslexic' },
-								{ value: 'system', label: 'fontSystem' }
+								{ value: 'opendyslexic', label: 'fontOpenDyslexic', hint: 'fontHintDyslexia' },
+								{ value: 'system', label: 'fontSystem', hint: 'fontHintSystem' }
 							]
 						}
 					}
@@ -144,14 +150,15 @@ export const settingsLayout: Readonly<Record<SettingsTab, readonly SettingGroup[
 						control: {
 							kind: 'select',
 							choices: [
-								{ value: 'ibm-plex-mono', label: 'fontIbmPlexMono' },
-								{ value: 'jetbrains-mono', label: 'fontJetBrainsMono' },
-								{ value: 'fira-code', label: 'fontFiraCode' },
-								{ value: 'cascadia-code', label: 'fontCascadiaCode' },
+								{ value: 'ibm-plex-mono', label: 'fontIbmPlexMono', hint: 'fontHintDefault' },
+								{ value: 'jetbrains-mono', label: 'fontJetBrainsMono', hint: 'fontHintLigatures' },
+								{ value: 'fira-code', label: 'fontFiraCode', hint: 'fontHintLigatures' },
+								{ value: 'cascadia-code', label: 'fontCascadiaCode', hint: 'fontHintLigatures' },
 								{ value: 'source-code-pro', label: 'fontSourceCodePro' },
 								{
 									value: 'atkinson-hyperlegible-mono',
-									label: 'fontAtkinsonHyperlegibleMono'
+									label: 'fontAtkinsonHyperlegibleMono',
+									hint: 'fontHintLegible'
 								},
 								{ value: 'comic-mono', label: 'fontComicMono' }
 							]

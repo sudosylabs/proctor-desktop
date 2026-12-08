@@ -119,6 +119,36 @@ export const settingsMessages = Object.freeze({
 		defaultMessage: 'System font',
 		description: 'The operating system’s own interface font.'
 	}),
+	fontHintDefault: defineMessage({
+		id: 'account.settings.font.hint.default',
+		defaultMessage: 'Default',
+		description: 'Quiet word after a font in the font menu: the font used unless the person chooses another.'
+	}),
+	fontHintLegible: defineMessage({
+		id: 'account.settings.font.hint.legible',
+		defaultMessage: 'Easy to tell letters apart',
+		description: 'Quiet words after a font in the font menu: its letters are designed not to be confused.'
+	}),
+	fontHintDyslexia: defineMessage({
+		id: 'account.settings.font.hint.dyslexia',
+		defaultMessage: 'Made for readers with dyslexia',
+		description: 'Quiet words after a font in the font menu.'
+	}),
+	fontHintLigatures: defineMessage({
+		id: 'account.settings.font.hint.ligatures',
+		defaultMessage: 'Ligatures',
+		description: 'Quiet word after a code font in the font menu: it joins character pairs such as => into one symbol.'
+	}),
+	fontHintSystemMac: defineMessage({
+		id: 'account.settings.font.hint.system.mac',
+		defaultMessage: 'SF Pro on this Mac',
+		description: 'Quiet words after System font in the font menu on macOS. SF Pro is the name of Apple’s font.'
+	}),
+	fontHintSystemWindows: defineMessage({
+		id: 'account.settings.font.hint.system.windows',
+		defaultMessage: 'Segoe UI on this PC',
+		description: 'Quiet words after System font in the font menu on Windows. Segoe UI is the name of Microsoft’s font.'
+	}),
 	settingsKeywordsAppFont: defineMessage({
 		id: 'account.settings.keywords.app.font',
 		defaultMessage: 'font typeface text letters reading dyslexia',
