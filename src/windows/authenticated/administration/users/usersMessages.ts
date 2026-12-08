@@ -603,6 +603,66 @@ export const usersMessages = Object.freeze({
 		defaultMessage: 'Remove view',
 		description: 'Removes the saved view shown.'
 	}),
+	viewsChanged: defineMessage({
+		id: 'administration.users.views.changed',
+		defaultMessage: 'Changed',
+		description: 'Accessible name of the dot on a saved view whose filters were changed since it was saved.'
+	}),
+	viewsMenu: defineMessage({
+		id: 'administration.users.views.menu',
+		defaultMessage: 'Click again for its menu',
+		description: 'Accessible description of a saved view’s tab, which opens the view’s menu when chosen again.'
+	}),
+	viewsReset: defineMessage({
+		id: 'administration.users.views.reset',
+		defaultMessage: 'Reset',
+		description: 'Sets a saved view’s filters back to what it keeps.'
+	}),
+	viewsSaveChanges: defineMessage({
+		id: 'administration.users.views.savechanges',
+		defaultMessage: 'Save changes',
+		description: 'Keeps the filters now set in the saved view shown.'
+	}),
+	viewsRename: defineMessage({
+		id: 'administration.users.views.rename',
+		defaultMessage: 'Rename…',
+		description: 'Opens the naming of the saved view shown.'
+	}),
+	viewsRenameTitle: defineMessage({
+		id: 'administration.users.views.renametitle',
+		defaultMessage: 'Rename view',
+		description: 'Title of renaming a saved view.'
+	}),
+	viewsRenameSave: defineMessage({
+		id: 'administration.users.views.renamesave',
+		defaultMessage: 'Rename',
+		description: 'Keeps a saved view’s new name.'
+	}),
+	viewsSaveAsNew: defineMessage({
+		id: 'administration.users.views.saveasnew',
+		defaultMessage: 'Save as new view…',
+		description: 'Keeps the filters now set as another saved view.'
+	}),
+	viewsRemoved: defineMessage({
+		id: 'administration.users.views.removed',
+		defaultMessage: 'Removed the view “{name}”.',
+		description: 'A saved view was removed; the toast offers Undo.'
+	}),
+	viewsMore: defineMessage({
+		id: 'administration.users.views.more',
+		defaultMessage: '{count} more',
+		description: 'Opens the saved views that don’t fit as tabs.'
+	}),
+	viewsMoreLabel: defineMessage({
+		id: 'administration.users.views.morelabel',
+		defaultMessage: 'More views',
+		description: 'Accessible name of the menu of saved views that don’t fit as tabs.'
+	}),
+	viewsFull: defineMessage({
+		id: 'administration.users.views.full',
+		defaultMessage: 'You can keep {count} views. Remove one to save another.',
+		description: 'Where Save as view would be, once the most saved views are kept.'
+	}),
 	viewsSaveTitle: defineMessage({
 		id: 'administration.users.views.savetitle',
 		defaultMessage: 'Save as view',

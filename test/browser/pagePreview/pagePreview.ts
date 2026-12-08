@@ -37,20 +37,28 @@ const areas: readonly ProductArea[] =
 		? ['account', 'settings', 'student_activity']
 		: ['account', 'settings', 'student_activity', 'exam_management', 'administration'];
 const examActivity: ExamActivityClient = new BoardActivity(areas);
-// The Users board's two saved views.
-const boardSettings = {
-	'administration.lists': {
-		userViews: [
-			{
-				name: 'New in Computer Science',
-				filter: { academicUnitId: BOARD_VIEW_UNITS.computerScience, lastActive: 'never' }
-			},
-			{
-				name: 'Teachers in Physics',
-				filter: { affiliation: ['teacher'], academicUnitId: BOARD_VIEW_UNITS.physics }
-			}
-		]
+// The Users board's two saved views; ViewsFull keeps the most there can be.
+const boardViews = [
+	{
+		name: 'New in Computer Science',
+		filter: { academicUnitId: BOARD_VIEW_UNITS.computerScience, lastActive: 'never' }
+	},
+	{
+		name: 'Teachers in Physics',
+		filter: { affiliation: ['teacher'], academicUnitId: BOARD_VIEW_UNITS.physics }
 	}
+];
+const fullViews = [
+	...boardViews,
+	{ name: 'Never signed in', filter: { lastActive: 'never' } },
+	{ name: 'Exam managers', filter: { q: 'exam' } },
+	{ name: 'Disabled', filter: { status: 'disabled' } },
+	{ name: 'Registry', filter: { affiliation: ['staff'] } },
+	{ name: 'History students', filter: { affiliation: ['student'] } },
+	{ name: 'Inactive staff', filter: { affiliation: ['staff'], lastActive: 'idle' } }
+];
+const boardSettings = {
+	'administration.lists': { userViews: board === 'ViewsFull' ? fullViews : boardViews }
 };
 const projection: UserSettingsProjection = {
 	source: JSON.stringify(boardSettings, undefined, '\t'),
@@ -268,9 +276,10 @@ for (const row of rows) {
 		continue;
 	}
 
-	byText(
-		'button, a, [role="link"], [role="treeitem"], [role="menuitem"], [role="tab"], [tabindex]',
-		row
+	// A choice in the menu just opened comes first, before the same words on the page.
+	(
+		byText('.prctr-menu [role="menuitemcheckbox"], .prctr-menu [role="menuitem"]', row) ??
+		byText('button, a, [role="link"], [role="treeitem"], [role="menuitem"], [role="tab"], [tabindex]', row)
 	)?.click();
 	await settle(1200);
 }

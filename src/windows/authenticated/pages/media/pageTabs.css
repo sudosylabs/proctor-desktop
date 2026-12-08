@@ -47,8 +47,22 @@
 	.prctr-page-tabs .prctr-page-tabs__count[hidden] {
 		display: none;
 	}
+	.prctr-page-tabs .prctr-page-tabs__mark {
+		background: var(--prctr-color-brand-accent);
+		block-size: 6px;
+		border-radius: 50%;
+		flex: none;
+		inline-size: 6px;
+		margin-inline-start: -2px;
+	}
+	.prctr-page-tabs .prctr-page-tabs__mark[hidden] {
+		display: none;
+	}
 
 	@media (forced-colors: active) {
+		.prctr-page-tabs .prctr-page-tabs__mark {
+			background: CanvasText;
+		}
 		.prctr-page-tabs .prctr-page-tabs__tab[aria-selected='true'] {
 			border-block-end: 2px solid Highlight;
 			box-shadow: none;

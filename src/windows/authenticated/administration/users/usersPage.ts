@@ -54,6 +54,8 @@ type AffiliationKind = (typeof affiliationKinds)[number];
 
 const ANY = 'any';
 const EVERYONE = 'everyone';
+/** How many saved views show as tabs; the rest are under "N more". */
+const VIEW_TABS = 4;
 /** Below this width the selection bar keeps only its count, one menu and Clear selection. */
 const COMPACT_BAR = 560;
 export const AFFILIATION_TEXT: Readonly<Record<AffiliationKind, AdministrationText>> = {
@@ -84,7 +86,12 @@ export class UsersPage extends Disposable implements PageView {
 	private readonly tabsHolder: HTMLElement;
 	private readonly viewTools: HTMLElement;
 	private readonly saveView: ButtonControl;
-	private readonly removeView: ButtonControl;
+	/** Where Save as view would be once the most views are kept. */
+	private readonly viewsFull: HTMLElement;
+	/** The views past the tabs, as a menu. */
+	private readonly moreViews: ButtonControl;
+	/** Reset and Save changes beside the tabs, while a view's filters differ from what it keeps. */
+	private readonly viewChanges: HTMLElement;
 	private readonly viewTabs = this._register(new MutableDisposable<PageTabs<string>>());
 	private readonly viewDialog = this._register(new MutableDisposable<SaveViewDialog>());
 	/** The tab shown: Everyone, or a saved view by its place. */
@@ -134,7 +141,7 @@ export class UsersPage extends Disposable implements PageView {
 		// Saved views are tabs above the filters, each a set of filters with its own count.
 		const $ = createElementFactory(body.ownerDocument);
 		this.tabsHolder = $('div.prctr-admin-users-views__tabs');
-		this.viewTools = $('div.prctr-admin-users-views__tools');
+		this.viewTools = $('div.prctr-admin-users-views', { data: { part: 'tools' } });
 		this.viewsHost = $('div.prctr-admin-users-views', {}, this.tabsHolder);
 		body.append(this.viewsHost);
 		this.saveView = this._register(
@@ -145,20 +152,42 @@ export class UsersPage extends Disposable implements PageView {
 				icon: proctorIconFactory('action.saveView', 14)
 			})
 		);
-		this.removeView = this._register(
-			new ButtonControl(this.viewTools, {
+		this.viewsFull = $('span.prctr-admin-users-views__full', { hidden: true });
+		this.viewTools.append(this.viewsFull);
+		const moreHost = $('div.prctr-admin-users-views__more');
+		this.moreViews = this._register(
+			new ButtonControl(moreHost, {
 				variant: 'ghost',
 				size: 'small',
-				label: format.text('viewsRemove'),
-				icon: proctorIconFactory('action.delete', 14)
+				label: '',
+				trailingIcon: proctorIconFactory('action.expand', 12)
 			})
 		);
+		this.moreViews.element.setAttribute('aria-haspopup', 'menu');
+		this.viewChanges = $('div.prctr-admin-users-views__changes', { hidden: true });
+		const reset = this._register(
+			new ButtonControl(this.viewChanges, {
+				variant: 'ghost',
+				size: 'small',
+				label: format.text('viewsReset')
+			})
+		);
+		const saveChanges = this._register(
+			new ButtonControl(this.viewChanges, {
+				variant: 'secondary',
+				size: 'small',
+				label: format.text('viewsSaveChanges')
+			})
+		);
+		this.viewsHost.append(moreHost, this.viewChanges);
 		this._register(this.saveView.onDidRequest(() => this.openSaveView()));
-		this._register(this.removeView.onDidRequest(() => void this.removeCurrentView()));
+		this._register(this.moreViews.onDidRequest(() => this.openMoreViews()));
+		this._register(reset.onDidRequest(() => this.applyView(this.currentView)));
+		this._register(saveChanges.onDidRequest(() => void this.saveViewChanges()));
 		this._register(this.lists.onDidChange(() => this.renderViews()));
 		this.filters = this._register(instantiationService.createInstance(PageFilters, body));
 		const filters = this.filters;
-		// Save as view and Remove view end the filter row.
+		// Save as view ends the filter row.
 		filters.element.append(this.viewTools);
 		this.search = filters.addSearch(format.text('usersFind'), (q) => this.setQuery({ q }));
 		this.status = filters.addSelect<Status>(
@@ -349,17 +378,22 @@ export class UsersPage extends Disposable implements PageView {
 
 		if (this.currentView !== EVERYONE && Number(this.currentView) >= views.length) { this.currentView = EVERYONE; }
 
+		const shown = this.shownViews();
 		const tabs = new PageTabs<string>(
 			this.tabsHolder,
 			this.format.text('viewsLabel'),
 			[
 				{ id: EVERYONE, label: this.format.text('viewsEveryone') },
-				...views.map((view, index) => ({ id: String(index), label: view.name }))
+				...shown.map((index) => ({ id: String(index), label: views[index]!.name }))
 			],
 			this.currentView
 		);
 		this.tabsHolder.replaceChildren(tabs.element);
 		tabs.onDidChange((id) => this.applyView(id));
+		tabs.onDidRequestMenu(({ id, anchor }) => this.openViewMenu(id, anchor));
+
+		for (const index of shown) { tabs.setHasMenu(String(index), this.format.text('viewsMenu')); }
+
 		this.viewTabs.value = tabs;
 		const total = this.list.totalCount;
 
@@ -371,7 +405,27 @@ export class UsersPage extends Disposable implements PageView {
 			if (known !== undefined) { tabs.setCount(String(index), known); }
 			else { void this.countView(view.filter, view.name, String(index)); }
 		});
+		const hidden = views.length - shown.length;
+		this.moreViews.element.hidden = hidden === 0;
+		this.moreViews.setState({
+			label: this.format.text('viewsMore', { count: hidden }),
+			trailingIcon: proctorIconFactory('action.expand', 12)
+		});
 		this.updateViewTools();
+	}
+
+	/**
+	 * The saved views shown as tabs, by place: the first few, with the chosen one in the last
+	 * place when it is further on. The rest are under "N more".
+	 */
+	private shownViews(): number[] {
+		const views = this.lists.userViews;
+		const shown = views.slice(0, VIEW_TABS).map((_, index) => index);
+		const current = this.currentView === EVERYONE ? -1 : Number(this.currentView);
+
+		if (current >= VIEW_TABS) { shown[VIEW_TABS - 1] = current; }
+
+		return shown;
 	}
 
 	private async countView(filter: SavedUserFilter, name: string, id: string): Promise<void> {
@@ -389,19 +443,34 @@ export class UsersPage extends Disposable implements PageView {
 		this.viewTabs.value?.setCount(id, text);
 	}
 
-	/** Save as view while filters are set; Remove view on a saved view's own tab. */
+	/**
+	 * Save as view while filters are set on Everyone, or the limit where it would be. On a view,
+	 * a dot and Reset / Save changes while its filters differ from what it keeps.
+	 */
 	private updateViewTools(): void {
 		const views = this.lists.userViews;
 		const filtered = Object.keys(this.savedFilter()).length > 0;
 		const onView = this.currentView !== EVERYONE;
+		const full = views.length >= MAX_SAVED_USER_VIEWS;
 		// Save as view stays on Everyone, as the boards draw it; saving needs a filter set.
-		this.saveView.element.hidden = onView || views.length >= MAX_SAVED_USER_VIEWS;
+		this.saveView.element.hidden = onView || full;
 		this.saveView.setState({
 			label: this.format.text('viewsSaveAs'),
 			icon: proctorIconFactory('action.saveView', 14),
 			disabled: !filtered
 		});
-		this.removeView.element.hidden = !onView;
+		this.viewsFull.hidden = onView || !full;
+		this.viewsFull.textContent = this.format.text('viewsFull', { count: MAX_SAVED_USER_VIEWS });
+		const changed = onView && this.viewChanged();
+		this.viewChanges.hidden = !changed;
+
+		for (const index of views.keys()) {
+			const id = String(index);
+			this.viewTabs.value?.setMark(
+				id,
+				id === this.currentView && changed ? this.format.text('viewsChanged') : undefined
+			);
+		}
 
 		if (this.currentView === EVERYONE) {
 			const total = this.list.totalCount;
@@ -413,6 +482,23 @@ export class UsersPage extends Disposable implements PageView {
 				);
 			}
 		}
+	}
+
+	/** Whether the filters now set differ from what the view shown keeps. */
+	private viewChanged(): boolean {
+		const view = this.lists.userViews[Number(this.currentView)];
+		if (view === undefined) { return false; }
+		const kept = view.filter;
+		const now = this.savedFilter();
+
+		return (
+			(kept.q ?? '') !== (now.q ?? '') ||
+			(kept.affiliation?.[0] ?? ANY) !== (now.affiliation?.[0] ?? ANY) ||
+			(kept.academicUnitId ?? ANY) !== (now.academicUnitId ?? ANY) ||
+			(kept.roleIds?.[0] ?? ANY) !== (now.roleIds?.[0] ?? ANY) ||
+			(kept.status ?? 'any') !== (now.status ?? 'any') ||
+			(kept.lastActive ?? 'any') !== (now.lastActive ?? 'any')
+		);
 	}
 
 	/** The Users filters now set, as a saved view keeps them. */
@@ -482,15 +568,122 @@ export class UsersPage extends Disposable implements PageView {
 				}
 
 				return saved;
-			}
+			},
+			undefined
 		);
 	}
 
-	private async removeCurrentView(): Promise<void> {
-		if (this.currentView === EVERYONE) { return; }
+	/** A view's menu, from its tab: Rename…, Save changes, Save as new view…, Remove view. */
+	private openViewMenu(id: string, anchor: HTMLElement): void {
+		const index = Number(id);
+		const view = this.lists.userViews[index];
+		if (view === undefined) { return; }
+		const changed = this.viewChanged();
+		const full = this.lists.userViews.length >= MAX_SAVED_USER_VIEWS;
+		this.pane.menu.show(
+			anchor,
+			[
+				{
+					label: this.format.text('viewsRename'),
+					icon: proctorIconFactory('action.edit', 16),
+					run: () => this.openRenameView(index)
+				},
+				{
+					label: this.format.text('viewsSaveChanges'),
+					icon: proctorIconFactory('action.confirm', 16),
+					enabled: changed,
+					run: () => void this.saveViewChanges()
+				},
+				{
+					label: this.format.text('viewsSaveAsNew'),
+					icon: proctorIconFactory('action.add', 16),
+					enabled: changed && !full,
+					run: () => this.openSaveView()
+				},
+				{
+					label: this.format.text('viewsRemove'),
+					icon: proctorIconFactory('action.delete', 16),
+					separatorBefore: true,
+					destructive: true,
+					run: () => void this.removeView(index)
+				}
+			],
+			view.name
+		);
+	}
+
+	/** The saved views past the tabs, each with its count. */
+	private openMoreViews(): void {
+		const views = this.lists.userViews;
+		const shown = new Set(this.shownViews());
+		this.pane.menu.show(
+			this.moreViews.element,
+			views.flatMap((view, index) =>
+				shown.has(index)
+					? []
+					: [
+						{
+							label: view.name,
+							...(this.viewCounts.has(view.name) ? { hint: this.viewCounts.get(view.name)! } : {}),
+							run: () => {
+								this.applyView(String(index));
+								this.renderViews();
+							}
+						}
+					]
+			),
+			this.format.text('viewsMoreLabel')
+		);
+	}
+
+	private openRenameView(index: number): void {
+		const view = this.lists.userViews[index];
+		if (view === undefined) { return; }
+		this.viewDialog.value = this.instantiationService.createInstance(
+			SaveViewDialog,
+			[],
+			async (name) => {
+				const views = this.lists.userViews.map((candidate, place) =>
+					place === index ? { ...candidate, name } : candidate
+				);
+				const saved = await this.lists.setUserViews(views);
+
+				if (saved && !this._store.isDisposed) { this.renderViews(); }
+
+				return saved;
+			},
+			view.name
+		);
+	}
+
+	/** Keeps the filters now set in the view shown. */
+	private async saveViewChanges(): Promise<void> {
 		const index = Number(this.currentView);
-		const views = this.lists.userViews.filter((_, place) => place !== index);
-		const removed = await this.lists.setUserViews(views);
+		const view = this.lists.userViews[index];
+		if (view === undefined) { return; }
+		const filter = this.savedFilter();
+		const views = this.lists.userViews.map((candidate, place) =>
+			place === index ? { ...candidate, filter } : candidate
+		);
+		const saved = await this.lists.setUserViews(views);
+		if (this._store.isDisposed) { return; }
+		this.viewCounts.delete(view.name);
+
+		if (!saved) {
+			this.pane.toast(this.format.text('viewsNotSaved'));
+
+			return;
+		}
+
+		this.renderViews();
+	}
+
+	/** Removes a view, with Undo in the toast that says so. */
+	private async removeView(index: number): Promise<void> {
+		const before = this.lists.userViews;
+		const view = before[index];
+		if (view === undefined) { return; }
+		const removed = await this.lists.setUserViews(before.filter((_, place) => place !== index));
 		if (this._store.isDisposed) { return; }
 
 		if (!removed) {
@@ -501,6 +694,22 @@ export class UsersPage extends Disposable implements PageView {
 
 		this.applyView(EVERYONE);
 		this.renderViews();
+		this.pane.toastUndo(this.format.text('viewsRemoved', { name: view.name }), () => {
+			const views = [...this.lists.userViews];
+			views.splice(Math.min(index, views.length), 0, view);
+			void this.lists.setUserViews(views.slice(0, MAX_SAVED_USER_VIEWS)).then((restored) => {
+				if (this._store.isDisposed) { return; }
+
+				if (!restored) {
+					this.pane.toast(this.format.text('viewsNotSaved'));
+
+					return;
+				}
+
+				this.applyView(String(Math.min(index, views.length - 1)));
+				this.renderViews();
+			});
+		});
 	}
 
 	// #endregion

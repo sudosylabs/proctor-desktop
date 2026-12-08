@@ -25,11 +25,18 @@ export class PageTabs<T extends string> extends Disposable {
 	readonly element: HTMLElement;
 	private readonly tabs: readonly { readonly id: T; readonly button: HTMLButtonElement }[];
 	private readonly counts = new Map<T, HTMLElement>();
+	private readonly marks = new Map<T, HTMLElement>();
 	private current: T;
 	private static next = 0;
 	private readonly prefix = `prctr-page-tabs-${PageTabs.next++}`;
 	private readonly changeEmitter = this._register(new Emitter<T>());
 	readonly onDidChange: Event<T> = this.changeEmitter.event;
+	private readonly menuEmitter = this._register(new Emitter<{ readonly id: T; readonly anchor: HTMLElement }>());
+	/**
+	 * A tab's menu is asked for: a click on the chosen tab, a right click, or Shift+F10. Only tabs
+	 * marked with `setHasMenu` ask.
+	 */
+	readonly onDidRequestMenu: Event<{ readonly id: T; readonly anchor: HTMLElement }> = this.menuEmitter.event;
 
 	constructor(host: HTMLElement, label: string, tabs: readonly PageTab<T>[], value: T) {
 		super();
@@ -38,14 +45,28 @@ export class PageTabs<T extends string> extends Disposable {
 		this.tabs = tabs.map((tab) => {
 			const count = $('span.prctr-page-tabs__count', { hidden: true });
 			this.counts.set(tab.id, count);
+			const mark = $('span.prctr-page-tabs__mark', { hidden: true, attrs: { role: 'img' } });
+			this.marks.set(tab.id, mark);
 			const button = $(
 				'button.prctr-page-tabs__tab',
 				{ type: 'button', id: `${this.prefix}-${tab.id}`, attrs: { role: 'tab' } },
 				$('span', { textContent: tab.label }),
-				count
+				count,
+				mark
 			);
 			this._register(
-				addDisposableListener(button, 'click', () => this.choose(tab.id, false))
+				addDisposableListener(button, 'click', () => {
+					if (tab.id === this.current) { this.requestMenu(tab.id); }
+					else { this.choose(tab.id, false); }
+				})
+			);
+			this._register(
+				addDisposableListener(button, 'contextmenu', (event) => {
+					if (!button.hasAttribute('aria-haspopup')) { return; }
+					event.preventDefault();
+					this.choose(tab.id, true);
+					this.requestMenu(tab.id);
+				})
 			);
 
 			return { id: tab.id, button };
@@ -57,6 +78,13 @@ export class PageTabs<T extends string> extends Disposable {
 		);
 		this._register(
 			addDisposableListener(this.element, 'keydown', (event) => {
+				if ((event.key === 'F10' && event.shiftKey) || event.key === 'ContextMenu') {
+					event.preventDefault();
+					this.requestMenu(this.current);
+
+					return;
+				}
+
 				const index = this.tabs.findIndex((tab) => tab.id === this.current);
 				const last = this.tabs.length - 1;
 				const next =
@@ -94,6 +122,30 @@ export class PageTabs<T extends string> extends Disposable {
 		count.hidden = text === undefined;
 	}
 
+	/** A dot after a tab's count, named for assistive technology, such as a view changed since it was saved. */
+	setMark(id: T, label: string | undefined): void {
+		const mark = this.marks.get(id);
+		if (mark === undefined) { return; }
+		mark.hidden = label === undefined;
+
+		if (label === undefined) { mark.removeAttribute('aria-label'); }
+		else { mark.setAttribute('aria-label', label); }
+	}
+
+	/** Gives a tab a menu, asked for through `onDidRequestMenu`. */
+	setHasMenu(id: T, label: string | undefined): void {
+		const tab = this.tabs.find((candidate) => candidate.id === id);
+		if (tab === undefined) { return; }
+
+		if (label === undefined) {
+			tab.button.removeAttribute('aria-haspopup');
+			tab.button.removeAttribute('aria-description');
+		} else {
+			tab.button.setAttribute('aria-haspopup', 'menu');
+			tab.button.setAttribute('aria-description', label);
+		}
+	}
+
 	/** Names the element a tab shows, so assistive technology can tie the two together. */
 	setPanel(id: T, panel: HTMLElement): void {
 		const tab = this.tabs.find((candidate) => candidate.id === id);
@@ -110,6 +162,12 @@ export class PageTabs<T extends string> extends Disposable {
 		this.render();
 		if (focus) { this.tabs.find((tab) => tab.id === id)?.button.focus(); }
 		if (changed) { this.changeEmitter.fire(id); }
+	}
+
+	private requestMenu(id: T): void {
+		const tab = this.tabs.find((candidate) => candidate.id === id);
+		if (tab === undefined || !tab.button.hasAttribute('aria-haspopup')) { return; }
+		this.menuEmitter.fire({ id, anchor: tab.button });
 	}
 
 	private render(): void {

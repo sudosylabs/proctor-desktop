@@ -24,6 +24,8 @@ import {
 } from '../../src/windows/authenticated/administration/administrationPane.ts';
 import type { AdministrationPage } from '../../src/shared/authenticatedNavigation/authenticatedNavigationModel.ts';
 import { createAccountTestServices } from './accountTestServices.ts';
+import type { SettingsRendererClient } from '../../src/shared/settings/settingsRendererClient.ts';
+import type { UserSettingsProjection } from '../../src/shared/settings/settingsRendererProtocol.ts';
 
 const NOW = Date.UTC(2026, 10, 7, 12, 0, 0);
 const DAY = 24 * 60 * 60 * 1000;
@@ -202,10 +204,41 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 	const overlays = new WorkbenchOverlayHost(host, background);
 	const administration = new FakeAdministration();
 	const opened: string[] = [];
+	// One saved view of Users, kept in the settings as the account would keep it.
+	let settingsSource = JSON.stringify({
+		'administration.lists': { userViews: [{ name: 'Active people', filter: { status: 'active' } }] }
+	});
+	let settingsRevision = 1;
+	const settingsProjection = (): UserSettingsProjection => ({
+		source: settingsSource,
+		revision: `r${settingsRevision}`,
+		availability: 'available',
+		writable: true,
+		presentation: {
+			windowTheme: 'system',
+			highContrast: false,
+			zoomPercent: 100,
+			reducedMotion: true,
+			appFont: 'ibm-plex-sans'
+		}
+	});
+	const settings: SettingsRendererClient = {
+		projection: async () => settingsProjection(),
+		preview: async () => { },
+		cancelPreview: async () => { },
+		commit: async (intent) => {
+			settingsSource = intent.source;
+			settingsRevision++;
+
+			return { kind: 'success', projection: settingsProjection() };
+		},
+		onDidChange: () => () => { }
+	};
 	const services = createAccountTestServices({
 		document,
 		account: refuse,
 		administration,
+		settings,
 		openAdministration: (page, subject) =>
 			opened.push(subject === undefined ? page : `${page}/${subject}`),
 		localization: createLocalization({
@@ -539,6 +572,48 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 			ranged?.kind === 'audits' && ranged.createdAfter !== undefined && ranged.createdBefore !== undefined,
 			'A custom range sends both of its bounds'
 		);
+
+		// A saved view whose filters change says so, and its tab's menu keeps or removes it.
+		assign('users');
+		const viewTab = (): HTMLElement | undefined =>
+			[...root.querySelectorAll<HTMLElement>('[role="tab"]')].find((tab) =>
+				tab.textContent?.startsWith('Active people')
+			);
+		await wait(() => viewTab() !== undefined, 'the saved view’s tab');
+		viewTab()!.click();
+		const statusPill = (): HTMLButtonElement | undefined =>
+			[...root.querySelectorAll<HTMLButtonElement>('.prctr-filter-pill__button')].find(
+				(pill) => pill.querySelector('.prctr-filter-pill__label')?.textContent === 'Status'
+			);
+		await wait(() => statusPill()?.textContent?.includes('Active') === true, 'the view’s filters in the bar');
+		check(button('Save changes') === undefined, 'A view as it was saved offers nothing to save');
+		statusPill()!.click();
+		const lastMenu = (): HTMLElement => [...document.querySelectorAll<HTMLElement>('.prctr-menu')].at(-1)!;
+		[...lastMenu().querySelectorAll<HTMLElement>('[role="menuitemcheckbox"]')]
+			.find((item) => item.textContent?.trim() === 'Any')!
+			.click();
+		await wait(() => button('Save changes') !== undefined, 'Reset and Save changes');
+		check(
+			viewTab()!.querySelector('[aria-label="Changed"]:not([hidden])') !== null,
+			'The changed view’s tab carries a dot'
+		);
+		viewTab()!.click();
+		const viewMenu = (): string[] =>
+			[...lastMenu().querySelectorAll<HTMLElement>('[role="menuitem"]')].map((item) => item.textContent?.trim() ?? '');
+		await wait(() => viewMenu().includes('Remove view'), 'the view’s menu');
+		check(
+			viewMenu().join('|') === 'Rename…|Save changes|Save as new view…|Remove view',
+			'The view’s menu renames, saves and removes it'
+		);
+		[...lastMenu().querySelectorAll<HTMLElement>('[role="menuitem"]')]
+			.find((item) => item.textContent?.trim() === 'Remove view')!
+			.click();
+		await wait(() => viewTab() === undefined, 'the view removed');
+		const undo = (): HTMLButtonElement | undefined =>
+			[...host.querySelectorAll<HTMLButtonElement>('button')].find((candidate) => candidate.textContent?.trim() === 'Undo');
+		await wait(() => undo() !== undefined, 'Undo in the toast');
+		undo()!.click();
+		await wait(() => viewTab()?.getAttribute('aria-selected') === 'true', 'the view back, and shown');
 
 		// A change that applies at once opens the review, which says so and offers to save it.
 		assign('serverSettings', 'Metrics');

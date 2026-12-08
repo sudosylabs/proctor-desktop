@@ -5,7 +5,10 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-/* Users' saved views: tabs with their counts, and Save as view or Remove view at the end. */
+/*
+ * Users' saved views: tabs with their counts, "N more" and Reset / Save changes beside them on
+ * one hairline, and Save as view or the limit at the end of the filters.
+ */
 @layer contributions {
 	.prctr-admin-users-views {
 		align-items: flex-end;
@@ -14,6 +17,26 @@
 		justify-content: space-between;
 		margin-block-end: 4px;
 	}
+	.prctr-admin-users-views:has(.prctr-page-tabs) {
+		box-shadow: inset 0 -1px 0 var(--prctr-color-border-default);
+	}
+	.prctr-admin-users-views .prctr-admin-users-views__more,
+	.prctr-admin-users-views .prctr-admin-users-views__changes {
+		display: flex;
+		flex: none;
+		gap: 6px;
+		padding-block-end: 4px;
+	}
+	.prctr-admin-users-views .prctr-admin-users-views__more:not(:has(button:not([hidden]))),
+	.prctr-admin-users-views .prctr-admin-users-views__changes[hidden] {
+		display: none;
+	}
+	.prctr-admin-users-views .prctr-admin-users-views__full {
+		color: var(--prctr-color-text-secondary);
+		font-size: 12.5px;
+		line-height: 16px;
+		white-space: nowrap;
+	}
 	.prctr-admin-users-views[hidden] {
 		display: none;
 	}
@@ -21,13 +44,16 @@
 		flex: 1;
 		min-inline-size: 0;
 	}
-	.prctr-admin-users-views .prctr-admin-users-views__tools {
-		display: flex;
+	/* The same part at the end of the filter row. */
+	/* At the end of the row, or at the end of a line of its own in a narrow window. */
+	.prctr-admin-users-views[data-part='tools'] {
+		align-items: center;
 		flex: none;
+		margin-inline-start: auto;
 		gap: 8px;
-		padding-block-end: 6px;
+		margin-block: 0;
 	}
-	.prctr-admin-users-views .prctr-admin-users-views__tools [hidden] {
+	.prctr-admin-users-views[data-part='tools'] [hidden] {
 		display: none;
 	}
 }
