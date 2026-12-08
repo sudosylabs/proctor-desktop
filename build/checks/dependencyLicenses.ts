@@ -28,7 +28,9 @@ const npmLock = JSON.parse(readFileSync('package-lock.json', 'utf8')) as NpmLock
 const policy = JSON.parse(
 	readFileSync('build/policies/dependencies.json', 'utf8')
 ) as DependencyPolicy;
-const allowedLicenseExpressions = new Set(policy.allowedLicenseExpressions);
+// SPDX license identifiers match without regard to case: a package may declare "mit" for MIT.
+const spdx = (expression: string): string => expression.toLowerCase();
+const allowedLicenseExpressions = new Set(policy.allowedLicenseExpressions.map(spdx));
 let checkedNpm = 0;
 
 for (const [path, dependency] of Object.entries(npmLock.packages)) {
@@ -77,7 +79,7 @@ console.log(`Checked licenses for ${checkedNpm} npm packages and ${checkedCargo}
 function requireAllowedLicense(dependency: string, license: string | undefined): void {
 	if (license === undefined) { throw new Error(`${dependency} does not declare an SPDX license expression.`); }
 
-	if (!allowedLicenseExpressions.has(license)) { throw new Error(`${dependency} uses unreviewed license expression ${license}.`); }
+	if (!allowedLicenseExpressions.has(spdx(license))) { throw new Error(`${dependency} uses unreviewed license expression ${license}.`); }
 }
 
 function requireExactDirectLicense(
@@ -92,7 +94,7 @@ function requireExactDirectLicense(
 		);
 	}
 
-	if (actualLicense !== admission.license) {
+	if (actualLicense === undefined || spdx(actualLicense) !== spdx(admission.license)) {
 		throw new Error(
 			`${ecosystem} ${admission.package}@${admission.version} declares ${actualLicense ?? 'no license'}, not admitted license ${admission.license}.`
 		);
