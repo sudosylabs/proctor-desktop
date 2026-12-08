@@ -22,6 +22,13 @@ import { renderDetails, type PageDetail } from './pageDetails.js';
 import { PageDialog } from './pageDialog.js';
 import { PagePeoplePicker, type PagePerson } from './pagePeoplePicker.js';
 import { PageFeedback } from './pageFeedback.js';
+import { PageValuePicker, valueWords, type PageValueNamed } from './pageValuePicker.js';
+import {
+	parseValue,
+	valueProblem,
+	type ValueRange,
+	type ValueScale
+} from '../../../shared/values/valueScale.js';
 import { pageField, pageTextArea } from './pageForm.js';
 import { IPageFormatService } from './pageFormat.js';
 import { IInstantiationService } from '../../../vs/platform/instantiation/common/instantiation.js';
@@ -105,6 +112,23 @@ export type PageFormField = PageFormPlacement &
 			readonly kind: 'details';
 			readonly id: string;
 			readonly rows: readonly PageDetail[];
+		}
+		/**
+		 * How much, how long or how many, chosen from suggested values or typed with its unit; the
+		 * value is the stored number. A typed value out of range is refused when the form is sent.
+		 */
+		| {
+			readonly kind: 'value';
+			readonly id: string;
+			readonly label: string;
+			readonly scale: ValueScale;
+			readonly range: ValueRange;
+			readonly value: number;
+			readonly suggestions?: readonly number[];
+			readonly named?: readonly PageValueNamed[];
+			/** A count in its own words, as "40 turns". */
+			readonly count?: (amount: string, value: number) => string;
+			readonly hint?: string;
 		}
 		/** People found by name and kept as chips; the value is their ids. */
 		| {
@@ -209,6 +233,8 @@ interface FieldView {
 	/** What the field added to the form, hidden while its condition doesn't hold. */
 	elements?: readonly Element[];
 	value(): string | number | boolean | readonly string[] | undefined;
+	/** Why the field can't be sent as it is, checked before the form's own checks. */
+	problem?(): string | undefined;
 	setError(error: string | undefined): void;
 	focus(): void;
 }
@@ -428,6 +454,9 @@ export class PageFormDialog<
 
 			case 'date':
 				return this.createDate(host, spec);
+
+			case 'value':
+				return this.createValue(host, spec);
 
 			case 'details': {
 				const panel = $('div.prctr-page-form');
@@ -751,12 +780,80 @@ export class PageFormDialog<
 		return values;
 	}
 
+	private createValue(
+		host: HTMLElement,
+		spec: Extract<PageFormField, { readonly kind: 'value' }>
+	): FieldView {
+		const field = pageField(host, spec.label, spec.hint);
+		const picker = this._register(
+			this.instantiationService.createInstance(PageValuePicker, field.element, {
+				label: spec.label,
+				scale: spec.scale,
+				range: spec.range,
+				value: spec.value,
+				...(spec.suggestions === undefined ? {} : { suggestions: spec.suggestions }),
+				...(spec.named === undefined ? {} : { named: spec.named }),
+				...(spec.count === undefined ? {} : { count: spec.count }),
+				width: 'fill'
+			})
+		);
+		field.element.append(field.hint);
+		const words = (value: number): string =>
+			valueWords(this.format, spec.scale, value, spec.count === undefined ? {} : { count: spec.count });
+
+		const problem = (): string | undefined => {
+			const typing = picker.typedValue;
+			if (typing === undefined) { return undefined; }
+
+			const value = parseValue(spec.scale, typing.text, typing.unit);
+			if (value === undefined) { return this.format.text('valueNotNumber', { name: spec.label, example: '10' }); }
+
+			switch (valueProblem(value, spec.range)) {
+				case 'tooLarge':
+					return this.format.text('valueTooLarge', { name: spec.label, maximum: words(spec.range.maximum) });
+				case 'tooSmall':
+					return this.format.text('valueTooSmall', { name: spec.label, minimum: words(spec.range.minimum) });
+				default:
+					return undefined;
+			}
+		};
+
+		const input = (): HTMLElement =>
+			picker.element.querySelector<HTMLElement>('input') ?? picker.element;
+
+		return {
+			spec,
+			value: () => {
+				const typing = picker.typedValue;
+
+				return typing === undefined
+					? picker.chosenValue
+					: parseValue(spec.scale, typing.text, typing.unit) ?? picker.chosenValue;
+			},
+			problem,
+			setError: (error) => {
+				picker.setInvalid(error !== undefined);
+				this.setHint(field.hint, input(), spec.hint, error);
+			},
+			focus: () => picker.focus()
+		};
+	}
+
 	private async submit(): Promise<void> {
 		if (this.working) { return; }
 		for (const field of this.fields) { field.setError(undefined); }
 		this.feedback.set();
 		const values = this.values();
 		// A field hidden by its condition is never required.
+		const refused = this.fields.find((field) => this.visible(field) && field.problem?.() !== undefined);
+
+		if (refused !== undefined) {
+			refused.setError(refused.problem!());
+			refused.focus();
+
+			return;
+		}
+
 		const missing = this.fields.find(
 			(field) =>
 				this.visible(field) &&

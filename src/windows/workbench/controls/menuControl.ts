@@ -56,7 +56,8 @@ export class MenuControl extends Disposable {
 		this.motion = this._register(new WorkbenchMotion(host.ownerDocument));
 		this._register(
 			effects.onDidChangeInteraction(() => {
-				if (!effects.canInteract()) { this.hide(false); }
+				// A menu inside a dialog closes with it; any other closes when an overlay covers the page.
+				if (!effects.canInteract() || this.root?.isConnected === false) { this.hide(false); }
 			})
 		);
 	}
@@ -73,8 +74,13 @@ export class MenuControl extends Disposable {
 		options: { readonly matchWidth?: boolean } = {}
 	): void {
 		this.hide(false);
-		if (!this.effects.canInteract()) { return; }
-		const root = this.host.ownerDocument.createElement('div');
+		// A modal dialog sits in the top layer above the page, so its menus open inside it, and
+		// stay usable while the dialog keeps the page itself out of reach.
+		const dialog = anchor.closest<HTMLElement>('dialog[open]');
+		const canInteract = (): boolean => dialog !== null || this.effects.canInteract();
+		if (!canInteract()) { return; }
+		const host = dialog ?? this.host;
+		const root = host.ownerDocument.createElement('div');
 		root.className = 'prctr-menu';
 		root.dataset.input = 'pointer';
 		root.role = 'menu';
@@ -83,8 +89,8 @@ export class MenuControl extends Disposable {
 		if (options.matchWidth) { root.style.minInlineSize = `${anchor.offsetWidth}px`; }
 		this.root = root;
 		this.visibility.fire(true);
-		this.host.append(root);
-		const position = (): void => layoutMenuPopup(this.host, root, anchor, false);
+		host.append(root);
+		const position = (): void => layoutMenuPopup(host, root, anchor, false);
 
 		const render = (items: readonly MenuEntry[], back?: () => void, focusedIndex = 0): void => {
 			const rowStore = new DisposableStore();
@@ -149,7 +155,7 @@ export class MenuControl extends Disposable {
 				);
 				rowStore.add(
 					addDisposableListener(button, 'click', () => {
-						if (item.enabled === false || !this.effects.canInteract()) { return; }
+						if (item.enabled === false || !canInteract()) { return; }
 
 						if (item.children) {
 							rowStore.dispose();
@@ -163,7 +169,7 @@ export class MenuControl extends Disposable {
 						this.hide();
 						Promise.resolve()
 							.then(() => {
-								if (this.effects.canInteract()) { return item.run?.(); }
+								if (canInteract()) { return item.run?.(); }
 							})
 							.catch(() => this.effects.onActionError());
 					})
@@ -255,7 +261,7 @@ export class MenuControl extends Disposable {
 			)
 		);
 		const observer = new ResizeObserver(position);
-		observer.observe(this.host);
+		observer.observe(host);
 		observer.observe(anchor);
 		observer.observe(root);
 		this.active.add({ dispose: () => observer.disconnect() });

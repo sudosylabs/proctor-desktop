@@ -346,11 +346,6 @@ export const executionMessages = Object.freeze({
 		defaultMessage: 'Tokens out',
 		description: 'Field: the most tokens the model may answer with in one attempt.'
 	}),
-	assistantCommandMinutes: defineMessage({
-		id: 'administration.assistant.field.commandminutes',
-		defaultMessage: 'Command time, minutes',
-		description: 'Field: how long the assistant’s commands may run in all.'
-	}),
 	assistantCommandsHint: defineMessage({
 		id: 'administration.assistant.field.commands.hint',
 		defaultMessage: 'Commands count toward the attempt’s time limit too.',

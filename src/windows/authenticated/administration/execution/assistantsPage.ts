@@ -5,6 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
+import type { ValueRange } from '../../../../shared/values/valueScale.js';
 import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import {
 	Disposable,
@@ -25,7 +26,7 @@ import { IServerDataService } from '../../../../shared/serverData/serverData.js'
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import type { AdministrationMessage } from '../administrationMessages.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
-import { AdminFormDialog, type AdminFormValues } from '../widgets/adminFormDialog.js';
+import { AdminFormDialog } from '../widgets/adminFormDialog.js';
 import { AdminList, type AdminListItem } from '../widgets/adminList.js';
 import { readOnce } from '../widgets/adminReads.js';
 
@@ -380,31 +381,21 @@ export class AssistantsPage extends Disposable implements PageView {
 	private newProfile(): void {
 		const f = this.format;
 
-		const whole = (
-			values: AdminFormValues,
-			field: string,
-			min: number,
-			max: number
-		): number | { readonly field: string; readonly error: string } => {
-			const text = String(values[field] ?? '').replace(/[\s,]/gu, '');
-			const value = Number(text);
-
-			return /^\d+$/u.test(text) && value >= min && value <= max
-				? value
-				: {
-					field,
-					error: f.text('numberRange', { min: f.count(min), max: f.count(max) })
-				};
-		};
-
-		const number = (id: string, label: AdministrationMessage, value: number) => ({
-			kind: 'text' as const,
+		const limit = (
+			id: string,
+			label: AdministrationMessage,
+			value: number,
+			range: ValueRange,
+			suggestions: readonly number[],
+			scale: 'count' | 'seconds' = 'count'
+		) => ({
+			kind: 'value' as const,
 			id,
 			label: f.text(label),
-			value: f.count(value),
-			inputMode: 'numeric' as const,
-			required: true,
-			mono: true,
+			scale,
+			range,
+			value,
+			suggestions,
 			half: true
 		});
 		let saved = '';
@@ -454,12 +445,19 @@ export class AssistantsPage extends Disposable implements PageView {
 						label: f.text(keepsChoices[handling])
 					}))
 				},
-				number('turns', 'assistantTurns', 40),
-				number('toolCalls', 'assistantToolCalls', 200),
-				number('inputTokens', 'assistantTokensIn', 400_000),
-				number('outputTokens', 'assistantTokensOut', 60_000),
-				number('commands', 'assistantCommands', 20),
-				number('commandMinutes', 'assistantCommandMinutes', 10),
+				limit('turns', 'assistantTurns', 40, { minimum: 1, maximum: 2000 }, [10, 20, 40, 100, 200]),
+				limit('toolCalls', 'assistantToolCalls', 200, { minimum: 0, maximum: 20_000 }, [50, 100, 200, 500, 1000]),
+				limit('inputTokens', 'assistantTokensIn', 400_000, { minimum: 1, maximum: 100_000_000 }, [100_000, 200_000, 400_000, 1_000_000, 2_000_000]),
+				limit('outputTokens', 'assistantTokensOut', 60_000, { minimum: 1, maximum: 10_000_000 }, [20_000, 40_000, 60_000, 100_000, 200_000]),
+				limit('commands', 'assistantCommands', 20, { minimum: 0, maximum: 2000 }, [0, 5, 10, 20, 50]),
+				limit(
+					'commandSeconds',
+					'assistantCommandTime',
+					10 * 60,
+					{ minimum: 60, maximum: 24 * 60 * 60 },
+					[5 * 60, 10 * 60, 15 * 60, 30 * 60, 60 * 60],
+					'seconds'
+				),
 				{
 					kind: 'check',
 					id: 'pseudonymize',
@@ -476,19 +474,12 @@ export class AssistantsPage extends Disposable implements PageView {
 
 				if (!SHORT_NAME.test(provider)) { return { field: 'provider', error: f.text('assistantProviderInvalid') }; }
 
-				const turns = whole(values, 'turns', 1, 2000);
-				if (typeof turns !== 'number') { return turns; }
-				const toolCalls = whole(values, 'toolCalls', 0, 20_000);
-				if (typeof toolCalls !== 'number') { return toolCalls; }
-				const inputTokens = whole(values, 'inputTokens', 1, 100_000_000);
-				if (typeof inputTokens !== 'number') { return inputTokens; }
-				const outputTokens = whole(values, 'outputTokens', 1, 10_000_000);
-				if (typeof outputTokens !== 'number') { return outputTokens; }
-				const commands = whole(values, 'commands', 0, 2000);
-				if (typeof commands !== 'number') { return commands; }
-				const minutes = whole(values, 'commandMinutes', 1, 1440);
-				if (typeof minutes !== 'number') { return minutes; }
-				const commandSeconds = minutes * 60;
+				const turns = Number(values.turns);
+				const toolCalls = Number(values.toolCalls);
+				const inputTokens = Number(values.inputTokens);
+				const outputTokens = Number(values.outputTokens);
+				const commands = Number(values.commands);
+				const commandSeconds = Number(values.commandSeconds);
 				saved = displayName;
 
 				return {

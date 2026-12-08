@@ -61,8 +61,8 @@ export interface PageValuePickerOptions {
 	/** The value is out of range: the field is drawn in the error colour. */
 	readonly invalid?: boolean;
 	readonly disabled?: boolean;
-	/** The field's width in pixels; 240 unless the row sets another. */
-	readonly width?: number;
+	/** The field's width in pixels, or `fill` for the width of a form; 240 unless set. */
+	readonly width?: number | 'fill';
 }
 
 /** A value in words, as a picker says it, for text beside the picker such as its error. */
@@ -110,6 +110,8 @@ export class PageValuePicker extends Disposable {
 	/** Whether the shared page menu is showing this picker's values, not another control's. */
 	private ownsMenu = false;
 
+	private invalid: boolean;
+
 	constructor(
 		host: HTMLElement,
 		private readonly options: PageValuePickerOptions,
@@ -120,12 +122,33 @@ export class PageValuePicker extends Disposable {
 		this.value = options.value;
 		const $ = createElementFactory(host.ownerDocument);
 		this.element = $('span.prctr-value-picker');
-		if (options.width !== undefined) { this.element.style.inlineSize = `${options.width}px`; }
+
+		if (options.width === 'fill') { this.element.dataset.fill = 'true'; }
+		else if (options.width !== undefined) { this.element.style.inlineSize = `${options.width}px`; }
+
 		host.append(this.element);
 		this.typing = options.typing;
+		this.invalid = options.invalid === true;
 
 		if (this.typing === undefined) { this.showClosed(); }
 		else { this.showTyping(false); }
+	}
+
+	/** The value being typed, or undefined while a value is chosen. */
+	get typedValue(): PageValueTyping | undefined {
+		return this.typing;
+	}
+
+	/** The chosen value, kept while a custom one is typed. */
+	get chosenValue(): number {
+		return this.value;
+	}
+
+	/** Draws the field in the error colour, for a form that checks its fields when it is sent. */
+	setInvalid(invalid: boolean): void {
+		this.invalid = invalid;
+		this.element.querySelector('.prctr-value-picker__field')?.setAttribute('data-invalid', String(invalid));
+		this.element.querySelector('.prctr-value-picker__input')?.setAttribute('aria-invalid', String(invalid));
 	}
 
 	/** Moves focus into the picker, as after a redraw. */
@@ -265,7 +288,7 @@ export class PageValuePicker extends Disposable {
 			disabled: this.options.disabled === true,
 			attrs: {
 				'aria-label': this.options.label,
-				'aria-invalid': String(this.options.invalid === true),
+				'aria-invalid': String(this.invalid),
 				autocomplete: 'off',
 				spellcheck: 'false'
 			}
@@ -274,7 +297,7 @@ export class PageValuePicker extends Disposable {
 			'span.prctr-value-picker__field',
 			{
 				attrs: { role: 'group', 'aria-label': this.options.label },
-				data: { invalid: String(this.options.invalid === true) }
+				data: { invalid: String(this.invalid) }
 			},
 			input
 		);

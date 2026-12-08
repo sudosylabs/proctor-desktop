@@ -125,6 +125,7 @@ class FakeAdministration implements AdministrationClient {
 			case 'roles':
 			case 'academicUnits':
 			case 'unitChildren':
+			case 'assistantProfiles':
 				return data(intent.kind, { items: [] });
 			case 'institution':
 				return data('institution', {
@@ -180,6 +181,7 @@ function data<
 	| 'roles'
 	| 'academicUnits'
 	| 'unitChildren'
+	| 'assistantProfiles'
 	| 'institution'
 	| 'settingsSchema'
 	| 'settings'
@@ -484,6 +486,41 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 		root.querySelector<HTMLInputElement>('[data-setting="resourceMaximumCount"] .prctr-value-picker__field input')!
 			.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 		await wait(() => trigger()?.textContent?.includes('20 files') === true, 'typing cancelled');
+
+		// A value field in a dialog opens its menu inside the dialog and refuses an out-of-range value.
+		assign('assistants');
+		const newProfile = (): HTMLButtonElement | undefined =>
+			[...root.querySelectorAll<HTMLButtonElement>('button')].find(
+				(candidate) => candidate.textContent?.includes('New profile') === true && candidate.closest('[hidden]') === null
+			);
+		await wait(() => newProfile() !== undefined, 'new profile button');
+		newProfile()!.click();
+		const form = (): HTMLDialogElement | null => host.querySelector('dialog[open]');
+		await wait(() => form()?.querySelector('[aria-label^="Turns"]') !== null && form() !== null, 'profile form');
+		form()!.querySelector<HTMLButtonElement>('[aria-label^="Turns"]')!.click();
+		await wait(() => form()!.querySelector('.prctr-menu') !== null, 'menu inside the dialog');
+		[...form()!.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+			.find((item) => item.textContent?.includes('Custom value…'))!
+			.click();
+		const turns = (): HTMLInputElement | null => form()!.querySelector('.prctr-value-picker__field input');
+		await wait(() => turns() !== null, 'turns typed in place');
+		turns()!.value = '5000';
+		turns()!.dispatchEvent(new Event('input', { bubbles: true }));
+		[...form()!.querySelectorAll<HTMLButtonElement>('button')]
+			.find((candidate) => candidate.textContent?.includes('Save profile'))!
+			.click();
+		await wait(
+			() => form()!.textContent?.includes('Turns can be at most 2,000.') === true,
+			'out-of-range turns refused'
+		);
+		check(
+			!administration.intents.some((intent) => intent.kind === 'createAssistantProfile'),
+			'An out-of-range limit sends nothing'
+		);
+		[...form()!.querySelectorAll<HTMLButtonElement>('button')]
+			.find((candidate) => candidate.textContent?.trim() === 'Cancel')!
+			.click();
+		await wait(() => form() === null, 'profile form closed');
 
 		assign('class', id(1));
 		await wait(() => root.querySelector('h1')?.textContent !== '', 'class heading');
