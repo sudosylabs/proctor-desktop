@@ -6,6 +6,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { createElementFactory } from '../../../workbench/documentElements.js';
+import { PageDateJump } from '../../pages/pageDateJump.js';
 import type { PageFilters } from '../../pages/pageFilters.js';
 import { addDisposableListener } from '../../../../vs/base/browser/dom.js';
 import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
@@ -177,7 +178,7 @@ export interface AdminListOptions<K extends AdminListKind> {
 		params(sort: AdminSort): Partial<AdminListQuery<K>>;
 	};
 	/** The filters above the list; a refusal hides them, since nothing can be narrowed. */
-	readonly filters?: Pick<PageFilters, 'element' | 'addDate' | 'describe' | 'clear'>;
+	readonly filters?: Pick<PageFilters, 'element' | 'addEnd' | 'describe' | 'clear'>;
 	/** The list can start from a day: the query fields for "up to the end of this day". */
 	readonly dateJump?: (endOfDay: number) => Partial<AdminListQuery<K>>;
 	/** A short list kept by the server for a while has no page size to choose. */
@@ -206,7 +207,6 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 	private readonly hint: HTMLElement;
 	private readonly steps: HTMLElement;
 	private readonly pageSizeButton: ButtonControl;
-	private readonly jump: HTMLInputElement | undefined;
 	private readonly previous: ButtonControl;
 	private readonly next: ButtonControl;
 	private readonly pageAll: HTMLInputElement | undefined;
@@ -347,24 +347,20 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 		);
 		this._register(this.pageSizeButton.onDidRequest(() => this.choosePageSize()));
 
+		const tools = $('div.prctr-admin-list__tools');
+
 		if (options.dateJump !== undefined) {
 			// With a filter bar, the date ends it; otherwise it sits by the pager.
-			const input =
-				options.filters !== undefined
-					? options.filters.addDate(format.text('listGoToDate'))
-					: $('input.prctr-admin-list__jump-input', { type: 'date' });
-			this.jump = input;
+			const jump = this._register(
+				instantiationService.createInstance(
+					PageDateJump,
+					options.filters !== undefined ? options.filters.addEnd() : tools,
+					format.text('listGoToDate')
+				)
+			);
 			this._register(
-				addDisposableListener(input, 'change', () => {
-					const day = input.valueAsNumber;
-					// The end of the chosen day in local time, so that day's rows are included.
-					this.jumpTo = Number.isNaN(day)
-						? undefined
-						: new Date(
-							new Date(day).getUTCFullYear(),
-							new Date(day).getUTCMonth(),
-							new Date(day).getUTCDate() + 1
-						).getTime();
+				jump.onDidChange((before) => {
+					this.jumpTo = before;
 					this.restart();
 				})
 			);
@@ -372,19 +368,6 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 
 		this._register(this.previous.onDidRequest(() => this.showPage(this.page - 1, true)));
 		this._register(this.next.onDidRequest(() => this.showPage(this.page + 1, true)));
-		const tools = $('div.prctr-admin-list__tools');
-
-		if (this.jump !== undefined && options.filters === undefined) {
-			tools.append(
-				$(
-					'label.prctr-admin-list__jump',
-					{},
-					$('span', { textContent: format.text('listGoToDate') }),
-					this.jump
-				)
-			);
-		}
-
 		if (options.fixedPageSize !== true) { tools.append(this.pageSizeButton.element); }
 		this.foot = $(
 			'div.prctr-admin-list__foot',

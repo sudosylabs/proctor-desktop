@@ -1215,13 +1215,26 @@ export async function runAccountTests(document: Document): Promise<void> {
 			!pager.querySelector('[aria-current="page"]:not([hidden] *)')?.checkVisibility(),
 			'The pager counts without page numbers'
 		);
-		const dateField = root.querySelector<HTMLInputElement>(
-			'.prctr-account-history__filters input[type="date"]'
+		const dateJump = root.querySelector<HTMLButtonElement>(
+			'.prctr-account-history__date-jump button'
 		);
 		check(
-			dateField !== null && dateField.labels?.[0]?.textContent === 'Go to a date',
-			'Go to a date is a labelled date field at the end of the filter row'
+			dateJump !== null &&
+			dateJump.textContent === 'Go to a date' &&
+			dateJump.getAttribute('aria-haspopup') === 'dialog',
+			'Go to a date is a button at the end of the filter row that opens a calendar'
 		);
+		dateJump!.click();
+		await wait(() => document.querySelector('.prctr-calendar') !== null, 'the history calendar');
+		const tomorrow = document.activeElement!.closest('.prctr-calendar__cell')
+			?.nextElementSibling?.querySelector('.prctr-calendar__day');
+		check(
+			document.activeElement?.getAttribute('aria-current') === 'date' &&
+			(tomorrow === null || tomorrow === undefined || tomorrow.getAttribute('aria-disabled') === 'true'),
+			'The calendar opens on today, and the future can’t be picked'
+		);
+		document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+		await wait(() => document.querySelector('.prctr-calendar') === null, 'the history calendar closes');
 		pager.querySelector<HTMLButtonElement>('[aria-label="Next"]')!.click();
 		await wait(() => table.textContent!.includes('You signed out'), 'next history page');
 		check(table.querySelectorAll('tbody tr').length === 1, 'A page replaces the rows');
@@ -1262,15 +1275,24 @@ export async function runAccountTests(document: Document): Promise<void> {
 			root.querySelector('th[aria-sort]')?.getAttribute('aria-sort') === 'ascending',
 			'The When header says how it is sorted'
 		);
-		dateField!.value = '2026-11-03';
-		dateField!.dispatchEvent(new Event('change'));
+		dateJump!.click();
+		await wait(() => document.querySelector('.prctr-calendar') !== null, 'the history calendar again');
+		document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+		document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 		await wait(() => {
 			const last = account.requests.findLast((intent) => intent.kind === 'readHistory');
 
 			return last?.kind === 'readHistory' && last.createdBefore !== undefined;
 		}, 'history up to a date');
-		dateField!.value = '';
-		dateField!.dispatchEvent(new Event('change'));
+		check(
+			root.querySelector('.prctr-account-history__date-jump button')?.textContent !== 'Go to a date',
+			'A chosen day names the button'
+		);
+		root.querySelector<HTMLButtonElement>('.prctr-account-history__date-jump button')!.click();
+		await wait(() => document.querySelector('.prctr-calendar') !== null, 'the history calendar a third time');
+		[...document.querySelectorAll<HTMLButtonElement>('.prctr-date-picker__footer button')]
+			.find((button) => button.textContent?.trim() === 'Today')!
+			.click();
 		await wait(() => {
 			const last = account.requests.findLast((intent) => intent.kind === 'readHistory');
 

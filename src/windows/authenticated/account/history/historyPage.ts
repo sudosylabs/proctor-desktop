@@ -7,6 +7,7 @@
 
 import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { IAccountFormatService } from '../accountFormat.js';
+import { PageDateJump } from '../../pages/pageDateJump.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
 import { createElementFactory } from '../../../workbench/documentElements.js';
 import { addDisposableListener } from '../../../../vs/base/browser/dom.js';
@@ -90,7 +91,7 @@ export class HistoryPage extends Disposable implements PageView {
 	private readonly sort: HTMLButtonElement;
 	private readonly sortIcon;
 	private readonly pager: PagerControl;
-	private readonly dateInput: HTMLInputElement;
+	private readonly dateJump: PageDateJump;
 	private readonly pageSizeButton: ButtonControl;
 	private pageSize: AccountHistoryPageSize = ACCOUNT_HISTORY_PAGE_SIZE;
 	private readonly rowStore = this._register(new DisposableStore());
@@ -170,21 +171,11 @@ export class HistoryPage extends Disposable implements PageView {
 			this.picker(this.kind, 'action.filter', 'historyKindLabel'),
 			this.picker(this.about, 'account.profile', 'historyAboutLabel')
 		);
-		// Go to a date sits at the end of the filter row: a date field, cleared to see the latest.
-		this.dateInput = $('input.prctr-account-history__date-input', {
-			type: 'date',
-			id: `prctr-account-history-date-${this.sequence}`,
-			max: localDay(this.format.now())
-		});
-		filters.append(
-			$(
-				'label.prctr-account-history__date-jump',
-				{ htmlFor: this.dateInput.id },
-				$('span.prctr-account-history__label', {
-					textContent: this.format.text('historyGoToDate')
-				}),
-				this.dateInput
-			)
+		// Go to a date sits at the end of the filter row; Today shows the latest again.
+		const jumpHost = $('span.prctr-account-history__date-jump');
+		filters.append(jumpHost);
+		this.dateJump = this._register(
+			instantiationService.createInstance(PageDateJump, jumpHost, this.format.text('historyGoToDate'))
 		);
 		body.append(filters);
 
@@ -270,7 +261,7 @@ export class HistoryPage extends Disposable implements PageView {
 		for (const control of [this.period, this.kind, this.about]) { this._register(addDisposableListener(control, 'change', () => this.onFilterChange())); }
 
 		this._register(addDisposableListener(this.sort, 'click', () => this.toggleOrder()));
-		this._register(addDisposableListener(this.dateInput, 'change', () => this.onDateChange()));
+		this._register(this.dateJump.onDidChange((before) => this.onDateChange(before)));
 		this._register(this.pageSizeButton.onDidRequest(() => this.choosePageSize()));
 		// A size chosen on another computer, or read after the page opened, applies here too.
 		this._register(
@@ -494,8 +485,7 @@ export class HistoryPage extends Disposable implements PageView {
 			busy: this.loadingPage
 		});
 		const before = this.filters.before;
-		const value = before === undefined ? '' : localDay(before - 1);
-		if (this.dateInput.value !== value) { this.dateInput.value = value; }
+		this.dateJump.setValue(before === undefined ? undefined : before - 1);
 	}
 
 	private renderRows(): void {
@@ -618,8 +608,7 @@ export class HistoryPage extends Disposable implements PageView {
 	// #region Go to a date
 
 	/** A chosen day shows the changes up to its end; clearing the field shows the latest. */
-	private onDateChange(): void {
-		const before = endOfLocalDay(this.dateInput.value);
+	private onDateChange(before: number | undefined): void {
 
 		if (before === undefined) {
 			if (this.filters.before === undefined) { return; }
@@ -631,21 +620,4 @@ export class HistoryPage extends Disposable implements PageView {
 	}
 
 	// #endregion
-}
-
-/** The local calendar day of a time, as a date field's value: "2026-11-12". */
-function localDay(time: number): string {
-	const date = new Date(time);
-	const pad = (value: number): string => String(value).padStart(2, '0');
-
-	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
-
-/** The first moment after a local calendar day, so that day's changes are included. */
-function endOfLocalDay(value: string): number | undefined {
-	const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
-	if (match === null) { return undefined; }
-	const time = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]) + 1).getTime();
-
-	return Number.isFinite(time) ? time : undefined;
 }

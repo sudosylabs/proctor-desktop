@@ -97,41 +97,12 @@ export class PageFilters extends Disposable {
 		this.linkRun = run;
 	}
 
-	/**
-	 * A date field at the end of the bar, as "Go to a date": the list jumps to that day. Returns
-	 * the input, whose owner listens for its change.
-	 */
-	addDate(label: string): HTMLInputElement {
-		const $ = createElementFactory(this.element.ownerDocument);
-		const input = $('input.prctr-page-filters__date-input', {
-			type: 'date',
-			data: { empty: 'true' }
-		});
-		const icon = this._register(
-			createProctorIcon(this.element.ownerDocument, { id: 'action.goToDate', size: 14 })
-		);
-		// The calendar glyph stands where the picker opens, in place of the browser's own.
-		this._register(
-			addDisposableListener(icon.element, 'click', (event) => {
-				event.preventDefault();
-				input.showPicker();
-			})
-		);
-		this._register(
-			addDisposableListener(input, 'change', () => {
-				input.dataset.empty = String(input.value === '');
-			})
-		);
-		this.element.append(
-			$(
-				'label.prctr-page-filters__date',
-				{},
-				$('span', { textContent: label }),
-				$('span.prctr-page-filters__date-field', {}, icon.element, input)
-			)
-		);
+	/** A place at the end of the bar, after the filters, as "Go to a date" takes. */
+	addEnd(): HTMLElement {
+		const holder = createElementFactory(this.element.ownerDocument)('span.prctr-page-filters__end');
+		this.element.append(holder);
 
-		return input;
+		return holder;
 	}
 
 	/** A place in the bar for a filter another control draws, such as a person picker. */

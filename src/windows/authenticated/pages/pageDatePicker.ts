@@ -17,6 +17,7 @@ import {
 	typedDate
 } from '../../../shared/values/calendarDays.js';
 import { ButtonControl } from '../../workbench/controls/buttonControl.js';
+import type { MenuControl } from '../../workbench/controls/menuControl.js';
 import { createElementFactory } from '../../workbench/documentElements.js';
 import { createProctorIcon } from '../../workbench/theme/proctorIcon.js';
 import { PageCalendar } from './pageCalendar.js';
@@ -184,49 +185,17 @@ export class PageDatePicker extends Disposable {
 		const trigger = this.trigger;
 		if (trigger === undefined) { return; }
 
-		const panelStore = new DisposableStore();
-		const $ = createElementFactory(this.element.ownerDocument);
-		const panel = $('div.prctr-date-picker', { data: { panel: 'true' } });
-		const body = $('div.prctr-date-picker__body');
-		const today = dayOf(this.format.now());
-		const chosen = this.current === undefined ? undefined : dayOf(this.current);
-		const latest = this.options.latest === undefined ? undefined : dayOf(this.options.latest);
-		const calendar = panelStore.add(
-			this.instantiationService.createInstance(PageCalendar, body, {
-				months: 1,
-				marks: { kind: 'day', ...(chosen === undefined ? {} : { day: chosen }) },
-				focus: chosen ?? (latest !== undefined && compareDays(today, latest) > 0 ? latest : today),
-				...(latest === undefined ? {} : { latest })
-			})
+		const extras: PageCalendarExtra[] = this.presets.map((preset) => ({ label: preset.label, value: preset.time }));
+		if (this.options.required !== true) { extras.push({ label: this.options.emptyLabel ?? this.format.text('dateNone'), value: undefined }); }
+
+		this.view.add(
+			openDayCalendar(this.instantiationService, this.pane.menu, trigger, {
+				label: this.format.text('dateCalendar'),
+				...(this.current === undefined ? {} : { value: this.current }),
+				...(this.options.latest === undefined ? {} : { latest: this.options.latest }),
+				extras
+			}, (value) => this.choose(value))
 		);
-		const footer = $('div.prctr-date-picker__footer');
-		panel.append(body, footer);
-
-		const quiet = (label: string, run: () => void, end = false): void => {
-			const button = panelStore.add(new ButtonControl(footer, { variant: 'ghost', size: 'small', label }));
-			if (end) { button.element.classList.add('prctr-date-picker__footer-end'); }
-			panelStore.add(button.onDidRequest(run));
-		};
-
-		if (latest === undefined || compareDays(today, latest) <= 0) { quiet(this.format.text('dateTodayAction'), () => this.choose(timeOf(today))); }
-
-		let first = true;
-
-		for (const preset of this.presets) {
-			quiet(preset.label, () => this.choose(preset.time), first);
-			first = false;
-		}
-
-		if (this.options.required !== true) { quiet(this.options.emptyLabel ?? this.format.text('dateNone'), () => this.choose(undefined), first); }
-
-		panelStore.add(calendar.onDidPick((day) => this.choose(timeOf(day))));
-		this.view.add(panelStore);
-		this.pane.menu.showPanel(trigger, panel, this.format.text('dateCalendar'), () => {
-			trigger.setAttribute('aria-expanded', 'false');
-			panelStore.dispose();
-		});
-		trigger.setAttribute('aria-expanded', 'true');
-		calendar.focus();
 	}
 
 	/** The field is drawn again for the new day, so focus goes to it rather than the old one. */
@@ -349,4 +318,70 @@ export class PageDatePicker extends Disposable {
 		this.currentProblem = problem;
 		this.problemEmitter.fire(problem);
 	}
+}
+
+/** A footer choice after Today, such as a period's start or No end date. */
+export interface PageCalendarExtra {
+	readonly label: string;
+	readonly value: number | undefined;
+}
+
+export interface PageDayCalendarOptions {
+	/** The panel's accessible name. */
+	readonly label: string;
+	readonly value?: number;
+	readonly latest?: number;
+	readonly extras?: readonly PageCalendarExtra[];
+}
+
+/**
+ * Opens one month beside `anchor` in the window's menu, with Today and any `extras` in its
+ * footer. `chosen` hears the day picked; the caller closes the menu. The returned store ends
+ * with the panel.
+ */
+export function openDayCalendar(
+	instantiationService: IInstantiationService,
+	menu: MenuControl,
+	anchor: HTMLElement,
+	options: PageDayCalendarOptions,
+	chosen: (value: number | undefined) => void
+): DisposableStore {
+	return instantiationService.invokeFunction((accessor) => {
+		const format = accessor.get(IPageFormatService);
+		const store = new DisposableStore();
+		const $ = createElementFactory(anchor.ownerDocument);
+		const body = $('div.prctr-date-picker__body');
+		const footer = $('div.prctr-date-picker__footer');
+		const panel = $('div.prctr-date-picker', { data: { panel: 'true' } }, body, footer);
+		const today = dayOf(format.now());
+		const value = options.value === undefined ? undefined : dayOf(options.value);
+		const latest = options.latest === undefined ? undefined : dayOf(options.latest);
+		const calendar = store.add(
+			instantiationService.createInstance(PageCalendar, body, {
+				months: 1,
+				marks: { kind: 'day', ...(value === undefined ? {} : { day: value }) },
+				focus: value ?? (latest !== undefined && compareDays(today, latest) > 0 ? latest : today),
+				...(latest === undefined ? {} : { latest })
+			})
+		);
+
+		const quiet = (label: string, run: () => void, end = false): void => {
+			const button = store.add(new ButtonControl(footer, { variant: 'ghost', size: 'small', label }));
+			if (end) { button.element.classList.add('prctr-date-picker__footer-end'); }
+			store.add(button.onDidRequest(run));
+		};
+
+		if (latest === undefined || compareDays(today, latest) <= 0) { quiet(format.text('dateTodayAction'), () => chosen(timeOf(today))); }
+
+		(options.extras ?? []).forEach((extra, index) => quiet(extra.label, () => chosen(extra.value), index === 0));
+		store.add(calendar.onDidPick((day) => chosen(timeOf(day))));
+		menu.showPanel(anchor, panel, options.label, () => {
+			anchor.setAttribute('aria-expanded', 'false');
+			store.dispose();
+		});
+		anchor.setAttribute('aria-expanded', 'true');
+		calendar.focus();
+
+		return store;
+	});
 }
