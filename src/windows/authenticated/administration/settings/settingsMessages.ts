@@ -484,6 +484,21 @@ export const settingsMessages = Object.freeze({
 		defaultMessage: 'They apply at once on every server.',
 		description: 'Review: the changes apply without a restart.'
 	}),
+	serverSettingsReviewLiveOne: defineMessage({
+		id: 'administration.server.settings.review.live.one',
+		defaultMessage: 'It applies at once on every server.',
+		description: 'Review: the one change applies without a restart.'
+	}),
+	serverSettingsReviewRestartMany: defineMessage({
+		id: 'administration.server.settings.review.restart.many',
+		defaultMessage: 'They apply when each server restarts. Until then each server keeps revision {revision}.',
+		description: 'Review: the changes need a restart.'
+	}),
+	serverSettingsReviewExamsMany: defineMessage({
+		id: 'administration.server.settings.review.exams.many',
+		defaultMessage: 'They affect exams in progress.',
+		description: 'Review: the changes affect running exams.'
+	}),
 	serverSettingsReviewRestart: defineMessage({
 		id: 'administration.server.settings.review.restart',
 		defaultMessage: 'It applies when each server restarts. Until then each server keeps revision {revision}.',

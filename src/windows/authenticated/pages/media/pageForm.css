@@ -215,6 +215,19 @@
 		flex: none;
 		padding-block-start: 1px;
 	}
+	.prctr-page-form .prctr-page-form__note[data-plain='true'] {
+		background: transparent;
+		font-size: 13.5px;
+		line-height: 20px;
+		outline: none;
+		padding: 0;
+	}
+	.prctr-page-form .prctr-page-form__note[data-plain='true'] > .prctr-icon {
+		padding-block-start: 2px;
+	}
+	.prctr-page-form .prctr-page-form__note[data-tone='attention'] > .prctr-icon {
+		color: var(--prctr-color-status-attention);
+	}
 	.prctr-page-form[hidden] {
 		display: none;
 	}

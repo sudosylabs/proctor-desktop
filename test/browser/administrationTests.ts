@@ -698,7 +698,7 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 		const review = (): HTMLDialogElement | null => host.querySelector('dialog[open]');
 		await wait(() => review() !== null, 'review of a live change');
 		check(
-			review()!.textContent?.includes('They apply at once on every server.'),
+			review()!.textContent?.includes('It applies at once on every server.'),
 			'The review says a live change applies at once'
 		);
 		check(button('Save change', review()!) !== undefined, 'The review offers to save the change');

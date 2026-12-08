@@ -112,6 +112,8 @@ export type PageFormField = PageFormPlacement &
 			readonly label: string;
 			readonly choices: readonly SelectChoice<string>[];
 			readonly value: string;
+			/** A hint under the choices for the one chosen, such as when a change will apply. */
+			readonly hints?: Readonly<Record<string, string>>;
 		}
 		/**
 		 * A calendar day, read as local midnight, chosen from a calendar or typed: the chosen day
@@ -207,6 +209,10 @@ export type PageFormField = PageFormPlacement &
 			readonly id: string;
 			readonly text: string;
 			readonly icon: ProctorIconId;
+			/** A line of text with its icon, without the panel, as under a review's choices. */
+			readonly plain?: boolean;
+			/** The icon in the attention colour, as a warning. */
+			readonly tone?: 'attention';
 		}
 		/** Several choices at once, such as a role's permissions, grouped under headings. */
 		| {
@@ -509,7 +515,7 @@ export class PageFormDialog<
 			}
 
 			case 'segmented': {
-				const field = pageField(host, spec.label);
+				const field = pageField(host, spec.label, spec.hints?.[spec.value]);
 				const control = this._register(
 					new SegmentedControl<string>(field.element, {
 						label: spec.label,
@@ -521,6 +527,13 @@ export class PageFormDialog<
 					})
 				);
 				control.element.classList.add('prctr-page-form__segmented');
+
+				if (spec.hints !== undefined) {
+					const hints = spec.hints;
+					field.element.append(field.hint);
+					control.element.setAttribute('aria-describedby', field.hint.id);
+					this._register(control.onDidChange((value) => this.setHint(field.hint, control.element, hints[value], undefined)));
+				}
 
 				return {
 					spec,
@@ -636,7 +649,7 @@ export class PageFormDialog<
 			case 'note': {
 				const note = $(
 					'div.prctr-page-form__note',
-					{ attrs: { role: 'note' } },
+					{ attrs: { role: 'note' }, data: { plain: String(spec.plain === true), tone: spec.tone ?? '' } },
 					this.store(createProctorIcon(host.ownerDocument, { id: spec.icon, size: 16 }))
 						.element,
 					$('span', { textContent: spec.text })

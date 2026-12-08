@@ -712,14 +712,32 @@ export class BoardAdministration implements AdministrationClient {
 				return data('settingsHistory', { items });
 			}
 
-			case 'previewSettings':
+			// As the Review boards: Code execution reaches exams, the Application server could lock
+			// people out after a restart, and the rest applies at once.
+			case 'previewSettings': {
+				const exams = intent.category === 'Execution' || intent.category === 'Server';
+
 				return data('settingsPreview', {
-					changes: [],
+					changes:
+						intent.category === 'Server'
+							? [
+								{
+									path: 'Server.PublicURL',
+									apply: 'restart',
+									affectsExams: true,
+									lockoutRisk: true,
+									reauthenticate: true,
+									notifyAdministrators: true
+								}
+							]
+							: [],
 					errors: [],
-					affectsExams: false,
-					lockoutRisk: false,
-					reauthenticate: true
+					affectsExams: exams,
+					lockoutRisk: intent.category === 'Server',
+					reauthenticate: true,
+					...(exams ? { activity: { openSittings: 3, activeAttempts: 142, liveEnvironments: 38 } } : {})
 				});
+			}
 
 			case 'testSettings':
 				return data('settingsTest', {

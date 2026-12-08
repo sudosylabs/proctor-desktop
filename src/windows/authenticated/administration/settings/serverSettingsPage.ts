@@ -1687,24 +1687,26 @@ export class ServerSettingsPage extends Disposable implements PageView {
 		const paths = this.changedPaths(category, saved);
 		const fields = new Map(category.fields.map((field) => [field.path, field]));
 		const restart = preview.changes.some((change) => change.apply === 'restart');
+		// One change says "It", several "They".
+		const one = paths.length === 1;
 		const notes = [
 			restart
-				? format.text('serverSettingsReviewRestart', { revision: format.count(saved.revision) })
-				: format.text('serverSettingsReviewLive'),
-			format.text(preview.affectsExams ? 'serverSettingsReviewExams' : 'serverSettingsReviewQuiet')
+				? format.text(one ? 'serverSettingsReviewRestart' : 'serverSettingsReviewRestartMany', {
+					revision: format.count(saved.revision)
+				})
+				: format.text(one ? 'serverSettingsReviewLiveOne' : 'serverSettingsReviewLive'),
+			preview.affectsExams
+				? format.text(one ? 'serverSettingsReviewExams' : 'serverSettingsReviewExamsMany')
+				: format.text('serverSettingsReviewQuiet')
 		];
 		const pairs = paths.map((path) => {
 			const field = fields.get(path)!;
 			const before = this.valueText(field, settingValue(savedDocument, path));
 			const after = this.valueText(field, settingValue(document, path));
 
-			return {
-				label: field.label,
-				value: field.secret
-					? format.text('serverSettingsReplaced')
-					: format.text('serverSettingsArrow', { before, after }),
-				mono: field.type !== 'boolean' && field.format !== 'email'
-			};
+			return field.secret
+				? { label: field.label, value: format.text('serverSettingsReplaced') }
+				: { label: field.label, before, value: after, mono: field.type !== 'boolean' && field.format !== 'email' };
 		});
 		const activity = preview.activity;
 		const formFields: PageFormField[] = [
@@ -1737,14 +1739,24 @@ export class ServerSettingsPage extends Disposable implements PageView {
 						choices: [
 							{ value: 'idle', label: format.text('serverSettingsApplyIdle') },
 							{ value: 'now', label: format.text('serverSettingsApplyNow') }
-						]
+						],
+						hints: { idle: format.text('serverSettingsApplyIdleHint') }
 					}
 				]
 				: []),
 			...(preview.lockoutRisk
-				? [{ kind: 'note' as const, id: 'lockout', text: format.text('serverSettingsReviewLockout'), icon: 'status.attention' as const }]
+				? [
+					{
+						kind: 'note' as const,
+						id: 'lockout',
+						text: format.text('serverSettingsReviewLockout'),
+						icon: 'status.attention' as const,
+						plain: true,
+						tone: 'attention' as const
+					}
+				]
 				: preview.reauthenticate
-					? [{ kind: 'note' as const, id: 'confirm', text: format.text('serverSettingsReviewConfirm'), icon: 'status.info' as const }]
+					? [{ kind: 'note' as const, id: 'confirm', text: format.text('serverSettingsReviewConfirm'), icon: 'status.info' as const, plain: true }]
 					: [])
 		];
 		const intent = this.draftIntent(category, saved);
