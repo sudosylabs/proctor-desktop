@@ -330,5 +330,25 @@ export const progressionMessages = Object.freeze({
 		id: 'administration.progression.review.student',
 		defaultMessage: 'Row {row} · {reference}',
 		description: 'A student in the review, by row and reference.'
+	}),
+	newFind: defineMessage({
+		id: 'administration.progression.new.find',
+		defaultMessage: 'Find a class or unit',
+		description: 'The find field over the classes to move from or to.'
+	}),
+	newLoadFailed: defineMessage({
+		id: 'administration.progression.new.load.failed',
+		defaultMessage: 'The classes couldn’t be loaded.',
+		description: 'Under From when the classes could not be read; Try again sits beside it.'
+	}),
+	newNoClasses: defineMessage({
+		id: 'administration.progression.new.no.classes',
+		defaultMessage: 'There are no classes yet. Add them in Structure.',
+		description: 'In the class list when the institution has no classes.'
+	}),
+	newNoMatch: defineMessage({
+		id: 'administration.progression.new.no.match',
+		defaultMessage: 'No class or unit matches “{text}”.',
+		description: 'In the class list when nothing matches what was typed.'
 	})
 });

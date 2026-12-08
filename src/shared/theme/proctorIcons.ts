@@ -133,6 +133,7 @@ const icons = {
 	'object.tool': 'wrench',
 	'object.calendar': 'calendar-blank',
 	'object.class': 'graduation-cap',
+	'object.students': 'users-three',
 	'object.csv': 'file-csv',
 	'object.student': 'student',
 	'object.staff': 'identification-card',

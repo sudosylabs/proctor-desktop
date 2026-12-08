@@ -117,6 +117,8 @@ class FakeAdministration implements AdministrationClient {
 	readonly intents: AdministrationIntent[] = [];
 	people: readonly User[] = Array.from({ length: 14 }, (_, index) => user(index + 1));
 	refuseUsers = false;
+	/** Two units with classes in two periods, for the class lists. */
+	classes = false;
 
 	async request(intent: AdministrationIntent): Promise<AdministrationResponse> {
 		this.intents.push(intent);
@@ -158,11 +160,40 @@ class FakeAdministration implements AdministrationClient {
 				return data('roleBindings', { items: [] });
 			case 'userSessions':
 				return data('userSessions', { items: [] });
-			case 'roles':
 			case 'academicUnits':
+				return data('academicUnits', {
+					items: this.classes
+						? [
+							{ id: id(70), name: 'computing', displayName: 'Computing', description: '', revision: 1, kind: 'department' },
+							{ id: id(71), name: 'physics', displayName: 'Physics', description: '', revision: 1, kind: 'department' }
+						]
+						: []
+				});
+			case 'academicPeriods':
+				return data('academicPeriods', {
+					items: this.classes
+						? [
+							{ id: id(80), name: 'y1', displayName: '2025–26', description: '', revision: 1, ownerType: 'institution', ownerId: id(99), startAt: NOW - 90 * DAY, endAt: NOW + 180 * DAY },
+							{ id: id(81), name: 'y2', displayName: '2026–27', description: '', revision: 1, ownerType: 'institution', ownerId: id(99), startAt: NOW + 270 * DAY, endAt: NOW + 600 * DAY }
+						]
+						: []
+				});
+
+			case 'unitClasses': {
+				const klass = (seed: number, displayName: string, period: number, studentCount: number) => ({
+					id: id(seed), name: `c${seed}`, displayName, description: '', revision: 1, levelId: id(60), academicPeriodId: id(period), studentCount
+				});
+
+				return data('unitClasses', {
+					items: intent.unitId === id(70)
+						? [klass(72, 'Year 1 Computing', 80, 32), klass(73, 'Year 2 Computing', 81, 0)]
+						: [klass(74, 'Year 1 Physics', 80, 21)]
+				});
+			}
+
+			case 'roles':
 			case 'unitChildren':
 			case 'assistantProfiles':
-			case 'academicPeriods':
 				return data(intent.kind, { items: [] });
 			case 'institution':
 				return data('institution', {
@@ -250,6 +281,7 @@ function data<
 	| 'userSessions'
 	| 'roles'
 	| 'academicUnits'
+	| 'unitClasses'
 	| 'unitChildren'
 	| 'assistantProfiles'
 	| 'academicPeriods'
@@ -960,6 +992,50 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 			.find((candidate) => candidate.textContent?.trim() === 'Cancel')!
 			.click();
 		await wait(() => form() === null, 'period form closed');
+
+		// A progression's classes are found by class or unit and grouped by period; To leaves out From.
+		administration.classes = true;
+		assign('progression');
+		await wait(() => button('New progression') !== undefined, 'New progression');
+		button('New progression')!.click();
+		const classPickers = (): readonly HTMLButtonElement[] => [
+			...(form()?.querySelectorAll<HTMLButtonElement>('.prctr-list-picker__trigger') ?? [])
+		];
+		await wait(() => classPickers().length === 2 && !classPickers()[1]!.disabled, 'the classes');
+		const classList = (): readonly string[] => [
+			...([...document.querySelectorAll('.prctr-menu')].at(-1)?.querySelectorAll<HTMLElement>('.prctr-find-list__heading, [role="option"] .prctr-find-list__label') ?? [])
+		].map((line) => line.textContent ?? '');
+		classPickers()[0]!.click();
+		await wait(() => classList().length > 0, 'the From list');
+		check(
+			classList().join(', ') === '2025–26, Year 1 Computing, Year 1 Physics, 2026–27, Year 2 Computing',
+			`From lists every class by period, earliest first (${classList().join(', ')})`
+		);
+		const findClass = (): HTMLInputElement | null => document.querySelector<HTMLInputElement>('.prctr-menu input');
+		findClass()!.value = 'physics';
+		findClass()!.dispatchEvent(new Event('input', { bubbles: true }));
+		await wait(() => classList().join(', ') === '2025–26, Year 1 Physics', 'a class found by its unit');
+		findClass()!.value = '';
+		findClass()!.dispatchEvent(new Event('input', { bubbles: true }));
+		await wait(() => classList().length === 5, 'every class again');
+		[...document.querySelectorAll<HTMLElement>('.prctr-menu [role="option"]')]
+			.find((option) => option.textContent?.includes('Year 1 Computing'))!
+			.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+		await wait(() => classPickers()[0]!.textContent?.includes('Year 1 Computing · 2025–26') === true, 'From chosen');
+		check(form()!.textContent?.includes('32 students in Year 1 Computing'), 'The footnote counts who moves');
+		classPickers()[1]!.click();
+		await wait(() => classList().length > 0, 'the To list');
+		check(
+			classList().join(', ') === '2026–27, Year 2 Computing, 2025–26, Year 1 Physics',
+			`To leaves out the class they're in and offers the later period first (${classList().join(', ')})`
+		);
+		document.querySelector<HTMLElement>('.prctr-menu input')!
+			.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+		await wait(() => document.querySelector('.prctr-menu input') === null, 'the To list closed');
+		[...form()!.querySelectorAll<HTMLButtonElement>('button')]
+			.find((candidate) => candidate.textContent?.trim() === 'Cancel')!
+			.click();
+		await wait(() => form() === null, 'progression form closed');
 
 		assign('class', id(1));
 		await wait(() => root.querySelector('h1')?.textContent !== '', 'class heading');

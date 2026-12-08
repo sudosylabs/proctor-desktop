@@ -327,6 +327,19 @@ const CLASSES = [
 	['Data Mining (DS501)', 3, 28],
 	['Databases (CS204)', 1, 64]
 ] as const;
+/** Name, unit, whether it is in the coming period, and its students, as the New progression boards. */
+const PROGRESSION_CLASSES = [
+	['Year 1 Computing', 3, false, 32],
+	['Year 2 Computing', 3, false, 29],
+	['Year 3 Computing', 3, false, 27],
+	['Year 2 Computing', 3, true, 0],
+	['Year 3 Computing', 3, true, 0],
+	['Year 1 Mathematics', 5, false, 24],
+	['Year 2 Mathematics', 5, true, 0],
+	['Year 1 Physics', 6, false, 21],
+	['Year 2 Physics', 6, false, 19],
+	['Year 2 Physics', 6, true, 0]
+] as const;
 const MEMBERS = [
 	['Priya Raman', 'p.raman', ['Exam manager'], Date.UTC(2019, 8, 1)],
 	['Ahmed Farouk', 'a.farouk', ['Teacher', 'Exam manager'], Date.UTC(2021, 8, 1)],
@@ -1336,6 +1349,25 @@ export class BoardAdministration implements AdministrationClient {
 					)
 				});
 			case 'unitClasses':
+				// The New progression boards: classes in three units over two periods.
+				if (this.status === 'ListsFailed') { return { kind: 'error', reason: 'unavailable' }; }
+				if (this.status === 'ListsEmpty') { return data('unitClasses', { items: [] }); }
+
+				if (this.status === 'Classes') {
+					const unitIndex = UNITS.findIndex((_, index) => unitId(index) === intent.unitId);
+
+					return data('unitClasses', {
+						items: PROGRESSION_CLASSES.filter(([, unit]) => unit === unitIndex).map(
+							([name, , later, students], index) => ({
+								...structured(boardId(1700 + unitIndex * 10 + index), name),
+								levelId: boardId(1300),
+								academicPeriodId: later ? PERIOD : boardId(1105),
+								studentCount: students
+							})
+						)
+					});
+				}
+
 				return data('unitClasses', {
 					items:
 						intent.unitId === unitId(3)

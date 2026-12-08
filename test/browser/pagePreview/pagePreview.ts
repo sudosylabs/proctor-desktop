@@ -276,6 +276,15 @@ for (const row of rows) {
 		continue;
 	}
 
+	// A choice in the find list just opened is picked as a pointer picks it, on press.
+	const option = byText('.prctr-menu [role="option"]', row);
+
+	if (option !== undefined) {
+		option.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+		await settle(1200);
+		continue;
+	}
+
 	// A choice in the menu just opened comes first, before the same words on the page.
 	(
 		byText('.prctr-menu [role="menuitemcheckbox"], .prctr-menu [role="menuitem"]', row) ??

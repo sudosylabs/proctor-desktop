@@ -6,7 +6,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
-import { SelectControl, type SelectChoice } from '../../../workbench/controls/selectControl.js';
 import { Disposable } from '../../../../vs/base/common/lifecycle.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
@@ -14,15 +13,16 @@ import { PageDatePicker } from '../../pages/pageDatePicker.js';
 import { PageDialog } from '../../pages/pageDialog.js';
 import { IPageFormatService } from '../../pages/pageFormat.js';
 import { PageFeedback } from '../../pages/pageFeedback.js';
+import type { PageFindEntry } from '../../pages/pageFindList.js';
+import { loadPickerList, PageListPicker } from '../../pages/pageListPicker.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
 import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { IAuthenticatedNavigationService } from '../../../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import { AdminChanges } from '../widgets/adminChanges.js';
 import { pageField } from '../../pages/pageForm.js';
+import { createElementFactory } from '../../../workbench/documentElements.js';
 import { readClassChoices, type AdminClassChoice } from '../widgets/adminReads.js';
-
-const NONE = '';
 
 /**
  * Starts a progression: the class students are in now, the class they move on to and the day
@@ -30,8 +30,8 @@ const NONE = '';
  */
 export class NewProgressionDialog extends Disposable {
 	private readonly dialog: PageDialog;
-	private readonly from: SelectControl<string>;
-	private readonly to: SelectControl<string>;
+	private readonly from: PageListPicker;
+	private readonly to: PageListPicker;
 	private readonly toHint: HTMLElement;
 	private readonly when: PageDatePicker;
 	private readonly feedback: PageFeedback;
@@ -47,7 +47,7 @@ export class NewProgressionDialog extends Disposable {
 		@IAuthenticatedNavigationService
 		private readonly navigation: IAuthenticatedNavigationService,
 		@IPagePaneContext private readonly pane: IPagePaneContext,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IPageFormatService pageFormat: IPageFormatService
 	) {
 		super();
@@ -60,14 +60,35 @@ export class NewProgressionDialog extends Disposable {
 			})
 		);
 		const body = this.dialog.body;
-		// As the board draws it: each class chosen from every unit, then the day they move.
-		this.from = this.select(pageField(body, format.text('newFrom')), format.text('newFrom'));
+		const $ = createElementFactory(body.ownerDocument);
+		// As the boards draw it: each class found by name or unit, grouped by period, then the day.
+		const fromField = pageField(body, format.text('newFrom'));
+		this.from = this.picker(fromField, format.text('newFrom'), 'from');
+		const fromBelow = $('div.prctr-page-form__below');
+		fromField.element.append(fromBelow);
 		const toField = pageField(body, format.text('newTo'), format.text('newToHint'));
-		this.to = this.select(toField, format.text('newTo'));
+		this.to = this.picker(toField, format.text('newTo'), 'to');
 		toField.element.append(toField.hint);
 		this.toHint = toField.hint;
 		this._register(this.from.onDidChange(() => this.update()));
 		this._register(this.to.onDidChange(() => this.destinationChanged()));
+		this._register(
+			loadPickerList(
+				this.from,
+				fromBelow,
+				{ loading: format.text('inviteLoading'), emptyText: format.text('listChoose'), retry: format.text('retry') },
+				() => this.loadClasses(),
+				() => {
+					this.to.setUnavailable(undefined);
+					this.update();
+
+					if (!this.dialog.element.contains(this.dialog.element.ownerDocument.activeElement) ||
+						this.dialog.element.ownerDocument.activeElement === this.dialog.element) {
+						this.from.focus();
+					}
+				}
+			)
+		);
 		const whenField = pageField(body, format.text('newWhen'));
 		this.when = this._register(
 			instantiationService.createInstance(
@@ -95,72 +116,116 @@ export class NewProgressionDialog extends Disposable {
 		this._register(this.cancel.onDidRequest(() => this.close()));
 		this._register(this.dialog.onDidRequestCancel(() => this.close()));
 		this._register(this.check.onDidRequest(() => void this.submit()));
-		this.dialog.show(this.from.select);
-		void this.loadClasses();
+		this.dialog.show(this.from.element.querySelector('button') ?? this.dialog.element);
 	}
 
-	private select(field: ReturnType<typeof pageField>, label: string): SelectControl<string> {
+	private picker(field: ReturnType<typeof pageField>, label: string, side: 'from' | 'to'): PageListPicker {
 		return this._register(
-			new SelectControl<string>(field.element, {
+			this.instantiationService.createInstance(PageListPicker, field.element, {
 				label,
-				choices: [{ value: NONE, label: this.format.text('inviteLoading') }],
-				value: NONE,
-				icon: proctorIconFactory('object.class', 16),
-				caret: proctorIconFactory('action.expand', 14),
-				disabled: true
+				placeholder: this.format.text('newFind'),
+				emptyText: this.format.text('listChoose'),
+				icon: 'object.students',
+				width: 'fill',
+				describedBy: field.hint.id,
+				textFor: (id) => {
+					const klass = this.classes.find((candidate) => candidate.id === id);
+
+					return klass === undefined
+						? id
+						: klass.period === undefined
+							? klass.name
+							: this.format.text('classChoice', { name: klass.name, period: klass.period });
+				},
+				entries: (text, value) => this.entries(side, text, value)
 			})
 		);
 	}
 
-	private fill(
-		select: SelectControl<string>,
-		choices: readonly SelectChoice<string>[] | undefined,
-		failure?: string
-	): void {
-		if (choices === undefined) {
-			select.setChoices(
-				[{ value: NONE, label: this.format.failure(failure ?? 'unavailable') }],
-				NONE
-			);
-			select.setDisabled(true);
-
-			return;
+	/**
+	 * The classes grouped by period, earliest first, found by class or unit. To leaves out the
+	 * class students are in now and offers the periods after it first.
+	 */
+	private entries(side: 'from' | 'to', text: string, value: string | undefined): readonly PageFindEntry[] {
+		if (this.classes.length === 0) {
+			return [{ kind: 'note', text: this.format.text('newNoClasses') }];
 		}
 
-		select.setChoices(
-			[{ value: NONE, label: this.format.text('inviteChoose') }, ...choices],
-			NONE
+		const wanted = text.trim().toLocaleLowerCase();
+		const source = side === 'to' ? this.classes.find((klass) => klass.id === this.from.value) : undefined;
+		const found = this.classes.filter(
+			(klass) =>
+				klass.id !== source?.id &&
+				(wanted === '' ||
+					klass.name.toLocaleLowerCase().includes(wanted) ||
+					klass.unit.toLocaleLowerCase().includes(wanted))
 		);
-		select.setDisabled(choices.length === 0);
+
+		if (found.length === 0) {
+			return [{ kind: 'note', text: this.format.text('newNoMatch', { text: text.trim() }) }];
+		}
+
+		const groups = new Map<string, { readonly name: string | undefined; readonly start: number; readonly classes: AdminClassChoice[] }>();
+
+		for (const klass of found) {
+			const group = groups.get(klass.periodId) ?? {
+				name: klass.period,
+				start: klass.periodStart ?? Number.MAX_SAFE_INTEGER,
+				classes: []
+			};
+			group.classes.push(klass);
+			groups.set(klass.periodId, group);
+		}
+
+		const after = source?.periodStart;
+		const ordered = [...groups.values()].sort((a, b) => {
+			if (after !== undefined) {
+				const laterA = a.start > after;
+				const laterB = b.start > after;
+				if (laterA !== laterB) { return laterA ? -1 : 1; }
+			}
+
+			return a.start - b.start;
+		});
+		const entries: PageFindEntry[] = [];
+
+		for (const group of ordered) {
+			entries.push(group.name === undefined ? { kind: 'separator' } : { kind: 'heading', text: group.name });
+
+			for (const klass of group.classes) {
+				entries.push({
+					kind: 'choice',
+					id: klass.id,
+					label: klass.name,
+					detail: klass.unit,
+					checked: klass.id === value
+				});
+			}
+		}
+
+		// A separator never opens the list.
+		return entries[0]?.kind === 'separator' ? entries.slice(1) : entries;
 	}
 
-	private async loadClasses(): Promise<void> {
+	private async loadClasses(): Promise<string | undefined> {
+		this.to.setUnavailable(this.format.text('inviteLoading'), true);
 		const classes = await readClassChoices(this.serverData);
-		if (this._store.isDisposed) { return; }
+		if (this._store.isDisposed) { return undefined; }
 
 		if (classes.kind === 'failure') {
-			this.fill(this.from, undefined, classes.reason);
-			this.fill(this.to, undefined, classes.reason);
+			this.to.setUnavailable(this.format.text('listChoose'));
 
-			return;
+			return this.format.text('newLoadFailed');
 		}
 
 		this.classes = classes.value;
-		const choices = this.classes.map((klass) => ({
-			value: klass.id,
-			label:
-				klass.period === undefined
-					? klass.name
-					: this.format.text('classChoice', { name: klass.name, period: klass.period })
-		}));
-		this.fill(this.from, choices);
-		this.fill(this.to, choices);
-		this.update();
+
+		return undefined;
 	}
 
 	/** The day they move is offered as the start of the new class's period. */
 	private destinationChanged(): void {
-		const destination = this.classes.find((klass) => klass.id === this.to.select.value);
+		const destination = this.classes.find((klass) => klass.id === this.to.value);
 		const start = destination?.periodStart;
 
 		if (destination !== undefined && start !== undefined && destination.period !== undefined) {
@@ -180,9 +245,9 @@ export class NewProgressionDialog extends Disposable {
 	}
 
 	private update(): boolean {
-		const from = this.from.select.value;
-		const to = this.to.select.value;
-		const same = from !== NONE && from === to;
+		const from = this.from.value;
+		const to = this.to.value;
+		const same = from !== undefined && from === to;
 		const source = this.classes.find((klass) => klass.id === from);
 		this.toHint.textContent = same
 			? this.format.text('newSame')
@@ -198,9 +263,9 @@ export class NewProgressionDialog extends Disposable {
 				})
 		);
 		this.toHint.dataset.error = String(same);
-		this.to.select.setAttribute('aria-invalid', String(same));
+		this.to.setInvalid(same);
 		const ready =
-			!this.working && from !== NONE && to !== NONE && !same && this.when.value !== undefined;
+			!this.working && from !== undefined && to !== undefined && !same && this.when.value !== undefined;
 		this.check.setState({
 			label: this.format.text('newCheck'),
 			icon: proctorIconFactory('action.search'),
@@ -213,8 +278,8 @@ export class NewProgressionDialog extends Disposable {
 
 	private async submit(): Promise<void> {
 		if (!this.update()) { return; }
-		const source = this.classes.find((klass) => klass.id === this.from.select.value);
-		const destination = this.classes.find((klass) => klass.id === this.to.select.value);
+		const source = this.classes.find((klass) => klass.id === this.from.value);
+		const destination = this.classes.find((klass) => klass.id === this.to.value);
 		const effectiveAt = this.when.value;
 		if (source === undefined || destination === undefined || effectiveAt === undefined) { return; }
 		this.working = true;
