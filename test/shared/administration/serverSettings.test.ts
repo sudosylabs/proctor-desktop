@@ -12,9 +12,12 @@ import {
 	changedPaths,
 	commonEffects,
 	durationNanoseconds,
+	durationText,
+	helpWithoutUnit,
 	isShown,
 	itemFields,
 	settingGroups,
+	settingMeasure,
 	settingValue,
 	withSetting,
 	type SettingField,
@@ -124,4 +127,41 @@ void test('durations read as the server writes them, and nothing else', () => {
 	assert.equal(durationNanoseconds('0'), 0);
 	assert.equal(durationNanoseconds('5 minutes'), undefined);
 	assert.equal(durationNanoseconds('m5'), undefined);
+});
+
+void test('an integer named for its unit is offered as a size or days, others as a count', () => {
+	const rotate = settingMeasure(field('Log.Targets[].MaxSizeMB', { type: 'integer', minimum: 1, maximum: 10240 }))!;
+	assert.equal(rotate.scale, 'bytes');
+	assert.deepEqual(rotate.range, { minimum: 1024 * 1024, maximum: 10240 * 1024 * 1024 });
+	assert.equal(rotate.read(100), 100 * 1024 * 1024);
+	assert.equal(rotate.write(2 * 1024 * 1024 * 1024), 2048);
+	assert.equal(rotate.write(1.5 * 1024 * 1024 + 1), undefined, 'A size the setting can’t hold whole is refused');
+	assert.equal(settingMeasure(field('Server.MaxBodyBytes', { type: 'integer' }))!.scale, 'bytes');
+	assert.equal(settingMeasure(field('Log.Targets[].MaxAgeDays', { type: 'integer' }))!.scale, 'days');
+	const queue = settingMeasure(field('Log.QueueSize', { type: 'integer', minimum: 1 }))!;
+	assert.equal(queue.scale, 'count');
+	assert.equal(queue.range.maximum, Number.POSITIVE_INFINITY);
+	assert.equal(settingMeasure(field('Tracing.SampleRatio', { type: 'number' })), undefined);
+});
+
+void test('a duration is offered in seconds and written back as the server writes it', () => {
+	const ttl = settingMeasure(
+		field('Authentication.RecentAuthenticationTTL', { type: 'duration', minimumDuration: '1m', maximumDuration: '24h' })
+	)!;
+	assert.deepEqual(ttl.range, { minimum: 60, maximum: 86_400 });
+	assert.equal(ttl.read('15m'), 900);
+	assert.equal(ttl.read('soon'), undefined);
+	assert.equal(durationText(5400), '1h30m');
+	assert.equal(durationText(90), '1m30s');
+	assert.equal(durationText(0.25), '250ms');
+	assert.equal(durationText(0), '0s');
+	assert.equal(durationNanoseconds(durationText(86_400)), 86_400 * 1e9);
+});
+
+void test('help that only named the unit goes; the rest of the sentence stays', () => {
+	assert.equal(helpWithoutUnit('In bytes.'), undefined);
+	assert.equal(helpWithoutUnit('In bytes. Your SMTP service may have a lower limit.'), 'Your SMTP service may have a lower limit.');
+	assert.equal(helpWithoutUnit('In KiB, per check.'), 'Per check.');
+	assert.equal(helpWithoutUnit('In days. 0 keeps them.'), '0 keeps them.');
+	assert.equal(helpWithoutUnit('Then they’re deleted.'), 'Then they’re deleted.');
 });

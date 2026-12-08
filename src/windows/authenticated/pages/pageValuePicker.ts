@@ -35,6 +35,8 @@ export interface PageValueNamed {
 	readonly hint?: string;
 	/** What the closed field says when this value is chosen, as "Server default · 1 hour". */
 	readonly shown?: string;
+	/** Listed after the suggestions, set apart, as "Forever" after lengths of time. */
+	readonly last?: boolean;
 }
 
 /** A custom value while it is being typed, kept by the page across a redraw. */
@@ -81,6 +83,34 @@ export function valueWords(
 	if (unit === 'count') { return options.count?.(shown, value) ?? shown; }
 
 	return format.text(amountMessage(unit, format.plural(amount) === 'one'), { amount: shown });
+}
+
+/**
+ * The values a setting takes, in words: "1 KiB to 2 MiB.", or "1 to 30 seconds." when both ends
+ * share a unit; empty when it takes any value.
+ */
+export function valueRangeWords(
+	format: IPageFormatService,
+	scale: ValueScale,
+	range: ValueRange,
+	options: Pick<PageValuePickerOptions, 'count'> = {}
+): string {
+	const words = (value: number): string => valueWords(format, scale, value, options);
+	const bounded = Number.isFinite(range.maximum);
+
+	if (!bounded) {
+		return range.minimum > 0 ? format.text('valueAtLeast', { minimum: words(range.minimum) }) : '';
+	}
+
+	if (range.minimum <= 0 && scale !== 'count') {
+		return format.text('valueAtMost', { maximum: words(range.maximum) });
+	}
+
+	const low = valueAmount(scale, range.minimum);
+	const high = valueAmount(scale, range.maximum);
+	const minimum = low.unit === high.unit ? format.count(low.amount) : words(range.minimum);
+
+	return format.text('valueRange', { minimum, maximum: words(range.maximum) });
 }
 
 /**
@@ -216,13 +246,15 @@ export class PageValuePicker extends Disposable {
 		const current = named.some((entry) => entry.value === this.value) ? undefined : this.value;
 		const choices = valueChoices(suggestions, current);
 		const custom = current !== undefined && !suggestions.includes(current);
+		const namedEntry = (entry: PageValueNamed, index: number, first: boolean): MenuEntry => ({
+			label: entry.label,
+			checked: entry.value === this.value,
+			...(entry.hint === undefined ? {} : { hint: entry.hint }),
+			...(first && index === 0 ? { separatorBefore: true } : {}),
+			run: () => this.chose(entry.value)
+		});
 		const entries: MenuEntry[] = [
-			...named.map((entry) => ({
-				label: entry.label,
-				checked: entry.value === this.value,
-				...(entry.hint === undefined ? {} : { hint: entry.hint }),
-				run: () => this.chose(entry.value)
-			})),
+			...named.filter((entry) => entry.last !== true).map((entry, index) => namedEntry(entry, index, false)),
 			...choices.map((value) => {
 				const hint =
 					custom && value === current
@@ -238,6 +270,7 @@ export class PageValuePicker extends Disposable {
 					run: () => this.chose(value)
 				};
 			}),
+			...named.filter((entry) => entry.last === true).map((entry, index) => namedEntry(entry, index, true)),
 			{
 				label: this.format.text('valueCustom'),
 				separatorBefore: true,
@@ -412,6 +445,8 @@ export class PageValuePicker extends Disposable {
 
 function amountMessage(unit: ValueUnit, one: boolean): PageMessage {
 	switch (unit) {
+		case 'bytes':
+			return one ? 'valueBytesOne' : 'valueBytesOther';
 		case 'kibibytes':
 			return 'valueKibibytes';
 		case 'mebibytes':
@@ -435,6 +470,8 @@ function amountMessage(unit: ValueUnit, one: boolean): PageMessage {
 
 function unitMessage(unit: ValueUnit): PageMessage {
 	switch (unit) {
+		case 'bytes':
+			return 'valueUnitBytes';
 		case 'kibibytes':
 			return 'valueUnitKibibytes';
 		case 'mebibytes':

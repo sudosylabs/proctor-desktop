@@ -473,6 +473,31 @@ export const pageMessages = Object.freeze({
 		defaultMessage: '{amount} years',
 		description: 'A duration of several; amount is the number.'
 	}),
+	valueBytesOne: defineMessage({
+		id: 'page.value.bytes.one',
+		defaultMessage: '{amount} byte',
+		description: 'A size of one byte; amount is the number.'
+	}),
+	valueBytesOther: defineMessage({
+		id: 'page.value.bytes.other',
+		defaultMessage: '{amount} bytes',
+		description: 'A size in bytes; amount is the number.'
+	}),
+	valueRange: defineMessage({
+		id: 'page.value.range',
+		defaultMessage: '{minimum} to {maximum}.',
+		description: 'The values a setting takes, as "1 KiB to 2 MiB." or "1 to 30 seconds."'
+	}),
+	valueAtMost: defineMessage({
+		id: 'page.value.at.most',
+		defaultMessage: 'At most {maximum}.',
+		description: 'The largest value a setting takes.'
+	}),
+	valueAtLeast: defineMessage({
+		id: 'page.value.at.least',
+		defaultMessage: 'At least {minimum}.',
+		description: 'The smallest value a setting takes.'
+	}),
 	valueKibibytes: defineMessage({
 		id: 'page.value.kibibytes',
 		defaultMessage: '{amount} KiB',
@@ -511,6 +536,11 @@ export const pageMessages = Object.freeze({
 	valueUnitYears: defineMessage({
 		id: 'page.value.unit.years',
 		defaultMessage: 'years',
+		description: 'A unit in the unit chooser beside a typed value.'
+	}),
+	valueUnitBytes: defineMessage({
+		id: 'page.value.unit.bytes',
+		defaultMessage: 'bytes',
 		description: 'A unit in the unit chooser beside a typed value.'
 	}),
 	valueUnitKibibytes: defineMessage({

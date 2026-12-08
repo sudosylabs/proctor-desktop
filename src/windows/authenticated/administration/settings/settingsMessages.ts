@@ -219,6 +219,31 @@ export const settingsMessages = Object.freeze({
 		defaultMessage: 'Review {count} change',
 		description: 'Reviews the change before saving.'
 	}),
+	serverSettingsChooseValue: defineMessage({
+		id: 'administration.server.settings.choose.value',
+		defaultMessage: 'Choose a value.',
+		description: 'Error under an amount left unset in a list item.'
+	}),
+	serverSettingsForever: defineMessage({
+		id: 'administration.server.settings.forever',
+		defaultMessage: 'Forever',
+		description: 'A log output kept with no age limit (the server’s 0).'
+	}),
+	serverSettingsNeverDeleted: defineMessage({
+		id: 'administration.server.settings.never.deleted',
+		defaultMessage: 'Never deleted',
+		description: 'Hint beside Forever: old log files are never deleted for their age.'
+	}),
+	serverSettingsFiles: defineMessage({
+		id: 'administration.server.settings.files',
+		defaultMessage: '{count} files',
+		description: 'A number of old log files to keep.'
+	}),
+	serverSettingsFilesOne: defineMessage({
+		id: 'administration.server.settings.files.one',
+		defaultMessage: '{count} file',
+		description: 'One old log file to keep.'
+	}),
 	serverSettingsNotSet: defineMessage({
 		id: 'administration.server.settings.not.set',
 		defaultMessage: 'Not set',
@@ -668,11 +693,6 @@ export const settingsMessages = Object.freeze({
 		id: 'administration.server.settings.number.invalid',
 		defaultMessage: 'Enter a number.',
 		description: 'A number setting holds something else.'
-	}),
-	serverSettingsDurationInvalid: defineMessage({
-		id: 'administration.server.settings.duration.invalid',
-		defaultMessage: 'Enter a duration such as 90s or 1h30m.',
-		description: 'A duration setting holds something else.'
 	}),
 	serverSettingsGroups: defineMessage({
 		id: 'administration.server.settings.groups',

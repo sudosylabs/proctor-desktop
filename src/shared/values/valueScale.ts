@@ -14,6 +14,7 @@ export type ValueScale = 'count' | 'bytes' | 'seconds' | 'days';
 
 export type ValueUnit =
 	| 'count'
+	| 'bytes'
 	| 'kibibytes'
 	| 'mebibytes'
 	| 'gibibytes'
@@ -33,6 +34,7 @@ const YEAR_IN_DAYS = 365;
 
 const unitSizes: Readonly<Record<ValueUnit, number>> = Object.freeze({
 	count: 1,
+	bytes: 1,
 	kibibytes: KIB,
 	mebibytes: MIB,
 	gibibytes: GIB,
@@ -51,7 +53,7 @@ export function valueUnitSize(scale: ValueScale, unit: ValueUnit): number {
 /** The units a custom value may be typed in, smallest first. */
 const scaleUnits: Readonly<Record<ValueScale, readonly ValueUnit[]>> = Object.freeze({
 	count: ['count'],
-	bytes: ['kibibytes', 'mebibytes', 'gibibytes'],
+	bytes: ['bytes', 'kibibytes', 'mebibytes', 'gibibytes'],
 	seconds: ['seconds', 'minutes', 'hours', 'days'],
 	days: ['days', 'years']
 });
@@ -126,18 +128,12 @@ export function valueSuggestions(
 	return thin(inRange);
 }
 
-/** Keeps the smallest and the largest and spreads the rest evenly between them. */
+/**
+ * Keeps the largest few: a wide range's smallest values are rarely what a limit should be, and
+ * the current value is listed in its place anyway.
+ */
 function thin(values: readonly number[]): readonly number[] {
-	if (values.length <= MOST_SUGGESTIONS) { return values; }
-
-	const kept: number[] = [];
-
-	for (let index = 0; index < MOST_SUGGESTIONS; index++) {
-		const at = Math.round((index * (values.length - 1)) / (MOST_SUGGESTIONS - 1));
-		kept.push(values[at]!);
-	}
-
-	return kept;
+	return values.length <= MOST_SUGGESTIONS ? values : values.slice(-MOST_SUGGESTIONS);
 }
 
 /** The list a menu shows: the suggestions, with a value that is none of them in its sorted place. */

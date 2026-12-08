@@ -20,7 +20,9 @@ import {
 	asideGroups,
 	changedPaths as changedFieldPaths,
 	commonEffects,
-	durationNanoseconds,
+	helpWithoutUnit,
+	settingMeasure,
+	type SettingMeasure,
 	effectsOf,
 	isShown,
 	itemFields,
@@ -47,6 +49,16 @@ import { TextFieldControl } from '../../../workbench/controls/textField.js';
 import { createElementFactory } from '../../../workbench/documentElements.js';
 import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import { PageFormDialog, type PageFormField } from '../../pages/pageFormDialog.js';
+import { IPageFormatService } from '../../pages/pageFormat.js';
+import {
+	PageValuePicker,
+	valueRangeWords,
+	valueWords,
+	type PageValueNamed,
+	type PageValuePickerOptions,
+	type PageValueTyping
+} from '../../pages/pageValuePicker.js';
+import { parseValue, valueProblem } from '../../../../shared/values/valueScale.js';
 import type { PageView } from '../../pages/pagePane.js';
 import { IPagePaneContext, type PageRecordPart } from '../../pages/pagePaneContext.js';
 import { PageSection } from '../../pages/pageSection.js';
@@ -69,6 +81,9 @@ type ListItem = Readonly<Record<string, unknown>>;
  * What the person changed in one category, by field path. Kept apart from the saved value, so a
  * save by someone else shows under the edits instead of being undone by them.
  */
+/** The picker's value for a setting with none: no amount a setting takes is negative. */
+const NOT_SET = -1;
+
 interface Draft {
 	readonly overrides: Map<string, unknown>;
 	/** Secrets the person typed a new value for. */
@@ -175,6 +190,9 @@ export class ServerSettingsPage extends Disposable implements PageView {
 	private readonly names = new Map<string, string>();
 	/** Problems Desktop found before asking the server, by path. */
 	private local = new Map<string, string>();
+
+	/** Amounts being typed as custom values, by path, kept across a redraw until they're finished. */
+	private readonly typing = new Map<string, PageValueTyping>();
 	private working = false;
 
 	constructor(
@@ -184,7 +202,8 @@ export class ServerSettingsPage extends Disposable implements PageView {
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IPagePaneContext private readonly pane: IPagePaneContext,
 		@IServerDataService private readonly serverData: IServerDataService,
-		@IAuthenticatedNavigationService navigation: IAuthenticatedNavigationService
+		@IAuthenticatedNavigationService navigation: IAuthenticatedNavigationService,
+		@IPageFormatService private readonly pageFormat: IPageFormatService
 	) {
 		super();
 		// Opened from Server status at the category a check or a server names.
@@ -273,6 +292,7 @@ export class ServerSettingsPage extends Disposable implements PageView {
 			this.discard.onDidRequest(() => {
 				this.drafts.delete(this.category);
 				this.local.clear();
+				this.typing.clear();
 				this.render();
 			})
 		);
@@ -478,6 +498,7 @@ export class ServerSettingsPage extends Disposable implements PageView {
 		if (category === this.category) { return; }
 		this.category = category;
 		this.local.clear();
+		this.typing.clear();
 		this.pane.closeSide();
 		this.render();
 		this.pane.focusPage();
@@ -763,6 +784,9 @@ export class ServerSettingsPage extends Disposable implements PageView {
 			};
 		}
 
+		const measure = settingMeasure(field);
+		if (measure !== undefined) { return this.measureRow(base, field, measure, value, disabled); }
+
 		const numeric = field.type === 'integer' || field.type === 'number';
 		const text = value === undefined || value === null ? '' : String(value);
 
@@ -787,6 +811,120 @@ export class ServerSettingsPage extends Disposable implements PageView {
 				store.add(input.onDidChange((typed) => this.editText(field, typed)));
 			}
 		};
+	}
+
+	/**
+	 * An amount, chosen from suggested values or typed with its unit, with the range the server
+	 * takes said after the help.
+	 */
+	private measureRow(
+		base: Omit<PageSettingRow, 'control'>,
+		field: SettingField,
+		measure: SettingMeasure,
+		value: unknown,
+		disabled: boolean
+	): PageSettingRow {
+		const range = valueRangeWords(this.pageFormat, measure.scale, measure.range, this.countWords(field));
+		const help = helpWithoutUnit(field.help);
+		const description = [help, range].filter((part) => part !== undefined && part !== '').join(' ');
+		const typing = this.typing.get(field.path);
+
+		return {
+			...base,
+			...(description === '' ? { description: undefined } : { description }),
+			short: 'choice',
+			control: (host, store) => {
+				const picker = store.add(
+					this.instantiationService.createInstance(PageValuePicker, host, {
+						label: field.label,
+						...this.pickerOptions(field, measure, value),
+						...(typing === undefined ? {} : { typing }),
+						invalid: base.error !== undefined,
+						disabled,
+						width: 200
+					})
+				);
+				store.add(
+					picker.onDidChoose((chosen) => {
+						this.typing.delete(field.path);
+						this.edit(field.path, chosen === NOT_SET ? null : measure.write(chosen));
+					})
+				);
+				store.add(picker.onDidType((next) => this.typeMeasure(field, measure, next)));
+				store.add(
+					picker.onDidCancelTyping(() => {
+						this.typing.delete(field.path);
+						this.local.delete(field.path);
+						this.renderKeepingFocus();
+					})
+				);
+			}
+		};
+	}
+
+	/** The picker's value, suggestions and named values for a setting. */
+	private pickerOptions(
+		field: SettingField,
+		measure: SettingMeasure,
+		stored: unknown
+	): Pick<PageValuePickerOptions, 'scale' | 'range' | 'value' | 'named' | 'count'> {
+		const value = measure.read(stored);
+		const named: PageValueNamed[] = [];
+		if (value === undefined) { named.push({ value: NOT_SET, label: this.format.text('serverSettingsNotSet') }); }
+
+		// Log files kept for 0 days are never deleted; the menu names that rather than offering 0.
+		if (/MaxAgeDays$/u.test(field.path) && measure.range.minimum === 0) {
+			named.push({
+				value: 0,
+				label: this.format.text('serverSettingsForever'),
+				hint: this.format.text('serverSettingsNeverDeleted'),
+				last: true
+			});
+		}
+
+		return {
+			scale: measure.scale,
+			range: measure.range,
+			value: value ?? NOT_SET,
+			...(named.length === 0 ? {} : { named }),
+			...this.countWords(field)
+		};
+	}
+
+	/** How a count reads, for the counts whose thing the Desktop can name. */
+	private countWords(field: SettingField): Pick<PageValuePickerOptions, 'count'> {
+		return /MaxBackups$/u.test(field.path)
+			? { count: (_amount: string, value: number) => this.format.counted('serverSettingsFiles', value) }
+			: {};
+	}
+
+	/** A typed amount: kept once the setting can hold it, otherwise the row says why. */
+	private typeMeasure(field: SettingField, measure: SettingMeasure, typing: PageValueTyping): void {
+		this.typing.set(field.path, typing);
+		const before = this.local.get(field.path);
+		const value = parseValue(measure.scale, typing.text, typing.unit);
+		const stored = value === undefined ? undefined : measure.write(value);
+		const words = (amount: number): string =>
+			valueWords(this.pageFormat, measure.scale, amount, this.countWords(field));
+		const problem =
+			value === undefined || stored === undefined
+				? this.pageFormat.text('valueNotNumber', { name: field.label, example: '10' })
+				: valueProblem(value, measure.range) === 'tooLarge'
+					? this.pageFormat.text('valueTooLarge', { name: field.label, maximum: words(measure.range.maximum) })
+					: valueProblem(value, measure.range) === 'tooSmall'
+						? this.pageFormat.text('valueTooSmall', { name: field.label, minimum: words(measure.range.minimum) })
+						: undefined;
+
+		if (problem === undefined) {
+			this.edit(field.path, stored);
+
+			return;
+		}
+
+		this.local.set(field.path, problem);
+
+		if (before !== problem) { this.renderKeepingFocus(); }
+		else { this.updateButtonsNow(); }
 	}
 
 	/** A secret is never shown: it reads Set or Not set, and a dialog takes a new value. */
@@ -1033,7 +1171,7 @@ export class ServerSettingsPage extends Disposable implements PageView {
 		this.renderKeepingFocus();
 	}
 
-	/** A typed value: a number or a duration is checked here, and sent once it reads as one. */
+	/** A typed value: a number is checked here, and sent once it reads as one. */
 	private editText(field: SettingField, typed: string): void {
 		const text = typed.trim();
 
@@ -1043,18 +1181,6 @@ export class ServerSettingsPage extends Disposable implements PageView {
 				text !== '' && Number.isFinite(number) && (field.type === 'number' || Number.isSafeInteger(number));
 			this.edit(field.path, valid ? number : typed);
 			if (!valid) { this.local.set(field.path, this.format.text('serverSettingsNumberInvalid')); }
-			this.updateButtonsNow();
-
-			return;
-		}
-
-		if (field.type === 'duration') {
-			this.edit(field.path, text);
-
-			if (durationNanoseconds(text) === undefined) {
-				this.local.set(field.path, this.format.text('serverSettingsDurationInvalid'));
-			}
-
 			this.updateButtonsNow();
 
 			return;
@@ -1165,6 +1291,22 @@ export class ServerSettingsPage extends Disposable implements PageView {
 				};
 			}
 
+			const measure = settingMeasure(field);
+
+			if (measure !== undefined) {
+				const range = valueRangeWords(this.pageFormat, measure.scale, measure.range, this.countWords(field));
+				const hint = [helpWithoutUnit(field.help), range].filter((part) => part !== undefined && part !== '').join(' ');
+
+				return {
+					kind: 'value',
+					id: key,
+					label: field.label,
+					...this.pickerOptions(field, measure, value),
+					...(hint === '' ? {} : { hint }),
+					half: true
+				};
+			}
+
 			return {
 				kind: 'text',
 				id: key,
@@ -1191,8 +1333,21 @@ export class ServerSettingsPage extends Disposable implements PageView {
 					const key = itemKey(field);
 					const value = values[key];
 
+					const measure = settingMeasure(field);
+
 					if (field.type === 'boolean') {
 						next[key] = value === true;
+					} else if (measure !== undefined) {
+						if (typeof value !== 'number' || value === NOT_SET) {
+							// A duration left unset takes the server's default; a count needs a value.
+							if (field.type === 'duration') { next[key] = ''; continue; }
+
+							return { field: key, error: format.text('serverSettingsChooseValue') };
+						}
+
+						const stored = measure.write(value);
+						if (stored === undefined) { return { field: key, error: format.text('serverSettingsNumberInvalid') }; }
+						next[key] = stored;
 					} else if (field.secret) {
 						// Left empty, the stored secret stays: the server keeps a masked value.
 						next[key] = typeof value === 'string' ? value : item?.[key] ?? '';
@@ -1456,6 +1611,7 @@ export class ServerSettingsPage extends Disposable implements PageView {
 		const saved = response.data.value;
 		this.drafts.delete(category.category);
 		this.local.clear();
+		this.typing.clear();
 		const revision = format.count(saved.revision);
 		this.pane.toast(
 			saved.pendingId !== undefined

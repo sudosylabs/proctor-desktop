@@ -6,6 +6,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { AdministrationValue, SettingsCategory } from './administrationProtocol.js';
+import type { ValueRange, ValueScale } from '../values/valueScale.js';
 
 export type SettingsSchema = AdministrationValue<'settingsSchema'>;
 export type SettingsCategorySchema = SettingsSchema['categories'][number];
@@ -258,4 +259,99 @@ export function durationNanoseconds(text: string): number | undefined {
 	}
 
 	return consumed > 0 && consumed === trimmed.length ? total : undefined;
+}
+
+/** A setting that is an amount, as the value picker offers it. */
+export interface SettingMeasure {
+	readonly scale: ValueScale;
+	readonly range: ValueRange;
+	/** The stored value as the picker's number, or undefined when it isn't one. */
+	read(stored: unknown): number | undefined;
+	/** The picker's number as the server stores it, or undefined when the setting can't hold it. */
+	write(value: number): unknown;
+}
+
+const MEBIBYTE = 1024 * 1024;
+
+/** The last part of a setting's path, as `MaxSizeMB` in `Log.Targets[].MaxSizeMB`. */
+function settingName(path: string): string {
+	return path.slice(path.lastIndexOf('.') + 1);
+}
+
+/**
+ * How an integer or a duration setting is offered: a duration in seconds; an integer named for
+ * bytes, KiB or MB as a size; one named for days as days; any other integer as a count. A number
+ * that isn't whole stays typed.
+ */
+export function settingMeasure(field: SettingField): SettingMeasure | undefined {
+	if (field.type === 'duration') {
+		const bound = (text: string | undefined, fallback: number): number => {
+			const nanoseconds = text === undefined ? undefined : durationNanoseconds(text);
+
+			return nanoseconds === undefined ? fallback : nanoseconds / 1e9;
+		};
+
+		return {
+			scale: 'seconds',
+			range: {
+				minimum: bound(field.minimumDuration, 0),
+				maximum: bound(field.maximumDuration, Number.POSITIVE_INFINITY)
+			},
+			read: (stored) => {
+				const nanoseconds = typeof stored === 'string' ? durationNanoseconds(stored) : undefined;
+
+				return nanoseconds === undefined ? undefined : nanoseconds / 1e9;
+			},
+			write: (value) => durationText(value)
+		};
+	}
+
+	if (field.type !== 'integer') { return undefined; }
+
+	const name = settingName(field.path);
+	const [scale, factor]: readonly [ValueScale, number] = /Bytes$/u.test(name)
+		? ['bytes', 1]
+		: /KiB$/u.test(name)
+			? ['bytes', 1024]
+			: /MB$/u.test(name)
+				? ['bytes', MEBIBYTE]
+				: /Days$/u.test(name)
+					? ['days', 1]
+					: ['count', 1];
+
+	return {
+		scale,
+		range: {
+			minimum: (field.minimum ?? 0) * factor,
+			maximum: (field.maximum ?? Number.POSITIVE_INFINITY) * factor
+		},
+		read: (stored) => (typeof stored === 'number' && Number.isFinite(stored) ? stored * factor : undefined),
+		write: (value) => {
+			const stored = value / factor;
+
+			return Number.isSafeInteger(stored) ? stored : undefined;
+		}
+	};
+}
+
+/** Seconds as the server writes a duration: "90s" as "1m30s", "0.25" as "250ms". */
+export function durationText(seconds: number): string {
+	if (!Number.isInteger(seconds)) { return `${Math.round(seconds * 1000)}ms`; }
+	if (seconds === 0) { return '0s'; }
+
+	const hours = Math.floor(seconds / 3600);
+	const minutes = Math.floor((seconds % 3600) / 60);
+	const rest = seconds % 60;
+
+	return `${hours > 0 ? `${hours}h` : ''}${minutes > 0 ? `${minutes}m` : ''}${rest > 0 ? `${rest}s` : ''}`;
+}
+
+/** Help that only named the unit a bare number was in, which the picker now says itself. */
+export function helpWithoutUnit(help: string | undefined): string | undefined {
+	if (help === undefined) { return undefined; }
+
+	const rest = help.replace(/^In (?:bytes|KiB|MiB|MB|seconds|days)[.,]\s*/u, '');
+	if (rest === '') { return undefined; }
+
+	return rest === help ? help : rest.charAt(0).toUpperCase() + rest.slice(1);
 }
