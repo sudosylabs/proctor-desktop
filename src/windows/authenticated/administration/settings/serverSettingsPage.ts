@@ -183,6 +183,20 @@ const EMPTY_LISTS: Readonly<Record<string, EmptyListWords>> = {
 };
 
 /** A certificate the server names by its PEM form: typed or pasted in full, in the mono face. */
+/** Whether two list items are the same: the document is read afresh, so they are compared by content. */
+function sameItem(a: ListItem, b: ListItem): boolean {
+	return JSON.stringify(a) === JSON.stringify(b);
+}
+
+/** A label inside a sentence: "Address" becomes "address", while "CA PEM" stays as it is. */
+function inSentence(label: string): string {
+	const second = label.charAt(1);
+
+	return second !== '' && second === second.toLowerCase() && second !== second.toUpperCase()
+		? label.charAt(0).toLowerCase() + label.slice(1)
+		: label;
+}
+
 function isPem(field: SettingField): boolean {
 	return field.type === 'string' && !field.secret && field.path.endsWith('PEM');
 }
@@ -1133,14 +1147,27 @@ export class ServerSettingsPage extends Disposable implements PageView {
 		const format = this.format;
 		const fields = itemFields(category.fields, list).filter((field) => field.type !== 'object_list');
 		const [first, second, ...rest] = fields;
-		const shown = rest.slice(0, 2);
+		// Certificates don't fit a cell; the dialog shows them.
+		const shown = rest.filter((field) => !isPem(field)).slice(0, 2);
 		const cellText = (field: SettingField, item: ListItem) =>
 			this.valueText(field, item[itemKey(field)]);
+		// A row the draft adds or changes is marked until it is saved; an item is known by its name.
+		const saved = this.saved();
+		const savedList = saved === undefined ? [] : settingValue(readSettingsDocument(saved.value), list.path);
+		const savedItems = Array.isArray(savedList) ? (savedList as ListItem[]) : [];
+		const nameOf = (item: ListItem) => (first === undefined ? undefined : JSON.stringify(item[itemKey(first)]));
+		const change = (item: ListItem): 'serverSettingsItemAdded' | 'serverSettingsItemChanged' | undefined =>
+			savedItems.some((candidate) => sameItem(candidate, item))
+				? undefined
+				: savedItems.some((candidate) => nameOf(candidate) === nameOf(item))
+					? 'serverSettingsItemChanged'
+					: 'serverSettingsItemAdded';
 
 		return this.blockStore.add(
 			new PageTable<ListItem>(section.content, {
 				label: list.label,
 				rowId: (item) => JSON.stringify(item),
+				marked: (item) => change(item) !== undefined,
 				pageSize: 50,
 				labels: {
 					previous: format.text('pagerPrevious'),
@@ -1158,16 +1185,18 @@ export class ServerSettingsPage extends Disposable implements PageView {
 							primary: first === undefined ? '' : cellText(first, item),
 							strong: true,
 							code: true,
+							...(change(item) === undefined ? {} : { tag: format.text(change(item)!) }),
 							...(second === undefined ? {} : { secondary: cellText(second, item), secondaryMono: true })
 						})
 					},
 					...shown.map((field) => ({
 						label: field.label,
-						width: '200px',
+						width: field.secret ? '88px' : '260px',
 						cell: (item: ListItem) => ({
 							kind: 'text' as const,
 							primary: cellText(field, item),
-							code: field.type !== 'boolean' && !field.secret
+							code: field.type !== 'boolean' && !field.secret,
+							quiet: field.secret === true
 						})
 					}))
 				],
@@ -1292,11 +1321,19 @@ export class ServerSettingsPage extends Disposable implements PageView {
 
 	private replaceSecret(field: SettingField, set: boolean): void {
 		const format = this.format;
+		const pem = field.path.endsWith('PEM');
 		this.localDialog(
 			format.text(set ? 'serverSettingsSecretTitle' : 'serverSettingsSecretSetTitle', { name: field.label }),
 			field.help,
 			[
-				{ kind: 'text', id: 'secret', label: field.label, required: true, mono: true },
+				{
+					kind: 'secret',
+					id: 'secret',
+					label: field.label,
+					required: true,
+					pem,
+					...(pem ? { hint: format.text('serverSettingsSecretPemHint') } : {})
+				},
 				{ kind: 'note', id: 'note', text: format.text('serverSettingsSecretNote'), icon: 'status.locked' }
 			],
 			format.text(set ? 'serverSettingsReplace' : 'serverSettingsSet'),
@@ -1389,24 +1426,53 @@ export class ServerSettingsPage extends Disposable implements PageView {
 				};
 			}
 
+			if (field.secret) {
+				const stored = typeof value === 'string' && value !== '';
+
+				return {
+					kind: 'secret',
+					id: key,
+					label: field.label,
+					...(field.help === undefined ? {} : { hint: field.help }),
+					required: !stored,
+					pem: field.path.endsWith('PEM'),
+					...(stored ? { placeholder: format.text('serverSettingsItemKeep') } : {})
+				};
+			}
+
+			if (isPem(field)) {
+				return {
+					kind: 'longText',
+					id: key,
+					label: field.label,
+					...(field.help === undefined ? {} : { hint: field.help }),
+					mono: true,
+					rows: 4,
+					value: typeof value === 'string' ? value : ''
+				};
+			}
+
 			return {
 				kind: 'text',
 				id: key,
 				label: field.label,
 				hint: field.help,
 				mono: true,
-				value: field.secret ? '' : value === undefined || value === null ? '' : Array.isArray(value) ? value.join(', ') : String(value),
-				...(field.secret && typeof value === 'string' && value !== ''
-					? { placeholder: format.text('serverSettingsItemKeep') }
-					: {})
+				value: value === undefined || value === null ? '' : Array.isArray(value) ? value.join(', ') : String(value)
 			};
 		});
+		// The name and the address beside it, as the list shows them.
+		const [nameField, addressField] = formFields;
+		const placed =
+			nameField?.kind === 'text' && addressField?.kind === 'text'
+				? [{ ...nameField, half: true }, { ...addressField, half: true }, ...formFields.slice(2)]
+				: formFields;
 		this.localDialog(
 			name === undefined
 				? format.text('serverSettingsItemNew', { name: list.label })
 				: format.text('serverSettingsItemTitle', { name }),
 			list.help,
-			formFields,
+			placed,
 			format.text('serverSettingsApply'),
 			(values) => {
 				const next: Record<string, unknown> = { ...(item ?? {}) };
@@ -1431,8 +1497,13 @@ export class ServerSettingsPage extends Disposable implements PageView {
 						if (stored === undefined) { return { field: key, error: format.text('serverSettingsNumberInvalid') }; }
 						next[key] = stored;
 					} else if (field.secret) {
-						// Left empty, the stored secret stays: the server keeps a masked value.
-						next[key] = typeof value === 'string' ? value : item?.[key] ?? '';
+						if (typeof value === 'string') {
+							next[key] = value;
+							continue;
+						}
+
+						// Left empty, the stored secret stays; checked below against what it is bound to.
+						next[key] = item?.[key] ?? '';
 					} else if (field.type === 'integer' || field.type === 'number') {
 						const number = Number(value);
 
@@ -1448,13 +1519,36 @@ export class ServerSettingsPage extends Disposable implements PageView {
 					}
 				}
 
+				// A kept secret is bound to some of its item's fields: changing one needs it again.
+				for (const field of fields) {
+					const key = itemKey(field);
+					if (!field.secret || item === undefined || typeof values[key] === 'string') { continue; }
+					if (typeof item[key] !== 'string' || item[key] === '') { continue; }
+					const moved = fields.find(
+						(peer) =>
+							field.destinationFields?.includes(itemKey(peer)) === true &&
+							JSON.stringify(next[itemKey(peer)] ?? '') !== JSON.stringify(item[itemKey(peer)] ?? '')
+					);
+
+					if (moved !== undefined) {
+						return {
+							field: key,
+							error: format.text('serverSettingsSecretAgain', {
+								field: inSentence(moved.label),
+								secret: inSentence(field.label)
+							})
+						};
+					}
+				}
+
 				this.edit(
 					list.path,
-					item === undefined ? [...items, next] : items.map((candidate) => (candidate === item ? next : candidate))
+					item === undefined ? [...items, next] : items.map((candidate) => (sameItem(candidate, item) ? next : candidate))
 				);
 
 				return undefined;
-			}
+			},
+			'medium'
 		);
 	}
 
@@ -1463,7 +1557,7 @@ export class ServerSettingsPage extends Disposable implements PageView {
 		if (saved === undefined) { return; }
 		const current = settingValue(this.document(saved), list.path);
 		const items = Array.isArray(current) ? (current as ListItem[]) : [];
-		this.edit(list.path, items.filter((candidate) => candidate !== item));
+		this.edit(list.path, items.filter((candidate) => !sameItem(candidate, item)));
 	}
 
 	/**
@@ -1477,7 +1571,8 @@ export class ServerSettingsPage extends Disposable implements PageView {
 		confirmLabel: string,
 		apply: (
 			values: Readonly<Record<string, string | number | boolean | readonly string[] | undefined>>
-		) => { readonly field: string; readonly error: string } | undefined | void
+		) => { readonly field: string; readonly error: string } | undefined | void,
+		size: 'small' | 'medium' = 'small'
 	): void {
 		let failure: { readonly field: string; readonly error: string } | undefined;
 		this.instantiationService.createInstance(
@@ -1488,7 +1583,7 @@ export class ServerSettingsPage extends Disposable implements PageView {
 				fields,
 				confirmLabel,
 				confirmIcon: 'action.confirm',
-				size: 'small',
+				size,
 				submit: (values) => {
 					failure = apply(values) ?? undefined;
 

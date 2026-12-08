@@ -247,6 +247,16 @@ export const pageMessages = Object.freeze({
 		defaultMessage: 'Cancel',
 		description: 'Close a dialog without changing anything.'
 	}),
+	secretShow: defineMessage({
+		id: 'page.secret.show',
+		defaultMessage: 'Show',
+		description: 'Shows a hidden secret being typed, to check it.'
+	}),
+	secretHide: defineMessage({
+		id: 'page.secret.hide',
+		defaultMessage: 'Hide',
+		description: 'Hides a secret being typed again.'
+	}),
 	undo: defineMessage({
 		id: 'page.action.undo',
 		defaultMessage: 'Undo',

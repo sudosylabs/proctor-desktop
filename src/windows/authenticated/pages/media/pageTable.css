@@ -50,6 +50,13 @@
 	.prctr-page-table tr > :last-child {
 		padding-inline-end: 0;
 	}
+	/* A marked row, such as one added since the last save, has an accent edge and its text clears it. */
+	.prctr-page-table tbody tr[data-marked='true'] > :first-child {
+		box-shadow:
+			inset 2px 0 0 var(--prctr-color-brand-accent),
+			inset 0 -1px 0 var(--prctr-color-border-default);
+		padding-inline-start: 12px;
+	}
 	.prctr-page-table tbody tr:hover td,
 	.prctr-page-table tbody tr:has(:focus-visible) td {
 		background: var(--prctr-color-interaction-hover);
@@ -143,6 +150,19 @@
 	}
 	.prctr-page-table .prctr-page-table__primary {
 		color: var(--prctr-color-text-primary);
+	}
+	.prctr-page-table .prctr-page-table__line {
+		align-items: baseline;
+		display: flex;
+		gap: 10px;
+		min-inline-size: 0;
+	}
+	.prctr-page-table .prctr-page-table__tag {
+		color: var(--prctr-color-text-link);
+		flex: none;
+		font-family: var(--prctr-typography-font-application);
+		font-size: 12px;
+		font-weight: var(--prctr-typography-weight-medium);
 	}
 	.prctr-page-table .prctr-page-table__text[data-strong='true'] .prctr-page-table__primary {
 		font-weight: var(--prctr-typography-weight-medium);

@@ -144,7 +144,7 @@ void test('sandboxed Chromium renderer runs deterministic browser fixtures', asy
 		assert.equal(renderer.workbenchKernelTests, '27', 'workbench kernel tests');
 		assert.equal(
 			renderer.controlExplorer,
-			'{"fixtures":7,"states":88,"interactions":91,"themes":4}',
+			'{"fixtures":7,"states":88,"interactions":94,"themes":4}',
 			'Control Explorer'
 		);
 	});

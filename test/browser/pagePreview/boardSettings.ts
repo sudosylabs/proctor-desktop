@@ -2568,6 +2568,7 @@ export const BOARD_SETTINGS_SCHEMA = {
 					"type": "string",
 					"label": "Token",
 					"secret": true,
+					"destinationFields": ["Name", "Address", "ServerName", "CAPEM"],
 					"apply": "live",
 					"affectsExams": true,
 					"lockoutRisk": false,

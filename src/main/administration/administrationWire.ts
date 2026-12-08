@@ -1056,6 +1056,9 @@ function settingField(f: Schema<'SettingsField'>) {
 		label: f.label,
 		...(f.help === '' ? {} : { help: f.help }),
 		secret: f.secret,
+		...(f.destination_fields === undefined || f.destination_fields.length === 0
+			? {}
+			: { destinationFields: f.destination_fields }),
 		apply: f.apply,
 		affectsExams: f.affects_exams,
 		lockoutRisk: f.lockout_risk,

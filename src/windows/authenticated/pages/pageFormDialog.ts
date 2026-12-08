@@ -32,6 +32,7 @@ import {
 } from '../../../shared/values/valueScale.js';
 import { pageField } from './pageForm.js';
 import { TextAreaControl } from '../../workbench/controls/textAreaControl.js';
+import { SecretFieldControl } from '../../workbench/controls/secretFieldControl.js';
 import { IPageFormatService } from './pageFormat.js';
 import { IInstantiationService } from '../../../vs/platform/instantiation/common/instantiation.js';
 import { IPagePaneContext } from './pagePaneContext.js';
@@ -66,6 +67,20 @@ export type PageFormField = PageFormPlacement &
 			readonly mono?: boolean;
 			/** Shown for reference and not sent, as a current address beside a new one. */
 			readonly readOnly?: boolean;
+		}
+		| {
+			/** A secret, hidden with Show and Hide; never filled with a stored value. */
+			readonly kind: 'secret';
+			readonly id: string;
+			readonly label: string;
+			readonly hint?: string;
+			readonly required?: boolean;
+			/** Shown while empty, such as "Kept as it is". */
+			readonly placeholder?: string;
+			/** A key in PEM, over several lines. */
+			readonly pem?: boolean;
+			/** Said under the field from the start, as when a change needs it typed again. */
+			readonly error?: string;
 		}
 		| {
 			readonly kind: 'longText';
@@ -411,6 +426,31 @@ export class PageFormDialog<
 						});
 					},
 					focus: () => control.input.focus()
+				};
+			}
+
+			case 'secret': {
+				const field = pageField(host, spec.label, spec.hint);
+				const control = this._register(
+					new SecretFieldControl(field.element, {
+						pem: spec.pem === true,
+						showLabel: this.format.text('secretShow'),
+						hideLabel: this.format.text('secretHide'),
+						id: field.id,
+						describedBy: field.hint.id,
+						...(spec.placeholder === undefined ? {} : { placeholder: spec.placeholder }),
+						required: spec.required === true
+					})
+				);
+				field.element.append(field.hint);
+
+				if (spec.error !== undefined) { this.setHint(field.hint, control.input, spec.hint, spec.error); }
+
+				return {
+					spec,
+					value: () => (control.value.trim() === '' ? undefined : control.value.trim()),
+					setError: (error) => this.setHint(field.hint, control.input, spec.hint, error),
+					focus: () => control.focus()
 				};
 			}
 

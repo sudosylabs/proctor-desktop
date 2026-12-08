@@ -17,6 +17,7 @@ import { SelectControl } from '../../../src/windows/workbench/controls/selectCon
 import { BannerControl } from '../../../src/windows/workbench/controls/bannerControl.ts';
 import { ToastHost } from '../../../src/windows/workbench/controls/toastHost.ts';
 import { proctorIconFactory } from '../../../src/windows/workbench/theme/proctorIcon.ts';
+import { SecretFieldControl } from '../../../src/windows/workbench/controls/secretFieldControl.ts';
 import type { ControlFixtureResult } from './manifest.ts';
 
 /** Proctor's own controls for LaunchWindow and AuthenticatedWindow, in every kind and state. */
@@ -143,6 +144,15 @@ export function proctorControlsFixture(host: HTMLElement): ControlFixtureResult 
 	store.add(toggle.onDidChange((on) => changes.push(`minimap:${on}`)));
 	store.add(stepper.onDidChange((value) => changes.push(`font:${value}`)));
 
+	const secrets = group('proctor-secrets');
+	secrets.style.flexDirection = 'column';
+	secrets.style.maxInlineSize = '512px';
+	const password = store.add(new SecretFieldControl(secrets, { showLabel: 'Show', hideLabel: 'Hide' }));
+	const kept = store.add(
+		new SecretFieldControl(secrets, { showLabel: 'Show', hideLabel: 'Hide', placeholder: 'Kept as it is' })
+	);
+	const key = store.add(new SecretFieldControl(secrets, { pem: true, showLabel: 'Show', hideLabel: 'Hide' }));
+
 	return {
 		states: 19,
 		disposable: {
@@ -182,7 +192,29 @@ export function proctorControlsFixture(host: HTMLElement): ControlFixtureResult 
 				true
 			) { throw new Error('A locked action hides its lock and names why'); }
 
-			return 7;
+			const toggles = (field: SecretFieldControl) =>
+				field.element.querySelector<HTMLButtonElement>('.prctr-secret-field__toggle')!;
+
+			if (password.input.getAttribute('type') !== 'password') { throw new Error('A secret is typed hidden'); }
+
+			toggles(password).click();
+
+			if (password.input.getAttribute('type') !== 'text' || toggles(password).getAttribute('aria-pressed') !== 'true') { throw new Error('Show sets a secret in sight and says so'); }
+
+			if (!toggles(kept).hidden) { throw new Error('A kept secret has nothing to show until something is typed'); }
+
+			const pem = '-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASC\n-----END PRIVATE KEY-----';
+			const paste = new DataTransfer();
+			paste.setData('text/plain', pem);
+			key.input.dispatchEvent(
+				new InputEvent('beforeinput', { inputType: 'insertFromPaste', dataTransfer: paste, bubbles: true, cancelable: true })
+			);
+
+			if (key.value !== pem) { throw new Error('A pasted key is kept whole'); }
+
+			if (key.input.value.split('\n')[1] !== '•'.repeat(32) || !key.input.value.startsWith('-----BEGIN')) { throw new Error('A hidden key keeps BEGIN and END in sight and covers the rest'); }
+
+			return 10;
 		}
 	};
 }

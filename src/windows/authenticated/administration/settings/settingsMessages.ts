@@ -384,6 +384,21 @@ export const settingsMessages = Object.freeze({
 		defaultMessage: 'Edit {name}',
 		description: 'Title of the dialog that edits an item of a list of objects.'
 	}),
+	serverSettingsItemChanged: defineMessage({
+		id: 'administration.server.settings.item.changed',
+		defaultMessage: 'Changed',
+		description: 'Beside an item of a list changed since the settings were last saved.'
+	}),
+	serverSettingsSecretAgain: defineMessage({
+		id: 'administration.server.settings.secret.again',
+		defaultMessage: 'The {field} changed, so type the {secret} again.',
+		description: 'Under a kept secret whose item changed a field the secret is bound to, such as a host’s address.'
+	}),
+	serverSettingsSecretPemHint: defineMessage({
+		id: 'administration.server.settings.secret.pemhint',
+		defaultMessage: 'Paste the whole key, from BEGIN to END.',
+		description: 'Hint under a private key in PEM being replaced.'
+	}),
 	serverSettingsItemKeep: defineMessage({
 		id: 'administration.server.settings.item.keep',
 		defaultMessage: 'Kept as it is',

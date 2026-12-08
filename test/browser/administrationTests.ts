@@ -72,6 +72,28 @@ const metricsSchema = {
 	fields: [{ ...liveEffect, path: 'Metrics.Enabled', type: 'boolean', label: 'Metrics endpoint', secret: false }]
 } as const;
 
+/** Hosts with a token bound to each host's name and address, as the server binds it. */
+const executionSchema = {
+	category: 'Execution',
+	label: 'Code execution',
+	help: 'The hosts that run candidates’ code during exams.',
+	editable: true,
+	testable: false,
+	fields: [
+		{ ...liveEffect, path: 'Execution.Hosts', type: 'object_list', label: 'Hosts', secret: false },
+		{ ...liveEffect, path: 'Execution.Hosts[].Name', type: 'string', label: 'Name', secret: false },
+		{ ...liveEffect, path: 'Execution.Hosts[].Address', type: 'string', label: 'Address', secret: false },
+		{
+			...liveEffect,
+			path: 'Execution.Hosts[].Token',
+			type: 'string',
+			label: 'Token',
+			secret: true,
+			destinationFields: ['Name', 'Address']
+		}
+	]
+} as const;
+
 const refuse: AccountClient = Object.freeze({
 	async request() {
 		return { kind: 'error' as const, reason: 'unavailable' as const };
@@ -145,11 +167,17 @@ class FakeAdministration implements AdministrationClient {
 					}
 				});
 			case 'settingsSchema':
-				return data('settingsSchema', { categories: [metricsSchema] });
+				return data('settingsSchema', { categories: [metricsSchema, executionSchema] });
 			case 'settings':
 				return data('settings', {
 					categories: [
-						{ category: 'Metrics', revision: 4, value: '{"Enabled":false}', updatedAt: NOW - DAY }
+						{ category: 'Metrics', revision: 4, value: '{"Enabled":false}', updatedAt: NOW - DAY },
+						{
+							category: 'Execution',
+							revision: 2,
+							value: '{"Hosts":[{"Name":"gpu-1","Address":"gpu-1.example:7443","Token":"********"}]}',
+							updatedAt: NOW - DAY
+						}
 					]
 				});
 			case 'settingsStatus':
@@ -614,6 +642,50 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 		await wait(() => undo() !== undefined, 'Undo in the toast');
 		undo()!.click();
 		await wait(() => viewTab()?.getAttribute('aria-selected') === 'true', 'the view back, and shown');
+
+		// A host's token is typed hidden; changing the address it is bound to asks for it again.
+		assign('serverSettings', 'Metrics');
+		const executionLink = (): HTMLElement | undefined =>
+			[...root.querySelectorAll<HTMLElement>('a, button')].find(
+				(candidate) => candidate.textContent?.trim() === 'Code execution'
+			);
+		await wait(() => executionLink() !== undefined, 'the Code execution category');
+		executionLink()!.click();
+		const hostMenu = (): HTMLButtonElement | null =>
+			root.querySelector<HTMLButtonElement>('[aria-label="Actions for gpu-1"]');
+		await wait(() => hostMenu() !== null, 'the host’s row');
+		hostMenu()!.click();
+		[...[...document.querySelectorAll<HTMLElement>('.prctr-menu')].at(-1)!.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+			.find((item) => item.textContent?.trim() === 'Edit')!
+			.click();
+		const hostDialog = (): HTMLDialogElement | null => host.querySelector('dialog[open]');
+		await wait(() => hostDialog()?.querySelector('input[type="password"]') !== null && hostDialog() !== null, 'the host dialog');
+		const token = hostDialog()!.querySelector<HTMLInputElement>('input[type="password"]')!;
+		check(token.placeholder === 'Kept as it is', 'A kept token says so, and is never filled in');
+		const address = [...hostDialog()!.querySelectorAll<HTMLInputElement>('input')].find(
+			(input) => input.value === 'gpu-1.example:7443'
+		)!;
+		address.value = 'gpu-9.example:7443';
+		address.dispatchEvent(new Event('input', { bubbles: true }));
+		button('Apply', hostDialog()!)!.click();
+		await wait(
+			() => hostDialog()?.textContent?.includes('The address changed, so type the token again.') === true,
+			'the token asked again'
+		);
+		token.value = 'new-token';
+		token.dispatchEvent(new Event('input', { bubbles: true }));
+		const show = [...hostDialog()!.querySelectorAll<HTMLButtonElement>('button')].find(
+			(candidate) => candidate.textContent === 'Show'
+		);
+		check(show !== undefined, 'A typed token can be shown');
+		show.click();
+		check(token.type === 'text' && show.textContent === 'Hide', 'Shown, it reads Hide');
+		button('Apply', hostDialog()!)!.click();
+		await wait(() => hostDialog() === null, 'the host changed in the draft');
+		await wait(
+			() => root.querySelector('tr[data-marked="true"]')?.textContent?.includes('Changed') === true,
+			'the changed host marked until saved'
+		);
 
 		// A change that applies at once opens the review, which says so and offers to save it.
 		assign('serverSettings', 'Metrics');
