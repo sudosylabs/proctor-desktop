@@ -105,7 +105,6 @@ export class PeriodsPage extends Disposable implements PageView {
 				query(),
 				{
 					label: format.text('periodsTable'),
-					description: format.text('periodsOwnedNote'),
 					filters,
 					sorting: {
 						initial: { key: 'start', dir: 'asc' },
@@ -284,9 +283,6 @@ export class PeriodsPage extends Disposable implements PageView {
 				period === undefined
 					? this.format.text('periodsNewTitle')
 					: this.format.text('periodsEditTitle', { name }),
-			...(period === undefined
-				? { description: this.format.text('periodsNewDescription') }
-				: {}),
 			confirmLabel: this.format.text(
 				period === undefined ? 'periodsCreate' : 'structureSave'
 			),

@@ -488,11 +488,9 @@ export class UserPage extends Disposable implements PageView {
 				? false
 				: {
 					title: this.format.text('userAffiliationsEmptyTitle'),
-					text: this.format.text(
-						this.user.data?.disabledAt === undefined
-							? 'userAffiliationsEmpty'
-							: 'userAffiliationsEmptyDisabled'
-					),
+					...(this.user.data?.disabledAt === undefined
+						? {}
+						: { text: this.format.text('userAffiliationsEmptyDisabled') }),
 					...(!this.canGiveAccess
 						? {}
 						: {
@@ -687,7 +685,6 @@ export class UserPage extends Disposable implements PageView {
 	private sessionsEmpty(): PageEmpty {
 		return {
 			title: this.format.text('userSessionsEmptyTitle'),
-			text: this.format.text('userSessionsEmpty')
 		};
 	}
 
@@ -874,10 +871,7 @@ export class UserPage extends Disposable implements PageView {
 		const first = user.firstName ?? user.displayName;
 		void this.openForm({
 			title: this.format.text('userAddAffiliationTitle'),
-			description: this.format.text('userAffiliationDescription', {
-				name: user.displayName,
-				institution: this.format.institution ?? ''
-			}),
+			description: this.format.text('userAffiliationDescription'),
 			confirmLabel: this.format.text('userAddAffiliationSave'),
 			confirmIcon: 'action.add',
 			fields: [
@@ -947,7 +941,7 @@ export class UserPage extends Disposable implements PageView {
 		];
 		void this.openForm({
 			title: this.format.text('userGrantRoleTitle'),
-			description: this.format.text('userGrantRoleDescription', { name: user.displayName }),
+			description: this.format.text('userGrantRoleDescription'),
 			confirmLabel: this.format.text('userGrantRoleSave'),
 			confirmIcon: 'admin.roles',
 			fields: [

@@ -76,7 +76,7 @@ export const profileMessages = Object.freeze({
 	}),
 	detailsManagedAdministrator: defineMessage({
 		id: 'account.profile.details.managed.administrator',
-		defaultMessage: '{institution} manages these. You can change them in Administration.',
+		defaultMessage: '{institution} manages these details.',
 		description:
 			'Account details, for someone who can open Administration; institution is its name.'
 	}),
@@ -145,7 +145,7 @@ export const profileMessages = Object.freeze({
 	unverifiedNotice: defineMessage({
 		id: 'account.profile.unverified.notice',
 		defaultMessage:
-			'Your email isn’t verified, so Proctor can’t use it to help you get back into your account.',
+			'Verify your email so you can get back into your account if you’re ever locked out.',
 		description: 'Explains an unverified email address.'
 	}),
 	sendVerification: defineMessage({
@@ -171,7 +171,7 @@ export const profileMessages = Object.freeze({
 	noticesDescription: defineMessage({
 		id: 'account.profile.notices.description',
 		defaultMessage:
-			'{institution} keeps exam records for a set time. These are about to reach it.',
+			'Deleted when {institution}’s retention period ends.',
 		description: 'Explains retention notices; institution is its name.'
 	}),
 	noticesDescriptionGeneric: defineMessage({

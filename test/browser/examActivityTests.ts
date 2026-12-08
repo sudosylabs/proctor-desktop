@@ -372,7 +372,7 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		);
 		check(
 			news.length === 1 &&
-			news[0]!.includes('2 candidates need a look') &&
+			news[0]!.includes('2 candidates need attention') &&
 			news[0]!.includes('Databases midterm'),
 			'A live sitting with candidates to look at is news; an old result and a later exam are not'
 		);

@@ -74,7 +74,7 @@ export const SETTINGS_MANIFEST = [
 		}),
 		description: defineMessage({
 			id: 'settings.hover.delay.description',
-			defaultMessage: 'How long to point at something before its tooltip shows.',
+			defaultMessage: 'How long you point at something before its tooltip shows.',
 			description: 'Description of the source workbench hover delay.'
 		})
 	},
@@ -311,7 +311,7 @@ export const SETTINGS_MANIFEST = [
 		}),
 		description: defineMessage({
 			id: 'settings.zoom.description',
-			defaultMessage: 'Makes everything in Proctor larger or smaller.',
+			defaultMessage: '',
 			description: 'Description of the interface zoom setting.'
 		})
 	},
@@ -385,7 +385,7 @@ export const SETTINGS_MANIFEST = [
 		}),
 		description: defineMessage({
 			id: 'settings.editor.fontsize.description',
-			defaultMessage: 'Text size in the editor.',
+			defaultMessage: '',
 			description: 'Description of the editor font size setting.'
 		})
 	},
@@ -408,7 +408,7 @@ export const SETTINGS_MANIFEST = [
 		}),
 		description: defineMessage({
 			id: 'settings.editor.lineheight.description',
-			defaultMessage: 'Space between lines in the editor.',
+			defaultMessage: '',
 			description: 'Description of the editor line height setting.'
 		})
 	},
@@ -431,7 +431,7 @@ export const SETTINGS_MANIFEST = [
 		}),
 		description: defineMessage({
 			id: 'settings.editor.tabsize.description',
-			defaultMessage: 'How wide one level of indentation looks.',
+			defaultMessage: 'Spaces shown for one level of indentation.',
 			description: 'Description of the editor tab size setting.'
 		})
 	},
@@ -475,7 +475,7 @@ export const SETTINGS_MANIFEST = [
 		}),
 		description: defineMessage({
 			id: 'settings.editor.linenumbers.description',
-			defaultMessage: 'Numbers beside each line of code.',
+			defaultMessage: '',
 			description: 'Description of the editor line numbers setting.'
 		})
 	},
@@ -496,7 +496,7 @@ export const SETTINGS_MANIFEST = [
 		}),
 		description: defineMessage({
 			id: 'settings.editor.minimap.description',
-			defaultMessage: 'A small outline of the file beside the code.',
+			defaultMessage: 'A small overview of the whole file beside the code.',
 			description: 'Description of the editor minimap setting.'
 		})
 	},
@@ -518,7 +518,7 @@ export const SETTINGS_MANIFEST = [
 		}),
 		description: defineMessage({
 			id: 'settings.editor.cursorstyle.description',
-			defaultMessage: 'The shape of the text cursor.',
+			defaultMessage: '',
 			description: 'Description of the editor cursor style setting.'
 		})
 	},
@@ -583,7 +583,7 @@ export const SETTINGS_MANIFEST = [
 		}),
 		description: defineMessage({
 			id: 'settings.accessibility.screenreader.description',
-			defaultMessage: 'Optimises the editor for screen readers.',
+			defaultMessage: '',
 			description: 'Description of the screen reader mode setting.'
 		})
 	},
@@ -651,7 +651,7 @@ export const SETTINGS_MANIFEST = [
 		}),
 		description: defineMessage({
 			id: 'settings.browser.zoom.description',
-			defaultMessage: 'Zoom for the pages an exam lets you open in its browser.',
+			defaultMessage: 'For web pages you open during an exam.',
 			description: 'Description of the integrated browser zoom setting.'
 		})
 	},

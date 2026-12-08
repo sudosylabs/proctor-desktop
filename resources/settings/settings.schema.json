@@ -1,6 +1,6 @@
 {
   "generatedBy": "settings.registry",
-  "registryFingerprint": "fnv1a64:2525ff4de11e6305",
+  "registryFingerprint": "fnv1a64:a7830bb4bf10f2aa",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "additionalProperties": true,
@@ -10,7 +10,7 @@
       "default": 500,
       "minimum": 0,
       "title": "Tooltip delay",
-      "description": "How long to point at something before its tooltip shows."
+      "description": "How long you point at something before its tooltip shows."
     },
     "workbench.hover.reducedDelay": {
       "type": "number",
@@ -155,7 +155,7 @@
       "minimum": 80,
       "maximum": 200,
       "title": "Interface size",
-      "description": "Makes everything in Proctor larger or smaller."
+      "description": ""
     },
     "editor.fontFamily": {
       "type": "string",
@@ -184,7 +184,7 @@
       "minimum": 12,
       "maximum": 24,
       "title": "Font size",
-      "description": "Text size in the editor."
+      "description": ""
     },
     "editor.lineHeight": {
       "type": "integer",
@@ -192,7 +192,7 @@
       "minimum": 16,
       "maximum": 40,
       "title": "Line height",
-      "description": "Space between lines in the editor."
+      "description": ""
     },
     "editor.tabSize": {
       "type": "integer",
@@ -200,7 +200,7 @@
       "minimum": 1,
       "maximum": 8,
       "title": "Tab size",
-      "description": "How wide one level of indentation looks."
+      "description": "Spaces shown for one level of indentation."
     },
     "editor.wordWrap": {
       "type": "string",
@@ -223,13 +223,13 @@
         "relative"
       ],
       "title": "Line numbers",
-      "description": "Numbers beside each line of code."
+      "description": ""
     },
     "editor.minimap.enabled": {
       "type": "boolean",
       "default": true,
       "title": "Minimap",
-      "description": "A small outline of the file beside the code."
+      "description": "A small overview of the whole file beside the code."
     },
     "editor.cursorStyle": {
       "type": "string",
@@ -240,7 +240,7 @@
         "underline"
       ],
       "title": "Cursor style",
-      "description": "The shape of the text cursor."
+      "description": ""
     },
     "editor.cursorBlinking": {
       "type": "string",
@@ -270,7 +270,7 @@
         "off"
       ],
       "title": "Screen reader mode",
-      "description": "Optimises the editor for screen readers."
+      "description": ""
     },
     "accessibility.announcementMode": {
       "type": "string",
@@ -297,7 +297,7 @@
       "minimum": 80,
       "maximum": 200,
       "title": "Exam browser zoom",
-      "description": "Zoom for the pages an exam lets you open in its browser."
+      "description": "For web pages you open during an exam."
     }
   },
   "patternProperties": {
@@ -311,7 +311,7 @@
           "minimum": 12,
           "maximum": 24,
           "title": "Font size",
-          "description": "Text size in the editor."
+          "description": ""
         },
         "editor.lineHeight": {
           "type": "integer",
@@ -319,7 +319,7 @@
           "minimum": 16,
           "maximum": 40,
           "title": "Line height",
-          "description": "Space between lines in the editor."
+          "description": ""
         },
         "editor.tabSize": {
           "type": "integer",
@@ -327,7 +327,7 @@
           "minimum": 1,
           "maximum": 8,
           "title": "Tab size",
-          "description": "How wide one level of indentation looks."
+          "description": "Spaces shown for one level of indentation."
         },
         "editor.wordWrap": {
           "type": "string",
@@ -350,13 +350,13 @@
             "relative"
           ],
           "title": "Line numbers",
-          "description": "Numbers beside each line of code."
+          "description": ""
         },
         "editor.minimap.enabled": {
           "type": "boolean",
           "default": true,
           "title": "Minimap",
-          "description": "A small outline of the file beside the code."
+          "description": "A small overview of the whole file beside the code."
         },
         "editor.cursorStyle": {
           "type": "string",
@@ -367,7 +367,7 @@
             "underline"
           ],
           "title": "Cursor style",
-          "description": "The shape of the text cursor."
+          "description": ""
         },
         "editor.cursorBlinking": {
           "type": "string",

@@ -247,7 +247,6 @@ export class AuditsPage extends Disposable implements PageView {
 						})
 					}
 				],
-				description: format.text('auditsNote'),
 				rowId: (audit) => audit.id,
 				rowName: (audit) => audit.summary,
 				// A row opens the event beside the list, as the board draws it.

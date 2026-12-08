@@ -284,12 +284,6 @@ export const tokensMessages = Object.freeze({
 		defaultMessage: 'Publish',
 		description: 'Header of the New token grid column for publishing and releasing.'
 	}),
-	tokenScopesHint: defineMessage({
-		id: 'account.tokens.scopes.hint',
-		defaultMessage:
-			'One row for each area, one column for each action. A greyed box says why it can’t be ticked.',
-		description: 'One line under What it can do in the New token dialog.'
-	}),
 	tokenAreaNeedsUnit: defineMessage({
 		id: 'account.tokens.area.needs.unit',
 		defaultMessage: 'Only on a token limited to one of your academic units',
@@ -335,19 +329,13 @@ export const tokensMessages = Object.freeze({
 	noActiveTokensBody: defineMessage({
 		id: 'account.tokens.active.empty.body',
 		defaultMessage:
-			'No script can use your account right now. Turn a disabled token back on below, or create a new one.',
+			'Turn a disabled token back on below, or create a new one.',
 		description: 'Body of the empty Active section while disabled or expired tokens exist.'
 	}),
 	noTokensTitle: defineMessage({
 		id: 'account.tokens.none.title',
 		defaultMessage: 'No access tokens yet',
 		description: 'Empty state title on the Access tokens page.'
-	}),
-	noTokensBody: defineMessage({
-		id: 'account.tokens.none.body',
-		defaultMessage:
-			'A token lets a script, such as a grade export, use Proctor with only the permissions you choose.',
-		description: 'Empty state explanation on the Access tokens page.'
 	}),
 	inactiveTokens: defineMessage({
 		id: 'account.tokens.inactive',
@@ -520,7 +508,7 @@ export const tokensMessages = Object.freeze({
 	tokenCreatedBody: defineMessage({
 		id: 'account.tokens.created.body',
 		defaultMessage:
-			'This is the only time Proctor shows it. If you lose it, revoke it and create another.',
+			'You won’t see it again. If you lose it, revoke it and create a new one.',
 		description: 'Explains the one-time credential.'
 	}),
 	tokenCredentialLabel: defineMessage({

@@ -127,7 +127,7 @@ export class DesktopPage extends Disposable implements PageView {
 		this.releases = section(format.text('desktopReleases'));
 		this.blocked = section(
 			format.text('desktopBlocked'),
-			format.text('desktopBlockedNote'),
+			undefined,
 			true
 		);
 		this.verified = section(format.text('desktopVerified'), format.text('desktopVerifiedNote'));
@@ -377,7 +377,7 @@ export class DesktopPage extends Disposable implements PageView {
 
 		this.pane.setHeading({
 			title: this.format.text('desktopTitle'),
-			description: this.format.institutionText('desktopDescription', 'desktopDescriptionGeneric'),
+			description: this.format.text('desktopDescription'),
 			record: [
 				this.format.text('desktopRevision', { revision: String(desktop.revision) }),
 				this.format.text('desktopChangedOn', { date: this.format.shortDate(desktop.updatedAt) })
@@ -486,7 +486,6 @@ export class DesktopPage extends Disposable implements PageView {
 			desktop.revokedBuilds.length === 0
 				? {
 					title: this.format.text('desktopNoneBlockedTitle'),
-					text: this.format.text('desktopNoneBlockedText')
 				}
 				: false
 		);
@@ -793,7 +792,6 @@ export class DesktopPage extends Disposable implements PageView {
 		const known = new Map(listed.map((build) => [build.buildId, build]));
 		this.dialog.value = this.instantiationService.createInstance(AdminFormDialog, {
 			title: this.format.text('desktopBlockTitle'),
-			description: this.format.text('desktopBlockDescription'),
 			confirmLabel: this.format.text('desktopBlockConfirm'),
 			confirmIcon: 'status.prohibited',
 			size: 'compact',

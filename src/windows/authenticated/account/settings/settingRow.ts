@@ -106,9 +106,11 @@ export class SettingRowView extends Disposable {
 					$('span.prctr-settings-page__title', { textContent: text.title }),
 					this.badge
 				),
+				// A setting whose title says enough has no description, and leaves no empty line.
 				$('span.prctr-settings-page__description', {
 					id: descriptionId,
-					textContent: text.description
+					textContent: text.description,
+					hidden: text.description === ''
 				}),
 				// Where a search result lives, under its description, as the boards draw it.
 				$('span.prctr-settings-page__place', { textContent: text.place })
@@ -128,7 +130,11 @@ export class SettingRowView extends Disposable {
 		this.reset.element.title = text.reset;
 		this.reset.element.hidden = true;
 		this.control = this.createControl(text, value);
-		this.control.focusTarget.setAttribute('aria-describedby', descriptionId);
+
+		if (text.description !== '') {
+			this.control.focusTarget.setAttribute('aria-describedby', descriptionId);
+		}
+
 		this._register(this.reset.onDidRequest(() => this.requestReset()));
 		host.append(this.element);
 	}

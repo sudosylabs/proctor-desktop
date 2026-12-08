@@ -209,7 +209,6 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 	private overlayOpen = false;
 	private shownSidebar: boolean | undefined;
 	private signingOut = false;
-	private readonly institutionName: string | undefined;
 
 	constructor(
 		@IWorkbenchShellService private readonly shell: IWorkbenchShellService,
@@ -234,7 +233,6 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		this.productPages = host.hasProductPages;
 		const hover = (target: HTMLElement, label: string, command?: string): IDisposable =>
 			hoverService.setupHover(target, label, command);
-		this.institutionName = binding.identity?.institutionName;
 		const document = this.shell.element.ownerDocument;
 		this.preferences = new AuthenticatedLayoutState(storage);
 		this.sidebarPreferred = this.preferences.sidebarVisible;
@@ -728,10 +726,7 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		this.shell.overlayHost.show({
 			kind: 'dialog',
 			title: this.text('signOutConfirmTitle'),
-			message:
-				this.institutionName === undefined
-					? this.text('signOutConfirmBodyGeneric')
-					: this.text('signOutConfirmBody', { institution: this.institutionName }),
+			message: this.text('signOutConfirmBody'),
 			accessibleLabel: this.text('signOutConfirmTitle'),
 			dismissOnEscape: true,
 			close: {

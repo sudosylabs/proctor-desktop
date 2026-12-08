@@ -582,19 +582,12 @@ export class SettingsPage extends Disposable implements PageView {
 	private toastFailure(): void {
 		const unsaved = [...this.pending.keys()];
 		const one = unsaved.length === 1;
-		const institution = this.format.institution;
-		const body: AccountMessage = one
-			? institution === undefined
-				? 'settingsKeptHere'
-				: 'settingsKeptHereNamed'
-			: institution === undefined
-				? 'settingsKeptHereMany'
-				: 'settingsKeptHereManyNamed';
+		const body: AccountMessage = one ? 'settingsKeptHere' : 'settingsKeptHereMany';
 		const title = one
 			? this.format.text('settingNotSavedNamed', { name: this.titleOf(unsaved[0]!) })
 			: this.format.text('settingsNotSaved');
 		this.pane.toast(title, {
-			body: this.format.text(body, institution === undefined ? {} : { institution }),
+			body: this.format.text(body),
 			retry: () => this.retry()
 		});
 	}

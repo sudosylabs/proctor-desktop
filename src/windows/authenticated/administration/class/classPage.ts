@@ -224,7 +224,6 @@ export class ClassPage extends Disposable implements PageView {
 					actions: (member) => this.memberActions(member),
 					empty: {
 						title: format.text('classStudentsEmptyTitle'),
-						text: format.text('classStudentsEmpty'),
 						action: {
 							label: format.text('classEnroll'),
 							icon: 'object.student',
@@ -290,7 +289,6 @@ export class ClassPage extends Disposable implements PageView {
 					actions: (binding) => this.teacherActions(binding),
 					empty: {
 						title: format.text('classTeachersEmptyTitle'),
-						text: format.text('classTeachersEmpty'),
 						action: {
 							label: format.text('classAddTeacher'),
 							icon: 'action.add',
@@ -340,7 +338,6 @@ export class ClassPage extends Disposable implements PageView {
 					rowName: (invitation) => invitation.email,
 					empty: {
 						title: format.text('classInvitationsEmptyTitle'),
-						text: format.text('classInvitationsEmpty')
 					}
 				}
 			)

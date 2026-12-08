@@ -212,7 +212,7 @@ export const statusMessages = Object.freeze({
 	serverStatusKeysBanner: defineMessage({
 		id: 'administration.server.status.banner.keys',
 		defaultMessage:
-			'{servers} have different settings keys, so some can’t read saved passwords and keys. Give every server the same key, then restart them.',
+			'{servers} have a different settings key, so they can’t read saved passwords and keys. Give every server the same key, then restart them.',
 		description: 'Banner: no settings key is shared by most servers.'
 	}),
 	serverStatusOfflineBanner: defineMessage({

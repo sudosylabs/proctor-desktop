@@ -300,7 +300,6 @@ export class OverviewPage extends Disposable implements PageView {
 						? this.format.text('overviewJobDetail', {
 							job: this.format.code('jobType', jobs.value.items[0]!.type),
 							attempts: this.format.count(jobs.value.items[0]!.attempts),
-							maximum: this.format.count(jobs.value.items[0]!.maximumAttempts),
 							time: this.format.time(latest)
 						})
 						: this.format.text('overviewJobsDetail', {
@@ -379,7 +378,6 @@ export class OverviewPage extends Disposable implements PageView {
 			{ kind: 'ready' },
 			{
 				title: this.format.text('overviewAllClearTitle'),
-				text: this.format.text('overviewAllClear')
 			}
 		);
 		this.attention.setRows(rows);

@@ -115,7 +115,6 @@ export class JobsPage extends Disposable implements PageView {
 		this.list = this._register(
 			instantiationService.createInstance(AdminList<'jobs'>, body, 'jobs', this.query, {
 				label: format.text('jobsTable'),
-				description: format.text('jobsDoneNote'),
 				fixedPageSize: true,
 				filters,
 				filtered: (query) =>

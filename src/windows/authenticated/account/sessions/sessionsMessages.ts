@@ -27,12 +27,12 @@ export const sessionsMessages = Object.freeze({
 	}),
 	sessionsLoadFailedTimeout: defineMessage({
 		id: 'account.sessions.load.failed.timeout',
-		defaultMessage: '{institution} didn’t answer in time. Nothing has changed.',
+		defaultMessage: '{institution} didn’t answer in time.',
 		description: 'The sessions read went unanswered; institution is the server’s name.'
 	}),
 	sessionsLoadFailedTimeoutGeneric: defineMessage({
 		id: 'account.sessions.load.failed.timeout.generic',
-		defaultMessage: 'The server didn’t answer in time. Nothing has changed.',
+		defaultMessage: 'The server didn’t answer in time.',
 		description: 'The sessions read went unanswered and the institution name is unknown.'
 	}),
 	registeredOnlySection: defineMessage({
@@ -43,7 +43,7 @@ export const sessionsMessages = Object.freeze({
 	registeredOnlyDescription: defineMessage({
 		id: 'account.sessions.registered.only.description',
 		defaultMessage:
-			'Computers set up to take your exams. Removing one means it is set up again before your next exam there.',
+			'Computers set up for your exams. A removed computer is set up again before your next exam on it.',
 		description: 'Description under Registered, not signed in.'
 	}),
 	currentBadge: defineMessage({
@@ -209,7 +209,7 @@ export const sessionsMessages = Object.freeze({
 	confirmEndOtherSessionsBody: defineMessage({
 		id: 'account.sessions.end.others.body',
 		defaultMessage:
-			'You stay signed in on this computer. {names} are signed out straight away.',
+			'{names} are signed out. You stay signed in here.',
 		description:
 			'Body of the confirmation to end other sessions; names lists them, as "Firefox on Windows and Lab PC 14".'
 	}),

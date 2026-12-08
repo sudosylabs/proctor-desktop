@@ -96,7 +96,7 @@ export const rolesMessages = Object.freeze({
 	}),
 	rolesNeverChanged: defineMessage({
 		id: 'administration.roles.never.changed',
-		defaultMessage: 'Never: Proctor keeps it',
+		defaultMessage: '—',
 		description: 'Last changed, for a built-in role, which only Proctor changes.'
 	}),
 	rolesMachineName: defineMessage({
@@ -132,12 +132,12 @@ export const rolesMessages = Object.freeze({
 	rolesAllowsEverything: defineMessage({
 		id: 'administration.roles.allows.everything',
 		defaultMessage:
-			'Every permission Proctor has, including the administrator path that overrides exam managers. It can’t be edited or deleted; duplicate it to start a narrower role.',
+			'Every permission, across the institution. It can’t be changed or deleted. Duplicate it to start a narrower role.',
 		description: 'Under What it allows, for a built-in role that holds every permission.'
 	}),
 	rolesNothingElse: defineMessage({
 		id: 'administration.roles.nothing.else',
-		defaultMessage: 'Nothing in the other areas',
+		defaultMessage: 'No other permissions',
 		description: 'After the areas a role allows something in.'
 	}),
 	rolesNothingElseText: defineMessage({
@@ -337,17 +337,17 @@ export const rolesMessages = Object.freeze({
 	}),
 	policyLocalLoginDescription: defineMessage({
 		id: 'administration.access.local.login.description',
-		defaultMessage: 'People may sign in with a password Proctor keeps.',
+		defaultMessage: 'People can sign in with a Proctor password.',
 		description: 'Description of the password setting.'
 	}),
 	policyRegistration: defineMessage({
 		id: 'administration.access.registration',
-		defaultMessage: 'Anyone may register',
+		defaultMessage: 'Anyone can register',
 		description: 'Setting: anyone may create an account.'
 	}),
 	policyRegistrationDescription: defineMessage({
 		id: 'administration.access.registration.description',
-		defaultMessage: 'Anyone may create their own account. They have no affiliation until one is added.',
+		defaultMessage: 'New accounts have no affiliation until one is added.',
 		description: 'Description of the open registration setting.'
 	}),
 	policyInvitations: defineMessage({
@@ -357,17 +357,17 @@ export const rolesMessages = Object.freeze({
 	}),
 	policyInvitationsDescription: defineMessage({
 		id: 'administration.access.invitations.description',
-		defaultMessage: 'Pending invitations can be accepted to let people in.',
+		defaultMessage: 'People can accept pending invitations.',
 		description: 'Description of the invitation setting.'
 	}),
 	policyInvitationPassword: defineMessage({
 		id: 'administration.access.invitation.password',
-		defaultMessage: 'Invited people may set a password',
+		defaultMessage: 'Invited people can set a password',
 		description: 'Setting: invited people may set a password.'
 	}),
 	policyInvitationPasswordDescription: defineMessage({
 		id: 'administration.access.invitation.password.description',
-		defaultMessage: 'Someone accepting an invitation may set a Proctor password instead of using external sign-in.',
+		defaultMessage: 'Instead of using external sign-in.',
 		description: 'Description of the setting.'
 	}),
 	policyDesktop: defineMessage({
@@ -378,7 +378,7 @@ export const rolesMessages = Object.freeze({
 	policyDesktopDescription: defineMessage({
 		id: 'administration.access.desktop.description',
 		defaultMessage:
-			'Proctor Desktop may sign in through the browser. Exams on Desktop need it.',
+			'Exams on Proctor Desktop need it.',
 		description: 'Description of the Desktop sign-in setting.'
 	}),
 	policyJoining: defineMessage({
@@ -398,7 +398,7 @@ export const rolesMessages = Object.freeze({
 	}),
 	policyAutoProvision: defineMessage({
 		id: 'administration.access.auto.provision',
-		defaultMessage: 'Anyone it proves, with a new account',
+		defaultMessage: 'Anyone, with a new account',
 		description: 'Provider admission: anyone the provider signs in gets an account.'
 	}),
 	policyPreviewing: defineMessage({
@@ -408,7 +408,7 @@ export const rolesMessages = Object.freeze({
 	}),
 	policyBlocked: defineMessage({
 		id: 'administration.access.blocked',
-		defaultMessage: 'This change can’t be applied as it is. Fix what’s listed under “What would change”.',
+		defaultMessage: 'This change can’t be applied. Fix the problems under “What would change”.',
 		description: 'Shown when the server’s check finds problems.'
 	}),
 	policyBlockerProvider: defineMessage({
@@ -474,7 +474,7 @@ export const rolesMessages = Object.freeze({
 	}),
 	policyStaffMfaDescription: defineMessage({
 		id: 'administration.policy.staff.mfa.description',
-		defaultMessage: 'Off. People choose for themselves.',
+		defaultMessage: 'People choose for themselves.',
 		description: 'Explains the staff two-step switch.'
 	}),
 	policyStaffMfaWaiting: defineMessage({
@@ -490,7 +490,7 @@ export const rolesMessages = Object.freeze({
 	}),
 	policySessionIdleDescription: defineMessage({
 		id: 'administration.policy.session.idle.description',
-		defaultMessage: 'At most {maximum}.',
+		defaultMessage: 'Up to {maximum}.',
 		description: 'Explains the idle session length.'
 	}),
 	policySessionAbsolute: defineMessage({
@@ -500,7 +500,7 @@ export const rolesMessages = Object.freeze({
 	}),
 	policySessionAbsoluteDescription: defineMessage({
 		id: 'administration.policy.session.absolute.description',
-		defaultMessage: 'From sign-in, active or not. At most {maximum}.',
+		defaultMessage: 'From sign-in, active or not. Up to {maximum}.',
 		description: 'Explains the overall session length.'
 	}),
 	policyBlockerMfa: defineMessage({
@@ -531,7 +531,7 @@ export const rolesMessages = Object.freeze({
 	}),
 	policyExternalDescription: defineMessage({
 		id: 'administration.policy.external.description',
-		defaultMessage: 'The providers set up in Settings › Authentication. Off: it can’t be used to sign in. Linked accounts only: people whose account is already linked. By invitation: also new people accepting an invitation. Anyone it proves: also creates an account, where the provider allows it.',
+		defaultMessage: 'Set up in Settings › Authentication. Linked accounts only lets in people already linked; By invitation adds people accepting an invitation; Anyone also creates new accounts.',
 		description: 'Under External sign-in: what each choice means.'
 	}),
 	policyProviderColumn: defineMessage({
@@ -561,12 +561,12 @@ export const rolesMessages = Object.freeze({
 	}),
 	policyStaffMfaOn: defineMessage({
 		id: 'administration.policy.staff.mfa.on',
-		defaultMessage: 'In force. Anyone holding a role at any scope must use a second step.',
+		defaultMessage: 'Everyone with a role must use two-step verification.',
 		description: 'Two-step verification is required for role holders.'
 	}),
 	policyStaffMfaChanged: defineMessage({
 		id: 'administration.policy.staff.mfa.changed',
-		defaultMessage: 'Changed. Anyone holding a role at any scope must use a second step.',
+		defaultMessage: 'Everyone with a role must use two-step verification.',
 		description: 'The draft turns the requirement on.'
 	}),
 	policyStaffMfaOffChanged: defineMessage({
@@ -591,12 +591,12 @@ export const rolesMessages = Object.freeze({
 	}),
 	policyChecked: defineMessage({
 		id: 'administration.policy.checked',
-		defaultMessage: 'Checked with the server: nothing blocks this change. Nothing has changed yet; below is what applying it does.',
+		defaultMessage: 'Nothing blocks this change. Here’s what applying it does.',
 		description: 'Banner while a checked change is previewed.'
 	}),
 	policyEffectStaffTitle: defineMessage({
 		id: 'administration.policy.effect.staff.title',
-		defaultMessage: '{count} people with a role have no second step',
+		defaultMessage: '{count} people with a role don’t use two-step verification',
 		description: 'Preview: role holders who must set up two-step verification.'
 	}),
 	policyEffectStaffTitleOne: defineMessage({
@@ -606,12 +606,12 @@ export const rolesMessages = Object.freeze({
 	}),
 	policyEffectStaffDetail: defineMessage({
 		id: 'administration.policy.effect.staff.detail',
-		defaultMessage: 'They’re asked to set one up at their next sign-in, and can’t use their roles until they do.',
+		defaultMessage: 'They set it up at their next sign-in and can’t use their roles until they do.',
 		description: 'Under the role holders without a second step.'
 	}),
 	policyEffectSessionsTitle: defineMessage({
 		id: 'administration.policy.effect.sessions.title',
-		defaultMessage: '{count} of their sessions haven’t proved a second step',
+		defaultMessage: '{count} of their sessions didn’t use two-step verification',
 		description: 'Preview: role holders’ sessions without a second step.'
 	}),
 	policyEffectSessionsTitleOne: defineMessage({
@@ -621,18 +621,13 @@ export const rolesMessages = Object.freeze({
 	}),
 	policyEffectSessionsDetail: defineMessage({
 		id: 'administration.policy.effect.sessions.detail',
-		defaultMessage: 'Choose when you apply whether they end now or at their next sign-in.',
+		defaultMessage: 'You choose whether they end now or at their next sign-in.',
 		description: 'Under the sessions without a second step.'
 	}),
 	policyEffectOthers: defineMessage({
 		id: 'administration.policy.effect.others',
 		defaultMessage: 'People without a role aren’t affected',
 		description: 'Preview: two-step verification only concerns role holders.'
-	}),
-	policyEffectOthersDetail: defineMessage({
-		id: 'administration.policy.effect.others.detail',
-		defaultMessage: 'Their sign-in stays as it is.',
-		description: 'Under People without a role aren’t affected.'
 	}),
 	policyEffectShorterTitle: defineMessage({
 		id: 'administration.policy.effect.shorter.title',
@@ -651,12 +646,12 @@ export const rolesMessages = Object.freeze({
 	}),
 	policyBlockerAdminDetail: defineMessage({
 		id: 'administration.policy.blocker.admin.detail',
-		defaultMessage: 'With these settings no System Administrator has a way left to sign in. Keep one of them on.',
+		defaultMessage: 'With these settings no System Administrator can sign in. Keep one way on.',
 		description: 'Under No System Administrator could sign in.'
 	}),
 	policyHistoryDescription: defineMessage({
 		id: 'administration.policy.history.description',
-		defaultMessage: 'The server keeps the last 100 changes.',
+		defaultMessage: 'The last 100 changes.',
 		description: 'Under Changes to this policy.'
 	}),
 	policyRevisionColumn: defineMessage({
@@ -766,17 +761,17 @@ export const rolesMessages = Object.freeze({
 	}),
 	policyApplyBody: defineMessage({
 		id: 'administration.policy.apply.body',
-		defaultMessage: 'Revision {from} becomes {to}. Two-step verification becomes required for everyone with a role.',
+		defaultMessage: 'Two-step verification becomes required for everyone with a role.',
 		description: 'The apply dialog when the change requires two-step verification.'
 	}),
 	policyApplyHolders: defineMessage({
 		id: 'administration.policy.apply.holders',
-		defaultMessage: 'Role holders without a second step',
+		defaultMessage: 'Role holders without two-step verification',
 		description: 'Label in the apply dialog.'
 	}),
 	policyApplySessions: defineMessage({
 		id: 'administration.policy.apply.sessions',
-		defaultMessage: 'Their sessions without one',
+		defaultMessage: 'Their sessions without it',
 		description: 'Label in the apply dialog.'
 	}),
 	policyApplySessionsCount: defineMessage({
@@ -806,7 +801,7 @@ export const rolesMessages = Object.freeze({
 	}),
 	policyApplySignOutHint: defineMessage({
 		id: 'administration.policy.apply.sign.out.hint',
-		defaultMessage: 'Otherwise each ends at its next sign-in. A candidate in an exam whose session ends is suspended until a supervisor lets them back in.',
+		defaultMessage: 'Otherwise each ends at the next sign-in. A candidate signed out during an exam is suspended until a supervisor lets them back in.',
 		description: 'Under the sign-out check.'
 	}),
 	policyApplyRevision: defineMessage({

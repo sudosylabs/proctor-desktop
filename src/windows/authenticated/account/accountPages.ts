@@ -41,7 +41,7 @@ export const accountPageRegistry: Readonly<Record<AccountPage, AccountPageDescri
 		},
 		security: {
 			title: 'securityTitle',
-			description: (format) => format.text('securityDescription'),
+			description: () => '',
 			create: (instantiationService, body, headerActions) =>
 				instantiationService.createInstance(SecurityPage, body, headerActions)
 		},
@@ -59,7 +59,7 @@ export const accountPageRegistry: Readonly<Record<AccountPage, AccountPageDescri
 		},
 		history: {
 			title: 'historyTitle',
-			description: (format) => format.text('historyDescription'),
+			description: () => '',
 			create: (instantiationService, body, headerActions) =>
 				instantiationService.createInstance(HistoryPage, body, headerActions)
 		},

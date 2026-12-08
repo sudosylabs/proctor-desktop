@@ -101,7 +101,7 @@ const sharedMessages = Object.freeze({
 	}),
 	listPageSize: defineMessage({
 		id: 'administration.list.page.size',
-		defaultMessage: '{count} a page',
+		defaultMessage: '{count} per page',
 		description: 'Under a table: how many rows each page shows; opens a choice of 10, 25 or 50.'
 	}),
 	listPageSizeChoice: defineMessage({
@@ -160,31 +160,10 @@ const sharedMessages = Object.freeze({
 		defaultMessage: 'Overview',
 		description: 'Heading of the Administration Overview page.'
 	}),
-	overviewDescription: defineMessage({
-		id: 'administration.page.overview.description',
-		defaultMessage: 'What needs you at {institution} today.',
-		description: 'One-line description under the Overview heading.'
-	}),
-	overviewDescriptionGeneric: defineMessage({
-		id: 'administration.page.overview.description.generic',
-		defaultMessage: 'What needs you today.',
-		description: 'Overview description when the institution name is unknown.'
-	}),
 	usersTitle: defineMessage({
 		id: 'administration.page.users.title',
 		defaultMessage: 'Users',
 		description: 'Heading of the Administration Users page.'
-	}),
-	usersDescription: defineMessage({
-		id: 'administration.page.users.description',
-		defaultMessage:
-			'Everyone with an account at {institution}, as a student, as staff or both.',
-		description: 'One-line description under the Users heading.'
-	}),
-	usersDescriptionGeneric: defineMessage({
-		id: 'administration.page.users.description.generic',
-		defaultMessage: 'Everyone with an account.',
-		description: 'Users description when the institution name is unknown.'
 	}),
 	userTitle: defineMessage({
 		id: 'administration.page.user.title',
@@ -196,11 +175,6 @@ const sharedMessages = Object.freeze({
 		defaultMessage: 'Invitations',
 		description: 'Heading of the Administration Invitations page.'
 	}),
-	invitationsDescription: defineMessage({
-		id: 'administration.page.invitations.description',
-		defaultMessage: 'People asked to join, and what they were invited to.',
-		description: 'One-line description under the Invitations heading.'
-	}),
 	importsTitle: defineMessage({
 		id: 'administration.page.imports.title',
 		defaultMessage: 'Imports',
@@ -209,25 +183,13 @@ const sharedMessages = Object.freeze({
 	importsDescription: defineMessage({
 		id: 'administration.page.imports.description',
 		defaultMessage:
-			'Add many people at once from a spreadsheet. Proctor checks every row first, and nothing changes until you review it.',
+			'Add many people at once from a CSV file. You review every row before anyone is added.',
 		description: 'One-line description under the Imports heading.'
 	}),
 	structureTitle: defineMessage({
 		id: 'administration.page.structure.title',
 		defaultMessage: 'Structure',
 		description: 'Heading of the Administration Structure page.'
-	}),
-	structureDescriptionNamed: defineMessage({
-		id: 'administration.page.structure.description.named',
-		defaultMessage:
-			'Faculties, departments, programmes and classes, as {institution} is organised.',
-		description: 'One-line description under the Structure heading; institution is its name.'
-	}),
-	structureDescription: defineMessage({
-		id: 'administration.page.structure.description',
-		defaultMessage:
-			'Faculties, departments, programmes and classes, as your institution is organised.',
-		description: 'One-line description under the Structure heading.'
 	}),
 	classTitle: defineMessage({
 		id: 'administration.page.class.title',
@@ -242,19 +204,13 @@ const sharedMessages = Object.freeze({
 	periodsDescription: defineMessage({
 		id: 'administration.page.periods.description',
 		defaultMessage:
-			'Terms and years that classes run in. A class belongs to one period, and exams are planned inside it.',
+			'The terms and years classes run in.',
 		description: 'One-line description under the Academic periods heading.'
 	}),
 	rolesTitle: defineMessage({
 		id: 'administration.page.roles.title',
 		defaultMessage: 'Roles',
 		description: 'Heading of the Administration Roles page.'
-	}),
-	rolesDescription: defineMessage({
-		id: 'administration.page.roles.description',
-		defaultMessage:
-			'What each role lets people do where it’s granted. Built-in roles can’t be changed; the institution writes the rest.',
-		description: 'One-line description under the Roles heading.'
 	}),
 	policyTitle: defineMessage({
 		id: 'administration.page.policy.title',
@@ -263,28 +219,13 @@ const sharedMessages = Object.freeze({
 	}),
 	policyDescription: defineMessage({
 		id: 'administration.page.policy.description',
-		defaultMessage: 'How people sign in to {institution}’s Proctor, how long sessions last, and who may join.',
+		defaultMessage: 'How people sign in, how long sessions last and who can join.',
 		description: 'One-line description under the Access policy heading.'
-	}),
-	policyDescriptionGeneric: defineMessage({
-		id: 'administration.page.policy.description.generic',
-		defaultMessage: 'How people sign in, how long sessions last, and who may join.',
-		description: 'Access policy description when the institution name is unknown.'
 	}),
 	auditsTitle: defineMessage({
 		id: 'administration.page.audits.title',
 		defaultMessage: 'Audits',
 		description: 'Heading of the Administration Audits page.'
-	}),
-	auditsDescription: defineMessage({
-		id: 'administration.page.audits.description',
-		defaultMessage: 'Everything done at {institution}, by whom and from where.',
-		description: 'One-line description under the Audits heading.'
-	}),
-	auditsDescriptionGeneric: defineMessage({
-		id: 'administration.page.audits.description.generic',
-		defaultMessage: 'Everything done, by whom and from where.',
-		description: 'Audits description when the institution name is unknown.'
 	}),
 	retentionTitle: defineMessage({
 		id: 'administration.page.retention.title',
@@ -293,7 +234,7 @@ const sharedMessages = Object.freeze({
 	}),
 	retentionDescription: defineMessage({
 		id: 'administration.page.retention.description',
-		defaultMessage: 'How long Proctor keeps examination records, and whether cleanup may retire them.',
+		defaultMessage: 'How long exam records are kept, and when cleanup deletes them.',
 		description: 'One-line description under the Data retention heading.'
 	}),
 	jobsTitle: defineMessage({
@@ -301,26 +242,10 @@ const sharedMessages = Object.freeze({
 		defaultMessage: 'Jobs',
 		description: 'Heading of the Administration Jobs page.'
 	}),
-	jobsDescription: defineMessage({
-		id: 'administration.page.jobs.description',
-		defaultMessage:
-			'Work Proctor runs in the background: imports, cleanup, key rotation and mail.',
-		description: 'One-line description under the Jobs heading.'
-	}),
 	institutionTitle: defineMessage({
 		id: 'administration.page.institution.title',
 		defaultMessage: 'Institution',
 		description: 'Heading of the Institution page.'
-	}),
-	institutionDescription: defineMessage({
-		id: 'administration.page.institution.description',
-		defaultMessage: 'How {institution} is named in Proctor, and how large any of its exams may be.',
-		description: 'One-line description under the Institution heading.'
-	}),
-	institutionDescriptionGeneric: defineMessage({
-		id: 'administration.page.institution.description.generic',
-		defaultMessage: 'How your institution is named in Proctor, and how large any of its exams may be.',
-		description: 'Institution description when the name is unknown.'
 	}),
 	institutionIdentity: defineMessage({
 		id: 'administration.institution.identity',
@@ -339,7 +264,7 @@ const sharedMessages = Object.freeze({
 	}),
 	institutionNameDescription: defineMessage({
 		id: 'administration.institution.name.description',
-		defaultMessage: 'How people see the institution: on sign-in pages, in email and in exports. 128 characters at most.',
+		defaultMessage: 'Shown on sign-in pages, in email and in exports. Up to 128 characters.',
 		description: 'Under the institution’s Display name.'
 	}),
 	institutionShortName: defineMessage({
@@ -350,12 +275,12 @@ const sharedMessages = Object.freeze({
 	institutionShortNameDescription: defineMessage({
 		id: 'administration.institution.short.name.description',
 		defaultMessage:
-			'Used in exports and integrations. Lowercase letters, numbers, - and _; 64 at most.',
+			'Used in exports and integrations. Lowercase letters, numbers, hyphens and underscores, up to 64.',
 		description: 'Under the institution’s machine Name.'
 	}),
 	institutionDescriptionDescription: defineMessage({
 		id: 'administration.institution.description.description',
-		defaultMessage: 'Optional, 1,024 characters at most.',
+		defaultMessage: 'Optional. Up to 1,024 characters.',
 		description: 'Under the institution’s Description.'
 	}),
 	institutionLimits: defineMessage({
@@ -366,13 +291,8 @@ const sharedMessages = Object.freeze({
 	institutionLimitsDescription: defineMessage({
 		id: 'administration.institution.limits.description',
 		defaultMessage:
-			'The most any exam at {institution} may hold. An exam can set lower limits of its own.',
+			'The most any exam can use. An exam can set lower limits.',
 		description: 'Under Exam limits; institution is its name.'
-	}),
-	institutionLimitsDescriptionGeneric: defineMessage({
-		id: 'administration.institution.limits.description.generic',
-		defaultMessage: 'The most any exam may hold. An exam can set lower limits of its own.',
-		description: 'Under Exam limits when the institution’s name is unknown.'
 	}),
 	institutionResourceCount: defineMessage({
 		id: 'administration.institution.resource.count',
@@ -381,7 +301,7 @@ const sharedMessages = Object.freeze({
 	}),
 	institutionResourceCountDescription: defineMessage({
 		id: 'administration.institution.resource.count.description',
-		defaultMessage: 'Read-only files one exam may give candidates. 1 to 100.',
+		defaultMessage: 'Read-only files an exam gives candidates. 1 to 100.',
 		description: 'Under Files for candidates.'
 	}),
 	institutionResourceBytes: defineMessage({
@@ -391,7 +311,7 @@ const sharedMessages = Object.freeze({
 	}),
 	institutionResourceBytesDescription: defineMessage({
 		id: 'administration.institution.resource.bytes.description',
-		defaultMessage: 'Each file an exam gives candidates. Up to 100 MiB.',
+		defaultMessage: 'Up to 100 MiB.',
 		description: 'Under Largest file for candidates.'
 	}),
 	institutionWorkspaceEntries: defineMessage({
@@ -401,7 +321,7 @@ const sharedMessages = Object.freeze({
 	}),
 	institutionWorkspaceEntriesDescription: defineMessage({
 		id: 'administration.institution.workspace.entries.description',
-		defaultMessage: 'Files and folders in one candidate’s workspace. 1 to 5,000.',
+		defaultMessage: 'Files and folders in a candidate’s workspace. 1 to 5,000.',
 		description: 'Under Files in a workspace.'
 	}),
 	institutionWorkspaceFileBytes: defineMessage({
@@ -411,7 +331,7 @@ const sharedMessages = Object.freeze({
 	}),
 	institutionWorkspaceFileBytesDescription: defineMessage({
 		id: 'administration.institution.workspace.file.bytes.description',
-		defaultMessage: 'Each file a candidate writes. Up to 100 MiB.',
+		defaultMessage: 'Up to 100 MiB.',
 		description: 'Under Largest file in a workspace.'
 	}),
 	institutionWorkspaceTotalBytes: defineMessage({
@@ -421,7 +341,7 @@ const sharedMessages = Object.freeze({
 	}),
 	institutionWorkspaceTotalBytesDescription: defineMessage({
 		id: 'administration.institution.workspace.total.bytes.description',
-		defaultMessage: 'Everything in one candidate’s workspace together. Up to 1 GiB.',
+		defaultMessage: 'A candidate’s whole workspace. Up to 1 GiB.',
 		description: 'Under Workspace size.'
 	}),
 	institutionFilesOne: defineMessage({
@@ -472,7 +392,7 @@ const sharedMessages = Object.freeze({
 	desktopDescription: defineMessage({
 		id: 'administration.page.desktop.description',
 		defaultMessage:
-			'Which builds of Proctor Desktop may connect to {institution}, and whether exams are open on Desktop right now.',
+			'Which versions can connect, and whether exams are open on Desktop.',
 		description: 'One-line description under the Proctor Desktop heading.'
 	}),
 	desktopAvailability: defineMessage({
@@ -510,11 +430,6 @@ const sharedMessages = Object.freeze({
 		defaultMessage: 'Blocked builds',
 		description: 'Section of builds that cannot sign in.'
 	}),
-	desktopBlockedNote: defineMessage({
-		id: 'administration.desktop.blocked.note',
-		defaultMessage: 'A blocked build can’t sign in, whatever the oldest release accepted.',
-		description: 'Explains blocked builds.'
-	}),
 	desktopBuild: defineMessage({
 		id: 'administration.desktop.build',
 		defaultMessage: 'Build',
@@ -527,7 +442,7 @@ const sharedMessages = Object.freeze({
 	}),
 	desktopExamsDescription: defineMessage({
 		id: 'administration.desktop.exams.description',
-		defaultMessage: 'Maintenance stops Desktop signing in and starting attempts.',
+		defaultMessage: 'Maintenance stops sign-in and new attempts on Desktop.',
 		description: 'Under Exams on Proctor Desktop.'
 	}),
 	desktopMaintenance: defineMessage({
@@ -537,7 +452,7 @@ const sharedMessages = Object.freeze({
 	}),
 	desktopMessageDescription: defineMessage({
 		id: 'administration.desktop.message.description',
-		defaultMessage: 'Plain text Desktop shows with its status, at most 500 characters. Empty shows none.',
+		defaultMessage: 'Shown in Proctor Desktop. Up to 500 characters.',
 		description: 'Under Message for candidates.'
 	}),
 	desktopBackAt: defineMessage({
@@ -547,7 +462,7 @@ const sharedMessages = Object.freeze({
 	}),
 	desktopBackAtDescription: defineMessage({
 		id: 'administration.desktop.back.at.description',
-		defaultMessage: 'Desktop tries again by itself then. Optional.',
+		defaultMessage: 'Optional. Desktop checks again at this time.',
 		description: 'Under Back at.'
 	}),
 	desktopBackAtNone: defineMessage({
@@ -598,7 +513,7 @@ const sharedMessages = Object.freeze({
 	desktopMaintenanceBody: defineMessage({
 		id: 'administration.desktop.maintenance.body',
 		defaultMessage:
-			'Nobody can start or join an exam on Proctor Desktop until you end it. Candidates in open sittings keep working until they submit.',
+			'Nobody can start or join an exam on Proctor Desktop until you end it. Candidates in open sittings keep working.',
 		description: 'Body of the maintenance confirmation.'
 	}),
 	desktopChangedFrom: defineMessage({
@@ -624,7 +539,7 @@ const sharedMessages = Object.freeze({
 	desktopUnblockBody: defineMessage({
 		id: 'administration.desktop.unblock.body',
 		defaultMessage:
-			'It can sign in again, so it only needs to meet the oldest release accepted.',
+			'It can sign in again if it meets the oldest release accepted.',
 		description: 'Body of the unblock confirmation.'
 	}),
 	desktopUnblockConfirm: defineMessage({
@@ -646,11 +561,6 @@ const sharedMessages = Object.freeze({
 		id: 'administration.desktop.block.title',
 		defaultMessage: 'Block a build',
 		description: 'Title of the dialog that blocks a build.'
-	}),
-	desktopBlockDescription: defineMessage({
-		id: 'administration.desktop.block.description',
-		defaultMessage: 'A blocked build can’t sign in until you unblock it.',
-		description: 'Under the block dialog title.'
 	}),
 	desktopBlockWhich: defineMessage({
 		id: 'administration.desktop.block.which',
@@ -682,11 +592,6 @@ const sharedMessages = Object.freeze({
 		defaultMessage: 'No blocked builds',
 		description: 'Title of the empty Blocked builds section.'
 	}),
-	desktopNoneBlockedText: defineMessage({
-		id: 'administration.desktop.none.blocked.text',
-		defaultMessage: 'Every verified build at or above the oldest release accepted can sign in.',
-		description: 'Under No builds are blocked.'
-	}),
 	periodsOwner: defineMessage({
 		id: 'administration.periods.owner',
 		defaultMessage: 'Owner',
@@ -712,12 +617,6 @@ const sharedMessages = Object.freeze({
 		defaultMessage: 'Mail',
 		description: 'Heading of the Administration Mail page.'
 	}),
-	mailDescription: defineMessage({
-		id: 'administration.page.mail.description',
-		defaultMessage:
-			'Email Proctor sends for {institution}: invitations, notices and account help.',
-		description: 'One-line description under the Mail heading.'
-	}),
 	keysTitle: defineMessage({
 		id: 'administration.page.keys.title',
 		defaultMessage: 'Keys',
@@ -726,13 +625,8 @@ const sharedMessages = Object.freeze({
 	keysDescription: defineMessage({
 		id: 'administration.page.keys.description',
 		defaultMessage:
-			'The keys that seal what Proctor stores for mail and two-step verification. Rotating re-seals everything with the primary key, so an old key can be removed from the configuration.',
+			'The keys that encrypt stored mail and two-step verification secrets.',
 		description: 'One-line description under the Keys heading.'
-	}),
-	mailDescriptionGeneric: defineMessage({
-		id: 'administration.page.mail.description.generic',
-		defaultMessage: 'Email Proctor sends: invitations, notices and account help.',
-		description: 'Mail description when the institution name is unknown.'
 	}),
 	importTitle: defineMessage({
 		id: 'administration.page.import.title',
@@ -872,7 +766,7 @@ const sharedMessages = Object.freeze({
 	}),
 	failureNotConfigured: defineMessage({
 		id: 'administration.failure.not.configured',
-		defaultMessage: 'Exports aren’t available until Data retention says how long they’re kept.',
+		defaultMessage: 'Set how long exports are kept in Data retention first.',
 		description: 'An export was refused because the retention policy has no export lifetime.'
 	}),
 	failureExpired: defineMessage({
@@ -903,11 +797,6 @@ export const administrationMessages = Object.freeze({
 	...jobTypeMessages,
 	...jobStageMessages,
 	...mailTemplateMessages,
-	desktopDescriptionGeneric: defineMessage({
-		id: 'administration.page.desktop.description.generic',
-		defaultMessage: 'Which builds of Proctor Desktop may connect, and whether exams are open on Desktop right now.',
-		description: 'Proctor Desktop description when the institution name is unknown.'
-	}),
 	desktopPlatformArch: defineMessage({
 		id: 'administration.desktop.platform.arch',
 		defaultMessage: '{platform} {architecture}',
@@ -930,7 +819,7 @@ export const administrationMessages = Object.freeze({
 	}),
 	desktopVerifiedNote: defineMessage({
 		id: 'administration.desktop.verified.note',
-		defaultMessage: 'The builds this server checks, as it was released with them. The newest for each platform is marked.',
+		defaultMessage: 'Builds this server can verify. The newest for each platform is marked.',
 		description: 'Under Verified releases.'
 	}),
 	desktopReleaseColumn: defineMessage({
@@ -1035,12 +924,12 @@ export const administrationMessages = Object.freeze({
 	}),
 	desktopNoReleasesText: defineMessage({
 		id: 'administration.desktop.no.releases.text',
-		defaultMessage: 'This server release lists no Proctor Desktop builds. Desktop builds can still be blocked by their build ID.',
+		defaultMessage: 'You can still block a build by its ID.',
 		description: 'Under No verified releases.'
 	}),
 	desktopMaintenanceBanner: defineMessage({
 		id: 'administration.desktop.maintenance.banner',
-		defaultMessage: 'During maintenance Proctor Desktop can’t sign in or start an attempt. Candidates already in an attempt keep working.',
+		defaultMessage: 'Nobody can sign in to Proctor Desktop or start an attempt until you end it. Candidates already in an attempt keep working.',
 		description: 'Banner while maintenance is chosen but not yet started.'
 	}),
 	desktopRevision: defineMessage({

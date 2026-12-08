@@ -123,12 +123,12 @@ export const userMessages = Object.freeze({
 	userEditDescription: defineMessage({
 		id: 'administration.user.edit.description',
 		defaultMessage:
-			'{name} sees these on the Profile page. Email is changed on its own, from More actions.',
+			'{name} sees these on their profile. To change the email, use More actions.',
 		description: 'Under the title of the dialog that edits a user; {name} is their first name.'
 	}),
 	userUsernameHint: defineMessage({
 		id: 'administration.user.username.hint',
-		defaultMessage: 'Used to sign in with a password. Letters, numbers, dots and dashes.',
+		defaultMessage: 'For password sign-in. Letters, numbers, dots and hyphens.',
 		description: 'Under the username in the edit dialog.'
 	}),
 	userLanguageDefault: defineMessage({
@@ -149,7 +149,7 @@ export const userMessages = Object.freeze({
 	userAffiliationDescription: defineMessage({
 		id: 'administration.user.affiliation.description',
 		defaultMessage:
-			'How {name} belongs to {institution}. Someone can be a student and staff at once.',
+			'Someone can be a student and staff at the same time.',
 		description: 'Under the title of the dialog that adds an affiliation.'
 	}),
 	userAffiliationIs: defineMessage({
@@ -159,7 +159,7 @@ export const userMessages = Object.freeze({
 	}),
 	userAffiliationStaffNote: defineMessage({
 		id: 'administration.user.affiliation.staff.note',
-		defaultMessage: 'Staff can then be added to a unit and given roles.',
+		defaultMessage: 'Staff can then join a unit and be given roles.',
 		description: 'Beside the buttons when the affiliation is staff.'
 	}),
 	userGrantRoleTitle: defineMessage({
@@ -170,22 +170,22 @@ export const userMessages = Object.freeze({
 	userGrantRoleDescription: defineMessage({
 		id: 'administration.user.role.description',
 		defaultMessage:
-			'What {name} may do, and where. A role granted in a unit also covers the units and classes under it.',
+			'A role granted in a unit also covers the units and classes under it.',
 		description: 'Under the title of the dialog that grants a role.'
 	}),
 	userResetReasonHint: defineMessage({
 		id: 'administration.user.reset.reason.hint',
-		defaultMessage: 'Required. Kept in Audits.',
+		defaultMessage: 'Required. Recorded in Audits.',
 		description: 'Under the reason for resetting two-step verification.'
 	}),
 	userIdentityVerifiedHint: defineMessage({
 		id: 'administration.user.reset.identity.hint',
-		defaultMessage: 'Required. For example in person, with a student card.',
+		defaultMessage: 'Required. For example, in person with a student card.',
 		description: 'Under the check that the person asking was checked.'
 	}),
 	userResetReferenceHint: defineMessage({
 		id: 'administration.user.reset.reference.hint',
-		defaultMessage: 'Such as an ID number or a ticket. Kept in Audits.',
+		defaultMessage: 'An ID number or a ticket, for example. Recorded in Audits.',
 		description: 'Under how the person was checked.'
 	}),
 	userResetTwoStepConfirm: defineMessage({
@@ -227,11 +227,6 @@ export const userMessages = Object.freeze({
 		id: 'administration.user.affiliations.empty.title',
 		defaultMessage: 'Not a student or staff member',
 		description: 'Title of an empty section: A user with no affiliations.'
-	}),
-	userAffiliationsEmpty: defineMessage({
-		id: 'administration.user.affiliations.empty',
-		defaultMessage: 'Add an affiliation to place them in a unit or class.',
-		description: 'A user with no affiliations.'
 	}),
 	userAffiliationsEmptyDisabled: defineMessage({
 		id: 'administration.user.affiliations.empty.disabled',
@@ -373,7 +368,7 @@ export const userMessages = Object.freeze({
 	userRolesEmpty: defineMessage({
 		id: 'administration.user.roles.empty',
 		defaultMessage:
-			'They can take exams or teach where they belong, but manage nothing. Grant a role for more.',
+			'They can take exams or teach where they belong, but can’t manage anything.',
 		description: 'A user with no roles.'
 	}),
 	userRolesEmptyDisabled: defineMessage({
@@ -466,11 +461,6 @@ export const userMessages = Object.freeze({
 		defaultMessage: 'Not signed in anywhere',
 		description: 'Title of an empty section: A user with no open sessions.'
 	}),
-	userSessionsEmpty: defineMessage({
-		id: 'administration.user.sessions.empty',
-		defaultMessage: 'Their sessions show here while they’re signed in.',
-		description: 'A user with no open sessions.'
-	}),
 	userSessionDetail: defineMessage({
 		id: 'administration.user.session.detail',
 		defaultMessage: 'Signed in {signedIn} · Active {active}',
@@ -519,7 +509,7 @@ export const userMessages = Object.freeze({
 	userResetTwoStepBody: defineMessage({
 		id: 'administration.user.two.step.body',
 		defaultMessage:
-			'The authenticator app and recovery codes stop working. {name} sets two-step verification up again at the next sign-in.',
+			'The authenticator app and recovery codes stop working. {name} sets up two-step verification again at next sign-in.',
 		description: 'Body of the reset dialog.'
 	}),
 	userIdentityVerified: defineMessage({

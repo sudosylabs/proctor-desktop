@@ -295,7 +295,7 @@ export async function runLaunchWindowTests(
 			'An invalid address needs an associated field error'
 		);
 		check(
-			announcer().textContent?.includes('without a path') &&
+			announcer().textContent?.includes('with nothing after it') &&
 			announcer().getAttribute('role') === 'status' &&
 			announcer().getAttribute('aria-atomic') === 'true',
 			'The invalid address is announced once through the window announcer'
@@ -481,7 +481,7 @@ export async function runLaunchWindowTests(
 		check(
 			owner
 				.querySelector('.prctr-launch-notice')
-				?.textContent?.includes('the server didn’t confirm it ended your session'),
+				?.textContent?.includes('the server didn’t confirm the session ended'),
 			'A stale access token must never render successful remote sign-out'
 		);
 
@@ -530,7 +530,7 @@ export async function runLaunchWindowTests(
 			'HTTP development selection must be visible'
 		);
 		check(
-			button('Retry').dataset.variant === 'brand',
+			button('Check again').dataset.variant === 'brand',
 			'A retryable state promotes Retry as its primary action'
 		);
 		owner.documentElement.dir = 'rtl';
@@ -560,7 +560,7 @@ export async function runLaunchWindowTests(
 			'Scrollbar must measure the zoomed content and viewport'
 		);
 		check(
-			button('Retry').getBoundingClientRect().bottom <= view.innerHeight + 1,
+			button('Check again').getBoundingClientRect().bottom <= view.innerHeight + 1,
 			'The footer action stays reachable at 200% zoom'
 		);
 		scroller.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));

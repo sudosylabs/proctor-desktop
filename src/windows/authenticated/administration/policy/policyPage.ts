@@ -432,7 +432,7 @@ export class PolicyPage extends Disposable implements PageView {
 		];
 		this.pane.setHeading({
 			title: this.format.text('policyTitle'),
-			description: this.format.institutionText('policyDescription', 'policyDescriptionGeneric'),
+			description: this.format.text('policyDescription'),
 			record
 		});
 	}
@@ -771,8 +771,7 @@ export class PolicyPage extends Disposable implements PageView {
 		rows.push({
 			id: 'others',
 			glyph: 'status.success',
-			title: this.format.text('policyEffectOthers'),
-			detail: this.format.text('policyEffectOthersDetail')
+			title: this.format.text('policyEffectOthers')
 		});
 
 		return rows;
@@ -977,10 +976,7 @@ export class PolicyPage extends Disposable implements PageView {
 		const sessions = preflight.singleFactorSessions;
 		this.dialog.value = this.instantiationService.createInstance(AdminFormDialog, {
 			title: this.format.text('policyEffectTitle'),
-			description: this.format.text('policyApplyBody', {
-				from: String(policy.revision),
-				to: String(next)
-			}),
+			description: this.format.text('policyApplyBody'),
 			confirmLabel: this.format.text('policyApplyRevision', { revision: String(next) }),
 			confirmIcon: 'action.confirm',
 			fields: [

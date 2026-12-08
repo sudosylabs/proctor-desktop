@@ -133,7 +133,6 @@ export class TokensPage extends Disposable implements PageView {
 			none
 				? {
 					title: this.format.text('noTokensTitle'),
-					text: this.format.text('noTokensBody'),
 					action: {
 						label: this.format.text('newToken'),
 						icon: 'action.add',

@@ -67,7 +67,6 @@ export class IntegrationsPage extends Disposable implements PageView {
 				{},
 				{
 					label: format.text('integrationsTable'),
-					description: format.text('integrationsNote'),
 					fixedPageSize: true,
 					columns: [
 						{

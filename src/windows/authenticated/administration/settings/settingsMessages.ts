@@ -81,7 +81,7 @@ export const settingsMessages = Object.freeze({
 	}),
 	serverSettingsSectionSealing: defineMessage({
 		id: 'administration.server.settings.section.sealing',
-		defaultMessage: 'Secret sealing',
+		defaultMessage: 'Encryption keys',
 		description: 'A settings group: the keys that seal mail secrets.'
 	}),
 	serverSettingsSectionLocal: defineMessage({
@@ -151,12 +151,12 @@ export const settingsMessages = Object.freeze({
 	}),
 	serverSettingsEffectLockout: defineMessage({
 		id: 'administration.server.settings.effect.lockout',
-		defaultMessage: 'Could stop people signing in',
+		defaultMessage: 'Could lock people out',
 		description: 'What a change to a setting does: a wrong value can lock people out.'
 	}),
 	serverSettingsEffectReauthenticate: defineMessage({
 		id: 'administration.server.settings.effect.reauthenticate',
-		defaultMessage: 'Asks you to confirm it’s you',
+		defaultMessage: 'You confirm it’s you',
 		description: 'What a change to a setting does: saving needs a recent sign-in.'
 	}),
 	serverSettingsEffectNotify: defineMessage({
@@ -281,7 +281,7 @@ export const settingsMessages = Object.freeze({
 	}),
 	serverSettingsNoneAdd: defineMessage({
 		id: 'administration.server.settings.none.add',
-		defaultMessage: 'None · Add…',
+		defaultMessage: 'Add…',
 		description: 'Adds the first value to an empty list.'
 	}),
 	serverSettingsAddItem: defineMessage({
@@ -421,7 +421,7 @@ export const settingsMessages = Object.freeze({
 	}),
 	serverSettingsSecretNote: defineMessage({
 		id: 'administration.server.settings.secret.note',
-		defaultMessage: 'It is sealed when saved and never shown again.',
+		defaultMessage: 'Encrypted when saved and never shown again.',
 		description: 'In the secret dialog.'
 	}),
 	serverSettingsMapHint: defineMessage({
@@ -446,17 +446,17 @@ export const settingsMessages = Object.freeze({
 	}),
 	serverSettingsNotSavedOne: defineMessage({
 		id: 'administration.server.settings.not.saved.one',
-		defaultMessage: 'Nothing was saved. One setting needs fixing first.',
+		defaultMessage: 'Fix the highlighted field to save.',
 		description: 'Banner when the server refused one setting.'
 	}),
 	serverSettingsChangedElsewhere: defineMessage({
 		id: 'administration.server.settings.changed.elsewhere',
-		defaultMessage: '{category} was saved by someone else while you were editing. Your changes are kept; Review shows them against the new revision.',
+		defaultMessage: '{category} was saved by someone else while you were editing. Your changes are kept, and Review compares them with the new revision.',
 		description: 'Banner when another save came first.'
 	}),
 	serverSettingsWaitingBanner: defineMessage({
 		id: 'administration.server.settings.waiting.banner',
-		defaultMessage: 'A saved change is waiting: it applies once no sitting is open and no candidate is in an exam.',
+		defaultMessage: 'A saved change applies once no exam is running.',
 		description: 'Banner while a change waits for exams to end.'
 	}),
 	serverSettingsCancelWaiting: defineMessage({
@@ -501,7 +501,7 @@ export const settingsMessages = Object.freeze({
 	}),
 	serverSettingsReviewRestart: defineMessage({
 		id: 'administration.server.settings.review.restart',
-		defaultMessage: 'It applies when each server restarts. Until then each server keeps revision {revision}.',
+		defaultMessage: 'It applies when each server restarts. Until then, each server keeps revision {revision}.',
 		description: 'Review: the change needs a restart.'
 	}),
 	serverSettingsReviewExams: defineMessage({
@@ -511,17 +511,17 @@ export const settingsMessages = Object.freeze({
 	}),
 	serverSettingsReviewQuiet: defineMessage({
 		id: 'administration.server.settings.review.quiet',
-		defaultMessage: 'Nothing needs a restart, and no exam is affected.',
+		defaultMessage: 'They apply on every server now.',
 		description: 'Review: the change neither needs a restart nor affects exams.'
 	}),
 	serverSettingsReviewConfirm: defineMessage({
 		id: 'administration.server.settings.review.confirm',
-		defaultMessage: 'You confirm it’s you before saving.',
+		defaultMessage: 'You’ll confirm it’s you before saving.',
 		description: 'Review note: saving needs a recent sign-in.'
 	}),
 	serverSettingsReviewLockout: defineMessage({
 		id: 'administration.server.settings.review.lockout',
-		defaultMessage: 'This could stop people signing in, you included. Proctor asks you to confirm it’s you before saving, and tells the other System Administrators.',
+		defaultMessage: 'This could lock people out, you included. You’ll confirm it’s you, and the other System Administrators are told.',
 		description: 'Review note when a change could lock people out.'
 	}),
 	serverSettingsReviewNow: defineMessage({
@@ -551,7 +551,7 @@ export const settingsMessages = Object.freeze({
 	}),
 	serverSettingsApplyIdleHint: defineMessage({
 		id: 'administration.server.settings.apply.idle.hint',
-		defaultMessage: 'Proctor applies it once no sitting is open and no candidate is in an exam. You can cancel it until then.',
+		defaultMessage: 'You can cancel it until then.',
 		description: 'Under the Apply choice.'
 	}),
 	serverSettingsFootnote: defineMessage({
@@ -616,12 +616,12 @@ export const settingsMessages = Object.freeze({
 	}),
 	serverSettingsTestPassedOne: defineMessage({
 		id: 'administration.server.settings.test.passed.one',
-		defaultMessage: 'The check passed. A test never saves anything.',
+		defaultMessage: 'The check passed. Testing doesn’t save.',
 		description: 'Test note when the test’s one check passed.'
 	}),
 	serverSettingsTestFailed: defineMessage({
 		id: 'administration.server.settings.test.failed',
-		defaultMessage: '{passed} of {count} checks passed. A test never saves anything; your changes still wait for Review.',
+		defaultMessage: '{passed} of {count} checks passed. Testing doesn’t save. Your changes still need review.',
 		description: 'Test note when a check failed.'
 	}),
 	serverSettingsTestAgain: defineMessage({
@@ -666,7 +666,7 @@ export const settingsMessages = Object.freeze({
 	}),
 	serverSettingsHistoryNote: defineMessage({
 		id: 'administration.server.settings.history.note',
-		defaultMessage: 'Restoring saves an older revision as a new one. Sealed values come back too.',
+		defaultMessage: 'Restoring saves an older revision as a new one, secrets included.',
 		description: 'Note at the top of the history panel.'
 	}),
 	serverSettingsHistoryRevision: defineMessage({
@@ -716,7 +716,7 @@ export const settingsMessages = Object.freeze({
 	}),
 	serverSettingsRestoreBody: defineMessage({
 		id: 'administration.server.settings.restore.body',
-		defaultMessage: 'Revision {revision} is saved again as revision {next}, on top of the current one. Nothing is lost: History keeps revision {current}.',
+		defaultMessage: 'It’s saved as revision {next}. History keeps revision {current}.',
 		description: 'Body of the confirmation before restoring.'
 	}),
 	serverSettingsRestored: defineMessage({
@@ -736,7 +736,7 @@ export const settingsMessages = Object.freeze({
 	}),
 	failureStorageInUse: defineMessage({
 		id: 'administration.failure.storage.in.use',
-		defaultMessage: 'Nothing was saved. File storage can’t move to another backend while it holds files.',
+		defaultMessage: 'File storage can’t change backend while it holds files.',
 		description: 'A save refused because file storage still holds files.'
 	}),
 	serverSettingsOn: defineMessage({

@@ -261,7 +261,7 @@ export class IntegrationPage extends Disposable implements PageView {
 				id: 'enabled',
 				title: format.text('integrationEnabled'),
 				description: plugin.required
-					? format.text('integrationRequired', { name: plugin.name })
+					? format.text('integrationRequired')
 					: format.text('integrationEnabledDescription'),
 				changed: draft.enabled !== plugin.enabled,
 				control: (host, store) => {
@@ -285,8 +285,7 @@ export class IntegrationPage extends Disposable implements PageView {
 			{ kind: 'ready' },
 			settings !== undefined && settings.length === 0
 				? {
-					title: format.text('integrationNoSettingsTitle'),
-					text: format.text('integrationNoSettings', { name: plugin.name })
+					title: format.text('integrationNoSettingsTitle')
 				}
 				: false
 		);

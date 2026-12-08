@@ -17,7 +17,7 @@ export const executionMessages = Object.freeze({
 	assistantDescription: defineMessage({
 		id: 'administration.assistant.description',
 		defaultMessage:
-			'The AI models candidates can work with, at the level each exam allows. A profile is fixed once saved: to change one, add a new profile and retire the old one.',
+			'The AI models exams can offer candidates. A saved profile can’t be changed: add a new one and retire the old.',
 		description: 'Under the Assistant heading.'
 	}),
 	assistantNew: defineMessage({
@@ -33,7 +33,7 @@ export const executionMessages = Object.freeze({
 	assistantNote: defineMessage({
 		id: 'administration.assistant.note',
 		defaultMessage:
-			'Candidates are never named to a provider. Published exams keep the profile they were published with, even after it’s retired.',
+			'Providers never learn who the candidate is. Published exams keep their profile even after it’s retired.',
 		description: 'Under the table of assistant profiles.'
 	}),
 	assistantProfile: defineMessage({
@@ -98,12 +98,12 @@ export const executionMessages = Object.freeze({
 	}),
 	levelTutorDetail: defineMessage({
 		id: 'administration.assistant.level.tutor.detail',
-		defaultMessage: 'Tutor · explains, never sees the work',
+		defaultMessage: 'Tutor · Explains, never edits',
 		description: 'A profile’s highest level, in its panel.'
 	}),
 	levelReviewerDetail: defineMessage({
 		id: 'administration.assistant.level.reviewer.detail',
-		defaultMessage: 'Reviewer · comments on work, never edits it',
+		defaultMessage: 'Reviewer · Comments on work, never edits',
 		description: 'A profile’s highest level, in its panel.'
 	}),
 	levelPairDetail: defineMessage({
@@ -164,13 +164,13 @@ export const executionMessages = Object.freeze({
 	assistantEmptyText: defineMessage({
 		id: 'administration.assistant.empty.text',
 		defaultMessage:
-			'Exams can’t offer the assistant until there’s a profile. A profile uses a model provider set up in the server’s configuration.',
+			'Exams can’t offer the assistant until there’s one. Profiles use providers from Settings › Assistant.',
 		description: 'Under No assistant profiles yet.'
 	}),
 	assistantPanelNote: defineMessage({
 		id: 'administration.assistant.panel.note',
 		defaultMessage:
-			'Fixed since it was saved on {date}. Exams published with it keep it, even after it’s retired.',
+			'Can’t be changed. Published exams keep it even after it’s retired.',
 		description: 'A note in a profile’s panel.'
 	}),
 	assistantPanelProfile: defineMessage({
@@ -301,7 +301,7 @@ export const executionMessages = Object.freeze({
 	assistantRetireBody: defineMessage({
 		id: 'administration.assistant.retire.body',
 		defaultMessage:
-			'New exams can’t choose it. Published exams that use it keep it, and each review keeps its transcripts.',
+			'New exams can’t use it. Published exams keep it, with their transcripts. This can’t be undone.',
 		description: 'Body of the confirmation that retires a profile.'
 	}),
 	assistantRetireConfirm: defineMessage({
@@ -347,7 +347,7 @@ export const executionMessages = Object.freeze({
 	assistantNewDescription: defineMessage({
 		id: 'administration.assistant.new.description',
 		defaultMessage:
-			'Saved once and never edited. An exam chooses a profile in its Assistant rule, up to the level set here.',
+			'It can’t be changed once saved.',
 		description: 'Under the New profile title.'
 	}),
 	assistantName: defineMessage({
@@ -368,7 +368,7 @@ export const executionMessages = Object.freeze({
 	assistantLevelHint: defineMessage({
 		id: 'administration.assistant.field.level.hint',
 		defaultMessage:
-			'Tutor explains, Reviewer comments on work, Pair proposes edits, Agent runs commands and edits on request.',
+			'Tutor explains. Reviewer comments on work. Pair suggests edits. Agent edits and runs commands when asked.',
 		description: 'Under the Highest level field.'
 	}),
 	assistantTokensIn: defineMessage({
@@ -394,7 +394,7 @@ export const executionMessages = Object.freeze({
 	assistantPseudonymizeHint: defineMessage({
 		id: 'administration.assistant.field.pseudonymize.hint',
 		defaultMessage:
-			'Names in the work are replaced with placeholders. Who the candidate is is never sent.',
+			'Names in the work are replaced with placeholders.',
 		description: 'Under the hide personal details check.'
 	}),
 	assistantFootnote: defineMessage({
@@ -490,7 +490,7 @@ export const executionMessages = Object.freeze({
 	environmentsDescription: defineMessage({
 		id: 'administration.environments.description',
 		defaultMessage:
-			'Where candidates’ code runs during an exam: the image, its resources and its network. An environment is fixed once saved: to change one, add a new one and retire the old.',
+			'Where candidates’ code runs during an exam. A saved environment can’t be changed: add a new one and retire the old.',
 		description: 'Under the Code environments heading.'
 	}),
 	environmentsNew: defineMessage({
@@ -506,7 +506,7 @@ export const executionMessages = Object.freeze({
 	environmentsNote: defineMessage({
 		id: 'administration.environments.note',
 		defaultMessage:
-			'Published exams keep the environment they named, even after it’s retired. None: no network at all. Allowlist: only what the execution host’s allowlist lets through.',
+			'Published exams keep their environment even after it’s retired.',
 		description: 'Under the table of code environments.'
 	}),
 	environmentColumn: defineMessage({
@@ -577,7 +577,7 @@ export const executionMessages = Object.freeze({
 	environmentsEmptyText: defineMessage({
 		id: 'administration.environments.empty.text',
 		defaultMessage:
-			'Exams can’t let candidates run code until there’s an environment. It runs on the execution hosts set up in Settings › Execution.',
+			'Exams can’t run code until there’s one. Environments run on the hosts in Settings › Execution.',
 		description: 'Under No code environments yet.'
 	}),
 	environmentRetireTitle: defineMessage({
@@ -588,7 +588,7 @@ export const executionMessages = Object.freeze({
 	environmentRetireBody: defineMessage({
 		id: 'administration.environments.retire.body',
 		defaultMessage:
-			'New exam versions can’t choose it. Versions already published keep running in it.',
+			'New exams can’t use it. Published exams keep running in it. This can’t be undone, but the name can be reused.',
 		description: 'Body of the confirmation that retires an environment.'
 	}),
 	environmentRetireConfirm: defineMessage({
@@ -614,7 +614,7 @@ export const executionMessages = Object.freeze({
 	environmentNewDescription: defineMessage({
 		id: 'administration.environments.new.description',
 		defaultMessage:
-			'Saved once and never edited. An exam chooses an environment in its Running code rule.',
+			'It can’t be changed once saved.',
 		description: 'Under the New environment title.'
 	}),
 	environmentName: defineMessage({
@@ -624,7 +624,7 @@ export const executionMessages = Object.freeze({
 	}),
 	environmentNameHint: defineMessage({
 		id: 'administration.environments.field.name.hint',
-		defaultMessage: 'Lowercase letters, digits and hyphens, such as node22-postgres.',
+		defaultMessage: 'Lowercase letters, numbers and hyphens, starting with a letter. Up to 63.',
 		description: 'Under the Name field.'
 	}),
 	environmentImageFind: defineMessage({
@@ -721,7 +721,7 @@ export const executionMessages = Object.freeze({
 	environmentIdleHint: defineMessage({
 		id: 'administration.environments.field.idle.hint',
 		defaultMessage:
-			'After this, an idle environment is put to disk and wakes when the candidate comes back.',
+			'An idle environment is saved to disk after this long, and wakes when the candidate returns.',
 		description: 'Under the idle field.'
 	}),
 	minutes: defineMessage({

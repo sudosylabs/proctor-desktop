@@ -416,7 +416,7 @@ export class RetentionPage extends Disposable implements PageView {
 			icon: proctorIconFactory('action.disable', 18),
 			text: paused
 				? this.format.text('retentionBannerPaused')
-				: this.format.text('retentionBannerWaiting', { revision })
+				: this.format.text('retentionBannerWaiting')
 		});
 		this.bannerAction.setState({
 			label: this.format.text(
@@ -733,7 +733,7 @@ export class RetentionPage extends Disposable implements PageView {
 			icon: proctorIconFactory('status.info', 18),
 			text: this.format.text(
 				policy.candidateNotices ? 'retentionReviewBanner' : 'retentionReviewBannerQuiet',
-				{ revision, grace: valueWords(this.pageFormat, 'days', policy.deletionGraceDays) }
+				{ grace: valueWords(this.pageFormat, 'days', policy.deletionGraceDays) }
 			)
 		});
 		this.examSection.setState({ kind: 'ready' }, false);

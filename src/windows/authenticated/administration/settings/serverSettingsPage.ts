@@ -2067,7 +2067,6 @@ export class ServerSettingsPage extends Disposable implements PageView {
 					}),
 					destructive: false,
 					message: format.text('serverSettingsRestoreBody', {
-						revision: format.count(revision),
 						next: format.count(saved.revision + 1),
 						current: format.count(saved.revision)
 					}),

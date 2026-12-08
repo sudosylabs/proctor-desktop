@@ -32,7 +32,7 @@ export const pageMessages = Object.freeze({
 	staleSince: defineMessage({
 		id: 'page.state.stale.since',
 		defaultMessage:
-			'Showing what Proctor last read {when}. It refreshes when the server answers again.',
+			'Showing what was last loaded {when}. It updates when the server answers again.',
 		description:
 			'Note above a list the server couldn\'t refresh; when is a time such as "today, 09:12".'
 	}),
@@ -415,7 +415,7 @@ export const pageMessages = Object.freeze({
 	confirmItsYouStepProviderCode: defineMessage({
 		id: 'page.confirm.step.provider.code',
 		defaultMessage:
-			'It opens in your browser: sign in with single sign-on, then enter the code from your authenticator app.',
+			'Sign in again in your browser, with your authenticator code.',
 		description:
 			'Second sentence of Confirm it’s you for a single sign-on that hasn’t used two-step verification yet.'
 	}),
@@ -426,12 +426,12 @@ export const pageMessages = Object.freeze({
 	}),
 	confirmItsYouFootnote: defineMessage({
 		id: 'page.confirm.footnote',
-		defaultMessage: 'The page in your browser stays open for 5 minutes.',
+		defaultMessage: 'The sign-in page works for 5 minutes.',
 		description: 'Note under Confirm it’s you, before the browser step starts.'
 	}),
 	confirmItsYouStopNote: defineMessage({
 		id: 'page.confirm.stop',
-		defaultMessage: 'Cancel stops the browser step. Nothing has changed yet.',
+		defaultMessage: 'Nothing has changed yet.',
 		description: 'Note under Confirm it’s you while the browser step is open.'
 	}),
 	confirmItsYouContinue: defineMessage({
@@ -446,7 +446,7 @@ export const pageMessages = Object.freeze({
 	}),
 	confirmItsYouWaiting: defineMessage({
 		id: 'page.confirm.waiting',
-		defaultMessage: 'Finish in your browser. This continues by itself when you’re done.',
+		defaultMessage: 'Finish in your browser. This moves on when you’re done.',
 		description: 'Shown while the person signs in again in the browser.'
 	}),
 	twoStepNeededTitle: defineMessage({
@@ -458,7 +458,7 @@ export const pageMessages = Object.freeze({
 	twoStepNeededBody: defineMessage({
 		id: 'page.twostep.needed.body',
 		defaultMessage:
-			'This change needs your own sign-in to use two-step verification, and your account doesn’t have two-step verification yet.',
+			'This change needs two-step verification on your own account first.',
 		description: 'Why the change can’t be made yet.'
 	}),
 	twoStepNeededFirstLabel: defineMessage({
@@ -468,13 +468,8 @@ export const pageMessages = Object.freeze({
 	}),
 	twoStepNeededFirst: defineMessage({
 		id: 'page.twostep.needed.first',
-		defaultMessage: 'Turn it on, on {institution}’s security page in your browser.',
-		description: 'The first step; {institution} is the institution’s name.'
-	}),
-	twoStepNeededFirstGeneric: defineMessage({
-		id: 'page.twostep.needed.first.generic',
-		defaultMessage: 'Turn it on, on your institution’s security page in your browser.',
-		description: 'The first step, when the institution’s name is unknown.'
+		defaultMessage: 'Turn it on from the security page in your browser.',
+		description: 'The first step.'
 	}),
 	twoStepNeededThenLabel: defineMessage({
 		id: 'page.twostep.needed.then.label',
@@ -484,7 +479,7 @@ export const pageMessages = Object.freeze({
 	twoStepNeededThen: defineMessage({
 		id: 'page.twostep.needed.then',
 		defaultMessage:
-			'Come back here and confirm it’s you with the new code. The change opens then.',
+			'Come back and confirm it’s you with the new code.',
 		description: 'The second step.'
 	}),
 	twoStepNeededOpen: defineMessage({
@@ -501,30 +496,18 @@ export const pageMessages = Object.freeze({
 	twoStepUnavailableBody: defineMessage({
 		id: 'page.twostep.unavailable.body',
 		defaultMessage:
-			'This change needs a sign-in that used two-step verification, and {institution}’s Proctor doesn’t offer it.',
+			'This change needs two-step verification on your own sign-in, and it’s turned off on this server.',
 		description: 'Why the change can’t be made; {institution} is the institution’s name.'
-	}),
-	twoStepUnavailableBodyGeneric: defineMessage({
-		id: 'page.twostep.unavailable.body.generic',
-		defaultMessage:
-			'This change needs a sign-in that used two-step verification, and your institution’s Proctor doesn’t offer it.',
-		description: 'Why the change can’t be made, when the institution’s name is unknown.'
 	}),
 	twoStepUnavailableNote: defineMessage({
 		id: 'page.twostep.unavailable.note',
 		defaultMessage:
-			'The people who run Proctor for {institution} can turn two-step verification on. Until then, nobody can make this change.',
+			'A System Administrator can turn it on in Settings › Authentication.',
 		description: 'Who can fix it; {institution} is the institution’s name.'
-	}),
-	twoStepUnavailableNoteGeneric: defineMessage({
-		id: 'page.twostep.unavailable.note.generic',
-		defaultMessage:
-			'The people who run Proctor for your institution can turn two-step verification on. Until then, nobody can make this change.',
-		description: 'Who can fix it, when the institution’s name is unknown.'
 	}),
 	twoStepLockLabel: defineMessage({
 		id: 'page.twostep.lock',
-		defaultMessage: '{label}, needs two-step verification on your account',
+		defaultMessage: '{label} (needs two-step verification on your own account)',
 		description:
 			'Accessible name of an action marked with a lock; {label} is the action’s own label.'
 	}),
@@ -635,7 +618,7 @@ export const pageMessages = Object.freeze({
 	}),
 	valueAtMost: defineMessage({
 		id: 'page.value.at.most',
-		defaultMessage: 'At most {maximum}.',
+		defaultMessage: 'Up to {maximum}.',
 		description: 'The largest value a setting takes.'
 	}),
 	valueAtLeast: defineMessage({

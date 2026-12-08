@@ -94,7 +94,6 @@ export class ProgressionReviewPage extends Disposable implements PageView {
 		this.rows = this._register(
 			instantiationService.createInstance(PageSection, body, {
 				title: format.text('reviewRows'),
-				description: format.text('reviewRowsDescription')
 			})
 		);
 		this.read = this._register(

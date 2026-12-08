@@ -17,19 +17,13 @@ export const integrationsMessages = Object.freeze({
 	integrationsDescription: defineMessage({
 		id: 'administration.integrations.description',
 		defaultMessage:
-			'Parts compiled into this Proctor server. A plugin’s settings apply on every server at once. Its secrets are kept sealed in Settings › Plugins and need a restart.',
+			'Features built into this server. Their secrets are in Settings › Plugins.',
 		description: 'Under the Integrations heading.'
 	}),
 	integrationsTable: defineMessage({
 		id: 'administration.integrations.table',
 		defaultMessage: 'Plugins',
 		description: 'Accessible name of the table of plugins.'
-	}),
-	integrationsNote: defineMessage({
-		id: 'administration.integrations.note',
-		defaultMessage:
-			'A plugin is turned on or off here, unless it is required. Which plugins exist is decided when the server is built.',
-		description: 'Under the table of plugins.'
 	}),
 	integrationColumn: defineMessage({
 		id: 'administration.integrations.column.integration',
@@ -124,18 +118,13 @@ export const integrationsMessages = Object.freeze({
 	}),
 	integrationRequired: defineMessage({
 		id: 'administration.integration.required',
-		defaultMessage: '{name} is required, so it always runs and can’t be turned off.',
+		defaultMessage: 'Required. It can’t be turned off.',
 		description: 'Under Turned on, for a required plugin.'
 	}),
 	integrationSettings: defineMessage({
 		id: 'administration.integration.settings',
 		defaultMessage: 'Settings',
 		description: 'Section heading over a plugin’s own settings.'
-	}),
-	integrationNoSettings: defineMessage({
-		id: 'administration.integration.nosettings',
-		defaultMessage: '{name} has no settings of its own.',
-		description: 'When a plugin has no settings.'
 	}),
 	integrationRaw: defineMessage({
 		id: 'administration.integration.raw',
@@ -201,7 +190,7 @@ export const integrationsMessages = Object.freeze({
 	integrationChangedElsewhere: defineMessage({
 		id: 'administration.integration.changedelsewhere',
 		defaultMessage:
-			'Someone else saved these settings while you were editing. Discard your changes to see theirs.',
+			'Someone else saved a change while you were editing. Discard your changes to see theirs.',
 		description: 'When a save met a newer revision.'
 	}),
 	integrationYes: defineMessage({
@@ -217,7 +206,7 @@ export const integrationsMessages = Object.freeze({
 	retentionRecordsDescription: defineMessage({
 		id: 'administration.retention.records.description',
 		defaultMessage:
-			'Where each exam’s records stand: kept, held, due or deleted. File names, answers and evidence are never shown here.',
+			'Where each exam’s records stand.',
 		description: 'Under Records by exam.'
 	}),
 	retentionRecordsOpen: defineMessage({
@@ -304,7 +293,7 @@ export const integrationsMessages = Object.freeze({
 	retentionByExamNote: defineMessage({
 		id: 'administration.retention.records.byexam.note',
 		defaultMessage:
-			'Each submission’s work, integrity records, browser activity and security records are kept on their own clocks. Deleted means gone from current storage; backups follow their own schedule.',
+			'Deleted means removed from storage. Backups follow their own schedule.',
 		description: 'Under the table of exams.'
 	}),
 	retentionExam: defineMessage({

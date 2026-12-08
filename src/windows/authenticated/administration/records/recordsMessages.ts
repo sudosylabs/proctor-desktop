@@ -216,47 +216,47 @@ export const recordsMessages = Object.freeze({
 	}),
 	retentionSubmissionsDescription: defineMessage({
 		id: 'administration.retention.submissions.description',
-		defaultMessage: '0 keeps it with no expiry. Work that supports integrity evidence stays with it.',
+		defaultMessage: '0 keeps it forever. Work that supports integrity evidence is kept with the evidence.',
 		description: 'Under Submissions and results.'
 	}),
 	retentionIntegrityDescription: defineMessage({
 		id: 'administration.retention.integrity.description',
-		defaultMessage: 'Evidence, reviews and released remarks. 0 means no period is set, and they aren’t retired.',
+		defaultMessage: 'Evidence, reviews and released remarks. 0 keeps them forever.',
 		description: 'Under Integrity evidence.'
 	}),
 	retentionBrowserDescription: defineMessage({
 		id: 'administration.retention.browser.description',
-		defaultMessage: '0 means no period is set, and it isn’t retired.',
+		defaultMessage: '0 keeps it forever.',
 		description: 'Under Browser activity.'
 	}),
 	retentionSecurityDescription: defineMessage({
 		id: 'administration.retention.security.description',
-		defaultMessage: 'What Proctor Desktop checked during each attempt. 0 means no period is set.',
+		defaultMessage: 'What Proctor Desktop checked during each attempt. 0 keeps them forever.',
 		description: 'Under Security records.'
 	}),
 	retentionExportsDescription: defineMessage({
 		id: 'administration.retention.exports.description',
-		defaultMessage: 'How long a prepared export can be downloaded, from 1 to 7. 0 means no export can be made.',
+		defaultMessage: 'How long an export can be downloaded, 1 to 7 days. 0 turns exports off.',
 		description: 'Under Exports.'
 	}),
 	retentionAuditDescription: defineMessage({
 		id: 'administration.retention.audit.description',
-		defaultMessage: 'Counted from each event. 0 keeps them with no expiry.',
+		defaultMessage: '0 keeps them forever.',
 		description: 'Under Audits.'
 	}),
 	retentionBefore: defineMessage({
 		id: 'administration.retention.before',
-		defaultMessage: 'Before anything is retired',
+		defaultMessage: 'Before anything is deleted',
 		description: 'Section of what happens before records are deleted.'
 	}),
 	retentionGraceDescription: defineMessage({
 		id: 'administration.retention.grace.description',
-		defaultMessage: 'Each record waits this long once it’s due. Cleanup can’t be approved while it’s 0.',
+		defaultMessage: 'How long a due record waits before it’s deleted. Cleanup can’t be approved at 0.',
 		description: 'Under Grace period.'
 	}),
 	retentionNoticesDescription: defineMessage({
 		id: 'administration.retention.notices.description',
-		defaultMessage: 'Exam managers and operators are always told when records enter grace.',
+		defaultMessage: 'Exam managers are always told when records enter their grace period.',
 		description: 'Under Tell candidates first.'
 	}),
 	retentionPolicy: defineMessage({
@@ -316,7 +316,7 @@ export const recordsMessages = Object.freeze({
 	}),
 	retentionReceipts: defineMessage({
 		id: 'administration.records.retention.receipts',
-		defaultMessage: 'Retirement receipts',
+		defaultMessage: 'Deletion receipts',
 		description: 'Category of records.'
 	}),
 	retentionRecordCountOne: defineMessage({
@@ -347,7 +347,7 @@ export const recordsMessages = Object.freeze({
 	retentionCheckHolds: defineMessage({
 		id: 'administration.records.retention.check.holds',
 		defaultMessage:
-			'Proctor checked these a moment ago. The check holds for {minutes} minutes; after that it checks again.',
+			'Counted a moment ago. Valid for {minutes} minutes.',
 		description: 'Note in the cleanup confirmation: how long the preview stays valid.'
 	}),
 	retentionCannotUndo: defineMessage({
@@ -363,7 +363,7 @@ export const recordsMessages = Object.freeze({
 	retentionEnableBody: defineMessage({
 		id: 'administration.records.retention.enable.body',
 		defaultMessage:
-			'Records past their retention period are deleted. Once deleted, they can’t be recovered, by you or by Proctor. Records on hold aren’t touched.',
+			'Records past their retention period are deleted and can’t be recovered. Held exams aren’t affected.',
 		description: 'Confirmation body before turning cleanup on.'
 	}),
 	retentionEnableConfirm: defineMessage({
@@ -400,12 +400,6 @@ export const recordsMessages = Object.freeze({
 		id: 'administration.audits.period.any',
 		defaultMessage: 'Any time',
 		description: 'The audit log shows everything.'
-	}),
-	auditsNote: defineMessage({
-		id: 'administration.audits.note',
-		defaultMessage:
-			'Each line is written by Proctor, naming who did what. The line under it is the reason they gave, when there is one.',
-		description: 'Explains the audit list above its table.'
 	}),
 	auditsWhere: defineMessage({
 		id: 'administration.audits.where',
@@ -445,7 +439,7 @@ export const recordsMessages = Object.freeze({
 	auditsExportBody: defineMessage({
 		id: 'administration.audits.export.body',
 		defaultMessage:
-			'A file of the events this list shows, with the same filters. Proctor prepares it while you keep working, and records the export in the audits.',
+			'The events this list shows, with the same filters. The export is recorded in Audits.',
 		description: 'What exporting audits does.'
 	}),
 	auditsExportOtherFilters: defineMessage({
@@ -493,11 +487,6 @@ export const recordsMessages = Object.freeze({
 		defaultMessage: 'JSON Lines',
 		description: 'The JSON Lines file format.'
 	}),
-	auditsExportFormatHint: defineMessage({
-		id: 'administration.audits.export.format.hint',
-		defaultMessage: 'CSV opens in a spreadsheet. JSON Lines suits other tools.',
-		description: 'Which format to choose.'
-	}),
 	auditsExportConfirm: defineMessage({
 		id: 'administration.audits.export.confirm',
 		defaultMessage: 'Export {count} events',
@@ -521,13 +510,13 @@ export const recordsMessages = Object.freeze({
 	auditsExportTooManyBody: defineMessage({
 		id: 'administration.audits.export.too.many.body',
 		defaultMessage:
-			'One export holds up to {limit} events. Choose a shorter period or narrow the filters, then export again.',
+			'An export holds up to {limit} events. Choose a shorter period or add filters.',
 		description: 'Why nothing was exported.'
 	}),
 	auditsExportTooManyNote: defineMessage({
 		id: 'administration.audits.export.too.many.note',
 		defaultMessage:
-			'These filters match more than {limit} events, more than one file can hold.',
+			'These filters match more than {limit} events.',
 		description: 'The refusal, inside the dialog.'
 	}),
 	auditsExportMoreThan: defineMessage({
@@ -543,7 +532,7 @@ export const recordsMessages = Object.freeze({
 	auditsExportPreparingBody: defineMessage({
 		id: 'administration.audits.export.preparing.body',
 		defaultMessage:
-			'{events} · {format}. You can keep working; it’s usually ready within a minute.',
+			'{events} · {format}. Usually ready within a minute.',
 		description: 'What is being prepared.'
 	}),
 	auditsExportReady: defineMessage({
@@ -553,7 +542,7 @@ export const recordsMessages = Object.freeze({
 	}),
 	auditsExportReadyBody: defineMessage({
 		id: 'administration.audits.export.ready.body',
-		defaultMessage: '{events} · {format} · Until {date}. Only you can download it.',
+		defaultMessage: '{events} · {format} · Only you can download it, until {date}.',
 		description: 'What is ready and until when.'
 	}),
 	auditsExportSave: defineMessage({
@@ -588,18 +577,13 @@ export const recordsMessages = Object.freeze({
 	}),
 	auditsExportFailedBody: defineMessage({
 		id: 'administration.audits.export.failed.body',
-		defaultMessage: 'Nothing was saved. Try again; if it fails again, Jobs shows why.',
+		defaultMessage: 'Try again. If it fails again, Jobs shows why.',
 		description: 'What to do when an export failed.'
 	}),
 	auditsExportExpired: defineMessage({
 		id: 'administration.audits.export.expired',
 		defaultMessage: 'This audit export has expired',
 		description: 'Toast when the file can no longer be downloaded.'
-	}),
-	auditsExportExpiredBody: defineMessage({
-		id: 'administration.audits.export.expired.body',
-		defaultMessage: 'It can no longer be downloaded. Export again for a new file.',
-		description: 'What to do once an export expired.'
 	}),
 	auditsExportAgain: defineMessage({
 		id: 'administration.audits.export.again',
@@ -628,7 +612,7 @@ export const recordsMessages = Object.freeze({
 	}),
 	retentionClock: defineMessage({
 		id: 'administration.retention.clock',
-		defaultMessage: 'Kept on their own clock',
+		defaultMessage: 'Counted from each event',
 		description: 'Section of periods counted from each record itself.'
 	}),
 	retentionChangedFromDays: defineMessage({
@@ -663,17 +647,17 @@ export const recordsMessages = Object.freeze({
 	}),
 	retentionBannerWaiting: defineMessage({
 		id: 'administration.retention.banner.waiting',
-		defaultMessage: 'Cleanup isn’t approved, so nothing is retired under revision {revision}.',
+		defaultMessage: 'Cleanup isn’t approved, so nothing is deleted.',
 		description: 'Banner while cleanup waits for approval.'
 	}),
 	retentionBannerWaitingAction: defineMessage({
 		id: 'administration.retention.banner.waiting.action',
-		defaultMessage: 'See what cleanup would retire',
+		defaultMessage: 'See what cleanup would delete',
 		description: 'Banner button that counts what cleanup would retire.'
 	}),
 	retentionBannerPaused: defineMessage({
 		id: 'administration.retention.banner.paused',
-		defaultMessage: 'Cleanup is paused: nothing new is scheduled. Records already in grace keep waiting and are retired when it ends.',
+		defaultMessage: 'Cleanup is paused. Records already in their grace period are still deleted when it ends. Hold them to keep them.',
 		description: 'Banner while cleanup is paused.'
 	}),
 	retentionBannerPausedAction: defineMessage({
@@ -683,7 +667,7 @@ export const recordsMessages = Object.freeze({
 	}),
 	retentionBannerSaving: defineMessage({
 		id: 'administration.retention.banner.saving',
-		defaultMessage: 'Saving makes revision {next}. Cleanup was approved for revision {revision}, so it stops until someone approves revision {next}.',
+		defaultMessage: 'Cleanup was approved for revision {revision}. Saving stops it until revision {next} is approved.',
 		description: 'Banner while the policy has unsaved changes and cleanup was approved.'
 	}),
 	retentionBannerSavingPlain: defineMessage({
@@ -708,7 +692,7 @@ export const recordsMessages = Object.freeze({
 	}),
 	retentionCleanupWaitingText: defineMessage({
 		id: 'administration.retention.cleanup.waiting.text',
-		defaultMessage: 'Count what cleanup would retire under this revision, then approve it.',
+		defaultMessage: 'See what it would delete, then approve it.',
 		description: 'Under Not approved.'
 	}),
 	retentionCleanupOn: defineMessage({
@@ -718,7 +702,7 @@ export const recordsMessages = Object.freeze({
 	}),
 	retentionCleanupOnText: defineMessage({
 		id: 'administration.retention.cleanup.on.text',
-		defaultMessage: 'Approved on {date}. Saving a new revision stops it until that one is approved.',
+		defaultMessage: 'Approved on {date}.',
 		description: 'Under On for revision N.'
 	}),
 	retentionCleanupPaused: defineMessage({
@@ -748,12 +732,12 @@ export const recordsMessages = Object.freeze({
 	}),
 	retentionReviewTitle: defineMessage({
 		id: 'administration.retention.review.title',
-		defaultMessage: 'Records cleanup could retire',
+		defaultMessage: 'What cleanup would delete',
 		description: 'Heading while reviewing what cleanup would retire.'
 	}),
 	retentionReviewDescription: defineMessage({
 		id: 'administration.retention.review.description',
-		defaultMessage: 'Counted with revision {revision} of the policy. Nothing is deleted until you approve cleanup.',
+		defaultMessage: 'Counted under revision {revision}. Nothing is deleted until you approve.',
 		description: 'Under Records cleanup could retire.'
 	}),
 	retentionCountedAt: defineMessage({
@@ -773,12 +757,12 @@ export const recordsMessages = Object.freeze({
 	}),
 	retentionReviewBanner: defineMessage({
 		id: 'administration.retention.review.banner',
-		defaultMessage: 'Approving starts cleanup for revision {revision}. Each record first waits {grace} in grace, and candidates are told; then it’s retired. Holds keep their records whatever happens.',
+		defaultMessage: 'Each record waits {grace} in its grace period, and candidates are told, before it’s deleted. Held records are never deleted.',
 		description: 'Banner on the count, when candidates are told.'
 	}),
 	retentionReviewBannerQuiet: defineMessage({
 		id: 'administration.retention.review.banner.quiet',
-		defaultMessage: 'Approving starts cleanup for revision {revision}. Each record first waits {grace} in grace; then it’s retired. Holds keep their records whatever happens.',
+		defaultMessage: 'Each record waits {grace} in its grace period before it’s deleted. Held records are never deleted.',
 		description: 'Banner on the count, when candidates aren’t told.'
 	}),
 	retentionExamRecords: defineMessage({
@@ -788,7 +772,7 @@ export const recordsMessages = Object.freeze({
 	}),
 	retentionExamRecordsNote: defineMessage({
 		id: 'administration.retention.review.exam.note',
-		defaultMessage: 'Each submission has four kinds of records, each on its own clock from the sitting’s records completion. A record is counted once, under the first reason it stays.',
+		defaultMessage: 'A record that stays for more than one reason is counted once, under the first.',
 		description: 'Under Exam records.'
 	}),
 	retentionAuditRecords: defineMessage({
@@ -833,7 +817,7 @@ export const recordsMessages = Object.freeze({
 	}),
 	retentionReceiptsDetail: defineMessage({
 		id: 'administration.retention.review.receipts.detail',
-		defaultMessage: 'One for each record cleanup retires',
+		defaultMessage: 'One for each record cleanup deletes',
 		description: 'Under Retirement receipts.'
 	})
 });

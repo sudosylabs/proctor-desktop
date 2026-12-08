@@ -19,11 +19,6 @@ export const operationsMessages = Object.freeze({
 		defaultMessage: 'Queued, Running, Failed',
 		description: 'Jobs filter choice, the default: waiting, running or failed jobs.'
 	}),
-	jobsDoneNote: defineMessage({
-		id: 'administration.operations.jobs.done.note',
-		defaultMessage: 'A failed or canceled job can be retried; a queued or running one can be canceled. A running job stops at its next safe point.',
-		description: 'Explains the Jobs list above its table.'
-	}),
 	jobsKind: defineMessage({
 		id: 'administration.operations.jobs.kind',
 		defaultMessage: 'Job',
@@ -96,7 +91,7 @@ export const operationsMessages = Object.freeze({
 	}),
 	jobsEmptyText: defineMessage({
 		id: 'administration.operations.jobs.empty.text',
-		defaultMessage: 'Every job has finished. Choose Status: Any to see finished and canceled jobs.',
+		defaultMessage: 'Every job has finished.',
 		description: 'Explains the empty Jobs list.'
 	}),
 	jobsNoMatch: defineMessage({
@@ -131,7 +126,7 @@ export const operationsMessages = Object.freeze({
 	}),
 	jobCancelled: defineMessage({
 		id: 'administration.operations.job.cancelled',
-		defaultMessage: 'Cancel requested. The job stops at its next safe point.',
+		defaultMessage: 'Cancel requested. It stops at the next safe point.',
 		description: 'Toast after canceling a job.'
 	}),
 	mailRecipientFilter: defineMessage({
@@ -175,17 +170,11 @@ export const operationsMessages = Object.freeze({
 		defaultMessage: 'Send a test email',
 		description: 'Sends a test email to the signed-in person.'
 	}),
-	mailTestBodyNamed: defineMessage({
-		id: 'administration.operations.mail.test.body.named',
-		defaultMessage:
-			'Checks that {institution}’s email reaches people. It goes to your own address and isn’t kept in Mail.',
-		description: 'Body of the test email dialog, naming the institution.'
-	}),
 	mailTestBody: defineMessage({
 		id: 'administration.operations.mail.test.body',
 		defaultMessage:
-			'Checks that the institution’s email reaches people. It goes to your own address and isn’t kept in Mail.',
-		description: 'Body of the test email dialog.'
+			'Sends a test email to your own address.',
+		description: 'Body of the test email dialog, naming the institution.'
 	}),
 	mailTestGoesTo: defineMessage({
 		id: 'administration.operations.mail.test.goes.to',
@@ -287,12 +276,6 @@ export const operationsMessages = Object.freeze({
 		defaultMessage: 'No failed email in the last 7 days',
 		description: 'Title of the empty list of mail deliveries.'
 	}),
-	mailEmptyText: defineMessage({
-		id: 'administration.operations.mail.empty.text',
-		defaultMessage:
-			'Every email created in that time was accepted, is still on its way or was suppressed.',
-		description: 'Explains the empty list of mail deliveries.'
-	}),
 	mailNoMatch: defineMessage({
 		id: 'administration.operations.mail.empty.filtered',
 		defaultMessage: 'No deliveries match',
@@ -337,7 +320,7 @@ export const operationsMessages = Object.freeze({
 	mailKeysLockedCode: defineMessage({
 		id: 'administration.operations.mail.keys.locked.code',
 		defaultMessage:
-			'Your current sign-in didn’t use it. Confirm it’s you with your authenticator code to see and rotate the keys.',
+			'Confirm it’s you with your authenticator code to see them.',
 		description:
 			'Why the keys are hidden and the way on, when this sign-in hasn’t used two-step verification.'
 	}),
@@ -503,7 +486,7 @@ export const operationsMessages = Object.freeze({
 	}),
 	jobAttemptsEmpty: defineMessage({
 		id: 'administration.operations.job.attempts.empty',
-		defaultMessage: 'Proctor runs this job when it reaches the front of the queue.',
+		defaultMessage: 'It runs when it reaches the front of the queue.',
 		description: 'A job without attempts.'
 	}),
 	attemptRunning: defineMessage({
@@ -705,7 +688,7 @@ export const operationsMessages = Object.freeze({
 	}),
 	keysMailDescriptionRotate: defineMessage({
 		id: 'administration.operations.keys.mail.description.rotate',
-		defaultMessage: 'Queued and recent messages are sealed while they wait. Rotating re-seals the {count} still on {key}.',
+		defaultMessage: 'Rotating moves the {count} messages still on {key} to the primary key.',
 		description: 'Description of the mail keys when an old key still seals messages. {key} is a shortened key id.'
 	}),
 	keysMfa: defineMessage({
@@ -715,7 +698,7 @@ export const operationsMessages = Object.freeze({
 	}),
 	keysMfaDescription: defineMessage({
 		id: 'administration.operations.keys.mfa.description',
-		defaultMessage: 'Every authenticator app secret is sealed with one of these. Each server needs every key in its configuration until the rotation proves an old one is unused.',
+		defaultMessage: 'Each server needs every key in its configuration until an old one is no longer used.',
 		description: 'Description of the two-step keys.'
 	}),
 	keysKey: defineMessage({
@@ -765,7 +748,7 @@ export const operationsMessages = Object.freeze({
 	}),
 	keysMfaRotating: defineMessage({
 		id: 'administration.operations.keys.mfa.rotating',
-		defaultMessage: 'Re-sealing two-step secrets with {key}. Sign-in keeps working while it runs.',
+		defaultMessage: 'Moving two-step secrets to {key}. Sign-in keeps working.',
 		description: 'Banner while a job re-seals two-step secrets. {key} is a shortened key id.'
 	}),
 	keysRotate: defineMessage({
@@ -780,12 +763,12 @@ export const operationsMessages = Object.freeze({
 	}),
 	keysRotateMailBody: defineMessage({
 		id: 'administration.operations.keys.rotate.mail',
-		defaultMessage: 'A job re-seals the waiting messages with the primary key. Mail keeps sending while it runs; follow it under Jobs.',
+		defaultMessage: 'Waiting messages move to the primary key. Mail keeps sending.',
 		description: 'Confirmation body before rotating the mail key.'
 	}),
 	keysRotateMfaBody: defineMessage({
 		id: 'administration.operations.keys.rotate.mfa',
-		defaultMessage: 'A job re-seals every authenticator secret with the primary key. Sign-in keeps working while it runs; follow it under Jobs.',
+		defaultMessage: 'Every authenticator secret moves to the primary key. Sign-in keeps working.',
 		description: 'Confirmation body before rotating the two-step key.'
 	}),
 	mailTabHealth: defineMessage({
@@ -800,7 +783,7 @@ export const operationsMessages = Object.freeze({
 	}),
 	mailMaskedNote: defineMessage({
 		id: 'administration.operations.mail.masked',
-		defaultMessage: 'Addresses are shown with their first part hidden. Filter by a person to see their name.',
+		defaultMessage: 'Addresses are partly hidden. Filter by a person to see who.',
 		description: 'Note over the deliveries list.'
 	}),
 	mailAnInvitation: defineMessage({
@@ -855,7 +838,7 @@ export const operationsMessages = Object.freeze({
 	}),
 	mailSentNote: defineMessage({
 		id: 'administration.operations.mail.sent.note',
-		defaultMessage: 'Counted by each server since it last started; another server counts its own. Accepted means the SMTP server took it, not that it reached the inbox.',
+		defaultMessage: 'Accepted means the SMTP server took it, not that it reached the inbox.',
 		description: 'Description of the sent table.'
 	}),
 	mailSentNone: defineMessage({

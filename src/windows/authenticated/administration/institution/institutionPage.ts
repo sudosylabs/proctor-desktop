@@ -143,10 +143,7 @@ export class InstitutionPage extends Disposable implements PageView {
 		this.limits = this._register(
 			instantiationService.createInstance(PageSection, body, {
 				title: format.text('institutionLimits'),
-				description: format.institutionText(
-					'institutionLimitsDescription',
-					'institutionLimitsDescriptionGeneric'
-				),
+				description: format.text('institutionLimitsDescription'),
 				plain: true
 			})
 		);

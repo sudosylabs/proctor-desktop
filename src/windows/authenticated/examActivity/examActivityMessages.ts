@@ -104,7 +104,7 @@ export const examActivityMessages = {
 	}),
 	newsAttention: defineMessage({
 		id: 'exams.news.attention',
-		defaultMessage: '{count} candidates need a look',
+		defaultMessage: '{count} candidates need attention',
 		description:
 			'Notification when candidates in a live sitting the person manages need a look.'
 	}),

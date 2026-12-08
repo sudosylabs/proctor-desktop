@@ -138,10 +138,7 @@ export class TwoStepDialog extends Disposable {
 				title: this.format.text(turnOn ? 'twoStepNeededTitle' : 'twoStepUnavailableTitle'),
 				description: turnOn
 					? this.format.text('twoStepNeededBody')
-					: this.format.institutionText(
-						'twoStepUnavailableBody',
-						'twoStepUnavailableBodyGeneric'
-					),
+					: this.format.text('twoStepUnavailableBody'),
 				size: turnOn ? 'medium' : 'small'
 			})
 		);
@@ -153,10 +150,7 @@ export class TwoStepDialog extends Disposable {
 					{},
 					$('dt', { textContent: this.format.text('twoStepNeededFirstLabel') }),
 					$('dd', {
-						textContent: this.format.institutionText(
-							'twoStepNeededFirst',
-							'twoStepNeededFirstGeneric'
-						)
+						textContent: this.format.text('twoStepNeededFirst')
 					}),
 					$('dt', { textContent: this.format.text('twoStepNeededThenLabel') }),
 					$('dd', { textContent: this.format.text('twoStepNeededThen') })
@@ -172,10 +166,7 @@ export class TwoStepDialog extends Disposable {
 						createProctorIcon(this.pane.document, { id: 'status.info', size: 16 })
 					).element,
 					$('span', {
-						textContent: this.format.institutionText(
-							'twoStepUnavailableNote',
-							'twoStepUnavailableNoteGeneric'
-						)
+						textContent: this.format.text('twoStepUnavailableNote')
 					})
 				)
 			);

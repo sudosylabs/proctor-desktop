@@ -113,7 +113,7 @@ test('ready names the Institution, the platform and the browser hand-off', () =>
 	assert.strictEqual(progress(model), 'dddd');
 	assert.deepStrictEqual(
 		model.steps.map((step) => text(step.detail)),
-		['Reached', institutionName, 'macOS', 'Opens in your browser']
+		['Connected', institutionName, 'macOS', 'Available']
 	);
 	assert.strictEqual(model.server?.title, institutionName);
 	assert.strictEqual(text(model.server?.subtitle), origin);
@@ -165,12 +165,12 @@ test('checking and browser sign-in can be cancelled, and only sign-in can reopen
 
 test('each sign-in failure explains itself and offers to try again', () => {
 	const failures = {
-		cancelled: 'Sign-in was canceled',
+		cancelled: 'Sign-in canceled in the browser',
 		timedOut: 'Sign-in took too long',
-		callbackInvalid: 'Proctor couldn’t verify the sign-in',
-		unavailable: 'Sign-in is unavailable',
-		rejected: 'The server couldn’t complete sign-in',
-		storageUnavailable: 'Proctor couldn’t use secure key storage'
+		callbackInvalid: 'Sign-in couldn’t be verified',
+		unavailable: 'Couldn’t reach sign-in',
+		rejected: 'Northfield University refused the sign-in',
+		storageUnavailable: 'Proctor couldn’t use this computer’s secure storage'
 	} as const;
 
 	for (const [failure, head] of Object.entries(failures)) {
@@ -206,14 +206,14 @@ test('session outcomes show a notice over the fresh check, and no checklist whil
 			projection(state, { canSignIn: state === 'ready', sessionOutcome: outcome(extra) })
 		);
 	const cleared = present('ready', {});
-	assert.strictEqual(text({ message: cleared.notice!.text }), 'Signed out.');
+	assert.strictEqual(text({ message: cleared.notice!.text }), 'You’re signed out.');
 	assert.strictEqual(progress(cleared), 'dddd');
 	assert.strictEqual(cleared.status, undefined);
 	assert.strictEqual(cleared.primary?.kind, 'signIn');
 	assert.strictEqual(cleared.primary?.enabled, true);
 	assert.strictEqual(
 		text({ message: present('ready', { remoteRevocation: 'unconfirmed' }).notice!.text }),
-		'Signed out on this computer, but the server didn’t confirm it ended your session. To be sure, end it from Sessions and devices in your account.'
+		'Signed out here, but the server didn’t confirm the session ended. To be sure, end it from Sessions and devices.'
 	);
 	const unreachable = present('unreachable', {});
 	assert.strictEqual(unreachable.notice?.tone, 'success');

@@ -26,7 +26,7 @@ export const overviewMessages = Object.freeze({
 	}),
 	overviewPeopleSplitBoth: defineMessage({
 		id: 'administration.overview.people.split.both',
-		defaultMessage: '{students} students · {staff} staff, some both',
+		defaultMessage: '{students} students · {staff} staff',
 		description: 'Note under People when some people are both a student and staff.'
 	}),
 	overviewPending: defineMessage({
@@ -105,13 +105,6 @@ export const overviewMessages = Object.freeze({
 		defaultMessage: 'Needs attention',
 		description: 'Section listing what an administrator should look at.'
 	}),
-	overviewAllClear: defineMessage({
-		id: 'administration.overview.all.clear',
-		defaultMessage:
-			'Imports, failed jobs, bounced mail and paused cleanup show here when they need a decision.',
-		description:
-			'Under “Nothing needs you right now”: what this section lists when it has something.'
-	}),
 	overviewAllClearTitle: defineMessage({
 		id: 'administration.overview.all.clear.title',
 		defaultMessage: 'Nothing needs you right now',
@@ -144,7 +137,7 @@ export const overviewMessages = Object.freeze({
 	}),
 	overviewJobDetail: defineMessage({
 		id: 'administration.overview.job.detail',
-		defaultMessage: '{job} · After {attempts} of {maximum} attempts at {time}',
+		defaultMessage: '{job} · Failed {attempts} times, last at {time}',
 		description:
 			'Detail of one failed job: what it is, how many tries it had, and when the last one failed.'
 	}),
@@ -230,7 +223,7 @@ export const overviewMessages = Object.freeze({
 	}),
 	overviewCleanupDue: defineMessage({
 		id: 'administration.overview.cleanup.due',
-		defaultMessage: 'Records of {count} exams became due on {date}',
+		defaultMessage: 'Records of {count} exams due since {date}',
 		description: 'Detail of cleanup waiting for approval: how many exams have records due, and since when.'
 	}),
 	overviewCleanupDueOne: defineMessage({
@@ -240,7 +233,7 @@ export const overviewMessages = Object.freeze({
 	}),
 	overviewCleanupDetail: defineMessage({
 		id: 'administration.overview.cleanup.detail',
-		defaultMessage: 'Records past their retention period wait until cleanup resumes.',
+		defaultMessage: 'Nothing is deleted until you approve it.',
 		description: 'Detail of the paused cleanup item.'
 	}),
 	overviewOpenRetention: defineMessage({

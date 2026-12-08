@@ -188,11 +188,11 @@ export function notificationsFixture(host: HTMLElement): ControlFixtureResult {
 			checks++;
 			let clicked = 0;
 			notifications.service.prompt(Severity.Error, 'Reconnect', [
-				{ label: 'Retry', keepOpen: true, run: () => clicked++ }
+				{ label: 'Check again', keepOpen: true, run: () => clicked++ }
 			]);
 			notifications.showCenter();
 			const retry = [...frame.querySelectorAll<HTMLElement>('button, a[role=button]')].find(
-				(button) => button.textContent === 'Retry'
+				(button) => button.textContent === 'Check again'
 			);
 			assert(retry, 'primary action is available');
 			retry!.click();

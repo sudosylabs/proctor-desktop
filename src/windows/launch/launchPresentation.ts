@@ -230,10 +230,10 @@ type AuthorizationFailure = NonNullable<LaunchIdentityProjection['authorizationF
 const signInFailures: Readonly<
 	Record<
 		AuthorizationFailure,
-		{ detail: MessageDescriptor; head: MessageDescriptor; body: MessageDescriptor }
+		{ detail: MessageDescriptor; head: MessageDescriptor; body?: MessageDescriptor }
 	>
 > = {
-	cancelled: { detail: checks.cancelled, head: status.cancelledHead, body: status.cancelledBody },
+	cancelled: { detail: checks.cancelled, head: status.cancelledHead },
 	timedOut: { detail: checks.expired, head: status.expiredHead, body: status.expiredBody },
 	callbackInvalid: {
 		detail: checks.notVerified,
@@ -300,7 +300,7 @@ export function presentLaunch(projection: LaunchIdentityProjection): LaunchViewM
 			status: {
 				tone: 'failed',
 				head: { message: failure.head },
-				body: { message: failure.body },
+				...(failure.body === undefined ? {} : { body: { message: failure.body } }),
 				canReopenBrowser: false
 			},
 			primary: action('retry', labels.tryAgain, true)
@@ -502,7 +502,9 @@ function steps(
 					? QUIET_DETAIL
 					: stoppedDetail === undefined
 						? undefined
-						: ({ message: stoppedDetail } as const);
+						: stoppedDetail === checks.platformBlocked
+							? { message: stoppedDetail, values: { platform: platformName(projection.build) } }
+							: ({ message: stoppedDetail } as const);
 
 		return detail === undefined ? { label, status } : { label, status, detail };
 	});

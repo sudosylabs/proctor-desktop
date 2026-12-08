@@ -191,7 +191,7 @@ export const historyMessages = Object.freeze({
 	}),
 	historyPageSize: defineMessage({
 		id: 'account.history.page.size',
-		defaultMessage: '{count} a page',
+		defaultMessage: '{count} per page',
 		description:
 			'Under the history: how many events each page shows; opens a choice of 10, 25 or 50.'
 	}),

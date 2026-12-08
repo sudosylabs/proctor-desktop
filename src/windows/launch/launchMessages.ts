@@ -21,7 +21,7 @@ export const launchMessages = Object.freeze({
 	}),
 	serverHelp: defineMessage({
 		id: 'launch.server.help',
-		defaultMessage: 'It’s in your exam instructions. You only enter it once.',
+		defaultMessage: 'Your institution gives you this address. You enter it once.',
 		description: 'Help under the server address field.'
 	}),
 	serverPlaceholder: defineMessage({
@@ -32,7 +32,7 @@ export const launchMessages = Object.freeze({
 	invalidServer: defineMessage({
 		id: 'launch.server.invalid',
 		defaultMessage:
-			'Enter only the server address, like exams.your-school.edu, without a path or sign-in details.',
+			'Enter just the address, such as exams.your-school.edu, with nothing after it.',
 		description: 'The server address is malformed or carries a path, query or credentials.'
 	}),
 	institutionUnconfirmed: defineMessage({
@@ -77,7 +77,7 @@ export const launchMessages = Object.freeze({
 	}),
 	retry: defineMessage({
 		id: 'launch.action.retry',
-		defaultMessage: 'Retry',
+		defaultMessage: 'Check again',
 		description: 'Run the readiness checks again.'
 	}),
 	checkAgain: defineMessage({
@@ -117,7 +117,7 @@ export const launchMessages = Object.freeze({
 	}),
 	recovery: defineMessage({
 		id: 'launch.recovery',
-		defaultMessage: 'Proctor couldn’t open safely. Quit and open Proctor again.',
+		defaultMessage: 'Proctor couldn’t open safely. Quit and open it again.',
 		description: 'Shown when the LaunchWindow itself fails to start.'
 	}),
 	recoveryHead: defineMessage({
@@ -128,7 +128,7 @@ export const launchMessages = Object.freeze({
 	recoveryBody: defineMessage({
 		id: 'launch.recovery.body',
 		defaultMessage:
-			'Something went wrong while starting. Quit and open Proctor again. If it keeps happening, reinstall Proctor using your institution’s instructions.',
+			'Quit and open Proctor again. If it keeps happening, reinstall it using your institution’s instructions.',
 		description: 'What to do when the LaunchWindow itself fails to start.'
 	}),
 	quit: defineMessage({
@@ -153,22 +153,22 @@ export const checklistMessages = Object.freeze({
 	}),
 	reach: defineMessage({
 		id: 'launch.checks.reach',
-		defaultMessage: 'Reach the server',
+		defaultMessage: 'Connection',
 		description: 'First readiness check.'
 	}),
 	institution: defineMessage({
 		id: 'launch.checks.institution',
-		defaultMessage: 'Confirm the institution',
+		defaultMessage: 'Institution',
 		description: 'Second check.'
 	}),
 	version: defineMessage({
 		id: 'launch.checks.version',
-		defaultMessage: 'Check this version',
+		defaultMessage: 'This version',
 		description: 'Third check.'
 	}),
 	signIn: defineMessage({
 		id: 'launch.checks.signin',
-		defaultMessage: 'Desktop sign-in',
+		defaultMessage: 'Sign-in',
 		description: 'Fourth check.'
 	}),
 	statusDone: defineMessage({
@@ -208,7 +208,7 @@ export const checklistMessages = Object.freeze({
 	}),
 	reached: defineMessage({
 		id: 'launch.checks.detail.reached',
-		defaultMessage: 'Reached',
+		defaultMessage: 'Connected',
 		description: 'Reach check passed.'
 	}),
 	maintenance: defineMessage({
@@ -248,7 +248,7 @@ export const checklistMessages = Object.freeze({
 	}),
 	identityChanged: defineMessage({
 		id: 'launch.checks.detail.identitychanged',
-		defaultMessage: 'Changed since last check',
+		defaultMessage: 'Changed since you last used it',
 		description: 'Institution identity changed.'
 	}),
 	updateRequired: defineMessage({
@@ -263,12 +263,12 @@ export const checklistMessages = Object.freeze({
 	}),
 	platformBlocked: defineMessage({
 		id: 'launch.checks.detail.platform',
-		defaultMessage: 'This computer isn’t allowed',
-		description: 'Platform not supported by the server.'
+		defaultMessage: 'Not allowed on {platform}',
+		description: 'Platform not supported by the server; {platform} is the operating system name.'
 	}),
 	opensInBrowser: defineMessage({
 		id: 'launch.checks.detail.browser',
-		defaultMessage: 'Opens in your browser',
+		defaultMessage: 'Available',
 		description: 'Sign-in check passed.'
 	}),
 	turnedOff: defineMessage({
@@ -278,7 +278,7 @@ export const checklistMessages = Object.freeze({
 	}),
 	methodUnsupported: defineMessage({
 		id: 'launch.checks.detail.methodunsupported',
-		defaultMessage: 'Method not supported',
+		defaultMessage: 'Not supported',
 		description: 'Sign-in protocol unsupported.'
 	}),
 	waitingForBrowser: defineMessage({
@@ -298,17 +298,17 @@ export const checklistMessages = Object.freeze({
 	}),
 	notVerified: defineMessage({
 		id: 'launch.checks.detail.notverified',
-		defaultMessage: 'Response not verified',
+		defaultMessage: 'Not verified',
 		description: 'Sign-in callback invalid.'
 	}),
 	rejected: defineMessage({
 		id: 'launch.checks.detail.rejected',
-		defaultMessage: 'Not accepted',
+		defaultMessage: 'Refused',
 		description: 'Server rejected sign-in.'
 	}),
 	twoStepSetup: defineMessage({
 		id: 'launch.checks.detail.twostep',
-		defaultMessage: 'Two-step verification needed',
+		defaultMessage: 'Two-step verification required',
 		description: 'Sign-in needs the person to set up two-step verification first.'
 	}),
 	sessionNotVerified: defineMessage({
@@ -318,7 +318,7 @@ export const checklistMessages = Object.freeze({
 	}),
 	keyStorage: defineMessage({
 		id: 'launch.checks.detail.keystorage',
-		defaultMessage: 'Key storage unavailable',
+		defaultMessage: 'Secure storage unavailable',
 		description: 'Secure key storage failed.'
 	})
 });
@@ -333,7 +333,7 @@ export const statusMessages = Object.freeze({
 	readyBody: defineMessage({
 		id: 'launch.status.ready.body',
 		defaultMessage:
-			'Sign-in continues in your browser. Proctor never asks for your password in this window.',
+			'Sign-in opens in your browser. Proctor never asks for your password in this window.',
 		description: 'Explains browser sign-in.'
 	}),
 	maintenanceHead: defineMessage({
@@ -353,7 +353,7 @@ export const statusMessages = Object.freeze({
 	}),
 	retryAfter: defineMessage({
 		id: 'launch.status.retryafter',
-		defaultMessage: 'Proctor will be available again after {time}. Retry then.',
+		defaultMessage: 'It’s expected back at {time}.',
 		description: 'Advisory server retry time during maintenance, in the user’s locale.'
 	}),
 	unavailableHead: defineMessage({
@@ -364,7 +364,7 @@ export const statusMessages = Object.freeze({
 	unavailableBody: defineMessage({
 		id: 'launch.status.unavailable.body',
 		defaultMessage:
-			'Try again in a few minutes. If it keeps happening, contact your institution.',
+			'Check again in a few minutes. If it keeps happening, contact your institution.',
 		description: 'Next step when the server is unavailable.'
 	}),
 	unreachableHead: defineMessage({
@@ -374,7 +374,7 @@ export const statusMessages = Object.freeze({
 	}),
 	unreachableBody: defineMessage({
 		id: 'launch.status.unreachable.body',
-		defaultMessage: 'Check the address and your internet connection, then retry.',
+		defaultMessage: 'Check the address and your internet connection.',
 		description: 'Next step when the server is unreachable.'
 	}),
 	timedOutHead: defineMessage({
@@ -384,7 +384,7 @@ export const statusMessages = Object.freeze({
 	}),
 	timedOutBody: defineMessage({
 		id: 'launch.status.timedout.body',
-		defaultMessage: 'It may be busy, or your connection may be slow. Retry in a moment.',
+		defaultMessage: 'It may be busy, or your connection may be slow. Check again in a moment.',
 		description: 'Next step after a timeout.'
 	}),
 	invalidResponseHead: defineMessage({
@@ -399,13 +399,13 @@ export const statusMessages = Object.freeze({
 	}),
 	redirectHead: defineMessage({
 		id: 'launch.status.redirect',
-		defaultMessage: 'This address sends you somewhere else',
+		defaultMessage: 'This address redirects somewhere else',
 		description: 'Server redirected.'
 	}),
 	redirectBody: defineMessage({
 		id: 'launch.status.redirect.body',
 		defaultMessage:
-			'Enter your institution’s Proctor address directly. Proctor doesn’t follow redirects.',
+			'Enter the address your institution gave you. Proctor doesn’t follow redirects.',
 		description: 'Next step after a redirect.'
 	}),
 	originMismatchHead: defineMessage({
@@ -431,12 +431,12 @@ export const statusMessages = Object.freeze({
 	}),
 	updateRequiredHead: defineMessage({
 		id: 'launch.status.updaterequired',
-		defaultMessage: 'This version of Proctor can’t sign in here',
+		defaultMessage: 'Update Proctor to sign in',
 		description: 'Build must be updated.'
 	}),
 	updateRequiredBody: defineMessage({
 		id: 'launch.status.updaterequired.body',
-		defaultMessage: 'Install the update your institution approved, then open Proctor again.',
+		defaultMessage: 'Northfield University needs a newer version. Install the update your institution approved, then open Proctor again.',
 		description: 'Next step when an update is required.'
 	}),
 	incompatibleHead: defineMessage({
@@ -457,7 +457,7 @@ export const statusMessages = Object.freeze({
 	unsupportedTargetBody: defineMessage({
 		id: 'launch.status.unsupportedtarget.body',
 		defaultMessage:
-			'This server doesn’t allow Proctor on {platform}. Use a supported computer, or contact your institution.',
+			'Northfield University doesn’t allow Proctor on {platform}. Use another computer, or contact your institution.',
 		description: 'Next step when the platform is not supported.'
 	}),
 	authorizationDisabledHead: defineMessage({
@@ -468,12 +468,12 @@ export const statusMessages = Object.freeze({
 	authorizationDisabledBody: defineMessage({
 		id: 'launch.status.authorizationdisabled.body',
 		defaultMessage:
-			'Your institution has turned off sign-in from Proctor. Contact them for help.',
+			'Northfield University has turned off sign-in from Proctor. Ask them when it will be back.',
 		description: 'Next step when sign-in is disabled.'
 	}),
 	authorizationUnsupportedHead: defineMessage({
 		id: 'launch.status.authorizationunsupported',
-		defaultMessage: 'This version can’t use the server’s sign-in',
+		defaultMessage: 'This version can’t sign in to this server',
 		description: 'Sign-in protocol unsupported.'
 	}),
 	authorizationUnsupportedBody: defineMessage({
@@ -483,24 +483,19 @@ export const statusMessages = Object.freeze({
 	}),
 	authorizingHead: defineMessage({
 		id: 'launch.status.authorizing',
-		defaultMessage: 'Finish signing in in your browser',
+		defaultMessage: 'Continue in your browser',
 		description: 'Browser sign-in in progress.'
 	}),
 	authorizingBody: defineMessage({
 		id: 'launch.status.authorizing.body',
 		defaultMessage:
-			'A sign-in page opened in your default browser. This window continues by itself when you’re done.',
+			'Sign in on the page that opened. This window moves on when you’re done.',
 		description: 'Explains the browser hand-off.'
 	}),
 	cancelledHead: defineMessage({
 		id: 'launch.status.cancelled',
-		defaultMessage: 'Sign-in was canceled',
+		defaultMessage: 'Sign-in canceled in the browser',
 		description: 'Sign-in canceled.'
-	}),
-	cancelledBody: defineMessage({
-		id: 'launch.status.cancelled.body',
-		defaultMessage: 'Nothing was saved. Try again when you’re ready.',
-		description: 'Next step after canceling.'
 	}),
 	expiredHead: defineMessage({
 		id: 'launch.status.expired',
@@ -510,34 +505,34 @@ export const statusMessages = Object.freeze({
 	expiredBody: defineMessage({
 		id: 'launch.status.expired.body',
 		defaultMessage:
-			'The sign-in page expired before you finished. Start again from this window.',
+			'The sign-in page expired before you finished.',
 		description: 'Next step after expiry.'
 	}),
 	notConfirmedHead: defineMessage({
 		id: 'launch.status.notconfirmed',
-		defaultMessage: 'Proctor couldn’t confirm your sign-in',
+		defaultMessage: 'Sign-in wasn’t confirmed',
 		description: 'The server could not confirm a sign-in or a saved session for this computer.'
 	}),
 	notConfirmedBody: defineMessage({
 		id: 'launch.status.notconfirmed.body',
 		defaultMessage:
-			'The server didn’t confirm your sign-in on this computer, so Proctor kept nothing. Try again to sign in.',
+			'Northfield University didn’t confirm the sign-in for this computer. Try again.',
 		description: 'Next step when a sign-in or saved session could not be confirmed.'
 	}),
 	notVerifiedHead: defineMessage({
 		id: 'launch.status.notverified',
-		defaultMessage: 'Proctor couldn’t verify the sign-in',
+		defaultMessage: 'Sign-in couldn’t be verified',
 		description: 'Callback invalid.'
 	}),
 	notVerifiedBody: defineMessage({
 		id: 'launch.status.notverified.body',
 		defaultMessage:
-			'The response from your browser didn’t match this sign-in. Start again from this window.',
+			'This happens when sign-in is started more than once. Try again from this window.',
 		description: 'Next step after an invalid callback.'
 	}),
 	unavailableSignInHead: defineMessage({
 		id: 'launch.status.signinunavailable',
-		defaultMessage: 'Sign-in is unavailable',
+		defaultMessage: 'Couldn’t reach sign-in',
 		description: 'Sign-in could not reach the server.'
 	}),
 	unavailableSignInBody: defineMessage({
@@ -547,29 +542,29 @@ export const statusMessages = Object.freeze({
 	}),
 	rejectedHead: defineMessage({
 		id: 'launch.status.rejected',
-		defaultMessage: 'The server couldn’t complete sign-in',
+		defaultMessage: 'Northfield University refused the sign-in',
 		description: 'Server rejected sign-in.'
 	}),
 	rejectedBody: defineMessage({
 		id: 'launch.status.rejected.body',
 		defaultMessage:
-			'Your institution’s server refused this sign-in. Try again; if it keeps happening, contact your institution.',
+			'Try again. If it keeps happening, contact your institution.',
 		description: 'Next step after rejection.'
 	}),
 	twoStepHead: defineMessage({
 		id: 'launch.status.twostep',
-		defaultMessage: 'Set up two-step verification to continue',
+		defaultMessage: 'Set up two-step verification first',
 		description: 'The institution requires two-step verification and the person has none.'
 	}),
 	twoStepBody: defineMessage({
 		id: 'launch.status.twostep.body',
 		defaultMessage:
-			'Your institution requires it for your account. Proctor opened your account’s security page in your browser; set it up there, then try again.',
+			'Northfield University requires it. Set it up on the page that opened in your browser, then try again.',
 		description: 'Next step when two-step verification must be set up before signing in.'
 	}),
 	keyStorageHead: defineMessage({
 		id: 'launch.status.keystorage',
-		defaultMessage: 'Proctor couldn’t use secure key storage',
+		defaultMessage: 'Proctor couldn’t use this computer’s secure storage',
 		description: 'Key storage failed.'
 	}),
 	keyStorageBody: defineMessage({
@@ -589,30 +584,30 @@ export const sessionMessages = Object.freeze({
 	}),
 	refreshFailed: defineMessage({
 		id: 'launch.session.refreshfailed',
-		defaultMessage: 'Your session couldn’t be verified. Sign in again to continue.',
+		defaultMessage: 'Your session expired. Sign in again.',
 		description: 'A refresh failed or was ambiguous.'
 	}),
 	cleared: defineMessage({
 		id: 'launch.session.cleared',
-		defaultMessage: 'Signed out.',
+		defaultMessage: 'You’re signed out.',
 		description: 'Local and server sign-out confirmed.'
 	}),
 	remoteUnconfirmed: defineMessage({
 		id: 'launch.session.remoteunconfirmed',
 		defaultMessage:
-			'Signed out on this computer, but the server didn’t confirm it ended your session. To be sure, end it from Sessions and devices in your account.',
+			'Signed out here, but the server didn’t confirm the session ended. To be sure, end it from Sessions and devices.',
 		description: 'Server revocation unconfirmed.'
 	}),
 	localUnconfirmed: defineMessage({
 		id: 'launch.session.localunconfirmed',
 		defaultMessage:
-			'The server ended your session, so it can’t be used again. Proctor couldn’t confirm it cleared this computer.',
+			'The server ended your session. Proctor couldn’t confirm it removed the sign-in from this computer.',
 		description: 'Local cleanup unconfirmed.'
 	}),
 	bothUnconfirmed: defineMessage({
 		id: 'launch.session.bothunconfirmed',
 		defaultMessage:
-			'Proctor couldn’t confirm sign-out on this computer or with the server. To be sure, end the session from Sessions and devices in your account.',
+			'Sign-out wasn’t confirmed, on this computer or by the server. To be sure, end the session from Sessions and devices.',
 		description: 'Neither cleanup outcome confirmed.'
 	})
 });

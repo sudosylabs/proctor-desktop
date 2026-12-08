@@ -278,9 +278,7 @@ export class AssistantsPage extends Disposable implements PageView {
 						provider: profile.provider
 					}),
 					note: {
-						text: format.text('assistantPanelNote', {
-							date: format.shortDate(profile.createdAt)
-						})
+						text: format.text('assistantPanelNote')
 					},
 					sections: [
 						{

@@ -613,7 +613,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 			),
 			'Single sign-on names the address it uses'
 		);
-		check(section('Extra protection'), 'Two-step sits under Extra protection');
+		check(section('Account protection'), 'Two-step sits under Account protection');
 		check(!root.querySelector('input'), 'Security credentials stay on the hosted page');
 		check(
 			!root.querySelector('.prctr-account-footnote'),
@@ -895,7 +895,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 		await wait(() => dialog() !== null, 'end others confirmation');
 		const others = [...section('Signed in').querySelectorAll('.prctr-page-row')].length - 1;
 		check(
-			dialog()!.textContent!.includes('You stay signed in on this computer') &&
+			dialog()!.textContent!.includes('You stay signed in here') &&
 			dialog()!.textContent!.includes('Lab PC 14'),
 			'Ending other sessions keeps this one and names the others'
 		);
@@ -1418,7 +1418,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 		buttonIn(root, 'Exam editor')!.click();
 		check(
 			root.textContent!.includes(
-				'When you join an exam, these settings are copied into it and stay fixed until it ends.'
+				'An exam keeps these settings as they were when you joined it.'
 			),
 			'The editor tab says how an exam uses these settings'
 		);
@@ -1480,8 +1480,8 @@ export async function runAccountTests(document: Document): Promise<void> {
 			lineHeight.textContent === '22 px' &&
 			lineHeight.getAttribute('aria-valuemin') === '16' &&
 			lineHeight.getAttribute('aria-valuemax') === '40' &&
-			lineHeight.getAttribute('aria-describedby') !== null,
-			'Line height is a 16–40 px stepper at 22 px, described by its row'
+			lineHeight.getAttribute('aria-describedby') === null,
+			'Line height is a 16–40 px stepper at 22 px, with no description to point to'
 		);
 		lineHeight.focus();
 		lineHeight.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));

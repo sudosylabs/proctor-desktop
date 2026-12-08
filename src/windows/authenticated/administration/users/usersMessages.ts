@@ -178,7 +178,7 @@ export const usersMessages = Object.freeze({
 	userDisableBody: defineMessage({
 		id: 'administration.users.disable.body',
 		defaultMessage:
-			'They’re signed out everywhere at once and can’t sign in until the account is enabled again. Their submissions, results and history are kept.',
+			'They’re signed out everywhere and can’t sign in until the account is enabled. Their submissions, results and history are kept.',
 		description: 'Confirmation body before disabling an account.'
 	}),
 	userDisableConfirm: defineMessage({
@@ -346,7 +346,7 @@ export const usersMessages = Object.freeze({
 	bulkEnrolBody: defineMessage({
 		id: 'administration.bulk.enrol.body',
 		defaultMessage:
-			'They join the class from the date you choose. Each person is handled on their own, so one who can’t be enrolled doesn’t stop the others.',
+			'They join the class from the date you choose. If someone can’t be enrolled, the others still are.',
 		description: 'Explains enrolling several people.'
 	}),
 	bulkRemovePerson: defineMessage({
@@ -367,7 +367,7 @@ export const usersMessages = Object.freeze({
 	previewBody: defineMessage({
 		id: 'administration.users.preview.body',
 		defaultMessage:
-			'{count} people match your filters. Proctor checks each of them before anything changes.',
+			'{count} people match your filters. Nothing has changed yet.',
 		description: 'Description of a change for everyone matching.'
 	}),
 	previewCheckingBody: defineMessage({
@@ -448,7 +448,7 @@ export const usersMessages = Object.freeze({
 	previewHolds: defineMessage({
 		id: 'administration.users.preview.holds',
 		defaultMessage:
-			'This check holds for 15 minutes. The change runs as a job; Jobs shows its progress.',
+			'This preview is valid for 15 minutes.',
 		description: 'Footnote of a ready check.'
 	}),
 	previewCheckAgain: defineMessage({
@@ -458,34 +458,34 @@ export const usersMessages = Object.freeze({
 	}),
 	previewExpiredTitle: defineMessage({
 		id: 'administration.users.preview.expiredtitle',
-		defaultMessage: 'This check has expired',
+		defaultMessage: 'This preview has expired',
 		description: 'Title once a check is older than 15 minutes.'
 	}),
 	previewExpiredBody: defineMessage({
 		id: 'administration.users.preview.expiredbody',
 		defaultMessage:
-			'Proctor checks who would change and holds the result for 15 minutes, so that what you approve is what happens. Nothing has changed.',
+			'A preview is valid for 15 minutes, so what you approve is what happens. Nothing has changed.',
 		description: 'Why a check expires.'
 	}),
 	previewExpiredNote: defineMessage({
 		id: 'administration.users.preview.expirednote',
-		defaultMessage: 'Checking again uses the same filters. The numbers may differ.',
+		defaultMessage: 'The numbers may differ when you check again.',
 		description: 'Footnote of an expired check.'
 	}),
 	previewLostTitle: defineMessage({
 		id: 'administration.users.preview.losttitle',
-		defaultMessage: 'Your access changed since this check',
+		defaultMessage: 'Your access changed since this preview',
 		description: 'Title once the viewer’s access no longer covers the filter.'
 	}),
 	previewLostBody: defineMessage({
 		id: 'administration.users.preview.lostbody',
 		defaultMessage:
-			'These filters now reach people you can no longer change, so this check can’t be used. Nothing has changed.',
+			'These filters now include people you can no longer change. Nothing has changed.',
 		description: 'Why a check can no longer be used.'
 	}),
 	previewLostNote: defineMessage({
 		id: 'administration.users.preview.lostnote',
-		defaultMessage: 'Checking again shows only the people your access covers now.',
+		defaultMessage: 'Checking again includes only the people you can change now.',
 		description: 'Footnote of a check whose access changed.'
 	}),
 	previewChange: defineMessage({
@@ -671,7 +671,7 @@ export const usersMessages = Object.freeze({
 	viewsSaveBody: defineMessage({
 		id: 'administration.users.views.savebody',
 		defaultMessage:
-			'A view keeps these filters under a name, as a tab above the list. It’s saved to your account.',
+			'Saves these filters as a tab above the list.',
 		description: 'Description of the dialog that names a saved view.'
 	}),
 	viewsName: defineMessage({
@@ -721,7 +721,7 @@ export const usersMessages = Object.freeze({
 	}),
 	bulkFromHint: defineMessage({
 		id: 'administration.bulk.from.hint',
-		defaultMessage: 'Their enrolment starts on this date and appears in the class at once.',
+		defaultMessage: 'Their enrolment starts on this date.',
 		description: 'Hint under the start date of an enrolment.'
 	}),
 	bulkEnrolConfirmOne: defineMessage({
@@ -804,7 +804,7 @@ export const usersMessages = Object.freeze({
 	bulkDisableBody: defineMessage({
 		id: 'administration.bulk.disable.body',
 		defaultMessage:
-			'They’re signed out everywhere at once and can’t sign in until their account is enabled again. Their submissions, results and history are kept.',
+			'They’re signed out everywhere and can’t sign in until their account is enabled. Their submissions, results and history are kept.',
 		description: 'Explains disabling several accounts.'
 	}),
 	bulkDisableConfirmOne: defineMessage({
@@ -905,7 +905,7 @@ export const usersMessages = Object.freeze({
 	}),
 	userDisableReasonHint: defineMessage({
 		id: 'administration.user.disable.reason.hint',
-		defaultMessage: 'Optional. Kept in Audits; {name} doesn’t see it.',
+		defaultMessage: 'Optional. Recorded in Audits. {name} doesn’t see it.',
 		description: 'Hint under the reason for disabling an account.'
 	}),
 	userDisableReasonLong: defineMessage({

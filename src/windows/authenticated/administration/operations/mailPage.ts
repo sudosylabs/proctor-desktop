@@ -264,7 +264,6 @@ export class MailPage extends Disposable implements PageView {
 					icon: 'admin.mail',
 					empty: {
 						title: format.text('mailEmpty'),
-						text: format.text('mailEmptyText'),
 						action: {
 							label: format.text('mailClearFilters'),
 							icon: 'action.close',
@@ -584,7 +583,7 @@ export class MailPage extends Disposable implements PageView {
 			AdminConfirmation,
 			{
 				title: label,
-				message: this.format.institutionText('mailTestBodyNamed', 'mailTestBody'),
+				message: this.format.text('mailTestBody'),
 				details: [
 					{
 						label: this.format.text('mailTestGoesTo'),

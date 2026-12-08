@@ -530,7 +530,6 @@ export class StructurePage extends Disposable implements PageView {
 					title: this.format.text('structureClassesEmptyTitle', {
 						unit: unit.displayName
 					}),
-					text: this.format.text('structureClassesEmpty'),
 					secondary: {
 						label: this.format.text('structureNewClass'),
 						icon: 'action.add',
@@ -945,7 +944,6 @@ export class StructurePage extends Disposable implements PageView {
 					title: this.format.text('structureProgrammesEmptyTitle', {
 						unit: this.unit?.displayName ?? ''
 					}),
-					text: this.format.text('structureProgrammesEmpty'),
 					secondary: {
 						label: this.format.text('structureNewProgramme'),
 						icon: 'action.add',
@@ -1006,7 +1004,6 @@ export class StructurePage extends Disposable implements PageView {
 			levels.length === 0
 				? {
 					title: this.format.text('structureLevelsEmptyTitle'),
-					text: this.format.text('structureLevelsEmpty'),
 					secondary: {
 						label: this.format.text('structureNewLevel'),
 						icon: 'action.add',

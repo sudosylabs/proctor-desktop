@@ -263,27 +263,15 @@ export const settingsMessages = Object.freeze({
 	settingsKeptHere: defineMessage({
 		id: 'account.settings.kept.here',
 		defaultMessage:
-			'It still applies on this computer. Proctor saves it to your account when the server answers.',
+			'It applies on this computer, but isn’t saved to your account yet.',
 		description: 'Toast body when a save of one setting fails and the institution is unknown.'
-	}),
-	settingsKeptHereNamed: defineMessage({
-		id: 'account.settings.kept.here.named',
-		defaultMessage:
-			'It still applies on this computer. Proctor saves it to your account when {institution} answers.',
-		description: 'Toast body when a save of one setting fails; {institution} is its name.'
 	}),
 	settingsKeptHereMany: defineMessage({
 		id: 'account.settings.kept.here.many',
 		defaultMessage:
-			'They still apply on this computer. Proctor saves them to your account when the server answers.',
+			'They apply on this computer, but aren’t saved to your account yet.',
 		description:
 			'Toast body when a save of several settings fails and the institution is unknown.'
-	}),
-	settingsKeptHereManyNamed: defineMessage({
-		id: 'account.settings.kept.here.many.named',
-		defaultMessage:
-			'They still apply on this computer. Proctor saves them to your account when {institution} answers.',
-		description: 'Toast body when a save of several settings fails; {institution} is its name.'
 	}),
 	settingsInvalid: defineMessage({
 		id: 'account.settings.invalid',
@@ -298,7 +286,7 @@ export const settingsMessages = Object.freeze({
 	settingsExamOverride: defineMessage({
 		id: 'account.settings.exam.override',
 		defaultMessage:
-			'When you join an exam, these settings are copied into it and stay fixed until it ends. An exam can only make text larger or contrast stronger, never less.',
+			'An exam keeps these settings as they were when you joined it. It can make text larger or contrast stronger, never the reverse.',
 		description: 'Note at the top of the Exam editor tab.'
 	}),
 	settingsAccessibilityNote: defineMessage({

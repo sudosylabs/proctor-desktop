@@ -17,7 +17,7 @@ export const progressionMessages = Object.freeze({
 	progressionDescription: defineMessage({
 		id: 'administration.page.progression.description',
 		defaultMessage:
-			'Move a class’s students on to their next class, such as Year 1 to Year 2. Every move is checked and reviewed before anyone changes class.',
+			'Move students on to their next class, such as Year 1 to Year 2.',
 		description: 'One-line description under the Progression heading.'
 	}),
 	progressionNew: defineMessage({
@@ -83,7 +83,7 @@ export const progressionMessages = Object.freeze({
 	progressionEmptyText: defineMessage({
 		id: 'administration.progression.empty.text',
 		defaultMessage:
-			'Move a class’s students on to their next class at the end of a period. Nothing changes until you’ve reviewed who moves.',
+			'Move students on to their next class at the end of a period.',
 		description: 'Explains the empty Progression list.'
 	}),
 	stateChecking: defineMessage({
@@ -129,7 +129,7 @@ export const progressionMessages = Object.freeze({
 	newBody: defineMessage({
 		id: 'administration.progression.dialog.body',
 		defaultMessage:
-			'Choose the class students are in now and the class they move on to. Nothing changes until you’ve reviewed who moves.',
+			'You review who moves before anything changes.',
 		description: 'Explains the new-progression dialog.'
 	}),
 	newUnit: defineMessage({
@@ -166,7 +166,7 @@ export const progressionMessages = Object.freeze({
 	newToHintNamed: defineMessage({
 		id: 'administration.progression.new.to.hint.named',
 		defaultMessage:
-			'Their enrolment in {name} ends the day before; their work and results there are kept.',
+			'Their enrolment in {name} ends the day before. Work and results there are kept.',
 		description: 'Under the class students move on to; {name} is the class they are in now.'
 	}),
 	newWhenStart: defineMessage({
@@ -244,11 +244,6 @@ export const progressionMessages = Object.freeze({
 		defaultMessage: 'Students who won’t move',
 		description: 'Section of students left where they are.'
 	}),
-	reviewRowsDescription: defineMessage({
-		id: 'administration.progression.review.rows.description',
-		defaultMessage: 'Everyone else moves as listed in the report.',
-		description: 'Explains the students list.'
-	}),
 	reviewRowsNone: defineMessage({
 		id: 'administration.progression.review.rows.none',
 		defaultMessage: 'Everyone moves.',
@@ -257,7 +252,7 @@ export const progressionMessages = Object.freeze({
 	reviewStayBanner: defineMessage({
 		id: 'administration.progression.review.stay.banner',
 		defaultMessage:
-			'{count} students won’t move. They stay in their class with their enrolment as it is, and you can move them on their own later.',
+			'{count} students won’t move. They stay in their class, and you can move them later.',
 		description: 'Banner when some students won’t move.'
 	}),
 	reviewChecking: defineMessage({
