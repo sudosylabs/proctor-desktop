@@ -301,20 +301,14 @@ export class PeriodsPage extends Disposable implements PageView {
 					required: true
 				},
 				{
-					kind: 'date',
-					id: 'startAt',
-					label: this.format.text('periodsStart'),
+					kind: 'dates',
+					id: 'dates',
+					startId: 'startAt',
+					endId: 'endAt',
+					label: this.format.text('periodsDates'),
+					hint: this.format.text('periodsDatesHint'),
 					required: true,
-					half: true,
-					...(period === undefined ? {} : { value: period.startAt })
-				},
-				{
-					kind: 'date',
-					id: 'endAt',
-					label: this.format.text('periodsEnd'),
-					required: true,
-					half: true,
-					...(period === undefined ? {} : { value: period.endAt })
+					...(period === undefined ? {} : { start: period.startAt, end: period.endAt })
 				},
 				...(period === undefined
 					? [
@@ -333,7 +327,7 @@ export class PeriodsPage extends Disposable implements PageView {
 			submit: (values) => {
 				const range = dates(values);
 
-				if (range === undefined) { return { field: 'endAt', error: this.format.text('userEndsBeforeStart') }; }
+				if (range === undefined) { return { field: 'dates', error: this.format.text('userEndsBeforeStart') }; }
 
 				// The period's short name is its name; an edit keeps the one it has.
 				const naming = {

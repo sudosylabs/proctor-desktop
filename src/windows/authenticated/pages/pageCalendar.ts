@@ -34,6 +34,8 @@ export interface PageCalendarOptions {
 	readonly marks: PageCalendarMarks;
 	/** The day the calendar opens on and gives focus to. */
 	readonly focus: CalendarDay;
+	/** The first month shown, when it isn't the focused day's, as a range ending next month. */
+	readonly first?: CalendarDay;
 	/** Days after this one are faint and can't be picked, as the future is for "Go to a date". */
 	readonly latest?: CalendarDay;
 }
@@ -65,7 +67,8 @@ export class PageCalendar extends Disposable {
 		super();
 		this.marks = options.marks;
 		this.focused = options.focus;
-		this.shown = { year: options.focus.year, month: options.focus.month };
+		const first = options.first ?? options.focus;
+		this.shown = { year: first.year, month: first.month };
 		this.element = createElementFactory(host.ownerDocument)('div.prctr-calendar');
 		host.append(this.element);
 		this.render();

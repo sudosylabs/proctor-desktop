@@ -967,15 +967,10 @@ export const structureMessages = Object.freeze({
 		defaultMessage: 'The whole institution',
 		description: 'Period owner choice.'
 	}),
-	periodsStart: defineMessage({
-		id: 'administration.structure.periods.start',
-		defaultMessage: 'Starts',
-		description: 'Field: the first day.'
-	}),
-	periodsEnd: defineMessage({
-		id: 'administration.structure.periods.end',
-		defaultMessage: 'Ends',
-		description: 'Field: the last day.'
+	periodsDatesHint: defineMessage({
+		id: 'administration.structure.periods.dates.hint',
+		defaultMessage: 'The first and last day of the period.',
+		description: 'Hint under the Dates field of an academic period.'
 	}),
 	structureViews: defineMessage({
 		id: 'administration.structure.views',

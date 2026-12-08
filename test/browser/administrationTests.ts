@@ -378,6 +378,61 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 			() => visibleText('.prctr-page-row__title').includes('Student'),
 			'affiliation row'
 		);
+		// A date opens a calendar inside the dialog, picks by keyboard, and can be typed.
+		const addAffiliation = (): HTMLButtonElement | undefined =>
+			[...root.querySelectorAll<HTMLButtonElement>('button')].find(
+				(candidate) => candidate.textContent?.includes('Add affiliation') === true && candidate.closest('[hidden]') === null
+			);
+		await wait(() => addAffiliation() !== undefined, 'add affiliation button');
+		addAffiliation()!.click();
+		const affiliationForm = (): HTMLDialogElement | null => host.querySelector('dialog[open]');
+		await wait(() => affiliationForm()?.querySelector('[aria-label^="From"]') !== null && affiliationForm() !== null, 'affiliation form');
+		const starts = affiliationForm()!.querySelector<HTMLButtonElement>('[aria-label^="From"]')!;
+		check(starts.textContent === 'Today · 7 Nov 2026', 'A date says when it is today');
+		starts.click();
+		await wait(() => document.querySelector('.prctr-calendar') !== null, 'the calendar');
+		const focusedDay = (): HTMLElement => document.activeElement as HTMLElement;
+		check(
+			focusedDay().getAttribute('aria-current') === 'date' &&
+			document.querySelector('.prctr-menu[data-kind="panel"]')?.getAttribute('role') === 'dialog' &&
+			starts.getAttribute('aria-expanded') === 'true',
+			'The calendar opens on today, with focus on it'
+		);
+		focusedDay().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+		focusedDay().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+		await wait(() => document.querySelector('.prctr-calendar') === null, 'the calendar closes');
+		const startsNow = affiliationForm()!.querySelector<HTMLButtonElement>('[aria-label^="From"]')!;
+		check(
+			startsNow.textContent === 'Sat 14 Nov 2026' && document.activeElement === startsNow,
+			'A week on is picked by keyboard, and focus returns to the field'
+		);
+		const ends = affiliationForm()!.querySelector<HTMLButtonElement>('[aria-label^="Until"]')!;
+		check(ends.textContent === 'No end date', 'An optional end starts open');
+		ends.dispatchEvent(new KeyboardEvent('keydown', { key: '3', bubbles: true }));
+		const typedEnd = (): HTMLInputElement | null => affiliationForm()!.querySelector('.prctr-date-picker__input');
+		await wait(() => typedEnd() !== null, 'the end typed in place');
+		typedEnd()!.value = '31/02/2027';
+		typedEnd()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+		await wait(
+			() => affiliationForm()!.textContent?.includes('February 2027 has 28 days.') === true,
+			'a day February lacks'
+		);
+		typedEnd()!.value = '28/02/2027';
+		typedEnd()!.dispatchEvent(new Event('input', { bubbles: true }));
+		typedEnd()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+		await wait(
+			() => affiliationForm()!.querySelector('[aria-label^="Until"]')?.textContent === 'Sun 28 Feb 2027',
+			'the typed end kept'
+		);
+		check(
+			!affiliationForm()!.textContent!.includes('February 2027 has 28 days.'),
+			'A right date clears what was said'
+		);
+		[...affiliationForm()!.querySelectorAll<HTMLButtonElement>('button')]
+			.find((candidate) => candidate.textContent?.trim() === 'Cancel')!
+			.click();
+		await wait(() => affiliationForm() === null, 'affiliation form closed');
+
 		check(
 			!visibleText('.prctr-page-section__state-text').includes('No affiliations yet.'),
 			'An affiliation list with a row shows no empty notice'
@@ -531,7 +586,7 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 			.click();
 		await wait(() => form() === null, 'profile form closed');
 
-		// A date opens a calendar inside the dialog, picks by keyboard, and can be typed.
+		// The period's dates are one field: two months, the first click the start, the second the end.
 		assign('periods');
 		const newPeriod = (): HTMLButtonElement | undefined =>
 			[...root.querySelectorAll<HTMLButtonElement>('button')].find(
@@ -539,46 +594,25 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 			);
 		await wait(() => newPeriod() !== undefined, 'new period button');
 		newPeriod()!.click();
-		await wait(() => form()?.querySelector('[aria-label^="Starts"]') !== null && form() !== null, 'period form');
-		const starts = form()!.querySelector<HTMLButtonElement>('[aria-label^="Starts"]')!;
-		check(starts.textContent === 'Choose a date', 'A required date starts unchosen');
-		starts.click();
-		await wait(() => document.querySelector('.prctr-calendar') !== null, 'the calendar');
-		const focusedDay = (): HTMLElement => document.activeElement as HTMLElement;
+		await wait(() => form()?.querySelector('[aria-label^="Dates"]') !== null && form() !== null, 'period form');
+		const datesField = form()!.querySelector<HTMLButtonElement>('[aria-label^="Dates"]')!;
+		check(datesField.textContent === 'Choose the first and last day', 'The dates start unchosen');
+		datesField.click();
+		await wait(() => document.querySelectorAll('.prctr-calendar [role="grid"]').length === 2, 'two months');
+		const rangeText = (): string => document.querySelector('.prctr-range-picker__text')?.textContent ?? '';
+		const day = (label: string): HTMLElement =>
+			document.querySelector<HTMLElement>(`.prctr-calendar__day[aria-label="${label}"]`)!;
+		day('14 November 2026').click();
+		check(rangeText() === '14 Nov – choose the last day', 'The first click sets the start');
+		day('18 December 2026').click();
+		check(rangeText() === '14 Nov – 18 Dec 2026 · 5 weeks', 'The second sets the end, and the footer says how long');
+		[...document.querySelectorAll<HTMLButtonElement>('.prctr-range-picker__footer button')]
+			.find((candidate) => candidate.textContent?.trim() === 'Done')!
+			.click();
+		await wait(() => document.querySelector('.prctr-calendar') === null, 'the range chooser closes');
 		check(
-			focusedDay().getAttribute('aria-current') === 'date' &&
-			document.querySelector('.prctr-menu[data-kind="panel"]')?.getAttribute('role') === 'dialog' &&
-			starts.getAttribute('aria-expanded') === 'true',
-			'The calendar opens on today, with focus on it'
-		);
-		focusedDay().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
-		focusedDay().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-		await wait(() => document.querySelector('.prctr-calendar') === null, 'the calendar closes');
-		const startsNow = form()!.querySelector<HTMLButtonElement>('[aria-label^="Starts"]')!;
-		check(
-			startsNow.textContent === 'Sat 14 Nov 2026' && document.activeElement === startsNow,
-			'A week on is picked by keyboard, and focus returns to the field'
-		);
-		const ends = form()!.querySelector<HTMLButtonElement>('[aria-label^="Ends"]')!;
-		ends.dispatchEvent(new KeyboardEvent('keydown', { key: '3', bubbles: true }));
-		const typedEnd = (): HTMLInputElement | null => form()!.querySelector('.prctr-date-picker__input');
-		await wait(() => typedEnd() !== null, 'the end typed in place');
-		typedEnd()!.value = '31/02/2027';
-		typedEnd()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-		await wait(
-			() => form()!.textContent?.includes('February 2027 has 28 days.') === true,
-			'a day February lacks'
-		);
-		typedEnd()!.value = '28/02/2027';
-		typedEnd()!.dispatchEvent(new Event('input', { bubbles: true }));
-		typedEnd()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-		await wait(
-			() => form()!.querySelector('[aria-label^="Ends"]')?.textContent === 'Sun 28 Feb 2027',
-			'the typed end kept'
-		);
-		check(
-			!form()!.textContent!.includes('February 2027 has 28 days.'),
-			'A right date clears what was said'
+			form()!.querySelector('[aria-label^="Dates"]')?.textContent === '14 Nov – 18 Dec 2026',
+			'The field names the range'
 		);
 		[...form()!.querySelectorAll<HTMLButtonElement>('button')]
 			.find((candidate) => candidate.textContent?.trim() === 'Cancel')!

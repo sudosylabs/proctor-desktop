@@ -18,6 +18,7 @@ import type { ProctorIconId } from '../../../shared/theme/proctorIcons.js';
 import type { PageChanges } from './pageChanges.js';
 import { changeFailureNeedsRead } from './pageConfirmation.js';
 import { PageDatePicker } from './pageDatePicker.js';
+import { PageRangePicker } from './pageRangePicker.js';
 import { renderDetails, type PageDetail } from './pageDetails.js';
 import { PageDialog } from './pageDialog.js';
 import { PagePeoplePicker, type PagePerson } from './pagePeoplePicker.js';
@@ -105,6 +106,21 @@ export type PageFormField = PageFormPlacement &
 			readonly required?: boolean;
 			readonly presets?: readonly { readonly time: number; readonly label: string }[];
 			readonly emptyLabel?: string;
+		}
+		/**
+		 * A first and last day in one field, chosen on two months. The form's values carry the
+		 * days under `startId` and `endId`, each at local midnight.
+		 */
+		| {
+			readonly kind: 'dates';
+			readonly id: string;
+			readonly startId: string;
+			readonly endId: string;
+			readonly label: string;
+			readonly start?: number;
+			readonly end?: number;
+			readonly hint?: string;
+			readonly required?: boolean;
 		}
 		/** Facts the change keeps, on a tinted panel; nothing to edit. */
 		| {
@@ -232,6 +248,8 @@ interface FieldView {
 	/** What the field added to the form, hidden while its condition doesn't hold. */
 	elements?: readonly Element[];
 	value(): string | number | boolean | readonly string[] | undefined;
+	/** Values the field adds under names of its own, as a range adds its start and end. */
+	extra?(): Readonly<Record<string, number | undefined>>;
 	/** Why the field can't be sent as it is, checked before the form's own checks. */
 	problem?(): string | undefined;
 	setError(error: string | undefined): void;
@@ -457,6 +475,9 @@ export class PageFormDialog<
 			case 'value':
 				return this.createValue(host, spec);
 
+			case 'dates':
+				return this.createDates(host, spec);
+
 			case 'details': {
 				const panel = $('div.prctr-page-form');
 				renderDetails(panel, spec.rows, 'panel');
@@ -632,6 +653,33 @@ export class PageFormDialog<
 		};
 	}
 
+	/** The first and last day in one field, as the boards draw a period's dates. */
+	private createDates(
+		host: HTMLElement,
+		spec: Extract<PageFormField, { readonly kind: 'dates' }>
+	): FieldView {
+		const field = pageField(host, spec.label, spec.hint);
+		const picker = this._register(
+			this.instantiationService.createInstance(PageRangePicker, field.element, {
+				label: spec.label,
+				width: 'fill',
+				...(spec.start === undefined || spec.end === undefined
+					? {}
+					: { range: { start: spec.start, end: spec.end } })
+			})
+		);
+		field.element.append(field.hint);
+		picker.trigger.setAttribute('aria-describedby', field.hint.id);
+
+		return {
+			spec,
+			value: () => (picker.value === undefined ? undefined : [String(picker.value.start), String(picker.value.end)]),
+			extra: () => ({ [spec.startId]: picker.value?.start, [spec.endId]: picker.value?.end }),
+			setError: (error) => this.setHint(field.hint, picker.trigger, spec.hint, error),
+			focus: () => picker.focus()
+		};
+	}
+
 	private store<T extends { dispose(): void }>(value: T): T {
 		return this._register(value);
 	}
@@ -776,7 +824,11 @@ export class PageFormDialog<
 		const values: Record<string, string | number | boolean | readonly string[] | undefined> =
 			{};
 
-		for (const field of this.fields) { values[field.spec.id] = this.visible(field) ? field.value() : undefined; }
+		for (const field of this.fields) {
+			const visible = this.visible(field);
+			values[field.spec.id] = visible ? field.value() : undefined;
+			for (const [key, value] of Object.entries(field.extra?.() ?? {})) { values[key] = visible ? value : undefined; }
+		}
 
 		return values;
 	}

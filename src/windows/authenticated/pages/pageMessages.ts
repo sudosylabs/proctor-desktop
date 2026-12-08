@@ -157,6 +157,41 @@ export const pageMessages = Object.freeze({
 		defaultMessage: 'Choose {date} or earlier.',
 		description: 'Said when a typed date is later than the field allows.'
 	}),
+	rangePlaceholder: defineMessage({
+		id: 'page.range.placeholder',
+		defaultMessage: 'Choose the first and last day',
+		description: 'A dates field with no range chosen yet.'
+	}),
+	rangeChooseFirst: defineMessage({
+		id: 'page.range.choose.first',
+		defaultMessage: 'Choose the first day',
+		description: 'Footer of a range calendar before any day is picked.'
+	}),
+	rangeChooseLast: defineMessage({
+		id: 'page.range.choose.last',
+		defaultMessage: '{start} – choose the last day',
+		description: 'Footer of a range calendar once the first day is picked, as 14 Sep – choose the last day.'
+	}),
+	rangeDone: defineMessage({
+		id: 'page.range.done',
+		defaultMessage: 'Done',
+		description: 'Button that keeps the range chosen in a calendar.'
+	}),
+	rangeDays: defineMessage({
+		id: 'page.range.days',
+		defaultMessage: '{count} days',
+		description: 'How long a range is, in days.'
+	}),
+	rangeDaysOne: defineMessage({
+		id: 'page.range.days.one',
+		defaultMessage: '{count} day',
+		description: 'A range of one day.'
+	}),
+	rangeWeeks: defineMessage({
+		id: 'page.range.weeks',
+		defaultMessage: '{count} weeks',
+		description: 'How long a range is, in weeks, as 14 weeks.'
+	}),
 	fieldRequired: defineMessage({
 		id: 'page.field.required',
 		defaultMessage: 'This is required.',
