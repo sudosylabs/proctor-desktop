@@ -485,6 +485,35 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 			check((root.querySelector('h1')?.textContent ?? '') !== '', `${page} has a heading`);
 		}
 
+		// A person filter opens a popover: Anyone first, then the people a search finds.
+		assign('audits');
+		const byPill = (): HTMLButtonElement | undefined =>
+			[...root.querySelectorAll<HTMLButtonElement>('.prctr-filter-pill__button')].find(
+				(pill) => pill.querySelector('.prctr-filter-pill__label')?.textContent === 'By'
+			);
+		await wait(() => byPill() !== undefined, 'the By filter');
+		byPill()!.click();
+		const findField = (): HTMLInputElement | null =>
+			document.querySelector<HTMLInputElement>('.prctr-find-list__input');
+		await wait(() => findField() !== null && document.activeElement === findField(), 'the person finder, focused');
+		check(
+			document.querySelector('.prctr-find-list [role="option"][aria-checked="true"]')?.textContent === 'Anyone',
+			'Before typing, Anyone is ticked'
+		);
+		findField()!.value = 'Person 3';
+		findField()!.dispatchEvent(new Event('input', { bubbles: true }));
+		await wait(
+			() => document.querySelector('.prctr-find-list [role="option"]')?.textContent?.includes('Person 3') === true,
+			'people found'
+		);
+		findField()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+		await wait(() => byPill()?.textContent?.includes('Person 3') === true, 'the pill names the person');
+		const clearBy = root.querySelector<HTMLButtonElement>('[aria-label="Clear By"]');
+		check(clearBy !== null && !clearBy.hidden, 'A chosen person can be cleared from the pill');
+		check(button('Clear filters') !== undefined, 'The bar offers to clear its filters');
+		clearBy.click();
+		await wait(() => byPill()?.textContent?.includes('Anyone') === true, 'the person cleared');
+
 		// A change that applies at once opens the review, which says so and offers to save it.
 		assign('serverSettings', 'Metrics');
 		const toggle = (): HTMLButtonElement | null =>

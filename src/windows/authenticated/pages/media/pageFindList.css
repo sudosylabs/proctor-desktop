@@ -1,0 +1,185 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+/* A popover's find field over the choices it narrows, drawn like a menu's rows. */
+@layer workbench {
+	.prctr-find-list {
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		inline-size: 300px;
+		padding: 5px;
+	}
+	.prctr-find-list[data-people='true'] {
+		inline-size: 320px;
+	}
+	.prctr-find-list .prctr-find-list__field {
+		align-items: center;
+		background: var(--prctr-color-background-card);
+		block-size: 32px;
+		border-radius: 6px;
+		box-shadow: inset 0 0 0 1px var(--prctr-color-border-field);
+		box-sizing: border-box;
+		color: var(--prctr-color-text-secondary);
+		display: flex;
+		flex: none;
+		gap: 8px;
+		margin-block-end: 5px;
+		padding: 0 10px;
+	}
+	.prctr-find-list .prctr-find-list__field:focus-within {
+		box-shadow: inset 0 0 0 2px var(--prctr-color-border-focus);
+	}
+	.prctr-find-list .prctr-find-list__input {
+		background: transparent;
+		border: 0;
+		color: var(--prctr-color-text-primary);
+		flex: 1;
+		font: 13.5px/18px var(--prctr-typography-font-application);
+		min-inline-size: 0;
+		outline: none;
+		padding: 0;
+	}
+	.prctr-find-list .prctr-find-list__input::placeholder {
+		color: var(--prctr-theme-input-placeholderForeground);
+	}
+	.prctr-find-list .prctr-find-list__list {
+		display: flex;
+		flex-direction: column;
+		max-block-size: 300px;
+		overflow-y: auto;
+	}
+	.prctr-find-list .prctr-find-list__choice {
+		align-items: center;
+		border-radius: 6px;
+		box-sizing: border-box;
+		color: var(--prctr-color-text-primary);
+		cursor: default;
+		display: flex;
+		flex: none;
+		font: 13.5px/18px var(--prctr-typography-font-application);
+		gap: 10px;
+		min-block-size: 32px;
+		padding: 0 10px;
+	}
+	.prctr-find-list .prctr-find-list__choice[data-detail='true'] {
+		min-block-size: 44px;
+		padding-block: 4px;
+	}
+	.prctr-find-list .prctr-find-list__choice[aria-selected='true'] {
+		background: var(--prctr-color-interaction-hover);
+		outline: var(--prctr-outline-hover);
+		outline-offset: -1px;
+	}
+	.prctr-find-list .prctr-find-list__tick {
+		color: var(--prctr-color-brand-link);
+		display: inline-flex;
+		flex: none;
+		inline-size: 16px;
+	}
+	.prctr-find-list .prctr-find-list__photo {
+		align-items: center;
+		background: var(--prctr-color-background-raised);
+		block-size: 28px;
+		border-radius: 50%;
+		color: var(--prctr-color-text-secondary);
+		display: inline-flex;
+		flex: none;
+		font-size: 11px;
+		font-weight: var(--prctr-typography-weight-semibold);
+		inline-size: 28px;
+		justify-content: center;
+		overflow: hidden;
+	}
+	.prctr-find-list .prctr-find-list__photo > img {
+		block-size: 100%;
+		inline-size: 100%;
+		object-fit: cover;
+	}
+	.prctr-find-list .prctr-find-list__text {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 1px;
+		min-inline-size: 0;
+	}
+	.prctr-find-list .prctr-find-list__label {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.prctr-find-list .prctr-find-list__choice[data-detail='true'] .prctr-find-list__label {
+		font-weight: var(--prctr-typography-weight-medium);
+	}
+	.prctr-find-list .prctr-find-list__detail {
+		color: var(--prctr-color-text-secondary);
+		font-size: 12.5px;
+		line-height: 16px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.prctr-find-list .prctr-find-list__heading {
+		color: var(--prctr-color-text-tertiary);
+		font: 500 12px/16px var(--prctr-typography-font-application);
+		padding: 6px 10px 4px;
+	}
+	.prctr-find-list .prctr-find-list__note {
+		color: var(--prctr-color-text-secondary);
+		font: 13px/18px var(--prctr-typography-font-application);
+		padding: 8px 10px;
+		text-wrap: pretty;
+	}
+	/* Finding: grey rows shaped like the people to come. */
+	.prctr-find-list .prctr-find-list__finding {
+		align-items: center;
+		display: flex;
+		gap: 10px;
+		block-size: 44px;
+		padding: 0 10px 0 36px;
+	}
+	.prctr-find-list .prctr-find-list__finding .prctr-find-list__photo,
+	.prctr-find-list .prctr-find-list__bars > span {
+		background: var(--prctr-color-background-raised);
+	}
+	.prctr-find-list .prctr-find-list__bars {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+	.prctr-find-list .prctr-find-list__bars > span {
+		block-size: 9px;
+		border-radius: 5px;
+	}
+	.prctr-find-list .prctr-find-list__bars > span + span {
+		block-size: 8px;
+	}
+	.prctr-find-list .prctr-find-list__finding:nth-child(1) .prctr-find-list__bars > span {
+		inline-size: 96px;
+	}
+	.prctr-find-list .prctr-find-list__finding:nth-child(1) .prctr-find-list__bars > span + span {
+		inline-size: 146px;
+	}
+	.prctr-find-list .prctr-find-list__finding:nth-child(2) .prctr-find-list__bars > span {
+		inline-size: 120px;
+	}
+	.prctr-find-list .prctr-find-list__finding:nth-child(2) .prctr-find-list__bars > span + span {
+		inline-size: 170px;
+	}
+	.prctr-find-list .prctr-find-list__finding:nth-child(3) .prctr-find-list__bars > span {
+		inline-size: 84px;
+	}
+	.prctr-find-list .prctr-find-list__finding:nth-child(3) .prctr-find-list__bars > span + span {
+		inline-size: 134px;
+	}
+
+	@media (forced-colors: active) {
+		.prctr-find-list .prctr-find-list__choice[aria-selected='true'] {
+			outline: 1px solid Highlight;
+		}
+	}
+}

@@ -1,0 +1,106 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+/* A filter pill: icon, the filter's name in the quiet colour, its value, a caret; filled when set. */
+@layer workbench {
+	.prctr-filter-pill {
+		align-items: center;
+		background: var(--prctr-color-background-card);
+		block-size: 32px;
+		border-radius: var(--prctr-shape-radius-control);
+		box-shadow: inset 0 0 0 1px var(--prctr-color-border-control);
+		box-sizing: border-box;
+		display: inline-flex;
+		flex: none;
+	}
+	.prctr-filter-pill[data-set='true'] {
+		background: var(--prctr-color-interaction-selectedRow);
+		box-shadow: inset 0 0 0 1px
+			color-mix(in srgb, var(--prctr-color-brand-accent) 35%, transparent);
+	}
+	.prctr-filter-pill .prctr-filter-pill__button {
+		align-items: center;
+		background: transparent;
+		block-size: 32px;
+		border: 0;
+		border-radius: var(--prctr-shape-radius-control);
+		color: var(--prctr-color-text-primary);
+		cursor: pointer;
+		display: inline-flex;
+		font: 13px/18px var(--prctr-typography-font-application);
+		gap: 6px;
+		padding: 0 10px;
+		white-space: nowrap;
+	}
+	.prctr-filter-pill .prctr-filter-pill__button:hover {
+		background: var(--prctr-color-interaction-hover);
+	}
+	.prctr-filter-pill .prctr-filter-pill__button:focus-visible,
+	.prctr-filter-pill .prctr-filter-pill__button[aria-expanded='true'] {
+		outline: 2px solid var(--prctr-color-border-focus);
+		outline-offset: 0;
+	}
+	.prctr-filter-pill .prctr-filter-pill__button:disabled {
+		cursor: default;
+		opacity: 0.6;
+	}
+	.prctr-filter-pill .prctr-filter-pill__button > .prctr-icon {
+		color: var(--prctr-color-text-secondary);
+		flex: none;
+	}
+	.prctr-filter-pill .prctr-filter-pill__label {
+		color: var(--prctr-color-text-secondary);
+	}
+	.prctr-filter-pill[data-set='true'] .prctr-filter-pill__label {
+		color: var(--prctr-color-text-primary);
+		font-weight: var(--prctr-typography-weight-medium);
+	}
+	.prctr-filter-pill .prctr-filter-pill__value {
+		max-inline-size: 220px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	/* A filter that can leave the bar ends in an ×, the caret's place taken by it. */
+	.prctr-filter-pill:has(.prctr-filter-pill__remove:not([hidden])) .prctr-filter-pill__button {
+		padding-inline-end: 4px;
+	}
+	/* A chosen person: the × takes the caret's place. */
+	.prctr-filter-pill[data-clearable='true'] .prctr-filter-pill__button > .prctr-icon:last-child {
+		display: none;
+	}
+	.prctr-filter-pill .prctr-filter-pill__remove[hidden] {
+		display: none;
+	}
+	.prctr-filter-pill .prctr-filter-pill__remove {
+		align-items: center;
+		background: transparent;
+		block-size: 24px;
+		border: 0;
+		border-radius: 4px;
+		color: var(--prctr-color-text-secondary);
+		cursor: pointer;
+		display: inline-flex;
+		inline-size: 24px;
+		justify-content: center;
+		margin-inline-end: 4px;
+		padding: 0;
+	}
+	.prctr-filter-pill .prctr-filter-pill__remove:hover {
+		background: var(--prctr-color-interaction-hover);
+		color: var(--prctr-color-text-primary);
+	}
+	.prctr-filter-pill .prctr-filter-pill__remove:focus-visible {
+		outline: 2px solid var(--prctr-color-border-focus);
+		outline-offset: 0;
+	}
+
+	@media (forced-colors: active) {
+		.prctr-filter-pill {
+			border: 1px solid CanvasText;
+		}
+	}
+}

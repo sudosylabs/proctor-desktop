@@ -447,7 +447,7 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 				run: () => {
 					filters.clear();
 					// The button goes with the empty state, so focus stays in the filters.
-					filters.element.querySelector<HTMLElement>('input, select')?.focus();
+					filters.element.querySelector<HTMLElement>('input, .prctr-filter-pill__button')?.focus();
 				}
 			}
 		};

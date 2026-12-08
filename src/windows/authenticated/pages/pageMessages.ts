@@ -192,6 +192,21 @@ export const pageMessages = Object.freeze({
 		defaultMessage: '{count} weeks',
 		description: 'How long a range is, in weeks, as 14 weeks.'
 	}),
+	filtersClear: defineMessage({
+		id: 'page.filters.clear',
+		defaultMessage: 'Clear filters',
+		description: 'Sets every filter of a list back to showing everything.'
+	}),
+	filtersRemove: defineMessage({
+		id: 'page.filters.remove',
+		defaultMessage: 'Remove the {name} filter',
+		description: 'The accessible name of the × that takes a filter out of the bar.'
+	}),
+	filtersNoMatch: defineMessage({
+		id: 'page.filters.no.match',
+		defaultMessage: 'Nothing matches “{text}”.',
+		description: 'Said in a filter’s long list when what is typed finds nothing.'
+	}),
 	textCount: defineMessage({
 		id: 'page.text.count',
 		defaultMessage: '{length} / {maximum}',

@@ -148,7 +148,7 @@ export class ClassPage extends Disposable implements PageView {
 		for (const [id, host] of Object.entries(this.hosts)) { this.tabs.setPanel(id as ClassTab, host); }
 
 		this._register(this.tabs.onDidChange(() => this.showTab()));
-		const filters = this._register(new PageFilters(studentsHost));
+		const filters = this._register(instantiationService.createInstance(PageFilters, studentsHost));
 		filters.addSelect<'current' | 'history'>(
 			format.text('classEnrollment'),
 			'status.success',

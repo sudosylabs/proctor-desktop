@@ -25,13 +25,13 @@ import { IPagePaneContext } from '../../pages/pagePaneContext.js';
 import type { PageRead } from '../../pages/pageRead.js';
 import { PageSection, type PageRowAction } from '../../pages/pageSection.js';
 import { PageTable } from '../../pages/pageTable.js';
-import type { SelectControl } from '../../../workbench/controls/selectControl.js';
 import { IServerDataService } from '../../../../shared/serverData/serverData.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
 import { PageStats } from '../../pages/pageStats.js';
 import { PageTabs } from '../../pages/pageTabs.js';
 import { PageFilters } from '../../pages/pageFilters.js';
+import type { PageFilterPill } from '../../pages/pageFilterPill.js';
 import { DeliveryDialog } from './deliveryDialog.js';
 import {
 	AdminList,
@@ -92,8 +92,8 @@ export class MailPage extends Disposable implements PageView {
 	private readonly waitingTable: PageTable<Queue>;
 	private readonly outcomes: PageSection;
 	private readonly outcomesTable: PageTable<Outcome>;
-	private readonly stateFilter: SelectControl<State | typeof ANY>;
-	private readonly periodFilter: SelectControl<Period>;
+	private readonly stateFilter: PageFilterPill<State | typeof ANY>;
+	private readonly periodFilter: PageFilterPill<Period>;
 	private query: AdminListQuery<'mailDeliveries'>;
 	private readonly changes: AdminChanges;
 	private readonly dialog = this._register(new MutableDisposable<IDisposable>());
@@ -130,11 +130,11 @@ export class MailPage extends Disposable implements PageView {
 		this._register(this.tabs.onDidChange(() => this.showTab()));
 		this.banner = this._register(new BannerControl(body));
 		this.query = { state: [INITIAL_STATE], ...mailSince(INITIAL_PERIOD, format.now()) };
-		const filters = this._register(new PageFilters(body));
+		const filters = this._register(instantiationService.createInstance(PageFilters, body));
 		this.filters = filters;
 		// Recipient is a person, never a typed address.
 		this._register(
-			instantiationService.createInstance(AdminPersonFilter, filters.addSlot(), {
+			instantiationService.createInstance(AdminPersonFilter, filters, {
 				label: format.text('mailRecipientFilter'),
 				anyone: format.text('mailAnyone'),
 				icon: 'object.person',

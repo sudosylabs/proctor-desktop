@@ -7,9 +7,10 @@
 
 import { createElementFactory } from '../../workbench/documentElements.js';
 import { addDisposableListener } from '../../../vs/base/browser/dom.js';
-import { SelectControl, type SelectChoice } from '../../workbench/controls/selectControl.js';
 import { ButtonControl } from '../../workbench/controls/buttonControl.js';
-import type { MenuControl } from '../../workbench/controls/menuControl.js';
+import { PageFilterPill, type PageFilterChoice } from './pageFilterPill.js';
+import { IPagePaneContext } from './pagePaneContext.js';
+import { IPageFormatService } from './pageFormat.js';
 import { Disposable, toDisposable } from '../../../vs/base/common/lifecycle.js';
 import { createProctorIcon, proctorIconFactory } from '../../workbench/theme/proctorIcon.js';
 import type { ProctorIconId } from '../../../shared/theme/proctorIcons.js';
@@ -35,7 +36,7 @@ export class PageFilters extends Disposable {
 	private readonly more: {
 		readonly label: string;
 		readonly holder: HTMLElement;
-		readonly select: SelectControl<string>;
+		readonly pill: PageFilterPill<string>;
 	}[] = [];
 
 	/** Each search and filter: what it narrows by now, and how to set it back. */
@@ -46,8 +47,13 @@ export class PageFilters extends Disposable {
 
 	private moreButton: ButtonControl | undefined;
 	private moreAvailable = true;
+	private readonly clearButton: ButtonControl;
 
-	constructor(host: HTMLElement) {
+	constructor(
+		host: HTMLElement,
+		@IPagePaneContext private readonly pane: IPagePaneContext,
+		@IPageFormatService private readonly format: IPageFormatService
+	) {
 		super();
 		const $ = createElementFactory(host.ownerDocument);
 		this.note = $('span.prctr-page-filters__note', { attrs: { 'aria-live': 'polite' } });
@@ -68,12 +74,29 @@ export class PageFilters extends Disposable {
 			this.selectionActions
 		);
 		this.selection.hidden = true;
+		const clear = $('span.prctr-page-filters__clear');
 		this.element = $(
 			'div.prctr-page-filters',
 			{},
 			$('span.prctr-page-filters__spacer'),
+			clear,
 			this.note,
 			this.selection
+		);
+		// Whenever a filter is set, the bar offers to set them all back.
+		this.clearButton = this._register(
+			new ButtonControl(clear, {
+				variant: 'ghost',
+				size: 'small',
+				label: format.text('filtersClear')
+			})
+		);
+		clear.hidden = true;
+		this._register(
+			this.clearButton.onDidRequest(() => {
+				this.clear();
+				this.element.querySelector<HTMLElement>('input, .prctr-filter-pill__button')?.focus();
+			})
 		);
 		host.append(this.element);
 	}
@@ -103,6 +126,18 @@ export class PageFilters extends Disposable {
 		this.element.append(holder);
 
 		return holder;
+	}
+
+	/**
+	 * Counts a filter another control draws, such as a person filter, with the bar's own: Clear
+	 * filters sets it back, and it says what it narrows by. Call the returned function after it
+	 * changes.
+	 */
+	track(filter: { describe(): string | undefined; clear(): void }): () => void {
+		this.narrowing.push(filter);
+		this.updateClear();
+
+		return () => this.updateClear();
 	}
 
 	/** A place in the bar for a filter another control draws, such as a person picker. */
@@ -166,6 +201,7 @@ export class PageFilters extends Disposable {
 			const value = text.length >= minimum ? text : undefined;
 			if (value === last) { return; }
 			last = value;
+			this.updateClear();
 			onChange(value);
 		};
 
@@ -196,19 +232,23 @@ export class PageFilters extends Disposable {
 	}
 
 	/**
-	 * A filter chosen from a short list; `value` is its no-filter choice, which Clear filters
+	 * A filter chosen from its choices; `value` is its no-filter choice, which Clear filters
 	 * returns to. It starts on `initial` when the page opens already narrowed, such as on this
-	 * year. A `more` filter starts out of the bar and is added from More filters; it leaves
-	 * again once set back to `value`.
+	 * year. A `more` filter starts out of the bar and is added from More filters; its × takes it
+	 * out again. A long list (`find`) opens with a field that narrows it.
 	 */
 	addSelect<T extends string>(
 		label: string,
 		icon: ProctorIconId,
-		choices: readonly SelectChoice<T>[],
+		choices: readonly PageFilterChoice<T>[],
 		value: T,
 		onChange: (value: T) => void,
-		{ more = false, initial = value }: { readonly more?: boolean; readonly initial?: T } = {}
-	): SelectControl<T> {
+		{
+			more = false,
+			initial = value,
+			find
+		}: { readonly more?: boolean; readonly initial?: T; readonly find?: string } = {}
+	): PageFilterPill<T> {
 		const holder = createElementFactory(this.element.ownerDocument)(
 			'span.prctr-page-filters__select'
 		);
@@ -217,52 +257,69 @@ export class PageFilters extends Disposable {
 			holder,
 			this.element.querySelector('.prctr-page-filters__spacer')
 		);
-		const select = this._register(
-			new SelectControl(holder, {
+		const pill = this._register(
+			new PageFilterPill<T>(holder, {
 				label,
+				icon,
 				choices,
 				value: initial,
-				icon: proctorIconFactory(icon, 14),
-				caret: proctorIconFactory('action.expand', 12),
-				fit: 'content',
-				prefix: label,
-				// A filter set to anything but its no-filter choice is filled, so the narrowing shows.
-				unset: value
+				unset: value,
+				menu: this.pane.menu,
+				...(find === undefined
+					? {}
+					: {
+						find: {
+							placeholder: find,
+							noMatch: (text: string) => this.format.text('filtersNoMatch', { text })
+						}
+					}),
+				...(more ? { removeLabel: this.format.text('filtersRemove', { name: label }) } : {})
 			})
 		);
 		this._register(
-			select.onDidChange((next) => {
-				if (more && next === value) {
-					holder.hidden = true;
-					this.moreButton?.element.focus();
-				}
-
+			pill.onDidChange((next) => {
 				this.updateMore();
+				this.updateClear();
 				onChange(next);
 			})
 		);
 
-		if (more) { this.more.push({ label, holder, select: select as unknown as SelectControl<string> }); }
+		if (more) {
+			this.more.push({ label, holder, pill: pill as unknown as PageFilterPill<string> });
+			this._register(
+				pill.onDidRemove(() => {
+					holder.hidden = true;
+					const changed = pill.value !== value;
+					pill.setValue(value);
+					this.updateMore();
+					this.updateClear();
+					this.moreButton?.element.focus();
+					if (changed) { onChange(value); }
+				})
+			);
+		}
 
 		this.narrowing.push({
-			describe: () => (select.value === value ? undefined : `${label}: ${select.valueLabel}`),
+			describe: () => (pill.value === value ? undefined : `${label}: ${pill.valueLabel}`),
 			clear: () => {
-				if (select.value === value) { return; }
-				select.setValue(value);
+				if (pill.value === value && !(more && !holder.hidden)) { return; }
+				const changed = pill.value !== value;
+				pill.setValue(value);
 				if (more) { holder.hidden = true; }
 				this.updateMore();
-				onChange(value);
+				if (changed) { onChange(value); }
 			}
 		});
+		this.updateClear();
 
-		return select;
+		return pill;
 	}
 
 	/**
 	 * Adds More filters at the end of the filters: a menu of the filters not in the bar, each
 	 * added as its own pill when chosen. The menu is gone while every filter is shown.
 	 */
-	addMoreFilters(label: string, menu: MenuControl): void {
+	addMoreFilters(label: string): void {
 		const holder = createElementFactory(this.element.ownerDocument)(
 			'span.prctr-page-filters__more'
 		);
@@ -282,7 +339,7 @@ export class PageFilters extends Disposable {
 		this.moreButton = button;
 		this._register(
 			button.onDidRequest(() =>
-				menu.show(
+				this.pane.menu.show(
 					button.element,
 					this.more
 						.filter((filter) => filter.holder.hidden)
@@ -291,7 +348,8 @@ export class PageFilters extends Disposable {
 							run: () => {
 								filter.holder.hidden = false;
 								this.updateMore();
-								filter.select.focus();
+								this.updateClear();
+								filter.pill.focus();
 							}
 						})),
 					label
@@ -312,14 +370,16 @@ export class PageFilters extends Disposable {
 	/** Sets every search and filter back to showing everything, each telling its owner. */
 	clear(): void {
 		for (const filter of this.narrowing) { filter.clear(); }
+		this.updateClear();
 	}
 
 	/** Shows a filter from More filters as its own pill, as when the page opens already narrowed by it. */
-	showFilter(select: SelectControl<string>): void {
-		const filter = this.more.find((candidate) => candidate.select === select);
+	showFilter(pill: PageFilterPill<string>): void {
+		const filter = this.more.find((candidate) => candidate.pill === pill);
 		if (filter === undefined) { return; }
 		filter.holder.hidden = false;
 		this.updateMore();
+		this.updateClear();
 	}
 
 	/** Hides or shows More filters for viewers who can't use them, as a scoped administrator. */
@@ -332,6 +392,14 @@ export class PageFilters extends Disposable {
 		if (this.moreButton === undefined) { return; }
 		this.moreButton.element.parentElement!.hidden =
 			!this.moreAvailable || this.more.every((filter) => !filter.holder.hidden);
+	}
+
+	/** Clear filters shows while any search or filter narrows the list, or one from More filters is out. */
+	private updateClear(): void {
+		const narrowed =
+			this.narrowing.some((filter) => filter.describe() !== undefined) ||
+			this.more.some((filter) => !filter.holder.hidden);
+		this.clearButton.element.parentElement!.hidden = !narrowed;
 	}
 
 	setNote(text: string): void {

@@ -52,7 +52,7 @@ export class PeriodsPage extends Disposable implements PageView {
 			})
 		);
 		this._register(create.onDidRequest(() => void this.edit(undefined)));
-		const filters = this._register(new PageFilters(body));
+		const filters = this._register(instantiationService.createInstance(PageFilters, body));
 		let owner: 'any' | 'institution' | 'academic_unit' = 'any';
 		let year = String(academicYear(new Date()));
 		const query = () => ({

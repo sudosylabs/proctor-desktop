@@ -103,7 +103,7 @@ export class AuditsPage extends Disposable implements PageView {
 				});
 			})
 		);
-		this.filters = this._register(new PageFilters(body));
+		this.filters = this._register(instantiationService.createInstance(PageFilters, body));
 		this.filters.addSelect<Period>(
 			format.text('auditsPeriod'),
 			'object.calendar',
@@ -174,7 +174,7 @@ export class AuditsPage extends Disposable implements PageView {
 			}
 		);
 		this.byFilter = this._register(
-			instantiationService.createInstance(AdminPersonFilter, this.filters.addSlot(), {
+			instantiationService.createInstance(AdminPersonFilter, this.filters, {
 				label: format.text('auditsBy'),
 				anyone: format.text('auditsAnyone'),
 				icon: 'admin.users',
@@ -182,7 +182,7 @@ export class AuditsPage extends Disposable implements PageView {
 			})
 		);
 		this.aboutFilter = this._register(
-			instantiationService.createInstance(AdminPersonFilter, this.filters.addSlot(), {
+			instantiationService.createInstance(AdminPersonFilter, this.filters, {
 				label: format.text('auditsAbout'),
 				anyone: format.text('auditsAnyone'),
 				icon: 'object.person',

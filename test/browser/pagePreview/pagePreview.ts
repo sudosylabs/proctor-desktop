@@ -239,6 +239,28 @@ for (const row of rows) {
 		continue;
 	}
 
+	// "%Name" opens the filter pill with that name.
+	if (row.startsWith('%')) {
+		[...document.querySelectorAll<HTMLElement>('.prctr-filter-pill__button')]
+			.find((pill) => pill.querySelector('.prctr-filter-pill__label')?.textContent === row.slice(1))
+			?.click();
+		await settle(800);
+		continue;
+	}
+
+	// "+text" types into the focused field, as a person finding something would.
+	if (row.startsWith('+')) {
+		const field = document.activeElement;
+
+		if (field instanceof HTMLInputElement) {
+			field.value = row.slice(1);
+			field.dispatchEvent(new Event('input', { bubbles: true }));
+		}
+
+		await settle(1200);
+		continue;
+	}
+
 	// "@Name" presses the control whose accessible name starts with Name, such as a setting's switch.
 	if (row.startsWith('@')) {
 		document.querySelector<HTMLElement>(`[aria-label^="${CSS.escape(row.slice(1))}"]`)?.click();
@@ -253,5 +275,9 @@ for (const row of rows) {
 	await settle(1200);
 }
 
-(document.activeElement as HTMLElement | null)?.blur();
+// A popover's field keeps focus, as it does while a person types in it.
+if (document.activeElement?.closest('.prctr-menu') === null || document.activeElement?.closest('.prctr-menu') === undefined) {
+	(document.activeElement as HTMLElement | null)?.blur();
+}
+
 document.documentElement.dataset.previewReady = 'true';

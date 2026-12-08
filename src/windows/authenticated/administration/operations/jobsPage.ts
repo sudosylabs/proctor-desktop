@@ -18,7 +18,7 @@ import { IAuthenticatedNavigationService } from '../../../../shared/authenticate
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
 import { PageFilters } from '../../pages/pageFilters.js';
-import type { SelectControl } from '../../../workbench/controls/selectControl.js';
+import type { PageFilterPill } from '../../pages/pageFilterPill.js';
 import { AdminList, type AdminListItem, type AdminTone } from '../widgets/adminList.js';
 import { jobTypes } from '../codes/codeMessages.js';
 
@@ -57,7 +57,7 @@ export class JobsPage extends Disposable implements PageView {
 	private query: JobsQuery = { status: [...NOT_DONE_STATES] };
 	private readonly changes: AdminChanges;
 	private readonly dialog = this._register(new MutableDisposable<IDisposable>());
-	private readonly status: SelectControl<State | typeof ANY | typeof NOT_DONE>;
+	private readonly status: PageFilterPill<State | typeof ANY | typeof NOT_DONE>;
 
 	constructor(
 		body: HTMLElement,
@@ -69,7 +69,7 @@ export class JobsPage extends Disposable implements PageView {
 	) {
 		super();
 		this.changes = this._register(instantiationService.createInstance(AdminChanges));
-		const filters = this._register(new PageFilters(body));
+		const filters = this._register(instantiationService.createInstance(PageFilters, body));
 		// The page opens on what may need you: work still to happen, and what failed.
 		this.status = filters.addSelect<State | typeof ANY | typeof NOT_DONE>(
 			format.text('jobsStatus'),

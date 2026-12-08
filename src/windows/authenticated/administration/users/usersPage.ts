@@ -6,7 +6,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
-import type { SelectControl } from '../../../workbench/controls/selectControl.js';
 import { Disposable, MutableDisposable } from '../../../../vs/base/common/lifecycle.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import {
@@ -24,13 +23,14 @@ import { IAdministrationFormatService, type AdministrationText } from '../admini
 import type { PageDetail } from '../../pages/pageDetails.js';
 import { InviteDialog } from '../invitations/inviteDialog.js';
 import { PageFilters } from '../../pages/pageFilters.js';
+import type { PageFilterPill } from '../../pages/pageFilterPill.js';
 import {
 	AdminList,
 	type AdminCell,
 	type AdminListItem,
 	type AdminListQuery
 } from '../widgets/adminList.js';
-import { readOnce, readPages, readUnitTree, unitLabel } from '../widgets/adminReads.js';
+import { readOnce, readPages, readUnitTree } from '../widgets/adminReads.js';
 import { BulkUserChanges } from './bulkUserChanges.js';
 import { PageMenuButton } from '../../pages/rowMenuButton.js';
 import { UserActions, type AdminUser } from './userActions.js';
@@ -70,14 +70,14 @@ export const ROLE_SUBJECT = 'role:';
 export class UsersPage extends Disposable implements PageView {
 	private readonly list: AdminList<'users'>;
 	private readonly filters: PageFilters;
-	private readonly unit: SelectControl<string>;
-	private readonly status: SelectControl<Status>;
-	private readonly role: SelectControl<string>;
+	private readonly unit: PageFilterPill<string>;
+	private readonly status: PageFilterPill<Status>;
+	private readonly role: PageFilterPill<string>;
 	/** The role a role's page opened this list for, until the role choices load. */
 	private openedRole: string | undefined;
 	private readonly search: HTMLInputElement;
-	private readonly affiliation: SelectControl<AffiliationKind | typeof ANY>;
-	private readonly lastActive: SelectControl<LastActive>;
+	private readonly affiliation: PageFilterPill<AffiliationKind | typeof ANY>;
+	private readonly lastActive: PageFilterPill<LastActive>;
 	/** Everyone the filters match is chosen, not only the page shown. */
 	private everyoneChosen = false;
 	private readonly viewsHost: HTMLElement;
@@ -156,7 +156,7 @@ export class UsersPage extends Disposable implements PageView {
 		this._register(this.saveView.onDidRequest(() => this.openSaveView()));
 		this._register(this.removeView.onDidRequest(() => void this.removeCurrentView()));
 		this._register(this.lists.onDidChange(() => this.renderViews()));
-		this.filters = this._register(new PageFilters(body));
+		this.filters = this._register(instantiationService.createInstance(PageFilters, body));
 		const filters = this.filters;
 		// Save as view and Remove view end the filter row.
 		filters.element.append(this.viewTools);
@@ -192,7 +192,8 @@ export class UsersPage extends Disposable implements PageView {
 			'area.administration',
 			[{ value: ANY, label: format.text('usersUnitAny') }],
 			ANY,
-			(unit) => this.setQuery({ academicUnitId: unit === ANY ? undefined : unit })
+			(unit) => this.setQuery({ academicUnitId: unit === ANY ? undefined : unit }),
+			{ find: format.text('usersUnitFind') }
 		);
 		this.role = filters.addSelect<string>(
 			format.text('usersRole'),
@@ -215,7 +216,7 @@ export class UsersPage extends Disposable implements PageView {
 			(choice) => this.setLastActive(choice),
 			{ more: true }
 		);
-		filters.addMoreFilters(format.text('usersMoreFilters'), this.pane.menu);
+		filters.addMoreFilters(format.text('usersMoreFilters'));
 		filters.setMoreFiltersAvailable(false);
 		const actions = (this.userActions = this._register(
 			instantiationService.createInstance(
@@ -787,7 +788,7 @@ export class UsersPage extends Disposable implements PageView {
 	private filterDetails(): readonly PageDetail[] {
 		const chosen = <T extends string>(
 			label: AdministrationText,
-			select: SelectControl<T>,
+			select: PageFilterPill<T>,
 			none: T | ''
 		): PageDetail[] =>
 			select.value === none || select.element.closest('[hidden]') !== null
@@ -795,9 +796,7 @@ export class UsersPage extends Disposable implements PageView {
 				: [
 					{
 						label: this.format.text(label),
-						value:
-							select.select.options[select.select.selectedIndex]?.textContent ??
-							''
+						value: select.valueLabel
 					}
 				];
 		const query = this.search.value.trim();
@@ -976,10 +975,18 @@ export class UsersPage extends Disposable implements PageView {
 	private async loadUnits(): Promise<void> {
 		const units = await readUnitTree(this.serverData);
 		if (this._store.isDisposed || units.kind === 'failure') { return; }
+		// Each unit with the units it sits in beneath it, nearest first: "Faculty of Science".
+		const within: string[] = [];
 		this.unit.setChoices(
 			[
 				{ value: ANY, label: this.format.text('usersUnitAny') },
-				...units.value.map((unit) => ({ value: unit.id, label: unitLabel(unit) }))
+				...units.value.map((unit) => {
+					within.length = unit.depth;
+					const detail = [...within].reverse().join(' · ');
+					within.push(unit.name);
+
+					return { value: unit.id, label: unit.name, ...(detail === '' ? {} : { detail }) };
+				})
 			],
 			this.query.academicUnitId ?? ANY
 		);

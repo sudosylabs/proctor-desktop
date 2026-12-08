@@ -704,40 +704,30 @@ const sharedMessages = Object.freeze({
 		defaultMessage: 'Your access changed since this check. Nothing has changed; check again.',
 		description: "A change for everyone whose check no longer matches the viewer's access."
 	}),
-	personPickerTitle: defineMessage({
-		id: 'administration.person.picker.title',
-		defaultMessage: '{filter}: choose a person',
-		description: 'Title of finding one person for a filter, as in "About: choose a person".'
-	}),
-	personPickerBody: defineMessage({
-		id: 'administration.person.picker.body',
-		defaultMessage: 'Find them by name, email or username.',
-		description: 'Description of finding one person for a filter.'
-	}),
 	personPickerFind: defineMessage({
 		id: 'administration.person.picker.find',
 		defaultMessage: 'Find a person',
 		description: 'Label of the search field that finds one person.'
 	}),
-	personPickerResults: defineMessage({
-		id: 'administration.person.picker.results',
-		defaultMessage: 'People found',
-		description: 'Accessible name of the people a search found.'
+	personFilterYou: defineMessage({
+		id: 'administration.person.filter.you',
+		defaultMessage: 'You',
+		description: 'The person signed in, offered first in a person filter.'
 	}),
-	personPickerClear: defineMessage({
-		id: 'administration.person.picker.clear',
-		defaultMessage: 'Show {anyone}',
-		description: 'Clears the person filter, as in "Show anyone".'
+	personFilterRecent: defineMessage({
+		id: 'administration.person.filter.recent',
+		defaultMessage: 'Recent',
+		description: 'Heading over the people picked recently in a person filter.'
 	}),
-	personPickerStart: defineMessage({
-		id: 'administration.person.picker.start',
-		defaultMessage: 'Type at least two letters of a name, email or username.',
-		description: 'Before anything is typed.'
+	personFilterNone: defineMessage({
+		id: 'administration.person.filter.none',
+		defaultMessage: 'Nobody matches “{text}”. Try part of a name or an email address.',
+		description: 'When a person filter’s search finds nobody.'
 	}),
-	personPickerNone: defineMessage({
-		id: 'administration.person.picker.none',
-		defaultMessage: 'Nobody matches.',
-		description: 'When a search finds nobody.'
+	personFilterClear: defineMessage({
+		id: 'administration.person.filter.clear',
+		defaultMessage: 'Clear {filter}',
+		description: 'The accessible name of the × that sets a person filter back, as in "Clear By".'
 	}),
 	personPickerMore: defineMessage({
 		id: 'administration.person.picker.more',

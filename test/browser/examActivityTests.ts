@@ -17,6 +17,43 @@ import type {
 } from '../../src/shared/examActivity/examManagementProtocol.js';
 import type { ProductArea } from '../../src/shared/identity/authenticatedIdentity.js';
 
+/** The filter pill named `label` in the list's bar. */
+function filterPill(root: HTMLElement, label: string): HTMLButtonElement {
+	const pill = [...root.querySelectorAll<HTMLButtonElement>('.prctr-filter-pill__button')].find(
+		(button) => button.querySelector('.prctr-filter-pill__label')?.textContent === label
+	);
+	check(pill !== undefined, `The ${label} filter is in the bar`);
+
+	return pill;
+}
+
+/** The menu just opened; one that is closing may still be fading out before it. */
+function openMenu(root: HTMLElement): HTMLElement {
+	const menu = [...root.ownerDocument.querySelectorAll<HTMLElement>('.prctr-menu')].at(-1);
+	check(menu !== undefined, 'A menu is open');
+
+	return menu;
+}
+
+/** The choices of the menu that is open. */
+function menuChoices(root: HTMLElement): readonly string[] {
+	return [...openMenu(root).querySelectorAll<HTMLElement>('[role="menuitemcheckbox"]')].map(
+		(item) => item.textContent?.trim() ?? ''
+	);
+}
+
+/** Opens a filter's menu and chooses `choice`, as a person would. */
+async function chooseFilter(root: HTMLElement, label: string, choice: string): Promise<void> {
+	filterPill(root, label).click();
+	const item = [...openMenu(root).querySelectorAll<HTMLElement>('[role="menuitemcheckbox"]')].find(
+		(candidate) => candidate.textContent?.trim() === choice
+	);
+	check(item !== undefined, `The ${label} filter offers ${choice}`);
+	item.click();
+	await Promise.resolve();
+	await Promise.resolve();
+}
+
 function check(value: unknown, message: string): asserts value {
 	if (!value) { throw new Error(message); }
 }
@@ -502,21 +539,19 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		);
 		result.navigation.selectManagementView('review');
 		await eventually(() => rowText().some((text) => text.includes('Hiro Tanaka')));
-		const flagsFilter = root.querySelector<HTMLSelectElement>('select[aria-label="Flags"]')!;
-		flagsFilter.value = 'without';
-		flagsFilter.dispatchEvent(new Event('change', { bubbles: true }));
+		await chooseFilter(root, 'Flags', 'Without flags');
 		await eventually(() => root.textContent!.includes('No submissions match these filters'));
-		flagsFilter.value = 'with';
-		flagsFilter.dispatchEvent(new Event('change', { bubbles: true }));
+		await chooseFilter(root, 'Flags', 'With flags');
 		await eventually(() => rowText().some((text) => text.includes('Hiro Tanaka')));
+		filterPill(root, 'Exam').click();
 		check(
-			root
-				.querySelector('select[aria-label="Exam"]')
-				?.textContent?.includes('Databases midterm') === true,
+			menuChoices(root).includes('Databases midterm'),
 			'To review filters by flags, and offers the exams waiting'
 		);
-		flagsFilter.value = 'any';
-		flagsFilter.dispatchEvent(new Event('change', { bubbles: true }));
+		openMenu(root).dispatchEvent(
+			new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+		);
+		await chooseFilter(root, 'Flags', 'Any');
 		button('Review')!.click();
 		await eventually(() => root.querySelector('h1')?.textContent === 'Hiro Tanaka');
 		check(
@@ -593,24 +628,21 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		);
 		findCandidate.value = '';
 		findCandidate.dispatchEvent(new Event('input', { bubbles: true }));
-		const statusFilter = root.querySelector<HTMLSelectElement>('select[aria-label="Status"]')!;
-		statusFilter.value = 'suspended';
-		statusFilter.dispatchEvent(new Event('change', { bubbles: true }));
+		await chooseFilter(root, 'Status', 'Suspended');
 		await eventually(() => rows().length === 1);
 		check(
 			rowText()[0]!.includes('Aisha Bello'),
 			'The Status filter keeps candidates in that state'
 		);
-		const checksFilter = root.querySelector<HTMLSelectElement>('select[aria-label="Checks"]')!;
-		checksFilter.value = 'clear';
-		checksFilter.dispatchEvent(new Event('change', { bubbles: true }));
+		await chooseFilter(root, 'Checks', 'All clear');
 		await eventually(() => root.textContent!.includes('No candidates match these filters'));
 		[...root.querySelectorAll<HTMLButtonElement>('button')]
 			.find((candidate) => candidate.textContent?.trim() === 'Clear filters')!
 			.click();
 		await eventually(() => rowText().some((text) => text.includes('Ravi Patel')));
 		check(
-			statusFilter.value === 'any' && checksFilter.value === 'any',
+			filterPill(root, 'Status').textContent?.includes('Any') === true &&
+			filterPill(root, 'Checks').textContent?.includes('Any') === true,
 			'Clear filters on the monitor shows everyone again'
 		);
 		document

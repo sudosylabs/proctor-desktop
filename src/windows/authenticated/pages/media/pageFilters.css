@@ -151,6 +151,14 @@
 		display: none;
 	}
 
+	.prctr-page-filters .prctr-page-filters__clear {
+		display: inline-flex;
+		flex: none;
+	}
+	.prctr-page-filters .prctr-page-filters__clear[hidden] {
+		display: none;
+	}
+
 	.prctr-page-filters .prctr-page-filters__end {
 		display: inline-flex;
 		flex: none;

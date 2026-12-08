@@ -237,6 +237,11 @@ export const usersMessages = Object.freeze({
 		defaultMessage: 'Any',
 		description: 'The unit filter shows everyone.'
 	}),
+	usersUnitFind: defineMessage({
+		id: 'administration.users.unit.find',
+		defaultMessage: 'Find a unit',
+		description: 'Placeholder of the field that narrows the unit filter’s list.'
+	}),
 	usersColumnRoles: defineMessage({
 		id: 'administration.users.column.roles',
 		defaultMessage: 'Roles',

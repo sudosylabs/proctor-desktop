@@ -104,7 +104,7 @@ export class InvitationsPage extends Disposable implements PageView {
 
 		this._register(invite.onDidRequest(openInvite));
 
-		const filters = this._register(new PageFilters(body));
+		const filters = this._register(instantiationService.createInstance(PageFilters, body));
 		filters.addSearch(format.text('invitationsFind'), (text) =>
 			this.setQuery({ email: text !== undefined && EMAIL.test(text) ? text : undefined })
 		);

@@ -5,30 +5,27 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../workbench/documentElements.js';
-import { addDisposableListener } from '../../../../vs/base/browser/dom.js';
-import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
-import { TextFieldControl } from '../../../workbench/controls/textField.js';
-import {
-	Disposable,
-	DisposableStore,
-	MutableDisposable,
-	toDisposable
-} from '../../../../vs/base/common/lifecycle.js';
+import { Disposable } from '../../../../vs/base/common/lifecycle.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
-import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import type { ProctorIconId } from '../../../../shared/theme/proctorIcons.js';
-import { PageDialog } from '../../pages/pageDialog.js';
-import { IPagePaneContext } from '../../pages/pagePaneContext.js';
 import { IServerDataService } from '../../../../shared/serverData/serverData.js';
+import { IWorkbenchWindowService } from '../../../workbench/workbenchServices.js';
+import type { PageFilters } from '../../pages/pageFilters.js';
+import type { PageFindEntry } from '../../pages/pageFindList.js';
+import { PageFilterPill } from '../../pages/pageFilterPill.js';
+import { IPagePaneContext } from '../../pages/pagePaneContext.js';
 import { IAdministrationFormatService } from '../administrationFormat.js';
+import { AdminPhotos } from './adminPhotos.js';
+import { initialsOf } from './adminList.js';
 import { readOnce } from './adminReads.js';
-import './media/adminPersonFilter.css';
 
-/** Typing settles for this long before people are searched. */
-const SETTLE_MS = 300;
 /** People listed for one search; a longer list asks for more of the name. */
 const RESULTS = 10;
+/** How long a search waits for the people's photos before listing them with initials. */
+const PHOTO_WAIT_MS = 300;
+/** People picked recently, kept for each filter while the window is open. */
+const RECENT = 3;
+const recent = new Map<string, AdminPerson[]>();
 
 export interface AdminPerson {
 	readonly id: string;
@@ -45,203 +42,146 @@ export interface AdminPersonFilterOptions {
 }
 
 /**
- * A filter by one person, such as everything that happened to them: a button in the filter bar
- * that names the chosen person, and a dialog to find them by name, email or username.
+ * A filter by one person, such as everything someone did: a pill in the filter bar that names the
+ * chosen person, and a popover to find them. Before anything is typed it offers Anyone, You and
+ * the people picked recently; two letters search everyone by name, email or username.
  */
 export class AdminPersonFilter extends Disposable {
-	private readonly button: HTMLButtonElement;
-	private readonly value: HTMLElement;
-	private readonly dialog = this._register(new MutableDisposable<PersonPickerDialog>());
-	private chosen: AdminPerson | undefined;
+	private readonly pill: PageFilterPill<string>;
+	private readonly photos: AdminPhotos;
+	private readonly changed: () => void;
+	private serial = 0;
 
 	constructor(
-		host: HTMLElement,
+		filters: PageFilters,
 		private readonly options: AdminPersonFilterOptions,
-		@IInstantiationService private readonly instantiationService: IInstantiationService
+		@IInstantiationService instantiationService: IInstantiationService,
+		@IServerDataService private readonly serverData: IServerDataService,
+		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
+		@IWorkbenchWindowService private readonly window: IWorkbenchWindowService,
+		@IPagePaneContext pane: IPagePaneContext
 	) {
 		super();
-		// A filter pill like the others in the bar: icon, the filter's name, its value, a caret.
-		const document = host.ownerDocument;
-		const $ = createElementFactory(document);
-		const icon = this._register(proctorIconFactory(options.icon, 16)(document));
-		const caret = this._register(proctorIconFactory('action.expand', 12)(document));
-		this.value = $('span.prctr-admin-person-filter__value');
-		this.button = $(
-			'button.prctr-admin-person-filter',
-			{ type: 'button', data: { part: 'pill' }, attrs: { 'aria-haspopup': 'dialog' } },
-			icon.element,
-			$('span.prctr-admin-person-filter__prefix', { textContent: options.label }),
-			this.value,
-			caret.element
+		this.photos = this._register(instantiationService.createInstance(AdminPhotos));
+		this.pill = this._register(
+			new PageFilterPill<string>(filters.addSlot(), {
+				label: options.label,
+				icon: options.icon,
+				choices: [{ value: '', label: options.anyone }],
+				value: '',
+				unset: '',
+				menu: pane.menu,
+				clearLabel: format.text('personFilterClear', { filter: options.label }),
+				find: {
+					placeholder: format.text('personPickerFind'),
+					people: true,
+					entries: (text, current) => this.entries(text, current)
+				}
+			})
 		);
-		host.append(this.button);
-		this._register(addDisposableListener(this.button, 'click', () => this.open()));
-		this.render();
-	}
-
-	private render(): void {
-		this.value.textContent = this.chosen?.name ?? this.options.anyone;
-		this.button.dataset.set = String(this.chosen !== undefined);
+		this.changed = filters.track({
+			describe: () => (this.person === undefined ? undefined : `${options.label}: ${this.person.name}`),
+			clear: () => {
+				if (this.pill.value === '') { return; }
+				this.pill.setValue('');
+				options.onChange(undefined);
+			}
+		});
+		this._register(
+			this.pill.onDidChange((id) => {
+				// You are named in the pill, as anyone else is.
+				const self = this.self();
+				if (self !== undefined && id === self.id) { this.pill.setValue(id, self.name); }
+				const person = this.person;
+				if (person !== undefined) { this.remember(person); }
+				this.changed();
+				options.onChange(id === '' ? undefined : person);
+			})
+		);
 	}
 
 	get person(): AdminPerson | undefined {
-		return this.chosen;
+		const id = this.pill.value;
+
+		return id === '' ? undefined : { id, name: this.pill.valueLabel };
 	}
 
 	/** Sets the person without reporting it, as a page showing a saved choice does. */
 	setValue(person: AdminPerson | undefined): void {
-		this.chosen = person;
-		this.render();
+		this.pill.setValue(person?.id ?? '', person?.name);
+		this.changed();
 	}
 
-	private open(): void {
-		this.dialog.value = this.instantiationService.createInstance(
-			PersonPickerDialog,
-			this.options,
-			this.chosen !== undefined,
-			(person) => {
-				this.setValue(person);
-				this.options.onChange(person);
-				this.button.focus();
-			}
-		);
-	}
-}
+	private entries(text: string, current: string): readonly PageFindEntry[] | Promise<readonly PageFindEntry[]> {
+		if (text.length >= 2) { return this.search(text, current); }
 
-class PersonPickerDialog extends Disposable {
-	private readonly dialog: PageDialog;
-	private readonly results: HTMLElement;
-	private readonly resultStore = this._register(new DisposableStore());
-	private serial = 0;
+		const self = this.self();
+		const others = (recent.get(this.options.label) ?? []).filter((person) => person.id !== self?.id);
 
-	constructor(
-		options: AdminPersonFilterOptions,
-		chosen: boolean,
-		private readonly choose: (person: AdminPerson | undefined) => void,
-		@IServerDataService private readonly serverData: IServerDataService,
-		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
-		@IPagePaneContext pane: IPagePaneContext
-	) {
-		super();
-		this.dialog = this._register(
-			new PageDialog(pane, {
-				title: format.text('personPickerTitle', { filter: options.label }),
-				description: format.text('personPickerBody'),
-				size: 'small'
-			})
-		);
-		const $ = createElementFactory(this.dialog.element.ownerDocument);
-		const field = this._register(
-			new TextFieldControl(this.dialog.body, {
-				label: format.text('personPickerFind'),
-				value: ''
-			})
-		);
-		this.results = $('ul.prctr-admin-person-filter__results', {
-			attrs: { 'aria-label': format.text('personPickerResults'), 'aria-live': 'polite' }
-		});
-		this.dialog.body.append($('div.prctr-admin-person-filter', {}, this.results));
-		const cancel = this._register(
-			new ButtonControl(this.dialog.actions, {
-				variant: 'secondary',
-				label: format.text('cancel')
-			})
-		);
-
-		if (chosen) {
-			const anyone = this._register(
-				new ButtonControl(this.dialog.actions, {
-					variant: 'secondary',
-					label: format.text('personPickerClear', { anyone: options.anyone }),
-					icon: proctorIconFactory('action.reset')
-				})
-			);
-			this._register(anyone.onDidRequest(() => this.pick(undefined)));
-		}
-
-		this._register(cancel.onDidRequest(() => this.dispose()));
-		this._register(this.dialog.onDidRequestCancel(() => this.dispose()));
-		let timer: ReturnType<typeof setTimeout> | undefined;
-		this._register(toDisposable(() => clearTimeout(timer)));
-		this._register(
-			addDisposableListener(field.input, 'input', () => {
-				clearTimeout(timer);
-				timer = setTimeout(() => void this.search(field.input.value.trim()), SETTLE_MS);
-			})
-		);
-		this.note(format.text('personPickerStart'));
-		this.dialog.show(field.input);
+		return [
+			{ kind: 'choice', id: '', label: this.options.anyone, checked: current === '' },
+			...(self === undefined
+				? []
+				: [this.choice(self, this.format.text('personFilterYou'), current, self.name)]),
+			...(others.length === 0
+				? []
+				: [
+					{ kind: 'heading' as const, text: this.format.text('personFilterRecent') },
+					...others.map((person) => this.choice(person, person.name, current))
+				])
+		];
 	}
 
-	private note(text: string): void {
-		this.resultStore.clear();
-		const $ = createElementFactory(this.results.ownerDocument);
-		this.results.replaceChildren(
-			$('li.prctr-admin-person-filter__note', { textContent: text })
-		);
-	}
-
-	private async search(text: string): Promise<void> {
+	private async search(text: string, current: string): Promise<readonly PageFindEntry[]> {
 		const serial = ++this.serial;
-
-		if (text.length < 2) {
-			this.note(this.format.text('personPickerStart'));
-
-			return;
-		}
-
 		const found = await readOnce(this.serverData, {
 			kind: 'users',
 			q: text,
 			includeDisabled: true,
 			limit: RESULTS
 		});
-		if (this._store.isDisposed || serial !== this.serial) { return; }
 
-		if (found.kind === 'failure') {
-			this.note(this.format.failure(found.reason));
+		if (found.kind === 'failure') { return [{ kind: 'note', text: this.format.failure(found.reason) }]; }
 
-			return;
-		}
+		const people = found.value.items;
+		if (people.length === 0) { return [{ kind: 'note', text: this.format.text('personFilterNone', { text }) }]; }
 
-		if (found.value.items.length === 0) {
-			this.note(this.format.text('personPickerNone'));
+		await this.photos.loaded(people.map((person) => person.id), PHOTO_WAIT_MS);
+		if (serial !== this.serial) { return []; }
 
-			return;
-		}
-
-		this.resultStore.clear();
-		const $ = createElementFactory(this.results.ownerDocument);
-		this.results.replaceChildren(
-			...found.value.items.map((user) => {
-				const button = $(
-					'button.prctr-admin-person-filter__person',
-					{ type: 'button' },
-					$('span.prctr-admin-person-filter__name', { textContent: user.displayName }),
-					$('span.prctr-admin-person-filter__detail', {
-						textContent: user.email ?? user.username
-					})
-				);
-				this.resultStore.add(
-					addDisposableListener(button, 'click', () =>
-						this.pick({ id: user.id, name: user.displayName })
-					)
-				);
-
-				return $('li', {}, button);
-			}),
+		return [
+			...people.map((user) =>
+				this.choice({ id: user.id, name: user.displayName }, user.displayName, current, user.email ?? user.username)
+			),
 			...(found.value.cursor === undefined
 				? []
-				: [
-					$('li.prctr-admin-person-filter__note', {
-						textContent: this.format.text('personPickerMore')
-					})
-				])
-		);
+				: [{ kind: 'note' as const, text: this.format.text('personPickerMore') }])
+		];
 	}
 
-	private pick(person: AdminPerson | undefined): void {
-		this.dispose();
-		this.choose(person);
+	private choice(person: AdminPerson, label: string, current: string, detail?: string): PageFindEntry {
+		const src = this.photos.get(person.id);
+
+		return {
+			kind: 'choice',
+			id: person.id,
+			label,
+			...(detail === undefined ? {} : { detail }),
+			photo: { ...(src === undefined ? {} : { src }), initials: initialsOf(person.name) },
+			checked: person.id === current
+		};
+	}
+
+	/** The person signed in, offered as You. */
+	private self(): AdminPerson | undefined {
+		const binding = this.window.binding;
+		const identity = binding.kind === 'authenticated' ? binding.identity : undefined;
+
+		return identity === undefined ? undefined : { id: identity.principalId, name: identity.displayName };
+	}
+
+	private remember(person: AdminPerson): void {
+		const list = (recent.get(this.options.label) ?? []).filter((known) => known.id !== person.id);
+		recent.set(this.options.label, [person, ...list].slice(0, RECENT));
 	}
 }
