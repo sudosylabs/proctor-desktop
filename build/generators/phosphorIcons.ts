@@ -38,6 +38,7 @@ const regular = [
 	'caret-down',
 	'caret-left',
 	'caret-right',
+	'caret-up',
 	'chalkboard-teacher',
 	'chat-circle-text',
 	'check',

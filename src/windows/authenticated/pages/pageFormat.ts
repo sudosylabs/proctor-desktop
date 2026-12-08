@@ -63,6 +63,10 @@ export interface IPageFormatService extends PageFormat {
 	institutionText(named: PageMessage, generic: PageMessage): string;
 	/** When something happened, compactly: "10:42" today, "Mon" within the week, else "3 Nov". */
 	stamp(time: number): string;
+	/** The window's locale, for dates the page lays out itself, such as a calendar's. */
+	readonly locale: string;
+	/** "Mon 14 Dec 2026": a day as a date field shows it. */
+	dayDate(time: number): string;
 	/** Whether a time falls on today's date. */
 	isToday(time: number): boolean;
 }
@@ -124,6 +128,13 @@ export class PageFormatService implements IPageFormatService {
 
 	date(time: number): string {
 		return new Intl.DateTimeFormat(this.locale, { dateStyle: 'medium' }).format(time);
+	}
+
+	dayDate(time: number): string {
+		return this.text('dayDate', {
+			weekday: new Intl.DateTimeFormat(this.locale, { weekday: 'short' }).format(time),
+			date: this.date(time)
+		});
 	}
 
 	longDate(time: number): string {
@@ -245,7 +256,7 @@ export class PageFormatService implements IPageFormatService {
 	 * Numbers and dates follow the person's regional format: a window shown in plain "en" on a
 	 * British system writes "12 Nov 2026", not "Nov 12, 2026". Another language keeps its own.
 	 */
-	private get locale(): string {
+	get locale(): string {
 		const language = this.localization.locale === 'pseudo' ? 'en' : this.localization.locale;
 		if (language.includes('-')) { return language; }
 		const regional = new Intl.DateTimeFormat().resolvedOptions().locale;

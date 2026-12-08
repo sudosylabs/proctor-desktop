@@ -82,6 +82,11 @@ export const pageMessages = Object.freeze({
 		defaultMessage: 'Today · {date}',
 		description: 'A date choice that is today, as Today · 22 Nov 2026.'
 	}),
+	dayDate: defineMessage({
+		id: 'page.day.date',
+		defaultMessage: '{weekday} {date}',
+		description: 'A day as a date field shows it, as Mon 14 Dec 2026: the short weekday, then the date.'
+	}),
 	dateNone: defineMessage({
 		id: 'page.date.none',
 		defaultMessage: 'No end date',
@@ -94,8 +99,63 @@ export const pageMessages = Object.freeze({
 	}),
 	datePlaceholder: defineMessage({
 		id: 'page.date.placeholder',
-		defaultMessage: 'Choose…',
-		description: 'A required date menu with no date chosen yet.'
+		defaultMessage: 'Choose a date',
+		description: 'A required date field with no date chosen yet.'
+	}),
+	datePreviousMonth: defineMessage({
+		id: 'page.date.previous.month',
+		defaultMessage: 'Previous month',
+		description: 'Accessible name of the calendar button that shows the month before.'
+	}),
+	dateNextMonth: defineMessage({
+		id: 'page.date.next.month',
+		defaultMessage: 'Next month',
+		description: 'Accessible name of the calendar button that shows the month after.'
+	}),
+	datePreviousYear: defineMessage({
+		id: 'page.date.previous.year',
+		defaultMessage: 'Previous year',
+		description: 'Accessible name of the button that shows the year before, while months are chosen.'
+	}),
+	dateNextYear: defineMessage({
+		id: 'page.date.next.year',
+		defaultMessage: 'Next year',
+		description: 'Accessible name of the button that shows the year after, while months are chosen.'
+	}),
+	dateChooseMonth: defineMessage({
+		id: 'page.date.choose.month',
+		defaultMessage: 'Choose a month and year',
+		description: 'Accessible name of the calendar title, which opens the months of the year.'
+	}),
+	dateMonthsOf: defineMessage({
+		id: 'page.date.months.of',
+		defaultMessage: 'Months of {year}',
+		description: 'Accessible name of the grid of months of one year.'
+	}),
+	dateCalendar: defineMessage({
+		id: 'page.date.calendar',
+		defaultMessage: 'Choose a date',
+		description: 'Accessible name of the calendar that opens from a date field.'
+	}),
+	dateTodayAction: defineMessage({
+		id: 'page.date.today.action',
+		defaultMessage: 'Today',
+		description: 'Calendar footer button that picks today.'
+	}),
+	dateUnreadable: defineMessage({
+		id: 'page.date.unreadable',
+		defaultMessage: 'Type a date as dd/mm/yyyy.',
+		description: 'Said in place of a date field’s hint when what was typed is not a date.'
+	}),
+	dateNoSuchDay: defineMessage({
+		id: 'page.date.no.such.day',
+		defaultMessage: '{month} has {days} days.',
+		description: 'Said when a typed day does not exist, as February 2027 has 28 days.'
+	}),
+	dateTooLate: defineMessage({
+		id: 'page.date.too.late',
+		defaultMessage: 'Choose {date} or earlier.',
+		description: 'Said when a typed date is later than the field allows.'
 	}),
 	fieldRequired: defineMessage({
 		id: 'page.field.required',

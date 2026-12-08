@@ -126,6 +126,7 @@ class FakeAdministration implements AdministrationClient {
 			case 'academicUnits':
 			case 'unitChildren':
 			case 'assistantProfiles':
+			case 'academicPeriods':
 				return data(intent.kind, { items: [] });
 			case 'institution':
 				return data('institution', {
@@ -182,6 +183,7 @@ function data<
 	| 'academicUnits'
 	| 'unitChildren'
 	| 'assistantProfiles'
+	| 'academicPeriods'
 	| 'institution'
 	| 'settingsSchema'
 	| 'settings'
@@ -528,6 +530,60 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 			.find((candidate) => candidate.textContent?.trim() === 'Cancel')!
 			.click();
 		await wait(() => form() === null, 'profile form closed');
+
+		// A date opens a calendar inside the dialog, picks by keyboard, and can be typed.
+		assign('periods');
+		const newPeriod = (): HTMLButtonElement | undefined =>
+			[...root.querySelectorAll<HTMLButtonElement>('button')].find(
+				(candidate) => candidate.textContent?.includes('New period') === true && candidate.closest('[hidden]') === null
+			);
+		await wait(() => newPeriod() !== undefined, 'new period button');
+		newPeriod()!.click();
+		await wait(() => form()?.querySelector('[aria-label^="Starts"]') !== null && form() !== null, 'period form');
+		const starts = form()!.querySelector<HTMLButtonElement>('[aria-label^="Starts"]')!;
+		check(starts.textContent === 'Choose a date', 'A required date starts unchosen');
+		starts.click();
+		await wait(() => document.querySelector('.prctr-calendar') !== null, 'the calendar');
+		const focusedDay = (): HTMLElement => document.activeElement as HTMLElement;
+		check(
+			focusedDay().getAttribute('aria-current') === 'date' &&
+			document.querySelector('.prctr-menu[data-kind="panel"]')?.getAttribute('role') === 'dialog' &&
+			starts.getAttribute('aria-expanded') === 'true',
+			'The calendar opens on today, with focus on it'
+		);
+		focusedDay().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+		focusedDay().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+		await wait(() => document.querySelector('.prctr-calendar') === null, 'the calendar closes');
+		const startsNow = form()!.querySelector<HTMLButtonElement>('[aria-label^="Starts"]')!;
+		check(
+			startsNow.textContent === 'Sat 14 Nov 2026' && document.activeElement === startsNow,
+			'A week on is picked by keyboard, and focus returns to the field'
+		);
+		const ends = form()!.querySelector<HTMLButtonElement>('[aria-label^="Ends"]')!;
+		ends.dispatchEvent(new KeyboardEvent('keydown', { key: '3', bubbles: true }));
+		const typedEnd = (): HTMLInputElement | null => form()!.querySelector('.prctr-date-picker__input');
+		await wait(() => typedEnd() !== null, 'the end typed in place');
+		typedEnd()!.value = '31/02/2027';
+		typedEnd()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+		await wait(
+			() => form()!.textContent?.includes('February 2027 has 28 days.') === true,
+			'a day February lacks'
+		);
+		typedEnd()!.value = '28/02/2027';
+		typedEnd()!.dispatchEvent(new Event('input', { bubbles: true }));
+		typedEnd()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+		await wait(
+			() => form()!.querySelector('[aria-label^="Ends"]')?.textContent === 'Sun 28 Feb 2027',
+			'the typed end kept'
+		);
+		check(
+			!form()!.textContent!.includes('February 2027 has 28 days.'),
+			'A right date clears what was said'
+		);
+		[...form()!.querySelectorAll<HTMLButtonElement>('button')]
+			.find((candidate) => candidate.textContent?.trim() === 'Cancel')!
+			.click();
+		await wait(() => form() === null, 'period form closed');
 
 		assign('class', id(1));
 		await wait(() => root.querySelector('h1')?.textContent !== '', 'class heading');

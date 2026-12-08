@@ -244,7 +244,52 @@ export class MenuControl extends Disposable {
 		};
 
 		render(entries);
+		this.attach(root, anchor, host, position);
+	}
 
+	/**
+	 * Shows a panel of the caller's own, such as a calendar, where a menu would be: beside its
+	 * anchor, closed by Escape, a click outside or `hide`. The caller focuses inside it.
+	 */
+	showPanel(
+		anchor: HTMLElement,
+		panel: HTMLElement,
+		label: string,
+		onHide?: () => void
+	): void {
+		this.hide(false);
+		const dialog = anchor.closest<HTMLElement>('dialog[open]');
+		if (dialog === null && !this.effects.canInteract()) { return; }
+		const host = dialog ?? this.host;
+		const root = host.ownerDocument.createElement('div');
+		root.className = 'prctr-menu';
+		root.dataset.kind = 'panel';
+		root.role = 'dialog';
+		root.setAttribute('aria-label', label);
+		root.append(panel);
+		// The panel joins the top layer, above a dialog it may be taller than, and is placed
+		// against the window rather than inside the dialog's bounds.
+		root.popover = 'manual';
+		this.root = root;
+		this.visibility.fire(true);
+		host.append(root);
+		root.showPopover();
+		const viewport = host.ownerDocument.documentElement;
+		const position = (): void => layoutMenuPopup(viewport, root, anchor, false);
+		this.active.add(
+			addDisposableListener(root, 'keydown', (event) => {
+				if (event.key !== 'Escape') { return; }
+				event.preventDefault();
+				event.stopPropagation();
+				this.hide();
+			})
+		);
+		if (onHide !== undefined) { this.active.add({ dispose: onHide }); }
+		this.attach(root, anchor, host, position);
+	}
+
+	/** Places a shown menu or panel and closes it on a click outside it and its anchor. */
+	private attach(root: HTMLElement, anchor: HTMLElement, host: HTMLElement, position: () => void): void {
 		position();
 		this.motion.pop(root, anchor);
 		this.active.add(

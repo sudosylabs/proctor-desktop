@@ -72,6 +72,7 @@ const icons = {
 	'action.enable': 'play-circle',
 	'action.end': 'prohibit',
 	'action.maintenance': 'power',
+	'action.collapse': 'caret-up',
 	'action.expand': 'caret-down',
 	'action.filter': 'funnel',
 	'action.filterMore': 'sliders-horizontal',

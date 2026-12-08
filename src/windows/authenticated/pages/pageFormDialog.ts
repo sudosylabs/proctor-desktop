@@ -17,7 +17,7 @@ import { createProctorIcon, proctorIconFactory } from '../../workbench/theme/pro
 import type { ProctorIconId } from '../../../shared/theme/proctorIcons.js';
 import type { PageChanges } from './pageChanges.js';
 import { changeFailureNeedsRead } from './pageConfirmation.js';
-import { PageDateMenu } from './pageDateMenu.js';
+import { PageDatePicker } from './pageDatePicker.js';
 import { renderDetails, type PageDetail } from './pageDetails.js';
 import { PageDialog } from './pageDialog.js';
 import { PagePeoplePicker, type PagePerson } from './pagePeoplePicker.js';
@@ -93,9 +93,8 @@ export type PageFormField = PageFormPlacement &
 			readonly value: string;
 		}
 		/**
-		 * A calendar day, read as local midnight, chosen from a menu: the chosen day (Today · …),
-		 * any `presets`, No end date when it may be left open, and Choose a date…, which opens the
-		 * calendar.
+		 * A calendar day, read as local midnight, chosen from a calendar or typed: the chosen day
+		 * in words, any `presets`, and No end date when it may be left open.
 		 */
 		| {
 			readonly kind: 'date';
@@ -602,32 +601,34 @@ export class PageFormDialog<
 		}
 	}
 
-	/** A date as a menu, as the boards draw it; Choose a date… opens the calendar. */
+	/** A day in words that opens a calendar, or is typed in place. */
 	private createDate(
 		host: HTMLElement,
 		spec: Extract<PageFormField, { readonly kind: 'date' }>
 	): FieldView {
 		const field = pageField(host, spec.label, spec.hint);
-		const menu = this._register(
-			this.instantiationService.createInstance(
-				PageDateMenu,
-				field.element,
-				{
-					label: spec.label,
-					...(spec.value === undefined ? {} : { value: spec.value }),
-					...(spec.required === undefined ? {} : { required: spec.required }),
-					...(spec.presets === undefined ? {} : { presets: spec.presets }),
-					...(spec.emptyLabel === undefined ? {} : { emptyLabel: spec.emptyLabel })
-				}
-			)
+		const picker = this._register(
+			this.instantiationService.createInstance(PageDatePicker, field.element, {
+				label: spec.label,
+				width: 'fill',
+				...(spec.value === undefined ? {} : { value: spec.value }),
+				...(spec.required === undefined ? {} : { required: spec.required }),
+				...(spec.presets === undefined ? {} : { presets: spec.presets }),
+				...(spec.emptyLabel === undefined ? {} : { emptyLabel: spec.emptyLabel })
+			})
 		);
 		field.element.append(field.hint);
+		picker.describeWith(field.hint.id);
+		const setError = (error: string | undefined): void =>
+			this.setHint(field.hint, picker.focusTarget, spec.hint, error);
+		this._register(picker.onDidChangeProblem((problem) => setError(problem)));
 
 		return {
 			spec,
-			value: () => menu.value,
-			setError: (error) => this.setHint(field.hint, menu.select.select, spec.hint, error),
-			focus: () => menu.focus()
+			value: () => picker.value,
+			problem: () => picker.problem,
+			setError,
+			focus: () => picker.focus()
 		};
 	}
 

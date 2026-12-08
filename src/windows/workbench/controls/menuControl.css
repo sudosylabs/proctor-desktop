@@ -27,7 +27,7 @@
 		outline: var(--prctr-outline-overlay);
 		outline-offset: 0;
 	}
-	.prctr-menu button {
+	.prctr-menu > button {
 		flex: none;
 		white-space: nowrap;
 		overflow: hidden;
@@ -56,8 +56,8 @@
 		display: flex;
 		flex: none;
 	}
-	.prctr-menu button:not([aria-disabled='true']):hover,
-	.prctr-menu button:focus {
+	.prctr-menu > button:not([aria-disabled='true']):hover,
+	.prctr-menu > button:focus {
 		background: var(--prctr-color-interaction-hover);
 		/* No ring while the pointer leads; a hairline edge only in high contrast. */
 		outline: var(--prctr-outline-hover);
@@ -67,20 +67,20 @@
 		outline: var(--prctr-shape-stroke-default) solid var(--prctr-color-border-focus);
 		outline-offset: -1px;
 	}
-	.prctr-menu button[aria-disabled='true'] {
+	.prctr-menu > button[aria-disabled='true'] {
 		color: var(--prctr-color-text-disabled);
 		cursor: default;
 	}
-	.prctr-menu button[data-destructive='true']:not([aria-disabled='true']) {
+	.prctr-menu > button[data-destructive='true']:not([aria-disabled='true']) {
 		color: var(--prctr-color-feedback-error);
 		font-weight: var(--prctr-typography-weight-medium);
 	}
-	.prctr-menu button[data-destructive='true']:not([aria-disabled='true']):hover,
-	.prctr-menu button[data-destructive='true']:not([aria-disabled='true']):focus {
+	.prctr-menu > button[data-destructive='true']:not([aria-disabled='true']):hover,
+	.prctr-menu > button[data-destructive='true']:not([aria-disabled='true']):focus {
 		background: var(--prctr-color-feedback-errorBackground);
 	}
 	/* Choices keep one column for the tick, so their labels line up whichever is ticked. */
-	.prctr-menu button[aria-checked]::before {
+	.prctr-menu > button[aria-checked]::before {
 		content: '';
 		flex: none;
 		inline-size: 16px;
@@ -88,7 +88,7 @@
 		font-weight: var(--prctr-typography-weight-semibold);
 		text-align: center;
 	}
-	.prctr-menu button[aria-checked='true']::before {
+	.prctr-menu > button[aria-checked='true']::before {
 		content: '✓';
 	}
 	.prctr-menu .prctr-menu__hint {
@@ -99,12 +99,12 @@
 		font-size: 12.5px;
 		font-variant-numeric: tabular-nums;
 	}
-	.prctr-menu button[data-accent='true']:not([aria-disabled='true']) {
+	.prctr-menu > button[data-accent='true']:not([aria-disabled='true']) {
 		color: var(--prctr-color-brand-link);
 	}
 
 	@media (forced-colors: active) {
-		.prctr-menu button:focus {
+		.prctr-menu > button:focus {
 			outline: 1px solid Highlight;
 		}
 	}
@@ -112,5 +112,29 @@
 		border-block-start: var(--prctr-shape-stroke-default) solid
 			var(--prctr-color-border-default);
 		margin: 4px 6px;
+	}
+
+	/* A caller's panel, such as a calendar, placed where a menu would be. */
+	.prctr-menu[data-kind='panel'] {
+		position: fixed;
+		inset: auto;
+		margin: 0;
+		padding: 0;
+		overflow: visible;
+		display: block;
+		min-inline-size: 0;
+		max-block-size: none;
+		inline-size: auto;
+		z-index: 2575;
+		pointer-events: auto;
+		box-sizing: border-box;
+		max-inline-size: calc(100% - 16px);
+		background: var(--prctr-color-background-card);
+		color: var(--prctr-color-text-primary);
+		border: var(--prctr-shape-stroke-default) solid var(--prctr-color-border-default);
+		border-radius: 12px;
+		box-shadow: var(--prctr-elevation-overlay);
+		outline: var(--prctr-outline-overlay);
+		outline-offset: 0;
 	}
 }

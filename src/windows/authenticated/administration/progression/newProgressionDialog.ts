@@ -10,7 +10,7 @@ import { SelectControl, type SelectChoice } from '../../../workbench/controls/se
 import { Disposable } from '../../../../vs/base/common/lifecycle.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
-import { PageDateMenu } from '../../pages/pageDateMenu.js';
+import { PageDatePicker } from '../../pages/pageDatePicker.js';
 import { PageDialog } from '../../pages/pageDialog.js';
 import { IPageFormatService } from '../../pages/pageFormat.js';
 import { PageFeedback } from '../../pages/pageFeedback.js';
@@ -33,7 +33,7 @@ export class NewProgressionDialog extends Disposable {
 	private readonly from: SelectControl<string>;
 	private readonly to: SelectControl<string>;
 	private readonly toHint: HTMLElement;
-	private readonly when: PageDateMenu;
+	private readonly when: PageDatePicker;
 	private readonly feedback: PageFeedback;
 	private readonly check: ButtonControl;
 	private readonly cancel: ButtonControl;
@@ -71,9 +71,9 @@ export class NewProgressionDialog extends Disposable {
 		const whenField = pageField(body, format.text('newWhen'));
 		this.when = this._register(
 			instantiationService.createInstance(
-				PageDateMenu,
+				PageDatePicker,
 				whenField.element,
-				{ label: format.text('newWhen'), value: today(format.now()), required: true }
+				{ label: format.text('newWhen'), required: true, width: 'fill' }
 			)
 		);
 		this._register(this.when.onDidChange(() => this.update()));
@@ -263,11 +263,4 @@ export class NewProgressionDialog extends Disposable {
 		if (this.working) { return; }
 		this.dispose();
 	}
-}
-
-/** The local midnight of the day `time` falls in. */
-function today(time: number): number {
-	const date = new Date(time);
-
-	return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 }
