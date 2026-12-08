@@ -1,6 +1,6 @@
 {
   "generatedBy": "settings.registry",
-  "registryFingerprint": "fnv1a64:3ff76ac629d5b305",
+  "registryFingerprint": "fnv1a64:2525ff4de11e6305",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "additionalProperties": true,
@@ -142,6 +142,7 @@
       "enum": [
         "ibm-plex-sans",
         "atkinson-hyperlegible",
+        "lexend",
         "opendyslexic",
         "system"
       ],
@@ -166,7 +167,7 @@
         "cascadia-code",
         "source-code-pro",
         "atkinson-hyperlegible-mono",
-        "opendyslexic-mono"
+        "comic-mono"
       ],
       "title": "Font",
       "description": "For code in the exam editor."

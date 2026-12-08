@@ -236,7 +236,8 @@ export async function runAccountTests(document: Document): Promise<void> {
 			windowTheme: 'system',
 			highContrast: false,
 			zoomPercent: 100,
-			reducedMotion: false
+			reducedMotion: false,
+			appFont: 'ibm-plex-sans'
 		}
 	});
 	const settingsClient: SettingsRendererClient = {
@@ -1397,6 +1398,16 @@ export async function runAccountTests(document: Document): Promise<void> {
 		check(
 			root.querySelector<HTMLElement>('.prctr-settings-page__code')?.offsetParent !== null,
 			'The editor tab previews code'
+		);
+		const editorFont = settingRow('editor.fontFamily').querySelector('select')!;
+		check(
+			[...editorFont.options].map((option) => option.text).join(', ') ===
+			'IBM Plex Mono, JetBrains Mono, Fira Code, Cascadia Code, Source Code Pro, Atkinson Hyperlegible Mono, Comic Mono' &&
+			root
+				.querySelector<HTMLElement>('.prctr-settings-page__code')!
+				.style.fontFamily.startsWith('"IBM Plex Mono"') &&
+			shownRows().includes('editor.fontLigatures'),
+			'The editor font offers the bundled fonts, the preview draws in the chosen one, and ligatures have a switch'
 		);
 		check(
 			shownRows().includes('editor.cursorStyle') &&

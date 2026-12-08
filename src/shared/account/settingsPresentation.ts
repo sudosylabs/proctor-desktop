@@ -81,6 +81,25 @@ export const settingsLayout: Readonly<Record<SettingsTab, readonly SettingGroup[
 				]
 			},
 			{
+				title: 'settingsGroupText',
+				rows: [
+					{
+						id: 'workbench.fontFamily',
+						keywords: 'settingsKeywordsAppFont',
+						control: {
+							kind: 'select',
+							choices: [
+								{ value: 'ibm-plex-sans', label: 'fontIbmPlexSans' },
+								{ value: 'atkinson-hyperlegible', label: 'fontAtkinsonHyperlegible' },
+								{ value: 'lexend', label: 'fontLexend' },
+								{ value: 'opendyslexic', label: 'fontOpenDyslexic' },
+								{ value: 'system', label: 'fontSystem' }
+							]
+						}
+					}
+				]
+			},
+			{
 				title: 'settingsGroupSize',
 				rows: [
 					{
@@ -106,6 +125,30 @@ export const settingsLayout: Readonly<Record<SettingsTab, readonly SettingGroup[
 			{
 				title: 'settingsGroupLook',
 				rows: [
+					{
+						id: 'editor.fontFamily',
+						keywords: 'settingsKeywordsEditorFont',
+						control: {
+							kind: 'select',
+							choices: [
+								{ value: 'ibm-plex-mono', label: 'fontIbmPlexMono' },
+								{ value: 'jetbrains-mono', label: 'fontJetBrainsMono' },
+								{ value: 'fira-code', label: 'fontFiraCode' },
+								{ value: 'cascadia-code', label: 'fontCascadiaCode' },
+								{ value: 'source-code-pro', label: 'fontSourceCodePro' },
+								{
+									value: 'atkinson-hyperlegible-mono',
+									label: 'fontAtkinsonHyperlegibleMono'
+								},
+								{ value: 'comic-mono', label: 'fontComicMono' }
+							]
+						}
+					},
+					{
+						id: 'editor.fontLigatures',
+						keywords: 'settingsKeywordsLigatures',
+						control: { kind: 'switch' }
+					},
 					{
 						id: 'workbench.colorTheme',
 						keywords: 'settingsKeywordsEditorTheme',

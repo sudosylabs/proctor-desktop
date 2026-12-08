@@ -40,7 +40,13 @@
       "announcement_mode": ["auto", "verbose", "minimal"],
       "cursor_style": ["line", "block", "underline"],
       "cursor_blinking": ["blink", "smooth", "phase", "expand", "solid"],
-      "ui_font_family": ["ibm-plex-sans", "atkinson-hyperlegible", "opendyslexic", "system"],
+      "ui_font_family": [
+        "ibm-plex-sans",
+        "atkinson-hyperlegible",
+        "lexend",
+        "opendyslexic",
+        "system"
+      ],
       "editor_font_family": [
         "ibm-plex-mono",
         "jetbrains-mono",
@@ -48,7 +54,7 @@
         "cascadia-code",
         "source-code-pro",
         "atkinson-hyperlegible-mono",
-        "opendyslexic-mono"
+        "comic-mono"
       ],
       "editor_font_ligatures": "boolean"
     },

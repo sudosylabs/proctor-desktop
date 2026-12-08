@@ -9,10 +9,14 @@ import { createElementFactory } from '../../../workbench/documentElements.js';
 import { Disposable } from '../../../../vs/base/common/lifecycle.js';
 import { SCHEME_THEME_NAMES } from '../../../../shared/theme/bundledThemes.js';
 import { getTheme } from '../../../../shared/theme/themes.js';
+import { editorFontStacks } from '../../../../shared/theme/fontFamilies.js';
+import type { EditorFontFamily } from '../../../../shared/settings/settingsManifest.js';
 
 /** The editor settings the preview draws with. */
 export interface EditorPreviewState {
 	readonly theme: string;
+	readonly fontFamily: EditorFontFamily;
+	readonly fontLigatures: boolean;
 	readonly fontSize: number;
 	readonly lineHeight: number;
 	readonly tabSize: number;
@@ -105,6 +109,8 @@ export class EditorPreview extends Disposable {
 
 	update(state: EditorPreviewState): void {
 		this.label.textContent = state.label;
+		this.code.style.fontFamily = editorFontStacks[state.fontFamily];
+		this.code.style.fontVariantLigatures = state.fontLigatures ? 'normal' : 'none';
 		this.code.style.fontSize = `${state.fontSize}px`;
 		this.code.style.lineHeight = `${state.lineHeight}px`;
 		const palette = editorPalette(state.theme);

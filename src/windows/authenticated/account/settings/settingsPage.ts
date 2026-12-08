@@ -700,6 +700,11 @@ export class SettingsPage extends Disposable implements PageView {
 
 		return {
 			theme,
+			fontFamily: settingsRegistry.normalize(
+				'editor.fontFamily',
+				this.valueIn(snapshot, 'editor.fontFamily')
+			) ?? 'ibm-plex-mono',
+			fontLigatures: this.valueIn(snapshot, 'editor.fontLigatures') === true,
 			fontSize,
 			lineHeight: Number(this.valueIn(snapshot, 'editor.lineHeight')),
 			tabSize: Number(this.valueIn(snapshot, 'editor.tabSize')),

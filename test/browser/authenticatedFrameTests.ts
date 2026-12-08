@@ -115,6 +115,7 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			highContrast: false,
 			zoomPercent: 100,
 			reducedMotion: false,
+			appFont: 'ibm-plex-sans',
 			...presented
 		}
 	});
@@ -665,6 +666,19 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			'High contrast uses the high-contrast theme of the chosen scheme'
 		);
 		check(motion() === 'full', 'Full motion returns');
+		const appFont = (): string =>
+			document.documentElement.style.getPropertyValue('--prctr-typography-font-application');
+		check(appFont().startsWith('"IBM Plex Sans"'), 'Pages start in IBM Plex Sans');
+
+		for (const listener of settingsListeners) { listener(projection({ appFont: 'lexend' })); }
+
+		check(appFont().startsWith('"Lexend"'), 'A chosen app font applies to the window');
+		check(
+			document.documentElement.style
+				.getPropertyValue('--prctr-typography-font-monospace')
+				.startsWith('"IBM Plex Mono"'),
+			'Identifiers stay in IBM Plex Mono'
+		);
 		navigation.selectAccountPage('profile');
 		key(document.body, ',', {
 			code: 'Comma',

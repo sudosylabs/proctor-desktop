@@ -62,7 +62,8 @@ const projection: UserSettingsProjection = {
 		// `hcLight` and `hcDark` are the window theme with high contrast turned on.
 		highContrast: theme === 'hcLight' || theme === 'hcDark',
 		zoomPercent: 100,
-		reducedMotion: true
+		reducedMotion: true,
+		appFont: 'ibm-plex-sans'
 	}
 };
 

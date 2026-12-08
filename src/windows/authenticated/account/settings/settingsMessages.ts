@@ -29,6 +29,86 @@ export const settingsMessages = Object.freeze({
 		defaultMessage: 'Theme',
 		description: 'Settings group.'
 	}),
+	settingsGroupText: defineMessage({
+		id: 'account.settings.group.text',
+		defaultMessage: 'Text',
+		description: 'Settings group for the app font.'
+	}),
+	fontIbmPlexSans: defineMessage({
+		id: 'account.settings.font.ibm.plex.sans',
+		defaultMessage: 'IBM Plex Sans',
+		description: 'The name of a bundled font. Usually left as it is.'
+	}),
+	fontAtkinsonHyperlegible: defineMessage({
+		id: 'account.settings.font.atkinson.hyperlegible',
+		defaultMessage: 'Atkinson Hyperlegible',
+		description: 'The name of a bundled font. Usually left as it is.'
+	}),
+	fontLexend: defineMessage({
+		id: 'account.settings.font.lexend',
+		defaultMessage: 'Lexend',
+		description: 'The name of a bundled font. Usually left as it is.'
+	}),
+	fontOpenDyslexic: defineMessage({
+		id: 'account.settings.font.opendyslexic',
+		defaultMessage: 'OpenDyslexic',
+		description: 'The name of a bundled font. Usually left as it is.'
+	}),
+	fontIbmPlexMono: defineMessage({
+		id: 'account.settings.font.ibm.plex.mono',
+		defaultMessage: 'IBM Plex Mono',
+		description: 'The name of a bundled font. Usually left as it is.'
+	}),
+	fontJetBrainsMono: defineMessage({
+		id: 'account.settings.font.jetbrains.mono',
+		defaultMessage: 'JetBrains Mono',
+		description: 'The name of a bundled font. Usually left as it is.'
+	}),
+	fontFiraCode: defineMessage({
+		id: 'account.settings.font.fira.code',
+		defaultMessage: 'Fira Code',
+		description: 'The name of a bundled font. Usually left as it is.'
+	}),
+	fontCascadiaCode: defineMessage({
+		id: 'account.settings.font.cascadia.code',
+		defaultMessage: 'Cascadia Code',
+		description: 'The name of a bundled font. Usually left as it is.'
+	}),
+	fontSourceCodePro: defineMessage({
+		id: 'account.settings.font.source.code.pro',
+		defaultMessage: 'Source Code Pro',
+		description: 'The name of a bundled font. Usually left as it is.'
+	}),
+	fontAtkinsonHyperlegibleMono: defineMessage({
+		id: 'account.settings.font.atkinson.hyperlegible.mono',
+		defaultMessage: 'Atkinson Hyperlegible Mono',
+		description: 'The name of a bundled font. Usually left as it is.'
+	}),
+	fontComicMono: defineMessage({
+		id: 'account.settings.font.comic.mono',
+		defaultMessage: 'Comic Mono',
+		description: 'The name of a bundled font. Usually left as it is.'
+	}),
+	fontSystem: defineMessage({
+		id: 'account.settings.font.system',
+		defaultMessage: 'System font',
+		description: 'The operating system’s own interface font.'
+	}),
+	settingsKeywordsAppFont: defineMessage({
+		id: 'account.settings.keywords.app.font',
+		defaultMessage: 'font typeface text letters reading dyslexia',
+		description: 'Everyday words, separated by spaces, that find the app font in Find a setting. Translate freely; they are never shown.'
+	}),
+	settingsKeywordsEditorFont: defineMessage({
+		id: 'account.settings.keywords.editor.font',
+		defaultMessage: 'font typeface monospace text letters dyslexia',
+		description: 'Everyday words, separated by spaces, that find the editor font in Find a setting. Translate freely; they are never shown.'
+	}),
+	settingsKeywordsLigatures: defineMessage({
+		id: 'account.settings.keywords.ligatures',
+		defaultMessage: 'font arrows symbols',
+		description: 'Everyday words, separated by spaces, that find font ligatures in Find a setting. Translate freely; they are never shown.'
+	}),
 	settingsGroupSize: defineMessage({
 		id: 'account.settings.group.size',
 		defaultMessage: 'Size',

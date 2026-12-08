@@ -8,6 +8,7 @@
 import type { IColorCustomizations } from '../theme/colorCustomizations.js';
 import { normalizeColorCustomizations } from '../theme/colorCustomizations.js';
 import { SETTINGS_DOCUMENT_LIMITS } from './settingsDocument.js';
+import { APP_FONT_FAMILIES, type AppFontFamily } from './settingsManifest.js';
 
 export interface UserSettingsPresentationProjection {
 	/** Proctor Light or Dark for sign-in and the signed-in window, or the system scheme. */
@@ -17,6 +18,8 @@ export interface UserSettingsPresentationProjection {
 	readonly colorCustomizations?: IColorCustomizations;
 	readonly zoomPercent: number;
 	readonly reducedMotion: boolean;
+	/** The face for Proctor's pages; identifiers stay in the monospace face. */
+	readonly appFont: AppFontFamily;
 }
 export interface UserSettingsProjection {
 	readonly source: string;
@@ -114,6 +117,7 @@ function validatePresentation(value: unknown): UserSettingsPresentationProjectio
 	if (
 		!isRecord(value) ||
 		!exactKeys(value, [
+			'appFont',
 			'highContrast',
 			'reducedMotion',
 			'windowTheme',
@@ -127,7 +131,8 @@ function validatePresentation(value: unknown): UserSettingsPresentationProjectio
 		!Number.isSafeInteger(value.zoomPercent) ||
 		(value.zoomPercent as number) < 80 ||
 		(value.zoomPercent as number) > 200 ||
-		typeof value.reducedMotion !== 'boolean'
+		typeof value.reducedMotion !== 'boolean' ||
+		!isOneOf(value.appFont, APP_FONT_FAMILIES)
 	) { throw new TypeError('User Settings presentation projection is invalid'); }
 
 	return Object.freeze({
@@ -137,7 +142,8 @@ function validatePresentation(value: unknown): UserSettingsPresentationProjectio
 			? {}
 			: { colorCustomizations: normalizeColorCustomizations(value.colorCustomizations)! }),
 		zoomPercent: value.zoomPercent as number,
-		reducedMotion: value.reducedMotion
+		reducedMotion: value.reducedMotion,
+		appFont: value.appFont
 	});
 }
 

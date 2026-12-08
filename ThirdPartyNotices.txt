@@ -56,6 +56,15 @@ Each component's full license text is in the file named.
 - GitHub VS Code themes and Primer primitives — MIT:
   resources/themes/github/LICENSE and resources/themes/github/PRIMER-PRIMITIVES-LICENSE
 - IBM Plex — SIL Open Font License 1.1: resources/branding/licenses/IBM-Plex-OFL-1.1.txt
+- Atkinson Hyperlegible — SIL Open Font License 1.1: resources/branding/licenses/Atkinson-Hyperlegible-OFL-1.1.txt
+- Atkinson Hyperlegible Mono — SIL Open Font License 1.1: resources/branding/licenses/Atkinson-Hyperlegible-Mono-OFL-1.1.txt
+- Lexend — SIL Open Font License 1.1: resources/branding/licenses/Lexend-OFL-1.1.txt
+- OpenDyslexic — SIL Open Font License 1.1: resources/branding/licenses/OpenDyslexic-OFL-1.1.txt
+- JetBrains Mono — SIL Open Font License 1.1: resources/branding/licenses/JetBrains-Mono-OFL-1.1.txt
+- Fira Code — SIL Open Font License 1.1: resources/branding/licenses/Fira-Code-OFL-1.1.txt
+- Cascadia Code — SIL Open Font License 1.1: resources/branding/licenses/Cascadia-Code-OFL-1.1.txt
+- Source Code Pro — SIL Open Font License 1.1: resources/branding/licenses/Source-Code-Pro-OFL-1.1.txt
+- Comic Mono — MIT: resources/branding/licenses/Comic-Mono-MIT.txt
 - highlight.js "Visual Studio 2015" style (via Visual Studio Code) — BSD-3-Clause:
   resources/resource-preview/highlight.css
 - Phosphor Icons — MIT: the license is kept in the generated icon file.

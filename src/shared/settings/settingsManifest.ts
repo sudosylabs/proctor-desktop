@@ -273,7 +273,7 @@ export const SETTINGS_MANIFEST = [
 		id: 'workbench.fontFamily',
 		type: 'string',
 		default: 'ibm-plex-sans',
-		enum: ['ibm-plex-sans', 'atkinson-hyperlegible', 'opendyslexic', 'system'],
+		enum: ['ibm-plex-sans', 'atkinson-hyperlegible', 'lexend', 'opendyslexic', 'system'],
 		storage: 'portableUser',
 		domain: 'appearance',
 		windows: ['authenticated', 'candidate'],
@@ -326,7 +326,7 @@ export const SETTINGS_MANIFEST = [
 			'cascadia-code',
 			'source-code-pro',
 			'atkinson-hyperlegible-mono',
-			'opendyslexic-mono'
+			'comic-mono'
 		],
 		storage: 'portableUser',
 		domain: 'editor',
@@ -763,6 +763,7 @@ export const SETTINGS_MANIFEST = [
 export const APP_FONT_FAMILIES = [
 	'ibm-plex-sans',
 	'atkinson-hyperlegible',
+	'lexend',
 	'opendyslexic',
 	'system'
 ] as const;
@@ -774,7 +775,7 @@ export const EDITOR_FONT_FAMILIES = [
 	'cascadia-code',
 	'source-code-pro',
 	'atkinson-hyperlegible-mono',
-	'opendyslexic-mono'
+	'comic-mono'
 ] as const;
 export type EditorFontFamily = (typeof EDITOR_FONT_FAMILIES)[number];
 
