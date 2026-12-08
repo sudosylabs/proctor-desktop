@@ -144,11 +144,11 @@
     {
       "ecosystem": "cargo",
       "package": "serde_json",
-      "version": "1.0.151",
+      "version": "1.0.157",
       "kind": "production",
       "purpose": "Encode and decode the fixed, size-prefixed private protocol between the security utility and the packaged native security helper.",
       "owner": "native-capabilities",
-      "source": "https://crates.io/crates/serde_json/1.0.151",
+      "source": "https://crates.io/crates/serde_json/1.0.157",
       "license": "MIT OR Apache-2.0",
       "lifecycleScripts": "none",
       "declarations": [

@@ -9,7 +9,7 @@ license.workspace = true
 chacha20poly1305 = { version = "=0.11.0", default-features = false, features = ["alloc", "zeroize"] }
 prctr-os = { path = "../prctr-os" }
 serde = { version = "=1.0.229", features = ["derive"] }
-serde_json = { version = "=1.0.151" }
+serde_json = { version = "=1.0.157" }
 sha2 = { version = "=0.10.9", default-features = false }
 
 [lints]

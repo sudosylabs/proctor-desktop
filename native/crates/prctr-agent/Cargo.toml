@@ -16,7 +16,7 @@ prctr-capabilities = { path = "../prctr-capabilities" }
 prctr-core = { path = "../prctr-core" }
 prctr-protocol = { path = "../prctr-protocol" }
 prctr-recorder = { path = "../prctr-recorder" }
-serde_json = { version = "=1.0.151" }
+serde_json = { version = "=1.0.157" }
 
 [lints]
 workspace = true
