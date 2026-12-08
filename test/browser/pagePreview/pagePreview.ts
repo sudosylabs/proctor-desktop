@@ -239,9 +239,9 @@ for (const row of rows) {
 		continue;
 	}
 
-	// "@Name" presses the control with that accessible name, such as a setting's switch.
+	// "@Name" presses the control whose accessible name starts with Name, such as a setting's switch.
 	if (row.startsWith('@')) {
-		document.querySelector<HTMLElement>(`[aria-label="${CSS.escape(row.slice(1))}"]`)?.click();
+		document.querySelector<HTMLElement>(`[aria-label^="${CSS.escape(row.slice(1))}"]`)?.click();
 		await settle(1200);
 		continue;
 	}

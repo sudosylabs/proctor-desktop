@@ -32,6 +32,10 @@ export interface MenuEntry {
 		readonly element: HTMLElement;
 		dispose(): void;
 	};
+	/** A quiet word after the label, such as "Largest allowed". */
+	readonly hint?: string;
+	/** An action among choices, such as "Custom value…", drawn in the accent colour. */
+	readonly accent?: boolean;
 	/** The entry's accessible name when it says more than the label. */
 	readonly accessibleLabel?: string;
 	readonly children?: readonly MenuEntry[];
@@ -61,7 +65,13 @@ export class MenuControl extends Disposable {
 		return this.root !== undefined;
 	}
 
-	show(anchor: HTMLElement, entries: readonly MenuEntry[], label: string): void {
+	/** `matchWidth` makes the menu at least as wide as its anchor, as a field's choices are. */
+	show(
+		anchor: HTMLElement,
+		entries: readonly MenuEntry[],
+		label: string,
+		options: { readonly matchWidth?: boolean } = {}
+	): void {
 		this.hide(false);
 		if (!this.effects.canInteract()) { return; }
 		const root = this.host.ownerDocument.createElement('div');
@@ -70,6 +80,7 @@ export class MenuControl extends Disposable {
 		root.role = 'menu';
 		root.setAttribute('aria-label', label);
 		root.tabIndex = -1;
+		if (options.matchWidth) { root.style.minInlineSize = `${anchor.offsetWidth}px`; }
 		this.root = root;
 		this.visibility.fire(true);
 		this.host.append(root);
@@ -103,6 +114,13 @@ export class MenuControl extends Disposable {
 				text.textContent = item.label;
 				button.append(text);
 
+				if (item.hint !== undefined) {
+					const hint = root.ownerDocument.createElement('span');
+					hint.className = 'prctr-menu__hint';
+					hint.textContent = item.hint;
+					button.append(hint);
+				}
+
 				if (item.trailingIcon !== undefined) {
 					const trailing = item.trailingIcon(root.ownerDocument);
 					rowStore.add(trailing);
@@ -116,6 +134,7 @@ export class MenuControl extends Disposable {
 				button.tabIndex = -1;
 				button.setAttribute('aria-disabled', String(item.enabled === false));
 				if (item.destructive) { button.dataset.destructive = 'true'; }
+				if (item.accent) { button.dataset.accent = 'true'; }
 
 				if (item.checked !== undefined) { button.setAttribute('aria-checked', String(item.checked)); }
 

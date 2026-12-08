@@ -359,25 +359,25 @@ const sharedMessages = Object.freeze({
 		defaultMessage: 'Everything in one candidate’s workspace together. Up to 1 GiB.',
 		description: 'Under Workspace size.'
 	}),
-	institutionUnitFiles: defineMessage({
-		id: 'administration.institution.unit.files',
-		defaultMessage: 'files',
-		description: 'The unit after a number of files, as in “10 files”.'
+	institutionFilesOne: defineMessage({
+		id: 'admin.institution.files.one',
+		defaultMessage: '{count} file',
+		description: 'An exam limit of one file; count is the number.'
 	}),
-	institutionUnitEntries: defineMessage({
-		id: 'administration.institution.unit.entries',
-		defaultMessage: 'entries',
-		description: 'The unit after a number of files and folders, as in “500 entries”.'
+	institutionFiles: defineMessage({
+		id: 'admin.institution.files',
+		defaultMessage: '{count} files',
+		description: 'An exam limit of several files; count is the number.'
 	}),
-	institutionUnitMebibytes: defineMessage({
-		id: 'administration.institution.unit.mebibytes',
-		defaultMessage: 'MiB',
-		description: 'The unit after a size in mebibytes, as in “10 MiB”.'
+	institutionEntriesOne: defineMessage({
+		id: 'admin.institution.entries.one',
+		defaultMessage: '{count} file or folder',
+		description: 'A workspace limit of one file or folder; count is the number.'
 	}),
-	institutionLimitRange: defineMessage({
-		id: 'administration.institution.limit.range',
-		defaultMessage: 'Must be between 1 and {maximum}.',
-		description: 'In place of an exam limit’s description when its value is out of range; maximum is a number, with its unit for sizes.'
+	institutionEntries: defineMessage({
+		id: 'admin.institution.entries',
+		defaultMessage: '{count} files and folders',
+		description: 'A workspace limit of several files and folders; count is the number.'
 	}),
 	institutionSaved: defineMessage({
 		id: 'administration.institution.saved',

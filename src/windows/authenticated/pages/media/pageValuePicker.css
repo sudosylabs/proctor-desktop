@@ -1,0 +1,122 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+/* A value in words, closed like a select; typed in place as a number with its unit. */
+@layer contributions {
+	.prctr-value-picker {
+		display: inline-flex;
+		flex: none;
+		inline-size: 240px;
+		max-inline-size: 100%;
+	}
+
+	.prctr-value-picker .prctr-value-picker__trigger,
+	.prctr-value-picker .prctr-value-picker__field {
+		align-items: center;
+		background: var(--prctr-theme-input-background);
+		block-size: 32px;
+		border: var(--prctr-shape-stroke-default) solid var(--prctr-theme-input-border, transparent);
+		border-radius: var(--prctr-shape-radius-small);
+		box-sizing: border-box;
+		color: var(--prctr-theme-input-foreground);
+		display: flex;
+		font: var(--prctr-typography-weight-regular) 13.5px/18px
+			var(--prctr-typography-font-application);
+		font-variant-numeric: tabular-nums;
+		gap: 8px;
+		inline-size: 100%;
+		min-inline-size: 0;
+	}
+
+	.prctr-value-picker .prctr-value-picker__trigger {
+		cursor: default;
+		padding: 0 8px 0 12px;
+		text-align: start;
+	}
+
+	.prctr-value-picker .prctr-value-picker__value {
+		flex: 1;
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.prctr-value-picker .prctr-value-picker__caret {
+		color: var(--prctr-color-text-secondary);
+		flex: none;
+	}
+
+	.prctr-value-picker .prctr-value-picker__trigger:focus-visible,
+	.prctr-value-picker .prctr-value-picker__trigger[aria-expanded='true'],
+	.prctr-value-picker .prctr-value-picker__field:focus-within {
+		border-color: var(--prctr-color-border-focus);
+		outline: var(--prctr-shape-stroke-strong) solid var(--prctr-color-border-focus);
+		outline-offset: 1px;
+	}
+
+	.prctr-value-picker .prctr-value-picker__trigger:disabled {
+		opacity: 0.45;
+	}
+
+	.prctr-value-picker .prctr-value-picker__field {
+		padding: 0 4px 0 12px;
+	}
+
+	.prctr-value-picker .prctr-value-picker__field[data-invalid='true'] {
+		border-color: var(--prctr-theme-inputValidation-errorBorder);
+	}
+
+	.prctr-value-picker .prctr-value-picker__field[data-invalid='true']:focus-within {
+		outline-color: var(--prctr-theme-inputValidation-errorBorder);
+	}
+
+	.prctr-value-picker .prctr-value-picker__input {
+		background: none;
+		border: 0;
+		color: inherit;
+		flex: 1;
+		font: inherit;
+		min-inline-size: 0;
+		outline: none;
+		padding: 0;
+	}
+
+	.prctr-value-picker .prctr-value-picker__unit {
+		color: var(--prctr-color-text-secondary);
+		flex: none;
+		padding-inline-end: 8px;
+	}
+
+	/* The unit, when it can change, is a small select inside the field. */
+	.prctr-value-picker .prctr-value-picker__unit-menu {
+		align-items: center;
+		background: var(--prctr-color-interaction-hover);
+		block-size: 24px;
+		border: 0;
+		border-radius: 4px;
+		color: var(--prctr-color-text-primary);
+		display: inline-flex;
+		flex: none;
+		font: var(--prctr-typography-weight-medium) 12.5px/1
+			var(--prctr-typography-font-application);
+		gap: 2px;
+		padding: 0 4px 0 8px;
+	}
+
+	.prctr-value-picker .prctr-value-picker__unit-menu:focus-visible {
+		outline: var(--prctr-shape-stroke-strong) solid var(--prctr-color-border-focus);
+		outline-offset: 1px;
+	}
+
+	@media (forced-colors: active) {
+		.prctr-value-picker .prctr-value-picker__trigger,
+		.prctr-value-picker .prctr-value-picker__field {
+			border-color: CanvasText;
+		}
+	}
+}

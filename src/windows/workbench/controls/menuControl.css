@@ -79,8 +79,28 @@
 	.prctr-menu button[data-destructive='true']:not([aria-disabled='true']):focus {
 		background: var(--prctr-color-feedback-errorBackground);
 	}
+	/* Choices keep one column for the tick, so their labels line up whichever is ticked. */
+	.prctr-menu button[aria-checked]::before {
+		content: '';
+		flex: none;
+		inline-size: 16px;
+		color: var(--prctr-color-brand-link);
+		font-weight: var(--prctr-typography-weight-semibold);
+		text-align: center;
+	}
 	.prctr-menu button[aria-checked='true']::before {
-		content: '✓ ';
+		content: '✓';
+	}
+	.prctr-menu .prctr-menu__hint {
+		flex: none;
+		margin-inline-start: auto;
+		padding-inline-start: 16px;
+		color: var(--prctr-color-text-tertiary);
+		font-size: 12.5px;
+		font-variant-numeric: tabular-nums;
+	}
+	.prctr-menu button[data-accent='true']:not([aria-disabled='true']) {
+		color: var(--prctr-color-brand-link);
 	}
 
 	@media (forced-colors: active) {

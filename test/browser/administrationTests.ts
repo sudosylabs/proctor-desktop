@@ -131,7 +131,14 @@ class FakeAdministration implements AdministrationClient {
 					id: id(99),
 					name: 'northfield',
 					displayName: 'Northfield University',
-					description: ''
+					description: '',
+					examCapacity: {
+						resourceMaximumCount: 10,
+						resourceMaximumBytes: 10 * 1024 * 1024,
+						workspaceMaximumEntries: 500,
+						workspaceMaximumFileBytes: 10 * 1024 * 1024,
+						workspaceMaximumTotalBytes: 50 * 1024 * 1024
+					}
 				});
 			case 'settingsSchema':
 				return data('settingsSchema', { categories: [metricsSchema] });
@@ -441,6 +448,42 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 		);
 		button('Cancel', review()!)!.click();
 		await wait(() => review() === null, 'review closed');
+
+		// An exam limit is chosen from suggested values, or typed and checked against the range.
+		assign('institution');
+		const trigger = (): HTMLButtonElement | null =>
+			root.querySelector<HTMLButtonElement>(
+				'[data-setting="resourceMaximumCount"] .prctr-value-picker__trigger'
+			);
+		await wait(() => trigger() !== null, 'files for candidates picker');
+		check(trigger()!.textContent?.includes('10 files'), 'The limit reads in words');
+		trigger()!.click();
+		const menuItem = (text: string): HTMLElement | undefined =>
+			[...document.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"], [role="menuitem"]')].find(
+				(item) => item.textContent?.includes(text)
+			);
+		await wait(() => menuItem('Custom value…') !== undefined, 'limit menu');
+		check(menuItem('100 files')?.textContent?.includes('Largest allowed'), 'The maximum is marked');
+		menuItem('20 files')!.click();
+		await wait(() => trigger()?.textContent?.includes('20 files') === true, 'chosen limit');
+		check(button('Save changes') !== undefined && !button('Save changes')!.disabled, 'A chosen limit can be saved');
+
+		trigger()!.click();
+		await wait(() => menuItem('Custom value…') !== undefined, 'limit menu again');
+		menuItem('Custom value…')!.click();
+		const typed = (): HTMLInputElement | null =>
+			root.querySelector<HTMLInputElement>('[data-setting="resourceMaximumCount"] .prctr-value-picker__field input');
+		await wait(() => typed() !== null, 'custom value field');
+		typed()!.value = '500';
+		typed()!.dispatchEvent(new Event('input', { bubbles: true }));
+		await wait(
+			() => visibleText('.prctr-page-settings__description').includes('Files for candidates can be at most 100 files.'),
+			'too large error'
+		);
+		check(button('Save changes')!.disabled, 'An out-of-range limit can’t be saved');
+		root.querySelector<HTMLInputElement>('[data-setting="resourceMaximumCount"] .prctr-value-picker__field input')!
+			.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+		await wait(() => trigger()?.textContent?.includes('20 files') === true, 'typing cancelled');
 
 		assign('class', id(1));
 		await wait(() => root.querySelector('h1')?.textContent !== '', 'class heading');

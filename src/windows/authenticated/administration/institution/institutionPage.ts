@@ -8,6 +8,13 @@
 import { isHTMLElement } from '../../../../vs/base/browser/dom.js';
 import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import { TextFieldControl } from '../../../workbench/controls/textField.js';
+import {
+	parseValue,
+	valueProblem,
+	type ValueRange
+} from '../../../../shared/values/valueScale.js';
+import { PageValuePicker, valueWords, type PageValueTyping } from '../../pages/pageValuePicker.js';
+import { IPageFormatService } from '../../pages/pageFormat.js';
 import { Disposable, type DisposableStore } from '../../../../vs/base/common/lifecycle.js';
 import type {
 	AdministrationIntentOf,
@@ -33,82 +40,62 @@ interface Draft {
 	name: string;
 	description: string;
 	capacity: Capacity;
-	/** What the person typed in each limit they changed, kept even while it is not a valid value. */
-	typed: Partial<Record<Limit, string>>;
+	/** A limit being typed as a custom value, kept across a redraw until it is finished. */
+	typed: Partial<Record<Limit, PageValueTyping>>;
 }
 
 const MEBIBYTE = 1024 * 1024;
 
-type Unit = 'files' | 'entries' | 'mebibytes';
-
-const UNIT_TEXT: Readonly<Record<Unit, AdministrationText>> = {
-	files: 'institutionUnitFiles',
-	entries: 'institutionUnitEntries',
-	mebibytes: 'institutionUnitMebibytes'
-};
-
-/** Each limit as a person types it: counts as they are, sizes in whole MiB, up to the server's maximum. */
+/** Each limit as the picker offers it: counts as they are, sizes in bytes, up to the server's maximum. */
 const LIMITS: readonly {
 	readonly limit: Limit;
 	readonly title: AdministrationText;
 	readonly description: AdministrationText;
-	readonly unit: Unit;
-	readonly maximum: number;
+	readonly scale: 'count' | 'bytes';
+	/** How a count reads, as "10 files"; sizes read in their unit. */
+	readonly noun?: AdministrationText;
+	readonly range: ValueRange;
 }[] = [
 		{
 			limit: 'resourceMaximumCount',
 			title: 'institutionResourceCount',
 			description: 'institutionResourceCountDescription',
-			unit: 'files',
-			maximum: 100
+			scale: 'count',
+			noun: 'institutionFiles',
+			range: { minimum: 1, maximum: 100 }
 		},
 		{
 			limit: 'resourceMaximumBytes',
 			title: 'institutionResourceBytes',
 			description: 'institutionResourceBytesDescription',
-			unit: 'mebibytes',
-			maximum: 100
+			scale: 'bytes',
+			range: { minimum: MEBIBYTE, maximum: 100 * MEBIBYTE }
 		},
 		{
 			limit: 'workspaceMaximumEntries',
 			title: 'institutionWorkspaceEntries',
 			description: 'institutionWorkspaceEntriesDescription',
-			unit: 'entries',
-			maximum: 5000
+			scale: 'count',
+			noun: 'institutionEntries',
+			range: { minimum: 1, maximum: 5000 }
 		},
 		{
 			limit: 'workspaceMaximumFileBytes',
 			title: 'institutionWorkspaceFileBytes',
 			description: 'institutionWorkspaceFileBytesDescription',
-			unit: 'mebibytes',
-			maximum: 100
+			scale: 'bytes',
+			range: { minimum: MEBIBYTE, maximum: 100 * MEBIBYTE }
 		},
 		{
 			limit: 'workspaceMaximumTotalBytes',
 			title: 'institutionWorkspaceTotalBytes',
 			description: 'institutionWorkspaceTotalBytesDescription',
-			unit: 'mebibytes',
-			maximum: 1024
+			scale: 'bytes',
+			range: { minimum: MEBIBYTE, maximum: 1024 * MEBIBYTE }
 		}
 	];
 
-/** A typed limit as the server stores it, or undefined when it is not a whole number in range. */
-function parseLimit(text: string, unit: Unit, maximum: number): number | undefined {
-	const trimmed = text.trim();
-	if (!/^\d+$/.test(trimmed)) { return undefined; }
-	const value = Number(trimmed);
-	if (value < 1 || value > maximum) { return undefined; }
-
-	return unit === 'mebibytes' ? value * MEBIBYTE : value;
-}
-
-/** A stored limit as a person reads it: sizes in MiB, a part of one to one decimal place. */
-function showLimit(value: number, unit: Unit): string {
-	if (unit !== 'mebibytes') { return String(value); }
-	const mebibytes = value / MEBIBYTE;
-
-	return Number.isInteger(mebibytes) ? String(mebibytes) : mebibytes.toFixed(1);
-}
+type LimitSpec = (typeof LIMITS)[number];
 
 /**
  * How the institution appears in Proctor and how large any exam there may be, edited in place:
@@ -129,9 +116,10 @@ export class InstitutionPage extends Disposable implements PageView {
 	constructor(
 		body: HTMLElement,
 		headerActions: HTMLElement,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
-		@IPagePaneContext private readonly pane: IPagePaneContext
+		@IPagePaneContext private readonly pane: IPagePaneContext,
+		@IPageFormatService private readonly pageFormat: IPageFormatService
 	) {
 		super();
 		this.changes = this._register(instantiationService.createInstance(AdminChanges));
@@ -252,8 +240,9 @@ export class InstitutionPage extends Disposable implements PageView {
 			),
 		]);
 		this.limitRows.render(
-			LIMITS.map(({ limit, title, description, unit, maximum }) => {
-				const error = this.limitError(limit, unit, maximum);
+			LIMITS.map((spec) => {
+				const { limit, title, description } = spec;
+				const error = this.limitError(spec);
 
 				return {
 					id: limit,
@@ -265,8 +254,7 @@ export class InstitutionPage extends Disposable implements PageView {
 					...(error === undefined ? {} : { error }),
 					mono: true,
 					short: true,
-					control: (host, store) =>
-						this.limitControl(host, store, limit, title, unit, maximum, error)
+					control: (host, store) => this.limitControl(host, store, spec, error)
 				};
 			})
 		);
@@ -313,54 +301,75 @@ export class InstitutionPage extends Disposable implements PageView {
 	private limitControl(
 		host: HTMLElement,
 		store: DisposableStore,
-		limit: Limit,
-		title: AdministrationText,
-		unit: Unit,
-		maximum: number,
+		spec: LimitSpec,
 		error: string | undefined
 	): void {
 		const draft = this.draft!;
-		const input = store.add(
-			new TextFieldControl(host, {
-				label: this.format.text(title),
-				value: draft.typed[limit] ?? showLimit(draft.capacity[limit], unit),
-				suffix: this.format.text(UNIT_TEXT[unit]),
-				inputMode: 'numeric',
+		const { limit } = spec;
+		const typing = draft.typed[limit];
+		const picker = store.add(
+			this.instantiationService.createInstance(PageValuePicker, host, {
+				label: this.format.text(spec.title),
+				scale: spec.scale,
+				range: spec.range,
+				value: draft.capacity[limit],
+				...(spec.noun === undefined
+					? {}
+					: { count: (_amount: string, value: number) => this.format.counted(spec.noun!, value) }),
+				...(typing === undefined ? {} : { typing }),
+				invalid: error !== undefined,
 				disabled: this.saving,
-				...(error === undefined ? {} : { error })
+				width: 216
 			})
 		);
 		store.add(
-			input.onDidChange((value) => {
-				const before = this.limitError(limit, unit, maximum);
-				const parsed = parseLimit(value, unit, maximum);
-
-				if (parsed === undefined) {
-					draft.typed[limit] = value;
-				} else {
-					delete draft.typed[limit];
-					draft.capacity = { ...draft.capacity, [limit]: parsed };
-				}
-
-				// Only a change of mark or error redraws, so typing keeps focus.
-				if (before !== this.limitError(limit, unit, maximum) || this.markChanged(limit)) { this.renderKeepingFocus(); }
-				else { this.updateButtons(); }
+			picker.onDidChoose((value) => {
+				delete draft.typed[limit];
+				draft.capacity = { ...draft.capacity, [limit]: value };
+				this.afterLimitChange(spec, error);
+			})
+		);
+		store.add(
+			picker.onDidType((next) => {
+				draft.typed[limit] = next;
+				this.afterLimitChange(spec, error);
+			})
+		);
+		store.add(
+			picker.onDidCancelTyping(() => {
+				delete draft.typed[limit];
+				this.afterLimitChange(spec, error);
 			})
 		);
 	}
 
-	/** Why a typed limit can't be saved, in place of its description. */
-	private limitError(limit: Limit, unit: Unit, maximum: number): string | undefined {
-		const typed = this.draft?.typed[limit];
-		if (typed === undefined || parseLimit(typed, unit, maximum) !== undefined) { return undefined; }
-		const count = this.format.count(maximum);
+	/** Only a change of mark or error redraws, so typing keeps focus. */
+	private afterLimitChange(spec: LimitSpec, shownError: string | undefined): void {
+		if (shownError !== this.limitError(spec) || this.markChanged(spec.limit)) { this.renderKeepingFocus(); }
+		else { this.updateButtons(); }
+	}
 
-		return this.format.text('institutionLimitRange', {
-			maximum:
-				unit === 'mebibytes'
-					? `${count} ${this.format.text('institutionUnitMebibytes')}`
-					: count
-		});
+	/** Why a limit being typed can't be kept, in place of its description. */
+	private limitError(spec: LimitSpec): string | undefined {
+		const typed = this.draft?.typed[spec.limit];
+		if (typed === undefined) { return undefined; }
+
+		const name = this.format.text(spec.title);
+		const value = parseValue(spec.scale, typed.text, typed.unit);
+		const count = (_shown: string, amount: number): string => this.format.counted(spec.noun!, amount);
+		const words = (amount: number): string =>
+			valueWords(this.pageFormat, spec.scale, amount, spec.noun === undefined ? {} : { count });
+
+		if (value === undefined) { return this.pageFormat.text('valueNotNumber', { name, example: '10' }); }
+
+		switch (valueProblem(value, spec.range)) {
+			case 'tooLarge':
+				return this.pageFormat.text('valueTooLarge', { name, maximum: words(spec.range.maximum) });
+			case 'tooSmall':
+				return this.pageFormat.text('valueTooSmall', { name, minimum: words(spec.range.minimum) });
+			default:
+				return undefined;
+		}
 	}
 
 	/** Whether the row's Changed mark no longer matches the draft. */
@@ -389,7 +398,7 @@ export class InstitutionPage extends Disposable implements PageView {
 		this.render();
 		if (setting === undefined) { return; }
 		const target = document.querySelector<HTMLElement>(
-			`.prctr-page-settings [data-setting="${CSS.escape(setting)}"] :is(input, select)`
+			`.prctr-page-settings [data-setting="${CSS.escape(setting)}"] :is(input, select, .prctr-value-picker__trigger)`
 		);
 		target?.focus();
 
@@ -411,7 +420,7 @@ export class InstitutionPage extends Disposable implements PageView {
 			draft !== undefined &&
 			(draft.displayName.trim() === '' ||
 				draft.name.trim() === '' ||
-				Object.keys(draft.typed).length > 0)
+				LIMITS.some((spec) => this.limitError(spec) !== undefined))
 		);
 	}
 

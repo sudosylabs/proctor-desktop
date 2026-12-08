@@ -387,6 +387,146 @@ export const pageMessages = Object.freeze({
 		id: 'page.twostep.lock.title',
 		defaultMessage: 'Needs two-step verification on your account',
 		description: 'Tooltip of the lock after an action’s label.'
+	}),
+	valueCustom: defineMessage({
+		id: 'page.value.custom',
+		defaultMessage: 'Custom value…',
+		description: 'Last choice of a value picker: type a value of your own.'
+	}),
+	valueCustomMark: defineMessage({
+		id: 'page.value.custom.mark',
+		defaultMessage: 'Custom',
+		description: 'Quiet word beside a value someone typed rather than chose.'
+	}),
+	valueLargest: defineMessage({
+		id: 'page.value.largest',
+		defaultMessage: 'Largest allowed',
+		description: 'Quiet word beside the largest value a field allows.'
+	}),
+	valueTooLarge: defineMessage({
+		id: 'page.value.too.large',
+		defaultMessage: '{name} can be at most {maximum}.',
+		description: 'A typed value is above the largest allowed; name is the setting, maximum a value such as "1 GiB".'
+	}),
+	valueTooSmall: defineMessage({
+		id: 'page.value.too.small',
+		defaultMessage: '{name} must be at least {minimum}.',
+		description: 'A typed value is below the smallest allowed; name is the setting, minimum a value such as "1 MiB".'
+	}),
+	valueNotNumber: defineMessage({
+		id: 'page.value.not.number',
+		defaultMessage: '{name} needs a number, such as {example}.',
+		description: 'A typed value isn’t a number; name is the setting, example a value such as "10".'
+	}),
+	valueUnit: defineMessage({
+		id: 'page.value.unit',
+		defaultMessage: 'Unit',
+		description: 'Accessible name of the unit chooser beside a typed value.'
+	}),
+	valueSecondsOne: defineMessage({
+		id: 'page.value.seconds.one',
+		defaultMessage: '{amount} second',
+		description: 'A duration of one; amount is the number.'
+	}),
+	valueSecondsOther: defineMessage({
+		id: 'page.value.seconds.other',
+		defaultMessage: '{amount} seconds',
+		description: 'A duration of several; amount is the number.'
+	}),
+	valueMinutesOne: defineMessage({
+		id: 'page.value.minutes.one',
+		defaultMessage: '{amount} minute',
+		description: 'A duration of one; amount is the number.'
+	}),
+	valueMinutesOther: defineMessage({
+		id: 'page.value.minutes.other',
+		defaultMessage: '{amount} minutes',
+		description: 'A duration of several; amount is the number.'
+	}),
+	valueHoursOne: defineMessage({
+		id: 'page.value.hours.one',
+		defaultMessage: '{amount} hour',
+		description: 'A duration of one; amount is the number.'
+	}),
+	valueHoursOther: defineMessage({
+		id: 'page.value.hours.other',
+		defaultMessage: '{amount} hours',
+		description: 'A duration of several; amount is the number.'
+	}),
+	valueDaysOne: defineMessage({
+		id: 'page.value.days.one',
+		defaultMessage: '{amount} day',
+		description: 'A duration of one; amount is the number.'
+	}),
+	valueDaysOther: defineMessage({
+		id: 'page.value.days.other',
+		defaultMessage: '{amount} days',
+		description: 'A duration of several; amount is the number.'
+	}),
+	valueYearsOne: defineMessage({
+		id: 'page.value.years.one',
+		defaultMessage: '{amount} year',
+		description: 'A duration of one; amount is the number.'
+	}),
+	valueYearsOther: defineMessage({
+		id: 'page.value.years.other',
+		defaultMessage: '{amount} years',
+		description: 'A duration of several; amount is the number.'
+	}),
+	valueKibibytes: defineMessage({
+		id: 'page.value.kibibytes',
+		defaultMessage: '{amount} KiB',
+		description: 'A size; amount is the number.'
+	}),
+	valueMebibytes: defineMessage({
+		id: 'page.value.mebibytes',
+		defaultMessage: '{amount} MiB',
+		description: 'A size; amount is the number.'
+	}),
+	valueGibibytes: defineMessage({
+		id: 'page.value.gibibytes',
+		defaultMessage: '{amount} GiB',
+		description: 'A size; amount is the number.'
+	}),
+	valueUnitSeconds: defineMessage({
+		id: 'page.value.unit.seconds',
+		defaultMessage: 'seconds',
+		description: 'A unit in the unit chooser beside a typed value.'
+	}),
+	valueUnitMinutes: defineMessage({
+		id: 'page.value.unit.minutes',
+		defaultMessage: 'minutes',
+		description: 'A unit in the unit chooser beside a typed value.'
+	}),
+	valueUnitHours: defineMessage({
+		id: 'page.value.unit.hours',
+		defaultMessage: 'hours',
+		description: 'A unit in the unit chooser beside a typed value.'
+	}),
+	valueUnitDays: defineMessage({
+		id: 'page.value.unit.days',
+		defaultMessage: 'days',
+		description: 'A unit in the unit chooser beside a typed value.'
+	}),
+	valueUnitYears: defineMessage({
+		id: 'page.value.unit.years',
+		defaultMessage: 'years',
+		description: 'A unit in the unit chooser beside a typed value.'
+	}),
+	valueUnitKibibytes: defineMessage({
+		id: 'page.value.unit.kibibytes',
+		defaultMessage: 'KiB',
+		description: 'A unit in the unit chooser beside a typed value.'
+	}),
+	valueUnitMebibytes: defineMessage({
+		id: 'page.value.unit.mebibytes',
+		defaultMessage: 'MiB',
+		description: 'A unit in the unit chooser beside a typed value.'
+	}),
+	valueUnitGibibytes: defineMessage({
+		id: 'page.value.unit.gibibytes',
+		defaultMessage: 'GiB',
+		description: 'A unit in the unit chooser beside a typed value.'
 	})
 });
 
