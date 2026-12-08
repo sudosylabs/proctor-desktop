@@ -30,7 +30,8 @@ import {
 	type ValueRange,
 	type ValueScale
 } from '../../../shared/values/valueScale.js';
-import { pageField, pageTextArea } from './pageForm.js';
+import { pageField } from './pageForm.js';
+import { TextAreaControl } from '../../workbench/controls/textAreaControl.js';
 import { IPageFormatService } from './pageFormat.js';
 import { IInstantiationService } from '../../../vs/platform/instantiation/common/instantiation.js';
 import { IPagePaneContext } from './pagePaneContext.js';
@@ -75,6 +76,10 @@ export type PageFormField = PageFormPlacement &
 			readonly required?: boolean;
 			readonly placeholder?: string;
 			readonly rows?: number;
+			/** Certificates and JSON: mono, unwrapped. */
+			readonly mono?: boolean;
+			/** The most characters the server keeps; a count shows from 80% of it. */
+			readonly maximum?: number;
 		}
 		| {
 			readonly kind: 'select';
@@ -411,14 +416,30 @@ export class PageFormDialog<
 
 			case 'longText': {
 				const field = pageField(host, spec.label, spec.hint);
-				const area = pageTextArea(field, spec.rows ?? 3);
-				area.value = spec.value ?? '';
-				if (spec.placeholder !== undefined) { area.placeholder = spec.placeholder; }
-				area.required = spec.required === true;
+				const control = this._register(
+					new TextAreaControl(field.element, {
+						value: spec.value ?? '',
+						rows: spec.rows ?? 3,
+						id: field.id,
+						describedBy: field.hint.id,
+						...(spec.mono === undefined ? {} : { mono: spec.mono }),
+						...(spec.maximum === undefined ? {} : { maximum: spec.maximum }),
+						...(spec.placeholder === undefined ? {} : { placeholder: spec.placeholder }),
+						required: spec.required === true,
+						count: (length, maximum) =>
+							this.format.text('textCount', { length: this.format.count(length), maximum: this.format.count(maximum) })
+					})
+				);
+				field.element.append(field.hint);
+				const area = control.input;
 
 				return {
 					spec,
 					value: () => area.value.trim() || undefined,
+					problem: () =>
+						spec.maximum !== undefined && area.value.trim().length > spec.maximum
+							? this.format.text('textTooLong', { name: spec.label, maximum: this.format.count(spec.maximum) })
+							: undefined,
 					setError: (error) => this.setHint(field.hint, area, spec.hint, error),
 					focus: () => area.focus()
 				};

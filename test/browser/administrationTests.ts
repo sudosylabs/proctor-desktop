@@ -544,6 +544,27 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 			.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 		await wait(() => trigger()?.textContent?.includes('20 files') === true, 'typing cancelled');
 
+		// The description grows in place, counts as it nears the most the server keeps, and refuses more.
+		const description = (): HTMLTextAreaElement | null =>
+			root.querySelector<HTMLTextAreaElement>('[data-setting="description"] textarea');
+		const count = (): HTMLElement | null =>
+			root.querySelector<HTMLElement>('[data-setting="description"] .prctr-text-area__count');
+		check(
+			root.querySelector('[data-setting="description"]')?.getAttribute('data-stacked') === 'true',
+			'The description sits under its title'
+		);
+		check(count()?.hidden === true, 'A short description shows no count');
+		description()!.focus();
+		description()!.value = 'x'.repeat(1025);
+		description()!.dispatchEvent(new Event('input', { bubbles: true }));
+		await wait(
+			() => visibleText('.prctr-page-settings__description').includes('Description can be at most 1,024 characters.'),
+			'description too long'
+		);
+		check(count()?.textContent === '1,025 / 1,024' && count()?.dataset.over === 'true', 'The count says it is over');
+		check(document.activeElement === description(), 'Typing keeps focus in the description');
+		check(button('Save changes')!.disabled, 'A description over the limit can’t be saved');
+
 		// A value field in a dialog opens its menu inside the dialog and refuses an out-of-range value.
 		assign('assistants');
 		const newProfile = (): HTMLButtonElement | undefined =>

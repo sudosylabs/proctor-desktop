@@ -192,6 +192,16 @@ export const pageMessages = Object.freeze({
 		defaultMessage: '{count} weeks',
 		description: 'How long a range is, in weeks, as 14 weeks.'
 	}),
+	textCount: defineMessage({
+		id: 'page.text.count',
+		defaultMessage: '{length} / {maximum}',
+		description: 'How many characters a long text has of the most it may have, as 420 / 500.'
+	}),
+	textTooLong: defineMessage({
+		id: 'page.text.too.long',
+		defaultMessage: '{name} can be at most {maximum} characters.',
+		description: 'Said when a long text has more characters than the server keeps.'
+	}),
 	fieldRequired: defineMessage({
 		id: 'page.field.required',
 		defaultMessage: 'This is required.',

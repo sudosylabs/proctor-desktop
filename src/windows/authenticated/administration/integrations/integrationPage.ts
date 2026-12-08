@@ -9,6 +9,7 @@ import { isHTMLElement } from '../../../../vs/base/browser/dom.js';
 import { BannerControl } from '../../../workbench/controls/bannerControl.js';
 import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import { TextFieldControl } from '../../../workbench/controls/textField.js';
+import { TextAreaControl } from '../../../workbench/controls/textAreaControl.js';
 import { SelectControl } from '../../../workbench/controls/selectControl.js';
 import { SwitchControl } from '../../../workbench/controls/switchControl.js';
 import { Disposable, type DisposableStore } from '../../../../vs/base/common/lifecycle.js';
@@ -143,7 +144,7 @@ export class IntegrationPage extends Disposable implements PageView {
 					settingText(setting, saved[setting.key])
 				])
 			),
-			raw: plugin.settings
+			raw: readableJson(plugin.settings)
 		};
 	}
 
@@ -305,13 +306,16 @@ export class IntegrationPage extends Disposable implements PageView {
 			id: 'raw',
 			title: format.text('integrationRaw'),
 			description: format.text('integrationRawDescription'),
-			changed: draft.raw !== plugin.settings,
+			changed: draft.raw !== readableJson(plugin.settings),
 			...(this.refused.has('') ? { error: format.text('integrationRawInvalid') } : {}),
+			stacked: true,
 			control: (host, store) => {
 				const input = store.add(
-					new TextFieldControl(host, {
+					new TextAreaControl(host, {
 						label: format.text('integrationRaw'),
 						value: draft.raw,
+						rows: 8,
+						mono: true,
 						disabled: this.saving
 					})
 				);
@@ -502,5 +506,14 @@ export class IntegrationPage extends Disposable implements PageView {
 		this.refused.clear();
 		this.pane.toast(format.text('integrationSavedToast', { name: plugin.name }));
 		void this.plugins.refresh();
+	}
+}
+
+/** JSON laid out one key to a line, as the mono box shows it; text that isn't JSON stays as it is. */
+function readableJson(text: string): string {
+	try {
+		return JSON.stringify(JSON.parse(text), undefined, 2);
+	} catch {
+		return text;
 	}
 }

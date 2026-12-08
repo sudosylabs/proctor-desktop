@@ -14,7 +14,7 @@ import {
 	MutableDisposable,
 	type IDisposable
 } from '../../../../vs/base/common/lifecycle.js';
-import type { AdministrationValue } from '../../../../shared/administration/administrationProtocol.js';
+import { descriptionMaxLength, type AdministrationValue } from '../../../../shared/administration/administrationProtocol.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import { createProctorIcon, proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import type { PageView } from '../../pages/pagePane.js';
@@ -567,10 +567,12 @@ export class RolesPage extends Disposable implements PageView {
 					required: true
 				},
 				{
-					kind: 'text',
+					kind: 'longText',
 					id: 'description',
 					label: this.format.text('structureDescriptionField'),
-					value: start?.description ?? ''
+					value: start?.description ?? '',
+					rows: 2,
+					maximum: descriptionMaxLength
 				},
 				{
 					kind: 'checklist',

@@ -28,6 +28,8 @@ export interface PageSettingRow {
 	readonly short?: boolean | 'choice';
 	/** A field's width in pixels, when the value's form sets it, as a URL's or a number's. */
 	readonly width?: PageSettingWidth;
+	/** Long text: the control sits under the title and description, as wide as the row. */
+	readonly stacked?: boolean;
 	/** What changing it does, in a quiet line under the description. */
 	readonly tags?: string;
 	/** Replaces "Changed" beside the title, as "Replaced" for a secret. */
@@ -75,6 +77,7 @@ export class PageSettings extends Disposable {
 							mono: String(row.mono === true),
 							short: row.short === 'choice' ? 'choice' : String(row.short === true),
 							error: String(row.error !== undefined),
+							stacked: String(row.stacked === true),
 							...(row.width === undefined ? {} : { width: String(row.width) })
 						}
 					},

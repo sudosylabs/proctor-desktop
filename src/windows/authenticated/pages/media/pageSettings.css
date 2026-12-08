@@ -137,6 +137,18 @@
 		flex: none;
 		justify-content: flex-end;
 	}
+	/* Long text under its title and description, as wide as the row. */
+	.prctr-page-settings .prctr-page-settings__row[data-stacked='true'] {
+		align-items: stretch;
+		flex-direction: column;
+		gap: 10px;
+		padding-block: 14px 16px;
+	}
+	.prctr-page-settings
+		.prctr-page-settings__row[data-stacked='true']
+		.prctr-page-settings__control {
+		display: block;
+	}
 	/* Text a person types is 280 pixels wide, a choice 200, as the boards draw them. */
 	.prctr-page-settings .prctr-page-settings__control > .prctr-text-field {
 		inline-size: 280px;

@@ -16,7 +16,8 @@ import {
 	ADMINISTRATION_PAGE_SIZE,
 	type AdministrationChangeIntent,
 	type AdministrationValue,
-	type AdministrationIntentOf
+	type AdministrationIntentOf,
+	descriptionMaxLength
 } from '../../../../shared/administration/administrationProtocol.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
@@ -1101,6 +1102,7 @@ export class StructurePage extends Disposable implements PageView {
 				label: this.format.text('structureDescriptionField'),
 				value: current?.description ?? '',
 				rows: 2,
+				maximum: descriptionMaxLength,
 				hint: this.format.text('structureOptional')
 			}
 		];

@@ -9,6 +9,7 @@ import { isHTMLElement } from '../../../../vs/base/browser/dom.js';
 import { BannerControl } from '../../../workbench/controls/bannerControl.js';
 import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import { TextFieldControl } from '../../../workbench/controls/textField.js';
+import { TextAreaControl } from '../../../workbench/controls/textAreaControl.js';
 import { SegmentedControl } from '../../../workbench/controls/segmentedControl.js';
 import { SelectControl } from '../../../workbench/controls/selectControl.js';
 import {
@@ -17,17 +18,13 @@ import {
 	type DisposableStore,
 	type IDisposable
 } from '../../../../vs/base/common/lifecycle.js';
-import type {
-	AdministrationIntentOf,
-	AdministrationValue,
-	desktopArchitectures,
-	desktopPlatforms
-} from '../../../../shared/administration/administrationProtocol.js';
+import { reasonMaxLength, type AdministrationIntentOf, type AdministrationValue, type desktopArchitectures, type desktopPlatforms } from '../../../../shared/administration/administrationProtocol.js';
 import { IClipboardService } from '../../../../vs/platform/clipboard/common/clipboardService.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import type { PageView } from '../../pages/pagePane.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
+import { IPageFormatService } from '../../pages/pageFormat.js';
 import { PageSection } from '../../pages/pageSection.js';
 import { PageSettings } from '../../pages/pageSettings.js';
 import { PageTable } from '../../pages/pageTable.js';
@@ -54,6 +51,8 @@ interface Draft {
 }
 
 const HOUR = 60 * 60 * 1000;
+/** The most characters the server keeps in the message Desktop shows. */
+const MESSAGE_MAXIMUM = 500;
 /** A plain release version, as the server takes it: "1.4.0". */
 const VERSION = /^\d+\.\d+\.\d+$/;
 
@@ -87,7 +86,8 @@ export class DesktopPage extends Disposable implements PageView {
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IPagePaneContext private readonly pane: IPagePaneContext,
-		@IClipboardService private readonly clipboard: IClipboardService
+		@IClipboardService private readonly clipboard: IClipboardService,
+		@IPageFormatService private readonly pageFormat: IPageFormatService
 	) {
 		super();
 		this.changes = this._register(instantiationService.createInstance(AdminChanges));
@@ -365,6 +365,7 @@ export class DesktopPage extends Disposable implements PageView {
 		const draft = this.draft;
 		const maintenance = draft.availability === 'maintenance';
 		const availabilityChanged = draft.availability !== desktop.availability;
+		const messageError = this.messageError(draft);
 		this.availabilityRows.render([
 			{
 				id: 'availability',
@@ -403,21 +404,30 @@ export class DesktopPage extends Disposable implements PageView {
 				title: this.format.text('desktopMessage'),
 				description: this.format.text('desktopMessageDescription'),
 				changed: draft.message.trim() !== desktop.message,
+				...(messageError === undefined ? {} : { error: messageError }),
+				stacked: true,
 				control: (host: HTMLElement, store: DisposableStore) => {
-					const input = store.add(
-						new TextFieldControl(host, {
-							label: this.format.text('desktopMessage'),
+					const area = store.add(
+						new TextAreaControl(host, {
 							value: draft.message,
+							rows: 3,
+							label: this.format.text('desktopMessage'),
+							maximum: MESSAGE_MAXIMUM,
+							count: (length, maximum) => this.pageFormat.text('textCount', {
+								length: this.pageFormat.count(length),
+								maximum: this.pageFormat.count(maximum)
+							}),
 							disabled: this.saving
 						})
 					);
 					store.add(
-						input.onDidChange((value) => {
+						area.onDidChange((value) => {
 							const before = draft.message.trim() !== desktop.message;
 							draft.message = value;
 
-							if (before !== (value.trim() !== desktop.message)) { this.renderKeepingFocus(); }
-							else { this.updateButtons(); }
+							if (before !== (value.trim() !== desktop.message) || messageError !== this.messageError(draft)) {
+								this.renderKeepingFocus();
+							} else { this.updateButtons(); }
 						})
 					);
 				}
@@ -565,12 +575,19 @@ export class DesktopPage extends Disposable implements PageView {
 		const setting = isHTMLElement(active)
 			? active.closest<HTMLElement>('[data-setting]')?.dataset.setting
 			: undefined;
+		const caret =
+			isHTMLElement(active) && active.tagName === 'TEXTAREA'
+				? (active as HTMLTextAreaElement).selectionStart
+				: null;
 		this.render();
 		if (setting === undefined) { return; }
 		const row = document.querySelector<HTMLElement>(
 			`.prctr-page-settings [data-setting="${CSS.escape(setting)}"]`
 		);
-		row?.querySelector<HTMLElement>('input, select, [aria-checked="true"], button')?.focus();
+		const target = row?.querySelector<HTMLElement>('textarea, input, select, [aria-checked="true"], button');
+		target?.focus();
+
+		if (caret !== null && target?.tagName === 'TEXTAREA') { (target as HTMLTextAreaElement).setSelectionRange(caret, caret); }
 	}
 
 	private updateButtons(): void {
@@ -598,9 +615,18 @@ export class DesktopPage extends Disposable implements PageView {
 		this.save.setState({
 			label: this.format.text(starting ? 'desktopStartMaintenance' : 'settingsSave'),
 			icon: proctorIconFactory(starting ? 'action.maintenance' : 'action.confirm'),
-			disabled: draft !== undefined && this.invalidRelease(draft),
+			disabled: draft !== undefined && (this.invalidRelease(draft) || this.messageError(draft) !== undefined),
 			busy: this.saving
 		});
+	}
+
+	private messageError(draft: Draft): string | undefined {
+		return draft.message.trim().length > MESSAGE_MAXIMUM
+			? this.pageFormat.text('textTooLong', {
+				name: this.format.text('desktopMessage'),
+				maximum: this.pageFormat.count(MESSAGE_MAXIMUM)
+			})
+			: undefined;
 	}
 
 	private intent(
@@ -727,10 +753,13 @@ export class DesktopPage extends Disposable implements PageView {
 						required: true
 					},
 				{
-					kind: 'text',
+					kind: 'longText',
 					id: 'reason',
 					label: this.format.text('desktopBlockReason'),
+					hint: this.format.text('desktopBlockReasonHint'),
 					value: '',
+					rows: 2,
+					maximum: reasonMaxLength,
 					required: true
 				}
 			],

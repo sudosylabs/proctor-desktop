@@ -11,11 +11,7 @@ import {
 	MutableDisposable,
 	type IDisposable
 } from '../../../../vs/base/common/lifecycle.js';
-import type {
-	AdministrationFailure,
-	AdministrationResponse,
-	AdministrationValue
-} from '../../../../shared/administration/administrationProtocol.js';
+import { descriptionMaxLength, type AdministrationFailure, type AdministrationResponse, type AdministrationValue } from '../../../../shared/administration/administrationProtocol.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import type { PageView } from '../../pages/pagePane.js';
@@ -544,7 +540,9 @@ export class ClassPage extends Disposable implements PageView {
 					kind: 'longText',
 					id: 'description',
 					label: this.format.text('structureDescriptionField'),
-					value: klass.description
+					value: klass.description,
+					rows: 2,
+					maximum: descriptionMaxLength
 				}
 			],
 			submit: (values) => ({

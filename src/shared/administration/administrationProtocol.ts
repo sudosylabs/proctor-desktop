@@ -21,6 +21,11 @@ import {
  * change; operations, URLs, headers and credentials never cross IPC. The server authorizes every
  * operation: a refusal is an answer, never a hint that something exists.
  */
+/** The most characters the server keeps in a description: an institution's, a role's, a unit's or a class's. */
+export const descriptionMaxLength = 1024;
+/** The most characters the server keeps in why an administrator did something. */
+export const reasonMaxLength = 500;
+
 export const ADMINISTRATION_CHANNEL = 'prctr:authenticated:administration';
 /** The page sizes an administration list offers. */
 export const ADMINISTRATION_PAGE_SIZES = [10, 25, 50] as const;

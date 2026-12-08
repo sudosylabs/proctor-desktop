@@ -8,6 +8,7 @@
 import { isHTMLElement } from '../../../../vs/base/browser/dom.js';
 import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import { TextFieldControl } from '../../../workbench/controls/textField.js';
+import { TextAreaControl } from '../../../workbench/controls/textAreaControl.js';
 import {
 	parseValue,
 	valueProblem,
@@ -16,10 +17,7 @@ import {
 import { PageValuePicker, valueWords, type PageValueTyping } from '../../pages/pageValuePicker.js';
 import { IPageFormatService } from '../../pages/pageFormat.js';
 import { Disposable, type DisposableStore } from '../../../../vs/base/common/lifecycle.js';
-import type {
-	AdministrationIntentOf,
-	AdministrationValue
-} from '../../../../shared/administration/administrationProtocol.js';
+import { descriptionMaxLength, type AdministrationIntentOf, type AdministrationValue } from '../../../../shared/administration/administrationProtocol.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import type { PageView } from '../../pages/pagePane.js';
@@ -232,12 +230,7 @@ export class InstitutionPage extends Disposable implements PageView {
 				institution.name,
 				true
 			),
-			this.textRow(
-				'description',
-				'institutionDescriptionLabel',
-				'institutionDescriptionDescription',
-				institution.description
-			),
+			this.descriptionRow(institution.description),
 		]);
 		this.limitRows.render(
 			LIMITS.map((spec) => {
@@ -262,7 +255,7 @@ export class InstitutionPage extends Disposable implements PageView {
 	}
 
 	private textRow(
-		field: 'displayName' | 'name' | 'description',
+		field: 'displayName' | 'name',
 		title: AdministrationText,
 		description: AdministrationText,
 		saved: string,
@@ -296,6 +289,56 @@ export class InstitutionPage extends Disposable implements PageView {
 				);
 			}
 		};
+	}
+
+	/** The description is a few sentences: a box under its title that grows as it is typed. */
+	private descriptionRow(saved: string): PageSettingRow {
+		const draft = this.draft!;
+		const title = this.format.text('institutionDescriptionLabel');
+		const error = this.descriptionError(title);
+
+		return {
+			id: 'description',
+			title,
+			description: this.format.text('institutionDescriptionDescription'),
+			changed: draft.description.trim() !== saved,
+			...(error === undefined ? {} : { error }),
+			stacked: true,
+			control: (host: HTMLElement, store: DisposableStore) => {
+				const area = store.add(
+					new TextAreaControl(host, {
+						value: draft.description,
+						rows: 3,
+						label: title,
+						maximum: descriptionMaxLength,
+						count: (length, maximum) => this.pageFormat.text('textCount', {
+							length: this.pageFormat.count(length),
+							maximum: this.pageFormat.count(maximum)
+						}),
+						disabled: this.saving
+					})
+				);
+				store.add(
+					area.onDidChange((value) => {
+						const before = draft.description.trim() !== saved;
+						draft.description = value;
+
+						if (before !== (value.trim() !== saved) || error !== this.descriptionError(title)) {
+							this.renderKeepingFocus();
+						} else { this.updateButtons(); }
+					})
+				);
+			}
+		};
+	}
+
+	private descriptionError(title: string): string | undefined {
+		return this.draft!.description.trim().length > descriptionMaxLength
+			? this.pageFormat.text('textTooLong', {
+				name: title,
+				maximum: this.pageFormat.count(descriptionMaxLength)
+			})
+			: undefined;
 	}
 
 	private limitControl(
@@ -392,17 +435,19 @@ export class InstitutionPage extends Disposable implements PageView {
 			? active.closest<HTMLElement>('[data-setting]')?.dataset.setting
 			: undefined;
 		const caret =
-			isHTMLElement(active) && active.tagName === 'INPUT'
-				? (active as HTMLInputElement).selectionStart
+			isHTMLElement(active) && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')
+				? (active as HTMLInputElement | HTMLTextAreaElement).selectionStart
 				: null;
 		this.render();
 		if (setting === undefined) { return; }
 		const target = document.querySelector<HTMLElement>(
-			`.prctr-page-settings [data-setting="${CSS.escape(setting)}"] :is(input, select, .prctr-value-picker__trigger)`
+			`.prctr-page-settings [data-setting="${CSS.escape(setting)}"] :is(input, textarea, select, .prctr-value-picker__trigger)`
 		);
 		target?.focus();
 
-		if (caret !== null && target?.tagName === 'INPUT') { (target as HTMLInputElement).setSelectionRange(caret, caret); }
+		if (caret !== null && (target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA')) {
+			(target as HTMLInputElement | HTMLTextAreaElement).setSelectionRange(caret, caret);
+		}
 	}
 
 	/** The draft differs from the server, or holds a limit typed but not yet valid. */
@@ -420,6 +465,7 @@ export class InstitutionPage extends Disposable implements PageView {
 			draft !== undefined &&
 			(draft.displayName.trim() === '' ||
 				draft.name.trim() === '' ||
+				draft.description.trim().length > descriptionMaxLength ||
 				LIMITS.some((spec) => this.limitError(spec) !== undefined))
 		);
 	}

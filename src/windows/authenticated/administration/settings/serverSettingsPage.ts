@@ -46,6 +46,7 @@ import { SegmentedControl } from '../../../workbench/controls/segmentedControl.j
 import { SelectControl } from '../../../workbench/controls/selectControl.js';
 import { SwitchControl } from '../../../workbench/controls/switchControl.js';
 import { TextFieldControl } from '../../../workbench/controls/textField.js';
+import { TextAreaControl } from '../../../workbench/controls/textAreaControl.js';
 import { createElementFactory } from '../../../workbench/documentElements.js';
 import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import { PageFormDialog, type PageFormField } from '../../pages/pageFormDialog.js';
@@ -151,6 +152,11 @@ const groupText: Readonly<Partial<Record<SettingsCategory, Readonly<Record<strin
 };
 
 /** A string's field width by the form the schema says it takes. */
+/** A certificate the server names by its PEM form: typed or pasted in full, in the mono face. */
+function isPem(field: SettingField): boolean {
+	return field.type === 'string' && !field.secret && field.path.endsWith('PEM');
+}
+
 function textWidth(format: string | undefined): PageSettingWidth {
 	return format === 'url' ? 380 : format === 'host:port' ? 260 : 300;
 }
@@ -790,6 +796,25 @@ export class ServerSettingsPage extends Disposable implements PageView {
 		const numeric = field.type === 'integer' || field.type === 'number';
 		const text = value === undefined || value === null ? '' : String(value);
 
+		if (isPem(field)) {
+			return {
+				...base,
+				stacked: true,
+				control: (host, store) => {
+					const area = store.add(
+						new TextAreaControl(host, {
+							label: field.label,
+							value: text,
+							rows: 8,
+							mono: true,
+							disabled
+						})
+					);
+					store.add(area.onDidChange((typed) => this.editText(field, typed)));
+				}
+			};
+		}
+
 		return {
 			...base,
 			// An address or a name a person reads keeps the interface face; a code is mono.
@@ -1196,16 +1221,19 @@ export class ServerSettingsPage extends Disposable implements PageView {
 		const setting = isHTMLElement(active)
 			? active.closest<HTMLElement>('[data-setting]')?.dataset.setting
 			: undefined;
-		const typing = isHTMLElement(active) && active.matches('input[type="text"], input:not([type])');
-		const caret = typing ? (active as HTMLInputElement).selectionStart : null;
+		const typing = isHTMLElement(active) && active.matches('input[type="text"], input:not([type]), textarea');
+		const caret = typing ? (active as HTMLInputElement | HTMLTextAreaElement).selectionStart : null;
 		this.render();
 		if (setting === undefined) { return; }
 		const row = this.main.querySelector<HTMLElement>(`[data-setting="${CSS.escape(setting)}"]`);
 		const target = row?.querySelector<HTMLElement>(
-			typing ? 'input' : 'input, select, [role="switch"], [role="radio"], button'
+			typing ? 'input, textarea' : 'input, select, [role="switch"], [role="radio"], button'
 		);
 		target?.focus();
-		if (typing && target instanceof HTMLInputElement && caret !== null) { target.setSelectionRange(caret, caret); }
+
+		if (typing && (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) && caret !== null) {
+			target.setSelectionRange(caret, caret);
+		}
 	}
 
 	private replaceSecret(field: SettingField, set: boolean): void {

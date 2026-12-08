@@ -602,6 +602,11 @@ const sharedMessages = Object.freeze({
 		defaultMessage: 'Why',
 		description: 'Field: why the build is blocked.'
 	}),
+	desktopBlockReasonHint: defineMessage({
+		id: 'administration.desktop.block.reason.hint',
+		defaultMessage: 'Shown to people whose build is blocked, and in Audits.',
+		description: 'Under Why in the block dialog.'
+	}),
 	desktopBlockConfirm: defineMessage({
 		id: 'administration.desktop.block.confirm',
 		defaultMessage: 'Block build',
