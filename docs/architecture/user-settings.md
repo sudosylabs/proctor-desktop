@@ -57,15 +57,35 @@ registry.
 Use explicit storage scopes:
 
 - `portableUser` is the server User Settings Document;
-- `device` stores safe machine-local preferences through approved storage;
-- `principalComposition` stores safe AuthenticatedWindow presentation;
-- `attemptPresentation` stores safe CandidateWindow layout for one Attempt;
+- `device` is this computer, kept by Electron main;
+- `person` is one Principal on one Institution on this computer, kept by
+  Electron main;
 - `windowSession` is discarded with its window.
 
-Each category declares sensitivity, schema, lifecycle, cleanup owner, and
-whether it may be cached. Generic workbench restoration stores presentation,
-not setting authority. Another Principal cannot enumerate or apply protected
-settings/cache data.
+### This computer's storage
+
+Electron main owns one file, `storage.json` in the state directory, through
+`IStorageMainService` (`src/main/storage`). It holds `device` values and, for
+each person who signed in, `person` values under a SHA-256 of their Institution
+origin and Principal id, so the file names nobody. It keeps at most 32 people,
+forgetting the least recently changed. Writes are queued, coalesced and atomic
+(temporary file, then rename, mode 0600). A damaged file, an unknown key or a
+value its key refuses is dropped when read; old stores are not migrated.
+
+Every key is declared once in `src/shared/storage/storedKeys.ts` with its scope,
+the windows that may read and change it (none means main alone), a length
+limit and a validator. Main refuses anything else, whoever asks.
+
+Windows use VS Code's `IStorageService`. `ProctorStorageService` backs
+`APPLICATION` with `device` and `PROFILE` with `person`; `WORKSPACE` and
+`APPLICATION_SHARED` stay in window memory, as do undeclared keys. It reads its
+snapshot through the window's closed `storage` preload capability before the
+workbench starts and sends each change to a declared key it may keep. Main
+takes the person from the window's descriptor, never the request. LaunchWindow
+has no storage capability.
+
+Nothing kept here is setting authority, an authorization input, a credential,
+content, exam material, browser activity or evidence.
 
 ## Effective configuration
 
@@ -262,15 +282,18 @@ on the Settings page. Color schemas and registry metadata belong to the theme
 engine; a settings document cannot add a color registration.
 
 LaunchWindow opens before sign-in, so it uses the scheme last chosen on this
-computer. `FileWindowAppearanceStore`
-(`src/main/windows/windowAppearanceStore.ts`) remembers the
-signed-in window's scheme in `window-appearance.json` under the user data
-directory, and Electron main applies it through `nativeTheme.themeSource`. That
-file is a device presentation cache, not a User Settings source.
+computer. Electron main keeps the signed-in window's scheme as the main-only
+`window.colorScheme` key and applies it through `nativeTheme.themeSource`. It is
+a device presentation cache, not a User Settings source.
+
+A registered setting declared with `storage: 'device'`, such as
+`browser.presentation.zoom`, belongs to this computer: the Settings page reads
+and changes it through the window's `IStorageService` and never writes it to
+`settings.json`.
 
 System notifications is a device-only preference, not a registered setting.
-Electron main keeps it in `system-notifications.json` under the user data
-directory (on unless turned off) and alone shows the operating system's
+Electron main keeps it as the main-only `notifications.system` key (on unless
+turned off) and alone shows the operating system's
 banners: new unread attention and failure items from the inbox, by title only,
 while AuthenticatedWindow is not in front. They live with that window, so none
 shows once CandidateWindow opens. Settings › Notifications reads and changes the

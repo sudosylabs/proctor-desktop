@@ -8,7 +8,7 @@
 import assert from 'node:assert';
 import { suite, test } from '../../vs/base/common/upstream/testAdapter.ts';
 import { NotificationService } from '../../../src/vs/workbench/services/notification/common/notificationService.ts';
-import { NotificationStorage } from '../../../src/shared/notification/notificationStorage.ts';
+import { InMemoryStorageService } from '../../../src/vs/platform/storage/common/storage.ts';
 import { NotificationProgressService } from '../../../src/shared/notification/notificationProgress.ts';
 import {
 	Severity,
@@ -18,7 +18,7 @@ import {
 
 void suite('Notification service boundary', () => {
 	test('filters retain notifications and urgent messages bypass ordinary suppression', () => {
-		const service = new NotificationService(new NotificationStorage());
+		const service = new NotificationService(new InMemoryStorageService());
 
 		try {
 			service.setFilter(NotificationsFilter.ERROR);
@@ -37,7 +37,7 @@ void suite('Notification service boundary', () => {
 		}
 	});
 	test('prompt keepOpen and onCancel preserve distinct outcomes', async () => {
-		const service = new NotificationService(new NotificationStorage());
+		const service = new NotificationService(new InMemoryStorageService());
 
 		try {
 			let calls = 0,
@@ -64,7 +64,7 @@ void suite('Notification service boundary', () => {
 		}
 	});
 	test('suppression persists and does not mutate caller-owned actions', async () => {
-		const storage = new NotificationStorage();
+		const storage = new InMemoryStorageService();
 		const service = new NotificationService(storage);
 
 		try {
@@ -84,7 +84,7 @@ void suite('Notification service boundary', () => {
 		}
 	});
 	test('fast delayed progress does not flash a notification', async () => {
-		const service = new NotificationService(new NotificationStorage());
+		const service = new NotificationService(new InMemoryStorageService());
 		const progress = new NotificationProgressService(service, 'Cancel');
 
 		try {
@@ -99,7 +99,7 @@ void suite('Notification service boundary', () => {
 		}
 	});
 	test('cancellable progress invokes the operation owner and closes presentation', async () => {
-		const service = new NotificationService(new NotificationStorage());
+		const service = new NotificationService(new InMemoryStorageService());
 		const progress = new NotificationProgressService(service, 'Cancel');
 
 		try {
@@ -122,7 +122,7 @@ void suite('Notification service boundary', () => {
 		}
 	});
 	test('service disposal closes all owned handles', () => {
-		const service = new NotificationService(new NotificationStorage());
+		const service = new NotificationService(new InMemoryStorageService());
 		let closed = 0;
 		service
 			.notify({ message: 'Working', severity: Severity.Info, progress: { infinite: true } })

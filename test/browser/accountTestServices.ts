@@ -5,6 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
+import { IStorageService, InMemoryStorageService } from '../../src/vs/platform/storage/common/storage.ts';
 import { IServerDataService, ServerDataService } from '../../src/shared/serverData/serverData.ts';
 import { SyncDescriptor } from '../../src/vs/platform/instantiation/common/descriptors.ts';
 import {
@@ -76,6 +77,8 @@ export interface AccountTestServicesOptions {
 	readonly openAdministration?: (page: string, subject?: string) => void;
 	/** This computer's system notifications choice, as main would keep it. */
 	readonly systemNotifications?: SystemNotificationsClient;
+	/** What the window keeps on this computer; in memory unless given. */
+	readonly storage?: IStorageService;
 }
 
 /** Main's keeping of the system notifications choice, in memory. */
@@ -113,6 +116,8 @@ export function createAccountTestServices(options: AccountTestServicesOptions): 
 	});
 	const pageFormat = new PageFormatService(options.now, localization, windowService);
 	const notifications = new NotificationCenter(undefined, 'test', options.now);
+	const ownStorage = options.storage === undefined ? new InMemoryStorageService() : undefined;
+	const storage = options.storage ?? ownStorage!;
 	const services = new ServiceCollection(
 		[IWorkbenchWindowService, windowService],
 		[IWorkbenchOverlayService, options.overlays],
@@ -133,7 +138,8 @@ export function createAccountTestServices(options: AccountTestServicesOptions): 
 		],
 		[IAdministrationFormatService, new AdministrationFormatService(localization, pageFormat)],
 		[IAdministrationListsService, new SyncDescriptor(AdministrationListsService)],
-		[IServerDataService, serverData]
+		[IServerDataService, serverData],
+		[IStorageService, storage]
 	);
 	const instantiationService = new InstantiationService(services, true);
 
@@ -142,6 +148,7 @@ export function createAccountTestServices(options: AccountTestServicesOptions): 
 		dispose: () => {
 			instantiationService.dispose();
 			notifications.dispose();
+			ownStorage?.dispose();
 			serverData.dispose();
 		}
 	};

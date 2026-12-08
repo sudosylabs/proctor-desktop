@@ -6,6 +6,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { EffectiveSettingId } from '../settings/settingsManifest.js';
+import { settingsRegistry } from '../settings/settingsRegistry.js';
 import type { ProctorIconId } from '../theme/proctorIcons.js';
 
 /**
@@ -32,6 +33,14 @@ export type SettingRowId = EffectiveSettingId | DeviceSettingId;
 
 export function isDeviceSetting(id: SettingRowId): id is DeviceSettingId {
 	return (deviceSettingIds as readonly string[]).includes(id);
+}
+
+/**
+ * A registered setting this computer keeps, such as the exam browser's zoom: the window's storage
+ * holds it, so it is never written to settings.json.
+ */
+export function isComputerSetting(id: SettingRowId): id is EffectiveSettingId {
+	return !isDeviceSetting(id) && settingsRegistry.declaration(id)?.storage === 'device';
 }
 
 /** A choice of fixed values. `label` names a page message; the value is what is stored. */

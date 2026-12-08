@@ -5,6 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
+import { InMemoryStorageService, StorageScope } from '../../src/vs/platform/storage/common/storage.ts';
 import { SETTINGS_MANIFEST } from '../../src/shared/settings/settingsManifest.ts';
 import { SETTINGS_SAVE_DELAY_MS } from '../../src/shared/account/settingsPresentation.ts';
 import type { UserSettingsProjection } from '../../src/shared/settings/settingsRendererProtocol.ts';
@@ -277,11 +278,13 @@ export async function runAccountTests(document: Document): Promise<void> {
 		}
 	};
 	const systemNotifications = memorySystemNotifications();
+	const storage = new InMemoryStorageService();
 	const services = createAccountTestServices({
 		document,
 		account,
 		settings: settingsClient,
 		systemNotifications,
+		storage,
 		localization: createLocalization({
 			requestedLocale: 'en',
 			messages: [
@@ -1528,6 +1531,23 @@ export async function runAccountTests(document: Document): Promise<void> {
 			settingsCommits.length === commitsBefore,
 			'Turning System notifications off goes to main, not to the account’s settings'
 		);
+		settingTabs[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+		const browserZoom = settingRow('browser.presentation.zoom').querySelector<HTMLSelectElement>('select')!;
+		browserZoom.value = [...browserZoom.options].find((option) => option.textContent!.startsWith('125'))!.value;
+		browserZoom.dispatchEvent(new Event('change', { bubbles: true }));
+		check(
+			storage.get('browser.presentation.zoom', StorageScope.APPLICATION) === '125' &&
+			settingsCommits.length === commitsBefore &&
+			buttonIn(settingRow('browser.presentation.zoom'), 'Reset to 100%')?.hidden === false,
+			'Exam browser zoom is kept on this computer, never in the account’s settings'
+		);
+		buttonIn(settingRow('browser.presentation.zoom'), 'Reset to 100%')!.click();
+		check(
+			storage.get('browser.presentation.zoom', StorageScope.APPLICATION) === undefined &&
+			browserZoom.selectedOptions[0]?.textContent!.startsWith('100') === true,
+			'Reset forgets this computer’s zoom'
+		);
+		settingTabs[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
 		settingTabs[3]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
 		check(
 			root.textContent!.includes('High contrast and Interface size are under Appearance.'),
@@ -1645,6 +1665,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 		heldSaves.clear();
 		pane.dispose();
 		overlays.dispose();
+		storage.dispose();
 		host.remove();
 		background.remove();
 	}

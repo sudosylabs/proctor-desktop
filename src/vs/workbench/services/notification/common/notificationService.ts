@@ -9,7 +9,7 @@ import { NotificationsModel, ChoiceAction, NotificationChangeType } from '../../
 import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
 import { Emitter, Event } from '../../../../base/common/event.js';
 import { IAction, Action } from '../../../../base/common/actions.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../../shared/notification/notificationStorage.js';
+import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 
 export class NotificationService extends Disposable implements INotificationService {
 

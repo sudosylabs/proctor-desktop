@@ -5,36 +5,30 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
+import { IStorageService, StorageScope, StorageTarget } from '../../../vs/platform/storage/common/storage.js';
 import { IWorkbenchWindowService } from '../workbenchServices.js';
-import {
-	NotificationCenter,
-	notificationStateCategory
-} from '../../../shared/notificationCenter/notificationCenter.js';
+import { NotificationCenter } from '../../../shared/notificationCenter/notificationCenter.js';
+
+const STATE_KEY = 'notificationCenter.state';
 
 /**
- * The window's notification center, remembering read state in this device's storage under the
- * signed-in person and their server, so another account on the same computer starts afresh.
+ * The window's notification center, remembering read state on this computer for the signed-in
+ * person on their server, so another account on the same computer starts afresh.
  */
 export class NotificationCenterService extends NotificationCenter {
-	constructor(@IWorkbenchWindowService windowService: IWorkbenchWindowService) {
-		const binding = windowService.binding;
-		const identity = binding.kind === 'authenticated' ? binding.identity : undefined;
-		const owner =
-			identity === undefined
-				? undefined
-				: `${identity.institutionOrigin}|${identity.principalId}`;
+	constructor(
+		@IWorkbenchWindowService windowService: IWorkbenchWindowService,
+		@IStorageService storage: IStorageService
+	) {
 		super(
-			owner === undefined ? undefined : storageOf(windowService.document),
-			`${notificationStateCategory.id}.${owner ?? 'none'}`,
+			windowService.binding.kind === 'authenticated'
+				? {
+					getItem: (key) => storage.get(key, StorageScope.PROFILE) ?? null,
+					setItem: (key, value) => storage.store(key, value, StorageScope.PROFILE, StorageTarget.MACHINE)
+				}
+				: undefined,
+			STATE_KEY,
 			Date.now
 		);
-	}
-}
-
-function storageOf(document: Document): Storage | undefined {
-	try {
-		return document.defaultView?.localStorage;
-	} catch {
-		return undefined;
 	}
 }

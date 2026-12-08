@@ -8,6 +8,7 @@
 // First, so its stylesheet declares the cascade layer order before any other.
 import '../workbench/documentLayout.js';
 import type { ServiceCollection } from '../../vs/platform/instantiation/common/serviceCollection.js';
+import type { StorageClient } from '../../shared/storage/storageProtocol.js';
 import type { CandidateWindowDescriptor } from '../../shared/windows/windowProtocol.js';
 import { bootstrapWorkbench } from '../workbench/bootstrap.js';
 import { candidateComposition } from './candidateManifest.js';
@@ -31,6 +32,7 @@ interface CandidatePreloadApi {
 	bootstrap(): Promise<CandidateWindowDescriptor>;
 	readonly security: CandidateSecurityRendererClient;
 	readonly browser: IntegratedBrowserRendererClient;
+	readonly storage: StorageClient;
 }
 const api = (globalThis as unknown as { readonly proctorCandidate?: CandidatePreloadApi })
 	.proctorCandidate;
@@ -53,7 +55,7 @@ const candidateWindow = await bootstrapWorkbench(
 		integratedBrowserContribution,
 		examSecurityContribution
 	],
-	{ services: [registerPreloadServices] }
+	{ storage: preload.storage, services: [registerPreloadServices] }
 );
 globalThis.addEventListener('pagehide', () => candidateWindow.disposables.dispose(), {
 	once: true

@@ -110,11 +110,6 @@ export async function mountExamActivityFixture(
 		'administration'
 	]
 ) {
-	// The harness keeps local storage between runs; news read in an earlier run starts unread.
-	const storage = document.defaultView?.localStorage;
-
-	for (const key of Object.keys(storage ?? {})) { if (key.startsWith('prctr.authenticated.notifications.')) { storage?.removeItem(key); } }
-
 	const settings: SettingsRendererClient = {
 		projection: () => new Promise(() => { }),
 		async preview() { },

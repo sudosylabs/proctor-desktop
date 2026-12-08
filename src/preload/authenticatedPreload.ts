@@ -22,6 +22,7 @@ import {
 	validateAdministrationResponse
 } from '../shared/administration/administrationProtocol.js';
 import { contextBridge, ipcRenderer } from 'electron';
+import { createStoragePreloadClient } from './storagePreload.js';
 import { LOG_CHANNEL, validateLogEntry } from '../shared/log/logEntry.js';
 import {
 	AUTHENTICATED_SETTINGS_CHANNELS,
@@ -114,6 +115,7 @@ contextBridge.exposeInMainWorld(
 					)
 				)
 		}),
+		storage: createStoragePreloadClient('authenticated'),
 		systemNotifications: Object.freeze({
 			isEnabled: async () =>
 				validateSystemNotificationsEnabled(

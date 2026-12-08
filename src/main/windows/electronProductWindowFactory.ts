@@ -7,6 +7,7 @@
 // Adapted from microsoft/vscode src/vs/platform/windows/electron-main/windows.ts at c89cda63.
 
 import { LogIpcBridge } from '../log/logIpc.js';
+import { StorageIpcBridge } from '../storage/storageIpc.js';
 import { IWindowAppearanceStore } from './windowAppearanceStore.js';
 import { ExamActivityIpcBridge } from '../examActivity/examActivityIpc.js';
 
@@ -319,6 +320,7 @@ class ElectronManagedProductWindow implements ManagedProductWindow {
 	#systemNotificationsBridge: SystemNotificationsIpcBridge | undefined;
 	#systemNotifications: SystemNotificationPresenter | undefined;
 	#logBridge: LogIpcBridge | undefined;
+	#storageBridge: StorageIpcBridge | undefined;
 	#settings: {dispose(): void} | undefined;
 	#settingsNativeBridge: SettingsNativeIpcBridge | undefined;
 	#launchMenu: { dispose(): void } | undefined;
@@ -424,6 +426,9 @@ class ElectronManagedProductWindow implements ManagedProductWindow {
 					createElectronSystemNotificationHost(window)
 				);
 			}
+			// Every window keeps values on the same channel, so the handler is the window's own.
+			if (descriptor.kind !== 'launch')
+				this.#storageBridge = instantiationService.createInstance(StorageIpcBridge, window.webContents.ipc, descriptor, authorize);
 			// Every window logs on the same channel, so the handler is the window's own, not global.
 			if (descriptor.kind === 'authenticated' || descriptor.kind === 'launch')
 				this.#logBridge = instantiationService.createInstance(LogIpcBridge, window.webContents.ipc, descriptor.kind, authorize);
@@ -479,6 +484,7 @@ class ElectronManagedProductWindow implements ManagedProductWindow {
 				this.#systemNotificationsBridge,
 				this.#systemNotifications,
 				this.#logBridge,
+				this.#storageBridge,
 				this.#settings,
 				this.#settingsNativeBridge,
 				this.#windowChromeBridge,
@@ -557,6 +563,7 @@ class ElectronManagedProductWindow implements ManagedProductWindow {
 				this.#systemNotificationsBridge,
 				this.#systemNotifications,
 				this.#logBridge,
+				this.#storageBridge,
 				this.#settings,
 				this.#settingsNativeBridge,
 			this.#windowChromeBridge,

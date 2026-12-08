@@ -12,6 +12,7 @@ import { createDesktopWorkbenchContribution } from '../../src/windows/workbench/
 import { authenticatedFrameContribution } from '../../src/windows/authenticated/authenticated.contribution.js';
 import { IAuthenticatedNavigationService } from '../../src/shared/authenticatedNavigation/authenticatedNavigation.js';
 import { ICommandService } from '../../src/vs/platform/commands/common/commands.js';
+import { IStorageService, StorageScope } from '../../src/vs/platform/storage/common/storage.js';
 import { isMacintosh } from '../../src/vs/base/common/platform.js';
 import { settingsContribution } from '../../src/windows/authenticated/settings/settings.contribution.js';
 import type { UserSettingsProjection } from '../../src/shared/settings/settingsRendererProtocol.js';
@@ -75,10 +76,7 @@ function key(target: Element, key: string, init: KeyboardEventInit = {}): void {
 	);
 }
 
-const LAYOUT_KEYS = [
-	'prctr.authenticated.layout.sidebarVisible',
-	'prctr.authenticated.layout.sidebarWidth'
-];
+const LAYOUT_KEYS = ['authenticated.sidebar.visible', 'authenticated.sidebar.width'] as const;
 
 /** The production frame in a resizable window-sized frame, with no server or Settings runtime. */
 export async function runAuthenticatedFrameTests(): Promise<void> {
@@ -89,18 +87,9 @@ export async function runAuthenticatedFrameTests(): Promise<void> {
 
 	for (const style of document.head.querySelectorAll('link[rel="stylesheet"], style')) { child.head.append(style.cloneNode(true)); }
 
-	const storage = child.defaultView!.localStorage;
-	const saved = LAYOUT_KEYS.map((name) => [name, storage.getItem(name)] as const);
-	for (const name of LAYOUT_KEYS) { storage.removeItem(name); }
-
 	try {
 		await exerciseFrame(child, frame);
 	} finally {
-		for (const [name, value] of saved) {
-			if (value === null) { storage.removeItem(name); }
-			else { storage.setItem(name, value); }
-		}
-
 		frame.remove();
 	}
 }
@@ -304,14 +293,16 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			})
 		}
 	);
-	const [navigation, commands, themes] = result.instantiationService.invokeFunction(
+	const [navigation, commands, themes, storage] = result.instantiationService.invokeFunction(
 		(accessor) =>
 			[
 				accessor.get(IAuthenticatedNavigationService),
 				accessor.get(ICommandService),
-				accessor.get(IBrowserThemeService)
+				accessor.get(IBrowserThemeService),
+				accessor.get(IStorageService)
 			] as const
 	);
+	const stored = (key: string) => storage.get(key, StorageScope.APPLICATION);
 	const shell = result.shell;
 	const root = shell.element;
 	const rail = shell.part('navigation');
@@ -497,7 +488,7 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 		check(sidebar.hidden && presentation() === 'hidden', 'Hide sidebar hides it');
 		check(document.activeElement === topButton('showSidebar'), 'Focus moves to Show sidebar');
 		check(
-			document.defaultView!.localStorage.getItem(LAYOUT_KEYS[0]!) === 'false',
+			stored(LAYOUT_KEYS[0]) === 'false',
 			'Hidden preference is saved'
 		);
 		await frameLayout();
@@ -540,7 +531,7 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 
 		check(sash.getAttribute('aria-valuenow') === '200', 'Sidebar width stops at its minimum');
 		check(
-			document.defaultView!.localStorage.getItem(LAYOUT_KEYS[1]!) === '200',
+			stored(LAYOUT_KEYS[1]) === '200',
 			'Width is saved'
 		);
 		key(sash, 'Home');
@@ -560,7 +551,7 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			RESIZE_BUDGET
 		);
 		check(
-			document.defaultView!.localStorage.getItem(LAYOUT_KEYS[0]!) === 'true',
+			stored(LAYOUT_KEYS[0]) === 'true',
 			'Responsive hiding keeps the preference'
 		);
 		topButton('showSidebar').click();

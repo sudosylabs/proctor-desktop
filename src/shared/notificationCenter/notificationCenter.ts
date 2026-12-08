@@ -9,7 +9,6 @@ import { Emitter, type Event } from '../../vs/base/common/event.js';
 import { Disposable } from '../../vs/base/common/lifecycle.js';
 import { createDecorator } from '../../vs/platform/instantiation/common/instantiation.js';
 import type { ProctorIconId } from '../theme/proctorIcons.js';
-import type { PresentationCategory } from '../workbench/restoration.js';
 import type {
 	AccountPage,
 	ActivityView,
@@ -83,14 +82,6 @@ export interface INotificationCenterService {
 	dismiss(id: string): void;
 }
 
-/** Ids, times and read state only: never titles, names or other content. */
-export const notificationStateCategory: PresentationCategory = Object.freeze({
-	id: 'prctr.authenticated.notifications',
-	scope: 'principalComposition',
-	sensitivity: 'nonSensitive',
-	cleanupOwner: 'prctr.authenticated.navigation'
-});
-
 /** How many remembered ids are kept; the oldest go first. */
 export const NOTIFICATION_STATE_LIMIT = 300;
 /** How many notifications are listed; older ones drop off. */
@@ -102,7 +93,7 @@ interface RememberedState {
 	readonly dismissed: boolean;
 }
 
-/** Where the remembered state is kept, as the window's local storage. */
+/** Where the remembered state is kept: ids, times and read state only, never titles or names. */
 export interface NotificationStateStorage {
 	getItem(key: string): string | null;
 	setItem(key: string, value: string): void;

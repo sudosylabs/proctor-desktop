@@ -199,7 +199,7 @@ import { NullTelemetryService } from '../../../src/vs/platform/telemetry/common/
 import { IWebWorkerService } from '../../../src/vs/platform/webWorker/browser/webWorkerService.js';
 import { INotificationService } from '../../../src/vs/platform/notification/common/notification.js';
 import { NotificationService } from '../../../src/vs/workbench/services/notification/common/notificationService.js';
-import { NotificationStorage } from '../../../src/shared/notification/notificationStorage.js';
+import { InMemoryStorageService } from '../../../src/vs/platform/storage/common/storage.js';
 
 export async function exerciseTextMateDisposal(): Promise<void> {
 	const store = new DisposableStore();
@@ -240,7 +240,7 @@ export async function exerciseTextMateDisposal(): Promise<void> {
 			[ITextMateAssets, assets],
 			[ITelemetryService, NullTelemetryService],
 			[IWebWorkerService, new PackagedEditorWorkerService(document)],
-			[INotificationService, store.add(new NotificationService(new NotificationStorage()))]
+			[INotificationService, store.add(new NotificationService(store.add(new InMemoryStorageService())))]
 		);
 		const instantiation = store.add(new InstantiationService(services, true));
 		const theme = store.add(new EditorThemeService(presentation, document));

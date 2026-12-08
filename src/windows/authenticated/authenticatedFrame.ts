@@ -56,6 +56,7 @@ import { AreaRail } from './areaRail.js';
 import { NotificationPanel } from './notificationPanel.js';
 import { AreaSidebar, type SidebarArea, type SidebarSelection } from './areaSidebar.js';
 import { authenticatedMessages as m, type AuthenticatedMessage } from './authenticatedMessages.js';
+import { IStorageService } from '../../vs/platform/storage/common/storage.js';
 import { AuthenticatedLayoutState } from './authenticatedLayoutState.js';
 import { IAuthenticatedHoverService } from './authenticatedHover.js';
 import type { IAuthenticatedNavigationService } from '../../shared/authenticatedNavigation/authenticatedNavigation.js';
@@ -220,6 +221,7 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		@IServerDataService private readonly serverData: IServerDataService,
 		@IAuthenticatedHoverService hoverService: IAuthenticatedHoverService,
 		@INotificationInboxService private readonly inbox: INotificationInboxService,
+		@IStorageService storage: IStorageService,
 		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
@@ -234,7 +236,7 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 			hoverService.setupHover(target, label, command);
 		this.institutionName = binding.identity?.institutionName;
 		const document = this.shell.element.ownerDocument;
-		this.preferences = new AuthenticatedLayoutState(localStorageOf(document));
+		this.preferences = new AuthenticatedLayoutState(storage);
 		this.sidebarPreferred = this.preferences.sidebarVisible;
 		this.sidebarWidth = this.preferences.sidebarWidth;
 		this.model = this._register(
@@ -838,10 +840,3 @@ function entryOf(location: AuthenticatedLocation): string {
 	return 'overview';
 }
 
-function localStorageOf(document: Document): Storage | undefined {
-	try {
-		return document.defaultView?.localStorage;
-	} catch {
-		return undefined;
-	}
-}

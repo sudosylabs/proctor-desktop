@@ -7,6 +7,7 @@
 
 import { Emitter } from '../../../src/vs/base/common/event.ts';
 import { DisposableStore } from '../../../src/vs/base/common/lifecycle.ts';
+import { InMemoryStorageService } from '../../../src/vs/platform/storage/common/storage.ts';
 import {
 	Severity,
 	NotificationPriority
@@ -32,6 +33,7 @@ export function notificationsFixture(host: HTMLElement): ControlFixtureResult {
 		new WorkbenchNotifications({
 			host: frame,
 			indicatorHost: status,
+			storage: store.add(new InMemoryStorageService()),
 			effects: {
 				openLink: async () => {
 					opened++;
@@ -326,6 +328,7 @@ export function notificationsFixture(host: HTMLElement): ControlFixtureResult {
 			const scheduler = new WorkbenchNotifications({
 				host: scheduledHost,
 				indicatorHost: status,
+				storage: store.add(new InMemoryStorageService()),
 				effects: {
 					canInteract: () => true,
 					onDidChangeInteraction: changed.event,

@@ -20,10 +20,7 @@ import './prctr-notifications-anchor.css';
 import { addDisposableListener } from '../../../vs/base/browser/dom.js';
 import { Disposable } from '../../../vs/base/common/lifecycle.js';
 import { NotificationService } from '../../../vs/workbench/services/notification/common/notificationService.js';
-import {
-	NotificationStorage,
-	type NotificationPreferenceStore
-} from '../../../shared/notification/notificationStorage.js';
+import { IStorageService, StorageScope, StorageTarget } from '../../../vs/platform/storage/common/storage.js';
 import { NotificationPreferences } from '../../../shared/notification/notificationPreferences.js';
 import { NotificationProgressService } from '../../../shared/notification/notificationProgress.js';
 import type { INotificationViewItem } from '../../../vs/workbench/common/notifications.js';
@@ -38,14 +35,16 @@ import { createNotificationLabels } from './notificationMessages.js';
 import type { NotificationEffects, NotificationGeometry } from './notificationPresentation.js';
 import './notifications.css';
 
+const POSITION_KEY = 'notifications.position';
+
 export interface NotificationsOptions {
 	readonly host: HTMLElement;
 	readonly indicatorHost?: HTMLElement;
 	readonly centerEnabled?: boolean;
 	readonly effects: Omit<NotificationEffects, 'onActionError'>;
 	readonly geometry: () => NotificationGeometry;
-	readonly preferences?: NotificationPreferenceStore;
-	readonly position?: ConstructorParameters<typeof NotificationPreferences>[0];
+	/** Where Do not disturb, the sources turned off and the position are kept. */
+	readonly storage: IStorageService;
 }
 /** Per-window presentation composition; producers only need the service and progress handles. */
 export class WorkbenchNotifications extends Disposable {
@@ -65,12 +64,15 @@ export class WorkbenchNotifications extends Disposable {
 			options.host.ownerDocument.documentElement.lang || 'en'
 		);
 		this.service = this._register(
-			new NotificationService(new NotificationStorage(options.preferences))
+			new NotificationService(options.storage)
 		);
 		this.progress = this._register(
 			new NotificationProgressService(this.service, labels.cancel)
 		);
-		this.preferences = this._register(new NotificationPreferences(options.position));
+		this.preferences = this._register(new NotificationPreferences({
+			read: () => options.storage.get(POSITION_KEY, StorageScope.APPLICATION),
+			write: (position) => options.storage.store(POSITION_KEY, position, StorageScope.APPLICATION, StorageTarget.MACHINE)
+		}));
 		this.effects = {
 			...options.effects,
 			onActionError: () => this.service.error(labels.actionFailed)

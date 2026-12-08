@@ -29,6 +29,7 @@ import { IUserSettingsService } from '../../../../shared/settings/settingsRender
 import { ISystemNotificationsService } from '../../../../shared/notifications/systemNotifications.js';
 import {
 	choiceFor,
+	isComputerSetting,
 	isDeviceSetting,
 	isSearching,
 	matchingRows,
@@ -50,6 +51,7 @@ import './media/settingsPage.css';
 import { SettingRowView, type SettingRowChoice, type SettingValue } from './settingRow.js';
 import { EditorPreview, editorThemeName, type EditorPreviewState } from './settingsPreview.js';
 import { onUnexpectedError } from '../../../../vs/base/common/errors.js';
+import { IStorageService, StorageScope, StorageTarget } from '../../../../vs/platform/storage/common/storage.js';
 import { WorkbenchMotion } from '../../../workbench/workbenchMotion.js';
 
 /** The scheme aliases are for the exam window's own choice; the page lists named themes. */
@@ -139,7 +141,8 @@ export class SettingsPage extends Disposable implements PageView {
 		@ILocalizationService private readonly localization: ILocalizationService,
 		@IUserSettingsService private readonly client: IUserSettingsService,
 		@ISystemNotificationsService
-		private readonly systemNotifications: ISystemNotificationsService
+		private readonly systemNotifications: ISystemNotificationsService,
+		@IStorageService private readonly storage: IStorageService
 	) {
 		super();
 		const document = body.ownerDocument;
@@ -344,7 +347,11 @@ export class SettingsPage extends Disposable implements PageView {
 		const id = row.id;
 		this._register(
 			view.onDidChange((value) =>
-				isDeviceSetting(id) ? void this.changeDevice(id, value) : void this.change(id, value)
+				isDeviceSetting(id)
+					? void this.changeDevice(id, value)
+					: isComputerSetting(id)
+						? this.changeOnComputer(id, value)
+						: void this.change(id, value)
 			)
 		);
 		this.rows.set(row.id, { view, home: card });
@@ -455,6 +462,25 @@ export class SettingsPage extends Disposable implements PageView {
 			this.refresh();
 			this.pane.toast(this.format.text('settingNotSavedNamed', { name: this.titleOf(id) }), {});
 		}
+	}
+
+	/** Kept in the window's storage, which main writes to this computer; nothing to save. */
+	private changeOnComputer(id: EffectiveSettingId, value: SettingValue | undefined): void {
+		const normalized = value === undefined ? undefined : settingsRegistry.normalize(id, value);
+
+		if (normalized === undefined) { this.storage.remove(id, StorageScope.APPLICATION); }
+		else { this.storage.store(id, normalized as string | number | boolean, StorageScope.APPLICATION, StorageTarget.MACHINE); }
+
+		this.refresh();
+	}
+
+	/** What this computer keeps for `id`, or its default. */
+	private onComputer(id: EffectiveSettingId): { readonly value: SettingValue; readonly changed: boolean } {
+		const value = settingsRegistry.normalize(id, this.storage.getNumber(id, StorageScope.APPLICATION));
+
+		return value === undefined
+			? { value: this.valueIn(this.defaults, id), changed: false }
+			: { value: value as SettingValue, changed: true };
 	}
 
 	private async change(id: EffectiveSettingId, value: SettingValue | undefined): Promise<void> {
@@ -641,6 +667,11 @@ export class SettingsPage extends Disposable implements PageView {
 					disabled: false,
 					failed: false
 				});
+				continue;
+			}
+
+			if (isComputerSetting(id)) {
+				view.update({ ...this.onComputer(id), disabled: false, failed: false });
 				continue;
 			}
 
