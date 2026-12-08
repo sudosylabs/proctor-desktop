@@ -268,6 +268,15 @@ signed-in window's scheme in `window-appearance.json` under the user data
 directory, and Electron main applies it through `nativeTheme.themeSource`. That
 file is a device presentation cache, not a User Settings source.
 
+System notifications is a device-only preference, not a registered setting.
+Electron main keeps it in `system-notifications.json` under the user data
+directory (on unless turned off) and alone shows the operating system's
+banners: new unread attention and failure items from the inbox, by title only,
+while AuthenticatedWindow is not in front. They live with that window, so none
+shows once CandidateWindow opens. Settings › Notifications reads and changes the
+choice through one closed preload capability; it never enters `settings.json`
+or an Attempt Configuration.
+
 Authenticated startup binds the existing settings coordinator and IPC to the
 current User/Session before the renderer requests its projection. The privileged
 identity owner reads `GET /api/v1/users/me/settings` and conditionally writes

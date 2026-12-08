@@ -24,6 +24,10 @@ import { INativeHostMainService } from './nativeHost/nativeHost.js';
 import { NativeHostMainService } from './nativeHost/nativeHostMainService.js';
 import { ProctorApplication } from './proctorApplication.js';
 import {
+	FileSystemNotificationPreference,
+	ISystemNotificationPreference
+} from './notifications/systemNotificationPreference.js';
+import {
 	FileWindowAppearanceStore,
 	IWindowAppearanceStore
 } from './windows/windowAppearanceStore.js';
@@ -41,12 +45,16 @@ export class ProctorMain {
 		services.set(ILogService, new SyncDescriptor(MainLogService));
 		services.set(INativeHostMainService, new SyncDescriptor(NativeHostMainService));
 
-		const [appearance, rememberedServer] = await Promise.all([
+		const [appearance, rememberedServer, systemNotifications] = await Promise.all([
 			FileWindowAppearanceStore.open(join(environment.stateDirectory, 'window-appearance.json')),
-			FileServerOriginStore.open(join(environment.stateDirectory, 'institution-server.json'))
+			FileServerOriginStore.open(join(environment.stateDirectory, 'institution-server.json')),
+			FileSystemNotificationPreference.open(
+				join(environment.stateDirectory, 'system-notifications.json')
+			)
 		]);
 		services.set(IWindowAppearanceStore, appearance);
 		services.set(IServerOriginStore, rememberedServer);
+		services.set(ISystemNotificationPreference, systemNotifications);
 
 		const instantiationService = new InstantiationService(services, true);
 		const logService = instantiationService.invokeFunction((accessor) => accessor.get(ILogService));

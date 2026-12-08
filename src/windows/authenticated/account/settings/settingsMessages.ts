@@ -24,6 +24,31 @@ export const settingsMessages = Object.freeze({
 		defaultMessage: 'Accessibility',
 		description: 'Settings tab.'
 	}),
+	settingsTabNotifications: defineMessage({
+		id: 'account.settings.tab.notifications',
+		defaultMessage: 'Notifications',
+		description: 'Settings tab.'
+	}),
+	settingsGroupThisComputer: defineMessage({
+		id: 'account.settings.group.this.computer',
+		defaultMessage: 'On this computer',
+		description: 'Settings group of choices kept on this computer rather than the account.'
+	}),
+	systemNotificationsTitle: defineMessage({
+		id: 'account.settings.system.notifications.title',
+		defaultMessage: 'System notifications',
+		description: 'Switch that shows urgent notifications as the operating system’s own banners.'
+	}),
+	systemNotificationsDescription: defineMessage({
+		id: 'account.settings.system.notifications.description',
+		defaultMessage: 'Shows the ones that need you when Proctor isn’t in front. Never during an exam.',
+		description: 'Description of the System notifications switch.'
+	}),
+	settingsNotificationsNote: defineMessage({
+		id: 'account.settings.notifications.note',
+		defaultMessage: 'During an exam nothing reaches you. Notifications wait in the list until it ends.',
+		description: 'Note at the top of the Notifications tab.'
+	}),
 	settingsGroupTheme: defineMessage({
 		id: 'account.settings.group.theme',
 		defaultMessage: 'Theme',
@@ -461,5 +486,11 @@ export const settingsMessages = Object.freeze({
 		defaultMessage: 'voiceover narrator nvda jaws',
 		description:
 			'Everyday words, separated by spaces, that find screen reader mode in Find a setting. Translate freely; they are never shown.'
+	}),
+	settingsKeywordsSystemNotifications: defineMessage({
+		id: 'account.settings.keywords.system.notifications',
+		defaultMessage: 'alert banner macos windows',
+		description:
+			'Everyday words, separated by spaces, that find system notifications in Find a setting. Translate freely; they are never shown.'
 	})
 });

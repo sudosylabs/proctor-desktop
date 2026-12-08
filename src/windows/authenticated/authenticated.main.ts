@@ -20,6 +20,7 @@ import { administrationContribution } from './administration/administration.cont
 import { authenticatedFrameContribution } from './authenticated.contribution.js';
 import { examActivityContribution } from './examActivity/examActivity.contribution.js';
 import { settingsContribution } from './settings/settings.contribution.js';
+import type { SystemNotificationsClient } from '../../shared/notifications/systemNotifications.js';
 import type { SettingsRendererClient } from '../../shared/settings/settingsRendererClient.js';
 import { commonWorkbenchContributions } from '../workbench/workbench.common.main.js';
 import { authenticatedWindowServices } from './authenticatedServices.js';
@@ -36,6 +37,7 @@ interface AuthenticatedPreloadApi {
 	readonly account: AccountClient;
 	readonly administration: AdministrationClient;
 	readonly examActivity: ExamActivityClient;
+	readonly systemNotifications: SystemNotificationsClient;
 	log: LogForwarder;
 }
 const api = (globalThis as unknown as { readonly proctorAuthenticated?: AuthenticatedPreloadApi })
@@ -64,6 +66,7 @@ const authenticatedWindow = await bootstrapWorkbench(
 			settings: preload.settings,
 			clipboard: preload.settingsNative.clipboard,
 			examActivity: preload.examActivity,
+			systemNotifications: preload.systemNotifications,
 			log: preload.log
 		})
 	}

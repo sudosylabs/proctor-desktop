@@ -16,6 +16,7 @@ import { isMacintosh } from '../../src/vs/base/common/platform.js';
 import { settingsContribution } from '../../src/windows/authenticated/settings/settings.contribution.js';
 import type { UserSettingsProjection } from '../../src/shared/settings/settingsRendererProtocol.js';
 import { IBrowserThemeService } from '../../src/windows/workbench/theme/themeService.js';
+import { memorySystemNotifications } from './accountTestServices.ts';
 import { authenticatedWindowServices } from '../../src/windows/authenticated/authenticatedServices.js';
 import { INotificationCenterService } from '../../src/shared/notificationCenter/notificationCenter.js';
 import type {
@@ -298,7 +299,8 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 				account: inbox.client,
 				administration: unavailableAdministration,
 				settings: settingsClient,
-				clipboard: unusedClipboard
+				clipboard: unusedClipboard,
+				systemNotifications: memorySystemNotifications()
 			})
 		}
 	);

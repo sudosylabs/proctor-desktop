@@ -37,6 +37,11 @@ import {
 	validateUserSettingsPreviewIntent,
 	validateUserSettingsProjection
 } from '../shared/settings/settingsRendererProtocol.js';
+import {
+	SYSTEM_NOTIFICATIONS_CHANNEL,
+	validateSystemNotificationsEnabled,
+	validateSystemNotificationsIntent
+} from '../shared/notifications/systemNotifications.js';
 import { createWindowChromePreloadClient } from './windowChromePreload.js';
 import { createSettingsNativePreloadClient } from './settingsNativePreload.js';
 
@@ -108,6 +113,23 @@ contextBridge.exposeInMainWorld(
 						validateAdministrationIntent(intent)
 					)
 				)
+		}),
+		systemNotifications: Object.freeze({
+			isEnabled: async () =>
+				validateSystemNotificationsEnabled(
+					await ipcRenderer.invoke(
+						SYSTEM_NOTIFICATIONS_CHANNEL,
+						validateSystemNotificationsIntent({ kind: 'read' })
+					)
+				),
+			setEnabled: async (enabled: unknown) => {
+				const result: unknown = await ipcRenderer.invoke(
+					SYSTEM_NOTIFICATIONS_CHANNEL,
+					validateSystemNotificationsIntent({ kind: 'set', enabled })
+				);
+
+				if (result !== undefined) { throw new TypeError('Unexpected system notifications response'); }
+			}
 		}),
 		// Fire and forget: a log entry never waits, and a refused one is dropped.
 		log: (level: unknown, area: unknown, message: unknown) => {

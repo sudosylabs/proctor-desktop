@@ -139,6 +139,10 @@ const refuse = async (): Promise<never> => {
 		}
 	},
 	account,
+	systemNotifications: {
+		isEnabled: async () => true,
+		async setEnabled() { }
+	},
 	log() { },
 	administration: new BoardAdministration(theme === 'dark' || theme === 'hcDark', board),
 	examActivity
@@ -222,6 +226,15 @@ for (const row of rows) {
 	// "!bell" opens the notification panel, whose bell's name changes with the unread count.
 	if (row === '!bell') {
 		document.querySelector<HTMLElement>('.prctr-area-rail__bell')?.click();
+		await settle(1200);
+		continue;
+	}
+
+	// "^Name" selects the tab with that name, where the same words also name other controls.
+	if (row.startsWith('^')) {
+		[...document.querySelectorAll<HTMLElement>('[role="tab"]')]
+			.find((tab) => tab.textContent?.trim() === row.slice(1))
+			?.click();
 		await settle(1200);
 		continue;
 	}

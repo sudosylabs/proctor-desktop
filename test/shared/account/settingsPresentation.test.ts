@@ -13,6 +13,7 @@ import {
 	choiceFor,
 	isSearching,
 	matchingRows,
+	isDeviceSetting,
 	settingsLayout,
 	settingsPageIds,
 	settingsTabs,
@@ -23,12 +24,12 @@ import {
 
 /** Each row's text as the page shows it: the manifest's English and the choice keys as words. */
 function englishText(row: SettingRow): SettingSearchText {
-	const declaration = SETTINGS_MANIFEST.find((setting) => setting.id === row.id)!;
+	const declaration = SETTINGS_MANIFEST.find((setting) => setting.id === row.id);
 	const control = row.control;
 
 	return {
-		title: declaration.title.defaultMessage,
-		description: declaration.description.defaultMessage,
+		title: declaration?.title.defaultMessage ?? 'System notifications',
+		description: declaration?.description.defaultMessage ?? 'Shows the ones that need you',
 		choices:
 			control.kind === 'segmented' || control.kind === 'select'
 				? control.choices.map((choice) => choice.label)
@@ -37,8 +38,8 @@ function englishText(row: SettingRow): SettingSearchText {
 	};
 }
 
-void test('the page has three tabs and offers each registered setting once', () => {
-	assert.deepStrictEqual(settingsTabs, ['appearance', 'editor', 'accessibility']);
+void test('the page has four tabs and offers each registered setting once', () => {
+	assert.deepStrictEqual(settingsTabs, ['appearance', 'editor', 'accessibility', 'notifications']);
 	const ids = settingsPageIds();
 	assert.strictEqual(new Set(ids).size, ids.length);
 
@@ -59,6 +60,17 @@ void test('exam browser zoom sits beside interface size on Appearance', () => {
 	const zoom = SETTINGS_MANIFEST.find((setting) => setting.id === 'browser.presentation.zoom')!;
 	assert.strictEqual(zoom.storage, 'device');
 	assert.strictEqual(zoom.title.defaultMessage, 'Exam browser zoom');
+});
+
+void test('Notifications holds only this computer’s choice, kept apart from settings.json', () => {
+	const rows = settingsLayout.notifications.flatMap((group) => group.rows);
+	assert.deepStrictEqual(rows.map((row) => row.id), ['device.systemNotifications']);
+	assert.ok(rows.every((row) => isDeviceSetting(row.id)));
+	assert.ok(!settingsPageIds().some((id) => (id as string) === 'device.systemNotifications'));
+	assert.deepStrictEqual(
+		matchingRows('system notifications', englishText).map((match) => [match.tab, match.row.id]),
+		[['notifications', 'device.systemNotifications']]
+	);
 });
 
 void test('find matches titles, descriptions, choices and keywords, naming tab and group', () => {

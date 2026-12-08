@@ -48,7 +48,11 @@ import {
 	UserSettingsService,
 	type SettingsRendererClient
 } from '../../shared/settings/settingsRendererClient.js';
-
+import {
+	ISystemNotificationsService,
+	SystemNotificationsService,
+	type SystemNotificationsClient
+} from '../../shared/notifications/systemNotifications.js';
 import { INotificationCenterService } from '../../shared/notificationCenter/notificationCenter.js';
 import { INotificationInboxService, NotificationInbox } from './notificationInbox.js';
 import { NotificationCenterService } from '../workbench/notificationCenter/notificationCenterService.js';
@@ -60,6 +64,8 @@ export interface AuthenticatedPreloadCapabilities {
 	readonly administration: AdministrationClient;
 	readonly settings: SettingsRendererClient;
 	readonly clipboard: SettingsClipboardClient;
+	/** This computer's choice of system notifications, which main keeps. */
+	readonly systemNotifications: SystemNotificationsClient;
 	/** Present when the window was given the product pages. */
 	readonly examActivity?: ExamActivityClient;
 	/** Sends one log entry to main's log. */
@@ -102,6 +108,10 @@ export function authenticatedWindowServices(
 		}
 
 		services.set(IUserSettingsService, new UserSettingsService(preload.settings));
+		services.set(
+			ISystemNotificationsService,
+			new SystemNotificationsService(preload.systemNotifications)
+		);
 		services.set(IAdministrationListsService, new SyncDescriptor(AdministrationListsService));
 		services.set(IClipboardService, new NativeClipboardService(preload.clipboard));
 		services.set(IAuthenticatedNavigationService, new SyncDescriptor(AuthenticatedFrame));

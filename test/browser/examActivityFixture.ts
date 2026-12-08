@@ -14,6 +14,7 @@ import { authenticatedFrameContribution } from '../../src/windows/authenticated/
 import { examActivityContribution } from '../../src/windows/authenticated/examActivity/examActivity.contribution.js';
 import { accountContribution } from '../../src/windows/authenticated/account/account.contribution.js';
 import { IAuthenticatedNavigationService } from '../../src/shared/authenticatedNavigation/authenticatedNavigation.js';
+import { memorySystemNotifications } from './accountTestServices.ts';
 import { authenticatedWindowServices } from '../../src/windows/authenticated/authenticatedServices.js';
 import type { SettingsRendererClient } from '../../src/shared/settings/settingsRendererClient.js';
 import {
@@ -188,7 +189,8 @@ export async function mountExamActivityFixture(
 				administration: unavailableAdministration,
 				settings,
 				clipboard: unusedClipboard,
-				examActivity: client
+				examActivity: client,
+				systemNotifications: memorySystemNotifications()
 			})
 		}
 	);

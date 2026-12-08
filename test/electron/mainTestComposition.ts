@@ -23,6 +23,7 @@ import { IServerOriginStore } from '../../src/main/identity/serverOriginStore.js
 import type { DesktopReleaseTarget } from '../../src/main/identity/serverReadiness.js';
 import { IWindowLogSink } from '../../src/main/log/windowLogSink.js';
 import { IWindowAppearanceStore } from '../../src/main/windows/windowAppearanceStore.js';
+import { ISystemNotificationPreference } from '../../src/main/notifications/systemNotificationPreference.js';
 import {
 	fakeAccountService,
 	fakeAdministrationService,
@@ -88,6 +89,14 @@ export function createMainTestServices(options: MainTestCompositionOptions): Ins
 		_serviceBrand: undefined,
 		read: () => 'system',
 		write: () => undefined
+	});
+	let systemNotifications = true;
+	services.set(ISystemNotificationPreference, {
+		_serviceBrand: undefined,
+		isEnabled: () => systemNotifications,
+		setEnabled: (enabled) => {
+			systemNotifications = enabled;
+		}
 	});
 	services.set(IServerOriginStore, {
 		_serviceBrand: undefined,

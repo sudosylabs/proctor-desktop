@@ -12,14 +12,27 @@ import type { ProctorIconId } from '../theme/proctorIcons.js';
  * The Settings page: Proctor's own controls over the registered settings. People never edit
  * settings.json; each control writes one key and the page saves it for them.
  */
-export const settingsTabs = ['appearance', 'editor', 'accessibility'] as const;
+export const settingsTabs = ['appearance', 'editor', 'accessibility', 'notifications'] as const;
 export type SettingsTab = (typeof settingsTabs)[number];
 
 export const settingsTabIcons: Readonly<Record<SettingsTab, ProctorIconId>> = Object.freeze({
 	appearance: 'settings.appearance',
 	editor: 'settings.editor',
-	accessibility: 'settings.accessibility'
+	accessibility: 'settings.accessibility',
+	notifications: 'area.notifications'
 });
+
+/**
+ * Choices that belong to this computer rather than the account. Main keeps them, so they are
+ * never written to settings.json, never frozen into an exam and never read-only.
+ */
+export const deviceSettingIds = ['device.systemNotifications'] as const;
+export type DeviceSettingId = (typeof deviceSettingIds)[number];
+export type SettingRowId = EffectiveSettingId | DeviceSettingId;
+
+export function isDeviceSetting(id: SettingRowId): id is DeviceSettingId {
+	return (deviceSettingIds as readonly string[]).includes(id);
+}
 
 /** A choice of fixed values. `label` names a page message; the value is what is stored. */
 export interface SettingChoice {
@@ -40,7 +53,7 @@ export type SettingControl =
 	};
 
 export interface SettingRow {
-	readonly id: EffectiveSettingId;
+	readonly id: SettingRowId;
 	readonly control: SettingControl;
 	/** A page message of everyday words that should find this row, separated by spaces. */
 	readonly keywords?: string;
@@ -291,14 +304,28 @@ export const settingsLayout: Readonly<Record<SettingsTab, readonly SettingGroup[
 					}
 				]
 			}
+		],
+		notifications: [
+			{
+				title: 'settingsGroupThisComputer',
+				rows: [
+					{
+						id: 'device.systemNotifications',
+						keywords: 'settingsKeywordsSystemNotifications',
+						control: { kind: 'switch' }
+					}
+				]
+			}
 		]
 	} satisfies Record<SettingsTab, readonly SettingGroup[]>
 );
 
-/** Every setting the page offers, in page order. */
+/** Every registered setting the page offers, in page order. */
 export function settingsPageIds(): readonly EffectiveSettingId[] {
 	return settingsTabs.flatMap((tab) =>
-		settingsLayout[tab].flatMap((group) => group.rows.map((row) => row.id))
+		settingsLayout[tab].flatMap((group) =>
+			group.rows.flatMap((row) => (isDeviceSetting(row.id) ? [] : [row.id]))
+		)
 	);
 }
 
@@ -368,7 +395,7 @@ function normalize(text: string): string {
  * The choice a control shows for a stored value. Word wrap's other values are kinds of On, and
  * automatic announcements read as Brief.
  */
-export function shownValue(id: EffectiveSettingId, value: string | number | boolean): string {
+export function shownValue(id: SettingRowId, value: string | number | boolean): string {
 	if (id === 'editor.wordWrap' && value !== 'off') { return 'on'; }
 	if (id === 'accessibility.announcementMode' && value === 'auto') { return 'minimal'; }
 

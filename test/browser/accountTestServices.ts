@@ -51,6 +51,11 @@ import {
 	type SettingsRendererClient
 } from '../../src/shared/settings/settingsRendererClient.ts';
 import {
+	ISystemNotificationsService,
+	SystemNotificationsService,
+	type SystemNotificationsClient
+} from '../../src/shared/notifications/systemNotifications.ts';
+import {
 	INotificationCenterService,
 	NotificationCenter
 } from '../../src/shared/notificationCenter/notificationCenter.ts';
@@ -69,6 +74,24 @@ export interface AccountTestServicesOptions {
 	readonly administration?: AdministrationClient;
 	/** Receives Administration navigation, such as opening a user's page. */
 	readonly openAdministration?: (page: string, subject?: string) => void;
+	/** This computer's system notifications choice, as main would keep it. */
+	readonly systemNotifications?: SystemNotificationsClient;
+}
+
+/** Main's keeping of the system notifications choice, in memory. */
+export function memorySystemNotifications(
+	enabled = true
+): SystemNotificationsClient & { readonly changes: boolean[] } {
+	const changes: boolean[] = [];
+
+	return {
+		changes,
+		isEnabled: async () => enabled,
+		setEnabled: async (next) => {
+			enabled = next;
+			changes.push(next);
+		}
+	};
 }
 
 /** The services an Account or Administration pane and its pages take, over test doubles of the window's. */
@@ -98,6 +121,10 @@ export function createAccountTestServices(options: AccountTestServicesOptions): 
 		[INotificationCenterService, notifications],
 		[IAccountFormatService, new AccountFormatService(localization, pageFormat)],
 		[IUserSettingsService, new UserSettingsService(options.settings ?? unavailableSettings)],
+		[
+			ISystemNotificationsService,
+			new SystemNotificationsService(options.systemNotifications ?? memorySystemNotifications())
+		],
 		[IClipboardService, new NativeClipboardService(clipboard(options.writeClipboard))],
 		[IAuthenticatedHoverService, titleHover],
 		[

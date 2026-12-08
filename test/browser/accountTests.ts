@@ -9,7 +9,7 @@ import { SETTINGS_MANIFEST } from '../../src/shared/settings/settingsManifest.ts
 import { SETTINGS_SAVE_DELAY_MS } from '../../src/shared/account/settingsPresentation.ts';
 import type { UserSettingsProjection } from '../../src/shared/settings/settingsRendererProtocol.ts';
 import type { SettingsRendererClient } from '../../src/shared/settings/settingsRendererClient.ts';
-import { createAccountTestServices } from './accountTestServices.ts';
+import { createAccountTestServices, memorySystemNotifications } from './accountTestServices.ts';
 import { runAccountPhotoTests } from './accountPhotoTests.ts';
 import {
 	AccountPane,
@@ -276,10 +276,12 @@ export async function runAccountTests(document: Document): Promise<void> {
 			return () => settingsListeners.delete(listener);
 		}
 	};
+	const systemNotifications = memorySystemNotifications();
 	const services = createAccountTestServices({
 		document,
 		account,
 		settings: settingsClient,
+		systemNotifications,
 		localization: createLocalization({
 			requestedLocale: 'en',
 			messages: [
@@ -1315,8 +1317,8 @@ export async function runAccountTests(document: Document): Promise<void> {
 		const settingTabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
 		check(
 			settingTabs.map((tab) => tab.textContent).join(',') ===
-			'Appearance,Exam editor,Accessibility',
-			'Settings has three tabs'
+			'Appearance,Exam editor,Accessibility,Notifications',
+			'Settings has four tabs'
 		);
 		check(
 			settingTabs.every(
@@ -1462,10 +1464,31 @@ export async function runAccountTests(document: Document): Promise<void> {
 		settingTabs[1]!.focus();
 		tablist.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
 		check(
-			document.activeElement === settingTabs[2] &&
-			settingTabs[2]!.getAttribute('aria-selected') === 'true',
+			document.activeElement === settingTabs[3] &&
+			settingTabs[3]!.getAttribute('aria-selected') === 'true' &&
+			settingTabs[3]!.textContent === 'Notifications',
 			'End selects and focuses the last tab'
 		);
+		check(
+			root.textContent!.includes('During an exam nothing reaches you.') &&
+			shownRows().join(',') === 'device.systemNotifications' &&
+			root.textContent!.includes('On this computer'),
+			'Notifications holds this computer’s System notifications, under its note'
+		);
+		const systemSwitch = settingRow('device.systemNotifications').querySelector<HTMLElement>(
+			'[role="switch"]'
+		)!;
+		const commitsBefore = settingsCommits.length;
+		check(systemSwitch.getAttribute('aria-checked') === 'true', 'System notifications start on');
+		systemSwitch.click();
+		await wait(() => systemNotifications.changes.length === 1, 'system notifications changed');
+		check(
+			systemNotifications.changes[0] === false &&
+			systemSwitch.getAttribute('aria-checked') === 'false' &&
+			settingsCommits.length === commitsBefore,
+			'Turning System notifications off goes to main, not to the account’s settings'
+		);
+		settingTabs[3]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
 		check(
 			root.textContent!.includes('High contrast and Interface size are under Appearance.'),
 			'Accessibility points to Appearance'
