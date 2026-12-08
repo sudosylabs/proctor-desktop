@@ -7,6 +7,7 @@
 
 @layer contributions {
 	.prctr-account .prctr-settings-page {
+		container-type: inline-size;
 		display: flex;
 		flex-direction: column;
 		gap: 24px;
@@ -42,7 +43,6 @@
 		background: var(--prctr-color-background-surface);
 		border-block-end: var(--prctr-shape-stroke-default) solid var(--prctr-color-border-default);
 		display: flex;
-		flex-wrap: wrap;
 		gap: 8px 12px;
 		inset-block-start: -1px;
 		padding-block-start: 1px;
@@ -52,21 +52,36 @@
 	.prctr-account .prctr-settings-page__toolbar[data-stuck] {
 		box-shadow: 0 8px 10px -8px rgb(0 0 0 / 22%);
 	}
-	/* Too narrow for one row, the tools wrap onto their own line rather than collide. */
+	/* The tabs and tools share one row and the find field gives way first; in a page too narrow
+	   for both, the tools take their own line. */
 	.prctr-account .prctr-settings-page__tabs {
 		display: flex;
-		flex: 1 1 auto;
+		flex: none;
 		flex-wrap: wrap;
 		gap: 4px;
-		min-inline-size: 0;
 	}
 	.prctr-account .prctr-settings-page__tools {
 		align-items: center;
 		display: flex;
-		flex: 0 1 auto;
+		flex: 1 1 0;
 		gap: 12px;
+		justify-content: flex-end;
+		min-inline-size: 0;
 		margin-block-end: 4px;
 		margin-inline-start: auto;
+	}
+	@container (max-width: 740px) {
+		.prctr-account .prctr-settings-page__toolbar {
+			flex-wrap: wrap;
+		}
+
+		.prctr-account .prctr-settings-page__tabs {
+			flex: 0 1 auto;
+		}
+
+		.prctr-account .prctr-settings-page__tools {
+			flex-basis: auto;
+		}
 	}
 	.prctr-account .prctr-settings-page__tab {
 		align-items: center;
@@ -120,9 +135,10 @@
 		color: var(--prctr-color-text-tertiary);
 		box-shadow: inset 0 0 0 1px var(--prctr-color-border-field);
 		display: flex;
+		flex: 0 1 220px;
 		gap: 6px;
-		inline-size: 220px;
 		max-inline-size: 100%;
+		min-inline-size: 140px;
 		padding: 0 10px;
 	}
 	/* A search in progress keeps the field ringed in the accent. */

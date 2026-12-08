@@ -1440,7 +1440,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 			fontItems[0]!.querySelector('.prctr-menu__hint')?.textContent === 'Default' &&
 			fontItems[1]!.querySelector('.prctr-menu__hint')?.textContent === 'Ligatures' &&
 			fontItems[4]!.querySelector('.prctr-menu__hint') === null &&
-			fontItems[5]!.querySelector('.prctr-menu__hint')?.textContent === 'Easy to tell letters apart',
+			fontItems[5]!.querySelector('.prctr-menu__hint')?.textContent === 'Clear letters',
 			'The editor font menu ticks the chosen font and says what sets each one apart'
 		);
 		fontItems[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));

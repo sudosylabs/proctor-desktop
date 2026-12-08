@@ -20,8 +20,12 @@ export function layoutMenuPopup(
 	popup: HTMLElement,
 	target: HTMLElement,
 	above: boolean,
-	avoid: HTMLElement = target
+	avoid: HTMLElement = target,
+	alignEnd = false
 ): void {
+	// The popup lines up with the anchor's start, or with its end when asked; right to left
+	// swaps the sides.
+	const alignRight = (host.ownerDocument.documentElement.dir === 'rtl') !== alignEnd;
 	const bounds = host.getBoundingClientRect();
 	const scaleX = bounds.width / host.clientWidth || 1;
 	const scaleY = bounds.height / host.clientHeight || 1;
@@ -43,10 +47,7 @@ export function layoutMenuPopup(
 	const view = { width: popup.offsetWidth, height: popup.offsetHeight };
 	const position = layout2d(viewport, view, anchor, {
 		anchorPosition: above ? AnchorPosition.ABOVE : AnchorPosition.BELOW,
-		anchorAlignment:
-			host.ownerDocument.documentElement.dir === 'rtl'
-				? AnchorAlignment.RIGHT
-				: AnchorAlignment.LEFT
+		anchorAlignment: alignRight ? AnchorAlignment.RIGHT : AnchorAlignment.LEFT
 	});
 
 	// Hovers avoid covering the anchor surface, while staying horizontally
@@ -58,10 +59,7 @@ export function layoutMenuPopup(
 			offset: (control.left - bounds.left) / scaleX - margin,
 			size: control.width / scaleX,
 			mode: LayoutAnchorMode.ALIGN,
-			position:
-				host.ownerDocument.documentElement.dir === 'rtl'
-					? LayoutAnchorPosition.After
-					: LayoutAnchorPosition.Before
+			position: alignRight ? LayoutAnchorPosition.After : LayoutAnchorPosition.Before
 		}).position;
 	}
 

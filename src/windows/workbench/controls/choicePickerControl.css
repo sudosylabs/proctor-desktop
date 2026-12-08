@@ -9,7 +9,7 @@
 	.prctr-choice-picker {
 		display: inline-flex;
 		flex: none;
-		min-inline-size: 200px;
+		min-inline-size: 220px;
 	}
 
 	.prctr-choice-picker .prctr-choice-picker__button {
@@ -17,7 +17,7 @@
 		background: var(--prctr-theme-input-background);
 		block-size: 32px;
 		border: var(--prctr-shape-stroke-default) solid var(--prctr-color-border-field);
-		border-radius: 8px;
+		border-radius: 6px;
 		box-sizing: border-box;
 		color: var(--prctr-color-text-primary);
 		cursor: pointer;
@@ -25,7 +25,7 @@
 		font: 13px/18px var(--prctr-typography-font-application);
 		gap: 8px;
 		inline-size: 100%;
-		padding: 0 12px;
+		padding: 0 10px 0 12px;
 		text-align: start;
 	}
 
@@ -42,8 +42,8 @@
 		flex: none;
 	}
 
-	.prctr-choice-picker .prctr-choice-picker__button:focus-visible,
-	.prctr-choice-picker .prctr-choice-picker__button[aria-expanded='true'] {
+	/* Open, the field keeps its own edge: the menu below shows which one is open. */
+	.prctr-choice-picker .prctr-choice-picker__button:focus-visible {
 		border-color: var(--prctr-color-border-focus);
 		outline: 2px solid var(--prctr-color-border-focus);
 		outline-offset: 0;

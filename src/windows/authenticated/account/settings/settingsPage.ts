@@ -11,7 +11,7 @@ import { IPagePaneContext } from '../../pages/pagePaneContext.js';
 import { ILocalizationService } from '../../../../shared/localization/localization.js';
 import { createElementFactory } from '../../../workbench/documentElements.js';
 import { addDisposableListener } from '../../../../vs/base/browser/dom.js';
-import { BannerControl } from '../../../workbench/controls/bannerControl.js';
+import { BannerControl, type BannerTone } from '../../../workbench/controls/bannerControl.js';
 import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import { Disposable, toDisposable } from '../../../../vs/base/common/lifecycle.js';
 import { parseSettingsDocument } from '../../../../shared/settings/settingsDocument.js';
@@ -194,8 +194,8 @@ export class SettingsPage extends Disposable implements PageView {
 			attrs: { role: 'tabpanel' }
 		});
 		this.root.append(this.panel);
-		this.examNote = this.createNote('settingsExamOverride');
-		this.accessibilityNote = this.createNote('settingsAccessibilityNote');
+		this.examNote = this.createNote('settingsExamOverride', 'info');
+		this.accessibilityNote = this.createNote('settingsAccessibilityNote', 'neutral');
 		const openAppearance = this._register(
 			new ButtonControl(this.accessibilityNote.actions, {
 				variant: 'secondary',
@@ -205,7 +205,7 @@ export class SettingsPage extends Disposable implements PageView {
 			})
 		);
 		this._register(openAppearance.onDidRequest(() => this.openTab('appearance')));
-		this.notificationsNote = this.createNote('settingsNotificationsNote');
+		this.notificationsNote = this.createNote('settingsNotificationsNote', 'neutral');
 		this.preview = this._register(
 			new EditorPreview(this.panel, this.format.text('editorPreview'))
 		);
@@ -257,12 +257,12 @@ export class SettingsPage extends Disposable implements PageView {
 
 	// #region Building
 
-	private createNote(text: AccountMessage): BannerControl {
+	private createNote(text: AccountMessage, tone: BannerTone): BannerControl {
 		const note = this._register(new BannerControl(this.panel));
 		// A note is read with the tab, not announced each time the tab opens.
 		note.element.removeAttribute('role');
 		note.show({
-			tone: 'info',
+			tone,
 			icon: proctorIconFactory('status.info', 18),
 			text: this.format.text(text)
 		});

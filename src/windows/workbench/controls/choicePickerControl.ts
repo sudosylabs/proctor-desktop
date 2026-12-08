@@ -116,6 +116,7 @@ export class ChoicePickerControl<T extends string> extends Disposable {
 	}
 
 	private open(): void {
+		const hasHints = this.choices.some((choice) => choice.hint !== undefined && choice.hint !== '');
 		this.options.menu.show(
 			this.button,
 			this.choices.map((choice) => ({
@@ -125,7 +126,8 @@ export class ChoicePickerControl<T extends string> extends Disposable {
 				run: () => this.choose(choice.value)
 			})),
 			this.options.label,
-			{ matchWidth: true }
+			// Wide enough for a name and its hint, ending where the field ends.
+			{ matchWidth: true, minWidth: hasHints ? 340 : 0, alignEnd: true }
 		);
 		this.ownsMenu = true;
 		this.button.setAttribute('aria-expanded', 'true');

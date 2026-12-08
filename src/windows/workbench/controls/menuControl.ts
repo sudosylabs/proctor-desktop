@@ -66,12 +66,19 @@ export class MenuControl extends Disposable {
 		return this.root !== undefined;
 	}
 
-	/** `matchWidth` makes the menu at least as wide as its anchor, as a field's choices are. */
+	/**
+	 * `matchWidth` makes the menu at least as wide as its anchor, as a field's choices are;
+	 * `minWidth` sets a wider floor, and `alignEnd` lines the menu up with the anchor's end.
+	 */
 	show(
 		anchor: HTMLElement,
 		entries: readonly MenuEntry[],
 		label: string,
-		options: { readonly matchWidth?: boolean } = {}
+		options: {
+			readonly matchWidth?: boolean;
+			readonly minWidth?: number;
+			readonly alignEnd?: boolean;
+		} = {}
 	): void {
 		this.hide(false);
 		// A modal dialog sits in the top layer above the page, so its menus open inside it, and
@@ -86,11 +93,13 @@ export class MenuControl extends Disposable {
 		root.role = 'menu';
 		root.setAttribute('aria-label', label);
 		root.tabIndex = -1;
-		if (options.matchWidth) { root.style.minInlineSize = `${anchor.offsetWidth}px`; }
+		const minWidth = Math.max(options.matchWidth ? anchor.offsetWidth : 0, options.minWidth ?? 0);
+		if (minWidth > 0) { root.style.minInlineSize = `${minWidth}px`; }
 		this.root = root;
 		this.visibility.fire(true);
 		host.append(root);
-		const position = (): void => layoutMenuPopup(host, root, anchor, false);
+		const position = (): void =>
+			layoutMenuPopup(host, root, anchor, false, anchor, options.alignEnd === true);
 
 		const render = (items: readonly MenuEntry[], back?: () => void, focusedIndex = 0): void => {
 			const rowStore = new DisposableStore();

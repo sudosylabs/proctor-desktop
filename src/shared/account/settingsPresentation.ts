@@ -119,7 +119,7 @@ export const settingsLayout: Readonly<Record<SettingsTab, readonly SettingGroup[
 									label: 'fontAtkinsonHyperlegible',
 									hint: 'fontHintLegible'
 								},
-								{ value: 'lexend', label: 'fontLexend' },
+								{ value: 'lexend', label: 'fontLexend', hint: 'fontHintEasierReading' },
 								{ value: 'opendyslexic', label: 'fontOpenDyslexic', hint: 'fontHintDyslexia' },
 								{ value: 'system', label: 'fontSystem', hint: 'fontHintSystem' }
 							]
@@ -169,7 +169,7 @@ export const settingsLayout: Readonly<Record<SettingsTab, readonly SettingGroup[
 									label: 'fontAtkinsonHyperlegibleMono',
 									hint: 'fontHintLegible'
 								},
-								{ value: 'comic-mono', label: 'fontComicMono' }
+								{ value: 'comic-mono', label: 'fontComicMono', hint: 'fontHintDyslexia' }
 							]
 						}
 					},

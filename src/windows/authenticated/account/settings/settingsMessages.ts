@@ -126,13 +126,18 @@ export const settingsMessages = Object.freeze({
 	}),
 	fontHintLegible: defineMessage({
 		id: 'account.settings.font.hint.legible',
-		defaultMessage: 'Easy to tell letters apart',
+		defaultMessage: 'Clear letters',
 		description: 'Quiet words after a font in the font menu: its letters are designed not to be confused.'
 	}),
 	fontHintDyslexia: defineMessage({
 		id: 'account.settings.font.hint.dyslexia',
-		defaultMessage: 'Made for readers with dyslexia',
-		description: 'Quiet words after a font in the font menu.'
+		defaultMessage: 'For dyslexia',
+		description: 'Quiet words after a font in the font menu: it is made for readers with dyslexia.'
+	}),
+	fontHintEasierReading: defineMessage({
+		id: 'account.settings.font.hint.easier.reading',
+		defaultMessage: 'Easier reading',
+		description: 'Quiet words after a font in the font menu: it is designed to be easier to read.'
 	}),
 	fontHintLigatures: defineMessage({
 		id: 'account.settings.font.hint.ligatures',
