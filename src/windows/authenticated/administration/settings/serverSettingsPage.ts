@@ -62,12 +62,12 @@ import {
 import { parseValue, valueProblem } from '../../../../shared/values/valueScale.js';
 import type { PageView } from '../../pages/pagePane.js';
 import { IPagePaneContext, type PageRecordPart } from '../../pages/pagePaneContext.js';
-import { PageSection } from '../../pages/pageSection.js';
+import { PageSection, type PageEmpty } from '../../pages/pageSection.js';
 import { PageSettings, type PageSettingRow, type PageSettingWidth } from '../../pages/pageSettings.js';
 import { renderSideRecord } from '../../pages/pageSideRecord.js';
 import { PageTable } from '../../pages/pageTable.js';
 import type { ServerRead } from '../../pages/serverRead.js';
-import { IAdministrationFormatService } from '../administrationFormat.js';
+import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
 import type { AdministrationMessage } from '../administrationMessages.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
 import { AdminFormDialog } from '../widgets/adminFormDialog.js';
@@ -152,6 +152,36 @@ const groupText: Readonly<Partial<Record<SettingsCategory, Readonly<Record<strin
 };
 
 /** A string's field width by the form the schema says it takes. */
+interface EmptyListWords {
+	readonly title: AdministrationText;
+	readonly add: AdministrationText;
+	readonly readOnly: AdministrationText;
+	readonly action: AdministrationText;
+}
+
+const EMPTY_LIST: EmptyListWords = {
+	title: 'serverSettingsListEmpty',
+	add: 'serverSettingsListEmptyAdd',
+	readOnly: 'serverSettingsListEmptyReadOnly',
+	action: 'serverSettingsAddItem'
+};
+
+/** The lists a feature needs say what is missing without them. */
+const EMPTY_LISTS: Readonly<Record<string, EmptyListWords>> = {
+	'Assistant.Providers': {
+		title: 'serverSettingsNoProviders',
+		add: 'serverSettingsNoProvidersAdd',
+		readOnly: 'serverSettingsNoProvidersReadOnly',
+		action: 'serverSettingsAddProvider'
+	},
+	'Execution.Hosts': {
+		title: 'serverSettingsNoHosts',
+		add: 'serverSettingsNoHostsAdd',
+		readOnly: 'serverSettingsNoHostsReadOnly',
+		action: 'serverSettingsAddHost'
+	}
+};
+
 /** A certificate the server names by its PEM form: typed or pasted in full, in the mono face. */
 function isPem(field: SettingField): boolean {
 	return field.type === 'string' && !field.secret && field.path.endsWith('PEM');
@@ -658,10 +688,21 @@ export class ServerSettingsPage extends Disposable implements PageView {
 
 			const shown = isShown(block.field, document);
 			block.section.element.hidden = !shown;
-			const items = settingValue(document, block.field.path);
-			block.table.setItems(Array.isArray(items) ? (items as ListItem[]) : []);
+			const value = settingValue(document, block.field.path);
+			const items = Array.isArray(value) ? (value as ListItem[]) : [];
+			const editable = this.editable(category);
+			const field = block.field;
+			block.table.setItems(items);
+			// An empty list draws no header: what is missing, and the way to add it.
+			block.table.element.hidden = items.length === 0;
+			block.section.setState(
+				{ kind: 'ready' },
+				items.length === 0
+					? this.emptyList(field, editable, () => this.editItem(category, field, undefined))
+					: false
+			);
 			block.section.setActions(
-				this.editable(category)
+				editable && items.length > 0
 					? [
 						{
 							label: this.format.text('serverSettingsAddItem'),
@@ -1068,6 +1109,19 @@ export class ServerSettingsPage extends Disposable implements PageView {
 			})
 		);
 		list.append(add);
+	}
+
+	/** What an empty list means, and the way to add the first item when this person may. */
+	private emptyList(field: SettingField, editable: boolean, add: () => void): PageEmpty {
+		const words = EMPTY_LISTS[field.path] ?? EMPTY_LIST;
+
+		return {
+			title: this.format.text(words.title),
+			text: this.format.text(editable ? words.add : words.readOnly),
+			...(editable
+				? { action: { label: this.format.text(words.action), icon: 'action.add' as const, run: add } }
+				: {})
+		};
 	}
 
 	/** A list of objects as a table: a row per item, opened by its menu to edit or remove it. */

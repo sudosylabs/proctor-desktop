@@ -289,6 +289,61 @@ export const settingsMessages = Object.freeze({
 		defaultMessage: 'Add',
 		description: 'Adds an item to a list of objects.'
 	}),
+	serverSettingsListEmpty: defineMessage({
+		id: 'administration.server.settings.list.empty',
+		defaultMessage: 'None yet',
+		description: 'Title of an empty list of objects in the server settings.'
+	}),
+	serverSettingsListEmptyAdd: defineMessage({
+		id: 'administration.server.settings.list.empty.add',
+		defaultMessage: 'Nothing is listed here. Add one when you need it.',
+		description: 'Under an empty list someone may add to.'
+	}),
+	serverSettingsListEmptyReadOnly: defineMessage({
+		id: 'administration.server.settings.list.empty.read.only',
+		defaultMessage: 'Nothing is listed here.',
+		description: 'Under an empty list someone can only read.'
+	}),
+	serverSettingsNoProviders: defineMessage({
+		id: 'administration.server.settings.no.providers',
+		defaultMessage: 'No providers yet',
+		description: 'Title of the empty list of assistant providers.'
+	}),
+	serverSettingsNoProvidersAdd: defineMessage({
+		id: 'administration.server.settings.no.providers.add',
+		defaultMessage: 'Exams can’t offer the assistant until you add one.',
+		description: 'Under the empty list of assistant providers, for someone who may add one.'
+	}),
+	serverSettingsNoProvidersReadOnly: defineMessage({
+		id: 'administration.server.settings.no.providers.read.only',
+		defaultMessage: 'Exams can’t offer the assistant until one is added.',
+		description: 'Under the empty list of assistant providers, read only.'
+	}),
+	serverSettingsAddProvider: defineMessage({
+		id: 'administration.server.settings.add.provider',
+		defaultMessage: 'Add provider',
+		description: 'Adds the first assistant provider.'
+	}),
+	serverSettingsNoHosts: defineMessage({
+		id: 'administration.server.settings.no.hosts',
+		defaultMessage: 'No hosts yet',
+		description: 'Title of the empty list of execution hosts.'
+	}),
+	serverSettingsNoHostsAdd: defineMessage({
+		id: 'administration.server.settings.no.hosts.add',
+		defaultMessage: 'Exams can’t run candidates’ code until you add one.',
+		description: 'Under the empty list of execution hosts, for someone who may add one.'
+	}),
+	serverSettingsNoHostsReadOnly: defineMessage({
+		id: 'administration.server.settings.no.hosts.read.only',
+		defaultMessage: 'Exams can’t run candidates’ code until one is added.',
+		description: 'Under the empty list of execution hosts, read only.'
+	}),
+	serverSettingsAddHost: defineMessage({
+		id: 'administration.server.settings.add.host',
+		defaultMessage: 'Add host',
+		description: 'Adds the first execution host.'
+	}),
 	serverSettingsRemoveValue: defineMessage({
 		id: 'administration.server.settings.remove.value',
 		defaultMessage: 'Remove {value}',
@@ -333,11 +388,6 @@ export const settingsMessages = Object.freeze({
 		id: 'administration.server.settings.item.keep',
 		defaultMessage: 'Kept as it is',
 		description: 'Placeholder of a secret in an item: left empty, the stored one stays.'
-	}),
-	serverSettingsListEmpty: defineMessage({
-		id: 'administration.server.settings.list.empty',
-		defaultMessage: 'Nothing here yet.',
-		description: 'A list of objects with no items.'
 	}),
 	serverSettingsApply: defineMessage({
 		id: 'administration.server.settings.apply',
