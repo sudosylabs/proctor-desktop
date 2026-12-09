@@ -117,7 +117,7 @@ export class ExamsListPage extends Disposable implements PageView {
 		);
 		body.append(this.tabs.element);
 		// Find matches titles on the server; Sittings narrows to when an exam's sittings run.
-		this.filters = this._register(new PageFilters(body));
+		this.filters = this._register(instantiationService.createInstance(PageFilters, body));
 		this.filters.addSearch(f.m('findExam'), (text) =>
 			lists.setExamFilters({
 				...lists.examFilters,

@@ -24,10 +24,150 @@ export const settingsMessages = Object.freeze({
 		defaultMessage: 'Accessibility',
 		description: 'Settings tab.'
 	}),
+	settingsTabNotifications: defineMessage({
+		id: 'account.settings.tab.notifications',
+		defaultMessage: 'Notifications',
+		description: 'Settings tab.'
+	}),
+	settingsGroupThisComputer: defineMessage({
+		id: 'account.settings.group.this.computer',
+		defaultMessage: 'On this computer',
+		description: 'Settings group of choices kept on this computer rather than the account.'
+	}),
+	systemNotificationsTitle: defineMessage({
+		id: 'account.settings.system.notifications.title',
+		defaultMessage: 'System notifications',
+		description: 'Switch that shows urgent notifications as the operating system’s own banners.'
+	}),
+	systemNotificationsDescription: defineMessage({
+		id: 'account.settings.system.notifications.description',
+		defaultMessage: 'Shows the ones that need you when Proctor isn’t in front. Never during an exam.',
+		description: 'Description of the System notifications switch.'
+	}),
+	settingsNotificationsNote: defineMessage({
+		id: 'account.settings.notifications.note',
+		defaultMessage: 'During an exam nothing reaches you. Notifications wait in the list until it ends.',
+		description: 'Note at the top of the Notifications tab.'
+	}),
 	settingsGroupTheme: defineMessage({
 		id: 'account.settings.group.theme',
 		defaultMessage: 'Theme',
 		description: 'Settings group.'
+	}),
+	settingsGroupText: defineMessage({
+		id: 'account.settings.group.text',
+		defaultMessage: 'Text',
+		description: 'Settings group for the app font.'
+	}),
+	fontIbmPlexSans: defineMessage({
+		id: 'account.settings.font.ibm.plex.sans',
+		defaultMessage: 'IBM Plex Sans',
+		description: 'The name of a bundled font. Usually left as it is.'
+	}),
+	fontAtkinsonHyperlegible: defineMessage({
+		id: 'account.settings.font.atkinson.hyperlegible',
+		defaultMessage: 'Atkinson Hyperlegible',
+		description: 'The name of a bundled font. Usually left as it is.'
+	}),
+	fontLexend: defineMessage({
+		id: 'account.settings.font.lexend',
+		defaultMessage: 'Lexend',
+		description: 'The name of a bundled font. Usually left as it is.'
+	}),
+	fontOpenDyslexic: defineMessage({
+		id: 'account.settings.font.opendyslexic',
+		defaultMessage: 'OpenDyslexic',
+		description: 'The name of a bundled font. Usually left as it is.'
+	}),
+	fontIbmPlexMono: defineMessage({
+		id: 'account.settings.font.ibm.plex.mono',
+		defaultMessage: 'IBM Plex Mono',
+		description: 'The name of a bundled font. Usually left as it is.'
+	}),
+	fontJetBrainsMono: defineMessage({
+		id: 'account.settings.font.jetbrains.mono',
+		defaultMessage: 'JetBrains Mono',
+		description: 'The name of a bundled font. Usually left as it is.'
+	}),
+	fontFiraCode: defineMessage({
+		id: 'account.settings.font.fira.code',
+		defaultMessage: 'Fira Code',
+		description: 'The name of a bundled font. Usually left as it is.'
+	}),
+	fontCascadiaCode: defineMessage({
+		id: 'account.settings.font.cascadia.code',
+		defaultMessage: 'Cascadia Code',
+		description: 'The name of a bundled font. Usually left as it is.'
+	}),
+	fontSourceCodePro: defineMessage({
+		id: 'account.settings.font.source.code.pro',
+		defaultMessage: 'Source Code Pro',
+		description: 'The name of a bundled font. Usually left as it is.'
+	}),
+	fontAtkinsonHyperlegibleMono: defineMessage({
+		id: 'account.settings.font.atkinson.hyperlegible.mono',
+		defaultMessage: 'Atkinson Hyperlegible Mono',
+		description: 'The name of a bundled font. Usually left as it is.'
+	}),
+	fontComicMono: defineMessage({
+		id: 'account.settings.font.comic.mono',
+		defaultMessage: 'Comic Mono',
+		description: 'The name of a bundled font. Usually left as it is.'
+	}),
+	fontSystem: defineMessage({
+		id: 'account.settings.font.system',
+		defaultMessage: 'System font',
+		description: 'The operating system’s own interface font.'
+	}),
+	fontHintDefault: defineMessage({
+		id: 'account.settings.font.hint.default',
+		defaultMessage: 'Default',
+		description: 'Quiet word after a font in the font menu: the font used unless the person chooses another.'
+	}),
+	fontHintLegible: defineMessage({
+		id: 'account.settings.font.hint.legible',
+		defaultMessage: 'Clear letters',
+		description: 'Quiet words after a font in the font menu: its letters are designed not to be confused.'
+	}),
+	fontHintDyslexia: defineMessage({
+		id: 'account.settings.font.hint.dyslexia',
+		defaultMessage: 'For dyslexia',
+		description: 'Quiet words after a font in the font menu: it is made for readers with dyslexia.'
+	}),
+	fontHintEasierReading: defineMessage({
+		id: 'account.settings.font.hint.easier.reading',
+		defaultMessage: 'Easier reading',
+		description: 'Quiet words after a font in the font menu: it is designed to be easier to read.'
+	}),
+	fontHintLigatures: defineMessage({
+		id: 'account.settings.font.hint.ligatures',
+		defaultMessage: 'Ligatures',
+		description: 'Quiet word after a code font in the font menu: it joins character pairs such as => into one symbol.'
+	}),
+	fontHintSystemMac: defineMessage({
+		id: 'account.settings.font.hint.system.mac',
+		defaultMessage: 'SF Pro on this Mac',
+		description: 'Quiet words after System font in the font menu on macOS. SF Pro is the name of Apple’s font.'
+	}),
+	fontHintSystemWindows: defineMessage({
+		id: 'account.settings.font.hint.system.windows',
+		defaultMessage: 'Segoe UI on this PC',
+		description: 'Quiet words after System font in the font menu on Windows. Segoe UI is the name of Microsoft’s font.'
+	}),
+	settingsKeywordsAppFont: defineMessage({
+		id: 'account.settings.keywords.app.font',
+		defaultMessage: 'font typeface text letters reading dyslexia',
+		description: 'Everyday words, separated by spaces, that find the app font in Find a setting. Translate freely; they are never shown.'
+	}),
+	settingsKeywordsEditorFont: defineMessage({
+		id: 'account.settings.keywords.editor.font',
+		defaultMessage: 'font typeface monospace text letters dyslexia',
+		description: 'Everyday words, separated by spaces, that find the editor font in Find a setting. Translate freely; they are never shown.'
+	}),
+	settingsKeywordsLigatures: defineMessage({
+		id: 'account.settings.keywords.ligatures',
+		defaultMessage: 'font arrows symbols',
+		description: 'Everyday words, separated by spaces, that find font ligatures in Find a setting. Translate freely; they are never shown.'
 	}),
 	settingsGroupSize: defineMessage({
 		id: 'account.settings.group.size',
@@ -123,27 +263,15 @@ export const settingsMessages = Object.freeze({
 	settingsKeptHere: defineMessage({
 		id: 'account.settings.kept.here',
 		defaultMessage:
-			'It still applies on this computer. Proctor saves it to your account when the server answers.',
+			'It applies on this computer, but isn’t saved to your account yet.',
 		description: 'Toast body when a save of one setting fails and the institution is unknown.'
-	}),
-	settingsKeptHereNamed: defineMessage({
-		id: 'account.settings.kept.here.named',
-		defaultMessage:
-			'It still applies on this computer. Proctor saves it to your account when {institution} answers.',
-		description: 'Toast body when a save of one setting fails; {institution} is its name.'
 	}),
 	settingsKeptHereMany: defineMessage({
 		id: 'account.settings.kept.here.many',
 		defaultMessage:
-			'They still apply on this computer. Proctor saves them to your account when the server answers.',
+			'They apply on this computer, but aren’t saved to your account yet.',
 		description:
 			'Toast body when a save of several settings fails and the institution is unknown.'
-	}),
-	settingsKeptHereManyNamed: defineMessage({
-		id: 'account.settings.kept.here.many.named',
-		defaultMessage:
-			'They still apply on this computer. Proctor saves them to your account when {institution} answers.',
-		description: 'Toast body when a save of several settings fails; {institution} is its name.'
 	}),
 	settingsInvalid: defineMessage({
 		id: 'account.settings.invalid',
@@ -158,7 +286,7 @@ export const settingsMessages = Object.freeze({
 	settingsExamOverride: defineMessage({
 		id: 'account.settings.exam.override',
 		defaultMessage:
-			'When you join an exam, these settings are copied into it and stay fixed until it ends. An exam can only make text larger or contrast stronger, never less.',
+			'An exam keeps these settings as they were when you joined it. It can make text larger or contrast stronger, never the reverse.',
 		description: 'Note at the top of the Exam editor tab.'
 	}),
 	settingsAccessibilityNote: defineMessage({
@@ -381,5 +509,11 @@ export const settingsMessages = Object.freeze({
 		defaultMessage: 'voiceover narrator nvda jaws',
 		description:
 			'Everyday words, separated by spaces, that find screen reader mode in Find a setting. Translate freely; they are never shown.'
+	}),
+	settingsKeywordsSystemNotifications: defineMessage({
+		id: 'account.settings.keywords.system.notifications',
+		defaultMessage: 'alert banner macos windows',
+		description:
+			'Everyday words, separated by spaces, that find system notifications in Find a setting. Translate freely; they are never shown.'
 	})
 });

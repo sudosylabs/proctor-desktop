@@ -6,6 +6,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
+import { createStoragePreloadClient } from './storagePreload.js';
 import {
 	validateIntegratedBrowserProjection,
 	validateIntegratedBrowserSurface,
@@ -44,6 +45,7 @@ contextBridge.exposeInMainWorld(
 			ipcRenderer.invoke(WINDOW_CHANNELS.candidate.intent, {
 				kind: 'candidate.requestDeparture'
 			}),
+		storage: createStoragePreloadClient('candidate'),
 		security: Object.freeze({
 			projection: async (): Promise<CandidateSecurityProjection> =>
 				validateCandidateSecurityProjection(

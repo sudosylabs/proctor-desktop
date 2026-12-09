@@ -5,11 +5,12 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
+import { InMemoryStorageService, StorageScope } from '../../src/vs/platform/storage/common/storage.ts';
 import { SETTINGS_MANIFEST } from '../../src/shared/settings/settingsManifest.ts';
 import { SETTINGS_SAVE_DELAY_MS } from '../../src/shared/account/settingsPresentation.ts';
 import type { UserSettingsProjection } from '../../src/shared/settings/settingsRendererProtocol.ts';
 import type { SettingsRendererClient } from '../../src/shared/settings/settingsRendererClient.ts';
-import { createAccountTestServices } from './accountTestServices.ts';
+import { createAccountTestServices, memorySystemNotifications } from './accountTestServices.ts';
 import { runAccountPhotoTests } from './accountPhotoTests.ts';
 import {
 	AccountPane,
@@ -236,7 +237,8 @@ export async function runAccountTests(document: Document): Promise<void> {
 			windowTheme: 'system',
 			highContrast: false,
 			zoomPercent: 100,
-			reducedMotion: false
+			reducedMotion: false,
+			appFont: 'ibm-plex-sans'
 		}
 	});
 	const settingsClient: SettingsRendererClient = {
@@ -275,10 +277,14 @@ export async function runAccountTests(document: Document): Promise<void> {
 			return () => settingsListeners.delete(listener);
 		}
 	};
+	const systemNotifications = memorySystemNotifications();
+	const storage = new InMemoryStorageService();
 	const services = createAccountTestServices({
 		document,
 		account,
 		settings: settingsClient,
+		systemNotifications,
+		storage,
 		localization: createLocalization({
 			requestedLocale: 'en',
 			messages: [
@@ -607,7 +613,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 			),
 			'Single sign-on names the address it uses'
 		);
-		check(section('Extra protection'), 'Two-step sits under Extra protection');
+		check(section('Account protection'), 'Two-step sits under Account protection');
 		check(!root.querySelector('input'), 'Security credentials stay on the hosted page');
 		check(
 			!root.querySelector('.prctr-account-footnote'),
@@ -889,7 +895,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 		await wait(() => dialog() !== null, 'end others confirmation');
 		const others = [...section('Signed in').querySelectorAll('.prctr-page-row')].length - 1;
 		check(
-			dialog()!.textContent!.includes('You stay signed in on this computer') &&
+			dialog()!.textContent!.includes('You stay signed in here') &&
 			dialog()!.textContent!.includes('Lab PC 14'),
 			'Ending other sessions keeps this one and names the others'
 		);
@@ -1212,13 +1218,26 @@ export async function runAccountTests(document: Document): Promise<void> {
 			!pager.querySelector('[aria-current="page"]:not([hidden] *)')?.checkVisibility(),
 			'The pager counts without page numbers'
 		);
-		const dateField = root.querySelector<HTMLInputElement>(
-			'.prctr-account-history__filters input[type="date"]'
+		const dateJump = root.querySelector<HTMLButtonElement>(
+			'.prctr-account-history__date-jump button'
 		);
 		check(
-			dateField !== null && dateField.labels?.[0]?.textContent === 'Go to a date',
-			'Go to a date is a labelled date field at the end of the filter row'
+			dateJump !== null &&
+			dateJump.textContent === 'Go to a date' &&
+			dateJump.getAttribute('aria-haspopup') === 'dialog',
+			'Go to a date is a button at the end of the filter row that opens a calendar'
 		);
+		dateJump!.click();
+		await wait(() => document.querySelector('.prctr-calendar') !== null, 'the history calendar');
+		const tomorrow = document.activeElement!.closest('.prctr-calendar__cell')
+			?.nextElementSibling?.querySelector('.prctr-calendar__day');
+		check(
+			document.activeElement?.getAttribute('aria-current') === 'date' &&
+			(tomorrow === null || tomorrow === undefined || tomorrow.getAttribute('aria-disabled') === 'true'),
+			'The calendar opens on today, and the future can’t be picked'
+		);
+		document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+		await wait(() => document.querySelector('.prctr-calendar') === null, 'the history calendar closes');
 		pager.querySelector<HTMLButtonElement>('[aria-label="Next"]')!.click();
 		await wait(() => table.textContent!.includes('You signed out'), 'next history page');
 		check(table.querySelectorAll('tbody tr').length === 1, 'A page replaces the rows');
@@ -1259,15 +1278,24 @@ export async function runAccountTests(document: Document): Promise<void> {
 			root.querySelector('th[aria-sort]')?.getAttribute('aria-sort') === 'ascending',
 			'The When header says how it is sorted'
 		);
-		dateField!.value = '2026-11-03';
-		dateField!.dispatchEvent(new Event('change'));
+		dateJump!.click();
+		await wait(() => document.querySelector('.prctr-calendar') !== null, 'the history calendar again');
+		document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+		document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 		await wait(() => {
 			const last = account.requests.findLast((intent) => intent.kind === 'readHistory');
 
 			return last?.kind === 'readHistory' && last.createdBefore !== undefined;
 		}, 'history up to a date');
-		dateField!.value = '';
-		dateField!.dispatchEvent(new Event('change'));
+		check(
+			root.querySelector('.prctr-account-history__date-jump button')?.textContent !== 'Go to a date',
+			'A chosen day names the button'
+		);
+		root.querySelector<HTMLButtonElement>('.prctr-account-history__date-jump button')!.click();
+		await wait(() => document.querySelector('.prctr-calendar') !== null, 'the history calendar a third time');
+		[...document.querySelectorAll<HTMLButtonElement>('.prctr-date-picker__footer button')]
+			.find((button) => button.textContent?.trim() === 'Today')!
+			.click();
 		await wait(() => {
 			const last = account.requests.findLast((intent) => intent.kind === 'readHistory');
 
@@ -1314,8 +1342,8 @@ export async function runAccountTests(document: Document): Promise<void> {
 		const settingTabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
 		check(
 			settingTabs.map((tab) => tab.textContent).join(',') ===
-			'Appearance,Exam editor,Accessibility',
-			'Settings has three tabs'
+			'Appearance,Exam editor,Accessibility,Notifications',
+			'Settings has four tabs'
 		);
 		check(
 			settingTabs.every(
@@ -1390,13 +1418,41 @@ export async function runAccountTests(document: Document): Promise<void> {
 		buttonIn(root, 'Exam editor')!.click();
 		check(
 			root.textContent!.includes(
-				'When you join an exam, these settings are copied into it and stay fixed until it ends.'
+				'An exam keeps these settings as they were when you joined it.'
 			),
 			'The editor tab says how an exam uses these settings'
 		);
 		check(
 			root.querySelector<HTMLElement>('.prctr-settings-page__code')?.offsetParent !== null,
 			'The editor tab previews code'
+		);
+		const editorFont = settingRow('editor.fontFamily').querySelector<HTMLButtonElement>(
+			'.prctr-choice-picker__button'
+		)!;
+		editorFont.click();
+		await wait(() => document.querySelector('.prctr-menu') !== null, 'the editor font menu');
+		const fontItems = [...document.querySelectorAll<HTMLElement>('.prctr-menu [role="menuitemcheckbox"]')];
+		check(
+			editorFont.getAttribute('aria-expanded') === 'true' &&
+			fontItems.map((item) => item.querySelector('.prctr-menu__label')!.textContent).join(', ') ===
+			'IBM Plex Mono, JetBrains Mono, Fira Code, Cascadia Code, Source Code Pro, Atkinson Hyperlegible Mono, Comic Mono' &&
+			fontItems[0]!.getAttribute('aria-checked') === 'true' &&
+			fontItems[0]!.querySelector('.prctr-menu__hint')?.textContent === 'Default' &&
+			fontItems[1]!.querySelector('.prctr-menu__hint')?.textContent === 'Ligatures' &&
+			fontItems[4]!.querySelector('.prctr-menu__hint') === null &&
+			fontItems[5]!.querySelector('.prctr-menu__hint')?.textContent === 'Clear letters',
+			'The editor font menu ticks the chosen font and says what sets each one apart'
+		);
+		fontItems[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+		await wait(() => document.querySelector('.prctr-menu') === null, 'the font menu closes');
+		check(
+			editorFont.getAttribute('aria-expanded') === 'false' &&
+			editorFont.textContent === 'IBM Plex Mono' &&
+			root
+				.querySelector<HTMLElement>('.prctr-settings-page__code')!
+				.style.fontFamily.startsWith('"IBM Plex Mono"') &&
+			shownRows().includes('editor.fontLigatures'),
+			'The editor font offers the bundled fonts, the preview draws in the chosen one, and ligatures have a switch'
 		);
 		check(
 			shownRows().includes('editor.cursorStyle') &&
@@ -1424,8 +1480,8 @@ export async function runAccountTests(document: Document): Promise<void> {
 			lineHeight.textContent === '22 px' &&
 			lineHeight.getAttribute('aria-valuemin') === '16' &&
 			lineHeight.getAttribute('aria-valuemax') === '40' &&
-			lineHeight.getAttribute('aria-describedby') !== null,
-			'Line height is a 16–40 px stepper at 22 px, described by its row'
+			lineHeight.getAttribute('aria-describedby') === null,
+			'Line height is a 16–40 px stepper at 22 px, with no description to point to'
 		);
 		lineHeight.focus();
 		lineHeight.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
@@ -1451,10 +1507,48 @@ export async function runAccountTests(document: Document): Promise<void> {
 		settingTabs[1]!.focus();
 		tablist.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
 		check(
-			document.activeElement === settingTabs[2] &&
-			settingTabs[2]!.getAttribute('aria-selected') === 'true',
+			document.activeElement === settingTabs[3] &&
+			settingTabs[3]!.getAttribute('aria-selected') === 'true' &&
+			settingTabs[3]!.textContent === 'Notifications',
 			'End selects and focuses the last tab'
 		);
+		check(
+			root.textContent!.includes('During an exam nothing reaches you.') &&
+			shownRows().join(',') === 'device.systemNotifications' &&
+			root.textContent!.includes('On this computer'),
+			'Notifications holds this computer’s System notifications, under its note'
+		);
+		const systemSwitch = settingRow('device.systemNotifications').querySelector<HTMLElement>(
+			'[role="switch"]'
+		)!;
+		const commitsBefore = settingsCommits.length;
+		check(systemSwitch.getAttribute('aria-checked') === 'true', 'System notifications start on');
+		systemSwitch.click();
+		await wait(() => systemNotifications.changes.length === 1, 'system notifications changed');
+		check(
+			systemNotifications.changes[0] === false &&
+			systemSwitch.getAttribute('aria-checked') === 'false' &&
+			settingsCommits.length === commitsBefore,
+			'Turning System notifications off goes to main, not to the account’s settings'
+		);
+		settingTabs[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+		const browserZoom = settingRow('browser.presentation.zoom').querySelector<HTMLSelectElement>('select')!;
+		browserZoom.value = [...browserZoom.options].find((option) => option.textContent!.startsWith('125'))!.value;
+		browserZoom.dispatchEvent(new Event('change', { bubbles: true }));
+		check(
+			storage.get('browser.presentation.zoom', StorageScope.APPLICATION) === '125' &&
+			settingsCommits.length === commitsBefore &&
+			buttonIn(settingRow('browser.presentation.zoom'), 'Reset to 100%')?.hidden === false,
+			'Exam browser zoom is kept on this computer, never in the account’s settings'
+		);
+		buttonIn(settingRow('browser.presentation.zoom'), 'Reset to 100%')!.click();
+		check(
+			storage.get('browser.presentation.zoom', StorageScope.APPLICATION) === undefined &&
+			browserZoom.selectedOptions[0]?.textContent!.startsWith('100') === true,
+			'Reset forgets this computer’s zoom'
+		);
+		settingTabs[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+		settingTabs[3]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
 		check(
 			root.textContent!.includes('High contrast and Interface size are under Appearance.'),
 			'Accessibility points to Appearance'
@@ -1571,6 +1665,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 		heldSaves.clear();
 		pane.dispose();
 		overlays.dispose();
+		storage.dispose();
 		host.remove();
 		background.remove();
 	}

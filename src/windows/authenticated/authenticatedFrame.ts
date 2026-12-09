@@ -50,14 +50,13 @@ import {
 import { proctorIconFactory } from '../workbench/theme/proctorIcon.js';
 import type { ProctorIconId } from '../../shared/theme/proctorIcons.js';
 import { IInstantiationService } from '../../vs/platform/instantiation/common/instantiation.js';
-import {
-	INotificationCenterService,
-	type NotificationTarget
-} from '../../shared/notificationCenter/notificationCenter.js';
+import type { NotificationTarget } from '../../shared/notificationCenter/notificationCenter.js';
+import { INotificationInboxService } from './notificationInbox.js';
 import { AreaRail } from './areaRail.js';
 import { NotificationPanel } from './notificationPanel.js';
 import { AreaSidebar, type SidebarArea, type SidebarSelection } from './areaSidebar.js';
 import { authenticatedMessages as m, type AuthenticatedMessage } from './authenticatedMessages.js';
+import { IStorageService } from '../../vs/platform/storage/common/storage.js';
 import { AuthenticatedLayoutState } from './authenticatedLayoutState.js';
 import { IAuthenticatedHoverService } from './authenticatedHover.js';
 import type { IAuthenticatedNavigationService } from '../../shared/authenticatedNavigation/authenticatedNavigation.js';
@@ -122,7 +121,6 @@ const sidebarAreas: readonly SidebarArea[] = Object.freeze([
 			{ id: 'roles', label: 'adminRoles', icon: 'admin.roles', group: 'adminGroupAccess' },
 			{ id: 'policy', label: 'adminPolicy', icon: 'admin.policy' },
 			{ id: 'desktop', label: 'adminDesktop', icon: 'device.desktop' },
-			{ id: 'integrations', label: 'adminIntegrations', icon: 'admin.integrations' },
 			{
 				id: 'assistants',
 				label: 'adminAssistant',
@@ -138,7 +136,16 @@ const sidebarAreas: readonly SidebarArea[] = Object.freeze([
 			},
 			{ id: 'retention', label: 'adminRetention', icon: 'admin.retention' },
 			{ id: 'jobs', label: 'adminJobs', icon: 'admin.jobs', group: 'adminGroupOperations' },
-			{ id: 'mail', label: 'adminMail', icon: 'admin.mail' }
+			{ id: 'mail', label: 'adminMail', icon: 'admin.mail' },
+			{ id: 'keys', label: 'adminKeys', icon: 'object.key' },
+			{
+				id: 'serverStatus',
+				label: 'adminServerStatus',
+				icon: 'admin.status',
+				group: 'adminGroupServer'
+			},
+			{ id: 'serverSettings', label: 'adminServerSettings', icon: 'admin.settings' },
+			{ id: 'integrations', label: 'adminIntegrations', icon: 'admin.integrations' }
 		]
 	},
 	{
@@ -202,7 +209,6 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 	private overlayOpen = false;
 	private shownSidebar: boolean | undefined;
 	private signingOut = false;
-	private readonly institutionName: string | undefined;
 
 	constructor(
 		@IWorkbenchShellService private readonly shell: IWorkbenchShellService,
@@ -213,7 +219,8 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		@IAuthenticatedHostService private readonly host: IAuthenticatedHostService,
 		@IServerDataService private readonly serverData: IServerDataService,
 		@IAuthenticatedHoverService hoverService: IAuthenticatedHoverService,
-		@INotificationCenterService private readonly notificationCenter: INotificationCenterService,
+		@INotificationInboxService private readonly inbox: INotificationInboxService,
+		@IStorageService storage: IStorageService,
 		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
@@ -226,9 +233,8 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		this.productPages = host.hasProductPages;
 		const hover = (target: HTMLElement, label: string, command?: string): IDisposable =>
 			hoverService.setupHover(target, label, command);
-		this.institutionName = binding.identity?.institutionName;
 		const document = this.shell.element.ownerDocument;
-		this.preferences = new AuthenticatedLayoutState(localStorageOf(document));
+		this.preferences = new AuthenticatedLayoutState(storage);
 		this.sidebarPreferred = this.preferences.sidebarVisible;
 		this.sidebarWidth = this.preferences.sidebarWidth;
 		this.model = this._register(
@@ -249,10 +255,11 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 				this.shell.part('navigation'),
 				this.rail.bell,
 				(target: NotificationTarget) => this.openNotification(target),
-				(open: boolean) => this.rail.setNotificationsOpen(open)
+				(open: boolean) => this.rail.setNotificationsOpen(open),
+				() => this.selectAccountPage('settings')
 			)
 		);
-		this.rail.setUnreadNotifications(this.notificationCenter.unreadCount);
+		this.rail.setUnreadNotifications(this.inbox.unreadCount);
 		this.sidebar = this._register(
 			new AreaSidebar(sidebarPart, this.localization, sidebarAreas, hover)
 		);
@@ -553,8 +560,8 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		this._register(this.rail.onDidSelect((destination) => this.select(destination)));
 		this._register(this.rail.onDidPressBell(() => this.notifications.toggle()));
 		this._register(
-			this.notificationCenter.onDidChange(() =>
-				this.rail.setUnreadNotifications(this.notificationCenter.unreadCount)
+			this.inbox.onDidChange(() =>
+				this.rail.setUnreadNotifications(this.inbox.unreadCount)
 			)
 		);
 		this._register(this.sidebar.onDidSelect((selection) => this.onSidebarSelect(selection)));
@@ -719,10 +726,7 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		this.shell.overlayHost.show({
 			kind: 'dialog',
 			title: this.text('signOutConfirmTitle'),
-			message:
-				this.institutionName === undefined
-					? this.text('signOutConfirmBodyGeneric')
-					: this.text('signOutConfirmBody', { institution: this.institutionName }),
+			message: this.text('signOutConfirmBody'),
 			accessibleLabel: this.text('signOutConfirmTitle'),
 			dismissOnEscape: true,
 			close: {
@@ -831,10 +835,3 @@ function entryOf(location: AuthenticatedLocation): string {
 	return 'overview';
 }
 
-function localStorageOf(document: Document): Storage | undefined {
-	try {
-		return document.defaultView?.localStorage;
-	} catch {
-		return undefined;
-	}
-}

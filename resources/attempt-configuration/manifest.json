@@ -39,7 +39,24 @@
       "screen_reader_mode": ["auto", "on", "off"],
       "announcement_mode": ["auto", "verbose", "minimal"],
       "cursor_style": ["line", "block", "underline"],
-      "cursor_blinking": ["blink", "smooth", "phase", "expand", "solid"]
+      "cursor_blinking": ["blink", "smooth", "phase", "expand", "solid"],
+      "ui_font_family": [
+        "ibm-plex-sans",
+        "atkinson-hyperlegible",
+        "lexend",
+        "opendyslexic",
+        "system"
+      ],
+      "editor_font_family": [
+        "ibm-plex-mono",
+        "jetbrains-mono",
+        "fira-code",
+        "cascadia-code",
+        "source-code-pro",
+        "atkinson-hyperlegible-mono",
+        "comic-mono"
+      ],
+      "editor_font_ligatures": "boolean"
     },
     "keybinding_selection": "catalog-ids-associated-with-selected-candidate-safe-commands"
   },

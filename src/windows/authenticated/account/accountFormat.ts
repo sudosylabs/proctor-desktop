@@ -63,6 +63,10 @@ export class AccountFormatService implements IAccountFormatService {
 		return this.page.list(items);
 	}
 
+	listPlain(items: readonly string[]): string {
+		return this.page.listPlain(items);
+	}
+
 	listOr(items: readonly string[]): string {
 		return this.page.listOr(items);
 	}
@@ -89,6 +93,10 @@ export class AccountFormatService implements IAccountFormatService {
 
 	dateRange(start: number, end: number): string {
 		return this.page.dateRange(start, end);
+	}
+
+	shortDateRange(start: number, end: number): string {
+		return this.page.shortDateRange(start, end);
 	}
 
 	time(time: number): string {

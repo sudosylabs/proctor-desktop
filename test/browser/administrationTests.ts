@@ -24,6 +24,8 @@ import {
 } from '../../src/windows/authenticated/administration/administrationPane.ts';
 import type { AdministrationPage } from '../../src/shared/authenticatedNavigation/authenticatedNavigationModel.ts';
 import { createAccountTestServices } from './accountTestServices.ts';
+import type { SettingsRendererClient } from '../../src/shared/settings/settingsRendererClient.ts';
+import type { UserSettingsProjection } from '../../src/shared/settings/settingsRendererProtocol.ts';
 
 const NOW = Date.UTC(2026, 10, 7, 12, 0, 0);
 const DAY = 24 * 60 * 60 * 1000;
@@ -52,6 +54,58 @@ function user(seed: number, extra: Partial<User> = {}): User {
 	};
 }
 
+const liveEffect = {
+	apply: 'live',
+	affectsExams: false,
+	lockoutRisk: false,
+	reauthenticate: false,
+	notifyAdministrators: false
+} as const;
+
+/** One category whose only setting applies at once, without a restart. */
+const metricsSchema = {
+	category: 'Metrics',
+	label: 'Metrics',
+	help: 'A Prometheus endpoint for monitoring this installation.',
+	editable: true,
+	testable: false,
+	fields: [{ ...liveEffect, path: 'Metrics.Enabled', type: 'boolean', label: 'Metrics endpoint', secret: false }]
+} as const;
+
+/** Hosts with a token bound to each host's name and address, as the server binds it. */
+const executionSchema = {
+	category: 'Execution',
+	label: 'Code execution',
+	help: 'The hosts that run candidates’ code during exams.',
+	editable: true,
+	testable: false,
+	fields: [
+		{ ...liveEffect, path: 'Execution.Hosts', type: 'object_list', label: 'Hosts', secret: false },
+		{ ...liveEffect, path: 'Execution.Hosts[].Name', type: 'string', label: 'Name', secret: false },
+		{ ...liveEffect, path: 'Execution.Hosts[].Address', type: 'string', label: 'Address', secret: false },
+		{
+			...liveEffect,
+			path: 'Execution.Hosts[].Token',
+			type: 'string',
+			label: 'Token',
+			secret: true,
+			destinationFields: ['Execution.Hosts[].Name', 'Execution.Hosts[].Address']
+		}
+	]
+} as const;
+
+/** The default language, chosen from the server's languages. */
+const localizationSchema = {
+	category: 'Localization',
+	label: 'Language',
+	help: 'The language Proctor uses when a person hasn’t chosen one.',
+	editable: true,
+	testable: false,
+	fields: [
+		{ ...liveEffect, path: 'Localization.DefaultLocale', type: 'string', label: 'Default language', secret: false }
+	]
+} as const;
+
 const refuse: AccountClient = Object.freeze({
 	async request() {
 		return { kind: 'error' as const, reason: 'unavailable' as const };
@@ -63,6 +117,8 @@ class FakeAdministration implements AdministrationClient {
 	readonly intents: AdministrationIntent[] = [];
 	people: readonly User[] = Array.from({ length: 14 }, (_, index) => user(index + 1));
 	refuseUsers = false;
+	/** Two units with classes in two periods, for the class lists. */
+	classes = false;
 
 	async request(intent: AdministrationIntent): Promise<AdministrationResponse> {
 		this.intents.push(intent);
@@ -104,16 +160,105 @@ class FakeAdministration implements AdministrationClient {
 				return data('roleBindings', { items: [] });
 			case 'userSessions':
 				return data('userSessions', { items: [] });
-			case 'roles':
 			case 'academicUnits':
+				return data('academicUnits', {
+					items: this.classes
+						? [
+							{ id: id(70), name: 'computing', displayName: 'Computing', description: '', revision: 1, kind: 'department' },
+							{ id: id(71), name: 'physics', displayName: 'Physics', description: '', revision: 1, kind: 'department' }
+						]
+						: []
+				});
+			case 'academicPeriods':
+				return data('academicPeriods', {
+					items: this.classes
+						? [
+							{ id: id(80), name: 'y1', displayName: '2025–26', description: '', revision: 1, ownerType: 'institution', ownerId: id(99), startAt: NOW - 90 * DAY, endAt: NOW + 180 * DAY },
+							{ id: id(81), name: 'y2', displayName: '2026–27', description: '', revision: 1, ownerType: 'institution', ownerId: id(99), startAt: NOW + 270 * DAY, endAt: NOW + 600 * DAY }
+						]
+						: []
+				});
+
+			case 'unitClasses': {
+				const klass = (seed: number, displayName: string, period: number, studentCount: number) => ({
+					id: id(seed), name: `c${seed}`, displayName, description: '', revision: 1, levelId: id(60), academicPeriodId: id(period), studentCount
+				});
+
+				return data('unitClasses', {
+					items: intent.unitId === id(70)
+						? [klass(72, 'Year 1 Computing', 80, 32), klass(73, 'Year 2 Computing', 81, 0)]
+						: [klass(74, 'Year 1 Physics', 80, 21)]
+				});
+			}
+
+			case 'roles':
 			case 'unitChildren':
+			case 'assistantProfiles':
 				return data(intent.kind, { items: [] });
 			case 'institution':
 				return data('institution', {
 					id: id(99),
 					name: 'northfield',
 					displayName: 'Northfield University',
-					description: ''
+					description: '',
+					examCapacity: {
+						resourceMaximumCount: 10,
+						resourceMaximumBytes: 10 * 1024 * 1024,
+						workspaceMaximumEntries: 500,
+						workspaceMaximumFileBytes: 10 * 1024 * 1024,
+						workspaceMaximumTotalBytes: 50 * 1024 * 1024
+					}
+				});
+			case 'settingsSchema':
+				return data('settingsSchema', { categories: [metricsSchema, executionSchema, localizationSchema] });
+			case 'settings':
+				return data('settings', {
+					categories: [
+						{ category: 'Metrics', revision: 4, value: '{"Enabled":false}', updatedAt: NOW - DAY },
+						{ category: 'Localization', revision: 1, value: '{"DefaultLocale":"en"}', updatedAt: NOW - DAY },
+						{
+							category: 'Execution',
+							revision: 2,
+							value: '{"Hosts":[{"Name":"gpu-1","Address":"gpu-1.example:7443","Token":"********"}]}',
+							updatedAt: NOW - DAY
+						}
+					]
+				});
+			case 'settingsStatus':
+				return data('settingsStatus', { checklist: [], nodes: [], pending: [] });
+			case 'systemLocales':
+				return data('systemLocales', { items: ['en', 'fr-CA', 'fr-FR'] });
+			case 'assistantProviders':
+				return data('assistantProviders', {
+					items: [{ name: 'anthropic', displayName: 'Anthropic', kind: 'anthropic' }]
+				});
+			case 'assistantModels':
+				return intent.provider === 'anthropic'
+					? data('assistantModels', { items: [{ id: 'model-a', displayName: 'Model A' }] })
+					: { kind: 'error', reason: 'notFound' };
+			case 'desktopCompatibility':
+				return data('desktopCompatibility', {
+					revision: 1,
+					availability: 'ready',
+					minimumRelease: '',
+					message: '',
+					revokedBuilds: [{ buildId: 'b-old', reason: 'Crashes on start.', release: '1.0.0', platform: 'win32', architecture: 'x64', revokedAt: NOW - DAY }],
+					updatedAt: NOW - DAY
+				});
+			case 'desktopReleases':
+				return data('desktopReleases', {
+					items: [
+						{ buildId: 'b-new', release: '1.1.0', platform: 'darwin', architecture: 'arm64', newest: true, blocked: false, releasedAt: NOW - DAY },
+						{ buildId: 'b-old', release: '1.0.0', platform: 'win32', architecture: 'x64', newest: false, blocked: true, releasedAt: NOW - 9 * DAY }
+					]
+				});
+			case 'previewSettings':
+				return data('settingsPreview', {
+					changes: [{ ...liveEffect, path: 'Metrics.Enabled' }],
+					errors: [],
+					affectsExams: false,
+					lockoutRisk: false,
+					reauthenticate: false
 				});
 			case 'disableUser':
 				this.people = this.people.map((person) =>
@@ -136,8 +281,20 @@ function data<
 	| 'userSessions'
 	| 'roles'
 	| 'academicUnits'
+	| 'unitClasses'
 	| 'unitChildren'
+	| 'assistantProfiles'
+	| 'academicPeriods'
 	| 'institution'
+	| 'settingsSchema'
+	| 'settings'
+	| 'settingsStatus'
+	| 'settingsPreview'
+	| 'systemLocales'
+	| 'assistantProviders'
+	| 'assistantModels'
+	| 'desktopCompatibility'
+	| 'desktopReleases'
 >(resource: R, value: unknown): AdministrationResponse {
 	return { kind: 'data', data: { resource, value } as never };
 }
@@ -151,10 +308,41 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 	const overlays = new WorkbenchOverlayHost(host, background);
 	const administration = new FakeAdministration();
 	const opened: string[] = [];
+	// One saved view of Users, kept in the settings as the account would keep it.
+	let settingsSource = JSON.stringify({
+		'administration.lists': { userViews: [{ name: 'Active people', filter: { status: 'active' } }] }
+	});
+	let settingsRevision = 1;
+	const settingsProjection = (): UserSettingsProjection => ({
+		source: settingsSource,
+		revision: `r${settingsRevision}`,
+		availability: 'available',
+		writable: true,
+		presentation: {
+			windowTheme: 'system',
+			highContrast: false,
+			zoomPercent: 100,
+			reducedMotion: true,
+			appFont: 'ibm-plex-sans'
+		}
+	});
+	const settings: SettingsRendererClient = {
+		projection: async () => settingsProjection(),
+		preview: async () => { },
+		cancelPreview: async () => { },
+		commit: async (intent) => {
+			settingsSource = intent.source;
+			settingsRevision++;
+
+			return { kind: 'success', projection: settingsProjection() };
+		},
+		onDidChange: () => () => { }
+	};
 	const services = createAccountTestServices({
 		document,
 		account: refuse,
 		administration,
+		settings,
 		openAdministration: (page, subject) =>
 			opened.push(subject === undefined ? page : `${page}/${subject}`),
 		localization: createLocalization({
@@ -327,6 +515,61 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 			() => visibleText('.prctr-page-row__title').includes('Student'),
 			'affiliation row'
 		);
+		// A date opens a calendar inside the dialog, picks by keyboard, and can be typed.
+		const addAffiliation = (): HTMLButtonElement | undefined =>
+			[...root.querySelectorAll<HTMLButtonElement>('button')].find(
+				(candidate) => candidate.textContent?.includes('Add affiliation') === true && candidate.closest('[hidden]') === null
+			);
+		await wait(() => addAffiliation() !== undefined, 'add affiliation button');
+		addAffiliation()!.click();
+		const affiliationForm = (): HTMLDialogElement | null => host.querySelector('dialog[open]');
+		await wait(() => affiliationForm()?.querySelector('[aria-label^="From"]') !== null && affiliationForm() !== null, 'affiliation form');
+		const starts = affiliationForm()!.querySelector<HTMLButtonElement>('[aria-label^="From"]')!;
+		check(starts.textContent === 'Today · 7 Nov 2026', 'A date says when it is today');
+		starts.click();
+		await wait(() => document.querySelector('.prctr-calendar') !== null, 'the calendar');
+		const focusedDay = (): HTMLElement => document.activeElement as HTMLElement;
+		check(
+			focusedDay().getAttribute('aria-current') === 'date' &&
+			document.querySelector('.prctr-menu[data-kind="panel"]')?.getAttribute('role') === 'dialog' &&
+			starts.getAttribute('aria-expanded') === 'true',
+			'The calendar opens on today, with focus on it'
+		);
+		focusedDay().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+		focusedDay().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+		await wait(() => document.querySelector('.prctr-calendar') === null, 'the calendar closes');
+		const startsNow = affiliationForm()!.querySelector<HTMLButtonElement>('[aria-label^="From"]')!;
+		check(
+			startsNow.textContent === 'Sat 14 Nov 2026' && document.activeElement === startsNow,
+			'A week on is picked by keyboard, and focus returns to the field'
+		);
+		const ends = affiliationForm()!.querySelector<HTMLButtonElement>('[aria-label^="Until"]')!;
+		check(ends.textContent === 'No end date', 'An optional end starts open');
+		ends.dispatchEvent(new KeyboardEvent('keydown', { key: '3', bubbles: true }));
+		const typedEnd = (): HTMLInputElement | null => affiliationForm()!.querySelector('.prctr-date-picker__input');
+		await wait(() => typedEnd() !== null, 'the end typed in place');
+		typedEnd()!.value = '31/02/2027';
+		typedEnd()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+		await wait(
+			() => affiliationForm()!.textContent?.includes('February 2027 has 28 days.') === true,
+			'a day February lacks'
+		);
+		typedEnd()!.value = '28/02/2027';
+		typedEnd()!.dispatchEvent(new Event('input', { bubbles: true }));
+		typedEnd()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+		await wait(
+			() => affiliationForm()!.querySelector('[aria-label^="Until"]')?.textContent === 'Sun 28 Feb 2027',
+			'the typed end kept'
+		);
+		check(
+			!affiliationForm()!.textContent!.includes('February 2027 has 28 days.'),
+			'A right date clears what was said'
+		);
+		[...affiliationForm()!.querySelectorAll<HTMLButtonElement>('button')]
+			.find((candidate) => candidate.textContent?.trim() === 'Cancel')!
+			.click();
+		await wait(() => affiliationForm() === null, 'affiliation form closed');
+
 		check(
 			!visibleText('.prctr-page-section__state-text').includes('No affiliations yet.'),
 			'An affiliation list with a row shows no empty notice'
@@ -370,12 +613,457 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 			'audits',
 			'retention',
 			'jobs',
-			'mail'
+			'mail',
+			'keys',
+			'serverSettings'
 		] as const) {
 			assign(page);
 			await new Promise<void>((resolve) => setTimeout(resolve, 30));
 			check((root.querySelector('h1')?.textContent ?? '') !== '', `${page} has a heading`);
 		}
+
+		// A person filter opens a popover: Anyone first, then the people a search finds.
+		assign('audits');
+		const byPill = (): HTMLButtonElement | undefined =>
+			[...root.querySelectorAll<HTMLButtonElement>('.prctr-filter-pill__button')].find(
+				(pill) => pill.querySelector('.prctr-filter-pill__label')?.textContent === 'By'
+			);
+		await wait(() => byPill() !== undefined, 'the By filter');
+		byPill()!.click();
+		const findField = (): HTMLInputElement | null =>
+			document.querySelector<HTMLInputElement>('.prctr-find-list__input');
+		await wait(() => findField() !== null && document.activeElement === findField(), 'the person finder, focused');
+		check(
+			document.querySelector('.prctr-find-list [role="option"][aria-checked="true"]')?.textContent === 'Anyone',
+			'Before typing, Anyone is ticked'
+		);
+		findField()!.value = 'Person 3';
+		findField()!.dispatchEvent(new Event('input', { bubbles: true }));
+		await wait(
+			() => document.querySelector('.prctr-find-list [role="option"]')?.textContent?.includes('Person 3') === true,
+			'people found'
+		);
+		findField()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+		await wait(() => byPill()?.textContent?.includes('Person 3') === true, 'the pill names the person');
+		const clearBy = root.querySelector<HTMLButtonElement>('[aria-label="Clear By"]');
+		check(clearBy !== null && !clearBy.hidden, 'A chosen person can be cleared from the pill');
+		check(button('Clear filters') !== undefined, 'The bar offers to clear its filters');
+		clearBy.click();
+		await wait(() => byPill()?.textContent?.includes('Anyone') === true, 'the person cleared');
+
+		// A period can be a custom range, which narrows the list on both sides.
+		const periodPill = [...root.querySelectorAll<HTMLButtonElement>('.prctr-filter-pill__button')].find(
+			(pill) => pill.querySelector('.prctr-filter-pill__label')?.textContent === 'Period'
+		);
+		check(periodPill !== undefined, 'The Period filter is in the bar');
+		periodPill.click();
+		const customRange = [
+			...[...document.querySelectorAll<HTMLElement>('.prctr-menu')].at(-1)!.querySelectorAll<HTMLElement>('[role^="menuitem"]')
+		].find((item) => item.textContent?.trim() === 'Custom range…');
+		check(customRange !== undefined, 'The period offers a custom range');
+		customRange.click();
+		await wait(() => document.querySelectorAll('.prctr-calendar [role="grid"]').length === 2, 'the range chooser');
+		const openDay = (index: number): HTMLButtonElement =>
+			[...document.querySelectorAll<HTMLButtonElement>('.prctr-calendar__day:not([disabled])')][index]!;
+		openDay(0).click();
+		openDay(2).click();
+		[...document.querySelectorAll<HTMLButtonElement>('.prctr-range-picker__footer button')]
+			.find((candidate) => candidate.textContent?.trim() === 'Apply')!
+			.click();
+		await wait(() => periodPill.textContent?.includes('–') === true, 'the pill names the range');
+		const ranged = administration.intents.filter((intent) => intent.kind === 'audits').at(-1);
+		check(
+			ranged?.kind === 'audits' && ranged.createdAfter !== undefined && ranged.createdBefore !== undefined,
+			'A custom range sends both of its bounds'
+		);
+
+		// A saved view whose filters change says so, and its tab's menu keeps or removes it.
+		assign('users');
+		const viewTab = (): HTMLElement | undefined =>
+			[...root.querySelectorAll<HTMLElement>('[role="tab"]')].find((tab) =>
+				tab.textContent?.startsWith('Active people')
+			);
+		await wait(() => viewTab() !== undefined, 'the saved view’s tab');
+		viewTab()!.click();
+		const statusPill = (): HTMLButtonElement | undefined =>
+			[...root.querySelectorAll<HTMLButtonElement>('.prctr-filter-pill__button')].find(
+				(pill) => pill.querySelector('.prctr-filter-pill__label')?.textContent === 'Status'
+			);
+		await wait(() => statusPill()?.textContent?.includes('Active') === true, 'the view’s filters in the bar');
+		check(button('Save changes') === undefined, 'A view as it was saved offers nothing to save');
+		statusPill()!.click();
+		const lastMenu = (): HTMLElement => [...document.querySelectorAll<HTMLElement>('.prctr-menu')].at(-1)!;
+		[...lastMenu().querySelectorAll<HTMLElement>('[role="menuitemcheckbox"]')]
+			.find((item) => item.textContent?.trim() === 'Any')!
+			.click();
+		await wait(() => button('Save changes') !== undefined, 'Reset and Save changes');
+		check(
+			viewTab()!.querySelector('[aria-label="Changed"]:not([hidden])') !== null,
+			'The changed view’s tab carries a dot'
+		);
+		viewTab()!.click();
+		const viewMenu = (): string[] =>
+			[...lastMenu().querySelectorAll<HTMLElement>('[role="menuitem"]')].map((item) => item.textContent?.trim() ?? '');
+		await wait(() => viewMenu().includes('Remove view'), 'the view’s menu');
+		check(
+			viewMenu().join('|') === 'Rename…|Save changes|Save as new view…|Remove view',
+			'The view’s menu renames, saves and removes it'
+		);
+		[...lastMenu().querySelectorAll<HTMLElement>('[role="menuitem"]')]
+			.find((item) => item.textContent?.trim() === 'Remove view')!
+			.click();
+		await wait(() => viewTab() === undefined, 'the view removed');
+		const undo = (): HTMLButtonElement | undefined =>
+			[...host.querySelectorAll<HTMLButtonElement>('button')].find((candidate) => candidate.textContent?.trim() === 'Undo');
+		await wait(() => undo() !== undefined, 'Undo in the toast');
+		undo()!.click();
+		await wait(() => viewTab()?.getAttribute('aria-selected') === 'true', 'the view back, and shown');
+
+		// A host's token is typed hidden; changing the address it is bound to asks for it again.
+		assign('serverSettings', 'Metrics');
+		const executionLink = (): HTMLElement | undefined =>
+			[...root.querySelectorAll<HTMLElement>('a, button')].find(
+				(candidate) => candidate.textContent?.trim() === 'Code execution'
+			);
+		await wait(() => executionLink() !== undefined, 'the Code execution category');
+		executionLink()!.click();
+		const hostMenu = (): HTMLButtonElement | null =>
+			root.querySelector<HTMLButtonElement>('[aria-label="Actions for gpu-1"]');
+		await wait(() => hostMenu() !== null, 'the host’s row');
+		hostMenu()!.click();
+		[...[...document.querySelectorAll<HTMLElement>('.prctr-menu')].at(-1)!.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+			.find((item) => item.textContent?.trim() === 'Edit')!
+			.click();
+		const hostDialog = (): HTMLDialogElement | null => host.querySelector('dialog[open]');
+		await wait(() => hostDialog()?.querySelector('input[type="password"]') !== null && hostDialog() !== null, 'the host dialog');
+		const token = hostDialog()!.querySelector<HTMLInputElement>('input[type="password"]')!;
+		check(token.placeholder === 'Kept as it is', 'A kept token says so, and is never filled in');
+		const address = [...hostDialog()!.querySelectorAll<HTMLInputElement>('input')].find(
+			(input) => input.value === 'gpu-1.example:7443'
+		)!;
+		address.value = 'gpu-9.example:7443';
+		address.dispatchEvent(new Event('input', { bubbles: true }));
+		button('Apply', hostDialog()!)!.click();
+		await wait(
+			() => hostDialog()?.textContent?.includes('The address changed, so type the token again.') === true,
+			'the token asked again'
+		);
+		token.value = 'new-token';
+		token.dispatchEvent(new Event('input', { bubbles: true }));
+		const show = [...hostDialog()!.querySelectorAll<HTMLButtonElement>('button')].find(
+			(candidate) => candidate.textContent === 'Show'
+		);
+		check(show !== undefined, 'A typed token can be shown');
+		show.click();
+		check(token.type === 'text' && show.textContent === 'Hide', 'Shown, it reads Hide');
+		button('Apply', hostDialog()!)!.click();
+		await wait(() => hostDialog() === null, 'the host changed in the draft');
+		await wait(
+			() => root.querySelector('tr[data-marked="true"]')?.textContent?.includes('Changed') === true,
+			'the changed host marked until saved'
+		);
+
+		// The default language is chosen from the server's languages, found by name or tag.
+		const languageLink = (): HTMLElement | undefined =>
+			[...root.querySelectorAll<HTMLElement>('a, button')].find((candidate) => candidate.textContent?.trim() === 'Language');
+		await wait(() => languageLink() !== undefined, 'the Language category');
+		languageLink()!.click();
+		const language = (): HTMLButtonElement | null =>
+			root.querySelector<HTMLButtonElement>('.prctr-list-picker__trigger[aria-label^="Default language"]');
+		await wait(() => language() !== null && !language()!.disabled, 'the default language, once the list is read');
+		check(language()!.textContent?.includes('English'), 'The language reads by its name');
+		language()!.click();
+		const find = (): HTMLInputElement | null =>
+			[...document.querySelectorAll('.prctr-menu')].at(-1)?.querySelector<HTMLInputElement>('.prctr-find-list__input') ?? null;
+		await wait(() => find() !== null, 'the language list');
+		find()!.value = 'fr';
+		find()!.dispatchEvent(new Event('input', { bubbles: true }));
+		const options = [...[...document.querySelectorAll('.prctr-menu')].at(-1)!.querySelectorAll<HTMLElement>('[role="option"]')];
+		check(
+			options.map((option) => option.querySelector('.prctr-find-list__hint')?.textContent).join(',') === 'fr-CA,fr-FR',
+			'Typing a tag finds the languages it begins'
+		);
+		options[0]!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+		await wait(() => language()?.textContent?.includes('Français (Canada)') === true, 'the language chosen');
+		await wait(() => button('Review 1 change') !== undefined, 'the language waiting for review');
+		button('Discard')!.click();
+		await wait(() => button('Review 1 change') === undefined, 'the language change discarded');
+
+		// A change that applies at once opens the review, which says so and offers to save it.
+		assign('serverSettings', 'Metrics');
+		const toggle = (): HTMLButtonElement | null =>
+			root.querySelector<HTMLButtonElement>('[role="switch"][aria-label="Metrics endpoint"]');
+		await wait(() => toggle() !== null, 'Metrics endpoint switch');
+		toggle()!.click();
+		await wait(() => button('Review 1 change') !== undefined, 'review button with one change');
+		button('Review 1 change')!.click();
+		const review = (): HTMLDialogElement | null => host.querySelector('dialog[open]');
+		await wait(() => review() !== null, 'review of a live change');
+		check(
+			review()!.textContent?.includes('It applies at once on every server.'),
+			'The review says a live change applies at once'
+		);
+		check(button('Save change', review()!) !== undefined, 'The review offers to save the change');
+		check(
+			administration.intents.some((intent) => intent.kind === 'previewSettings') &&
+			!administration.intents.some((intent) => intent.kind === 'saveSettings'),
+			'Reviewing asks the server what the change would do, and saves nothing'
+		);
+		button('Cancel', review()!)!.click();
+		await wait(() => review() === null, 'review closed');
+
+		// A build to block is chosen from the server's builds; one already blocked can't be chosen.
+		assign('desktop');
+		await wait(() => button('Block a build') !== undefined, 'Block a build');
+		button('Block a build')!.click();
+		const blockDialog = (): HTMLDialogElement | null => host.querySelector('dialog[open]');
+		const buildField = (): HTMLButtonElement | null =>
+			blockDialog()?.querySelector<HTMLButtonElement>('.prctr-list-picker__trigger') ?? null;
+		await wait(() => buildField() !== null, 'the block dialog');
+		check(button('Block build', blockDialog()!)?.disabled === true, 'Block build waits until a build is chosen');
+		buildField()!.click();
+		const buildList = (): readonly HTMLElement[] => [
+			...([...document.querySelectorAll('.prctr-menu')].at(-1)?.querySelectorAll<HTMLElement>('[role="option"]') ?? [])
+		];
+		await wait(() => buildList().length === 2, 'the server’s builds');
+		check(buildList()[1]!.getAttribute('aria-disabled') === 'true', 'A blocked build is listed but can’t be chosen');
+		buildList()[0]!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+		await wait(() => buildField()?.textContent?.includes('b-new') === true, 'the build chosen');
+		check(button('Block build', blockDialog()!)?.disabled === false, 'Once chosen, the build can be blocked');
+		button('Cancel', blockDialog()!)!.click();
+		await wait(() => blockDialog() === null, 'the block dialog closed');
+
+		// An exam limit is chosen from suggested values, or typed and checked against the range.
+		assign('institution');
+		const trigger = (): HTMLButtonElement | null =>
+			root.querySelector<HTMLButtonElement>(
+				'[data-setting="resourceMaximumCount"] .prctr-value-picker__trigger'
+			);
+		await wait(() => trigger() !== null, 'files for candidates picker');
+		check(trigger()!.textContent?.includes('10 files'), 'The limit reads in words');
+		trigger()!.click();
+		const menuItem = (text: string): HTMLElement | undefined =>
+			[...document.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"], [role="menuitem"]')].find(
+				(item) => item.textContent?.includes(text)
+			);
+		await wait(() => menuItem('Custom value…') !== undefined, 'limit menu');
+		check(menuItem('100 files')?.textContent?.includes('Largest allowed'), 'The maximum is marked');
+		menuItem('20 files')!.click();
+		await wait(() => trigger()?.textContent?.includes('20 files') === true, 'chosen limit');
+		check(button('Save changes') !== undefined && !button('Save changes')!.disabled, 'A chosen limit can be saved');
+
+		trigger()!.click();
+		await wait(() => menuItem('Custom value…') !== undefined, 'limit menu again');
+		menuItem('Custom value…')!.click();
+		const typed = (): HTMLInputElement | null =>
+			root.querySelector<HTMLInputElement>('[data-setting="resourceMaximumCount"] .prctr-value-picker__field input');
+		await wait(() => typed() !== null, 'custom value field');
+		typed()!.value = '500';
+		typed()!.dispatchEvent(new Event('input', { bubbles: true }));
+		await wait(
+			() => visibleText('.prctr-page-settings__description').includes('Files for candidates can be at most 100 files.'),
+			'too large error'
+		);
+		check(button('Save changes')!.disabled, 'An out-of-range limit can’t be saved');
+		root.querySelector<HTMLInputElement>('[data-setting="resourceMaximumCount"] .prctr-value-picker__field input')!
+			.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+		await wait(() => trigger()?.textContent?.includes('20 files') === true, 'typing cancelled');
+
+		// The description grows in place, counts as it nears the most the server keeps, and refuses more.
+		const description = (): HTMLTextAreaElement | null =>
+			root.querySelector<HTMLTextAreaElement>('[data-setting="description"] textarea');
+		const count = (): HTMLElement | null =>
+			root.querySelector<HTMLElement>('[data-setting="description"] .prctr-text-area__count');
+		check(
+			root.querySelector('[data-setting="description"]')?.getAttribute('data-stacked') === 'true',
+			'The description sits under its title'
+		);
+		check(count()?.hidden === true, 'A short description shows no count');
+		description()!.focus();
+		description()!.value = 'x'.repeat(1025);
+		description()!.dispatchEvent(new Event('input', { bubbles: true }));
+		await wait(
+			() => visibleText('.prctr-page-settings__description').includes('Description can be at most 1,024 characters.'),
+			'description too long'
+		);
+		check(count()?.textContent === '1,025 / 1,024' && count()?.dataset.over === 'true', 'The count says it is over');
+		check(document.activeElement === description(), 'Typing keeps focus in the description');
+		check(button('Save changes')!.disabled, 'A description over the limit can’t be saved');
+
+		// A value field in a dialog opens its menu inside the dialog and refuses an out-of-range value.
+		assign('assistants');
+		const newProfile = (): HTMLButtonElement | undefined =>
+			[...root.querySelectorAll<HTMLButtonElement>('button')].find(
+				(candidate) => candidate.textContent?.includes('New profile') === true && candidate.closest('[hidden]') === null
+			);
+		await wait(() => newProfile() !== undefined, 'new profile button');
+		newProfile()!.click();
+		const form = (): HTMLDialogElement | null => host.querySelector('dialog[open]');
+		await wait(() => form()?.querySelector('[aria-label^="Turns"]') !== null && form() !== null, 'profile form');
+		// A profile's model is chosen from its provider's list, once a provider is chosen.
+		const pickers = (): readonly HTMLButtonElement[] => [
+			...(form()?.querySelectorAll<HTMLButtonElement>('.prctr-list-picker__trigger') ?? [])
+		];
+		await wait(() => pickers().length === 2 && !pickers()[0]!.disabled, 'the server’s providers');
+		check(pickers()[1]!.disabled, 'Model waits for a provider');
+		const saveProfile = (): HTMLButtonElement | undefined =>
+			[...form()!.querySelectorAll<HTMLButtonElement>('button')].find((candidate) =>
+				candidate.textContent?.includes('Save profile'));
+		check(saveProfile()?.disabled === true, 'A profile waits for its provider and model');
+		const profileChoices = (): readonly HTMLElement[] => [
+			...([...document.querySelectorAll('.prctr-menu')].at(-1)?.querySelectorAll<HTMLElement>('[role="option"], [role="menuitemcheckbox"]') ?? [])
+		];
+		pickers()[0]!.click();
+		await wait(() => profileChoices().length === 1, 'the provider list');
+		profileChoices()[0]!.click();
+		await wait(() => pickers()[0]!.textContent?.includes('Anthropic') === true, 'the provider chosen');
+		await wait(() => !pickers()[1]!.disabled, 'the provider’s models');
+		check(
+			administration.intents.some((intent) => intent.kind === 'assistantModels' && intent.provider === 'anthropic'),
+			'The models are read for the chosen provider'
+		);
+		pickers()[1]!.click();
+		await wait(() => profileChoices().length === 1, 'the model list');
+		profileChoices()[0]!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+		await wait(() => pickers()[1]!.textContent?.includes('Model A') === true, 'the model chosen');
+		check(saveProfile()?.disabled === false, 'With a provider and model, the profile can be saved');
+
+		check(
+			[...form()!.querySelectorAll('.prctr-value-picker__value')]
+				.slice(0, 5)
+				.map((value) => value.textContent)
+				.join(', ') === '40 turns, 200 tool calls, 400,000 tokens, 60,000 tokens, 20 commands',
+			'Assistant limits say what each one counts'
+		);
+		form()!.querySelector<HTMLButtonElement>('[aria-label^="Turns"]')!.click();
+		await wait(() => form()!.querySelector('.prctr-menu') !== null, 'menu inside the dialog');
+		[...form()!.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+			.find((item) => item.textContent?.includes('Custom value…'))!
+			.click();
+		const turns = (): HTMLInputElement | null => form()!.querySelector('.prctr-value-picker__field input');
+		await wait(() => turns() !== null, 'turns typed in place');
+		turns()!.value = '5000';
+		turns()!.dispatchEvent(new Event('input', { bubbles: true }));
+		[...form()!.querySelectorAll<HTMLButtonElement>('button')]
+			.find((candidate) => candidate.textContent?.includes('Save profile'))!
+			.click();
+		await wait(
+			() => form()!.textContent?.includes('Turns can be at most 2,000.') === true,
+			'out-of-range turns refused'
+		);
+		check(
+			!administration.intents.some((intent) => intent.kind === 'createAssistantProfile'),
+			'An out-of-range limit sends nothing'
+		);
+		[...form()!.querySelectorAll<HTMLButtonElement>('button')]
+			.find((candidate) => candidate.textContent?.trim() === 'Cancel')!
+			.click();
+		await wait(() => form() === null, 'profile form closed');
+
+		// The period's dates are one field: two months, the first click the start, the second the end.
+		assign('periods');
+		const newPeriod = (): HTMLButtonElement | undefined =>
+			[...root.querySelectorAll<HTMLButtonElement>('button')].find(
+				(candidate) => candidate.textContent?.includes('New period') === true && candidate.closest('[hidden]') === null
+			);
+		await wait(() => newPeriod() !== undefined, 'new period button');
+		newPeriod()!.click();
+		await wait(() => form()?.querySelector('[aria-label^="Dates"]') !== null && form() !== null, 'period form');
+		const datesField = form()!.querySelector<HTMLButtonElement>('[aria-label^="Dates"]')!;
+		check(datesField.textContent === 'Choose the first and last day', 'The dates start unchosen');
+		datesField.click();
+		await wait(() => document.querySelectorAll('.prctr-calendar [role="grid"]').length === 2, 'two months');
+		const rangeText = (): string => document.querySelector('.prctr-range-picker__text')?.textContent ?? '';
+		const day = (label: string): HTMLElement =>
+			document.querySelector<HTMLElement>(`.prctr-calendar__day[aria-label="${label}"]`)!;
+		day('14 November 2026').click();
+		check(rangeText() === '14 Nov – choose the last day', 'The first click sets the start');
+		day('18 December 2026').click();
+		check(rangeText() === '14 Nov – 18 Dec 2026 · 5 weeks', 'The second sets the end, and the footer says how long');
+		[...document.querySelectorAll<HTMLButtonElement>('.prctr-range-picker__footer button')]
+			.find((candidate) => candidate.textContent?.trim() === 'Done')!
+			.click();
+		await wait(() => document.querySelector('.prctr-calendar') === null, 'the range chooser closes');
+		check(
+			form()!.querySelector('[aria-label^="Dates"]')?.textContent === '14 Nov – 18 Dec 2026',
+			'The field names the range'
+		);
+		[...form()!.querySelectorAll<HTMLButtonElement>('button')]
+			.find((candidate) => candidate.textContent?.trim() === 'Cancel')!
+			.click();
+		await wait(() => form() === null, 'period form closed');
+
+		// A progression's classes are found by class or unit and grouped by period; To leaves out From.
+		administration.classes = true;
+		assign('progression');
+		await wait(() => button('New progression') !== undefined, 'New progression');
+		button('New progression')!.click();
+		const classPickers = (): readonly HTMLButtonElement[] => [
+			...(form()?.querySelectorAll<HTMLButtonElement>('.prctr-list-picker__trigger') ?? [])
+		];
+		await wait(() => classPickers().length === 2 && !classPickers()[1]!.disabled, 'the classes');
+		const classList = (): readonly string[] => [
+			...([...document.querySelectorAll('.prctr-menu')].at(-1)?.querySelectorAll<HTMLElement>('.prctr-find-list__heading, [role="option"] .prctr-find-list__label') ?? [])
+		].map((line) => line.textContent ?? '');
+		classPickers()[0]!.click();
+		await wait(() => classList().length > 0, 'the From list');
+		check(
+			classList().join(', ') === '2025–26, Year 1 Computing, Year 1 Physics, 2026–27, Year 2 Computing',
+			`From lists every class by period, earliest first (${classList().join(', ')})`
+		);
+		const findClass = (): HTMLInputElement | null => document.querySelector<HTMLInputElement>('.prctr-menu input');
+		findClass()!.value = 'physics';
+		findClass()!.dispatchEvent(new Event('input', { bubbles: true }));
+		await wait(() => classList().join(', ') === '2025–26, Year 1 Physics', 'a class found by its unit');
+		findClass()!.value = '';
+		findClass()!.dispatchEvent(new Event('input', { bubbles: true }));
+		await wait(() => classList().length === 5, 'every class again');
+		[...document.querySelectorAll<HTMLElement>('.prctr-menu [role="option"]')]
+			.find((option) => option.textContent?.includes('Year 1 Computing'))!
+			.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+		await wait(() => classPickers()[0]!.textContent?.includes('Year 1 Computing · 2025–26') === true, 'From chosen');
+		check(form()!.textContent?.includes('32 students in Year 1 Computing'), 'The footnote counts who moves');
+		classPickers()[1]!.click();
+		await wait(() => classList().length > 0, 'the To list');
+		check(
+			classList().join(', ') === '2026–27, Year 2 Computing, 2025–26, Year 1 Physics',
+			`To leaves out the class they're in and offers the later period first (${classList().join(', ')})`
+		);
+		document.querySelector<HTMLElement>('.prctr-menu input')!
+			.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+		await wait(() => document.querySelector('.prctr-menu input') === null, 'the To list closed');
+		[...form()!.querySelectorAll<HTMLButtonElement>('button')]
+			.find((candidate) => candidate.textContent?.trim() === 'Cancel')!
+			.click();
+		await wait(() => form() === null, 'progression form closed');
+
+		// A file dropped on the card is chosen and its rows counted; one over 10 MB is refused at once.
+		assign('imports');
+		await wait(() => button('Upload a file') !== undefined, 'Upload a file');
+		button('Upload a file')!.click();
+		const card = (): HTMLElement | null => form()?.querySelector<HTMLElement>('.prctr-admin-import-form__file-card') ?? null;
+		await wait(() => card() !== null, 'the upload dialog');
+
+		const drop = (file: File): void => {
+			const transfer = new DataTransfer();
+			transfer.items.add(file);
+			card()!.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: transfer }));
+			check(card()!.textContent?.includes('Drop the file to choose it'), 'A file over the card is offered to it');
+			card()!.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }));
+		};
+
+		drop(new File(['email,first name,last name\na@example.edu,A,B\nc@example.edu,C,D\n'], 'year1.csv', { type: 'text/csv' }));
+		await wait(() => card()!.textContent?.includes('2 rows') === true, 'the dropped file counted');
+		check(card()!.textContent?.includes('year1.csv'), 'The card names the dropped file');
+		drop(new File([new Uint8Array(10 * 1024 * 1024 + 1)], 'everyone.csv', { type: 'text/csv' }));
+		await wait(
+			() => form()!.textContent?.includes('That file is larger than 10 MB.') === true,
+			'a file over 10 MB refused when chosen'
+		);
+		check(card()!.dataset.error === 'true', 'The card is marked');
+		check(button('Upload and check', form()!)?.disabled === true, 'A file over 10 MB can’t be uploaded');
+		button('Cancel', form()!)!.click();
+		await wait(() => form() === null, 'upload dialog closed');
 
 		assign('class', id(1));
 		await wait(() => root.querySelector('h1')?.textContent !== '', 'class heading');

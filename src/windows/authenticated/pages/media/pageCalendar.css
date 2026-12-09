@@ -1,0 +1,231 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+/* Months Monday first: today ringed, the chosen day filled, a range as a band. */
+@layer contributions {
+	.prctr-calendar {
+		color: var(--prctr-color-text-primary);
+		font-family: var(--prctr-typography-font-application);
+	}
+
+	.prctr-calendar .prctr-calendar__months {
+		display: flex;
+		gap: 24px;
+	}
+
+	.prctr-calendar .prctr-calendar__month {
+		inline-size: 252px;
+	}
+
+	.prctr-calendar .prctr-calendar__head {
+		align-items: center;
+		block-size: 32px;
+		display: flex;
+		justify-content: space-between;
+		margin-block-end: 4px;
+	}
+
+	.prctr-calendar .prctr-calendar__nav,
+	.prctr-calendar .prctr-calendar__nav-space {
+		block-size: 28px;
+		flex: none;
+		inline-size: 28px;
+	}
+
+	.prctr-calendar .prctr-calendar__nav,
+	.prctr-calendar .prctr-calendar__title,
+	.prctr-calendar .prctr-calendar__day,
+	.prctr-calendar .prctr-calendar__month-cell {
+		background: transparent;
+		border: 0;
+		border-radius: 6px;
+		color: inherit;
+		cursor: default;
+		font: inherit;
+		padding: 0;
+	}
+
+	.prctr-calendar .prctr-calendar__nav {
+		align-items: center;
+		color: var(--prctr-color-text-secondary);
+		display: inline-flex;
+		justify-content: center;
+	}
+
+	.prctr-calendar .prctr-calendar__title {
+		align-items: center;
+		block-size: 28px;
+		display: inline-flex;
+		font-size: 14px;
+		font-weight: var(--prctr-typography-weight-semibold);
+		gap: 4px;
+		padding: 0 6px 0 8px;
+	}
+
+	.prctr-calendar .prctr-calendar__title[aria-expanded='true'] {
+		background: var(--prctr-color-interaction-hover);
+	}
+
+	.prctr-calendar .prctr-calendar__title > :last-child {
+		color: var(--prctr-color-text-secondary);
+	}
+
+	.prctr-calendar .prctr-calendar__title-text {
+		font-size: 14px;
+		font-weight: var(--prctr-typography-weight-semibold);
+	}
+
+	.prctr-calendar .prctr-calendar__nav:hover,
+	.prctr-calendar .prctr-calendar__title:hover,
+	.prctr-calendar .prctr-calendar__day:hover:not([aria-selected='true'], [aria-disabled='true']),
+	.prctr-calendar .prctr-calendar__month-cell:hover:not([aria-selected='true']) {
+		background: var(--prctr-color-interaction-hover);
+	}
+
+	.prctr-calendar .prctr-calendar__row {
+		display: grid;
+		grid-template-columns: repeat(7, 1fr);
+	}
+
+	.prctr-calendar .prctr-calendar__weekday {
+		align-items: center;
+		block-size: 28px;
+		color: var(--prctr-color-text-tertiary);
+		display: flex;
+		font-size: 11.5px;
+		font-weight: var(--prctr-typography-weight-medium);
+		justify-content: center;
+	}
+
+	.prctr-calendar .prctr-calendar__cell {
+		align-items: center;
+		block-size: 34px;
+		display: flex;
+		justify-content: center;
+		position: relative;
+	}
+
+	.prctr-calendar .prctr-calendar__band {
+		display: none;
+		inset-block: 2px;
+		inset-inline: 0;
+		position: absolute;
+		background: var(--prctr-color-interaction-selectedRow);
+	}
+
+	.prctr-calendar .prctr-calendar__cell[data-band] .prctr-calendar__band {
+		display: block;
+	}
+
+	.prctr-calendar .prctr-calendar__cell[data-band='start'] .prctr-calendar__band {
+		inset-inline-start: 50%;
+	}
+
+	.prctr-calendar .prctr-calendar__cell[data-band='end'] .prctr-calendar__band {
+		inset-inline-end: 50%;
+	}
+
+	.prctr-calendar
+		.prctr-calendar__cell[data-band='middle'][data-week-start='true']
+		.prctr-calendar__band {
+		border-end-start-radius: 6px;
+		border-start-start-radius: 6px;
+	}
+
+	.prctr-calendar
+		.prctr-calendar__cell[data-band='middle'][data-week-end='true']
+		.prctr-calendar__band {
+		border-end-end-radius: 6px;
+		border-start-end-radius: 6px;
+	}
+
+	.prctr-calendar .prctr-calendar__day {
+		align-items: center;
+		block-size: 32px;
+		display: flex;
+		font-size: 13px;
+		font-variant-numeric: tabular-nums;
+		inline-size: 32px;
+		justify-content: center;
+		position: relative;
+	}
+
+	.prctr-calendar .prctr-calendar__day[aria-current='date'] {
+		box-shadow: inset 0 0 0 1px var(--prctr-color-border-field);
+		font-weight: var(--prctr-typography-weight-semibold);
+	}
+
+	.prctr-calendar .prctr-calendar__day[aria-selected='true'] {
+		background: var(--prctr-color-brand-accent);
+		box-shadow: none;
+		color: var(--prctr-color-brand-onAccent);
+		font-weight: var(--prctr-typography-weight-semibold);
+	}
+
+	.prctr-calendar .prctr-calendar__cell[data-hover='true'] .prctr-calendar__day {
+		background: var(--prctr-color-background-card);
+		box-shadow: inset 0 0 0 1.5px var(--prctr-color-brand-accent);
+	}
+
+	.prctr-calendar .prctr-calendar__day[aria-disabled='true'] {
+		color: var(--prctr-color-text-tertiary);
+		opacity: 0.5;
+	}
+
+	.prctr-calendar
+		:is(
+			.prctr-calendar__day,
+			.prctr-calendar__month-cell,
+			.prctr-calendar__nav,
+			.prctr-calendar__title
+		):focus-visible {
+		outline: 2px solid var(--prctr-color-border-focus);
+		outline-offset: 0;
+	}
+
+	.prctr-calendar .prctr-calendar__year {
+		display: grid;
+		gap: 6px;
+		inline-size: 252px;
+		padding-block-start: 6px;
+	}
+
+	.prctr-calendar .prctr-calendar__year-row {
+		display: grid;
+		gap: 6px;
+		grid-template-columns: repeat(3, 1fr);
+	}
+
+	.prctr-calendar .prctr-calendar__month-cell {
+		block-size: 40px;
+		font-size: 13.5px;
+	}
+
+	.prctr-calendar .prctr-calendar__month-cell[aria-current='date'] {
+		box-shadow: inset 0 0 0 1px var(--prctr-color-border-field);
+		font-weight: var(--prctr-typography-weight-semibold);
+	}
+
+	.prctr-calendar .prctr-calendar__month-cell[aria-selected='true'] {
+		background: var(--prctr-color-brand-accent);
+		color: var(--prctr-color-brand-onAccent);
+		font-weight: var(--prctr-typography-weight-semibold);
+	}
+
+	@media (forced-colors: active) {
+		.prctr-calendar .prctr-calendar__day[aria-selected='true'],
+		.prctr-calendar .prctr-calendar__month-cell[aria-selected='true'] {
+			background: Highlight;
+			color: HighlightText;
+		}
+
+		.prctr-calendar .prctr-calendar__band {
+			background: transparent;
+			border-block: 1px solid Highlight;
+		}
+	}
+}

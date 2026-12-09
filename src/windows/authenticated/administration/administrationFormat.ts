@@ -71,7 +71,9 @@ const failureMessages: Readonly<Record<string, AdministrationText>> = Object.fre
 	busy: 'busy',
 	notUnitMember: 'failureNotUnitMember',
 	tooMany: 'failureTooMany',
-	notConfigured: 'failureNotConfigured'
+	notConfigured: 'failureNotConfigured',
+	storageInUse: 'failureStorageInUse',
+	nodeOnline: 'serverStatusOnlineAgainText'
 });
 
 export class AdministrationFormatService implements IAdministrationFormatService {
@@ -141,6 +143,10 @@ export class AdministrationFormatService implements IAdministrationFormatService
 		return this.page.list(items);
 	}
 
+	listPlain(items: readonly string[]): string {
+		return this.page.listPlain(items);
+	}
+
 	listOr(items: readonly string[]): string {
 		return this.page.listOr(items);
 	}
@@ -167,6 +173,10 @@ export class AdministrationFormatService implements IAdministrationFormatService
 
 	dateRange(start: number, end: number): string {
 		return this.page.dateRange(start, end);
+	}
+
+	shortDateRange(start: number, end: number): string {
+		return this.page.shortDateRange(start, end);
 	}
 
 	time(time: number): string {

@@ -6,10 +6,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { Event } from '../../../vs/base/common/event.js';
-import {
-	BrowserNotificationPreferenceStore,
-	type NotificationPreferenceBinding
-} from '../notification/notificationPreferenceStore.js';
+import type { IStorageService } from '../../../vs/platform/storage/common/storage.js';
 import { WorkbenchNotifications } from './notifications.js';
 
 export function createWindowNotifications(
@@ -18,20 +15,11 @@ export function createWindowNotifications(
 	indicator: HTMLElement | undefined,
 	titlebar: HTMLElement,
 	status: HTMLElement | undefined,
-	binding: NotificationPreferenceBinding,
+	storage: IStorageService,
 	canInteract: () => boolean,
 	onDidChangeInteraction: Event<void>,
 	fallback: () => void
 ): WorkbenchNotifications {
-	let storage: Storage | undefined;
-
-	try {
-		storage = document.defaultView?.localStorage;
-	} catch {
-		/* Nonpersistent contexts retain current-window preferences. */
-	}
-
-	const preferences = new BrowserNotificationPreferenceStore(storage, binding);
 	let prior: HTMLElement | undefined;
 
 	const listener = (event: FocusEvent): void => {
@@ -45,8 +33,7 @@ export function createWindowNotifications(
 		host,
 		indicatorHost: indicator,
 		centerEnabled: indicator !== undefined,
-		preferences,
-		position: preferences.position,
+		storage,
 		effects: {
 			canInteract,
 			onDidChangeInteraction,

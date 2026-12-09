@@ -166,7 +166,7 @@ export class SittingPage extends Disposable implements PageView {
 			$('div.prctr-management-clock__ends', {}, this.from, this.to)
 		);
 		body.append(this.clock);
-		this.filters = this._register(new PageFilters(body));
+		this.filters = this._register(instantiationService.createInstance(PageFilters, body));
 		this.filters.element.hidden = true;
 		this.filters.addSearch(f.m('findCandidate'), (text) => {
 			this.find = (text ?? '').trim().toLocaleLowerCase();

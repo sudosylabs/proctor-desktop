@@ -5,22 +5,14 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import type { PresentationCategory } from '../../shared/workbench/restoration.js';
-
-/** Device-local layout only; never an account setting or an authorization input. */
-export const authenticatedLayoutCategory: PresentationCategory = Object.freeze({
-	id: 'prctr.authenticated.layout',
-	scope: 'device',
-	sensitivity: 'nonSensitive',
-	cleanupOwner: 'prctr.authenticated.navigation'
-});
+import { StorageScope, StorageTarget, type IStorageService } from '../../vs/platform/storage/common/storage.js';
 
 export const SIDEBAR_DEFAULT_WIDTH = 236;
 export const SIDEBAR_MIN_WIDTH = 200;
 export const SIDEBAR_MAX_WIDTH = 320;
 
-const VISIBLE_KEY = 'prctr.authenticated.layout.sidebarVisible';
-const WIDTH_KEY = 'prctr.authenticated.layout.sidebarWidth';
+const VISIBLE_KEY = 'authenticated.sidebar.visible';
+const WIDTH_KEY = 'authenticated.sidebar.width';
 
 export function clampSidebarWidth(width: number): number {
 	if (!Number.isFinite(width)) { return SIDEBAR_DEFAULT_WIDTH; }
@@ -29,43 +21,25 @@ export function clampSidebarWidth(width: number): number {
 }
 
 /**
- * The sidebar's remembered visibility and width on this device. Unreadable or
- * unwritable storage keeps the defaults for this window only.
+ * The sidebar's visibility and width, kept on this computer: layout only, never an account
+ * setting or an authorization input.
  */
 export class AuthenticatedLayoutState {
-	constructor(private readonly storage?: Pick<Storage, 'getItem' | 'setItem'>) { }
+	constructor(private readonly storage: IStorageService) { }
 
 	get sidebarVisible(): boolean {
-		return this.read(VISIBLE_KEY) !== 'false';
+		return this.storage.getBoolean(VISIBLE_KEY, StorageScope.APPLICATION, true);
 	}
 
 	set sidebarVisible(visible: boolean) {
-		this.write(VISIBLE_KEY, String(visible));
+		this.storage.store(VISIBLE_KEY, visible, StorageScope.APPLICATION, StorageTarget.MACHINE);
 	}
 
 	get sidebarWidth(): number {
-		const stored = this.read(WIDTH_KEY);
-
-		return stored === null ? SIDEBAR_DEFAULT_WIDTH : clampSidebarWidth(Number(stored));
+		return clampSidebarWidth(this.storage.getNumber(WIDTH_KEY, StorageScope.APPLICATION, SIDEBAR_DEFAULT_WIDTH));
 	}
 
 	set sidebarWidth(width: number) {
-		this.write(WIDTH_KEY, String(clampSidebarWidth(width)));
-	}
-
-	private read(key: string): string | null {
-		try {
-			return this.storage?.getItem(key) ?? null;
-		} catch {
-			return null;
-		}
-	}
-
-	private write(key: string, value: string): void {
-		try {
-			this.storage?.setItem(key, value);
-		} catch {
-			/* The live frame keeps its state when storage is unavailable. */
-		}
+		this.storage.store(WIDTH_KEY, clampSidebarWidth(width), StorageScope.APPLICATION, StorageTarget.MACHINE);
 	}
 }

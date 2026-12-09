@@ -9,6 +9,8 @@ import { createElementFactory } from '../../../workbench/documentElements.js';
 import { createStatusBadge } from '../../../workbench/controls/statusBadge.js';
 import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import { SegmentedControl } from '../../../workbench/controls/segmentedControl.js';
+import { ChoicePickerControl } from '../../../workbench/controls/choicePickerControl.js';
+import type { MenuControl } from '../../../workbench/controls/menuControl.js';
 import { SelectControl, type SelectChoice } from '../../../workbench/controls/selectControl.js';
 import { StepperControl } from '../../../workbench/controls/stepperControl.js';
 import { SwitchControl } from '../../../workbench/controls/switchControl.js';
@@ -24,6 +26,8 @@ export type SettingValue = string | number | boolean;
 export interface SettingRowChoice {
 	readonly value: SettingValue;
 	readonly label: string;
+	/** A quiet word after the choice, such as "Default"; a row with hints lists its choices in a menu. */
+	readonly hint?: string;
 }
 
 /** The row's text, all in the page's language. */
@@ -79,7 +83,8 @@ export class SettingRowView extends Disposable {
 		host: HTMLElement,
 		readonly row: SettingRow,
 		text: SettingRowText,
-		value: SettingValue
+		value: SettingValue,
+		private readonly menu: MenuControl
 	) {
 		super();
 		const $ = createElementFactory(host.ownerDocument);
@@ -101,9 +106,11 @@ export class SettingRowView extends Disposable {
 					$('span.prctr-settings-page__title', { textContent: text.title }),
 					this.badge
 				),
+				// A setting whose title says enough has no description, and leaves no empty line.
 				$('span.prctr-settings-page__description', {
 					id: descriptionId,
-					textContent: text.description
+					textContent: text.description,
+					hidden: text.description === ''
 				}),
 				// Where a search result lives, under its description, as the boards draw it.
 				$('span.prctr-settings-page__place', { textContent: text.place })
@@ -123,7 +130,11 @@ export class SettingRowView extends Disposable {
 		this.reset.element.title = text.reset;
 		this.reset.element.hidden = true;
 		this.control = this.createControl(text, value);
-		this.control.focusTarget.setAttribute('aria-describedby', descriptionId);
+
+		if (text.description !== '') {
+			this.control.focusTarget.setAttribute('aria-describedby', descriptionId);
+		}
+
 		this._register(this.reset.onDidRequest(() => this.requestReset()));
 		host.append(this.element);
 	}
@@ -156,6 +167,8 @@ export class SettingRowView extends Disposable {
 			case 'segmented':
 				return this.createSegmented(text, value);
 			case 'select':
+				if (text.choices.some((choice) => choice.hint !== undefined)) { return this.createPicker(text, value); }
+
 				return this.row.id === 'workbench.colorTheme'
 					? this.createThemeSelect(text, value)
 					: this.createSelect(text, value);
@@ -255,6 +268,32 @@ export class SettingRowView extends Disposable {
 			show: (next) => listed.show(String(next)),
 			setDisabled: (disabled) => select.setDisabled(disabled),
 			focus: () => select.focus()
+		};
+	}
+
+	/** Choices that carry hints, such as the fonts, open in the window's menu. */
+	private createPicker(text: SettingRowText, value: SettingValue): RowControl {
+		const choices = text.choices.map((choice) => ({
+			value: String(choice.value),
+			label: choice.label,
+			...(choice.hint === undefined ? {} : { hint: choice.hint })
+		}));
+		const picker = this._register(
+			new ChoicePickerControl(this.element, {
+				label: text.title,
+				value: String(value),
+				choices: withCurrent(choices, String(value)),
+				caret: proctorIconFactory('action.expand', 14),
+				menu: this.menu
+			})
+		);
+		this._register(picker.onDidChange((next) => this.chooseStored(text.choices, next)));
+
+		return {
+			focusTarget: picker.button,
+			show: (next) => picker.setChoices(withCurrent(choices, String(next)), String(next)),
+			setDisabled: (disabled) => picker.setDisabled(disabled),
+			focus: () => picker.focus()
 		};
 	}
 

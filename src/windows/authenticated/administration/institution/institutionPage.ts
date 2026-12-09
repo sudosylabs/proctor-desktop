@@ -5,16 +5,19 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { createElementFactory } from '../../../workbench/documentElements.js';
 import { isHTMLElement } from '../../../../vs/base/browser/dom.js';
 import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import { TextFieldControl } from '../../../workbench/controls/textField.js';
-import { SelectControl } from '../../../workbench/controls/selectControl.js';
+import { TextAreaControl } from '../../../workbench/controls/textAreaControl.js';
+import {
+	parseValue,
+	valueProblem,
+	type ValueRange
+} from '../../../../shared/values/valueScale.js';
+import { PageValuePicker, valueWords, type PageValueTyping } from '../../pages/pageValuePicker.js';
+import { IPageFormatService } from '../../pages/pageFormat.js';
 import { Disposable, type DisposableStore } from '../../../../vs/base/common/lifecycle.js';
-import type {
-	AdministrationIntentOf,
-	AdministrationValue
-} from '../../../../shared/administration/administrationProtocol.js';
+import { descriptionMaxLength, type AdministrationIntentOf, type AdministrationValue } from '../../../../shared/administration/administrationProtocol.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import type { PageView } from '../../pages/pagePane.js';
@@ -22,7 +25,6 @@ import { IPagePaneContext } from '../../pages/pagePaneContext.js';
 import { PageSection } from '../../pages/pageSection.js';
 import { PageSettings, type PageSettingRow } from '../../pages/pageSettings.js';
 import type { ServerRead } from '../../pages/serverRead.js';
-import { IWorkbenchWindowService } from '../../../workbench/workbenchServices.js';
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
 import { administrationRead } from '../widgets/adminReads.js';
 import { AdminChanges } from '../widgets/adminChanges.js';
@@ -36,54 +38,62 @@ interface Draft {
 	name: string;
 	description: string;
 	capacity: Capacity;
+	/** A limit being typed as a custom value, kept across a redraw until it is finished. */
+	typed: Partial<Record<Limit, PageValueTyping>>;
 }
 
-const MEGABYTE = 1024 * 1024;
+const MEBIBYTE = 1024 * 1024;
 
-/** Each limit's choices: counts as they are, sizes in megabytes. */
+/** Each limit as the picker offers it: counts as they are, sizes in bytes, up to the server's maximum. */
 const LIMITS: readonly {
 	readonly limit: Limit;
 	readonly title: AdministrationText;
 	readonly description: AdministrationText;
-	readonly unit: 'files' | 'megabytes';
-	readonly choices: readonly number[];
+	readonly scale: 'count' | 'bytes';
+	/** How a count reads, as "10 files"; sizes read in their unit. */
+	readonly noun?: AdministrationText;
+	readonly range: ValueRange;
 }[] = [
 		{
 			limit: 'resourceMaximumCount',
 			title: 'institutionResourceCount',
 			description: 'institutionResourceCountDescription',
-			unit: 'files',
-			choices: [5, 10, 20, 50, 100]
+			scale: 'count',
+			noun: 'institutionFiles',
+			range: { minimum: 1, maximum: 100 }
 		},
 		{
 			limit: 'resourceMaximumBytes',
 			title: 'institutionResourceBytes',
 			description: 'institutionResourceBytesDescription',
-			unit: 'megabytes',
-			choices: [1, 5, 10, 25, 50, 100]
+			scale: 'bytes',
+			range: { minimum: MEBIBYTE, maximum: 100 * MEBIBYTE }
 		},
 		{
 			limit: 'workspaceMaximumEntries',
 			title: 'institutionWorkspaceEntries',
 			description: 'institutionWorkspaceEntriesDescription',
-			unit: 'files',
-			choices: [100, 250, 500, 1000, 2000, 5000]
+			scale: 'count',
+			noun: 'institutionEntries',
+			range: { minimum: 1, maximum: 5000 }
 		},
 		{
 			limit: 'workspaceMaximumFileBytes',
 			title: 'institutionWorkspaceFileBytes',
 			description: 'institutionWorkspaceFileBytesDescription',
-			unit: 'megabytes',
-			choices: [1, 5, 10, 25, 50]
+			scale: 'bytes',
+			range: { minimum: MEBIBYTE, maximum: 100 * MEBIBYTE }
 		},
 		{
 			limit: 'workspaceMaximumTotalBytes',
 			title: 'institutionWorkspaceTotalBytes',
 			description: 'institutionWorkspaceTotalBytesDescription',
-			unit: 'megabytes',
-			choices: [10, 25, 50, 100, 200, 500]
+			scale: 'bytes',
+			range: { minimum: MEBIBYTE, maximum: 1024 * MEBIBYTE }
 		}
 	];
+
+type LimitSpec = (typeof LIMITS)[number];
 
 /**
  * How the institution appears in Proctor and how large any exam there may be, edited in place:
@@ -98,21 +108,18 @@ export class InstitutionPage extends Disposable implements PageView {
 	private readonly discard: ButtonControl;
 	private readonly save: ButtonControl;
 	private readonly changes: AdminChanges;
-	private readonly origin: string | undefined;
 	private draft: Draft | undefined;
 	private saving = false;
 
 	constructor(
 		body: HTMLElement,
 		headerActions: HTMLElement,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
-		@IWorkbenchWindowService windowService: IWorkbenchWindowService,
-		@IPagePaneContext private readonly pane: IPagePaneContext
+		@IPagePaneContext private readonly pane: IPagePaneContext,
+		@IPageFormatService private readonly pageFormat: IPageFormatService
 	) {
 		super();
-		const binding = windowService.binding;
-		this.origin = binding.kind === 'authenticated' ? binding.institutionOrigin : undefined;
 		this.changes = this._register(instantiationService.createInstance(AdminChanges));
 		this.discard = this._register(
 			new ButtonControl(headerActions, {
@@ -136,10 +143,7 @@ export class InstitutionPage extends Disposable implements PageView {
 		this.limits = this._register(
 			instantiationService.createInstance(PageSection, body, {
 				title: format.text('institutionLimits'),
-				description: format.institutionText(
-					'institutionLimitsDescription',
-					'institutionLimitsDescriptionGeneric'
-				),
+				description: format.text('institutionLimitsDescription'),
 				plain: true
 			})
 		);
@@ -167,7 +171,8 @@ export class InstitutionPage extends Disposable implements PageView {
 			displayName: institution.displayName,
 			name: institution.name,
 			description: institution.description,
-			capacity: { ...institution.examCapacity }
+			capacity: { ...institution.examCapacity },
+			typed: {}
 		};
 	}
 
@@ -205,7 +210,7 @@ export class InstitutionPage extends Disposable implements PageView {
 		}
 
 		// A refreshed read replaces an unchanged draft, never one the person is editing.
-		if (this.draft === undefined || Object.keys(this.intent()).length === 0) { this.draft = this.fresh(institution); }
+		if (this.draft === undefined || !this.isEdited()) { this.draft = this.fresh(institution); }
 
 		const draft = this.draft;
 		this.identityRows.render([
@@ -219,49 +224,39 @@ export class InstitutionPage extends Disposable implements PageView {
 				'name',
 				'institutionShortName',
 				'institutionShortNameDescription',
-				institution.name
+				institution.name,
+				true
 			),
-			this.textRow(
-				'description',
-				'institutionDescriptionLabel',
-				'institutionDescriptionDescription',
-				institution.description
-			),
-			...(this.origin === undefined
-				? []
-				: [
-					{
-						id: 'server',
-						title: this.format.text('institutionServer'),
-						description: this.format.text('institutionServerDescription'),
-						control: (host: HTMLElement) =>
-							host.append(
-								createElementFactory(host.ownerDocument)(
-									'span.prctr-page-settings__value',
-									{ textContent: new URL(this.origin!).host }
-								)
-							)
-					}
-				])
+			this.descriptionRow(institution.description),
 		]);
 		this.limitRows.render(
-			LIMITS.map(({ limit, title, description, unit, choices }) => ({
-				id: limit,
-				title: this.format.text(title),
-				description: this.format.text(description),
-				changed: draft.capacity[limit] !== institution.examCapacity[limit],
-				control: (host, store) =>
-					this.limitControl(host, store, limit, title, unit, choices)
-			}))
+			LIMITS.map((spec) => {
+				const { limit, title, description } = spec;
+				const error = this.limitError(spec);
+
+				return {
+					id: limit,
+					title: this.format.text(title),
+					description: this.format.text(description),
+					changed:
+						draft.typed[limit] !== undefined ||
+						draft.capacity[limit] !== institution.examCapacity[limit],
+					...(error === undefined ? {} : { error }),
+					mono: true,
+					short: true,
+					control: (host, store) => this.limitControl(host, store, spec, error)
+				};
+			})
 		);
 		this.updateButtons();
 	}
 
 	private textRow(
-		field: 'displayName' | 'name' | 'description',
+		field: 'displayName' | 'name',
 		title: AdministrationText,
 		description: AdministrationText,
-		saved: string
+		saved: string,
+		mono = false
 	): PageSettingRow {
 		const draft = this.draft!;
 
@@ -270,6 +265,7 @@ export class InstitutionPage extends Disposable implements PageView {
 			title: this.format.text(title),
 			description: this.format.text(description),
 			changed: draft[field].trim() !== saved,
+			mono,
 			control: (host: HTMLElement, store: DisposableStore) => {
 				const input = store.add(
 					new TextFieldControl(host, {
@@ -292,47 +288,140 @@ export class InstitutionPage extends Disposable implements PageView {
 		};
 	}
 
+	/** The description is a few sentences: a box under its title that grows as it is typed. */
+	private descriptionRow(saved: string): PageSettingRow {
+		const draft = this.draft!;
+		const title = this.format.text('institutionDescriptionLabel');
+		const error = this.descriptionError(title);
+
+		return {
+			id: 'description',
+			title,
+			description: this.format.text('institutionDescriptionDescription'),
+			changed: draft.description.trim() !== saved,
+			...(error === undefined ? {} : { error }),
+			stacked: true,
+			control: (host: HTMLElement, store: DisposableStore) => {
+				const area = store.add(
+					new TextAreaControl(host, {
+						value: draft.description,
+						rows: 3,
+						label: title,
+						maximum: descriptionMaxLength,
+						count: (length, maximum) => this.pageFormat.text('textCount', {
+							length: this.pageFormat.count(length),
+							maximum: this.pageFormat.count(maximum)
+						}),
+						disabled: this.saving
+					})
+				);
+				store.add(
+					area.onDidChange((value) => {
+						const before = draft.description.trim() !== saved;
+						draft.description = value;
+
+						if (before !== (value.trim() !== saved) || error !== this.descriptionError(title)) {
+							this.renderKeepingFocus();
+						} else { this.updateButtons(); }
+					})
+				);
+			}
+		};
+	}
+
+	private descriptionError(title: string): string | undefined {
+		return this.draft!.description.trim().length > descriptionMaxLength
+			? this.pageFormat.text('textTooLong', {
+				name: title,
+				maximum: this.pageFormat.count(descriptionMaxLength)
+			})
+			: undefined;
+	}
+
 	private limitControl(
 		host: HTMLElement,
 		store: DisposableStore,
-		limit: Limit,
-		title: AdministrationText,
-		unit: 'files' | 'megabytes',
-		choices: readonly number[]
+		spec: LimitSpec,
+		error: string | undefined
 	): void {
 		const draft = this.draft!;
-		const values = choices.map((choice) => (unit === 'megabytes' ? choice * MEGABYTE : choice));
-		const current = draft.capacity[limit];
-		if (!values.includes(current)) { values.push(current); }
-		values.sort((first, second) => first - second);
-		const select = store.add(
-			new SelectControl<string>(host, {
-				label: this.format.text(title),
-				value: String(current),
-				choices: values.map((value) => ({
-					value: String(value),
-					label: this.limitLabel(value, unit)
-				})),
-				caret: proctorIconFactory('action.expand', 14),
-				disabled: this.saving
+		const { limit } = spec;
+		const typing = draft.typed[limit];
+		const picker = store.add(
+			this.instantiationService.createInstance(PageValuePicker, host, {
+				label: this.format.text(spec.title),
+				scale: spec.scale,
+				range: spec.range,
+				value: draft.capacity[limit],
+				...(spec.noun === undefined
+					? {}
+					: { count: (_amount: string, value: number) => this.format.counted(spec.noun!, value) }),
+				...(typing === undefined ? {} : { typing }),
+				invalid: error !== undefined,
+				disabled: this.saving,
+				width: 216
 			})
 		);
 		store.add(
-			select.onDidChange((value) => {
-				draft.capacity = { ...draft.capacity, [limit]: Number(value) };
-				this.renderKeepingFocus();
+			picker.onDidChoose((value) => {
+				delete draft.typed[limit];
+				draft.capacity = { ...draft.capacity, [limit]: value };
+				this.afterLimitChange(spec, error);
+			})
+		);
+		store.add(
+			picker.onDidType((next) => {
+				draft.typed[limit] = next;
+				this.afterLimitChange(spec, error);
+			})
+		);
+		store.add(
+			picker.onDidCancelTyping(() => {
+				delete draft.typed[limit];
+				this.afterLimitChange(spec, error);
 			})
 		);
 	}
 
-	private limitLabel(value: number, unit: 'files' | 'megabytes'): string {
-		if (unit === 'files') { return this.format.text('institutionFiles', { count: this.format.count(value) }); }
+	/** Only a change of mark or error redraws, so typing keeps focus. */
+	private afterLimitChange(spec: LimitSpec, shownError: string | undefined): void {
+		if (shownError !== this.limitError(spec) || this.markChanged(spec.limit)) { this.renderKeepingFocus(); }
+		else { this.updateButtons(); }
+	}
 
-		const megabytes = value / MEGABYTE;
+	/** Why a limit being typed can't be kept, in place of its description. */
+	private limitError(spec: LimitSpec): string | undefined {
+		const typed = this.draft?.typed[spec.limit];
+		if (typed === undefined) { return undefined; }
 
-		return this.format.text('institutionMegabytes', {
-			count: Number.isInteger(megabytes) ? this.format.count(megabytes) : megabytes.toFixed(1)
-		});
+		const name = this.format.text(spec.title);
+		const value = parseValue(spec.scale, typed.text, typed.unit);
+		const count = (_shown: string, amount: number): string => this.format.counted(spec.noun!, amount);
+		const words = (amount: number): string =>
+			valueWords(this.pageFormat, spec.scale, amount, spec.noun === undefined ? {} : { count });
+
+		if (value === undefined) { return this.pageFormat.text('valueNotNumber', { name, example: '10' }); }
+
+		switch (valueProblem(value, spec.range)) {
+			case 'tooLarge':
+				return this.pageFormat.text('valueTooLarge', { name, maximum: words(spec.range.maximum) });
+			case 'tooSmall':
+				return this.pageFormat.text('valueTooSmall', { name, minimum: words(spec.range.minimum) });
+			default:
+				return undefined;
+		}
+	}
+
+	/** Whether the row's Changed mark no longer matches the draft. */
+	private markChanged(limit: Limit): boolean {
+		const row = this.limits.element.querySelector<HTMLElement>(
+			`[data-setting="${CSS.escape(limit)}"]`
+		);
+		const saved = this.institution.data?.examCapacity[limit];
+		const changed =
+			this.draft?.typed[limit] !== undefined || this.draft?.capacity[limit] !== saved;
+
+		return row !== null && row.dataset.changed !== String(changed);
 	}
 
 	/** Redraws after a change and puts focus back on the setting the person was using. */
@@ -343,24 +432,44 @@ export class InstitutionPage extends Disposable implements PageView {
 			? active.closest<HTMLElement>('[data-setting]')?.dataset.setting
 			: undefined;
 		const caret =
-			isHTMLElement(active) && active.tagName === 'INPUT'
-				? (active as HTMLInputElement).selectionStart
+			isHTMLElement(active) && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')
+				? (active as HTMLInputElement | HTMLTextAreaElement).selectionStart
 				: null;
 		this.render();
 		if (setting === undefined) { return; }
 		const target = document.querySelector<HTMLElement>(
-			`.prctr-page-settings [data-setting="${CSS.escape(setting)}"] :is(input, select)`
+			`.prctr-page-settings [data-setting="${CSS.escape(setting)}"] :is(input, textarea, select, .prctr-value-picker__trigger)`
 		);
 		target?.focus();
 
-		if (caret !== null && target?.tagName === 'INPUT') { (target as HTMLInputElement).setSelectionRange(caret, caret); }
+		if (caret !== null && (target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA')) {
+			(target as HTMLInputElement | HTMLTextAreaElement).setSelectionRange(caret, caret);
+		}
+	}
+
+	/** The draft differs from the server, or holds a limit typed but not yet valid. */
+	private isEdited(): boolean {
+		return (
+			Object.keys(this.intent()).length > 0 ||
+			Object.keys(this.draft?.typed ?? {}).length > 0
+		);
+	}
+
+	private isInvalid(): boolean {
+		const draft = this.draft;
+
+		return (
+			draft !== undefined &&
+			(draft.displayName.trim() === '' ||
+				draft.name.trim() === '' ||
+				draft.description.trim().length > descriptionMaxLength ||
+				LIMITS.some((spec) => this.limitError(spec) !== undefined))
+		);
 	}
 
 	private updateButtons(): void {
-		const changed = Object.keys(this.intent()).length > 0;
-		const invalid =
-			this.draft !== undefined &&
-			(this.draft.displayName.trim() === '' || this.draft.name.trim() === '');
+		const changed = this.isEdited();
+		const invalid = this.isInvalid();
 		this.discard.element.hidden = !changed && !this.saving;
 		this.save.element.hidden = !changed && !this.saving;
 		this.discard.setState({
@@ -377,7 +486,7 @@ export class InstitutionPage extends Disposable implements PageView {
 
 	private async saveDraft(): Promise<void> {
 		const intent = this.intent();
-		if (this.saving || Object.keys(intent).length === 0) { return; }
+		if (this.saving || Object.keys(intent).length === 0 || this.isInvalid()) { return; }
 		this.saving = true;
 		this.render();
 		const result = await this.changes.send({ kind: 'updateInstitution', ...intent }, [

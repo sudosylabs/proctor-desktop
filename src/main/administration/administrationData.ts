@@ -27,7 +27,7 @@ import type {
  * Collections: `user`, `invitation`, `import`, `progression`, `institution`, `structure` (units,
  * programmes, levels, classes, periods and their members), `role`, `policy/access`,
  * `policy/desktop`, `retention`, `job`, `mail`, `keys`, `preview`, `audit`, `counts`, `assistant`,
- * `environment` and `plugin`.
+ * `environment`, `plugin` and `settings`.
  */
 
 type ReadKind = AdministrationReadIntent['kind'];
@@ -49,6 +49,7 @@ const reads: { readonly [K in ReadKind]: ReadTags<K> } = {
 	userPhoto: { tags: (i) => [`user/${i.userId}/photo`] },
 	userSessions: { tags: (i) => [`user/${i.userId}/sessions`] },
 	affiliations: { tags: (i) => [`user/${i.userId}/affiliations`] },
+	userMemberships: { tags: (i) => [`user/${i.userId}/memberships`, 'structure'] },
 	invitations: { tags: fixed('invitation'), rows: 'invitation' },
 	invitation: { tags: (i) => [`invitation/${i.id}`] },
 	onboardingImports: { tags: fixed('import'), rows: 'import' },
@@ -97,7 +98,18 @@ const reads: { readonly [K in ReadKind]: ReadTags<K> } = {
 	assistantProfiles: { tags: fixed('assistant'), rows: 'assistant' },
 	assistantUsage: { tags: (i) => [`assistant/${i.id}`] },
 	environmentProfiles: { tags: fixed('environment'), rows: 'environment' },
-	plugins: { tags: fixed('plugin') }
+	plugins: { tags: fixed('plugin') },
+	settingsSchema: { tags: fixed('settings') },
+	settings: { tags: fixed('settings') },
+	settingsHistory: { tags: (i) => [`settings/${i.category}`] },
+	settingsStatus: { tags: fixed('settings') },
+	systemVersion: { tags: fixed('server') },
+	systemActivity: { tags: fixed('server') },
+	executionHosts: { tags: fixed('server') },
+	systemLocales: { tags: fixed('server') },
+	systemTimezones: { tags: fixed('server') },
+	assistantProviders: { tags: fixed('assistant') },
+	assistantModels: { tags: fixed('assistant') }
 };
 
 type ChangeTagsOf<K extends ChangeKind> = (intent: AdministrationIntentOf<K>) => ServerChangeTags;
@@ -195,6 +207,12 @@ const changes: { readonly [K in ChangeKind]: ChangeTagsOf<K> } = {
 	createEnvironmentProfile: all('environment'),
 	retireEnvironmentProfile: (i) => changeTags(`environment/${i.id}`, 'environment'),
 	replacePluginSettings: all('plugin'),
+	previewSettings: checks('settings'),
+	testSettings: checks('settings'),
+	saveSettings: (i) => changeTags(`settings/${i.category}`, 'settings'),
+	rollbackSettings: (i) => changeTags(`settings/${i.category}`, 'settings'),
+	cancelPendingSettings: all('settings'),
+	forgetSettingsNode: all('settings'),
 	revealSavedFile: all(),
 	reauthenticate: all(),
 	cancelReauthentication: all()
@@ -246,5 +264,6 @@ export const administrationEventTags = {
 	'job.changed': ['job', 'keys'],
 	'onboarding_import.changed': ['import'],
 	'invitation.changed': ['invitation', 'counts'],
-	plugin_settings_changed: ['plugin']
+	plugin_settings_changed: ['plugin'],
+	'settings.changed': ['settings']
 } as const satisfies Readonly<Record<string, readonly ServerDataTag[]>>;

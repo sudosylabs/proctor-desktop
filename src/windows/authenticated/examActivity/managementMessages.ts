@@ -218,8 +218,8 @@ export const managementMessages = Object.freeze({
 	}),
 	sittingCanceled: defineMessage({
 		id: 'management.sitting.canceled',
-		defaultMessage: 'Cancelled {date}',
-		description: 'When an exam’s last sitting was cancelled.'
+		defaultMessage: 'Canceled {date}',
+		description: 'When an exam’s last sitting was canceled.'
 	}),
 	sittingWhen: defineMessage({
 		id: 'management.sitting.when',
@@ -877,8 +877,8 @@ export const managementMessages = Object.freeze({
 	}),
 	stateCanceled: defineMessage({
 		id: 'management.sitting.state.canceled',
-		defaultMessage: 'Cancelled',
-		description: 'Sitting status: cancelled.'
+		defaultMessage: 'Canceled',
+		description: 'Sitting status: canceled.'
 	}),
 	sittingNotFound: defineMessage({
 		id: 'management.sitting.not.found',

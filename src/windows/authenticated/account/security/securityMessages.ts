@@ -109,7 +109,7 @@ export const securityMessages = Object.freeze({
 	}),
 	recoveryCodesIssued: defineMessage({
 		id: 'account.security.recovery.codes.issued',
-		defaultMessage: 'Issued {date} · Each code works once',
+		defaultMessage: 'Issued {date}',
 		description: 'When the recovery codes were issued.'
 	}),
 	recoveryCodesOnce: defineMessage({
@@ -139,7 +139,7 @@ export const securityMessages = Object.freeze({
 	}),
 	extraProtection: defineMessage({
 		id: 'account.security.extra.protection',
-		defaultMessage: 'Extra protection',
+		defaultMessage: 'Account protection',
 		description: 'Heading of the section with two-step verification and recovery codes.'
 	}),
 	singleSignOnWith: defineMessage({

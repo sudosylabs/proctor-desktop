@@ -93,6 +93,7 @@ export const administrationOperations: ReadonlySet<ApiOperationId> = new Set<Api
 	'changeUserEmail',
 	'verifyUserEmailPrivileged',
 	'listAffiliations',
+	'listUserMemberships',
 	'createAffiliation',
 	'endAffiliation',
 	'listInvitations',
@@ -189,7 +190,24 @@ export const administrationOperations: ReadonlySet<ApiOperationId> = new Set<Api
 	'createEnvironmentProfile',
 	'retireEnvironmentProfile',
 	'listPlugins',
-	'replacePluginSettings'
+	'replacePluginSettings',
+	'getInstallationSettingsSchema',
+	'getInstallationSettings',
+	'listInstallationSettingsHistory',
+	'getInstallationSettingsStatus',
+	'previewInstallationSettings',
+	'saveInstallationSettings',
+	'testInstallationSettings',
+	'rollbackInstallationSettings',
+	'cancelPendingSettings',
+	'forgetSettingsNode',
+	'getSystemVersion',
+	'getSystemActivity',
+	'listExecutionHosts',
+	'listSystemLocales',
+	'listSystemTimezones',
+	'listAssistantProviders',
+	'listAssistantProviderModels'
 ]);
 
 /** Refuses any operation outside {@link administrationOperations} before it is sent. */
@@ -282,6 +300,40 @@ function body<T extends object>(value: T): T {
 	return Object.fromEntries(Object.entries(value).filter(([, item]) => item !== undefined)) as T;
 }
 
+/** The most pages one whole-list read follows, so a looping cursor cannot run forever. */
+const WHOLE_LIST_PAGES = 16;
+
+type PageItems<K extends ApiOperationId> = Success<K> extends { readonly items: readonly (infer T)[] } ? T : never;
+
+/**
+ * A short list read in full, following its cursor, for a picker that filters as the person
+ * types. The projection's own bounds refuse a list longer than the picker can hold.
+ */
+function wholeList<I extends RoutedKind, K extends ApiOperationId>(
+	operation: K,
+	input: (cursor: string | undefined, intent: AdministrationIntentOf<I>) => ApiInput<K>,
+	project: (items: readonly PageItems<K>[]) => AdministrationResponse
+): Route<I> {
+	return {
+		operation,
+		async call(api, intent, _idempotencyKey, signal) {
+			const items: PageItems<K>[] = [];
+			let cursor: string | undefined;
+
+			for (let pages = 0; pages < WHOLE_LIST_PAGES; pages++) {
+				const result = await api.request(operation, input(cursor, intent), { signal });
+				const value = result.value as { readonly items: readonly PageItems<K>[]; readonly next_cursor?: string };
+				items.push(...value.items);
+				cursor = value.next_cursor;
+
+				if (cursor === undefined) { return project(items); }
+			}
+
+			throw new ServerApiError('invalidResponse');
+		}
+	};
+}
+
 const page = (intent: { readonly limit: number; readonly cursor?: string }) => ({
 	limit: intent.limit,
 	cursor: intent.cursor
@@ -324,6 +376,17 @@ const accessSettings = (intent: Omit<AdministrationIntentOf<'replaceAccessPolicy
 	session_idle_minutes: intent.sessionIdleMinutes ?? null,
 	session_absolute_minutes: intent.sessionAbsoluteMinutes ?? null,
 	revoke_existing_sessions: intent.revokeExistingSessions
+});
+
+/** Each category's revision, as the server names them. */
+const revisions = (
+	list: AdministrationIntentOf<'saveSettings'>['expectedRevisions']
+): Record<string, number> =>
+	Object.fromEntries(list.map((item) => [item.category, item.revision]));
+/** A settings draft: the category's value as the object the server reads, and its revisions. */
+const settingsDraft = (intent: Omit<AdministrationIntentOf<'previewSettings'>, 'kind'>) => ({
+	value: JSON.parse(intent.value) as Record<string, never>,
+	expected_revisions: revisions(intent.expectedRevisions)
 });
 
 const routes: { readonly [I in RoutedKind]: Route<I> } = {
@@ -442,6 +505,11 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 		'listAffiliations',
 		(i) => ({ path: { user_id: i.userId }, query: page(i) }),
 		(v) => wire.projectPage('affiliations', v, wire.affiliation)
+	),
+	userMemberships: route(
+		'listUserMemberships',
+		(i) => ({ path: { user_id: i.userId }, query: page(i) }),
+		(v) => wire.projectPage('userMemberships', v, wire.userMembership)
 	),
 	updateUser: route(
 		'updateUserProfile',
@@ -831,7 +899,7 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 		'searchClasses',
 		(i) => ({
 			path: { academic_unit_id: i.unitId },
-			query: { ...page(i), q: i.q, dir: i.dir }
+			query: { ...page(i), q: i.q, academic_period_id: i.academicPeriodId, dir: i.dir }
 		}),
 		(v) => wire.projectPage('unitClasses', v, wire.classOf)
 	),
@@ -1057,7 +1125,7 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 	),
 	desktopReleases: route(
 		'listDesktopReleases',
-		(i) => ({ query: page(i) }),
+		(i) => ({ query: { ...page(i), q: i.q } }),
 		(v) => wire.projectPage('desktopReleases', v, wire.desktopRelease)
 	),
 	replaceDesktopCompatibility: route(
@@ -1274,6 +1342,106 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 		}),
 		success
 	),
+	// Server settings
+	settingsSchema: route(
+		'getInstallationSettingsSchema',
+		() => ({}),
+		(v) => wire.projectData('settingsSchema', wire.settingsSchema(v))
+	),
+	settings: route(
+		'getInstallationSettings',
+		() => ({}),
+		(v) => wire.projectData('settings', wire.settings(v))
+	),
+	settingsHistory: route(
+		'listInstallationSettingsHistory',
+		(i) => ({ path: { category: i.category }, query: page(i) }),
+		(v) => wire.settingsHistory(v)
+	),
+	settingsStatus: route(
+		'getInstallationSettingsStatus',
+		() => ({}),
+		(v) => wire.projectData('settingsStatus', wire.settingsStatus(v))
+	),
+	systemVersion: route(
+		'getSystemVersion',
+		() => ({}),
+		(v) => wire.projectData('systemVersion', wire.systemVersion(v))
+	),
+	systemActivity: route(
+		'getSystemActivity',
+		() => ({}),
+		(v) => wire.projectData('systemActivity', wire.systemActivity(v))
+	),
+	// A few hosts at most; the first page holds them all.
+	executionHosts: route(
+		'listExecutionHosts',
+		() => ({ query: { limit: 200 } }),
+		(v) => wire.projectData('executionHosts', wire.executionHosts(v))
+	),
+	// Short closed lists a picker filters as the person types
+	systemLocales: wholeList(
+		'listSystemLocales',
+		(cursor) => ({ query: { limit: 200, cursor } }),
+		(items) => wire.projectData('systemLocales', { items: items.map((item) => item.tag) })
+	),
+	systemTimezones: wholeList(
+		'listSystemTimezones',
+		(cursor) => ({ query: { limit: 200, cursor } }),
+		(items) => wire.projectData('systemTimezones', { items: items.map((item) => item.name) })
+	),
+	assistantProviders: wholeList(
+		'listAssistantProviders',
+		(cursor) => ({ query: { limit: 200, cursor } }),
+		(items) => wire.projectData('assistantProviders', { items: items.map(wire.assistantProvider) })
+	),
+	assistantModels: wholeList(
+		'listAssistantProviderModels',
+		(cursor, i) => ({ path: { provider_name: i.provider }, query: { limit: 200, cursor } }),
+		(items) =>
+			wire.projectData('assistantModels', {
+				items: items.map((model) => ({ id: model.id, displayName: model.display_name }))
+			})
+	),
+	previewSettings: route(
+		'previewInstallationSettings',
+		(i) => ({ path: { category: i.category }, body: settingsDraft(i) }),
+		(v) => wire.projectData('settingsPreview', wire.settingsPreview(v))
+	),
+	saveSettings: route(
+		'saveInstallationSettings',
+		(i) => ({
+			path: { category: i.category },
+			body: body({ ...settingsDraft(i), apply_when_idle: i.applyWhenIdle })
+		}),
+		(v) => wire.projectData('settingsSaved', wire.settingsSaved(v))
+	),
+	testSettings: route(
+		'testInstallationSettings',
+		(i) => ({
+			path: { category: i.category },
+			body: body({ ...settingsDraft(i), send_to_me: i.sendToMe })
+		}),
+		(v) => wire.projectData('settingsTest', wire.settingsTest(v))
+	),
+	rollbackSettings: route(
+		'rollbackInstallationSettings',
+		(i) => ({
+			path: { category: i.category },
+			body: { revision: i.revision, expected_revisions: revisions(i.expectedRevisions) }
+		}),
+		(v) => wire.projectData('settingsSaved', wire.settingsSaved(v))
+	),
+	cancelPendingSettings: route(
+		'cancelPendingSettings',
+		(i) => ({ path: { pending_id: i.id } }),
+		success
+	),
+	forgetSettingsNode: route(
+		'forgetSettingsNode',
+		(i, k) => ({ header: key(k), path: { hostname: i.hostname } }),
+		success
+	),
 	// Jobs
 	jobs: route(
 		'listJobs',
@@ -1424,7 +1592,10 @@ const failureCodes: Readonly<Record<string, AdministrationFailure>> = {
 	'audit.export.limit': 'tooMany',
 	'audit.export.policy_unconfigured': 'notConfigured',
 	'audit.export.expired': 'expired',
-	'retention.invalid': 'tooMany'
+	'retention.invalid': 'tooMany',
+	'settings.storage_move_conflict': 'storageInUse',
+	'settings.node_online': 'nodeOnline',
+	'settings.test.rate_limited': 'busy'
 };
 
 /**
@@ -1590,6 +1761,12 @@ export class AdministrationService implements IAdministrationMainService {
 			case 'plugins':
 				return events.on('plugin_settings_changed', institution('plugin.manage'), () =>
 					hint(administrationEventTags.plugin_settings_changed)
+				);
+			case 'settings':
+			case 'settingsHistory':
+			case 'settingsStatus':
+				return events.on('settings.changed', institution('settings.view'), () =>
+					hint(administrationEventTags['settings.changed'])
 				);
 			default:
 				return undefined;

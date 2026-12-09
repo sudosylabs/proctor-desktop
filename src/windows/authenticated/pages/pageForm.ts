@@ -33,18 +33,3 @@ export function pageField(
 
 	return { element, id, hint: hintElement };
 }
-
-/** A multi-line text box for a form field. */
-export function pageTextArea(
-	field: { readonly element: HTMLElement; readonly id: string; readonly hint: HTMLElement },
-	rows: number
-): HTMLTextAreaElement {
-	const $ = createElementFactory(field.element.ownerDocument);
-	const area = $('textarea.prctr-page-form__textarea', {
-		id: field.id,
-		attrs: { rows: String(rows), 'aria-describedby': field.hint.id }
-	});
-	field.element.append(area, field.hint);
-
-	return area;
-}

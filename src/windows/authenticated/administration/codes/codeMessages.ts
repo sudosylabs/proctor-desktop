@@ -189,7 +189,7 @@ export const problemCodeMessages = Object.freeze({
 	}),
 	problemJobCanceled: defineMessage({
 		id: 'administration.code.problem.job.canceled',
-		defaultMessage: 'The job was cancelled.',
+		defaultMessage: 'The job was canceled.',
 		description: 'Why the server refused or stopped something, for the code `job.canceled`.'
 	}),
 	problemJobCheckpointInvalid: defineMessage({
@@ -212,7 +212,7 @@ export const problemCodeMessages = Object.freeze({
 	}),
 	problemMailDeliveryCanceled: defineMessage({
 		id: 'administration.code.problem.mail.delivery.canceled',
-		defaultMessage: 'Delivery was cancelled.',
+		defaultMessage: 'Delivery was canceled.',
 		description:
 			'Why the server refused or stopped something, for the code `mail.delivery.canceled`.'
 	}),
@@ -614,7 +614,7 @@ export const jobTypeMessages = Object.freeze({
 	}),
 	jobTypeMailDeliver: defineMessage({
 		id: 'administration.code.job.mail.deliver',
-		defaultMessage: 'Email delivery',
+		defaultMessage: 'Sending email',
 		description: 'A kind of background job, for `mail.deliver`.'
 	}),
 	jobTypeMailDeliverCredential: defineMessage({
@@ -644,7 +644,7 @@ export const jobTypeMessages = Object.freeze({
 	}),
 	jobTypeOnboardingImportParse: defineMessage({
 		id: 'administration.code.job.onboarding.import.parse',
-		defaultMessage: 'Import check',
+		defaultMessage: 'Checking an import',
 		description: 'A kind of background job, for `onboarding_import.parse`.'
 	}),
 	jobTypeProfilePictureGenerateDefault: defineMessage({
@@ -684,7 +684,7 @@ export const jobTypeMessages = Object.freeze({
 	}),
 	jobTypeStudentProgressionPreview: defineMessage({
 		id: 'administration.code.job.student.progression.preview',
-		defaultMessage: 'Progression check',
+		defaultMessage: 'Student progression',
 		description: 'A kind of background job, for `student_progression.preview`.'
 	})
 });
@@ -845,7 +845,7 @@ export const mailTemplateMessages = Object.freeze({
 	}),
 	mailKindExamSittingCanceled: defineMessage({
 		id: 'administration.code.mail.exam.sitting.canceled',
-		defaultMessage: 'Sitting cancelled',
+		defaultMessage: 'Sitting canceled',
 		description: 'A kind of email Proctor sends, for `exam.sitting_canceled`.'
 	}),
 	mailKindExamSittingRescheduled: defineMessage({

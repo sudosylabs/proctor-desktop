@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "sha256": "c247d699534db31fb8dc4d276449aedaadee0fd2ff2f3561af3e9b985ebef5d8",
-  "paths": 314,
+  "sha256": "f444b233e7caa2e6d190ce0ddda4803b12bcd875eeca657ca53ee1fd15c961c6",
+  "paths": 340,
   "operations": [
     {
       "operationId": "runAcademicAdministrationBatch",
@@ -211,6 +211,18 @@
       "operationId": "getAssistantProfileUsage",
       "method": "GET",
       "path": "/api/v1/assistant-profiles/{assistant_profile_id}/usage",
+      "transport": "http"
+    },
+    {
+      "operationId": "listAssistantProviders",
+      "method": "GET",
+      "path": "/api/v1/assistant-providers",
+      "transport": "http"
+    },
+    {
+      "operationId": "listAssistantProviderModels",
+      "method": "GET",
+      "path": "/api/v1/assistant-providers/{provider_name}/models",
       "transport": "http"
     },
     {
@@ -766,6 +778,12 @@
       "transport": "http"
     },
     {
+      "operationId": "requestExamAttemptHelp",
+      "method": "POST",
+      "path": "/api/v1/exam-attempts/{exam_attempt_id}/help-requests",
+      "transport": "http"
+    },
+    {
       "operationId": "getCandidateExamPresentation",
       "method": "GET",
       "path": "/api/v1/exam-attempts/{exam_attempt_id}/presentation",
@@ -973,6 +991,12 @@
       "operationId": "configureExamDraftFocusLoss",
       "method": "PUT",
       "path": "/api/v1/exams/{exam_id}/draft/policies/focus-loss",
+      "transport": "http"
+    },
+    {
+      "operationId": "configureExamDraftHelp",
+      "method": "PUT",
+      "path": "/api/v1/exams/{exam_id}/draft/policies/help",
       "transport": "http"
     },
     {
@@ -1210,6 +1234,18 @@
       "transport": "http"
     },
     {
+      "operationId": "acknowledgeExamAttemptHelp",
+      "method": "POST",
+      "path": "/api/v1/exams/{exam_id}/sittings/{exam_sitting_id}/attempts/{exam_attempt_id}/help-requests/{help_request_id}/acknowledge",
+      "transport": "http"
+    },
+    {
+      "operationId": "disregardExamAttemptHelp",
+      "method": "POST",
+      "path": "/api/v1/exams/{exam_id}/sittings/{exam_sitting_id}/attempts/{exam_attempt_id}/help-requests/{help_request_id}/disregard",
+      "transport": "http"
+    },
+    {
       "operationId": "listLiveAttemptIntegrityFlags",
       "method": "GET",
       "path": "/api/v1/exams/{exam_id}/sittings/{exam_sitting_id}/attempts/{exam_attempt_id}/integrity-flags",
@@ -1405,6 +1441,12 @@
       "operationId": "waiveSubmissionReview",
       "method": "POST",
       "path": "/api/v1/exams/{exam_id}/sittings/{exam_sitting_id}/submissions/{submission_id}/review-waiver",
+      "transport": "http"
+    },
+    {
+      "operationId": "listExecutionHosts",
+      "method": "GET",
+      "path": "/api/v1/execution-hosts",
       "transport": "http"
     },
     {
@@ -1816,6 +1858,78 @@
       "transport": "http"
     },
     {
+      "operationId": "getInstallationSettings",
+      "method": "GET",
+      "path": "/api/v1/settings",
+      "transport": "http"
+    },
+    {
+      "operationId": "forgetSettingsNode",
+      "method": "DELETE",
+      "path": "/api/v1/settings/nodes/{hostname}",
+      "transport": "http"
+    },
+    {
+      "operationId": "cancelPendingSettings",
+      "method": "DELETE",
+      "path": "/api/v1/settings/pending/{pending_id}",
+      "transport": "http"
+    },
+    {
+      "operationId": "getInstallationSettingsSchema",
+      "method": "GET",
+      "path": "/api/v1/settings/schema",
+      "transport": "http"
+    },
+    {
+      "operationId": "getInstallationSettingsStatus",
+      "method": "GET",
+      "path": "/api/v1/settings/status",
+      "transport": "http"
+    },
+    {
+      "operationId": "getInstallationSettingsCategory",
+      "method": "GET",
+      "path": "/api/v1/settings/{category}",
+      "transport": "http"
+    },
+    {
+      "operationId": "saveInstallationSettings",
+      "method": "PUT",
+      "path": "/api/v1/settings/{category}",
+      "transport": "http"
+    },
+    {
+      "operationId": "listInstallationSettingsHistory",
+      "method": "GET",
+      "path": "/api/v1/settings/{category}/history",
+      "transport": "http"
+    },
+    {
+      "operationId": "getInstallationSettingsRevision",
+      "method": "GET",
+      "path": "/api/v1/settings/{category}/history/{revision}",
+      "transport": "http"
+    },
+    {
+      "operationId": "previewInstallationSettings",
+      "method": "POST",
+      "path": "/api/v1/settings/{category}/preview",
+      "transport": "http"
+    },
+    {
+      "operationId": "rollbackInstallationSettings",
+      "method": "POST",
+      "path": "/api/v1/settings/{category}/rollback",
+      "transport": "http"
+    },
+    {
+      "operationId": "testInstallationSettings",
+      "method": "POST",
+      "path": "/api/v1/settings/{category}/test",
+      "transport": "http"
+    },
+    {
       "operationId": "listStudentProgressions",
       "method": "GET",
       "path": "/api/v1/student-progressions",
@@ -1942,6 +2056,18 @@
       "transport": "http"
     },
     {
+      "operationId": "getSystemActivity",
+      "method": "GET",
+      "path": "/api/v1/system/activity",
+      "transport": "http"
+    },
+    {
+      "operationId": "listSystemLocales",
+      "method": "GET",
+      "path": "/api/v1/system/locales",
+      "transport": "http"
+    },
+    {
       "operationId": "pingSystem",
       "method": "GET",
       "path": "/api/v1/system/ping",
@@ -1951,6 +2077,12 @@
       "operationId": "listActiveSystemPlugins",
       "method": "GET",
       "path": "/api/v1/system/plugins",
+      "transport": "http"
+    },
+    {
+      "operationId": "listSystemTimezones",
+      "method": "GET",
+      "path": "/api/v1/system/timezones",
       "transport": "http"
     },
     {
@@ -2041,6 +2173,36 @@
       "operationId": "setupMFA",
       "method": "POST",
       "path": "/api/v1/users/me/mfa/setup",
+      "transport": "http"
+    },
+    {
+      "operationId": "listCurrentUserNotifications",
+      "method": "GET",
+      "path": "/api/v1/users/me/notifications",
+      "transport": "http"
+    },
+    {
+      "operationId": "listCurrentUserNotificationChanges",
+      "method": "GET",
+      "path": "/api/v1/users/me/notifications/changes",
+      "transport": "http"
+    },
+    {
+      "operationId": "markCurrentUserNotificationsRead",
+      "method": "POST",
+      "path": "/api/v1/users/me/notifications/read",
+      "transport": "http"
+    },
+    {
+      "operationId": "dismissCurrentUserNotification",
+      "method": "POST",
+      "path": "/api/v1/users/me/notifications/{notification_id}/dismiss",
+      "transport": "http"
+    },
+    {
+      "operationId": "markCurrentUserNotificationRead",
+      "method": "POST",
+      "path": "/api/v1/users/me/notifications/{notification_id}/read",
       "transport": "http"
     },
     {

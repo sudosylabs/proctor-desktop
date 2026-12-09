@@ -22,7 +22,9 @@ import { IDesktopAuthorizationService } from '../../src/main/identity/desktopAut
 import { IServerOriginStore } from '../../src/main/identity/serverOriginStore.js';
 import type { DesktopReleaseTarget } from '../../src/main/identity/serverReadiness.js';
 import { IWindowLogSink } from '../../src/main/log/windowLogSink.js';
+import { IStorageMainService } from '../../src/main/storage/storageMain.js';
 import { IWindowAppearanceStore } from '../../src/main/windows/windowAppearanceStore.js';
+import { ISystemNotificationPreference } from '../../src/main/notifications/systemNotificationPreference.js';
 import {
 	fakeAccountService,
 	fakeAdministrationService,
@@ -84,10 +86,29 @@ export function createMainTestServices(options: MainTestCompositionOptions): Ins
 		})
 	);
 	services.set(IWindowLogSink, { _serviceBrand: undefined, write: () => undefined });
+	const stored = new Map<string, string>();
+	services.set(IStorageMainService, {
+		_serviceBrand: undefined,
+		get: (key, person) => stored.get(JSON.stringify([key, person])),
+		set: (key, value, person) => {
+			if (value === undefined) { stored.delete(JSON.stringify([key, person])); }
+			else { stored.set(JSON.stringify([key, person]), value); }
+		},
+		snapshot: () => ({ device: {}, person: {} }),
+		flush: async () => undefined
+	});
 	services.set(IWindowAppearanceStore, {
 		_serviceBrand: undefined,
 		read: () => 'system',
 		write: () => undefined
+	});
+	let systemNotifications = true;
+	services.set(ISystemNotificationPreference, {
+		_serviceBrand: undefined,
+		isEnabled: () => systemNotifications,
+		setEnabled: (enabled) => {
+			systemNotifications = enabled;
+		}
 	});
 	services.set(IServerOriginStore, {
 		_serviceBrand: undefined,

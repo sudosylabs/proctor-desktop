@@ -74,6 +74,43 @@ void suite('Attempt Configuration', () => {
 		);
 	});
 
+	test('freezes the chosen app and editor fonts, and defaults to the bundled Plex faces', () => {
+		const identity = {
+			registryFingerprint: settingsRegistry.fingerprint,
+			desktopBuild: '1.0.0',
+			desktopTarget: 'darwin-arm64',
+			userSettingsRevision: 'rev-1'
+		};
+		const chosen = deriveAttemptConfiguration(
+			new EffectiveSettings(
+				parseSettingsDocument(
+					'{"workbench.fontFamily":"opendyslexic","editor.fontFamily":"jetbrains-mono","editor.fontLigatures":true}'
+				),
+				{ window: 'candidate' }
+			),
+			identity,
+			[],
+			[]
+		);
+		const unset = deriveAttemptConfiguration(
+			new EffectiveSettings(parseSettingsDocument('{"editor.fontFamily":"Comic Sans MS"}'), {
+				window: 'candidate'
+			}),
+			identity,
+			[],
+			[]
+		);
+
+		assert.deepStrictEqual(
+			[chosen.presentation.uiFontFamily, chosen.presentation.editorFontFamily, chosen.presentation.editorFontLigatures],
+			['opendyslexic', 'jetbrains-mono', true]
+		);
+		assert.deepStrictEqual(
+			[unset.presentation.uiFontFamily, unset.presentation.editorFontFamily, unset.presentation.editorFontLigatures],
+			['ibm-plex-sans', 'ibm-plex-mono', false]
+		);
+	});
+
 	/** A configuration the server froze on build 1 for Windows. */
 	function frozenConfiguration(): FrozenAttemptConfiguration {
 		const base = deriveAttemptConfiguration(
@@ -220,6 +257,7 @@ void suite('Attempt Configuration', () => {
 		for (const invalid of [
 			{ ...frozen, unexpected: true },
 			{ ...frozen, presentation: { ...frozen.presentation, zoomPercent: Number.NaN } },
+			{ ...frozen, presentation: { ...frozen.presentation, editorFontFamily: 'comic-sans' } },
 			{ ...frozen, digest: 'not-a-digest' },
 			{ ...frozen, approvedCommands: ['bad value'] },
 			{ ...frozen, approvedCommands: Array(129).fill('candidate.submit') },

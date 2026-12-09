@@ -7,6 +7,7 @@
 // Adapted from microsoft/vscode src/vs/platform/windows/electron-main/windows.ts at c89cda63.
 
 import { LogIpcBridge } from '../log/logIpc.js';
+import { StorageIpcBridge } from '../storage/storageIpc.js';
 import { IWindowAppearanceStore } from './windowAppearanceStore.js';
 import { ExamActivityIpcBridge } from '../examActivity/examActivityIpc.js';
 
@@ -26,6 +27,11 @@ import {
 	type WebContents
 } from 'electron';
 import { AccountIpcBridge } from '../account/accountIpc.js';
+import {
+	SystemNotificationPresenter,
+	SystemNotificationsIpcBridge
+} from '../notifications/systemNotifications.js';
+import { createElectronSystemNotificationHost } from '../notifications/electronSystemNotificationHost.js';
 import { IAccountMainService } from '../account/account.js';
 import { AdministrationIpcBridge } from '../administration/administrationIpc.js';
 import { createElectronSavedFileHost } from '../files/electronSavedFileHost.js';
@@ -311,7 +317,10 @@ class ElectronManagedProductWindow implements ManagedProductWindow {
 	#accountBridge: AccountIpcBridge | undefined;
 	#examActivityBridge: ExamActivityIpcBridge | undefined;
 	#administrationBridge: AdministrationIpcBridge | undefined;
+	#systemNotificationsBridge: SystemNotificationsIpcBridge | undefined;
+	#systemNotifications: SystemNotificationPresenter | undefined;
 	#logBridge: LogIpcBridge | undefined;
+	#storageBridge: StorageIpcBridge | undefined;
 	#settings: {dispose(): void} | undefined;
 	#settingsNativeBridge: SettingsNativeIpcBridge | undefined;
 	#launchMenu: { dispose(): void } | undefined;
@@ -405,6 +414,21 @@ class ElectronManagedProductWindow implements ManagedProductWindow {
 					authorize,
 					savedFiles
 				);
+			if (descriptor.kind === 'authenticated') {
+				this.#systemNotificationsBridge = instantiationService.createInstance(
+					SystemNotificationsIpcBridge,
+					ipc,
+					authorize
+				);
+				this.#systemNotifications = instantiationService.createInstance(
+					SystemNotificationPresenter,
+					descriptor,
+					createElectronSystemNotificationHost(window)
+				);
+			}
+			// Every window keeps values on the same channel, so the handler is the window's own.
+			if (descriptor.kind !== 'launch')
+				this.#storageBridge = instantiationService.createInstance(StorageIpcBridge, window.webContents.ipc, descriptor, authorize);
 			// Every window logs on the same channel, so the handler is the window's own, not global.
 			if (descriptor.kind === 'authenticated' || descriptor.kind === 'launch')
 				this.#logBridge = instantiationService.createInstance(LogIpcBridge, window.webContents.ipc, descriptor.kind, authorize);
@@ -457,7 +481,10 @@ class ElectronManagedProductWindow implements ManagedProductWindow {
 				this.#accountBridge,
 				this.#examActivityBridge,
 				this.#administrationBridge,
+				this.#systemNotificationsBridge,
+				this.#systemNotifications,
 				this.#logBridge,
+				this.#storageBridge,
 				this.#settings,
 				this.#settingsNativeBridge,
 				this.#windowChromeBridge,
@@ -533,7 +560,10 @@ class ElectronManagedProductWindow implements ManagedProductWindow {
 				this.#accountBridge,
 				this.#examActivityBridge,
 				this.#administrationBridge,
+				this.#systemNotificationsBridge,
+				this.#systemNotifications,
 				this.#logBridge,
+				this.#storageBridge,
 				this.#settings,
 				this.#settingsNativeBridge,
 			this.#windowChromeBridge,

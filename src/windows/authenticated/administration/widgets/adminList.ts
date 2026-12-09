@@ -6,6 +6,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { createElementFactory } from '../../../workbench/documentElements.js';
+import { PageDateJump } from '../../pages/pageDateJump.js';
 import type { PageFilters } from '../../pages/pageFilters.js';
 import { addDisposableListener } from '../../../../vs/base/browser/dom.js';
 import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
@@ -87,6 +88,8 @@ export type AdminCell =
 		readonly strong?: boolean;
 		/** Dates and counts line up as tabular figures. */
 		readonly mono?: boolean;
+		/** An identifier, such as a provider's name in the server's configuration, in the monospace face. */
+		readonly code?: boolean;
 		/** Ordinary text reads in the primary colour; the rest of a row is quieter. */
 		readonly quiet?: boolean;
 		/** The second line names a problem, or something that lapses soon. */
@@ -107,6 +110,8 @@ export type AdminCell =
 		readonly label: string;
 		/** Every button has an icon, except Cancel. */
 		readonly icon?: ProctorIconId;
+		/** Drawn as its icon alone, quietly, with the label as its name: a way into the row. */
+		readonly iconOnly?: boolean;
 		readonly run: () => void;
 	}
 	| { readonly kind: 'empty' };
@@ -173,7 +178,7 @@ export interface AdminListOptions<K extends AdminListKind> {
 		params(sort: AdminSort): Partial<AdminListQuery<K>>;
 	};
 	/** The filters above the list; a refusal hides them, since nothing can be narrowed. */
-	readonly filters?: Pick<PageFilters, 'element' | 'addDate' | 'describe' | 'clear'>;
+	readonly filters?: Pick<PageFilters, 'element' | 'addEnd' | 'describe' | 'clear'>;
 	/** The list can start from a day: the query fields for "up to the end of this day". */
 	readonly dateJump?: (endOfDay: number) => Partial<AdminListQuery<K>>;
 	/** A short list kept by the server for a while has no page size to choose. */
@@ -202,7 +207,6 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 	private readonly hint: HTMLElement;
 	private readonly steps: HTMLElement;
 	private readonly pageSizeButton: ButtonControl;
-	private readonly jump: HTMLInputElement | undefined;
 	private readonly previous: ButtonControl;
 	private readonly next: ButtonControl;
 	private readonly pageAll: HTMLInputElement | undefined;
@@ -222,6 +226,9 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 	private readonly selectionEmitter = this._register(new Emitter<readonly AdminListItem<K>[]>());
 	/** The chosen rows changed. */
 	readonly onDidChangeSelection: Event<readonly AdminListItem<K>[]> = this.selectionEmitter.event;
+	private readonly sortEmitter = this._register(new Emitter<AdminSort>());
+	/** The order changed, from a column header or `sortBy`. */
+	readonly onDidChangeSort: Event<AdminSort> = this.sortEmitter.event;
 
 	private query: AdminListQuery<K>;
 	/** The cursor that reads each page; the first page needs none. */
@@ -340,24 +347,20 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 		);
 		this._register(this.pageSizeButton.onDidRequest(() => this.choosePageSize()));
 
+		const tools = $('div.prctr-admin-list__tools');
+
 		if (options.dateJump !== undefined) {
 			// With a filter bar, the date ends it; otherwise it sits by the pager.
-			const input =
-				options.filters !== undefined
-					? options.filters.addDate(format.text('listGoToDate'))
-					: $('input.prctr-admin-list__jump-input', { type: 'date' });
-			this.jump = input;
+			const jump = this._register(
+				instantiationService.createInstance(
+					PageDateJump,
+					options.filters !== undefined ? options.filters.addEnd() : tools,
+					format.text('listGoToDate')
+				)
+			);
 			this._register(
-				addDisposableListener(input, 'change', () => {
-					const day = input.valueAsNumber;
-					// The end of the chosen day in local time, so that day's rows are included.
-					this.jumpTo = Number.isNaN(day)
-						? undefined
-						: new Date(
-							new Date(day).getUTCFullYear(),
-							new Date(day).getUTCMonth(),
-							new Date(day).getUTCDate() + 1
-						).getTime();
+				jump.onDidChange((before) => {
+					this.jumpTo = before;
 					this.restart();
 				})
 			);
@@ -365,19 +368,6 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 
 		this._register(this.previous.onDidRequest(() => this.showPage(this.page - 1, true)));
 		this._register(this.next.onDidRequest(() => this.showPage(this.page + 1, true)));
-		const tools = $('div.prctr-admin-list__tools');
-
-		if (this.jump !== undefined && options.filters === undefined) {
-			tools.append(
-				$(
-					'label.prctr-admin-list__jump',
-					{},
-					$('span', { textContent: format.text('listGoToDate') }),
-					this.jump
-				)
-			);
-		}
-
 		if (options.fixedPageSize !== true) { tools.append(this.pageSizeButton.element); }
 		this.foot = $(
 			'div.prctr-admin-list__foot',
@@ -457,7 +447,7 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 				run: () => {
 					filters.clear();
 					// The button goes with the empty state, so focus stays in the filters.
-					filters.element.querySelector<HTMLElement>('input, select')?.focus();
+					filters.element.querySelector<HTMLElement>('input, .prctr-filter-pill__button')?.focus();
 				}
 			}
 		};
@@ -476,11 +466,18 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 		this.renderRows();
 	}
 
+	/** Orders the list as a control beside it asks, such as an Order filter. */
+	sortBy(sort: AdminSort): void {
+		if (this.sort?.key === sort.key && this.sort.dir === sort.dir) { return; }
+		this.sort = sort;
+		this.restart();
+		this.sortEmitter.fire(sort);
+	}
+
 	private setSort(key: string, first: AdminSortDirection): void {
 		const dir: AdminSortDirection =
 			this.sort?.key === key ? (this.sort.dir === 'asc' ? 'desc' : 'asc') : first;
-		this.sort = { key, dir };
-		this.restart();
+		this.sortBy({ key, dir });
 	}
 
 	private applyPageSize(size: AdministrationPageSize): void {
@@ -1040,6 +1037,7 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 						data: {
 							strong: String(cell.strong === true),
 							mono: String(cell.mono === true),
+							code: String(cell.code === true),
 							// A cell with nothing to say ("—") is as quiet as the boards draw it.
 							quiet: String(cell.quiet === true || cell.primary === '—')
 						}
@@ -1090,11 +1088,14 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 
 			case 'button': {
 				const holder = $('span.prctr-admin-list__button');
+				if (cell.iconOnly === true) { holder.dataset.iconOnly = 'true'; }
 				const button = this.rowStore.add(
 					new ButtonControl(holder, {
-						variant: 'secondary',
+						variant: cell.iconOnly === true ? 'ghost' : 'secondary',
 						size: 'small',
-						label: cell.label,
+						...(cell.iconOnly === true
+							? { label: '', accessibleLabel: cell.label }
+							: { label: cell.label }),
 						...(cell.icon === undefined
 							? {}
 							: { icon: proctorIconFactory(cell.icon, 14) })

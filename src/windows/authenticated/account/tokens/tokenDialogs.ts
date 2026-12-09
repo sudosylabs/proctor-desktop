@@ -148,19 +148,14 @@ export class NewTokenDialog extends Disposable {
 			textContent: this.format.text('tokenScopesLoading')
 		});
 		this.scopeList = $('div.prctr-account-token-form__grid', { hidden: true });
-		const scopeHint = $('p.prctr-account-token-form__hint', {
-			id: `${scopeId}-hint`,
-			textContent: this.format.text('tokenScopesHint')
-		});
 		const fieldset = $(
 			'fieldset.prctr-account-token-form__scopes',
 			{
 				attrs: {
-					'aria-describedby': `${scopeHint.id} ${this.scopeStatus.id} ${this.scopeError.id}`
+					'aria-describedby': `${this.scopeStatus.id} ${this.scopeError.id}`
 				}
 			},
 			legend,
-			scopeHint,
 			this.scopeStatus,
 			this.scopeList,
 			this.scopeError

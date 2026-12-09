@@ -27,6 +27,8 @@ export type PageTableCell =
 		readonly primary: string;
 		/** A quieter second line, such as an email under a name. */
 		readonly secondary?: string;
+		/** Sets the second line in the monospace face, as for an identifier. */
+		readonly secondaryMono?: boolean;
 		readonly strong?: boolean;
 		/** Identifiers, counts and times. */
 		readonly mono?: boolean;
@@ -37,10 +39,14 @@ export type PageTableCell =
 		readonly quiet?: boolean;
 		/** Long text wraps instead of ending in "…". */
 		readonly wrap?: boolean;
+		/** An accent word after the first line, such as "Added" on a row not saved yet. */
+		readonly tag?: string;
 	}
 	| { readonly kind: 'word'; readonly text: string; readonly tone: StatusBadgeTone }
 	/** A small button for the row's one action, such as View result; empty when undefined. */
-	| { readonly kind: 'button'; readonly label?: string; readonly run?: () => void };
+	| { readonly kind: 'button'; readonly label?: string; readonly run?: () => void }
+	/** A control the row edits in place, such as a choice; the table owns what it registers. */
+	| { readonly kind: 'control'; render(host: HTMLElement, store: DisposableStore): void };
 
 export interface PageTableColumn<T> {
 	readonly label: string;
@@ -65,6 +71,8 @@ export interface PageTableOptions<T> {
 	readonly label: string;
 	readonly columns: readonly PageTableColumn<T>[];
 	readonly rowId: (item: T) => string;
+	/** Rows marked with an accent edge, such as ones added since the last save. */
+	readonly marked?: (item: T) => boolean;
 	/** Opens the row's record; the first cell becomes the button that does it. */
 	readonly open?: (item: T) => void;
 	/** A row's ⋯ menu: its accessible name and actions, the destructive ones last. */
@@ -271,7 +279,7 @@ export class PageTable<T> extends Disposable {
 			...shown.map((item) =>
 				$(
 					'tr',
-					{ data: { rowId: this.options.rowId(item) } },
+					{ data: { rowId: this.options.rowId(item), marked: String(this.options.marked?.(item) === true) } },
 					...this.options.columns.map((column, index) =>
 						$(
 							'td',
@@ -354,6 +362,13 @@ export class PageTable<T> extends Disposable {
 			return host;
 		}
 
+		if (cell.kind === 'control') {
+			const host = $('div.prctr-page-table__control');
+			cell.render(host, this.rowStore);
+
+			return host;
+		}
+
 		if (cell.kind === 'word') {
 			return $('span.prctr-page-table__word', {
 				textContent: cell.text,
@@ -370,10 +385,18 @@ export class PageTable<T> extends Disposable {
 					code: String(cell.code === true),
 					tone: cell.tone ?? 'neutral',
 					quiet: String(cell.quiet === true),
-					wrap: String(cell.wrap === true)
+					wrap: String(cell.wrap === true),
+					secondaryMono: String(cell.secondaryMono === true)
 				}
 			},
-			$('span.prctr-page-table__primary', { textContent: cell.primary }),
+			cell.tag === undefined
+				? $('span.prctr-page-table__primary', { textContent: cell.primary })
+				: $(
+					'span.prctr-page-table__line',
+					{},
+					$('span.prctr-page-table__primary', { textContent: cell.primary }),
+					$('span.prctr-page-table__tag', { textContent: cell.tag })
+				),
 			...(cell.secondary === undefined || cell.secondary === ''
 				? []
 				: [$('span.prctr-page-table__secondary', { textContent: cell.secondary })])

@@ -6,26 +6,50 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { EffectiveSettingId } from '../settings/settingsManifest.js';
+import { settingsRegistry } from '../settings/settingsRegistry.js';
 import type { ProctorIconId } from '../theme/proctorIcons.js';
 
 /**
  * The Settings page: Proctor's own controls over the registered settings. People never edit
  * settings.json; each control writes one key and the page saves it for them.
  */
-export const settingsTabs = ['appearance', 'editor', 'accessibility'] as const;
+export const settingsTabs = ['appearance', 'editor', 'accessibility', 'notifications'] as const;
 export type SettingsTab = (typeof settingsTabs)[number];
 
 export const settingsTabIcons: Readonly<Record<SettingsTab, ProctorIconId>> = Object.freeze({
 	appearance: 'settings.appearance',
 	editor: 'settings.editor',
-	accessibility: 'settings.accessibility'
+	accessibility: 'settings.accessibility',
+	notifications: 'area.notifications'
 });
+
+/**
+ * Choices that belong to this computer rather than the account. Main keeps them, so they are
+ * never written to settings.json, never frozen into an exam and never read-only.
+ */
+export const deviceSettingIds = ['device.systemNotifications'] as const;
+export type DeviceSettingId = (typeof deviceSettingIds)[number];
+export type SettingRowId = EffectiveSettingId | DeviceSettingId;
+
+export function isDeviceSetting(id: SettingRowId): id is DeviceSettingId {
+	return (deviceSettingIds as readonly string[]).includes(id);
+}
+
+/**
+ * A registered setting this computer keeps, such as the exam browser's zoom: the window's storage
+ * holds it, so it is never written to settings.json.
+ */
+export function isComputerSetting(id: SettingRowId): id is EffectiveSettingId {
+	return !isDeviceSetting(id) && settingsRegistry.declaration(id)?.storage === 'device';
+}
 
 /** A choice of fixed values. `label` names a page message; the value is what is stored. */
 export interface SettingChoice {
 	readonly value: string | number | boolean;
 	readonly label: string;
 	readonly icon?: ProctorIconId;
+	/** A message key for a quiet word after the choice in its menu, such as "Default". */
+	readonly hint?: string;
 }
 
 export type SettingControl =
@@ -40,7 +64,7 @@ export type SettingControl =
 	};
 
 export interface SettingRow {
-	readonly id: EffectiveSettingId;
+	readonly id: SettingRowId;
 	readonly control: SettingControl;
 	/** A page message of everyday words that should find this row, separated by spaces. */
 	readonly keywords?: string;
@@ -81,6 +105,29 @@ export const settingsLayout: Readonly<Record<SettingsTab, readonly SettingGroup[
 				]
 			},
 			{
+				title: 'settingsGroupText',
+				rows: [
+					{
+						id: 'workbench.fontFamily',
+						keywords: 'settingsKeywordsAppFont',
+						control: {
+							kind: 'select',
+							choices: [
+								{ value: 'ibm-plex-sans', label: 'fontIbmPlexSans', hint: 'fontHintDefault' },
+								{
+									value: 'atkinson-hyperlegible',
+									label: 'fontAtkinsonHyperlegible',
+									hint: 'fontHintLegible'
+								},
+								{ value: 'lexend', label: 'fontLexend', hint: 'fontHintEasierReading' },
+								{ value: 'opendyslexic', label: 'fontOpenDyslexic', hint: 'fontHintDyslexia' },
+								{ value: 'system', label: 'fontSystem', hint: 'fontHintSystem' }
+							]
+						}
+					}
+				]
+			},
+			{
 				title: 'settingsGroupSize',
 				rows: [
 					{
@@ -106,6 +153,31 @@ export const settingsLayout: Readonly<Record<SettingsTab, readonly SettingGroup[
 			{
 				title: 'settingsGroupLook',
 				rows: [
+					{
+						id: 'editor.fontFamily',
+						keywords: 'settingsKeywordsEditorFont',
+						control: {
+							kind: 'select',
+							choices: [
+								{ value: 'ibm-plex-mono', label: 'fontIbmPlexMono', hint: 'fontHintDefault' },
+								{ value: 'jetbrains-mono', label: 'fontJetBrainsMono', hint: 'fontHintLigatures' },
+								{ value: 'fira-code', label: 'fontFiraCode', hint: 'fontHintLigatures' },
+								{ value: 'cascadia-code', label: 'fontCascadiaCode', hint: 'fontHintLigatures' },
+								{ value: 'source-code-pro', label: 'fontSourceCodePro' },
+								{
+									value: 'atkinson-hyperlegible-mono',
+									label: 'fontAtkinsonHyperlegibleMono',
+									hint: 'fontHintLegible'
+								},
+								{ value: 'comic-mono', label: 'fontComicMono', hint: 'fontHintDyslexia' }
+							]
+						}
+					},
+					{
+						id: 'editor.fontLigatures',
+						keywords: 'settingsKeywordsLigatures',
+						control: { kind: 'switch' }
+					},
 					{
 						id: 'workbench.colorTheme',
 						keywords: 'settingsKeywordsEditorTheme',
@@ -248,14 +320,28 @@ export const settingsLayout: Readonly<Record<SettingsTab, readonly SettingGroup[
 					}
 				]
 			}
+		],
+		notifications: [
+			{
+				title: 'settingsGroupThisComputer',
+				rows: [
+					{
+						id: 'device.systemNotifications',
+						keywords: 'settingsKeywordsSystemNotifications',
+						control: { kind: 'switch' }
+					}
+				]
+			}
 		]
 	} satisfies Record<SettingsTab, readonly SettingGroup[]>
 );
 
-/** Every setting the page offers, in page order. */
+/** Every registered setting the page offers, in page order. */
 export function settingsPageIds(): readonly EffectiveSettingId[] {
 	return settingsTabs.flatMap((tab) =>
-		settingsLayout[tab].flatMap((group) => group.rows.map((row) => row.id))
+		settingsLayout[tab].flatMap((group) =>
+			group.rows.flatMap((row) => (isDeviceSetting(row.id) ? [] : [row.id]))
+		)
 	);
 }
 
@@ -325,7 +411,7 @@ function normalize(text: string): string {
  * The choice a control shows for a stored value. Word wrap's other values are kinds of On, and
  * automatic announcements read as Brief.
  */
-export function shownValue(id: EffectiveSettingId, value: string | number | boolean): string {
+export function shownValue(id: SettingRowId, value: string | number | boolean): string {
 	if (id === 'editor.wordWrap' && value !== 'off') { return 'on'; }
 	if (id === 'accessibility.announcementMode' && value === 'auto') { return 'minimal'; }
 

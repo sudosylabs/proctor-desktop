@@ -160,7 +160,6 @@ export class ImportPage extends Disposable implements PageView {
 		this.look = this._register(
 			instantiationService.createInstance(PageSection, body, {
 				title: format.text('importLookTitle'),
-				description: format.text('importLookDescription'),
 				plain: true
 			})
 		);

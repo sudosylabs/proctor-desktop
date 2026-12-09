@@ -9,7 +9,7 @@ import type { DisposableStore } from '../../../vs/base/common/lifecycle.js';
 import { Emitter } from '../../../vs/base/common/event.js';
 import { IContextKeyService } from '../../../vs/platform/contextkey/common/contextkey.js';
 import type { ServicesAccessor } from '../../../vs/platform/instantiation/common/instantiation.js';
-import type { NotificationPreferenceBinding } from '../notification/notificationPreferenceStore.js';
+import { IStorageService } from '../../../vs/platform/storage/common/storage.js';
 import {
 	CandidateInteractionAllowedContext,
 	WorkbenchWindowKindContext
@@ -22,7 +22,6 @@ import { registerNotificationCommands } from './notificationsCommands.js';
 /** Creates the window's notifications in its overlay host and registers their commands. */
 export function installWorkbenchNotifications(
 	accessor: ServicesAccessor,
-	binding: NotificationPreferenceBinding,
 	disposables: DisposableStore
 ): WorkbenchNotifications {
 	const keys = accessor.get(IContextKeyService);
@@ -44,7 +43,7 @@ export function installWorkbenchNotifications(
 		status,
 		shell.part('titlebar'),
 		status,
-		binding,
+		accessor.get(IStorageService),
 		() =>
 			!shell.overlayHost.visible &&
 			(keys.getContextKeyValue(WorkbenchWindowKindContext.key) !== 'candidate' ||

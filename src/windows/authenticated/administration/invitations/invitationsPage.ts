@@ -104,7 +104,7 @@ export class InvitationsPage extends Disposable implements PageView {
 
 		this._register(invite.onDidRequest(openInvite));
 
-		const filters = this._register(new PageFilters(body));
+		const filters = this._register(instantiationService.createInstance(PageFilters, body));
 		filters.addSearch(format.text('invitationsFind'), (text) =>
 			this.setQuery({ email: text !== undefined && EMAIL.test(text) ? text : undefined })
 		);
@@ -195,7 +195,10 @@ export class InvitationsPage extends Disposable implements PageView {
 							// A pending invitation that lapses within a week says so in amber.
 							cell: (invitation) => {
 								const left = Math.ceil((invitation.expiresAt - format.now()) / DAY);
-								const bounced = invitation.delivery?.state === 'failed';
+								const bounced =
+									invitation.state === 'pending' &&
+									(invitation.delivery?.state === 'failed' ||
+										invitation.delivery?.state === 'suppressed');
 								const soon =
 									invitation.state === 'pending' &&
 									!bounced &&
@@ -206,6 +209,12 @@ export class InvitationsPage extends Disposable implements PageView {
 									kind: 'text',
 									primary: format.shortDate(invitation.expiresAt),
 									mono: true,
+									...(bounced
+										? {
+											secondary: format.text('invitationEmailFailed'),
+											secondaryTone: 'fail' as const
+										}
+										: {}),
 									...(soon
 										? {
 											secondary:
@@ -270,21 +279,6 @@ export class InvitationsPage extends Disposable implements PageView {
 	}
 
 	private status(invitation: Invitation): AdminCell {
-		const failed =
-			invitation.state === 'pending' &&
-			(invitation.delivery?.state === 'failed' ||
-				invitation.delivery?.state === 'suppressed');
-
-		if (failed) { return { kind: 'status', text: this.format.text('invitationBounced'), tone: 'failure' }; }
-
-		if (invitation.state === 'pending') {
-			return {
-				kind: 'status',
-				text: this.format.text(STATE_TEXT.pending),
-				tone: 'neutral'
-			};
-		}
-
 		return {
 			kind: 'status',
 			text: this.format.text(STATE_TEXT[invitation.state]),

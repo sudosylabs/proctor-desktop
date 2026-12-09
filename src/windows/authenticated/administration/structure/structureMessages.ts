@@ -51,7 +51,7 @@ export const structureMessages = Object.freeze({
 	}),
 	structureKind: defineMessage({
 		id: 'administration.structure.unit.kind',
-		defaultMessage: 'Type',
+		defaultMessage: 'Kind',
 		description: 'Unit detail: what kind of unit it is.'
 	}),
 	structureKindFaculty: defineMessage({
@@ -124,6 +124,26 @@ export const structureMessages = Object.freeze({
 		id: 'administration.structure.unit.owns',
 		defaultMessage: 'Owns',
 		description: 'Unit detail: the programmes and classes it holds.'
+	}),
+	structureMachineName: defineMessage({
+		id: 'administration.structure.machine.name',
+		defaultMessage: 'Name',
+		description: 'Unit detail: the unit’s machine name, used in exports and integrations.'
+	}),
+	structureOwnsValueIn: defineMessage({
+		id: 'administration.structure.owns.value.in',
+		defaultMessage: '{programmes} · {classes} in {period}',
+		description: 'What a unit holds, with its classes in the current academic period, as in "2 programmes · 14 classes in Autumn 2026".'
+	}),
+	structureClassesIn: defineMessage({
+		id: 'administration.structure.classes.in',
+		defaultMessage: 'Classes in {period}',
+		description: 'Section with a unit’s classes in the current academic period, as in "Classes in Autumn 2026".'
+	}),
+	structureClassCountColumn: defineMessage({
+		id: 'administration.structure.column.class.count',
+		defaultMessage: 'Classes',
+		description: 'Programmes table column: how many classes a programme has.'
 	}),
 	structureOwnsValue: defineMessage({
 		id: 'administration.structure.unit.owns.value',
@@ -206,11 +226,6 @@ export const structureMessages = Object.freeze({
 		defaultMessage: 'No programmes in {unit}',
 		description: 'Title of an empty section: A unit with no programmes.'
 	}),
-	structureProgrammesEmpty: defineMessage({
-		id: 'administration.structure.programmes.empty',
-		defaultMessage: 'A programme groups classes by year, such as BSc Computing, Year 1 to 3.',
-		description: 'A unit with no programmes.'
-	}),
 	structureNewProgramme: defineMessage({
 		id: 'administration.structure.programme.new',
 		defaultMessage: 'New programme',
@@ -256,11 +271,6 @@ export const structureMessages = Object.freeze({
 		defaultMessage: 'No years yet',
 		description: 'Title of an empty section: A programme with no levels.'
 	}),
-	structureLevelsEmpty: defineMessage({
-		id: 'administration.structure.levels.empty',
-		defaultMessage: 'Add the years students move through, such as Year 1 to Year 3.',
-		description: 'A programme with no levels.'
-	}),
 	structureNewLevel: defineMessage({
 		id: 'administration.structure.level.new',
 		defaultMessage: 'Add level',
@@ -276,12 +286,6 @@ export const structureMessages = Object.freeze({
 		defaultMessage: 'No classes in {unit}',
 		description: 'Title of an empty section: A unit with no classes.'
 	}),
-	structureClassesEmpty: defineMessage({
-		id: 'administration.structure.classes.empty',
-		defaultMessage:
-			'Classes belong to one period. Add one, or move students on from last period.',
-		description: 'A unit with no classes.'
-	}),
 	structureNewClass: defineMessage({
 		id: 'administration.structure.class.new',
 		defaultMessage: 'New class',
@@ -294,8 +298,8 @@ export const structureMessages = Object.freeze({
 	}),
 	structureLevelColumn: defineMessage({
 		id: 'administration.structure.column.level',
-		defaultMessage: 'Programme level',
-		description: 'Classes table column.'
+		defaultMessage: 'Programme and year',
+		description: 'Classes table column: the programme and the year a class belongs to.'
 	}),
 	structureStudentsColumn: defineMessage({
 		id: 'administration.structure.column.students',
@@ -433,11 +437,6 @@ export const structureMessages = Object.freeze({
 		defaultMessage: 'No students yet',
 		description: 'Title of an empty section: A class with no members.'
 	}),
-	classStudentsEmpty: defineMessage({
-		id: 'administration.structure.class.students.empty',
-		defaultMessage: 'Enrol people who already have an account, or invite them by email.',
-		description: 'A class with no members.'
-	}),
 	classEnrollment: defineMessage({
 		id: 'administration.structure.class.enrollment',
 		defaultMessage: 'Enrolment',
@@ -503,12 +502,6 @@ export const structureMessages = Object.freeze({
 		defaultMessage: 'No teachers yet',
 		description: 'Title of an empty section: Empty teachers tab.'
 	}),
-	classTeachersEmpty: defineMessage({
-		id: 'administration.class.page.teachers.empty',
-		defaultMessage:
-			'Add someone who teaches this class. They can then run its sittings and review its work.',
-		description: 'Empty teachers tab.'
-	}),
 	classInvitations: defineMessage({
 		id: 'administration.class.page.invitations',
 		defaultMessage: 'Invitations to this class',
@@ -528,11 +521,6 @@ export const structureMessages = Object.freeze({
 		id: 'administration.class.page.invitations.empty.title',
 		defaultMessage: 'No pending invitations',
 		description: 'Title of an empty section: Empty invitations tab.'
-	}),
-	classInvitationsEmpty: defineMessage({
-		id: 'administration.class.page.invitations.empty',
-		defaultMessage: 'People you invite to this class show here until they accept.',
-		description: 'Empty invitations tab.'
 	}),
 	classEnrolledColumn: defineMessage({
 		id: 'administration.structure.class.column.enrolled',
@@ -567,7 +555,7 @@ export const structureMessages = Object.freeze({
 	classEnrollBody: defineMessage({
 		id: 'administration.structure.class.enroll.body',
 		defaultMessage:
-			'Find people who already have an account. To add someone new, invite them instead.',
+			'Only people who already have an account. Invite anyone new.',
 		description: 'Body of the enrol dialog.'
 	}),
 	classPerson: defineMessage({
@@ -607,7 +595,7 @@ export const structureMessages = Object.freeze({
 	}),
 	classEnrollLeftOutOne: defineMessage({
 		id: 'administration.structure.class.enroll.left.out.one',
-		defaultMessage: '{names} is already in the class and is left out.',
+		defaultMessage: '{names} is already in the class.',
 		description: 'Beside the enrol dialog’s buttons: one chosen person is already enrolled.'
 	}),
 	classEnrollLeftOut: defineMessage({
@@ -823,11 +811,6 @@ export const structureMessages = Object.freeze({
 		defaultMessage: 'Next',
 		description: 'Status of the soonest academic period still to start.'
 	}),
-	periodsOwnedNote: defineMessage({
-		id: 'administration.structure.periods.owned.note',
-		defaultMessage: 'A period owned by a unit is only offered to that unit’s classes.',
-		description: 'Explains academic periods above their table.'
-	}),
 	periodsUpcoming: defineMessage({
 		id: 'administration.structure.periods.upcoming',
 		defaultMessage: 'Planned',
@@ -895,14 +878,9 @@ export const structureMessages = Object.freeze({
 		defaultMessage: 'Edit {name}',
 		description: 'Title of the dialog that edits a period.'
 	}),
-	periodsNewDescription: defineMessage({
-		id: 'administration.structure.periods.new.description',
-		defaultMessage: 'A term or year that classes run in. Exams are planned inside it.',
-		description: 'Under the title of the dialog that creates an academic period.'
-	}),
 	structureNameHint: defineMessage({
 		id: 'administration.structure.name.hint',
-		defaultMessage: 'Shown where space is tight.',
+		defaultMessage: 'Used where space is tight.',
 		description: 'Under the short name of a unit, programme or role.'
 	}),
 	structureOptional: defineMessage({
@@ -913,7 +891,7 @@ export const structureMessages = Object.freeze({
 	structureNewUnitDescription: defineMessage({
 		id: 'administration.structure.unit.new.description',
 		defaultMessage:
-			'A unit is a faculty, department or office. People belong to units, and roles are granted in them.',
+			'A faculty, department or office.',
 		description: 'Under the title of the dialog that creates a unit.'
 	}),
 	structureCreateUnit: defineMessage({
@@ -929,7 +907,7 @@ export const structureMessages = Object.freeze({
 	}),
 	periodsForHint: defineMessage({
 		id: 'administration.structure.periods.for.hint',
-		defaultMessage: 'A period for one unit is only offered to that unit’s classes.',
+		defaultMessage: 'Only that unit’s classes can use it.',
 		description: 'Under the choice of who an academic period is for.'
 	}),
 	periodsCreate: defineMessage({
@@ -947,15 +925,10 @@ export const structureMessages = Object.freeze({
 		defaultMessage: 'The whole institution',
 		description: 'Period owner choice.'
 	}),
-	periodsStart: defineMessage({
-		id: 'administration.structure.periods.start',
-		defaultMessage: 'Starts',
-		description: 'Field: the first day.'
-	}),
-	periodsEnd: defineMessage({
-		id: 'administration.structure.periods.end',
-		defaultMessage: 'Ends',
-		description: 'Field: the last day.'
+	periodsDatesHint: defineMessage({
+		id: 'administration.structure.periods.dates.hint',
+		defaultMessage: 'The first and last day of the period.',
+		description: 'Hint under the Dates field of an academic period.'
 	}),
 	structureViews: defineMessage({
 		id: 'administration.structure.views',
@@ -980,7 +953,7 @@ export const structureMessages = Object.freeze({
 	unitMembersDescription: defineMessage({
 		id: 'administration.unit.members.description',
 		defaultMessage:
-			'Staff who belong to this unit. Belonging grants nothing on its own; roles do.',
+			'Staff who belong to this unit. Belonging alone gives no access; roles do.',
 		description: 'Explains unit membership.'
 	}),
 	unitMemberFormer: defineMessage({
@@ -1016,7 +989,7 @@ export const structureMessages = Object.freeze({
 	unitMembersEmpty: defineMessage({
 		id: 'administration.unit.members.empty',
 		defaultMessage:
-			'Staff who belong to this unit show here. Students join through their classes.',
+			'Students belong through their classes, not here.',
 		description: 'A unit without members.'
 	}),
 	unitAddMember: defineMessage({

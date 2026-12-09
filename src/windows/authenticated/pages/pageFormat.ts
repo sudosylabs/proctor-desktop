@@ -24,6 +24,8 @@ export interface PageFormat {
 	join(first: string, second: string): string;
 	/** Names in a sentence: "Firefox, Lab PC 14 and Proctor CLI". */
 	list(items: readonly string[]): string;
+	/** Items side by side, with no joining word: "376 students, 36 staff". */
+	listPlain(items: readonly string[]): string;
 	/** Choices in a sentence: "a unit or a class". */
 	listOr(items: readonly string[]): string;
 	/** A whole number with the locale's grouping, as in "10,000". */
@@ -37,6 +39,8 @@ export interface PageFormat {
 	shortDate(time: number): string;
 	/** Two days as one compact range: "15 Sep – 12 Dec 2026", "16 – 27 Aug 2027". */
 	dateRange(start: number, end: number): string;
+	/** A range as a filter pill names it: "1 – 14 Nov" within this year, with the year otherwise. */
+	shortDateRange(start: number, end: number): string;
 	/** The time of day, as "09:12". */
 	time(time: number): string;
 	/** "Tuesday 24 November", as a schedule heads a day. */
@@ -61,6 +65,10 @@ export interface IPageFormatService extends PageFormat {
 	institutionText(named: PageMessage, generic: PageMessage): string;
 	/** When something happened, compactly: "10:42" today, "Mon" within the week, else "3 Nov". */
 	stamp(time: number): string;
+	/** The window's locale, for dates the page lays out itself, such as a calendar's. */
+	readonly locale: string;
+	/** "Mon 14 Dec 2026": a day as a date field shows it. */
+	dayDate(time: number): string;
 	/** Whether a time falls on today's date. */
 	isToday(time: number): boolean;
 }
@@ -104,6 +112,10 @@ export class PageFormatService implements IPageFormatService {
 		return new Intl.ListFormat(this.locale, { type: 'conjunction' }).format(items);
 	}
 
+	listPlain(items: readonly string[]): string {
+		return new Intl.ListFormat(this.locale, { type: 'unit' }).format(items);
+	}
+
 	listOr(items: readonly string[]): string {
 		return new Intl.ListFormat(this.locale, { type: 'disjunction' }).format(items);
 	}
@@ -118,6 +130,13 @@ export class PageFormatService implements IPageFormatService {
 
 	date(time: number): string {
 		return new Intl.DateTimeFormat(this.locale, { dateStyle: 'medium' }).format(time);
+	}
+
+	dayDate(time: number): string {
+		return this.text('dayDate', {
+			weekday: new Intl.DateTimeFormat(this.locale, { weekday: 'short' }).format(time),
+			date: this.date(time)
+		});
 	}
 
 	longDate(time: number): string {
@@ -215,6 +234,17 @@ export class PageFormatService implements IPageFormatService {
 		}).formatRange(start, end);
 	}
 
+	shortDateRange(start: number, end: number): string {
+		const year = new Date(this.now()).getFullYear();
+		const thisYear = new Date(start).getFullYear() === year && new Date(end).getFullYear() === year;
+
+		return new Intl.DateTimeFormat(this.locale, {
+			day: 'numeric',
+			month: 'short',
+			...(thisYear ? {} : { year: 'numeric' as const })
+		}).formatRange(start, end);
+	}
+
 	shortDate(time: number): string {
 		const sameYear = new Date(time).getFullYear() === new Date(this.now()).getFullYear();
 
@@ -239,7 +269,7 @@ export class PageFormatService implements IPageFormatService {
 	 * Numbers and dates follow the person's regional format: a window shown in plain "en" on a
 	 * British system writes "12 Nov 2026", not "Nov 12, 2026". Another language keeps its own.
 	 */
-	private get locale(): string {
+	get locale(): string {
 		const language = this.localization.locale === 'pseudo' ? 'en' : this.localization.locale;
 		if (language.includes('-')) { return language; }
 		const regional = new Intl.DateTimeFormat().resolvedOptions().locale;

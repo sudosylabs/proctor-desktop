@@ -19,9 +19,27 @@ export interface PageSettingRow {
 	readonly changed?: boolean;
 	/** Why the server refused this setting, shown in place of the description. */
 	readonly error?: string;
+	/** The value is a name or a number a person types exactly: drawn in the mono face. */
+	readonly mono?: boolean;
+	/**
+	 * A short value takes a narrower field: `true` (160) for a number with its unit, `choice`
+	 * (200) for one that may also be empty and say so, as a choice's width.
+	 */
+	readonly short?: boolean | 'choice';
+	/** A field's width in pixels, when the value's form sets it, as a URL's or a number's. */
+	readonly width?: PageSettingWidth;
+	/** Long text: the control sits under the title and description, as wide as the row. */
+	readonly stacked?: boolean;
+	/** What changing it does, in a quiet line under the description. */
+	readonly tags?: string;
+	/** Replaces "Changed" beside the title, as "Replaced" for a secret. */
+	readonly mark?: string;
 	/** Builds the row's control in `host`; what it creates belongs to `store`. */
 	control(host: HTMLElement, store: DisposableStore): void;
 }
+
+/** The widths a setting's field takes, as the boards draw them. */
+export type PageSettingWidth = 140 | 180 | 216 | 240 | 260 | 300 | 320 | 340 | 380;
 
 const settingIds = new IdGenerator('prctr-page-setting-');
 
@@ -52,7 +70,17 @@ export class PageSettings extends Disposable {
 				const host = $('div.prctr-page-settings__control');
 				const element = $(
 					'div.prctr-page-settings__row',
-					{ data: { setting: row.id, changed: String(row.changed === true) } },
+					{
+						data: {
+							setting: row.id,
+							changed: String(row.changed === true),
+							mono: String(row.mono === true),
+							short: row.short === 'choice' ? 'choice' : String(row.short === true),
+							error: String(row.error !== undefined),
+							stacked: String(row.stacked === true),
+							...(row.width === undefined ? {} : { width: String(row.width) })
+						}
+					},
 					$(
 						'div.prctr-page-settings__text',
 						{},
@@ -62,7 +90,7 @@ export class PageSettings extends Disposable {
 							$('span.prctr-page-settings__title', { id, textContent: row.title }),
 							row.changed === true
 								? $('span.prctr-page-settings__changed', {
-									textContent: this.changedLabel
+									textContent: row.mark ?? this.changedLabel
 								})
 								: ''
 						),
@@ -75,7 +103,10 @@ export class PageSettings extends Disposable {
 								? ''
 								: $('span.prctr-page-settings__description', {
 									textContent: row.description
-								})
+								}),
+						row.tags === undefined || row.tags === ''
+							? ''
+							: $('span.prctr-page-settings__tags', { textContent: row.tags })
 					),
 					host
 				);

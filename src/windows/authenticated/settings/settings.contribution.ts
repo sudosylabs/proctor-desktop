@@ -134,6 +134,7 @@ export function applySettingsPresentation(
 
 	presentation.setMotionPreference(next.presentation.reducedMotion ? 'reduced' : 'full');
 	presentation.setZoomPercent(next.presentation.zoomPercent);
+	presentation.setApplicationFont(next.presentation.appFont);
 }
 
 /**

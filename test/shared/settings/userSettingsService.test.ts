@@ -33,7 +33,8 @@ const defaultPresentation = Object.freeze({
 	highContrast: false,
 	colorCustomizations: {},
 	zoomPercent: 100,
-	reducedMotion: false
+	reducedMotion: false,
+	appFont: 'ibm-plex-sans'
 });
 class Cache implements ProtectedUserSettingsCachePort {
 	stored: unknown[] = [];
@@ -234,7 +235,7 @@ void suite('UserSettingsCoordinator', () => {
 		});
 		coordinator.onDidChange((value) => presentations.push(value.presentation));
 		coordinator.preview({
-			source: '{"editor.fontSize":19,"window.theme":"light","window.zoomLevel":125,"accessibility.reducedMotion":true}'
+			source: '{"editor.fontSize":19,"window.theme":"light","window.zoomLevel":125,"accessibility.reducedMotion":true,"workbench.fontFamily":"lexend"}'
 		});
 		assert.strictEqual(coordinator.effective.get('editor.fontSize'), 19);
 		assert.strictEqual(coordinator.projection().source, '{}');
@@ -243,7 +244,8 @@ void suite('UserSettingsCoordinator', () => {
 			highContrast: false,
 			colorCustomizations: {},
 			zoomPercent: 125,
-			reducedMotion: true
+			reducedMotion: true,
+			appFont: 'lexend'
 		});
 		coordinator.cancelPreview();
 		assert.strictEqual(coordinator.effective.get('editor.fontSize'), 14);
@@ -257,7 +259,8 @@ void suite('UserSettingsCoordinator', () => {
 				highContrast: false,
 				colorCustomizations: {},
 				zoomPercent: 125,
-				reducedMotion: true
+				reducedMotion: true,
+				appFont: 'lexend'
 			},
 			defaultPresentation,
 			defaultPresentation,

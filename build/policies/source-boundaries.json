@@ -27,7 +27,6 @@
   "vsImportAllowlist": [
     "src/shared/localization.ts",
     "src/shared/notification/notificationPreferences.ts",
-    "src/shared/notification/notificationStorage.ts",
     "src/shared/product/productMetadata.generated.ts",
     "src/shared/resourceRoot.ts",
     "src/shared/settings/configurationPorts.ts",

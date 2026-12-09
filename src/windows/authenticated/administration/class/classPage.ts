@@ -11,11 +11,7 @@ import {
 	MutableDisposable,
 	type IDisposable
 } from '../../../../vs/base/common/lifecycle.js';
-import type {
-	AdministrationFailure,
-	AdministrationResponse,
-	AdministrationValue
-} from '../../../../shared/administration/administrationProtocol.js';
+import { descriptionMaxLength, type AdministrationFailure, type AdministrationResponse, type AdministrationValue } from '../../../../shared/administration/administrationProtocol.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import { proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import type { PageView } from '../../pages/pagePane.js';
@@ -152,7 +148,7 @@ export class ClassPage extends Disposable implements PageView {
 		for (const [id, host] of Object.entries(this.hosts)) { this.tabs.setPanel(id as ClassTab, host); }
 
 		this._register(this.tabs.onDidChange(() => this.showTab()));
-		const filters = this._register(new PageFilters(studentsHost));
+		const filters = this._register(instantiationService.createInstance(PageFilters, studentsHost));
 		filters.addSelect<'current' | 'history'>(
 			format.text('classEnrollment'),
 			'status.success',
@@ -228,7 +224,6 @@ export class ClassPage extends Disposable implements PageView {
 					actions: (member) => this.memberActions(member),
 					empty: {
 						title: format.text('classStudentsEmptyTitle'),
-						text: format.text('classStudentsEmpty'),
 						action: {
 							label: format.text('classEnroll'),
 							icon: 'object.student',
@@ -294,7 +289,6 @@ export class ClassPage extends Disposable implements PageView {
 					actions: (binding) => this.teacherActions(binding),
 					empty: {
 						title: format.text('classTeachersEmptyTitle'),
-						text: format.text('classTeachersEmpty'),
 						action: {
 							label: format.text('classAddTeacher'),
 							icon: 'action.add',
@@ -344,7 +338,6 @@ export class ClassPage extends Disposable implements PageView {
 					rowName: (invitation) => invitation.email,
 					empty: {
 						title: format.text('classInvitationsEmptyTitle'),
-						text: format.text('classInvitationsEmpty')
 					}
 				}
 			)
@@ -544,7 +537,9 @@ export class ClassPage extends Disposable implements PageView {
 					kind: 'longText',
 					id: 'description',
 					label: this.format.text('structureDescriptionField'),
-					value: klass.description
+					value: klass.description,
+					rows: 2,
+					maximum: descriptionMaxLength
 				}
 			],
 			submit: (values) => ({

@@ -86,8 +86,9 @@ Choose the latest viable phase: `Starting`, `Ready`, `Restored`, or
 `Eventually`. Keep early blockers on the reviewed allowlist and present
 readiness, authentication, Attempt loading, and security as explicit gates.
 
-Declare local state as `device`, `principalComposition`,
-`attemptPresentation`, or `windowSession`, with sensitivity/schema/cleanup.
+Keep local state through `IStorageService`: declare each persisted key once in
+`storedKeys.ts` with its scope (`device` or `person`), windows and validator;
+anything else lasts as long as the window.
 CandidateWindow is never a restorable application entrypoint. The step is
 complete when cancellation/disposal are owned and restored state cannot become
 authority.

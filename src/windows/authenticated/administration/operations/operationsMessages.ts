@@ -16,18 +16,8 @@ export const operationsMessages = Object.freeze({
 	}),
 	jobsNotDone: defineMessage({
 		id: 'administration.operations.jobs.notdone',
-		defaultMessage: 'Not done',
+		defaultMessage: 'Queued, Running, Failed',
 		description: 'Jobs filter choice, the default: waiting, running or failed jobs.'
-	}),
-	jobsDone: defineMessage({
-		id: 'administration.operations.jobs.done',
-		defaultMessage: 'Done',
-		description: 'Jobs filter choice: jobs that finished or were cancelled.'
-	}),
-	jobsDoneNote: defineMessage({
-		id: 'administration.operations.jobs.done.note',
-		defaultMessage: 'Finished and routine runs are under Status: Done.',
-		description: 'Explains the Jobs list above its table.'
 	}),
 	jobsKind: defineMessage({
 		id: 'administration.operations.jobs.kind',
@@ -41,7 +31,7 @@ export const operationsMessages = Object.freeze({
 	}),
 	jobsAny: defineMessage({
 		id: 'administration.operations.jobs.any',
-		defaultMessage: 'Any status',
+		defaultMessage: 'Any',
 		description: 'Filter choice: every job.'
 	}),
 	jobQueued: defineMessage({
@@ -56,12 +46,12 @@ export const operationsMessages = Object.freeze({
 	}),
 	jobCancelRequested: defineMessage({
 		id: 'administration.operations.job.cancel.requested',
-		defaultMessage: 'Cancelling',
+		defaultMessage: 'Cancel requested',
 		description: 'Job status.'
 	}),
 	jobSucceeded: defineMessage({
 		id: 'administration.operations.job.succeeded',
-		defaultMessage: 'Done',
+		defaultMessage: 'Succeeded',
 		description: 'Job status.'
 	}),
 	jobFailed: defineMessage({
@@ -71,7 +61,7 @@ export const operationsMessages = Object.freeze({
 	}),
 	jobCanceled: defineMessage({
 		id: 'administration.operations.job.canceled',
-		defaultMessage: 'Cancelled',
+		defaultMessage: 'Canceled',
 		description: 'Job status.'
 	}),
 	jobsTable: defineMessage({
@@ -84,25 +74,10 @@ export const operationsMessages = Object.freeze({
 		defaultMessage: 'Job',
 		description: 'Jobs column.'
 	}),
-	jobsProgress: defineMessage({
-		id: 'administration.operations.jobs.column.progress',
-		defaultMessage: 'Progress',
-		description: 'Jobs column.'
-	}),
-	jobsUpdated: defineMessage({
-		id: 'administration.operations.jobs.column.updated',
-		defaultMessage: 'Updated',
-		description: 'Jobs column.'
-	}),
 	jobsStatusColumn: defineMessage({
 		id: 'administration.operations.jobs.column.status',
 		defaultMessage: 'Status',
 		description: 'Jobs column.'
-	}),
-	jobsAttempts: defineMessage({
-		id: 'administration.operations.jobs.attempts',
-		defaultMessage: 'Attempt {attempt} of {maximum}',
-		description: 'How many times a job has run.'
 	}),
 	jobsStage: defineMessage({
 		id: 'administration.operations.jobs.stage',
@@ -111,12 +86,12 @@ export const operationsMessages = Object.freeze({
 	}),
 	jobsEmpty: defineMessage({
 		id: 'administration.operations.jobs.empty',
-		defaultMessage: 'No jobs yet',
+		defaultMessage: 'Nothing queued, running or failed',
 		description: 'Title of the empty Jobs list.'
 	}),
 	jobsEmptyText: defineMessage({
 		id: 'administration.operations.jobs.empty.text',
-		defaultMessage: 'Imports, exports and cleanup show here once they start.',
+		defaultMessage: 'Every job has finished.',
 		description: 'Explains the empty Jobs list.'
 	}),
 	jobsNoMatch: defineMessage({
@@ -134,30 +109,25 @@ export const operationsMessages = Object.freeze({
 		defaultMessage: 'The job is queued again',
 		description: 'Toast after retrying a job.'
 	}),
-	jobCancel: defineMessage({
-		id: 'administration.operations.job.cancel',
-		defaultMessage: 'Cancel',
-		description: 'Cancels a job after confirming.'
-	}),
 	jobCancelTitle: defineMessage({
 		id: 'administration.operations.job.cancel.title',
 		defaultMessage: 'Cancel this job?',
-		description: 'Confirmation title before cancelling a job.'
+		description: 'Confirmation title before canceling a job.'
 	}),
 	jobCancelBody: defineMessage({
 		id: 'administration.operations.job.cancel.body',
 		defaultMessage: 'It stops at its next safe point. Work already done stays.',
-		description: 'Confirmation body before cancelling a job.'
+		description: 'Confirmation body before canceling a job.'
 	}),
 	jobCancelConfirm: defineMessage({
 		id: 'administration.operations.job.cancel.confirm',
 		defaultMessage: 'Cancel job',
-		description: 'Confirms cancelling a job.'
+		description: 'Confirms canceling a job.'
 	}),
 	jobCancelled: defineMessage({
 		id: 'administration.operations.job.cancelled',
-		defaultMessage: 'The job is cancelling',
-		description: 'Toast after cancelling a job.'
+		defaultMessage: 'Cancel requested. It stops at the next safe point.',
+		description: 'Toast after canceling a job.'
 	}),
 	mailRecipientFilter: defineMessage({
 		id: 'administration.operations.mail.filter.recipient',
@@ -179,61 +149,6 @@ export const operationsMessages = Object.freeze({
 		defaultMessage: 'Deliveries',
 		description: 'Tab listing every email Proctor sent.'
 	}),
-	mailTabKeys: defineMessage({
-		id: 'administration.operations.mail.tab.keys',
-		defaultMessage: 'Keys',
-		description: 'Tab of the keys protecting mail and two-step secrets.'
-	}),
-	mailStatSent: defineMessage({
-		id: 'administration.operations.mail.stat.sent',
-		defaultMessage: 'Sent',
-		description: 'Emails Proctor handed to the mail server.'
-	}),
-	mailStatDelivered: defineMessage({
-		id: 'administration.operations.mail.stat.delivered',
-		defaultMessage: 'Delivered',
-		description: 'Share of sent emails that were delivered.'
-	}),
-	mailPercent: defineMessage({
-		id: 'administration.operations.mail.percent',
-		defaultMessage: '{value}%',
-		description: 'A percentage: “98.7%”.'
-	}),
-	mailStatOfSent: defineMessage({
-		id: 'administration.operations.mail.stat.of.sent',
-		defaultMessage: 'Of those sent',
-		description: 'Note under the delivered share.'
-	}),
-	mailStatBounced: defineMessage({
-		id: 'administration.operations.mail.stat.bounced',
-		defaultMessage: 'Bounced',
-		description: 'Emails that could not be delivered.'
-	}),
-	mailStatNotRetried: defineMessage({
-		id: 'administration.operations.mail.stat.not.retried',
-		defaultMessage: 'Not retried',
-		description: 'Note under bounced emails.'
-	}),
-	mailStatWaiting: defineMessage({
-		id: 'administration.operations.mail.stat.waiting',
-		defaultMessage: 'Waiting',
-		description: 'Emails not yet sent.'
-	}),
-	mailStatQueued: defineMessage({
-		id: 'administration.operations.mail.stat.queued',
-		defaultMessage: 'Queued to send',
-		description: 'Note under waiting emails.'
-	}),
-	mailHealth: defineMessage({
-		id: 'administration.operations.mail.health',
-		defaultMessage: 'All email, last 24 hours',
-		description: 'Section of mail delivery figures over the last day.'
-	}),
-	mailHealthy: defineMessage({
-		id: 'administration.operations.mail.healthy',
-		defaultMessage: 'Mail is being delivered.',
-		description: 'Mail health.'
-	}),
 	mailDisabled: defineMessage({
 		id: 'administration.operations.mail.disabled',
 		defaultMessage:
@@ -250,32 +165,16 @@ export const operationsMessages = Object.freeze({
 		defaultMessage: 'Mail is delayed. Messages are waiting longer than usual.',
 		description: 'Mail health.'
 	}),
-	mailUnknown: defineMessage({
-		id: 'administration.operations.mail.unknown',
-		defaultMessage: 'Mail health isn’t known yet.',
-		description: 'Mail health.'
-	}),
-	mailQueue: defineMessage({
-		id: 'administration.operations.mail.queue',
-		defaultMessage: '{state}: {count}',
-		description: 'How many deliveries are in one state.'
-	}),
 	mailSendTest: defineMessage({
 		id: 'administration.operations.mail.test',
 		defaultMessage: 'Send a test email',
 		description: 'Sends a test email to the signed-in person.'
 	}),
-	mailTestBodyNamed: defineMessage({
-		id: 'administration.operations.mail.test.body.named',
-		defaultMessage:
-			'Checks that {institution}’s email reaches people. It goes to your own address and isn’t kept in Mail.',
-		description: 'Body of the test email dialog, naming the institution.'
-	}),
 	mailTestBody: defineMessage({
 		id: 'administration.operations.mail.test.body',
 		defaultMessage:
-			'Checks that the institution’s email reaches people. It goes to your own address and isn’t kept in Mail.',
-		description: 'Body of the test email dialog.'
+			'Sends a test email to your own address.',
+		description: 'Body of the test email dialog, naming the institution.'
 	}),
 	mailTestGoesTo: defineMessage({
 		id: 'administration.operations.mail.test.goes.to',
@@ -314,7 +213,7 @@ export const operationsMessages = Object.freeze({
 	}),
 	mailState: defineMessage({
 		id: 'administration.operations.mail.filter.state',
-		defaultMessage: 'Status',
+		defaultMessage: 'State',
 		description: 'Filter over deliveries.'
 	}),
 	mailKind: defineMessage({
@@ -329,7 +228,7 @@ export const operationsMessages = Object.freeze({
 	}),
 	mailAny: defineMessage({
 		id: 'administration.operations.mail.any',
-		defaultMessage: 'Any status',
+		defaultMessage: 'Any',
 		description: 'Filter choice: every delivery.'
 	}),
 	mailQueued: defineMessage({
@@ -344,12 +243,12 @@ export const operationsMessages = Object.freeze({
 	}),
 	mailAccepted: defineMessage({
 		id: 'administration.operations.mail.accepted',
-		defaultMessage: 'Delivered',
+		defaultMessage: 'Accepted',
 		description: 'Delivery state.'
 	}),
 	mailFailedState: defineMessage({
 		id: 'administration.operations.mail.failed',
-		defaultMessage: 'Not delivered',
+		defaultMessage: 'Failed',
 		description: 'Delivery state.'
 	}),
 	mailSuppressed: defineMessage({
@@ -359,18 +258,8 @@ export const operationsMessages = Object.freeze({
 	}),
 	mailCanceledState: defineMessage({
 		id: 'administration.operations.mail.canceled',
-		defaultMessage: 'Cancelled',
+		defaultMessage: 'Canceled',
 		description: 'Delivery state.'
-	}),
-	mailRecipient: defineMessage({
-		id: 'administration.operations.mail.column.recipient',
-		defaultMessage: 'Recipient',
-		description: 'Deliveries column.'
-	}),
-	mailTemplate: defineMessage({
-		id: 'administration.operations.mail.column.template',
-		defaultMessage: 'Message',
-		description: 'Deliveries column.'
 	}),
 	mailUpdated: defineMessage({
 		id: 'administration.operations.mail.column.updated',
@@ -379,19 +268,13 @@ export const operationsMessages = Object.freeze({
 	}),
 	mailStatus: defineMessage({
 		id: 'administration.operations.mail.column.status',
-		defaultMessage: 'Status',
+		defaultMessage: 'State',
 		description: 'Deliveries column.'
 	}),
 	mailEmpty: defineMessage({
 		id: 'administration.operations.mail.empty',
-		defaultMessage: 'No email sent yet',
+		defaultMessage: 'No failed email in the last 7 days',
 		description: 'Title of the empty list of mail deliveries.'
-	}),
-	mailEmptyText: defineMessage({
-		id: 'administration.operations.mail.empty.text',
-		defaultMessage:
-			'Invitations, verification and sign-in help show here once Proctor sends them.',
-		description: 'Explains the empty list of mail deliveries.'
 	}),
 	mailNoMatch: defineMessage({
 		id: 'administration.operations.mail.empty.filtered',
@@ -416,93 +299,35 @@ export const operationsMessages = Object.freeze({
 	mailCancelled: defineMessage({
 		id: 'administration.operations.mail.cancelled',
 		defaultMessage: 'The message won’t be sent',
-		description: 'Toast after cancelling a delivery.'
-	}),
-	mailKeys: defineMessage({
-		id: 'administration.operations.mail.keys',
-		defaultMessage: 'Encryption keys',
-		description: 'Section with the keys that protect stored mail and two-step secrets.'
-	}),
-	mailKeysDescription: defineMessage({
-		id: 'administration.operations.mail.keys.description',
-		defaultMessage:
-			'Retiring a key re-encrypts what it protects with the primary key, then removes it.',
-		description: 'Description of the keys section.'
-	}),
-	mailKeysEmptyTitle: defineMessage({
-		id: 'administration.mail.keys.empty.title',
-		defaultMessage: 'No signing keys yet',
-		description: 'Title when no mail or sign-in signing key exists yet.'
-	}),
-	mailKeysEmpty: defineMessage({
-		id: 'administration.mail.keys.empty',
-		defaultMessage:
-			'Proctor creates one when it first sends mail, and replaces it on schedule.',
-		description: 'Under No signing keys yet.'
-	}),
-	mailKeyMail: defineMessage({
-		id: 'administration.operations.mail.key.mail',
-		defaultMessage: 'Mail key {key}',
-		description: 'A key protecting stored mail.'
-	}),
-	mailKeyMfa: defineMessage({
-		id: 'administration.operations.mail.key.mfa',
-		defaultMessage: 'Two-step key {key}',
-		description: 'A key protecting two-step secrets.'
+		description: 'Toast after canceling a delivery.'
 	}),
 	mailKeyPrimary: defineMessage({
 		id: 'administration.operations.mail.key.primary',
 		defaultMessage: 'Primary',
 		description: 'The key new data uses.'
 	}),
-	mailKeyUses: defineMessage({
-		id: 'administration.operations.mail.key.uses',
-		defaultMessage: 'Protects {count} items',
-		description: 'How much a key protects.'
-	}),
-	mailKeyRetire: defineMessage({
-		id: 'administration.operations.mail.key.retire',
-		defaultMessage: 'Retire',
-		description: 'Starts retiring a key after confirming.'
-	}),
-	mailKeyRetireTitle: defineMessage({
-		id: 'administration.operations.mail.key.retire.title',
-		defaultMessage: 'Retire this key?',
-		description: 'Confirmation title before retiring a key.'
-	}),
-	mailKeyRetireBody: defineMessage({
-		id: 'administration.operations.mail.key.retire.body',
-		defaultMessage:
-			'A job re-encrypts what it protects with the primary key. Follow it under Jobs.',
-		description: 'Confirmation body before retiring a key.'
-	}),
-	mailKeyRetireConfirm: defineMessage({
-		id: 'administration.operations.mail.key.retire.confirm',
-		defaultMessage: 'Retire key',
-		description: 'Confirms retiring a key.'
-	}),
 	mailKeyRetiring: defineMessage({
 		id: 'administration.operations.mail.key.retiring',
-		defaultMessage: 'Retiring the key. Follow it under Jobs.',
+		defaultMessage: 'Rotating the key. Follow it under Jobs.',
 		description: 'Toast after starting to retire a key.'
 	}),
 	mailKeysLocked: defineMessage({
 		id: 'administration.operations.mail.keys.locked',
-		defaultMessage: 'Shown only to a sign-in with two-step verification',
+		defaultMessage: 'Shown only to a recent sign-in with two-step verification',
 		description:
 			'Title of the row that stands in for the keys when this sign-in can’t read them.'
 	}),
 	mailKeysLockedCode: defineMessage({
 		id: 'administration.operations.mail.keys.locked.code',
 		defaultMessage:
-			'Your current sign-in didn’t use it. Confirm it’s you with your authenticator code to see and rotate the mail and two-step keys.',
+			'Confirm it’s you with your authenticator code to see them.',
 		description:
 			'Why the keys are hidden and the way on, when this sign-in hasn’t used two-step verification.'
 	}),
 	mailKeysLockedTurnOn: defineMessage({
 		id: 'administration.operations.mail.keys.locked.turnon',
 		defaultMessage:
-			'Your account doesn’t have two-step verification yet. Turn it on, then confirm it’s you with the new code to see and rotate the mail and two-step keys.',
+			'Your account doesn’t have two-step verification yet. Turn it on, then confirm it’s you with the new code to see and rotate the keys.',
 		description:
 			'Why the keys are hidden and the way on, when the account has no two-step verification.'
 	}),
@@ -515,18 +340,8 @@ export const operationsMessages = Object.freeze({
 	}),
 	mailKeysLockedRecent: defineMessage({
 		id: 'administration.operations.mail.keys.locked.recent',
-		defaultMessage: 'Confirm it’s you to see and rotate the mail and two-step keys.',
+		defaultMessage: 'Confirm it’s you to see and rotate the keys.',
 		description: 'Why the keys are hidden and the way on, when the sign-in isn’t recent enough.'
-	}),
-	jobsStarted: defineMessage({
-		id: 'administration.operations.jobs.started',
-		defaultMessage: 'Started',
-		description: 'Column of when a job started.'
-	}),
-	jobsTook: defineMessage({
-		id: 'administration.operations.jobs.took',
-		defaultMessage: 'Took',
-		description: 'Column of how long a job ran.'
 	}),
 	jobsAttemptsColumn: defineMessage({
 		id: 'administration.operations.jobs.attempts.column',
@@ -537,21 +352,6 @@ export const operationsMessages = Object.freeze({
 		id: 'administration.operations.jobs.attempts.of',
 		defaultMessage: '{attempt} of {maximum}',
 		description: 'How many tries a job used, as in "2 of 3".'
-	}),
-	jobsStartedBy: defineMessage({
-		id: 'administration.operations.jobs.started.by',
-		defaultMessage: 'Started by {name}',
-		description: 'Under a job: who started it.'
-	}),
-	jobsStartedByProctor: defineMessage({
-		id: 'administration.jobs.started.by.proctor',
-		defaultMessage: 'Started by Proctor',
-		description: 'Under a job no person started: Proctor runs it by itself.'
-	}),
-	jobsStillRunning: defineMessage({
-		id: 'administration.operations.jobs.still.running',
-		defaultMessage: 'Running',
-		description: 'In the Took column: the job hasn’t finished.'
 	}),
 	jobsNotStarted: defineMessage({
 		id: 'administration.operations.jobs.not.started',
@@ -686,7 +486,7 @@ export const operationsMessages = Object.freeze({
 	}),
 	jobAttemptsEmpty: defineMessage({
 		id: 'administration.operations.job.attempts.empty',
-		defaultMessage: 'Proctor runs this job when it reaches the front of the queue.',
+		defaultMessage: 'It runs when it reaches the front of the queue.',
 		description: 'A job without attempts.'
 	}),
 	attemptRunning: defineMessage({
@@ -706,8 +506,8 @@ export const operationsMessages = Object.freeze({
 	}),
 	attemptCanceled: defineMessage({
 		id: 'administration.operations.attempt.canceled',
-		defaultMessage: 'Cancelled',
-		description: 'An attempt that was cancelled.'
+		defaultMessage: 'Canceled',
+		description: 'An attempt that was canceled.'
 	}),
 	attemptLeaseExpired: defineMessage({
 		id: 'administration.operations.attempt.lease.expired',
@@ -825,5 +625,255 @@ export const operationsMessages = Object.freeze({
 		id: 'administration.mail.delivery.status.attempt.one',
 		defaultMessage: '{state} after {count} attempt',
 		description: 'A delivery’s state after a single try, as in "Delivered after 1 attempt".'
+	}),
+	jobsStartedByColumn: defineMessage({
+		id: 'administration.jobs.column.started.by',
+		defaultMessage: 'Started by',
+		description: 'Column heading: who started the job.'
+	}),
+	jobsProctor: defineMessage({
+		id: 'administration.jobs.proctor',
+		defaultMessage: 'Proctor',
+		description: 'Started by: Proctor itself, not a person.'
+	}),
+	jobsCreated: defineMessage({
+		id: 'administration.jobs.column.created',
+		defaultMessage: 'Created',
+		description: 'Column heading: when the job was created.'
+	}),
+	jobsOrder: defineMessage({
+		id: 'administration.jobs.order',
+		defaultMessage: 'Order',
+		description: 'Filter: the order of the list.'
+	}),
+	jobsNewest: defineMessage({
+		id: 'administration.jobs.order.newest',
+		defaultMessage: 'Newest first',
+		description: 'Order: the newest job first.'
+	}),
+	jobsOldest: defineMessage({
+		id: 'administration.jobs.order.oldest',
+		defaultMessage: 'Oldest first',
+		description: 'Order: the oldest job first.'
+	}),
+	jobRunningProgress: defineMessage({
+		id: 'administration.jobs.running.progress',
+		defaultMessage: 'Running · {current} of {total}',
+		description: 'A running job and how far it has got.'
+	}),
+	jobQueuedRetry: defineMessage({
+		id: 'administration.jobs.queued.retry',
+		defaultMessage: 'Queued · retry at {time}',
+		description: 'A job waiting to try again at a time.'
+	}),
+	jobsShowEvery: defineMessage({
+		id: 'administration.jobs.show.every',
+		defaultMessage: 'Show every status',
+		description: 'Sets the Status filter to Any.'
+	}),
+	keysOpenJob: defineMessage({
+		id: 'administration.operations.keys.job',
+		defaultMessage: 'Open job',
+		description: 'Opens the job re-sealing two-step secrets.'
+	}),
+	keysMail: defineMessage({
+		id: 'administration.operations.keys.mail',
+		defaultMessage: 'Mail',
+		description: 'Section with the keys that seal stored mail.'
+	}),
+	keysMailDescription: defineMessage({
+		id: 'administration.operations.keys.mail.description',
+		defaultMessage: 'Queued and recent messages are sealed while they wait.',
+		description: 'Description of the mail keys when every message uses the primary key.'
+	}),
+	keysMailDescriptionRotate: defineMessage({
+		id: 'administration.operations.keys.mail.description.rotate',
+		defaultMessage: 'Rotating moves the {count} messages still on {key} to the primary key.',
+		description: 'Description of the mail keys when an old key still seals messages. {key} is a shortened key id.'
+	}),
+	keysMfa: defineMessage({
+		id: 'administration.operations.keys.mfa',
+		defaultMessage: 'Two-step verification',
+		description: 'Section with the keys that seal authenticator app secrets.'
+	}),
+	keysMfaDescription: defineMessage({
+		id: 'administration.operations.keys.mfa.description',
+		defaultMessage: 'Each server needs every key in its configuration until an old one is no longer used.',
+		description: 'Description of the two-step keys.'
+	}),
+	keysKey: defineMessage({
+		id: 'administration.operations.keys.key',
+		defaultMessage: 'Key',
+		description: 'Column of the shortened key ids.'
+	}),
+	keysSeals: defineMessage({
+		id: 'administration.operations.keys.seals',
+		defaultMessage: 'Seals',
+		description: 'Column of how many items a key seals.'
+	}),
+	keysInUseMessages: defineMessage({
+		id: 'administration.operations.keys.seals.messages',
+		defaultMessage: '{count} messages',
+		description: 'How many messages a key seals.'
+	}),
+	keysInUseMessagesOne: defineMessage({
+		id: 'administration.operations.keys.seals.messages.one',
+		defaultMessage: '{count} message',
+		description: 'How many messages a key seals, for one.'
+	}),
+	keysInUseSecrets: defineMessage({
+		id: 'administration.operations.keys.seals.secrets',
+		defaultMessage: '{count} secrets',
+		description: 'How many authenticator secrets a key seals.'
+	}),
+	keysInUseSecretsOne: defineMessage({
+		id: 'administration.operations.keys.seals.secrets.one',
+		defaultMessage: '{count} secret',
+		description: 'How many authenticator secrets a key seals, for one.'
+	}),
+	keysOnThisServer: defineMessage({
+		id: 'administration.operations.keys.server',
+		defaultMessage: 'On this server',
+		description: 'Column saying whether this server has the key in its configuration.'
+	}),
+	keysConfigured: defineMessage({
+		id: 'administration.operations.keys.configured',
+		defaultMessage: 'Configured',
+		description: 'The server has this key in its configuration.'
+	}),
+	keysMissing: defineMessage({
+		id: 'administration.operations.keys.missing',
+		defaultMessage: 'Not configured',
+		description: 'The server lacks this key in its configuration.'
+	}),
+	keysMfaRotating: defineMessage({
+		id: 'administration.operations.keys.mfa.rotating',
+		defaultMessage: 'Moving two-step secrets to {key}. Sign-in keeps working.',
+		description: 'Banner while a job re-seals two-step secrets. {key} is a shortened key id.'
+	}),
+	keysRotate: defineMessage({
+		id: 'administration.operations.keys.rotate',
+		defaultMessage: 'Rotate to the primary key',
+		description: 'Starts re-sealing what an old key seals with the primary key.'
+	}),
+	keysRotateTitle: defineMessage({
+		id: 'administration.operations.keys.rotate.title',
+		defaultMessage: 'Re-seal what {key} holds?',
+		description: 'Confirmation title before rotating. {key} is a shortened key id.'
+	}),
+	keysRotateMailBody: defineMessage({
+		id: 'administration.operations.keys.rotate.mail',
+		defaultMessage: 'Waiting messages move to the primary key. Mail keeps sending.',
+		description: 'Confirmation body before rotating the mail key.'
+	}),
+	keysRotateMfaBody: defineMessage({
+		id: 'administration.operations.keys.rotate.mfa',
+		defaultMessage: 'Every authenticator secret moves to the primary key. Sign-in keeps working.',
+		description: 'Confirmation body before rotating the two-step key.'
+	}),
+	mailTabHealth: defineMessage({
+		id: 'administration.operations.mail.tab.health',
+		defaultMessage: 'Health',
+		description: 'Tab with what the server has sent and what waits.'
+	}),
+	mailCreated: defineMessage({
+		id: 'administration.operations.mail.created',
+		defaultMessage: 'Created',
+		description: 'Filter of when the email was created.'
+	}),
+	mailMaskedNote: defineMessage({
+		id: 'administration.operations.mail.masked',
+		defaultMessage: 'Addresses are partly hidden. Filter by a person to see who.',
+		description: 'Note over the deliveries list.'
+	}),
+	mailAnInvitation: defineMessage({
+		id: 'administration.operations.mail.invitation',
+		defaultMessage: 'An invitation',
+		description: 'Under an address that has no account yet.'
+	}),
+	mailClearFilters: defineMessage({
+		id: 'administration.operations.mail.clear',
+		defaultMessage: 'Clear filters',
+		description: 'Shows every status and every day.'
+	}),
+	mailSinceStarted: defineMessage({
+		id: 'administration.operations.mail.since',
+		defaultMessage: 'On this server, since it started',
+		description: 'Heading over the sent figures.'
+	}),
+	mailStatAccepted: defineMessage({
+		id: 'administration.operations.mail.stat.accepted',
+		defaultMessage: 'Accepted by the SMTP server',
+		description: 'Figure of email the mail server took.'
+	}),
+	mailStatNotSent: defineMessage({
+		id: 'administration.operations.mail.stat.notsent',
+		defaultMessage: 'Not sent',
+		description: 'Under the failed figure.'
+	}),
+	mailStatTurnedOff: defineMessage({
+		id: 'administration.operations.mail.stat.off',
+		defaultMessage: 'Mail turned off for them',
+		description: 'Under the suppressed figure.'
+	}),
+	mailWaitingNow: defineMessage({
+		id: 'administration.operations.mail.waiting',
+		defaultMessage: 'Waiting now',
+		description: 'Table of email still to send.'
+	}),
+	mailWaitingNote: defineMessage({
+		id: 'administration.operations.mail.waiting.note',
+		defaultMessage: 'From the queue monitor’s last check.',
+		description: 'Description of Waiting now.'
+	}),
+	mailWaitingNone: defineMessage({
+		id: 'administration.operations.mail.waiting.none',
+		defaultMessage: 'Nothing is waiting to be sent.',
+		description: 'When no email waits.'
+	}),
+	mailSentSince: defineMessage({
+		id: 'administration.operations.mail.sent',
+		defaultMessage: 'Sent since this server started',
+		description: 'Table of outcomes since the server started.'
+	}),
+	mailSentNote: defineMessage({
+		id: 'administration.operations.mail.sent.note',
+		defaultMessage: 'Accepted means the SMTP server took it, not that it reached the inbox.',
+		description: 'Description of the sent table.'
+	}),
+	mailSentNone: defineMessage({
+		id: 'administration.operations.mail.sent.none',
+		defaultMessage: 'This server hasn’t sent any email since it started.',
+		description: 'When nothing has been sent.'
+	}),
+	mailHowMany: defineMessage({
+		id: 'administration.operations.mail.howmany',
+		defaultMessage: 'How many',
+		description: 'Column of counts.'
+	}),
+	mailOldest: defineMessage({
+		id: 'administration.operations.mail.oldest',
+		defaultMessage: 'Oldest',
+		description: 'Column of how long the oldest email has waited.'
+	}),
+	mailOutcome: defineMessage({
+		id: 'administration.operations.mail.outcome',
+		defaultMessage: 'Outcome',
+		description: 'Column of how sending ended.'
+	}),
+	mailAgeSeconds: defineMessage({
+		id: 'administration.operations.mail.age.seconds',
+		defaultMessage: '{count} s',
+		description: 'A wait in seconds, abbreviated.'
+	}),
+	mailAgeMinutes: defineMessage({
+		id: 'administration.operations.mail.age.minutes',
+		defaultMessage: '{count} min',
+		description: 'A wait in minutes, abbreviated.'
+	}),
+	mailAgeHours: defineMessage({
+		id: 'administration.operations.mail.age.hours',
+		defaultMessage: '{count} h',
+		description: 'A wait in hours, abbreviated.'
 	})
 });

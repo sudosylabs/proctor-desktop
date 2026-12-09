@@ -7,7 +7,7 @@
 
 /** Closed Candidate presentation contract; the packaged command catalog is currently empty. */
 export const ATTEMPT_CONFIGURATION_MANIFEST_FINGERPRINT =
-	'sha256:ad6c716fd47a44ca1594a24e03da3dbd92ec68a768b5218bb808b9619f71fcea';
+	'sha256:d2d44f1a7e15a59b4c41211bce01accd97a210a3f1b15354944e134b2a72b1cc';
 export const ATTEMPT_CONFIGURATION_COMMANDS: readonly string[] = Object.freeze([]);
 export const ATTEMPT_CONFIGURATION_KEYBINDINGS: readonly {
 	readonly commandId: string;

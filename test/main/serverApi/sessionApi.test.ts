@@ -403,7 +403,7 @@ void test('a server event refreshes the read it names; a fresh reconnect refresh
 					user_id: 'ybndrfg8ejkmcpqxot1uwisza3',
 					resource: { type: '', id: '' },
 					data: {
-						active_file_entry_id: 'ybndrfg8ejkmcpqxot1uwisza3',
+						profile_picture_kind: 'custom',
 						revision: 2,
 						changed_at: '2026-11-12T09:30:00Z'
 					}

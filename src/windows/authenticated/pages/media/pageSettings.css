@@ -12,6 +12,8 @@
 		box-shadow:
 			inset 0 1px 0 var(--prctr-color-border-default),
 			inset 0 -1px 0 var(--prctr-color-border-default);
+		container-name: prctr-page-settings;
+		container-type: inline-size;
 		display: flex;
 		flex-direction: column;
 	}
@@ -70,10 +72,94 @@
 	.prctr-page-settings .prctr-page-settings__description[data-tone='failure'] {
 		color: var(--prctr-color-feedback-error);
 	}
+	.prctr-page-settings .prctr-page-settings__tags {
+		color: var(--prctr-color-text-tertiary);
+		font-size: 12px;
+		line-height: 16px;
+		padding-block-start: 2px;
+	}
+	/* A refused setting: its edge in red instead of the accent. */
+	.prctr-page-settings .prctr-page-settings__row[data-error='true'][data-changed='true'] {
+		box-shadow: inset 2px 0 0 var(--prctr-color-feedback-error);
+	}
+	.prctr-page-settings
+		.prctr-page-settings__row
+		+ .prctr-page-settings__row[data-error='true'][data-changed='true'] {
+		box-shadow:
+			inset 2px 0 0 var(--prctr-color-feedback-error),
+			inset 0 1px 0 var(--prctr-color-border-default);
+	}
+	/* A field as wide as its value's form needs, as the boards draw them. */
+	.prctr-page-settings
+		.prctr-page-settings__row[data-width='140']
+		.prctr-page-settings__control
+		> * {
+		inline-size: 140px;
+	}
+	.prctr-page-settings
+		.prctr-page-settings__row[data-width='180']
+		.prctr-page-settings__control
+		> * {
+		inline-size: 180px;
+	}
+	.prctr-page-settings
+		.prctr-page-settings__row[data-width='216']
+		.prctr-page-settings__control
+		> * {
+		inline-size: 216px;
+	}
+	.prctr-page-settings
+		.prctr-page-settings__row[data-width='240']
+		.prctr-page-settings__control
+		> * {
+		inline-size: 240px;
+	}
+	.prctr-page-settings
+		.prctr-page-settings__row[data-width='260']
+		.prctr-page-settings__control
+		> * {
+		inline-size: 260px;
+	}
+	.prctr-page-settings
+		.prctr-page-settings__row[data-width='300']
+		.prctr-page-settings__control
+		> * {
+		inline-size: 300px;
+	}
+	.prctr-page-settings
+		.prctr-page-settings__row[data-width='320']
+		.prctr-page-settings__control
+		> * {
+		inline-size: 320px;
+	}
+	.prctr-page-settings
+		.prctr-page-settings__row[data-width='340']
+		.prctr-page-settings__control
+		> * {
+		inline-size: 340px;
+	}
+	.prctr-page-settings
+		.prctr-page-settings__row[data-width='380']
+		.prctr-page-settings__control
+		> * {
+		inline-size: 380px;
+	}
 	.prctr-page-settings .prctr-page-settings__control {
 		display: flex;
 		flex: none;
 		justify-content: flex-end;
+	}
+	/* Long text under its title and description, as wide as the row. */
+	.prctr-page-settings .prctr-page-settings__row[data-stacked='true'] {
+		align-items: stretch;
+		flex-direction: column;
+		gap: 10px;
+		padding-block: 14px 16px;
+	}
+	.prctr-page-settings
+		.prctr-page-settings__row[data-stacked='true']
+		.prctr-page-settings__control {
+		display: block;
 	}
 	/* Text a person types is 280 pixels wide, a choice 200, as the boards draw them. */
 	.prctr-page-settings .prctr-page-settings__control > .prctr-text-field {
@@ -85,7 +171,47 @@
 		border-radius: 6px;
 		font-size: 13px;
 	}
+	.prctr-page-settings .prctr-page-settings__control .prctr-text-field__box {
+		block-size: 32px;
+		box-sizing: border-box;
+		border-radius: 6px;
+		font-size: 13px;
+	}
+	.prctr-page-settings
+		.prctr-page-settings__control
+		.prctr-text-field__box
+		.prctr-text-field__input {
+		block-size: 30px;
+	}
+	.prctr-page-settings
+		.prctr-page-settings__row[data-short='true']
+		.prctr-page-settings__control
+		> .prctr-text-field {
+		inline-size: 160px;
+	}
+	.prctr-page-settings
+		.prctr-page-settings__row[data-short='choice']
+		.prctr-page-settings__control
+		> .prctr-text-field {
+		inline-size: 200px;
+	}
+	.prctr-page-settings
+		.prctr-page-settings__row[data-mono='true']
+		.prctr-text-field
+		:is(.prctr-text-field__input, .prctr-text-field__suffix) {
+		font-family: var(--prctr-typography-font-monospace);
+		font-size: 12.5px;
+	}
+	/* What an empty value means is words, not a value: it keeps the interface face. */
+	.prctr-page-settings
+		.prctr-page-settings__row[data-mono='true']
+		.prctr-text-field__input::placeholder {
+		font-family: var(--prctr-typography-font-application);
+		font-size: 13px;
+	}
 	/* The row names the field; its own label stays for screen readers only. */
+	/* The row says what is wrong in place of its description; the field's own copy is for screen readers. */
+	.prctr-page-settings .prctr-page-settings__control .prctr-text-field__error,
 	.prctr-page-settings .prctr-page-settings__control .prctr-text-field__label,
 	.prctr-page-settings .prctr-page-settings__control .prctr-text-field__description:empty {
 		block-size: 1px;
@@ -115,6 +241,17 @@
 		}
 		.prctr-page-settings .prctr-page-settings__row[data-changed='true'] {
 			border-inline-start: 2px solid Highlight;
+		}
+	}
+	/* Too narrow for the text and the control side by side, such as beside a side panel. */
+	@container prctr-page-settings (max-width: 560px) {
+		.prctr-page-settings .prctr-page-settings__row {
+			align-items: flex-start;
+			flex-direction: column;
+			gap: 8px;
+		}
+		.prctr-page-settings .prctr-page-settings__text {
+			align-self: stretch;
 		}
 	}
 }

@@ -11,7 +11,7 @@ import { IPagePaneContext } from '../../pages/pagePaneContext.js';
 import { ILocalizationService } from '../../../../shared/localization/localization.js';
 import { createElementFactory } from '../../../workbench/documentElements.js';
 import { addDisposableListener } from '../../../../vs/base/browser/dom.js';
-import { BannerControl } from '../../../workbench/controls/bannerControl.js';
+import { BannerControl, type BannerTone } from '../../../workbench/controls/bannerControl.js';
 import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import { Disposable, toDisposable } from '../../../../vs/base/common/lifecycle.js';
 import { parseSettingsDocument } from '../../../../shared/settings/settingsDocument.js';
@@ -26,16 +26,21 @@ import {
 	type ProctorIconControl
 } from '../../../workbench/theme/proctorIcon.js';
 import { IUserSettingsService } from '../../../../shared/settings/settingsRendererClient.js';
+import { ISystemNotificationsService } from '../../../../shared/notifications/systemNotifications.js';
 import {
 	choiceFor,
+	isComputerSetting,
+	isDeviceSetting,
 	isSearching,
 	matchingRows,
 	SETTINGS_SAVE_DELAY_MS,
 	settingsLayout,
 	settingsTabIcons,
 	settingsTabs,
+	type DeviceSettingId,
 	type SettingChoice,
 	type SettingRow,
+	type SettingRowId,
 	type SettingSearchText,
 	type SettingsSaveStatus,
 	type SettingsTab
@@ -46,6 +51,7 @@ import './media/settingsPage.css';
 import { SettingRowView, type SettingRowChoice, type SettingValue } from './settingRow.js';
 import { EditorPreview, editorThemeName, type EditorPreviewState } from './settingsPreview.js';
 import { onUnexpectedError } from '../../../../vs/base/common/errors.js';
+import { IStorageService, StorageScope, StorageTarget } from '../../../../vs/platform/storage/common/storage.js';
 import { WorkbenchMotion } from '../../../workbench/workbenchMotion.js';
 
 /** The scheme aliases are for the exam window's own choice; the page lists named themes. */
@@ -74,10 +80,11 @@ interface PlacedRow {
 }
 
 /**
- * Settings: Proctor's own page for the registered settings, in three tabs. Every change saves
+ * Settings: Proctor’s own page for the registered settings, in four tabs. Every change saves
  * itself a moment later to the account's settings, so they follow the person to any computer.
  * Nobody edits settings.json; a conflicting save from elsewhere is merged by applying this
- * page's pending changes again on top of the newer settings.
+ * page's pending changes again on top of the newer settings. A choice of this computer's, as
+ * System notifications, is kept by main instead and applies at once.
  *
  * Every row is built once. A change, a save or news from elsewhere parses the document once and
  * writes the result into the rows in place, so focus stays where the person left it.
@@ -94,13 +101,20 @@ export class SettingsPage extends Disposable implements PageView {
 	private readonly panel: HTMLElement;
 	private readonly examNote: BannerControl;
 	private readonly accessibilityNote: BannerControl;
+	private readonly notificationsNote: BannerControl;
 	private readonly preview: EditorPreview;
 	private readonly results: HTMLElement;
 	private readonly resultsTitle: HTMLElement;
 	private readonly resultsCard: HTMLElement;
 	private readonly empty: HTMLElement;
 	private readonly emptyTitle: HTMLElement;
-	private readonly rows = new Map<EffectiveSettingId, PlacedRow>();
+	private readonly rows = new Map<SettingRowId, PlacedRow>();
+
+	/** This computer's own choices, as main last answered; on until it says otherwise. */
+	private readonly deviceValues = new Map<DeviceSettingId, boolean>([
+		['device.systemNotifications', true]
+	]);
+
 	/** The defaults, for Reset's label: what an empty document resolves to on this computer. */
 	private readonly defaults: SettingsSnapshot = snapshotOf('{}');
 
@@ -125,7 +139,10 @@ export class SettingsPage extends Disposable implements PageView {
 		@IAccountFormatService private readonly format: IAccountFormatService,
 		@IPagePaneContext private readonly pane: IPagePaneContext,
 		@ILocalizationService private readonly localization: ILocalizationService,
-		@IUserSettingsService private readonly client: IUserSettingsService
+		@IUserSettingsService private readonly client: IUserSettingsService,
+		@ISystemNotificationsService
+		private readonly systemNotifications: ISystemNotificationsService,
+		@IStorageService private readonly storage: IStorageService
 	) {
 		super();
 		const document = body.ownerDocument;
@@ -177,8 +194,8 @@ export class SettingsPage extends Disposable implements PageView {
 			attrs: { role: 'tabpanel' }
 		});
 		this.root.append(this.panel);
-		this.examNote = this.createNote('settingsExamOverride');
-		this.accessibilityNote = this.createNote('settingsAccessibilityNote');
+		this.examNote = this.createNote('settingsExamOverride', 'info');
+		this.accessibilityNote = this.createNote('settingsAccessibilityNote', 'neutral');
 		const openAppearance = this._register(
 			new ButtonControl(this.accessibilityNote.actions, {
 				variant: 'secondary',
@@ -188,6 +205,7 @@ export class SettingsPage extends Disposable implements PageView {
 			})
 		);
 		this._register(openAppearance.onDidRequest(() => this.openTab('appearance')));
+		this.notificationsNote = this.createNote('settingsNotificationsNote', 'neutral');
 		this.preview = this._register(
 			new EditorPreview(this.panel, this.format.text('editorPreview'))
 		);
@@ -228,6 +246,10 @@ export class SettingsPage extends Disposable implements PageView {
 			(projection) => this.receive(projection),
 			() => this.setStatus('failed')
 		);
+		void systemNotifications.isEnabled().then(
+			(enabled) => this.receiveDevice('device.systemNotifications', enabled),
+			onUnexpectedError
+		);
 		this.showView();
 	}
 
@@ -235,12 +257,12 @@ export class SettingsPage extends Disposable implements PageView {
 
 	// #region Building
 
-	private createNote(text: AccountMessage): BannerControl {
+	private createNote(text: AccountMessage, tone: BannerTone): BannerControl {
 		const note = this._register(new BannerControl(this.panel));
 		// A note is read with the tab, not announced each time the tab opens.
 		note.element.removeAttribute('role');
 		note.show({
-			tone: 'info',
+			tone,
 			icon: proctorIconFactory('status.info', 18),
 			text: this.format.text(text)
 		});
@@ -292,7 +314,9 @@ export class SettingsPage extends Disposable implements PageView {
 
 	private createRow(card: HTMLElement, tab: SettingsTab, group: string, row: SettingRow): void {
 		const { title, description } = this.describe(row.id);
-		const fallback = this.valueIn(this.defaults, row.id);
+		const fallback = isDeviceSetting(row.id)
+			? this.deviceValues.get(row.id)!
+			: this.valueIn(this.defaults, row.id);
 		const fallbackLabel = this.valueLabel(row, fallback);
 		const view = this._register(
 			new SettingRowView(
@@ -316,10 +340,20 @@ export class SettingsPage extends Disposable implements PageView {
 					larger: this.format.text('larger'),
 					pixels: (value) => this.format.text('pixels', { value })
 				},
-				fallback
+				fallback,
+				this.pane.menu
 			)
 		);
-		this._register(view.onDidChange((value) => void this.change(row.id, value)));
+		const id = row.id;
+		this._register(
+			view.onDidChange((value) =>
+				isDeviceSetting(id)
+					? void this.changeDevice(id, value)
+					: isComputerSetting(id)
+						? this.changeOnComputer(id, value)
+						: void this.change(id, value)
+			)
+		);
 		this.rows.set(row.id, { view, home: card });
 	}
 
@@ -403,9 +437,51 @@ export class SettingsPage extends Disposable implements PageView {
 		return effective.get(id) as SettingValue;
 	}
 
+	private receiveDevice(id: DeviceSettingId, enabled: boolean): void {
+		if (this._store.isDisposed) { return; }
+		this.deviceValues.set(id, enabled);
+		if (this.projection !== undefined) { this.refresh(); }
+	}
+
 	// #endregion
 
 	// #region Saving
+
+	/** A choice of this computer's applies at once; main keeps it, so there is nothing to save. */
+	private async changeDevice(id: DeviceSettingId, value: SettingValue | undefined): Promise<void> {
+		const previous = this.deviceValues.get(id)!;
+		const enabled = value === undefined ? true : value === true;
+		this.deviceValues.set(id, enabled);
+		this.refresh();
+
+		try {
+			await this.systemNotifications.setEnabled(enabled);
+		} catch {
+			if (this._store.isDisposed) { return; }
+			this.deviceValues.set(id, previous);
+			this.refresh();
+			this.pane.toast(this.format.text('settingNotSavedNamed', { name: this.titleOf(id) }), {});
+		}
+	}
+
+	/** Kept in the window's storage, which main writes to this computer; nothing to save. */
+	private changeOnComputer(id: EffectiveSettingId, value: SettingValue | undefined): void {
+		const normalized = value === undefined ? undefined : settingsRegistry.normalize(id, value);
+
+		if (normalized === undefined) { this.storage.remove(id, StorageScope.APPLICATION); }
+		else { this.storage.store(id, normalized as string | number | boolean, StorageScope.APPLICATION, StorageTarget.MACHINE); }
+
+		this.refresh();
+	}
+
+	/** What this computer keeps for `id`, or its default. */
+	private onComputer(id: EffectiveSettingId): { readonly value: SettingValue; readonly changed: boolean } {
+		const value = settingsRegistry.normalize(id, this.storage.getNumber(id, StorageScope.APPLICATION));
+
+		return value === undefined
+			? { value: this.valueIn(this.defaults, id), changed: false }
+			: { value: value as SettingValue, changed: true };
+	}
 
 	private async change(id: EffectiveSettingId, value: SettingValue | undefined): Promise<void> {
 		const draft = this.draft;
@@ -506,19 +582,12 @@ export class SettingsPage extends Disposable implements PageView {
 	private toastFailure(): void {
 		const unsaved = [...this.pending.keys()];
 		const one = unsaved.length === 1;
-		const institution = this.format.institution;
-		const body: AccountMessage = one
-			? institution === undefined
-				? 'settingsKeptHere'
-				: 'settingsKeptHereNamed'
-			: institution === undefined
-				? 'settingsKeptHereMany'
-				: 'settingsKeptHereManyNamed';
+		const body: AccountMessage = one ? 'settingsKeptHere' : 'settingsKeptHereMany';
 		const title = one
 			? this.format.text('settingNotSavedNamed', { name: this.titleOf(unsaved[0]!) })
 			: this.format.text('settingsNotSaved');
 		this.pane.toast(title, {
-			body: this.format.text(body, institution === undefined ? {} : { institution }),
+			body: this.format.text(body),
 			retry: () => this.retry()
 		});
 	}
@@ -584,6 +653,21 @@ export class SettingsPage extends Disposable implements PageView {
 		const failed = this.saveStatus === 'failed';
 
 		for (const [id, { view }] of this.rows) {
+			if (isDeviceSetting(id)) {
+				view.update({
+					value: this.deviceValues.get(id)!,
+					changed: false,
+					disabled: false,
+					failed: false
+				});
+				continue;
+			}
+
+			if (isComputerSetting(id)) {
+				view.update({ ...this.onComputer(id), disabled: false, failed: false });
+				continue;
+			}
+
 			view.update({
 				value: this.valueIn(snapshot, id),
 				changed: snapshot.explicit.has(id),
@@ -649,6 +733,7 @@ export class SettingsPage extends Disposable implements PageView {
 
 		this.examNote.element.hidden = searching || this.tab !== 'editor';
 		this.accessibilityNote.element.hidden = searching || this.tab !== 'accessibility';
+		this.notificationsNote.element.hidden = searching || this.tab !== 'notifications';
 		this.preview.element.hidden = searching || this.tab !== 'editor';
 		this.returnRowsHome();
 
@@ -700,6 +785,11 @@ export class SettingsPage extends Disposable implements PageView {
 
 		return {
 			theme,
+			fontFamily: settingsRegistry.normalize(
+				'editor.fontFamily',
+				this.valueIn(snapshot, 'editor.fontFamily')
+			) ?? 'ibm-plex-mono',
+			fontLigatures: this.valueIn(snapshot, 'editor.fontLigatures') === true,
 			fontSize,
 			lineHeight: Number(this.valueIn(snapshot, 'editor.lineHeight')),
 			tabSize: Number(this.valueIn(snapshot, 'editor.tabSize')),
@@ -708,10 +798,17 @@ export class SettingsPage extends Disposable implements PageView {
 		};
 	}
 
-	private describe(id: EffectiveSettingId): {
+	private describe(id: SettingRowId): {
 		readonly title: string;
 		readonly description: string;
 	} {
+		if (isDeviceSetting(id)) {
+			return {
+				title: this.format.text('systemNotificationsTitle'),
+				description: this.format.text('systemNotificationsDescription')
+			};
+		}
+
 		const declaration = settingsRegistry.declaration(id)!;
 
 		return {
@@ -720,7 +817,7 @@ export class SettingsPage extends Disposable implements PageView {
 		};
 	}
 
-	private titleOf(id: EffectiveSettingId): string {
+	private titleOf(id: SettingRowId): string {
 		return this.describe(id).title;
 	}
 
@@ -744,10 +841,28 @@ export class SettingsPage extends Disposable implements PageView {
 		const control = row.control;
 		if (control.kind !== 'segmented' && control.kind !== 'select') { return []; }
 
-		return control.choices.map((choice) => ({
-			value: choice.value,
-			label: this.choiceLabel(choice)
-		}));
+		return control.choices.map((choice) => {
+			const hint = this.choiceHint(choice);
+
+			return {
+				value: choice.value,
+				label: this.choiceLabel(choice),
+				...(hint === undefined ? {} : { hint })
+			};
+		});
+	}
+
+	/** The System font names the font it is on this computer; Linux desktops vary, so no hint. */
+	private choiceHint(choice: SettingChoice): string | undefined {
+		if (choice.hint === undefined) { return undefined; }
+
+		if (choice.hint === 'fontHintSystem') {
+			if (isMacintosh) { return this.format.text('fontHintSystemMac'); }
+
+			return isWindows ? this.format.text('fontHintSystemWindows') : '';
+		}
+
+		return this.format.text(choice.hint as AccountMessage);
 	}
 
 	/** How a value reads on its own, as Reset names the default: “14 px”, “On”, “System”. */
@@ -813,5 +928,6 @@ const statusPresentation: Readonly<
 const tabMessages: Readonly<Record<SettingsTab, AccountMessage>> = Object.freeze({
 	appearance: 'settingsTabAppearance',
 	editor: 'settingsTabEditor',
-	accessibility: 'settingsTabAccessibility'
+	accessibility: 'settingsTabAccessibility',
+	notifications: 'settingsTabNotifications'
 });

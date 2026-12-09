@@ -49,6 +49,320 @@ export interface components {
             /** @constant */
             readonly schema_version: 1;
         };
+        /** @description Receipts for the events just sent, with the source's current delivery progress. */
+        readonly browser_activity_acknowledgement: {
+            /** @description Highest sequence number reserved for the source so far. */
+            readonly allocated_through_sequence: number;
+            /** @description Highest sequence number such that every event from 1 up to it has been received. */
+            readonly highest_contiguous_sequence: number;
+            /** @description Highest sequence number the server has received. */
+            readonly highest_seen_sequence: number;
+            /** @description Up to the first 32 ranges of positions that are neither received nor declared missing, in ascending order. */
+            readonly missing_ranges: readonly components["schemas"]["sequence_range"][];
+            /** @description True when there are more missing ranges than missing_ranges lists. */
+            readonly missing_ranges_truncated: boolean;
+            /** @description One receipt for each event in the request. */
+            readonly receipts: readonly components["schemas"]["browser_event_receipt"][];
+            /**
+             * Format: date-time
+             * @description Server time when the events were acknowledged.
+             */
+            readonly server_time: string;
+            /** @description Highest sequence number such that every position up to it has been received or declared missing. */
+            readonly settled_through_sequence: number;
+            /**
+             * Format: uuid
+             * @description ID of the browser activity source.
+             */
+            readonly source_session_id: string;
+            /** @description Positions up to this one that were not received are permanently missing. Zero when there is no such cutoff. */
+            readonly terminal_missing_through_sequence: number;
+        };
+        /** @description One Browser Activity record sent by Proctor Desktop. `kind` decides which members it has: open and close records carry no location, and members a record does not use are left out, never null. A redirect names an earlier successful navigation of the same source and policy. The server checks every record against the browser policy and rejects URLs that are not already in minimal form, unsafe integers, and times that are not UTC with millisecond precision. */
+        readonly browser_delivery_record: {
+            /**
+             * Format: date-time
+             * @description When it happened by the Desktop's clock, in UTC with millisecond precision.
+             */
+            readonly client_occurred_at: string;
+            /**
+             * @description The exam browser opened.
+             * @constant
+             */
+            readonly kind: "browser_opened";
+            /** @description The Exam Revision whose browser policy was in force. */
+            readonly policy_revision_id: components["schemas"]["id"];
+            /** @description Position of the record in this browser source. Each record's number is higher than the last. */
+            readonly sequence: number;
+        } | {
+            /**
+             * Format: date-time
+             * @description When it happened by the Desktop's clock, in UTC with millisecond precision.
+             */
+            readonly client_occurred_at: string;
+            /**
+             * @description The exam browser closed.
+             * @constant
+             */
+            readonly kind: "browser_closed";
+            /** @description The Exam Revision whose browser policy was in force. */
+            readonly policy_revision_id: components["schemas"]["id"];
+            /** @description Position of the record in this browser source. Each record's number is higher than the last. */
+            readonly sequence: number;
+        } | {
+            /**
+             * Format: date-time
+             * @description When it happened by the Desktop's clock, in UTC with millisecond precision.
+             */
+            readonly client_occurred_at: string;
+            /**
+             * @description The browser moved to a page the policy allows.
+             * @constant
+             */
+            readonly kind: "top_level_navigation";
+            /** @description The page address with the query and fragment removed. */
+            readonly location: {
+                /** @description Host name in lowercase. Empty when the scheme has no host. */
+                readonly host: string;
+                /** @description URL path. */
+                readonly path: string;
+                /** @description Port number. Omitted when it is the scheme's default port. */
+                readonly port?: string;
+                /** @description URL scheme in lowercase, such as `https`. */
+                readonly scheme: string;
+            };
+            /** @description The browser policy rule that allowed the page. */
+            readonly matched_rule_id: string;
+            /** @description The Exam Revision whose browser policy was in force. */
+            readonly policy_revision_id: components["schemas"]["id"];
+            /** @description Position of the record in this browser source. Each record's number is higher than the last. */
+            readonly sequence: number;
+        } | {
+            /**
+             * Format: date-time
+             * @description When it happened by the Desktop's clock, in UTC with millisecond precision.
+             */
+            readonly client_occurred_at: string;
+            /**
+             * @description A page redirected to another page the policy allows.
+             * @constant
+             */
+            readonly kind: "top_level_redirect";
+            /** @description The page address with the query and fragment removed. */
+            readonly location: {
+                /** @description Host name in lowercase. Empty when the scheme has no host. */
+                readonly host: string;
+                /** @description URL path. */
+                readonly path: string;
+                /** @description Port number. Omitted when it is the scheme's default port. */
+                readonly port?: string;
+                /** @description URL scheme in lowercase, such as `https`. */
+                readonly scheme: string;
+            };
+            /** @description The browser policy rule that allowed the target page. */
+            readonly matched_rule_id: string;
+            /** @description The Exam Revision whose browser policy was in force. */
+            readonly policy_revision_id: components["schemas"]["id"];
+            /** @description The `sequence` of the earlier navigation that redirected here. */
+            readonly redirect_from_sequence: number;
+            /** @description Position of the record in this browser source. Each record's number is higher than the last. */
+            readonly sequence: number;
+        } | {
+            /**
+             * @description Why the page was blocked.
+             * @enum {string}
+             */
+            readonly block_reason: "scheme_not_allowed" | "origin_not_allowed" | "path_not_allowed" | "redirect_not_allowed" | "invalid_url";
+            /**
+             * Format: date-time
+             * @description When it happened by the Desktop's clock, in UTC with millisecond precision.
+             */
+            readonly client_occurred_at: string;
+            /**
+             * @description The browser blocked a page the policy does not allow.
+             * @constant
+             */
+            readonly kind: "blocked_top_level_navigation";
+            /** @description The page address with the query and fragment removed. */
+            readonly location: {
+                /** @description Host name in lowercase. Empty when the scheme has no host. */
+                readonly host: string;
+                /** @description URL path. */
+                readonly path: string;
+                /** @description Port number. Omitted when it is the scheme's default port. */
+                readonly port?: string;
+                /** @description URL scheme in lowercase, such as `https`. */
+                readonly scheme: string;
+            };
+            /** @description The browser policy rule that matched the page, when one did. Never sent for `scheme_not_allowed` or `invalid_url`. */
+            readonly matched_rule_id?: string;
+            /** @description The Exam Revision whose browser policy was in force. */
+            readonly policy_revision_id: components["schemas"]["id"];
+            /** @description The `sequence` of the earlier navigation that tried to redirect here. Required when `block_reason` is `redirect_not_allowed`. */
+            readonly redirect_from_sequence?: number;
+            /** @description Position of the record in this browser source. Each record's number is higher than the last. */
+            readonly sequence: number;
+        };
+        /** @description Receipt for one stored browser activity event. */
+        readonly browser_event_receipt: {
+            /** @description SHA-256 digest of the event record, prefixed with sha256:. It does not depend on how events were batched or sent. */
+            readonly event_digest: string;
+            /**
+             * Format: date-time
+             * @description When the server first stored the event.
+             */
+            readonly received_at: string;
+            /** @description Sequence number of the event in its source. */
+            readonly sequence: number;
+        };
+        readonly browser_source_capacity_details: {
+            readonly browser_source_status: components["schemas"]["browser_source_status"];
+            readonly candidate_runtime_capabilities: components["schemas"]["candidate_runtime_capabilities"];
+            readonly control_metadata_bytes?: number;
+            /** @constant */
+            readonly control_metadata_limit_bytes?: 2097152;
+            readonly remaining_reservable_bytes?: number;
+            readonly required_reservation_bytes?: number;
+        } & (unknown | unknown);
+        readonly browser_source_refusal_details: {
+            readonly browser_source_status: components["schemas"]["browser_source_status"];
+            readonly candidate_runtime_capabilities: components["schemas"]["candidate_runtime_capabilities"];
+        };
+        /** @description Status of one browser activity source, at most 16 KiB. The policy and how the source started can't change. The server alone decides when it closes, and after that history can be uploaded only until a fixed deadline. The remaining-start counters cover the whole Participation, and neither retries nor retirement give starts back. The status grants no permission to navigate. */
+        readonly browser_source_status: {
+            /** @description Highest sequence number reserved for the source so far. */
+            readonly allocated_through_sequence: number;
+            /** @description ID of the Exam Attempt. */
+            readonly attempt_id: components["schemas"]["id"];
+            /**
+             * @description Whether the Participation limit or the lifetime Attempt limit caused summary_only. Null while collecting.
+             * @enum {string|null}
+             */
+            readonly budget_scope: "participation" | "attempt" | null;
+            /** @description Whether and how the server closed the source. */
+            readonly closure: components["schemas"]["delivery_closure"];
+            /** @description Number of gap and final declarations recorded for the source. Send it as expected_revision in the next declaration. */
+            readonly declaration_revision: number;
+            /**
+             * @description collecting while individual events are kept. summary_only after a delivery limit was reached or detailed delivery was stopped, when only summary counts are kept.
+             * @enum {string}
+             */
+            readonly detail_mode: "collecting" | "summary_only";
+            /** @description Participation Generation that started the source. */
+            readonly generation: number;
+            /** @description Highest sequence number such that every event from 1 up to it has been received. */
+            readonly highest_contiguous_sequence: number;
+            /** @description Highest sequence number the server has received. */
+            readonly highest_seen_sequence: number;
+            /** @description Up to the first 32 ranges of positions that are neither received nor declared missing, in ascending order. */
+            readonly missing_ranges: readonly components["schemas"]["sequence_range"][];
+            /** @description True when there are more missing ranges than missing_ranges lists. */
+            readonly missing_ranges_truncated: boolean;
+            /** @description ID of the Attempt Participation that started the source. */
+            readonly participation_id: components["schemas"]["id"];
+            /** @description SHA-256 digest of that Browser Policy, prefixed with sha256:. */
+            readonly policy_digest: string;
+            /** @description ID of the Exam Revision whose Browser Policy the source uses. */
+            readonly policy_revision_id: components["schemas"]["id"];
+            /**
+             * Format: uuid
+             * @description ID of the source this one replaced. Null when start_transition is initial.
+             */
+            readonly predecessor_source_session_id: string | null;
+            /** @description How many more sources this Participation may start after a policy correction. It starts at 32. */
+            readonly remaining_correction_starts: number;
+            /** @description How many more sources this Participation may start after a runtime reset. It starts at 16. */
+            readonly remaining_runtime_reset_starts: number;
+            /**
+             * @description Why the browser runtime was reset. Present only when start_transition is runtime_reset, otherwise null.
+             * @enum {string|null}
+             */
+            readonly runtime_reset_reason: "coordinator_restarted" | "spool_unavailable" | "source_corrupt" | null;
+            /**
+             * Format: date-time
+             * @description Server time when the status was read.
+             */
+            readonly server_time: string;
+            /** @description Highest sequence number such that every position up to it has been received or declared missing. */
+            readonly settled_through_sequence: number;
+            /**
+             * Format: uuid
+             * @description ID of the browser activity source.
+             */
+            readonly source_session_id: string;
+            /**
+             * @description Why the source started. initial for the first source, policy_correction after a live correction to the Browser Policy, and runtime_reset after the browser runtime was reset.
+             * @enum {string}
+             */
+            readonly start_transition: "initial" | "policy_correction" | "runtime_reset";
+            /**
+             * Format: date-time
+             * @description When the source started.
+             */
+            readonly started_at: string;
+            /** @description The latest summary of undelivered events. Null until the client sends one. */
+            readonly summary: {
+                /** @description Whether the count is exact. */
+                readonly count_complete: boolean;
+                /**
+                 * Format: date-time
+                 * @description When the first undelivered event was produced, by the client clock. Omitted when unknown.
+                 */
+                readonly first_unretained_at?: string;
+                /**
+                 * Format: date-time
+                 * @description When the most recent undelivered event was produced, by the client clock. Omitted when unknown.
+                 */
+                readonly last_unretained_at?: string;
+                /** @description Number of this summary. Each changed summary uses a higher number. */
+                readonly summary_sequence: number;
+                /** @description Total number of events produced but not delivered so far. */
+                readonly unretained_record_count: number;
+            } | null;
+            /**
+             * @description Which limit was reached, or local_loss_inventory_exhausted when the client stopped detailed delivery. Null while collecting.
+             * @enum {string|null}
+             */
+            readonly summary_only_reason: "records" | "bytes" | "positions" | "metadata" | "local_loss_inventory_exhausted" | null;
+            /** @description Positions up to this one that were not received are permanently missing, for example after the upload deadline passed. Zero when there is no such cutoff. */
+            readonly terminal_missing_through_sequence: number;
+        };
+        /** @description What the candidate may do in the Attempt at the moment the server answered. */
+        readonly candidate_runtime_capabilities: {
+            /** @description Exactly the OpenAPI component CandidateAttemptConfiguration. */
+            readonly attempt_configuration: Record<string, never>;
+            /** @description Exactly the OpenAPI component CandidateBrowserCapability. */
+            readonly browser: Record<string, never>;
+            /** @description Exactly the OpenAPI component CandidateDepartureCapability. */
+            readonly departure: Record<string, never>;
+            /** @description Exactly the OpenAPI component CandidateExamRevisionCapability. */
+            readonly exam_revision: Record<string, never>;
+            /** @description Whether the Exam collects Focus Loss observations from the client. */
+            readonly focus_loss_collection_enabled: boolean;
+            /** @description Exactly the OpenAPI component CandidateHelpCapability. */
+            readonly help: Record<string, never>;
+            /**
+             * @description interactive while the Sitting is Open. sitting_paused while it is Paused, when Workspace changes and submission are blocked.
+             * @enum {string}
+             */
+            readonly interaction_state: "interactive" | "sitting_paused";
+            /** @description Capabilities blocked by live corrections that still need acknowledgement, sorted and without duplicates. Empty when nothing is waiting. */
+            readonly pending_correction_capabilities: readonly Record<string, never>[];
+            /**
+             * @description Version of this object's layout. Currently always 1.
+             * @enum {integer}
+             */
+            readonly schema_version: 1;
+            /**
+             * Format: date-time
+             * @description Server time when these capabilities were worked out.
+             */
+            readonly server_time: string;
+            /** @description Whether the candidate may submit now. False while the Sitting is paused or a correction that affects submission awaits acknowledgement. */
+            readonly submission_allowed: boolean;
+            /** @description Whether the candidate may change the Workspace now. False while the Sitting is paused or a correction that affects the Workspace awaits acknowledgement. */
+            readonly workspace_mutation_allowed: boolean;
+        };
         /**
          * Class changed
          * @description Names the Class to refetch and the Academic Unit that owns it through its Programme.
@@ -114,6 +428,99 @@ export interface components {
             readonly kind: "resume";
             readonly participation_id: components["schemas"]["id"];
             readonly policy_digest: string;
+        };
+        /** @description Delivery usage of one Participation and of its Attempt. */
+        readonly delivery_budget_snapshot: {
+            readonly browser: components["schemas"]["delivery_family_budget"];
+            /** @description Total size in bytes of the browser Integrity Evidence kept for the Attempt. At most 8 MiB. */
+            readonly browser_evidence_bytes: number;
+            /** @description Number of browser Integrity Evidence records kept for the Attempt. At most 10,000. */
+            readonly browser_evidence_records: number;
+            /** @description Number of browser Integrity Flag groups recorded for the Attempt. At most 256. */
+            readonly browser_flag_groups: number;
+            /** @description Bytes of delivery control metadata recorded for the Attempt, such as declarations and receipts. At most 2 MiB. */
+            readonly control_metadata_bytes: number;
+            /** @description Number of declared missing ranges recorded for the Attempt. At most 4,096. */
+            readonly explicit_missing_intervals: number;
+            /** @description Participation Generation of that Participation. */
+            readonly generation: number;
+            readonly native: components["schemas"]["delivery_family_budget"];
+            readonly participation_id: components["schemas"]["id"];
+            /**
+             * Format: date-time
+             * @description Server time when the snapshot was taken.
+             */
+            readonly server_time: string;
+        };
+        /** @description Delivery closure. An open delivery carries unknown_tail set to false. A closed delivery carries closed_at, close_reason, known_at_close and upload_expires_at, plus the final sequence, declaration and boundary origin when known. The server omits absent members. */
+        readonly delivery_closure: {
+            /** @enum {string} */
+            readonly close_reason?: "submission" | "suspension" | "manager_end" | "sitting_closed" | "participation_ended" | "security_session_lost" | "policy_correction" | "runtime_reset" | "browser_disabled";
+            /** Format: date-time */
+            readonly closed_at?: string;
+            /** @enum {string} */
+            readonly final_boundary_origin?: "client_declared" | "server_known";
+            readonly final_declaration_id?: string;
+            readonly final_sequence?: number;
+            readonly known_at_close?: number;
+            readonly unknown_tail: boolean;
+            /** Format: date-time */
+            readonly upload_expires_at?: string;
+        };
+        /** @description Delivery usage for one family, native or browser. */
+        readonly delivery_family_budget: {
+            readonly attempt: components["schemas"]["delivery_quota_usage"];
+            readonly participation: components["schemas"]["delivery_quota_usage"];
+            /**
+             * @description Most bytes that may wait to be processed. Always 2 MiB.
+             * @enum {integer}
+             */
+            readonly pending_byte_limit: 2097152;
+            /** @description Bytes of records the server has received but not yet processed, for example because earlier positions are still missing. */
+            readonly pending_bytes: number;
+        };
+        /** @description Usage and limits for one delivery family, for either the current Participation or the whole Attempt. */
+        readonly delivery_quota_usage: {
+            /** @description Number of sequence positions reserved so far. */
+            readonly allocated_positions: number;
+            /** @description Most bytes of records the server will keep. */
+            readonly byte_limit: number;
+            /** @description Most sequence positions that can be reserved. */
+            readonly position_limit: number;
+            /** @description Most records the server will keep. */
+            readonly record_limit: number;
+            /** @description Total size in bytes of the records the server has kept so far. */
+            readonly retained_bytes: number;
+            /** @description Number of records the server has kept so far. */
+            readonly retained_records: number;
+            /**
+             * @description Why detailed delivery stopped. records, bytes, positions and metadata name the limit that was reached. local_loss_inventory_exhausted means the client stopped it. Null while detailed delivery continues.
+             * @enum {string|null}
+             */
+            readonly stop_reason: "records" | "bytes" | "positions" | "metadata" | "local_loss_inventory_exhausted" | null;
+            /** @description True once detailed delivery has stopped. After that the server keeps only summary counts, and the counters no longer change. */
+            readonly summary_only: boolean;
+        };
+        /** @description Current delivery progress and budget, sent with a refused delivery so the client can recover. It is at most 32 KiB. It does not mean the server accepted any of the refused data, and progress read at different moments may differ while other uploads run. Left out when the server can't confirm you still own the delivery, or the delivery has ended. Sent with `pending_capacity`, `replay_window_exceeded`, `detail_budget_exhausted`, `sequence_limit`, `declaration_conflict`, `upload_expired` and the delivery rate-limit errors. */
+        readonly delivery_recovery: {
+            readonly browser_status?: components["schemas"]["browser_source_status"];
+            readonly budget: components["schemas"]["delivery_budget_snapshot"];
+            /**
+             * @description Which delivery the data belongs to, `native` security data or `browser` activity.
+             * @enum {string}
+             */
+            readonly family: "native" | "browser";
+            /** @description Exactly the OpenAPI component NativeSecurityStreamStatus. */
+            readonly native_status?: Record<string, never>;
+        } & ({
+            /** @constant */
+            readonly family?: "native";
+        } | {
+            /** @constant */
+            readonly family?: "browser";
+        });
+        readonly delivery_recovery_details: {
+            readonly delivery: components["schemas"]["delivery_recovery"];
         };
         /**
          * Event frame
@@ -269,6 +676,67 @@ export interface components {
             readonly turn_id: components["schemas"]["id"];
         };
         /**
+         * Browser activity append
+         * @description Appends 1 to 64 events from a started source whose participation and policy match the connection. Events arrive in ascending sequence order. The data object is bounded to 256 KiB and the frame is subject to the WebSocket message limit.
+         */
+        readonly exam_attempt_browser_append: {
+            /** @description The Attempt Connection's continuity credential. */
+            readonly continuity_credential: string;
+            /** @description The events, 1 to 64, in ascending sequence order. */
+            readonly events: readonly components["schemas"]["browser_delivery_record"][];
+            /** @description Participation Generation that started the source. */
+            readonly generation: number;
+            /** @description ID of the Attempt Participation that started the source. */
+            readonly participation_id: components["schemas"]["id"];
+            /** @description SHA-256 digest of that Browser Policy, prefixed with sha256:. */
+            readonly policy_digest: string;
+            /** @description ID of the Exam Revision whose Browser Policy the source uses. */
+            readonly policy_revision_id: components["schemas"]["id"];
+            /**
+             * Format: uuid
+             * @description ID of the active browser activity source.
+             */
+            readonly source_session_id: string;
+        };
+        /**
+         * Browser activity source start
+         * @description Starts or transitions a browser activity source under the current participation and frozen policy. The data object is at most 8 KiB.
+         */
+        readonly exam_attempt_browser_start: {
+            /** @description The Attempt Connection's continuity credential. */
+            readonly continuity_credential: string;
+            /** @description Participation Generation that started the source. */
+            readonly generation: number;
+            /** @description ID of the Attempt Participation that started the source. */
+            readonly participation_id: components["schemas"]["id"];
+            /** @description SHA-256 digest of that Browser Policy, prefixed with sha256:. */
+            readonly policy_digest: string;
+            /** @description ID of the Exam Revision whose Browser Policy the source uses. */
+            readonly policy_revision_id: components["schemas"]["id"];
+            /**
+             * Format: uuid
+             * @description ID of the active browser activity source.
+             */
+            readonly source_session_id: string;
+            readonly transition: {
+                /** @enum {unknown} */
+                readonly kind: "initial" | "policy_correction" | "runtime_reset";
+                /** Format: uuid */
+                readonly predecessor_source_session_id?: string;
+                /** @enum {unknown} */
+                readonly reason?: "coordinator_restarted" | "spool_unavailable" | "source_corrupt";
+            } & ({
+                /** @constant */
+                readonly kind?: "initial";
+            } | {
+                /** @constant */
+                readonly kind?: "policy_correction";
+            } | {
+                /** @constant */
+                readonly kind?: "runtime_reset";
+            });
+        };
+        /**
          * Exam Attempt connect
          * @description Binds this WebSocket to the candidate's Attempt in the Sitting: admits a new Attempt, rejoins a Ready one, or resumes the current Participation.
          */
@@ -371,6 +839,52 @@ export interface components {
             readonly exam_sitting_id: components["schemas"]["id"];
             /** @constant */
             readonly warning_code: "focus_loss_policy_warning";
+        };
+        /**
+         * Help request answered
+         * @description A manager acknowledged or disregarded a help request. Sent to Sitting viewers so every manager's notice of the request clears. It does not say which manager answered.
+         */
+        readonly exam_attempt_help_answered: {
+            readonly answered_at: components["schemas"]["instant"];
+            readonly candidate_user_id: components["schemas"]["id"];
+            readonly exam_attempt_id: components["schemas"]["id"];
+            readonly exam_id: components["schemas"]["id"];
+            readonly exam_sitting_id: components["schemas"]["id"];
+            readonly help_request_id: components["schemas"]["id"];
+            readonly requested_at: components["schemas"]["instant"];
+            /** @description Which of the Attempt's requests this is, from 1. */
+            readonly sequence: number;
+            /** @enum {string} */
+            readonly state: "acknowledged" | "disregarded";
+        };
+        /**
+         * Help request answered, for the candidate
+         * @description Tells the candidate that a manager acknowledged or disregarded their help request. It never names the manager.
+         */
+        readonly exam_attempt_help_answered_for_candidate: {
+            readonly answered_at: components["schemas"]["instant"];
+            readonly exam_attempt_id: components["schemas"]["id"];
+            readonly exam_id: components["schemas"]["id"];
+            readonly exam_sitting_id: components["schemas"]["id"];
+            readonly help_request_id: components["schemas"]["id"];
+            /** @enum {string} */
+            readonly state: "acknowledged" | "disregarded";
+        };
+        /**
+         * Help requested
+         * @description A candidate asked the Exam's managers for help. Sent to Sitting viewers. The request waits until a manager acknowledges or disregards it.
+         */
+        readonly exam_attempt_help_requested: {
+            readonly candidate_user_id: components["schemas"]["id"];
+            readonly exam_attempt_id: components["schemas"]["id"];
+            readonly exam_id: components["schemas"]["id"];
+            readonly exam_sitting_id: components["schemas"]["id"];
+            readonly help_request_id: components["schemas"]["id"];
+            readonly requested_at: components["schemas"]["instant"];
+            /** @description Which of the Attempt's requests this is, from 1. */
+            readonly sequence: number;
+            /** @constant */
+            readonly state: "waiting";
         };
         /**
          * Attempt Integrity Flag raised
@@ -740,6 +1254,22 @@ export interface components {
             /** @constant */
             readonly schema_version: 1;
         };
+        readonly metadata_capacity_details: {
+            readonly control_metadata_bytes: number;
+            /** @constant */
+            readonly control_metadata_limit_bytes: 2097152;
+            readonly remaining_reservable_bytes: number;
+            readonly required_reservation_bytes: number;
+        };
+        /**
+         * Notifications changed
+         * @description The User's notification inbox changed. sync_cursor is the highest change the inbox holds; a client whose own cursor is lower reads the changes after its own.
+         */
+        readonly notifications_changed: {
+            /** @constant */
+            readonly schema_version: 1;
+            readonly sync_cursor: number;
+        };
         /**
          * Onboarding import changed
          * @description Names an onboarding import that entered a new state. Rows, counts and the file name are never included.
@@ -769,14 +1299,27 @@ export interface components {
         };
         /**
          * Protocol error
-         * @description A stable error code and a localized message. Exam Attempt commands may add recovery members; clients ignore members they do not know.
+         * @description A stable error code and localized message. Some command failures include a details object defined by their error code.
          */
         readonly protocol_error: {
             readonly code: string;
+            readonly details?: Record<string, never>;
             readonly message: string;
             /** @description Seconds to wait before retrying a rate-limited command. */
             readonly retry_after_seconds?: number;
-        };
+        } & (unknown | {
+            /** @enum {unknown} */
+            readonly code?: "exam.delivery.pending_capacity" | "exam.delivery.replay_window_exceeded" | "exam.delivery.detail_budget_exhausted" | "exam.delivery.sequence_limit" | "exam.delivery.declaration_conflict" | "exam.delivery.upload_expired" | "exam.delivery.append_rate_limited" | "exam.delivery.summary_rate_limited";
+            readonly details: components["schemas"]["delivery_recovery_details"];
+        } | {
+            /** @constant */
+            readonly code?: "exam.delivery.metadata_capacity";
+            readonly details: components["schemas"]["metadata_capacity_details"] | components["schemas"]["browser_source_capacity_details"];
+        } | {
+            /** @enum {unknown} */
+            readonly code?: "exam.browser.source_budget_exhausted" | "exam.attempt.unavailable";
+            readonly details: components["schemas"]["browser_source_refusal_details"];
+        });
         /**
          * Authorization resource
          * @description The resource an event is authorized against. Both members are empty strings on an event addressed to one User.
@@ -870,6 +1413,18 @@ export interface components {
             readonly processed_control_sequence: number;
             readonly security_interaction_allowed: boolean;
         };
+        readonly sequence_range: {
+            readonly first: number;
+            readonly last: number;
+        };
+        /**
+         * Installation settings changed
+         * @description A committed installation settings revision. No setting values or paths are included.
+         */
+        readonly settings_changed: {
+            readonly category: string;
+            readonly revision: number;
+        };
         /**
          * SHA-256 digest
          * @description A lowercase hexadecimal SHA-256 digest.
@@ -914,11 +1469,12 @@ export interface components {
         };
         /**
          * User profile picture changed
-         * @description The File Entry that is now the User's profile picture and the User revision after the change.
+         * @description Whether the User now shows a custom picture or their default, and the User revision after the change.
          */
         readonly user_profile_picture_changed: {
-            readonly active_file_entry_id: components["schemas"]["id"];
             readonly changed_at: components["schemas"]["instant"];
+            /** @enum {string} */
+            readonly profile_picture_kind: "custom" | "default";
             readonly revision: number;
         };
         /**
@@ -953,6 +1509,7 @@ export const serverEventCatalog = {
 	"candidate.exam_activity.changed": { "@user": "collection_invalidation" },
 	"class.changed": { "class.view": "class_changed" },
 	"current_user.context.changed": { "@user": "collection_invalidation" },
+	"current_user.notifications.changed": { "@user": "notifications_changed" },
 	"current_user.sessions.changed": { "@user": "collection_invalidation" },
 	"desktop_compatibility_policy.changed": { "desktop_compatibility_policy.manage": null },
 	"exam.counts.changed": { "exam.view": "exam_counts_changed" },
@@ -972,6 +1529,8 @@ export const serverEventCatalog = {
 	"exam_attempt_connection_closed": { "exam.sitting.view": "exam_attempt_connection_changed" },
 	"exam_attempt_connection_opened": { "exam.sitting.view": "exam_attempt_connection_changed" },
 	"exam_attempt_focus_warning": { "exam.sitting.participate": "exam_attempt_focus_warning" },
+	"exam_attempt_help_answered": { "exam.sitting.participate": "exam_attempt_help_answered_for_candidate", "exam.sitting.view": "exam_attempt_help_answered" },
+	"exam_attempt_help_requested": { "exam.sitting.view": "exam_attempt_help_requested" },
 	"exam_attempt_integrity_flagged": { "exam.sitting.view": "exam_attempt_integrity_flagged" },
 	"exam_attempt_reallowed": { "exam.sitting.view": "exam_attempt_reallowed" },
 	"exam_attempt_screen_clips_requested": { "exam.sitting.participate": "exam_attempt_screen_clips_requested" },
@@ -1003,6 +1562,7 @@ export const serverEventCatalog = {
 	"retention.changed": { "retention_policy.view": "retention_changed" },
 	"role.changed": { "role.view": "role_changed" },
 	"role_binding.changed": { "role_binding.view": "role_binding_changed" },
+	"settings.changed": { "settings.view": "settings_changed" },
 	"user.changed": { "user.view": "user_changed" },
 	"user_profile_picture_changed": { "@user": "user_profile_picture_changed" },
 	"user_settings_changed": { "@user": "user_settings_changed" },
@@ -1018,6 +1578,7 @@ export interface ServerEventVariants {
 	"candidate.exam_activity.changed": { "@user": components['schemas']["collection_invalidation"] };
 	"class.changed": { "class.view": components['schemas']["class_changed"] };
 	"current_user.context.changed": { "@user": components['schemas']["collection_invalidation"] };
+	"current_user.notifications.changed": { "@user": components['schemas']["notifications_changed"] };
 	"current_user.sessions.changed": { "@user": components['schemas']["collection_invalidation"] };
 	"desktop_compatibility_policy.changed": { "desktop_compatibility_policy.manage": undefined };
 	"exam.counts.changed": { "exam.view": components['schemas']["exam_counts_changed"] };
@@ -1037,6 +1598,8 @@ export interface ServerEventVariants {
 	"exam_attempt_connection_closed": { "exam.sitting.view": components['schemas']["exam_attempt_connection_changed"] };
 	"exam_attempt_connection_opened": { "exam.sitting.view": components['schemas']["exam_attempt_connection_changed"] };
 	"exam_attempt_focus_warning": { "exam.sitting.participate": components['schemas']["exam_attempt_focus_warning"] };
+	"exam_attempt_help_answered": { "exam.sitting.participate": components['schemas']["exam_attempt_help_answered_for_candidate"]; "exam.sitting.view": components['schemas']["exam_attempt_help_answered"] };
+	"exam_attempt_help_requested": { "exam.sitting.view": components['schemas']["exam_attempt_help_requested"] };
 	"exam_attempt_integrity_flagged": { "exam.sitting.view": components['schemas']["exam_attempt_integrity_flagged"] };
 	"exam_attempt_reallowed": { "exam.sitting.view": components['schemas']["exam_attempt_reallowed"] };
 	"exam_attempt_screen_clips_requested": { "exam.sitting.participate": components['schemas']["exam_attempt_screen_clips_requested"] };
@@ -1068,6 +1631,7 @@ export interface ServerEventVariants {
 	"retention.changed": { "retention_policy.view": components['schemas']["retention_changed"] };
 	"role.changed": { "role.view": components['schemas']["role_changed"] };
 	"role_binding.changed": { "role_binding.view": components['schemas']["role_binding_changed"] };
+	"settings.changed": { "settings.view": components['schemas']["settings_changed"] };
 	"user.changed": { "user.view": components['schemas']["user_changed"] };
 	"user_profile_picture_changed": { "@user": components['schemas']["user_profile_picture_changed"] };
 	"user_settings_changed": { "@user": components['schemas']["user_settings_changed"] };

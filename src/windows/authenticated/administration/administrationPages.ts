@@ -32,6 +32,9 @@ import { JobsPage } from './operations/jobsPage.js';
 import { ProgressionPage } from './progression/progressionPage.js';
 import { ProgressionReviewPage } from './progression/progressionReviewPage.js';
 import { MailPage } from './operations/mailPage.js';
+import { KeysPage } from './operations/keysPage.js';
+import { ServerSettingsPage } from './settings/serverSettingsPage.js';
+import { ServerStatusPage } from './settings/serverStatusPage.js';
 import { StructurePage } from './structure/structurePage.js';
 import { UserPage } from './user/userPage.js';
 import { UsersPage } from './users/usersPage.js';
@@ -99,13 +102,13 @@ export const administrationPageRegistry: Readonly<
 > = Object.freeze({
 	overview: list(
 		'overviewTitle',
-		(f) => f.institutionText('overviewDescription', 'overviewDescriptionGeneric'),
+		() => '',
 		'wide',
 		(i, body, actions) => i.createInstance(OverviewPage, body, actions)
 	),
 	users: list(
 		'usersTitle',
-		(f) => f.institutionText('usersDescription', 'usersDescriptionGeneric'),
+		() => '',
 		'wide',
 		(i, body, actions) => i.createInstance(UsersPage, body, actions)
 	),
@@ -114,7 +117,7 @@ export const administrationPageRegistry: Readonly<
 	),
 	invitations: list(
 		'invitationsTitle',
-		(f) => f.text('invitationsDescription'),
+		() => '',
 		'wide',
 		(i, body, actions) => i.createInstance(InvitationsPage, body, actions)
 	),
@@ -129,13 +132,13 @@ export const administrationPageRegistry: Readonly<
 	),
 	institution: list(
 		'institutionTitle',
-		(f) => f.institutionText('institutionDescription', 'institutionDescriptionGeneric'),
+		() => '',
 		'record',
 		(i, body, actions) => i.createInstance(InstitutionPage, body, actions)
 	),
 	structure: list(
 		'structureTitle',
-		(f) => f.institutionText('structureDescriptionNamed', 'structureDescription'),
+		() => '',
 		'wide',
 		(i, body, actions) => i.createInstance(StructurePage, body, actions)
 	),
@@ -159,13 +162,13 @@ export const administrationPageRegistry: Readonly<
 	),
 	roles: list(
 		'rolesTitle',
-		(f) => f.text('rolesDescription'),
+		() => '',
 		'wide',
 		(i, body, actions) => i.createInstance(RolesPage, body, actions)
 	),
 	policy: list(
 		'policyTitle',
-		(f) => f.institutionText('policyDescription', 'policyDescriptionGeneric'),
+		(f) => f.text('policyDescription'),
 		'record',
 		(i, body, actions) => i.createInstance(PolicyPage, body, actions)
 	),
@@ -198,7 +201,7 @@ export const administrationPageRegistry: Readonly<
 	),
 	audits: list(
 		'auditsTitle',
-		(f) => f.institutionText('auditsDescription', 'auditsDescriptionGeneric'),
+		() => '',
 		'wide',
 		(i, body, actions) => i.createInstance(AuditsPage, body, actions)
 	),
@@ -216,7 +219,7 @@ export const administrationPageRegistry: Readonly<
 	),
 	jobs: list(
 		'jobsTitle',
-		(f) => f.text('jobsDescription'),
+		() => '',
 		'wide',
 		(i, body, actions) => i.createInstance(JobsPage, body, actions)
 	),
@@ -225,8 +228,26 @@ export const administrationPageRegistry: Readonly<
 	),
 	mail: list(
 		'mailTitle',
-		(f) => f.institutionText('mailDescription', 'mailDescriptionGeneric'),
+		() => '',
 		'wide',
 		(i, body, actions) => i.createInstance(MailPage, body, actions)
+	),
+	keys: list(
+		'keysTitle',
+		(f) => f.text('keysDescription'),
+		'wide',
+		(i, body, actions) => i.createInstance(KeysPage, body, actions)
+	),
+	serverStatus: list(
+		'serverStatusTitle',
+		() => '',
+		'wide',
+		(i, body, actions) => i.createInstance(ServerStatusPage, body, actions)
+	),
+	serverSettings: list(
+		'serverSettingsTitle',
+		() => '',
+		'wide',
+		(i, body, actions) => i.createInstance(ServerSettingsPage, body, actions)
 	)
 });

@@ -17,7 +17,7 @@ export const progressionMessages = Object.freeze({
 	progressionDescription: defineMessage({
 		id: 'administration.page.progression.description',
 		defaultMessage:
-			'Move a class’s students on to their next class, such as Year 1 to Year 2. Every move is checked and reviewed before anyone changes class.',
+			'Move students on to their next class, such as Year 1 to Year 2.',
 		description: 'One-line description under the Progression heading.'
 	}),
 	progressionNew: defineMessage({
@@ -60,6 +60,11 @@ export const progressionMessages = Object.freeze({
 		defaultMessage: 'A class',
 		description: 'Stands in for a class whose name isn’t known.'
 	}),
+	progressionPeriods: defineMessage({
+		id: 'administration.progression.periods',
+		defaultMessage: '{source} → {destination}',
+		description: 'Under a progression: the academic periods it moves students between, as in "Autumn 2026 → Spring 2027".'
+	}),
 	progressionChecked: defineMessage({
 		id: 'administration.progression.checked',
 		defaultMessage: 'Checked {when}',
@@ -78,7 +83,7 @@ export const progressionMessages = Object.freeze({
 	progressionEmptyText: defineMessage({
 		id: 'administration.progression.empty.text',
 		defaultMessage:
-			'Move a class’s students on to their next class at the end of a period. Nothing changes until you’ve reviewed who moves.',
+			'Move students on to their next class at the end of a period.',
 		description: 'Explains the empty Progression list.'
 	}),
 	stateChecking: defineMessage({
@@ -101,15 +106,15 @@ export const progressionMessages = Object.freeze({
 		defaultMessage: 'Moved',
 		description: 'A progression that has finished.'
 	}),
-	stateMovedWithProblems: defineMessage({
-		id: 'administration.progression.state.moved.problems',
-		defaultMessage: 'Moved, some didn’t',
-		description: 'A finished progression in which some students didn’t move.'
+	stateMovedMissed: defineMessage({
+		id: 'administration.progression.state.moved.missed',
+		defaultMessage: 'Moved, {count} didn’t',
+		description: 'A finished progression in which some students didn’t move; count is how many, as in "Moved, 2 didn’t".'
 	}),
 	stateCancelled: defineMessage({
 		id: 'administration.progression.state.cancelled',
-		defaultMessage: 'Cancelled',
-		description: 'A progression that was cancelled.'
+		defaultMessage: 'Canceled',
+		description: 'A progression that was canceled.'
 	}),
 	stateFailed: defineMessage({
 		id: 'administration.progression.state.failed',
@@ -124,7 +129,7 @@ export const progressionMessages = Object.freeze({
 	newBody: defineMessage({
 		id: 'administration.progression.dialog.body',
 		defaultMessage:
-			'Choose the class students are in now and the class they move on to. Nothing changes until you’ve reviewed who moves.',
+			'You review who moves before anything changes.',
 		description: 'Explains the new-progression dialog.'
 	}),
 	newUnit: defineMessage({
@@ -161,7 +166,7 @@ export const progressionMessages = Object.freeze({
 	newToHintNamed: defineMessage({
 		id: 'administration.progression.new.to.hint.named',
 		defaultMessage:
-			'Their enrolment in {name} ends the day before; their work and results there are kept.',
+			'Their enrolment in {name} ends the day before. Work and results there are kept.',
 		description: 'Under the class students move on to; {name} is the class they are in now.'
 	}),
 	newWhenStart: defineMessage({
@@ -239,11 +244,6 @@ export const progressionMessages = Object.freeze({
 		defaultMessage: 'Students who won’t move',
 		description: 'Section of students left where they are.'
 	}),
-	reviewRowsDescription: defineMessage({
-		id: 'administration.progression.review.rows.description',
-		defaultMessage: 'Everyone else moves as listed in the report.',
-		description: 'Explains the students list.'
-	}),
 	reviewRowsNone: defineMessage({
 		id: 'administration.progression.review.rows.none',
 		defaultMessage: 'Everyone moves.',
@@ -252,7 +252,7 @@ export const progressionMessages = Object.freeze({
 	reviewStayBanner: defineMessage({
 		id: 'administration.progression.review.stay.banner',
 		defaultMessage:
-			'{count} students won’t move. They stay in their class with their enrolment as it is, and you can move them on their own later.',
+			'{count} students won’t move. They stay in their class, and you can move them later.',
 		description: 'Banner when some students won’t move.'
 	}),
 	reviewChecking: defineMessage({
@@ -299,17 +299,17 @@ export const progressionMessages = Object.freeze({
 	reviewCancelTitle: defineMessage({
 		id: 'administration.progression.review.cancel.title',
 		defaultMessage: 'Cancel this progression?',
-		description: 'Title of the confirmation before cancelling a progression.'
+		description: 'Title of the confirmation before canceling a progression.'
 	}),
 	reviewCancelBody: defineMessage({
 		id: 'administration.progression.review.cancel.body',
 		defaultMessage: 'Nobody moves. You can start a new one later.',
-		description: 'Explains cancelling a progression.'
+		description: 'Explains canceling a progression.'
 	}),
 	reviewCancelled: defineMessage({
 		id: 'administration.progression.review.cancelled',
-		defaultMessage: 'Progression cancelled',
-		description: 'Toast after cancelling a progression.'
+		defaultMessage: 'Progression canceled',
+		description: 'Toast after canceling a progression.'
 	}),
 	reviewSkipped: defineMessage({
 		id: 'administration.progression.review.skipped',
@@ -325,5 +325,25 @@ export const progressionMessages = Object.freeze({
 		id: 'administration.progression.review.student',
 		defaultMessage: 'Row {row} · {reference}',
 		description: 'A student in the review, by row and reference.'
+	}),
+	newFind: defineMessage({
+		id: 'administration.progression.new.find',
+		defaultMessage: 'Find a class or unit',
+		description: 'The find field over the classes to move from or to.'
+	}),
+	newLoadFailed: defineMessage({
+		id: 'administration.progression.new.load.failed',
+		defaultMessage: 'The classes couldn’t be loaded.',
+		description: 'Under From when the classes could not be read; Try again sits beside it.'
+	}),
+	newNoClasses: defineMessage({
+		id: 'administration.progression.new.no.classes',
+		defaultMessage: 'There are no classes yet. Add them in Structure.',
+		description: 'In the class list when the institution has no classes.'
+	}),
+	newNoMatch: defineMessage({
+		id: 'administration.progression.new.no.match',
+		defaultMessage: 'No class or unit matches “{text}”.',
+		description: 'In the class list when nothing matches what was typed.'
 	})
 });

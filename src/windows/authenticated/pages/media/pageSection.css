@@ -428,8 +428,11 @@
 		box-sizing: border-box;
 		display: flex;
 		gap: 12px;
-		min-block-size: 46px;
-		padding: 12px 0;
+		min-block-size: 48px;
+		padding: 10px 0;
+	}
+	.prctr-page-section .prctr-page-row:has(> .prctr-page-row__text > .prctr-page-row__detail) {
+		min-block-size: 60px;
 	}
 	.prctr-page-section .prctr-page-row + .prctr-page-row {
 		border-block-start: var(--prctr-shape-stroke-default) solid

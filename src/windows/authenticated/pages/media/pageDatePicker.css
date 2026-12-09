@@ -1,0 +1,109 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+/* A day in words that opens a calendar, or is typed in place. */
+@layer contributions {
+	.prctr-date-picker {
+		display: inline-flex;
+		flex: none;
+		inline-size: 226px;
+		max-inline-size: 100%;
+	}
+
+	.prctr-date-picker[data-fill='true'] {
+		inline-size: 100%;
+	}
+
+	.prctr-date-picker .prctr-date-picker__trigger,
+	.prctr-date-picker .prctr-date-picker__field {
+		align-items: center;
+		background: var(--prctr-theme-input-background);
+		block-size: 32px;
+		border: var(--prctr-shape-stroke-default) solid var(--prctr-theme-input-border, transparent);
+		border-radius: var(--prctr-shape-radius-small);
+		box-sizing: border-box;
+		color: var(--prctr-theme-input-foreground);
+		display: flex;
+		font: var(--prctr-typography-weight-regular) 13.5px/18px
+			var(--prctr-typography-font-application);
+		font-variant-numeric: tabular-nums;
+		gap: 8px;
+		inline-size: 100%;
+		min-inline-size: 0;
+		padding: 0 8px 0 12px;
+	}
+
+	.prctr-date-picker .prctr-date-picker__trigger {
+		cursor: default;
+		text-align: start;
+	}
+
+	.prctr-date-picker .prctr-date-picker__trigger[data-placeholder='true'] {
+		color: var(--prctr-color-text-tertiary);
+	}
+
+	.prctr-date-picker .prctr-date-picker__value {
+		flex: 1;
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.prctr-date-picker .prctr-date-picker__icon {
+		color: var(--prctr-color-text-secondary);
+		flex: none;
+	}
+
+	.prctr-date-picker .prctr-date-picker__input {
+		background: transparent;
+		border: 0;
+		color: inherit;
+		flex: 1;
+		font: inherit;
+		min-inline-size: 0;
+		outline: none;
+		padding: 0;
+	}
+
+	.prctr-date-picker .prctr-date-picker__trigger:focus-visible,
+	.prctr-date-picker .prctr-date-picker__trigger[aria-expanded='true'],
+	.prctr-date-picker .prctr-date-picker__field:focus-within {
+		border-color: var(--prctr-color-border-focus);
+		outline: var(--prctr-shape-stroke-strong) solid var(--prctr-color-border-focus);
+		outline-offset: 1px;
+	}
+
+	.prctr-date-picker .prctr-date-picker__field[data-invalid='true'],
+	.prctr-date-picker .prctr-date-picker__field[data-invalid='true']:focus-within {
+		border-color: var(--prctr-theme-inputValidation-errorBorder);
+		outline-color: var(--prctr-theme-inputValidation-errorBorder);
+	}
+
+	.prctr-date-picker[data-panel='true'] {
+		display: flex;
+		flex-direction: column;
+		inline-size: auto;
+		max-inline-size: none;
+	}
+
+	.prctr-date-picker[data-panel='true'] .prctr-date-picker__body {
+		padding: 12px 12px 8px;
+	}
+
+	.prctr-date-picker[data-panel='true'] .prctr-date-picker__footer {
+		align-items: center;
+		border-block-start: var(--prctr-shape-stroke-default) solid var(--prctr-color-border-subtle);
+		display: flex;
+		gap: 8px;
+		padding: 10px 12px;
+	}
+
+	.prctr-date-picker[data-panel='true'] .prctr-date-picker__footer-end {
+		margin-inline-start: auto;
+	}
+}

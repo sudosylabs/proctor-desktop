@@ -16,6 +16,7 @@ import { IAuthenticatedNavigationService } from '../../../../shared/authenticate
 import { IAdministrationFormatService } from '../administrationFormat.js';
 import { readableCode } from '../../../../shared/administration/administrationPresentation.js';
 import { PageFilters } from '../../pages/pageFilters.js';
+import { rangeBounds } from '../../pages/pageFilters.js';
 import { AdminList, type AdminListItem, type AdminListQuery } from '../widgets/adminList.js';
 import { AdminPersonFilter, type AdminPerson } from '../widgets/adminPersonFilter.js';
 import { readOnce } from '../widgets/adminReads.js';
@@ -103,19 +104,30 @@ export class AuditsPage extends Disposable implements PageView {
 				});
 			})
 		);
-		this.filters = this._register(new PageFilters(body));
-		this.filters.addSelect<Period>(
+		this.filters = this._register(instantiationService.createInstance(PageFilters, body));
+		this.filters.addPeriod<Period>(
 			format.text('auditsPeriod'),
 			'object.calendar',
 			[
-				{ value: 'week', label: format.text('auditsPeriodWeek') },
 				{ value: 'day', label: format.text('auditsPeriodDay') },
+				{ value: 'week', label: format.text('auditsPeriodWeek') },
 				{ value: 'month', label: format.text('auditsPeriodMonth') },
 				{ value: 'any', label: format.text('auditsPeriodAny') }
 			],
 			'any',
 			(period) => {
 				// Only the period changes; the other filters stay.
+				const { createdAfter: _after, createdBefore: _before, ...rest } = this.query;
+
+				if (typeof period !== 'string') {
+					const bounds = rangeBounds(period);
+					this.words.period = format.shortDateRange(period.start, period.end);
+					this.query = { ...rest, createdAfter: bounds.after, createdBefore: bounds.before };
+					this.list.setQuery(this.query);
+
+					return;
+				}
+
 				this.words.period = format.text(
 					period === 'week'
 						? 'auditsPeriodWeek'
@@ -125,7 +137,6 @@ export class AuditsPage extends Disposable implements PageView {
 								? 'auditsPeriodMonth'
 								: 'auditsPeriodAny'
 				);
-				const { createdAfter: _after, ...rest } = this.query;
 				this.query = { ...rest, ...since(period, format.now()) };
 				this.list.setQuery(this.query);
 			},
@@ -174,7 +185,7 @@ export class AuditsPage extends Disposable implements PageView {
 			}
 		);
 		this.byFilter = this._register(
-			instantiationService.createInstance(AdminPersonFilter, this.filters.addSlot(), {
+			instantiationService.createInstance(AdminPersonFilter, this.filters, {
 				label: format.text('auditsBy'),
 				anyone: format.text('auditsAnyone'),
 				icon: 'admin.users',
@@ -182,7 +193,7 @@ export class AuditsPage extends Disposable implements PageView {
 			})
 		);
 		this.aboutFilter = this._register(
-			instantiationService.createInstance(AdminPersonFilter, this.filters.addSlot(), {
+			instantiationService.createInstance(AdminPersonFilter, this.filters, {
 				label: format.text('auditsAbout'),
 				anyone: format.text('auditsAnyone'),
 				icon: 'object.person',
@@ -236,7 +247,6 @@ export class AuditsPage extends Disposable implements PageView {
 						})
 					}
 				],
-				description: format.text('auditsNote'),
 				rowId: (audit) => audit.id,
 				rowName: (audit) => audit.summary,
 				// A row opens the event beside the list, as the board draws it.

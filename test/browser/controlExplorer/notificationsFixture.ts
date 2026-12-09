@@ -7,6 +7,7 @@
 
 import { Emitter } from '../../../src/vs/base/common/event.ts';
 import { DisposableStore } from '../../../src/vs/base/common/lifecycle.ts';
+import { InMemoryStorageService } from '../../../src/vs/platform/storage/common/storage.ts';
 import {
 	Severity,
 	NotificationPriority
@@ -32,6 +33,7 @@ export function notificationsFixture(host: HTMLElement): ControlFixtureResult {
 		new WorkbenchNotifications({
 			host: frame,
 			indicatorHost: status,
+			storage: store.add(new InMemoryStorageService()),
 			effects: {
 				openLink: async () => {
 					opened++;
@@ -186,11 +188,11 @@ export function notificationsFixture(host: HTMLElement): ControlFixtureResult {
 			checks++;
 			let clicked = 0;
 			notifications.service.prompt(Severity.Error, 'Reconnect', [
-				{ label: 'Retry', keepOpen: true, run: () => clicked++ }
+				{ label: 'Check again', keepOpen: true, run: () => clicked++ }
 			]);
 			notifications.showCenter();
 			const retry = [...frame.querySelectorAll<HTMLElement>('button, a[role=button]')].find(
-				(button) => button.textContent === 'Retry'
+				(button) => button.textContent === 'Check again'
 			);
 			assert(retry, 'primary action is available');
 			retry!.click();
@@ -326,6 +328,7 @@ export function notificationsFixture(host: HTMLElement): ControlFixtureResult {
 			const scheduler = new WorkbenchNotifications({
 				host: scheduledHost,
 				indicatorHost: status,
+				storage: store.add(new InMemoryStorageService()),
 				effects: {
 					canInteract: () => true,
 					onDidChangeInteraction: changed.event,

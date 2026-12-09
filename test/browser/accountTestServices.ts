@@ -5,6 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
+import { IStorageService, InMemoryStorageService } from '../../src/vs/platform/storage/common/storage.ts';
 import { IServerDataService, ServerDataService } from '../../src/shared/serverData/serverData.ts';
 import { SyncDescriptor } from '../../src/vs/platform/instantiation/common/descriptors.ts';
 import {
@@ -51,6 +52,11 @@ import {
 	type SettingsRendererClient
 } from '../../src/shared/settings/settingsRendererClient.ts';
 import {
+	ISystemNotificationsService,
+	SystemNotificationsService,
+	type SystemNotificationsClient
+} from '../../src/shared/notifications/systemNotifications.ts';
+import {
 	INotificationCenterService,
 	NotificationCenter
 } from '../../src/shared/notificationCenter/notificationCenter.ts';
@@ -69,6 +75,26 @@ export interface AccountTestServicesOptions {
 	readonly administration?: AdministrationClient;
 	/** Receives Administration navigation, such as opening a user's page. */
 	readonly openAdministration?: (page: string, subject?: string) => void;
+	/** This computer's system notifications choice, as main would keep it. */
+	readonly systemNotifications?: SystemNotificationsClient;
+	/** What the window keeps on this computer; in memory unless given. */
+	readonly storage?: IStorageService;
+}
+
+/** Main's keeping of the system notifications choice, in memory. */
+export function memorySystemNotifications(
+	enabled = true
+): SystemNotificationsClient & { readonly changes: boolean[] } {
+	const changes: boolean[] = [];
+
+	return {
+		changes,
+		isEnabled: async () => enabled,
+		setEnabled: async (next) => {
+			enabled = next;
+			changes.push(next);
+		}
+	};
 }
 
 /** The services an Account or Administration pane and its pages take, over test doubles of the window's. */
@@ -90,6 +116,8 @@ export function createAccountTestServices(options: AccountTestServicesOptions): 
 	});
 	const pageFormat = new PageFormatService(options.now, localization, windowService);
 	const notifications = new NotificationCenter(undefined, 'test', options.now);
+	const ownStorage = options.storage === undefined ? new InMemoryStorageService() : undefined;
+	const storage = options.storage ?? ownStorage!;
 	const services = new ServiceCollection(
 		[IWorkbenchWindowService, windowService],
 		[IWorkbenchOverlayService, options.overlays],
@@ -98,6 +126,10 @@ export function createAccountTestServices(options: AccountTestServicesOptions): 
 		[INotificationCenterService, notifications],
 		[IAccountFormatService, new AccountFormatService(localization, pageFormat)],
 		[IUserSettingsService, new UserSettingsService(options.settings ?? unavailableSettings)],
+		[
+			ISystemNotificationsService,
+			new SystemNotificationsService(options.systemNotifications ?? memorySystemNotifications())
+		],
 		[IClipboardService, new NativeClipboardService(clipboard(options.writeClipboard))],
 		[IAuthenticatedHoverService, titleHover],
 		[
@@ -106,7 +138,8 @@ export function createAccountTestServices(options: AccountTestServicesOptions): 
 		],
 		[IAdministrationFormatService, new AdministrationFormatService(localization, pageFormat)],
 		[IAdministrationListsService, new SyncDescriptor(AdministrationListsService)],
-		[IServerDataService, serverData]
+		[IServerDataService, serverData],
+		[IStorageService, storage]
 	);
 	const instantiationService = new InstantiationService(services, true);
 
@@ -115,6 +148,7 @@ export function createAccountTestServices(options: AccountTestServicesOptions): 
 		dispose: () => {
 			instantiationService.dispose();
 			notifications.dispose();
+			ownStorage?.dispose();
 			serverData.dispose();
 		}
 	};

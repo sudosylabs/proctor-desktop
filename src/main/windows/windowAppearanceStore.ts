@@ -5,8 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
-import { dirname } from 'node:path';
+import { IStorageMainService } from '../storage/storageMain.js';
 import { createDecorator } from '../../vs/platform/instantiation/common/instantiation.js';
 
 export type WindowScheme = 'system' | 'light' | 'dark';
@@ -24,63 +23,21 @@ export interface IWindowAppearanceStore {
 	write(scheme: WindowScheme): void;
 }
 
-/**
- * A tiny JSON file under the application's user data directory, read once when the application
- * starts. Unreadable means System. Writes are queued and never block a window.
- */
-export class FileWindowAppearanceStore implements IWindowAppearanceStore {
+/** Kept in this computer's storage; nothing stored means System. */
+export class StoredWindowAppearance implements IWindowAppearanceStore {
 	declare readonly _serviceBrand: undefined;
 
-	private scheme: WindowScheme;
-	private writing: Promise<void> = Promise.resolve();
-
-	private constructor(
-		private readonly path: string,
-		scheme: WindowScheme
-	) {
-		this.scheme = scheme;
-	}
-
-	static async open(path: string): Promise<FileWindowAppearanceStore> {
-		let scheme: WindowScheme = 'system';
-
-		try {
-			const value: unknown = JSON.parse(await readFile(path, 'utf8'));
-			const stored =
-				typeof value === 'object' && value !== null && 'scheme' in value
-					? (value as { scheme: unknown }).scheme
-					: undefined;
-			if (stored === 'light' || stored === 'dark') { scheme = stored; }
-		} catch {
-			// A missing or damaged file is the system scheme.
-		}
-
-		return new FileWindowAppearanceStore(path, scheme);
-	}
+	constructor(@IStorageMainService private readonly storage: IStorageMainService) { }
 
 	read(): WindowScheme {
-		return this.scheme;
+		const scheme = this.storage.get(KEY);
+
+		return scheme === 'light' || scheme === 'dark' ? scheme : 'system';
 	}
 
 	write(scheme: WindowScheme): void {
-		if (this.scheme === scheme) { return; }
-		this.scheme = scheme;
-		this.writing = this.writing.then(() => this.persist(scheme));
-	}
-
-	/** Resolves once every queued write has finished. */
-	flush(): Promise<void> {
-		return this.writing;
-	}
-
-	private async persist(scheme: WindowScheme): Promise<void> {
-		try {
-			await mkdir(dirname(this.path), { recursive: true });
-			const temporary = `${this.path}.tmp`;
-			await writeFile(temporary, JSON.stringify({ scheme }) + '\n', { mode: 0o600 });
-			await rename(temporary, this.path);
-		} catch {
-			// The next choice writes it again; LaunchWindow falls back to the system scheme.
-		}
+		this.storage.set(KEY, scheme === 'system' ? undefined : scheme);
 	}
 }
+
+const KEY = 'window.colorScheme';

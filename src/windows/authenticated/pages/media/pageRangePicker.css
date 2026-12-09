@@ -1,0 +1,119 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+/* A range of days: one Dates field, and two months with presets beside them. */
+@layer contributions {
+	.prctr-range-picker[data-field='true'] {
+		display: inline-flex;
+		flex: none;
+		inline-size: 300px;
+		max-inline-size: 100%;
+	}
+
+	.prctr-range-picker[data-fill='true'] {
+		inline-size: 100%;
+	}
+
+	.prctr-range-picker .prctr-range-picker__trigger {
+		align-items: center;
+		background: var(--prctr-theme-input-background);
+		block-size: 32px;
+		border: var(--prctr-shape-stroke-default) solid var(--prctr-theme-input-border, transparent);
+		border-radius: var(--prctr-shape-radius-small);
+		box-sizing: border-box;
+		color: var(--prctr-theme-input-foreground);
+		cursor: default;
+		display: flex;
+		font: var(--prctr-typography-weight-regular) 13.5px/18px
+			var(--prctr-typography-font-application);
+		font-variant-numeric: tabular-nums;
+		gap: 8px;
+		inline-size: 100%;
+		min-inline-size: 0;
+		padding: 0 8px 0 12px;
+		text-align: start;
+	}
+
+	.prctr-range-picker .prctr-range-picker__trigger[data-placeholder='true'] {
+		color: var(--prctr-color-text-tertiary);
+	}
+
+	.prctr-range-picker .prctr-range-picker__value {
+		flex: 1;
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.prctr-range-picker .prctr-range-picker__icon {
+		color: var(--prctr-color-text-secondary);
+		flex: none;
+	}
+
+	.prctr-range-picker .prctr-range-picker__trigger:focus-visible,
+	.prctr-range-picker .prctr-range-picker__trigger[aria-expanded='true'] {
+		border-color: var(--prctr-color-border-focus);
+		outline: var(--prctr-shape-stroke-strong) solid var(--prctr-color-border-focus);
+		outline-offset: 1px;
+	}
+
+	.prctr-range-picker .prctr-range-picker__body {
+		display: flex;
+		gap: 16px;
+		padding: 12px 12px 8px;
+	}
+
+	.prctr-range-picker .prctr-range-picker__presets {
+		box-shadow: inset -1px 0 0 var(--prctr-color-border-subtle);
+		display: flex;
+		flex: none;
+		flex-direction: column;
+		gap: 1px;
+		inline-size: 136px;
+		padding-inline-end: 12px;
+	}
+
+	.prctr-range-picker .prctr-range-picker__preset {
+		align-items: center;
+		background: transparent;
+		block-size: 32px;
+		border: 0;
+		border-radius: 6px;
+		color: var(--prctr-color-text-primary);
+		cursor: default;
+		display: flex;
+		font: 13.5px/18px var(--prctr-typography-font-application);
+		padding: 0 10px;
+		text-align: start;
+		white-space: nowrap;
+	}
+
+	.prctr-range-picker .prctr-range-picker__preset:hover {
+		background: var(--prctr-color-interaction-hover);
+	}
+
+	.prctr-range-picker .prctr-range-picker__preset:focus-visible {
+		outline: 2px solid var(--prctr-color-border-focus);
+		outline-offset: 0;
+	}
+
+	.prctr-range-picker .prctr-range-picker__footer {
+		align-items: center;
+		border-block-start: var(--prctr-shape-stroke-default) solid var(--prctr-color-border-subtle);
+		display: flex;
+		gap: 8px;
+		padding: 10px 12px;
+	}
+
+	.prctr-range-picker .prctr-range-picker__text {
+		color: var(--prctr-color-text-secondary);
+		flex: 1;
+		font: 13px/18px var(--prctr-typography-font-application);
+		font-variant-numeric: tabular-nums;
+	}
+}

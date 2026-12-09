@@ -93,7 +93,7 @@ export class OverviewPage extends Disposable implements PageView {
 				kind: 'mailDeliveries',
 				limit: 10,
 				state: ['failed'],
-				createdAfter: now - DAY
+				createdAfter: now - WEEK
 			})
 		]);
 		if (this._store.isDisposed) { return; }
@@ -171,7 +171,7 @@ export class OverviewPage extends Disposable implements PageView {
 				id: 'mail',
 				label: this.format.text('overviewBounced'),
 				value: this.format.count(count),
-				note: this.format.text('overviewLastDay'),
+				note: this.format.text('overviewLastWeek'),
 				...(count > 0 ? { tone: 'failure' as const } : {})
 			});
 		}
@@ -251,7 +251,7 @@ export class OverviewPage extends Disposable implements PageView {
 		if (this.attention.element.dataset.state !== 'ready') { this.attention.setState({ kind: 'loading' }, false); }
 
 		const many = this.format.text('overviewMany');
-		const [imports, jobs, mail, control] = await Promise.all([
+		const [imports, jobs, mail, control, records] = await Promise.all([
 			readOnce(this.serverData, {
 				kind: 'onboardingImports',
 				limit: 10,
@@ -259,7 +259,8 @@ export class OverviewPage extends Disposable implements PageView {
 			}),
 			readOnce(this.serverData, { kind: 'jobs', limit: 10, status: ['failed'] }),
 			readOnce(this.serverData, { kind: 'mailDeliveries', limit: 10, state: ['failed'] }),
-			readOnce(this.serverData, { kind: 'retentionControl' })
+			readOnce(this.serverData, { kind: 'retentionControl' }),
+			readOnce(this.serverData, { kind: 'retentionRecords', limit: 50 })
 		]);
 		if (this._store.isDisposed || serial !== this.sequence) { return; }
 		const rows: PageRowModel[] = [];
@@ -268,15 +269,12 @@ export class OverviewPage extends Disposable implements PageView {
 			for (const item of imports.value.items) {
 				rows.push({
 					id: `import-${item.id}`,
-					glyph: 'admin.imports',
+					glyph: 'object.csv',
 					glyphTone: 'attention',
 					title: this.format.text('overviewImportReady', {
 						name: item.fileName ?? this.format.text('importTitle')
 					}),
-					detail: this.format.text('overviewImportDetail', {
-						rows: this.format.count(item.totalRows),
-						when: this.format.relative(item.createdAt)
-					}),
+					detail: this.importDetail(item),
 					button: {
 						label: this.format.text('overviewReviewImport'),
 						icon: 'action.continue',
@@ -291,15 +289,22 @@ export class OverviewPage extends Disposable implements PageView {
 			const latest = Math.max(...jobs.value.items.map((job) => job.updatedAt));
 			rows.push({
 				id: 'jobs',
-				glyph: 'status.failed',
+				glyph: 'status.attention',
 				glyphTone: 'failure',
 				title:
 					jobs.value.cursor === undefined
 						? this.format.counted('overviewJobsFailed', count)
 						: this.format.text('overviewJobsFailed', { count: many }),
-				detail: this.format.text('overviewJobsDetail', {
-					when: this.format.relative(latest)
-				}),
+				detail:
+					count === 1 && jobs.value.cursor === undefined
+						? this.format.text('overviewJobDetail', {
+							job: this.format.code('jobType', jobs.value.items[0]!.type),
+							attempts: this.format.count(jobs.value.items[0]!.attempts),
+							time: this.format.time(latest)
+						})
+						: this.format.text('overviewJobsDetail', {
+							when: this.format.relative(latest)
+						}),
 				button: {
 					label: this.format.text('overviewOpenJobs'),
 					icon: 'action.continue',
@@ -309,22 +314,47 @@ export class OverviewPage extends Disposable implements PageView {
 		}
 
 		if (mail.kind === 'data' && mail.value.items.length > 0) {
-			const count = mail.value.items.length;
+			const items = mail.value.items;
+			const count = items.length;
+			// The emails that carry an invitation, such as `access.student_class_invitation`.
+			const invitations = items.every((delivery) => delivery.template.endsWith('_invitation'));
+			const failed = invitations ? 'overviewInvitationMailFailed' : 'overviewMailFailed';
 			rows.push({
 				id: 'mail',
 				glyph: 'action.sendEmail',
 				glyphTone: 'failure',
 				title:
 					mail.value.cursor === undefined
-						? this.format.counted('overviewMailFailed', count)
-						: this.format.text('overviewMailFailed', { count: many }),
-				detail: this.format.text('overviewMailDetail', {
-					recipient: mail.value.items[0]!.recipient
-				}),
+						? this.format.counted(failed, count)
+						: this.format.text(failed, { count: many }),
+				detail: this.mailDetail(items),
 				button: {
 					label: this.format.text('overviewOpenMail'),
 					icon: 'action.continue',
 					run: () => this.open('mail')
+				}
+			});
+		}
+
+		const due = records.kind === 'data' ? this.dueRecords(records.value.items) : undefined;
+
+		if (control.kind === 'data' && control.value.state === 'disabled' && due !== undefined) {
+			rows.push({
+				id: 'retention',
+				glyph: 'action.disable',
+				glyphTone: 'attention',
+				title: this.format.text('overviewCleanupWaiting'),
+				detail:
+					due.exams === 1
+						? this.format.text('overviewCleanupDueOne', { date: this.format.shortDate(due.since) })
+						: this.format.text('overviewCleanupDue', {
+							count: this.format.count(due.exams),
+							date: this.format.shortDate(due.since)
+						}),
+				button: {
+					label: this.format.text('overviewOpenRetention'),
+					icon: 'action.continue',
+					run: () => this.open('retention')
 				}
 			});
 		}
@@ -348,11 +378,82 @@ export class OverviewPage extends Disposable implements PageView {
 			{ kind: 'ready' },
 			{
 				title: this.format.text('overviewAllClearTitle'),
-				text: this.format.text('overviewAllClear')
 			}
 		);
 		this.attention.setRows(rows);
 		if (rows.length > 0) { this.attention.setState({ kind: 'ready' }, false); }
+	}
+
+	/** "412 rows · 6 left out, 1 skipped · Uploaded 20 minutes ago". */
+	private importDetail(item: {
+		readonly totalRows: number;
+		readonly invalidRows: number;
+		readonly skippedRows: number;
+		readonly createdAt: number;
+	}): string {
+		const issues = [
+			...(item.invalidRows > 0
+				? [this.format.text('overviewImportLeftOut', { count: this.format.count(item.invalidRows) })]
+				: []),
+			...(item.skippedRows > 0
+				? [this.format.text('overviewImportSkipped', { count: this.format.count(item.skippedRows) })]
+				: [])
+		];
+		const values = {
+			rows: this.format.count(item.totalRows),
+			when: this.format.relative(item.createdAt)
+		};
+
+		return issues.length === 0
+			? this.format.text('overviewImportDetail', values)
+			: this.format.text('overviewImportDetailIssues', { ...values, issues: issues.join(', ') });
+	}
+
+	/** One domain and one number of tries when the failures share them, else the latest recipient. */
+	private mailDetail(
+		items: readonly { readonly recipient: string; readonly attempts: number }[]
+	): string {
+		const domains = new Set(items.map((delivery) => delivery.recipient.split('@').pop()));
+		const attempts = new Set(items.map((delivery) => delivery.attempts));
+		const [domain] = domains;
+		const [tries] = attempts;
+		const parts = [
+			...(items.length > 1 && domains.size === 1 && domain !== undefined
+				? [this.format.text('overviewMailDomain', { domain })]
+				: []),
+			...(attempts.size === 1 && tries !== undefined && tries > 1
+				? [this.format.text('overviewMailAttempts', { attempts: this.format.count(tries) })]
+				: [])
+		];
+
+		return parts.length === 0
+			? this.format.text('overviewMailDetail', { recipient: items[0]!.recipient })
+			: parts.join(' · ');
+	}
+
+	/** The exams whose records nothing blocks from deletion any more, and the earliest day one became due. */
+	private dueRecords(
+		items: readonly {
+			readonly examId: string;
+			readonly blocker: string;
+			readonly eligibleAt?: number;
+			readonly retiredAt?: number;
+			readonly completedAt?: number;
+		}[]
+	): { readonly exams: number; readonly since: number } | undefined {
+		const due = items.filter(
+			(record) =>
+				record.blocker === '' &&
+				record.eligibleAt !== undefined &&
+				record.retiredAt === undefined &&
+				record.completedAt === undefined
+		);
+		if (due.length === 0) { return undefined; }
+
+		return {
+			exams: new Set(due.map((record) => record.examId)).size,
+			since: Math.min(...due.map((record) => record.eligibleAt!))
+		};
 	}
 
 	private open(page: 'jobs' | 'mail' | 'retention'): void {

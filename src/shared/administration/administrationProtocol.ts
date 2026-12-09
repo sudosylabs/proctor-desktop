@@ -21,6 +21,11 @@ import {
  * change; operations, URLs, headers and credentials never cross IPC. The server authorizes every
  * operation: a refusal is an answer, never a hint that something exists.
  */
+/** The most characters the server keeps in a description: an institution's, a role's, a unit's or a class's. */
+export const descriptionMaxLength = 1024;
+/** The most characters the server keeps in why an administrator did something. */
+export const reasonMaxLength = 500;
+
 export const ADMINISTRATION_CHANNEL = 'prctr:authenticated:administration';
 /** The page sizes an administration list offers. */
 export const ADMINISTRATION_PAGE_SIZES = [10, 25, 50] as const;
@@ -91,6 +96,12 @@ interface ScalarValues {
 	readonly photo: string;
 	/** A JSON object as text, at most 64 KiB, such as a plugin's settings or their schema. */
 	readonly json: string;
+	/** A finite number, such as a setting's limit. */
+	readonly decimal: number;
+	/** Where a server setting sits, such as `Mail.SMTP.Address` or `Log.Targets[].Name`. */
+	readonly settingPath: string;
+	/** A duration as the server writes it, such as `90s` or `1h30m`. */
+	readonly duration: string;
 }
 interface ListField {
 	readonly list: Field;
@@ -131,7 +142,9 @@ const scalarPatterns: Partial<Record<ScalarField, RegExp>> = {
 	release: /^[0-9A-Za-z][0-9A-Za-z.+-]{0,63}$/u,
 	batchKey: /^[A-Za-z0-9._~-]{1,128}$/u,
 	email: /^[^\s@\u0000-\u001f\u007f]{1,64}@[^\s@\u0000-\u001f\u007f]{1,189}$/u,
-	etag: /^"[a-f0-9]{64}"$/u
+	etag: /^"[a-f0-9]{64}"$/u,
+	settingPath: /^[A-Za-z][A-Za-z0-9_.[\]*-]{0,255}$/u,
+	duration: /^-?[0-9][0-9.a-zµ]{0,63}$/u
 };
 
 function typed(value: unknown, limit: number, allowLineBreaks = false): string {
@@ -230,6 +243,11 @@ function readScalar(kind: ScalarField, value: unknown): unknown {
 
 			return search;
 		}
+
+		case 'decimal':
+			if (typeof value !== 'number' || !Number.isFinite(value)) { throw new TypeError('Invalid administration number'); }
+
+			return value;
 
 		case 'json': {
 			if (typeof value !== 'string' || value.length > 64 * 1024) { throw new TypeError('Invalid administration JSON'); }
@@ -396,6 +414,8 @@ export const accessPolicyBlockers = [
 ] as const;
 export const desktopAvailabilities = ['ready', 'maintenance'] as const;
 export const desktopArchitectures = ['arm64', 'x64'] as const;
+/** The protocols the server speaks to an assistant model provider. */
+export const assistantProviderKinds = ['openai_compatible', 'openai_responses', 'anthropic'] as const;
 /** The server's groups of role permissions, in the order a role editor shows them. */
 export const permissionAreas = [
 	'exams',
@@ -528,12 +548,54 @@ export const assistantDataHandling = [
 export const environmentNetworks = ['none', 'allowlist'] as const;
 /** A plugin's state on the server that answered. */
 export const pluginStates = ['disabled', 'active', 'failed'] as const;
+/** The server's settings categories, each saved and versioned on its own. */
+export const settingsCategories = [
+	'Server',
+	'Metrics',
+	'Tracing',
+	'Database',
+	'Cache',
+	'Cluster',
+	'Mail',
+	'VFS',
+	'FileContent',
+	'Authentication',
+	'Localization',
+	'Log',
+	'Execution',
+	'Assistant',
+	'Plugins'
+] as const;
+export type SettingsCategory = (typeof settingsCategories)[number];
+/** How a setting's value is written, as the server's settings schema names it. */
+export const settingTypes = [
+	'string',
+	'integer',
+	'number',
+	'boolean',
+	'duration',
+	'string_list',
+	'enum',
+	'map',
+	'object_list'
+] as const;
 
 // #endregion
 
 // #region Intents
 
 const page = { cursor: { optional: 'cursor' }, limit: 'pageLimit' } as const;
+/** The revision of every settings category the draft was made from. */
+const settingsRevisions = {
+	list: { shape: { category: settingsCategories, revision: 'count' } },
+	max: settingsCategories.length
+} as const;
+/** One category's settings as JSON text, with secrets the person didn't replace still masked. */
+const settingsDraft = {
+	category: settingsCategories,
+	value: 'json',
+	expectedRevisions: settingsRevisions
+} as const;
 const dir = { dir: { optional: sortDirections } } as const;
 const order = { order: { optional: sortDirections } } as const;
 /** The User directory's filters, shared by the Users list and a filter preview. */
@@ -611,6 +673,7 @@ export const administrationReads = {
 	userPhoto: { userId: 'id' },
 	userSessions: { ...page, userId: 'id', includeRevoked: { optional: 'flag' } },
 	affiliations: { ...page, userId: 'id' },
+	userMemberships: { ...page, userId: 'id' },
 	invitations: {
 		...page,
 		purpose: { optional: invitationPurposes },
@@ -644,7 +707,13 @@ export const administrationReads = {
 		sort: { optional: unitMemberSorts },
 		...dir
 	},
-	unitClasses: { ...page, unitId: 'id', q: { optional: 'search' }, ...dir },
+	unitClasses: {
+		...page,
+		unitId: 'id',
+		q: { optional: 'search' },
+		academicPeriodId: { optional: 'id' },
+		...dir
+	},
 	unitProgrammes: { ...page, unitId: 'id', q: { optional: 'search' } },
 	programmeLevels: { ...page, programmeId: 'id', q: { optional: 'search' } },
 	levelClasses: { ...page, levelId: 'id', ...dir },
@@ -676,12 +745,13 @@ export const administrationReads = {
 		/** Everyone holding any of these Roles now; not with a user or scope. */
 		roleIds: { optional: { list: 'id', max: 16 } },
 		userId: { optional: 'id' },
-		scopeType: { optional: 'code' },
+		scopeType: { optional: invitationScopeTypes },
 		scopeId: { optional: 'id' }
 	},
 	accessPolicy: {},
 	desktopCompatibility: {},
-	desktopReleases: page,
+	/** Search matches a release's start, a build ID within, or a platform exactly. */
+	desktopReleases: { ...page, q: { optional: 'search' } },
 	audits: {
 		...page,
 		actorId: { optional: 'id' },
@@ -743,6 +813,30 @@ export const administrationReads = {
 	assistantUsage: byId,
 	environmentProfiles: { ...page, includeRetired: { optional: 'flag' } },
 	plugins: page,
+	/** What every server setting is, by category, from the server's own schema. */
+	settingsSchema: {},
+	/** Every settings category's current value, secrets masked, with its revision. */
+	settings: {},
+	settingsHistory: { ...page, category: settingsCategories },
+	/**
+	 * How the server is running: each server it has heard from, what setup still needs, and the
+	 * changes saved to apply once no exam is running.
+	 */
+	settingsStatus: {},
+	/** The release and build of the server that answers. */
+	systemVersion: {},
+	/** What is running across the installation now. */
+	systemActivity: {},
+	/** The hosts that run code environments, as the server that answers last heard from them. */
+	executionHosts: {},
+	/** The languages people may choose, in full. */
+	systemLocales: {},
+	/** The time zones people may choose, in full. */
+	systemTimezones: {},
+	/** The assistant model providers the server is configured with, in full. */
+	assistantProviders: {},
+	/** One provider's models, in full. */
+	assistantModels: { provider: 'code' },
 	/** Each Exam's records, counted by category; the Exams with records, by Exam ID. */
 	retentionExams: page
 } as const satisfies Record<string, Shape>;
@@ -1019,6 +1113,21 @@ export const administrationChanges = {
 		enabled: 'flag',
 		settings: 'json'
 	},
+	/** Checks a draft of one category; nothing is saved. */
+	previewSettings: settingsDraft,
+	/** Saves one category, now or once no exam is running. */
+	saveSettings: { ...settingsDraft, applyWhenIdle: { optional: 'flag' } },
+	/** Tries a draft against the systems it names, from the server that answers. */
+	testSettings: { ...settingsDraft, sendToMe: { optional: 'flag' } },
+	/** Saves an earlier revision again as a new one. */
+	rollbackSettings: {
+		category: settingsCategories,
+		revision: 'count',
+		expectedRevisions: settingsRevisions
+	},
+	cancelPendingSettings: byId,
+	/** Removes a stopped or offline server from the status list; it rejoins if it starts again. */
+	forgetSettingsNode: { hostname: 'label' },
 	// Confirm it's you, for a change that needs a recent sign-in
 	reauthenticate: {},
 	cancelReauthentication: {}
@@ -1082,6 +1191,81 @@ export function validateAdministrationIntent(value: unknown): AdministrationInte
 
 // #region Resources
 
+/** What a change to a setting does, as the server's schema and preview describe it. */
+const settingEffectShape = {
+	path: 'settingPath',
+	apply: ['live', 'restart'],
+	affectsExams: 'flag',
+	lockoutRisk: 'flag',
+	reauthenticate: 'flag',
+	notifyAdministrators: 'flag'
+} as const;
+/** One field of the server's settings schema. */
+const settingFieldShape = {
+	...settingEffectShape,
+	type: settingTypes,
+	label: 'text',
+	/** Absent when the label says everything, such as a timeout's. */
+	help: { optional: 'longText' },
+	secret: 'flag',
+	/** A secret's peers by path: changing one of them needs the secret typed again. */
+	destinationFields: { optional: { list: 'settingPath', max: 16 } },
+	allowedValues: { optional: { list: 'text', max: 64 } },
+	/** How a string is written, such as `url`, `email` or `host:port`. */
+	format: { optional: 'code' },
+	minimum: { optional: 'decimal' },
+	maximum: { optional: 'decimal' },
+	minimumDuration: { optional: 'duration' },
+	maximumDuration: { optional: 'duration' },
+	maximumLength: { optional: 'count' },
+	/** It shows only while the setting at `path` holds one of `values`. */
+	visibleWhen: {
+		optional: { shape: { path: 'settingPath', values: { list: 'text', max: 64 } } }
+	}
+} as const;
+
+/** What setup still needs, by the server's names. */
+export const setupChecks = [
+	'public_url',
+	'mail',
+	'sign_in',
+	'shared_file_storage',
+	'setup_secret'
+] as const;
+export type SetupCheck = (typeof setupChecks)[number];
+/** One server the installation has heard from, known by its hostname across restarts. */
+const settingsNodeShape = {
+	hostname: 'text',
+	address: 'text',
+	/** Online holds a serving lease; stopped shut down cleanly; offline went quiet. */
+	state: ['online', 'stopped', 'offline'],
+	/** The key it reads saved secrets with, by its identifier. */
+	settingsKeyId: 'text',
+	startedAt: 'instant',
+	/** Now for an online server, its shutdown for a stopped one, its last report otherwise. */
+	lastSeenAt: 'instant',
+	/** Categories waiting for it to restart. */
+	pendingRestarts: { list: settingsCategories, max: settingsCategories.length },
+	/**
+	 * Categories it couldn't apply; when it kept an earlier revision, the one saved and the one
+	 * it still uses.
+	 */
+	failures: {
+		list: {
+			shape: {
+				category: settingsCategories,
+				savedRevision: { optional: 'count' },
+				appliedRevision: { optional: 'count' }
+			}
+		},
+		max: settingsCategories.length
+	}
+} as const;
+/** CPU in thousandths of a core, memory and disk in bytes. */
+const hostResourcesShape = {
+	shape: { cpuMillis: 'count', memoryBytes: 'count', diskBytes: 'count' }
+} as const;
+
 function pageOf<S extends Shape>(item: S) {
 	return {
 		items: { list: { shape: item }, max: ADMINISTRATION_MAX_PAGE_SIZE },
@@ -1107,7 +1291,29 @@ const userShape = {
 	createdAt: 'instant',
 	disabledAt: { optional: 'instant' },
 	lastLoginAt: { optional: 'instant' },
-	lastActivityAt: { optional: 'instant' }
+	lastActivityAt: { optional: 'instant' },
+	/** Left out for a reader who may not see it; never says "off" to anyone else. */
+	mfa: {
+		optional: {
+			shape: {
+				enabled: 'flag',
+				enabledAt: { optional: 'instant' },
+				method: { optional: 'code' }
+			}
+		}
+	}
+} as const;
+/** One current unit membership or class enrolment, named for reading. */
+const userMembershipShape = {
+	id: 'id',
+	kind: ['academic_unit', 'class'],
+	startAt: 'instant',
+	endAt: { optional: 'instant' },
+	unitName: { optional: 'text' },
+	className: { optional: 'text' },
+	programmeName: { optional: 'text' },
+	levelName: { optional: 'text' },
+	periodName: { optional: 'text' }
 } as const;
 /** One category of an Exam's records, counted as a retention preview counts them. */
 const retentionExamCounts = {
@@ -1303,7 +1509,17 @@ const unitShape = {
 		}
 	}
 } as const;
-const programmeShape = { ...structured, unitId: 'id' } as const;
+const programmeShape = {
+	...structured,
+	unitId: 'id',
+	/** Its years, classes and current students, each counted when the viewer may see them, stopped at 10,000. */
+	levelCount: { optional: 'count' },
+	levelCountAtLeast: { optional: 'flag' },
+	classCount: { optional: 'count' },
+	classCountAtLeast: { optional: 'flag' },
+	studentCount: { optional: 'count' },
+	studentCountAtLeast: { optional: 'flag' }
+} as const;
 const levelShape = { ...structured, programmeId: 'id' } as const;
 const classShape = {
 	...structured,
@@ -1558,6 +1774,7 @@ export const administrationResources = {
 	userPhoto: { dataUrl: 'photo', etag: 'etag' },
 	userSessions: pageOf(userSessionShape),
 	affiliations: pageOf(affiliationShape),
+	userMemberships: pageOf(userMembershipShape),
 	invitations: pageOf(invitationShape),
 	invitation: invitationShape,
 	onboardingImports: pageOf(importSummaryShape),
@@ -1683,6 +1900,8 @@ export const administrationResources = {
 		platform: desktopPlatforms,
 		architecture: desktopArchitectures,
 		newest: 'flag',
+		/** Whether the current Desktop Compatibility Policy refuses this build. */
+		blocked: 'flag',
 		releasedAt: 'instant'
 	}),
 	audits: pageOf(auditShape),
@@ -1838,6 +2057,131 @@ export const administrationResources = {
 		settingsSchema: { optional: 'json' },
 		state: pluginStates
 	}),
+	settingsSchema: {
+		categories: {
+			list: {
+				shape: {
+					category: settingsCategories,
+					label: 'text',
+					help: 'longText',
+					/** Some categories can only be changed on the server's command line. */
+					editable: 'flag',
+					testable: 'flag',
+					fields: { list: { shape: settingFieldShape }, max: 256 }
+				}
+			},
+			max: settingsCategories.length
+		}
+	},
+	settings: {
+		categories: {
+			list: {
+				shape: {
+					category: settingsCategories,
+					revision: 'count',
+					/** The category's settings as JSON text; a stored secret reads as eight asterisks. */
+					value: 'json',
+					updatedAt: 'instant'
+				}
+			},
+			max: settingsCategories.length
+		}
+	},
+	settingsHistory: pageOf({
+		revision: 'count',
+		createdAt: 'instant',
+		/** Who saved it: a person, or someone on the server's command line. */
+		authorKind: ['user', 'operator'],
+		authorId: { optional: 'id' },
+		changedPaths: { list: 'settingPath', max: 256 }
+	}),
+	settingsStatus: {
+		/** What setup still needs, in the server's order. */
+		checklist: {
+			list: { shape: { key: setupChecks, done: 'flag' } },
+			max: setupChecks.length
+		},
+		/** Online servers first, then the others by when they were last seen. */
+		nodes: { list: { shape: settingsNodeShape }, max: 256 },
+		/** Changes saved to apply once no exam is running. */
+		pending: {
+			list: {
+				shape: {
+					id: 'id',
+					category: settingsCategories,
+					authorId: 'id',
+					createdAt: 'instant'
+				}
+			},
+			max: 64
+		}
+	},
+	systemVersion: { version: 'text', commit: 'text', builtAt: 'text' },
+	systemActivity: { openSittings: 'count', activeAttempts: 'count', liveEnvironments: 'count' },
+	executionHosts: {
+		items: {
+			list: {
+				shape: {
+					name: 'text',
+					/** Whether the host answered its last check; if not, nothing else is known. */
+					reachable: 'flag',
+					/** Whether it takes new code environments. */
+					usable: 'flag',
+					images: { list: 'text', max: 256 },
+					networks: { list: 'text', max: 64 },
+					free: hostResourcesShape,
+					/** The most one machine may ask for; zero is no limit. */
+					grantMax: hostResourcesShape
+				}
+			},
+			max: 200
+		}
+	},
+	systemLocales: { items: { list: 'code', max: 256 } },
+	systemTimezones: { items: { list: 'text', max: 1024 } },
+	assistantProviders: {
+		items: {
+			list: { shape: { name: 'code', displayName: 'text', kind: assistantProviderKinds } },
+			max: 64
+		}
+	},
+	assistantModels: { items: { list: { shape: { id: 'text', displayName: 'text' } }, max: 1000 } },
+	settingsPreview: {
+		changes: { list: { shape: settingEffectShape }, max: 256 },
+		/** Each problem in the server's own words, by the setting it names; logic keys on `code`. */
+		errors: { list: { shape: { path: 'settingPath', code: 'code', message: 'longText' } }, max: 256 },
+		affectsExams: 'flag',
+		lockoutRisk: 'flag',
+		reauthenticate: 'flag',
+		/** What is running now, when the change affects exams. */
+		activity: {
+			optional: {
+				shape: { openSittings: 'count', activeAttempts: 'count', liveEnvironments: 'count' }
+			}
+		}
+	},
+	settingsSaved: {
+		category: settingsCategories,
+		revision: 'count',
+		lockoutRisk: 'flag',
+		/** Present when the change waits for no exam to be running. */
+		pendingId: { optional: 'id' },
+		warnings: { list: 'longText', max: 32 }
+	},
+	settingsTest: {
+		testedOn: 'text',
+		checks: {
+			list: {
+				shape: {
+					code: 'code',
+					passed: 'flag',
+					message: 'longText',
+					field: { optional: 'settingPath' }
+				}
+			},
+			max: 64
+		}
+	},
 	retentionExams: {
 		...pageOf({
 			id: 'id',
@@ -1850,7 +2194,10 @@ export const administrationResources = {
 		asOf: 'instant',
 		policyRevision: 'count'
 	}
-} as const satisfies Record<AdministrationReadKind | 'accessPolicyPreflight', Shape>;
+} as const satisfies Record<
+	AdministrationReadKind | 'accessPolicyPreflight' | 'settingsPreview' | 'settingsSaved' | 'settingsTest',
+	Shape
+>;
 
 export type AdministrationResource = keyof typeof administrationResources;
 export type AdministrationValue<R extends AdministrationResource> = ShapeValue<
@@ -1915,7 +2262,11 @@ export const administrationFailures = [
 	/** The selection is larger than one export can hold. */
 	'tooMany',
 	/** Exports aren't available until the retention policy sets how long they are kept. */
-	'notConfigured'
+	'notConfigured',
+	/** File storage can't move to another backend while it holds files. */
+	'storageInUse',
+	/** A server can't be removed from the list while it is online. */
+	'nodeOnline'
 ] as const;
 export type AdministrationFailure = (typeof administrationFailures)[number];
 

@@ -370,22 +370,15 @@ Unknown, obsolete, unauthorized, or malformed references are omitted. Required
 Attempt content is reconstructed from authoritative state. CandidateWindow is
 never a restorable application entrypoint.
 
-Non-sensitive presentation state declares one scope:
+Non-sensitive presentation state is kept through `IStorageService` in one of
+the scopes of [this computer's storage](user-settings.md#this-computers-storage):
+`device` (`APPLICATION`), `person` (`PROFILE`), or window memory. Each persisted
+key is declared once, with the windows that may use it and a validator.
 
-- `device` for application presentation such as window bounds;
-- `principalComposition` for one Principal in AuthenticatedWindow;
-- `attemptPresentation` for safe layout within one Exam Attempt;
-- `windowSession` for state discarded with a window.
-
-Every category declares sensitivity, schema version, and cleanup owner.
-Attempt-presentation data is removed after authoritative completion and cannot
-cross to another Principal or Attempt.
-
-AuthenticatedWindow's sidebar visibility and width persist in the non-sensitive
-device-scoped `prctr.authenticated.layout` category, owned by the authenticated
-frame and cleared with local application data. Responsive hiding never
-overwrites an explicit preference, and unreadable storage falls back to a shown
-232px sidebar for that window.
+AuthenticatedWindow's sidebar visibility and width persist as the device keys
+`authenticated.sidebar.visible` and `authenticated.sidebar.width`, owned by the
+authenticated frame. Responsive hiding never overwrites an explicit preference,
+and a missing value shows a 236px sidebar.
 
 ## Lifecycle and secure transitions
 
@@ -507,14 +500,10 @@ external opener nor unrestricted clipboard access. An absent link adapter render
 plain text. Failed actions show bounded feedback without logging raw errors.
 
 The model, message content and action closures are `windowSession` state and are
-disposed with the window. The private preference adapter stores only
-booleans, bounded source-filter records and one validated position. Application
-suppression and placement use `device`; profile suppression is bound to
-Institution/principal `principalComposition`; workspace suppression is bound to
-Institution/principal/Attempt `attemptPresentation`. Missing bindings or storage
-failures use window memory. These records never restore authority or shadow
-server User Settings. Account/Attempt bindings prevent cross-context preference
-reuse; stale records are inert and are removed with application browser storage.
+disposed with the window. Notifications keep Do not disturb, the bounded
+source-filter records and one validated position as device keys through
+`IStorageService`; any other suppression lasts as long as the window. These
+records never restore authority or shadow server User Settings.
 
 LaunchWindow keeps readiness and authentication feedback within its central task.
 It does not mount a notification center, toast layer, or notification bell, and its

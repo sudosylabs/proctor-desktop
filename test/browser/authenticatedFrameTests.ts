@@ -12,15 +12,22 @@ import { createDesktopWorkbenchContribution } from '../../src/windows/workbench/
 import { authenticatedFrameContribution } from '../../src/windows/authenticated/authenticated.contribution.js';
 import { IAuthenticatedNavigationService } from '../../src/shared/authenticatedNavigation/authenticatedNavigation.js';
 import { ICommandService } from '../../src/vs/platform/commands/common/commands.js';
+import { IStorageService, StorageScope } from '../../src/vs/platform/storage/common/storage.js';
 import { isMacintosh } from '../../src/vs/base/common/platform.js';
 import { settingsContribution } from '../../src/windows/authenticated/settings/settings.contribution.js';
 import type { UserSettingsProjection } from '../../src/shared/settings/settingsRendererProtocol.js';
 import { IBrowserThemeService } from '../../src/windows/workbench/theme/themeService.js';
+import { memorySystemNotifications } from './accountTestServices.ts';
 import { authenticatedWindowServices } from '../../src/windows/authenticated/authenticatedServices.js';
 import { INotificationCenterService } from '../../src/shared/notificationCenter/notificationCenter.js';
+import type {
+	AccountClient,
+	AccountIntent,
+	AccountNotification,
+	AccountResponse
+} from '../../src/shared/account/accountProtocol.js';
 import {
 	inertContribution,
-	unavailableAccount,
 	unavailableAdministration,
 	unusedClipboard
 } from './authenticatedTestServices.js';
@@ -29,11 +36,27 @@ function check(value: unknown, message: string): asserts value {
 	if (!value) { throw new Error(`Authenticated frame: ${message}`); }
 }
 
-async function eventually(predicate: () => boolean, message: string): Promise<void> {
-	const deadline = performance.now() + 2000;
+/**
+ * A resize reaches the frame only through its resize observer, on the next rendering frame, and
+ * a CI runner without a GPU took close to three seconds to draw that frame.
+ */
+const RESIZE_BUDGET = 10_000;
+
+/** Waits for `predicate`, two seconds unless told otherwise; a timeout adds what `observed` reports. */
+async function eventually(
+	predicate: () => boolean,
+	message: string,
+	observed?: () => string,
+	budget = 2000
+): Promise<void> {
+	const deadline = performance.now() + budget;
 
 	while (!predicate()) {
-		if (performance.now() > deadline) { throw new Error(`Authenticated frame: ${message}`); }
+		if (performance.now() > deadline) {
+			const detail = observed === undefined ? '' : ` (${observed()})`;
+			throw new Error(`Authenticated frame: ${message}${detail}`);
+		}
+
 		await new Promise((resolve) => setTimeout(resolve, 10));
 	}
 }
@@ -53,10 +76,7 @@ function key(target: Element, key: string, init: KeyboardEventInit = {}): void {
 	);
 }
 
-const LAYOUT_KEYS = [
-	'prctr.authenticated.layout.sidebarVisible',
-	'prctr.authenticated.layout.sidebarWidth'
-];
+const LAYOUT_KEYS = ['authenticated.sidebar.visible', 'authenticated.sidebar.width'] as const;
 
 /** The production frame in a resizable window-sized frame, with no server or Settings runtime. */
 export async function runAuthenticatedFrameTests(): Promise<void> {
@@ -67,24 +87,104 @@ export async function runAuthenticatedFrameTests(): Promise<void> {
 
 	for (const style of document.head.querySelectorAll('link[rel="stylesheet"], style')) { child.head.append(style.cloneNode(true)); }
 
-	const storage = child.defaultView!.localStorage;
-	const saved = LAYOUT_KEYS.map((name) => [name, storage.getItem(name)] as const);
-	for (const name of LAYOUT_KEYS) { storage.removeItem(name); }
-
 	try {
 		await exerciseFrame(child, frame);
 	} finally {
-		for (const [name, value] of saved) {
-			if (value === null) { storage.removeItem(name); }
-			else { storage.setItem(name, value); }
-		}
-
 		frame.remove();
 	}
 }
 
+/** An inbox page as main sends it; its items are named by the letter their ids repeat. */
+function inboxPage(
+	items: readonly AccountNotification[],
+	unreadCount: number,
+	cursor?: string
+): AccountResponse {
+	return {
+		kind: 'data',
+		data: {
+			section: 'notifications',
+			items,
+			unreadCount,
+			syncCursor: 40,
+			...(cursor === undefined ? {} : { cursor })
+		}
+	};
+}
+
+function serverNotification(
+	letter: string,
+	title: string,
+	at: number,
+	fields: Partial<AccountNotification> = {}
+): AccountNotification {
+	return {
+		id: letter.repeat(26),
+		kind: 'job.failed',
+		severity: 'info',
+		title,
+		body: `${title}, in a sentence.`,
+		createdAt: at,
+		updatedAt: at,
+		read: false,
+		resolved: false,
+		...fields
+	};
+}
+
+/**
+ * Account for the frame: the server inbox answers from `page` and pushes it again on `publish`;
+ * every other read is unavailable. Changes are recorded and succeed.
+ */
+function inboxAccount() {
+	let page = inboxPage([], 0);
+	const listeners = new Set<(response: AccountResponse) => void>();
+	const changes: AccountIntent[] = [];
+	const older: AccountResponse[] = [];
+	const client: AccountClient = {
+		async request(intent) {
+			if (intent.kind === 'readNotifications') { return intent.cursor === undefined ? page : (older.shift() ?? inboxPage([], 0)); }
+
+			if (
+				intent.kind === 'markNotificationRead' ||
+				intent.kind === 'markNotificationsRead' ||
+				intent.kind === 'dismissNotification'
+			) {
+				changes.push(intent);
+
+				return { kind: 'success' };
+			}
+
+			return { kind: 'error', reason: 'unavailable' };
+		},
+		observe(intent, listener) {
+			if (intent.kind !== 'readNotifications') {
+				void Promise.resolve().then(() => listener({ kind: 'error', reason: 'unavailable' }));
+
+				return { dispose() { } };
+			}
+
+			listeners.add(listener);
+			void Promise.resolve().then(() => listener(page));
+
+			return { dispose: () => listeners.delete(listener) };
+		}
+	};
+
+	return {
+		client,
+		changes,
+		older,
+		publish(next: AccountResponse) {
+			if (next.kind === 'data') { page = next; }
+			for (const listener of listeners) { listener(next); }
+		}
+	};
+}
+
 async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Promise<void> {
 	let signOuts = 0;
+	const inbox = inboxAccount();
 	const settingsListeners = new Set<(projection: UserSettingsProjection) => void>();
 	let resolveSnapshot!: (projection: UserSettingsProjection) => void;
 	const projection = (
@@ -99,6 +199,7 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			highContrast: false,
 			zoomPercent: 100,
 			reducedMotion: false,
+			appFont: 'ibm-plex-sans',
 			...presented
 		}
 	});
@@ -184,21 +285,24 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 					signOuts++;
 					throw new Error('sign-out unavailable');
 				},
-				account: unavailableAccount,
+				account: inbox.client,
 				administration: unavailableAdministration,
 				settings: settingsClient,
-				clipboard: unusedClipboard
+				clipboard: unusedClipboard,
+				systemNotifications: memorySystemNotifications()
 			})
 		}
 	);
-	const [navigation, commands, themes] = result.instantiationService.invokeFunction(
+	const [navigation, commands, themes, storage] = result.instantiationService.invokeFunction(
 		(accessor) =>
 			[
 				accessor.get(IAuthenticatedNavigationService),
 				accessor.get(ICommandService),
-				accessor.get(IBrowserThemeService)
+				accessor.get(IBrowserThemeService),
+				accessor.get(IStorageService)
 			] as const
 	);
+	const stored = (key: string) => storage.get(key, StorageScope.APPLICATION);
 	const shell = result.shell;
 	const root = shell.element;
 	const rail = shell.part('navigation');
@@ -338,7 +442,7 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			[...sidebar.querySelectorAll('.prctr-area-sidebar__section-title')]
 				.filter((title) => !title.closest('[hidden]'))
 				.map((title) => title.textContent)
-				.join() === 'People,Organisation,Access,Exams,Records,Operations',
+				.join() === 'People,Organisation,Access,Exams,Records,Operations,Server',
 			'Administration groups its pages under their headings'
 		);
 		entry('users')!.click();
@@ -384,7 +488,7 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 		check(sidebar.hidden && presentation() === 'hidden', 'Hide sidebar hides it');
 		check(document.activeElement === topButton('showSidebar'), 'Focus moves to Show sidebar');
 		check(
-			document.defaultView!.localStorage.getItem(LAYOUT_KEYS[0]!) === 'false',
+			stored(LAYOUT_KEYS[0]) === 'false',
 			'Hidden preference is saved'
 		);
 		await frameLayout();
@@ -427,7 +531,7 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 
 		check(sash.getAttribute('aria-valuenow') === '200', 'Sidebar width stops at its minimum');
 		check(
-			document.defaultView!.localStorage.getItem(LAYOUT_KEYS[1]!) === '200',
+			stored(LAYOUT_KEYS[1]) === '200',
 			'Width is saved'
 		);
 		key(sash, 'Home');
@@ -437,9 +541,17 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			'Narrow windows hide the sidebar without overwriting the preference, then overlay it.'
 		);
 		frame.style.width = '800px';
-		await eventually(() => presentation() === 'hidden', 'Narrow window hides the sidebar');
+		await eventually(
+			() => presentation() === 'hidden',
+			'Narrow window hides the sidebar',
+			() =>
+				`presentation ${presentation()}, shell ${root.clientWidth} of ${root.scrollWidth}, ` +
+				`frame ${frame.getBoundingClientRect().width}, viewport ` +
+				`${root.ownerDocument.documentElement.clientWidth}`,
+			RESIZE_BUDGET
+		);
 		check(
-			document.defaultView!.localStorage.getItem(LAYOUT_KEYS[0]!) === 'true',
+			stored(LAYOUT_KEYS[0]) === 'true',
 			'Responsive hiding keeps the preference'
 		);
 		topButton('showSidebar').click();
@@ -457,7 +569,12 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			'Choosing a page closes the overlay'
 		);
 		frame.style.width = '1180px';
-		await eventually(() => presentation() === 'docked', 'Wide window docks the sidebar again');
+		await eventually(
+			() => presentation() === 'docked',
+			'Wide window docks the sidebar again',
+			() => `presentation ${presentation()}, shell ${root.clientWidth}`,
+			RESIZE_BUDGET
+		);
 
 		step('Areas follow fresh server context.');
 		navigation.setProductAreas(['account']);
@@ -603,6 +720,105 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 		check(panel.inert, 'A click outside closes the panel');
 		for (const id of ['result', 'opens', 'toast', 'more']) { center.dismiss(`test.${id}:${run}`); }
 
+		step('The panel lists the server inbox with its severity, and changes it on the server.');
+		const sent = inbox.changes.length;
+		inbox.older.push(
+			inboxPage(
+				[
+					serverNotification('d', 'Your access changed', now - 6 * 86_400_000, {
+						read: true
+					})
+				],
+				0
+			)
+		);
+		inbox.publish(
+			inboxPage(
+				[
+					serverNotification('a', 'Mail isn’t being delivered', now - 60_000, {
+						kind: 'mail.delivery_failing',
+						severity: 'failure',
+						subject: { type: 'mail_deliveries', id: 'mail' }
+					}),
+					serverNotification('b', 'Import finished with errors', now - 120_000, {
+						kind: 'onboarding_import.completed_with_errors',
+						severity: 'attention'
+					}),
+					serverNotification('c', 'Execution host unreachable', now - 3 * 86_400_000, {
+						kind: 'execution_host.unreachable',
+						severity: 'failure',
+						read: true,
+						resolved: true
+					})
+				],
+				2,
+				'older'
+			)
+		);
+		await eventually(() => countText() === '2', 'the server’s unread count');
+		bell.click();
+		const serverRow = (title: string) => row(title).dataset;
+		check(
+			rowTitles().join('|') ===
+			'Mail isn’t being delivered|Import finished with errors|Execution host unreachable',
+			'Server notifications are listed newest change first'
+		);
+		check(
+			serverRow('Mail isn’t').severity === 'failure' &&
+			serverRow('Import finished').severity === 'attention' &&
+			serverRow('Execution host').resolved === 'true' &&
+			row('Execution host').textContent!.includes('Resolved') &&
+			!row('Execution host').querySelector('time'),
+			'Severity colours the glyph, and a settled one says Resolved in place of its time'
+		);
+		const more = panel.querySelector<HTMLButtonElement>('.prctr-notification-center__more')!;
+		check(more.checkVisibility(), 'Show more is offered while older notifications remain');
+		more.click();
+		await eventually(
+			() => rowTitles().includes('Your access changed'),
+			'an older page after Show more'
+		);
+		check(!more.checkVisibility(), 'Show more goes once the last page is shown');
+		row('Import finished')
+			.querySelector<HTMLButtonElement>('[aria-label="Dismiss"]')!
+			.click();
+		check(
+			!rowTitles().includes('Import finished with errors') && countText() === '1',
+			'Dismiss removes a server notification at once'
+		);
+		panel.querySelector<HTMLButtonElement>('.prctr-notification-center__mark-all')!.click();
+		await eventually(
+			() => inbox.changes.length === sent + 2,
+			'the dismiss and read-all changes',
+			() =>
+				`${JSON.stringify(inbox.changes)}, mark all ${panel.querySelector<HTMLElement>('.prctr-notification-center__mark-all')!.hidden ? 'hidden' : 'shown'}`
+		);
+		check(
+			JSON.stringify(inbox.changes.slice(sent)) ===
+			JSON.stringify([
+				{ kind: 'dismissNotification', id: 'b'.repeat(26) },
+				{ kind: 'markNotificationsRead', upTo: 40 }
+			]) && count.hidden,
+			'Dismiss and Mark all as read are sent to the server, up to what was shown'
+		);
+		inbox.publish({ kind: 'error', reason: 'unavailable' });
+		await eventually(
+			() =>
+				panel.querySelector<HTMLElement>('.prctr-notification-center__offline')!.checkVisibility(),
+			'the offline notice'
+		);
+		check(
+			rowTitles().includes('Mail isn’t being delivered') &&
+			!row('Mail isn’t').querySelector('[aria-label="Dismiss"]'),
+			'Offline, the last list stays and server notifications can’t be changed'
+		);
+		panel.querySelector<HTMLButtonElement>('[aria-label="Notification settings"]')!.click();
+		check(
+			panel.inert && nav().current === 'account' && nav().accountPage === 'settings',
+			'The gear opens Settings'
+		);
+		inbox.publish(inboxPage([], 0));
+
 		step('Cmd/Ctrl+K focuses search; a modal blocks frame shortcuts.');
 		key(document.body, 'k', { code: 'KeyK', metaKey: isMacintosh, ctrlKey: !isMacintosh });
 		check(
@@ -636,6 +852,19 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			'High contrast uses the high-contrast theme of the chosen scheme'
 		);
 		check(motion() === 'full', 'Full motion returns');
+		const appFont = (): string =>
+			document.documentElement.style.getPropertyValue('--prctr-typography-font-application');
+		check(appFont().startsWith('"IBM Plex Sans"'), 'Pages start in IBM Plex Sans');
+
+		for (const listener of settingsListeners) { listener(projection({ appFont: 'lexend' })); }
+
+		check(appFont().startsWith('"Lexend"'), 'A chosen app font applies to the window');
+		check(
+			document.documentElement.style
+				.getPropertyValue('--prctr-typography-font-monospace')
+				.startsWith('"IBM Plex Mono"'),
+			'Identifiers stay in IBM Plex Mono'
+		);
 		navigation.selectAccountPage('profile');
 		key(document.body, ',', {
 			code: 'Comma',

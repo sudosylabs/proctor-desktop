@@ -20,6 +20,8 @@ export interface PageDetail {
 	readonly note?: { readonly text: string; readonly tone: StatusBadgeTone };
 	/** The value names a problem, such as Refused, or something to look at, such as a flag. */
 	readonly tone?: 'failure' | 'attention';
+	/** What the value was, shown quietly before it with an arrow, as a change under review. */
+	readonly before?: string;
 }
 
 /**
@@ -50,6 +52,12 @@ export function renderDetails(
 								tone: detail.tone ?? ''
 							}
 						},
+						...(detail.before === undefined
+							? []
+							: [
+								$('span.prctr-page-details__before', { textContent: detail.before }),
+								$('span.prctr-page-details__arrow', { textContent: '→', attrs: { 'aria-hidden': 'true' } })
+							]),
 						detail.value,
 						// A note is a word after the value, such as Verified, as the boards draw it.
 						...(detail.note === undefined

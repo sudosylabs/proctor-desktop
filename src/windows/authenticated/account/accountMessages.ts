@@ -36,11 +36,6 @@ const sharedMessages = Object.freeze({
 		defaultMessage: 'Sign-in and security',
 		description: 'Heading of the Account Sign-in and security page.'
 	}),
-	securityDescription: defineMessage({
-		id: 'account.page.security.description',
-		defaultMessage: 'How you sign in to Proctor, and what protects your account.',
-		description: 'Description under the Sign-in and security heading.'
-	}),
 	sessionsTitle: defineMessage({
 		id: 'account.page.sessions.title',
 		defaultMessage: 'Sessions and devices',
@@ -74,7 +69,7 @@ const sharedMessages = Object.freeze({
 	}),
 	settingsDescription: defineMessage({
 		id: 'account.page.settings.description',
-		defaultMessage: 'Saved to your account, so they follow you to any computer.',
+		defaultMessage: 'Saved to your account and used on every computer you sign in to.',
 		description: 'Description under the Settings heading.'
 	}),
 	pixels: defineMessage({
@@ -89,7 +84,7 @@ const sharedMessages = Object.freeze({
 	}),
 	failureBusy: defineMessage({
 		id: 'account.failure.busy',
-		defaultMessage: 'Other changes to this are still being saved. Try again in a moment.',
+		defaultMessage: 'Another change to this is still being saved. Try again in a moment.',
 		description: 'Too many changes to the same account data are already waiting.'
 	}),
 	failureUnavailable: defineMessage({
@@ -143,7 +138,7 @@ const sharedMessages = Object.freeze({
 	failureCancelled: defineMessage({
 		id: 'account.failure.cancelled',
 		defaultMessage: 'Stopped before it finished. Nothing changed.',
-		description: 'The person cancelled a browser step, or it was cancelled in Proctor.'
+		description: 'The person canceled a browser step, or it was canceled in Proctor.'
 	}),
 	failureExpired: defineMessage({
 		id: 'account.failure.expired',
@@ -270,12 +265,6 @@ const sharedMessages = Object.freeze({
 		defaultMessage: 'Account history',
 		description: 'Heading of the Account history page: what was done with the account.'
 	}),
-	historyDescription: defineMessage({
-		id: 'account.page.history.description',
-		defaultMessage:
-			'Everything done with your account or by it: by you, an administrator or Proctor itself.',
-		description: 'Description under the Account history heading.'
-	})
 });
 
 /** Every message the Account contribution registers, shared and page-owned, by its key. */

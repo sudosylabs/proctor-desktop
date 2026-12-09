@@ -309,7 +309,8 @@ export class UserSettingsCoordinator {
 			highContrast: this._effective.get('workbench.preferHighContrast'),
 			colorCustomizations: this._effective.get('workbench.colorCustomizations'),
 			zoomPercent: this._effective.get('window.zoomLevel'),
-			reducedMotion: this._effective.get('accessibility.reducedMotion')
+			reducedMotion: this._effective.get('accessibility.reducedMotion'),
+			appFont: this._effective.get('workbench.fontFamily')
 		});
 	}
 

@@ -15,8 +15,8 @@ import { IInstantiationService } from '../../../../vs/platform/instantiation/com
 import type { PageView } from '../../pages/pagePane.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
 import { PageFilters } from '../../pages/pageFilters.js';
+import type { PageFilterPill } from '../../pages/pageFilterPill.js';
 import { PageSection } from '../../pages/pageSection.js';
-import type { SelectControl } from '../../../workbench/controls/selectControl.js';
 import { PageTable } from '../../pages/pageTable.js';
 import { IAuthenticatedNavigationService } from '../../../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import type { ActivityFormat } from '../activityFormat.js';
@@ -32,7 +32,7 @@ type FlagFilter = 'with' | 'without' | typeof ANY;
 export class ReviewPage extends Disposable implements PageView {
 	private readonly status: PageSection;
 	private readonly filters: PageFilters;
-	private readonly examSelect: SelectControl<string>;
+	private readonly examSelect: PageFilterPill<string>;
 	/** Narrowing over what was read: the server's list has no search or exam filter. */
 	private find = '';
 	private exam = ANY;
@@ -54,7 +54,7 @@ export class ReviewPage extends Disposable implements PageView {
 	) {
 		super();
 		const f = format;
-		this.filters = this._register(new PageFilters(body));
+		this.filters = this._register(instantiationService.createInstance(PageFilters, body));
 		this.filters.addSearch(f.m('findCandidate'), (text) => {
 			this.find = (text ?? '').trim().toLocaleLowerCase();
 			this.render();

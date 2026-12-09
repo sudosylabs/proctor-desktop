@@ -13,6 +13,10 @@ const harnessTimeout = setTimeout(() => {
 	app.exit(1);
 }, 45_000);
 
+// Dates and numbers follow the system's regional format; the fixtures expect British English
+// on every runner, whatever region the machine is set to.
+app.commandLine.appendSwitch('lang', 'en-GB');
+
 void app.whenReady().then(runHarness).catch(failHarness);
 
 async function runHarness(): Promise<void> {

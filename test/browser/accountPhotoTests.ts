@@ -183,7 +183,8 @@ export async function runAccountPhotoTests(document: Document): Promise<void> {
 				(reason: string) => reason,
 				() => undefined,
 				() => undefined,
-				{ show: () => undefined, close: () => undefined }
+				{ show: () => undefined, close: () => undefined },
+				() => undefined
 			)
 		])
 	);

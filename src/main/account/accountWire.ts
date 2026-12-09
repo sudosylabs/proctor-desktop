@@ -16,6 +16,8 @@ import {
 	type SessionBinding
 } from '../../shared/serverApi/projection.js';
 import {
+	accountNotificationSeverities,
+	accountNotificationSubjectTypes,
 	validateAccountResponse,
 	type AccountData,
 	ACCOUNT_HISTORY_PAGE_SIZE,
@@ -265,6 +267,43 @@ export function readAccountGrantableScopes(raw: unknown): AccountData {
 			}),
 			moreAcademicUnits: g.academic_units_has_more
 		}
+	});
+}
+
+/**
+ * One page of the inbox. A subject of a type the Desktop does not know is left out, and so is an
+ * unknown severity, which reads as `info`; the server's own text is always shown.
+ */
+export function readAccountNotifications(raw: unknown): AccountData {
+	const page = record(raw);
+
+	return checked({
+		section: 'notifications',
+		items: accountList(page.items, 100).map((value) => {
+			const n = record(value);
+			const subject = n.subject === undefined ? undefined : record(n.subject);
+			const knownSubject =
+				subject !== undefined &&
+				(accountNotificationSubjectTypes as readonly unknown[]).includes(subject.type);
+
+			return {
+				id: n.id,
+				kind: n.kind,
+				severity: (accountNotificationSeverities as readonly unknown[]).includes(n.severity)
+					? n.severity
+					: 'info',
+				title: n.title,
+				body: n.body,
+				createdAt: accountInstant(n.created_at),
+				updatedAt: accountInstant(n.updated_at),
+				read: n.read_at !== undefined,
+				resolved: n.resolved_at !== undefined,
+				...(knownSubject ? { subject: { type: subject.type, id: subject.id } } : {})
+			};
+		}),
+		unreadCount: page.unread_count,
+		syncCursor: page.sync_cursor,
+		...(page.next_cursor === undefined ? {} : { cursor: page.next_cursor })
 	});
 }
 

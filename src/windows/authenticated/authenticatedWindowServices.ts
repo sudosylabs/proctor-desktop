@@ -33,10 +33,6 @@ import {
 } from '../../vs/platform/markdown/browser/markdownRenderer.js';
 import { IOpenerService } from '../../vs/platform/opener/common/opener.js';
 import { IQuickInputService } from '../../vs/platform/quickinput/common/quickInput.js';
-import {
-	IStorageService,
-	InMemoryStorageService
-} from '../../vs/platform/storage/common/storage.js';
 import { ITelemetryService } from '../../vs/platform/telemetry/common/telemetry.js';
 import { NullTelemetryService } from '../../vs/platform/telemetry/common/telemetryUtils.js';
 import { IBrowserThemeService } from '../workbench/theme/themeService.js';
@@ -112,7 +108,6 @@ export async function installAuthenticatedWindowServices(
 	services.set(IEditorWorkbenchLayoutService, layout);
 	disposables.add(instantiationService.createInstance(ModernUIContribution));
 	services.set(IListService, disposables.add(new ListService()));
-	services.set(IStorageService, disposables.add(new InMemoryStorageService()));
 	services.set(ITelemetryService, NullTelemetryService);
 	services.set(IMenuService, disposables.add(instantiationService.createInstance(MenuService)));
 	services.set(

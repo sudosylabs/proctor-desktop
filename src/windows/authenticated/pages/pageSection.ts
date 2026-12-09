@@ -98,7 +98,8 @@ export interface PageEmpty {
 	/** Drawn beside the words in a section within a page; a page-wide state is text only. */
 	readonly icon?: ProctorIconId;
 	readonly title?: string;
-	readonly text: string;
+	/** A useful line under the title; left out when it would only restate the title. */
+	readonly text?: string;
 	readonly action?: { readonly label: string; readonly icon: ProctorIconId; run(): void };
 	/** A quieter second way on, such as showing the list without its filter. */
 	readonly secondary?: { readonly label: string; readonly icon: ProctorIconId; run(): void };
@@ -433,8 +434,9 @@ export class PageSection extends Disposable {
 		this.description.hidden = !description;
 	}
 
-	focusHeading(): void {
-		this.heading.focus();
+	/** `preventScroll` when the page has already scrolled the section into view itself. */
+	focusHeading(options?: FocusOptions): void {
+		this.heading.focus(options);
 	}
 
 	/**
@@ -477,7 +479,7 @@ export class PageSection extends Disposable {
 				content
 			);
 			// A section that has just failed says so once, for those who can't see it.
-			if (!wasFailed) { this.pane.announce(content.title ?? content.text); }
+			if (!wasFailed) { this.pane.announce(content.title ?? content.text ?? ''); }
 
 			return;
 		}
@@ -620,7 +622,8 @@ export class PageSection extends Disposable {
 		this.state.dataset.titled = String(content.title !== undefined);
 		this.stateTitle.textContent = content.title ?? '';
 		this.stateTitle.hidden = content.title === undefined;
-		this.stateText.textContent = content.text;
+		this.stateText.textContent = content.text ?? '';
+		this.stateText.hidden = content.text === undefined || content.text === '';
 		// A failure that trying again cannot fix, such as a refusal, offers no retry.
 		this.retry.element.hidden = kind !== 'failure' || this.retryHandler === undefined;
 		const icon =

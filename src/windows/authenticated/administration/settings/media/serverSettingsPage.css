@@ -1,0 +1,266 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+/* The server's Settings: the categories beside the open one's groups of settings. */
+@layer contributions {
+	/* Its own width, not the window's, decides the layout, so a side panel counts too. */
+	.prctr-admin-settings {
+		container-name: prctr-admin-settings;
+		container-type: inline-size;
+	}
+	.prctr-admin-settings .prctr-admin-settings__layout {
+		align-items: flex-start;
+		display: flex;
+	}
+	/* The hairline between them runs the settings' full height (on the settings, below), however
+	   short the aside. The categories stay in view while the settings scroll, and scroll on their own when long:
+	   below the window's top bar (52px), with the page's 24px above and below. */
+	.prctr-admin-settings .prctr-admin-settings__aside {
+		box-sizing: border-box;
+		display: flex;
+		flex: none;
+		flex-direction: column;
+		gap: 1px;
+		inline-size: 232px;
+		inset-block-start: 24px;
+		max-block-size: calc(100vh - 52px - 48px);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		padding-inline-end: 16px;
+		position: sticky;
+		/* It scrolls by wheel, trackpad and keyboard focus, without a scrollbar of its own. */
+		scrollbar-width: none;
+	}
+	/* Each keeps its height when the aside is capped; the aside scrolls instead. */
+	.prctr-admin-settings .prctr-admin-settings__aside > * {
+		flex: none;
+	}
+	.prctr-admin-settings .prctr-admin-settings__picker {
+		align-items: center;
+		background: var(--prctr-color-background-card);
+		block-size: 36px;
+		border: 0;
+		border-radius: 6px;
+		box-shadow: inset 0 0 0 1px var(--prctr-color-border-field);
+		box-sizing: border-box;
+		color: var(--prctr-color-text-primary);
+		cursor: pointer;
+		display: none;
+		font: inherit;
+		font-size: 13.5px;
+		gap: 8px;
+		inline-size: 100%;
+		padding: 0 12px;
+	}
+	.prctr-admin-settings .prctr-admin-settings__picker:hover {
+		background: var(--prctr-color-interaction-hover);
+	}
+	.prctr-admin-settings .prctr-admin-settings__picker:focus-visible {
+		outline: 2px solid var(--prctr-color-border-focus);
+		outline-offset: 2px;
+	}
+	.prctr-admin-settings .prctr-admin-settings__picker-label {
+		color: var(--prctr-color-text-secondary);
+	}
+	.prctr-admin-settings .prctr-admin-settings__picker-value {
+		flex: 1;
+		font-weight: var(--prctr-typography-weight-medium);
+		overflow: hidden;
+		text-align: start;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.prctr-admin-settings .prctr-admin-settings__aside-title {
+		align-items: center;
+		block-size: 28px;
+		color: var(--prctr-color-text-primary);
+		display: flex;
+		font-size: 13px;
+		font-weight: var(--prctr-typography-weight-semibold);
+		margin-block-end: 6px;
+		padding-inline-start: 8px;
+	}
+	.prctr-admin-settings .prctr-admin-settings__aside-group {
+		color: var(--prctr-color-text-tertiary);
+		display: block;
+		font-size: 12px;
+		font-weight: var(--prctr-typography-weight-medium);
+		line-height: 16px;
+		padding: 10px 8px 4px;
+	}
+	.prctr-admin-settings .prctr-admin-settings__aside-item,
+	.prctr-admin-settings .prctr-admin-settings__aside-part {
+		align-items: center;
+		background: transparent;
+		border: 0;
+		color: var(--prctr-color-text-primary);
+		cursor: pointer;
+		display: flex;
+		font: inherit;
+		text-align: start;
+	}
+	.prctr-admin-settings .prctr-admin-settings__aside-item {
+		block-size: 32px;
+		border-radius: 6px;
+		font-size: 13.5px;
+		padding: 0 8px;
+	}
+	.prctr-admin-settings .prctr-admin-settings__aside-item:hover {
+		background: var(--prctr-color-interaction-hover);
+	}
+	.prctr-admin-settings .prctr-admin-settings__aside-item[aria-current='page'] {
+		background: var(--prctr-color-interaction-selected);
+		font-weight: var(--prctr-typography-weight-medium);
+	}
+	/* The open category's groups, under it, to jump through a long category. */
+	.prctr-admin-settings .prctr-admin-settings__aside-part {
+		block-size: 28px;
+		color: var(--prctr-color-text-secondary);
+		font-size: 13px;
+		padding: 0 8px 0 20px;
+	}
+	.prctr-admin-settings .prctr-admin-settings__aside-part:hover {
+		color: var(--prctr-color-text-primary);
+	}
+	.prctr-admin-settings
+		:is(.prctr-admin-settings__aside-item, .prctr-admin-settings__aside-part):focus-visible {
+		outline: 2px solid var(--prctr-color-border-focus);
+		outline-offset: -2px;
+	}
+	.prctr-admin-settings .prctr-admin-settings__main {
+		align-self: stretch;
+		box-shadow: inset 1px 0 0 var(--prctr-color-border-default);
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 28px;
+		min-inline-size: 0;
+		padding-inline-start: 32px;
+	}
+	/* A value shown rather than typed, such as a secret's Set, with the button that changes it. */
+	.prctr-admin-settings .prctr-admin-settings__value-line {
+		align-items: center;
+		display: flex;
+		gap: 8px;
+		justify-content: flex-end;
+	}
+	.prctr-admin-settings .prctr-admin-settings__value {
+		color: var(--prctr-color-text-primary);
+		font-size: 13px;
+		line-height: 20px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.prctr-admin-settings .prctr-admin-settings__value[data-mono='true'] {
+		font-family: var(--prctr-typography-font-monospace);
+		font-size: 12.5px;
+	}
+	.prctr-admin-settings .prctr-admin-settings__value[data-quiet='true'] {
+		color: var(--prctr-color-text-tertiary);
+	}
+	.prctr-admin-settings .prctr-admin-settings__value[data-field='true'] {
+		align-items: center;
+		background: var(--prctr-theme-input-background);
+		block-size: 32px;
+		border-radius: 6px;
+		box-shadow: inset 0 0 0 1px var(--prctr-theme-input-border);
+		box-sizing: border-box;
+		display: flex;
+		inline-size: 216px;
+		padding: 0 12px;
+	}
+	/* A list of short values: chips that can be removed, then a field that adds one. */
+	.prctr-admin-settings .prctr-admin-settings__chips {
+		align-items: center;
+		background: var(--prctr-color-background-card);
+		border-radius: 6px;
+		box-shadow: inset 0 0 0 1px var(--prctr-color-border-field);
+		box-sizing: border-box;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		min-block-size: 32px;
+		padding: 3px;
+	}
+	.prctr-admin-settings .prctr-admin-settings__chip {
+		align-items: center;
+		background: var(--prctr-color-interaction-hover);
+		border-radius: 4px;
+		color: var(--prctr-color-text-primary);
+		display: inline-flex;
+		font-family: var(--prctr-typography-font-monospace);
+		font-size: 12px;
+		gap: 2px;
+		block-size: 24px;
+		padding: 0 2px 0 8px;
+		white-space: nowrap;
+	}
+	.prctr-admin-settings .prctr-admin-settings__chip-remove {
+		align-items: center;
+		background: transparent;
+		block-size: 20px;
+		border: 0;
+		border-radius: 4px;
+		color: var(--prctr-color-text-secondary);
+		cursor: pointer;
+		display: inline-flex;
+		font: inherit;
+		inline-size: 20px;
+		justify-content: center;
+		padding: 0;
+	}
+	.prctr-admin-settings .prctr-admin-settings__chip-remove:hover {
+		background: var(--prctr-color-interaction-hover);
+	}
+	.prctr-admin-settings .prctr-admin-settings__chip-input {
+		background: transparent;
+		border: 0;
+		color: var(--prctr-color-text-primary);
+		flex: 1;
+		font-family: var(--prctr-typography-font-application);
+		font-size: 13px;
+		min-inline-size: 80px;
+		outline: none;
+		padding: 0 6px;
+	}
+	.prctr-admin-settings .prctr-admin-settings__chips:focus-within {
+		box-shadow:
+			inset 0 0 0 1.5px var(--prctr-color-brand-accent),
+			0 0 0 3px var(--prctr-color-border-focus);
+	}
+	/* Too narrow for the aside, such as beside a side panel: a picker above the settings. */
+	@container prctr-admin-settings (max-width: 760px) {
+		.prctr-admin-settings .prctr-admin-settings__layout {
+			align-items: stretch;
+			flex-direction: column;
+			gap: 16px;
+		}
+		.prctr-admin-settings .prctr-admin-settings__aside {
+			display: none;
+		}
+		.prctr-admin-settings .prctr-admin-settings__picker {
+			display: flex;
+		}
+		.prctr-admin-settings .prctr-admin-settings__main {
+			box-shadow: none;
+			padding-inline-start: 0;
+		}
+	}
+	@media (forced-colors: active) {
+		.prctr-admin-settings .prctr-admin-settings__aside-item[aria-current='page'] {
+			outline: 1px solid Highlight;
+		}
+		.prctr-admin-settings .prctr-admin-settings__chips,
+		.prctr-admin-settings .prctr-admin-settings__picker {
+			border: 1px solid CanvasText;
+		}
+		.prctr-admin-settings .prctr-admin-settings__main {
+			border-inline-start: 1px solid CanvasText;
+		}
+	}
+}

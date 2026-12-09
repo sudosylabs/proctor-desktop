@@ -18,6 +18,7 @@ import { IAuthenticatedNavigationService } from '../../../../shared/authenticate
 import { IAdministrationFormatService, type AdministrationText } from '../administrationFormat.js';
 import { AdminChanges, AdminConfirmation } from '../widgets/adminChanges.js';
 import { PageFilters } from '../../pages/pageFilters.js';
+import type { PageFilterPill } from '../../pages/pageFilterPill.js';
 import { AdminList, type AdminListItem, type AdminTone } from '../widgets/adminList.js';
 import { jobTypes } from '../codes/codeMessages.js';
 
@@ -30,17 +31,15 @@ export const JOB_STATE: Readonly<
 > = {
 	queued: { text: 'jobQueued', tone: 'neutral' },
 	running: { text: 'jobRunning', tone: 'progress' },
-	cancel_requested: { text: 'jobCancelRequested', tone: 'progress' },
+	cancel_requested: { text: 'jobCancelRequested', tone: 'attention' },
 	succeeded: { text: 'jobSucceeded', tone: 'neutral' },
 	failed: { text: 'jobFailed', tone: 'failure' },
 	canceled: { text: 'jobCanceled', tone: 'neutral' }
 };
 const ANY = 'any';
 const NOT_DONE = 'notDone';
-const DONE = 'done';
 /** Work still to happen, or that failed and may need a retry. */
 const NOT_DONE_STATES: readonly State[] = ['queued', 'running', 'cancel_requested', 'failed'];
-const DONE_STATES: readonly State[] = ['succeeded', 'canceled'];
 
 /** A short duration, as in "48 s", "4 min" or "2 h". */
 export function duration(format: IAdministrationFormatService, ms: number): string {
@@ -58,6 +57,7 @@ export class JobsPage extends Disposable implements PageView {
 	private query: JobsQuery = { status: [...NOT_DONE_STATES] };
 	private readonly changes: AdminChanges;
 	private readonly dialog = this._register(new MutableDisposable<IDisposable>());
+	private readonly status: PageFilterPill<State | typeof ANY | typeof NOT_DONE>;
 
 	constructor(
 		body: HTMLElement,
@@ -69,14 +69,13 @@ export class JobsPage extends Disposable implements PageView {
 	) {
 		super();
 		this.changes = this._register(instantiationService.createInstance(AdminChanges));
-		const filters = this._register(new PageFilters(body));
-		// Finished and routine runs are under Done, so the page opens on what may need you.
-		filters.addSelect<State | typeof ANY | typeof NOT_DONE | typeof DONE>(
+		const filters = this._register(instantiationService.createInstance(PageFilters, body));
+		// The page opens on what may need you: work still to happen, and what failed.
+		this.status = filters.addSelect<State | typeof ANY | typeof NOT_DONE>(
 			format.text('jobsStatus'),
 			'status.success',
 			[
 				{ value: NOT_DONE, label: format.text('jobsNotDone') },
-				{ value: DONE, label: format.text('jobsDone') },
 				{ value: ANY, label: format.text('jobsAny') },
 				...jobStates.map((state) => ({
 					value: state,
@@ -84,19 +83,7 @@ export class JobsPage extends Disposable implements PageView {
 				}))
 			],
 			ANY,
-			(state) => {
-				const { status: _status, ...rest } = this.query;
-				this.query =
-					state === ANY
-						? rest
-						: state === NOT_DONE
-							? { ...rest, status: [...NOT_DONE_STATES] }
-							: state === DONE
-								? { ...rest, status: [...DONE_STATES] }
-								: { ...rest, status: [state] };
-				this.list.setQuery(this.query);
-			},
-			// The page opens on what may need you, shown as a filter that is set.
+			(state) => this.setStatus(state),
 			{ initial: NOT_DONE }
 		);
 		// Every kind the desktop has words for, by those words.
@@ -114,12 +101,26 @@ export class JobsPage extends Disposable implements PageView {
 				this.list.setQuery(this.query);
 			}
 		);
+		// The server orders jobs by when they were created; Order and the column agree.
+		const order = filters.addSelect<'desc' | 'asc'>(
+			format.text('jobsOrder'),
+			'action.sortDescending',
+			[
+				{ value: 'desc', label: format.text('jobsNewest') },
+				{ value: 'asc', label: format.text('jobsOldest') }
+			],
+			'desc',
+			(dir) => this.list.sortBy({ key: 'created', dir })
+		);
 		this.list = this._register(
 			instantiationService.createInstance(AdminList<'jobs'>, body, 'jobs', this.query, {
 				label: format.text('jobsTable'),
-				description: format.text('jobsDoneNote'),
 				fixedPageSize: true,
 				filters,
+				filtered: (query) =>
+					query.type !== undefined ||
+					query.status?.length !== NOT_DONE_STATES.length ||
+					!NOT_DONE_STATES.every((state) => query.status?.includes(state)),
 				columns: [
 					{
 						label: format.text('jobsJob'),
@@ -127,39 +128,37 @@ export class JobsPage extends Disposable implements PageView {
 						cell: (job) => ({
 							kind: 'text',
 							primary: format.code('jobType', job.type),
-							secondary:
-								job.subject ??
-								(job.createdById === undefined
-									? format.text('jobsStartedByProctor')
-									: job.createdByName === undefined
-										? ''
-										: format.text('jobsStartedBy', {
-											name: job.createdByName
-										})),
+							secondary: job.type,
+							secondaryMono: true,
 							strong: true
 						})
 					},
 					{
-						label: format.text('jobsStarted'),
+						label: format.text('jobsStartedByColumn'),
+						width: '190px',
+						priority: 3,
+						cell: (job) =>
+							job.createdById === undefined
+								? { kind: 'text', primary: format.text('jobsProctor'), quiet: true }
+								: { kind: 'text', primary: job.createdByName ?? '' }
+					},
+					{
+						label: format.text('jobsCreated'),
 						width: '120px',
 						align: 'end',
 						priority: 2,
-						sort: { key: 'started', first: 'desc' },
+						sort: { key: 'created', first: 'desc' },
 						cell: (job) => ({
 							kind: 'text',
-							primary:
-								job.startedAt === undefined
-									? format.text('jobsNotStarted')
-									: format.relativeStandalone(job.startedAt),
-							mono: true,
-							quiet: true
+							primary: format.momentStandalone(job.createdAt),
+							mono: true
 						})
 					},
 					{
 						label: format.text('jobsAttemptsColumn'),
-						width: '80px',
+						width: '90px',
 						align: 'end',
-						priority: 3,
+						priority: 4,
 						cell: (job) => ({
 							kind: 'text',
 							primary: format.text('jobsAttemptsOf', {
@@ -171,12 +170,8 @@ export class JobsPage extends Disposable implements PageView {
 					},
 					{
 						label: format.text('jobsStatusColumn'),
-						width: '130px',
-						cell: (job) => ({
-							kind: 'status',
-							text: format.text(JOB_STATE[job.status].text),
-							tone: JOB_STATE[job.status].tone
-						})
+						width: '170px',
+						cell: (job) => ({ kind: 'status', ...this.state(job) })
 					},
 					{
 						label: '',
@@ -202,18 +197,66 @@ export class JobsPage extends Disposable implements PageView {
 				open: (job) => navigation.selectAdministrationPage('job', job.id),
 				rowId: (job) => job.id,
 				sorting: {
-					initial: { key: 'started', dir: 'desc' },
+					initial: { key: 'created', dir: 'desc' },
 					params: (sort) => ({ order: sort.dir })
 				},
 				rowName: (job) => format.code('jobType', job.type),
 				icon: 'admin.jobs',
 				empty: {
 					title: format.text('jobsEmpty'),
-					text: format.text('jobsEmptyText')
+					text: format.text('jobsEmptyText'),
+					action: {
+						label: format.text('jobsShowEvery'),
+						icon: 'action.filter',
+						run: () => {
+							this.status.setValue(ANY);
+							this.setStatus(ANY);
+						}
+					}
 				},
 				filteredEmpty: format.text('jobsNoMatch')
 			})
 		);
+		this._register(
+			this.list.onDidChangeSort((sort) => {
+				if (sort.dir !== order.value) { order.setValue(sort.dir); }
+			})
+		);
+	}
+
+	private setStatus(state: State | typeof ANY | typeof NOT_DONE): void {
+		const { status: _status, ...rest } = this.query;
+		this.query =
+			state === ANY
+				? rest
+				: state === NOT_DONE
+					? { ...rest, status: [...NOT_DONE_STATES] }
+					: { ...rest, status: [state] };
+		this.list.setQuery(this.query);
+	}
+
+	/** A job's status, with how far a running one has got and when a waiting one tries again. */
+	private state(job: Job): { readonly text: string; readonly tone: Exclude<AdminTone, 'ink'> } {
+		const { text, tone } = JOB_STATE[job.status];
+
+		if (job.status === 'running' && job.progress !== undefined && job.progress.total > 0) {
+			return {
+				text: this.format.text('jobRunningProgress', {
+					current: this.format.count(job.progress.current),
+					total: this.format.count(job.progress.total)
+				}),
+				tone
+			};
+		}
+
+		if (job.status === 'queued' && job.attempts > 0 && job.availableAt > this.format.now()) {
+			return {
+				text: this.format.text('jobQueuedRetry', { time: this.format.time(job.availableAt) }),
+				tone
+			};
+		}
+
+		return { text: this.format.text(text), tone };
 	}
 
 	setVisible(visible: boolean): void {

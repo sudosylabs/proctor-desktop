@@ -27,6 +27,12 @@ export interface TextFieldOptions extends TextFieldState {
 	readonly autocomplete?: AutoFill;
 	/** Fixed text shown inside the box before the value, such as a URL scheme. It is not part of the value. */
 	readonly prefix?: string;
+	/** Fixed text shown inside the box after the value, such as its unit. It is not part of the value. */
+	readonly suffix?: string;
+	/** Shown while the box is empty, such as what an empty value means. */
+	readonly placeholder?: string;
+	/** Values offered as the person types; any other value can still be typed. */
+	readonly suggestions?: readonly string[];
 }
 
 const fieldIds = new IdGenerator('prctr-field-');
@@ -54,6 +60,7 @@ export class TextFieldControl extends Disposable {
 		this.input.id = id;
 		this.input.type = 'text';
 		this.input.inputMode = options.inputMode ?? 'text';
+		if (options.placeholder !== undefined) { this.input.placeholder = options.placeholder; }
 		this.input.autocomplete = options.autocomplete ?? 'off';
 		const description = document.createElement('p');
 		description.className = 'prctr-text-field__description';
@@ -67,11 +74,27 @@ export class TextFieldControl extends Disposable {
 		this.unavailable.id = `${id}-unavailable`;
 		this.element.append(
 			label,
-			this.createBox(document, options.prefix),
+			this.createBox(document, options.prefix, options.suffix),
 			description,
 			this.error,
 			this.unavailable
 		);
+
+		if (options.suggestions !== undefined && options.suggestions.length > 0) {
+			const list = document.createElement('datalist');
+			list.id = `${id}-suggestions`;
+			list.append(
+				...options.suggestions.map((value) => {
+					const option = document.createElement('option');
+					option.value = value;
+
+					return option;
+				})
+			);
+			this.element.append(list);
+			this.input.setAttribute('list', list.id);
+		}
+
 		host.append(this.element);
 		this._register(
 			addDisposableListener(this.input, 'input', () => this.change.fire(this.input.value))
@@ -121,20 +144,37 @@ export class TextFieldControl extends Disposable {
 		if (this.prefix !== undefined) { this.prefix.hidden = !visible; }
 	}
 
-	/** The input alone, or the input inside a box that also shows the fixed prefix. */
-	private createBox(document: Document, prefix: string | undefined): HTMLElement {
-		if (prefix === undefined) {
+	/** The input alone, or the input inside a box that also shows its fixed prefix or suffix. */
+	private createBox(
+		document: Document,
+		prefix: string | undefined,
+		suffix: string | undefined
+	): HTMLElement {
+		if (prefix === undefined && suffix === undefined) {
 			return this.input;
 		}
 
 		const box = document.createElement('div');
 		box.className = 'prctr-text-field__box';
-		const prefixElement = document.createElement('span');
-		prefixElement.className = 'prctr-text-field__prefix';
-		prefixElement.setAttribute('aria-hidden', 'true');
-		prefixElement.textContent = prefix;
-		this.prefix = prefixElement;
-		box.append(prefixElement, this.input);
+
+		if (prefix !== undefined) {
+			const prefixElement = document.createElement('span');
+			prefixElement.className = 'prctr-text-field__prefix';
+			prefixElement.setAttribute('aria-hidden', 'true');
+			prefixElement.textContent = prefix;
+			this.prefix = prefixElement;
+			box.append(prefixElement);
+		}
+
+		box.append(this.input);
+
+		if (suffix !== undefined) {
+			const suffixElement = document.createElement('span');
+			suffixElement.className = 'prctr-text-field__suffix';
+			suffixElement.setAttribute('aria-hidden', 'true');
+			suffixElement.textContent = suffix;
+			box.append(suffixElement);
+		}
 
 		return box;
 	}

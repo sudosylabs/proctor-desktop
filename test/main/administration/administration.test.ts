@@ -283,7 +283,8 @@ void test('only allow-listed operations can be sent, and every route is on the l
 
 	for (const operation of administrationOperations) {
 		const declared = operationContract(operation);
-		assert.notEqual(declared.auth, 'public', operation);
+		// The build of the server that answers is public; Server status reads it with the rest.
+		if (operation !== 'getSystemVersion') { assert.notEqual(declared.auth, 'public', operation); }
 		assert.ok(!declared.path.startsWith('/api/v1/users/me'), operation);
 	}
 });
@@ -1014,6 +1015,10 @@ const listRequests: readonly (readonly [AdministrationIntent, string])[] = [
 	[
 		{ kind: 'unitMembers', unitId: id, limit: 10, sort: 'since', dir: 'asc' },
 		`GET /api/v1/academic-units/${id}/members?sort=since&dir=asc&limit=10`
+	],
+	[
+		{ kind: 'userMemberships', userId: id, limit: 10 },
+		`GET /api/v1/users/${id}/memberships?limit=10`
 	],
 	[
 		{ kind: 'academicPeriods', limit: 10, overlapsFrom: after, overlapsUntil: before },
@@ -2089,4 +2094,471 @@ void test('a plugin save sends its revision and settings; a refused setting is n
 	} finally {
 		h.dispose();
 	}
+});
+
+void test('a person reads with their two-step verification and named memberships', async (t) => {
+	const h = served(t, (request) =>
+		path(request) === `GET /api/v1/users/${id}`
+			? json(
+				userDto({
+					mfa: { enabled: true, enabled_at: at, method: 'authenticator_app' }
+				})
+			)
+			: json({
+				items: [
+					{
+						id: other,
+						kind: 'class',
+						start_at: at,
+						class: { id, display_name: 'BSc Computing, Year 2' },
+						programme: { id, display_name: 'BSc Computing' },
+						programme_level: { id, display_name: 'Year 2' },
+						academic_period: { id, display_name: '2025–26' }
+					},
+					{
+						id,
+						kind: 'academic_unit',
+						start_at: at,
+						end_at: at,
+						academic_unit: { id, display_name: 'Computer Science' }
+					}
+				]
+			})
+	);
+
+	const person = await h.service.administration(binding, { kind: 'user', id });
+	assert.deepEqual(person.kind === 'data' && person.data.resource === 'user' && person.data.value.mfa, {
+		enabled: true,
+		enabledAt: Date.parse(at),
+		method: 'authenticator_app'
+	});
+
+	const memberships = await h.service.administration(binding, {
+		kind: 'userMemberships',
+		userId: id,
+		limit: 10
+	});
+	assert.deepEqual(memberships, {
+		kind: 'data',
+		data: {
+			resource: 'userMemberships',
+			value: {
+				items: [
+					{
+						id: other,
+						kind: 'class',
+						startAt: Date.parse(at),
+						className: 'BSc Computing, Year 2',
+						programmeName: 'BSc Computing',
+						levelName: 'Year 2',
+						periodName: '2025–26'
+					},
+					{
+						id,
+						kind: 'academic_unit',
+						startAt: Date.parse(at),
+						endAt: Date.parse(at),
+						unitName: 'Computer Science'
+					}
+				]
+			}
+		}
+	});
+});
+
+void test('a programme reads with its counts, and a unit lists its classes in one period', async (t) => {
+	const h = served(t, (request) =>
+		path(request).startsWith(`GET /api/v1/academic-units/${id}/programmes`)
+			? json({
+				items: [
+					{
+						id: other,
+						revision: 1,
+						created_at: at,
+						updated_at: at,
+						academic_unit_id: id,
+						kind: 'undergraduate',
+						name: 'bsc-computing',
+						display_name: 'BSc Computing',
+						description: '',
+						level_count: 3,
+						class_count: 11,
+						student_count: 10000,
+						student_count_is_lower_bound: true
+					}
+				]
+			})
+			: json({ items: [] })
+	);
+
+	const programmes = await h.service.administration(binding, {
+		kind: 'unitProgrammes',
+		unitId: id,
+		limit: 10
+	});
+	const programme =
+		programmes.kind === 'data' && programmes.data.resource === 'unitProgrammes'
+			? programmes.data.value.items[0]
+			: undefined;
+	assert.deepEqual(
+		{
+			levels: programme?.levelCount,
+			classes: programme?.classCount,
+			classesAtLeast: programme?.classCountAtLeast,
+			students: programme?.studentCount,
+			studentsAtLeast: programme?.studentCountAtLeast
+		},
+		{ levels: 3, classes: 11, classesAtLeast: false, students: 10000, studentsAtLeast: true }
+	);
+
+	await h.service.administration(binding, {
+		kind: 'unitClasses',
+		unitId: id,
+		academicPeriodId: other,
+		limit: 10
+	});
+	assert.match(path(h.requests.at(-1)!), new RegExp(`[?&]academic_period_id=${other}(&|$)`));
+});
+
+const settingsField = {
+	path: 'Mail.SMTP.Address',
+	type: 'string',
+	label_key: 'settings.mail.smtp.address',
+	help_key: 'settings.mail.smtp.address.help',
+	label: 'Address',
+	help: 'The SMTP server, as host:port.',
+	limits: { format: 'host:port' },
+	secret: false,
+	apply: 'live',
+	affects_exams: false,
+	lockout_risk: false,
+	reauthenticate: true,
+	enables_feature: false,
+	notify_administrators: true,
+	visible_when: { path: 'Mail.Enabled', values: ['true'] }
+};
+
+function settingsAnswer(request: EncodedApiRequest): HttpResponse {
+	const route = path(request);
+
+	if (route === 'GET /api/v1/settings/schema') {
+		return json({
+			schema_version: 1,
+			categories: [
+				{
+					category: 'Mail',
+					label_key: 'settings.mail',
+					help_key: 'settings.mail.help',
+					label: 'Mail',
+					help: 'How Proctor sends email.',
+					permission: 'settings.mail.manage',
+					editable_in_desktop: true,
+					test_available: true,
+					fields: [settingsField]
+				}
+			]
+		});
+	}
+
+	if (route === 'GET /api/v1/settings') {
+		return json({
+			categories: [
+				{
+					category: 'Mail',
+					revision: 14,
+					value: { SMTP: { Address: 'smtp.example:587', Password: '********' } },
+					updated_at: at
+				}
+			],
+			revisions: { Mail: 14, Server: 6 }
+		});
+	}
+
+	throw new Error(`Unexpected ${route}`);
+}
+
+void test('server settings carry the schema’s fields and each category as JSON text', async (t) => {
+	const h = served(t, settingsAnswer);
+
+	const schema = await h.service.administration(binding, { kind: 'settingsSchema' });
+	const settings = await h.service.administration(binding, { kind: 'settings' });
+
+	assert.ok(schema.kind === 'data' && schema.data.resource === 'settingsSchema');
+	const field = schema.data.value.categories[0]!.fields[0]!;
+	assert.equal(field.format, 'host:port');
+	assert.deepEqual(field.visibleWhen, { path: 'Mail.Enabled', values: ['true'] });
+	assert.ok(settings.kind === 'data' && settings.data.resource === 'settings');
+	assert.deepEqual(JSON.parse(settings.data.value.categories[0]!.value), {
+		SMTP: { Address: 'smtp.example:587', Password: '********' }
+	});
+});
+
+void test('a setting whose label needs no help reaches the page without one', async (t) => {
+	const timeout = {
+		...settingsField,
+		path: 'Mail.SMTP.Timeout',
+		type: 'duration',
+		label_key: 'settings.mail.smtp.timeout',
+		help_key: '',
+		label: 'Timeout',
+		help: '',
+		limits: {}
+	};
+	const h = served(t, () =>
+		json({
+			schema_version: 1,
+			categories: [
+				{
+					category: 'Mail',
+					label_key: 'settings.mail',
+					help_key: 'settings.mail.help',
+					label: 'Mail',
+					help: 'How Proctor sends email.',
+					permission: 'settings.mail.manage',
+					editable_in_desktop: true,
+					test_available: true,
+					fields: [settingsField, timeout]
+				}
+			]
+		})
+	);
+
+	const schema = await h.service.administration(binding, { kind: 'settingsSchema' });
+
+	assert.ok(schema.kind === 'data' && schema.data.resource === 'settingsSchema');
+	const [address, timeoutField] = schema.data.value.categories[0]!.fields;
+	assert.equal(address!.help, 'The SMTP server, as host:port.');
+	assert.equal(timeoutField!.label, 'Timeout');
+	assert.ok(!('help' in timeoutField!));
+});
+
+void test('a secret names the fields bound to it by their full paths, as the server sends them', async (t) => {
+	const token = {
+		...settingsField,
+		path: 'Execution.Hosts[].Token',
+		type: 'string',
+		label_key: 'settings.execution.hosts.token',
+		help_key: '',
+		label: 'Token',
+		help: '',
+		secret: true,
+		destination_fields: ['Execution.Hosts[].Name', 'Execution.Hosts[].Address'],
+		limits: {}
+	};
+	const h = served(t, () =>
+		json({
+			schema_version: 1,
+			categories: [
+				{
+					category: 'Execution',
+					label_key: 'settings.execution',
+					help_key: 'settings.execution.help',
+					label: 'Execution',
+					help: 'The hosts that run candidates’ code during exams.',
+					permission: 'settings.execution.manage',
+					editable_in_desktop: true,
+					test_available: true,
+					fields: [token]
+				}
+			]
+		})
+	);
+
+	const schema = await h.service.administration(binding, { kind: 'settingsSchema' });
+
+	assert.ok(schema.kind === 'data' && schema.data.resource === 'settingsSchema');
+	assert.deepEqual(schema.data.value.categories[0]!.fields[0]!.destinationFields, [
+		'Execution.Hosts[].Name',
+		'Execution.Hosts[].Address'
+	]);
+});
+
+void test('a settings save sends the category as an object with every revision it was made from', async () => {
+	const h = harness((request) => {
+		assert.equal(path(request), 'PUT /api/v1/settings/VFS');
+		assert.deepEqual(JSON.parse(String(request.body)), {
+			value: { Backend: 'local' },
+			expected_revisions: { VFS: 3, Mail: 14 },
+			apply_when_idle: true
+		});
+
+		return problem(409, 'settings.storage_move_conflict');
+	});
+
+	try {
+		assert.deepEqual(
+			await h.service.administration(binding, {
+				kind: 'saveSettings',
+				category: 'VFS',
+				value: '{"Backend":"local"}',
+				expectedRevisions: [
+					{ category: 'VFS', revision: 3 },
+					{ category: 'Mail', revision: 14 }
+				],
+				applyWhenIdle: true
+			}),
+			{ kind: 'error', reason: 'storageInUse' }
+		);
+	} finally {
+		h.dispose();
+	}
+});
+
+void test('a settings preview names each problem in the server’s words', async () => {
+	const h = harness((request) => {
+		assert.equal(path(request), 'POST /api/v1/settings/Mail/preview');
+
+		return json({
+			changes: [
+				{
+					path: 'Mail.FromAddress',
+					apply: 'live',
+					affects_exams: false,
+					reauthenticate: false,
+					lockout_risk: false,
+					notify_administrators: false
+				}
+			],
+			errors: [
+				{
+					path: 'Mail.FromAddress',
+					code: 'email',
+					message: 'Enter a plain email address, such as help@example.edu.'
+				}
+			],
+			affects_exams: false,
+			lockout_risk: false,
+			reauthenticate: false
+		});
+	});
+
+	try {
+		const preview = await h.service.administration(binding, {
+			kind: 'previewSettings',
+			category: 'Mail',
+			value: '{"FromAddress":"Exams <x@example>"}',
+			expectedRevisions: [{ category: 'Mail', revision: 14 }]
+		});
+
+		assert.ok(preview.kind === 'data' && preview.data.resource === 'settingsPreview');
+		assert.deepEqual(preview.data.value.errors[0], {
+			path: 'Mail.FromAddress',
+			code: 'email',
+			message: 'Enter a plain email address, such as help@example.edu.'
+		});
+	} finally {
+		h.dispose();
+	}
+});
+
+void test('server status names each server’s failed categories, with the revision it kept', async (t) => {
+	const node = {
+		id: 'node-2',
+		hostname: 'app-2',
+		advertised_address: '10.0.1.12:8065',
+		state: 'online',
+		settings_key_id: '7c1e9a04d2b8f63e5a1c0b7d9e3f40a2',
+		started_at: '2026-11-09T06:04:00Z',
+		last_seen_at: '2026-11-09T12:00:00Z',
+		applied_revisions: { Mail: 14 },
+		apply_errors: { Mail: 'settings.apply_failed', VFS: 'settings.apply_failed' },
+		pending_restarts: ['Execution'],
+		fallbacks: [{ category: 'Mail', current_revision: 15, applied_revision: 14 }]
+	};
+	const h = served(t, (request) => {
+		assert.equal(path(request), 'GET /api/v1/settings/status');
+
+		return json({ checklist: [{ key: 'mail', done: true }], nodes: [node], pending: [] });
+	});
+
+	const status = await h.service.administration(binding, { kind: 'settingsStatus' });
+
+	assert.ok(status.kind === 'data' && status.data.resource === 'settingsStatus');
+	const [server] = status.data.value.nodes;
+	assert.equal(server!.address, '10.0.1.12:8065');
+	assert.deepEqual(server!.pendingRestarts, ['Execution']);
+	assert.deepEqual(server!.failures, [
+		{ category: 'Mail', savedRevision: 15, appliedRevision: 14 },
+		{ category: 'VFS' }
+	]);
+});
+
+void test('execution hosts are read in one page of up to 200', async (t) => {
+	const resources = { cpu_millis: 4000, memory_bytes: 8 * 2 ** 30, disk_bytes: 0 };
+	const h = served(t, (request) => {
+		assert.equal(path(request), 'GET /api/v1/execution-hosts?limit=200');
+
+		return json({
+			items: [
+				{
+					name: 'exec-1',
+					reachable: true,
+					usable: false,
+					images: ['python-3.13'],
+					networks: ['none'],
+					free: resources,
+					grant_max: resources
+				}
+			]
+		});
+	});
+
+	const hosts = await h.service.administration(binding, { kind: 'executionHosts' });
+
+	assert.ok(hosts.kind === 'data' && hosts.data.resource === 'executionHosts');
+	assert.deepEqual(hosts.data.value.items[0]!.grantMax, { cpuMillis: 4000, memoryBytes: 8 * 2 ** 30, diskBytes: 0 });
+	assert.equal(hosts.data.value.items[0]!.usable, false);
+});
+
+void test('a picker list follows its cursor until the list ends', async (t) => {
+	const h = served(t, (request) => {
+		switch (path(request)) {
+			case 'GET /api/v1/system/timezones?limit=200':
+				return json({ items: [{ name: 'Africa/Lagos' }], next_cursor: 'c2' });
+			case 'GET /api/v1/system/timezones?limit=200&cursor=c2':
+				return json({ items: [{ name: 'UTC' }] });
+			default:
+				throw new Error(`unexpected ${path(request)}`);
+		}
+	});
+
+	const zones = await h.service.administration(binding, { kind: 'systemTimezones' });
+
+	assert.ok(zones.kind === 'data' && zones.data.resource === 'systemTimezones');
+	assert.deepEqual(zones.data.value.items, ['Africa/Lagos', 'UTC']);
+});
+
+void test('a picker list whose cursor never ends is refused', async (t) => {
+	const h = served(t, () => json({ items: [{ tag: 'en' }], next_cursor: 'again' }));
+
+	const locales = await h.service.administration(binding, { kind: 'systemLocales' });
+
+	assert.equal(locales.kind, 'error');
+});
+
+void test('a provider’s models are read under its name', async (t) => {
+	const h = served(t, (request) => {
+		assert.equal(path(request), 'GET /api/v1/assistant-providers/anthropic-main/models?limit=200');
+
+		return json({ items: [{ id: 'claude-sonnet-5-5', display_name: 'Claude Sonnet 5.5' }] });
+	});
+
+	const models = await h.service.administration(binding, { kind: 'assistantModels', provider: 'anthropic-main' });
+
+	assert.ok(models.kind === 'data' && models.data.resource === 'assistantModels');
+	assert.deepEqual(models.data.value.items, [{ id: 'claude-sonnet-5-5', displayName: 'Claude Sonnet 5.5' }]);
+});
+
+void test('removing a server that came back online says so', async (t) => {
+	const h = served(t, (request) => {
+		assert.equal(path(request), 'DELETE /api/v1/settings/nodes/app-3');
+		assert.match(request.headers?.['Idempotency-Key'] ?? '', /^[A-Za-z0-9_-]{43}$/u);
+
+		return problem(409, 'settings.node_online');
+	});
+
+	assert.deepEqual(await h.service.administration(binding, { kind: 'forgetSettingsNode', hostname: 'app-3' }), {
+		kind: 'error',
+		reason: 'nodeOnline'
+	});
 });

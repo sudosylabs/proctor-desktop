@@ -10,6 +10,8 @@ import type {
 	ISemanticTokenColorCustomizations
 } from '../../../vs/platform/theme/common/workbenchThemeService.js';
 import { generateColorThemeCSS } from '../../../vs/platform/theme/browser/colorThemeCss.js';
+import { appFontStacks } from '../../../shared/theme/fontFamilies.js';
+import type { AppFontFamily } from '../../../shared/settings/settingsManifest.js';
 import './applicationFonts.js';
 import { getThemingRegistry } from '../../../vs/platform/theme/common/themeService.js';
 import { getColorRegistry } from '../../../vs/platform/theme/common/colorRegistry.js';
@@ -95,6 +97,8 @@ export interface IBrowserThemeService {
 	setPreferences(preferences: PresentationPreferences): void;
 	setMotionPreference(motion: MotionPreference): void;
 	setZoomPercent(zoomPercent: number): void;
+	/** The face for the window's pages; identifiers keep the monospace face. */
+	setApplicationFont(font: AppFontFamily): void;
 }
 
 export class BrowserThemeService extends Disposable implements IBrowserThemeService {
@@ -114,6 +118,7 @@ export class BrowserThemeService extends Disposable implements IBrowserThemeServ
 	private appliedColorVariables = new Set<string>();
 	private preferences: PresentationPreferences;
 	private zoomPercent = 100;
+	private applicationFont: AppFontFamily = 'ibm-plex-sans';
 	private readonly forcedColorsQuery: MediaQueryList | undefined;
 	private readonly colorSchemeQuery: MediaQueryList | undefined;
 	private readonly contrastQuery: MediaQueryList | undefined;
@@ -353,6 +358,14 @@ export class BrowserThemeService extends Disposable implements IBrowserThemeServ
 		this.presentationChangeEmitter.fire();
 	}
 
+	setApplicationFont(font: AppFontFamily): void {
+		if (this.applicationFont === font) { return; }
+
+		this.applicationFont = font;
+		this.applyPreferences();
+		this.presentationChangeEmitter.fire();
+	}
+
 	private applyThemeRules(): void {
 		this.themeStyleSheet?.replaceSync(
 			generateColorThemeCSS(
@@ -410,6 +423,8 @@ export class BrowserThemeService extends Disposable implements IBrowserThemeServ
 
 		for (const definition of getDesignTokenDefinitions()) {
 			let value = densityOverrides[definition.id] ?? this.currentTheme.values[definition.id];
+
+			if (definition.id === 'typography.font.application') { value = appFontStacks[this.applicationFont]; }
 
 			if (
 				motion === 'reduced' &&

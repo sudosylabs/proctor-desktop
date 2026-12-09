@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import type { SelectChoice } from '../../../workbench/controls/selectControl.js';
+import { languageField, timezoneField } from '../widgets/serverLists.js';
 import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import {
 	Disposable,
@@ -42,7 +42,9 @@ import { PageMenuButton } from '../../pages/rowMenuButton.js';
 import { strongSignInStep } from '../../../../shared/identity/signInStanding.js';
 import { adminRead, readPages, readUnitTree } from '../widgets/adminReads.js';
 
-type Read<K extends 'user' | 'userPhoto' | 'affiliations' | 'roleBindings' | 'userSessions'> =
+type Read<
+	K extends 'user' | 'userPhoto' | 'affiliations' | 'userMemberships' | 'roleBindings' | 'userSessions'
+> =
 	PageRead<AdministrationValue<K>, AdministrationFailure, AdministrationResponse>;
 
 const AFFILIATION_TEXT: Readonly<Record<(typeof affiliationKinds)[number], AdministrationText>> = {
@@ -51,6 +53,13 @@ const AFFILIATION_TEXT: Readonly<Record<(typeof affiliationKinds)[number], Admin
 	staff: 'userAffiliationStaff',
 	external: 'userAffiliationExternal'
 };
+
+const AFFILIATION_GLYPH = {
+	student: 'object.student',
+	teacher: 'object.staff',
+	staff: 'object.staff',
+	external: 'object.institution'
+} as const;
 
 const EMAIL = /^[^\s@]{1,64}@[^\s@]+\.[^\s@]+$/u;
 
@@ -62,6 +71,7 @@ export class UserPage extends Disposable implements PageView {
 	private readonly user: Read<'user'>;
 	private readonly photo: Read<'userPhoto'>;
 	private readonly affiliations: Read<'affiliations'>;
+	private readonly memberships: Read<'userMemberships'>;
 	private readonly bindings: Read<'roleBindings'>;
 	private readonly sessions: Read<'userSessions'>;
 	private readonly profileSection: PageSection;
@@ -139,6 +149,9 @@ export class UserPage extends Disposable implements PageView {
 		this.affiliations = this._register(
 			adminRead(serverData, { kind: 'affiliations', userId, limit: 10 })
 		);
+		this.memberships = this._register(
+			adminRead(serverData, { kind: 'userMemberships', userId, limit: 25 })
+		);
 		this.bindings = this._register(
 			adminRead(serverData, { kind: 'roleBindings', userId, limit: 10 })
 		);
@@ -188,8 +201,20 @@ export class UserPage extends Disposable implements PageView {
 				this.renderUser();
 			})
 		);
+		this._register(
+			this.memberships.onDidChange(() => {
+				this.renderAffiliations();
+				this.renderUser();
+			})
+		);
 		this._register(this.bindings.onDidChange(() => this.renderRoles()));
-		this._register(this.sessions.onDidChange(() => this.renderSessions()));
+		this._register(
+			this.sessions.onDidChange(() => {
+				this.renderSessions();
+				// Last seen names the app of the latest session.
+				this.renderUser();
+			})
+		);
 		this.renderUser();
 		void this.loadNames();
 	}
@@ -215,7 +240,7 @@ export class UserPage extends Disposable implements PageView {
 	}
 
 	setVisible(visible: boolean): void {
-		for (const read of [this.user, this.affiliations, this.bindings, this.sessions]) { read.setActive(visible); }
+		for (const read of [this.user, this.affiliations, this.memberships, this.bindings, this.sessions]) { read.setActive(visible); }
 
 		this.photo.setActive(visible);
 	}
@@ -319,17 +344,20 @@ export class UserPage extends Disposable implements PageView {
 		this.pane.setHeading({
 			title: user.displayName,
 			description: '',
-			// The record line: username, what they are here, and since when.
+			// The record line: username, what they are here and where, and since when.
 			record: [
 				{ text: user.username, mono: true },
 				...(current === undefined
 					? []
-					: [this.format.text(AFFILIATION_TEXT[current.kind])]),
+					: [
+						this.format.text(AFFILIATION_TEXT[current.kind]),
+						...this.placesOf(current.kind, ' · ').slice(0, 1)
+					]),
 				this.format.text('userSince', {
 					date: new Intl.DateTimeFormat(undefined, {
 						month: 'long',
 						year: 'numeric'
-					}).format(user.createdAt)
+					}).format(current?.startAt ?? user.createdAt)
 				})
 			],
 			trail: [this.usersStep()],
@@ -375,15 +403,74 @@ export class UserPage extends Disposable implements PageView {
 				label: this.format.text('userTimezone'),
 				...value(user.timezone?.replaceAll('_', ' '))
 			},
+			...(user.mfa === undefined
+				? []
+				: [
+					user.mfa.enabled
+						? {
+							label: this.format.text('userTwoStep'),
+							value: this.format.text('userTwoStepAuthenticator'),
+							note: { text: this.format.text('userTwoStepOn'), tone: 'neutral' as const }
+						}
+						: {
+							label: this.format.text('userTwoStep'),
+							value: this.format.text('userTwoStepOff')
+						}
+				]),
 			{
 				label: this.format.text('userLastSignIn'),
-				...value(
-					(user.lastActivityAt ?? user.lastLoginAt) === undefined
-						? undefined
-						: this.format.relativeStandalone((user.lastActivityAt ?? user.lastLoginAt)!)
-				)
+				...value(this.lastSeen(user))
 			}
 		]);
+	}
+
+	/** "Today, 09:12 · Proctor Desktop": when they were last active, in the app of their latest session. */
+	private lastSeen(user: AdminUser): string | undefined {
+		const last = user.lastActivityAt ?? user.lastLoginAt;
+		if (last === undefined) { return undefined; }
+		const when = this.format.relativeStandalone(last);
+		// The session active nearest that moment is the one they were seen in.
+		const latest = [...(this.sessions.data?.items ?? [])].sort(
+			(a, b) => Math.abs(a.lastActivityAt - last) - Math.abs(b.lastActivityAt - last)
+		)[0];
+
+		return latest === undefined
+			? when
+			: this.format.text('userLastSeenIn', { when, client: this.clientName(latest.client) });
+	}
+
+	private clientName(client: string): string {
+		return this.format.text(
+			client === 'desktop'
+				? 'userSessionDesktop'
+				: client === 'web'
+					? 'userSessionWeb'
+					: client === 'cli'
+						? 'userSessionCli'
+						: 'userSessionOther'
+		);
+	}
+
+	/**
+	 * Where an affiliation of this kind belongs now: a student's classes, as "BSc Computing ·
+	 * Year 2" on the record line or the class's own name in a row, and staff's units.
+	 */
+	private placesOf(kind: (typeof affiliationKinds)[number], levelJoin?: string): string[] {
+		const items = this.memberships.data?.items ?? [];
+
+		return kind === 'student'
+			? items
+				.filter((membership) => membership.kind === 'class')
+				.map((membership) =>
+					levelJoin !== undefined && membership.programmeName !== undefined && membership.levelName !== undefined
+						? `${membership.programmeName}${levelJoin}${membership.levelName}`
+						: membership.className ?? ''
+				)
+				.filter((name) => name !== '')
+			: items
+				.filter((membership) => membership.kind === 'academic_unit')
+				.map((membership) => membership.unitName ?? '')
+				.filter((name) => name !== '');
 	}
 
 	private usersStep(): { readonly label: string; open(): void } {
@@ -401,11 +488,9 @@ export class UserPage extends Disposable implements PageView {
 				? false
 				: {
 					title: this.format.text('userAffiliationsEmptyTitle'),
-					text: this.format.text(
-						this.user.data?.disabledAt === undefined
-							? 'userAffiliationsEmpty'
-							: 'userAffiliationsEmptyDisabled'
-					),
+					...(this.user.data?.disabledAt === undefined
+						? {}
+						: { text: this.format.text('userAffiliationsEmptyDisabled') }),
 					...(!this.canGiveAccess
 						? {}
 						: {
@@ -423,11 +508,17 @@ export class UserPage extends Disposable implements PageView {
 		this.affiliationSection.setRows(
 			data.items.map((affiliation): PageRowModel => {
 				const ended = affiliation.endAt !== undefined && affiliation.endAt <= now;
+				const kind = this.format.text(AFFILIATION_TEXT[affiliation.kind]);
+				// Memberships are current only, so an ended affiliation is named by its kind alone.
+				const places = ended ? [] : this.placesOf(affiliation.kind);
 
 				return {
 					id: affiliation.id,
-					glyph: 'object.institution',
-					title: this.format.text(AFFILIATION_TEXT[affiliation.kind]),
+					glyph: AFFILIATION_GLYPH[affiliation.kind],
+					title:
+						places.length === 0
+							? kind
+							: this.format.text('userAffiliationAt', { kind, where: places.join(', ') }),
 					detail: this.period(affiliation.startAt, affiliation.endAt),
 					status: this.periodStatus(affiliation.startAt, affiliation.endAt),
 					actions: ended
@@ -594,16 +685,18 @@ export class UserPage extends Disposable implements PageView {
 	private sessionsEmpty(): PageEmpty {
 		return {
 			title: this.format.text('userSessionsEmptyTitle'),
-			text: this.format.text('userSessionsEmpty')
 		};
 	}
 
 	private period(start: number, end: number | undefined): string {
 		const from = this.format.date(start);
 
-		return end === undefined
-			? this.format.text('userPeriodOpen', { start: from })
-			: this.format.text('userPeriod', { start: from, end: this.format.date(end) });
+		if (end === undefined) { return this.format.text('userPeriodOpen', { start: from }); }
+
+		return this.format.text(end <= this.format.now() ? 'userPeriodEnded' : 'userPeriod', {
+			start: from,
+			end: this.format.date(end)
+		});
 	}
 
 	private periodStatus(start: number, end: number | undefined): PageRowModel['status'] {
@@ -724,24 +817,20 @@ export class UserPage extends Disposable implements PageView {
 					mono: true,
 					hint: this.format.text('userUsernameHint')
 				},
-				{
-					kind: 'select',
+				languageField(this.serverData, this.format, {
 					id: 'locale',
 					label: this.format.text('userLanguage'),
-					value: user.locale ?? '',
-					choices: this.languageChoices(user.locale),
-					icon: 'object.language',
+					value: user.locale,
+					followLabel: this.format.text('userLanguageDefault'),
 					half: true
-				},
-				{
-					kind: 'select',
+				}),
+				timezoneField(this.serverData, this.format, {
 					id: 'timezone',
 					label: this.format.text('userTimezone'),
-					value: user.timezone ?? '',
-					choices: this.timezoneChoices(user.timezone),
-					icon: 'object.timezone',
+					value: user.timezone,
+					followLabel: this.format.text('userTimezoneDefault'),
 					half: true
-				}
+				})
 			],
 			submit: (values) => {
 				const text = (key: string) => values[key] as string | undefined;
@@ -769,28 +858,6 @@ export class UserPage extends Disposable implements PageView {
 		});
 	}
 
-	/** The languages offered: the institution's, the common ones and the person's own. */
-	private languageChoices(current: string | undefined): readonly SelectChoice<string>[] {
-		const tags = [...new Set([...COMMON_LANGUAGES, ...(current ? [current] : [])])];
-		const names = new Intl.DisplayNames(undefined, { type: 'language' });
-		const named = tags
-			.map((tag) => ({ value: tag, label: safeName(names, tag) }))
-			.sort((a, b) => a.label.localeCompare(b.label));
-
-		return [{ value: '', label: this.format.text('userLanguageDefault') }, ...named];
-	}
-
-	/** Every time zone the system knows, after the institution's. */
-	private timezoneChoices(current: string | undefined): readonly SelectChoice<string>[] {
-		const zones = Intl.supportedValuesOf('timeZone');
-		const all = current && !zones.includes(current) ? [current, ...zones] : zones;
-
-		return [
-			{ value: '', label: this.format.text('userTimezoneDefault') },
-			...all.map((zone) => ({ value: zone, label: zone }))
-		];
-	}
-
 	/** Today, at local midnight, as a date menu offers it. */
 	private today(): number {
 		const now = new Date(this.format.now());
@@ -804,10 +871,7 @@ export class UserPage extends Disposable implements PageView {
 		const first = user.firstName ?? user.displayName;
 		void this.openForm({
 			title: this.format.text('userAddAffiliationTitle'),
-			description: this.format.text('userAffiliationDescription', {
-				name: user.displayName,
-				institution: this.format.institution ?? ''
-			}),
+			description: this.format.text('userAffiliationDescription'),
 			confirmLabel: this.format.text('userAddAffiliationSave'),
 			confirmIcon: 'action.add',
 			fields: [
@@ -877,7 +941,7 @@ export class UserPage extends Disposable implements PageView {
 		];
 		void this.openForm({
 			title: this.format.text('userGrantRoleTitle'),
-			description: this.format.text('userGrantRoleDescription', { name: user.displayName }),
+			description: this.format.text('userGrantRoleDescription'),
 			confirmLabel: this.format.text('userGrantRoleSave'),
 			confirmIcon: 'admin.roles',
 			fields: [
@@ -1124,33 +1188,4 @@ function changed<K extends string>(
 	if (next === undefined || next === (current ?? '')) { return {}; }
 
 	return { [key]: next } as Partial<Record<K, string>>;
-}
-
-/** The languages offered besides a person's own: common ones Proctor is used in. */
-const COMMON_LANGUAGES = [
-	'ar',
-	'de',
-	'en',
-	'en-GB',
-	'en-US',
-	'es',
-	'fr',
-	'ha',
-	'ig',
-	'it',
-	'ja',
-	'nl',
-	'pt',
-	'sw',
-	'yo',
-	'zh'
-] as const;
-
-/** A language's name in the window's language, or its tag when it has none. */
-function safeName(names: Intl.DisplayNames, tag: string): string {
-	try {
-		return names.of(tag) ?? tag;
-	} catch {
-		return tag;
-	}
 }

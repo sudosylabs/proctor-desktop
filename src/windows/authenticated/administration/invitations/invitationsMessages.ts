@@ -26,7 +26,7 @@ export const invitationsMessages = Object.freeze({
 	}),
 	inviteBody: defineMessage({
 		id: 'administration.invitations.invite.body',
-		defaultMessage: 'Each person gets an email with a link that works once.',
+		defaultMessage: 'Each person gets an email with a single-use link.',
 		description: 'Description of the invitation dialog.'
 	}),
 	inviteKind: defineMessage({
@@ -203,10 +203,10 @@ export const invitationsMessages = Object.freeze({
 		defaultMessage: 'Replaced',
 		description: 'Invitation replaced by a newer one.'
 	}),
-	invitationBounced: defineMessage({
-		id: 'administration.invitations.state.bounced',
-		defaultMessage: 'Bounced',
-		description: 'The invitation email could not be delivered.'
+	invitationEmailFailed: defineMessage({
+		id: 'administration.invitations.delivery.failed',
+		defaultMessage: 'Email failed',
+		description: "Under a pending invitation's expiry date when its email could not be delivered."
 	}),
 	invitationKindStudent: defineMessage({
 		id: 'administration.invitations.kind.student',
@@ -261,7 +261,7 @@ export const invitationsMessages = Object.freeze({
 	invitationsEmptyText: defineMessage({
 		id: 'administration.invitations.empty.text',
 		defaultMessage:
-			'Everyone you invited has answered. Invite more people, or show accepted and expired invitations.',
+			'Everyone you invited has answered.',
 		description: 'Explains the empty list of pending invitations.'
 	}),
 	invitationsShowAll: defineMessage({
@@ -291,7 +291,7 @@ export const invitationsMessages = Object.freeze({
 	}),
 	invitationReplaceTitle: defineMessage({
 		id: 'administration.invitations.replace.title',
-		defaultMessage: 'Send again to a new address',
+		defaultMessage: 'Send to a different address',
 		description: 'Title of the dialog that sends an invitation to another address.'
 	}),
 	invitationReplaceBodyClass: defineMessage({
@@ -381,7 +381,7 @@ export const invitationsMessages = Object.freeze({
 	invitationRevokeBody: defineMessage({
 		id: 'administration.invitations.revoke.body',
 		defaultMessage:
-			'The link stops working at once. You can invite the same address again later.',
+			'The link stops working. You can invite the address again later.',
 		description: 'Confirmation body before revoking an invitation.'
 	}),
 	invitationRevokeConfirm: defineMessage({
@@ -407,7 +407,7 @@ export const invitationsMessages = Object.freeze({
 	inviteChipsHint: defineMessage({
 		id: 'administration.invitations.invite.chips.hint',
 		defaultMessage:
-			'Press Enter, a comma or a space after each address, or paste a list. Up to 200; for more, import a file.',
+			'Up to 200. Paste a list or separate addresses with commas. For more, import a file.',
 		description: 'Hint under the email addresses.'
 	}),
 	inviteAddressIncomplete: defineMessage({

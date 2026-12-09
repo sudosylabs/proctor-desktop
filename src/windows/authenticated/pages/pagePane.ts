@@ -220,7 +220,8 @@ export class PagePane extends Disposable {
 			(reason) => options.describeFailure(reason),
 			(heading) => this.setHeading(heading),
 			(notification) => notifications.post(notification),
-			{ show: (side) => this.showSide(side), close: () => this.closeSide() }
+			{ show: (side) => this.showSide(side), close: () => this.closeSide() },
+			(element) => this.reveal(element)
 		);
 		this.scopedInstantiationService = this._register(
 			instantiationService.createChild(new ServiceCollection([IPagePaneContext, context]))
@@ -270,6 +271,12 @@ export class PagePane extends Disposable {
 		if (position === undefined) { return; }
 		event.preventDefault();
 		this.scroll.setScrollPosition({ scrollTop: position });
+	}
+
+	/** Scrolls the page's own scrollbar, never the frame around it, so the top bar stays put. */
+	private reveal(element: HTMLElement): void {
+		const offset = element.getBoundingClientRect().top - this.viewport.getBoundingClientRect().top;
+		this.scroll.setScrollPosition({ scrollTop: this.viewport.scrollTop + offset - 24 });
 	}
 
 	private showSide(side: PageSide): void {

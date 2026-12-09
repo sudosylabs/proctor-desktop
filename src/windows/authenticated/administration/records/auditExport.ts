@@ -284,8 +284,7 @@ export class AuditExport extends Disposable {
 		return {
 			tone: 'neutral',
 			icon: 'status.waiting',
-			title: this.format.text('auditsExportExpired'),
-			body: this.format.text('auditsExportExpiredBody')
+			title: this.format.text('auditsExportExpired')
 		} as const;
 	}
 
@@ -369,8 +368,7 @@ class AuditExportDialog extends Disposable {
 		this.dialog.body.append(this.facts);
 		const field = pageField(
 			this.dialog.body,
-			format.text('auditsExportFormat'),
-			format.text('auditsExportFormatHint')
+			format.text('auditsExportFormat')
 		);
 		this.formatField = field.element;
 		const choice = this._register(

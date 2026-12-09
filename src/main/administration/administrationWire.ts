@@ -9,6 +9,7 @@ import type { components } from '../../shared/serverApi/serverApi.generated.js';
 import { projectionInstant } from '../../shared/serverApi/projection.js';
 import {
 	ADMINISTRATION_MAX_PAGE_SIZE,
+	settingsCategories,
 	validateAdministrationResponse,
 	type AdministrationBatchResult,
 	type AdministrationResource,
@@ -87,7 +88,29 @@ export function user(
 		createdAt: at(u.created_at),
 		disabledAt: optionalAt(u.disabled_at),
 		lastLoginAt: optionalAt(u.last_login_at),
-		lastActivityAt: optionalAt(u.last_activity_at)
+		lastActivityAt: optionalAt(u.last_activity_at),
+		mfa:
+			'mfa' in u && u.mfa !== undefined
+				? {
+					enabled: u.mfa.enabled,
+					enabledAt: optionalAt(u.mfa.enabled_at),
+					method: u.mfa.method
+				}
+				: undefined
+	};
+}
+
+export function userMembership(m: Schema<'UserMembershipResponse'>): Item<'userMemberships'> {
+	return {
+		id: m.id,
+		kind: m.kind,
+		startAt: at(m.start_at),
+		endAt: optionalAt(m.end_at),
+		unitName: m.academic_unit?.display_name,
+		className: m.class?.display_name,
+		programmeName: m.programme?.display_name,
+		levelName: m.programme_level?.display_name,
+		periodName: m.academic_period?.display_name
 	};
 }
 
@@ -303,7 +326,22 @@ export function academicUnit(u: Schema<'AcademicUnitResponse'>): Item<'academicU
 }
 
 export function programme(p: Schema<'ProgrammeResponse'>): Item<'unitProgrammes'> {
-	return { ...structured(p), unitId: p.academic_unit_id };
+	return {
+		...structured(p),
+		unitId: p.academic_unit_id,
+		...(p.level_count === undefined
+			? {}
+			: { levelCount: p.level_count, levelCountAtLeast: p.level_count_is_lower_bound === true }),
+		...(p.class_count === undefined
+			? {}
+			: { classCount: p.class_count, classCountAtLeast: p.class_count_is_lower_bound === true }),
+		...(p.student_count === undefined
+			? {}
+			: {
+				studentCount: p.student_count,
+				studentCountAtLeast: p.student_count_is_lower_bound === true
+			})
+	};
 }
 
 export function programmeLevel(l: Schema<'ProgrammeLevelResponse'>): Item<'programmeLevels'> {
@@ -514,6 +552,7 @@ export function desktopRelease(r: Schema<'DesktopRelease'>): Item<'desktopReleas
 		platform: r.platform,
 		architecture: r.architecture,
 		newest: r.newest,
+		blocked: r.blocked,
 		releasedAt: at(r.released_at)
 	};
 }
@@ -988,6 +1027,215 @@ export function retentionExams(
 		}),
 		{ asOf: at(p.as_of), policyRevision: p.policy_revision }
 	);
+}
+
+// #endregion
+
+// #region Server settings
+
+export function settingsSchema(
+	p: Schema<'SettingsSchemaResponse'>
+): AdministrationValue<'settingsSchema'> {
+	return {
+		categories: p.categories.map((c) => ({
+			category: c.category,
+			label: c.label,
+			help: c.help,
+			editable: c.editable_in_desktop,
+			testable: c.test_available,
+			fields: c.fields.map(settingField)
+		}))
+	};
+}
+
+function settingField(f: Schema<'SettingsField'>) {
+	const limits = f.limits;
+
+	return {
+		path: f.path,
+		type: f.type,
+		label: f.label,
+		...(f.help === '' ? {} : { help: f.help }),
+		secret: f.secret,
+		...(f.destination_fields === undefined || f.destination_fields.length === 0
+			? {}
+			: { destinationFields: f.destination_fields }),
+		apply: f.apply,
+		affectsExams: f.affects_exams,
+		lockoutRisk: f.lockout_risk,
+		reauthenticate: f.reauthenticate,
+		notifyAdministrators: f.notify_administrators,
+		...(limits.allowed_values === undefined ? {} : { allowedValues: limits.allowed_values }),
+		...(limits.format === undefined ? {} : { format: limits.format }),
+		...(limits.minimum === undefined ? {} : { minimum: limits.minimum }),
+		...(limits.maximum === undefined ? {} : { maximum: limits.maximum }),
+		...(limits.minimum_duration === undefined
+			? {}
+			: { minimumDuration: limits.minimum_duration }),
+		...(limits.maximum_duration === undefined
+			? {}
+			: { maximumDuration: limits.maximum_duration }),
+		...(limits.maximum_length === undefined ? {} : { maximumLength: limits.maximum_length }),
+		...(f.visible_when === undefined
+			? {}
+			: { visibleWhen: { path: f.visible_when.path, values: f.visible_when.values } })
+	};
+}
+
+function settingsValue(c: Schema<'SettingsCategoryResponse'>) {
+	return {
+		category: c.category,
+		revision: c.revision,
+		value: JSON.stringify(c.value),
+		updatedAt: at(c.updated_at)
+	};
+}
+
+export function settings(p: Schema<'SettingsSnapshotResponse'>): AdministrationValue<'settings'> {
+	return { categories: p.categories.map(settingsValue) };
+}
+
+export function settingsHistory(p: Schema<'SettingsHistoryResponse'>): AdministrationResponse {
+	return projectPage('settingsHistory', p, (item) => ({
+		revision: item.revision,
+		createdAt: at(item.created_at),
+		authorKind: item.author.kind,
+		...(item.author.user_id === undefined ? {} : { authorId: item.author.user_id }),
+		changedPaths: item.changed_paths
+	}));
+}
+
+/** A category the server fell back on, or couldn't apply at all, once each in category order. */
+function settingsNodeFailures(node: Schema<'SettingsNode'>) {
+	const fallbacks = new Map(node.fallbacks.map((fallback) => [fallback.category, fallback]));
+
+	return settingsCategories
+		.filter((category) => fallbacks.has(category) || node.apply_errors[category] !== undefined)
+		.map((category) => {
+			const fallback = fallbacks.get(category);
+
+			return fallback === undefined
+				? { category }
+				: {
+					category,
+					savedRevision: fallback.current_revision,
+					appliedRevision: fallback.applied_revision
+				};
+		});
+}
+
+export function settingsStatus(
+	p: Schema<'SettingsStatusResponse'>
+): AdministrationValue<'settingsStatus'> {
+	return {
+		checklist: p.checklist.map((check) => ({ key: check.key, done: check.done })),
+		nodes: p.nodes.map((node) => ({
+			hostname: node.hostname,
+			address: node.advertised_address,
+			state: node.state,
+			settingsKeyId: node.settings_key_id,
+			startedAt: at(node.started_at),
+			lastSeenAt: at(node.last_seen_at),
+			pendingRestarts: node.pending_restarts,
+			failures: settingsNodeFailures(node)
+		})),
+		pending: p.pending.map((pending) => ({
+			id: pending.id,
+			category: pending.category,
+			authorId: pending.author_id,
+			createdAt: at(pending.created_at)
+		}))
+	};
+}
+
+export function systemVersion(p: Schema<'BuildInfoResponse'>): AdministrationValue<'systemVersion'> {
+	return { version: p.version, commit: p.commit, builtAt: p.build_time };
+}
+
+export function systemActivity(
+	p: Schema<'SystemActivityResponse'>
+): AdministrationValue<'systemActivity'> {
+	return {
+		openSittings: p.open_sittings,
+		activeAttempts: p.active_attempts,
+		liveEnvironments: p.live_environments
+	};
+}
+
+function hostResources(p: Schema<'ExecutionHostResources'>) {
+	return { cpuMillis: p.cpu_millis, memoryBytes: p.memory_bytes, diskBytes: p.disk_bytes };
+}
+
+export function executionHosts(
+	p: Schema<'ExecutionHostListResponse'>
+): AdministrationValue<'executionHosts'> {
+	return {
+		items: p.items.map((host) => ({
+			name: host.name,
+			reachable: host.reachable,
+			usable: host.usable,
+			images: host.images,
+			networks: host.networks,
+			free: hostResources(host.free),
+			grantMax: hostResources(host.grant_max)
+		}))
+	};
+}
+
+export function assistantProvider(p: Schema<'AssistantProvider'>) {
+	return { name: p.name, displayName: p.display_name, kind: p.kind };
+}
+
+export function settingsPreview(
+	p: Schema<'SettingsPreviewResponse'>
+): AdministrationValue<'settingsPreview'> {
+	return {
+		changes: p.changes.map((change) => ({
+			path: change.path,
+			apply: change.apply,
+			affectsExams: change.affects_exams,
+			lockoutRisk: change.lockout_risk,
+			reauthenticate: change.reauthenticate,
+			notifyAdministrators: change.notify_administrators
+		})),
+		errors: p.errors.map((error) => ({ path: error.path, code: error.code, message: error.message })),
+		affectsExams: p.affects_exams,
+		lockoutRisk: p.lockout_risk,
+		reauthenticate: p.reauthenticate,
+		...(p.activity === undefined
+			? {}
+			: {
+				activity: {
+					openSittings: p.activity.open_sittings,
+					activeAttempts: p.activity.active_attempts,
+					liveEnvironments: p.activity.live_environments
+				}
+			})
+	};
+}
+
+export function settingsSaved(
+	p: Schema<'SettingsChangedResponse'>
+): AdministrationValue<'settingsSaved'> {
+	return {
+		category: p.category,
+		revision: p.revision,
+		lockoutRisk: p.lockout_risk,
+		...(p.pending_id === undefined ? {} : { pendingId: p.pending_id }),
+		warnings: p.warnings ?? []
+	};
+}
+
+export function settingsTest(p: Schema<'SettingsTestResponse'>): AdministrationValue<'settingsTest'> {
+	return {
+		testedOn: p.tested_on.hostname,
+		checks: p.checks.map((check) => ({
+			code: check.code,
+			passed: check.passed,
+			message: check.message,
+			...(check.field === undefined ? {} : { field: check.field })
+		}))
+	};
 }
 
 // #endregion

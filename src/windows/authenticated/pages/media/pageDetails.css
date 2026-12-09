@@ -35,6 +35,14 @@
 		font-family: var(--prctr-typography-font-monospace);
 		font-size: 13px;
 	}
+	/* A change: what it was, quiet, then an arrow, then what it becomes. */
+	.prctr-page-details .prctr-page-details__before {
+		color: var(--prctr-color-text-secondary);
+	}
+	.prctr-page-details .prctr-page-details__arrow {
+		color: var(--prctr-color-text-tertiary);
+		margin-inline: 8px;
+	}
 	.prctr-page-details .prctr-page-details__value[data-empty='true'] {
 		color: var(--prctr-color-text-tertiary);
 	}

@@ -17,7 +17,7 @@ export const executionMessages = Object.freeze({
 	assistantDescription: defineMessage({
 		id: 'administration.assistant.description',
 		defaultMessage:
-			'The AI models candidates can work with, at the level each exam allows. A profile is fixed once saved: to change one, add a new profile and retire the old one.',
+			'The AI models exams can offer candidates. A saved profile can’t be changed: add a new one and retire the old.',
 		description: 'Under the Assistant heading.'
 	}),
 	assistantNew: defineMessage({
@@ -33,7 +33,7 @@ export const executionMessages = Object.freeze({
 	assistantNote: defineMessage({
 		id: 'administration.assistant.note',
 		defaultMessage:
-			'Candidates are never named to a provider. Published exams keep the profile they were published with, even after it’s retired.',
+			'Providers never learn who the candidate is. Published exams keep their profile even after it’s retired.',
 		description: 'Under the table of assistant profiles.'
 	}),
 	assistantProfile: defineMessage({
@@ -48,7 +48,7 @@ export const executionMessages = Object.freeze({
 	}),
 	assistantKeeps: defineMessage({
 		id: 'administration.assistant.column.keeps',
-		defaultMessage: 'What the provider keeps',
+		defaultMessage: 'Provider keeps',
 		description: 'Column heading: what the model provider keeps of what is sent.'
 	}),
 	assistantAttempts: defineMessage({
@@ -98,12 +98,12 @@ export const executionMessages = Object.freeze({
 	}),
 	levelTutorDetail: defineMessage({
 		id: 'administration.assistant.level.tutor.detail',
-		defaultMessage: 'Tutor · explains, never sees the work',
+		defaultMessage: 'Tutor · Explains, never edits',
 		description: 'A profile’s highest level, in its panel.'
 	}),
 	levelReviewerDetail: defineMessage({
 		id: 'administration.assistant.level.reviewer.detail',
-		defaultMessage: 'Reviewer · comments on work, never edits it',
+		defaultMessage: 'Reviewer · Comments on work, never edits',
 		description: 'A profile’s highest level, in its panel.'
 	}),
 	levelPairDetail: defineMessage({
@@ -118,12 +118,12 @@ export const executionMessages = Object.freeze({
 	}),
 	keepsSelfHosted: defineMessage({
 		id: 'administration.assistant.keeps.selfhosted',
-		defaultMessage: 'Runs on our servers',
+		defaultMessage: 'Self-hosted',
 		description: 'What the provider keeps: the model is hosted by the institution.'
 	}),
 	keepsNothing: defineMessage({
 		id: 'administration.assistant.keeps.nothing',
-		defaultMessage: 'Nothing',
+		defaultMessage: 'Nothing (zero retention)',
 		description: 'What the provider keeps: zero retention.'
 	}),
 	keeps30Days: defineMessage({
@@ -133,7 +133,7 @@ export const executionMessages = Object.freeze({
 	}),
 	keepsOther: defineMessage({
 		id: 'administration.assistant.keeps.other',
-		defaultMessage: 'Other terms',
+		defaultMessage: 'Something else',
 		description: 'What the provider keeps: something else, in the provider’s own terms.'
 	}),
 	keepsNothingChoice: defineMessage({
@@ -164,13 +164,13 @@ export const executionMessages = Object.freeze({
 	assistantEmptyText: defineMessage({
 		id: 'administration.assistant.empty.text',
 		defaultMessage:
-			'Exams can’t offer the assistant until there’s a profile. A profile uses a model provider set up in the server’s configuration.',
+			'Exams can’t offer the assistant until there’s one. Profiles use providers from Settings › Assistant.',
 		description: 'Under No assistant profiles yet.'
 	}),
 	assistantPanelNote: defineMessage({
 		id: 'administration.assistant.panel.note',
 		defaultMessage:
-			'Fixed since it was saved on {date}. Exams published with it keep it, even after it’s retired.',
+			'Can’t be changed. Published exams keep it even after it’s retired.',
 		description: 'A note in a profile’s panel.'
 	}),
 	assistantPanelProfile: defineMessage({
@@ -228,6 +228,46 @@ export const executionMessages = Object.freeze({
 		defaultMessage: 'Commands',
 		description: 'How many commands the assistant may run.'
 	}),
+	assistantCountTurns: defineMessage({
+		id: 'administration.assistant.count.turns',
+		defaultMessage: '{count} turns',
+		description: 'A number of questions a candidate may ask, as a limit reads.'
+	}),
+	assistantCountTurnsOne: defineMessage({
+		id: 'administration.assistant.count.turns.one',
+		defaultMessage: '{count} turn',
+		description: 'One of the questions a candidate may ask, as a limit reads.'
+	}),
+	assistantCountToolCalls: defineMessage({
+		id: 'administration.assistant.count.toolcalls',
+		defaultMessage: '{count} tool calls',
+		description: 'A number of tool uses the assistant may make, as a limit reads.'
+	}),
+	assistantCountToolCallsOne: defineMessage({
+		id: 'administration.assistant.count.toolcalls.one',
+		defaultMessage: '{count} tool call',
+		description: 'One of the tool uses the assistant may make, as a limit reads.'
+	}),
+	assistantCountTokens: defineMessage({
+		id: 'administration.assistant.count.tokens',
+		defaultMessage: '{count} tokens',
+		description: 'A number of tokens the assistant may read or write, as a limit reads.'
+	}),
+	assistantCountTokensOne: defineMessage({
+		id: 'administration.assistant.count.tokens.one',
+		defaultMessage: '{count} token',
+		description: 'One of the tokens the assistant may read or write, as a limit reads.'
+	}),
+	assistantCountCommands: defineMessage({
+		id: 'administration.assistant.count.commands',
+		defaultMessage: '{count} commands',
+		description: 'A number of commands the assistant may run, as a limit reads.'
+	}),
+	assistantCountCommandsOne: defineMessage({
+		id: 'administration.assistant.count.commands.one',
+		defaultMessage: '{count} command',
+		description: 'One of the commands the assistant may run, as a limit reads.'
+	}),
 	assistantCommandTime: defineMessage({
 		id: 'administration.assistant.commandtime',
 		defaultMessage: 'Command time',
@@ -261,7 +301,7 @@ export const executionMessages = Object.freeze({
 	assistantRetireBody: defineMessage({
 		id: 'administration.assistant.retire.body',
 		defaultMessage:
-			'New exams can’t choose it. Published exams that use it keep it, and each review keeps its transcripts.',
+			'New exams can’t use it. Published exams keep it, with their transcripts. This can’t be undone.',
 		description: 'Body of the confirmation that retires a profile.'
 	}),
 	assistantRetireConfirm: defineMessage({
@@ -307,7 +347,7 @@ export const executionMessages = Object.freeze({
 	assistantNewDescription: defineMessage({
 		id: 'administration.assistant.new.description',
 		defaultMessage:
-			'Saved once and never edited. An exam chooses a profile in its Assistant rule, up to the level set here.',
+			'It can’t be changed once saved.',
 		description: 'Under the New profile title.'
 	}),
 	assistantName: defineMessage({
@@ -320,11 +360,6 @@ export const executionMessages = Object.freeze({
 		defaultMessage: 'Provider',
 		description: 'Field: the model provider, by its name in the server’s configuration.'
 	}),
-	assistantProviderHint: defineMessage({
-		id: 'administration.assistant.field.provider.hint',
-		defaultMessage: 'As the server’s configuration names it, such as anthropic.',
-		description: 'Under the Provider field.'
-	}),
 	assistantModel: defineMessage({
 		id: 'administration.assistant.field.model',
 		defaultMessage: 'Model',
@@ -333,7 +368,7 @@ export const executionMessages = Object.freeze({
 	assistantLevelHint: defineMessage({
 		id: 'administration.assistant.field.level.hint',
 		defaultMessage:
-			'Tutor explains, Reviewer comments on work, Pair proposes edits, Agent runs commands and edits on request.',
+			'Tutor explains. Reviewer comments on work. Pair suggests edits. Agent edits and runs commands when asked.',
 		description: 'Under the Highest level field.'
 	}),
 	assistantTokensIn: defineMessage({
@@ -345,11 +380,6 @@ export const executionMessages = Object.freeze({
 		id: 'administration.assistant.field.tokensout',
 		defaultMessage: 'Tokens out',
 		description: 'Field: the most tokens the model may answer with in one attempt.'
-	}),
-	assistantCommandMinutes: defineMessage({
-		id: 'administration.assistant.field.commandminutes',
-		defaultMessage: 'Command time, minutes',
-		description: 'Field: how long the assistant’s commands may run in all.'
 	}),
 	assistantCommandsHint: defineMessage({
 		id: 'administration.assistant.field.commands.hint',
@@ -364,7 +394,7 @@ export const executionMessages = Object.freeze({
 	assistantPseudonymizeHint: defineMessage({
 		id: 'administration.assistant.field.pseudonymize.hint',
 		defaultMessage:
-			'Names in the work are replaced with placeholders. Who the candidate is is never sent.',
+			'Names in the work are replaced with placeholders.',
 		description: 'Under the hide personal details check.'
 	}),
 	assistantFootnote: defineMessage({
@@ -377,15 +407,75 @@ export const executionMessages = Object.freeze({
 		defaultMessage: 'Save profile',
 		description: 'Saves a new profile.'
 	}),
+	assistantProvidersLoading: defineMessage({
+		id: 'administration.assistant.providers.loading',
+		defaultMessage: 'Loading providers…',
+		description: 'The Provider field while the configured providers load.'
+	}),
+	assistantProvidersFailed: defineMessage({
+		id: 'administration.assistant.providers.failed',
+		defaultMessage: 'The providers couldn’t be loaded.',
+		description: 'Under Provider when the providers failed to load.'
+	}),
+	assistantProvidersNone: defineMessage({
+		id: 'administration.assistant.providers.none',
+		defaultMessage: 'No providers set up',
+		description: 'The Provider field when the server has no provider configured.'
+	}),
+	assistantProvidersNoneHint: defineMessage({
+		id: 'administration.assistant.providers.none.hint',
+		defaultMessage: 'Set one up in Server settings first.',
+		description: 'Under Provider when none is configured.'
+	}),
+	assistantProvidersOpenSettings: defineMessage({
+		id: 'administration.assistant.providers.open.settings',
+		defaultMessage: 'Open Assistant settings',
+		description: 'Opens Server settings at Assistant, where providers are set up.'
+	}),
+	assistantModelWaiting: defineMessage({
+		id: 'administration.assistant.model.waiting',
+		defaultMessage: 'Choose a provider first',
+		description: 'The Model field until a provider is chosen.'
+	}),
+	assistantModelLoading: defineMessage({
+		id: 'administration.assistant.model.loading',
+		defaultMessage: 'Loading models…',
+		description: 'The Model field while the provider’s models load.'
+	}),
+	assistantModelFind: defineMessage({
+		id: 'administration.assistant.model.find',
+		defaultMessage: 'Find a model',
+		description: 'The find field over a provider’s models.'
+	}),
+	assistantModelUnreachable: defineMessage({
+		id: 'administration.assistant.model.unreachable',
+		defaultMessage: '{provider} can’t be reached, so its models can’t be listed.',
+		description: 'Under Model when the provider didn’t answer.'
+	}),
+	assistantModelFailed: defineMessage({
+		id: 'administration.assistant.model.failed',
+		defaultMessage: 'The models couldn’t be loaded.',
+		description: 'Under Model when its list failed to load for another reason.'
+	}),
+	assistantProviderGone: defineMessage({
+		id: 'administration.assistant.provider.gone',
+		defaultMessage: '{provider} is no longer set up. Choose another provider.',
+		description: 'Under Provider when the chosen provider was removed from the server.'
+	}),
+	assistantModelsNone: defineMessage({
+		id: 'administration.assistant.models.none',
+		defaultMessage: '{provider} lists no models.',
+		description: 'In the model list when the provider lists none.'
+	}),
+	assistantModelNoMatch: defineMessage({
+		id: 'administration.assistant.model.no.match',
+		defaultMessage: 'No model matches “{text}”.',
+		description: 'In the model list when nothing matches what was typed.'
+	}),
 	assistantNameInvalid: defineMessage({
 		id: 'administration.assistant.name.invalid',
 		defaultMessage: 'Start with a letter.',
 		description: 'When a profile’s name gives no usable short name.'
-	}),
-	assistantProviderInvalid: defineMessage({
-		id: 'administration.assistant.provider.invalid',
-		defaultMessage: 'Lowercase letters, digits and hyphens, starting with a letter.',
-		description: 'When a provider name isn’t in the server’s form.'
 	}),
 	numberRange: defineMessage({
 		id: 'administration.number.range',
@@ -400,7 +490,7 @@ export const executionMessages = Object.freeze({
 	environmentsDescription: defineMessage({
 		id: 'administration.environments.description',
 		defaultMessage:
-			'Where candidates’ code runs during an exam: the image, its resources and its network. An environment is fixed once saved.',
+			'Where candidates’ code runs during an exam. A saved environment can’t be changed: add a new one and retire the old.',
 		description: 'Under the Code environments heading.'
 	}),
 	environmentsNew: defineMessage({
@@ -416,7 +506,7 @@ export const executionMessages = Object.freeze({
 	environmentsNote: defineMessage({
 		id: 'administration.environments.note',
 		defaultMessage:
-			'Published exams keep the environment they named, even after it’s retired. None: no network at all. Allowlist: only the hosts the execution servers allow.',
+			'Published exams keep their environment even after it’s retired.',
 		description: 'Under the table of code environments.'
 	}),
 	environmentColumn: defineMessage({
@@ -426,7 +516,7 @@ export const executionMessages = Object.freeze({
 	}),
 	environmentResources: defineMessage({
 		id: 'administration.environments.column.resources',
-		defaultMessage: 'Resources',
+		defaultMessage: 'Resources for each candidate',
 		description: 'Column heading: CPU, memory and disk.'
 	}),
 	environmentNetwork: defineMessage({
@@ -452,7 +542,7 @@ export const executionMessages = Object.freeze({
 	environmentResourcesValue: defineMessage({
 		id: 'administration.environments.resources.value',
 		defaultMessage: '{cpu} · {memory} · {disk} disk',
-		description: 'Resources, as "2 CPUs · 4 GB · 10 GB disk".'
+		description: 'Resources, as "2 CPUs · 4 GiB · 10 GiB disk".'
 	}),
 	cpuCount: defineMessage({
 		id: 'administration.environments.cpu',
@@ -471,13 +561,13 @@ export const executionMessages = Object.freeze({
 	}),
 	gigabytes: defineMessage({
 		id: 'administration.environments.gb',
-		defaultMessage: '{count} GB',
-		description: 'A size in gigabytes.'
+		defaultMessage: '{count} GiB',
+		description: 'A size in gibibytes.'
 	}),
 	megabytes: defineMessage({
 		id: 'administration.environments.mb',
-		defaultMessage: '{count} MB',
-		description: 'A size in megabytes.'
+		defaultMessage: '{count} MiB',
+		description: 'A size in mebibytes.'
 	}),
 	environmentsEmpty: defineMessage({
 		id: 'administration.environments.empty',
@@ -487,7 +577,7 @@ export const executionMessages = Object.freeze({
 	environmentsEmptyText: defineMessage({
 		id: 'administration.environments.empty.text',
 		defaultMessage:
-			'Exams can’t let candidates run code until there’s an environment. The images it can use come from the execution hosts.',
+			'Exams can’t run code until there’s one. Environments run on the hosts in Settings › Execution.',
 		description: 'Under No code environments yet.'
 	}),
 	environmentRetireTitle: defineMessage({
@@ -498,7 +588,7 @@ export const executionMessages = Object.freeze({
 	environmentRetireBody: defineMessage({
 		id: 'administration.environments.retire.body',
 		defaultMessage:
-			'New exam versions can’t choose it. Versions already published keep running in it.',
+			'New exams can’t use it. Published exams keep running in it. This can’t be undone, but the name can be reused.',
 		description: 'Body of the confirmation that retires an environment.'
 	}),
 	environmentRetireConfirm: defineMessage({
@@ -524,7 +614,7 @@ export const executionMessages = Object.freeze({
 	environmentNewDescription: defineMessage({
 		id: 'administration.environments.new.description',
 		defaultMessage:
-			'Saved once and never edited. An exam chooses an environment in its Running code rule.',
+			'It can’t be changed once saved.',
 		description: 'Under the New environment title.'
 	}),
 	environmentName: defineMessage({
@@ -534,23 +624,68 @@ export const executionMessages = Object.freeze({
 	}),
 	environmentNameHint: defineMessage({
 		id: 'administration.environments.field.name.hint',
-		defaultMessage: 'Lowercase letters, digits and hyphens, such as node22-postgres.',
+		defaultMessage: 'Lowercase letters, numbers and hyphens, starting with a letter. Up to 63.',
 		description: 'Under the Name field.'
+	}),
+	environmentImageFind: defineMessage({
+		id: 'administration.environments.image.find',
+		defaultMessage: 'Find an image',
+		description: 'The find field over the images the execution hosts have.'
+	}),
+	environmentImageLoading: defineMessage({
+		id: 'administration.environments.image.loading',
+		defaultMessage: 'Loading images…',
+		description: 'The Image field while the execution hosts are read.'
+	}),
+	environmentImageFailed: defineMessage({
+		id: 'administration.environments.image.failed',
+		defaultMessage: 'The images couldn’t be loaded.',
+		description: 'Under Image when the execution hosts couldn’t be read.'
+	}),
+	environmentImagesNone: defineMessage({
+		id: 'administration.environments.images.none',
+		defaultMessage: 'No images listed',
+		description: 'The Image field when no host lists an image.'
+	}),
+	environmentImagesNoneHint: defineMessage({
+		id: 'administration.environments.images.none.hint',
+		defaultMessage: 'No execution host lists an image yet. Check Execution hosts.',
+		description: 'Under Image when no host lists an image.'
+	}),
+	environmentImageNoMatch: defineMessage({
+		id: 'administration.environments.image.no.match',
+		defaultMessage: 'No image matches “{text}”.',
+		description: 'In the image list when nothing matches what was typed.'
+	}),
+	environmentImageEveryHost: defineMessage({
+		id: 'administration.environments.image.every.host',
+		defaultMessage: 'Every host',
+		description: 'Beside an image every usable host has.'
+	}),
+	environmentImageSomeHosts: defineMessage({
+		id: 'administration.environments.image.some.hosts',
+		defaultMessage: '{count} of {total} hosts',
+		description: 'Beside an image only some usable hosts have.'
+	}),
+	environmentImageNoHost: defineMessage({
+		id: 'administration.environments.image.no.host',
+		defaultMessage: 'No usable host',
+		description: 'Beside an image no usable host has; it can’t be chosen.'
+	}),
+	environmentImageOnEvery: defineMessage({
+		id: 'administration.environments.image.on.every',
+		defaultMessage: 'On every host.',
+		description: 'Under Image once an image every usable host has is chosen.'
+	}),
+	environmentImageOnSome: defineMessage({
+		id: 'administration.environments.image.on.some',
+		defaultMessage: 'On {count} of {total} hosts. Attempts run only on those.',
+		description: 'Under Image once an image only some hosts have is chosen.'
 	}),
 	environmentImage: defineMessage({
 		id: 'administration.environments.field.image',
 		defaultMessage: 'Image',
 		description: 'Field: the execution image, by the name the hosts offer.'
-	}),
-	environmentImageHint: defineMessage({
-		id: 'administration.environments.field.image.hint',
-		defaultMessage: 'As the execution hosts name it.',
-		description: 'Under the Image field.'
-	}),
-	environmentImageInvalid: defineMessage({
-		id: 'administration.environments.image.invalid',
-		defaultMessage: 'Letters, digits, dots, underscores, colons or hyphens.',
-		description: 'When an image name isn’t in the hosts’ form.'
 	}),
 	environmentCpu: defineMessage({
 		id: 'administration.environments.field.cpu',
@@ -586,7 +721,7 @@ export const executionMessages = Object.freeze({
 	environmentIdleHint: defineMessage({
 		id: 'administration.environments.field.idle.hint',
 		defaultMessage:
-			'After this, an idle environment is put to disk and wakes when the candidate comes back.',
+			'An idle environment is saved to disk after this long, and wakes when the candidate returns.',
 		description: 'Under the idle field.'
 	}),
 	minutes: defineMessage({
@@ -613,5 +748,25 @@ export const executionMessages = Object.freeze({
 		id: 'administration.environments.name.invalid',
 		defaultMessage: 'Start with a lowercase letter; then lowercase letters, digits or hyphens.',
 		description: 'When an environment name isn’t in the server’s form.'
+	}),
+	assistantNameModel: defineMessage({
+		id: 'administration.assistant.name.model',
+		defaultMessage: '{name} · {model}',
+		description: 'Under a profile’s name: its identifier and model, as in "tutor-reviewer · claude-sonnet-5-5".'
+	}),
+	assistantRetiredOn: defineMessage({
+		id: 'administration.assistant.retired.on',
+		defaultMessage: 'Retired {date}',
+		description: 'A retired profile’s status, with when it was retired.'
+	}),
+	assistantShowRetired: defineMessage({
+		id: 'administration.assistant.show.retired',
+		defaultMessage: 'Show retired',
+		description: 'Shows retired profiles or environments in the list.'
+	}),
+	assistantHideRetired: defineMessage({
+		id: 'administration.assistant.hide.retired',
+		defaultMessage: 'Hide retired',
+		description: 'Hides retired profiles or environments from the list.'
 	})
 });

@@ -7,6 +7,7 @@
 
 import { DisposableStore } from '../../src/vs/base/common/lifecycle.js';
 import { Event } from '../../src/vs/base/common/event.js';
+import { InMemoryStorageService } from '../../src/vs/platform/storage/common/storage.js';
 import { ButtonControl } from '../../src/windows/workbench/controls/buttonControl.js';
 import { BrowserThemeService } from '../../src/windows/workbench/theme/themeService.js';
 import { Severity } from '../../src/vs/platform/notification/common/notification.js';
@@ -42,6 +43,7 @@ const notifications = store.add(
 	new WorkbenchNotifications({
 		host: layer,
 		indicatorHost: status,
+		storage: store.add(new InMemoryStorageService()),
 		effects: {
 			canInteract: () => true,
 			onDidChangeInteraction: Event.None,

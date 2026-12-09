@@ -52,7 +52,7 @@ export class PeriodsPage extends Disposable implements PageView {
 			})
 		);
 		this._register(create.onDidRequest(() => void this.edit(undefined)));
-		const filters = this._register(new PageFilters(body));
+		const filters = this._register(instantiationService.createInstance(PageFilters, body));
 		let owner: 'any' | 'institution' | 'academic_unit' = 'any';
 		let year = String(academicYear(new Date()));
 		const query = () => ({
@@ -105,7 +105,6 @@ export class PeriodsPage extends Disposable implements PageView {
 				query(),
 				{
 					label: format.text('periodsTable'),
-					description: format.text('periodsOwnedNote'),
 					filters,
 					sorting: {
 						initial: { key: 'start', dir: 'asc' },
@@ -284,9 +283,6 @@ export class PeriodsPage extends Disposable implements PageView {
 				period === undefined
 					? this.format.text('periodsNewTitle')
 					: this.format.text('periodsEditTitle', { name }),
-			...(period === undefined
-				? { description: this.format.text('periodsNewDescription') }
-				: {}),
 			confirmLabel: this.format.text(
 				period === undefined ? 'periodsCreate' : 'structureSave'
 			),
@@ -301,20 +297,14 @@ export class PeriodsPage extends Disposable implements PageView {
 					required: true
 				},
 				{
-					kind: 'date',
-					id: 'startAt',
-					label: this.format.text('periodsStart'),
+					kind: 'dates',
+					id: 'dates',
+					startId: 'startAt',
+					endId: 'endAt',
+					label: this.format.text('periodsDates'),
+					hint: this.format.text('periodsDatesHint'),
 					required: true,
-					half: true,
-					...(period === undefined ? {} : { value: period.startAt })
-				},
-				{
-					kind: 'date',
-					id: 'endAt',
-					label: this.format.text('periodsEnd'),
-					required: true,
-					half: true,
-					...(period === undefined ? {} : { value: period.endAt })
+					...(period === undefined ? {} : { start: period.startAt, end: period.endAt })
 				},
 				...(period === undefined
 					? [
@@ -333,7 +323,7 @@ export class PeriodsPage extends Disposable implements PageView {
 			submit: (values) => {
 				const range = dates(values);
 
-				if (range === undefined) { return { field: 'endAt', error: this.format.text('userEndsBeforeStart') }; }
+				if (range === undefined) { return { field: 'dates', error: this.format.text('userEndsBeforeStart') }; }
 
 				// The period's short name is its name; an edit keeps the one it has.
 				const naming = {

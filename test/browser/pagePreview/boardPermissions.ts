@@ -1,0 +1,96 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+/** The server's permission areas, in its order, as the Roles board lists them. */
+export const BOARD_PERMISSION_AREAS: readonly (readonly [area: string, title: string])[] = [
+	["exams", "Exams"],
+	["sittings", "Sittings"],
+	["submissions", "Submissions"],
+	["records", "Records"],
+	["people", "People"],
+	["structure", "Structure"],
+	["access", "Access"],
+	["operations", "Operations"]
+];
+
+/** Every permission the server names: its area, name, title and description. */
+export const BOARD_PERMISSIONS: readonly (readonly [
+	area: string,
+	name: string,
+	title: string,
+	description: string
+])[] = [
+		["exams", "exam.create", "Create exams", "Create new exams."],
+		["exams", "exam.create.override", "Create exams as administrator", "Create exams through the audited administrator path."],
+		["exams", "exam.view", "View exams", "Read exams you manage, including drafts and revisions."],
+		["exams", "exam.view.override", "View any exam", "Read exams without being an exam manager, through the audited administrator path."],
+		["exams", "exam.manage", "Manage exams", "Edit the drafts, resources and settings of exams you manage."],
+		["exams", "exam.manage.override", "Manage any exam", "Edit exams without being an exam manager, through the audited administrator path."],
+		["exams", "exam.publish", "Publish exams", "Publish new revisions of exams you manage."],
+		["exams", "exam.publish.override", "Publish any exam", "Publish exam revisions without being an exam manager, through the audited administrator path."],
+		["sittings", "exam.sitting.create", "Schedule exam sittings", "Schedule sittings of exams you manage."],
+		["sittings", "exam.sitting.create.override", "Schedule sittings of any exam", "Schedule exam sittings without being an exam manager, through the audited administrator path."],
+		["sittings", "exam.sitting.view", "View exam sittings", "Read sittings of exams you manage."],
+		["sittings", "exam.sitting.view.override", "View any exam sitting", "Read exam sittings without being an exam manager, through the audited administrator path."],
+		["sittings", "exam.sitting.manage", "Manage exam sittings", "Reschedule and cancel sittings of exams you manage."],
+		["sittings", "exam.sitting.manage.override", "Manage any exam sitting", "Reschedule and cancel exam sittings without being an exam manager, through the audited administrator path."],
+		["sittings", "exam.attempt.browser_activity.view", "View browser activity", "Read candidates' browser activity in sittings of exams you manage."],
+		["submissions", "submission.view", "View submissions", "Read submissions for exams you manage."],
+		["submissions", "submission.view.override", "View any submission", "Read submissions without being an exam manager, through the audited administrator path."],
+		["submissions", "submission.review", "Review submissions", "Record integrity decisions and remarks on submissions for exams you manage."],
+		["submissions", "submission.review.override", "Review any submission", "Review submissions without being an exam manager, through the audited administrator path."],
+		["submissions", "submission.release", "Release results", "Release review results to candidates for exams you manage."],
+		["submissions", "submission.release.override", "Release results for any exam", "Release review results without being an exam manager, through the audited administrator path."],
+		["records", "exam.records.complete", "Complete exam records", "Mark a sitting’s records complete so retention can begin."],
+		["records", "exam.records.complete.override", "Complete records of any exam", "Complete exam records without being an exam manager, through the audited administrator path."],
+		["records", "exam.records.export", "Export exam records", "Download a sitting’s submissions, reviews and integrity records."],
+		["records", "exam.records.export.override", "Export records of any exam", "Export exam records without being an exam manager, through the audited administrator path."],
+		["records", "exam.records.hold", "Hold exam records", "Place and release holds that keep an exam’s records from being deleted."],
+		["records", "exam.records.hold.override", "Hold records of any exam", "Hold exam records without being an exam manager, through the audited administrator path."],
+		["records", "audit.view", "View audit history", "Read the installation's audit history."],
+		["records", "academic_audit.view", "View academic audit history", "Read the audit history of academic structure, membership and role changes."],
+		["records", "retention_policy.view", "View data retention", "Read how long records are kept and which are due for deletion."],
+		["people", "user.view", "View users", "Read user profiles."],
+		["people", "user.manage", "Manage users", "Update, disable and enable user accounts."],
+		["people", "user.profile_picture.manage", "Manage profile pictures", "Change and remove users' profile pictures."],
+		["people", "session.view", "View user sessions", "Read users' active sessions."],
+		["people", "session.manage", "Manage user sessions", "Sign users out of their sessions."],
+		["people", "external_identity.manage", "Manage sign-in links", "Unlink a person’s account from an external sign-in provider."],
+		["people", "invitation.view", "View invitations", "Read invitations and their status."],
+		["people", "invitation.create", "Create invitations", "Invite people to create an account."],
+		["people", "invitation.manage", "Manage invitations", "Resend and revoke invitations."],
+		["people", "onboarding_batch.view", "View onboarding batches", "Read onboarding batches and their results."],
+		["people", "onboarding_batch.manage", "Manage onboarding batches", "Import and run batches that add users in bulk."],
+		["structure", "institution.manage", "Manage the institution", "Update the institution's settings."],
+		["structure", "academic_unit.view", "View academic units", "Read academic units and their hierarchy."],
+		["structure", "academic_unit.manage", "Manage academic units", "Create, update and archive academic units."],
+		["structure", "academic_unit.members.view", "View academic unit members", "Read the members of academic units."],
+		["structure", "academic_unit.members.manage", "Manage academic unit members", "Add and remove academic unit members."],
+		["structure", "academic_period.view", "View academic periods", "Read academic periods and their dates."],
+		["structure", "academic_period.manage", "Manage academic periods", "Create, update and archive academic periods."],
+		["structure", "programme.view", "View programmes", "Read programmes and their details."],
+		["structure", "programme.manage", "Manage programmes", "Create, update and archive programmes."],
+		["structure", "programme_level.view", "View programme levels", "Read programme levels and their details."],
+		["structure", "programme_level.manage", "Manage programme levels", "Create, update and archive programme levels."],
+		["structure", "class.view", "View classes", "Read classes and their details."],
+		["structure", "class.manage", "Manage classes", "Create, update and archive classes."],
+		["structure", "class.members.view", "View class members", "Read class rosters."],
+		["structure", "class.members.manage", "Manage class members", "Enrol, transfer and remove class members."],
+		["structure", "academic.progression.manage", "Manage academic progression", "Move students from one class to the next at the end of an academic period."],
+		["access", "role.view", "View roles", "Read roles and what they allow."],
+		["access", "role.manage", "Manage roles", "Create roles and change what they allow."],
+		["access", "role_binding.view", "View who holds roles", "See who holds which roles, and where."],
+		["access", "role_binding.manage", "Give and remove roles", "Give people roles and end them, within what you hold yourself."],
+		["access", "access_policy.view", "View the access policy", "Read how people sign in, how long sessions last and who needs two-step verification."],
+		["access", "access_policy.manage", "Manage the access policy", "Change how people sign in, how long sessions last and who needs two-step verification."],
+		["operations", "job.view", "View background jobs", "Read background jobs and their progress."],
+		["operations", "job.manage", "Manage background jobs", "Retry and cancel background jobs."],
+		["operations", "mail.view", "View mail delivery", "Read the delivery status of outgoing mail."],
+		["operations", "mail.manage", "Manage mail delivery", "Retry, cancel and suppress outgoing mail."],
+		["operations", "mail.rekey", "Rotate mail keys", "Replace the key that protects stored mail."],
+		["operations", "mfa.rekey", "Rotate two-step keys", "Replace the key that protects two-step verification secrets."]
+	];

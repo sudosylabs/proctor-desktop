@@ -60,7 +60,7 @@ const event = (
 });
 /** A profile picture change as the server's realtime contract spells it. */
 const picture = (revision: unknown, extra: object = {}) => ({
-	active_file_entry_id: 'ybndrfg8ejkmcpqxot1uwisza3',
+	profile_picture_kind: 'custom',
 	revision,
 	changed_at: '2026-11-12T09:30:00Z',
 	...extra

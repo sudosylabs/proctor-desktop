@@ -17,7 +17,7 @@ export const importsMessages = Object.freeze({
 	importsUploadDescription: defineMessage({
 		id: 'administration.imports.upload.description',
 		defaultMessage:
-			'Proctor checks every row first. Nothing changes until you’ve reviewed what it found.',
+			'You review every row before anything changes.',
 		description: 'Description of the upload section.'
 	}),
 	importsMode: defineMessage({
@@ -57,13 +57,13 @@ export const importsMessages = Object.freeze({
 	}),
 	importsFileHint: defineMessage({
 		id: 'administration.imports.file.hint',
-		defaultMessage: 'A CSV with a header row: email, first name, last name. Up to 10 MB.',
+		defaultMessage: 'CSV with the columns email, first name, last name. Up to 10 MB.',
 		description: 'Hint under the file field.'
 	}),
 	importsFileRequired: defineMessage({
 		id: 'administration.imports.file.required',
 		defaultMessage:
-			'Choose a CSV file to upload. It needs a header row: email, first name, last name.',
+			'Choose a CSV file with the columns email, first name, last name.',
 		description: 'Error when no file is chosen.'
 	}),
 	importsFileTooLarge: defineMessage({
@@ -160,22 +160,22 @@ export const importsMessages = Object.freeze({
 	importCancelTitle: defineMessage({
 		id: 'administration.imports.cancel.title',
 		defaultMessage: 'Cancel this import?',
-		description: 'Confirmation title before cancelling an import.'
+		description: 'Confirmation title before canceling an import.'
 	}),
 	importCancelBody: defineMessage({
 		id: 'administration.imports.cancel.body',
 		defaultMessage: 'Rows not yet imported are left out. Anything already imported stays.',
-		description: 'Confirmation body before cancelling an import.'
+		description: 'Confirmation body before canceling an import.'
 	}),
 	importCancelConfirm: defineMessage({
 		id: 'administration.imports.cancel.confirm',
 		defaultMessage: 'Cancel import',
-		description: 'Confirms cancelling an import.'
+		description: 'Confirms canceling an import.'
 	}),
 	importCancelled: defineMessage({
 		id: 'administration.imports.cancelled',
-		defaultMessage: 'The import is cancelled',
-		description: 'Toast after an import is cancelled.'
+		defaultMessage: 'The import is canceled',
+		description: 'Toast after an import is canceled.'
 	}),
 	importNewFile: defineMessage({
 		id: 'administration.imports.new.file',
@@ -214,7 +214,7 @@ export const importsMessages = Object.freeze({
 	}),
 	importStateCanceled: defineMessage({
 		id: 'administration.imports.state.canceled',
-		defaultMessage: 'Cancelled',
+		defaultMessage: 'Canceled',
 		description: 'Import state.'
 	}),
 	importStateFailed: defineMessage({
@@ -290,19 +290,19 @@ export const importsMessages = Object.freeze({
 	importCheckingBanner: defineMessage({
 		id: 'administration.import.banner.checking',
 		defaultMessage:
-			'Checking every row against the people and classes already here. Nothing changes yet, and you can leave this page: the import waits for you under Imports.',
+			'Checking every row. Nothing changes until you review it, and you can leave this page.',
 		description: 'Shown while the server checks an import file.'
 	}),
 	importImportingBanner: defineMessage({
 		id: 'administration.import.banner.importing',
 		defaultMessage:
-			'Imported {done} of {total} people. Each one is added as soon as they’re ready; you can leave this page.',
+			'{done} of {total} people added. You can leave this page.',
 		description: 'Shown while an import runs.'
 	}),
 	importLeftOutBanner: defineMessage({
 		id: 'administration.import.banner.left.out',
 		defaultMessage:
-			'{count} rows can’t be imported and will be left out. Fix them in the file and upload it again, or import the rest now.',
+			'{count} rows can’t be imported. Fix them and upload the file again, or import the rest without them.',
 		description: 'Shown on an import ready to review with rows that will be left out.'
 	}),
 	importLeftOutBannerOne: defineMessage({
@@ -314,13 +314,13 @@ export const importsMessages = Object.freeze({
 	importDoneBanner: defineMessage({
 		id: 'administration.import.banner.done',
 		defaultMessage:
-			'{imported} people were imported. {missed} rows didn’t import: {left} left out at review and {failed} that failed while importing. The report lists every one.',
+			'{imported} people added. {missed} rows weren’t: {left} you left out and {failed} that failed. The report lists them.',
 		description: 'Shown on a finished import where some rows did not import.'
 	}),
 	importUnreadableBanner: defineMessage({
 		id: 'administration.import.banner.unreadable',
 		defaultMessage:
-			'This file couldn’t be read as CSV, so nothing was imported. Save it from your spreadsheet as “CSV UTF-8” and upload it again.',
+			'This file isn’t a readable CSV. Save it from your spreadsheet as “CSV UTF-8” and upload it again.',
 		description: 'Shown on an import whose file could not be read.'
 	}),
 	importFailedBanner: defineMessage({
@@ -438,11 +438,6 @@ export const importsMessages = Object.freeze({
 		id: 'administration.import.look.title',
 		defaultMessage: 'Rows that need a look',
 		description: 'Heading of an import’s rows that won’t import as written.'
-	}),
-	importLookDescription: defineMessage({
-		id: 'administration.import.look.description',
-		defaultMessage: 'Left out first, then skipped. Everything else imports as written.',
-		description: 'Explains the rows that need a look.'
 	}),
 	importFailedTitle: defineMessage({
 		id: 'administration.import.failed.title',
@@ -566,7 +561,7 @@ export const importsMessages = Object.freeze({
 	}),
 	importsKept: defineMessage({
 		id: 'administration.imports.kept',
-		defaultMessage: 'Kept for 30 days. Open one to see its rows or download its report.',
+		defaultMessage: 'Imports are kept for 30 days.',
 		description: 'Explains the Imports list above its table.'
 	}),
 	importsReview: defineMessage({
@@ -597,12 +592,17 @@ export const importsMessages = Object.freeze({
 	importsRecentEmptyText: defineMessage({
 		id: 'administration.imports.recent.empty.text',
 		defaultMessage:
-			'Upload a CSV of students for a class, teachers for a unit, or people with a role. You review every row before anyone is added.',
+			'Upload a CSV of students for a class, teachers for a unit or people with a role.',
 		description: 'Explains the empty Imports list.'
 	}),
 	importsUnnamed: defineMessage({
 		id: 'administration.imports.unnamed',
 		defaultMessage: 'A CSV file',
 		description: 'An import whose file name isn’t known.'
+	}),
+	importsDropFile: defineMessage({
+		id: 'administration.imports.drop',
+		defaultMessage: 'Drop the file to choose it',
+		description: 'On the file card while a file is dragged over it.'
 	})
 });

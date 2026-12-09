@@ -143,6 +143,9 @@ export async function readUnitTree(
 export interface AdminClassChoice {
 	readonly id: string;
 	readonly name: string;
+	/** The unit the class is listed under. */
+	readonly unit: string;
+	readonly unitId: string;
 	readonly periodId: string;
 	readonly period: string | undefined;
 	/** When the class's period starts, when known. */
@@ -182,8 +185,9 @@ export async function readClassChoices(
 
 	const choices = new Map<string, AdminClassChoice>();
 
-	for (const list of lists) {
+	for (const [index, list] of lists.entries()) {
 		if (list.kind !== 'data') { continue; }
+		const { name: unit, id: unitId } = units.value[index]!;
 
 		for (const klass of list.value.items) {
 			if (klass.archivedAt !== undefined || choices.has(klass.id)) { continue; }
@@ -191,6 +195,8 @@ export async function readClassChoices(
 			choices.set(klass.id, {
 				id: klass.id,
 				name: klass.displayName,
+				unit,
+				unitId,
 				periodId: klass.academicPeriodId,
 				period: period?.displayName,
 				periodStart: period?.startAt,

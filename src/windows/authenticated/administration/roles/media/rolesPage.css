@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-/* The Roles page: the roles listed beside the chosen role's details and permission grid. */
+/* The Roles page: the roles listed beside the chosen role's details and what it allows. */
 @layer contributions {
 	/* The roles beside the chosen role, divided by a hairline, as the board draws them. */
 	.prctr-admin-roles {
@@ -98,54 +98,37 @@
 		gap: 32px;
 		min-inline-size: 0;
 	}
-	/* What a role allows, by the server's areas: each a small heading over its permissions in
-	 * two columns, a tick where the role holds one and a quiet dash where it doesn't. */
-	.prctr-admin-roles .prctr-admin-roles__grid {
+	/* What a role allows: a table per area it holds, then the areas it holds nothing in. */
+	.prctr-admin-roles .prctr-admin-roles__tables {
 		display: flex;
 		flex-direction: column;
-		gap: 20px;
-		padding-block-start: 12px;
+		gap: 24px;
 	}
-	.prctr-admin-roles .prctr-admin-roles__area-title {
-		color: var(--prctr-color-text-secondary);
-		font-size: 12px;
-		font-weight: var(--prctr-typography-weight-semibold);
-		line-height: 16px;
-		margin: 0 0 6px;
-	}
-	/* Filled top to bottom, so an override sits under what it widens. */
-	.prctr-admin-roles .prctr-admin-roles__perms {
-		column-gap: 24px;
-		columns: 2 220px;
-		list-style: none;
-		margin: 0;
-		padding: 0;
-	}
-	.prctr-admin-roles .prctr-admin-roles__perm {
-		align-items: center;
-		break-inside: avoid;
-		box-shadow: inset 0 -1px 0 var(--prctr-color-border-default);
-		color: var(--prctr-color-text-primary);
+	.prctr-admin-roles .prctr-admin-roles__none {
+		align-items: flex-start;
+		background: var(--prctr-color-background-raised);
+		border-radius: var(--prctr-shape-radius-card);
 		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		margin-block-start: 24px;
+		padding: 24px;
+	}
+	.prctr-admin-roles .prctr-admin-roles__none[hidden] {
+		display: none;
+	}
+	.prctr-admin-roles .prctr-admin-roles__none-title {
+		color: var(--prctr-color-text-primary);
+		font-size: 15px;
+		font-weight: var(--prctr-typography-weight-semibold);
+		line-height: 22px;
+	}
+	.prctr-admin-roles .prctr-admin-roles__none-text {
+		color: var(--prctr-color-text-secondary);
 		font-size: 13.5px;
-		gap: 10px;
 		line-height: 20px;
-		min-block-size: 36px;
-	}
-	.prctr-admin-roles .prctr-admin-roles__perm[data-held='false'] {
-		color: var(--prctr-color-text-tertiary);
-	}
-	.prctr-admin-roles .prctr-admin-roles__perm-mark {
-		display: inline-flex;
-		flex: none;
-		inline-size: 14px;
-		justify-content: center;
-	}
-	.prctr-admin-roles .prctr-admin-roles__perm-title {
-		min-inline-size: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		max-inline-size: 60ch;
+		text-wrap: pretty;
 	}
 	@container (max-width: 760px) {
 		.prctr-admin-roles {

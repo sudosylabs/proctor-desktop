@@ -65,7 +65,7 @@ export class ImportsPage extends Disposable implements PageView {
 			})
 		);
 		this._register(start.onDidRequest(() => this.openUpload()));
-		const filters = this._register(new PageFilters(body));
+		const filters = this._register(instantiationService.createInstance(PageFilters, body));
 		filters.addSelect<StatusGroup | typeof ANY>(
 			format.text('importsStatus'),
 			'status.success',

@@ -112,8 +112,54 @@ export interface AccountHistoryQuery {
 	readonly limit?: number;
 	readonly cursor?: string;
 }
+export const accountNotificationSeverities = ['info', 'attention', 'failure'] as const;
+export type AccountNotificationSeverity = (typeof accountNotificationSeverities)[number];
+/** What a notification can open; the server may add types, which arrive without a subject. */
+export const accountNotificationSubjectTypes = [
+	'desktop_compatibility_policy',
+	'desktop_registration',
+	'exam_sitting',
+	'execution_host',
+	'job',
+	'mail_deliveries',
+	'onboarding_import',
+	'personal_access_token',
+	'role_binding',
+	'session'
+] as const;
+export type AccountNotificationSubjectType = (typeof accountNotificationSubjectTypes)[number];
+/** One item of the person's server inbox, in their preferred language. */
+export interface AccountNotification {
+	readonly id: string;
+	/** The server's kind, such as `job.failed`; a kind the Desktop does not know is still shown. */
+	readonly kind: string;
+	readonly severity: AccountNotificationSeverity;
+	/** Never names a person. */
+	readonly title: string;
+	readonly body: string;
+	readonly createdAt: number;
+	/** When it last happened again or was resolved; the list is ordered by it. */
+	readonly updatedAt: number;
+	readonly read: boolean;
+	/** What it reports was settled, as an answered help request; it no longer counts as unread. */
+	readonly resolved: boolean;
+	readonly subject?: {
+		readonly type: AccountNotificationSubjectType;
+		/** An ID, or an execution host's name. */
+		readonly id: string;
+	};
+}
+/** Notifications on a page, at most. */
+export const ACCOUNT_NOTIFICATION_PAGE = 30;
 export type AccountIntent =
 	| { readonly kind: 'read'; readonly section: AccountReadSection }
+	/** One page of the inbox, newest change first; `cursor` continues from the page before. */
+	| { readonly kind: 'readNotifications'; readonly cursor?: string }
+	| { readonly kind: 'markNotificationRead'; readonly id: string }
+	/** Marks read everything at or before `upTo`, a `syncCursor` the person was shown. */
+	| { readonly kind: 'markNotificationsRead'; readonly upTo: number }
+	/** Removes one notification from the inbox on every device. */
+	| { readonly kind: 'dismissNotification'; readonly id: string }
 	| ({ readonly kind: 'readHistory' } & AccountHistoryQuery)
 	| { readonly kind: 'openSecurity' }
 	| { readonly kind: 'readPhoto' }
@@ -303,6 +349,16 @@ export type AccountData =
 		readonly totalIsLowerBound?: boolean;
 	}
 	| {
+		readonly section: 'notifications';
+		readonly items: readonly AccountNotification[];
+		/** Undismissed, unresolved items not yet read, in the whole inbox. */
+		readonly unreadCount: number;
+		/** The inbox's latest change, for marking everything shown as read. */
+		readonly syncCursor: number;
+		/** Continues to older notifications; absent after the last page. */
+		readonly cursor?: string;
+	}
+	| {
 		readonly section: 'notices';
 		readonly notices: readonly AccountRetentionNotice[];
 		/** The server holds further notices beyond this bounded first page. */
@@ -392,6 +448,21 @@ export function validateAccountIntent(value: unknown): AccountIntent {
 
 	if (input.kind === 'readHistory') { return validateHistoryQuery(input); }
 
+	if (input.kind === 'readNotifications') {
+		if (Object.keys(input).length === 1) { return Object.freeze({ kind: 'readNotifications' }); }
+
+		if (Object.keys(input).sort().join() === 'cursor,kind') { return Object.freeze({ kind: 'readNotifications', cursor: notificationCursor(input.cursor) }); }
+
+		throw new TypeError('Invalid account action');
+	}
+
+	if (input.kind === 'markNotificationsRead' && Object.keys(input).sort().join() === 'kind,upTo') { return Object.freeze({ kind: 'markNotificationsRead', upTo: projectionTime(input.upTo) }); }
+
+	if (
+		(input.kind === 'markNotificationRead' || input.kind === 'dismissNotification') &&
+		Object.keys(input).sort().join() === 'id,kind'
+	) { return Object.freeze({ kind: input.kind, id: notificationId(input.id) }); }
+
 	if (input.kind === 'linkProvider' && Object.keys(input).sort().join() === 'kind,providerId') { return Object.freeze({ kind: 'linkProvider', providerId: providerId(input.providerId) }); }
 
 	if (Object.keys(input).length !== 2) { throw new TypeError('Invalid account action'); }
@@ -435,6 +506,49 @@ function historyEventName(value: unknown): string {
 }
 
 const historyCursor = /^[\x21-\x7e]{1,2048}$/u;
+
+function notificationCursor(value: unknown): string {
+	if (typeof value !== 'string' || !historyCursor.test(value)) { throw new TypeError('Invalid notification cursor'); }
+
+	return value;
+}
+
+function notificationId(value: unknown): string {
+	if (typeof value !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/u.test(value)) { throw new TypeError('Invalid notification'); }
+
+	return value;
+}
+
+function notificationKind(value: unknown): string {
+	if (typeof value !== 'string' || !/^[a-z][a-z0-9_.]{0,127}$/u.test(value)) { throw new TypeError('Invalid notification kind'); }
+
+	return value;
+}
+
+function validateNotification(value: unknown): AccountNotification {
+	const n = projectionRecord(value);
+	const subject = n.subject === undefined ? undefined : projectionRecord(n.subject);
+
+	return Object.freeze({
+		id: notificationId(n.id),
+		kind: notificationKind(n.kind),
+		severity: projectionMember(n.severity, accountNotificationSeverities),
+		title: projectionText(n.title, 256),
+		body: projectionText(n.body, 1024),
+		createdAt: projectionTime(n.createdAt),
+		updatedAt: projectionTime(n.updatedAt),
+		read: projectionFlag(n.read),
+		resolved: projectionFlag(n.resolved),
+		...(subject === undefined
+			? {}
+			: {
+				subject: Object.freeze({
+					type: projectionMember(subject.type, accountNotificationSubjectTypes),
+					id: projectionText(subject.id, 256)
+				})
+			})
+	});
+}
 
 function validateHistoryQuery(input: Record<string, unknown>): AccountIntent {
 	const allowed = [
@@ -863,6 +977,18 @@ export function validateAccountResponse(value: unknown): AccountResponse {
 					total: data.total as number,
 					totalIsLowerBound: projectionFlag(data.totalIsLowerBound ?? false)
 				})
+		};
+	} else if (data.section === 'notifications') {
+		const items = projectionList(data.items, 100).map(validateNotification);
+
+		if (new Set(items.map((item) => item.id)).size !== items.length) { throw new TypeError('Ambiguous account resource list'); }
+
+		result = {
+			section: 'notifications',
+			items: Object.freeze(items),
+			unreadCount: projectionTime(data.unreadCount),
+			syncCursor: projectionTime(data.syncCursor),
+			...(data.cursor === undefined ? {} : { cursor: notificationCursor(data.cursor) })
 		};
 	} else if (data.section === 'notices') {
 		const notices = projectionList(data.notices, 200).map((value) => {

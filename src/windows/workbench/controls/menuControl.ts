@@ -32,6 +32,10 @@ export interface MenuEntry {
 		readonly element: HTMLElement;
 		dispose(): void;
 	};
+	/** A quiet word after the label, such as "Largest allowed". */
+	readonly hint?: string;
+	/** An action among choices, such as "Custom value…", drawn in the accent colour. */
+	readonly accent?: boolean;
 	/** The entry's accessible name when it says more than the label. */
 	readonly accessibleLabel?: string;
 	readonly children?: readonly MenuEntry[];
@@ -52,7 +56,8 @@ export class MenuControl extends Disposable {
 		this.motion = this._register(new WorkbenchMotion(host.ownerDocument));
 		this._register(
 			effects.onDidChangeInteraction(() => {
-				if (!effects.canInteract()) { this.hide(false); }
+				// A menu inside a dialog closes with it; any other closes when an overlay covers the page.
+				if (!effects.canInteract() || this.root?.isConnected === false) { this.hide(false); }
 			})
 		);
 	}
@@ -61,19 +66,40 @@ export class MenuControl extends Disposable {
 		return this.root !== undefined;
 	}
 
-	show(anchor: HTMLElement, entries: readonly MenuEntry[], label: string): void {
+	/**
+	 * `matchWidth` makes the menu at least as wide as its anchor, as a field's choices are;
+	 * `minWidth` sets a wider floor, and `alignEnd` lines the menu up with the anchor's end.
+	 */
+	show(
+		anchor: HTMLElement,
+		entries: readonly MenuEntry[],
+		label: string,
+		options: {
+			readonly matchWidth?: boolean;
+			readonly minWidth?: number;
+			readonly alignEnd?: boolean;
+		} = {}
+	): void {
 		this.hide(false);
-		if (!this.effects.canInteract()) { return; }
-		const root = this.host.ownerDocument.createElement('div');
+		// A modal dialog sits in the top layer above the page, so its menus open inside it, and
+		// stay usable while the dialog keeps the page itself out of reach.
+		const dialog = anchor.closest<HTMLElement>('dialog[open]');
+		const canInteract = (): boolean => dialog !== null || this.effects.canInteract();
+		if (!canInteract()) { return; }
+		const host = dialog ?? this.host;
+		const root = host.ownerDocument.createElement('div');
 		root.className = 'prctr-menu';
 		root.dataset.input = 'pointer';
 		root.role = 'menu';
 		root.setAttribute('aria-label', label);
 		root.tabIndex = -1;
+		const minWidth = Math.max(options.matchWidth ? anchor.offsetWidth : 0, options.minWidth ?? 0);
+		if (minWidth > 0) { root.style.minInlineSize = `${minWidth}px`; }
 		this.root = root;
 		this.visibility.fire(true);
-		this.host.append(root);
-		const position = (): void => layoutMenuPopup(this.host, root, anchor, false);
+		host.append(root);
+		const position = (): void =>
+			layoutMenuPopup(host, root, anchor, false, anchor, options.alignEnd === true);
 
 		const render = (items: readonly MenuEntry[], back?: () => void, focusedIndex = 0): void => {
 			const rowStore = new DisposableStore();
@@ -103,6 +129,13 @@ export class MenuControl extends Disposable {
 				text.textContent = item.label;
 				button.append(text);
 
+				if (item.hint !== undefined) {
+					const hint = root.ownerDocument.createElement('span');
+					hint.className = 'prctr-menu__hint';
+					hint.textContent = item.hint;
+					button.append(hint);
+				}
+
 				if (item.trailingIcon !== undefined) {
 					const trailing = item.trailingIcon(root.ownerDocument);
 					rowStore.add(trailing);
@@ -116,6 +149,7 @@ export class MenuControl extends Disposable {
 				button.tabIndex = -1;
 				button.setAttribute('aria-disabled', String(item.enabled === false));
 				if (item.destructive) { button.dataset.destructive = 'true'; }
+				if (item.accent) { button.dataset.accent = 'true'; }
 
 				if (item.checked !== undefined) { button.setAttribute('aria-checked', String(item.checked)); }
 
@@ -130,7 +164,7 @@ export class MenuControl extends Disposable {
 				);
 				rowStore.add(
 					addDisposableListener(button, 'click', () => {
-						if (item.enabled === false || !this.effects.canInteract()) { return; }
+						if (item.enabled === false || !canInteract()) { return; }
 
 						if (item.children) {
 							rowStore.dispose();
@@ -144,7 +178,7 @@ export class MenuControl extends Disposable {
 						this.hide();
 						Promise.resolve()
 							.then(() => {
-								if (this.effects.canInteract()) { return item.run?.(); }
+								if (canInteract()) { return item.run?.(); }
 							})
 							.catch(() => this.effects.onActionError());
 					})
@@ -219,7 +253,52 @@ export class MenuControl extends Disposable {
 		};
 
 		render(entries);
+		this.attach(root, anchor, host, position);
+	}
 
+	/**
+	 * Shows a panel of the caller's own, such as a calendar, where a menu would be: beside its
+	 * anchor, closed by Escape, a click outside or `hide`. The caller focuses inside it.
+	 */
+	showPanel(
+		anchor: HTMLElement,
+		panel: HTMLElement,
+		label: string,
+		onHide?: () => void
+	): void {
+		this.hide(false);
+		const dialog = anchor.closest<HTMLElement>('dialog[open]');
+		if (dialog === null && !this.effects.canInteract()) { return; }
+		const host = dialog ?? this.host;
+		const root = host.ownerDocument.createElement('div');
+		root.className = 'prctr-menu';
+		root.dataset.kind = 'panel';
+		root.role = 'dialog';
+		root.setAttribute('aria-label', label);
+		root.append(panel);
+		// The panel joins the top layer, above a dialog it may be taller than, and is placed
+		// against the window rather than inside the dialog's bounds.
+		root.popover = 'manual';
+		this.root = root;
+		this.visibility.fire(true);
+		host.append(root);
+		root.showPopover();
+		const viewport = host.ownerDocument.documentElement;
+		const position = (): void => layoutMenuPopup(viewport, root, anchor, false);
+		this.active.add(
+			addDisposableListener(root, 'keydown', (event) => {
+				if (event.key !== 'Escape') { return; }
+				event.preventDefault();
+				event.stopPropagation();
+				this.hide();
+			})
+		);
+		if (onHide !== undefined) { this.active.add({ dispose: onHide }); }
+		this.attach(root, anchor, host, position);
+	}
+
+	/** Places a shown menu or panel and closes it on a click outside it and its anchor. */
+	private attach(root: HTMLElement, anchor: HTMLElement, host: HTMLElement, position: () => void): void {
 		position();
 		this.motion.pop(root, anchor);
 		this.active.add(
@@ -236,7 +315,7 @@ export class MenuControl extends Disposable {
 			)
 		);
 		const observer = new ResizeObserver(position);
-		observer.observe(this.host);
+		observer.observe(host);
 		observer.observe(anchor);
 		observer.observe(root);
 		this.active.add({ dispose: () => observer.disconnect() });

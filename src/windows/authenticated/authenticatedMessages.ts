@@ -91,12 +91,6 @@ export const authenticatedMessages = Object.freeze({
 		defaultMessage: 'Nothing new',
 		description: 'Shown in the notification panel when there are no notifications.'
 	}),
-	notificationsEmptyBody: defineMessage({
-		id: 'authenticated.notifications.empty.body',
-		defaultMessage:
-			'Results, exams about to open and anything that needs you will show up here.',
-		description: 'Explains what the empty notification panel will list.'
-	}),
 	notificationsNoneUnreadTitle: defineMessage({
 		id: 'authenticated.notifications.none.unread.title',
 		defaultMessage: 'Nothing unread',
@@ -106,6 +100,51 @@ export const authenticatedMessages = Object.freeze({
 		id: 'authenticated.notifications.none.unread.body',
 		defaultMessage: 'You’ve read everything here. All keeps the earlier ones.',
 		description: 'Explains the empty Unread tab; All is the other tab.'
+	}),
+	notificationsSettings: defineMessage({
+		id: 'authenticated.notifications.settings',
+		defaultMessage: 'Notification settings',
+		description: 'Opens Settings › Notifications from the notification panel.'
+	}),
+	notificationsResolved: defineMessage({
+		id: 'authenticated.notifications.resolved',
+		defaultMessage: 'Resolved',
+		description: 'Shown in place of the time on a notification whose problem was settled.'
+	}),
+	notificationsShowMore: defineMessage({
+		id: 'authenticated.notifications.show.more',
+		defaultMessage: 'Show more',
+		description: 'Reads older notifications at the end of the panel.'
+	}),
+	notificationsLoading: defineMessage({
+		id: 'authenticated.notifications.loading',
+		defaultMessage: 'Loading notifications',
+		description: 'Names the placeholder rows while notifications load.'
+	}),
+	notificationsFailedTitle: defineMessage({
+		id: 'authenticated.notifications.failed.title',
+		defaultMessage: 'Couldn’t load your notifications',
+		description: 'Shown when the notification inbox could not be read.'
+	}),
+	notificationsFailedBody: defineMessage({
+		id: 'authenticated.notifications.failed.body',
+		defaultMessage: '{institution} didn’t answer in time.',
+		description: 'Explains a failed notification read; {institution} is the institution’s name.'
+	}),
+	notificationsFailedBodyServer: defineMessage({
+		id: 'authenticated.notifications.failed.body.server',
+		defaultMessage: 'Your server didn’t answer in time.',
+		description: 'Explains a failed notification read when the institution has no name.'
+	}),
+	notificationsTryAgain: defineMessage({
+		id: 'authenticated.notifications.try.again',
+		defaultMessage: 'Try again',
+		description: 'Reads the notification inbox again after it failed.'
+	}),
+	notificationsOffline: defineMessage({
+		id: 'authenticated.notifications.offline',
+		defaultMessage: 'You’re offline. These are your notifications as of {time}; you can mark them read once Proctor reconnects.',
+		description: 'Shown above the notification list while the server cannot be reached; {time} is when it was last read, such as 10:58.'
 	}),
 	notificationsMarkedAllRead: defineMessage({
 		id: 'authenticated.notifications.marked.all.read',
@@ -184,7 +223,7 @@ export const authenticatedMessages = Object.freeze({
 	}),
 	adminIntegrations: defineMessage({
 		id: 'authenticated.nav.administration.integrations',
-		defaultMessage: 'Integrations',
+		defaultMessage: 'Plugins',
 		description:
 			'Administration sidebar page for the server’s plugins, such as sign-in providers.'
 	}),
@@ -223,6 +262,21 @@ export const authenticatedMessages = Object.freeze({
 		defaultMessage: 'Mail',
 		description: 'Administration sidebar page for mail delivery.'
 	}),
+	adminKeys: defineMessage({
+		id: 'authenticated.nav.administration.keys',
+		defaultMessage: 'Keys',
+		description: 'Administration sidebar page for the keys that seal mail and two-step secrets.'
+	}),
+	adminServerStatus: defineMessage({
+		id: 'authenticated.nav.administration.server.status',
+		defaultMessage: 'Status',
+		description: 'Administration sidebar page: how the server and its machines are running.'
+	}),
+	adminServerSettings: defineMessage({
+		id: 'authenticated.nav.administration.server.settings',
+		defaultMessage: 'Settings',
+		description: 'Administration sidebar page for the server’s own settings.'
+	}),
 	adminGroupPeople: defineMessage({
 		id: 'authenticated.nav.administration.group.people',
 		defaultMessage: 'People',
@@ -247,6 +301,11 @@ export const authenticatedMessages = Object.freeze({
 		id: 'authenticated.nav.administration.group.records',
 		defaultMessage: 'Records',
 		description: 'Administration sidebar heading over Audits and Data retention.'
+	}),
+	adminGroupServer: defineMessage({
+		id: 'authenticated.nav.administration.group.server',
+		defaultMessage: 'Server',
+		description: 'Administration sidebar heading over the server’s own pages, such as Plugins.'
 	}),
 	adminGroupOperations: defineMessage({
 		id: 'authenticated.nav.administration.group.operations',
@@ -331,15 +390,9 @@ export const authenticatedMessages = Object.freeze({
 	signOutConfirmBody: defineMessage({
 		id: 'authenticated.account.sign.out.confirm.body',
 		defaultMessage:
-			'You’ll need to sign in with {institution} again to use Proctor on this computer. Nothing you submitted is affected.',
+			'Anything you submitted stays submitted.',
 		description:
 			'What signing out does, in the confirmation. {institution} is the institution’s name.'
-	}),
-	signOutConfirmBodyGeneric: defineMessage({
-		id: 'authenticated.account.sign.out.confirm.body.generic',
-		defaultMessage:
-			'You’ll need to sign in again to use Proctor on this computer. Nothing you submitted is affected.',
-		description: 'What signing out does, when the institution’s name is unknown.'
 	}),
 	closeDialog: defineMessage({
 		id: 'authenticated.dialog.close',

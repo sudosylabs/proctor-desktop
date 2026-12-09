@@ -28,34 +28,43 @@ export class SaveViewDialog extends Disposable {
 	private readonly save: ButtonControl;
 	private working = false;
 
+	private readonly saveLabel: string;
+
+	/** With `rename`, names a view that exists: its name filled in, and no filters to show. */
 	constructor(
 		filters: readonly PageDetail[],
 		private readonly onSave: (name: string) => Promise<boolean>,
+		rename: string | undefined,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IPagePaneContext pane: IPagePaneContext
 	) {
 		super();
+		this.saveLabel = format.text(rename === undefined ? 'viewsSave' : 'viewsRenameSave');
 		this.dialog = this._register(
 			new PageDialog(pane, {
-				title: format.text('viewsSaveTitle'),
-				description: format.text('viewsSaveBody'),
+				title: format.text(rename === undefined ? 'viewsSaveTitle' : 'viewsRenameTitle'),
+				...(rename === undefined ? { description: format.text('viewsSaveBody') } : {}),
 				size: 'small'
 			})
 		);
 		const field = this._register(
 			new TextFieldControl(this.dialog.body, {
 				label: format.text('viewsName'),
-				value: '',
+				value: rename ?? '',
 				required: true
 			})
 		);
 		this.input = field.input;
 		this.input.maxLength = NAME_LIMIT;
-		// What the view keeps, one filter a line on a tinted panel, as the board draws it.
-		const kept = pageField(this.dialog.body, format.text('viewsFilters'));
-		const details = createElementFactory(this.dialog.body.ownerDocument)('div');
-		renderDetails(details, filters, 'panel');
-		kept.element.append(...details.childNodes);
+
+		if (rename === undefined) {
+			// What the view keeps, one filter a line on a tinted panel, as the board draws it.
+			const kept = pageField(this.dialog.body, format.text('viewsFilters'));
+			const details = createElementFactory(this.dialog.body.ownerDocument)('div');
+			renderDetails(details, filters, 'panel');
+			kept.element.append(...details.childNodes);
+		}
+
 		this.feedback = this._register(new PageFeedback(this.dialog.body));
 		const cancel = this._register(
 			new ButtonControl(this.dialog.actions, {
@@ -66,9 +75,9 @@ export class SaveViewDialog extends Disposable {
 		this.save = this._register(
 			new ButtonControl(this.dialog.actions, {
 				variant: 'brand',
-				label: format.text('viewsSave'),
-				icon: proctorIconFactory('action.saveView'),
-				disabled: true
+				label: this.saveLabel,
+				icon: proctorIconFactory(rename === undefined ? 'action.saveView' : 'action.edit'),
+				disabled: rename === undefined
 			})
 		);
 		this._register(cancel.onDidRequest(() => this.close()));
@@ -83,12 +92,13 @@ export class SaveViewDialog extends Disposable {
 			})
 		);
 		this.dialog.show(this.input);
+
+		if (rename !== undefined) { this.input.select(); }
 	}
 
 	private update(): void {
 		this.save.setState({
-			label: this.format.text('viewsSave'),
-			icon: proctorIconFactory('action.saveView'),
+			label: this.saveLabel,
 			disabled: this.working || this.input.value.trim() === '',
 			busy: this.working
 		});

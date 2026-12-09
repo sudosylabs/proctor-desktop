@@ -1,12 +1,12 @@
 {
   "generatedBy": "settings.registry",
-  "registryFingerprint": "fnv1a64:5bc454d7cdb1a13a",
+  "registryFingerprint": "fnv1a64:a7830bb4bf10f2aa",
   "settings": [
     {
       "id": "workbench.hover.delay",
       "title": "Tooltip delay",
       "titleMessageId": "settings.hover.delay.title",
-      "description": "How long to point at something before its tooltip shows.",
+      "description": "How long you point at something before its tooltip shows.",
       "descriptionMessageId": "settings.hover.delay.description",
       "default": 500,
       "platformDefaults": {
@@ -151,10 +151,27 @@
       "candidate": "policyConstrained"
     },
     {
+      "id": "workbench.fontFamily",
+      "title": "App font",
+      "titleMessageId": "settings.appfont.title",
+      "description": "For Proctor’s pages, exams included. Codes, times and usernames stay in IBM Plex Mono.",
+      "descriptionMessageId": "settings.appfont.description",
+      "default": "ibm-plex-sans",
+      "storage": "portableUser",
+      "domain": "appearance",
+      "windows": [
+        "authenticated",
+        "candidate"
+      ],
+      "languageOverride": false,
+      "activation": "immediate",
+      "candidate": "eligible"
+    },
+    {
       "id": "window.zoomLevel",
       "title": "Interface size",
       "titleMessageId": "settings.zoom.title",
-      "description": "Makes everything in Proctor larger or smaller.",
+      "description": "",
       "descriptionMessageId": "settings.zoom.description",
       "default": 100,
       "storage": "portableUser",
@@ -168,10 +185,44 @@
       "candidate": "policyConstrained"
     },
     {
+      "id": "editor.fontFamily",
+      "title": "Font",
+      "titleMessageId": "settings.editor.fontfamily.title",
+      "description": "For code in the exam editor.",
+      "descriptionMessageId": "settings.editor.fontfamily.description",
+      "default": "ibm-plex-mono",
+      "storage": "portableUser",
+      "domain": "editor",
+      "windows": [
+        "authenticated",
+        "candidate"
+      ],
+      "languageOverride": false,
+      "activation": "immediate",
+      "candidate": "eligible"
+    },
+    {
+      "id": "editor.fontLigatures",
+      "title": "Font ligatures",
+      "titleMessageId": "settings.editor.fontligatures.title",
+      "description": "Draws pairs such as -> and != as one sign, in fonts that have them.",
+      "descriptionMessageId": "settings.editor.fontligatures.description",
+      "default": false,
+      "storage": "portableUser",
+      "domain": "editor",
+      "windows": [
+        "authenticated",
+        "candidate"
+      ],
+      "languageOverride": false,
+      "activation": "immediate",
+      "candidate": "eligible"
+    },
+    {
       "id": "editor.fontSize",
       "title": "Font size",
       "titleMessageId": "settings.editor.fontsize.title",
-      "description": "Text size in the editor.",
+      "description": "",
       "descriptionMessageId": "settings.editor.fontsize.description",
       "default": 14,
       "storage": "portableUser",
@@ -188,7 +239,7 @@
       "id": "editor.lineHeight",
       "title": "Line height",
       "titleMessageId": "settings.editor.lineheight.title",
-      "description": "Space between lines in the editor.",
+      "description": "",
       "descriptionMessageId": "settings.editor.lineheight.description",
       "default": 22,
       "storage": "portableUser",
@@ -205,7 +256,7 @@
       "id": "editor.tabSize",
       "title": "Tab size",
       "titleMessageId": "settings.editor.tabsize.title",
-      "description": "How wide one level of indentation looks.",
+      "description": "Spaces shown for one level of indentation.",
       "descriptionMessageId": "settings.editor.tabsize.description",
       "default": 4,
       "storage": "portableUser",
@@ -237,7 +288,7 @@
       "id": "editor.lineNumbers",
       "title": "Line numbers",
       "titleMessageId": "settings.editor.linenumbers.title",
-      "description": "Numbers beside each line of code.",
+      "description": "",
       "descriptionMessageId": "settings.editor.linenumbers.description",
       "default": "on",
       "storage": "portableUser",
@@ -253,7 +304,7 @@
       "id": "editor.minimap.enabled",
       "title": "Minimap",
       "titleMessageId": "settings.editor.minimap.title",
-      "description": "A small outline of the file beside the code.",
+      "description": "A small overview of the whole file beside the code.",
       "descriptionMessageId": "settings.editor.minimap.description",
       "default": true,
       "storage": "portableUser",
@@ -269,7 +320,7 @@
       "id": "editor.cursorStyle",
       "title": "Cursor style",
       "titleMessageId": "settings.editor.cursorstyle.title",
-      "description": "The shape of the text cursor.",
+      "description": "",
       "descriptionMessageId": "settings.editor.cursorstyle.description",
       "default": "line",
       "storage": "portableUser",
@@ -320,7 +371,7 @@
       "id": "accessibility.screenReaderMode",
       "title": "Screen reader mode",
       "titleMessageId": "settings.accessibility.screenreader.title",
-      "description": "Optimises the editor for screen readers.",
+      "description": "",
       "descriptionMessageId": "settings.accessibility.screenreader.description",
       "default": "auto",
       "storage": "portableUser",
@@ -370,7 +421,7 @@
       "id": "browser.presentation.zoom",
       "title": "Exam browser zoom",
       "titleMessageId": "settings.browser.zoom.title",
-      "description": "Zoom for the pages an exam lets you open in its browser.",
+      "description": "For web pages you open during an exam.",
       "descriptionMessageId": "settings.browser.zoom.description",
       "default": 100,
       "storage": "device",

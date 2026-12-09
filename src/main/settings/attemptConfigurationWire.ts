@@ -39,7 +39,10 @@ export function encodeAttemptConfiguration(
 			screen_reader_mode: candidate.presentation.screenReaderMode,
 			announcement_mode: candidate.presentation.announcementMode,
 			cursor_style: candidate.presentation.cursorStyle,
-			cursor_blinking: candidate.presentation.cursorBlinking
+			cursor_blinking: candidate.presentation.cursorBlinking,
+			ui_font_family: candidate.presentation.uiFontFamily,
+			editor_font_family: candidate.presentation.editorFontFamily,
+			editor_font_ligatures: candidate.presentation.editorFontLigatures
 		},
 		approved_commands: candidate.approvedCommands,
 		approved_keybindings: candidate.approvedKeybindings
@@ -80,7 +83,10 @@ export function decodeFrozenAttemptConfiguration(bytes: Uint8Array): FrozenAttem
 			screenReaderMode: candidate.presentation.screen_reader_mode,
 			announcementMode: candidate.presentation.announcement_mode,
 			cursorStyle: candidate.presentation.cursor_style,
-			cursorBlinking: candidate.presentation.cursor_blinking
+			cursorBlinking: candidate.presentation.cursor_blinking,
+			uiFontFamily: candidate.presentation.ui_font_family,
+			editorFontFamily: candidate.presentation.editor_font_family,
+			editorFontLigatures: candidate.presentation.editor_font_ligatures
 		},
 		approvedCommands: candidate.approved_commands,
 		approvedKeybindings: candidate.approved_keybindings,

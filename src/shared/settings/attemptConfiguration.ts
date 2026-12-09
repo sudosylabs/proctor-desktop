@@ -13,6 +13,7 @@ import {
 import { getTheme } from '../theme/themes.js';
 import type { EffectiveSettings, SettingConstraint } from './settingsResolution.js';
 import { settingsRegistry } from './settingsRegistry.js';
+import type { AppFontFamily, EditorFontFamily } from './settingsManifest.js';
 
 const MAX_APPROVED_IDENTIFIERS = 128;
 
@@ -33,6 +34,9 @@ export interface AttemptConfigurationCandidate {
 		readonly announcementMode: 'auto' | 'verbose' | 'minimal';
 		readonly cursorStyle: 'line' | 'block' | 'underline';
 		readonly cursorBlinking: 'blink' | 'smooth' | 'phase' | 'expand' | 'solid';
+		readonly uiFontFamily: AppFontFamily;
+		readonly editorFontFamily: EditorFontFamily;
+		readonly editorFontLigatures: boolean;
 	};
 	readonly approvedCommands: readonly string[];
 	readonly approvedKeybindings: readonly string[];
@@ -82,7 +86,10 @@ export function deriveAttemptConfiguration(
 			screenReaderMode: settings.get('accessibility.screenReaderMode'),
 			announcementMode: settings.get('accessibility.announcementMode'),
 			cursorStyle: settings.get('editor.cursorStyle'),
-			cursorBlinking: settings.get('editor.cursorBlinking')
+			cursorBlinking: settings.get('editor.cursorBlinking'),
+			uiFontFamily: settings.get('workbench.fontFamily'),
+			editorFontFamily: settings.get('editor.fontFamily'),
+			editorFontLigatures: settings.get('editor.fontLigatures')
 		},
 		approvedCommands: normalizeCommands(approvedCommands),
 		approvedKeybindings: normalizeKeybindings(approvedKeybindings, approvedCommands)
@@ -297,7 +304,10 @@ export function validateFrozenAttemptConfiguration(value: unknown): FrozenAttemp
 			'screenReaderMode',
 			'announcementMode',
 			'cursorStyle',
-			'cursorBlinking'
+			'cursorBlinking',
+			'uiFontFamily',
+			'editorFontFamily',
+			'editorFontLigatures'
 		])
 	) { throw new TypeError('Frozen Attempt Configuration presentation is invalid'); }
 
@@ -333,6 +343,15 @@ export function validateFrozenAttemptConfiguration(value: unknown): FrozenAttemp
 		cursorBlinking: settingsRegistry.normalize(
 			'editor.cursorBlinking',
 			presentation.cursorBlinking
+		),
+		uiFontFamily: settingsRegistry.normalize('workbench.fontFamily', presentation.uiFontFamily),
+		editorFontFamily: settingsRegistry.normalize(
+			'editor.fontFamily',
+			presentation.editorFontFamily
+		),
+		editorFontLigatures: settingsRegistry.normalize(
+			'editor.fontLigatures',
+			presentation.editorFontLigatures
 		)
 	};
 

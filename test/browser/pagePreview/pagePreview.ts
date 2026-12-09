@@ -11,14 +11,15 @@ import type { ProductArea } from '../../../src/shared/identity/authenticatedIden
 import type { UserSettingsProjection } from '../../../src/shared/settings/settingsRendererProtocol.ts';
 import { BoardAccount } from './boardAccount.ts';
 import { BoardActivity } from './boardActivity.ts';
-import { BoardAdministration, BOARD_NOW } from './boardData.ts';
+import { BoardAdministration, BOARD_NOW, BOARD_VIEW_UNITS } from './boardData.ts';
 
 /*
  * The real AuthenticatedWindow with the design boards' data instead of a server. The shot names
- * the area, the page and the theme (light, dark, hcLight or hcDark), as `administration/users,dark`; once the page has its data
+ * the area, the page, the theme (light, dark, hcLight or hcDark) and optionally a board's data, as
+ * `administration/users,dark` or `administration/serverStatus,light,Keys`; once the page has its data
  * it marks the document ready for its capture.
  */
-const [place = 'administration/users', theme = 'light'] = (
+const [place = 'administration/users', theme = 'light', board = ''] = (
 	new URLSearchParams(location.search).get('shot') ?? ''
 ).split(',');
 const [area = 'administration', target = 'users'] = place.split('/');
@@ -34,10 +35,33 @@ const account: AccountClient = new BoardAccount();
 const areas: readonly ProductArea[] =
 	area === 'activity'
 		? ['account', 'settings', 'student_activity']
-		: ['account', 'settings', 'exam_management', 'administration'];
+		: ['account', 'settings', 'student_activity', 'exam_management', 'administration'];
 const examActivity: ExamActivityClient = new BoardActivity(areas);
+// The Users board's two saved views; ViewsFull keeps the most there can be.
+const boardViews = [
+	{
+		name: 'New in Computer Science',
+		filter: { academicUnitId: BOARD_VIEW_UNITS.computerScience, lastActive: 'never' }
+	},
+	{
+		name: 'Teachers in Physics',
+		filter: { affiliation: ['teacher'], academicUnitId: BOARD_VIEW_UNITS.physics }
+	}
+];
+const fullViews = [
+	...boardViews,
+	{ name: 'Never signed in', filter: { lastActive: 'never' } },
+	{ name: 'Exam managers', filter: { q: 'exam' } },
+	{ name: 'Disabled', filter: { status: 'disabled' } },
+	{ name: 'Registry', filter: { affiliation: ['staff'] } },
+	{ name: 'History students', filter: { affiliation: ['student'] } },
+	{ name: 'Inactive staff', filter: { affiliation: ['staff'], lastActive: 'idle' } }
+];
+const boardSettings = {
+	'administration.lists': { userViews: board === 'ViewsFull' ? fullViews : boardViews }
+};
 const projection: UserSettingsProjection = {
-	source: '{}',
+	source: JSON.stringify(boardSettings, undefined, '\t'),
 	revision: 'revision:preview',
 	availability: 'available',
 	writable: true,
@@ -46,7 +70,8 @@ const projection: UserSettingsProjection = {
 		// `hcLight` and `hcDark` are the window theme with high contrast turned on.
 		highContrast: theme === 'hcLight' || theme === 'hcDark',
 		zoomPercent: 100,
-		reducedMotion: true
+		reducedMotion: true,
+		appFont: 'ibm-plex-sans'
 	}
 };
 
@@ -122,8 +147,12 @@ const refuse = async (): Promise<never> => {
 		}
 	},
 	account,
+	systemNotifications: {
+		isEnabled: async () => true,
+		async setEnabled() { }
+	},
 	log() { },
-	administration: new BoardAdministration(),
+	administration: new BoardAdministration(theme === 'dark' || theme === 'hcDark', board),
 	examActivity
 };
 
@@ -159,6 +188,7 @@ const AREA_LABELS: Readonly<Record<string, string>> = {
 const PAGE_LABELS: Readonly<Record<string, string>> = {
 	overview: 'Overview',
 	users: 'Users',
+	serverStatus: 'Status',
 	invitations: 'Invitations',
 	imports: 'Imports',
 	institution: 'Institution',
@@ -172,6 +202,11 @@ const PAGE_LABELS: Readonly<Record<string, string>> = {
 	retention: 'Data retention',
 	jobs: 'Jobs',
 	mail: 'Mail',
+	keys: 'Keys',
+	serverSettings: 'Settings',
+	assistants: 'Assistant',
+	environments: 'Code environments',
+	integrations: 'Plugins',
 	profile: 'Profile',
 	security: 'Sign-in and security',
 	sessions: 'Sessions and devices',
@@ -189,12 +224,78 @@ byText('button, a, [role="treeitem"]', PAGE_LABELS[page] ?? page)?.click();
 await settle(1200);
 
 for (const row of rows) {
-	byText(
-		'button, a, [role="link"], [role="treeitem"], [role="menuitem"], [role="tab"], [tabindex]',
-		row
+	// "~Heading" scrolls the page until that text is at the top, as a person reading on would.
+	if (row.startsWith('~')) {
+		byText('*', row.slice(1))?.scrollIntoView({ block: 'start' });
+		await settle(300);
+		continue;
+	}
+
+	// "!bell" opens the notification panel, whose bell's name changes with the unread count.
+	if (row === '!bell') {
+		document.querySelector<HTMLElement>('.prctr-area-rail__bell')?.click();
+		await settle(1200);
+		continue;
+	}
+
+	// "^Name" selects the tab with that name, where the same words also name other controls.
+	if (row.startsWith('^')) {
+		[...document.querySelectorAll<HTMLElement>('[role="tab"]')]
+			.find((tab) => tab.textContent?.trim() === row.slice(1))
+			?.click();
+		await settle(1200);
+		continue;
+	}
+
+	// "%Name" opens the filter pill with that name.
+	if (row.startsWith('%')) {
+		[...document.querySelectorAll<HTMLElement>('.prctr-filter-pill__button')]
+			.find((pill) => pill.querySelector('.prctr-filter-pill__label')?.textContent === row.slice(1))
+			?.click();
+		await settle(800);
+		continue;
+	}
+
+	// "+text" types into the focused field, as a person finding something would.
+	if (row.startsWith('+')) {
+		const field = document.activeElement;
+
+		if (field instanceof HTMLInputElement) {
+			field.value = row.slice(1);
+			field.dispatchEvent(new Event('input', { bubbles: true }));
+		}
+
+		await settle(1200);
+		continue;
+	}
+
+	// "@Name" presses the control whose accessible name starts with Name, such as a setting's switch.
+	if (row.startsWith('@')) {
+		document.querySelector<HTMLElement>(`[aria-label^="${CSS.escape(row.slice(1))}"]`)?.click();
+		await settle(1200);
+		continue;
+	}
+
+	// A choice in the find list just opened is picked as a pointer picks it, on press.
+	const option = byText('.prctr-menu [role="option"]', row);
+
+	if (option !== undefined) {
+		option.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+		await settle(1200);
+		continue;
+	}
+
+	// A choice in the menu just opened comes first, before the same words on the page.
+	(
+		byText('.prctr-menu [role="menuitemcheckbox"], .prctr-menu [role="menuitem"]', row) ??
+		byText('button, a, [role="link"], [role="treeitem"], [role="menuitem"], [role="tab"], [tabindex]', row)
 	)?.click();
 	await settle(1200);
 }
 
-(document.activeElement as HTMLElement | null)?.blur();
+// A popover's field keeps focus, as it does while a person types in it.
+if (document.activeElement?.closest('.prctr-menu') === null || document.activeElement?.closest('.prctr-menu') === undefined) {
+	(document.activeElement as HTMLElement | null)?.blur();
+}
+
 document.documentElement.dataset.previewReady = 'true';

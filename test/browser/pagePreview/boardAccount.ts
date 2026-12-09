@@ -217,6 +217,32 @@ const HISTORY: AccountData = {
 	total: 248
 };
 
+/** The server inbox the notification boards draw, in the server's own English. */
+const NOTIFICATIONS: AccountData = {
+	section: 'notifications',
+	items: [
+		{ kind: 'account.desktop_registered', severity: 'attention' as const, title: 'New Desktop signed in', body: 'Lab PC 14 was registered to your account. If this wasn’t you, end its session.', when: at(11, 9, 10, 52) },
+		{ kind: 'mail.delivery_failing', severity: 'failure' as const, title: 'Mail isn’t being delivered', body: 'Recent mail could not be delivered. Check the mail delivery log.', when: at(11, 9, 10, 31) },
+		{ kind: 'onboarding_import.completed_with_errors', severity: 'attention' as const, title: 'Import finished with errors', body: 'Your import finished, but 3 rows could not be imported.', when: at(11, 9, 9, 47) },
+		{ kind: 'execution_host.unreachable', severity: 'failure' as const, title: 'Execution host unreachable', body: 'exec-02 has not answered for 2 minutes.', when: at(11, 2, 15, 0), read: true, resolved: true },
+		{ kind: 'account.role_changed', severity: 'info' as const, title: 'Your access changed', body: 'You were given the Exam manager role.', when: at(11, 2, 11, 0), read: true },
+		{ kind: 'account.token_expiring', severity: 'attention' as const, title: 'Token expiring soon', body: 'A personal access token expires within 7 days. Replace it before it stops working.', when: at(10, 4, 9, 0), read: true }
+	].map((item, index) => ({
+		id: boardId(2000 + index),
+		kind: item.kind,
+		severity: item.severity,
+		title: item.title,
+		body: item.body,
+		createdAt: item.when,
+		updatedAt: item.when,
+		read: item.read === true,
+		resolved: item.resolved === true
+	})),
+	unreadCount: 3,
+	syncCursor: 1207,
+	cursor: 'board-older'
+};
+
 /** Account answering every read the boards draw; a change succeeds without doing anything. */
 export class BoardAccount implements AccountClient {
 	async request(intent: AccountIntent): Promise<AccountResponse> {
@@ -231,6 +257,8 @@ export class BoardAccount implements AccountClient {
 
 			case 'readHistory':
 				return { kind: 'data', data: HISTORY };
+			case 'readNotifications':
+				return { kind: 'data', data: NOTIFICATIONS };
 			case 'readPhoto':
 				return { kind: 'photo', dataUrl: INITIALS, etag: 'board-photo' };
 			default:

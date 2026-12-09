@@ -12,17 +12,28 @@ import { SelectControl, type SelectChoice } from '../../workbench/controls/selec
 import { addDisposableListener } from '../../../vs/base/browser/dom.js';
 import { SegmentedControl } from '../../workbench/controls/segmentedControl.js';
 import { onUnexpectedError } from '../../../vs/base/common/errors.js';
-import { Disposable } from '../../../vs/base/common/lifecycle.js';
+import { Disposable, type IDisposable } from '../../../vs/base/common/lifecycle.js';
 import { createProctorIcon, proctorIconFactory } from '../../workbench/theme/proctorIcon.js';
 import type { ProctorIconId } from '../../../shared/theme/proctorIcons.js';
 import type { PageChanges } from './pageChanges.js';
 import { changeFailureNeedsRead } from './pageConfirmation.js';
-import { PageDateMenu } from './pageDateMenu.js';
+import { PageDatePicker } from './pageDatePicker.js';
+import { PageRangePicker } from './pageRangePicker.js';
 import { renderDetails, type PageDetail } from './pageDetails.js';
 import { PageDialog } from './pageDialog.js';
 import { PagePeoplePicker, type PagePerson } from './pagePeoplePicker.js';
+import { PageListPicker, type PageListPickerOptions } from './pageListPicker.js';
 import { PageFeedback } from './pageFeedback.js';
-import { pageField, pageTextArea } from './pageForm.js';
+import { PageValuePicker, valueWords, type PageValueNamed } from './pageValuePicker.js';
+import {
+	parseValue,
+	valueProblem,
+	type ValueRange,
+	type ValueScale
+} from '../../../shared/values/valueScale.js';
+import { pageField } from './pageForm.js';
+import { TextAreaControl } from '../../workbench/controls/textAreaControl.js';
+import { SecretFieldControl } from '../../workbench/controls/secretFieldControl.js';
 import { IPageFormatService } from './pageFormat.js';
 import { IInstantiationService } from '../../../vs/platform/instantiation/common/instantiation.js';
 import { IPagePaneContext } from './pagePaneContext.js';
@@ -59,6 +70,20 @@ export type PageFormField = PageFormPlacement &
 			readonly readOnly?: boolean;
 		}
 		| {
+			/** A secret, hidden with Show and Hide; never filled with a stored value. */
+			readonly kind: 'secret';
+			readonly id: string;
+			readonly label: string;
+			readonly hint?: string;
+			readonly required?: boolean;
+			/** Shown while empty, such as "Kept as it is". */
+			readonly placeholder?: string;
+			/** A key in PEM, over several lines. */
+			readonly pem?: boolean;
+			/** Said under the field from the start, as when a change needs it typed again. */
+			readonly error?: string;
+		}
+		| {
 			readonly kind: 'longText';
 			readonly id: string;
 			readonly label: string;
@@ -67,6 +92,10 @@ export type PageFormField = PageFormPlacement &
 			readonly required?: boolean;
 			readonly placeholder?: string;
 			readonly rows?: number;
+			/** Certificates and JSON: mono, unwrapped. */
+			readonly mono?: boolean;
+			/** The most characters the server keeps; a count shows from 80% of it. */
+			readonly maximum?: number;
 		}
 		| {
 			readonly kind: 'select';
@@ -84,11 +113,12 @@ export type PageFormField = PageFormPlacement &
 			readonly label: string;
 			readonly choices: readonly SelectChoice<string>[];
 			readonly value: string;
+			/** A hint under the choices for the one chosen, such as when a change will apply. */
+			readonly hints?: Readonly<Record<string, string>>;
 		}
 		/**
-		 * A calendar day, read as local midnight, chosen from a menu: the chosen day (Today · …),
-		 * any `presets`, No end date when it may be left open, and Choose a date…, which opens the
-		 * calendar.
+		 * A calendar day, read as local midnight, chosen from a calendar or typed: the chosen day
+		 * in words, any `presets`, and No end date when it may be left open.
 		 */
 		| {
 			readonly kind: 'date';
@@ -100,11 +130,56 @@ export type PageFormField = PageFormPlacement &
 			readonly presets?: readonly { readonly time: number; readonly label: string }[];
 			readonly emptyLabel?: string;
 		}
+		/**
+		 * A first and last day in one field, chosen on two months. The form's values carry the
+		 * days under `startId` and `endId`, each at local midnight.
+		 */
+		| {
+			readonly kind: 'dates';
+			readonly id: string;
+			readonly startId: string;
+			readonly endId: string;
+			readonly label: string;
+			readonly start?: number;
+			readonly end?: number;
+			readonly hint?: string;
+			readonly required?: boolean;
+		}
 		/** Facts the change keeps, on a tinted panel; nothing to edit. */
 		| {
 			readonly kind: 'details';
 			readonly id: string;
 			readonly rows: readonly PageDetail[];
+		}
+		/**
+		 * How much, how long or how many, chosen from suggested values or typed with its unit; the
+		 * value is the stored number. A typed value out of range is refused when the form is sent.
+		 */
+		| {
+			readonly kind: 'value';
+			readonly id: string;
+			readonly label: string;
+			readonly scale: ValueScale;
+			readonly range: ValueRange;
+			readonly value: number;
+			readonly suggestions?: readonly number[];
+			readonly named?: readonly PageValueNamed[];
+			/** A count in its own words, as "40 turns". */
+			readonly count?: (amount: string, value: number) => string;
+			readonly hint?: string;
+		}
+		/**
+		 * One choice from a list the server gives, found by typing; the value is the choice's id.
+		 * `bind` gets the picker and a place under its hint, to show the list loading or failing.
+		 */
+		| {
+			readonly kind: 'list';
+			readonly id: string;
+			readonly label: string;
+			readonly picker: Omit<PageListPickerOptions, 'label' | 'describedBy' | 'width'>;
+			readonly hint?: string;
+			readonly required?: boolean;
+			readonly bind?: (picker: PageListPicker, below: HTMLElement) => IDisposable | undefined;
 		}
 		/** People found by name and kept as chips; the value is their ids. */
 		| {
@@ -148,6 +223,10 @@ export type PageFormField = PageFormPlacement &
 			readonly id: string;
 			readonly text: string;
 			readonly icon: ProctorIconId;
+			/** A line of text with its icon, without the panel, as under a review's choices. */
+			readonly plain?: boolean;
+			/** The icon in the attention colour, as a warning. */
+			readonly tone?: 'attention';
 		}
 		/** Several choices at once, such as a role's permissions, grouped under headings. */
 		| {
@@ -181,6 +260,8 @@ export interface PageFormOptions<I extends { readonly kind: string }, R> {
 	 * 680, for a form with a table.
 	 */
 	readonly size?: 'small' | 'compact' | 'medium' | 'wide' | 'large';
+	/** Whether the values are complete enough to send; the confirm button waits until they are. */
+	readonly ready?: (values: PageFormValues) => boolean;
 	/** A line beside the buttons that follows the values, such as "3 permissions". */
 	readonly footnote?: (values: PageFormValues) => string | undefined;
 	/**
@@ -209,6 +290,10 @@ interface FieldView {
 	/** What the field added to the form, hidden while its condition doesn't hold. */
 	elements?: readonly Element[];
 	value(): string | number | boolean | readonly string[] | undefined;
+	/** Values the field adds under names of its own, as a range adds its start and end. */
+	extra?(): Readonly<Record<string, number | undefined>>;
+	/** Why the field can't be sent as it is, checked before the form's own checks. */
+	problem?(): string | undefined;
 	setError(error: string | undefined): void;
 	focus(): void;
 }
@@ -282,19 +367,13 @@ export class PageFormDialog<
 		this._register(this.dialog.onDidRequestCancel(() => this.close()));
 		this._register(this.confirm.onDidRequest(() => void this.submit()));
 
-		if (options.footnote !== undefined || options.confirmLabelFor !== undefined) {
-			const { footnote, confirmLabelFor } = options;
+		if (options.footnote !== undefined || options.confirmLabelFor !== undefined || options.ready !== undefined) {
+			const { footnote } = options;
 
 			const update = (): void => {
 				const values = this.values();
 				if (footnote !== undefined) { this.dialog.setFootnote(footnote(values)); }
-
-				if (confirmLabelFor !== undefined && !this.working) {
-					this.confirm.setState({
-						label: confirmLabelFor(values),
-						icon: proctorIconFactory(options.confirmIcon)
-					});
-				}
+				if (!this.working) { this.confirm.setState(this.confirmState(values, false)); }
 			};
 
 			this._register(addDisposableListener(this.dialog.body, 'input', update));
@@ -366,16 +445,57 @@ export class PageFormDialog<
 				};
 			}
 
+			case 'secret': {
+				const field = pageField(host, spec.label, spec.hint);
+				const control = this._register(
+					new SecretFieldControl(field.element, {
+						pem: spec.pem === true,
+						showLabel: this.format.text('secretShow'),
+						hideLabel: this.format.text('secretHide'),
+						id: field.id,
+						describedBy: field.hint.id,
+						...(spec.placeholder === undefined ? {} : { placeholder: spec.placeholder }),
+						required: spec.required === true
+					})
+				);
+				field.element.append(field.hint);
+
+				if (spec.error !== undefined) { this.setHint(field.hint, control.input, spec.hint, spec.error); }
+
+				return {
+					spec,
+					value: () => (control.value.trim() === '' ? undefined : control.value.trim()),
+					setError: (error) => this.setHint(field.hint, control.input, spec.hint, error),
+					focus: () => control.focus()
+				};
+			}
+
 			case 'longText': {
 				const field = pageField(host, spec.label, spec.hint);
-				const area = pageTextArea(field, spec.rows ?? 3);
-				area.value = spec.value ?? '';
-				if (spec.placeholder !== undefined) { area.placeholder = spec.placeholder; }
-				area.required = spec.required === true;
+				const control = this._register(
+					new TextAreaControl(field.element, {
+						value: spec.value ?? '',
+						rows: spec.rows ?? 3,
+						id: field.id,
+						describedBy: field.hint.id,
+						...(spec.mono === undefined ? {} : { mono: spec.mono }),
+						...(spec.maximum === undefined ? {} : { maximum: spec.maximum }),
+						...(spec.placeholder === undefined ? {} : { placeholder: spec.placeholder }),
+						required: spec.required === true,
+						count: (length, maximum) =>
+							this.format.text('textCount', { length: this.format.count(length), maximum: this.format.count(maximum) })
+					})
+				);
+				field.element.append(field.hint);
+				const area = control.input;
 
 				return {
 					spec,
 					value: () => area.value.trim() || undefined,
+					problem: () =>
+						spec.maximum !== undefined && area.value.trim().length > spec.maximum
+							? this.format.text('textTooLong', { name: spec.label, maximum: this.format.count(spec.maximum) })
+							: undefined,
 					setError: (error) => this.setHint(field.hint, area, spec.hint, error),
 					focus: () => area.focus()
 				};
@@ -405,7 +525,7 @@ export class PageFormDialog<
 			}
 
 			case 'segmented': {
-				const field = pageField(host, spec.label);
+				const field = pageField(host, spec.label, spec.hints?.[spec.value]);
 				const control = this._register(
 					new SegmentedControl<string>(field.element, {
 						label: spec.label,
@@ -418,6 +538,13 @@ export class PageFormDialog<
 				);
 				control.element.classList.add('prctr-page-form__segmented');
 
+				if (spec.hints !== undefined) {
+					const hints = spec.hints;
+					field.element.append(field.hint);
+					control.element.setAttribute('aria-describedby', field.hint.id);
+					this._register(control.onDidChange((value) => this.setHint(field.hint, control.element, hints[value], undefined)));
+				}
+
 				return {
 					spec,
 					value: () => control.value,
@@ -429,6 +556,12 @@ export class PageFormDialog<
 			case 'date':
 				return this.createDate(host, spec);
 
+			case 'value':
+				return this.createValue(host, spec);
+
+			case 'dates':
+				return this.createDates(host, spec);
+
 			case 'details': {
 				const panel = $('div.prctr-page-form');
 				renderDetails(panel, spec.rows, 'panel');
@@ -439,6 +572,38 @@ export class PageFormDialog<
 					value: () => undefined,
 					setError: () => undefined,
 					focus: () => undefined
+				};
+			}
+
+			case 'list': {
+				const field = pageField(host, spec.label, spec.hint);
+				const picker = this._register(
+					this.instantiationService.createInstance(PageListPicker, field.element, {
+						...spec.picker,
+						label: spec.label,
+						describedBy: field.hint.id,
+						width: 'fill'
+					})
+				);
+				const below = $('div.prctr-page-form__below');
+				field.element.append(field.hint, below);
+				// A choice is made in a popover outside the form; the form hears it as a change.
+				this._register(
+					picker.onDidChange(() =>
+						picker.element.dispatchEvent(new Event('change', { bubbles: true }))
+					)
+				);
+				const bound = spec.bind?.(picker, below);
+				if (bound !== undefined) { this._register(bound); }
+
+				return {
+					spec,
+					value: () => picker.value || undefined,
+					setError: (error) => {
+						picker.setInvalid(error !== undefined);
+						this.setHint(field.hint, picker.element.querySelector('button') ?? picker.element, spec.hint, error);
+					},
+					focus: () => picker.focus()
 				};
 			}
 
@@ -466,7 +631,7 @@ export class PageFormDialog<
 							: picker.people.map((person) => person.id),
 					setError: (error) => {
 						picker.setInvalid(error !== undefined);
-						this.setHint(field.hint, picker.element, spec.hint, error);
+						this.setHint(field.hint, picker.element.querySelector('button') ?? picker.element, spec.hint, error);
 					},
 					focus: () => picker.focus()
 				};
@@ -526,7 +691,7 @@ export class PageFormDialog<
 			case 'note': {
 				const note = $(
 					'div.prctr-page-form__note',
-					{ attrs: { role: 'note' } },
+					{ attrs: { role: 'note' }, data: { plain: String(spec.plain === true), tone: spec.tone ?? '' } },
 					this.store(createProctorIcon(host.ownerDocument, { id: spec.icon, size: 16 }))
 						.element,
 					$('span', { textContent: spec.text })
@@ -573,32 +738,61 @@ export class PageFormDialog<
 		}
 	}
 
-	/** A date as a menu, as the boards draw it; Choose a date… opens the calendar. */
+	/** A day in words that opens a calendar, or is typed in place. */
 	private createDate(
 		host: HTMLElement,
 		spec: Extract<PageFormField, { readonly kind: 'date' }>
 	): FieldView {
 		const field = pageField(host, spec.label, spec.hint);
-		const menu = this._register(
-			this.instantiationService.createInstance(
-				PageDateMenu,
-				field.element,
-				{
-					label: spec.label,
-					...(spec.value === undefined ? {} : { value: spec.value }),
-					...(spec.required === undefined ? {} : { required: spec.required }),
-					...(spec.presets === undefined ? {} : { presets: spec.presets }),
-					...(spec.emptyLabel === undefined ? {} : { emptyLabel: spec.emptyLabel })
-				}
-			)
+		const picker = this._register(
+			this.instantiationService.createInstance(PageDatePicker, field.element, {
+				label: spec.label,
+				width: 'fill',
+				...(spec.value === undefined ? {} : { value: spec.value }),
+				...(spec.required === undefined ? {} : { required: spec.required }),
+				...(spec.presets === undefined ? {} : { presets: spec.presets }),
+				...(spec.emptyLabel === undefined ? {} : { emptyLabel: spec.emptyLabel })
+			})
 		);
 		field.element.append(field.hint);
+		picker.describeWith(field.hint.id);
+		const setError = (error: string | undefined): void =>
+			this.setHint(field.hint, picker.focusTarget, spec.hint, error);
+		this._register(picker.onDidChangeProblem((problem) => setError(problem)));
 
 		return {
 			spec,
-			value: () => menu.value,
-			setError: (error) => this.setHint(field.hint, menu.select.select, spec.hint, error),
-			focus: () => menu.focus()
+			value: () => picker.value,
+			problem: () => picker.problem,
+			setError,
+			focus: () => picker.focus()
+		};
+	}
+
+	/** The first and last day in one field, as the boards draw a period's dates. */
+	private createDates(
+		host: HTMLElement,
+		spec: Extract<PageFormField, { readonly kind: 'dates' }>
+	): FieldView {
+		const field = pageField(host, spec.label, spec.hint);
+		const picker = this._register(
+			this.instantiationService.createInstance(PageRangePicker, field.element, {
+				label: spec.label,
+				width: 'fill',
+				...(spec.start === undefined || spec.end === undefined
+					? {}
+					: { range: { start: spec.start, end: spec.end } })
+			})
+		);
+		field.element.append(field.hint);
+		picker.trigger.setAttribute('aria-describedby', field.hint.id);
+
+		return {
+			spec,
+			value: () => (picker.value === undefined ? undefined : [String(picker.value.start), String(picker.value.end)]),
+			extra: () => ({ [spec.startId]: picker.value?.start, [spec.endId]: picker.value?.end }),
+			setError: (error) => this.setHint(field.hint, picker.trigger, spec.hint, error),
+			focus: () => picker.focus()
 		};
 	}
 
@@ -746,9 +940,72 @@ export class PageFormDialog<
 		const values: Record<string, string | number | boolean | readonly string[] | undefined> =
 			{};
 
-		for (const field of this.fields) { values[field.spec.id] = this.visible(field) ? field.value() : undefined; }
+		for (const field of this.fields) {
+			const visible = this.visible(field);
+			values[field.spec.id] = visible ? field.value() : undefined;
+			for (const [key, value] of Object.entries(field.extra?.() ?? {})) { values[key] = visible ? value : undefined; }
+		}
 
 		return values;
+	}
+
+	private createValue(
+		host: HTMLElement,
+		spec: Extract<PageFormField, { readonly kind: 'value' }>
+	): FieldView {
+		const field = pageField(host, spec.label, spec.hint);
+		const picker = this._register(
+			this.instantiationService.createInstance(PageValuePicker, field.element, {
+				label: spec.label,
+				scale: spec.scale,
+				range: spec.range,
+				value: spec.value,
+				...(spec.suggestions === undefined ? {} : { suggestions: spec.suggestions }),
+				...(spec.named === undefined ? {} : { named: spec.named }),
+				...(spec.count === undefined ? {} : { count: spec.count }),
+				width: 'fill'
+			})
+		);
+		field.element.append(field.hint);
+		// The field's name already says what is counted, as "Turns can be at most 2,000."
+		const words = (value: number): string => valueWords(this.format, spec.scale, value);
+
+		const problem = (): string | undefined => {
+			const typing = picker.typedValue;
+			if (typing === undefined) { return undefined; }
+
+			const value = parseValue(spec.scale, typing.text, typing.unit);
+			if (value === undefined) { return this.format.text('valueNotNumber', { name: spec.label, example: '10' }); }
+
+			switch (valueProblem(value, spec.range)) {
+				case 'tooLarge':
+					return this.format.text('valueTooLarge', { name: spec.label, maximum: words(spec.range.maximum) });
+				case 'tooSmall':
+					return this.format.text('valueTooSmall', { name: spec.label, minimum: words(spec.range.minimum) });
+				default:
+					return undefined;
+			}
+		};
+
+		const input = (): HTMLElement =>
+			picker.element.querySelector<HTMLElement>('input') ?? picker.element;
+
+		return {
+			spec,
+			value: () => {
+				const typing = picker.typedValue;
+
+				return typing === undefined
+					? picker.chosenValue
+					: parseValue(spec.scale, typing.text, typing.unit) ?? picker.chosenValue;
+			},
+			problem,
+			setError: (error) => {
+				picker.setInvalid(error !== undefined);
+				this.setHint(field.hint, input(), spec.hint, error);
+			},
+			focus: () => picker.focus()
+		};
 	}
 
 	private async submit(): Promise<void> {
@@ -757,6 +1014,15 @@ export class PageFormDialog<
 		this.feedback.set();
 		const values = this.values();
 		// A field hidden by its condition is never required.
+		const refused = this.fields.find((field) => this.visible(field) && field.problem?.() !== undefined);
+
+		if (refused !== undefined) {
+			refused.setError(refused.problem!());
+			refused.focus();
+
+			return;
+		}
+
 		const missing = this.fields.find(
 			(field) =>
 				this.visible(field) &&
@@ -840,11 +1106,16 @@ export class PageFormDialog<
 			label: this.format.text('cancel'),
 			disabled: working
 		});
-		this.confirm.setState({
-			label: this.options.confirmLabelFor?.(this.values()) ?? this.options.confirmLabel,
+		this.confirm.setState(this.confirmState(this.values(), working));
+	}
+
+	private confirmState(values: PageFormValues, busy: boolean) {
+		return {
+			label: this.options.confirmLabelFor?.(values) ?? this.options.confirmLabel,
 			icon: proctorIconFactory(this.options.confirmIcon),
-			busy: working
-		});
+			busy,
+			disabled: !busy && this.options.ready?.(values) === false
+		};
 	}
 
 	private close(): void {

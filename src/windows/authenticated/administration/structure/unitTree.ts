@@ -85,6 +85,7 @@ export class UnitTree extends Disposable {
 		}
 
 		this.render();
+		void this.loadAhead(this.roots);
 
 		return this.roots.length === 0 ? 'empty' : 'ready';
 	}
@@ -113,29 +114,45 @@ export class UnitTree extends Disposable {
 
 	private async expand(node: Node, render: boolean): Promise<void> {
 		node.expanded = true;
-
-		if (node.children === undefined) {
-			const children = await readPages(
-				this.serverData,
-				'unitChildren',
-				{ unitId: node.unit.id },
-				200
-			);
-			if (this._store.isDisposed) { return; }
-			node.children =
-				children.kind === 'data'
-					? children.value.items
-						.filter((unit) => unit.archivedAt === undefined)
-						.map((unit) => ({
-							unit,
-							depth: node.depth + 1,
-							children: undefined,
-							expanded: false
-						}))
-					: [];
-		}
-
+		await this.loadChildren(node, false);
+		if (this._store.isDisposed) { return; }
 		if (render) { this.render(); }
+		void this.loadAhead(node.children ?? []);
+	}
+
+	/** Reads one level further down, so a unit with no sub-units shows no arrow. */
+	private async loadAhead(nodes: readonly Node[]): Promise<void> {
+		const unread = nodes.filter((node) => node.children === undefined);
+		if (unread.length === 0) { return; }
+		await Promise.all(unread.map((node) => this.loadChildren(node, true)));
+		if (!this._store.isDisposed) { this.render(); }
+	}
+
+	/**
+	 * Reads a unit's children once. Read ahead, a failure leaves them unknown so the unit keeps
+	 * its arrow; opened, it shows the unit as having none.
+	 */
+	private async loadChildren(node: Node, ahead: boolean): Promise<void> {
+		if (node.children !== undefined) { return; }
+		const children = await readPages(
+			this.serverData,
+			'unitChildren',
+			{ unitId: node.unit.id },
+			200
+		);
+		if (this._store.isDisposed || node.children !== undefined) { return; }
+		if (children.kind !== 'data' && ahead) { return; }
+		node.children =
+			children.kind === 'data'
+				? children.value.items
+					.filter((unit) => unit.archivedAt === undefined)
+					.map((unit) => ({
+						unit,
+						depth: node.depth + 1,
+						children: undefined,
+						expanded: false
+					}))
+				: [];
 	}
 
 	private visible(): Node[] {

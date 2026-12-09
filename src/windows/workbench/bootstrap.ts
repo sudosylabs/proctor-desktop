@@ -36,6 +36,9 @@ import {
 	localizationService
 } from '../../shared/localization/localization.js';
 import { prepareWorkbenchDocument } from './documentLayout.js';
+import { ProctorStorageService } from './storage/proctorStorageService.js';
+import type { StorageClient } from '../../shared/storage/storageProtocol.js';
+import { IStorageService } from '../../vs/platform/storage/common/storage.js';
 import { installWorkbenchNotifications } from './notifications/notificationWindow.js';
 import { createStartupSurface } from './startupSurface.js';
 import {
@@ -141,6 +144,8 @@ export type WorkbenchServicesInitializer = (
 export interface WorkbenchBootstrapOptions {
 	/** The window's native chrome client, for windows that draw their own title bar. */
 	readonly windowChrome?: ProductWindowChromeClient;
+	/** What this computer keeps for the window; without it, values last as long as the window. */
+	readonly storage?: StorageClient;
 	readonly services?: readonly WorkbenchServicesInitializer[];
 }
 
@@ -202,7 +207,9 @@ export async function bootstrapWorkbench(
 		) as unknown as WorkbenchShellLabels;
 		const shell = disposables.add(new WorkbenchShell(document.body, composition, labels));
 		const lifecycle = disposables.add(new WorkbenchLifecycleService());
+		const storage = disposables.add(await ProctorStorageService.open(options.storage, composition.windowKind));
 		const services = new ServiceCollection(
+			[IStorageService, storage],
 			[
 				IWorkbenchWindowService,
 				Object.freeze({ _serviceBrand: undefined, document, composition, binding })
@@ -217,7 +224,6 @@ export async function bootstrapWorkbench(
 		createWorkbenchKernelServices(services, instantiationService, disposables);
 		const notifications = instantiationService.invokeFunction(
 			installWorkbenchNotifications,
-			binding,
 			disposables
 		);
 		services.set(INotificationService, notifications.service);
