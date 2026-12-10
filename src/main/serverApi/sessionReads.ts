@@ -208,11 +208,11 @@ export class SessionReads extends Disposable {
 
 	/**
 	 * The fence after a change that names what it wrote: only reads holding a written tag, or
-	 * one below it, are cancelled and re-read. When the caller needs only one read for its reply,
-	 * the other refreshes can finish independently after all matching reads have been fenced.
+	 * one below it, are cancelled and re-read. With a `record`, only the reads of that record
+	 * are waited for; the other refreshes finish on their own once every read has been fenced.
 	 */
-	async invalidateTags(written: readonly ServerDataTag[], foregroundRead?: ReadKey): Promise<void> {
-		if (written.length) { await this.fence({ predicate: this.covered(written) }, foregroundRead); }
+	async invalidateTags(written: readonly ServerDataTag[], record?: ServerDataTag): Promise<void> {
+		if (written.length) { await this.fence({ predicate: this.covered(written) }, record); }
 	}
 
 	/**
@@ -269,32 +269,34 @@ export class SessionReads extends Disposable {
 		};
 	}
 
-	private async fence(filter: QueryFilters, foregroundRead?: ReadKey): Promise<void> {
+	private async fence(filter: QueryFilters, record?: ServerDataTag): Promise<void> {
 		if (this.ended) { return; }
 		// Cancel first: Query Core otherwise reuses a pending initial fetch even with cancelRefetch.
 		await this.queries.cancelQueries(filter);
 		if (this.ended) { return; }
 
-		if (foregroundRead === undefined) {
+		if (record === undefined) {
 			await this.queries.invalidateQueries({ ...filter, refetchType: 'active' });
 
 			return;
 		}
 
-		const hash = hashKey(foregroundRead);
+		const ofRecord = this.covered([record]);
+		const fenced = (query: Query): boolean => filter.predicate?.(query) ?? true;
 		// Mark every affected read stale before giving the record the first chance to refresh.
 		await this.queries.invalidateQueries({ ...filter, refetchType: 'none' });
 		const active = { ...filter, type: 'active', stale: true } as const;
 		await this.queries.refetchQueries({
 			...active,
-			predicate: (query) => query.queryHash === hash && (filter.predicate?.(query) ?? true)
+			predicate: (query) => ofRecord(query) && fenced(query)
 		}, { cancelRefetch: false });
 		if (this.ended) { return; }
 
-		void this.queries.refetchQueries({
+		// Query Core settles a refetch without throwing; a failure stays on the read itself.
+		this.queries.refetchQueries({
 			...active,
-			predicate: (query) => query.queryHash !== hash && (filter.predicate?.(query) ?? true)
-		}, { cancelRefetch: false });
+			predicate: (query) => !ofRecord(query) && fenced(query)
+		}, { cancelRefetch: false }).catch(onUnexpectedError);
 	}
 
 	/**

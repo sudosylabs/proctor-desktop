@@ -474,62 +474,98 @@ void test('a change that names its tags re-reads only the reads it covers, inclu
 	}
 });
 
-void test('a change can wait for its record while other fenced reads finish independently', async () => {
+/** A user's record and a count it also changes, each observed; the reads before the change answer at once. */
+function recordAndCount() {
 	const client = new SessionApi({
 		binding: testBinding,
 		origin,
 		execute: async () => ({ status: 204, headers: {}, bytes: new Uint8Array() })
 	});
-	const record = ['profile'] as const;
-	const related = ['sessions'] as const;
 	const recordRead = Promise.withResolvers<string>();
-	const oldRelatedRead = Promise.withResolvers<string>();
-	const relatedRead = Promise.withResolvers<string>();
-	let current = 'before';
-	let detail: string | undefined;
-	let sibling: ReadState<string> | undefined;
-	let aborted: AbortSignal | undefined;
+	const oldCountRead = Promise.withResolvers<string>();
+	const countRead = Promise.withResolvers<string>();
+	const state = {
+		changed: false,
+		record: undefined as string | undefined,
+		count: undefined as ReadState<string> | undefined,
+		oldCountSignal: undefined as AbortSignal | undefined
+	};
 	const observations = [
-		client.reads.observe(record, async () => current === 'before' ? current : recordRead.promise, (state) => { detail = state.value; }, { tags: ['user/a'] }),
-		client.reads.observe(related, async (signal) => {
-			if (current === 'before') {
-				aborted = signal;
+		client.reads.observe(
+			['record'],
+			async () => state.changed ? recordRead.promise : 'before',
+			(read) => { state.record = read.value; },
+			{ tags: ['user/a'] }
+		),
+		client.reads.observe(['count'], async (signal) => {
+			if (state.changed) { return countRead.promise; }
+			state.oldCountSignal = signal;
 
-				return oldRelatedRead.promise;
-			}
-
-			return relatedRead.promise;
-		}, (state) => { sibling = state; }, { tags: ['user/a/sessions'] })
+			return oldCountRead.promise;
+		}, (read) => { state.count = read; }, { tags: ['counts'] })
 	];
+	let answered = false;
 
-	try {
+	const change = async (): Promise<void> => {
 		await tick();
-		current = 'after';
-		let complete = false;
-		const change = client.request(
+		state.changed = true;
+		await client.request(
 			'archiveAcademicUnit',
 			{ path: { academic_unit_id: id } },
-			{ fence: ['user/a'], foregroundRead: record }
-		).then(() => { complete = true; });
+			{ fence: ['user/a', 'counts'], record: 'user/a' }
+		);
+		answered = true;
+	};
+
+	return {
+		state,
+		recordRead,
+		oldCountRead,
+		countRead,
+		change,
+		answered: () => answered,
+		dispose() {
+			for (const observation of observations) { observation.dispose(); }
+			client.dispose();
+		}
+	};
+}
+
+void test('a change to one record answers once that record has been read again', async () => {
+	const h = recordAndCount();
+
+	try {
+		const change = h.change();
 		await tick();
-		assert.equal(aborted?.aborted, true);
-		assert.equal(complete, false);
-		assert.equal(sibling?.fetching, false);
-		recordRead.resolve('after');
 		await tick();
-		assert.equal(complete, true);
-		assert.equal(detail, 'after');
-		assert.equal(sibling?.fetching, true);
-		oldRelatedRead.resolve('obsolete');
-		await tick();
-		assert.equal(sibling?.value, undefined);
-		relatedRead.resolve('current');
+		assert.equal(h.answered(), false, 'the change waits for its record');
+		h.recordRead.resolve('after');
 		await change;
-		await tick();
-		assert.equal(sibling?.value, 'current');
+		assert.equal(h.state.record, 'after', 'the record shows the change when it answers');
 	} finally {
-		for (const observation of observations) { observation.dispose(); }
-		client.dispose();
+		h.dispose();
+	}
+});
+
+void test('a change does not wait for the other reads it fences', async () => {
+	const h = recordAndCount();
+
+	try {
+		const change = h.change();
+		await tick();
+		await tick();
+		h.recordRead.resolve('after');
+		await change;
+		assert.equal(h.state.oldCountSignal?.aborted, true, 'the count read from before the change is cancelled');
+		assert.equal(h.state.count?.fetching, true, 'the count is still being read when the change answers');
+		h.oldCountRead.resolve('obsolete');
+		await tick();
+		assert.equal(h.state.count?.value, undefined, 'the cancelled read never shows');
+		h.countRead.resolve('current');
+		await tick();
+		assert.equal(h.state.count?.value, 'current', 'the count shows the read after the change');
+	} finally {
+		h.dispose();
 	}
 });
 

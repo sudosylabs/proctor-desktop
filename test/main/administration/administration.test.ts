@@ -26,6 +26,7 @@ import {
 	requiresIdempotencyKey,
 	type AdministrationFileHost,
 } from '../../../src/main/administration/administrationService.js';
+import type { AdministrationChangeIntent } from '../../../src/shared/administration/administrationProtocol.js';
 import { AdministrationIpcBridge } from '../../../src/main/administration/administrationIpc.js';
 import { ServerApiError, type ApiOperationId } from '../../../src/shared/serverApi/serverApi.js';
 import { operationContract } from '../../../src/main/serverApi/serverContract.js';
@@ -1713,7 +1714,8 @@ void test('Administration reads and changes name the server data they hold and w
 	const other = 'o'.repeat(26);
 	assert.deepEqual(administrationChangeTags({ kind: 'disableUser', id: other }, id), {
 		writes: [`user/${other}`, 'counts', 'audit'],
-		locks: [`user/${other}`, 'counts']
+		locks: [`user/${other}`, 'counts'],
+		record: `user/${other}`
 	});
 	assert.deepEqual(
 		administrationChangeTags({ kind: 'disableUser', id }, id).writes,
@@ -1724,6 +1726,29 @@ void test('Administration reads and changes name the server data they hold and w
 		writes: [],
 		locks: []
 	});
+});
+
+void test('a change to one record names it, so that record is read again first', async () => {
+	const { administrationChangeTags } = await import('../../../src/main/administration/administrationData.js');
+	const cases: readonly { readonly intent: AdministrationChangeIntent; readonly record: string | undefined }[] = [
+		{ intent: { kind: 'revokeInvitation', id, expectedRevision: 2 }, record: `invitation/${id}` },
+		{ intent: { kind: 'retryJob', id }, record: `job/${id}` },
+		{
+			intent: {
+				kind: 'saveSettings',
+				category: 'VFS',
+				value: '{}',
+				expectedRevisions: [{ category: 'VFS', revision: 3 }],
+				applyWhenIdle: true
+			},
+			record: 'settings/VFS'
+		},
+		{ intent: { kind: 'sendTestMail' }, record: undefined }
+	];
+
+	for (const { intent, record } of cases) {
+		assert.equal(administrationChangeTags(intent, 'p'.repeat(26)).record, record, intent.kind);
+	}
 });
 
 const exportCsv = new TextEncoder().encode('id,action\nx,user.view\n');

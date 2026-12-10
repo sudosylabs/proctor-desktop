@@ -18,6 +18,8 @@ export interface ServerChangeTags {
 	readonly writes: readonly ServerDataTag[];
 	/** Another change holding an overlapping tag runs first; usually the same as `writes`. */
 	readonly locks: readonly ServerDataTag[];
+	/** The one record the change edits: its reads refresh before the change answers, the rest after. */
+	readonly record?: ServerDataTag;
 }
 
 /** Whether writing `written` makes data under `tag` stale: the same tag or one below it. */
@@ -43,4 +45,9 @@ export function anyTagCovered(
 /** The change tags of a change that writes and locks the same tags. */
 export function changeTags(...tags: readonly ServerDataTag[]): ServerChangeTags {
 	return { writes: tags, locks: tags };
+}
+
+/** A change to one record, which also writes `others`. */
+export function recordChangeTags(record: ServerDataTag, ...others: readonly ServerDataTag[]): ServerChangeTags {
+	return { ...changeTags(record, ...others), record };
 }

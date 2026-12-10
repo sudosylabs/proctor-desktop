@@ -20,7 +20,6 @@ import type { SessionBinding } from '../../shared/serverApi/projection.js';
 import { operationContract } from '../serverApi/serverContract.js';
 import type { ServerEventSubscription } from '../../shared/serverApi/serverEvents.js';
 import type { SessionApi } from '../serverApi/sessionApi.js';
-import type { ReadKey } from '../serverApi/sessionReads.js';
 import {
 	isAdministrationRead,
 	validateAdministrationIntent,
@@ -256,7 +255,7 @@ interface Route<I extends RoutedKind> {
 		intent: AdministrationIntentOf<I>,
 		idempotencyKey: string,
 		signal?: AbortSignal,
-		fence?: readonly ServerDataTag[]
+		tags?: ServerChangeTags
 	): Promise<AdministrationResponse>;
 }
 
@@ -267,16 +266,15 @@ function route<I extends RoutedKind, K extends ApiOperationId>(
 		value: Success<K>,
 		intent: AdministrationIntentOf<I>,
 		headers: Readonly<Record<string, string>>
-	) => AdministrationResponse,
-	foregroundRead?: (intent: AdministrationIntentOf<I>) => ReadKey
+	) => AdministrationResponse
 ): Route<I> {
 	return {
 		operation,
-		async call(api, intent, idempotencyKey, signal, fence) {
+		async call(api, intent, idempotencyKey, signal, tags) {
 			const result = await api.request(operation, input(intent, idempotencyKey), {
 				signal,
-				...(fence ? { fence } : {}),
-				...(foregroundRead === undefined ? {} : { foregroundRead: foregroundRead(intent) })
+				...(tags ? { fence: tags.writes } : {}),
+				...(tags?.record === undefined ? {} : { record: tags.record })
 			});
 			const response = project(result.value as Success<K>, intent, result.headers ?? {});
 
@@ -537,8 +535,7 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 				timezone: i.timezone
 			})
 		}),
-		success,
-		(i) => ['administration', { kind: 'user', id: i.id }]
+		success
 	),
 	disableUser: route(
 		'disableUser',
@@ -1945,7 +1942,7 @@ export class AdministrationService implements IAdministrationMainService {
 			const idempotencyKey = idempotent ? randomBytes(32).toString('base64url') : '';
 
 			try {
-				return await route.call(api, typed, idempotencyKey, undefined, tags.writes);
+				return await route.call(api, typed, idempotencyKey, undefined, tags);
 			} catch (error) {
 				if (!idempotent || !isLostReply(error)) { throw error; }
 
@@ -1954,7 +1951,7 @@ export class AdministrationService implements IAdministrationMainService {
 					typed,
 					idempotencyKey,
 					undefined,
-					tags.writes
+					tags
 				);
 			}
 		} catch (error) {
