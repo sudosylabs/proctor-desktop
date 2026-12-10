@@ -78,6 +78,7 @@ export class UserPage extends Disposable implements PageView {
 	private readonly affiliationSection: PageSection;
 	private readonly roleSection: PageSection;
 	private readonly sessionSection: PageSection;
+	private visible = false;
 	private readonly actions: UserActions;
 	private readonly changes: AdminChanges;
 	private readonly dialog = this._register(new MutableDisposable<IDisposable>());
@@ -187,6 +188,7 @@ export class UserPage extends Disposable implements PageView {
 
 		this._register(
 			this.user.onDidChange(() => {
+				this.followPhoto();
 				this.renderUser();
 				// A disabled account is given nothing new, so the offers follow its state.
 				this.renderAffiliations();
@@ -242,13 +244,23 @@ export class UserPage extends Disposable implements PageView {
 	setVisible(visible: boolean): void {
 		for (const read of [this.user, this.affiliations, this.memberships, this.bindings, this.sessions]) { read.setActive(visible); }
 
-		this.photo.setActive(visible);
+		this.visible = visible;
+		this.followPhoto();
+	}
+
+	/** Only a custom photo is read; the server draws the default one and the page shows initials. */
+	private hasCustomPhoto(): boolean {
+		return this.user.data?.photoKind === 'custom';
+	}
+
+	private followPhoto(): void {
+		this.photo.setActive(this.visible && this.hasCustomPhoto());
 	}
 
 	private async refreshAll(): Promise<void> {
 		await Promise.all([
 			this.user.refresh(),
-			this.photo.refresh(),
+			...(this.hasCustomPhoto() ? [this.photo.refresh()] : []),
 			this.affiliations.refresh(),
 			this.bindings.refresh(),
 			this.sessions.refresh()
@@ -362,7 +374,7 @@ export class UserPage extends Disposable implements PageView {
 			],
 			trail: [this.usersStep()],
 			initials: initialsOf(user.displayName),
-			...(this.photo.data === undefined ? {} : { photo: this.photo.data.dataUrl }),
+			...(user.photoKind !== 'custom' || this.photo.data === undefined ? {} : { photo: this.photo.data.dataUrl }),
 			// Only a disabled account says so; an active one is the ordinary case.
 			...(user.disabledAt === undefined
 				? {}

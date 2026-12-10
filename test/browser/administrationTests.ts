@@ -543,6 +543,14 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 		check(button('Try again') === undefined, 'A refusal offers no retry');
 		administration.refuseUsers = false;
 
+		// The server draws a default picture itself, so the page asks only for custom ones.
+		assign('user', id(3));
+		await wait(() => root.querySelector('h1')?.textContent === 'Person 3', 'default-picture user heading');
+		check(
+			!administration.intents.some((intent) => intent.kind === 'userPhoto' && intent.userId === id(3)),
+			'A default picture is never read'
+		);
+
 		// One user: heading, trail, profile, and an affiliation row without an empty notice.
 		assign('user', id(2));
 		await wait(() => root.querySelector('h1')?.textContent === 'Person 2', 'user heading');
@@ -689,6 +697,10 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 		await wait(
 			() => document.querySelector('.prctr-find-list [role="option"]')?.textContent?.includes('Person 3') === true,
 			'people found'
+		);
+		check(
+			!administration.intents.some((intent) => intent.kind === 'userPhotos' && intent.userIds.includes(id(3))),
+			'A search neither asks nor waits for a default picture'
 		);
 		findField()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 		await wait(() => byPill()?.textContent?.includes('Person 3') === true, 'the pill names the person');

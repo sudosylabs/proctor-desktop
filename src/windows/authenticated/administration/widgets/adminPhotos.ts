@@ -45,10 +45,12 @@ export class AdminPhotos extends Disposable {
 	}
 
 	/**
-	 * Follows these people's pictures and settles once each has arrived, or after `waitMs`,
-	 * so a short list, such as search results, can show them from the start.
+	 * Follows these people's custom pictures and settles once each has arrived, or after
+	 * `waitMs`, so a short list, such as search results, can show them from the start. A
+	 * default picture is never sent, so nothing waits for one.
 	 */
-	loaded(userIds: readonly string[], waitMs: number): Promise<void> {
+	loaded(people: readonly { readonly id: string; readonly photoKind: 'custom' | 'default' }[], waitMs: number): Promise<void> {
+		const userIds = people.filter((person) => person.photoKind === 'custom').map((person) => person.id);
 		this.load(userIds);
 		const ready = (): boolean => userIds.every((id) => this.get(id) !== undefined);
 		if (ready()) { return Promise.resolve(); }
