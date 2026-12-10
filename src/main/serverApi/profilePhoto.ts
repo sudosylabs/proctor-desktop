@@ -8,8 +8,15 @@
 import { profilePhotoDataUrlPrefix } from '../../shared/account/profilePhoto.js';
 import { ServerApiError } from '../../shared/serverApi/serverApi.js';
 
+/** The media type a picture response names, without its parameters. */
+export function profilePhotoMediaType(headers: Readonly<Record<string, string>>): string | undefined {
+	return headers['content-type']?.split(';')[0]?.trim().toLowerCase();
+}
+
 /** Project only server JPEG renditions with the matching raster signature. */
-export function readCustomProfilePhoto(value: unknown, mediaType: string | undefined): string {
+export function readCustomProfilePhoto(value: unknown, headers: Readonly<Record<string, string>>): string {
+	const mediaType = profilePhotoMediaType(headers);
+
 	if (
 		mediaType !== 'image/jpeg' ||
 		!(value instanceof Uint8Array) ||

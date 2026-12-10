@@ -9,7 +9,7 @@ import { combinedDisposable, type IDisposable } from '../../vs/base/common/lifec
 import { ServerApiError } from '../../shared/serverApi/serverApi.js';
 import type { SessionBinding } from '../../shared/serverApi/projection.js';
 import type { SessionApi } from '../serverApi/sessionApi.js';
-import { readCustomProfilePhoto } from '../serverApi/profilePhoto.js';
+import { profilePhotoMediaType, readCustomProfilePhoto } from '../serverApi/profilePhoto.js';
 import {
 	changeTags,
 	type ServerChangeTags,
@@ -540,12 +540,11 @@ function isRead(intent: AccountIntent): intent is AccountRead {
 function readPhoto(value: unknown, headers: Readonly<Record<string, string>>): AccountResponse {
 	if (!(value instanceof Uint8Array) || value.length === 0) { throw new ServerApiError('invalidResponse'); }
 	const etag = headers.etag;
-	const mediaType = headers['content-type']?.split(';')[0]?.trim().toLowerCase();
-	if (mediaType === 'image/svg+xml') { return validateAccountResponse({ kind: 'photo', etag }); }
+	if (profilePhotoMediaType(headers) === 'image/svg+xml') { return validateAccountResponse({ kind: 'photo', etag }); }
 
 	return validateAccountResponse({
 		kind: 'photo',
-		dataUrl: readCustomProfilePhoto(value, mediaType),
+		dataUrl: readCustomProfilePhoto(value, headers),
 		etag
 	});
 }

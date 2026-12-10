@@ -119,10 +119,8 @@ export function userMembership(m: Schema<'UserMembershipResponse'>): Item<'userM
 
 /** The custom photo the server rendered. */
 export function userPhoto(value: unknown, headers: Readonly<Record<string, string>>): AdministrationResponse {
-	const mediaType = headers['content-type']?.split(';')[0]?.trim().toLowerCase();
-
 	return projectData('userPhoto', {
-		dataUrl: readCustomProfilePhoto(value, mediaType),
+		dataUrl: readCustomProfilePhoto(value, headers),
 		etag: headers.etag ?? ''
 	});
 }

@@ -43,7 +43,7 @@ export class OverviewPage extends Disposable implements PageView {
 	) {
 		super();
 		this.stats = this._register(new PageStats(body));
-		this.stats.set(this.pendingStats());
+		this.stats.set([...this.pendingPrimaryStats(), this.pendingMailStat()]);
 		this.attention = this._register(
 			instantiationService.createInstance(PageSection, body, {
 				title: format.text('overviewAttention')
@@ -72,14 +72,18 @@ export class OverviewPage extends Disposable implements PageView {
 		void this.loadRecent();
 	}
 
-	/** The four figures before they are read: names only, the values drawn as placeholders. */
-	private pendingStats(): PageStat[] {
+	/** The figures before they are read: names only, the values drawn as placeholders. */
+	private pendingPrimaryStats(): PageStat[] {
 		return [
 			{ id: 'people', label: this.format.text('overviewPeople'), value: '' },
 			{ id: 'invitations', label: this.format.text('overviewPending'), value: '' },
-			{ id: 'jobs', label: this.format.text('overviewFailedJobsStat'), value: '' },
-			{ id: 'mail', label: this.format.text('overviewBounced'), value: '' }
+			{ id: 'jobs', label: this.format.text('overviewFailedJobsStat'), value: '' }
 		];
+	}
+
+	/** The mail figure is read on its own, so it has its own placeholder. */
+	private pendingMailStat(): PageStat {
+		return { id: 'mail', label: this.format.text('overviewBounced'), value: '' };
 	}
 
 	private async loadStats(): Promise<void> {
@@ -87,7 +91,6 @@ export class OverviewPage extends Disposable implements PageView {
 		const serial = ++this.statsSequence;
 		const primary = this.loadPrimaryStats(now);
 		const mail = this.loadMailStat(now);
-		const pending = this.pendingStats();
 		let stats: PageStat[] | undefined;
 		let mailStat: PageStat | undefined;
 		let mailLoaded = false;
@@ -96,10 +99,10 @@ export class OverviewPage extends Disposable implements PageView {
 			if (this._store.isDisposed || serial !== this.statsSequence) { return; }
 			const complete = stats !== undefined && mailLoaded;
 			if (!complete && this.statsLoaded) { return; }
-			const shown = [...(stats ?? pending.slice(0, -1))];
+			const shown = [...(stats ?? this.pendingPrimaryStats())];
 
 			if (mailStat !== undefined) { shown.push(mailStat); }
-			else if (!mailLoaded) { shown.push(pending[pending.length - 1]!); }
+			else if (!mailLoaded) { shown.push(this.pendingMailStat()); }
 
 			this.stats.set(shown);
 			this.stats.element.hidden = shown.length === 0;

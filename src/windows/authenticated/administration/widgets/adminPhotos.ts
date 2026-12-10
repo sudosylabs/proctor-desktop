@@ -69,9 +69,10 @@ export class AdminPhotos extends Disposable {
 		});
 	}
 
-	/** Follows the pictures of these people, letting go of the oldest beyond the limit. */
+	/** Follows the pictures of these people, letting go of those shown longest ago beyond the limit. */
 	load(userIds: readonly string[]): void {
 		const requested = [...new Set(userIds)].slice(-PHOTO_CACHE);
+		this.touch(requested);
 		let needed = requested.filter((id) => !this.byUser.has(id));
 
 		while (this.retained + needed.length > PHOTO_CACHE) {
@@ -99,6 +100,16 @@ export class AdminPhotos extends Disposable {
 			});
 
 			read.setActive(true);
+		}
+	}
+
+	/** Marks the batches holding these people as shown just now, so they are let go of last. */
+	private touch(userIds: readonly string[]): void {
+		for (const read of new Set(userIds.map((id) => this.byUser.get(id)))) {
+			if (read === undefined) { continue; }
+			const ids = this.batches.get(read)!;
+			this.batches.delete(read);
+			this.batches.set(read, ids);
 		}
 	}
 

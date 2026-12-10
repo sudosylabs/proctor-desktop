@@ -190,7 +190,7 @@ export class UsersPage extends Disposable implements PageView {
 		const filters = this.filters;
 		// Save as view ends the filter row.
 		filters.element.append(this.viewTools);
-		this.search = filters.addSearch(format.text('usersFind'), (q) => this.setQuery({ q }), { clearImmediately: true });
+		this.search = filters.addSearch(format.text('usersFind'), (q) => this.setQuery({ q }));
 		this.status = filters.addSelect<Status>(
 			format.text('usersStatus'),
 			'status.success',
@@ -304,7 +304,7 @@ export class UsersPage extends Disposable implements PageView {
 						sort: {
 							key: 'last_active',
 							first: 'desc',
-							available: () => this.list?.pageData?.institutionWide ?? this.institutionWide ?? false
+							available: () => this.seesEveryone()
 						},
 						foldLabel: true,
 						cell: (user) => ({
@@ -739,6 +739,14 @@ export class UsersPage extends Disposable implements PageView {
 				: []),
 			{ value: 'any' as const, label: this.format.text('usersStatusAny') }
 		];
+	}
+
+	/**
+	 * Whether the viewer sees the whole institution: the answer of the page being drawn, which
+	 * can arrive before the list reports it loaded, else the last one known.
+	 */
+	private seesEveryone(): boolean {
+		return this.list?.pageData?.institutionWide ?? this.institutionWide ?? false;
 	}
 
 	/** The directory reports the visibility it used to authorize the current page. */

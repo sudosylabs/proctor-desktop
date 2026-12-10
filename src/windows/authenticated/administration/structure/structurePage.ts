@@ -5,6 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from '../../../../vs/base/common/errors.js';
 import { createElementFactory } from '../../../workbench/documentElements.js';
 import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import {
@@ -299,7 +300,7 @@ export class StructurePage extends Disposable implements PageView {
 
 	private async loadTree(): Promise<void> {
 		this.treeNote.hidden = true;
-		this.periods ??= this.loadPeriods().finally(() => { this.periods = undefined; });
+		this.periods ??= this.loadPeriods().catch(onUnexpectedError).finally(() => { this.periods = undefined; });
 		const result = await this.tree.load();
 		if (this._store.isDisposed) { return; }
 
@@ -437,10 +438,11 @@ export class StructurePage extends Disposable implements PageView {
 		this.classAction.clear();
 		this.classes.clear();
 		this.showView();
-		const programmes = this.loadProgrammes(serial);
+		// Read alongside the period wait; a selection that is replaced meanwhile still settles it.
+		const programmes = this.loadProgrammes(serial).catch(onUnexpectedError);
 
 		// Only the class scope and its counts need the current period.
-		if (this.periods !== undefined) { await this.periods; }
+		await this.periods;
 		if (this._store.isDisposed || serial !== this.sequence) { return; }
 		void this.loadCounts(unit, serial);
 		const period = this.currentPeriod;
