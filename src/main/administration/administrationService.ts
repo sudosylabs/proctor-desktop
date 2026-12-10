@@ -20,6 +20,7 @@ import type { SessionBinding } from '../../shared/serverApi/projection.js';
 import { operationContract } from '../serverApi/serverContract.js';
 import type { ServerEventSubscription } from '../../shared/serverApi/serverEvents.js';
 import type { SessionApi } from '../serverApi/sessionApi.js';
+import type { ReadKey } from '../serverApi/sessionReads.js';
 import {
 	isAdministrationRead,
 	validateAdministrationIntent,
@@ -265,14 +266,16 @@ function route<I extends RoutedKind, K extends ApiOperationId>(
 		value: Success<K>,
 		intent: AdministrationIntentOf<I>,
 		headers: Readonly<Record<string, string>>
-	) => AdministrationResponse
+	) => AdministrationResponse,
+	foregroundRead?: (intent: AdministrationIntentOf<I>) => ReadKey
 ): Route<I> {
 	return {
 		operation,
 		async call(api, intent, idempotencyKey, signal, fence) {
 			const result = await api.request(operation, input(intent, idempotencyKey), {
 				signal,
-				...(fence ? { fence } : {})
+				...(fence ? { fence } : {}),
+				...(foregroundRead === undefined ? {} : { foregroundRead: foregroundRead(intent) })
 			});
 			const response = project(result.value as Success<K>, intent, result.headers ?? {});
 
@@ -524,7 +527,8 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 				timezone: i.timezone
 			})
 		}),
-		success
+		success,
+		(i) => ['administration', { kind: 'user', id: i.id }]
 	),
 	disableUser: route(
 		'disableUser',

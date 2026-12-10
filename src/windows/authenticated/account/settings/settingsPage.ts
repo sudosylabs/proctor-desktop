@@ -15,17 +15,15 @@ import { BannerControl, type BannerTone } from '../../../workbench/controls/bann
 import { ButtonControl } from '../../../workbench/controls/buttonControl.js';
 import { Disposable, toDisposable } from '../../../../vs/base/common/lifecycle.js';
 import { parseSettingsDocument } from '../../../../shared/settings/settingsDocument.js';
-import { SettingsDraft } from '../../../../shared/settings/settingsDraft.js';
 import type { EffectiveSettingId } from '../../../../shared/settings/settingsManifest.js';
 import { settingsRegistry } from '../../../../shared/settings/settingsRegistry.js';
-import type { UserSettingsProjection } from '../../../../shared/settings/settingsRendererProtocol.js';
 import { EffectiveSettings } from '../../../../shared/settings/settingsResolution.js';
 import {
 	createProctorIcon,
 	proctorIconFactory,
 	type ProctorIconControl
 } from '../../../workbench/theme/proctorIcon.js';
-import { IUserSettingsService } from '../../../../shared/settings/settingsRendererClient.js';
+import { IAccountSettingsEditor } from '../../../../shared/account/accountSettingsEditor.js';
 import { ISystemNotificationsService } from '../../../../shared/notifications/systemNotifications.js';
 import {
 	choiceFor,
@@ -33,7 +31,6 @@ import {
 	isDeviceSetting,
 	isSearching,
 	matchingRows,
-	SETTINGS_SAVE_DELAY_MS,
 	settingsLayout,
 	settingsTabIcons,
 	settingsTabs,
@@ -83,7 +80,7 @@ interface PlacedRow {
  * Settings: Proctor’s own page for the registered settings, in four tabs. Every change saves
  * itself a moment later to the account's settings, so they follow the person to any computer.
  * Nobody edits settings.json; a conflicting save from elsewhere is merged by applying this
- * page's pending changes again on top of the newer settings. A choice of this computer's, as
+ * window's pending changes again on top of the newer settings. A choice of this computer's, as
  * System notifications, is kept by main instead and applies at once.
  *
  * Every row is built once. A change, a save or news from elsewhere parses the document once and
@@ -121,17 +118,11 @@ export class SettingsPage extends Disposable implements PageView {
 	private tab: SettingsTab = 'appearance';
 	private query = '';
 	private announcedResults = '';
-	private projection: UserSettingsProjection | undefined;
-	private draft: SettingsDraft | undefined;
 	/** Changes not yet acknowledged by the server, applied again after a conflict. */
-	private readonly pending = new Map<EffectiveSettingId, SettingValue | undefined>();
-	private saving = false;
 	private saveStatus: SettingsSaveStatus = 'idle';
 	private readonly motion: WorkbenchMotion;
 	/** “Saved” is said only once this visit has changed something. */
 	private changedThisVisit = false;
-	private timer: ReturnType<typeof setTimeout> | undefined;
-	private ambiguousRetried = false;
 
 	constructor(
 		body: HTMLElement,
@@ -139,7 +130,7 @@ export class SettingsPage extends Disposable implements PageView {
 		@IAccountFormatService private readonly format: IAccountFormatService,
 		@IPagePaneContext private readonly pane: IPagePaneContext,
 		@ILocalizationService private readonly localization: ILocalizationService,
-		@IUserSettingsService private readonly client: IUserSettingsService,
+		@IAccountSettingsEditor private readonly editor: IAccountSettingsEditor,
 		@ISystemNotificationsService
 		private readonly systemNotifications: ISystemNotificationsService,
 		@IStorageService private readonly storage: IStorageService
@@ -242,10 +233,8 @@ export class SettingsPage extends Disposable implements PageView {
 
 		this.registerListeners(tablist);
 		this.observeStuck();
-		void client.projection().then(
-			(projection) => this.receive(projection),
-			() => this.setStatus('failed')
-		);
+		this.receiveEditor();
+		if (editor.status === 'failed' && editor.pendingSettings().length > 0) { this.toastFailure(); }
 		void systemNotifications.isEnabled().then(
 			(enabled) => this.receiveDevice('device.systemNotifications', enabled),
 			onUnexpectedError
@@ -365,10 +354,16 @@ export class SettingsPage extends Disposable implements PageView {
 				this.showView();
 			})
 		);
-		const unsubscribe = this.client.onDidChange((projection) => this.receive(projection));
-		this._register(toDisposable(unsubscribe));
-		this._register(toDisposable(() => clearTimeout(this.timer)));
-		this._register(toDisposable(() => this.draft?.dispose()));
+		this._register(this.editor.onDidChange(() => this.receiveEditor()));
+		this._register(this.editor.onDidFail((id) => {
+			if (id === undefined) { this.toastFailure(); }
+			else {
+				this.pane.toast(this.format.text('settingNotSavedNamed', { name: this.titleOf(id) }), {
+					body: this.format.text('settingsInvalid')
+				});
+				this.refresh();
+			}
+		}));
 	}
 
 	/**
@@ -398,34 +393,12 @@ export class SettingsPage extends Disposable implements PageView {
 
 	// #region Reading
 
-	/** A newer projection replaces the draft unless this page still has changes to save. */
-	private receive(projection: UserSettingsProjection): void {
-		if (this._store.isDisposed) { return; }
-
-		if (this.saving || this.pending.size > 0) {
-			this.projection = projection;
-
-			return;
-		}
-
-		this.adopt(projection);
-		this.panel.hidden = false;
-		this.setStatus(this.writable() ? (this.changedThisVisit ? 'saved' : 'idle') : 'readonly');
-		this.refresh();
-	}
-
-	private adopt(projection: UserSettingsProjection): void {
-		this.projection = projection;
-		this.draft?.dispose();
-		this.draft = new SettingsDraft(projection.source, projection.revision);
-	}
-
-	private writable(): boolean {
-		return (
-			this.projection !== undefined &&
-			this.projection.writable &&
-			this.projection.availability === 'available'
-		);
+	private receiveEditor(): void {
+		const { ready, status } = this.editor;
+		if (ready) { this.panel.hidden = false; }
+		if (status === 'saving') { this.changedThisVisit = true; }
+		this.setStatus(status === 'saved' && !this.changedThisVisit ? 'idle' : status);
+		if (ready) { this.refresh(); }
 	}
 
 	private valueIn(snapshot: SettingsSnapshot, id: EffectiveSettingId): SettingValue {
@@ -440,7 +413,7 @@ export class SettingsPage extends Disposable implements PageView {
 	private receiveDevice(id: DeviceSettingId, enabled: boolean): void {
 		if (this._store.isDisposed) { return; }
 		this.deviceValues.set(id, enabled);
-		if (this.projection !== undefined) { this.refresh(); }
+		if (this.editor.ready) { this.refresh(); }
 	}
 
 	// #endregion
@@ -484,103 +457,14 @@ export class SettingsPage extends Disposable implements PageView {
 	}
 
 	private async change(id: EffectiveSettingId, value: SettingValue | undefined): Promise<void> {
-		const draft = this.draft;
-		if (draft === undefined || !this.writable()) { return; }
-		this.pending.set(id, value);
-
-		try {
-			await draft.set(id, value);
-		} catch {
-			this.pending.delete(id);
-			this.pane.toast(this.format.text('settingNotSavedNamed', { name: this.titleOf(id) }), {
-				body: this.format.text('settingsInvalid')
-			});
-			this.refresh();
-
-			return;
-		}
-
-		if (this._store.isDisposed) { return; }
-		this.changedThisVisit = true;
-		this.previewDraft();
-		this.setStatus('saving');
-		this.refresh();
+		const changed = await this.editor.change(id, value);
 		// Reset has just hidden itself; its control takes the focus, showing the default.
-		if (value === undefined) { this.rows.get(id)?.view.focus(); }
-		this.scheduleSave();
-	}
-
-	/**
-	 * Applies the changed settings to every window at once; saving to the account follows.
-	 * A failed save leaves the change applied on this computer, as the page says.
-	 */
-	private previewDraft(): void {
-		const draft = this.draft;
-		if (draft === undefined) { return; }
-		void this.client.preview({ source: draft.source }).catch(onUnexpectedError);
-	}
-
-	private scheduleSave(): void {
-		clearTimeout(this.timer);
-		this.timer = setTimeout(() => void this.save(), SETTINGS_SAVE_DELAY_MS);
-	}
-
-	/** Saves the whole document against the acknowledged revision, one save at a time. */
-	private async save(): Promise<void> {
-		const draft = this.draft;
-		if (this.saving || draft === undefined || this.pending.size === 0) { return; }
-		this.saving = true;
-		const saved = new Map(this.pending);
-		const source = draft.source;
-		const response = await this.client
-			.commit({
-				source,
-				expectedRevision: draft.baseRevision,
-				idempotencyKey: crypto.randomUUID()
-			})
-			.catch(() => ({ kind: 'unavailable' as const }));
-		this.saving = false;
-		if (this._store.isDisposed) { return; }
-
-		if (response.kind === 'success') {
-			this.ambiguousRetried = false;
-			draft.acknowledge(response.projection.source, response.projection.revision);
-			this.projection = response.projection;
-
-			for (const [id, value] of saved) { if (this.pending.get(id) === value) { this.pending.delete(id); } }
-
-			if (this.pending.size > 0) { this.scheduleSave(); }
-			else { this.setStatus(this.writable() ? 'saved' : 'readonly'); }
-
-			this.refresh();
-
-			return;
-		}
-
-		if (response.kind === 'conflict') {
-			// Someone saved meanwhile: start from their settings and apply this page's changes again.
-			await this.reapply(response.projection);
-			this.scheduleSave();
-
-			return;
-		}
-
-		if (response.kind === 'ambiguous' && !this.ambiguousRetried) {
-			this.ambiguousRetried = true;
-			this.scheduleSave();
-
-			return;
-		}
-
-		this.ambiguousRetried = false;
-		this.setStatus('failed');
-		this.refresh();
-		this.toastFailure();
+		if (changed && value === undefined && !this._store.isDisposed) { this.rows.get(id)?.view.focus(); }
 	}
 
 	/** Names the setting that was not saved, wherever its tab is, and offers to try again. */
 	private toastFailure(): void {
-		const unsaved = [...this.pending.keys()];
+		const unsaved = this.editor.pendingSettings();
 		const one = unsaved.length === 1;
 		const body: AccountMessage = one ? 'settingsKeptHere' : 'settingsKeptHereMany';
 		const title = one
@@ -588,30 +472,8 @@ export class SettingsPage extends Disposable implements PageView {
 			: this.format.text('settingsNotSaved');
 		this.pane.toast(title, {
 			body: this.format.text(body),
-			retry: () => this.retry()
+			retry: () => this.editor.retry()
 		});
-	}
-
-	private retry(): void {
-		this.setStatus('saving');
-		this.refresh();
-		void this.save();
-	}
-
-	private async reapply(projection: UserSettingsProjection): Promise<void> {
-		this.adopt(projection);
-		const draft = this.draft!;
-
-		for (const [id, value] of this.pending) {
-			try {
-				await draft.set(id, value);
-			} catch {
-				this.pending.delete(id);
-			}
-		}
-
-		this.previewDraft();
-		this.refresh();
 	}
 
 	private setStatus(status: SettingsSaveStatus): void {
@@ -637,10 +499,10 @@ export class SettingsPage extends Disposable implements PageView {
 
 	/** Writes one parse of the document into every row, the preview and the page's state. */
 	private refresh(): void {
-		const writable = this.writable();
-		this.root.toggleAttribute('data-readonly', this.projection !== undefined && !writable);
+		const { ready, writable } = this.editor;
+		this.root.toggleAttribute('data-readonly', ready && !writable);
 
-		if (this.projection !== undefined && !writable) {
+		if (ready && !writable) {
 			this.unavailable.show({
 				tone: 'neutral',
 				icon: proctorIconFactory('status.locked', 18),
@@ -649,8 +511,8 @@ export class SettingsPage extends Disposable implements PageView {
 		}
 		else { this.unavailable.hide(); }
 
-		const snapshot = snapshotOf(this.draft?.source ?? '{}');
-		const failed = this.saveStatus === 'failed';
+		const snapshot = snapshotOf(this.editor.source);
+		const failed = this.saveStatus === 'failed' ? new Set(this.editor.pendingSettings()) : undefined;
 
 		for (const [id, { view }] of this.rows) {
 			if (isDeviceSetting(id)) {
@@ -672,7 +534,7 @@ export class SettingsPage extends Disposable implements PageView {
 				value: this.valueIn(snapshot, id),
 				changed: snapshot.explicit.has(id),
 				disabled: !writable,
-				failed: failed && this.pending.has(id)
+				failed: failed?.has(id) ?? false
 			});
 		}
 

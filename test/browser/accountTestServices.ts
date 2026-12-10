@@ -5,6 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
+import { AccountSettingsEditor, IAccountSettingsEditor } from '../../src/shared/account/accountSettingsEditor.js';
 import { IStorageService, InMemoryStorageService } from '../../src/vs/platform/storage/common/storage.ts';
 import { IServerDataService, ServerDataService } from '../../src/shared/serverData/serverData.ts';
 import { SyncDescriptor } from '../../src/vs/platform/instantiation/common/descriptors.ts';
@@ -126,6 +127,7 @@ export function createAccountTestServices(options: AccountTestServicesOptions): 
 		[INotificationCenterService, notifications],
 		[IAccountFormatService, new AccountFormatService(localization, pageFormat)],
 		[IUserSettingsService, new UserSettingsService(options.settings ?? unavailableSettings)],
+		[IAccountSettingsEditor, new SyncDescriptor(AccountSettingsEditor)],
 		[
 			ISystemNotificationsService,
 			new SystemNotificationsService(options.systemNotifications ?? memorySystemNotifications())

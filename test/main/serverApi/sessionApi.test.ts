@@ -474,6 +474,65 @@ void test('a change that names its tags re-reads only the reads it covers, inclu
 	}
 });
 
+void test('a change can wait for its record while other fenced reads finish independently', async () => {
+	const client = new SessionApi({
+		binding: testBinding,
+		origin,
+		execute: async () => ({ status: 204, headers: {}, bytes: new Uint8Array() })
+	});
+	const record = ['profile'] as const;
+	const related = ['sessions'] as const;
+	const recordRead = Promise.withResolvers<string>();
+	const oldRelatedRead = Promise.withResolvers<string>();
+	const relatedRead = Promise.withResolvers<string>();
+	let current = 'before';
+	let detail: string | undefined;
+	let sibling: ReadState<string> | undefined;
+	let aborted: AbortSignal | undefined;
+	const observations = [
+		client.reads.observe(record, async () => current === 'before' ? current : recordRead.promise, (state) => { detail = state.value; }, { tags: ['user/a'] }),
+		client.reads.observe(related, async (signal) => {
+			if (current === 'before') {
+				aborted = signal;
+
+				return oldRelatedRead.promise;
+			}
+
+			return relatedRead.promise;
+		}, (state) => { sibling = state; }, { tags: ['user/a/sessions'] })
+	];
+
+	try {
+		await tick();
+		current = 'after';
+		let complete = false;
+		const change = client.request(
+			'archiveAcademicUnit',
+			{ path: { academic_unit_id: id } },
+			{ fence: ['user/a'], foregroundRead: record }
+		).then(() => { complete = true; });
+		await tick();
+		assert.equal(aborted?.aborted, true);
+		assert.equal(complete, false);
+		assert.equal(sibling?.fetching, false);
+		recordRead.resolve('after');
+		await tick();
+		assert.equal(complete, true);
+		assert.equal(detail, 'after');
+		assert.equal(sibling?.fetching, true);
+		oldRelatedRead.resolve('obsolete');
+		await tick();
+		assert.equal(sibling?.value, undefined);
+		relatedRead.resolve('current');
+		await change;
+		await tick();
+		assert.equal(sibling?.value, 'current');
+	} finally {
+		for (const observation of observations) { observation.dispose(); }
+		client.dispose();
+	}
+});
+
 void test('a server event hints each tag at most once per interval and joins hints inside it', async (context) => {
 	context.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
 	const client = new SessionApi({ binding: testBinding, origin, execute: unanswered });

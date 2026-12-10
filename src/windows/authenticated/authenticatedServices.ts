@@ -5,6 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
+import { AccountSettingsEditor, IAccountSettingsEditor } from '../../shared/account/accountSettingsEditor.js';
 import { setUnexpectedErrorHandler } from '../../vs/base/common/errors.js';
 import { ForwardingLogService, type LogForwarder } from '../workbench/log/forwardingLogService.js';
 import { ILogService } from '../../vs/platform/log/common/log.js';
@@ -108,6 +109,7 @@ export function authenticatedWindowServices(
 		}
 
 		services.set(IUserSettingsService, new UserSettingsService(preload.settings));
+		services.set(IAccountSettingsEditor, new SyncDescriptor(AccountSettingsEditor));
 		services.set(
 			ISystemNotificationsService,
 			new SystemNotificationsService(preload.systemNotifications)

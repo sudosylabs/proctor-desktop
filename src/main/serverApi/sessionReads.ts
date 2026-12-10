@@ -208,10 +208,11 @@ export class SessionReads extends Disposable {
 
 	/**
 	 * The fence after a change that names what it wrote: only reads holding a written tag, or
-	 * one below it, are cancelled and re-read.
+	 * one below it, are cancelled and re-read. When the caller needs only one read for its reply,
+	 * the other refreshes can finish independently after all matching reads have been fenced.
 	 */
-	async invalidateTags(written: readonly ServerDataTag[]): Promise<void> {
-		if (written.length) { await this.fence({ predicate: this.covered(written) }); }
+	async invalidateTags(written: readonly ServerDataTag[], foregroundRead?: ReadKey): Promise<void> {
+		if (written.length) { await this.fence({ predicate: this.covered(written) }, foregroundRead); }
 	}
 
 	/**
@@ -268,12 +269,32 @@ export class SessionReads extends Disposable {
 		};
 	}
 
-	private async fence(filter: QueryFilters): Promise<void> {
+	private async fence(filter: QueryFilters, foregroundRead?: ReadKey): Promise<void> {
 		if (this.ended) { return; }
 		// Cancel first: Query Core otherwise reuses a pending initial fetch even with cancelRefetch.
 		await this.queries.cancelQueries(filter);
 		if (this.ended) { return; }
-		await this.queries.invalidateQueries({ ...filter, refetchType: 'active' });
+
+		if (foregroundRead === undefined) {
+			await this.queries.invalidateQueries({ ...filter, refetchType: 'active' });
+
+			return;
+		}
+
+		const hash = hashKey(foregroundRead);
+		// Mark every affected read stale before giving the record the first chance to refresh.
+		await this.queries.invalidateQueries({ ...filter, refetchType: 'none' });
+		const active = { ...filter, type: 'active', stale: true } as const;
+		await this.queries.refetchQueries({
+			...active,
+			predicate: (query) => query.queryHash === hash && (filter.predicate?.(query) ?? true)
+		}, { cancelRefetch: false });
+		if (this.ended) { return; }
+
+		void this.queries.refetchQueries({
+			...active,
+			predicate: (query) => query.queryHash !== hash && (filter.predicate?.(query) ?? true)
+		}, { cancelRefetch: false });
 	}
 
 	/**

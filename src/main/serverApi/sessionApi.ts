@@ -16,7 +16,7 @@ import type { SessionBinding } from '../../shared/serverApi/projection.js';
 import { encodeRequest, type ApiRequestInput, type EncodedApiRequest } from './requestEncoding.js';
 import { decodeResponse } from './responseDecoding.js';
 import type { ServerDataTag } from '../../shared/serverApi/serverDataTags.js';
-import { SessionReads } from './sessionReads.js';
+import { SessionReads, type ReadKey } from './sessionReads.js';
 import type { HttpResponse } from './serverHttpTransport.js';
 import { ServerEvents } from './serverEvents.js';
 import { openRealtimeConnection, type UpgradeAuthorizer } from './serverRealtimeConnection.js';
@@ -30,6 +30,8 @@ export interface ApiRequestOptions {
 	 * Without it, a change fences every read of the Session.
 	 */
 	readonly fence?: readonly ServerDataTag[];
+	/** With a tag fence, the observed read that must settle before returning the change. */
+	readonly foregroundRead?: ReadKey;
 }
 export interface SessionApiOptions {
 	readonly binding: SessionBinding;
@@ -110,7 +112,7 @@ export class SessionApi extends Disposable {
 		this.assertCurrent();
 		if (id === 'connectWebSocket') { throw new ServerApiError('invalidRequest'); }
 		const request = encodeRequest(this.origin, id, input as ApiRequestInput);
-		const { fence: _fence, ...transport } = options;
+		const { fence, foregroundRead, ...transport } = options;
 		const signal = AbortSignal.any([
 			this.lifetime.signal,
 			...(options.signal ? [options.signal] : [])
@@ -130,8 +132,8 @@ export class SessionApi extends Disposable {
 		const decoded = decodeResponse(request.operation, response) as ApiResponse<K>;
 
 		if (!readMethods.has(request.method)) {
-			await (options.fence
-				? this.reads.invalidateTags(options.fence)
+			await (fence
+				? this.reads.invalidateTags(fence, foregroundRead)
 				: this.reads.invalidate());
 		}
 

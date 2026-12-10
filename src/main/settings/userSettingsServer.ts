@@ -81,6 +81,7 @@ export class UserSettingsServer implements IUserSettingsSessionService {
 		}
 
 		try {
+			// The coordinator owns this document and advances its revision from the write response.
 			const result = await api.request('replaceCurrentUserSettings', {
 				header: {
 					// The renderer's key is hashed so the server never sees a renderer-chosen value.
@@ -93,7 +94,7 @@ export class UserSettingsServer implements IUserSettingsSessionService {
 					format_version: 1,
 					expected_revision: request.expectedRevision
 				}
-			} as never);
+			} as never, { fence: [] });
 
 			return { kind: 'success', revision: readUserSettingsRevision(result.value) };
 		} catch (error) {
