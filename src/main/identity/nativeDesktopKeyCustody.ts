@@ -16,7 +16,7 @@ import { DesktopAuthorizationError } from './desktopAuthorizationError.js';
 
 interface NativeKeys {
 	publicKey(scope: string): Uint8Array;
-	signDigest(scope: string, digest: Buffer): Uint8Array;
+	signDigest(scope: string, digest: Buffer): Promise<Uint8Array>;
 	deleteKey(scope: string): void;
 }
 
@@ -55,7 +55,7 @@ export function loadNativeDesktopKeyCustody(modulePath: string): IDesktopKeyCust
 					publicJwk,
 					async sign(message: Uint8Array) {
 						try {
-							return native.signDigest(
+							return await native.signDigest(
 								scope,
 								createHash('sha256').update(message).digest()
 							);
