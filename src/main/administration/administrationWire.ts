@@ -7,6 +7,9 @@
 
 import type { components } from '../../shared/serverApi/serverApi.generated.js';
 import { projectionInstant } from '../../shared/serverApi/projection.js';
+import { readCustomProfilePhoto } from '../serverApi/profilePhoto.js';
+import { profilePhotoDataUrlPrefix } from '../../shared/account/profilePhoto.js';
+import { ServerApiError } from '../../shared/serverApi/serverApi.js';
 import {
 	ADMINISTRATION_MAX_PAGE_SIZE,
 	settingsCategories,
@@ -114,17 +117,29 @@ export function userMembership(m: Schema<'UserMembershipResponse'>): Item<'userM
 	};
 }
 
-/** The photo the server rendered; anything but WebP is refused. */
-export function userPhoto(value: unknown, etag: string | undefined): AdministrationResponse {
-	if (!(value instanceof Uint8Array)) { throw new TypeError('Invalid profile photo'); }
-	const bytes = Buffer.from(value);
-
-	if (bytes.toString('ascii', 0, 4) !== 'RIFF' || bytes.toString('ascii', 8, 12) !== 'WEBP') { throw new TypeError('Invalid profile photo'); }
+/** The custom photo the server rendered. */
+export function userPhoto(value: unknown, headers: Readonly<Record<string, string>>): AdministrationResponse {
+	const mediaType = headers['content-type']?.split(';')[0]?.trim().toLowerCase();
 
 	return projectData('userPhoto', {
-		dataUrl: `data:image/webp;base64,${bytes.toString('base64')}`,
-		etag: etag ?? ''
+		dataUrl: readCustomProfilePhoto(value, mediaType),
+		etag: headers.etag ?? ''
 	});
+}
+
+export function userPhotos(
+	value: { readonly pictures: Readonly<Record<string, string>> },
+	requested: readonly string[]
+): AdministrationResponse {
+	const allowed = new Set(requested);
+	const items = Object.entries(value.pictures).map(([userId, jpeg]) => {
+		// /9j/ is the base64 encoding of the JPEG signature bytes FF D8 FF.
+		if (!allowed.has(userId) || !jpeg.startsWith('/9j/')) { throw new ServerApiError('invalidResponse'); }
+
+		return { userId, dataUrl: profilePhotoDataUrlPrefix + jpeg };
+	});
+
+	return projectData('userPhotos', { items });
 }
 
 export function userEntry(u: Schema<'UserDirectoryEntryResponse'>): Item<'users'> {

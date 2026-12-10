@@ -116,7 +116,9 @@ const refuse: AccountClient = Object.freeze({
 class FakeAdministration implements AdministrationClient {
 	readonly intents: AdministrationIntent[] = [];
 	people: readonly User[] = Array.from({ length: 14 }, (_, index) => user(index + 1));
+	photo: Promise<AdministrationResponse> | undefined;
 	refuseUsers = false;
+	institutionWide: boolean | undefined = true;
 	/** Two units with classes in two periods, for the class lists. */
 	classes = false;
 
@@ -137,6 +139,7 @@ class FakeAdministration implements AdministrationClient {
 						: undefined;
 
 				return data('users', {
+					...(this.institutionWide === undefined ? {} : { institutionWide: this.institutionWide }),
 					items,
 					...(next === undefined ? {} : { cursor: next }),
 					// The server counts the first page only.
@@ -152,6 +155,8 @@ class FakeAdministration implements AdministrationClient {
 					: data('user', found);
 			}
 
+			case 'userPhotos':
+				return this.photo ?? { kind: 'error', reason: 'notFound' };
 			case 'affiliations':
 				return data('affiliations', {
 					items: [{ id: id(90), kind: 'student', startAt: NOW - 60 * DAY }]
@@ -276,6 +281,7 @@ function data<
 	R extends
 	| 'users'
 	| 'user'
+	| 'userPhotos'
 	| 'affiliations'
 	| 'roleBindings'
 	| 'userSessions'
@@ -419,6 +425,9 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 
 	try {
 		// Users: ten rows a page, Next by the server's cursor, no empty notice beside rows.
+		const photo = Promise.withResolvers<AdministrationResponse>();
+		administration.photo = photo.promise;
+		administration.people = [user(1, { photoKind: 'custom' }), user(2, { photoKind: 'custom' }), ...administration.people.slice(2)];
 		assign('users');
 		await wait(() => rows().length === 10, 'first page of users');
 		check(
@@ -426,6 +435,23 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 			'A list with rows shows no empty notice'
 		);
 		check(rows()[0]?.textContent?.includes('Person 1'), 'Users are listed in order');
+		check(!administration.intents.some((intent) => intent.kind === 'users' && intent.neverSignedIn), 'The directory supplies the filter permissions without a second lookup');
+		const row = rows()[0]!;
+		const control = row.querySelector<HTMLInputElement>('input')!;
+		control.focus();
+		const picture = document.createElement('canvas').toDataURL('image/jpeg');
+		photo.resolve(data('userPhotos', {
+			items: [
+				{ userId: id(1), dataUrl: picture },
+				{ userId: id(2), dataUrl: picture }
+			]
+		}));
+		await wait(() => (row.querySelector('img')?.naturalWidth ?? 0) > 0, 'custom JPEG user image');
+		check(rows()[0] === row && document.activeElement === control, 'Image arrival keeps the row and its focus');
+		const pictureReads = administration.intents.filter((intent) => intent.kind === 'userPhotos');
+		check(pictureReads.length === 1 && pictureReads[0]?.userIds.join() === [id(1), id(2)].join(), 'One batch requests only the custom pictures');
+		check(!administration.intents.some((intent) => intent.kind === 'userPhoto'), 'The list never reads each avatar separately');
+		check(rows()[2]?.querySelector('.prctr-admin-list__avatar')?.textContent === 'P3', 'Default pictures keep their initials');
 		button('Next')?.click();
 		await wait(() => rows().length === 4, 'second page of users');
 		const second = administration.intents.filter((intent) => intent.kind === 'users').at(-1);
@@ -470,6 +496,14 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 			'A search starts from page one'
 		);
 
+		search.value = '';
+		search.dispatchEvent(new Event('input', { bubbles: true }));
+		check(button('Clear filters') === undefined, 'Erasing the search immediately clears the active search filter');
+		await wait(() => rows().length === 10, 'first page after erasing the search');
+		search.value = 'Person 3';
+		search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+		await wait(() => rows().length === 1, 'search after clearing');
+
 		// A name opens that person beside the list; Open full page goes to their page.
 		const side = (): HTMLElement | null =>
 			root.querySelector<HTMLElement>('.prctr-page-pane__side:not([hidden])');
@@ -482,6 +516,19 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 		check(opened.at(-1) !== `user/${id(3)}`, 'A name opens the side panel, not the page');
 		button('Open full page', side()!)!.click();
 		check(opened.at(-1) === `user/${id(3)}`, 'Open full page opens that person’s page');
+
+		administration.institutionWide = false;
+		assign('users');
+		await wait(() => rows().length === 10, 'scoped directory');
+		check(button('More filters') === undefined, 'Scoped viewers keep only the permitted filters');
+		const probes = () => administration.intents.filter((intent) => intent.kind === 'users' && intent.neverSignedIn).length;
+		check(probes() === 0, 'An explicit scoped response needs no permission probe');
+
+		administration.institutionWide = undefined;
+		assign('users');
+		await wait(() => button('More filters') !== undefined, 'older server filter permissions');
+		check(probes() === 1, 'An older server is asked once about the additional filters');
+		administration.institutionWide = true;
 
 		// A refusal is calm: no rows, no retry.
 		administration.refuseUsers = true;

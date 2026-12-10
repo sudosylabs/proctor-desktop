@@ -543,7 +543,7 @@ function defaultPicture(name: string, dark: boolean): string {
 	context.ellipse(56, 105.3, 40.3, 33.6, 0, 0, Math.PI * 2);
 	context.fill();
 
-	return canvas.toDataURL('image/webp');
+	return canvas.toDataURL('image/jpeg');
 }
 
 /** Administration answering every read the boards draw; a change succeeds without doing anything. */
@@ -566,10 +566,20 @@ export class BoardAdministration implements AdministrationClient {
 				});
 			}
 
+			case 'userPhotos':
+				return data('userPhotos', {
+					items: PEOPLE.flatMap((person, i) => {
+						const userId = boardId(i + 1);
+
+						return intent.userIds.includes(userId) ? [{ userId, dataUrl: defaultPicture(person.name, this.dark) }] : [];
+					})
+				});
+
 			case 'users': {
 				const affiliation = intent.affiliation?.[0];
 
 				return data('users', {
+					institutionWide: true,
 					items: PEOPLE.map(userEntry).slice(0, intent.limit),
 					cursor: 'page-2',
 					// Everyone, or the board's 1,201 students and 83 staff (some are both).

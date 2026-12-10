@@ -81,7 +81,7 @@ void test('stale focus/reconnection refetches active queries and disposal fences
 	});
 	const request = pendingClient.request('getUserProfilePicture', { path: { user_id: id } });
 	pendingClient.dispose();
-	finish({ status: 200, bytes: new Uint8Array(), headers: { 'content-type': 'image/webp' } });
+	finish({ status: 200, bytes: new Uint8Array(), headers: { 'content-type': 'image/jpeg' } });
 	await assert.rejects(
 		request,
 		(error: unknown) => error instanceof ServerApiError && error.kind === 'sessionEnded'

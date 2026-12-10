@@ -161,7 +161,7 @@ export class PageFilters extends Disposable {
 	addSearch(
 		label: string,
 		onChange: (text: string | undefined) => void,
-		minimum = 1
+		options: { readonly minimum?: number; readonly clearImmediately?: boolean } = {}
 	): HTMLInputElement {
 		const $ = createElementFactory(this.element.ownerDocument);
 		const icon = this._register(
@@ -202,7 +202,7 @@ export class PageFilters extends Disposable {
 
 		const settle = (): void => {
 			const text = input.value.trim();
-			const value = text.length >= minimum ? text : undefined;
+			const value = text.length >= (options.minimum ?? 1) ? text : undefined;
 			if (value === last) { return; }
 			last = value;
 			this.updateClear();
@@ -212,7 +212,9 @@ export class PageFilters extends Disposable {
 		this._register(
 			addDisposableListener(input, 'input', () => {
 				clearTimeout(timer);
-				timer = setTimeout(settle, SEARCH_SETTLE_MS);
+
+				if (options.clearImmediately && input.value.trim() === '') { settle(); }
+				else { timer = setTimeout(settle, SEARCH_SETTLE_MS); }
 			})
 		);
 		this._register(

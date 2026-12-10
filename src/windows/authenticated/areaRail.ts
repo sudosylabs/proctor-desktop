@@ -10,6 +10,7 @@ import { addDisposableListener } from '../../vs/base/browser/dom.js';
 import { Emitter, type Event } from '../../vs/base/common/event.js';
 import { Disposable, MutableDisposable, type IDisposable } from '../../vs/base/common/lifecycle.js';
 import type { LocalizationContext } from '../../shared/localization.js';
+import { profilePhotoDataUrlPrefix } from '../../shared/account/profilePhoto.js';
 import { createProctorIcon, type ProctorIconControl } from '../workbench/theme/proctorIcon.js';
 import type { ProctorIconId } from '../../shared/theme/proctorIcons.js';
 import {
@@ -44,9 +45,6 @@ export interface RailNotice {
 	readonly detail?: string;
 	readonly retry?: { readonly label: string; run(): void };
 }
-
-/** Only the server's normalized WebP rendition is shown as the account photo. */
-const PHOTO_PATTERN = /^data:image\/webp;base64,/u;
 
 const noteIds = new IdGenerator('prctr-area-rail-note-');
 
@@ -323,8 +321,19 @@ export class AreaRail extends Disposable {
 		this.bell.setAttribute('aria-expanded', String(open));
 	}
 
-	setPhoto(dataUrl: string): void {
-		if (this._store.isDisposed || !PHOTO_PATTERN.test(dataUrl)) { return; }
+	setPhoto(dataUrl: string | undefined): void {
+		if (this._store.isDisposed) { return; }
+
+		if (dataUrl === undefined) {
+			if (this.avatar.dataset.photo === 'true') {
+				this.avatar.textContent = this.initials;
+				delete this.avatar.dataset.photo;
+			}
+
+			return;
+		}
+
+		if (!dataUrl.startsWith(profilePhotoDataUrlPrefix)) { return; }
 		const $ = createElementFactory(this.element.ownerDocument);
 		const image = $('img', { alt: '', src: dataUrl, draggable: false });
 		this.avatar.replaceChildren(image);

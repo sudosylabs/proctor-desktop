@@ -64,6 +64,7 @@ export const administrationOperations: ReadonlySet<ApiOperationId> = new Set<Api
 	'searchUsers',
 	'getUserProfile',
 	'getUserProfilePicture',
+	'listUserProfilePictures',
 	'uploadUserProfilePicture',
 	'removeUserProfilePicture',
 	'runAcademicAdministrationBatch',
@@ -405,12 +406,21 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 				dir: i.dir
 			}
 		}),
-		(v) => wire.projectPage('users', v, wire.userEntry)
+		(v, _i, headers) => {
+			const reach = headers['proctor-directory-institution-wide'];
+
+			return wire.projectPage('users', v, wire.userEntry, reach === undefined ? {} : { institutionWide: reach === 'true' });
+		}
 	),
 	userPhoto: route(
 		'getUserProfilePicture',
 		(i) => ({ path: { user_id: i.userId }, query: { size: 256 as const } }),
-		(v, _i, headers) => wire.userPhoto(v, headers.etag)
+		(v, _i, headers) => wire.userPhoto(v, headers)
+	),
+	userPhotos: route(
+		'listUserProfilePictures',
+		(i) => ({ query: { user_id: i.userIds } }),
+		(v, i) => wire.userPhotos(v, i.userIds)
 	),
 	replaceUserPhoto: route(
 		'uploadUserProfilePicture',

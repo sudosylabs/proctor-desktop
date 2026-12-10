@@ -112,7 +112,7 @@ export async function runAccountPhotoTests(document: Document): Promise<void> {
 		closed = 0;
 	const initial = '"' + 'a'.repeat(64) + '"',
 		newer = '"' + 'b'.repeat(64) + '"';
-	const photo = source.toDataURL('image/webp');
+	const photo = source.toDataURL('image/jpeg');
 	const client = {
 		async request(intent: AccountIntent): Promise<AccountResponse> {
 			requests.push(intent);

@@ -60,7 +60,7 @@ class FakeAccount {
 
 		if (intent.kind === 'read') { return (this.reads.get(intent.section) ?? (() => failure('unavailable')))(); }
 
-		if (intent.kind === 'readPhoto') { return failure('unavailable'); }
+		if (intent.kind === 'readPhoto') { return { kind: 'photo', etag: '"' + 'a'.repeat(64) + '"' }; }
 		const change = this.changes.get(intent.kind);
 
 		return change ? change(intent) : { kind: 'success' };
@@ -486,8 +486,9 @@ export async function runAccountTests(document: Document): Promise<void> {
 			'Retention notices are absent when there are none'
 		);
 		check(!root.querySelector('input:not([type="file"])'), 'Account details are read-only');
+		await wait(() => buttonIn(root, 'Add photo')?.disabled === false, 'default photo is actionable');
 		check(
-			buttonIn(root, 'Add photo') && buttonIn(root, 'Remove photo')?.hidden !== false,
+			buttonIn(root, 'Add photo')?.disabled === false && buttonIn(root, 'Remove photo')?.hidden !== false,
 			'Initials offer only Add photo'
 		);
 		check(

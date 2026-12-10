@@ -49,7 +49,7 @@ void test('binary and 304 responses preserve their transport meaning', () => {
 		decodeResponse(operation, {
 			status: 200,
 			bytes,
-			headers: { 'content-type': 'image/webp', etag: 'v1' }
+			headers: { 'content-type': 'image/jpeg', etag: 'v1' }
 		}).value,
 		bytes
 	);

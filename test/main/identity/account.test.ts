@@ -181,14 +181,14 @@ void test('profile photo transport binds image bytes and If-Match without follow
 	const { encodeRequest } = await import('../../../src/main/serverApi/requestEncoding.js');
 	const { decodeResponse } = await import('../../../src/main/serverApi/responseDecoding.js');
 	const etag = `"${'a'.repeat(64)}"`;
-	const bytes = Buffer.from('RIFF0000WEBP');
+	const bytes = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
 	let count = 0;
 	const transport = new ServerHttpTransport(async (input, init) => {
 		count++;
 		assert.equal(String(input), `https://example.test/api/v1/users/${id}/profile-picture`);
 		assert.equal(init?.redirect, 'manual');
 
-		if (init?.method === 'GET') { return new Response(bytes, { headers: { 'Content-Type': 'image/webp', ETag: etag } }); }
+		if (init?.method === 'GET') { return new Response(bytes, { headers: { 'Content-Type': 'image/jpeg', ETag: etag } }); }
 
 		assert.equal(init?.method, 'PUT');
 		assert.equal(new Headers(init.headers).get('If-Match'), etag);
@@ -215,6 +215,27 @@ void test('profile photo transport binds image bytes and If-Match without follow
 			path: { user_id: 'me' }
 		})
 	);
+});
+
+void test('account photos project JPEG renditions while default pictures keep their revision', async (t) => {
+	const binding = { principalId: id, sessionId: id2 };
+	const etag = `"${'a'.repeat(64)}"`;
+	const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
+
+	for (const fixture of [
+		{ type: 'image/jpeg', bytes: jpeg, expected: { kind: 'photo', dataUrl: `data:image/jpeg;base64,${jpeg.toString('base64')}`, etag } },
+		{ type: 'image/svg+xml', bytes: Buffer.from('<svg/>'), expected: { kind: 'photo', etag } },
+		{ type: 'image/jpeg', bytes: Buffer.from('<svg/>'), expected: { kind: 'error', reason: 'unavailable' } }
+	]) {
+		const api = new SessionApi({
+			binding,
+			origin: 'https://example.test',
+			execute: async () => ({ status: 200, headers: { 'content-type': fixture.type, etag }, bytes: fixture.bytes })
+		});
+		t.after(() => api.dispose());
+		const service = createAccountService({ apiForSession: () => api });
+		assert.deepEqual(await service.account(binding, { kind: 'readPhoto' }), fixture.expected);
+	}
 });
 
 void test('closing an authenticated window fences settings requests waiting for the initial server read', async () => {

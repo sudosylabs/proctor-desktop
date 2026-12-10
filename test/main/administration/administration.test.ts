@@ -400,6 +400,37 @@ async function readDirectory(t: TestContext) {
 	return { h, users: users.data.value };
 }
 
+void test('the user photo projects the server JPEG rendition at the directory size', async (t) => {
+	const bytes = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
+	const etag = '"' + 'a'.repeat(64) + '"';
+	const h = harness(() => ({ status: 200, headers: { 'content-type': 'image/jpeg', etag }, bytes }));
+	t.after(h.dispose);
+	assert.deepEqual(await h.service.administration(binding, { kind: 'userPhoto', userId: id }), {
+		kind: 'data',
+		data: { resource: 'userPhoto', value: { dataUrl: `data:image/jpeg;base64,${bytes.toString('base64')}`, etag } }
+	});
+	assert.equal(h.requests[0]?.url, `${origin}/api/v1/users/${id}/profile-picture?size=256`);
+});
+
+void test('the directory photo batch projects JPEGs for the requested users', async (t) => {
+	const h = harness(() => json({ pictures: { [id]: '/9j/2Q==' } }));
+	t.after(h.dispose);
+	assert.deepEqual(await h.service.administration(binding, { kind: 'userPhotos', userIds: [id, other] }), {
+		kind: 'data',
+		data: { resource: 'userPhotos', value: { items: [{ userId: id, dataUrl: 'data:image/jpeg;base64,/9j/2Q==' }] } }
+	});
+	assert.equal(h.requests.length, 1);
+	assert.deepEqual(new URL(h.requests[0]!.url).searchParams.getAll('user_id'), [id, other]);
+});
+
+void test('the directory photo batch refuses unrequested users', async (t) => {
+	const h = harness(() => json({ pictures: { [other]: '/9j/2Q==' } }));
+	t.after(h.dispose);
+	assert.deepEqual(await h.service.administration(binding, { kind: 'userPhotos', userIds: [id] }), {
+		kind: 'error', reason: 'unavailable'
+	});
+});
+
 void test('the directory sends its affiliation and unitId filters in the server names', async (t) => {
 	const { h } = await readDirectory(t);
 
@@ -407,6 +438,19 @@ void test('the directory sends its affiliation and unitId filters in the server 
 		path(h.requests[0]!),
 		`GET /api/v1/users?affiliation=student&affiliation=staff&academic_unit_id=${unitId}&limit=10`
 	);
+});
+
+void test('empty directory pages carry the server visibility when provided', async (t) => {
+	for (const header of ['true', 'false', 'unexpected', undefined]) {
+		const response = json({ items: [] });
+		const h = served(t, () => ({
+			...response,
+			headers: { ...response.headers, ...(header === undefined ? {} : { 'proctor-directory-institution-wide': header }) }
+		}));
+		const result = await h.service.administration(binding, { kind: 'users', limit: 10 });
+		assert.ok(result.kind === 'data' && result.data.resource === 'users');
+		assert.equal(result.data.value.institutionWide, header === undefined ? undefined : header === 'true');
+	}
 });
 
 void test('the directory carries its total and whether it is only a lower bound', async (t) => {

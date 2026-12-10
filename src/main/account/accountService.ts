@@ -9,6 +9,7 @@ import { combinedDisposable, type IDisposable } from '../../vs/base/common/lifec
 import { ServerApiError } from '../../shared/serverApi/serverApi.js';
 import type { SessionBinding } from '../../shared/serverApi/projection.js';
 import type { SessionApi } from '../serverApi/sessionApi.js';
+import { readCustomProfilePhoto } from '../serverApi/profilePhoto.js';
 import {
 	changeTags,
 	type ServerChangeTags,
@@ -224,7 +225,7 @@ export class AccountService implements IAccountMainService {
 				{ signal }
 			);
 
-			return readPhoto(result.value, result.headers.etag);
+			return readPhoto(result.value, result.headers);
 		}
 
 		if (intent.kind === 'readNotifications') {
@@ -535,16 +536,16 @@ function isRead(intent: AccountIntent): intent is AccountRead {
 	);
 }
 
-/** Reads the picture as WebP bytes; anything else is refused rather than displayed. */
-function readPhoto(value: unknown, etag: string | undefined): AccountResponse {
-	if (!(value instanceof Uint8Array)) { throw new ServerApiError('invalidResponse'); }
-	const bytes = Buffer.from(value);
-
-	if (bytes.toString('ascii', 0, 4) !== 'RIFF' || bytes.toString('ascii', 8, 12) !== 'WEBP') { throw new ServerApiError('invalidResponse'); }
+/** The default picture keeps the local initials; only custom JPEG bytes reach the renderer. */
+function readPhoto(value: unknown, headers: Readonly<Record<string, string>>): AccountResponse {
+	if (!(value instanceof Uint8Array) || value.length === 0) { throw new ServerApiError('invalidResponse'); }
+	const etag = headers.etag;
+	const mediaType = headers['content-type']?.split(';')[0]?.trim().toLowerCase();
+	if (mediaType === 'image/svg+xml') { return validateAccountResponse({ kind: 'photo', etag }); }
 
 	return validateAccountResponse({
 		kind: 'photo',
-		dataUrl: `data:image/webp;base64,${bytes.toString('base64')}`,
+		dataUrl: readCustomProfilePhoto(value, mediaType),
 		etag
 	});
 }

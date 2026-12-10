@@ -77,6 +77,8 @@ export class UsersPage extends Disposable implements PageView {
 	private readonly role: PageFilterPill<string>;
 	/** The role a role's page opened this list for, until the role choices load. */
 	private openedRole: string | undefined;
+	private institutionWide: boolean | undefined;
+	private checkedLegacyReach = false;
 	private readonly search: HTMLInputElement;
 	private readonly affiliation: PageFilterPill<AffiliationKind | typeof ANY>;
 	private readonly lastActive: PageFilterPill<LastActive>;
@@ -103,7 +105,7 @@ export class UsersPage extends Disposable implements PageView {
 	private disableButton: ButtonControl | undefined;
 	private readonly invite = this._register(new MutableDisposable<InviteDialog>());
 	private query: AdminListQuery<'users'> = { includeDisabled: true };
-	/** Each person's picture, read once: their own or the default the server draws. Bounded. */
+	/** Custom pictures for people shown recently. */
 	private readonly photos: AdminPhotos;
 	private userActions!: UserActions;
 
@@ -189,7 +191,7 @@ export class UsersPage extends Disposable implements PageView {
 		const filters = this.filters;
 		// Save as view ends the filter row.
 		filters.element.append(this.viewTools);
-		this.search = filters.addSearch(format.text('usersFind'), (q) => this.setQuery({ q }));
+		this.search = filters.addSearch(format.text('usersFind'), (q) => this.setQuery({ q }), { clearImmediately: true });
 		this.status = filters.addSelect<Status>(
 			format.text('usersStatus'),
 			'status.success',
@@ -267,12 +269,13 @@ export class UsersPage extends Disposable implements PageView {
 				label: format.text('usersTable'),
 				filters: this.filters,
 				selectable: true,
+				loadOnShow: true,
 				columns: [
 					{
 						label: format.text('usersColumnPerson'),
 						sort: { key: 'name', first: 'asc' },
 						cell: (user) => {
-							const photo = this.photos.get(user.id);
+							const photo = this.userPhoto(user);
 
 							return {
 								kind: 'person',
@@ -299,7 +302,11 @@ export class UsersPage extends Disposable implements PageView {
 						width: '120px',
 						align: 'end',
 						priority: 2,
-						sort: { key: 'last_active', first: 'desc', gated: true },
+						sort: {
+							key: 'last_active',
+							first: 'desc',
+							available: () => this.list?.pageData?.institutionWide ?? this.institutionWide ?? false
+						},
 						foldLabel: true,
 						cell: (user) => ({
 							kind: 'text',
@@ -353,13 +360,23 @@ export class UsersPage extends Disposable implements PageView {
 			})
 		);
 		this._register(this.list.onDidChangeSelection((users) => this.showSelection(users)));
-		this._register(
-			this.list.onDidLoad((users) => this.photos.load(users.map((user) => user.id)))
-		);
-		this._register(this.photos.onDidChange(() => this.list.redraw()));
+		this._register(this.list.onDidLoad((users) => {
+			// The server already identifies the default SVG. This table displays initials for it.
+			for (const user of users) {
+				if (user.photoKind === 'default') { this.photos.forget(user.id); }
+			}
+
+			this.photos.load(users.filter((user) => user.photoKind !== 'default').map((user) => user.id));
+		}));
+		this._register(this.photos.onDidChange((id) => {
+			const user = this.list.rows.find((row) => row.id === id);
+			if (user !== undefined) { this.list.setRowPhoto(id, user.displayName, this.userPhoto(user)); }
+		}));
 		void this.loadUnits();
-		void this.loadReach();
-		this._register(this.list.onDidLoad(() => this.updateViewTools()));
+		this._register(this.list.onDidLoad(() => {
+			void this.loadReach(this.list.pageData?.institutionWide);
+			this.updateViewTools();
+		}));
 		void this.lists.ready.then(() => this.renderViews());
 		// Opened from a role's "See who has it": the list starts narrowed to that role.
 		const subject = navigation.administration.subject;
@@ -724,27 +741,31 @@ export class UsersPage extends Disposable implements PageView {
 		];
 	}
 
-	/**
-	 * Some filters and the Last active order are for viewers who see the whole Institution; the
-	 * server refuses them to a scoped administrator, so they are offered only once it accepts one.
-	 */
-	private async loadReach(): Promise<void> {
-		const probe = await readOnce(this.serverData, {
-			kind: 'users',
-			limit: ADMINISTRATION_PAGE_SIZE,
-			neverSignedIn: true
-		});
-		if (this._store.isDisposed) { return; }
-		const wide = probe.kind === 'data';
+	/** The directory reports the visibility it used to authorize the current page. */
+	private async loadReach(wide: boolean | undefined): Promise<void> {
+		const legacy = wide === undefined;
 
-		if (wide) {
-			this.status.setChoices(this.statusChoices(true), this.status.value);
-			this.filters.setMoreFiltersAvailable(true);
-			this.list.enableSort('last_active');
-		} else if (this.openedRole === undefined) { return; }
+		if (wide === undefined) {
+			// Older servers omit the visibility header. Probe them once, as before.
+			if (this.checkedLegacyReach) { return; }
+			this.checkedLegacyReach = true;
+			const probe = await readOnce(this.serverData, { kind: 'users', limit: ADMINISTRATION_PAGE_SIZE, neverSignedIn: true });
+			// A newer directory answer takes precedence over an outstanding probe.
+			if (this._store.isDisposed || this.list.pageData?.institutionWide !== undefined) { return; }
+			wide = probe.kind === 'data';
+		}
+
+		if (wide === this.institutionWide) { return; }
+		const wasWide = this.institutionWide === true;
+		this.institutionWide = wide;
+		this.status.setChoices(this.statusChoices(wide), this.status.value);
+		this.filters.setMoreFiltersAvailable(wide);
+		// Current servers supply the sort permission before the table draws its header.
+		if (legacy && wide !== wasWide) { this.list.redraw(); }
+		if (!wide && this.openedRole === undefined) { return; }
 
 		const roles = await readPages(this.serverData, 'roles', {});
-		if (this._store.isDisposed || roles.kind !== 'data') { return; }
+		if (this._store.isDisposed || this.institutionWide !== wide || roles.kind !== 'data') { return; }
 		// A scoped administrator has no More filters, but opened from a role still sees the
 		// pill that narrows the list, offering only that role and the way back to everyone.
 		const offered = roles.value.items.filter((role) => wide || role.id === this.openedRole);
@@ -1034,6 +1055,10 @@ export class UsersPage extends Disposable implements PageView {
 		this.bulk.everyone(kind, this.directoryFilter(), total.count, this.filterWords());
 	}
 
+	private userPhoto(user: AdminListItem<'users'>): string | undefined {
+		return user.photoKind === 'default' ? undefined : this.photos.get(user.id);
+	}
+
 	private showUser(user: AdminListItem<'users'>): void {
 		const format = this.format;
 		const summary = user.summary;
@@ -1044,6 +1069,7 @@ export class UsersPage extends Disposable implements PageView {
 					.map((affiliation) => format.text(AFFILIATION_TEXT[affiliation.kind]))
 					.join(', ');
 		const state = format.text(user.disabledAt === undefined ? 'userActive' : 'userDisabled');
+		const photo = this.userPhoto(user);
 		this.list.setCurrent(user.id);
 		this.pane.showSide({
 			label: user.displayName,
@@ -1052,9 +1078,7 @@ export class UsersPage extends Disposable implements PageView {
 			render: (host, store) =>
 				renderSideRecord(host, store, {
 					photo: {
-						...(this.photos.get(user.id) === undefined
-							? {}
-							: { src: this.photos.get(user.id)! }),
+						...(photo === undefined ? {} : { src: photo }),
 						initials: initialsOf(user.displayName)
 					},
 					title: user.displayName,

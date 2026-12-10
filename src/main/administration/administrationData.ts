@@ -47,6 +47,7 @@ const reads: { readonly [K in ReadKind]: ReadTags<K> } = {
 	users: { tags: fixed('user'), rows: 'user' },
 	user: { tags: (i) => [`user/${i.id}`] },
 	userPhoto: { tags: (i) => [`user/${i.userId}/photo`] },
+	userPhotos: { tags: (i) => i.userIds.map((id) => `user/${id}/photo`) },
 	userSessions: { tags: (i) => [`user/${i.userId}/sessions`] },
 	affiliations: { tags: (i) => [`user/${i.userId}/affiliations`] },
 	userMemberships: { tags: (i) => [`user/${i.userId}/memberships`, 'structure'] },
