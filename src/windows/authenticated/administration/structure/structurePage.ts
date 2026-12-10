@@ -96,6 +96,7 @@ export class StructurePage extends Disposable implements PageView {
 	private programme: Programme | undefined;
 	private levelsByProgramme = new Map<string, readonly Level[]>();
 	private periodNames = new Map<string, string>();
+	private periods: Promise<void> | undefined;
 	/** The institution's period running today, whose classes a unit lists; none between periods. */
 	private currentPeriod: { readonly id: string; readonly name: string } | undefined;
 	private periodChoices: readonly { readonly value: string; readonly label: string }[] = [];
@@ -298,10 +299,20 @@ export class StructurePage extends Disposable implements PageView {
 
 	private async loadTree(): Promise<void> {
 		this.treeNote.hidden = true;
-		const [result, periods] = await Promise.all([
-			this.tree.load(),
-			readPages(this.serverData, 'academicPeriods', {}, 100)
-		]);
+		this.periods ??= this.loadPeriods().finally(() => { this.periods = undefined; });
+		const result = await this.tree.load();
+		if (this._store.isDisposed) { return; }
+
+		if (result === 'empty') { this.note(this.format.text('structureNoUnits')); }
+		else if (result !== 'ready') { this.note(this.format.failure(result.failure)); }
+		else if (this.unit === undefined) {
+			const first = this.tree.element.querySelector<HTMLElement>('[role="treeitem"]');
+			if (first?.dataset.unitId !== undefined) { this.tree.select(first.dataset.unitId); }
+		}
+	}
+
+	private async loadPeriods(): Promise<void> {
+		const periods = await readPages(this.serverData, 'academicPeriods', {}, 100);
 		if (this._store.isDisposed) { return; }
 
 		if (periods.kind === 'data') {
@@ -324,13 +335,6 @@ export class StructurePage extends Disposable implements PageView {
 				label: period.displayName
 			}));
 		}
-
-		if (result === 'empty') { this.note(this.format.text('structureNoUnits')); }
-		else if (result !== 'ready') { this.note(this.format.failure(result.failure)); }
-		else if (this.unit === undefined) {
-			const first = this.tree.element.querySelector<HTMLElement>('[role="treeitem"]');
-			if (first?.dataset.unitId !== undefined) { this.tree.select(first.dataset.unitId); }
-		}
 	}
 
 	private note(text: string): void {
@@ -342,9 +346,6 @@ export class StructurePage extends Disposable implements PageView {
 
 	/** Each tab counts what it holds, from the first page's totals. */
 	private async loadCounts(unit: AdminUnit, serial: number): Promise<void> {
-		this.views.setCount('contents', undefined);
-		this.views.setCount('members', undefined);
-
 		const total = async (
 			intent:
 				| AdministrationIntentOf<'unitMembers'>
@@ -416,8 +417,9 @@ export class StructurePage extends Disposable implements PageView {
 			return;
 		}
 
+		this.views.setCount('contents', undefined);
+		this.views.setCount('members', undefined);
 		this.showMembers(unit);
-		void this.loadCounts(unit, serial);
 		this.details.setHeading(unit.displayName, unit.description || undefined);
 		this.details.setActions([
 			{
@@ -432,6 +434,15 @@ export class StructurePage extends Disposable implements PageView {
 			}
 		]);
 		this.renderUnitDetails(unit, undefined);
+		this.classAction.clear();
+		this.classes.clear();
+		this.showView();
+		const programmes = this.loadProgrammes(serial);
+
+		// Only the class scope and its counts need the current period.
+		if (this.periods !== undefined) { await this.periods; }
+		if (this._store.isDisposed || serial !== this.sequence) { return; }
+		void this.loadCounts(unit, serial);
 		const period = this.currentPeriod;
 		this.classes.value = this.instantiationService.createInstance(
 			AdminList<'unitClasses'>,
@@ -540,7 +551,7 @@ export class StructurePage extends Disposable implements PageView {
 		);
 		this.classAction.value = this.classes.value.onDidRequestAction(() => this.createClass());
 		this.showView();
-		await this.loadProgrammes(serial);
+		await programmes;
 	}
 
 	/** Shows the chosen tab's view of the unit. */

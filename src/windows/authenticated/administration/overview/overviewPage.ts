@@ -29,6 +29,8 @@ export class OverviewPage extends Disposable implements PageView {
 	private readonly attention: PageSection;
 	private readonly recent: PageSection;
 	private sequence = 0;
+	private statsSequence = 0;
+	private statsLoaded = false;
 
 	constructor(
 		body: HTMLElement,
@@ -82,21 +84,50 @@ export class OverviewPage extends Disposable implements PageView {
 
 	private async loadStats(): Promise<void> {
 		const now = this.format.now();
-		const [everyone, students, staff, counts, pending, failed, bounced] = await Promise.all([
+		const serial = ++this.statsSequence;
+		const primary = this.loadPrimaryStats(now);
+		const mail = this.loadMailStat(now);
+		const pending = this.pendingStats();
+		let stats: PageStat[] | undefined;
+		let mailStat: PageStat | undefined;
+		let mailLoaded = false;
+
+		const render = () => {
+			if (this._store.isDisposed || serial !== this.statsSequence) { return; }
+			const complete = stats !== undefined && mailLoaded;
+			if (!complete && this.statsLoaded) { return; }
+			const shown = [...(stats ?? pending.slice(0, -1))];
+
+			if (mailStat !== undefined) { shown.push(mailStat); }
+			else if (!mailLoaded) { shown.push(pending[pending.length - 1]!); }
+
+			this.stats.set(shown);
+			this.stats.element.hidden = shown.length === 0;
+			if (complete) { this.statsLoaded = true; }
+		};
+
+		await Promise.all([
+			primary.then((value) => {
+				stats = value;
+				render();
+			}),
+			mail.then((value) => {
+				mailStat = value;
+				mailLoaded = true;
+				render();
+			})
+		]);
+	}
+
+	private async loadPrimaryStats(now: number): Promise<PageStat[]> {
+		const [everyone, students, staff, counts, pending, failed] = await Promise.all([
 			readOnce(this.serverData, { kind: 'users', limit: 10, includeDisabled: true }),
 			readOnce(this.serverData, { kind: 'users', limit: 10, affiliation: ['student'] }),
 			readOnce(this.serverData, { kind: 'users', limit: 10, affiliation: ['staff'] }),
 			readOnce(this.serverData, { kind: 'counts' }),
 			readPages(this.serverData, 'invitations', { state: 'pending' }, 50),
-			readPages(this.serverData, 'jobs', { status: ['failed'] }, 50),
-			readOnce(this.serverData, {
-				kind: 'mailDeliveries',
-				limit: 10,
-				state: ['failed'],
-				createdAfter: now - WEEK
-			})
+			readPages(this.serverData, 'jobs', { status: ['failed'] }, 50)
 		]);
-		if (this._store.isDisposed) { return; }
 		const stats: PageStat[] = [];
 
 		if (everyone.kind === 'data' && everyone.value.total !== undefined) {
@@ -165,19 +196,26 @@ export class OverviewPage extends Disposable implements PageView {
 			});
 		}
 
-		if (bounced.kind === 'data') {
-			const count = bounced.value.total ?? bounced.value.items.length;
-			stats.push({
-				id: 'mail',
-				label: this.format.text('overviewBounced'),
-				value: this.format.count(count),
-				note: this.format.text('overviewLastWeek'),
-				...(count > 0 ? { tone: 'failure' as const } : {})
-			});
-		}
+		return stats;
+	}
 
-		this.stats.set(stats);
-		this.stats.element.hidden = stats.length === 0;
+	private async loadMailStat(now: number): Promise<PageStat | undefined> {
+		const bounced = await readOnce(this.serverData, {
+			kind: 'mailDeliveries',
+			limit: 10,
+			state: ['failed'],
+			createdAfter: now - WEEK
+		});
+		if (bounced.kind !== 'data') { return undefined; }
+		const count = bounced.value.total ?? bounced.value.items.length;
+
+		return {
+			id: 'mail',
+			label: this.format.text('overviewBounced'),
+			value: this.format.count(count),
+			note: this.format.text('overviewLastWeek'),
+			...(count > 0 ? { tone: 'failure' as const } : {})
+		};
 	}
 
 	/** "Today, 08:40", "Yesterday, 17:20", or "28 Oct, 16:02" further back. */
@@ -248,19 +286,22 @@ export class OverviewPage extends Disposable implements PageView {
 	private async load(): Promise<void> {
 		const serial = ++this.sequence;
 
-		if (this.attention.element.dataset.state !== 'ready') { this.attention.setState({ kind: 'loading' }, false); }
+		const initial = this.attention.element.dataset.state !== 'ready';
+		if (initial) { this.attention.setState({ kind: 'loading' }, false); }
 
 		const many = this.format.text('overviewMany');
-		const [imports, jobs, mail, control, records] = await Promise.all([
+		const secondary = Promise.all([
+			readOnce(this.serverData, { kind: 'mailDeliveries', limit: 10, state: ['failed'] }),
+			readOnce(this.serverData, { kind: 'retentionControl' }),
+			readOnce(this.serverData, { kind: 'retentionRecords', limit: 50 })
+		]);
+		const [imports, jobs] = await Promise.all([
 			readOnce(this.serverData, {
 				kind: 'onboardingImports',
 				limit: 10,
 				state: ['preview_ready']
 			}),
-			readOnce(this.serverData, { kind: 'jobs', limit: 10, status: ['failed'] }),
-			readOnce(this.serverData, { kind: 'mailDeliveries', limit: 10, state: ['failed'] }),
-			readOnce(this.serverData, { kind: 'retentionControl' }),
-			readOnce(this.serverData, { kind: 'retentionRecords', limit: 50 })
+			readOnce(this.serverData, { kind: 'jobs', limit: 10, status: ['failed'] })
 		]);
 		if (this._store.isDisposed || serial !== this.sequence) { return; }
 		const rows: PageRowModel[] = [];
@@ -312,6 +353,16 @@ export class OverviewPage extends Disposable implements PageView {
 				}
 			});
 		}
+
+		const shown = initial ? rows.length : 0;
+
+		if (shown > 0) {
+			this.attention.setState({ kind: 'ready' }, false);
+			this.attention.setRows([...rows]);
+		}
+
+		const [mail, control, records] = await secondary;
+		if (this._store.isDisposed || serial !== this.sequence) { return; }
 
 		if (mail.kind === 'data' && mail.value.items.length > 0) {
 			const items = mail.value.items;
@@ -374,14 +425,12 @@ export class OverviewPage extends Disposable implements PageView {
 			});
 		}
 
+		if (shown > 0 && rows.length === shown) { return; }
 		this.attention.setState(
 			{ kind: 'ready' },
-			{
-				title: this.format.text('overviewAllClearTitle'),
-			}
+			rows.length === 0 ? { title: this.format.text('overviewAllClearTitle') } : false
 		);
 		this.attention.setRows(rows);
-		if (rows.length > 0) { this.attention.setState({ kind: 'ready' }, false); }
 	}
 
 	/** "412 rows · 6 left out, 1 skipped · Uploaded 20 minutes ago". */
