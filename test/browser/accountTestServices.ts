@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { AccountSettingsEditor, IAccountSettingsEditor } from '../../src/shared/account/accountSettingsEditor.js';
+import { AccountSettingsEditor, IAccountSettingsEditor } from '../../src/windows/authenticated/account/settings/accountSettingsEditor.js';
 import { IStorageService, InMemoryStorageService } from '../../src/vs/platform/storage/common/storage.ts';
 import { IServerDataService, ServerDataService } from '../../src/shared/serverData/serverData.ts';
 import { SyncDescriptor } from '../../src/vs/platform/instantiation/common/descriptors.ts';

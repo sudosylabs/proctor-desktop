@@ -5,16 +5,16 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { Queue, TimeoutTimer } from '../../vs/base/common/async.js';
-import { onUnexpectedError } from '../../vs/base/common/errors.js';
-import { Emitter, type Event } from '../../vs/base/common/event.js';
-import { Disposable, MutableDisposable, toDisposable } from '../../vs/base/common/lifecycle.js';
-import { createDecorator } from '../../vs/platform/instantiation/common/instantiation.js';
-import { SettingsDraft } from '../settings/settingsDraft.js';
-import type { EffectiveSettingId } from '../settings/settingsManifest.js';
-import { IUserSettingsService } from '../settings/settingsRendererClient.js';
-import type { UserSettingsCommitIntent, UserSettingsCommitResponse, UserSettingsProjection } from '../settings/settingsRendererProtocol.js';
-import { SETTINGS_SAVE_DELAY_MS, type SettingsSaveStatus } from './settingsPresentation.js';
+import { Queue, TimeoutTimer } from '../../../../vs/base/common/async.js';
+import { onUnexpectedError } from '../../../../vs/base/common/errors.js';
+import { Emitter, type Event } from '../../../../vs/base/common/event.js';
+import { Disposable, MutableDisposable, toDisposable } from '../../../../vs/base/common/lifecycle.js';
+import { createDecorator } from '../../../../vs/platform/instantiation/common/instantiation.js';
+import { SettingsDraft } from '../../../../shared/settings/settingsDraft.js';
+import type { EffectiveSettingId } from '../../../../shared/settings/settingsManifest.js';
+import { IUserSettingsService } from '../../../../shared/settings/settingsRendererClient.js';
+import type { UserSettingsCommitIntent, UserSettingsCommitResponse, UserSettingsProjection } from '../../../../shared/settings/settingsRendererProtocol.js';
+import { SETTINGS_SAVE_DELAY_MS, type SettingsSaveStatus } from '../../../../shared/account/settingsPresentation.js';
 
 export const IAccountSettingsEditor = createDecorator<IAccountSettingsEditor>('accountSettingsEditor');
 

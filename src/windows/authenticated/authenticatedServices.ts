@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { AccountSettingsEditor, IAccountSettingsEditor } from '../../shared/account/accountSettingsEditor.js';
+import { AccountSettingsEditor, IAccountSettingsEditor } from './account/settings/accountSettingsEditor.js';
 import { setUnexpectedErrorHandler } from '../../vs/base/common/errors.js';
 import { ForwardingLogService, type LogForwarder } from '../workbench/log/forwardingLogService.js';
 import { ILogService } from '../../vs/platform/log/common/log.js';

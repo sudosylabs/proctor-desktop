@@ -23,7 +23,7 @@ import {
 	proctorIconFactory,
 	type ProctorIconControl
 } from '../../../workbench/theme/proctorIcon.js';
-import { IAccountSettingsEditor } from '../../../../shared/account/accountSettingsEditor.js';
+import { IAccountSettingsEditor } from './accountSettingsEditor.js';
 import { ISystemNotificationsService } from '../../../../shared/notifications/systemNotifications.js';
 import {
 	choiceFor,
