@@ -1768,7 +1768,7 @@ const rekeyShape = {
 
 /** What each read answers, plus the access policy preflight. */
 export const administrationResources = {
-	users: { ...pageOf(userEntryShape), institutionWide: { optional: 'flag' } },
+	users: { ...pageOf(userEntryShape), institutionWide: 'flag' },
 	user: userShape,
 	userPhoto: { dataUrl: 'photo', etag: 'etag' },
 	userPhotos: { items: { list: { shape: { userId: 'id', dataUrl: 'photo' } }, max: ADMINISTRATION_PHOTO_BATCH_SIZE } },

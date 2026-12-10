@@ -118,7 +118,7 @@ class FakeAdministration implements AdministrationClient {
 	people: readonly User[] = Array.from({ length: 14 }, (_, index) => user(index + 1));
 	photo: Promise<AdministrationResponse> | undefined;
 	refuseUsers = false;
-	institutionWide: boolean | undefined = true;
+	institutionWide = true;
 	/** Two units with classes in two periods, for the class lists. */
 	classes = false;
 
@@ -139,7 +139,7 @@ class FakeAdministration implements AdministrationClient {
 						: undefined;
 
 				return data('users', {
-					...(this.institutionWide === undefined ? {} : { institutionWide: this.institutionWide }),
+					institutionWide: this.institutionWide,
 					items,
 					...(next === undefined ? {} : { cursor: next }),
 					// The server counts the first page only.
@@ -521,13 +521,6 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 		assign('users');
 		await wait(() => rows().length === 10, 'scoped directory');
 		check(button('More filters') === undefined, 'Scoped viewers keep only the permitted filters');
-		const probes = () => administration.intents.filter((intent) => intent.kind === 'users' && intent.neverSignedIn).length;
-		check(probes() === 0, 'An explicit scoped response needs no permission probe');
-
-		administration.institutionWide = undefined;
-		assign('users');
-		await wait(() => button('More filters') !== undefined, 'older server filter permissions');
-		check(probes() === 1, 'An older server is asked once about the additional filters');
 		administration.institutionWide = true;
 
 		// A refusal is calm: no rows, no retry.

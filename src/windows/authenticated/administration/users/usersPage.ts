@@ -78,7 +78,6 @@ export class UsersPage extends Disposable implements PageView {
 	/** The role a role's page opened this list for, until the role choices load. */
 	private openedRole: string | undefined;
 	private institutionWide: boolean | undefined;
-	private checkedLegacyReach = false;
 	private readonly search: HTMLInputElement;
 	private readonly affiliation: PageFilterPill<AffiliationKind | typeof ANY>;
 	private readonly lastActive: PageFilterPill<LastActive>;
@@ -374,7 +373,8 @@ export class UsersPage extends Disposable implements PageView {
 		}));
 		void this.loadUnits();
 		this._register(this.list.onDidLoad(() => {
-			void this.loadReach(this.list.pageData?.institutionWide);
+			const page = this.list.pageData;
+			if (page !== undefined) { void this.loadReach(page.institutionWide); }
 			this.updateViewTools();
 		}));
 		void this.lists.ready.then(() => this.renderViews());
@@ -742,26 +742,11 @@ export class UsersPage extends Disposable implements PageView {
 	}
 
 	/** The directory reports the visibility it used to authorize the current page. */
-	private async loadReach(wide: boolean | undefined): Promise<void> {
-		const legacy = wide === undefined;
-
-		if (wide === undefined) {
-			// Older servers omit the visibility header. Probe them once, as before.
-			if (this.checkedLegacyReach) { return; }
-			this.checkedLegacyReach = true;
-			const probe = await readOnce(this.serverData, { kind: 'users', limit: ADMINISTRATION_PAGE_SIZE, neverSignedIn: true });
-			// A newer directory answer takes precedence over an outstanding probe.
-			if (this._store.isDisposed || this.list.pageData?.institutionWide !== undefined) { return; }
-			wide = probe.kind === 'data';
-		}
-
+	private async loadReach(wide: boolean): Promise<void> {
 		if (wide === this.institutionWide) { return; }
-		const wasWide = this.institutionWide === true;
 		this.institutionWide = wide;
 		this.status.setChoices(this.statusChoices(wide), this.status.value);
 		this.filters.setMoreFiltersAvailable(wide);
-		// Current servers supply the sort permission before the table draws its header.
-		if (legacy && wide !== wasWide) { this.list.redraw(); }
 		if (!wide && this.openedRole === undefined) { return; }
 
 		const roles = await readPages(this.serverData, 'roles', {});

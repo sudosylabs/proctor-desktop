@@ -406,11 +406,11 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 				dir: i.dir
 			}
 		}),
-		(v, _i, headers) => {
-			const reach = headers['proctor-directory-institution-wide'];
-
-			return wire.projectPage('users', v, wire.userEntry, reach === undefined ? {} : { institutionWide: reach === 'true' });
-		}
+		(v, _i, headers) =>
+			// Without the header the directory is read as scoped, the narrower reach.
+			wire.projectPage('users', v, wire.userEntry, {
+				institutionWide: headers['proctor-directory-institution-wide'] === 'true'
+			})
 	),
 	userPhoto: route(
 		'getUserProfilePicture',

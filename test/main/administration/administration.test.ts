@@ -330,7 +330,8 @@ void test('reads are whitelist projections bound to one page and one cached quer
 							lastLoginAt: Date.parse(at)
 						}
 					],
-					cursor: 'after'
+					cursor: 'after',
+					institutionWide: false
 				}
 			}
 		});
@@ -440,8 +441,15 @@ void test('the directory sends its affiliation and unitId filters in the server 
 	);
 });
 
-void test('empty directory pages carry the server visibility when provided', async (t) => {
-	for (const header of ['true', 'false', 'unexpected', undefined]) {
+void test('a directory page is institution-wide only when the server says true', async (t) => {
+	const cases = [
+		{ header: 'true', wide: true },
+		{ header: 'false', wide: false },
+		{ header: 'unexpected', wide: false },
+		{ header: undefined, wide: false }
+	] as const;
+
+	for (const { header, wide } of cases) {
 		const response = json({ items: [] });
 		const h = served(t, () => ({
 			...response,
@@ -449,7 +457,7 @@ void test('empty directory pages carry the server visibility when provided', asy
 		}));
 		const result = await h.service.administration(binding, { kind: 'users', limit: 10 });
 		assert.ok(result.kind === 'data' && result.data.resource === 'users');
-		assert.equal(result.data.value.institutionWide, header === undefined ? undefined : header === 'true');
+		assert.equal(result.data.value.institutionWide, wide, `header ${header ?? 'missing'}`);
 	}
 });
 
