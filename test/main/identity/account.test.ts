@@ -217,25 +217,37 @@ void test('profile photo transport binds image bytes and If-Match without follow
 	);
 });
 
-void test('account photos project JPEG renditions while default pictures keep their revision', async (t) => {
+const photoEtag = `"${'a'.repeat(64)}"`;
+
+/** Reads the signed-in person's photo from a server answering with these bytes. */
+async function readPhoto(t: TestContext, type: string, bytes: Buffer) {
 	const binding = { principalId: id, sessionId: id2 };
-	const etag = `"${'a'.repeat(64)}"`;
+	const api = new SessionApi({
+		binding,
+		origin: 'https://example.test',
+		execute: async () => ({ status: 200, headers: { 'content-type': type, etag: photoEtag }, bytes })
+	});
+	t.after(() => api.dispose());
+
+	return createAccountService({ apiForSession: () => api }).account(binding, { kind: 'readPhoto' });
+}
+
+void test('a custom account photo reaches the window as the server JPEG', async (t) => {
 	const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
 
-	for (const fixture of [
-		{ type: 'image/jpeg', bytes: jpeg, expected: { kind: 'photo', dataUrl: `data:image/jpeg;base64,${jpeg.toString('base64')}`, etag } },
-		{ type: 'image/svg+xml', bytes: Buffer.from('<svg/>'), expected: { kind: 'photo', etag } },
-		{ type: 'image/jpeg', bytes: Buffer.from('<svg/>'), expected: { kind: 'error', reason: 'unavailable' } }
-	]) {
-		const api = new SessionApi({
-			binding,
-			origin: 'https://example.test',
-			execute: async () => ({ status: 200, headers: { 'content-type': fixture.type, etag }, bytes: fixture.bytes })
-		});
-		t.after(() => api.dispose());
-		const service = createAccountService({ apiForSession: () => api });
-		assert.deepEqual(await service.account(binding, { kind: 'readPhoto' }), fixture.expected);
-	}
+	assert.deepEqual(await readPhoto(t, 'image/jpeg', jpeg), {
+		kind: 'photo',
+		dataUrl: `data:image/jpeg;base64,${jpeg.toString('base64')}`,
+		etag: photoEtag
+	});
+});
+
+void test('a default account photo keeps its revision but sends no picture, so initials show', async (t) => {
+	assert.deepEqual(await readPhoto(t, 'image/svg+xml', Buffer.from('<svg/>')), { kind: 'photo', etag: photoEtag });
+});
+
+void test('an account photo labelled JPEG that is not one is refused', async (t) => {
+	assert.deepEqual(await readPhoto(t, 'image/jpeg', Buffer.from('<svg/>')), { kind: 'error', reason: 'unavailable' });
 });
 
 void test('closing an authenticated window fences settings requests waiting for the initial server read', async () => {

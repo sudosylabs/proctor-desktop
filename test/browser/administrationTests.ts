@@ -117,6 +117,8 @@ class FakeAdministration implements AdministrationClient {
 	readonly intents: AdministrationIntent[] = [];
 	people: readonly User[] = Array.from({ length: 14 }, (_, index) => user(index + 1));
 	photo: Promise<AdministrationResponse> | undefined;
+	/** The bounced-mail list, held back to show the rest of a page does not wait for it. */
+	mail: Promise<AdministrationResponse> | undefined;
 	refuseUsers = false;
 	institutionWide = true;
 	/** Two units with classes in two periods, for the class lists. */
@@ -157,6 +159,8 @@ class FakeAdministration implements AdministrationClient {
 
 			case 'userPhotos':
 				return this.photo ?? { kind: 'error', reason: 'notFound' };
+			case 'mailDeliveries':
+				return this.mail ?? { kind: 'error', reason: 'unavailable' };
 			case 'affiliations':
 				return data('affiliations', {
 					items: [{ id: id(90), kind: 'student', startAt: NOW - 60 * DAY }]
@@ -282,6 +286,7 @@ function data<
 	| 'users'
 	| 'user'
 	| 'userPhotos'
+	| 'mailDeliveries'
 	| 'affiliations'
 	| 'roleBindings'
 	| 'userSessions'
@@ -648,6 +653,20 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 			),
 			'The change names the person'
 		);
+
+		// The overview's figures do not wait for the bounced-mail figure, which is read on its own.
+		const bounced = Promise.withResolvers<AdministrationResponse>();
+		administration.mail = bounced.promise;
+		assign('overview');
+		const stat = (label: string): string | undefined =>
+			[...root.querySelectorAll('.prctr-page-stats__stat')]
+				.find((item) => item.querySelector('.prctr-page-stats__label')?.textContent === label)
+				?.querySelector('.prctr-page-stats__value')?.textContent ?? undefined;
+		await wait(() => (stat('People') ?? '') !== '', 'the people figure');
+		check(stat('Email failed') === '', 'The bounced-mail figure is still a placeholder');
+		bounced.resolve(data('mailDeliveries', { items: [], total: 3 }));
+		await wait(() => stat('Email failed') === '3', 'the bounced-mail figure');
+		administration.mail = undefined;
 
 		// Every page opens and settles, even where the scripted server refuses its reads.
 		for (const page of [
