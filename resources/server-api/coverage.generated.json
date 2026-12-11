@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "sha256": "f444b233e7caa2e6d190ce0ddda4803b12bcd875eeca657ca53ee1fd15c961c6",
-  "paths": 340,
+  "sha256": "c61f6bdbf55a6b94aa173a2f59378cbb17850df7ffe52e81dbe885ddbd6e75a3",
+  "paths": 341,
   "operations": [
     {
       "operationId": "runAcademicAdministrationBatch",
@@ -2287,6 +2287,12 @@
       "operationId": "enablePersonalAccessToken",
       "method": "POST",
       "path": "/api/v1/users/me/tokens/{personal_access_token_id}/enable",
+      "transport": "http"
+    },
+    {
+      "operationId": "listUserProfilePictures",
+      "method": "GET",
+      "path": "/api/v1/users/profile-pictures",
       "transport": "http"
     },
     {

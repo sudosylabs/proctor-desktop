@@ -171,7 +171,7 @@ void test('profile photo intents bound bytes, media types and exact strong revis
 		validateAccountResponse({ kind: 'photo', dataUrl: 'https://attacker.test/tracker', etag })
 	);
 	assert.throws(() =>
-		validateAccountResponse({ kind: 'photo', dataUrl: 'data:image/svg+xml;base64,AAA=', etag })
+		validateAccountResponse({ kind: 'photo', dataUrl: 'data:image/png;base64,AAA=', etag })
 	);
 });
 
@@ -181,14 +181,14 @@ void test('profile photo transport binds image bytes and If-Match without follow
 	const { encodeRequest } = await import('../../../src/main/serverApi/requestEncoding.js');
 	const { decodeResponse } = await import('../../../src/main/serverApi/responseDecoding.js');
 	const etag = `"${'a'.repeat(64)}"`;
-	const bytes = Buffer.from('RIFF0000WEBP');
+	const bytes = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
 	let count = 0;
 	const transport = new ServerHttpTransport(async (input, init) => {
 		count++;
 		assert.equal(String(input), `https://example.test/api/v1/users/${id}/profile-picture`);
 		assert.equal(init?.redirect, 'manual');
 
-		if (init?.method === 'GET') { return new Response(bytes, { headers: { 'Content-Type': 'image/webp', ETag: etag } }); }
+		if (init?.method === 'GET') { return new Response(bytes, { headers: { 'Content-Type': 'image/jpeg', ETag: etag } }); }
 
 		assert.equal(init?.method, 'PUT');
 		assert.equal(new Headers(init.headers).get('If-Match'), etag);
@@ -215,6 +215,45 @@ void test('profile photo transport binds image bytes and If-Match without follow
 			path: { user_id: 'me' }
 		})
 	);
+});
+
+const photoEtag = `"${'a'.repeat(64)}"`;
+
+/** Reads the signed-in person's photo from a server answering with these bytes. */
+async function readPhoto(t: TestContext, type: string, bytes: Buffer) {
+	const binding = { principalId: id, sessionId: id2 };
+	const api = new SessionApi({
+		binding,
+		origin: 'https://example.test',
+		execute: async () => ({ status: 200, headers: { 'content-type': type, etag: photoEtag }, bytes })
+	});
+	t.after(() => api.dispose());
+
+	return createAccountService({ apiForSession: () => api }).account(binding, { kind: 'readPhoto' });
+}
+
+void test('a custom account photo reaches the window as the server JPEG', async (t) => {
+	const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
+
+	assert.deepEqual(await readPhoto(t, 'image/jpeg', jpeg), {
+		kind: 'photo',
+		dataUrl: `data:image/jpeg;base64,${jpeg.toString('base64')}`,
+		etag: photoEtag
+	});
+});
+
+void test('a default account photo reaches the window as the server SVG', async (t) => {
+	const picture = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#E3EEF9"/></svg>');
+
+	assert.deepEqual(await readPhoto(t, 'image/svg+xml', picture), {
+		kind: 'photo',
+		dataUrl: `data:image/svg+xml;base64,${picture.toString('base64')}`,
+		etag: photoEtag
+	});
+});
+
+void test('an account photo labelled JPEG that is not one is refused', async (t) => {
+	assert.deepEqual(await readPhoto(t, 'image/jpeg', Buffer.from('<svg/>')), { kind: 'error', reason: 'unavailable' });
 });
 
 void test('closing an authenticated window fences settings requests waiting for the initial server read', async () => {

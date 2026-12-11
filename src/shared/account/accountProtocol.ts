@@ -6,6 +6,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { validateSignInStanding, type SignInStanding } from '../identity/signInStanding.js';
+import { isProfilePhotoDataUrl } from './profilePhoto.js';
 import type { ObservableCapability } from '../capabilityObservation/capabilityObservation.js';
 import {
 	projectionFlag,
@@ -389,7 +390,7 @@ export type AccountFailure =
 	/** Too many changes to the same data are already waiting; nothing was sent. */
 	| 'busy';
 export type AccountResponse =
-	| { readonly kind: 'photo'; readonly dataUrl: string; readonly etag: string }
+	| { readonly kind: 'photo'; readonly dataUrl?: string; readonly etag: string }
 	| { readonly kind: 'data'; readonly data: AccountData }
 	/** The one-time credential reply to createToken; never cached, logged or stored. */
 	| { readonly kind: 'tokenCreated'; readonly token: AccountToken; readonly credential: string }
@@ -705,13 +706,12 @@ export function validateAccountResponse(value: unknown): AccountResponse {
 	}
 
 	if (input.kind === 'photo') {
-		if (
-			typeof input.dataUrl !== 'string' ||
-			input.dataUrl.length > 3 * 1024 * 1024 ||
-			!/^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/u.test(input.dataUrl)
-		) { throw new TypeError('Invalid profile photo'); }
+		const etag = accountPhotoEtag(input.etag);
+		if (input.dataUrl === undefined) { return { kind: 'photo', etag }; }
 
-		return { kind: 'photo', dataUrl: input.dataUrl, etag: accountPhotoEtag(input.etag) };
+		if (!isProfilePhotoDataUrl(input.dataUrl)) { throw new TypeError('Invalid profile photo'); }
+
+		return { kind: 'photo', dataUrl: input.dataUrl, etag };
 	}
 
 	if (input.kind === 'success') { return Object.freeze({ kind: 'success' }); }

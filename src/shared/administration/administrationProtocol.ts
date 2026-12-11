@@ -6,6 +6,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { ObservableCapability } from '../capabilityObservation/capabilityObservation.js';
+import { isProfilePhotoDataUrl } from '../account/profilePhoto.js';
 import {
 	projectionFlag,
 	projectionId,
@@ -27,6 +28,7 @@ export const descriptionMaxLength = 1024;
 export const reasonMaxLength = 500;
 
 export const ADMINISTRATION_CHANNEL = 'prctr:authenticated:administration';
+export const ADMINISTRATION_PHOTO_BATCH_SIZE = 50;
 /** The page sizes an administration list offers. */
 export const ADMINISTRATION_PAGE_SIZES = [10, 25, 50] as const;
 export type AdministrationPageSize = (typeof ADMINISTRATION_PAGE_SIZES)[number];
@@ -229,11 +231,7 @@ function readScalar(kind: ScalarField, value: unknown): unknown {
 
 			return value.slice();
 		case 'photo':
-			if (
-				typeof value !== 'string' ||
-				value.length > 3 * 1024 * 1024 ||
-				!/^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/u.test(value)
-			) { throw new TypeError('Invalid administration photo'); }
+			if (!isProfilePhotoDataUrl(value)) { throw new TypeError('Invalid administration photo'); }
 
 			return value;
 
@@ -671,6 +669,7 @@ export const administrationReads = {
 	},
 	user: byId,
 	userPhoto: { userId: 'id' },
+	userPhotos: { userIds: { list: 'id', max: ADMINISTRATION_PHOTO_BATCH_SIZE } },
 	userSessions: { ...page, userId: 'id', includeRevoked: { optional: 'flag' } },
 	affiliations: { ...page, userId: 'id' },
 	userMemberships: { ...page, userId: 'id' },
@@ -1769,9 +1768,10 @@ const rekeyShape = {
 
 /** What each read answers, plus the access policy preflight. */
 export const administrationResources = {
-	users: pageOf(userEntryShape),
+	users: { ...pageOf(userEntryShape), institutionWide: 'flag' },
 	user: userShape,
 	userPhoto: { dataUrl: 'photo', etag: 'etag' },
+	userPhotos: { items: { list: { shape: { userId: 'id', dataUrl: 'photo' } }, max: ADMINISTRATION_PHOTO_BATCH_SIZE } },
 	userSessions: pageOf(userSessionShape),
 	affiliations: pageOf(affiliationShape),
 	userMemberships: pageOf(userMembershipShape),

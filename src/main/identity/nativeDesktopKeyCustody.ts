@@ -15,12 +15,15 @@ import type {
 import { DesktopAuthorizationError } from './desktopAuthorizationError.js';
 
 interface NativeKeys {
-	publicKey(scope: string): Uint8Array;
-	signDigest(scope: string, digest: Buffer): Uint8Array;
-	deleteKey(scope: string): void;
+	publicKey(scope: string): Promise<Uint8Array>;
+	signDigest(scope: string, digest: Buffer): Promise<Uint8Array>;
+	deleteKey(scope: string): Promise<void>;
 }
 
-/** Module location comes only from the trusted process composition, never IPC. */
+/**
+ * Module location comes only from the trusted process composition, never IPC. Every native call
+ * runs on a worker, so the main process never waits on the OS key store.
+ */
 export function loadNativeDesktopKeyCustody(modulePath: string): IDesktopKeyCustody {
 	const value: unknown = createRequire(import.meta.url)(modulePath);
 
@@ -36,12 +39,30 @@ export function loadNativeDesktopKeyCustody(modulePath: string): IDesktopKeyCust
 	) { throw new DesktopAuthorizationError('storageUnavailable'); }
 
 	const native = value as NativeKeys;
+	// A key is deleted only after the signatures already asked of it have finished.
+	const signing = new Map<string, Set<Promise<unknown>>>();
+
+	async function sign(scope: string, message: Uint8Array): Promise<Uint8Array> {
+		const signature = native.signDigest(scope, createHash('sha256').update(message).digest());
+		const inFlight = signing.get(scope) ?? new Set();
+		signing.set(scope, inFlight);
+		inFlight.add(signature);
+
+		try {
+			return await signature;
+		} catch {
+			throw new DesktopAuthorizationError('storageUnavailable');
+		} finally {
+			inFlight.delete(signature);
+			if (inFlight.size === 0) { signing.delete(scope); }
+		}
+	}
 
 	return {
 		_serviceBrand: undefined,
 		async loadOrCreate(scope): Promise<DesktopSigningKey> {
 			try {
-				const point = Buffer.from(native.publicKey(scope));
+				const point = Buffer.from(await native.publicKey(scope));
 				if (point.length !== 65 || point[0] !== 4) { throw new Error(); }
 				const publicJwk: DesktopPublicJwk = Object.freeze({
 					kty: 'EC',
@@ -53,24 +74,17 @@ export function loadNativeDesktopKeyCustody(modulePath: string): IDesktopKeyCust
 
 				return Object.freeze({
 					publicJwk,
-					async sign(message: Uint8Array) {
-						try {
-							return native.signDigest(
-								scope,
-								createHash('sha256').update(message).digest()
-							);
-						} catch {
-							throw new DesktopAuthorizationError('storageUnavailable');
-						}
-					}
+					sign: (message: Uint8Array) => sign(scope, message)
 				});
 			} catch {
 				throw new DesktopAuthorizationError('storageUnavailable');
 			}
 		},
 		async delete(scope) {
+			await Promise.allSettled(signing.get(scope) ?? []);
+
 			try {
-				native.deleteKey(scope);
+				await native.deleteKey(scope);
 			} catch {
 				throw new DesktopAuthorizationError('storageUnavailable');
 			}

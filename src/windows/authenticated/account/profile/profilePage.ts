@@ -239,7 +239,7 @@ export class ProfilePage extends Disposable implements PageView {
 			title: displayName,
 			description: '',
 			initials: initialsOf(displayName),
-			...(this.photo === undefined ? {} : { photo: this.photo.dataUrl }),
+			...(this.photo?.dataUrl === undefined ? {} : { photo: this.photo.dataUrl }),
 			record: [
 				...(data === undefined ? [] : [{ text: data.username, mono: true as const }]),
 				...(this.format.institution === undefined ? [] : [this.format.institution])

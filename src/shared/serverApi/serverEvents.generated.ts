@@ -383,7 +383,7 @@ export interface components {
         };
         /**
          * Command error
-         * @description A refused command. sequence is the request's, or 0 when the request had none.
+         * @description A refused command. sequence is the request's, or 0 when the request had no usable sequence.
          */
         readonly command_error: {
             readonly error: components["schemas"]["protocol_error"];

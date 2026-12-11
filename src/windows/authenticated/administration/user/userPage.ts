@@ -240,9 +240,7 @@ export class UserPage extends Disposable implements PageView {
 	}
 
 	setVisible(visible: boolean): void {
-		for (const read of [this.user, this.affiliations, this.memberships, this.bindings, this.sessions]) { read.setActive(visible); }
-
-		this.photo.setActive(visible);
+		for (const read of [this.user, this.photo, this.affiliations, this.memberships, this.bindings, this.sessions]) { read.setActive(visible); }
 	}
 
 	private async refreshAll(): Promise<void> {
@@ -764,7 +762,7 @@ export class UserPage extends Disposable implements PageView {
 	private async openForm(
 		options: Omit<AdminFormOptions, 'onDidComplete'> & {
 			readonly toast: string;
-			readonly after: () => void;
+			readonly after: (result: AdministrationResponse) => void;
 			/** The change needs a two-step sign-in: explain first when this one can't reach it. */
 			readonly twoStep?: boolean;
 		}
@@ -777,7 +775,7 @@ export class UserPage extends Disposable implements PageView {
 				if (result.kind === 'error') { this.pane.toast(this.format.failure(result.reason)); }
 				else { this.pane.toast(options.toast); }
 
-				options.after();
+				options.after(result);
 			}
 		});
 	}
@@ -854,7 +852,9 @@ export class UserPage extends Disposable implements PageView {
 			},
 			summary: () => [name],
 			toast: this.format.text('userSaved', { name }),
-			after: () => void this.user.refresh()
+			after: (result) => {
+				if (result.kind === 'error') { void this.user.refresh(); }
+			}
 		});
 	}
 

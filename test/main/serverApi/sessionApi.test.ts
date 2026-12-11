@@ -81,7 +81,7 @@ void test('stale focus/reconnection refetches active queries and disposal fences
 	});
 	const request = pendingClient.request('getUserProfilePicture', { path: { user_id: id } });
 	pendingClient.dispose();
-	finish({ status: 200, bytes: new Uint8Array(), headers: { 'content-type': 'image/webp' } });
+	finish({ status: 200, bytes: new Uint8Array(), headers: { 'content-type': 'image/jpeg' } });
 	await assert.rejects(
 		request,
 		(error: unknown) => error instanceof ServerApiError && error.kind === 'sessionEnded'
@@ -471,6 +471,101 @@ void test('a change that names its tags re-reads only the reads it covers, inclu
 	} finally {
 		for (const observation of observations) { observation.dispose(); }
 		client.dispose();
+	}
+});
+
+/** A user's record and a count it also changes, each observed; the reads before the change answer at once. */
+function recordAndCount() {
+	const client = new SessionApi({
+		binding: testBinding,
+		origin,
+		execute: async () => ({ status: 204, headers: {}, bytes: new Uint8Array() })
+	});
+	const recordRead = Promise.withResolvers<string>();
+	const oldCountRead = Promise.withResolvers<string>();
+	const countRead = Promise.withResolvers<string>();
+	const state = {
+		changed: false,
+		record: undefined as string | undefined,
+		count: undefined as ReadState<string> | undefined,
+		oldCountSignal: undefined as AbortSignal | undefined
+	};
+	const observations = [
+		client.reads.observe(
+			['record'],
+			async () => state.changed ? recordRead.promise : 'before',
+			(read) => { state.record = read.value; },
+			{ tags: ['user/a'] }
+		),
+		client.reads.observe(['count'], async (signal) => {
+			if (state.changed) { return countRead.promise; }
+			state.oldCountSignal = signal;
+
+			return oldCountRead.promise;
+		}, (read) => { state.count = read; }, { tags: ['counts'] })
+	];
+	let answered = false;
+
+	const change = async (): Promise<void> => {
+		await tick();
+		state.changed = true;
+		await client.request(
+			'archiveAcademicUnit',
+			{ path: { academic_unit_id: id } },
+			{ fence: ['user/a', 'counts'], record: 'user/a' }
+		);
+		answered = true;
+	};
+
+	return {
+		state,
+		recordRead,
+		oldCountRead,
+		countRead,
+		change,
+		answered: () => answered,
+		dispose() {
+			for (const observation of observations) { observation.dispose(); }
+			client.dispose();
+		}
+	};
+}
+
+void test('a change to one record answers once that record has been read again', async () => {
+	const h = recordAndCount();
+
+	try {
+		const change = h.change();
+		await tick();
+		await tick();
+		assert.equal(h.answered(), false, 'the change waits for its record');
+		h.recordRead.resolve('after');
+		await change;
+		assert.equal(h.state.record, 'after', 'the record shows the change when it answers');
+	} finally {
+		h.dispose();
+	}
+});
+
+void test('a change does not wait for the other reads it fences', async () => {
+	const h = recordAndCount();
+
+	try {
+		const change = h.change();
+		await tick();
+		await tick();
+		h.recordRead.resolve('after');
+		await change;
+		assert.equal(h.state.oldCountSignal?.aborted, true, 'the count read from before the change is cancelled');
+		assert.equal(h.state.count?.fetching, true, 'the count is still being read when the change answers');
+		h.oldCountRead.resolve('obsolete');
+		await tick();
+		assert.equal(h.state.count?.value, undefined, 'the cancelled read never shows');
+		h.countRead.resolve('current');
+		await tick();
+		assert.equal(h.state.count?.value, 'current', 'the count shows the read after the change');
+	} finally {
+		h.dispose();
 	}
 });
 

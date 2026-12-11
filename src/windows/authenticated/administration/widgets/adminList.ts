@@ -125,8 +125,8 @@ export interface AdminColumn<T> extends AdminColumnLayout {
 	readonly sort?: {
 		readonly key: string;
 		readonly first: AdminSortDirection;
-		/** Offered only once the page knows the viewer may use it, by {@link AdminList.enableSort}. */
-		readonly gated?: boolean;
+		/** Whether the viewer may use this order on the current page. */
+		readonly available?: () => boolean;
 	};
 }
 
@@ -183,6 +183,8 @@ export interface AdminListOptions<K extends AdminListKind> {
 	readonly dateJump?: (endOfDay: number) => Partial<AdminListQuery<K>>;
 	/** A short list kept by the server for a while has no page size to choose. */
 	readonly fixedPageSize?: boolean;
+	/** The initial read can wait for the table to be shown and observed. */
+	readonly loadOnShow?: boolean;
 }
 
 /**
@@ -240,7 +242,6 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 	private total: { readonly count: number; readonly atLeast: boolean } | undefined;
 	private readonly chosen = new Set<string>();
 	private sort: AdminSort | undefined;
-	private readonly enabledSorts = new Set<string>();
 	private pageSize: AdministrationPageSize = ADMINISTRATION_PAGE_SIZE;
 	/** The day the list starts from, as the end of that day; unset shows the newest. */
 	private jumpTo: number | undefined;
@@ -400,6 +401,11 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 		this.showPage(1, false);
 	}
 
+	/** Metadata and rows from the currently observed server page. */
+	get pageData(): AdministrationValue<K> | undefined {
+		return this.read.value?.data;
+	}
+
 	/** The rows on the page shown. */
 	get rows(): readonly AdminListItem<K>[] {
 		return this.items;
@@ -457,13 +463,6 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 		this.cursors = [undefined];
 		this.total = undefined;
 		this.showPage(1, false);
-	}
-
-	/** Offers a gated order, as Last active for a viewer who sees the whole Institution. */
-	enableSort(key: string): void {
-		if (this.enabledSorts.has(key)) { return; }
-		this.enabledSorts.add(key);
-		this.renderRows();
 	}
 
 	/** Orders the list as a control beside it asks, such as an Order filter. */
@@ -528,6 +527,14 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 	/** Draws the shown rows again, as once names they show have arrived. */
 	redraw(): void {
 		this.renderRows();
+	}
+
+	/** Updates the picture in a person row while keeping its controls and focus in place. */
+	setRowPhoto(id: string, name: string, photo: string | undefined): void {
+		const avatar = this.body.querySelector<HTMLElement>(
+			`[data-row-id="${CSS.escape(id)}"] .prctr-admin-list__avatar`
+		);
+		if (avatar !== null) { this.setPhoto(avatar, name, photo); }
 	}
 
 	/** The row whose record is open beside the list, marked as the boards draw it. */
@@ -597,7 +604,7 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 		this.render();
 
 		if (this.active) { read.setActive(true); }
-		else { void read.refresh(); }
+		else if (this.options.loadOnShow !== true) { void read.refresh(); }
 	}
 
 	private render(): void {
@@ -880,7 +887,7 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 		if (
 			sort === undefined ||
 			this.options.sorting === undefined ||
-			(sort.gated === true && !this.enabledSorts.has(sort.key))
+			sort.available?.() === false
 		) {
 			th.textContent = column.label;
 
@@ -990,17 +997,32 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 		this.pageAll.indeterminate = count > 0 && count < ids.length;
 	}
 
+	private setPhoto(avatar: HTMLElement, name: string, photo: string | undefined): void {
+		if (photo === undefined) {
+			avatar.textContent = initialsOf(name);
+
+			return;
+		}
+
+		const image = avatar.querySelector('img');
+
+		if (image !== null) {
+			if (image.src !== photo) { image.src = photo; }
+
+			return;
+		}
+
+		const $ = createElementFactory(avatar.ownerDocument);
+		avatar.replaceChildren($('img', { alt: '', src: photo, draggable: false }));
+	}
+
 	private renderCell($: ReturnType<typeof createElementFactory>, cell: AdminCell): HTMLElement {
 		switch (cell.kind) {
 			case 'person': {
-				// The person's picture, their own or the default the server draws; initials
-				// stand in only until it has arrived.
 				const avatar = $('span.prctr-admin-list__avatar', {
 					attrs: { 'aria-hidden': 'true' }
 				});
-
-				if (cell.photo !== undefined) { avatar.append($('img', { alt: '', src: cell.photo, draggable: false })); }
-				else { avatar.textContent = initialsOf(cell.name); }
+				this.setPhoto(avatar, cell.name, cell.photo);
 
 				return $(
 					'span.prctr-admin-list__person',

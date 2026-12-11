@@ -60,7 +60,7 @@ class FakeAccount {
 
 		if (intent.kind === 'read') { return (this.reads.get(intent.section) ?? (() => failure('unavailable')))(); }
 
-		if (intent.kind === 'readPhoto') { return failure('unavailable'); }
+		if (intent.kind === 'readPhoto') { return { kind: 'photo', etag: '"' + 'a'.repeat(64) + '"' }; }
 		const change = this.changes.get(intent.kind);
 
 		return change ? change(intent) : { kind: 'success' };
@@ -224,6 +224,9 @@ export async function runAccountTests(document: Document): Promise<void> {
 	let settingsRevision = 1;
 	let conflictNext = false;
 	let failNext = false;
+	let ambiguousRequest: string | undefined;
+	let holdNextCommit = false;
+	let releaseCommit: (() => void) | undefined;
 	let settingsWritable = true;
 	const settingsListeners = new Set<(projection: UserSettingsProjection) => void>();
 	const settingsCommits: string[] = [];
@@ -250,10 +253,21 @@ export async function runAccountTests(document: Document): Promise<void> {
 		commit: async (intent) => {
 			settingsCommits.push(intent.source);
 
+			if (holdNextCommit) {
+				holdNextCommit = false;
+				await new Promise<void>((resolve) => { releaseCommit = resolve; });
+			}
+
 			if (failNext) {
 				failNext = false;
+				ambiguousRequest = JSON.stringify(intent);
 
-				return { kind: 'unavailable' };
+				return { kind: 'ambiguous' };
+			}
+
+			if (ambiguousRequest !== undefined) {
+				check(JSON.stringify(intent) === ambiguousRequest, 'Retry uses the original document, revision and key');
+				ambiguousRequest = undefined;
 			}
 
 			if (conflictNext) {
@@ -472,8 +486,9 @@ export async function runAccountTests(document: Document): Promise<void> {
 			'Retention notices are absent when there are none'
 		);
 		check(!root.querySelector('input:not([type="file"])'), 'Account details are read-only');
+		await wait(() => buttonIn(root, 'Add photo')?.disabled === false, 'default photo is actionable');
 		check(
-			buttonIn(root, 'Add photo') && buttonIn(root, 'Remove photo')?.hidden !== false,
+			buttonIn(root, 'Add photo')?.disabled === false && buttonIn(root, 'Remove photo')?.hidden !== false,
 			'Initials offer only Add photo'
 		);
 		check(
@@ -1640,6 +1655,30 @@ export async function runAccountTests(document: Document): Promise<void> {
 		for (const listener of settingsListeners) { listener(settingsProjection()); }
 		// #endregion
 
+		// Leaving Settings does not discard an edit queued behind its autosave delay.
+		await wait(() => buttonIn(settingRow('window.theme'), 'Light')?.disabled === false, 'settings available again');
+		buttonIn(root, 'Appearance')!.click();
+		const beforeLeave = settingsCommits.length;
+		buttonIn(settingRow('window.theme'), 'Light')!.click();
+		await wait(() => saveStatus().textContent === 'Saving…', 'navigation leaves a pending save');
+		check(settingsCommits.length === beforeLeave, 'The edit has been previewed and is still debounced');
+		assign('profile');
+		await wait(() => settingsCommits.length === beforeLeave + 1, 'save after leaving Settings');
+		assign('settings');
+		await wait(() => buttonIn(settingRow('window.theme'), 'Light')?.getAttribute('aria-checked') === 'true', 'saved theme after returning');
+
+		// A second edit made during a write survives leaving the page as well.
+		const beforeHeldSave = settingsCommits.length;
+		holdNextCommit = true;
+		buttonIn(settingRow('window.theme'), 'Dark')!.click();
+		await wait(() => releaseCommit !== undefined, 'first write in flight');
+		buttonIn(settingRow('window.theme'), 'Light')!.click();
+		await wait(() => buttonIn(settingRow('window.theme'), 'Light')?.getAttribute('aria-checked') === 'true', 'next draft while saving');
+		assign('profile');
+		releaseCommit!();
+		await wait(() => settingsCommits.length === beforeHeldSave + 2, 'newer draft saved off page');
+		check(/"window\.theme":\s*"light"/u.test(settingsSource), 'The newer edit is stored after leaving');
+
 		// #region Layout and lifecycle
 		host.style.inlineSize = '360px';
 		assign('sessions');
@@ -1665,6 +1704,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 		heldSaves.clear();
 		pane.dispose();
 		overlays.dispose();
+		services.dispose();
 		storage.dispose();
 		host.remove();
 		background.remove();

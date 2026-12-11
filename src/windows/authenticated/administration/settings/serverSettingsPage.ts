@@ -5,7 +5,7 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  *--------------------------------------------------------------------------------------------*/
 
-import { addDisposableListener, isHTMLElement } from '../../../../vs/base/browser/dom.js';
+import { addDisposableListener, AnimationFrameScheduler, isHTMLElement } from '../../../../vs/base/browser/dom.js';
 import { Disposable, DisposableStore } from '../../../../vs/base/common/lifecycle.js';
 import { IInstantiationService } from '../../../../vs/platform/instantiation/common/instantiation.js';
 import {
@@ -218,6 +218,7 @@ export class ServerSettingsPage extends Disposable implements PageView {
 	private readonly schema: ServerRead<'administration', AdministrationValue<'settingsSchema'>>;
 	private readonly values: ServerRead<'administration', AdministrationValue<'settings'>>;
 	private readonly pending: ServerRead<'administration', AdministrationValue<'settingsStatus'>>;
+	private readonly renderSoon: AnimationFrameScheduler;
 	private visible = false;
 	private readonly lists = new Map<'locale' | 'timezone', ServerRead<'administration', { readonly items: readonly string[] }>>();
 	private readonly changes: AdminChanges;
@@ -340,9 +341,17 @@ export class ServerSettingsPage extends Disposable implements PageView {
 		this.pending = this._register(
 			administrationRead(instantiationService, { kind: 'settingsStatus' })
 		);
-		this._register(this.schema.onDidChange(() => this.render()));
-		this._register(this.values.onDidChange(() => this.render()));
-		this._register(this.pending.onDidChange(() => this.render()));
+		this.renderSoon = this._register(new AnimationFrameScheduler(body, () => this.render()));
+
+		const onReadChange = () => {
+			// The first usable view can be drawn as soon as its schema and values arrive.
+			if (this.built === undefined && this.schema.data !== undefined && this.values.data !== undefined) { this.render(); }
+			else { this.renderSoon.schedule(); }
+		};
+
+		this._register(this.schema.onDidChange(onReadChange));
+		this._register(this.values.onDidChange(onReadChange));
+		this._register(this.pending.onDidChange(onReadChange));
 		this._register(
 			this.discard.onDidRequest(() => {
 				this.drafts.delete(this.category);
@@ -403,6 +412,7 @@ export class ServerSettingsPage extends Disposable implements PageView {
 	// #region Drawing
 
 	private render(): void {
+		this.renderSoon.cancel();
 		const format = this.format;
 		const schema = this.schema.data;
 		const values = this.values.data;

@@ -63,6 +63,7 @@ export const administrationOperations: ReadonlySet<ApiOperationId> = new Set<Api
 	'searchUsers',
 	'getUserProfile',
 	'getUserProfilePicture',
+	'listUserProfilePictures',
 	'uploadUserProfilePicture',
 	'removeUserProfilePicture',
 	'runAcademicAdministrationBatch',
@@ -254,7 +255,7 @@ interface Route<I extends RoutedKind> {
 		intent: AdministrationIntentOf<I>,
 		idempotencyKey: string,
 		signal?: AbortSignal,
-		fence?: readonly ServerDataTag[]
+		tags?: ServerChangeTags
 	): Promise<AdministrationResponse>;
 }
 
@@ -269,10 +270,11 @@ function route<I extends RoutedKind, K extends ApiOperationId>(
 ): Route<I> {
 	return {
 		operation,
-		async call(api, intent, idempotencyKey, signal, fence) {
+		async call(api, intent, idempotencyKey, signal, tags) {
 			const result = await api.request(operation, input(intent, idempotencyKey), {
 				signal,
-				...(fence ? { fence } : {})
+				...(tags ? { fence: tags.writes } : {}),
+				...(tags?.record === undefined ? {} : { record: tags.record })
 			});
 			const response = project(result.value as Success<K>, intent, result.headers ?? {});
 
@@ -402,12 +404,21 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 				dir: i.dir
 			}
 		}),
-		(v) => wire.projectPage('users', v, wire.userEntry)
+		(v, _i, headers) =>
+			// Without the header the directory is read as scoped, the narrower reach.
+			wire.projectPage('users', v, wire.userEntry, {
+				institutionWide: headers['proctor-directory-institution-wide'] === 'true'
+			})
 	),
 	userPhoto: route(
 		'getUserProfilePicture',
 		(i) => ({ path: { user_id: i.userId }, query: { size: 256 as const } }),
-		(v, _i, headers) => wire.userPhoto(v, headers.etag)
+		(v, _i, headers) => wire.userPhoto(v, headers)
+	),
+	userPhotos: route(
+		'listUserProfilePictures',
+		(i) => ({ query: { user_id: i.userIds } }),
+		(v, i) => wire.userPhotos(v, i.userIds)
 	),
 	replaceUserPhoto: route(
 		'uploadUserProfilePicture',
@@ -1931,7 +1942,7 @@ export class AdministrationService implements IAdministrationMainService {
 			const idempotencyKey = idempotent ? randomBytes(32).toString('base64url') : '';
 
 			try {
-				return await route.call(api, typed, idempotencyKey, undefined, tags.writes);
+				return await route.call(api, typed, idempotencyKey, undefined, tags);
 			} catch (error) {
 				if (!idempotent || !isLostReply(error)) { throw error; }
 
@@ -1940,7 +1951,7 @@ export class AdministrationService implements IAdministrationMainService {
 					typed,
 					idempotencyKey,
 					undefined,
-					tags.writes
+					tags
 				);
 			}
 		} catch (error) {

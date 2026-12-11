@@ -8,7 +8,10 @@
 //! Privileged identity adapter. No observation, generic key import, or private-key export.
 // Node-API owns argument conversion and requires owned values for these exports.
 #![allow(clippy::needless_pass_by_value)]
-use napi::{Error, Result, bindgen_prelude::Buffer};
+use napi::{
+    Env, Error, Result, Task,
+    bindgen_prelude::{AsyncTask, Buffer},
+};
 use napi_derive::napi;
 #[cfg(target_os = "macos")]
 mod macos;
@@ -44,34 +47,91 @@ fn scope(value: &str) -> Result<()> {
 fn unavailable(_: ()) -> Error {
     Error::from_reason("Native key custody unavailable")
 }
-/// Load or create the installation public key.
+/// Loads or creates one installation key off the JavaScript thread.
+pub struct PublicKey {
+    key_scope: String,
+}
+
+impl Task for PublicKey {
+    type Output = Vec<u8>;
+    type JsValue = Buffer;
+
+    fn compute(&mut self) -> Result<Self::Output> {
+        platform::public_key(&self.key_scope).map_err(unavailable)
+    }
+
+    fn resolve(&mut self, _: Env, output: Self::Output) -> Result<Self::JsValue> {
+        Ok(Buffer::from(output))
+    }
+}
+
+/// Load or create the installation public key on a worker.
 /// # Errors
 /// Rejects invalid scopes or unavailable/nonconforming OS custody.
 #[napi]
-pub fn public_key(key_scope: String) -> Result<Buffer> {
+pub fn public_key(key_scope: String) -> Result<AsyncTask<PublicKey>> {
     scope(&key_scope)?;
-    platform::public_key(&key_scope)
-        .map(Buffer::from)
-        .map_err(unavailable)
+
+    Ok(AsyncTask::new(PublicKey { key_scope }))
 }
-/// Sign one SHA-256 digest without exporting key material.
+
+/// Signs one SHA-256 digest off the JavaScript thread.
+pub struct SignDigest {
+    key_scope: String,
+    digest: [u8; 32],
+}
+
+impl Task for SignDigest {
+    type Output = Vec<u8>;
+    type JsValue = Buffer;
+
+    fn compute(&mut self) -> Result<Self::Output> {
+        platform::sign(&self.key_scope, &self.digest).map_err(unavailable)
+    }
+
+    fn resolve(&mut self, _: Env, output: Self::Output) -> Result<Self::JsValue> {
+        Ok(Buffer::from(output))
+    }
+}
+
+/// Sign one SHA-256 digest on a worker without exporting key material.
 /// # Errors
 /// Rejects invalid input, missing keys, or unavailable OS custody.
 #[napi]
-pub fn sign_digest(key_scope: String, digest: Buffer) -> Result<Buffer> {
+pub fn sign_digest(key_scope: String, digest: Buffer) -> Result<AsyncTask<SignDigest>> {
     scope(&key_scope)?;
-    if digest.len() != 32 {
-        return Err(Error::from_reason("Invalid signing digest"));
-    }
-    platform::sign(&key_scope, &digest)
-        .map(Buffer::from)
-        .map_err(unavailable)
+    let digest = digest
+        .as_ref()
+        .try_into()
+        .map_err(|_| Error::from_reason("Invalid signing digest"))?;
+
+    Ok(AsyncTask::new(SignDigest { key_scope, digest }))
 }
-/// Remove one installation key.
+
+/// Removes one installation key off the JavaScript thread.
+pub struct DeleteKey {
+    key_scope: String,
+}
+
+impl Task for DeleteKey {
+    type Output = ();
+    type JsValue = ();
+
+    fn compute(&mut self) -> Result<Self::Output> {
+        platform::delete(&self.key_scope).map_err(unavailable)
+    }
+
+    fn resolve(&mut self, _: Env, (): Self::Output) -> Result<Self::JsValue> {
+        Ok(())
+    }
+}
+
+/// Remove one installation key on a worker.
 /// # Errors
 /// Rejects invalid scopes or unsuccessful OS deletion.
 #[napi]
-pub fn delete_key(key_scope: String) -> Result<()> {
+pub fn delete_key(key_scope: String) -> Result<AsyncTask<DeleteKey>> {
     scope(&key_scope)?;
-    platform::delete(&key_scope).map_err(unavailable)
+
+    Ok(AsyncTask::new(DeleteKey { key_scope }))
 }

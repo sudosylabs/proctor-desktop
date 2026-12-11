@@ -26,6 +26,7 @@ import {
 	requiresIdempotencyKey,
 	type AdministrationFileHost,
 } from '../../../src/main/administration/administrationService.js';
+import type { AdministrationChangeIntent } from '../../../src/shared/administration/administrationProtocol.js';
 import { AdministrationIpcBridge } from '../../../src/main/administration/administrationIpc.js';
 import { ServerApiError, type ApiOperationId } from '../../../src/shared/serverApi/serverApi.js';
 import { operationContract } from '../../../src/main/serverApi/serverContract.js';
@@ -330,7 +331,8 @@ void test('reads are whitelist projections bound to one page and one cached quer
 							lastLoginAt: Date.parse(at)
 						}
 					],
-					cursor: 'after'
+					cursor: 'after',
+					institutionWide: false
 				}
 			}
 		});
@@ -400,6 +402,55 @@ async function readDirectory(t: TestContext) {
 	return { h, users: users.data.value };
 }
 
+void test('the user photo projects the server JPEG rendition at the directory size', async (t) => {
+	const bytes = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
+	const etag = '"' + 'a'.repeat(64) + '"';
+	const h = harness(() => ({ status: 200, headers: { 'content-type': 'image/jpeg', etag }, bytes }));
+	t.after(h.dispose);
+	assert.deepEqual(await h.service.administration(binding, { kind: 'userPhoto', userId: id }), {
+		kind: 'data',
+		data: { resource: 'userPhoto', value: { dataUrl: `data:image/jpeg;base64,${bytes.toString('base64')}`, etag } }
+	});
+	assert.equal(h.requests[0]?.url, `${origin}/api/v1/users/${id}/profile-picture?size=256`);
+});
+
+void test('the directory photo batch projects JPEGs for the requested users', async (t) => {
+	const h = harness(() => json({ pictures: { [id]: { media_type: 'image/jpeg', content: '/9j/2Q==' } } }));
+	t.after(h.dispose);
+	assert.deepEqual(await h.service.administration(binding, { kind: 'userPhotos', userIds: [id, other] }), {
+		kind: 'data',
+		data: { resource: 'userPhotos', value: { items: [{ userId: id, dataUrl: 'data:image/jpeg;base64,/9j/2Q==' }] } }
+	});
+	assert.equal(h.requests.length, 1);
+	assert.deepEqual(new URL(h.requests[0]!.url).searchParams.getAll('user_id'), [id, other]);
+});
+
+void test('the directory photo batch projects default pictures as SVGs', async (t) => {
+	const picture = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#E3EEF9"/></svg>').toString('base64');
+	const h = harness(() => json({ pictures: { [id]: { media_type: 'image/svg+xml', content: picture } } }));
+	t.after(h.dispose);
+	assert.deepEqual(await h.service.administration(binding, { kind: 'userPhotos', userIds: [id] }), {
+		kind: 'data',
+		data: { resource: 'userPhotos', value: { items: [{ userId: id, dataUrl: `data:image/svg+xml;base64,${picture}` }] } }
+	});
+});
+
+void test('the directory photo batch refuses a picture whose bytes do not match its media type', async (t) => {
+	const h = harness(() => json({ pictures: { [id]: { media_type: 'image/svg+xml', content: '/9j/2Q==' } } }));
+	t.after(h.dispose);
+	assert.deepEqual(await h.service.administration(binding, { kind: 'userPhotos', userIds: [id] }), {
+		kind: 'error', reason: 'unavailable'
+	});
+});
+
+void test('the directory photo batch refuses unrequested users', async (t) => {
+	const h = harness(() => json({ pictures: { [other]: { media_type: 'image/jpeg', content: '/9j/2Q==' } } }));
+	t.after(h.dispose);
+	assert.deepEqual(await h.service.administration(binding, { kind: 'userPhotos', userIds: [id] }), {
+		kind: 'error', reason: 'unavailable'
+	});
+});
+
 void test('the directory sends its affiliation and unitId filters in the server names', async (t) => {
 	const { h } = await readDirectory(t);
 
@@ -407,6 +458,26 @@ void test('the directory sends its affiliation and unitId filters in the server 
 		path(h.requests[0]!),
 		`GET /api/v1/users?affiliation=student&affiliation=staff&academic_unit_id=${unitId}&limit=10`
 	);
+});
+
+void test('a directory page is institution-wide only when the server says true', async (t) => {
+	const cases = [
+		{ header: 'true', wide: true },
+		{ header: 'false', wide: false },
+		{ header: 'unexpected', wide: false },
+		{ header: undefined, wide: false }
+	] as const;
+
+	for (const { header, wide } of cases) {
+		const response = json({ items: [] });
+		const h = served(t, () => ({
+			...response,
+			headers: { ...response.headers, ...(header === undefined ? {} : { 'proctor-directory-institution-wide': header }) }
+		}));
+		const result = await h.service.administration(binding, { kind: 'users', limit: 10 });
+		assert.ok(result.kind === 'data' && result.data.resource === 'users');
+		assert.equal(result.data.value.institutionWide, wide, `header ${header ?? 'missing'}`);
+	}
 });
 
 void test('the directory carries its total and whether it is only a lower bound', async (t) => {
@@ -1661,7 +1732,8 @@ void test('Administration reads and changes name the server data they hold and w
 	const other = 'o'.repeat(26);
 	assert.deepEqual(administrationChangeTags({ kind: 'disableUser', id: other }, id), {
 		writes: [`user/${other}`, 'counts', 'audit'],
-		locks: [`user/${other}`, 'counts']
+		locks: [`user/${other}`, 'counts'],
+		record: `user/${other}`
 	});
 	assert.deepEqual(
 		administrationChangeTags({ kind: 'disableUser', id }, id).writes,
@@ -1672,6 +1744,29 @@ void test('Administration reads and changes name the server data they hold and w
 		writes: [],
 		locks: []
 	});
+});
+
+void test('a change to one record names it, so that record is read again first', async () => {
+	const { administrationChangeTags } = await import('../../../src/main/administration/administrationData.js');
+	const cases: readonly { readonly intent: AdministrationChangeIntent; readonly record: string | undefined }[] = [
+		{ intent: { kind: 'revokeInvitation', id, expectedRevision: 2 }, record: `invitation/${id}` },
+		{ intent: { kind: 'retryJob', id }, record: `job/${id}` },
+		{
+			intent: {
+				kind: 'saveSettings',
+				category: 'VFS',
+				value: '{}',
+				expectedRevisions: [{ category: 'VFS', revision: 3 }],
+				applyWhenIdle: true
+			},
+			record: 'settings/VFS'
+		},
+		{ intent: { kind: 'sendTestMail' }, record: undefined }
+	];
+
+	for (const { intent, record } of cases) {
+		assert.equal(administrationChangeTags(intent, 'p'.repeat(26)).record, record, intent.kind);
+	}
 });
 
 const exportCsv = new TextEncoder().encode('id,action\nx,user.view\n');

@@ -9,6 +9,7 @@ import { combinedDisposable, type IDisposable } from '../../vs/base/common/lifec
 import { ServerApiError } from '../../shared/serverApi/serverApi.js';
 import type { SessionBinding } from '../../shared/serverApi/projection.js';
 import type { SessionApi } from '../serverApi/sessionApi.js';
+import { readProfilePhoto } from '../serverApi/profilePhoto.js';
 import {
 	changeTags,
 	type ServerChangeTags,
@@ -224,7 +225,7 @@ export class AccountService implements IAccountMainService {
 				{ signal }
 			);
 
-			return readPhoto(result.value, result.headers.etag);
+			return readPhoto(result.value, result.headers);
 		}
 
 		if (intent.kind === 'readNotifications') {
@@ -535,17 +536,12 @@ function isRead(intent: AccountIntent): intent is AccountRead {
 	);
 }
 
-/** Reads the picture as WebP bytes; anything else is refused rather than displayed. */
-function readPhoto(value: unknown, etag: string | undefined): AccountResponse {
-	if (!(value instanceof Uint8Array)) { throw new ServerApiError('invalidResponse'); }
-	const bytes = Buffer.from(value);
-
-	if (bytes.toString('ascii', 0, 4) !== 'RIFF' || bytes.toString('ascii', 8, 12) !== 'WEBP') { throw new ServerApiError('invalidResponse'); }
-
+/** The person's picture: their custom JPEG, or the default the server draws for them. */
+function readPhoto(value: unknown, headers: Readonly<Record<string, string>>): AccountResponse {
 	return validateAccountResponse({
 		kind: 'photo',
-		dataUrl: `data:image/webp;base64,${bytes.toString('base64')}`,
-		etag
+		dataUrl: readProfilePhoto(value, headers),
+		etag: headers.etag
 	});
 }
 

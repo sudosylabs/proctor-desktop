@@ -160,8 +160,7 @@ export class PageFilters extends Disposable {
 	/** A search field; `onChange` hears the settled text, or undefined once it is cleared. */
 	addSearch(
 		label: string,
-		onChange: (text: string | undefined) => void,
-		minimum = 1
+		onChange: (text: string | undefined) => void
 	): HTMLInputElement {
 		const $ = createElementFactory(this.element.ownerDocument);
 		const icon = this._register(
@@ -202,7 +201,7 @@ export class PageFilters extends Disposable {
 
 		const settle = (): void => {
 			const text = input.value.trim();
-			const value = text.length >= minimum ? text : undefined;
+			const value = text === '' ? undefined : text;
 			if (value === last) { return; }
 			last = value;
 			this.updateClear();
@@ -212,7 +211,10 @@ export class PageFilters extends Disposable {
 		this._register(
 			addDisposableListener(input, 'input', () => {
 				clearTimeout(timer);
-				timer = setTimeout(settle, SEARCH_SETTLE_MS);
+
+				// Emptying the field brings the full list back at once; typing waits to settle.
+				if (input.value.trim() === '') { settle(); }
+				else { timer = setTimeout(settle, SEARCH_SETTLE_MS); }
 			})
 		);
 		this._register(

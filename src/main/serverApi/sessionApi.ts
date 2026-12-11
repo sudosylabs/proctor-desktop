@@ -30,6 +30,8 @@ export interface ApiRequestOptions {
 	 * Without it, a change fences every read of the Session.
 	 */
 	readonly fence?: readonly ServerDataTag[];
+	/** With a tag fence, the record whose reads must settle before the change returns. */
+	readonly record?: ServerDataTag;
 }
 export interface SessionApiOptions {
 	readonly binding: SessionBinding;
@@ -110,7 +112,7 @@ export class SessionApi extends Disposable {
 		this.assertCurrent();
 		if (id === 'connectWebSocket') { throw new ServerApiError('invalidRequest'); }
 		const request = encodeRequest(this.origin, id, input as ApiRequestInput);
-		const { fence: _fence, ...transport } = options;
+		const { fence, record, ...transport } = options;
 		const signal = AbortSignal.any([
 			this.lifetime.signal,
 			...(options.signal ? [options.signal] : [])
@@ -130,8 +132,8 @@ export class SessionApi extends Disposable {
 		const decoded = decodeResponse(request.operation, response) as ApiResponse<K>;
 
 		if (!readMethods.has(request.method)) {
-			await (options.fence
-				? this.reads.invalidateTags(options.fence)
+			await (fence
+				? this.reads.invalidateTags(fence, record)
 				: this.reads.invalidate());
 		}
 

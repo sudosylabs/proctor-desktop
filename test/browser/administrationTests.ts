@@ -116,7 +116,11 @@ const refuse: AccountClient = Object.freeze({
 class FakeAdministration implements AdministrationClient {
 	readonly intents: AdministrationIntent[] = [];
 	people: readonly User[] = Array.from({ length: 14 }, (_, index) => user(index + 1));
+	photo: Promise<AdministrationResponse> | undefined;
+	/** The bounced-mail list, held back to show the rest of a page does not wait for it. */
+	mail: Promise<AdministrationResponse> | undefined;
 	refuseUsers = false;
+	institutionWide = true;
 	/** Two units with classes in two periods, for the class lists. */
 	classes = false;
 
@@ -137,6 +141,7 @@ class FakeAdministration implements AdministrationClient {
 						: undefined;
 
 				return data('users', {
+					institutionWide: this.institutionWide,
 					items,
 					...(next === undefined ? {} : { cursor: next }),
 					// The server counts the first page only.
@@ -152,6 +157,10 @@ class FakeAdministration implements AdministrationClient {
 					: data('user', found);
 			}
 
+			case 'userPhotos':
+				return this.photo ?? { kind: 'error', reason: 'notFound' };
+			case 'mailDeliveries':
+				return this.mail ?? { kind: 'error', reason: 'unavailable' };
 			case 'affiliations':
 				return data('affiliations', {
 					items: [{ id: id(90), kind: 'student', startAt: NOW - 60 * DAY }]
@@ -276,6 +285,8 @@ function data<
 	R extends
 	| 'users'
 	| 'user'
+	| 'userPhotos'
+	| 'mailDeliveries'
 	| 'affiliations'
 	| 'roleBindings'
 	| 'userSessions'
@@ -419,6 +430,9 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 
 	try {
 		// Users: ten rows a page, Next by the server's cursor, no empty notice beside rows.
+		const photo = Promise.withResolvers<AdministrationResponse>();
+		administration.photo = photo.promise;
+		administration.people = [user(1, { photoKind: 'custom' }), user(2, { photoKind: 'custom' }), ...administration.people.slice(2)];
 		assign('users');
 		await wait(() => rows().length === 10, 'first page of users');
 		check(
@@ -426,6 +440,25 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 			'A list with rows shows no empty notice'
 		);
 		check(rows()[0]?.textContent?.includes('Person 1'), 'Users are listed in order');
+		check(!administration.intents.some((intent) => intent.kind === 'users' && intent.neverSignedIn), 'The directory supplies the filter permissions without a second lookup');
+		const row = rows()[0]!;
+		const control = row.querySelector<HTMLInputElement>('input')!;
+		control.focus();
+		const picture = document.createElement('canvas').toDataURL('image/jpeg');
+		const drawn = `data:image/svg+xml;base64,${btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#E3EEF9"/></svg>')}`;
+		photo.resolve(data('userPhotos', {
+			items: [
+				{ userId: id(1), dataUrl: picture },
+				{ userId: id(2), dataUrl: picture },
+				{ userId: id(3), dataUrl: drawn }
+			]
+		}));
+		await wait(() => (row.querySelector('img')?.naturalWidth ?? 0) > 0, 'custom JPEG user image');
+		check(rows()[0] === row && document.activeElement === control, 'Image arrival keeps the row and its focus');
+		const pictureReads = administration.intents.filter((intent) => intent.kind === 'userPhotos');
+		check(pictureReads.length === 1 && pictureReads[0]?.userIds.length === 10, 'One batch requests every picture on the page');
+		check(!administration.intents.some((intent) => intent.kind === 'userPhoto'), 'The list never reads each avatar separately');
+		check(rows()[2]?.querySelector('img')?.getAttribute('src') === drawn, 'A default picture shows as the server drew it');
 		button('Next')?.click();
 		await wait(() => rows().length === 4, 'second page of users');
 		const second = administration.intents.filter((intent) => intent.kind === 'users').at(-1);
@@ -470,6 +503,14 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 			'A search starts from page one'
 		);
 
+		search.value = '';
+		search.dispatchEvent(new Event('input', { bubbles: true }));
+		check(button('Clear filters') === undefined, 'Erasing the search immediately clears the active search filter');
+		await wait(() => rows().length === 10, 'first page after erasing the search');
+		search.value = 'Person 3';
+		search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+		await wait(() => rows().length === 1, 'search after clearing');
+
 		// A name opens that person beside the list; Open full page goes to their page.
 		const side = (): HTMLElement | null =>
 			root.querySelector<HTMLElement>('.prctr-page-pane__side:not([hidden])');
@@ -483,6 +524,12 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 		button('Open full page', side()!)!.click();
 		check(opened.at(-1) === `user/${id(3)}`, 'Open full page opens that person’s page');
 
+		administration.institutionWide = false;
+		assign('users');
+		await wait(() => rows().length === 10, 'scoped directory');
+		check(button('More filters') === undefined, 'Scoped viewers keep only the permitted filters');
+		administration.institutionWide = true;
+
 		// A refusal is calm: no rows, no retry.
 		administration.refuseUsers = true;
 		assign('users');
@@ -495,6 +542,14 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 		);
 		check(button('Try again') === undefined, 'A refusal offers no retry');
 		administration.refuseUsers = false;
+
+		// A default picture is read like a custom one: the server draws it.
+		assign('user', id(3));
+		await wait(() => root.querySelector('h1')?.textContent === 'Person 3', 'default-picture user heading');
+		check(
+			administration.intents.some((intent) => intent.kind === 'userPhoto' && intent.userId === id(3)),
+			'A default picture is read too'
+		);
 
 		// One user: heading, trail, profile, and an affiliation row without an empty notice.
 		assign('user', id(2));
@@ -601,6 +656,20 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 			'The change names the person'
 		);
 
+		// The overview's figures do not wait for the bounced-mail figure, which is read on its own.
+		const bounced = Promise.withResolvers<AdministrationResponse>();
+		administration.mail = bounced.promise;
+		assign('overview');
+		const stat = (label: string): string | undefined =>
+			[...root.querySelectorAll('.prctr-page-stats__stat')]
+				.find((item) => item.querySelector('.prctr-page-stats__label')?.textContent === label)
+				?.querySelector('.prctr-page-stats__value')?.textContent ?? undefined;
+		await wait(() => (stat('People') ?? '') !== '', 'the people figure');
+		check(stat('Email failed') === '', 'The bounced-mail figure is still a placeholder');
+		bounced.resolve(data('mailDeliveries', { items: [], total: 3 }));
+		await wait(() => stat('Email failed') === '3', 'the bounced-mail figure');
+		administration.mail = undefined;
+
 		// Every page opens and settles, even where the scripted server refuses its reads.
 		for (const page of [
 			'overview',
@@ -642,6 +711,10 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 		await wait(
 			() => document.querySelector('.prctr-find-list [role="option"]')?.textContent?.includes('Person 3') === true,
 			'people found'
+		);
+		check(
+			administration.intents.some((intent) => intent.kind === 'userPhotos' && intent.userIds.includes(id(3))),
+			'A search asks for a default picture too'
 		);
 		findField()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 		await wait(() => byPill()?.textContent?.includes('Person 3') === true, 'the pill names the person');
