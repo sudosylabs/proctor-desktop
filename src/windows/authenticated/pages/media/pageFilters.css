@@ -24,9 +24,12 @@
 		box-sizing: border-box;
 		color: var(--prctr-color-text-tertiary);
 		display: flex;
-		flex: 0 1 260px;
+		/* As wide as its placeholder, in any font, so the hint is never cut; the filters after
+		   it move to the next line rather than squeeze it. */
+		flex: 0 1 auto;
 		gap: 6px;
-		min-inline-size: 180px;
+		max-inline-size: 100%;
+		min-inline-size: min(260px, 100%);
 		padding: 0 6px 0 10px;
 	}
 	/* The key that jumps to the search, drawn as a key. */
@@ -48,7 +51,8 @@
 		background: transparent;
 		border: 0;
 		color: var(--prctr-color-text-primary);
-		flex: 1;
+		field-sizing: content;
+		flex: 1 1 auto;
 		font: inherit;
 		font-size: 13px;
 		min-inline-size: 0;

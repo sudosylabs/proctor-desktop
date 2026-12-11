@@ -37,12 +37,15 @@
 		inline-size: 14px;
 	}
 
-	/* Sticks one pixel above the top so that, while stuck, the page can tell and draw the edge. */
+	/* Sticks one pixel above the top so that, while stuck, the page can tell and draw the edge.
+	   Its lines stack upwards (wrap-reverse), so flex-start is the bottom: the tools sit on the
+	   tabs' line when they share it. */
 	.prctr-account .prctr-settings-page__toolbar {
-		align-items: flex-end;
+		align-items: flex-start;
 		background: var(--prctr-color-background-surface);
 		border-block-end: var(--prctr-shape-stroke-default) solid var(--prctr-color-border-default);
 		display: flex;
+		flex-wrap: wrap-reverse;
 		gap: 8px 12px;
 		inset-block-start: -1px;
 		padding-block-start: 1px;
@@ -52,36 +55,26 @@
 	.prctr-account .prctr-settings-page__toolbar[data-stuck] {
 		box-shadow: 0 8px 10px -8px rgb(0 0 0 / 22%);
 	}
-	/* The tabs and tools share one row and the find field gives way first; in a page too narrow
-	   for both, the tools take their own line. */
+	/* The tabs and tools share one row, the find field narrowing first. When they still do not
+	   fit, in a narrow page, a wide font or a large text size, the tools move to their own line
+	   above the tabs, on the right, so the line under the tabs stays under them; the keyboard
+	   still reaches the tabs first. */
 	.prctr-account .prctr-settings-page__tabs {
 		display: flex;
-		flex: none;
+		flex: 0 1 auto;
 		flex-wrap: wrap;
 		gap: 4px;
+		min-inline-size: 0;
 	}
 	.prctr-account .prctr-settings-page__tools {
 		align-items: center;
 		display: flex;
-		flex: 1 1 0;
+		flex: 1 0 auto;
 		gap: 12px;
 		justify-content: flex-end;
 		min-inline-size: 0;
 		margin-block-end: 4px;
 		margin-inline-start: auto;
-	}
-	@container (max-width: 740px) {
-		.prctr-account .prctr-settings-page__toolbar {
-			flex-wrap: wrap;
-		}
-
-		.prctr-account .prctr-settings-page__tabs {
-			flex: 0 1 auto;
-		}
-
-		.prctr-account .prctr-settings-page__tools {
-			flex-basis: auto;
-		}
 	}
 	.prctr-account .prctr-settings-page__tab {
 		align-items: center;
@@ -135,9 +128,9 @@
 		color: var(--prctr-color-text-tertiary);
 		box-shadow: inset 0 0 0 1px var(--prctr-color-border-field);
 		display: flex;
-		flex: 0 1 220px;
+		flex: 1 1 140px;
 		gap: 6px;
-		max-inline-size: 100%;
+		max-inline-size: 220px;
 		min-inline-size: 140px;
 		padding: 0 10px;
 	}
@@ -152,6 +145,8 @@
 		outline: 2px solid var(--prctr-color-border-focus);
 		outline-offset: -1px;
 	}
+	/* The input takes no width of its own, so the field asks the tab bar only for its 140 px
+	   minimum and the tools wrap only when even that does not fit. */
 	.prctr-account .prctr-settings-page__find-input {
 		background: transparent;
 		border: 0;
@@ -159,6 +154,7 @@
 		flex: 1;
 		font: inherit;
 		font-size: 13px;
+		inline-size: 0;
 		min-inline-size: 0;
 		outline: none;
 	}
@@ -332,9 +328,10 @@
 		text-wrap: pretty;
 	}
 
-	/* A row's select is one width down the page, and Reset is a 32 px icon beside the control. */
+	/* A row's select is one width down the page, and grows when its value needs more, as in a
+	   wide font; Reset is a 32 px icon beside the control. */
 	.prctr-account .prctr-settings-page__row > .prctr-select {
-		inline-size: 220px;
+		min-inline-size: 220px;
 	}
 	.prctr-account .prctr-settings-page__row > .prctr-settings-page__reset {
 		block-size: 32px;
