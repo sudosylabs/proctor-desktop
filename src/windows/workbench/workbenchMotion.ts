@@ -16,9 +16,14 @@ export interface LeaveOptions {
 	readonly toward?: Element | string;
 	/** How far a note sinks as it goes, in pixels. */
 	readonly offset?: number;
+	/** How far a side panel slides back out towards its edge, in pixels. */
+	readonly slide?: number;
 	/** Leaves in the short duration, and at once with reduced motion. */
 	readonly quick?: boolean;
 }
+
+/** How long past its end a leave waits for the window to report it finished. */
+const LEAVE_GRACE = 50;
 
 /** How small an overlay starts as it grows into place: never from zero. */
 const POP_SCALE = 0.96;
@@ -74,6 +79,20 @@ export class WorkbenchMotion extends Disposable {
 		);
 	}
 
+	/** A side panel arrives from its edge: it fades in and slides `offset` pixels into place. */
+	slideIn(target: Element, offset: number): Animation | undefined {
+		if (this.reduced) { return this.fadeIn(target); }
+
+		return this.animate(
+			target,
+			[
+				{ opacity: 0, transform: `translateX(${offset}px)` },
+				{ opacity: 1, transform: 'none' }
+			],
+			{ duration: this.duration('slow'), easing: this.easing('entrance') }
+		);
+	}
+
 	/** Content changes where the eye already is: it fades in, in place, even with reduced motion. */
 	fadeIn(target: Element, pseudoElement?: string): Animation | undefined {
 		return this.animate(target, [{ opacity: 0 }, { opacity: 1 }], {
@@ -97,6 +116,51 @@ export class WorkbenchMotion extends Disposable {
 	}
 
 	/**
+	 * Going deeper takes the place of something leaving quickly: once that is nearly gone, the
+	 * new content fades in rising `offset` pixels. With reduced motion it only fades.
+	 */
+	riseAfterQuickLeave(target: Element, offset: number): Animation | undefined {
+		if (this.reduced) { return this.fadeInAfterQuickLeave(target); }
+
+		return this.animate(
+			target,
+			[
+				{ opacity: 0, transform: `translateY(${offset}px)` },
+				{ opacity: 1, transform: 'none' }
+			],
+			{
+				delay: this.duration('fast') / 2,
+				duration: this.duration('slow'),
+				easing: this.easing('entrance'),
+				fill: 'backwards'
+			}
+		);
+	}
+
+	/**
+	 * Something turns into something else in the same place, such as a toolbar into a selection
+	 * bar: a still picture of it as it was fades out quickly over it while `change` makes the new
+	 * one, which fades in once the picture is nearly gone.
+	 */
+	replace(target: HTMLElement, change: () => void): void {
+		const picture = this.isDisposed || this.reduced ? undefined : this.picture(target);
+		change();
+		if (picture === undefined) { return; }
+		this.leave(picture, () => picture.remove(), { quick: true });
+		this.fadeInAfterQuickLeave(target);
+	}
+
+	/**
+	 * Something laid out goes away at once, so what is around it takes its room straight away,
+	 * while a still picture of it leaves as `options` say. With reduced motion it simply goes.
+	 */
+	leaveInPlace(target: HTMLElement, remove: () => void, options: LeaveOptions): void {
+		const picture = this.isDisposed || this.reduced ? undefined : this.picture(target);
+		remove();
+		if (picture !== undefined) { this.leave(picture, () => picture.remove(), options); }
+	}
+
+	/**
 	 * Something leaves: it stops taking input at once, then mirrors how it came. An overlay
 	 * shrinks back towards what opened it (`toward`), a note sinks `offset` pixels, and both fade
 	 * out on a curve that starts at once and settles. A `quick` leave, such as a page making way
@@ -106,7 +170,7 @@ export class WorkbenchMotion extends Disposable {
 	 */
 	leave(target: HTMLElement, done: () => void, options: LeaveOptions = {}): void {
 		target.inert = true;
-		const animation = this._store.isDisposed
+		const animation = this.isDisposed
 			? undefined
 			: this.animate(target, this.leaveKeyframes(target, options), {
 				duration: this.duration(options.quick === true ? 'fast' : 'normal'),
@@ -121,10 +185,18 @@ export class WorkbenchMotion extends Disposable {
 		}
 
 		let finished = false;
+		// A window drawing no frames, such as one hidden behind others, never settles an
+		// animation's `finished`, so a timer makes sure it still goes once its time is up.
+		const timing = animation.effect?.getTiming();
+		const timer = setTimeout(
+			() => finish(),
+			Number(timing?.duration ?? 0) + Number(timing?.delay ?? 0) + LEAVE_GRACE
+		);
 
 		const finish = (): void => {
 			if (finished) { return; }
 			finished = true;
+			clearTimeout(timer);
 			this.leaving.delete(finish);
 			done();
 			// Once hidden or gone, it keeps no faded-out style for the next time it shows.
@@ -133,6 +205,36 @@ export class WorkbenchMotion extends Disposable {
 
 		this.leaving.add(finish);
 		animation.finished.then(finish, finish);
+	}
+
+	private get isDisposed(): boolean {
+		return this._store.isDisposed;
+	}
+
+	/**
+	 * A still, inert copy of `target` laid exactly over it, out of the layout, for it to leave
+	 * while the real one changes or goes. Nothing when it is not shown.
+	 */
+	private picture(target: HTMLElement): HTMLElement | undefined {
+		if (!target.isConnected || target.offsetParent === null || typeof target.animate !== 'function') {
+			return undefined;
+		}
+
+		const picture = target.cloneNode(true) as HTMLElement;
+		for (const element of [picture, ...picture.querySelectorAll('[id]')]) { element.removeAttribute('id'); }
+		picture.inert = true;
+		picture.setAttribute('aria-hidden', 'true');
+		picture.style.position = 'absolute';
+		picture.style.left = `${target.offsetLeft}px`;
+		picture.style.top = `${target.offsetTop}px`;
+		picture.style.width = `${target.offsetWidth}px`;
+		picture.style.height = `${target.offsetHeight}px`;
+		picture.style.margin = '0';
+		picture.style.boxSizing = 'border-box';
+		picture.style.pointerEvents = 'none';
+		target.after(picture);
+
+		return picture;
 	}
 
 	/** Shows `target` as it is now, ending any motion still running or waiting on it. */
@@ -186,6 +288,13 @@ export class WorkbenchMotion extends Disposable {
 			return [
 				{ opacity: 1, transform: 'none', transformOrigin: origin },
 				{ opacity: 0, transform: `scale(${POP_SCALE})`, transformOrigin: origin }
+			];
+		}
+
+		if (options.slide !== undefined) {
+			return [
+				{ opacity: 1, transform: 'none' },
+				{ opacity: 0, transform: `translateX(${options.slide}px)` }
 			];
 		}
 

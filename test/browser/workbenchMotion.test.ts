@@ -18,7 +18,8 @@ const tokens: Readonly<Record<string, string>> = {
 	'--prctr-motion-duration-fade': '140ms',
 	'--prctr-motion-easing-standard': 'cubic-bezier(0.2, 0, 0, 1)',
 	'--prctr-motion-easing-entrance': 'cubic-bezier(0, 0, 0, 1)',
-	'--prctr-motion-easing-exit': 'cubic-bezier(0.3, 0, 1, 1)'
+	'--prctr-motion-easing-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+	'--prctr-motion-delay-indicator': '300ms'
 };
 
 function keyframes(animation: Animation | undefined): ComputedKeyframe[] {
@@ -108,6 +109,83 @@ suite('Window motion', () => {
 		assert.strictEqual(last?.opacity, '0');
 		assert.strictEqual(last?.transform, 'scale(0.96)');
 		assert.strictEqual(last?.transformOrigin, '95% -14%');
+	});
+
+	test('a side panel slides in from its edge as it fades in', () => {
+		const motion = store.add(new WorkbenchMotion(window));
+
+		const [first, last] = keyframes(motion.slideIn(box(200, 0, 100, 300), 16));
+
+		assert.strictEqual(first?.opacity, '0');
+		assert.strictEqual(first?.transform, 'translateX(16px)');
+		assert.strictEqual(last?.transform, 'none');
+	});
+
+	test('going into a record rises into place once the page it leaves is nearly gone', () => {
+		const motion = store.add(new WorkbenchMotion(window));
+
+		const animation = motion.riseAfterQuickLeave(box(0, 0, 100, 100), 8);
+
+		assert.strictEqual(keyframes(animation)[0]?.transform, 'translateY(8px)');
+		assert.strictEqual(animation!.effect!.getTiming().delay, 40);
+	});
+
+	test('something replaced in place leaves a still picture of itself over the new one', () => {
+		const motion = store.add(new WorkbenchMotion(window));
+		const bar = box(10, 20, 200, 44);
+		bar.textContent = 'Filters';
+
+		motion.replace(bar, () => {
+			bar.textContent = '3 selected';
+		});
+
+		const picture = bar.nextElementSibling as HTMLElement;
+		assert.strictEqual(picture.textContent, 'Filters');
+		assert.ok(picture.inert);
+		assert.strictEqual(picture.getAttribute('aria-hidden'), 'true');
+		assert.deepStrictEqual([picture.style.left, picture.style.top, picture.style.width], ['10px', '20px', '200px']);
+		assert.strictEqual(keyframes(picture.getAnimations()[0])[1]?.opacity, '0');
+		assert.strictEqual(keyframes(bar.getAnimations()[0])[0]?.opacity, '0');
+	});
+
+	test('with reduced motion a replacement happens at once, with no picture', () => {
+		window.documentElement.dataset.prctrMotion = 'reduced';
+		const motion = store.add(new WorkbenchMotion(window));
+		const bar = box(0, 0, 200, 44);
+
+		motion.replace(bar, () => {
+			bar.textContent = '3 selected';
+		});
+
+		assert.strictEqual(bar.nextElementSibling, null);
+		assert.strictEqual(bar.textContent, '3 selected');
+	});
+
+	test('a closing side panel gives its room back at once while its picture slides out', () => {
+		const motion = store.add(new WorkbenchMotion(window));
+		const panel = box(200, 0, 100, 300);
+
+		motion.leaveInPlace(panel, () => {
+			panel.hidden = true;
+		}, { slide: 16 });
+
+		const picture = panel.nextElementSibling as HTMLElement;
+		assert.ok(panel.hidden);
+		assert.strictEqual(keyframes(picture.getAnimations()[0])[1]?.transform, 'translateX(16px)');
+	});
+
+	test('something leaving still goes when the window draws no frames to finish its fade', async () => {
+		const motion = store.add(new WorkbenchMotion(window));
+		const toast = box(0, 0, 100, 40);
+		let gone = false;
+
+		motion.leave(toast, () => {
+			gone = true;
+		}, { quick: true });
+		toast.getAnimations()[0]!.pause();
+		await new Promise((resolve) => setTimeout(resolve, 200));
+
+		assert.ok(gone);
 	});
 
 	test('its owner going away finishes whatever is still leaving', () => {

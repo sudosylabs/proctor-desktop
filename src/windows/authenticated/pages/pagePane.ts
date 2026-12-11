@@ -42,6 +42,10 @@ export interface PageView extends IDisposable {
 }
 
 /** What a pane shows: one page's heading, description and content. */
+/** How far a record rises as you go into it, and a side panel slides in from the edge, in pixels. */
+const RECORD_RISE = 8;
+const SIDE_SLIDE = 16;
+
 export interface PageContent {
 	/** Names the page in the DOM, as in `data-page`, and in its heading's id. */
 	readonly id: string;
@@ -65,7 +69,10 @@ export interface PagePaneOptions {
 	readonly className: string;
 	/** How the area's failure reasons read in sections and dialogs. */
 	describeFailure(reason: string): string;
-	/** Changing page crossfades in place, as the area's accepted motion draws it. */
+	/**
+	 * Changing page crossfades in place, as the area's accepted motion draws it, and going into a
+	 * record from a list rises into place.
+	 */
 	readonly crossfade?: boolean;
 }
 
@@ -184,12 +191,12 @@ export class PagePane extends Disposable {
 			this._register(createProctorIcon(document, { id: 'action.close', size: 16 })).element
 		);
 		sideHeader.append(close);
-		this._register(addDisposableListener(close, 'click', () => this.closeSide()));
+		this._register(addDisposableListener(close, 'click', () => this.closeSide(true)));
 		this._register(
 			addDisposableListener(this.side, 'keydown', (event) => {
 				if (event.key !== 'Escape' || event.defaultPrevented) { return; }
 				event.preventDefault();
-				this.closeSide();
+				this.closeSide(true);
 			})
 		);
 		this.element = $('section.prctr-page-pane', {}, this.scroll.getDomNode(), this.side);
@@ -221,7 +228,7 @@ export class PagePane extends Disposable {
 			(reason) => options.describeFailure(reason),
 			(heading) => this.setHeading(heading),
 			(notification) => notifications.post(notification),
-			{ show: (side) => this.showSide(side), close: () => this.closeSide() },
+			{ show: (side) => this.showSide(side), close: () => this.closeSide(true) },
 			(element) => this.reveal(element)
 		);
 		this.scopedInstantiationService = this._register(
@@ -292,21 +299,35 @@ export class PagePane extends Disposable {
 		side.render(this.sideBody, store);
 		this.side.hidden = false;
 		this.scroll.scanDomNode();
+
+		// The list makes room at once; the panel slides in from the edge, or, already open,
+		// crossfades to the next record.
+		if (previous === undefined) { this.motion.slideIn(this.side, SIDE_SLIDE); }
+		else { this.motion.fadeIn(this.sideBody); }
 	}
 
-	private closeSide(): void {
+	/** Closes the side panel; `animate` slides it back out, as a person closing it sees. */
+	private closeSide(animate = false): void {
 		const shown = this.sideShown;
 		if (shown === undefined) { return; }
 		this.sideShown = undefined;
-		this.sideStore.clear();
-		this.sideBody.replaceChildren();
-		this.side.hidden = true;
-		this.scroll.scanDomNode();
+
+		const hide = (): void => {
+			this.sideStore.clear();
+			this.sideBody.replaceChildren();
+			this.side.hidden = true;
+			this.scroll.scanDomNode();
+		};
+
+		if (animate) { this.motion.leaveInPlace(this.side, hide, { slide: SIDE_SLIDE }); }
+		else { this.motion.stop(this.side); hide(); }
+
 		shown.onDidClose?.();
 	}
 
 	/** Builds a page afresh in place of the one shown. */
 	show(content: PageContent): void {
+		const deeper = content.width === 'record' && this.element.dataset.width !== 'record';
 		this.closeSide();
 		this.clear();
 		this.element.dataset.page = content.id;
@@ -322,10 +343,13 @@ export class PagePane extends Disposable {
 		this.page.value.setVisible(this.visible);
 		this.scroll.setScrollPosition({ scrollTop: 0 });
 
-		// Pages are peers: the old one fades out, then the new one fades in, in place.
+		// Pages are peers: the old one fades out, then the new one fades in, in place. Only going
+		// into a record from a list rises, so depth reads as depth.
 		if (this.replacing) {
 			this.replacing = false;
-			this.entering = this.motion.fadeInAfterQuickLeave(this.content);
+			this.entering = deeper
+				? this.motion.riseAfterQuickLeave(this.content, RECORD_RISE)
+				: this.motion.fadeInAfterQuickLeave(this.content);
 		}
 	}
 
