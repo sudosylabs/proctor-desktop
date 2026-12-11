@@ -142,7 +142,7 @@ void test('sandboxed Chromium renderer runs deterministic browser fixtures', asy
 		assert.equal(renderer.fixture, 'browser-harness', 'fixture');
 		assert.equal(renderer.ready, 'true', 'ready');
 		assert.equal(renderer.activations, '1', 'activations');
-		assert.equal(renderer.browserOwnerTests, '135', 'browser owner tests');
+		assert.equal(renderer.browserOwnerTests, '141', 'browser owner tests');
 		assert.equal(renderer.workbenchKernelTests, '27', 'workbench kernel tests');
 		assert.equal(
 			renderer.controlExplorer,

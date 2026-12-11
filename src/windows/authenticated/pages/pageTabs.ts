@@ -9,6 +9,7 @@ import { createElementFactory } from '../../workbench/documentElements.js';
 import { addDisposableListener } from '../../../vs/base/browser/dom.js';
 import { Emitter, type Event } from '../../../vs/base/common/event.js';
 import { Disposable } from '../../../vs/base/common/lifecycle.js';
+import { WorkbenchMotion } from '../../workbench/workbenchMotion.js';
 import './media/pageTabs.css';
 
 export interface PageTab<T extends string> {
@@ -19,13 +20,16 @@ export interface PageTab<T extends string> {
 /**
  * Views of one record side by side, such as a unit's programmes and its members: an underlined
  * tab strip. Arrow keys, Home and End move between tabs and choose; only the chosen tab is in
- * the tab order. The owner shows the chosen view.
+ * the tab order. The owner shows the chosen view; a view named with `setPanel` fades in as it
+ * is chosen, while the underline moves at once.
  */
 export class PageTabs<T extends string> extends Disposable {
 	readonly element: HTMLElement;
 	private readonly tabs: readonly { readonly id: T; readonly button: HTMLButtonElement }[];
 	private readonly counts = new Map<T, HTMLElement>();
 	private readonly marks = new Map<T, HTMLElement>();
+	private readonly panels = new Map<T, HTMLElement>();
+	private readonly motion: WorkbenchMotion;
 	private current: T;
 	private static next = 0;
 	private readonly prefix = `prctr-page-tabs-${PageTabs.next++}`;
@@ -41,6 +45,7 @@ export class PageTabs<T extends string> extends Disposable {
 	constructor(host: HTMLElement, label: string, tabs: readonly PageTab<T>[], value: T) {
 		super();
 		const $ = createElementFactory(host.ownerDocument);
+		this.motion = this._register(new WorkbenchMotion(host.ownerDocument));
 		this.current = value;
 		this.tabs = tabs.map((tab) => {
 			const count = $('span.prctr-page-tabs__count', { hidden: true });
@@ -150,6 +155,7 @@ export class PageTabs<T extends string> extends Disposable {
 	setPanel(id: T, panel: HTMLElement): void {
 		const tab = this.tabs.find((candidate) => candidate.id === id);
 		if (tab === undefined) { return; }
+		this.panels.set(id, panel);
 		panel.id ||= `${this.prefix}-${id}-panel`;
 		panel.setAttribute('role', 'tabpanel');
 		panel.setAttribute('aria-labelledby', tab.button.id);
@@ -161,7 +167,10 @@ export class PageTabs<T extends string> extends Disposable {
 		this.current = id;
 		this.render();
 		if (focus) { this.tabs.find((tab) => tab.id === id)?.button.focus(); }
-		if (changed) { this.changeEmitter.fire(id); }
+		if (!changed) { return; }
+		this.changeEmitter.fire(id);
+		const panel = this.panels.get(id);
+		if (panel !== undefined) { this.motion.fadeIn(panel); }
 	}
 
 	private requestMenu(id: T): void {

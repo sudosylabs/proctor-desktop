@@ -601,7 +601,10 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 		key(note, 'Escape');
 		check(note.hidden && document.activeElement === notice, 'Escape closes the note');
 		navigation.setProductStatus(undefined);
-		check(notice.hidden, 'The notice leaves with the fact');
+		for (const leaving of notice.getAnimations()) { leaving.finish(); }
+		await Promise.resolve();
+		await Promise.resolve();
+		check(notice.hidden, 'The notice fades out with the fact');
 
 		step('The bell counts unread notifications and opens them beside the rail.');
 		const center = result.instantiationService.invokeFunction((accessor) =>

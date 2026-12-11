@@ -8,7 +8,7 @@
 import { createElementFactory } from '../workbench/documentElements.js';
 import { addDisposableListener } from '../../vs/base/browser/dom.js';
 import { Emitter, type Event } from '../../vs/base/common/event.js';
-import { Disposable, MutableDisposable, type IDisposable } from '../../vs/base/common/lifecycle.js';
+import { Disposable, MutableDisposable, toDisposable, type IDisposable } from '../../vs/base/common/lifecycle.js';
 import type { LocalizationContext } from '../../shared/localization.js';
 import { isProfilePhotoDataUrl } from '../../shared/account/profilePhoto.js';
 import { createProctorIcon, type ProctorIconControl } from '../workbench/theme/proctorIcon.js';
@@ -21,6 +21,7 @@ import {
 import { authenticatedMessages as m, type AuthenticatedMessage } from './authenticatedMessages.js';
 import { RovingFocus } from './rovingFocus.js';
 import { IdGenerator } from '../../vs/base/common/idGenerator.js';
+import { WorkbenchMotion } from '../workbench/workbenchMotion.js';
 import './media/areaRail.css';
 
 const areaPresentation: Readonly<
@@ -81,6 +82,9 @@ export class AreaRail extends Disposable {
 	private readonly roving: RovingFocus;
 	private readonly noticeHover: (target: HTMLElement, label: string) => IDisposable;
 	private readonly noticeHoverStore = this._register(new MutableDisposable());
+	/** A problem waiting to show, so a blip shorter than the indicator delay shows nothing. */
+	private readonly noticeDelay = this._register(new MutableDisposable());
+	private readonly motion: WorkbenchMotion;
 
 	constructor(
 		host: HTMLElement,
@@ -91,6 +95,7 @@ export class AreaRail extends Disposable {
 		super();
 		const document = host.ownerDocument;
 		const $ = createElementFactory(document);
+		this.motion = this._register(new WorkbenchMotion(document));
 		const list = $('div.prctr-area-rail__areas');
 
 		for (const destination of productDestinations) {
@@ -248,15 +253,38 @@ export class AreaRail extends Disposable {
 
 	/** Shows, changes or removes the notice above the account; an open note follows it. */
 	setNotice(notice: RailNotice | undefined): void {
+		const showing = !this.notice.hidden;
 		this.current = notice;
-		this.notice.hidden = notice === undefined;
+		this.noticeDelay.clear();
 
 		if (notice === undefined) {
 			this.setNoteOpen(false);
 			this.noticeHoverStore.clear();
 
+			// Back to normal: the notice fades out, unless another arrived meanwhile.
+			if (showing) {
+				this.motion.leave(this.notice, () => {
+					if (this.current === undefined) { this.notice.hidden = true; }
+					this.notice.inert = false;
+				});
+			} else { this.notice.hidden = true; }
+
 			return;
 		}
+
+		this.motion.stop(this.notice);
+		this.notice.inert = false;
+
+		// A problem such as losing the connection shows only once it has lasted the indicator
+		// delay, then fades in; a fact about access shows at once.
+		if (!showing && notice.tone === 'problem') {
+			const timer = setTimeout(() => {
+				this.noticeDelay.clear();
+				this.notice.hidden = false;
+				this.motion.fadeIn(this.notice);
+			}, this.motion.indicatorDelay);
+			this.noticeDelay.value = toDisposable(() => clearTimeout(timer));
+		} else { this.notice.hidden = false; }
 
 		const icon = notice.tone === 'problem' ? 'status.offline' : 'status.info';
 		this.noticeIcon.setState({ id: icon, size: 20 });

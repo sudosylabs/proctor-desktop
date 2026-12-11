@@ -17,6 +17,7 @@ import { addDays, dayOf, timeOf } from '../../../shared/values/calendarDays.js';
 import { Disposable, toDisposable } from '../../../vs/base/common/lifecycle.js';
 import { createProctorIcon, proctorIconFactory } from '../../workbench/theme/proctorIcon.js';
 import type { ProctorIconId } from '../../../shared/theme/proctorIcons.js';
+import { WorkbenchMotion } from '../../workbench/workbenchMotion.js';
 import './media/pageFilters.css';
 
 /** Typing settles for this long before a search is sent. */
@@ -51,6 +52,7 @@ export class PageFilters extends Disposable {
 	private moreButton: ButtonControl | undefined;
 	private moreAvailable = true;
 	private readonly clearButton: ButtonControl;
+	private readonly motion: WorkbenchMotion;
 
 	constructor(
 		host: HTMLElement,
@@ -60,6 +62,7 @@ export class PageFilters extends Disposable {
 	) {
 		super();
 		const $ = createElementFactory(host.ownerDocument);
+		this.motion = this._register(new WorkbenchMotion(host.ownerDocument));
 		this.note = $('span.prctr-page-filters__note', { attrs: { 'aria-live': 'polite' } });
 		this.selectionCount = $('span.prctr-page-filters__count', {
 			attrs: { 'aria-live': 'polite' }
@@ -111,8 +114,17 @@ export class PageFilters extends Disposable {
 	 */
 	setSelection(count: string | undefined, label?: string): void {
 		const selecting = count !== undefined;
-		this.element.dataset.selecting = String(selecting);
-		this.selection.hidden = !selecting;
+
+		const apply = (): void => {
+			this.element.dataset.selecting = String(selecting);
+			this.selection.hidden = !selecting;
+		};
+
+		// The bar takes the toolbar's place: one fades out as the other fades in. The count
+		// itself changes at once.
+		if (String(selecting) === (this.element.dataset.selecting ?? 'false')) { apply(); }
+		else { this.motion.replace(this.element, apply); }
+
 		this.selectionCount.textContent = count ?? '';
 		if (label !== undefined) { this.selection.setAttribute('aria-label', label); }
 	}

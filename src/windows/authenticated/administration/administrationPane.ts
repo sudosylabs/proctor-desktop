@@ -34,7 +34,8 @@ export class AdministrationPane extends Disposable implements WorkbenchPane {
 		this.pane = this._register(
 			instantiationService.createInstance(PagePane, document, {
 				className: 'prctr-administration',
-				describeFailure: (reason) => format.failure(reason)
+				describeFailure: (reason) => format.failure(reason),
+				crossfade: true
 			})
 		);
 	}
