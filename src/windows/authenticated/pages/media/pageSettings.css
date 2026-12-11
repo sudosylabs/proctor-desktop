@@ -168,13 +168,11 @@
 	.prctr-page-settings .prctr-page-settings__control .prctr-text-field__input {
 		block-size: 32px;
 		box-sizing: border-box;
-		border-radius: 6px;
 		font-size: 13px;
 	}
 	.prctr-page-settings .prctr-page-settings__control .prctr-text-field__box {
 		block-size: 32px;
 		box-sizing: border-box;
-		border-radius: 6px;
 		font-size: 13px;
 	}
 	.prctr-page-settings

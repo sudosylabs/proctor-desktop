@@ -22,7 +22,7 @@
 	.prctr-text-field .prctr-text-field__input {
 		background: var(--prctr-theme-input-background);
 		border: var(--prctr-shape-stroke-default) solid var(--prctr-theme-input-border, transparent);
-		border-radius: var(--prctr-shape-radius-small);
+		border-radius: var(--prctr-shape-radius-control);
 		color: var(--prctr-theme-input-foreground);
 		font: var(--prctr-typography-weight-regular)
 			var(--prctr-typography-body-size)/var(--prctr-typography-body-lineHeight)
@@ -36,7 +36,7 @@
 		align-items: center;
 		background: var(--prctr-theme-input-background);
 		border: var(--prctr-shape-stroke-default) solid var(--prctr-theme-input-border, transparent);
-		border-radius: var(--prctr-shape-radius-small);
+		border-radius: var(--prctr-shape-radius-control);
 		display: flex;
 		min-inline-size: 0;
 	}
