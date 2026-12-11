@@ -30,6 +30,7 @@ import {
 import { createProctorIcon, proctorIconFactory } from '../../../workbench/theme/proctorIcon.js';
 import type { ProctorIconId } from '../../../../shared/theme/proctorIcons.js';
 import { PageRead } from '../../pages/pageRead.js';
+import { WorkbenchMotion } from '../../../workbench/workbenchMotion.js';
 import { createRowMenuButton } from '../../pages/rowMenuButton.js';
 import { PageSection, type PageEmpty, type PageRowAction } from '../../pages/pageSection.js';
 import { IPagePaneContext } from '../../pages/pagePaneContext.js';
@@ -205,6 +206,11 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 	private readonly headRow: HTMLTableRowElement;
 	private readonly body: HTMLTableSectionElement;
 	private readonly foot: HTMLElement;
+	/** Says the list changed under the rows shown, with Show changes. */
+	private readonly changed: HTMLElement;
+	private readonly changedText: HTMLElement;
+	private readonly showChanges: ButtonControl;
+	private readonly motion: WorkbenchMotion;
 	private readonly range: HTMLElement;
 	private readonly hint: HTMLElement;
 	private readonly steps: HTMLElement;
@@ -238,6 +244,21 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 	private page = 1;
 	private active = false;
 	private items: readonly AdminListItem<K>[] = [];
+	/**
+	 * The read whose rows are shown. A newer answer from the same read never moves them: rows
+	 * that stay take their new values in place, rows that left are held, and new rows wait for
+	 * Show changes.
+	 */
+	private shownRead: object | undefined;
+	/**
+	 * Whether the rows shown came from the server since the read began, rather than from the
+	 * window's memory of an earlier visit; only those are held.
+	 */
+	private settled = false;
+	/** Shown rows the latest answer no longer has. */
+	private held = new Set<string>();
+	/** Whether the latest answer would show other rows or another order. */
+	private waiting = false;
 	/** The first page's count, kept while the person moves through later pages. */
 	private total: { readonly count: number; readonly atLeast: boolean } | undefined;
 	private readonly chosen = new Set<string>();
@@ -370,6 +391,22 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 		this._register(this.previous.onDidRequest(() => this.showPage(this.page - 1, true)));
 		this._register(this.next.onDidRequest(() => this.showPage(this.page + 1, true)));
 		if (options.fixedPageSize !== true) { tools.append(this.pageSizeButton.element); }
+		this.motion = this._register(new WorkbenchMotion(document));
+		this.changedText = $('span.prctr-admin-list__changed-text');
+		this.changed = $(
+			'div.prctr-admin-list__changed',
+			{ hidden: true, attrs: { role: 'status' } },
+			this.changedText
+		);
+		this.showChanges = this._register(
+			new ButtonControl(this.changed, {
+				variant: 'ghost',
+				size: 'small',
+				label: format.text('listShowChanges'),
+				icon: proctorIconFactory('action.retry', 16)
+			})
+		);
+		this._register(this.showChanges.onDidRequest(() => this.applyChanges()));
 		this.foot = $(
 			'div.prctr-admin-list__foot',
 			{},
@@ -383,7 +420,7 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 			this.frame,
 			$('div.prctr-admin-list__fade', { attrs: { 'aria-hidden': 'true' } })
 		);
-		this.root = $('div.prctr-admin-list', {}, this.wrap, this.foot);
+		this.root = $('div.prctr-admin-list', {}, this.changed, this.wrap, this.foot);
 		this.section.content.append(this.root);
 		this.wrap.hidden = true;
 		this.foot.hidden = true;
@@ -619,6 +656,8 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 			}
 			| undefined;
 		const state = read.state;
+		const items = data === undefined ? [] : this.hold(read, data.items);
+		if (state.kind === 'ready' && this.shownRead === read) { this.settled = true; }
 		const retry =
 			state.kind === 'failed' && !retriable(state.reason)
 				? undefined
@@ -629,7 +668,7 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 		// The section's empty state applies only when the table has no rows of its own.
 		const shown = filtered ? this.noMatch(this.options.filteredEmpty!) : this.options.empty;
 		const empty =
-			data !== undefined && data.items.length > 0
+			items.length > 0
 				? false
 				: {
 					icon: this.options.icon,
@@ -659,7 +698,8 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 			return;
 		}
 
-		this.items = data.items;
+		this.items = items;
+		this.renderChanged();
 
 		if (this.page === 1 && data.total !== undefined) { this.total = { count: data.total, atLeast: data.totalAtLeast === true }; }
 
@@ -668,6 +708,7 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 
 		this.renderRows();
 		const first = (this.page - 1) * this.pageSize + 1;
+		// The range counts the server's rows; a held row is extra until Show changes.
 		const last = first + data.items.length - 1;
 		const hasNext = data.cursor !== undefined;
 		const paged = this.page > 1 || hasNext;
@@ -685,8 +726,8 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 					)
 				});
 		// Every list says how many it shows, and keeps its steps in place, disabled on one page.
-		this.range.hidden = data.items.length === 0;
-		this.steps.hidden = data.items.length === 0;
+		this.range.hidden = items.length === 0;
+		this.steps.hidden = items.length === 0;
 		this.previous.setState({
 			label: this.format.text('pagerPrevious'),
 			icon: proctorIconFactory('action.back', 14),
@@ -698,7 +739,7 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 			disabled: !hasNext
 		});
 		this.updateFoot();
-		if (state.kind === 'ready') { this.loadEmitter.fire(data.items); }
+		if (state.kind === 'ready') { this.loadEmitter.fire(items); }
 
 		if (this.announce && state.kind === 'ready') {
 			this.announce = false;
@@ -707,6 +748,104 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 				'.prctr-admin-list__open, .prctr-admin-list__more, .prctr-admin-list__select'
 			);
 			if (target !== null) { target.focus(); }
+		}
+	}
+
+	/**
+	 * The rows to show for an answer. A new read shows its rows as they come. A later answer of
+	 * the read already shown keeps every row in its place: a row that stays takes its new
+	 * values, a row that left is held, and the rest waits for Show changes.
+	 */
+	private hold(read: object, next: readonly AdminListItem<K>[]): readonly AdminListItem<K>[] {
+		const shown = this.items;
+
+		if (this.shownRead !== read || shown.length === 0 || !this.settled) {
+			if (this.shownRead !== read) { this.settled = false; }
+			this.shownRead = read;
+			this.release();
+
+			return next;
+		}
+
+		const id = (item: AdminListItem<K>): string => this.options.rowId(item);
+		const fresh = new Map(next.map((item) => [id(item), item]));
+		const held = new Set(shown.filter((item) => !fresh.has(id(item))).map(id));
+		const same =
+			held.size === 0 &&
+			next.length === shown.length &&
+			next.every((item, index) => id(item) === id(shown[index]!));
+
+		if (same) {
+			this.release();
+
+			return next;
+		}
+
+		this.held = held;
+		this.waiting = true;
+		let unchosen = false;
+
+		for (const key of held) { unchosen = this.chosen.delete(key) || unchosen; }
+
+		if (unchosen) { this.selectionEmitter.fire(this.selection); }
+
+		return shown.map((item) => fresh.get(id(item)) ?? item);
+	}
+
+	private release(): void {
+		this.held = new Set();
+		this.waiting = false;
+	}
+
+	/** The note above the rows: it fades in when the list first changes under them. */
+	private renderChanged(): void {
+		const showing = !this.changed.hidden;
+		this.changed.hidden = !this.waiting;
+		if (!this.waiting) { return; }
+		const filtered = this.options.filtered?.(this.query) ?? hasFilter(this.query);
+		const only = this.held.size === 1 && this.items.length > 0 ? this.heldName() : undefined;
+		this.changedText.textContent =
+			filtered && only !== undefined && this.onlyLeft()
+				? this.format.text('listHeldOne', { name: only })
+				: this.format.text('listChanged');
+		if (!showing) { this.motion.fadeIn(this.changed); }
+	}
+
+	private heldName(): string | undefined {
+		const item = this.items.find((row) => this.held.has(this.options.rowId(row)));
+
+		return item === undefined ? undefined : this.options.rowName(item);
+	}
+
+	/**
+	 * Whether the only change is rows leaving: the rows that stay keep their order at the top,
+	 * and anything after them only moved up from the next page to fill the room.
+	 */
+	private onlyLeft(): boolean {
+		const next = (this.read.value?.data as { readonly items?: readonly AdminListItem<K>[] } | undefined)?.items ?? [];
+		const kept = this.items.filter((item) => !this.held.has(this.options.rowId(item)));
+
+		return (
+			next.length <= this.items.length &&
+			kept.every((item, index) => next[index] !== undefined && this.options.rowId(item) === this.options.rowId(next[index]))
+		);
+	}
+
+	/** Shows the list as the server has it now, crossfading the rows. */
+	private applyChanges(): void {
+		const hadFocus = this.changed.contains(this.root.ownerDocument.activeElement);
+		this.motion.replace(this.wrap, () => {
+			this.items = [];
+			this.render();
+		});
+
+		if (hadFocus) {
+			const target = this.body.querySelector<HTMLElement>(
+				'.prctr-admin-list__open, .prctr-admin-list__more, .prctr-admin-list__select'
+			);
+
+			if (target !== null) { target.focus(); }
+			else { this.table.focus(); }
 		}
 	}
 
@@ -800,12 +939,19 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 			const id = this.options.rowId(item);
 			const name = this.options.rowName(item);
 			const on = this.chosen.has(id);
+			// A row that left the list stays, quiet and without its actions, until Show changes.
+			const held = this.held.has(id);
 			const cells = columns.map((column) => column.cell(item));
 			const extra = plan.hidden
 				.map((index) => foldedText(columns[index]!, cells[index]!))
 				.filter((text): text is string => text !== undefined);
 			const row = $('tr', {
-				data: { rowId: id, selected: String(on), current: String(id === this.current) }
+				data: {
+					rowId: id,
+					selected: String(on),
+					current: String(id === this.current),
+					held: String(held)
+				}
 			});
 
 			if (this.pageAll !== undefined) {
@@ -814,6 +960,7 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 					attrs: { 'aria-label': this.format.text('listSelectRow', { name }) }
 				});
 				box.checked = on;
+				box.disabled = held;
 				this.rowStore.add(
 					addDisposableListener(box, 'change', () => {
 						if (box.checked) { this.chosen.add(id); }
@@ -845,6 +992,7 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 					}
 				});
 				const content = this.renderCell($, cell);
+				if (held && index === plan.first) { this.markHeld($, content); }
 
 				if (index === plan.first && this.options.open !== undefined) {
 					const open = $('button.prctr-admin-list__open', { type: 'button' }, content);
@@ -860,7 +1008,13 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 			if (this.options.actions !== undefined) {
 				const actions = this.options.actions(item);
 				const td = $('td', { data: { kind: 'more' } });
-				if (actions.length > 0) { td.append(this.createMenuButton($, name, actions)); }
+
+				if (actions.length > 0) {
+					const more = this.createMenuButton($, name, actions);
+					more.disabled = held;
+					td.append(more);
+				}
+
 				row.append(td);
 			}
 
@@ -1131,6 +1285,18 @@ export class AdminList<K extends AdminListKind> extends Disposable {
 			case 'empty':
 				return $('span');
 		}
+	}
+
+	/** Labels a held row's first cell beside its name, as the boards draw it. */
+	private markHeld($: ReturnType<typeof createElementFactory>, content: HTMLElement): void {
+		const primary = content.querySelector<HTMLElement>('.prctr-admin-list__primary');
+		if (primary === null) { return; }
+		const line = $('span.prctr-admin-list__line');
+		primary.replaceWith(line);
+		line.append(
+			primary,
+			$('span.prctr-admin-list__held', { textContent: this.format.text('listHeld') })
+		);
 	}
 
 	private createMenuButton(

@@ -124,6 +124,28 @@ const sharedMessages = Object.freeze({
 		defaultMessage: '{column}, sorted from last to first',
 		description: 'Accessible name of a column header sorted in descending order.'
 	}),
+	listChanged: defineMessage({
+		id: 'administration.list.changed',
+		defaultMessage: 'This list changed since you opened it.',
+		description:
+			'Above a list whose rows the server changed while it was open; the rows stay where they were until Show changes.'
+	}),
+	listHeldOne: defineMessage({
+		id: 'administration.list.held.one',
+		defaultMessage: '{name} no longer matches these filters.',
+		description:
+			'Above a filtered list where one shown row, named here, left the list; it stays, dimmed, until Show changes.'
+	}),
+	listHeld: defineMessage({
+		id: 'administration.list.held',
+		defaultMessage: 'No longer in this list',
+		description: 'Label beside the name of a row that left the list but is kept in place until Show changes.'
+	}),
+	listShowChanges: defineMessage({
+		id: 'administration.list.changes.show',
+		defaultMessage: 'Show changes',
+		description: 'Button that shows the list as the server has it now, after it changed.'
+	}),
 	listScrollHint: defineMessage({
 		id: 'administration.list.scroll.hint',
 		defaultMessage: 'Scroll sideways for more columns',
