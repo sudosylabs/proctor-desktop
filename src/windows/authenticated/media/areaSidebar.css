@@ -100,8 +100,10 @@
 		display: none;
 	}
 
+	/* A label too long for the sidebar, as in a wide font, wraps onto a second line, with the
+	   icon and count level with its first. */
 	.prctr-area-sidebar .prctr-area-sidebar__entry {
-		align-items: center;
+		align-items: flex-start;
 		background: transparent;
 		border: 0;
 		border-radius: 8px;
@@ -115,7 +117,7 @@
 		inline-size: 100%;
 		line-height: 20px;
 		min-block-size: 32px;
-		padding: 0 10px;
+		padding: 6px 10px;
 		text-align: start;
 	}
 
@@ -124,6 +126,7 @@
 		.prctr-area-sidebar__group:not(:has(> .prctr-area-sidebar__section))
 		.prctr-area-sidebar__entry {
 		min-block-size: 34px;
+		padding-block: 7px;
 	}
 
 	.prctr-area-sidebar .prctr-area-sidebar__badge {
@@ -142,6 +145,7 @@
 		font-weight: var(--prctr-typography-weight-semibold);
 		justify-content: center;
 		line-height: 18px;
+		margin-block: 1px;
 		min-inline-size: 20px;
 		padding: 0 6px;
 	}
@@ -160,9 +164,7 @@
 	.prctr-area-sidebar .prctr-area-sidebar__label {
 		flex: 1;
 		min-inline-size: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		overflow-wrap: anywhere;
 	}
 
 	.prctr-area-sidebar .prctr-area-sidebar__entry:hover:not(:disabled),
@@ -182,6 +184,7 @@
 	.prctr-area-sidebar .prctr-area-sidebar__entry > .prctr-icon {
 		color: var(--prctr-color-text-secondary);
 		flex: none;
+		margin-block: 2px;
 	}
 	.prctr-area-sidebar .prctr-area-sidebar__entry[aria-current='page'] > .prctr-icon {
 		color: var(--prctr-color-text-link);

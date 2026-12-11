@@ -257,7 +257,8 @@ export class SettingRowView extends Disposable {
 				label: text.title,
 				value: String(value),
 				choices: withCurrent(choices, String(value)),
-				caret: proctorIconFactory('action.expand', 14)
+				caret: proctorIconFactory('action.expand', 14),
+				fit: 'content'
 			})
 		);
 		this._register(select.onDidChange((next) => this.chooseStored(text.choices, next)));
@@ -312,6 +313,7 @@ export class SettingRowView extends Disposable {
 				value: current,
 				choices: withCurrent(choices, current),
 				caret: proctorIconFactory('action.expand', 14),
+				fit: 'content',
 				icon: () => ({ element: swatch.element, dispose: () => swatch.element.remove() })
 			})
 		);
