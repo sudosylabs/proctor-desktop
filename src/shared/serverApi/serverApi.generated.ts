@@ -7510,8 +7510,8 @@ export interface paths {
             readonly cookie?: never;
         };
         /**
-         * Get the custom profile pictures for a directory page
-         * @description Returns the 256-pixel JPEG renditions for up to 50 distinct User IDs. Every User is checked separately using the same profile-read authorization as the single-picture operation. Users who are missing, hidden, or have no available custom JPEG are omitted. An omitted ID may be shown with initials. The response is not stored by HTTP caches.
+         * Get the profile pictures for a directory page
+         * @description Returns the picture of up to 50 distinct User IDs, as the single-picture operation serves it at 256 pixels: the custom JPEG rendition, or the default SVG drawn from the User's seed. Every User is checked separately using the same profile-read authorization as the single-picture operation. Users who are missing or hidden are omitted. A custom picture that exists but can't be read fails the request with profile_picture.unavailable. The response is not stored by HTTP caches.
          */
         readonly get: operations["listUserProfilePictures"];
         readonly put?: never;
@@ -40461,7 +40461,7 @@ export interface operations {
         };
         readonly requestBody?: never;
         readonly responses: {
-            /** @description A lookup of authorized custom JPEG profile pictures by User ID */
+            /** @description A lookup of authorized profile pictures by User ID */
             readonly 200: {
                 headers: {
                     readonly [name: string]: unknown;
@@ -40469,7 +40469,15 @@ export interface operations {
                 content: {
                     readonly "application/json": {
                         readonly pictures: {
-                            readonly [key: string]: string;
+                            readonly [key: string]: {
+                                /** @description Base64-encoded picture bytes. */
+                                readonly content: string;
+                                /**
+                                 * @description image/jpeg for a custom picture, image/svg+xml for the default.
+                                 * @enum {string}
+                                 */
+                                readonly media_type: "image/jpeg" | "image/svg+xml";
+                            };
                         };
                     };
                 };

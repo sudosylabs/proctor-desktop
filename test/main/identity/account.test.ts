@@ -171,7 +171,7 @@ void test('profile photo intents bound bytes, media types and exact strong revis
 		validateAccountResponse({ kind: 'photo', dataUrl: 'https://attacker.test/tracker', etag })
 	);
 	assert.throws(() =>
-		validateAccountResponse({ kind: 'photo', dataUrl: 'data:image/svg+xml;base64,AAA=', etag })
+		validateAccountResponse({ kind: 'photo', dataUrl: 'data:image/png;base64,AAA=', etag })
 	);
 });
 
@@ -242,8 +242,14 @@ void test('a custom account photo reaches the window as the server JPEG', async 
 	});
 });
 
-void test('a default account photo keeps its revision but sends no picture, so initials show', async (t) => {
-	assert.deepEqual(await readPhoto(t, 'image/svg+xml', Buffer.from('<svg/>')), { kind: 'photo', etag: photoEtag });
+void test('a default account photo reaches the window as the server SVG', async (t) => {
+	const picture = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#E3EEF9"/></svg>');
+
+	assert.deepEqual(await readPhoto(t, 'image/svg+xml', picture), {
+		kind: 'photo',
+		dataUrl: `data:image/svg+xml;base64,${picture.toString('base64')}`,
+		etag: photoEtag
+	});
 });
 
 void test('an account photo labelled JPEG that is not one is refused', async (t) => {

@@ -24,7 +24,7 @@ import { createProctorIcon, proctorIconFactory } from '../../workbench/theme/pro
 import { IWorkbenchOverlayService } from '../../workbench/workbenchServices.js';
 import { IPageFormatService } from './pageFormat.js';
 import { INotificationCenterService } from '../../../shared/notificationCenter/notificationCenter.js';
-import { profilePhotoDataUrlPrefix } from '../../../shared/account/profilePhoto.js';
+import { isProfilePhotoDataUrl } from '../../../shared/account/profilePhoto.js';
 import {
 	IPagePaneContext,
 	PagePaneContext,
@@ -335,7 +335,7 @@ export class PagePane extends Disposable {
 		this.description.textContent = heading.description;
 		this.description.hidden = heading.description.length === 0;
 
-		if (heading.photo?.startsWith(profilePhotoDataUrlPrefix)) {
+		if (isProfilePhotoDataUrl(heading.photo)) {
 			const image = createElementFactory(this.initials.ownerDocument)('img', {
 				alt: '',
 				src: heading.photo,

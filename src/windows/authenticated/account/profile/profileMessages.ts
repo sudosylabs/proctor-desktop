@@ -56,7 +56,7 @@ export const profileMessages = Object.freeze({
 	}),
 	confirmRemovePhotoBody: defineMessage({
 		id: 'account.profile.remove.photo.body',
-		defaultMessage: 'Your initials are shown instead until you add another photo.',
+		defaultMessage: 'Your default picture is shown until you add another photo.',
 		description: 'Explains removing the profile photo.'
 	}),
 	accountDetails: defineMessage({

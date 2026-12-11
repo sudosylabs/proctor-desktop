@@ -146,7 +146,7 @@ export class AdminPersonFilter extends Disposable {
 		const people = found.value.items;
 		if (people.length === 0) { return [{ kind: 'note', text: this.format.text('personFilterNone', { text }) }]; }
 
-		await this.photos.loaded(people, PHOTO_WAIT_MS);
+		await this.photos.loaded(people.map((person) => person.id), PHOTO_WAIT_MS);
 		if (serial !== this.serial) { return []; }
 
 		return [

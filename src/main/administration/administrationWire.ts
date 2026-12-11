@@ -7,8 +7,8 @@
 
 import type { components } from '../../shared/serverApi/serverApi.generated.js';
 import { projectionInstant } from '../../shared/serverApi/projection.js';
-import { readCustomProfilePhoto } from '../serverApi/profilePhoto.js';
-import { profilePhotoDataUrlPrefix } from '../../shared/account/profilePhoto.js';
+import { readBatchProfilePhoto, readProfilePhoto } from '../serverApi/profilePhoto.js';
+import type { ProfilePhotoMediaType } from '../../shared/account/profilePhoto.js';
 import { ServerApiError } from '../../shared/serverApi/serverApi.js';
 import {
 	ADMINISTRATION_MAX_PAGE_SIZE,
@@ -117,24 +117,25 @@ export function userMembership(m: Schema<'UserMembershipResponse'>): Item<'userM
 	};
 }
 
-/** The custom photo the server rendered. */
+/** The person's picture: their custom JPEG, or the default the server draws for them. */
 export function userPhoto(value: unknown, headers: Readonly<Record<string, string>>): AdministrationResponse {
 	return projectData('userPhoto', {
-		dataUrl: readCustomProfilePhoto(value, headers),
+		dataUrl: readProfilePhoto(value, headers),
 		etag: headers.etag ?? ''
 	});
 }
 
 export function userPhotos(
-	value: { readonly pictures: Readonly<Record<string, string>> },
+	value: {
+		readonly pictures: Readonly<Record<string, { readonly media_type: ProfilePhotoMediaType; readonly content: string }>>;
+	},
 	requested: readonly string[]
 ): AdministrationResponse {
 	const allowed = new Set(requested);
-	const items = Object.entries(value.pictures).map(([userId, jpeg]) => {
-		// /9j/ is the base64 encoding of the JPEG signature bytes FF D8 FF.
-		if (!allowed.has(userId) || !jpeg.startsWith('/9j/')) { throw new ServerApiError('invalidResponse'); }
+	const items = Object.entries(value.pictures).map(([userId, picture]) => {
+		if (!allowed.has(userId)) { throw new ServerApiError('invalidResponse'); }
 
-		return { userId, dataUrl: profilePhotoDataUrlPrefix + jpeg };
+		return { userId, dataUrl: readBatchProfilePhoto(picture.media_type, picture.content) };
 	});
 
 	return projectData('userPhotos', { items });

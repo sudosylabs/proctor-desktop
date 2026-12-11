@@ -9,7 +9,7 @@ import { combinedDisposable, type IDisposable } from '../../vs/base/common/lifec
 import { ServerApiError } from '../../shared/serverApi/serverApi.js';
 import type { SessionBinding } from '../../shared/serverApi/projection.js';
 import type { SessionApi } from '../serverApi/sessionApi.js';
-import { profilePhotoMediaType, readCustomProfilePhoto } from '../serverApi/profilePhoto.js';
+import { readProfilePhoto } from '../serverApi/profilePhoto.js';
 import {
 	changeTags,
 	type ServerChangeTags,
@@ -536,16 +536,12 @@ function isRead(intent: AccountIntent): intent is AccountRead {
 	);
 }
 
-/** The default picture keeps the local initials; only custom JPEG bytes reach the renderer. */
+/** The person's picture: their custom JPEG, or the default the server draws for them. */
 function readPhoto(value: unknown, headers: Readonly<Record<string, string>>): AccountResponse {
-	if (!(value instanceof Uint8Array) || value.length === 0) { throw new ServerApiError('invalidResponse'); }
-	const etag = headers.etag;
-	if (profilePhotoMediaType(headers) === 'image/svg+xml') { return validateAccountResponse({ kind: 'photo', etag }); }
-
 	return validateAccountResponse({
 		kind: 'photo',
-		dataUrl: readCustomProfilePhoto(value, headers),
-		etag
+		dataUrl: readProfilePhoto(value, headers),
+		etag: headers.etag
 	});
 }
 

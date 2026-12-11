@@ -930,7 +930,7 @@ export const usersMessages = Object.freeze({
 	}),
 	userRemovePhotoBody: defineMessage({
 		id: 'administration.user.remove.photo.body',
-		defaultMessage: 'Their initials are shown instead until they add a new one.',
+		defaultMessage: 'Their default picture is shown until they add a new one.',
 		description: 'Explains removing a photo.'
 	}),
 	userRemovePhotoConfirm: defineMessage({

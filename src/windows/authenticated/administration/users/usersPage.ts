@@ -359,14 +359,7 @@ export class UsersPage extends Disposable implements PageView {
 			})
 		);
 		this._register(this.list.onDidChangeSelection((users) => this.showSelection(users)));
-		this._register(this.list.onDidLoad((users) => {
-			// The server already identifies the default SVG. This table displays initials for it.
-			for (const user of users) {
-				if (user.photoKind === 'default') { this.photos.forget(user.id); }
-			}
-
-			this.photos.load(users.filter((user) => user.photoKind !== 'default').map((user) => user.id));
-		}));
+		this._register(this.list.onDidLoad((users) => this.photos.load(users.map((user) => user.id))));
 		this._register(this.photos.onDidChange((id) => {
 			const user = this.list.rows.find((row) => row.id === id);
 			if (user !== undefined) { this.list.setRowPhoto(id, user.displayName, this.userPhoto(user)); }
@@ -1049,7 +1042,7 @@ export class UsersPage extends Disposable implements PageView {
 	}
 
 	private userPhoto(user: AdminListItem<'users'>): string | undefined {
-		return user.photoKind === 'default' ? undefined : this.photos.get(user.id);
+		return this.photos.get(user.id);
 	}
 
 	private showUser(user: AdminListItem<'users'>): void {

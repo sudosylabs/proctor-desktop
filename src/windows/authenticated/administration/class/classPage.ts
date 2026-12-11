@@ -676,7 +676,7 @@ export class ClassPage extends Disposable implements PageView {
 	private async searchPeople(text: string): Promise<readonly PagePerson[]> {
 		const users = await readOnce(this.serverData, { kind: 'users', q: text, limit: 10 });
 		if (users.kind !== 'data') { return []; }
-		await this.photos.loaded(users.value.items, 400);
+		await this.photos.loaded(users.value.items.map((user) => user.id), 400);
 
 		return users.value.items.map((user) =>
 			this.personOf(user.id, user.displayName, user.email)

@@ -10,7 +10,7 @@ import { addDisposableListener } from '../../vs/base/browser/dom.js';
 import { Emitter, type Event } from '../../vs/base/common/event.js';
 import { Disposable, MutableDisposable, type IDisposable } from '../../vs/base/common/lifecycle.js';
 import type { LocalizationContext } from '../../shared/localization.js';
-import { profilePhotoDataUrlPrefix } from '../../shared/account/profilePhoto.js';
+import { isProfilePhotoDataUrl } from '../../shared/account/profilePhoto.js';
 import { createProctorIcon, type ProctorIconControl } from '../workbench/theme/proctorIcon.js';
 import type { ProctorIconId } from '../../shared/theme/proctorIcons.js';
 import {
@@ -333,7 +333,7 @@ export class AreaRail extends Disposable {
 			return;
 		}
 
-		if (!dataUrl.startsWith(profilePhotoDataUrlPrefix)) { return; }
+		if (!isProfilePhotoDataUrl(dataUrl)) { return; }
 		const $ = createElementFactory(this.element.ownerDocument);
 		const image = $('img', { alt: '', src: dataUrl, draggable: false });
 		this.avatar.replaceChildren(image);

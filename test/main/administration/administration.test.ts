@@ -415,7 +415,7 @@ void test('the user photo projects the server JPEG rendition at the directory si
 });
 
 void test('the directory photo batch projects JPEGs for the requested users', async (t) => {
-	const h = harness(() => json({ pictures: { [id]: '/9j/2Q==' } }));
+	const h = harness(() => json({ pictures: { [id]: { media_type: 'image/jpeg', content: '/9j/2Q==' } } }));
 	t.after(h.dispose);
 	assert.deepEqual(await h.service.administration(binding, { kind: 'userPhotos', userIds: [id, other] }), {
 		kind: 'data',
@@ -425,8 +425,26 @@ void test('the directory photo batch projects JPEGs for the requested users', as
 	assert.deepEqual(new URL(h.requests[0]!.url).searchParams.getAll('user_id'), [id, other]);
 });
 
+void test('the directory photo batch projects default pictures as SVGs', async (t) => {
+	const picture = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#E3EEF9"/></svg>').toString('base64');
+	const h = harness(() => json({ pictures: { [id]: { media_type: 'image/svg+xml', content: picture } } }));
+	t.after(h.dispose);
+	assert.deepEqual(await h.service.administration(binding, { kind: 'userPhotos', userIds: [id] }), {
+		kind: 'data',
+		data: { resource: 'userPhotos', value: { items: [{ userId: id, dataUrl: `data:image/svg+xml;base64,${picture}` }] } }
+	});
+});
+
+void test('the directory photo batch refuses a picture whose bytes do not match its media type', async (t) => {
+	const h = harness(() => json({ pictures: { [id]: { media_type: 'image/svg+xml', content: '/9j/2Q==' } } }));
+	t.after(h.dispose);
+	assert.deepEqual(await h.service.administration(binding, { kind: 'userPhotos', userIds: [id] }), {
+		kind: 'error', reason: 'unavailable'
+	});
+});
+
 void test('the directory photo batch refuses unrequested users', async (t) => {
-	const h = harness(() => json({ pictures: { [other]: '/9j/2Q==' } }));
+	const h = harness(() => json({ pictures: { [other]: { media_type: 'image/jpeg', content: '/9j/2Q==' } } }));
 	t.after(h.dispose);
 	assert.deepEqual(await h.service.administration(binding, { kind: 'userPhotos', userIds: [id] }), {
 		kind: 'error', reason: 'unavailable'

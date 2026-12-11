@@ -445,18 +445,20 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 		const control = row.querySelector<HTMLInputElement>('input')!;
 		control.focus();
 		const picture = document.createElement('canvas').toDataURL('image/jpeg');
+		const drawn = `data:image/svg+xml;base64,${btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#E3EEF9"/></svg>')}`;
 		photo.resolve(data('userPhotos', {
 			items: [
 				{ userId: id(1), dataUrl: picture },
-				{ userId: id(2), dataUrl: picture }
+				{ userId: id(2), dataUrl: picture },
+				{ userId: id(3), dataUrl: drawn }
 			]
 		}));
 		await wait(() => (row.querySelector('img')?.naturalWidth ?? 0) > 0, 'custom JPEG user image');
 		check(rows()[0] === row && document.activeElement === control, 'Image arrival keeps the row and its focus');
 		const pictureReads = administration.intents.filter((intent) => intent.kind === 'userPhotos');
-		check(pictureReads.length === 1 && pictureReads[0]?.userIds.join() === [id(1), id(2)].join(), 'One batch requests only the custom pictures');
+		check(pictureReads.length === 1 && pictureReads[0]?.userIds.length === 10, 'One batch requests every picture on the page');
 		check(!administration.intents.some((intent) => intent.kind === 'userPhoto'), 'The list never reads each avatar separately');
-		check(rows()[2]?.querySelector('.prctr-admin-list__avatar')?.textContent === 'P3', 'Default pictures keep their initials');
+		check(rows()[2]?.querySelector('img')?.getAttribute('src') === drawn, 'A default picture shows as the server drew it');
 		button('Next')?.click();
 		await wait(() => rows().length === 4, 'second page of users');
 		const second = administration.intents.filter((intent) => intent.kind === 'users').at(-1);
@@ -541,12 +543,12 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 		check(button('Try again') === undefined, 'A refusal offers no retry');
 		administration.refuseUsers = false;
 
-		// The server draws a default picture itself, so the page asks only for custom ones.
+		// A default picture is read like a custom one: the server draws it.
 		assign('user', id(3));
 		await wait(() => root.querySelector('h1')?.textContent === 'Person 3', 'default-picture user heading');
 		check(
-			!administration.intents.some((intent) => intent.kind === 'userPhoto' && intent.userId === id(3)),
-			'A default picture is never read'
+			administration.intents.some((intent) => intent.kind === 'userPhoto' && intent.userId === id(3)),
+			'A default picture is read too'
 		);
 
 		// One user: heading, trail, profile, and an affiliation row without an empty notice.
@@ -711,8 +713,8 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 			'people found'
 		);
 		check(
-			!administration.intents.some((intent) => intent.kind === 'userPhotos' && intent.userIds.includes(id(3))),
-			'A search neither asks nor waits for a default picture'
+			administration.intents.some((intent) => intent.kind === 'userPhotos' && intent.userIds.includes(id(3))),
+			'A search asks for a default picture too'
 		);
 		findField()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 		await wait(() => byPill()?.textContent?.includes('Person 3') === true, 'the pill names the person');
