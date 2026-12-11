@@ -9,6 +9,60 @@
  * column labels in the quiet text colour, people with their initials, status as a glyph and a
  * word. The table is exactly as wide as the page column, rows and selection included. */
 @layer contributions {
+	/* The list changed under the rows shown: a quiet sentence and Show changes, as a section's
+	   heading draws its description and actions. */
+	.prctr-admin-list .prctr-admin-list__changed {
+		align-items: center;
+		display: flex;
+		gap: 12px;
+		justify-content: space-between;
+		margin-block-end: 10px;
+	}
+	.prctr-admin-list .prctr-admin-list__changed[hidden] {
+		display: none;
+	}
+	.prctr-admin-list .prctr-admin-list__changed-text {
+		color: var(--prctr-color-text-secondary);
+		font-size: var(--prctr-typography-label-size);
+		line-height: var(--prctr-typography-label-lineHeight);
+		min-inline-size: 0;
+		overflow-wrap: anywhere;
+		text-wrap: pretty;
+	}
+	.prctr-admin-list .prctr-admin-list__changed > .prctr-button {
+		flex: none;
+	}
+	/* A held row keeps what it showed in the quiet colour, labelled, with its actions off. */
+	.prctr-admin-list .prctr-admin-list__line {
+		align-items: center;
+		display: flex;
+		gap: 8px;
+		min-inline-size: 0;
+	}
+	.prctr-admin-list .prctr-admin-list__held {
+		background: var(--prctr-color-background-raised);
+		border-radius: var(--prctr-shape-radius-medium);
+		color: var(--prctr-color-text-secondary);
+		flex: none;
+		font-size: 12px;
+		font-weight: var(--prctr-typography-weight-medium);
+		line-height: 16px;
+		padding: 1px 6px;
+		white-space: nowrap;
+	}
+	.prctr-admin-list tr[data-held='true'] .prctr-admin-list__primary,
+	.prctr-admin-list tr[data-held='true'] .prctr-admin-list__status {
+		color: var(--prctr-color-text-secondary);
+	}
+	.prctr-admin-list tr[data-held='true'] .prctr-admin-list__more:disabled {
+		cursor: default;
+		opacity: 0.45;
+	}
+	@media (forced-colors: active) {
+		.prctr-admin-list .prctr-admin-list__held {
+			border: 1px solid CanvasText;
+		}
+	}
 	.prctr-admin-list .prctr-admin-list__wrap {
 		position: relative;
 	}

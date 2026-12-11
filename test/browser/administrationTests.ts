@@ -459,6 +459,40 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 		check(pictureReads.length === 1 && pictureReads[0]?.userIds.length === 10, 'One batch requests every picture on the page');
 		check(!administration.intents.some((intent) => intent.kind === 'userPhoto'), 'The list never reads each avatar separately');
 		check(rows()[2]?.querySelector('img')?.getAttribute('src') === drawn, 'A default picture shows as the server drew it');
+
+		// The list changes on the server while it is open: a person joins, another leaves, and
+		// the row menu's change reads the list again.
+		const everyone = administration.people;
+		administration.people = [user(15), ...everyone.filter((person) => person.id !== id(3))];
+		rows()[3]!.querySelector<HTMLButtonElement>('.prctr-admin-list__more')!.click();
+		await wait(() => document.querySelector('[role="menuitem"]') !== null, 'the row menu');
+		[...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+			.find((item) => item.textContent?.includes('Disable account'))!
+			.click();
+		await wait(() => host.querySelector('dialog[open]') !== null, 'the row’s disable confirmation');
+		button('Disable account', host.querySelector('dialog[open]')!)!.click();
+		const note = (): string => visibleText('.prctr-admin-list__changed-text').join();
+		await wait(() => note() === 'This list changed since you opened it.', 'the list-changed note');
+		const held = rows()[2]!;
+		check(
+			rows().length === 10 &&
+			rows()[0]?.textContent?.includes('Person 1') === true &&
+			held.textContent?.includes('Person 3') === true,
+			'The rows stay where they were'
+		);
+		check(
+			held.dataset.held === 'true' && held.textContent?.includes('No longer in this list') === true,
+			'The row that left stays, labelled'
+		);
+		check(held.querySelector<HTMLButtonElement>('.prctr-admin-list__more')?.disabled === true, 'A held row’s actions are off');
+		check(rows()[3]?.textContent?.includes('Disabled') === true, 'A row that stays shows its new values');
+		check(!rows().some((candidate) => candidate.textContent?.includes('Person 15')), 'A new row waits for Show changes');
+		check(visibleText('.prctr-admin-list__range').join().includes('1–10 of 14'), 'The range counts the server’s rows, not the held one');
+		button('Show changes')!.click();
+		await wait(() => rows()[0]?.textContent?.includes('Person 15') === true, 'the list as the server has it');
+		check(note() === '' && !rows().some((candidate) => candidate.dataset.held === 'true'), 'Show changes clears the note and the held row');
+		administration.people = everyone;
+		administration.intents.splice(0, administration.intents.length, ...administration.intents.filter((intent) => intent.kind !== 'disableUser'));
 		button('Next')?.click();
 		await wait(() => rows().length === 4, 'second page of users');
 		const second = administration.intents.filter((intent) => intent.kind === 'users').at(-1);
