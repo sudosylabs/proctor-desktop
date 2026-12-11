@@ -23,7 +23,7 @@
 		background: var(--prctr-theme-input-background);
 		block-size: 32px;
 		border: var(--prctr-shape-stroke-default) solid var(--prctr-theme-input-border, transparent);
-		border-radius: var(--prctr-shape-radius-small);
+		border-radius: var(--prctr-shape-radius-control);
 		box-sizing: border-box;
 		color: var(--prctr-theme-input-foreground);
 		cursor: default;
