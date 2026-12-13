@@ -495,7 +495,7 @@ export const academicPreviewStates = [
 	'canceled',
 	'failed'
 ] as const;
-export const academicPreviewGroups = ['will_change', 'no_op', 'skipped'] as const;
+export const academicPreviewGroups = ['will_change', 'no_op', 'skipped', 'failed'] as const;
 export const academicPreviewSkipReasons = [
 	'academic_administration_preview.ambiguous',
 	'academic_administration_preview.enrollment_conflict',
@@ -1745,7 +1745,7 @@ const academicPreviewRowShape = {
 	displayName: 'text',
 	group: academicPreviewGroups,
 	status: academicPreviewRowStates,
-	/** Why a skipped row is skipped; the catalogue may grow. */
+	/** Why a skipped row is skipped, or the code a failed row failed with; the catalogue may grow. */
 	reason: { optional: 'code' },
 	/** The outcome code of a row after commit. */
 	code: { optional: 'code' },

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "project": "Proctor Server",
-  "revision": "5080bde09d28a26251709cafc7494bd282af8ed5",
-  "sha256": "c61f6bdbf55a6b94aa173a2f59378cbb17850df7ffe52e81dbe885ddbd6e75a3",
-  "asyncapiSha256": "2a39c8dfe7561450cccae19395e7beff431963df14c34a0649dc6a3efd4d4571"
+  "revision": "cf63833c201f0334080285fb237d45f4392cb8c5",
+  "sha256": "159312a340f8caf917ab25a1525a62a1b855c74c6f18b55ec7bd7295d0bc35cb",
+  "asyncapiSha256": "7b80035cee8f62803af52f6f31796e3f2d833b3db4eb3547fbdd030288d9b064"
 }

@@ -1282,6 +1282,23 @@ export interface components {
             readonly state: "uploading" | "parsing" | "preview_ready" | "executing" | "completed" | "completed_with_errors" | "canceled" | "failed";
         };
         /**
+         * Onboarding import changed (creator)
+         * @description Names an onboarding import its creator alone may read, with how far its execution has come. Sent when the import enters a new state and, while it executes, at most once a second per import. Only counts are included: never rows, people or the file name.
+         */
+        readonly onboarding_import_changed_for_creator: {
+            readonly import_id: components["schemas"]["id"];
+            /** @description Admitted rows that have run, in any outcome. It never goes down. */
+            readonly processed_rows: number;
+            /** @description The import's revision when the event was sent. A read with a higher revision is newer. */
+            readonly revision: number;
+            /** @constant */
+            readonly schema_version: 1;
+            /** @enum {string} */
+            readonly state: "uploading" | "parsing" | "preview_ready" | "executing" | "completed" | "completed_with_errors" | "canceled" | "failed";
+            /** @description Rows the commit admitted to run. Zero before the commit. */
+            readonly to_process: number;
+        };
+        /**
          * Plugin settings changed
          * @description The plugin whose settings an administrator changed, and their revision after the committed change. No setting values are included.
          */
@@ -1557,7 +1574,7 @@ export const serverEventCatalog = {
 	"job.changed": { "job.view": "job_changed" },
 	"mail_delivery.changed": { "mail.view": "mail_delivery_changed" },
 	"manager.sitting_board.changed": { "exam.sitting.view": "sitting_board_invalidation" },
-	"onboarding_import.changed": { "@user": "onboarding_import_changed", "onboarding_batch.view": "onboarding_import_changed" },
+	"onboarding_import.changed": { "@user": "onboarding_import_changed_for_creator", "onboarding_batch.view": "onboarding_import_changed" },
 	"plugin_settings_changed": { "plugin.manage": "plugin_settings_changed" },
 	"retention.changed": { "retention_policy.view": "retention_changed" },
 	"role.changed": { "role.view": "role_changed" },
@@ -1626,7 +1643,7 @@ export interface ServerEventVariants {
 	"job.changed": { "job.view": components['schemas']["job_changed"] };
 	"mail_delivery.changed": { "mail.view": components['schemas']["mail_delivery_changed"] };
 	"manager.sitting_board.changed": { "exam.sitting.view": components['schemas']["sitting_board_invalidation"] };
-	"onboarding_import.changed": { "@user": components['schemas']["onboarding_import_changed"]; "onboarding_batch.view": components['schemas']["onboarding_import_changed"] };
+	"onboarding_import.changed": { "@user": components['schemas']["onboarding_import_changed_for_creator"]; "onboarding_batch.view": components['schemas']["onboarding_import_changed"] };
 	"plugin_settings_changed": { "plugin.manage": components['schemas']["plugin_settings_changed"] };
 	"retention.changed": { "retention_policy.view": components['schemas']["retention_changed"] };
 	"role.changed": { "role.view": components['schemas']["role_changed"] };

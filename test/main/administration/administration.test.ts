@@ -1476,11 +1476,15 @@ const previewDto = {
 	failed_rows: 0,
 	skipped_rows: 1,
 	no_op_rows: 1,
+	to_process: 1,
+	processed_rows: 0,
 	summary: {
 		will_change: 1,
 		no_op: 1,
 		skipped: 1,
-		skip_reasons: [{ reason: 'academic_administration_preview.self', rows: 1 }]
+		skip_reasons: [{ reason: 'academic_administration_preview.self', rows: 1 }],
+		failed: 0,
+		failure_reasons: []
 	},
 	preview_job_id: previewJob,
 	created_at: at,

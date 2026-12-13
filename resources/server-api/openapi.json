@@ -2793,12 +2793,14 @@
               "no_op_rows": 0,
               "operation": "user.disable",
               "preview_job_id": "dpbj4ddm3hw8fkicm7nuazihkg",
+              "processed_rows": 0,
               "revision": 1,
               "scope_id": "ybndrfg8ejkmcpqxot1uwisza3",
               "scope_type": "institution",
               "skipped_rows": 0,
               "state": "parsing",
               "succeeded_rows": 0,
+              "to_process": 0,
               "total_rows": 0,
               "updated_at": "2026-09-01T09:00:00Z"
             },
@@ -2808,6 +2810,71 @@
           }
         },
         "description": "The preview. Its background Job has been queued: resolving the filter after you create the preview, or running the rows after you commit it.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/NoStore"
+          }
+        }
+      },
+      "AcademicAdministrationPreviewListOK": {
+        "content": {
+          "application/json": {
+            "example": {
+              "items": [
+                {
+                  "created_at": "2026-09-01T09:00:00Z",
+                  "execution_job_id": "kq3hx8sd5mwz9yb7fjtc1ue4ra",
+                  "expires_at": "2026-09-08T09:00:00Z",
+                  "failed_rows": 1,
+                  "filter": {
+                    "affiliation": [
+                      "student"
+                    ],
+                    "never_signed_in": true
+                  },
+                  "id": "yu7twx6xxb4udbc94foq5zq9ni",
+                  "no_op_rows": 3,
+                  "operation": "user.disable",
+                  "preview_digest": "3946ca64ff78d93ca61090a437cbb6b3d2ca0d488f5f9ccf3059608368b27693",
+                  "preview_expires_at": "2026-09-01T09:15:06Z",
+                  "preview_job_id": "dpbj4ddm3hw8fkicm7nuazihkg",
+                  "processed_rows": 19,
+                  "revision": 23,
+                  "scope_id": "ybndrfg8ejkmcpqxot1uwisza3",
+                  "scope_type": "institution",
+                  "skipped_rows": 1,
+                  "started_at": "2026-09-01T09:02:00Z",
+                  "state": "executing",
+                  "succeeded_rows": 18,
+                  "to_process": 41,
+                  "total_rows": 45,
+                  "updated_at": "2026-09-01T09:02:09Z"
+                }
+              ]
+            },
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "items": {
+                  "description": "The previews on this page. None carries `summary`.",
+                  "items": {
+                    "$ref": "#/components/schemas/AcademicAdministrationPreviewResponse"
+                  },
+                  "maxItems": 200,
+                  "type": "array"
+                },
+                "next_cursor": {
+                  "$ref": "#/components/schemas/NextCursor"
+                }
+              },
+              "required": [
+                "items"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "description": "One page of your own academic administration previews, newest first.",
         "headers": {
           "Cache-Control": {
             "$ref": "#/components/headers/NoStore"
@@ -2833,6 +2900,7 @@
               "preview_digest": "3946ca64ff78d93ca61090a437cbb6b3d2ca0d488f5f9ccf3059608368b27693",
               "preview_expires_at": "2026-09-01T09:15:06Z",
               "preview_job_id": "dpbj4ddm3hw8fkicm7nuazihkg",
+              "processed_rows": 0,
               "revision": 2,
               "scope_id": "ybndrfg8ejkmcpqxot1uwisza3",
               "scope_type": "institution",
@@ -2840,6 +2908,8 @@
               "state": "preview_ready",
               "succeeded_rows": 0,
               "summary": {
+                "failed": 0,
+                "failure_reasons": [],
                 "no_op": 3,
                 "skip_reasons": [
                   {
@@ -2850,6 +2920,7 @@
                 "skipped": 1,
                 "will_change": 41
               },
+              "to_process": 0,
               "total_rows": 45,
               "updated_at": "2026-09-01T09:00:06Z"
             },
@@ -3402,6 +3473,33 @@
           }
         },
         "description": "One page of the User's Affiliations."
+      },
+      "AllowedActionsOK": {
+        "content": {
+          "application/json": {
+            "example": {
+              "items": [
+                {
+                  "actions": [
+                    "user.disable",
+                    "role_binding.create"
+                  ],
+                  "id": "dfa1x1n7mkthyoziwxnupsmyia",
+                  "type": "user"
+                },
+                {
+                  "actions": [],
+                  "id": "6xoche483hwrx5rpu8jzjoe7qg",
+                  "type": "class"
+                }
+              ]
+            },
+            "schema": {
+              "$ref": "#/components/schemas/AllowedActionsResponse"
+            }
+          }
+        },
+        "description": "Each requested item with the actions the caller may take on it now, in request order."
       },
       "AssistantModelListOK": {
         "content": {
@@ -10201,6 +10299,36 @@
           }
         }
       },
+      "RecentItemsOK": {
+        "content": {
+          "application/json": {
+            "example": {
+              "items": [
+                {
+                  "academic_period_id": "3wnfd4i1gjfbixbbg7ukw3otwc",
+                  "academic_period_name": "2026–2027",
+                  "display_name": "Data Structures",
+                  "id": "6xoche483hwrx5rpu8jzjoe7qg",
+                  "name": "cs-204",
+                  "programme_level_id": "9t1ofmxgzpbbjqyc7ipcjkfwke",
+                  "programme_level_name": "Year 2",
+                  "programme_name": "Computer Science",
+                  "type": "class"
+                }
+              ]
+            },
+            "schema": {
+              "$ref": "#/components/schemas/RecentItemsResponse"
+            }
+          }
+        },
+        "description": "The caller's recent items that they can still see, newest first.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/PrivateNoStore"
+          }
+        }
+      },
       "RetentionControlOK": {
         "content": {
           "application/json": {
@@ -11028,31 +11156,67 @@
             "example": {
               "items": [
                 {
-                  "academic_unit_id": "14j8umgczgrdp95w77zuxmxfu9",
-                  "id": "nybc6xhg593upqice3sdeyro5k",
-                  "title": "Algorithms midterm",
-                  "type": "exam"
-                },
-                {
+                  "academic_period_id": "sjebyge5cpbop1xwo4eds74ejb",
+                  "academic_period_name": "2026-2027",
                   "display_name": "Algorithms, group A",
                   "id": "6xoche483hwrx5rpu8jzjoe7qg",
+                  "matched": "name",
+                  "name": "cs-204",
                   "programme_level_id": "p6y6sf8ac6m5if373fkkebj7j6",
+                  "programme_level_name": "Year 2",
+                  "programme_name": "BSc Computing",
                   "type": "class"
                 },
                 {
+                  "academic_units": [
+                    {
+                      "id": "14j8umgczgrdp95w77zuxmxfu9",
+                      "name": "Computing"
+                    }
+                  ],
+                  "academic_units_more": 0,
+                  "affiliations": [
+                    "student"
+                  ],
+                  "affiliations_more": 0,
+                  "disabled": false,
                   "display_name": "Ada Example",
                   "id": "dfa1x1n7mkthyoziwxnupsmyia",
+                  "matched": "display_name",
                   "type": "user",
                   "username": "ada.example"
                 }
-              ]
+              ],
+              "partial": false
             },
             "schema": {
               "$ref": "#/components/schemas/SearchResponse"
             }
           }
         },
-        "description": "Matches of each requested type that the caller could see in that type's own list."
+        "description": "The best matches across the requested types that the caller could see in each type's own list."
+      },
+      "SearchRateLimited": {
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        },
+        "description": "The caller searched faster than 10 times a second, beyond a burst of 20, on this server.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/NoStore"
+          },
+          "Retry-After": {
+            "description": "Always 1. Wait at least this many seconds before searching again.",
+            "schema": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        }
       },
       "SecurityPolicyRecoveryOK": {
         "content": {
@@ -12588,6 +12752,11 @@
             "$ref": "#/components/schemas/AcademicAdministrationPreviewFilter",
             "description": "The User directory filter the preview resolved."
           },
+          "finished_at": {
+            "description": "When the preview reached `completed`, `completed_with_errors`, `canceled` or `failed`. Present only then.",
+            "format": "date-time",
+            "type": "string"
+          },
           "id": {
             "$ref": "#/components/schemas/ID",
             "description": "The ID of the preview."
@@ -12614,6 +12783,12 @@
           "preview_job_id": {
             "$ref": "#/components/schemas/ID",
             "description": "The Job that resolves the filter and builds the rows."
+          },
+          "processed_rows": {
+            "description": "Admitted rows that have run, in any outcome. It never goes down. It equals `to_process` once the preview is `completed` or `completed_with_errors`, and stays below it when the preview was canceled or failed first.",
+            "maximum": 10000,
+            "minimum": 0,
+            "type": "integer"
           },
           "reason": {
             "description": "The reason a `user.disable` preview was given. Omitted when none was.",
@@ -12653,6 +12828,11 @@
             "format": "date-time",
             "type": "string"
           },
+          "started_at": {
+            "description": "When the commit started the rows. Present once the preview is committed.",
+            "format": "date-time",
+            "type": "string"
+          },
           "state": {
             "description": "Where the preview stands: `parsing` while the filter is resolved, `preview_ready` when it can be reviewed and committed, `executing` while its rows run, and then `completed`, `completed_with_errors`, `canceled` or `failed`.",
             "enum": [
@@ -12674,6 +12854,12 @@
           "summary": {
             "$ref": "#/components/schemas/AcademicAdministrationPreviewSummary",
             "description": "The rows you can see, counted by group. Present once the preview is ready."
+          },
+          "to_process": {
+            "description": "Rows the commit admitted to run. Use it, not `total_rows`, as the whole when showing progress. Zero until the preview is committed.",
+            "maximum": 10000,
+            "minimum": 0,
+            "type": "integer"
           },
           "total_rows": {
             "description": "How many rows the preview saved, one for each matching User.",
@@ -12699,6 +12885,8 @@
           "no_op_rows",
           "failed_rows",
           "skipped_rows",
+          "to_process",
+          "processed_rows",
           "preview_job_id",
           "created_at",
           "updated_at",
@@ -12736,11 +12924,12 @@
             "type": "string"
           },
           "group": {
-            "description": "The group the row is in.",
+            "description": "The group the row was listed in.",
             "enum": [
               "will_change",
               "no_op",
-              "skipped"
+              "skipped",
+              "failed"
             ],
             "type": "string"
           },
@@ -12762,10 +12951,13 @@
                 "$ref": "#/components/schemas/AcademicAdministrationPreviewSkipReason"
               },
               {
+                "$ref": "#/components/schemas/OnboardingImportRowCode"
+              },
+              {
                 "type": "string"
               }
             ],
-            "description": "Why the row is skipped. Present only for skipped rows.",
+            "description": "Why the row is skipped, or the code it failed with. Present only for skipped rows and rows listed in `failed`.",
             "type": "string"
           },
           "resource_id": {
@@ -12824,8 +13016,46 @@
       },
       "AcademicAdministrationPreviewSummary": {
         "additionalProperties": false,
-        "description": "A ready preview's row counts by group, and its skipped rows counted by reason.",
+        "description": "A ready preview's row counts by group, its skipped rows counted by reason, and after it runs, its failed rows counted by the code they failed with.",
         "properties": {
+          "failed": {
+            "description": "Rows of `will_change` that failed when they ran. Zero until the preview is committed.",
+            "maximum": 10000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "failure_reasons": {
+            "description": "The failed rows, counted by the code they failed with. List them with `group=failed` and that `reason`.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "reason": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/OnboardingImportRowCode"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ],
+                  "description": "The code these rows failed with.",
+                  "type": "string"
+                },
+                "rows": {
+                  "description": "How many rows failed with this code.",
+                  "maximum": 10000,
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "reason",
+                "rows"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "no_op": {
             "description": "Rows where the change already holds, so the operation leaves them as they are.",
             "maximum": 10000,
@@ -12881,7 +13111,9 @@
           "will_change",
           "no_op",
           "skipped",
-          "skip_reasons"
+          "skip_reasons",
+          "failed",
+          "failure_reasons"
         ],
         "type": "object"
       },
@@ -14081,6 +14313,105 @@
           "user_id",
           "kind",
           "start_at"
+        ],
+        "type": "object"
+      },
+      "AllowedAction": {
+        "description": "Something a client may offer to do with an item. The first four apply to Users, `class_member.create` to Classes and `invitation.revoke` to Invitations.",
+        "enum": [
+          "user.disable",
+          "user.enable",
+          "user.mfa_reset",
+          "role_binding.create",
+          "class_member.create",
+          "invitation.revoke"
+        ],
+        "type": "string"
+      },
+      "AllowedActionItem": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ID",
+            "description": "The item's identifier."
+          },
+          "type": {
+            "$ref": "#/components/schemas/AllowedActionItemType"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "type": "object"
+      },
+      "AllowedActionItemType": {
+        "description": "The kind of item an action applies to.",
+        "enum": [
+          "user",
+          "class",
+          "invitation"
+        ],
+        "type": "string"
+      },
+      "AllowedActionsItem": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "description": "The actions the caller may take on the item now, possibly none.",
+            "items": {
+              "$ref": "#/components/schemas/AllowedAction"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "id": {
+            "$ref": "#/components/schemas/ID",
+            "description": "The item's identifier."
+          },
+          "type": {
+            "$ref": "#/components/schemas/AllowedActionItemType"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "actions"
+        ],
+        "type": "object"
+      },
+      "AllowedActionsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "description": "The items to ask about.",
+            "items": {
+              "$ref": "#/components/schemas/AllowedActionItem"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "AllowedActionsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "description": "One answer per requested item, in request order.",
+            "items": {
+              "$ref": "#/components/schemas/AllowedActionsItem"
+            },
+            "maxItems": 20,
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
         ],
         "type": "object"
       },
@@ -15681,6 +16012,7 @@
           "role.view",
           "role_binding.manage",
           "role_binding.view",
+          "search.run",
           "server_settings.manage",
           "session.manage",
           "session.view",
@@ -23673,6 +24005,7 @@
           "affiliation.conflict",
           "affiliation.invalid",
           "affiliation.student_has_active_enrollment",
+          "allowed_actions.invalid",
           "assistant_profile.invalid",
           "assistant_profile.limit_reached",
           "assistant_profile.name_in_use",
@@ -24001,6 +24334,8 @@
           "programme.invalid",
           "programme_level.conflict",
           "programme_level.invalid",
+          "recent_items.invalid",
+          "recent_items.unavailable",
           "request.invalid",
           "request.too_large",
           "resource.not_found",
@@ -24022,6 +24357,7 @@
           "route.method_not_allowed",
           "route.not_found",
           "search.query.invalid",
+          "search.rate_limited",
           "server.internal",
           "service.busy",
           "session.desktop_named_by_registration",
@@ -29938,6 +30274,7 @@
           "mfa.rekey",
           "onboarding_import.execute",
           "onboarding_import.parse",
+          "recent_item.cleanup",
           "retention.expire",
           "retention.notices",
           "retention.purge",
@@ -34161,8 +34498,9 @@
         "type": "object"
       },
       "OnboardingImportRowCode": {
-        "description": "Why a row failed when an onboarding import, student progression or academic administration preview ran. It is the code the Invitation or academic administration operation for that row returned, or `academic_administration_preview.system_administrator` when the row's User became a System Administrator after the preview was taken. Later versions may add values. Show your own label for each value, and a general message for one you don't recognize.",
+        "description": "Why a row failed when an onboarding import, student progression or academic administration preview ran. It is the code the Invitation or academic administration operation for that row returned, or `academic_administration_preview.system_administrator` when the row's User became a System Administrator after the preview was taken, or `academic_administration_preview.authorization_lost` when the preview's creator can no longer see the row's User or apply the filter. Later versions may add values. Show your own label for each value, and a general message for one you don't recognize.",
         "enum": [
+          "academic_administration_preview.authorization_lost",
           "academic_administration_preview.system_administrator",
           "academic_unit_member.conflict",
           "academic_unit_member.invalid",
@@ -35560,6 +35898,43 @@
           "suspension_id",
           "expected_revision",
           "reason"
+        ],
+        "type": "object"
+      },
+      "RecentItemType": {
+        "description": "The kind of item a recent item names.",
+        "enum": [
+          "user",
+          "class",
+          "academic_unit",
+          "programme",
+          "programme_level",
+          "academic_period",
+          "role",
+          "invitation",
+          "onboarding_import"
+        ],
+        "type": "string"
+      },
+      "RecentItemsResponse": {
+        "additionalProperties": false,
+        "description": "At most `limit` items, newest first. The list never continues, so `next_cursor` is always omitted.",
+        "properties": {
+          "items": {
+            "description": "The items, most recently opened first.",
+            "items": {
+              "$ref": "#/components/schemas/SearchItem"
+            },
+            "maxItems": 20,
+            "type": "array"
+          },
+          "next_cursor": {
+            "$ref": "#/components/schemas/NextCursor",
+            "description": "Never present. The list does not continue past its single page."
+          }
+        },
+        "required": [
+          "items"
         ],
         "type": "object"
       },
@@ -37882,47 +38257,165 @@
         ],
         "type": "object"
       },
-      "SearchClassItem": {
+      "SearchAcademicPeriodItem": {
         "additionalProperties": false,
-        "description": "An unarchived Class within the caller's class.view scope.",
+        "description": "An unarchived Academic Period the caller may list.",
         "properties": {
+          "current": {
+            "description": "True when the request falls inside the period.",
+            "type": "boolean"
+          },
           "display_name": {
-            "description": "The Class name shown to people.",
+            "description": "The name shown to people.",
+            "type": "string"
+          },
+          "end_at": {
+            "description": "When the period ends, exclusive.",
+            "format": "date-time",
             "type": "string"
           },
           "id": {
-            "$ref": "#/components/schemas/ID",
-            "description": "The Class identifier."
+            "$ref": "#/components/schemas/ID"
           },
-          "programme_level_id": {
-            "$ref": "#/components/schemas/ID",
-            "description": "The Programme Level the Class belongs to."
+          "matched": {
+            "$ref": "#/components/schemas/SearchMatched"
+          },
+          "name": {
+            "description": "The short name.",
+            "type": "string"
+          },
+          "start_at": {
+            "description": "When the period starts, inclusive.",
+            "format": "date-time",
+            "type": "string"
           },
           "type": {
-            "const": "class",
-            "description": "Always `class` for a Class match.",
+            "const": "academic_period",
+            "description": "Always `academic_period`.",
             "type": "string"
           }
         },
         "required": [
           "type",
           "id",
+          "name",
           "display_name",
-          "programme_level_id"
+          "start_at",
+          "end_at",
+          "current"
+        ],
+        "type": "object"
+      },
+      "SearchAcademicUnitItem": {
+        "additionalProperties": false,
+        "description": "An unarchived Academic Unit within the caller's academic_unit.view scope.",
+        "properties": {
+          "display_name": {
+            "description": "The name shown to people.",
+            "type": "string"
+          },
+          "id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "matched": {
+            "$ref": "#/components/schemas/SearchMatched"
+          },
+          "name": {
+            "description": "The short name.",
+            "type": "string"
+          },
+          "parent_id": {
+            "$ref": "#/components/schemas/ID",
+            "description": "The parent Academic Unit, absent for a top-level one."
+          },
+          "parent_name": {
+            "description": "The parent's display name, absent for a top-level one.",
+            "type": "string"
+          },
+          "type": {
+            "const": "academic_unit",
+            "description": "Always `academic_unit`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "name",
+          "display_name"
+        ],
+        "type": "object"
+      },
+      "SearchClassItem": {
+        "additionalProperties": false,
+        "description": "An unarchived Class within the caller's class.view scope.",
+        "properties": {
+          "academic_period_id": {
+            "$ref": "#/components/schemas/ID",
+            "description": "The Academic Period the Class runs in."
+          },
+          "academic_period_name": {
+            "description": "The display name of that Academic Period.",
+            "type": "string"
+          },
+          "display_name": {
+            "description": "The Class name shown to people.",
+            "type": "string"
+          },
+          "id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "matched": {
+            "$ref": "#/components/schemas/SearchMatched"
+          },
+          "name": {
+            "description": "The Class code, such as `cs-204`.",
+            "type": "string"
+          },
+          "programme_level_id": {
+            "$ref": "#/components/schemas/ID",
+            "description": "The Programme Level the Class belongs to."
+          },
+          "programme_level_name": {
+            "description": "The display name of the Class's Programme Level.",
+            "type": "string"
+          },
+          "programme_name": {
+            "description": "The display name of the Class's Programme.",
+            "type": "string"
+          },
+          "type": {
+            "const": "class",
+            "description": "Always `class`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "name",
+          "display_name",
+          "programme_level_id",
+          "programme_name",
+          "programme_level_name",
+          "academic_period_id",
+          "academic_period_name"
         ],
         "type": "object"
       },
       "SearchExamItem": {
         "additionalProperties": false,
-        "description": "An Exam the caller may see in the Exam catalog, titled by its current Draft.",
+        "description": "An Exam the caller may see in the Exam catalog, titled by its current Draft. Searched only when asked for by name.",
         "properties": {
           "academic_unit_id": {
             "$ref": "#/components/schemas/ID",
             "description": "The Academic Unit that owns the Exam."
           },
           "id": {
-            "$ref": "#/components/schemas/ID",
-            "description": "The Exam identifier."
+            "$ref": "#/components/schemas/ID"
+          },
+          "matched": {
+            "$ref": "#/components/schemas/SearchMatched"
           },
           "title": {
             "description": "The title of the Exam's current Draft.",
@@ -37930,7 +38423,7 @@
           },
           "type": {
             "const": "exam",
-            "description": "Always `exam` for an Exam match.",
+            "description": "Always `exam`.",
             "type": "string"
           }
         },
@@ -37942,73 +38435,415 @@
         ],
         "type": "object"
       },
+      "SearchInvitationItem": {
+        "additionalProperties": false,
+        "description": "An Invitation the caller may see in the Invitation list, matched by its address or suggested name.",
+        "properties": {
+          "created_at": {
+            "description": "When the Invitation was created.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "display_name": {
+            "description": "The suggested display name, if one was given.",
+            "type": "string"
+          },
+          "email": {
+            "description": "The invited address, as the Invitation list shows it.",
+            "type": "string"
+          },
+          "expires_at": {
+            "description": "When the Invitation stops being usable.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "matched": {
+            "$ref": "#/components/schemas/SearchMatched"
+          },
+          "purpose": {
+            "description": "What accepting the Invitation does.",
+            "enum": [
+              "student_class",
+              "teacher_academic_unit",
+              "academic_unit_role",
+              "institution_role"
+            ],
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/ScopeRef",
+            "description": "Where the Invitation is for. The scope's display name is not included."
+          },
+          "state": {
+            "description": "Where the Invitation stands.",
+            "enum": [
+              "pending",
+              "accepted",
+              "revoked",
+              "expired",
+              "superseded"
+            ],
+            "type": "string"
+          },
+          "type": {
+            "const": "invitation",
+            "description": "Always `invitation`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "purpose",
+          "state",
+          "email",
+          "scope",
+          "created_at",
+          "expires_at"
+        ],
+        "type": "object"
+      },
       "SearchItem": {
         "description": "One search match, discriminated by type.",
         "discriminator": {
           "mapping": {
+            "academic_period": "#/components/schemas/SearchAcademicPeriodItem",
+            "academic_unit": "#/components/schemas/SearchAcademicUnitItem",
             "class": "#/components/schemas/SearchClassItem",
             "exam": "#/components/schemas/SearchExamItem",
+            "invitation": "#/components/schemas/SearchInvitationItem",
+            "onboarding_import": "#/components/schemas/SearchOnboardingImportItem",
+            "programme": "#/components/schemas/SearchProgrammeItem",
+            "programme_level": "#/components/schemas/SearchProgrammeLevelItem",
+            "role": "#/components/schemas/SearchRoleItem",
             "user": "#/components/schemas/SearchUserItem"
           },
           "propertyName": "type"
         },
         "oneOf": [
           {
-            "$ref": "#/components/schemas/SearchExamItem"
+            "$ref": "#/components/schemas/SearchUserItem"
           },
           {
             "$ref": "#/components/schemas/SearchClassItem"
           },
           {
-            "$ref": "#/components/schemas/SearchUserItem"
+            "$ref": "#/components/schemas/SearchAcademicUnitItem"
+          },
+          {
+            "$ref": "#/components/schemas/SearchProgrammeItem"
+          },
+          {
+            "$ref": "#/components/schemas/SearchProgrammeLevelItem"
+          },
+          {
+            "$ref": "#/components/schemas/SearchAcademicPeriodItem"
+          },
+          {
+            "$ref": "#/components/schemas/SearchRoleItem"
+          },
+          {
+            "$ref": "#/components/schemas/SearchInvitationItem"
+          },
+          {
+            "$ref": "#/components/schemas/SearchOnboardingImportItem"
+          },
+          {
+            "$ref": "#/components/schemas/SearchExamItem"
           }
         ]
       },
+      "SearchMatched": {
+        "description": "The field that matched, so a row can show it, such as `name`, `display_name`, `username`, `email`, `file_name` or `title`. A close spelling names the field it was closest to. Always present in search results; absent from recent items.",
+        "type": "string"
+      },
+      "SearchOnboardingImportItem": {
+        "additionalProperties": false,
+        "description": "An unexpired CSV onboarding import the caller may list, matched by its file name.",
+        "properties": {
+          "created_at": {
+            "description": "When the import was uploaded.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "file_name": {
+            "description": "The uploaded file's name.",
+            "type": "string"
+          },
+          "id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "matched": {
+            "$ref": "#/components/schemas/SearchMatched"
+          },
+          "mode": {
+            "description": "What kind of import this is.",
+            "enum": [
+              "student_class",
+              "teacher_academic_unit",
+              "institution"
+            ],
+            "type": "string"
+          },
+          "state": {
+            "description": "Progress of the import.",
+            "enum": [
+              "uploading",
+              "parsing",
+              "preview_ready",
+              "executing",
+              "completed",
+              "completed_with_errors",
+              "canceled",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "type": {
+            "const": "onboarding_import",
+            "description": "Always `onboarding_import`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "mode",
+          "state",
+          "file_name",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "SearchProgrammeItem": {
+        "additionalProperties": false,
+        "description": "An unarchived Programme within the caller's programme.view scope.",
+        "properties": {
+          "academic_unit_id": {
+            "$ref": "#/components/schemas/ID",
+            "description": "The Academic Unit that owns the Programme."
+          },
+          "academic_unit_name": {
+            "description": "That Academic Unit's display name.",
+            "type": "string"
+          },
+          "display_name": {
+            "description": "The name shown to people.",
+            "type": "string"
+          },
+          "id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "matched": {
+            "$ref": "#/components/schemas/SearchMatched"
+          },
+          "name": {
+            "description": "The short name.",
+            "type": "string"
+          },
+          "type": {
+            "const": "programme",
+            "description": "Always `programme`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "name",
+          "display_name",
+          "academic_unit_id",
+          "academic_unit_name"
+        ],
+        "type": "object"
+      },
+      "SearchProgrammeLevelItem": {
+        "additionalProperties": false,
+        "description": "An unarchived Programme Level within the caller's programme_level.view scope.",
+        "properties": {
+          "display_name": {
+            "description": "The name shown to people.",
+            "type": "string"
+          },
+          "id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "matched": {
+            "$ref": "#/components/schemas/SearchMatched"
+          },
+          "name": {
+            "description": "The short name.",
+            "type": "string"
+          },
+          "programme_id": {
+            "$ref": "#/components/schemas/ID",
+            "description": "The Programme the level belongs to."
+          },
+          "programme_name": {
+            "description": "That Programme's display name.",
+            "type": "string"
+          },
+          "type": {
+            "const": "programme_level",
+            "description": "Always `programme_level`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "name",
+          "display_name",
+          "programme_id",
+          "programme_name"
+        ],
+        "type": "object"
+      },
       "SearchResponse": {
         "additionalProperties": false,
-        "description": "Up to `limit` matches of each requested type, grouped by type. Search never continues, so `next_cursor` is always omitted.",
+        "description": "Up to 40 matches, best first. Search never continues, so `next_cursor` is always omitted.",
         "properties": {
           "items": {
-            "description": "The matches, Exams first, then Classes, then Users.",
+            "description": "The matches, best first, then by name.",
             "items": {
               "$ref": "#/components/schemas/SearchItem"
             },
+            "maxItems": 40,
             "type": "array"
           },
           "next_cursor": {
             "$ref": "#/components/schemas/NextCursor",
             "description": "Never present. Search does not continue past its single page."
+          },
+          "partial": {
+            "description": "True when a type took too long and was left out of `items`.",
+            "type": "boolean"
           }
         },
         "required": [
-          "items"
+          "items",
+          "partial"
+        ],
+        "type": "object"
+      },
+      "SearchRoleItem": {
+        "additionalProperties": false,
+        "description": "An unarchived Role, for a caller holding role.view across the Institution.",
+        "properties": {
+          "built_in": {
+            "description": "True for a Role Proctor ships with.",
+            "type": "boolean"
+          },
+          "display_name": {
+            "description": "The name shown to people.",
+            "type": "string"
+          },
+          "grantable_scope_types": {
+            "description": "The kinds of scope a Role Binding of this Role can name.",
+            "items": {
+              "enum": [
+                "institution",
+                "academic_unit",
+                "class"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "matched": {
+            "$ref": "#/components/schemas/SearchMatched"
+          },
+          "name": {
+            "description": "The short name.",
+            "type": "string"
+          },
+          "type": {
+            "const": "role",
+            "description": "Always `role`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "name",
+          "display_name",
+          "built_in",
+          "grantable_scope_types"
         ],
         "type": "object"
       },
       "SearchType": {
         "description": "The kind of search result.",
         "enum": [
-          "exam",
+          "user",
           "class",
-          "user"
+          "academic_unit",
+          "programme",
+          "programme_level",
+          "academic_period",
+          "role",
+          "invitation",
+          "onboarding_import",
+          "exam"
         ],
         "type": "string"
       },
       "SearchUserItem": {
         "additionalProperties": false,
-        "description": "A User visible in the caller's User directory. The email address is never included.",
+        "description": "A User visible in the caller's User directory, with what its directory row shows. The email address is never included.",
         "properties": {
+          "academic_units": {
+            "description": "The User's visible current Academic Units, by name.",
+            "items": {
+              "$ref": "#/components/schemas/UserDirectoryAcademicUnit"
+            },
+            "maxItems": 2,
+            "type": "array"
+          },
+          "academic_units_more": {
+            "description": "How many more visible Academic Units there are.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "affiliations": {
+            "description": "The User's current affiliations, as the directory row shows them.",
+            "items": {
+              "$ref": "#/components/schemas/AffiliationKind"
+            },
+            "maxItems": 3,
+            "type": "array"
+          },
+          "affiliations_more": {
+            "description": "How many more affiliations there are.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "disabled": {
+            "description": "True for a disabled account, which only an Institution-wide directory shows. Disabled Users rank after enabled ones.",
+            "type": "boolean"
+          },
           "display_name": {
             "description": "The User's name as shown to people.",
             "type": "string"
           },
           "id": {
-            "$ref": "#/components/schemas/ID",
-            "description": "The User identifier."
+            "$ref": "#/components/schemas/ID"
+          },
+          "matched": {
+            "$ref": "#/components/schemas/SearchMatched"
           },
           "type": {
             "const": "user",
-            "description": "Always `user` for a User match.",
+            "description": "Always `user`.",
             "type": "string"
           },
           "username": {
@@ -38019,8 +38854,13 @@
         "required": [
           "type",
           "id",
+          "username",
           "display_name",
-          "username"
+          "disabled",
+          "affiliations",
+          "affiliations_more",
+          "academic_units",
+          "academic_units_more"
         ],
         "type": "object"
       },
@@ -42478,6 +43318,98 @@
       }
     },
     "/api/v1/academic-administration-previews": {
+      "get": {
+        "description": "Lists the previews you created that have not expired, newest first, so you can bring back a change that is still running after a relaunch or on another device, or show one that finished while you were away. Only previews you created are listed, and only where you can still see onboarding batches at their scope. Each item is the same as reading that preview, with its progress, but without `summary`: read the preview for its counts by group and its failure reasons. Previews are kept for seven days after they are created.",
+        "operationId": "listAcademicAdministrationPreviews",
+        "parameters": [
+          {
+            "description": "Return only previews in these states. Repeat the parameter to select several; omit it for all.",
+            "explode": true,
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "parsing",
+                  "preview_ready",
+                  "executing",
+                  "completed",
+                  "completed_with_errors",
+                  "canceled",
+                  "failed"
+                ],
+                "type": "string"
+              },
+              "maxItems": 7,
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
+            "$ref": "#/components/parameters/PageLimit"
+          },
+          {
+            "$ref": "#/components/parameters/PageCursor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/AcademicAdministrationPreviewListOK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "dpopAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "List your own academic administration previews",
+        "tags": [
+          "Membership and progression"
+        ],
+        "x-proctor-auth": "session_required",
+        "x-proctor-error-codes": [
+          "authorization.denied",
+          "authorization.request.invalid",
+          "authorization.unavailable",
+          "request.invalid",
+          "resource.not_found",
+          "invitation.unavailable",
+          "onboarding_import.unavailable",
+          "authentication.required",
+          "authentication.token_invalid",
+          "authentication.credential_ambiguous",
+          "authentication.dpop.invalid",
+          "authentication.dpop.replayed",
+          "authentication.dpop.use_nonce",
+          "authentication.dpop.unavailable"
+        ],
+        "x-proctor-idempotency": "none"
+      },
       "post": {
         "description": "Previews one academic administration operation applied to every existing User that a User directory filter matches. The filter takes the same fields as the User directory, with the same validation and visibility rules, including the fields only an Institution-wide viewer may use. A filter the directory would refuse is refused here too.\nNothing changes yet. A background Job applies the filter with your visibility at that moment, saves the ordered list of matching Users, and puts each row in `will_change`, `no_op` or `skipped`, with a reason for each skipped row. Your own account is always skipped, and a disable or Session revocation also skips System Administrators. If more than 10,000 Users match, the preview fails with `academic_administration_preview.too_many_users`; narrow the filter and try again.\nPoll the preview until it is `preview_ready` or `failed`. `class.transfer` is not offered, because a transfer must name the exact enrollment it replaces; a Student Progression does that instead. Requires a strong, recent interactive Session.",
         "operationId": "createAcademicAdministrationPreview",
@@ -42634,7 +43566,7 @@
         }
       ],
       "post": {
-        "description": "Cancels your own preview before it finishes. Rows that have not run yet are canceled. A row that is already running finishes, and rows that already completed are never undone.",
+        "description": "Cancels your own preview before it finishes, including while its rows run. Rows that have not run yet are canceled. A row that is already running finishes, and rows that already completed are never undone. The preview becomes `canceled` with its counts and `finished_at`, so `processed_rows` says how many ran before it stopped. Only the preview's creator can cancel it; the cancel is audited with the counts at that moment. A preview that already finished answers `onboarding_import.conflict`.",
         "operationId": "cancelAcademicAdministrationPreview",
         "responses": {
           "200": {
@@ -42717,7 +43649,7 @@
         }
       ],
       "post": {
-        "description": "Commits your own ready preview if its revision and digest still match, within 15 minutes of it becoming ready, measured by the server's database clock. After that the commit is refused with `academic_administration_preview.expired`, and you need a new preview. A preview another User created reads as not found, and the commit is refused with `academic_administration_preview.authorization_lost` once your User directory would refuse the preview's filter.\nOne background Job then runs the saved rows. It never runs the filter again, so a User who starts matching after the preview is not changed. Each row is authorized again when it runs. A row whose User your directory no longer shows fails with `authorization.denied`, and once your directory would refuse the filter, every remaining row fails the same way. The first commit records one audit entry for the whole batch, with the operation, filter, counts and preview ID. Each row also gets its own audit entry naming the preview and row, whether it succeeds or fails. The response is the preview as the commit recorded it, and repeating the request with the same Idempotency-Key returns that same commit. Requires a strong, recent interactive Session.",
+        "description": "Commits your own ready preview if its revision and digest still match, within 15 minutes of it becoming ready, measured by the server's database clock. After that the commit is refused with `academic_administration_preview.expired`, and you need a new preview. A preview another User created reads as not found, and the commit is refused with `academic_administration_preview.authorization_lost` once your User directory would refuse the preview's filter.\nOne background Job then runs the saved rows. It never runs the filter again, so a User who starts matching after the preview is not changed. Each row is authorized again when it runs. A row whose User your directory no longer shows fails with `academic_administration_preview.authorization_lost`, and once your directory would refuse the filter, every remaining row fails the same way. The rest of the change keeps running. The first commit records one audit entry for the whole batch, with the operation, filter, counts and preview ID. Each row also gets its own audit entry naming the preview and row, whether it succeeds or fails. The response is the preview as the commit recorded it, and repeating the request with the same Idempotency-Key returns that same commit. Requires a strong, recent interactive Session.\nThe server runs the rows, so the change keeps going when you quit or lose your connection. Each row acts as the Session that committed and checks it again first: once that Session ends, for example when you sign out, the rows not yet run fail with `authentication.token_invalid` and change nothing. Rows run in row order. If the server stops, another one resumes after the last finished row and never runs a row twice. Each server runs two committed imports or previews at a time, and a third waits for a free slot. While the rows run, `processed_rows` counts toward `to_process`, and `onboarding_import.changed_for_creator` reports it to your connections at most once a second.",
         "operationId": "commitAcademicAdministrationPreview",
         "parameters": [
           {
@@ -42808,7 +43740,7 @@
     },
     "/api/v1/academic-administration-previews/{academic_administration_preview_id}/rows": {
       "get": {
-        "description": "Pages through the saved rows of one group of your own preview, in row order. Each row names its User and, after commit, its outcome. A row appears only while your User directory still shows its User, so if your visibility has narrowed since the preview was made, you no longer see the Users you lost. Once your directory would refuse the preview's filter, the read is refused with `academic_administration_preview.authorization_lost`. A cursor only continues the group and reason it was issued for.",
+        "description": "Pages through the saved rows of one group of your own preview, in row order. Each row names its User and, after commit, its outcome. The `failed` group lists the `will_change` rows that failed when they ran, and its `reason` is the code each one failed with. A row appears only while your User directory still shows its User, so if your visibility has narrowed since the preview was made, you no longer see the Users you lost. Once your directory would refuse the preview's filter, the read is refused with `academic_administration_preview.authorization_lost`. A cursor only continues the group and reason it was issued for.",
         "operationId": "listAcademicAdministrationPreviewRows",
         "parameters": [
           {
@@ -42820,18 +43752,27 @@
               "enum": [
                 "will_change",
                 "no_op",
-                "skipped"
+                "skipped",
+                "failed"
               ],
               "type": "string"
             }
           },
           {
-            "description": "Only with `group=skipped`. List only the rows skipped for this reason.",
+            "description": "Only with `group=skipped` or `group=failed`. List only the rows skipped for this reason, or the rows that failed with this code.",
             "in": "query",
             "name": "reason",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/AcademicAdministrationPreviewSkipReason"
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/AcademicAdministrationPreviewSkipReason"
+                },
+                {
+                  "$ref": "#/components/schemas/OnboardingImportRowCode"
+                }
+              ],
+              "type": "string"
             }
           },
           {
@@ -45033,6 +45974,91 @@
           "$ref": "#/components/parameters/AffiliationID"
         }
       ]
+    },
+    "/api/v1/allowed-actions": {
+      "post": {
+        "description": "Answers, for up to 20 items, which actions the caller may take on each one now, so a menu offers only what the server would accept. Each answer comes from the same decision the action's own operation makes, and also needs the item to be in a state the action applies to: `user.disable` an enabled User other than the caller, `user.enable` a disabled User, `user.mfa_reset` a User other than the caller when MFA is on, and `invitation.revoke` a pending Invitation. `role_binding.create` means the caller may grant roles at some scope and can see the User; the grant is checked at the scope it names. An item that is missing or hidden from the caller answers no actions, the same as one the caller may do nothing with. Nothing is changed or recorded, and an answer is not authority: each action is checked again when it runs.",
+        "operationId": "listAllowedActions",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "items": [
+                  {
+                    "id": "dfa1x1n7mkthyoziwxnupsmyia",
+                    "type": "user"
+                  },
+                  {
+                    "id": "6xoche483hwrx5rpu8jzjoe7qg",
+                    "type": "class"
+                  }
+                ]
+              },
+              "schema": {
+                "$ref": "#/components/schemas/AllowedActionsRequest"
+              }
+            }
+          },
+          "description": "The items to answer for, at most 20, each named by type and identifier.",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/AllowedActionsOK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "dpopAuth": []
+          },
+          {
+            "csrfToken": [],
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Get the actions the caller may take on items",
+        "tags": [
+          "Roles and access"
+        ],
+        "x-proctor-auth": "principal_required",
+        "x-proctor-error-codes": [
+          "allowed_actions.invalid",
+          "authorization.request.invalid",
+          "authorization.unavailable",
+          "request.invalid",
+          "resource.not_found",
+          "authentication.required",
+          "authentication.token_invalid",
+          "authentication.credential_ambiguous",
+          "authentication.dpop.invalid",
+          "authentication.dpop.replayed",
+          "authentication.dpop.use_nonce",
+          "authentication.dpop.unavailable",
+          "authentication.csrf.invalid"
+        ],
+        "x-proctor-idempotency": "none"
+      }
     },
     "/api/v1/assistant-profiles": {
       "get": {
@@ -68834,11 +69860,11 @@
     },
     "/api/v1/search": {
       "get": {
-        "description": "Finds Exams by Draft title, Classes by name or display name, and Users by directory fields. Each match contains the trimmed `q` as literal text, ignoring case. Each type is checked, audited and limited exactly as its own list is: active Exams the caller may see in the Exam catalog, unarchived Classes within the caller's class.view scope, and enabled Users visible in the User directory. A requested type the caller may not list adds no items. The request is denied only when the caller may list none of the requested types. Items are grouped by type in the order exam, class, user. Each group keeps its own list's order and holds at most `limit` items. Search returns a single page and never continues: `next_cursor` is always omitted and `cursor` is rejected. Email addresses are never returned, and the search text is kept out of logs and audit records.",
+        "description": "Finds Users, Classes, Academic Units, Programmes, Programme Levels, Academic Periods, Roles, Invitations and CSV onboarding imports in one ranked list, and Exams when asked for by name. Matching ignores case, accents and punctuation, so `zoe o neil` finds \"Zoë O'Neil\" and `cs204` finds `cs-204`. Every word of `q` must match, or the whole of `q` must closely match the spelling of a word. Items rank best first: an exact name, username or email; then `q` at the start of a name; then every word at the start of a word; then every word anywhere; then a close spelling. Ties go by name. Exams match by their current Draft title and rank with words found anywhere.\n\nEach type shows only what its own list would show the caller. Archived items, expired or file-less imports, and disabled Users outside an Institution-wide directory never match. A type the caller may not list adds no items, and the request is denied only when the caller may list none of the requested types. Email matches only for a caller who sees the whole User directory, and an email address is never returned for a User.\n\nEach type has half a second; a slower type is left out and `partial` is true. Search returns a single page of at most 40 items and never continues. Each person may search 10 times a second, in bursts of 20, on each server; a faster caller gets `search.rate_limited` with Retry-After. Searching is recorded at most once a minute per person on each server, as a `search.run` decision without the text searched, and `q` is kept out of logs and traces.",
         "operationId": "searchAccessible",
         "parameters": [
           {
-            "description": "The text to find, 2 to 100 characters after surrounding spaces are removed. It is matched literally, ignoring case.",
+            "description": "The text to find: 2 to 100 characters after surrounding spaces are removed, holding 1 to 8 words. Anything but a letter or digit separates words.",
             "in": "query",
             "name": "q",
             "required": true,
@@ -68849,7 +69875,7 @@
             }
           },
           {
-            "description": "The result types to search, repeated once per type, such as `types=exam\u0026types=user`. Leave it out to search every type. A type may appear only once.",
+            "description": "The result types to search, repeated once per type, such as `types=class\u0026types=user`. Leave it out to search every type but `exam`. A type may appear only once.",
             "explode": true,
             "in": "query",
             "name": "types",
@@ -68858,7 +69884,7 @@
               "items": {
                 "$ref": "#/components/schemas/SearchType"
               },
-              "maxItems": 3,
+              "maxItems": 10,
               "minItems": 1,
               "type": "array",
               "uniqueItems": true
@@ -68866,7 +69892,7 @@
             "style": "form"
           },
           {
-            "description": "The most items to return for each type.",
+            "description": "The most items to take from each type before the types are merged.",
             "in": "query",
             "name": "limit",
             "required": false,
@@ -68905,6 +69931,9 @@
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
+          "429": {
+            "$ref": "#/components/responses/SearchRateLimited"
+          },
           "500": {
             "$ref": "#/components/responses/InternalError"
           },
@@ -68923,7 +69952,7 @@
             "sessionCookie": []
           }
         ],
-        "summary": "Search Exams, Classes, and Users",
+        "summary": "Search across Proctor",
         "tags": [
           "Search"
         ],
@@ -68934,6 +69963,7 @@
           "authorization.unavailable",
           "request.invalid",
           "search.query.invalid",
+          "search.rate_limited",
           "exam.invalid",
           "exam.unavailable",
           "administration.unavailable",
@@ -74364,6 +75394,224 @@
         "x-proctor-idempotency": "none"
       }
     },
+    "/api/v1/users/me/recents": {
+      "delete": {
+        "description": "Forgets every item the caller opened, on every device they use, such as before handing a shared computer to someone else. Another person's items are never touched. Nothing is audited.",
+        "operationId": "clearOwnRecentItems",
+        "responses": {
+          "204": {
+            "description": "The caller has no recent items."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "dpopAuth": []
+          },
+          {
+            "csrfToken": [],
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Clear the caller's recent items",
+        "tags": [
+          "Search"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "source": "curl --request DELETE \\\n  --url 'https://proctor.example.edu/api/v1/users/me/recents' \\\n  --header 'Authorization: Bearer \u003ctoken\u003e'"
+          }
+        ],
+        "x-proctor-auth": "principal_required",
+        "x-proctor-error-codes": [
+          "recent_items.unavailable",
+          "authentication.required",
+          "authentication.token_invalid",
+          "authentication.credential_ambiguous",
+          "authentication.dpop.invalid",
+          "authentication.dpop.replayed",
+          "authentication.dpop.use_nonce",
+          "authentication.dpop.unavailable",
+          "authentication.csrf.invalid"
+        ],
+        "x-proctor-idempotency": "none"
+      },
+      "get": {
+        "description": "Lists what the caller opened most recently, newest first, so a command palette can offer it on every device the person uses. Each item is read again through the visibility the caller's search of its type applies, and comes back in the shape search returns, without `matched`. An item the caller can no longer see is left out and forgotten. An item whose type could not be read in time is left out of this answer only.\n\nOnly the caller's own items are ever returned, administrators included. Each person keeps their newest 20 items, an item is forgotten 90 days after it was last opened, and nothing about recent items is audited.",
+        "operationId": "listOwnRecentItems",
+        "parameters": [
+          {
+            "description": "The most items to return.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 20,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Not accepted. The list is a single page and never issues `next_cursor`, so any cursor is rejected with `request.invalid`.",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "maxLength": 2048,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/RecentItemsOK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "dpopAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "List the caller's recent items",
+        "tags": [
+          "Search"
+        ],
+        "x-proctor-auth": "principal_required",
+        "x-proctor-error-codes": [
+          "request.invalid",
+          "recent_items.unavailable",
+          "authentication.required",
+          "authentication.token_invalid",
+          "authentication.credential_ambiguous",
+          "authentication.dpop.invalid",
+          "authentication.dpop.replayed",
+          "authentication.dpop.use_nonce",
+          "authentication.dpop.unavailable"
+        ],
+        "x-proctor-idempotency": "none"
+      }
+    },
+    "/api/v1/users/me/recents/{type}/{id}": {
+      "put": {
+        "description": "Records that the caller opened the item now, moving it first among their recent items; the oldest beyond 20 is forgotten. Opening an item again is safe to repeat. Only the item's type and identifier are checked here: whether the caller may see it is decided each time the list is read. Nothing is audited.",
+        "operationId": "openOwnRecentItem",
+        "parameters": [
+          {
+            "description": "The item's type.",
+            "in": "path",
+            "name": "type",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/RecentItemType"
+            }
+          },
+          {
+            "description": "The item's identifier.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The item is first among the caller's recent items."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "dpopAuth": []
+          },
+          {
+            "csrfToken": [],
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Record that the caller opened an item",
+        "tags": [
+          "Search"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "source": "curl --request PUT \\\n  --url 'https://proctor.example.edu/api/v1/users/me/recents/class/6xoche483hwrx5rpu8jzjoe7qg' \\\n  --header 'Authorization: Bearer \u003ctoken\u003e'"
+          }
+        ],
+        "x-proctor-auth": "principal_required",
+        "x-proctor-error-codes": [
+          "request.invalid",
+          "recent_items.invalid",
+          "recent_items.unavailable",
+          "authentication.required",
+          "authentication.token_invalid",
+          "authentication.credential_ambiguous",
+          "authentication.dpop.invalid",
+          "authentication.dpop.replayed",
+          "authentication.dpop.use_nonce",
+          "authentication.dpop.unavailable",
+          "authentication.csrf.invalid"
+        ],
+        "x-proctor-idempotency": "none"
+      }
+    },
     "/api/v1/users/me/retention-notices": {
       "get": {
         "description": "Returns the signed-in User's own notices about records entering deletion grace, with each notice's cancellation and delivery status. A notice grants no access to examination records. Reading it doesn't acknowledge delivery or change cleanup. Responsible Exam Managers and Institution operators get notices by default. Candidates get them only when the policy turns candidate notices on. When grace is canceled, the dates a notice gave no longer apply. Each notice names the Exam title and the Sitting's scheduled times so the recipient can tell which records it covers. It includes no candidate, answer or evidence content.",
@@ -75327,7 +76575,7 @@
     },
     "/api/v1/users/profile-pictures": {
       "get": {
-        "description": "Returns the picture of up to 50 distinct User IDs, as the single-picture operation serves it at 256 pixels: the custom JPEG rendition, or the default SVG drawn from the User's seed. Every User is checked separately using the same profile-read authorization as the single-picture operation. Users who are missing or hidden are omitted. A custom picture that exists but can't be read fails the request with profile_picture.unavailable. The response is not stored by HTTP caches.",
+        "description": "Returns the picture of up to 50 distinct User IDs, as the single-picture operation serves it at 256 pixels: the custom JPEG rendition, or the default SVG drawn from the User's seed. Every User is checked separately using the same profile-read authorization as the single-picture operation. Users who are missing or hidden are omitted, and so are custom pictures that can't be read; the single-picture operation reports those with profile_picture.unavailable. The response is not stored by HTTP caches.",
         "operationId": "listUserProfilePictures",
         "parameters": [
           {

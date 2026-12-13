@@ -335,7 +335,12 @@ void test('one event name reaches subscribers and the addressed User separately,
 			)
 		);
 		dial.sink.frame(
-			event(4, 'onboarding_import.changed', changed('preview_ready'), { type: '', id: '' })
+			event(
+				4,
+				'onboarding_import.changed',
+				{ ...changed('preview_ready'), processed_rows: 0, to_process: 3, revision: 1 },
+				{ type: '', id: '' }
+			)
 		);
 		assert.deepEqual(scoped, ['parsing']);
 		assert.deepEqual(mine, ['preview_ready']);

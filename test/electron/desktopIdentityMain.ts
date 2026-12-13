@@ -385,9 +385,10 @@ if (probe) {
 
 					void check().catch(reject);
 				});
+				// On the Intel macOS runner the first read can take well over 5 s.
 				assert.deepEqual(
 					await window.webContents.executeJavaScript(`new Promise((resolve, reject) => {
-     const timer = setTimeout(() => reject(new Error('Observation did not publish')), 5000);
+     const timer = setTimeout(() => reject(new Error('Observation did not publish')), 20000);
      const subscription = globalThis.proctorAuthenticated.examActivity.observe({kind:'activity'}, response => {
       clearTimeout(timer); subscription.dispose(); resolve(response);
      });

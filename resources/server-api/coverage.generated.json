@@ -1,12 +1,18 @@
 {
   "schemaVersion": 1,
-  "sha256": "c61f6bdbf55a6b94aa173a2f59378cbb17850df7ffe52e81dbe885ddbd6e75a3",
-  "paths": 341,
+  "sha256": "159312a340f8caf917ab25a1525a62a1b855c74c6f18b55ec7bd7295d0bc35cb",
+  "paths": 344,
   "operations": [
     {
       "operationId": "runAcademicAdministrationBatch",
       "method": "POST",
       "path": "/api/v1/academic-administration-batches",
+      "transport": "http"
+    },
+    {
+      "operationId": "listAcademicAdministrationPreviews",
+      "method": "GET",
+      "path": "/api/v1/academic-administration-previews",
       "transport": "http"
     },
     {
@@ -187,6 +193,12 @@
       "operationId": "endAffiliation",
       "method": "DELETE",
       "path": "/api/v1/affiliations/{affiliation_id}",
+      "transport": "http"
+    },
+    {
+      "operationId": "listAllowedActions",
+      "method": "POST",
+      "path": "/api/v1/allowed-actions",
       "transport": "http"
     },
     {
@@ -2203,6 +2215,24 @@
       "operationId": "markCurrentUserNotificationRead",
       "method": "POST",
       "path": "/api/v1/users/me/notifications/{notification_id}/read",
+      "transport": "http"
+    },
+    {
+      "operationId": "clearOwnRecentItems",
+      "method": "DELETE",
+      "path": "/api/v1/users/me/recents",
+      "transport": "http"
+    },
+    {
+      "operationId": "listOwnRecentItems",
+      "method": "GET",
+      "path": "/api/v1/users/me/recents",
+      "transport": "http"
+    },
+    {
+      "operationId": "openOwnRecentItem",
+      "method": "PUT",
+      "path": "/api/v1/users/me/recents/{type}/{id}",
       "transport": "http"
     },
     {
