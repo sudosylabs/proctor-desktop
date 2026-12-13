@@ -8,50 +8,58 @@
 import { Disposable, MutableDisposable, type IDisposable } from '../../../vs/base/common/lifecycle.js';
 import { autorun } from '../../../vs/base/common/observable.js';
 import { IInstantiationService } from '../../../vs/platform/instantiation/common/instantiation.js';
+import { IAuthenticatedNavigationService } from '../../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import type { ToastHandle } from '../../workbench/controls/toastHost.js';
 import { IPagePaneContext } from '../pages/pagePaneContext.js';
 import { IAdministrationFormatService } from './administrationFormat.js';
 import { IRunningChangesService, type RunningChange } from './runningChanges.js';
 import { AdminConfirmation } from './widgets/adminChanges.js';
 
+/** How many running changes show a toast at once; the newest win. */
+const SHOWN = 3;
+
 /**
- * Shows the newest running change on every Administration page: how far it has come, with Stop,
- * which asks first. Once it ends, the toast says how it ended.
+ * Shows each running change on every Administration page, one toast each, newest at the bottom:
+ * how far it has come, with Stop, which asks first. Once a change ends, its toast says how.
  */
 export class RunningChangeToast extends Disposable {
 	private readonly dialog = this._register(new MutableDisposable<IDisposable>());
-	private shown: { readonly id: string; readonly handle: ToastHandle } | undefined;
+	/** The changes given a toast; a dismissed one stays away until its change ends. */
+	private readonly shown = new Map<string, ToastHandle>();
 
 	constructor(
 		@IRunningChangesService private readonly changes: IRunningChangesService,
 		@IPagePaneContext private readonly pane: IPagePaneContext,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
+		@IAuthenticatedNavigationService private readonly navigation: IAuthenticatedNavigationService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super();
-		this._register(
-			autorun((reader) => this.render(this.changes.running.read(reader)[0]))
-		);
+		this._register(autorun((reader) => this.render(this.changes.running.read(reader))));
 		this._register(this.changes.onDidFinish((change) => this.finish(change)));
 		void this.changes.refresh();
 	}
 
-	private render(change: RunningChange | undefined): void {
-		if (change === undefined) { return; }
+	/** Running changes come newest first; the oldest is shown first so the newest sits lowest. */
+	private render(running: readonly RunningChange[]): void {
+		for (const change of running.slice(0, SHOWN).reverse()) { this.show(change); }
+	}
+
+	private show(change: RunningChange): void {
 		const words = this.changes.describe(change);
 		const progress = change.count === 0 ? 0 : change.processed / change.count;
+		const handle = this.shown.get(change.id);
 
-		if (this.shown?.id === change.id && this.shown.handle.isShown) {
-			this.shown.handle.update({ body: words.runningBody, progress });
+		if (handle !== undefined) {
+			handle.update({ body: words.runningBody, progress });
 
 			return;
 		}
 
-		// Once dismissed, or replaced by another toast, it stays away until the change ends.
-		if (this.shown?.id === change.id) { return; }
-		this.shown = {
-			id: change.id,
-			handle: this.pane.notify({
+		this.shown.set(
+			change.id,
+			this.pane.notify({
+				key: change.id,
 				tone: 'progress',
 				icon: 'status.busy',
 				title: words.running,
@@ -64,7 +72,7 @@ export class RunningChangeToast extends Disposable {
 					run: () => this.confirmStop(change.id)
 				}
 			})
-		};
+		);
 	}
 
 	private confirmStop(id: string): void {
@@ -95,13 +103,15 @@ export class RunningChangeToast extends Disposable {
 		);
 	}
 
+	/** The change's toast turns into how it ended, in its own place. */
 	private finish(change: RunningChange): void {
-		if (this.shown?.id === change.id) { this.shown = undefined; }
+		this.shown.delete(change.id);
 		const words = this.changes.describe(change);
+		if (change.state !== 'failed') { this.dialog.clear(); }
 
 		if (change.state === 'canceled') {
-			this.dialog.clear();
 			this.pane.notify({
+				key: change.id,
 				tone: 'neutral',
 				icon: 'status.skipped',
 				title: words.stoppedTitle,
@@ -113,27 +123,39 @@ export class RunningChangeToast extends Disposable {
 
 		if (change.state === 'failed') {
 			this.pane.notify({
+				key: change.id,
 				tone: 'failure',
 				icon: 'status.attention',
-				title: this.format.text('changeBrokeTitle'),
-				body: words.stoppedBody
+				title: words.brokeTitle,
+				body: words.stoppedBody,
+				action: {
+					label: this.format.text('changeOpenJobs'),
+					icon: 'admin.jobs',
+					run: () => this.navigation.selectAdministrationPage('jobs')
+				}
 			});
 
 			return;
 		}
 
-		this.dialog.clear();
+		if (change.failed === 0) {
+			this.pane.notify({
+				key: change.id,
+				tone: 'success',
+				icon: 'status.success',
+				title: words.doneTitle,
+				...(words.doneBody === undefined ? {} : { body: words.doneBody })
+			});
+
+			return;
+		}
+
 		this.pane.notify({
-			tone: change.failed === 0 ? 'success' : 'neutral',
-			icon: change.failed === 0 ? 'status.success' : 'status.attention',
-			title: words.doneTitle,
-			...(change.failed === 0
-				? {}
-				: {
-					body: this.format.text('changeFailedBody', {
-						failed: this.format.count(change.failed)
-					})
-				})
+			key: change.id,
+			tone: 'attention',
+			icon: 'status.attention',
+			title: words.partTitle,
+			body: words.partBody
 		});
 	}
 }

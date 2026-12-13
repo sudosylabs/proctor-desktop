@@ -574,15 +574,110 @@ export const usersMessages = Object.freeze({
 		defaultMessage: '{done} of {count} · You can keep working.',
 		description: 'Body of the toast while a change for many people runs. {done} have run of {count}.'
 	}),
-	changeFailedBody: defineMessage({
-		id: 'administration.users.change.done.failed',
-		defaultMessage: '{failed} weren’t changed.',
-		description: 'Body of the toast once a change for many people finished, when some rows failed.'
+	changeDoneAllTitleEnrol: defineMessage({
+		id: 'administration.users.change.done.all.title.enrol',
+		defaultMessage: '{count} people enrolled in {where}',
+		description: 'Title of the toast once a change for many people finished with every row changed: an enrolment in a class, {where} its name. {count} were changed.'
 	}),
-	changeBrokeTitle: defineMessage({
-		id: 'administration.users.change.broke.title',
+	changeFailedBodyEnrol: defineMessage({
+		id: 'administration.users.change.done.failed.enrol',
+		defaultMessage: '{failed} weren’t enrolled.',
+		description: 'Body of the toast once a change for many people finished with some rows not changed: an enrolment in a class, {where} its name. {failed} is how many.'
+	}),
+	changeBrokeTitleEnrol: defineMessage({
+		id: 'administration.users.change.broke.title.enrol',
+		defaultMessage: 'Enrolling in {where} stopped before it finished',
+		description: 'Title of the toast when the server job running a change for many people failed partway: an enrolment in a class, {where} its name.'
+	}),
+	changeDoneAllTitleGrant: defineMessage({
+		id: 'administration.users.change.done.all.title.grant',
+		defaultMessage: '{where} granted to {count} people',
+		description: 'Title of the toast once a change for many people finished with every row changed: granting a role, {where} its name. {count} were changed.'
+	}),
+	changeFailedBodyGrant: defineMessage({
+		id: 'administration.users.change.done.failed.grant',
+		defaultMessage: '{failed} weren’t granted it.',
+		description: 'Body of the toast once a change for many people finished with some rows not changed: granting a role, {where} its name. {failed} is how many.'
+	}),
+	changeBrokeTitleGrant: defineMessage({
+		id: 'administration.users.change.broke.title.grant',
+		defaultMessage: 'Granting {where} stopped before it finished',
+		description: 'Title of the toast when the server job running a change for many people failed partway: granting a role, {where} its name.'
+	}),
+	changeDoneAllTitleSignOut: defineMessage({
+		id: 'administration.users.change.done.all.title.signout',
+		defaultMessage: '{count} people signed out',
+		description: 'Title of the toast once a change for many people finished with every row changed: signing people out everywhere. {count} were changed.'
+	}),
+	changeFailedBodySignOut: defineMessage({
+		id: 'administration.users.change.done.failed.signout',
+		defaultMessage: '{failed} weren’t signed out.',
+		description: 'Body of the toast once a change for many people finished with some rows not changed: signing people out everywhere. {failed} is how many.'
+	}),
+	changeBrokeTitleSignOut: defineMessage({
+		id: 'administration.users.change.broke.title.signout',
+		defaultMessage: 'Signing people out stopped before it finished',
+		description: 'Title of the toast when the server job running a change for many people failed partway: signing people out everywhere.'
+	}),
+	changeDoneAllTitleDisable: defineMessage({
+		id: 'administration.users.change.done.all.title.disable',
+		defaultMessage: '{count} accounts disabled',
+		description: 'Title of the toast once a change for many people finished with every row changed: disabling accounts. {count} were changed.'
+	}),
+	changeFailedBodyDisable: defineMessage({
+		id: 'administration.users.change.done.failed.disable',
+		defaultMessage: '{failed} weren’t disabled.',
+		description: 'Body of the toast once a change for many people finished with some rows not changed: disabling accounts. {failed} is how many.'
+	}),
+	changeBrokeTitleDisable: defineMessage({
+		id: 'administration.users.change.broke.title.disable',
+		defaultMessage: 'Disabling accounts stopped before it finished',
+		description: 'Title of the toast when the server job running a change for many people failed partway: disabling accounts.'
+	}),
+	changeDoneAllTitleEnable: defineMessage({
+		id: 'administration.users.change.done.all.title.enable',
+		defaultMessage: '{count} accounts enabled',
+		description: 'Title of the toast once a change for many people finished with every row changed: enabling accounts. {count} were changed.'
+	}),
+	changeFailedBodyEnable: defineMessage({
+		id: 'administration.users.change.done.failed.enable',
+		defaultMessage: '{failed} weren’t enabled.',
+		description: 'Body of the toast once a change for many people finished with some rows not changed: enabling accounts. {failed} is how many.'
+	}),
+	changeBrokeTitleEnable: defineMessage({
+		id: 'administration.users.change.broke.title.enable',
+		defaultMessage: 'Enabling accounts stopped before it finished',
+		description: 'Title of the toast when the server job running a change for many people failed partway: enabling accounts.'
+	}),
+	changeDoneAllTitleOther: defineMessage({
+		id: 'administration.users.change.done.all.title.other',
+		defaultMessage: '{count} people changed',
+		description: 'Title of the toast once a change for many people finished with every row changed: a change for many people whose kind isn’t known. {count} were changed.'
+	}),
+	changeFailedBodyOther: defineMessage({
+		id: 'administration.users.change.done.failed.other',
+		defaultMessage: '{failed} weren’t changed.',
+		description: 'Body of the toast once a change for many people finished with some rows not changed: a change for many people whose kind isn’t known. {failed} is how many.'
+	}),
+	changeBrokeTitleOther: defineMessage({
+		id: 'administration.users.change.broke.title.other',
 		defaultMessage: 'The change stopped before it finished',
-		description: 'Title of the toast when a change for many people failed partway.'
+		description: 'Title of the toast when the server job running a change for many people failed partway: a change for many people whose kind isn’t known.'
+	}),
+	changeDoneBodyEnrol: defineMessage({
+		id: 'administration.users.change.done.body.enrol',
+		defaultMessage: 'They’re in the class from {date}.',
+		description: 'Body of the toast once everyone was enrolled in a class. {date} is the day the enrolment starts.'
+	}),
+	changeFailedAffiliationEnded: defineMessage({
+		id: 'administration.users.change.done.failed.affiliation',
+		defaultMessage: '{failed} weren’t enrolled: their student affiliation ended while this ran.',
+		description: 'Body of the toast once an enrolment for many people finished, when every row that failed did so because the person stopped being a student here while it ran. {failed} is how many.'
+	}),
+	changeOpenJobs: defineMessage({
+		id: 'administration.users.change.jobs',
+		defaultMessage: 'Open Jobs',
+		description: 'Action on the toast of a change for many people whose server job failed: opens the Jobs page, which says why.'
 	}),
 	changeStop: defineMessage({
 		id: 'administration.users.change.stop',

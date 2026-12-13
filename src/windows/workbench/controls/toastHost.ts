@@ -32,10 +32,11 @@ export interface ToastAction {
 
 /**
  * What a toast reports: a result that leaves on its own (`success`), one that stays (`failure`),
- * work still going (`progress`, its icon turning), something ready to act on (`accent`), or a
- * quiet fact (`neutral`). Only a success leaves on its own.
+ * a result that is partly done and worth a look (`attention`), work still going (`progress`, its
+ * icon turning), something ready to act on (`accent`), or a quiet fact (`neutral`). Only a
+ * success leaves on its own.
  */
-export type ToastTone = 'success' | 'failure' | 'progress' | 'accent' | 'neutral';
+export type ToastTone = 'success' | 'failure' | 'attention' | 'progress' | 'accent' | 'neutral';
 
 export interface Toast {
 	readonly tone: ToastTone;
@@ -47,6 +48,12 @@ export interface Toast {
 	readonly persistent?: boolean;
 	/** How much of the work is done, from 0 to 1, as a bar under the body. */
 	readonly progress?: number;
+	/**
+	 * Work the toast follows, such as one running change. Toasts with different keys show one
+	 * above the other, newest at the bottom; a toast with the same key replaces it in place.
+	 * Toasts without a key replace one another.
+	 */
+	readonly key?: string;
 }
 
 /** A toast that is showing, which work still going keeps current. */
@@ -62,13 +69,20 @@ export interface ToastHostOptions {
 	readonly dismissIcon: ControlIconFactory;
 }
 
+/** The place one toast at a time takes, where a replacing toast rises as the other fades. */
+interface ToastSlot {
+	readonly element: HTMLDivElement;
+	readonly current: MutableDisposable<DisposableStore>;
+}
+
 /**
- * Reports the result of something the person just did, bottom right, one at a time. A new toast
- * replaces the current one. It is never the only place a lasting problem is shown.
+ * Reports the result of something the person just did, bottom right. A new toast replaces the
+ * one with the same key, or the current one when neither has a key. It is never the only place
+ * a lasting problem is shown.
  */
 export class ToastHost extends Disposable {
 	readonly element: HTMLDivElement;
-	private readonly current = this._register(new MutableDisposable<DisposableStore>());
+	private readonly slots = new Map<string, ToastSlot>();
 	private readonly motion: WorkbenchMotion;
 
 	constructor(
@@ -79,6 +93,7 @@ export class ToastHost extends Disposable {
 		this.motion = this._register(new WorkbenchMotion(host.ownerDocument));
 		this.element = createElementFactory(host.ownerDocument)('div.prctr-toast-host');
 		host.append(this.element);
+		this._register(toDisposable(() => this.dismiss()));
 		this._register(toDisposable(() => this.element.remove()));
 	}
 
@@ -86,7 +101,8 @@ export class ToastHost extends Disposable {
 		const document = this.element.ownerDocument;
 		const $ = createElementFactory(document);
 		const store = new DisposableStore();
-		this.current.value = store;
+		const slot = this.slot(toast.key ?? '');
+		slot.current.value = store;
 		const icon = store.add(toast.icon(document));
 		const text = $(
 			'span.prctr-toast__text',
@@ -137,7 +153,7 @@ export class ToastHost extends Disposable {
 			);
 			store.add(
 				addDisposableListener(button, 'click', () => {
-					if (action.keepsToast !== true) { this.dismiss(); }
+					if (action.keepsToast !== true) { slot.current.clear(); }
 					action.run();
 				})
 			);
@@ -150,21 +166,25 @@ export class ToastHost extends Disposable {
 			{ type: 'button', attrs: { 'aria-label': this.options.dismissLabel } },
 			closeIcon.element
 		);
-		store.add(addDisposableListener(close, 'click', () => this.dismiss()));
+		store.add(addDisposableListener(close, 'click', () => slot.current.clear()));
 		element.append(close);
 		// A toast that replaces another rises in the same place while the other fades.
-		this.element.append(element);
+		slot.element.append(element);
 		this.motion.rise(element, TOAST_RISE);
-		store.add(toDisposable(() => this.motion.leave(element, () => element.remove(), { offset: TOAST_RISE })));
+		store.add(
+			toDisposable(() =>
+				this.motion.leave(element, () => this.remove(slot, element), { offset: TOAST_RISE })
+			)
+		);
 
 		if (toast.tone === 'success' && toast.persistent !== true) {
 			const timer = setTimeout(() => {
-				if (this.current.value === store) { this.dismiss(); }
+				if (slot.current.value === store) { slot.current.clear(); }
 			}, TOAST_SUCCESS_MS);
 			store.add(toDisposable(() => clearTimeout(timer)));
 		}
 
-		const current = this.current;
+		const current = slot.current;
 
 		return {
 			get isShown() {
@@ -179,7 +199,31 @@ export class ToastHost extends Disposable {
 		};
 	}
 
+	/** Dismisses every toast. */
 	dismiss(): void {
-		this.current.clear();
+		for (const slot of [...this.slots.values()]) { slot.current.clear(); }
+	}
+
+	private slot(key: string): ToastSlot {
+		const known = this.slots.get(key);
+		if (known !== undefined) { return known; }
+		const slot: ToastSlot = {
+			element: createElementFactory(this.element.ownerDocument)('div.prctr-toast-host__slot'),
+			current: new MutableDisposable<DisposableStore>()
+		};
+		this.slots.set(key, slot);
+		this.element.append(slot.element);
+
+		return slot;
+	}
+
+	/** Takes a toast away once it has left, and its place once nothing is in it. */
+	private remove(slot: ToastSlot, element: HTMLElement): void {
+		element.remove();
+		if (slot.current.value !== undefined || slot.element.childElementCount > 0) { return; }
+		slot.current.dispose();
+		slot.element.remove();
+		const key = [...this.slots].find(([, known]) => known === slot)?.[0];
+		if (key !== undefined) { this.slots.delete(key); }
 	}
 }

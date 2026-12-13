@@ -571,10 +571,46 @@ export class BoardAdministration implements AdministrationClient {
 		toProcess: 1269,
 		processedRows: 512,
 		startedAt: BOARD_NOW - 60_000,
+		startAt: Date.UTC(2026, 10, 12),
 		previewJobId: boardId(302),
 		createdAt: BOARD_NOW - 120_000,
 		updatedAt: BOARD_NOW,
 		expiresAt: BOARD_NOW + 7 * 86_400_000
+	};
+
+	/** BulkSeveral: granting Teaching assistant to 254 people, started after the enrolment. */
+	private readonly grant = {
+		...this.bulk,
+		id: boardId(303),
+		operation: 'role_binding.create',
+		scopeType: 'institution',
+		roleId: boardId(704),
+		totalRows: 254,
+		succeededRows: 80,
+		skippedRows: 0,
+		toProcess: 254,
+		processedRows: 80,
+		createdAt: BOARD_NOW - 60_000
+	};
+
+	/** How the enrolment ends on the boards that show its end: it reads as running, then ended. */
+	private readonly ending: Readonly<Record<string, object>> = {
+		BulkDone: { state: 'completed', processedRows: 1269, succeededRows: 1269 },
+		BulkDoneFailed: {
+			state: 'completed_with_errors',
+			processedRows: 1269,
+			succeededRows: 1264,
+			failedRows: 5,
+			summary: {
+				willChange: 1269,
+				noOp: 0,
+				skipped: 15,
+				skipReasons: [],
+				failed: 5,
+				failureReasons: [{ reason: 'class_member.student_affiliation_required', rows: 5 }]
+			}
+		},
+		BulkFailed: { state: 'failed', failureCode: 'administration.unavailable' }
 	};
 
 	private readonly bulkListeners = new Set<(response: AdministrationResponse) => void>();
@@ -589,17 +625,25 @@ export class BoardAdministration implements AdministrationClient {
 		return { dispose: () => this.bulkListeners.delete(listener) };
 	}
 
-	/** A running change on the BulkRunning boards; Stop leaves it stopped after two more rows. */
+	/** Running changes on the Bulk boards; Stop leaves the enrolment stopped after two more rows. */
 	private bulkChange(intent: AdministrationIntent): AdministrationResponse | undefined {
-		if (this.status !== 'BulkRunning') { return undefined; }
+		const ending = this.ending[this.status];
+		if (this.status !== 'BulkRunning' && this.status !== 'BulkSeveral' && ending === undefined) { return undefined; }
+		const several = this.status === 'BulkSeveral';
 
 		switch (intent.kind) {
-			case 'academicPreviews':
-				return data('academicPreviews', {
-					items: this.bulk.state === 'executing' ? [this.bulk] : []
-				});
+			case 'academicPreviews': {
+				const running = [this.bulk, ...(several ? [this.grant] : [])].filter(
+					(item) => item.state === 'executing'
+				);
+
+				return data('academicPreviews', { items: running.reverse() });
+			}
+
 			case 'academicPreview':
-				return data('academicPreview', this.bulk);
+				if (several && intent.id === this.grant.id) { return data('academicPreview', this.grant); }
+
+				return data('academicPreview', ending === undefined ? this.bulk : { ...this.bulk, ...ending });
 			case 'class':
 				return intent.id === this.bulk.scopeId
 					? data('class', { id: intent.id, name: 'cs204', displayName: 'Databases (CS204)' })

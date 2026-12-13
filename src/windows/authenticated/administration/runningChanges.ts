@@ -35,6 +35,10 @@ export interface RunningChange {
 	readonly failed: number;
 	/** The class or role it is for, by name, when it has one and it could be read. */
 	readonly where: string | undefined;
+	/** When an enrolment starts, as the preview froze it. */
+	readonly startAt: number | undefined;
+	/** Why rows failed, by code; empty until the server counts them. */
+	readonly failureReasons: readonly { readonly reason: string; readonly rows: number }[];
 }
 
 /** What a change is called in each place that names it. */
@@ -45,7 +49,14 @@ export interface RunningChangeWords {
 	readonly stopBody: string;
 	readonly stoppedTitle: string;
 	readonly stoppedBody: string;
+	/** Finished with every row changed. */
 	readonly doneTitle: string;
+	readonly doneBody: string | undefined;
+	/** Finished with some rows not changed: how many were, and why the others weren't. */
+	readonly partTitle: string;
+	readonly partBody: string;
+	/** The server job running it failed partway. */
+	readonly brokeTitle: string;
 	/** Asks before signing out, which stops the change. */
 	readonly signOutTitle: string;
 }
@@ -80,6 +91,8 @@ const FINAL: ReadonlySet<Preview['state']> = new Set([
 	'canceled',
 	'failed'
 ]);
+/** A person enrolled while a student who stopped being one before their row ran. */
+const AFFILIATION_ENDED = 'class_member.student_affiliation_required';
 /** How many running changes are brought back at most. */
 const RESTORED = 25;
 
@@ -173,9 +186,30 @@ export class RunningChangesService extends Disposable implements IRunningChanges
 			stopBody: text('changeStopBody', changed),
 			stoppedTitle: text('changeStoppedTitle', where),
 			stoppedBody: text('changeStoppedBody', { ...changed, count }),
-			doneTitle: text('changeDoneTitle', { done: changed.done, count, ...where }),
+			doneTitle: text('changeDoneAllTitle', { count, ...where }),
+			doneBody:
+				name === 'Enrol' && change.startAt !== undefined
+					? this.format.text('changeDoneBodyEnrol', {
+						date: this.format.shortDate(change.startAt)
+					})
+					: undefined,
+			partTitle: text('changeDoneTitle', { done: changed.done, count, ...where }),
+			partBody: this.partBody(change, name),
+			brokeTitle: text('changeBrokeTitle', where),
 			signOutTitle: text('changeSignOut', where)
 		};
+	}
+
+	/** How many weren't changed, and why when one reason the person can act on explains them all. */
+	private partBody(change: RunningChange, name: Verb): string {
+		const failed = this.format.count(change.failed);
+		const reasons = change.failureReasons.filter((item) => item.rows > 0);
+
+		if (name === 'Enrol' && reasons.length === 1 && reasons[0]?.reason === AFFILIATION_ENDED) {
+			return this.format.text('changeFailedAffiliationEnded', { failed });
+		}
+
+		return this.format.text(`changeFailedBody${name}`, { failed });
 	}
 
 	private async readRunning(): Promise<void> {
@@ -186,7 +220,8 @@ export class RunningChangesService extends Disposable implements IRunningChanges
 		});
 		if (page.kind === 'failure' || this._store.isDisposed) { return; }
 
-		for (const preview of page.value.items) {
+		// The server lists newest first; taking the oldest first keeps the newest first here too.
+		for (const preview of [...page.value.items].reverse()) {
 			if (this.followed.has(preview.id)) { continue; }
 			const where = await this.name(preview);
 			if (this._store.isDisposed) { return; }
@@ -224,7 +259,9 @@ export class RunningChangesService extends Disposable implements IRunningChanges
 			count: preview.toProcess,
 			processed: preview.processedRows,
 			failed: preview.failedRows,
-			where
+			where,
+			startAt: preview.startAt,
+			failureReasons: preview.summary?.failureReasons ?? []
 		};
 		const others = this.changes.get().filter((known) => known.id !== change.id);
 
