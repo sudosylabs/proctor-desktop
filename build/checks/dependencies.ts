@@ -362,7 +362,7 @@ function hasSafeNpmBootstrap(job: WorkflowJob): boolean {
 	const setup = job.steps.findIndex(
 		(step) =>
 			isRequiredStep(step) &&
-			step.uses === 'actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38' &&
+			step.uses === 'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce' &&
 			step.with?.['node-version-file'] === '.nvmrc' &&
 			step.with?.['package-manager-cache'] === false &&
 			step.with?.cache === undefined
