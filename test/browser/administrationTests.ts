@@ -125,44 +125,58 @@ class FakeAdministration implements AdministrationClient {
 	/** Two units with classes in two periods, for the class lists. */
 	classes = false;
 
-	/** A change for many people the person started, as the server reports it. */
-	preview: AdministrationValue<'academicPreview'> | undefined;
-	private readonly previewListeners = new Set<(response: AdministrationResponse) => void>();
+	/** The changes for many people the person started, as the server reports them, by id. */
+	readonly previews = new Map<string, AdministrationValue<'academicPreview'>>();
+	/** The class each change is for, by name. */
+	readonly classNames = new Map<string, string>();
+	private readonly previewListeners = new Map<string, Set<(response: AdministrationResponse) => void>>();
 
-	/** Reports the change as the server's event-driven reads would, to every page following it. */
-	pushPreview(change: Partial<AdministrationValue<'academicPreview'>>): void {
-		this.preview = { ...this.preview!, ...change };
-		const response = data('academicPreview', this.preview);
-		for (const listener of this.previewListeners) { listener(response); }
+	/** Reports a change as the server's event-driven reads would, to every page following it. */
+	pushPreview(id: string, change: Partial<AdministrationValue<'academicPreview'>>): void {
+		const preview = { ...this.previews.get(id)!, ...change };
+		this.previews.set(id, preview);
+		const response = data('academicPreview', preview);
+		for (const listener of this.previewListeners.get(id) ?? []) { listener(response); }
 	}
 
 	observe(
 		intent: AdministrationIntent,
 		listener: (response: AdministrationResponse) => void
 	): { dispose(): void } {
-		if (intent.kind === 'academicPreview') { this.previewListeners.add(listener); }
+		const listeners =
+			intent.kind === 'academicPreview'
+				? this.previewListeners.get(intent.id) ?? new Set()
+				: undefined;
+
+		if (intent.kind === 'academicPreview' && listeners !== undefined) {
+			listeners.add(listener);
+			this.previewListeners.set(intent.id, listeners);
+		}
+
 		void this.request(intent).then(listener);
 
-		return { dispose: () => this.previewListeners.delete(listener) };
+		return { dispose: () => listeners?.delete(listener) };
 	}
 
 	async request(intent: AdministrationIntent): Promise<AdministrationResponse> {
 		this.intents.push(intent);
 
-		if (this.preview !== undefined) {
+		if (this.previews.size > 0) {
 			if (intent.kind === 'academicPreviews') {
 				return data('academicPreviews', {
-					items: this.preview.state === 'executing' ? [this.preview] : []
+					items: [...this.previews.values()].filter((item) => item.state === 'executing').reverse()
 				});
 			}
 
-			if (intent.kind === 'academicPreview') { return data('academicPreview', this.preview); }
+			if (intent.kind === 'academicPreview' && this.previews.has(intent.id)) {
+				return data('academicPreview', this.previews.get(intent.id)!);
+			}
 
-			if (intent.kind === 'class' && intent.id === this.preview.scopeId) {
+			if (intent.kind === 'class' && this.classNames.has(intent.id)) {
 				return data('class', {
 					...({} as AdministrationValue<'class'>),
 					id: intent.id,
-					displayName: 'Databases (CS204)'
+					displayName: this.classNames.get(intent.id)!
 				});
 			}
 
@@ -1223,12 +1237,16 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 		await wait(() => root.querySelector('h1')?.textContent !== '', 'import heading');
 
 		// A change for many people: its toast follows it on every page, and Stop asks first.
-		administration.preview = {
-			id: id(80),
+		const enrolment = (
+			previewId: string,
+			classId: string,
+			change: Partial<AdministrationValue<'academicPreview'>> = {}
+		): AdministrationValue<'academicPreview'> => ({
+			id: previewId,
 			operation: 'class.enroll',
 			state: 'executing',
 			scopeType: 'class',
-			scopeId: id(81),
+			scopeId: classId,
 			filter: {},
 			revision: 4,
 			totalRows: 1284,
@@ -1242,10 +1260,16 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 			previewJobId: id(82),
 			createdAt: NOW,
 			updatedAt: NOW,
-			expiresAt: NOW + DAY
-		};
-		await services.instantiationService
-			.invokeFunction((accessor) => accessor.get(IRunningChangesService))
+			expiresAt: NOW + DAY,
+			...change
+		});
+		administration.classNames.set(id(81), 'Databases (CS204)');
+		administration.classNames.set(id(84), 'Algorithms (CS210)');
+		administration.previews.set(id(80), enrolment(id(80), id(81)));
+		const runningChanges = services.instantiationService.invokeFunction((accessor) =>
+			accessor.get(IRunningChangesService)
+		);
+		await runningChanges
 			.refresh();
 		const toast = (): HTMLElement | null => root.querySelector<HTMLElement>('.prctr-toast');
 		const toastText = (part: string): string =>
@@ -1259,7 +1283,7 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 		const fill = (): string => toast()!.querySelector<HTMLElement>('.prctr-toast__fill')!.style.transform;
 		check(fill().startsWith('scaleX(0.40'), `The bar is two fifths full: ${fill()}`);
 		const shown = toast();
-		administration.pushPreview({ processedRows: 600, succeededRows: 600 });
+		administration.pushPreview(id(80), { processedRows: 600, succeededRows: 600 });
 		await wait(() => toastText('body') === '600 of 1,269 · You can keep working.', 'progress in place');
 		check(toast() === shown, 'Progress updates the toast in place');
 
@@ -1288,13 +1312,89 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 			),
 			'Stop cancels the change on the server'
 		);
-		administration.pushPreview({ state: 'canceled', processedRows: 602, succeededRows: 602, finishedAt: NOW });
+		administration.pushPreview(id(80), { state: 'canceled', processedRows: 602, succeededRows: 602, finishedAt: NOW });
 		await wait(() => toastText('title') === 'Enrolling in Databases (CS204) stopped', 'the stopped toast');
 		check(
 			toastText('body') === '602 of 1,269 people were enrolled. The other 667 weren’t changed.',
 			'The stopped toast says how many were changed'
 		);
-		administration.preview = undefined;
+		const stopped = toast()!;
+		stopped.querySelector<HTMLButtonElement>('.prctr-toast__close')!.click();
+
+		// Two changes at once: a toast each, the newest lowest, and each ends in its own place.
+		const toasts = (): HTMLElement[] =>
+			[...root.querySelectorAll<HTMLElement>('.prctr-toast')].filter((item) => !item.inert);
+		const titleOf = (item: HTMLElement | undefined): string =>
+			item?.querySelector('.prctr-toast__title')?.textContent ?? '';
+		await wait(() => toasts().length === 0, 'the stopped toast dismissed');
+		administration.previews.set(id(85), enrolment(id(85), id(81), { startAt: NOW }));
+		administration.previews.set(
+			id(86),
+			enrolment(id(86), id(84), { toProcess: 254, processedRows: 80, succeededRows: 80 })
+		);
+		await runningChanges.refresh();
+		await wait(() => toasts().length === 2, 'a toast for each running change');
+		check(
+			titleOf(toasts()[0]) === 'Enrolling 1,269 people in Databases (CS204)' &&
+			titleOf(toasts()[1]) === 'Enrolling 254 people in Algorithms (CS210)',
+			`The newest change sits lowest: ${toasts().map(titleOf).join(' | ')}`
+		);
+		check(toasts().every((item) => button('Stop', item) !== null), 'Each can be stopped');
+
+		administration.pushPreview(id(85), { state: 'completed', processedRows: 1269, succeededRows: 1269, finishedAt: NOW });
+		await wait(() => titleOf(toasts()[0]) === '1,269 people enrolled in Databases (CS204)', 'the finished toast');
+		check(toasts()[0]!.dataset.tone === 'success', 'Everyone changed is a success');
+		check(
+			toasts()[0]!.querySelector('.prctr-toast__body')?.textContent?.startsWith('They’re in the class from ') === true,
+			'It says when they join the class'
+		);
+		check(toasts()[1]!.dataset.tone === 'progress', 'The other change keeps its toast');
+
+		administration.pushPreview(id(86), {
+			state: 'completed_with_errors',
+			processedRows: 254,
+			succeededRows: 249,
+			failedRows: 5,
+			finishedAt: NOW,
+			summary: {
+				willChange: 254,
+				noOp: 0,
+				skipped: 0,
+				skipReasons: [],
+				failed: 5,
+				failureReasons: [{ reason: 'class_member.student_affiliation_required', rows: 5 }]
+			}
+		});
+		const algorithms = (): HTMLElement | undefined =>
+			toasts().find((item) => titleOf(item).includes('Algorithms'));
+		await wait(() => titleOf(algorithms()) === '249 of 254 people enrolled in Algorithms (CS210)', 'the partly done toast');
+		check(algorithms()!.dataset.tone === 'attention', 'Some not changed is worth a look');
+		check(
+			algorithms()!.querySelector('.prctr-toast__body')?.textContent ===
+			'5 weren’t enrolled: their student affiliation ended while this ran.',
+			'It says why the others weren’t enrolled'
+		);
+
+		// The job running a change failed: the toast says how far it got and opens Jobs.
+		for (const item of toasts()) { item.querySelector<HTMLButtonElement>('.prctr-toast__close')!.click(); }
+		await wait(() => toasts().length === 0, 'the finished toasts dismissed');
+		administration.previews.set(id(87), enrolment(id(87), id(81)));
+		await runningChanges.refresh();
+		await wait(() => toasts().length === 1, 'the running change’s toast again');
+		administration.pushPreview(id(87), { state: 'failed', finishedAt: NOW, failureCode: 'administration.unavailable' });
+		await wait(
+			() => titleOf(toasts()[0]) === 'Enrolling in Databases (CS204) stopped before it finished',
+			'the failed toast'
+		);
+		check(toasts()[0]!.dataset.tone === 'failure', 'A failed job stays until dismissed');
+		check(
+			toasts()[0]!.querySelector('.prctr-toast__body')?.textContent ===
+			'512 of 1,269 people were enrolled. The other 757 weren’t changed.',
+			'It says how far the change got'
+		);
+		button('Open Jobs', toasts()[0]!)!.click();
+		check(opened.at(-1) === 'jobs', 'Open Jobs opens the Jobs page');
+		administration.previews.clear();
 	} finally {
 		pane.dispose();
 		services.dispose();

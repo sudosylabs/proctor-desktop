@@ -70,6 +70,8 @@ export interface PageToast {
 	};
 	/** For work in progress: how much is done, from 0 to 1, as a bar under the body. */
 	readonly progress?: number;
+	/** The work it follows: toasts for different work show together, one above the other. */
+	readonly key?: string;
 }
 
 /**
@@ -214,6 +216,7 @@ export class PagePaneContext implements IPagePaneContext {
 			title: toast.title,
 			...(toast.body === undefined ? {} : { body: toast.body }),
 			...(toast.progress === undefined ? {} : { progress: toast.progress }),
+			...(toast.key === undefined ? {} : { key: toast.key }),
 			...(toast.action === undefined
 				? {}
 				: {

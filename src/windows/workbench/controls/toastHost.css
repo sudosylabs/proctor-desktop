@@ -12,11 +12,19 @@
 		max-inline-size: calc(100% - 40px);
 		position: absolute;
 		z-index: 2600;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 8px;
+	}
+
+	.prctr-toast-host > .prctr-toast-host__slot {
 		display: grid;
+		max-inline-size: 100%;
 	}
 
 	/* A toast that replaces another shares its place while the other fades out. */
-	.prctr-toast-host > .prctr-toast {
+	.prctr-toast-host > .prctr-toast-host__slot > .prctr-toast {
 		grid-area: 1 / 1;
 		align-self: end;
 		justify-self: end;
@@ -54,6 +62,10 @@
 
 	.prctr-toast-host .prctr-toast[data-tone='failure'] .prctr-toast__icon {
 		color: var(--prctr-color-feedback-error);
+	}
+
+	.prctr-toast-host .prctr-toast[data-tone='attention'] .prctr-toast__icon {
+		color: var(--prctr-color-feedback-warning);
 	}
 
 	.prctr-toast-host .prctr-toast[data-tone='progress'] .prctr-toast__icon,

@@ -94,7 +94,7 @@ interface ScalarValues {
 	readonly etag: string;
 	/** A PNG, JPEG or WebP image of at most 5 MiB. */
 	readonly image: Uint8Array;
-	/** A profile photo the server rendered, as a WebP data URL. */
+	/** A profile photo the server rendered, as a JPEG or SVG data URL. */
 	readonly photo: string;
 	/** A JSON object as text, at most 64 KiB, such as a plugin's settings or their schema. */
 	readonly json: string;
