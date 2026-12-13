@@ -38,6 +38,10 @@ import {
 	IAccountFormatService
 } from '../../src/windows/authenticated/account/accountFormat.ts';
 import {
+	IRunningChangesService,
+	RunningChangesService
+} from '../../src/windows/authenticated/administration/runningChanges.js';
+import {
 	AdministrationFormatService,
 	IAdministrationFormatService
 } from '../../src/windows/authenticated/administration/administrationFormat.ts';
@@ -140,6 +144,7 @@ export function createAccountTestServices(options: AccountTestServicesOptions): 
 		],
 		[IAdministrationFormatService, new AdministrationFormatService(localization, pageFormat)],
 		[IAdministrationListsService, new SyncDescriptor(AdministrationListsService)],
+		[IRunningChangesService, new SyncDescriptor(RunningChangesService)],
 		[IServerDataService, serverData],
 		[IStorageService, storage]
 	);

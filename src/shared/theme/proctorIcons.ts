@@ -94,6 +94,7 @@ const icons = {
 	'action.sortDescending': 'arrow-down',
 	'action.goToDate': 'calendar-blank',
 	'action.signOut': 'sign-out',
+	'action.stop': 'x-circle',
 	'action.toggleSidebar': 'sidebar-simple',
 	'action.unlock': 'lock-key-open',
 	'action.upload': 'upload-simple',

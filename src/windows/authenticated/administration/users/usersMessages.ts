@@ -359,10 +359,245 @@ export const usersMessages = Object.freeze({
 		defaultMessage: 'Checking…',
 		description: 'The confirming button while the server checks everyone.'
 	}),
-	previewRunning: defineMessage({
-		id: 'administration.users.preview.running',
-		defaultMessage: 'The change is running as a job. Jobs shows its progress.',
-		description: 'Toast once a change for everyone was sent.'
+	changeRunningEnrol: defineMessage({
+		id: 'administration.users.change.running.enrol',
+		defaultMessage: 'Enrolling {count} people in {where}',
+		description: 'Title of the toast while a change for many people runs: an enrolment in a class, {where} its name. {count} is how many it runs for.'
+	}),
+	changeStopTitleEnrol: defineMessage({
+		id: 'administration.users.change.stop.title.enrol',
+		defaultMessage: 'Stop enrolling people in {where}?',
+		description: 'Title of the confirmation before stopping a running change: an enrolment in a class, {where} its name.'
+	}),
+	changeStopBodyEnrol: defineMessage({
+		id: 'administration.users.change.stop.body.enrol',
+		defaultMessage: 'The {done} already enrolled stay enrolled. The other {rest} aren’t enrolled.',
+		description: 'Body of the confirmation before stopping a running change: an enrolment in a class, {where} its name. {done} have been changed, {rest} have not.'
+	}),
+	changeStoppedTitleEnrol: defineMessage({
+		id: 'administration.users.change.stopped.title.enrol',
+		defaultMessage: 'Enrolling in {where} stopped',
+		description: 'Title of the toast once a running change was stopped: an enrolment in a class, {where} its name.'
+	}),
+	changeStoppedBodyEnrol: defineMessage({
+		id: 'administration.users.change.stopped.body.enrol',
+		defaultMessage: '{done} of {count} people were enrolled. The other {rest} weren’t changed.',
+		description: 'Body of the toast once a running change was stopped: an enrolment in a class, {where} its name. {done} were changed of {count}; {rest} were not.'
+	}),
+	changeDoneTitleEnrol: defineMessage({
+		id: 'administration.users.change.done.title.enrol',
+		defaultMessage: '{done} of {count} people enrolled in {where}',
+		description: 'Title of the toast once a change for many people finished: an enrolment in a class, {where} its name. {done} of {count} were changed.'
+	}),
+	changeSignOutEnrol: defineMessage({
+		id: 'administration.users.change.signout.title.enrol',
+		defaultMessage: 'Sign out and stop enrolling people in {where}?',
+		description: 'Title of the sign-out confirmation while a change for many people runs, since signing out stops it: an enrolment in a class, {where} its name.'
+	}),
+	changeRunningGrant: defineMessage({
+		id: 'administration.users.change.running.grant',
+		defaultMessage: 'Granting {where} to {count} people',
+		description: 'Title of the toast while a change for many people runs: granting a role, {where} its name. {count} is how many it runs for.'
+	}),
+	changeStopTitleGrant: defineMessage({
+		id: 'administration.users.change.stop.title.grant',
+		defaultMessage: 'Stop granting {where}?',
+		description: 'Title of the confirmation before stopping a running change: granting a role, {where} its name.'
+	}),
+	changeStopBodyGrant: defineMessage({
+		id: 'administration.users.change.stop.body.grant',
+		defaultMessage: 'The {done} already granted it keep it. The other {rest} aren’t granted it.',
+		description: 'Body of the confirmation before stopping a running change: granting a role, {where} its name. {done} have been changed, {rest} have not.'
+	}),
+	changeStoppedTitleGrant: defineMessage({
+		id: 'administration.users.change.stopped.title.grant',
+		defaultMessage: 'Granting {where} stopped',
+		description: 'Title of the toast once a running change was stopped: granting a role, {where} its name.'
+	}),
+	changeStoppedBodyGrant: defineMessage({
+		id: 'administration.users.change.stopped.body.grant',
+		defaultMessage: '{done} of {count} people were granted it. The other {rest} weren’t changed.',
+		description: 'Body of the toast once a running change was stopped: granting a role, {where} its name. {done} were changed of {count}; {rest} were not.'
+	}),
+	changeDoneTitleGrant: defineMessage({
+		id: 'administration.users.change.done.title.grant',
+		defaultMessage: '{where} granted to {done} of {count} people',
+		description: 'Title of the toast once a change for many people finished: granting a role, {where} its name. {done} of {count} were changed.'
+	}),
+	changeSignOutGrant: defineMessage({
+		id: 'administration.users.change.signout.title.grant',
+		defaultMessage: 'Sign out and stop granting {where}?',
+		description: 'Title of the sign-out confirmation while a change for many people runs, since signing out stops it: granting a role, {where} its name.'
+	}),
+	changeRunningSignOut: defineMessage({
+		id: 'administration.users.change.running.signout',
+		defaultMessage: 'Signing out {count} people',
+		description: 'Title of the toast while a change for many people runs: signing people out everywhere. {count} is how many it runs for.'
+	}),
+	changeStopTitleSignOut: defineMessage({
+		id: 'administration.users.change.stop.title.signout',
+		defaultMessage: 'Stop signing people out?',
+		description: 'Title of the confirmation before stopping a running change: signing people out everywhere.'
+	}),
+	changeStopBodySignOut: defineMessage({
+		id: 'administration.users.change.stop.body.signout',
+		defaultMessage: 'The {done} already signed out stay signed out. The other {rest} aren’t signed out.',
+		description: 'Body of the confirmation before stopping a running change: signing people out everywhere. {done} have been changed, {rest} have not.'
+	}),
+	changeStoppedTitleSignOut: defineMessage({
+		id: 'administration.users.change.stopped.title.signout',
+		defaultMessage: 'Signing people out stopped',
+		description: 'Title of the toast once a running change was stopped: signing people out everywhere.'
+	}),
+	changeStoppedBodySignOut: defineMessage({
+		id: 'administration.users.change.stopped.body.signout',
+		defaultMessage: '{done} of {count} people were signed out. The other {rest} weren’t changed.',
+		description: 'Body of the toast once a running change was stopped: signing people out everywhere. {done} were changed of {count}; {rest} were not.'
+	}),
+	changeDoneTitleSignOut: defineMessage({
+		id: 'administration.users.change.done.title.signout',
+		defaultMessage: '{done} of {count} people signed out',
+		description: 'Title of the toast once a change for many people finished: signing people out everywhere. {done} of {count} were changed.'
+	}),
+	changeSignOutSignOut: defineMessage({
+		id: 'administration.users.change.signout.title.signout',
+		defaultMessage: 'Sign out and stop signing people out?',
+		description: 'Title of the sign-out confirmation while a change for many people runs, since signing out stops it: signing people out everywhere.'
+	}),
+	changeRunningDisable: defineMessage({
+		id: 'administration.users.change.running.disable',
+		defaultMessage: 'Disabling {count} accounts',
+		description: 'Title of the toast while a change for many people runs: disabling accounts. {count} is how many it runs for.'
+	}),
+	changeStopTitleDisable: defineMessage({
+		id: 'administration.users.change.stop.title.disable',
+		defaultMessage: 'Stop disabling accounts?',
+		description: 'Title of the confirmation before stopping a running change: disabling accounts.'
+	}),
+	changeStopBodyDisable: defineMessage({
+		id: 'administration.users.change.stop.body.disable',
+		defaultMessage: 'The {done} already disabled stay disabled. The other {rest} aren’t disabled.',
+		description: 'Body of the confirmation before stopping a running change: disabling accounts. {done} have been changed, {rest} have not.'
+	}),
+	changeStoppedTitleDisable: defineMessage({
+		id: 'administration.users.change.stopped.title.disable',
+		defaultMessage: 'Disabling accounts stopped',
+		description: 'Title of the toast once a running change was stopped: disabling accounts.'
+	}),
+	changeStoppedBodyDisable: defineMessage({
+		id: 'administration.users.change.stopped.body.disable',
+		defaultMessage: '{done} of {count} accounts were disabled. The other {rest} weren’t changed.',
+		description: 'Body of the toast once a running change was stopped: disabling accounts. {done} were changed of {count}; {rest} were not.'
+	}),
+	changeDoneTitleDisable: defineMessage({
+		id: 'administration.users.change.done.title.disable',
+		defaultMessage: '{done} of {count} accounts disabled',
+		description: 'Title of the toast once a change for many people finished: disabling accounts. {done} of {count} were changed.'
+	}),
+	changeSignOutDisable: defineMessage({
+		id: 'administration.users.change.signout.title.disable',
+		defaultMessage: 'Sign out and stop disabling accounts?',
+		description: 'Title of the sign-out confirmation while a change for many people runs, since signing out stops it: disabling accounts.'
+	}),
+	changeRunningEnable: defineMessage({
+		id: 'administration.users.change.running.enable',
+		defaultMessage: 'Enabling {count} accounts',
+		description: 'Title of the toast while a change for many people runs: enabling accounts. {count} is how many it runs for.'
+	}),
+	changeStopTitleEnable: defineMessage({
+		id: 'administration.users.change.stop.title.enable',
+		defaultMessage: 'Stop enabling accounts?',
+		description: 'Title of the confirmation before stopping a running change: enabling accounts.'
+	}),
+	changeStopBodyEnable: defineMessage({
+		id: 'administration.users.change.stop.body.enable',
+		defaultMessage: 'The {done} already enabled stay enabled. The other {rest} aren’t enabled.',
+		description: 'Body of the confirmation before stopping a running change: enabling accounts. {done} have been changed, {rest} have not.'
+	}),
+	changeStoppedTitleEnable: defineMessage({
+		id: 'administration.users.change.stopped.title.enable',
+		defaultMessage: 'Enabling accounts stopped',
+		description: 'Title of the toast once a running change was stopped: enabling accounts.'
+	}),
+	changeStoppedBodyEnable: defineMessage({
+		id: 'administration.users.change.stopped.body.enable',
+		defaultMessage: '{done} of {count} accounts were enabled. The other {rest} weren’t changed.',
+		description: 'Body of the toast once a running change was stopped: enabling accounts. {done} were changed of {count}; {rest} were not.'
+	}),
+	changeDoneTitleEnable: defineMessage({
+		id: 'administration.users.change.done.title.enable',
+		defaultMessage: '{done} of {count} accounts enabled',
+		description: 'Title of the toast once a change for many people finished: enabling accounts. {done} of {count} were changed.'
+	}),
+	changeSignOutEnable: defineMessage({
+		id: 'administration.users.change.signout.title.enable',
+		defaultMessage: 'Sign out and stop enabling accounts?',
+		description: 'Title of the sign-out confirmation while a change for many people runs, since signing out stops it: enabling accounts.'
+	}),
+	changeRunningOther: defineMessage({
+		id: 'administration.users.change.running.other',
+		defaultMessage: 'Changing {count} people',
+		description: 'Title of the toast while a change for many people runs: a change for many people whose place isn’t known. {count} is how many it runs for.'
+	}),
+	changeStopTitleOther: defineMessage({
+		id: 'administration.users.change.stop.title.other',
+		defaultMessage: 'Stop this change?',
+		description: 'Title of the confirmation before stopping a running change: a change for many people whose place isn’t known.'
+	}),
+	changeStopBodyOther: defineMessage({
+		id: 'administration.users.change.stop.body.other',
+		defaultMessage: 'The {done} already changed stay changed. The other {rest} aren’t changed.',
+		description: 'Body of the confirmation before stopping a running change: a change for many people whose place isn’t known. {done} have been changed, {rest} have not.'
+	}),
+	changeStoppedTitleOther: defineMessage({
+		id: 'administration.users.change.stopped.title.other',
+		defaultMessage: 'The change stopped',
+		description: 'Title of the toast once a running change was stopped: a change for many people whose place isn’t known.'
+	}),
+	changeStoppedBodyOther: defineMessage({
+		id: 'administration.users.change.stopped.body.other',
+		defaultMessage: '{done} of {count} people were changed. The other {rest} weren’t changed.',
+		description: 'Body of the toast once a running change was stopped: a change for many people whose place isn’t known. {done} were changed of {count}; {rest} were not.'
+	}),
+	changeDoneTitleOther: defineMessage({
+		id: 'administration.users.change.done.title.other',
+		defaultMessage: '{done} of {count} people changed',
+		description: 'Title of the toast once a change for many people finished: a change for many people whose place isn’t known. {done} of {count} were changed.'
+	}),
+	changeSignOutOther: defineMessage({
+		id: 'administration.users.change.signout.title.other',
+		defaultMessage: 'Sign out and stop this change?',
+		description: 'Title of the sign-out confirmation while a change for many people runs, since signing out stops it: a change for many people whose place isn’t known.'
+	}),
+	changeRunningBody: defineMessage({
+		id: 'administration.users.change.running.body',
+		defaultMessage: '{done} of {count} · You can keep working.',
+		description: 'Body of the toast while a change for many people runs. {done} have run of {count}.'
+	}),
+	changeFailedBody: defineMessage({
+		id: 'administration.users.change.done.failed',
+		defaultMessage: '{failed} weren’t changed.',
+		description: 'Body of the toast once a change for many people finished, when some rows failed.'
+	}),
+	changeBrokeTitle: defineMessage({
+		id: 'administration.users.change.broke.title',
+		defaultMessage: 'The change stopped before it finished',
+		description: 'Title of the toast when a change for many people failed partway.'
+	}),
+	changeStop: defineMessage({
+		id: 'administration.users.change.stop',
+		defaultMessage: 'Stop',
+		description: 'Toast action and confirming button that stop a running change.'
+	}),
+	changeKeepRunning: defineMessage({
+		id: 'administration.users.change.keep',
+		defaultMessage: 'Keep running',
+		description: 'Button that closes the stop confirmation and leaves the change running.'
+	}),
+	changeStopping: defineMessage({
+		id: 'administration.users.change.stopping',
+		defaultMessage: 'Stopping…',
+		description: 'The confirming button while a running change is being stopped.'
 	}),
 	previewBody: defineMessage({
 		id: 'administration.users.preview.body',

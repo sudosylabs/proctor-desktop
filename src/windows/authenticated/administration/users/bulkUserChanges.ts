@@ -154,7 +154,8 @@ export class BulkUserChanges extends Disposable {
 			confirm: AdministrationText,
 			icon:
 				'action.invite' | 'admin.roles' | 'action.signOut' | 'action.end' | 'action.enable',
-			destructive: boolean
+			destructive: boolean,
+			where?: string
 		): void => {
 			this.dialog.value = this.instantiationService.createInstance(FilterPreviewDialog, {
 				create: { kind: 'createAcademicPreview', ...place, filter },
@@ -162,6 +163,7 @@ export class BulkUserChanges extends Disposable {
 				title,
 				change,
 				filters,
+				...(where === undefined ? {} : { where }),
 				confirmLabel: (people) => this.many(people, confirm),
 				confirmIcon: icon,
 				destructive,
@@ -185,7 +187,8 @@ export class BulkUserChanges extends Disposable {
 								this.format.text('bulkEnrolIn', { where }),
 								'bulkEnrolConfirm',
 								'action.invite',
-								false
+								false,
+								where
 							)
 							: preview(
 								place,
@@ -193,7 +196,8 @@ export class BulkUserChanges extends Disposable {
 								this.format.text('bulkGrantRole', { where }),
 								'bulkGrantConfirm',
 								'admin.roles',
-								false
+								false,
+								where
 							)
 				}
 			);

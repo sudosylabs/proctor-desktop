@@ -31,6 +31,10 @@ export interface ModalOverlayOptions {
 	readonly title: string;
 	readonly message: string;
 	readonly accessibleLabel: string;
+	/** A dialog's second sentence, quieter, under its message. */
+	readonly note?: string;
+	/** A dialog that asks before something consequential, read out as an alert dialog. */
+	readonly alert?: boolean;
 	readonly actions: readonly OverlayAction[];
 	readonly dismissOnEscape?: boolean;
 	/** A dialog's × in its header, which closes it as Escape does. */
@@ -97,7 +101,7 @@ export class WorkbenchOverlayHost extends Disposable implements IWorkbenchOverla
 			document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
 		const surface = document.createElement('section');
 		surface.className = 'prctr-overlay-host__surface';
-		surface.role = options.kind === 'gate' ? 'alertdialog' : 'dialog';
+		surface.role = options.kind === 'gate' || options.alert === true ? 'alertdialog' : 'dialog';
 		surface.setAttribute('aria-modal', 'true');
 		surface.setAttribute('aria-label', options.accessibleLabel);
 		surface.tabIndex = -1;
@@ -134,6 +138,14 @@ export class WorkbenchOverlayHost extends Disposable implements IWorkbenchOverla
 			const heading = document.createElement('div');
 			heading.className = 'prctr-overlay-host__heading';
 			heading.append(title, message);
+
+			if (options.note !== undefined) {
+				const note = document.createElement('p');
+				note.className = 'prctr-overlay-host__note';
+				note.textContent = options.note;
+				heading.append(note);
+			}
+
 			const header = document.createElement('div');
 			header.className = 'prctr-overlay-host__header';
 			header.append(heading);

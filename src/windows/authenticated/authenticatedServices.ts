@@ -31,6 +31,10 @@ import {
 	IAdministrationFormatService
 } from './administration/administrationFormat.js';
 import { AuthenticatedFrame } from './authenticatedFrame.js';
+import {
+	IRunningChangesService,
+	RunningChangesService
+} from './administration/runningChanges.js';
 import { IPageFormatService, PageFormatService } from './pages/pageFormat.js';
 import { IAuthenticatedNavigationService } from '../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import { installAuthenticatedWindowServices } from './authenticatedWindowServices.js';
@@ -103,6 +107,7 @@ export function authenticatedWindowServices(
 		services.set(INotificationInboxService, new SyncDescriptor(NotificationInbox));
 		services.set(IAccountFormatService, new SyncDescriptor(AccountFormatService));
 		services.set(IAdministrationFormatService, new SyncDescriptor(AdministrationFormatService));
+		services.set(IRunningChangesService, new SyncDescriptor(RunningChangesService));
 
 		if (preload.examActivity !== undefined) {
 			services.set(IExamActivityService, new ExamActivityService(preload.examActivity));

@@ -26,6 +26,8 @@ export interface ToastAction {
 	readonly label: string;
 	readonly icon: ControlIconFactory;
 	readonly run: () => void;
+	/** The toast stays after the action, as for Stop on work still going, which asks first. */
+	readonly keepsToast?: boolean;
 }
 
 /**
@@ -43,6 +45,16 @@ export interface Toast {
 	readonly action?: ToastAction;
 	/** A success that offers Undo stays until it is dismissed, so the chance isn't missed. */
 	readonly persistent?: boolean;
+	/** How much of the work is done, from 0 to 1, as a bar under the body. */
+	readonly progress?: number;
+}
+
+/** A toast that is showing, which work still going keeps current. */
+export interface ToastHandle {
+	/** Whether it is still the toast shown; a newer toast or a dismissal ends it. */
+	readonly isShown: boolean;
+	/** Changes the body and the bar in place, without showing the toast again. */
+	update(change: { readonly body: string; readonly progress?: number }): void;
 }
 
 export interface ToastHostOptions {
@@ -70,7 +82,7 @@ export class ToastHost extends Disposable {
 		this._register(toDisposable(() => this.element.remove()));
 	}
 
-	show(toast: Toast): void {
+	show(toast: Toast): ToastHandle {
 		const document = this.element.ownerDocument;
 		const $ = createElementFactory(document);
 		const store = new DisposableStore();
@@ -82,7 +94,26 @@ export class ToastHost extends Disposable {
 			$('span.prctr-toast__title', { textContent: toast.title })
 		);
 
-		if (toast.body !== undefined) { text.append($('span.prctr-toast__body', { textContent: toast.body })); }
+		const body = $('span.prctr-toast__body', {
+			hidden: toast.body === undefined,
+			textContent: toast.body ?? ''
+		});
+		text.append(body);
+		// The body already says how far it has come, so the bar is not read out as well.
+		const fill = $('span.prctr-toast__fill');
+		const track = $(
+			'span.prctr-toast__track',
+			{ hidden: toast.progress === undefined, attrs: { 'aria-hidden': 'true' } },
+			fill
+		);
+
+		const setProgress = (progress: number | undefined): void => {
+			track.hidden = progress === undefined;
+			fill.style.transform = `scaleX(${Math.min(1, Math.max(0, progress ?? 0))})`;
+		};
+
+		setProgress(toast.progress);
+		text.append(track);
 
 		const element = $(
 			'div.prctr-toast',
@@ -106,7 +137,7 @@ export class ToastHost extends Disposable {
 			);
 			store.add(
 				addDisposableListener(button, 'click', () => {
-					this.dismiss();
+					if (action.keepsToast !== true) { this.dismiss(); }
 					action.run();
 				})
 			);
@@ -132,6 +163,20 @@ export class ToastHost extends Disposable {
 			}, TOAST_SUCCESS_MS);
 			store.add(toDisposable(() => clearTimeout(timer)));
 		}
+
+		const current = this.current;
+
+		return {
+			get isShown() {
+				return current.value === store;
+			},
+			update: (change) => {
+				if (current.value !== store) { return; }
+				body.hidden = false;
+				body.textContent = change.body;
+				setProgress(change.progress);
+			}
+		};
 	}
 
 	dismiss(): void {

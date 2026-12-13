@@ -1572,11 +1572,15 @@ void test('a preview is read in the app’s names', async (t) => {
 				failedRows: 0,
 				skippedRows: 1,
 				noOpRows: 1,
+				toProcess: 1,
+				processedRows: 0,
 				summary: {
 					willChange: 1,
 					noOp: 1,
 					skipped: 1,
-					skipReasons: [{ reason: 'academic_administration_preview.self', rows: 1 }]
+					skipReasons: [{ reason: 'academic_administration_preview.self', rows: 1 }],
+					failed: 0,
+					failureReasons: []
 				},
 				previewJobId: previewJob,
 				createdAt: Date.parse(at),
@@ -1639,6 +1643,73 @@ void test('preview rows are listed by group and reason', async (t) => {
 			}
 		}
 	});
+});
+
+void test('your running changes are listed with how far each has come', async (t) => {
+	const { summary: _summary, ...listed } = previewDto;
+	const h = served(t, () =>
+		json({
+			items: [
+				{
+					...listed,
+					state: 'executing',
+					to_process: 1269,
+					processed_rows: 512,
+					started_at: at
+				}
+			]
+		})
+	);
+
+	const page = await h.service.administration(binding, {
+		kind: 'academicPreviews',
+		state: ['executing'],
+		limit: 25
+	});
+
+	assert.equal(
+		path(h.requests[0]!),
+		'GET /api/v1/academic-administration-previews?state=executing&limit=25'
+	);
+	assert.equal(page.kind, 'data');
+	const item = page.kind === 'data' && page.data.resource === 'academicPreviews'
+		? page.data.value.items[0]
+		: undefined;
+	assert.equal(item?.state, 'executing');
+	assert.equal(item?.toProcess, 1269);
+	assert.equal(item?.processedRows, 512);
+	assert.equal(item?.startedAt, Date.parse(at));
+	assert.equal(item?.summary, undefined);
+});
+
+void test('a finished change counts its failed rows by reason', async (t) => {
+	const h = served(t, () =>
+		json({
+			...previewDto,
+			state: 'completed_with_errors',
+			to_process: 3,
+			processed_rows: 3,
+			failed_rows: 2,
+			finished_at: at,
+			summary: {
+				...previewDto.summary,
+				failed: 2,
+				failure_reasons: [
+					{ reason: 'academic_administration_preview.authorization_lost', rows: 2 }
+				]
+			}
+		})
+	);
+
+	const read = await h.service.administration(binding, { kind: 'academicPreview', id: previewId });
+
+	const preview = read.kind === 'data' && read.data.resource === 'academicPreview'
+		? read.data.value
+		: undefined;
+	assert.equal(preview?.finishedAt, Date.parse(at));
+	assert.deepEqual(preview?.summary?.failureReasons, [
+		{ reason: 'academic_administration_preview.authorization_lost', rows: 2 }
+	]);
 });
 
 void test('committing a preview sends its revision and digest under an idempotency key', async (t) => {

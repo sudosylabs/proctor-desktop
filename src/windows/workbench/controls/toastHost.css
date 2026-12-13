@@ -109,6 +109,36 @@
 		text-wrap: pretty;
 	}
 
+	/* How far work still going has come. */
+	.prctr-toast-host .prctr-toast__track {
+		background: var(--prctr-color-background-raised);
+		block-size: 4px;
+		border-radius: 2px;
+		display: block;
+		margin-block-start: 8px;
+		overflow: hidden;
+	}
+
+	.prctr-toast-host .prctr-toast__fill {
+		background: var(--prctr-color-brand-accent);
+		block-size: 100%;
+		border-radius: 2px;
+		display: block;
+		transform-origin: left center;
+		transition: transform var(--prctr-motion-duration-slow) var(--prctr-motion-easing-standard);
+	}
+
+	.prctr-toast-host .prctr-toast__track[hidden],
+	.prctr-toast-host .prctr-toast__body[hidden] {
+		display: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.prctr-toast-host .prctr-toast__fill {
+			transition: none;
+		}
+	}
+
 	.prctr-toast-host .prctr-toast__action,
 	.prctr-toast-host .prctr-toast__close {
 		align-items: center;
@@ -160,6 +190,14 @@
 			background: Canvas;
 			border: 1px solid CanvasText;
 			color: CanvasText;
+		}
+
+		.prctr-toast-host .prctr-toast__track {
+			border: 1px solid CanvasText;
+		}
+
+		.prctr-toast-host .prctr-toast__fill {
+			background: Highlight;
 		}
 	}
 }

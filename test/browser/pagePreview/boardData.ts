@@ -554,7 +554,72 @@ export class BoardAdministration implements AdministrationClient {
 		private readonly status = ''
 	) { }
 
+	/** BulkRunning: enrolling 1,269 people in Databases (CS204), 512 of them done. */
+	private bulk = {
+		id: boardId(300),
+		operation: 'class.enroll',
+		state: 'executing',
+		scopeType: 'class',
+		scopeId: boardId(301),
+		filter: {},
+		revision: 4,
+		totalRows: 1284,
+		succeededRows: 512,
+		failedRows: 0,
+		skippedRows: 15,
+		noOpRows: 0,
+		toProcess: 1269,
+		processedRows: 512,
+		startedAt: BOARD_NOW - 60_000,
+		previewJobId: boardId(302),
+		createdAt: BOARD_NOW - 120_000,
+		updatedAt: BOARD_NOW,
+		expiresAt: BOARD_NOW + 7 * 86_400_000
+	};
+
+	private readonly bulkListeners = new Set<(response: AdministrationResponse) => void>();
+
+	observe(
+		intent: AdministrationIntent,
+		listener: (response: AdministrationResponse) => void
+	): { dispose(): void } {
+		if (intent.kind === 'academicPreview') { this.bulkListeners.add(listener); }
+		void this.request(intent).then(listener);
+
+		return { dispose: () => this.bulkListeners.delete(listener) };
+	}
+
+	/** A running change on the BulkRunning boards; Stop leaves it stopped after two more rows. */
+	private bulkChange(intent: AdministrationIntent): AdministrationResponse | undefined {
+		if (this.status !== 'BulkRunning') { return undefined; }
+
+		switch (intent.kind) {
+			case 'academicPreviews':
+				return data('academicPreviews', {
+					items: this.bulk.state === 'executing' ? [this.bulk] : []
+				});
+			case 'academicPreview':
+				return data('academicPreview', this.bulk);
+			case 'class':
+				return intent.id === this.bulk.scopeId
+					? data('class', { id: intent.id, name: 'cs204', displayName: 'Databases (CS204)' })
+					: undefined;
+			case 'cancelAcademicPreview':
+				this.bulk = { ...this.bulk, state: 'canceled', processedRows: 514, succeededRows: 514 };
+				queueMicrotask(() => {
+					for (const listener of this.bulkListeners) { listener(data('academicPreview', this.bulk)); }
+				});
+
+				return { kind: 'success' };
+			default:
+				return undefined;
+		}
+	}
+
 	async request(intent: AdministrationIntent): Promise<AdministrationResponse> {
+		const bulk = this.bulkChange(intent);
+		if (bulk !== undefined) { return bulk; }
+
 		switch (intent.kind) {
 			case 'userPhoto': {
 				const person = PEOPLE.find((_, i) => boardId(i + 1) === intent.userId);
