@@ -46,6 +46,8 @@ export interface PageConfirmationOptions<R extends { readonly kind: string }> {
 	readonly message: string;
 	readonly confirmLabel: string;
 	readonly confirmIcon: ProctorIconId;
+	/** The button that leaves things as they are, when "Cancel" would misread, as "Keep running". */
+	readonly cancelLabel?: string;
 	/** A change that ends or removes something is red; others use the brand colour. */
 	readonly destructive: boolean;
 	/** What the change touches, line by line on a tinted panel, such as counts by kind. */
@@ -142,7 +144,7 @@ export class PageConfirmation<R extends { readonly kind: string }> extends Dispo
 		this.cancel = this._register(
 			new ButtonControl(this.dialog.actions, {
 				variant: 'secondary',
-				label: this.format.text('cancel')
+				label: this.options.cancelLabel ?? this.format.text('cancel')
 			})
 		);
 		this.confirm = this._register(
@@ -169,7 +171,7 @@ export class PageConfirmation<R extends { readonly kind: string }> extends Dispo
 
 	private setWorking(working: boolean): void {
 		this.working = working;
-		this.cancel.setState({ label: this.format.text('cancel'), disabled: working });
+		this.cancel.setState({ label: this.options.cancelLabel ?? this.format.text('cancel'), disabled: working });
 		const left = this.chips?.chips.length;
 		const during = working ? this.options.working : undefined;
 

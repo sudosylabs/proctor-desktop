@@ -14,6 +14,7 @@ import type { ResolvedWorkbenchItem } from '../../../shared/workbench/workbenchI
 import type { AdministrationPage } from '../../../shared/authenticatedNavigation/authenticatedNavigationModel.js';
 import { IAdministrationFormatService } from './administrationFormat.js';
 import { administrationPageRegistry } from './administrationPages.js';
+import { RunningChangeToast } from './runningChangeToast.js';
 
 export interface AdministrationModel extends ResolvedWorkbenchItem {
 	readonly page: AdministrationPage;
@@ -38,6 +39,8 @@ export class AdministrationPane extends Disposable implements WorkbenchPane {
 				crossfade: true
 			})
 		);
+		// A change for many people runs across pages, so its toast belongs to the pane.
+		this._register(this.pane.scopedInstantiationService.createInstance(RunningChangeToast));
 	}
 
 	get element(): HTMLElement {

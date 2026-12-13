@@ -9,7 +9,7 @@ import { status } from '../../../vs/base/browser/ui/aria/aria.js';
 import type { StatusBadgeTone } from '../../workbench/controls/statusBadge.js';
 import type { MenuControl } from '../../workbench/controls/menuControl.js';
 import type { DisposableStore } from '../../../vs/base/common/lifecycle.js';
-import type { ToastHost, ToastTone } from '../../workbench/controls/toastHost.js';
+import type { ToastHandle, ToastHost, ToastTone } from '../../workbench/controls/toastHost.js';
 import type { ProctorIconId } from '../../../shared/theme/proctorIcons.js';
 import { createDecorator } from '../../../vs/platform/instantiation/common/instantiation.js';
 import { proctorIconFactory } from '../../workbench/theme/proctorIcon.js';
@@ -65,7 +65,11 @@ export interface PageToast {
 		readonly label: string;
 		readonly icon: ProctorIconId;
 		readonly run: () => void;
+		/** The toast stays after the action, as for Stop, which asks first. */
+		readonly keepsToast?: boolean;
 	};
+	/** For work in progress: how much is done, from 0 to 1, as a bar under the body. */
+	readonly progress?: number;
 }
 
 /**
@@ -93,8 +97,11 @@ export interface IPagePaneContext {
 	toast(title: string, failure?: PageToastFailure): void;
 	/** A change that can be taken back: the toast offers Undo and stays until dismissed. */
 	toastUndo(title: string, undo: () => void): void;
-	/** Work the page follows: running, ready to act on, or how it ended. */
-	notify(toast: PageToast): void;
+	/**
+	 * Work the page follows: running, ready to act on, or how it ended. The handle keeps work in
+	 * progress current in place.
+	 */
+	notify(toast: PageToast): ToastHandle;
 	/** Shows a record beside the page, as a row click does; a later one replaces it. */
 	showSide(side: PageSide): void;
 	/** Closes the record beside the page, when one is open. */
@@ -189,7 +196,7 @@ export class PagePaneContext implements IPagePaneContext {
 		});
 	}
 
-	notify(toast: PageToast): void {
+	notify(toast: PageToast): ToastHandle {
 		if (toast.tone !== 'progress') {
 			this.record({
 				id: toastIds.nextId(),
@@ -201,18 +208,20 @@ export class PagePaneContext implements IPagePaneContext {
 			});
 		}
 
-		this.toasts.show({
+		return this.toasts.show({
 			tone: toast.tone,
 			icon: proctorIconFactory(toast.icon, 20),
 			title: toast.title,
 			...(toast.body === undefined ? {} : { body: toast.body }),
+			...(toast.progress === undefined ? {} : { progress: toast.progress }),
 			...(toast.action === undefined
 				? {}
 				: {
 					action: {
 						label: toast.action.label,
 						icon: proctorIconFactory(toast.action.icon, 14),
-						run: toast.action.run
+						run: toast.action.run,
+						...(toast.action.keepsToast === true ? { keepsToast: true } : {})
 					}
 				})
 		});

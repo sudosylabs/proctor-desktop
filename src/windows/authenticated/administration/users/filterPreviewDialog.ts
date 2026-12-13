@@ -24,6 +24,7 @@ import { IAdministrationFormatService, type AdministrationText } from '../admini
 import { AdminChanges } from '../widgets/adminChanges.js';
 import { renderDetails } from '../../pages/pageDetails.js';
 import { readOnce } from '../widgets/adminReads.js';
+import { IRunningChangesService } from '../runningChanges.js';
 import './media/filterPreviewDialog.css';
 
 type Preview = AdministrationValue<'academicPreview'>;
@@ -45,11 +46,13 @@ export interface FilterPreviewOptions {
 	readonly change: string;
 	/** The filters, in words, for the same facts. */
 	readonly filters: string;
+	/** The class or role the change is for, by name, when it has one. */
+	readonly where?: string;
 	/** The confirming button for this many people, as in "Enrol 1,269 people". */
 	confirmLabel(count: number): string;
 	readonly confirmIcon: ProctorIconId;
 	readonly destructive: boolean;
-	/** Called once the change was sent as a job. */
+	/** Called once the change was sent; the running change's toast follows it from there. */
 	onDidCommit(): void;
 }
 
@@ -64,7 +67,7 @@ type Stage =
  * person: the dialog says who would change, who is left as they are and who is left out and
  * why, with Show who for each. The check holds for 15 minutes; once it has expired, or the
  * viewer's access no longer covers the filter, the dialog says so and offers to check again.
- * The change itself runs as a job.
+ * The change itself runs on the server, which the running change's toast follows.
  */
 export class FilterPreviewDialog extends Disposable {
 	private readonly dialog: PageDialog;
@@ -86,6 +89,7 @@ export class FilterPreviewDialog extends Disposable {
 		@IServerDataService private readonly serverData: IServerDataService,
 		@IAdministrationFormatService private readonly format: IAdministrationFormatService,
 		@IPagePaneContext private readonly pane: IPagePaneContext,
+		@IRunningChangesService private readonly running: IRunningChangesService,
 		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
@@ -211,7 +215,7 @@ export class FilterPreviewDialog extends Disposable {
 
 		if (result !== 'busy' && result.kind !== 'error') {
 			this.committed = true;
-			this.pane.toast(this.format.text('previewRunning'));
+			this.running.follow(stage.preview.id, this.options.where);
 			this.options.onDidCommit();
 			this.dispose();
 

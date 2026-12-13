@@ -106,7 +106,8 @@ export class PagePane extends Disposable {
 	private readonly trailStore = this._register(new DisposableStore());
 	private readonly menu: MenuControl;
 	/** Creates the pane's pages with its row menu, toasts and focus in scope. */
-	private readonly scopedInstantiationService: IInstantiationService;
+	/** Creates what lives as long as the pane, beside its pages, such as a toast it keeps. */
+	readonly scopedInstantiationService: IInstantiationService;
 	private readonly page = this._register(new MutableDisposable<PageView>());
 	private visible = false;
 	/** The record shown beside the page: its panel, header and content. */

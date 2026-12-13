@@ -139,6 +139,28 @@ export function proctorControlsFixture(host: HTMLElement): ControlFixtureResult 
 		action: { label: 'Try again', icon: proctorIconFactory('action.retry', 14), run: () => { } }
 	});
 	feedback.style.minBlockSize = '120px';
+	// Work still going: the bar fills in place, and Stop keeps the toast while it asks.
+	const working = group('proctor-progress');
+	working.style.minBlockSize = '150px';
+	const progress = store.add(
+		new ToastHost(working, {
+			dismissLabel: 'Dismiss',
+			dismissIcon: proctorIconFactory('action.close', 14)
+		})
+	);
+	const running = progress.show({
+		tone: 'progress',
+		icon: proctorIconFactory('status.busy', 20),
+		title: 'Enrolling 1,269 people in Databases (CS204)',
+		body: '512 of 1,269 · You can keep working.',
+		progress: 512 / 1269,
+		action: {
+			label: 'Stop',
+			icon: proctorIconFactory('action.stop', 14),
+			keepsToast: true,
+			run: () => { }
+		}
+	});
 	const changes: string[] = [];
 	store.add(segmented.onDidChange((value) => changes.push(`theme:${value}`)));
 	store.add(toggle.onDidChange((on) => changes.push(`minimap:${on}`)));
@@ -154,7 +176,7 @@ export function proctorControlsFixture(host: HTMLElement): ControlFixtureResult 
 	const key = store.add(new SecretFieldControl(secrets, { pem: true, showLabel: 'Show', hideLabel: 'Hide' }));
 
 	return {
-		states: 19,
+		states: 20,
 		disposable: {
 			dispose: () => {
 				store.dispose();
@@ -164,6 +186,11 @@ export function proctorControlsFixture(host: HTMLElement): ControlFixtureResult 
 		},
 		verify(): number {
 			if (!busy.element.disabled || busy.element.getAttribute('aria-busy') !== 'true') { throw new Error('A busy button must be unavailable and say so'); }
+
+			running.update({ body: '600 of 1,269 · You can keep working.', progress: 600 / 1269 });
+			if (!running.isShown || !working.textContent?.includes('600 of 1,269')) { throw new Error('Work in progress must update in place'); }
+			working.querySelector<HTMLButtonElement>('.prctr-toast__action')!.click();
+			if (!running.isShown) { throw new Error('Stop must keep the toast while it asks'); }
 
 			segmented.focus();
 			segmented.element.dispatchEvent(

@@ -394,6 +394,17 @@ export const authenticatedMessages = Object.freeze({
 		description:
 			'What signing out does, in the confirmation. {institution} is the institution’s name.'
 	}),
+	signOutRunningNote: defineMessage({
+		id: 'authenticated.account.sign.out.running.note',
+		defaultMessage: 'Quitting Proctor or going offline doesn’t stop it.',
+		description:
+			'Under the sign-out confirmation while a change for many people runs: only signing out stops it.'
+	}),
+	signOutRunningStay: defineMessage({
+		id: 'authenticated.account.sign.out.running.stay',
+		defaultMessage: 'Stay signed in',
+		description: 'Closes the sign-out confirmation, so the running change keeps going.'
+	}),
 	closeDialog: defineMessage({
 		id: 'authenticated.dialog.close',
 		defaultMessage: 'Close',

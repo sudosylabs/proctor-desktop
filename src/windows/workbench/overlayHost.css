@@ -84,6 +84,14 @@
 	.prctr-overlay-host [data-kind='dialog'] .prctr-overlay-host__message {
 		text-wrap: pretty;
 	}
+	.prctr-overlay-host .prctr-overlay-host__note {
+		color: var(--prctr-color-text-secondary);
+		font: var(--prctr-typography-weight-regular) 13px/18px
+			var(--prctr-typography-font-application);
+		margin: 10px 0 0;
+		overflow-wrap: anywhere;
+		text-wrap: pretty;
+	}
 	.prctr-overlay-host .prctr-overlay-host__close {
 		align-items: center;
 		background: transparent;

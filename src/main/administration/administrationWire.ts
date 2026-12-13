@@ -863,11 +863,20 @@ export function academicPreview(
 		failedRows: p.failed_rows,
 		skippedRows: p.skipped_rows,
 		noOpRows: p.no_op_rows,
+		toProcess: p.to_process,
+		processedRows: p.processed_rows,
+		startedAt: optionalAt(p.started_at),
+		finishedAt: optionalAt(p.finished_at),
 		summary: p.summary && {
 			willChange: p.summary.will_change,
 			noOp: p.summary.no_op,
 			skipped: p.summary.skipped,
 			skipReasons: p.summary.skip_reasons.map((reason) => ({
+				reason: reason.reason,
+				rows: reason.rows
+			})),
+			failed: p.summary.failed,
+			failureReasons: p.summary.failure_reasons.map((reason) => ({
 				reason: reason.reason,
 				rows: reason.rows
 			}))

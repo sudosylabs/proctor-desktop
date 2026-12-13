@@ -52,6 +52,7 @@ import type { ProctorIconId } from '../../shared/theme/proctorIcons.js';
 import { IInstantiationService } from '../../vs/platform/instantiation/common/instantiation.js';
 import type { NotificationTarget } from '../../shared/notificationCenter/notificationCenter.js';
 import { INotificationInboxService } from './notificationInbox.js';
+import { IRunningChangesService } from './administration/runningChanges.js';
 import { AreaRail } from './areaRail.js';
 import { NotificationPanel } from './notificationPanel.js';
 import { AreaSidebar, type SidebarArea, type SidebarSelection } from './areaSidebar.js';
@@ -69,6 +70,8 @@ import './media/authenticatedWindow.css';
 
 /** Below this window width the sidebar stops docking and opens over the content instead. */
 const DOCKED_SIDEBAR_MIN_WINDOW_WIDTH = 1000;
+/** How long sign-out waits to learn whether a change is running before it asks anyway. */
+const SIGN_OUT_CHECK_MS = 1_500;
 
 const activityIcons: Readonly<Record<ActivitySidebarView, ProctorIconId>> = Object.freeze({
 	home: 'area.overview',
@@ -209,6 +212,7 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 	private overlayOpen = false;
 	private shownSidebar: boolean | undefined;
 	private signingOut = false;
+	private checkingSignOut = false;
 
 	constructor(
 		@IWorkbenchShellService private readonly shell: IWorkbenchShellService,
@@ -220,6 +224,7 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		@IServerDataService private readonly serverData: IServerDataService,
 		@IAuthenticatedHoverService hoverService: IAuthenticatedHoverService,
 		@INotificationInboxService private readonly inbox: INotificationInboxService,
+		@IRunningChangesService private readonly runningChanges: IRunningChangesService,
 		@IStorageService storage: IStorageService,
 		@IInstantiationService instantiationService: IInstantiationService
 	) {
@@ -715,19 +720,51 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		if (hadFocus && !this.topBar.focusShowSidebar()) { this.shell.focusVisiblePart(['content']); }
 	}
 
-	/** Asks first; signing out ends this computer's session and returns to LaunchWindow. */
+	/**
+	 * Asks first; signing out ends this computer's session and returns to LaunchWindow. Signing
+	 * out also stops a change for many people the person started, so the question names it.
+	 */
 	signOut(): void {
-		if (this.signingOut || this.shell.overlayHost.visible) { return; }
+		this.confirmSignOut().catch((error: unknown) => {
+			this.checkingSignOut = false;
+			this.sidebar.setSignOutOpen(false);
+			onUnexpectedError(error);
+		});
+	}
+
+	private async confirmSignOut(): Promise<void> {
+		if (this.signingOut || this.checkingSignOut || this.shell.overlayHost.visible) { return; }
+		this.checkingSignOut = true;
 		this.sidebar.setSignOutOpen(true);
+		// The server is asked briefly; without an answer, the plain question is asked.
+		await Promise.race([
+			this.runningChanges.refresh(),
+			new Promise<void>((resolve) => setTimeout(resolve, SIGN_OUT_CHECK_MS))
+		]);
+		this.checkingSignOut = false;
+		if (this._store.isDisposed) { return; }
+
+		if (this.shell.overlayHost.visible) {
+			this.sidebar.setSignOutOpen(false);
+
+			return;
+		}
+
 		const closed = Event.once(
 			Event.filter(this.shell.overlayHost.onDidChangeVisibility, (visible) => !visible)
 		)(() => this.sidebar.setSignOutOpen(false));
 		this._register(closed);
+		const running = this.runningChanges.running.get()[0];
+		const words = running === undefined ? undefined : this.runningChanges.describe(running);
+		const title = words?.signOutTitle ?? this.text('signOutConfirmTitle');
 		this.shell.overlayHost.show({
 			kind: 'dialog',
-			title: this.text('signOutConfirmTitle'),
-			message: this.text('signOutConfirmBody'),
-			accessibleLabel: this.text('signOutConfirmTitle'),
+			title,
+			message: words?.stopBody ?? this.text('signOutConfirmBody'),
+			...(words === undefined
+				? {}
+				: { note: this.text('signOutRunningNote'), alert: true }),
+			accessibleLabel: title,
 			dismissOnEscape: true,
 			close: {
 				label: this.text('closeDialog'),
@@ -736,14 +773,14 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 			actions: [
 				{
 					id: 'cancel',
-					label: this.text('cancel'),
+					label: this.text(words === undefined ? 'cancel' : 'signOutRunningStay'),
 					variant: 'secondary',
 					onRequest: () => { }
 				},
 				{
 					id: 'signOut',
 					label: this.text('signOut'),
-					variant: 'primary',
+					variant: words === undefined ? 'primary' : 'danger',
 					icon: proctorIconFactory('action.signOut'),
 					onRequest: () => this.signOutNow()
 				}

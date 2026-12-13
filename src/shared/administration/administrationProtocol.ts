@@ -798,6 +798,11 @@ export const administrationReads = {
 	mailKeys: {},
 	mfaRekey: { jobId: 'id' },
 	mailRekey: { jobId: 'id' },
+	/** Your own previews that have not expired, newest first, such as a change still running. */
+	academicPreviews: {
+		...page,
+		state: { optional: { list: academicPreviewStates, max: academicPreviewStates.length } }
+	},
 	academicPreview: byId,
 	/** One class of a ready preview's rows; `reason` narrows only the skipped rows. */
 	academicPreviewRows: {
@@ -1718,14 +1723,25 @@ const academicPreviewShape = {
 	failedRows: 'count',
 	skippedRows: 'count',
 	noOpRows: 'count',
-	/** Once ready: the rows by class, with skipped rows counted by reason. */
+	/** The rows the commit admitted to run: the whole when showing progress. */
+	toProcess: 'count',
+	/** Admitted rows that have run, in any outcome; it never goes down. */
+	processedRows: 'count',
+	startedAt: { optional: 'instant' },
+	finishedAt: { optional: 'instant' },
+	/**
+	 * Once ready: the rows by class, with skipped and failed rows counted by reason. A list of
+	 * previews leaves it out.
+	 */
 	summary: {
 		optional: {
 			shape: {
 				willChange: 'count',
 				noOp: 'count',
 				skipped: 'count',
-				skipReasons: { list: { shape: { reason: 'code', rows: 'count' } }, max: 32 }
+				skipReasons: { list: { shape: { reason: 'code', rows: 'count' } }, max: 32 },
+				failed: 'count',
+				failureReasons: { list: { shape: { reason: 'code', rows: 'count' } }, max: 32 }
 			}
 		}
 	},
@@ -2004,6 +2020,7 @@ export const administrationResources = {
 	},
 	mfaRekey: rekeyShape,
 	mailRekey: rekeyShape,
+	academicPreviews: pageOf(academicPreviewShape),
 	academicPreview: academicPreviewShape,
 	academicPreviewRows: pageOf(academicPreviewRowShape),
 	assistantProfiles: pageOf({

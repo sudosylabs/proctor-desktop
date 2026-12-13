@@ -24,6 +24,7 @@ import {
 } from '../../src/windows/authenticated/administration/administrationPane.ts';
 import type { AdministrationPage } from '../../src/shared/authenticatedNavigation/authenticatedNavigationModel.ts';
 import { createAccountTestServices } from './accountTestServices.ts';
+import { IRunningChangesService } from '../../src/windows/authenticated/administration/runningChanges.ts';
 import type { SettingsRendererClient } from '../../src/shared/settings/settingsRendererClient.ts';
 import type { UserSettingsProjection } from '../../src/shared/settings/settingsRendererProtocol.ts';
 
@@ -124,8 +125,49 @@ class FakeAdministration implements AdministrationClient {
 	/** Two units with classes in two periods, for the class lists. */
 	classes = false;
 
+	/** A change for many people the person started, as the server reports it. */
+	preview: AdministrationValue<'academicPreview'> | undefined;
+	private readonly previewListeners = new Set<(response: AdministrationResponse) => void>();
+
+	/** Reports the change as the server's event-driven reads would, to every page following it. */
+	pushPreview(change: Partial<AdministrationValue<'academicPreview'>>): void {
+		this.preview = { ...this.preview!, ...change };
+		const response = data('academicPreview', this.preview);
+		for (const listener of this.previewListeners) { listener(response); }
+	}
+
+	observe(
+		intent: AdministrationIntent,
+		listener: (response: AdministrationResponse) => void
+	): { dispose(): void } {
+		if (intent.kind === 'academicPreview') { this.previewListeners.add(listener); }
+		void this.request(intent).then(listener);
+
+		return { dispose: () => this.previewListeners.delete(listener) };
+	}
+
 	async request(intent: AdministrationIntent): Promise<AdministrationResponse> {
 		this.intents.push(intent);
+
+		if (this.preview !== undefined) {
+			if (intent.kind === 'academicPreviews') {
+				return data('academicPreviews', {
+					items: this.preview.state === 'executing' ? [this.preview] : []
+				});
+			}
+
+			if (intent.kind === 'academicPreview') { return data('academicPreview', this.preview); }
+
+			if (intent.kind === 'class' && intent.id === this.preview.scopeId) {
+				return data('class', {
+					...({} as AdministrationValue<'class'>),
+					id: intent.id,
+					displayName: 'Databases (CS204)'
+				});
+			}
+
+			if (intent.kind === 'cancelAcademicPreview') { return { kind: 'success' }; }
+		}
 
 		switch (intent.kind) {
 			case 'users': {
@@ -306,6 +348,9 @@ function data<
 	| 'assistantModels'
 	| 'desktopCompatibility'
 	| 'desktopReleases'
+	| 'academicPreviews'
+	| 'academicPreview'
+	| 'class'
 >(resource: R, value: unknown): AdministrationResponse {
 	return { kind: 'data', data: { resource, value } as never };
 }
@@ -1176,6 +1221,80 @@ export async function runAdministrationTests(document: Document): Promise<void> 
 		await wait(() => root.querySelector('h1')?.textContent !== '', 'class heading');
 		assign('import', id(1));
 		await wait(() => root.querySelector('h1')?.textContent !== '', 'import heading');
+
+		// A change for many people: its toast follows it on every page, and Stop asks first.
+		administration.preview = {
+			id: id(80),
+			operation: 'class.enroll',
+			state: 'executing',
+			scopeType: 'class',
+			scopeId: id(81),
+			filter: {},
+			revision: 4,
+			totalRows: 1284,
+			succeededRows: 512,
+			failedRows: 0,
+			skippedRows: 15,
+			noOpRows: 0,
+			toProcess: 1269,
+			processedRows: 512,
+			startedAt: NOW,
+			previewJobId: id(82),
+			createdAt: NOW,
+			updatedAt: NOW,
+			expiresAt: NOW + DAY
+		};
+		await services.instantiationService
+			.invokeFunction((accessor) => accessor.get(IRunningChangesService))
+			.refresh();
+		const toast = (): HTMLElement | null => root.querySelector<HTMLElement>('.prctr-toast');
+		const toastText = (part: string): string =>
+			toast()?.querySelector(`.prctr-toast__${part}`)?.textContent ?? '';
+		await wait(
+			() => toastText('title') === 'Enrolling 1,269 people in Databases (CS204)',
+			'the running change’s toast'
+		);
+		check(toastText('body') === '512 of 1,269 · You can keep working.', 'The toast counts the rows run');
+		check(toast()?.dataset.tone === 'progress', 'It is work in progress');
+		const fill = (): string => toast()!.querySelector<HTMLElement>('.prctr-toast__fill')!.style.transform;
+		check(fill().startsWith('scaleX(0.40'), `The bar is two fifths full: ${fill()}`);
+		const shown = toast();
+		administration.pushPreview({ processedRows: 600, succeededRows: 600 });
+		await wait(() => toastText('body') === '600 of 1,269 · You can keep working.', 'progress in place');
+		check(toast() === shown, 'Progress updates the toast in place');
+
+		button('Stop', toast()!)!.click();
+		const stopDialog = (): HTMLDialogElement | null => host.querySelector('dialog[open]');
+		await wait(() => stopDialog() !== null, 'the stop confirmation');
+		check(
+			stopDialog()!.textContent?.includes('Stop enrolling people in Databases (CS204)?') &&
+			stopDialog()!.textContent?.includes(
+				'The 600 already enrolled stay enrolled. The other 669 aren’t enrolled.'
+			),
+			'Stop says what stays and what doesn’t'
+		);
+		check(toast() === shown, 'The toast stays while Stop asks');
+		button('Keep running', stopDialog()!)!.click();
+		await wait(() => stopDialog() === null, 'Keep running closes it');
+		check(!administration.intents.some((intent) => intent.kind === 'cancelAcademicPreview'), 'Keep running stops nothing');
+
+		button('Stop', toast()!)!.click();
+		await wait(() => stopDialog() !== null, 'the stop confirmation again');
+		button('Stop', stopDialog()!)!.click();
+		await wait(() => stopDialog() === null, 'Stop closes the confirmation');
+		check(
+			administration.intents.some(
+				(intent) => intent.kind === 'cancelAcademicPreview' && intent.id === id(80)
+			),
+			'Stop cancels the change on the server'
+		);
+		administration.pushPreview({ state: 'canceled', processedRows: 602, succeededRows: 602, finishedAt: NOW });
+		await wait(() => toastText('title') === 'Enrolling in Databases (CS204) stopped', 'the stopped toast');
+		check(
+			toastText('body') === '602 of 1,269 people were enrolled. The other 667 weren’t changed.',
+			'The stopped toast says how many were changed'
+		);
+		administration.preview = undefined;
 	} finally {
 		pane.dispose();
 		services.dispose();

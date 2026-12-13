@@ -26,11 +26,74 @@ import type {
 	AccountNotification,
 	AccountResponse
 } from '../../src/shared/account/accountProtocol.js';
-import {
-	inertContribution,
-	unavailableAdministration,
-	unusedClipboard
-} from './authenticatedTestServices.js';
+import { inertContribution, unusedClipboard } from './authenticatedTestServices.js';
+import { administrationMessages } from '../../src/windows/authenticated/administration/administrationMessages.js';
+import type { MessageDescriptor } from '../../src/shared/localization.js';
+import type {
+	AdministrationClient,
+	AdministrationValue
+} from '../../src/shared/administration/administrationProtocol.js';
+
+type Preview = AdministrationValue<'academicPreview'>;
+
+/** A change for 1,269 people that has run 512 rows, as the boards draw it. */
+function runningEnrolment(): Preview {
+	const at = Date.parse('2026-12-12T09:00:00Z');
+
+	return {
+		id: 'p'.repeat(26),
+		operation: 'class.enroll',
+		state: 'executing',
+		scopeType: 'class',
+		scopeId: 'c'.repeat(26),
+		filter: {},
+		revision: 4,
+		totalRows: 1284,
+		succeededRows: 512,
+		failedRows: 0,
+		skippedRows: 15,
+		noOpRows: 0,
+		toProcess: 1269,
+		processedRows: 512,
+		startedAt: at,
+		previewJobId: 'j'.repeat(26),
+		createdAt: at,
+		updatedAt: at,
+		expiresAt: at
+	};
+}
+
+/** Administration as far as sign-out asks it: which of your changes are still running. */
+function runningChangesAdministration(running: () => Preview | undefined): AdministrationClient {
+	return {
+		async request(intent) {
+			const change = running();
+
+			if (intent.kind === 'academicPreviews') {
+				return {
+					kind: 'data',
+					data: { resource: 'academicPreviews', value: { items: change ? [change] : [] } }
+				};
+			}
+
+			if (intent.kind === 'academicPreview' && change !== undefined) {
+				return { kind: 'data', data: { resource: 'academicPreview', value: change } };
+			}
+
+			if (intent.kind === 'class') {
+				return {
+					kind: 'data',
+					data: {
+						resource: 'class',
+						value: { displayName: 'Databases (CS204)' } as AdministrationValue<'class'>
+					}
+				};
+			}
+
+			return { kind: 'error', reason: 'unavailable' };
+		}
+	};
+}
 
 function check(value: unknown, message: string): asserts value {
 	if (!value) { throw new Error(`Authenticated frame: ${message}`); }
@@ -184,6 +247,7 @@ function inboxAccount() {
 
 async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Promise<void> {
 	let signOuts = 0;
+	let running: Preview | undefined;
 	const inbox = inboxAccount();
 	const settingsListeners = new Set<(projection: UserSettingsProjection) => void>();
 	let resolveSnapshot!: (projection: UserSettingsProjection) => void;
@@ -251,9 +315,13 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			authenticatedFrameContribution,
 			inertContribution('prctr.authenticated.exams', ['prctr.authenticated.navigation']),
 			inertContribution('prctr.authenticated.account', ['prctr.authenticated.navigation']),
-			inertContribution('prctr.authenticated.administration', [
-				'prctr.authenticated.navigation'
-			]),
+			// Administration's pages are left out, but sign-out still names its running changes.
+			{
+				...inertContribution('prctr.authenticated.administration', [
+					'prctr.authenticated.navigation'
+				]),
+				messages: Object.freeze(Object.values(administrationMessages) as MessageDescriptor[])
+			},
 			settingsContribution
 		],
 		{
@@ -286,7 +354,7 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 					throw new Error('sign-out unavailable');
 				},
 				account: inbox.client,
-				administration: unavailableAdministration,
+				administration: runningChangesAdministration(() => running),
 				settings: settingsClient,
 				clipboard: unusedClipboard,
 				systemNotifications: memorySystemNotifications()
@@ -464,14 +532,42 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 				(button) => button.textContent?.trim() === label
 			)!;
 		signOutEntry.click();
-		check(
-			confirmation()?.textContent?.includes('Sign out of Proctor?') === true,
+		await eventually(
+			() => confirmation()?.textContent?.includes('Sign out of Proctor?') === true,
 			'Sign out asks for confirmation'
 		);
 		check(signOuts === 0, 'Nothing signs out before confirming');
 		dialogButton('Cancel').click();
 		check(confirmation() === null && signOuts === 0, 'Cancel keeps the session');
+
+		step('While a change for many people runs, sign-out says it stops the change.');
+		running = runningEnrolment();
 		signOutEntry.click();
+		await eventually(
+			() =>
+				confirmation()?.querySelector('.prctr-overlay-host__title')?.textContent ===
+				'Sign out and stop enrolling people in Databases (CS204)?',
+			'Sign-out names the running change',
+			() => confirmation()?.textContent ?? 'no dialog'
+		);
+		check(
+			confirmation()?.getAttribute('role') === 'alertdialog' &&
+			confirmation()?.querySelector('.prctr-overlay-host__message')?.textContent ===
+			'The 512 already enrolled stay enrolled. The other 757 aren’t enrolled.' &&
+			confirmation()?.querySelector('.prctr-overlay-host__note')?.textContent ===
+			'Quitting Proctor or going offline doesn’t stop it.',
+			'It says what is kept and that only signing out stops it'
+		);
+		check(
+			dialogButton('Sign out').dataset.variant === 'danger',
+			'Sign out is red while a change runs'
+		);
+		dialogButton('Stay signed in').click();
+		check(confirmation() === null && signOuts === 0, 'Stay signed in keeps the session');
+		running = undefined;
+
+		signOutEntry.click();
+		await eventually(() => confirmation() !== null, 'Sign out asks again');
 		dialogButton('Sign out').click();
 		await eventually(
 			() =>

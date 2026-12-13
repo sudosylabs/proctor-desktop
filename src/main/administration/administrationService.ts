@@ -68,6 +68,7 @@ export const administrationOperations: ReadonlySet<ApiOperationId> = new Set<Api
 	'removeUserProfilePicture',
 	'runAcademicAdministrationBatch',
 	'createAcademicAdministrationPreview',
+	'listAcademicAdministrationPreviews',
 	'getAcademicAdministrationPreview',
 	'listAcademicAdministrationPreviewRows',
 	'commitAcademicAdministrationPreview',
@@ -471,6 +472,11 @@ const routes: { readonly [I in RoutedKind]: Route<I> } = {
 			})
 		}),
 		(v) => created(v.id)
+	),
+	academicPreviews: route(
+		'listAcademicAdministrationPreviews',
+		(i) => ({ query: { ...page(i), state: i.state && [...i.state] } }),
+		(v) => wire.projectPage('academicPreviews', v, wire.academicPreview)
 	),
 	academicPreview: route(
 		'getAcademicAdministrationPreview',
@@ -1769,6 +1775,12 @@ export class AdministrationService implements IAdministrationMainService {
 				};
 			}
 
+			case 'academicPreviews':
+			case 'academicPreview':
+				// A preview is announced to its creator alone, at most once a second while it runs.
+				return events.on('onboarding_import.changed', undefined, () =>
+					hint(['preview'])
+				);
 			case 'plugins':
 				return events.on('plugin_settings_changed', institution('plugin.manage'), () =>
 					hint(administrationEventTags.plugin_settings_changed)
