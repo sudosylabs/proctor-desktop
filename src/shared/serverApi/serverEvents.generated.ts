@@ -842,10 +842,12 @@ export interface components {
         };
         /**
          * Help request answered
-         * @description A manager acknowledged or disregarded a help request. Sent to Sitting viewers so every manager's notice of the request clears. It does not say which manager answered.
+         * @description A manager acknowledged or disregarded a help request. Sent to Sitting viewers so every manager's notice of the request clears and shows who answered. The candidate's own event never names the manager.
          */
         readonly exam_attempt_help_answered: {
             readonly answered_at: components["schemas"]["instant"];
+            /** @description The manager who answered. The Sitting board names them. */
+            readonly answered_by_user_id: components["schemas"]["id"];
             readonly candidate_user_id: components["schemas"]["id"];
             readonly exam_attempt_id: components["schemas"]["id"];
             readonly exam_id: components["schemas"]["id"];
@@ -1185,6 +1187,14 @@ export interface components {
             readonly review_state: "finalized";
             readonly submission_id: components["schemas"]["id"];
             readonly submission_review_id: components["schemas"]["id"];
+        };
+        /**
+         * Exam unarchived
+         * @description The Exam revision after it was returned to active use.
+         */
+        readonly exam_unarchived: {
+            readonly exam_id: components["schemas"]["id"];
+            readonly exam_revision: number;
         };
         /**
          * Hello
@@ -1570,6 +1580,7 @@ export const serverEventCatalog = {
 	"exam_sitting_scheduled": { "exam.sitting.view": "exam_sitting_changed" },
 	"exam_starter_workspace_changed": { "exam.view": "exam_starter_workspace_changed" },
 	"exam_student_result_released": { "@user": "exam_student_result_released_for_candidate", "submission.view": "exam_integrity_review" },
+	"exam_unarchived": { "exam.view": "exam_unarchived" },
 	"invitation.changed": { "invitation.view": "invitation_changed" },
 	"job.changed": { "job.view": "job_changed" },
 	"mail_delivery.changed": { "mail.view": "mail_delivery_changed" },
@@ -1639,6 +1650,7 @@ export interface ServerEventVariants {
 	"exam_sitting_scheduled": { "exam.sitting.view": components['schemas']["exam_sitting_changed"] };
 	"exam_starter_workspace_changed": { "exam.view": components['schemas']["exam_starter_workspace_changed"] };
 	"exam_student_result_released": { "@user": components['schemas']["exam_student_result_released_for_candidate"]; "submission.view": components['schemas']["exam_integrity_review"] };
+	"exam_unarchived": { "exam.view": components['schemas']["exam_unarchived"] };
 	"invitation.changed": { "invitation.view": components['schemas']["invitation_changed"] };
 	"job.changed": { "job.view": components['schemas']["job_changed"] };
 	"mail_delivery.changed": { "mail.view": components['schemas']["mail_delivery_changed"] };
