@@ -14,11 +14,9 @@
 		display: flex;
 		flex-direction: column;
 		font-family: var(--prctr-typography-font-application);
-		min-block-size: 100%;
+		block-size: 100%;
+		min-block-size: 0;
 		-webkit-app-region: drag;
-	}
-	.prctr-collapsed-sidebar [hidden] {
-		display: none;
 	}
 	.prctr-collapsed-sidebar .prctr-collapsed-sidebar__top {
 		display: flex;
@@ -26,10 +24,17 @@
 		justify-content: center;
 		margin-block-end: 8px;
 	}
+	/* In a short window the icons scroll between Expand and the foot, with no scrollbar to
+	   crowd them. */
 	.prctr-collapsed-sidebar .prctr-collapsed-sidebar__sections {
 		align-items: center;
+		align-self: stretch;
 		display: flex;
+		flex: 0 1 auto;
 		flex-direction: column;
+		min-block-size: 0;
+		overflow-y: auto;
+		scrollbar-width: none;
 	}
 	.prctr-collapsed-sidebar .prctr-collapsed-sidebar__section {
 		align-items: center;
@@ -172,5 +177,10 @@
 			color: HighlightText;
 			forced-color-adjust: none;
 		}
+	}
+
+	/* Last, so a part's own display never shows it while hidden. */
+	.prctr-collapsed-sidebar [hidden] {
+		display: none;
 	}
 }

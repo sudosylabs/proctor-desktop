@@ -543,7 +543,8 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 		);
 		name.click();
 		check(
-			menuItem('Sessions and devices')?.getAttribute('aria-checked') === 'true',
+			menuItem('Sessions and devices')?.getAttribute('aria-label') ===
+			'Sessions and devices, current page',
 			'The page shown is checked in the menu'
 		);
 		await pick('Access tokens');

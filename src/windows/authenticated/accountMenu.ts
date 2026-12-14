@@ -110,9 +110,8 @@ export class AccountMenu extends Disposable {
 			return {
 				label: name,
 				icon: proctorIconFactory(icon, 16),
-				checked: current === page,
 				...(count === undefined ? {} : { hint: count }),
-				...(current === page ? { accessibleLabel: this.text('currentPage', { label: name }) } : {}),
+				...(current === page ? this.current(name) : {}),
 				run: () => this.pageEmitter.fire(page)
 			};
 		});
@@ -121,9 +120,8 @@ export class AccountMenu extends Disposable {
 			label: settings,
 			separatorBefore: true,
 			icon: proctorIconFactory('account.settings', 16),
-			checked: current === 'settings',
 			hint: isMacintosh ? '⌘,' : 'Ctrl+,',
-			...(current === 'settings' ? { accessibleLabel: this.text('currentPage', { label: settings }) } : {}),
+			...(current === 'settings' ? this.current(settings) : {}),
 			run: () => this.pageEmitter.fire('settings')
 		});
 		entries.push({
@@ -146,6 +144,14 @@ export class AccountMenu extends Disposable {
 			this.opener = undefined;
 			this.visibilityEmitter.fire(undefined);
 		});
+	}
+
+	/** The page shown is marked with a check after its name, and says so when read aloud. */
+	private current(label: string): Pick<MenuEntry, 'trailingIcon' | 'accessibleLabel'> {
+		return {
+			trailingIcon: proctorIconFactory('action.confirm', 16),
+			accessibleLabel: this.text('currentPage', { label })
+		};
 	}
 
 	/** The email under the name, read when the menu first opens and kept current after. */

@@ -15,9 +15,6 @@
 		font-family: var(--prctr-typography-font-application);
 		min-block-size: 0;
 	}
-	.prctr-expanded-sidebar [hidden] {
-		display: none;
-	}
 
 	/* The top row: Collapse, then Back and Forward at the far end. It moves the window, and on
 	   macOS starts after the traffic lights. */
@@ -362,5 +359,10 @@
 			background: Highlight;
 			color: HighlightText;
 		}
+	}
+
+	/* Last, so a part's own display never shows it while hidden. */
+	.prctr-expanded-sidebar [hidden] {
+		display: none;
 	}
 }

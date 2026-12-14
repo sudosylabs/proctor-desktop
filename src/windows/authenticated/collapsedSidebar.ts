@@ -216,10 +216,18 @@ export class CollapsedSidebar extends Disposable {
 		const entries: MenuEntry[] = group.entries.map((entry) => {
 			const count = this.counts.get(`${view.destination}/${entry.id}`);
 
+			const label = this.text(entry.label);
+			const shown = current?.destination === view.destination && current.entry === entry.id;
+
 			return {
-				label: this.text(entry.label),
+				label,
+				...(shown
+					? {
+						trailingIcon: proctorIconFactory('action.confirm', 16),
+						accessibleLabel: this.text('currentPage', { label })
+					}
+					: {}),
 				icon: proctorIconFactory(entry.icon, 16),
-				checked: current?.destination === view.destination && current.entry === entry.id,
 				...(count === undefined ? {} : { hint: count.text }),
 				run: () => this.selectEmitter.fire({ destination: view.destination, entry: entry.id })
 			};

@@ -208,8 +208,7 @@
 		grid-column: 1;
 		grid-row: 2 / 4;
 		min-inline-size: 0;
-		overflow-x: hidden;
-		overflow-y: auto;
+		overflow: hidden;
 		padding-block-start: 10px;
 	}
 	.prctr-workbench[data-window-kind='authenticated'] .prctr-workbench__sidebar {
