@@ -485,6 +485,16 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			52,
 			'top bar height'
 		);
+		const pages = sidebar.querySelector<HTMLElement>('.prctr-expanded-sidebar__sections')!;
+		check(
+			pages.scrollHeight > pages.clientHeight,
+			'Pages that do not fit leave the rest to scroll'
+		);
+		close(
+			sidebar.querySelector('.prctr-expanded-sidebar__foot')!.getBoundingClientRect().bottom,
+			sidebarBounds.bottom,
+			'the foot stays at the bottom'
+		);
 		check(
 			topButton('back').hidden && topButton('forward').hidden,
 			'Back and Forward are in the sidebar, not the top bar, while it is expanded'
