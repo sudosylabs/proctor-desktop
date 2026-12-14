@@ -116,7 +116,7 @@ export const operationsMessages = Object.freeze({
 	}),
 	jobCancelBody: defineMessage({
 		id: 'administration.operations.job.cancel.body',
-		defaultMessage: 'It stops at its next safe point. Work already done stays.',
+		defaultMessage: 'It stops at the next safe point. Work already done stays.',
 		description: 'Confirmation body before canceling a job.'
 	}),
 	jobCancelConfirm: defineMessage({
@@ -451,7 +451,7 @@ export const operationsMessages = Object.freeze({
 	jobAttemptsDescription: defineMessage({
 		id: 'administration.operations.job.attempts.description',
 		defaultMessage:
-			'Each attempt runs on its own; one that stalls is retried automatically until the limit. Retry starts again from where the job got to.',
+			'Each attempt runs on its own; one that stalls is retried automatically until the limit. Retry continues from where the job stopped.',
 		description: 'Explains a job’s attempts.'
 	}),
 	jobAttemptNumber: defineMessage({
@@ -698,7 +698,7 @@ export const operationsMessages = Object.freeze({
 	}),
 	keysMfaDescription: defineMessage({
 		id: 'administration.operations.keys.mfa.description',
-		defaultMessage: 'Each server needs every key in its configuration until an old one is no longer used.',
+		defaultMessage: 'Keep the current key in each server’s configuration until you’re told it can be removed.',
 		description: 'Description of the two-step keys.'
 	}),
 	keysKey: defineMessage({

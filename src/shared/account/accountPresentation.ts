@@ -249,7 +249,7 @@ export type SignInMessage =
 	| 'signInOther'
 	| 'signInOtherTwoStep';
 
-/** How a Session signed in: "Password, no two-step", "Single sign-on with two-step verification". */
+/** How a Session signed in: "Password without two-step verification", "Single sign-on with two-step verification". */
 export function signInMessage(session: AccountSession): SignInMessage {
 	const twoStep =
 		session.authenticationStrength === 'multi_factor' || session.mfaCompletedAt !== undefined;

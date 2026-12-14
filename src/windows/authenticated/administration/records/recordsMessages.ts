@@ -363,8 +363,8 @@ export const recordsMessages = Object.freeze({
 	retentionEnableBody: defineMessage({
 		id: 'administration.records.retention.enable.body',
 		defaultMessage:
-			'Records past their retention period are deleted and can’t be recovered. Held exams aren’t affected.',
-		description: 'Confirmation body before turning cleanup on.'
+			'Cleanup deletes records due now and those that become due under this revision. Each waits {grace} first. Deleted records can’t be recovered.',
+		description: 'Confirmation body before turning cleanup on; grace is the grace period, as “14 days”.'
 	}),
 	retentionEnableConfirm: defineMessage({
 		id: 'administration.records.retention.enable.confirm',

@@ -494,7 +494,7 @@ export const statusMessages = Object.freeze({
 	}),
 	cancelledHead: defineMessage({
 		id: 'launch.status.cancelled',
-		defaultMessage: 'Sign-in canceled in the browser',
+		defaultMessage: 'Sign-in was canceled',
 		description: 'Sign-in canceled.'
 	}),
 	expiredHead: defineMessage({
