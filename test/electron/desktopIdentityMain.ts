@@ -371,10 +371,11 @@ if (probe) {
 					const deadline = Date.now() + 10000;
 
 					const check = async (): Promise<void> => {
-						const text: string =
-							await window.webContents.executeJavaScript('document.body.innerText');
+						const mounted: boolean = await window.webContents.executeJavaScript(
+							`document.querySelector('.prctr-expanded-sidebar__account')?.textContent?.includes('Identity Test') === true`
+						);
 
-						if (text.includes('Identity Test') && text.includes('Profile')) { resolve(); }
+						if (mounted) { resolve(); }
 						else if (Date.now() > deadline) { reject(new Error('Authenticated view did not mount')); }
 						else {
 							setTimeout(() => {
