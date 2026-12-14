@@ -31,7 +31,7 @@ const panelIds = new IdGenerator('prctr-notification-center-');
 const SKELETON_ROWS = 4;
 
 /**
- * The notification panel the rail's bell opens beside the rail, its foot level with the bell:
+ * The notification panel the sidebar's bell opens beside the sidebar, its foot level with the bell:
  * the server inbox and this window's results, All or Unread, newest first under Today and
  * Earlier. A row opens what it is about and marks it read; hovering or focusing it offers Mark as
  * read and Dismiss. Show more reads older server notifications. While the server can't be
@@ -62,9 +62,12 @@ export class NotificationPanel extends Disposable {
 	private shown = false;
 	private readonly motion: WorkbenchMotion;
 
+	/** The bell that opened the panel: the sidebar's or the icon column's. */
+	private anchor: HTMLElement;
+
 	constructor(
 		host: HTMLElement,
-		private readonly anchor: HTMLElement,
+		anchor: HTMLElement,
 		private readonly onDidOpenTarget: (target: NotificationTarget) => void,
 		private readonly onDidChangeVisibility: (visible: boolean) => void,
 		private readonly onDidRequestSettings: () => void,
@@ -75,6 +78,7 @@ export class NotificationPanel extends Disposable {
 		@IAuthenticatedHoverService private readonly hover: IAuthenticatedHoverService
 	) {
 		super();
+		this.anchor = anchor;
 		this.motion = this._register(new WorkbenchMotion(host.ownerDocument));
 		const document = host.ownerDocument;
 		const $ = createElementFactory(document);
@@ -217,7 +221,9 @@ export class NotificationPanel extends Disposable {
 		return this.shown;
 	}
 
-	toggle(): void {
+	/** Opens beside the sidebar that holds `anchor`, or closes when open. */
+	toggle(anchor: HTMLElement = this.anchor): void {
+		if (!this.visible) { this.anchor = anchor; }
 		this.setVisible(!this.visible);
 	}
 
@@ -357,12 +363,12 @@ export class NotificationPanel extends Disposable {
 		rows[next]?.focus();
 	}
 
-	/** Beside the rail, its foot level with the bell's. */
+	/** Beside the sidebar, its foot level with the bell's. */
 	private position(): void {
-		const rail = this.element.parentElement?.getBoundingClientRect();
+		const sidebar = this.anchor.closest('nav')?.getBoundingClientRect();
 		const bell = this.anchor.getBoundingClientRect();
 		const height = this.element.ownerDocument.defaultView?.innerHeight ?? bell.bottom;
-		this.element.style.insetInlineStart = `${(rail?.right ?? bell.right) + 8}px`;
+		this.element.style.insetInlineStart = `${(sidebar?.right ?? bell.right) + 8}px`;
 		this.element.style.insetBlockEnd = `${Math.max(8, height - bell.bottom)}px`;
 	}
 

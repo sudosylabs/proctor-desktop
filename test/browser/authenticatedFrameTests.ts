@@ -139,7 +139,7 @@ function key(target: Element, key: string, init: KeyboardEventInit = {}): void {
 	);
 }
 
-const LAYOUT_KEYS = ['authenticated.sidebar.visible', 'authenticated.sidebar.width'] as const;
+const LAYOUT_KEYS = ['authenticated.sidebar.visible', 'authenticated.sidebar.closedSections'] as const;
 
 /** The production frame in a resizable window-sized frame, with no server or Settings runtime. */
 export async function runAuthenticatedFrameTests(): Promise<void> {
@@ -373,19 +373,46 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 	const stored = (key: string) => storage.get(key, StorageScope.APPLICATION);
 	const shell = result.shell;
 	const root = shell.element;
-	const rail = shell.part('navigation');
+	const column = shell.part('navigation');
 	const sidebar = shell.part('sidebar');
 	const content = shell.part('content');
-	const areas = () => [...rail.querySelectorAll<HTMLButtonElement>('.prctr-area-rail__area')];
-	const photo = rail.querySelector<HTMLButtonElement>('.prctr-area-rail__account')!;
-	const entry = (id: string) =>
-		[...sidebar.querySelectorAll<HTMLButtonElement>('.prctr-area-sidebar__entry')].find(
-			(button) => button.dataset.entry === id && button.closest('[hidden]') === null
+	const sections = () =>
+		[...sidebar.querySelectorAll<HTMLElement>('.prctr-expanded-sidebar__section')].filter(
+			(section) => !section.hidden
 		);
+	const name = sidebar.querySelector<HTMLButtonElement>('.prctr-expanded-sidebar__account')!;
+	const entry = (id: string, destination?: string) =>
+		[...sidebar.querySelectorAll<HTMLButtonElement>('.prctr-expanded-sidebar__entry')].find(
+			(button) =>
+				button.dataset.entry === id &&
+				button.closest('[hidden]') === null &&
+				(destination === undefined ||
+					button.closest<HTMLElement>('[data-destination]')?.dataset.destination ===
+					destination)
+		);
+	const sidebarButton = (action: string) =>
+		sidebar.querySelector<HTMLButtonElement>(
+			`.prctr-expanded-sidebar__icon-button[data-action="${action}"]`
+		)!;
 	const topButton = (action: string) =>
 		content.querySelector<HTMLButtonElement>(
 			`.prctr-content-top-bar__button[data-action="${action}"]`
 		)!;
+	const expand = column.querySelector<HTMLButtonElement>('.prctr-collapsed-sidebar__expand')!;
+	// A closed menu fades out before it leaves, so the newest one is the one open.
+	const menu = (): HTMLElement | undefined =>
+		[...root.querySelectorAll<HTMLElement>('.prctr-menu')].at(-1);
+	const menuItem = (label: string): HTMLElement | undefined =>
+		[...(menu()?.querySelectorAll<HTMLElement>('[role^="menuitem"]') ?? [])].find((item) =>
+			item.textContent?.includes(label)
+		);
+
+	// A menu entry runs once the menu has closed, on the next turn.
+	const pick = async (label: string): Promise<void> => {
+		menuItem(label)!.click();
+		await new Promise((resolve) => setTimeout(resolve, 0));
+	};
+
 	const nav = (): IAuthenticatedNavigationService => navigation;
 	const presentation = (): string | undefined => root.dataset.sidebarPresentation;
 	// A timer backs up the frame callback, which an unfocused window may not deliver promptly.
@@ -402,33 +429,34 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			'Removed titlebar controls are absent'
 		);
 		check(
-			rail.tagName === 'NAV' && rail.getAttribute('aria-label') === 'Areas',
-			'Rail is a labelled navigation landmark'
+			sidebar.tagName === 'NAV' && sidebar.getAttribute('aria-label') === 'Sidebar',
+			'The sidebar is a labelled navigation landmark'
 		);
 		check(
-			sidebar.tagName === 'NAV' && !!sidebar.getAttribute('aria-labelledby'),
-			'Sidebar is a labelled navigation landmark'
-		);
-		const visibleAreas = areas().filter((button) => !button.hidden);
-		check(
-			visibleAreas.map((button) => button.textContent).join() === 'Activity,Admin',
-			'Rail lists only the areas the server makes available'
+			sections()
+				.map((section) => section.dataset.destination)
+				.join() === 'activity,administration',
+			'The sidebar has a section for each area the server makes available'
 		);
 		check(
-			photo.textContent === 'AO' &&
-			photo.getAttribute('aria-label') === 'Account: Amara Okafor',
-			'Photo shows initials and names the account'
-		);
-		check(visibleAreas[0]!.getAttribute('aria-current') === 'page', 'Initial area is current');
-		check(
-			document.getElementById(sidebar.getAttribute('aria-labelledby')!)?.textContent ===
-			'Activity',
-			'Sidebar title follows the area'
+			sections().every(
+				(section) =>
+					!section.querySelector<HTMLElement>('.prctr-expanded-sidebar__head')!.hidden
+			),
+			'Several sections can each be closed from their heading'
 		);
 		check(
-			entry('home')?.getAttribute('aria-current') === 'page',
+			name.textContent?.includes('Amara Okafor') &&
+			name.querySelector('.prctr-account-photo')?.textContent === 'AO' &&
+			name.getAttribute('aria-label') === 'Amara Okafor: account and settings' &&
+			name.getAttribute('aria-haspopup') === 'menu',
+			'The foot shows the person’s initials and name, which open the account menu'
+		);
+		check(
+			entry('home', 'activity')?.getAttribute('aria-current') === 'page',
 			'Your exams is the current Activity page'
 		);
+		check(column.hidden && presentation() === 'docked', 'Expanded, the icon column is gone');
 		check(!!root.querySelector('.prctr-window-title'), 'Windows title bar names the product');
 		check(
 			!!content.querySelector('.prctr-unavailable-page:not([hidden])'),
@@ -438,8 +466,7 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 		await frameLayout();
 		const bounds = root.getBoundingClientRect();
 		const contentBounds = content.getBoundingClientRect();
-		close(rail.getBoundingClientRect().width, 92, 'rail width');
-		close(sidebar.getBoundingClientRect().width, 236, 'default sidebar width');
+		close(sidebar.getBoundingClientRect().width, 256, 'expanded sidebar width');
 		const rtl = document.defaultView!.getComputedStyle(root).direction === 'rtl';
 		const sidebarBounds = sidebar.getBoundingClientRect();
 		close(
@@ -458,45 +485,78 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			52,
 			'top bar height'
 		);
-		check(topButton('showSidebar').hidden, 'Show sidebar is hidden while the sidebar is shown');
-		check(topButton('back').disabled && topButton('forward').disabled, 'History starts empty');
-
-		step('Rail keyboard: one tab stop, arrow keys move and wrap to the photo.');
-		visibleAreas[0]!.focus();
-		key(visibleAreas[0]!, 'ArrowDown');
-		check(document.activeElement === visibleAreas[1], 'ArrowDown moves within the rail');
-		key(visibleAreas[1]!, 'End');
-		check(document.activeElement === photo, 'End reaches the account photo');
 		check(
-			areas().filter((button) => button.tabIndex === 0).length === 0 && photo.tabIndex === 0,
-			'Rail keeps one tab stop'
+			topButton('back').hidden && topButton('forward').hidden,
+			'Back and Forward are in the sidebar, not the top bar, while it is expanded'
+		);
+		check(
+			sidebarButton('back').disabled && sidebarButton('forward').disabled,
+			'History starts empty'
+		);
+
+		step('Sidebar keyboard: one tab stop, arrow keys move between pages.');
+		entry('home', 'activity')!.focus();
+		key(entry('home', 'activity')!, 'ArrowDown');
+		check(
+			document.activeElement === entry('exams', 'activity'),
+			'ArrowDown moves to the next page'
+		);
+		key(document.activeElement!, 'End');
+		check(document.activeElement === entry('integrations'), 'End reaches the last page');
+		check(
+			[
+				...sidebar.querySelectorAll<HTMLButtonElement>(
+					'.prctr-expanded-sidebar__sections button'
+				)
+			].filter((button) => button.tabIndex === 0).length === 1,
+			'The pages keep one tab stop'
 		);
 
 		step('Navigation and history.');
-		entry('exams')!.click();
-		check(nav().activityView === 'exams', 'Sidebar page selects the Activity view');
-		photo.click();
+		entry('exams', 'activity')!.click();
+		check(nav().activityView === 'exams', 'A page selects the Activity view');
+		name.click();
 		check(
-			nav().current === 'account' && photo.getAttribute('aria-current') === 'page',
-			'Photo opens Account'
+			menu()?.getAttribute('aria-label') === 'Account and settings' &&
+			name.getAttribute('aria-expanded') === 'true',
+			'The name opens the account menu'
 		);
 		check(
-			['profile', 'security', 'sessions', 'tokens', 'settings'].every((id) => !!entry(id)) &&
-			!!sidebar.querySelector('[data-action="signOut"]:not([hidden])'),
-			'Account sidebar lists its pages and Sign out'
+			[
+				'Profile',
+				'Sign-in and security',
+				'Sessions and devices',
+				'Access tokens',
+				'Account history',
+				'Settings',
+				'Sign out…'
+			].every((label) => !!menuItem(label)) &&
+			menu()?.textContent?.includes('Amara Okafor'),
+			'The menu names the person and lists the Account pages, Settings and Sign out'
 		);
-		entry('sessions')!.click();
-		check(nav().accountPage === 'sessions', 'Sessions and devices opens Sessions');
-		entry('tokens')!.click();
+		await pick('Sessions and devices');
+		check(
+			nav().accountPage === 'sessions' &&
+			name.getAttribute('aria-expanded') === 'false' &&
+			name.dataset.current === 'true',
+			'Sessions and devices opens Sessions, and the name is marked'
+		);
+		name.click();
+		check(
+			menuItem('Sessions and devices')?.getAttribute('aria-label') ===
+			'Sessions and devices, current page',
+			'The page shown is checked in the menu'
+		);
+		await pick('Access tokens');
 		check(nav().accountPage === 'tokens', 'Access tokens opens its own page');
-		entry('settings')!.click();
+		name.click();
+		await pick('Settings');
 		check(nav().accountPage === 'settings', 'Settings opens its Account page');
-		check(!topButton('back').disabled, 'Back becomes available');
-		topButton('back').click();
+		check(!sidebarButton('back').disabled, 'Back becomes available');
+		sidebarButton('back').click();
 		check(nav().accountPage === 'tokens', 'Back returns to the previous page');
-		topButton('forward').click();
+		sidebarButton('forward').click();
 		check(nav().accountPage === 'settings', 'Forward retraces');
-		await commands.executeCommand('prctr.authenticated.navigateBack');
 		await commands.executeCommand('prctr.authenticated.navigateBack');
 		await commands.executeCommand('prctr.authenticated.navigateBack');
 		await commands.executeCommand('prctr.authenticated.navigateBack');
@@ -506,10 +566,12 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 		);
 
 		nav().select('administration');
+		const administration = sidebar.querySelector<HTMLElement>(
+			'[data-destination="administration"]'
+		)!;
 		check(
-			[...sidebar.querySelectorAll('.prctr-area-sidebar__section-title')]
-				.filter((title) => !title.closest('[hidden]'))
-				.map((title) => title.textContent)
+			[...administration.querySelectorAll('.prctr-expanded-sidebar__group-label')]
+				.map((label) => label.textContent)
 				.join() === 'People,Organisation,Access,Exams,Records,Operations,Server',
 			'Administration groups its pages under their headings'
 		);
@@ -522,16 +584,37 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			'A user’s page keeps Users marked in the sidebar'
 		);
 
-		step('Sign out asks first, and a failure stays in the Account sidebar.');
-		photo.click();
-		const signOutEntry = sidebar.querySelector<HTMLButtonElement>('[data-action="signOut"]')!;
+		step('A section closes from its heading, and stays closed on this computer.');
+		const activityHead = sidebar.querySelector<HTMLButtonElement>(
+			'[data-destination="activity"] .prctr-expanded-sidebar__head'
+		)!;
+		activityHead.click();
+		check(
+			activityHead.getAttribute('aria-expanded') === 'false' &&
+			entry('home', 'activity') === undefined &&
+			stored(LAYOUT_KEYS[1]) === '["activity"]',
+			'Closing Activity hides its pages and is saved'
+		);
+		activityHead.click();
+		check(
+			!!entry('home', 'activity') && stored(LAYOUT_KEYS[1]) === '[]',
+			'Opening it again shows its pages'
+		);
+
+		step('Sign out asks first, and a failure says the person is still signed in.');
 		const confirmation = (): HTMLElement | null =>
 			sidebar.ownerDocument.querySelector<HTMLElement>('.prctr-overlay-host__surface');
 		const dialogButton = (label: string): HTMLButtonElement =>
 			[...confirmation()!.querySelectorAll<HTMLButtonElement>('button')].find(
 				(button) => button.textContent?.trim() === label
 			)!;
-		signOutEntry.click();
+
+		const signOutFromMenu = async (): Promise<void> => {
+			name.click();
+			await pick('Sign out…');
+		};
+
+		await signOutFromMenu();
 		await eventually(
 			() => confirmation()?.textContent?.includes('Sign out of Proctor?') === true,
 			'Sign out asks for confirmation'
@@ -542,7 +625,7 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 
 		step('While a change for many people runs, sign-out says it stops the change.');
 		running = runningEnrolment();
-		signOutEntry.click();
+		await signOutFromMenu();
 		await eventually(
 			() =>
 				confirmation()?.querySelector('.prctr-overlay-host__title')?.textContent ===
@@ -566,39 +649,75 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 		check(confirmation() === null && signOuts === 0, 'Stay signed in keeps the session');
 		running = undefined;
 
-		signOutEntry.click();
+		await signOutFromMenu();
 		await eventually(() => confirmation() !== null, 'Sign out asks again');
 		dialogButton('Sign out').click();
 		await eventually(
 			() =>
-				sidebar.querySelector('.prctr-area-sidebar__feedback')?.textContent ===
+				confirmation()?.querySelector('.prctr-overlay-host__title')?.textContent ===
+				'Still signed in' &&
+				confirmation()?.querySelector('.prctr-overlay-host__message')?.textContent ===
 				'Sign-out could not be completed.',
 			'Sign-out failure is reported'
 		);
 		check(Number(signOuts) === 1, 'Sign out ran once');
+		dialogButton('Cancel').click();
 
-		step('Hiding and showing the docked sidebar is remembered on the device.');
-		const hide = sidebar.querySelector<HTMLButtonElement>('.prctr-area-sidebar__hide')!;
-		hide.focus();
-		hide.click();
-		check(sidebar.hidden && presentation() === 'hidden', 'Hide sidebar hides it');
-		check(document.activeElement === topButton('showSidebar'), 'Focus moves to Show sidebar');
+		step('Collapsing to icons and expanding again is remembered on the device.');
+		const collapse = sidebarButton('collapse');
+		collapse.focus();
+		collapse.click();
 		check(
-			stored(LAYOUT_KEYS[0]) === 'false',
-			'Hidden preference is saved'
+			sidebar.hidden && !column.hidden && presentation() === 'hidden',
+			'Collapse leaves the column of icons'
+		);
+		check(document.activeElement === expand, 'Focus moves to Expand');
+		check(stored(LAYOUT_KEYS[0]) === 'false', 'Collapsed is saved');
+		check(
+			!topButton('back').hidden && !topButton('forward').hidden,
+			'Collapsed, Back and Forward move to the top bar'
 		);
 		await frameLayout();
+		close(column.getBoundingClientRect().width, 76, 'icon column width');
 		close(
 			rtl
 				? bounds.right - content.getBoundingClientRect().right
 				: content.getBoundingClientRect().left - bounds.left,
-			92,
-			'hidden sidebar releases its column'
+			76,
+			'content follows the icon column'
 		);
-		topButton('showSidebar').click();
+		const icons = () =>
+			[...column.querySelectorAll<HTMLButtonElement>('.prctr-collapsed-sidebar__item')].filter(
+				(button) => button.closest('[hidden]') === null
+			);
 		check(
-			!sidebar.hidden && sidebar.contains(document.activeElement),
-			'Show sidebar moves focus into it'
+			icons()
+				.map((button) => button.getAttribute('aria-label'))
+				.join() ===
+			'Your exams,All exams,Results,Overview,People, current page,Organisation,Access,Exams,Records,Operations,Server',
+			'The column has an icon per page, and one per Administration group'
+		);
+		const people = icons().find((button) =>
+			button.getAttribute('aria-label')?.startsWith('People')
+		)!;
+		people.click();
+		check(
+			menu()?.getAttribute('aria-label') === 'People' &&
+			people.getAttribute('aria-expanded') === 'true' &&
+			!!menuItem('Invitations'),
+			'A group icon opens its pages as a menu'
+		);
+		await pick('Invitations');
+		check(
+			nav().administration.page === 'invitations' &&
+			people.dataset.current === 'true' &&
+			people.getAttribute('aria-expanded') === 'false',
+			'A page from the menu opens, and its group is marked'
+		);
+		expand.click();
+		check(
+			!sidebar.hidden && column.hidden && sidebar.contains(document.activeElement),
+			'Expand opens the sidebar and moves focus into it'
 		);
 		key(document.activeElement!, 'b', {
 			code: 'KeyB',
@@ -606,68 +725,44 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			metaKey: isMacintosh,
 			ctrlKey: !isMacintosh
 		});
-		await eventually(() => sidebar.hidden === true, 'Ctrl/Cmd+B hides the sidebar');
+		await eventually(() => sidebar.hidden === true, 'Ctrl/Cmd+B collapses the sidebar');
 		await commands.executeCommand('prctr.authenticated.toggleSidebar');
-		check(!sidebar.hidden, 'Toggle command shows the sidebar');
+		check(!sidebar.hidden && stored(LAYOUT_KEYS[0]) === 'true', 'Toggle command expands it');
 
-		step('Keyboard resizing stays within bounds and is remembered.');
-		const sash = sidebar.querySelector<HTMLElement>('.prctr-sidebar-sash')!;
-		check(
-			sash.getAttribute('role') === 'separator' && sash.tabIndex === 0,
-			'Sash is a focusable separator'
-		);
-
-		for (let index = 0; index < 20; index++) { key(sash, rtl ? 'ArrowLeft' : 'ArrowRight', { shiftKey: true }); }
-
-		check(sash.getAttribute('aria-valuenow') === '320', 'Sidebar width stops at its maximum');
-		await frameLayout();
-		close(sidebar.getBoundingClientRect().width, 320, 'resized sidebar width');
-
-		for (let index = 0; index < 20; index++) { key(sash, rtl ? 'ArrowRight' : 'ArrowLeft', { shiftKey: true }); }
-
-		check(sash.getAttribute('aria-valuenow') === '200', 'Sidebar width stops at its minimum');
-		check(
-			stored(LAYOUT_KEYS[1]) === '200',
-			'Width is saved'
-		);
-		key(sash, 'Home');
-		check(sash.getAttribute('aria-valuenow') === '236', 'Home restores the default width');
-
-		step(
-			'Narrow windows hide the sidebar without overwriting the preference, then overlay it.'
-		);
+		step('Narrow windows keep the icons without changing the preference, and expand over them.');
 		frame.style.width = '800px';
 		await eventually(
 			() => presentation() === 'hidden',
-			'Narrow window hides the sidebar',
+			'Narrow window collapses the sidebar',
 			() =>
 				`presentation ${presentation()}, shell ${root.clientWidth} of ${root.scrollWidth}, ` +
 				`frame ${frame.getBoundingClientRect().width}, viewport ` +
 				`${root.ownerDocument.documentElement.clientWidth}`,
 			RESIZE_BUDGET
 		);
+		check(stored(LAYOUT_KEYS[0]) === 'true', 'A narrow window keeps the preference');
+		expand.click();
 		check(
-			stored(LAYOUT_KEYS[0]) === 'true',
-			'Responsive hiding keeps the preference'
+			presentation() === 'overlay' &&
+			!column.hidden &&
+			expand.getAttribute('aria-expanded') === 'true',
+			'Narrow, the sidebar expands over the icons'
 		);
-		topButton('showSidebar').click();
-		check(presentation() === 'overlay', 'Narrow sidebar opens as an overlay');
-		check(sash.hidden, 'Overlay cannot be resized');
 		key(document.activeElement!, 'Escape');
 		check(
-			presentation() === 'hidden' && document.activeElement === topButton('showSidebar'),
-			'Escape closes the overlay and restores focus'
+			presentation() === 'hidden' && document.activeElement === expand,
+			'Escape closes it and restores focus'
 		);
-		topButton('showSidebar').click();
-		entry('profile')!.click();
+		expand.click();
+		entry('overview')!.click();
 		check(
-			presentation() === 'hidden' && nav().accountPage === 'profile',
-			'Choosing a page closes the overlay'
+			presentation() === 'hidden' && nav().administration.page === 'overview',
+			'Choosing a page closes it'
 		);
 		frame.style.width = '1180px';
 		await eventually(
 			() => presentation() === 'docked',
-			'Wide window docks the sidebar again',
+			'Wide window expands the sidebar again',
 			() => `presentation ${presentation()}, shell ${root.clientWidth}`,
 			RESIZE_BUDGET
 		);
@@ -675,40 +770,48 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 		step('Areas follow fresh server context.');
 		navigation.setProductAreas(['account']);
 		check(
-			areas().every((button) => button.hidden) && nav().current === 'account',
+			sections().length === 0 && nav().current === 'account',
 			'Losing every area leaves Account'
 		);
 		navigation.setProductStatus({ tone: 'info', title: 'No access assigned' });
-		const notice = document.querySelector<HTMLButtonElement>('.prctr-area-rail__notice')!;
+		const notice = sidebar.querySelector<HTMLButtonElement>(
+			'.prctr-expanded-sidebar__notice'
+		)!;
 		check(
-			!notice.hidden &&
-			notice.getAttribute('aria-label') === 'No access assigned' &&
-			!sidebar.textContent?.includes('No access assigned'),
-			'An access fact sits in the rail above the account, not in the sidebar'
+			!notice.hidden && notice.textContent === 'No access assigned',
+			'An access fact sits just above the person’s name'
 		);
 		notice.click();
-		const note = document.querySelector<HTMLElement>('.prctr-area-rail__note')!;
+		const note = document.querySelector<HTMLElement>('.prctr-sidebar-note')!;
 		check(
 			!note.hidden &&
 			notice.getAttribute('aria-expanded') === 'true' &&
-			note.querySelector<HTMLElement>('.prctr-area-rail__note-retry')!.hidden,
-			'Its note opens beside the rail, with nothing to press'
+			note.querySelector<HTMLElement>('.prctr-sidebar-note__retry')!.hidden,
+			'Its note opens beside the sidebar, with nothing to press'
 		);
 		key(note, 'Escape');
 		check(note.hidden && document.activeElement === notice, 'Escape closes the note');
+		const iconNotice = column.querySelector<HTMLButtonElement>(
+			'.prctr-collapsed-sidebar__notice'
+		)!;
+		check(
+			!iconNotice.hidden && iconNotice.getAttribute('aria-label') === 'No access assigned',
+			'Collapsed, the notice is an icon named by the fact'
+		);
 		navigation.setProductStatus(undefined);
-		for (const leaving of notice.getAnimations()) { leaving.finish(); }
+		for (const leaving of [...notice.getAnimations(), ...iconNotice.getAnimations()]) { leaving.finish(); }
 		await Promise.resolve();
 		await Promise.resolve();
-		check(notice.hidden, 'The notice fades out with the fact');
+		check(notice.hidden && iconNotice.hidden, 'The notice fades out with the fact');
 
-		step('The bell counts unread notifications and opens them beside the rail.');
+		step('The bell marks unread notifications and opens them beside the sidebar.');
 		const center = result.instantiationService.invokeFunction((accessor) =>
 			accessor.get(INotificationCenterService)
 		);
-		const bell = rail.querySelector<HTMLButtonElement>('.prctr-area-rail__bell')!;
-		const count = bell.querySelector<HTMLElement>('.prctr-area-rail__bell-count')!;
-		const countText = (): string | null => count.textContent;
+		const bell = sidebar.querySelector<HTMLButtonElement>('.prctr-expanded-sidebar__bell')!;
+		const count = bell.querySelector<HTMLElement>('.prctr-expanded-sidebar__bell-dot')!;
+		const countText = (): string | undefined =>
+			/(\d+) unread/u.exec(bell.getAttribute('aria-label') ?? '')?.[1];
 		const run = Date.now();
 		const now = Date.now();
 		center.post({
@@ -736,9 +839,9 @@ async function exerciseFrame(document: Document, frame: HTMLIFrameElement): Prom
 			!count.hidden &&
 			countText() === '2' &&
 			bell.getAttribute('aria-label') === 'Notifications, 2 unread',
-			'The bell shows and names the unread count'
+			'The bell shows a dot and names the unread count'
 		);
-		check(bell.nextElementSibling === photo, 'The bell sits just above the account photo');
+		check(bell.previousElementSibling === name, 'The bell sits beside the person’s name');
 		bell.click();
 		const panel = document.querySelector<HTMLElement>('.prctr-notification-center')!;
 		check(

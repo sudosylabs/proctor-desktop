@@ -48,7 +48,7 @@
 		padding: 0 10px;
 	}
 	/* The ported editor styles outline anything with a tabindex on plain focus, so a click on a
-	 * tab, rail entry or list drew a ring. Focus from a click draws none; the keyboard's does. */
+	 * tab, sidebar entry or list drew a ring. Focus from a click draws none; the keyboard's does. */
 	.prctr-authenticated-window :focus:not(:focus-visible) {
 		outline: none;
 	}

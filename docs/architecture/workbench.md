@@ -233,7 +233,7 @@ update, branding, or cloud services through aggregate entrypoints.
 CandidateWindow's shell uses the accepted
 [Modern UI floating-panel composition](./design-system.md#modern-ui-and-floating-panels);
 AuthenticatedWindow uses the
-[rail-and-sidebar frame](./design-system.md#authenticated-product-presentation).
+[sidebar frame](./design-system.md#authenticated-product-presentation).
 Those decisions govern region surfaces and coordinated layout sizing; the parts
 below retain their domain ownership.
 
@@ -248,13 +248,13 @@ Every workbench uses these structural regions:
 - `OverlayHost` owns dialogs, notifications, context menus, gates, quick input,
   and blocking overlays; it is not a grid part.
 
-`AuthenticatedWindow` uses `NavigationPart` as the **area rail**, `SidebarPart`
-as the **contextual sidebar** for the current area, and a single central
-`ContentPart` whose top bar holds Show sidebar (while the sidebar is hidden),
-back and forward, and the window search field. On Windows and Linux
-`TitlebarPart` is a strip above the frame with the native caption buttons; on
-macOS it is the top of the rail, which holds the traffic lights. The frame in
-`workbench/browser/authenticated` owns the rail, sidebar, top bar and navigation
+`AuthenticatedWindow` uses `SidebarPart` for the expanded **sidebar** and
+`NavigationPart` for the same sidebar collapsed to icons, and a single central
+`ContentPart` whose top bar holds the window search field, with Back and
+Forward while the sidebar is collapsed. On Windows and Linux `TitlebarPart` is
+a strip above the frame with the native caption buttons; on macOS the traffic
+lights start the sidebar's top row. The frame in
+`workbench/browser/authenticated` owns the sidebar, top bar and navigation
 state behind `IAuthenticatedNavigationService` in
 `workbench/services/authenticatedNavigation`; the shell owns their geometry. The selected valid destination is shown;
 an unavailable selection falls back to the first available area, then Account.
@@ -375,10 +375,12 @@ the scopes of [this computer's storage](user-settings.md#this-computers-storage)
 `device` (`APPLICATION`), `person` (`PROFILE`), or window memory. Each persisted
 key is declared once, with the windows that may use it and a validator.
 
-AuthenticatedWindow's sidebar visibility and width persist as the device keys
-`authenticated.sidebar.visible` and `authenticated.sidebar.width`, owned by the
-authenticated frame. Responsive hiding never overwrites an explicit preference,
-and a missing value shows a 236px sidebar.
+Whether AuthenticatedWindow's sidebar is expanded or collapsed to icons, and
+which of its sections the person closed, persist as the device keys
+`authenticated.sidebar.visible` and `authenticated.sidebar.closedSections`,
+owned by the authenticated frame. A narrow window never overwrites the
+preference, and a missing value shows the sidebar expanded with every section
+open.
 
 ## Lifecycle and secure transitions
 

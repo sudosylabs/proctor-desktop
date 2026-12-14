@@ -161,8 +161,12 @@ await import('../../../src/windows/authenticated/authenticated.main.ts');
 const settle = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** The control whose own label reads `text`, ignoring a count drawn beside it. */
-const byText = (selector: string, text: string): HTMLElement | undefined => {
-	const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+const byText = (
+	selector: string,
+	text: string,
+	within: HTMLElement = document.body
+): HTMLElement | undefined => {
+	const walker = document.createTreeWalker(within, NodeFilter.SHOW_TEXT);
 
 	for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
 		if (node.textContent?.trim() === text) {
@@ -179,11 +183,11 @@ const byText = (selector: string, text: string): HTMLElement | undefined => {
 	);
 };
 
-const AREA_LABELS: Readonly<Record<string, string>> = {
-	administration: 'Admin',
-	account: 'Account',
-	activity: 'Activity',
-	exams: 'Exams'
+/** The sidebar section that holds each area's pages; Account's are in the name's menu. */
+const AREA_SECTIONS: Readonly<Record<string, string>> = {
+	administration: 'administration',
+	activity: 'activity',
+	exams: 'management'
 };
 const PAGE_LABELS: Readonly<Record<string, string>> = {
 	overview: 'Overview',
@@ -218,9 +222,16 @@ const PAGE_LABELS: Readonly<Record<string, string>> = {
 	results: 'Results'
 };
 await settle(400);
-byText('button, a', AREA_LABELS[area] ?? area)?.click();
-await settle(300);
-byText('button, a, [role="treeitem"]', PAGE_LABELS[page] ?? page)?.click();
+const section = document.querySelector<HTMLElement>(
+	`.prctr-expanded-sidebar__section[data-destination="${AREA_SECTIONS[area] ?? area}"]`
+);
+
+if (area === 'account') {
+	document.querySelector<HTMLElement>('.prctr-expanded-sidebar__account')?.click();
+	await settle(300);
+	byText('[role^="menuitem"]', PAGE_LABELS[page] ?? page)?.click();
+} else { byText('button, a, [role="treeitem"]', PAGE_LABELS[page] ?? page, section ?? document.body)?.click(); }
+
 await settle(1200);
 
 for (const row of rows) {
@@ -233,8 +244,39 @@ for (const row of rows) {
 
 	// "!bell" opens the notification panel, whose bell's name changes with the unread count.
 	if (row === '!bell') {
-		document.querySelector<HTMLElement>('.prctr-area-rail__bell')?.click();
+		document.querySelector<HTMLElement>('.prctr-expanded-sidebar__bell')?.click();
 		await settle(1200);
+		continue;
+	}
+
+	// "!collapse" collapses the sidebar to icons, and "!expand" expands it from them.
+	if (row === '!collapse' || row === '!expand') {
+		document
+			.querySelector<HTMLElement>(
+				row === '!collapse'
+					? '.prctr-expanded-sidebar__icon-button[data-action="collapse"]'
+					: '.prctr-collapsed-sidebar__expand'
+			)
+			?.click();
+		await settle(600);
+		continue;
+	}
+
+	// "!menu" opens the account menu from the sidebar the window shows; "!group:Name" opens an
+	// Administration group's menu from the icons.
+	if (row === '!menu') {
+		[...document.querySelectorAll<HTMLElement>('.prctr-expanded-sidebar__account, .prctr-collapsed-sidebar__account')]
+			.find((button) => button.closest('[hidden]') === null)
+			?.click();
+		await settle(600);
+		continue;
+	}
+
+	if (row.startsWith('!group:')) {
+		[...document.querySelectorAll<HTMLElement>('.prctr-collapsed-sidebar__item')]
+			.find((button) => button.getAttribute('aria-label')?.startsWith(row.slice(7)))
+			?.click();
+		await settle(600);
 		continue;
 	}
 

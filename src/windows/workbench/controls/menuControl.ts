@@ -8,7 +8,7 @@
 import { addDisposableListener } from '../../../vs/base/browser/dom.js';
 import { Disposable, DisposableStore } from '../../../vs/base/common/lifecycle.js';
 import { Emitter, type Event } from '../../../vs/base/common/event.js';
-import { layoutMenuPopup } from './menuPopupLayout.js';
+import { layoutMenuBeside, layoutMenuPopup } from './menuPopupLayout.js';
 import { WorkbenchMotion } from '../workbenchMotion.js';
 import './menuControl.css';
 export interface MenuEffects {
@@ -69,6 +69,9 @@ export class MenuControl extends Disposable {
 	/**
 	 * `matchWidth` makes the menu at least as wide as its anchor, as a field's choices are;
 	 * `minWidth` sets a wider floor, and `alignEnd` lines the menu up with the anchor's end.
+	 * `beside` opens the menu past that element's edge, level with the anchor, as a sidebar's
+	 * menus do. `title` is a quiet heading above the entries, and `header` an element shown
+	 * there instead; neither is one of the entries.
 	 */
 	show(
 		anchor: HTMLElement,
@@ -78,6 +81,9 @@ export class MenuControl extends Disposable {
 			readonly matchWidth?: boolean;
 			readonly minWidth?: number;
 			readonly alignEnd?: boolean;
+			readonly beside?: HTMLElement;
+			readonly title?: string;
+			readonly header?: HTMLElement;
 		} = {}
 	): void {
 		this.hide(false);
@@ -98,13 +104,26 @@ export class MenuControl extends Disposable {
 		this.root = root;
 		this.visibility.fire(true);
 		host.append(root);
+		const beside = options.beside;
+		let header = options.header;
+
+		if (header === undefined && options.title !== undefined) {
+			header = host.ownerDocument.createElement('div');
+			header.className = 'prctr-menu__title';
+			header.textContent = options.title;
+			header.setAttribute('aria-hidden', 'true');
+		}
+
 		const position = (): void =>
-			layoutMenuPopup(host, root, anchor, false, anchor, options.alignEnd === true);
+			beside === undefined
+				? layoutMenuPopup(host, root, anchor, false, anchor, options.alignEnd === true)
+				: layoutMenuBeside(host, root, anchor, beside);
 
 		const render = (items: readonly MenuEntry[], back?: () => void, focusedIndex = 0): void => {
 			const rowStore = new DisposableStore();
 			this.active.add(rowStore);
 			root.replaceChildren();
+			if (header !== undefined && back === undefined) { root.append(header); }
 			const buttons: HTMLButtonElement[] = [];
 
 			for (const item of items) {

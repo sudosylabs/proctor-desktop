@@ -148,13 +148,13 @@
 	}
 
 	/*
-	 * AuthenticatedWindow's frame: an area rail and a contextual sidebar on the
-	 * window material, then one opaque content surface reaching the window edges.
-	 * On Windows and Linux a title bar strip with the native caption buttons sits
-	 * above it; on macOS the traffic lights sit at the top of the rail.
+	 * AuthenticatedWindow's frame: one sidebar on the window material, expanded or collapsed to
+	 * a column of icons, then one opaque content surface reaching the window edges. On Windows
+	 * and Linux a title bar strip with the native caption buttons sits above it; on macOS the
+	 * traffic lights sit at the top of the sidebar.
 	 */
 	.prctr-workbench[data-window-kind='authenticated'] {
-		--prctr-workbench-rail-size: 92px;
+		--prctr-workbench-rail-size: 76px;
 		--prctr-workbench-control-radius: 4px;
 		/* A hairline runs the window's full height between the rail and what follows it. */
 		--prctr-workbench-rail-edge: linear-gradient(
@@ -167,6 +167,10 @@
 			var(--prctr-workbench-rail-size) var(--prctr-workbench-sidebar-size)
 			minmax(0, 1fr);
 		grid-template-rows: auto auto minmax(0, 1fr);
+	}
+	/* Expanded, the sidebar replaces the icon column. */
+	.prctr-workbench[data-window-kind='authenticated'][data-sidebar-presentation='docked'] {
+		--prctr-workbench-rail-size: 0px;
 	}
 	.prctr-workbench[data-window-kind='authenticated']:not([data-sidebar-presentation='docked']) {
 		grid-template-columns: var(--prctr-workbench-rail-size) 0 minmax(0, 1fr);
@@ -204,9 +208,8 @@
 		grid-column: 1;
 		grid-row: 2 / 4;
 		min-inline-size: 0;
-		overflow-x: hidden;
-		overflow-y: auto;
-		padding-block-start: 12px;
+		overflow: hidden;
+		padding-block-start: 10px;
 	}
 	.prctr-workbench[data-window-kind='authenticated'] .prctr-workbench__sidebar {
 		/* The rail and sidebar share the frame's one tint; hairlines keep them apart. */
@@ -217,14 +220,24 @@
 		overflow: visible;
 		position: relative;
 	}
-	/* Below the docking width the sidebar opens over the content on an opaque frame. */
+	/*
+	 * Below the docking width the sidebar expands over the icon column and the content, on an
+	 * opaque frame, with the rest of the window dimmed behind it.
+	 */
+	.prctr-workbench[data-window-kind='authenticated'][data-sidebar-presentation='overlay']::after {
+		background: var(--prctr-color-overlay-backdrop);
+		content: '';
+		inset: 0;
+		position: absolute;
+		z-index: 2;
+	}
 	.prctr-workbench[data-window-kind='authenticated'][data-sidebar-presentation='overlay']
 		.prctr-workbench__sidebar {
 		background: var(--prctr-color-frame-background);
 		box-shadow:
 			inset -1px 0 0 var(--prctr-color-frame-divider),
 			var(--prctr-elevation-overlay);
-		grid-column: 2 / 4;
+		grid-column: 1 / 4;
 		inline-size: var(--prctr-workbench-sidebar-size);
 		inset-block: 0;
 		inset-inline-start: 0;

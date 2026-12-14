@@ -36,10 +36,6 @@
 		-webkit-app-region: no-drag;
 	}
 
-	.prctr-content-top-bar .prctr-content-top-bar__button[data-action='showSidebar'] {
-		margin-inline-end: 4px;
-	}
-
 	.prctr-content-top-bar .prctr-content-top-bar__button[hidden] {
 		display: none;
 	}
@@ -66,9 +62,12 @@
 		min-inline-size: 0;
 	}
 
-	/* Balances the back and forward buttons so the search sits where the boards draw it. */
+	/* Balances Back and Forward, when shown, so the search stays centred. */
 	.prctr-content-top-bar .prctr-content-top-bar__balance {
-		flex: 0 1 176px;
+		flex: 0 1 66px;
+	}
+	.prctr-content-top-bar[data-navigation='false'] .prctr-content-top-bar__balance {
+		display: none;
 	}
 
 	.prctr-content-top-bar .prctr-content-top-bar__form {

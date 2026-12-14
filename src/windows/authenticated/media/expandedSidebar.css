@@ -1,0 +1,368 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+@layer contributions {
+	.prctr-expanded-sidebar {
+		block-size: 100%;
+		box-sizing: border-box;
+		color: var(--prctr-color-text-primary);
+		display: flex;
+		flex-direction: column;
+		font-family: var(--prctr-typography-font-application);
+		min-block-size: 0;
+	}
+
+	/* The top row: Collapse, then Back and Forward at the far end. It moves the window, and on
+	   macOS starts after the traffic lights. */
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__top {
+		align-items: center;
+		block-size: 52px;
+		box-sizing: border-box;
+		display: flex;
+		flex: none;
+		gap: 2px;
+		padding: 0 10px;
+		-webkit-app-region: drag;
+	}
+	[data-traffic-lights='true'] > .prctr-expanded-sidebar .prctr-expanded-sidebar__top {
+		padding-inline-start: 82px;
+	}
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__spacer {
+		flex: 1;
+	}
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__icon-button {
+		align-items: center;
+		background: transparent;
+		block-size: 32px;
+		border: 0;
+		border-radius: 6px;
+		color: var(--prctr-color-text-secondary);
+		cursor: pointer;
+		display: inline-flex;
+		flex: none;
+		inline-size: 32px;
+		justify-content: center;
+		padding: 0;
+		-webkit-app-region: no-drag;
+	}
+	/* Back and Forward point the way the reading direction goes. */
+	.prctr-expanded-sidebar:dir(rtl)
+		.prctr-expanded-sidebar__icon-button:is([data-action='back'], [data-action='forward']) {
+		transform: scaleX(-1);
+	}
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__icon-button:disabled {
+		cursor: default;
+		opacity: 0.4;
+	}
+
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__scroll {
+		flex: 1 1 auto;
+		min-block-size: 0;
+	}
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__sections {
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		gap: 18px;
+		padding: 10px 10px 12px;
+	}
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__section {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__heading {
+		display: flex;
+		font: inherit;
+		margin: 0;
+	}
+
+	/* A section's heading opens and closes its pages; a section alone is only titled. */
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__head,
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__plain-title {
+		align-items: center;
+		block-size: 30px;
+		box-sizing: border-box;
+		color: var(--prctr-color-text-primary);
+		display: flex;
+		flex: 1;
+		font-size: 15px;
+		font-weight: var(--prctr-typography-weight-semibold);
+		gap: 6px;
+		line-height: 20px;
+		min-inline-size: 0;
+		padding: 0 10px;
+	}
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__head {
+		background: transparent;
+		border: 0;
+		border-radius: 8px;
+		cursor: pointer;
+		font-family: inherit;
+		padding-inline-end: 8px;
+		text-align: start;
+	}
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__section-title {
+		flex: 1;
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__head > .prctr-icon {
+		color: var(--prctr-color-frame-label);
+		flex: none;
+	}
+
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__pages {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__group {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__group-label {
+		block-size: 24px;
+		box-sizing: border-box;
+		color: var(--prctr-color-frame-label);
+		font-size: 12px;
+		font-weight: var(--prctr-typography-weight-medium);
+		line-height: 16px;
+		padding: 4px 10px 0;
+	}
+
+	/* A label too long for the sidebar, as in a wide font, wraps onto a second line, with the
+	   icon and count level with its first. */
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__entry {
+		align-items: flex-start;
+		background: transparent;
+		border: 0;
+		border-radius: 8px;
+		box-sizing: border-box;
+		color: var(--prctr-color-text-primary);
+		cursor: pointer;
+		display: flex;
+		font: inherit;
+		font-size: 13.5px;
+		gap: 10px;
+		inline-size: 100%;
+		line-height: 20px;
+		min-block-size: 32px;
+		padding: 6px 10px;
+		text-align: start;
+	}
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__entry > .prctr-icon {
+		color: var(--prctr-color-text-secondary);
+		flex: none;
+		margin-block: 1px;
+	}
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__label {
+		flex: 1;
+		min-inline-size: 0;
+		overflow-wrap: anywhere;
+	}
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__entry[aria-current='page'] {
+		background: var(--prctr-color-navigation-selected);
+		color: var(--prctr-color-navigation-selectedForeground);
+		font-weight: var(--prctr-typography-weight-medium);
+		outline: var(--prctr-outline-selected);
+		outline-offset: -2px;
+	}
+	/* Icons are quiet; the current page's icon, filled, carries the accent. */
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__entry[aria-current='page'] > .prctr-icon {
+		color: var(--prctr-color-text-link);
+	}
+
+	/* Counts say only what waits: something happening now in the accent, a failure in red. */
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__count {
+		align-items: center;
+		background: var(--prctr-color-navigation-selected);
+		block-size: 18px;
+		border-radius: 9px;
+		box-sizing: border-box;
+		color: var(--prctr-color-text-primary);
+		display: flex;
+		flex: none;
+		font-size: 11.5px;
+		font-variant-numeric: tabular-nums;
+		font-weight: var(--prctr-typography-weight-semibold);
+		justify-content: center;
+		line-height: 18px;
+		margin-block: 1px;
+		min-inline-size: 20px;
+		padding: 0 6px;
+	}
+	.prctr-expanded-sidebar
+		.prctr-expanded-sidebar__entry[aria-current='page']
+		.prctr-expanded-sidebar__count {
+		background: var(--prctr-color-background-card);
+	}
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__count[data-tone='live'] {
+		background: var(--prctr-color-brand-accent);
+		color: var(--prctr-color-brand-onAccent);
+	}
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__count[data-attention='true'] {
+		background: var(--prctr-color-feedback-errorSolid);
+		color: var(--prctr-color-text-inverse);
+	}
+
+	/* A fact about the person or the connection, just above their name. */
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__notice {
+		align-items: center;
+		background: var(--prctr-color-navigation-selected);
+		block-size: 36px;
+		border: 0;
+		border-radius: 8px;
+		box-sizing: border-box;
+		color: var(--prctr-color-text-primary);
+		cursor: pointer;
+		display: flex;
+		flex: none;
+		font: inherit;
+		font-size: 13.5px;
+		font-weight: var(--prctr-typography-weight-medium);
+		gap: 10px;
+		margin: 0 10px 6px;
+		padding: 0 10px;
+		text-align: start;
+	}
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__notice > .prctr-icon {
+		color: var(--prctr-color-text-secondary);
+		flex: none;
+	}
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__notice[data-tone='problem'],
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__notice[data-tone='problem'] > .prctr-icon {
+		color: var(--prctr-color-feedback-error);
+	}
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__notice-title {
+		flex: 1;
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	/* The foot: the person's picture and name, which open the account menu, and the bell. */
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__foot {
+		align-items: center;
+		block-size: 56px;
+		box-shadow: inset 0 1px 0 var(--prctr-color-frame-divider);
+		box-sizing: border-box;
+		display: flex;
+		flex: none;
+		gap: 4px;
+		padding: 0 10px;
+	}
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__account {
+		align-items: center;
+		background: transparent;
+		block-size: 40px;
+		border: 0;
+		border-radius: 8px;
+		color: var(--prctr-color-text-primary);
+		cursor: pointer;
+		display: flex;
+		flex: 1;
+		font: inherit;
+		gap: 10px;
+		min-inline-size: 0;
+		padding: 0 8px 0 6px;
+	}
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__account[data-current='true'],
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__account[aria-expanded='true'] {
+		background: var(--prctr-color-navigation-selected);
+	}
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__name {
+		flex: 1;
+		font-size: 13.5px;
+		font-weight: var(--prctr-typography-weight-medium);
+		line-height: 18px;
+		min-inline-size: 0;
+		overflow: hidden;
+		text-align: start;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__account > .prctr-icon {
+		color: var(--prctr-color-frame-label);
+		flex: none;
+	}
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__bell {
+		align-items: center;
+		background: transparent;
+		block-size: 36px;
+		border: 0;
+		border-radius: 6px;
+		color: var(--prctr-color-text-secondary);
+		cursor: pointer;
+		display: flex;
+		flex: none;
+		inline-size: 36px;
+		justify-content: center;
+		padding: 0;
+		position: relative;
+	}
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__bell[aria-expanded='true'] {
+		background: var(--prctr-color-navigation-selected);
+		color: var(--prctr-color-text-link);
+	}
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__bell-dot {
+		background: var(--prctr-color-brand-accent);
+		block-size: 7px;
+		border-radius: 50%;
+		box-shadow: 0 0 0 2px var(--prctr-color-frame-background);
+		inline-size: 7px;
+		inset-block-start: 7px;
+		inset-inline-end: 7px;
+		pointer-events: none;
+		position: absolute;
+	}
+
+	.prctr-expanded-sidebar
+		:is(
+			.prctr-expanded-sidebar__icon-button:not(:disabled),
+			.prctr-expanded-sidebar__head,
+			.prctr-expanded-sidebar__entry,
+			.prctr-expanded-sidebar__notice,
+			.prctr-expanded-sidebar__account,
+			.prctr-expanded-sidebar__bell
+		):hover {
+		background: var(--prctr-color-interaction-hover);
+		color: var(--prctr-color-text-primary);
+	}
+	.prctr-expanded-sidebar .prctr-expanded-sidebar__entry[aria-current='page']:hover {
+		background: var(--prctr-color-navigation-selected);
+	}
+	.prctr-expanded-sidebar :is(button):focus-visible {
+		outline: var(--prctr-shape-stroke-strong) solid var(--prctr-color-border-focus);
+		outline-offset: -2px;
+	}
+
+	@media (forced-colors: active) {
+		.prctr-expanded-sidebar .prctr-expanded-sidebar__entry[aria-current='page'],
+		.prctr-expanded-sidebar .prctr-expanded-sidebar__account[data-current='true'] {
+			outline: var(--prctr-shape-stroke-default) solid Highlight;
+		}
+		.prctr-expanded-sidebar :is(button):hover:not(:disabled) {
+			outline: var(--prctr-shape-stroke-default) dashed Highlight;
+		}
+		.prctr-expanded-sidebar .prctr-expanded-sidebar__bell-dot,
+		.prctr-expanded-sidebar .prctr-expanded-sidebar__count[data-tone='live'],
+		.prctr-expanded-sidebar .prctr-expanded-sidebar__count[data-attention='true'] {
+			background: Highlight;
+			color: HighlightText;
+		}
+	}
+
+	/* Last, so a part's own display never shows it while hidden. */
+	.prctr-expanded-sidebar [hidden] {
+		display: none;
+	}
+}

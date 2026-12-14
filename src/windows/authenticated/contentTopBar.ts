@@ -15,10 +15,11 @@ import type { ProctorIconId } from '../../shared/theme/proctorIcons.js';
 import { authenticatedMessages as m, type AuthenticatedMessage } from './authenticatedMessages.js';
 import './media/contentTopBar.css';
 
-export type TopBarAction = 'showSidebar' | 'back' | 'forward';
+export type TopBarAction = 'back' | 'forward';
 
 export interface TopBarState {
-	readonly sidebarShown: boolean;
+	/** Back and Forward show here only while the sidebar, which also has them, is collapsed. */
+	readonly navigationShown: boolean;
 	readonly canGoBack: boolean;
 	readonly canGoForward: boolean;
 }
@@ -28,8 +29,8 @@ export interface TopBarHover {
 }
 
 /**
- * The top of the content surface: Show sidebar while the sidebar is hidden, back
- * and forward, and the window's search field. Its empty space moves the window.
+ * The top of the content surface: Back and Forward while the sidebar is collapsed, and the
+ * window's search field. Its empty space moves the window.
  */
 export class ContentTopBar extends Disposable {
 	readonly element: HTMLElement;
@@ -37,7 +38,6 @@ export class ContentTopBar extends Disposable {
 	private readonly actionEmitter = this._register(new Emitter<TopBarAction>());
 	readonly onDidRequest: Event<TopBarAction> = this.actionEmitter.event;
 
-	private readonly showSidebar: HTMLButtonElement;
 	private readonly back: HTMLButtonElement;
 	private readonly forward: HTMLButtonElement;
 	private readonly search: HTMLInputElement;
@@ -46,21 +46,12 @@ export class ContentTopBar extends Disposable {
 	constructor(
 		host: HTMLElement,
 		private readonly localization: LocalizationContext,
-		sidebarId: string,
 		searchShortcut: { readonly label: string; readonly keys: string },
 		hover: TopBarHover
 	) {
 		super();
 		const document = host.ownerDocument;
 		const $ = createElementFactory(document);
-		this.showSidebar = this.createButton(
-			document,
-			'showSidebar',
-			'action.toggleSidebar',
-			'showSidebar'
-		);
-		this.showSidebar.setAttribute('aria-controls', sidebarId);
-		this.showSidebar.setAttribute('aria-expanded', 'false');
 		this.back = this.createButton(document, 'back', 'action.back', 'back');
 		this.forward = this.createButton(document, 'forward', 'action.forward', 'forward');
 		this.search = $('input.prctr-content-top-bar__input', {
@@ -85,7 +76,6 @@ export class ContentTopBar extends Disposable {
 		this.element = $(
 			'div.prctr-content-top-bar',
 			{},
-			this.showSidebar,
 			this.back,
 			this.forward,
 			$('span.prctr-content-top-bar__spacer'),
@@ -95,9 +85,6 @@ export class ContentTopBar extends Disposable {
 			this.announcement
 		);
 		host.prepend(this.element);
-		this._register(
-			hover(this.showSidebar, this.text('showSidebar'), 'prctr.authenticated.toggleSidebar')
-		);
 		this._register(hover(this.back, this.text('back'), 'prctr.authenticated.navigateBack'));
 		this._register(
 			hover(this.forward, this.text('forward'), 'prctr.authenticated.navigateForward')
@@ -148,21 +135,11 @@ export class ContentTopBar extends Disposable {
 	}
 
 	render(state: TopBarState): void {
-		this.showSidebar.hidden = state.sidebarShown;
-		this.showSidebar.setAttribute('aria-expanded', String(state.sidebarShown));
+		this.element.dataset.navigation = String(state.navigationShown);
+		this.back.hidden = !state.navigationShown;
+		this.forward.hidden = !state.navigationShown;
 		this.back.disabled = !state.canGoBack;
 		this.forward.disabled = !state.canGoForward;
-	}
-
-	focusShowSidebar(): boolean {
-		if (this.showSidebar.hidden) { return false; }
-		this.showSidebar.focus();
-
-		return true;
-	}
-
-	isShowSidebar(target: EventTarget | null): boolean {
-		return target === this.showSidebar || this.showSidebar.contains(target as Node | null);
 	}
 
 	focusSearch(): void {

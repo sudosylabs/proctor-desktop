@@ -21,7 +21,8 @@ void app
 		for (const shot of shots) {
 			const [name, spec = ''] = shot.split('=');
 			const window = new BrowserWindow({
-				width: 1392,
+				// A narrower window shows how the sidebar behaves below its docking width.
+				width: Number(process.env.PROCTOR_PREVIEW_WIDTH) || 1392,
 				// A taller window shows what lies below the fold, for checking a whole page.
 				height: Number(process.env.PROCTOR_PREVIEW_HEIGHT) || 852,
 				show: false,

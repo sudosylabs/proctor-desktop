@@ -39,6 +39,7 @@ const regular = [
 	'caret-left',
 	'caret-right',
 	'caret-up',
+	'caret-up-down',
 	'chalkboard-teacher',
 	'chat-circle-text',
 	'check',
@@ -125,6 +126,7 @@ const regular = [
 ] as const;
 const fill = [
 	'archive',
+	'bell',
 	'buildings',
 	'calendar-blank',
 	'calendar-check',

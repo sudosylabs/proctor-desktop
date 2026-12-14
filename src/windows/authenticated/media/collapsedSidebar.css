@@ -1,0 +1,186 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+@layer contributions {
+	/* The sidebar collapsed to a column of icons. Its empty space moves the window. */
+	.prctr-collapsed-sidebar {
+		align-items: center;
+		box-sizing: border-box;
+		color: var(--prctr-color-text-secondary);
+		display: flex;
+		flex-direction: column;
+		font-family: var(--prctr-typography-font-application);
+		block-size: 100%;
+		min-block-size: 0;
+		-webkit-app-region: drag;
+	}
+	.prctr-collapsed-sidebar .prctr-collapsed-sidebar__top {
+		display: flex;
+		flex: none;
+		justify-content: center;
+		margin-block-end: 8px;
+	}
+	/* In a short window the icons scroll between Expand and the foot, with no scrollbar to
+	   crowd them. */
+	.prctr-collapsed-sidebar .prctr-collapsed-sidebar__sections {
+		align-items: center;
+		align-self: stretch;
+		display: flex;
+		flex: 0 1 auto;
+		flex-direction: column;
+		min-block-size: 0;
+		overflow-y: auto;
+		scrollbar-width: none;
+	}
+	.prctr-collapsed-sidebar .prctr-collapsed-sidebar__section {
+		align-items: center;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+	/* Sections are kept apart by a short hairline. */
+	.prctr-collapsed-sidebar
+		.prctr-collapsed-sidebar__section:not([hidden])
+		~ .prctr-collapsed-sidebar__section:not([hidden]) {
+		background: linear-gradient(
+				var(--prctr-color-frame-divider),
+				var(--prctr-color-frame-divider)
+			)
+			top center / 40px 1px no-repeat;
+		margin-block-start: 6px;
+		padding-block-start: 10px;
+	}
+
+	.prctr-collapsed-sidebar
+		:is(
+			.prctr-collapsed-sidebar__expand,
+			.prctr-collapsed-sidebar__item,
+			.prctr-collapsed-sidebar__notice,
+			.prctr-collapsed-sidebar__bell,
+			.prctr-collapsed-sidebar__account
+		) {
+		align-items: center;
+		background: transparent;
+		block-size: 40px;
+		border: 0;
+		border-radius: 8px;
+		color: var(--prctr-color-text-secondary);
+		cursor: pointer;
+		display: flex;
+		flex: none;
+		inline-size: 40px;
+		justify-content: center;
+		padding: 0;
+		position: relative;
+		-webkit-app-region: no-drag;
+	}
+	.prctr-collapsed-sidebar .prctr-collapsed-sidebar__item[data-current='true'] {
+		background: var(--prctr-color-navigation-selected);
+		color: var(--prctr-color-text-link);
+		outline: var(--prctr-outline-selected);
+		outline-offset: -2px;
+	}
+	.prctr-collapsed-sidebar .prctr-collapsed-sidebar__item[aria-expanded='true'],
+	.prctr-collapsed-sidebar .prctr-collapsed-sidebar__bell[aria-expanded='true'],
+	.prctr-collapsed-sidebar .prctr-collapsed-sidebar__notice[aria-expanded='true'],
+	.prctr-collapsed-sidebar .prctr-collapsed-sidebar__account[aria-expanded='true'],
+	.prctr-collapsed-sidebar .prctr-collapsed-sidebar__account[data-current='true'] {
+		background: var(--prctr-color-navigation-selected);
+	}
+	.prctr-collapsed-sidebar .prctr-collapsed-sidebar__bell[aria-expanded='true'] {
+		color: var(--prctr-color-text-link);
+	}
+	.prctr-collapsed-sidebar :is(button):hover:not([data-current='true']) {
+		background: var(--prctr-color-interaction-hover);
+		color: var(--prctr-color-text-primary);
+	}
+	.prctr-collapsed-sidebar :is(button):focus-visible {
+		outline: var(--prctr-shape-stroke-strong) solid var(--prctr-color-border-focus);
+		outline-offset: -2px;
+	}
+
+	/* A count on the icon's corner: something happening now in the accent, a failure in red. */
+	.prctr-collapsed-sidebar .prctr-collapsed-sidebar__count {
+		background: var(--prctr-color-background-card);
+		block-size: 16px;
+		border-radius: 8px;
+		box-shadow: 0 0 0 1px var(--prctr-color-frame-divider);
+		box-sizing: border-box;
+		color: var(--prctr-color-text-primary);
+		font-size: 10.5px;
+		font-variant-numeric: tabular-nums;
+		font-weight: var(--prctr-typography-weight-semibold);
+		inset-block-start: 2px;
+		inset-inline-end: 1px;
+		line-height: 16px;
+		min-inline-size: 16px;
+		padding: 0 4px;
+		pointer-events: none;
+		position: absolute;
+		text-align: center;
+	}
+	.prctr-collapsed-sidebar .prctr-collapsed-sidebar__count[data-tone='live'] {
+		background: var(--prctr-color-brand-accent);
+		box-shadow: 0 0 0 2px var(--prctr-color-frame-background);
+		color: var(--prctr-color-brand-onAccent);
+	}
+	.prctr-collapsed-sidebar .prctr-collapsed-sidebar__count[data-attention='true'] {
+		background: var(--prctr-color-feedback-errorSolid);
+		box-shadow: 0 0 0 2px var(--prctr-color-frame-background);
+		color: var(--prctr-color-text-inverse);
+	}
+
+	.prctr-collapsed-sidebar .prctr-collapsed-sidebar__foot {
+		align-items: center;
+		background: linear-gradient(
+				var(--prctr-color-frame-divider),
+				var(--prctr-color-frame-divider)
+			)
+			top center / 40px 1px no-repeat;
+		display: flex;
+		flex: none;
+		flex-direction: column;
+		gap: 4px;
+		margin-block-start: auto;
+		padding: 8px 0 12px;
+	}
+	.prctr-collapsed-sidebar .prctr-collapsed-sidebar__notice[data-tone='problem'] {
+		color: var(--prctr-color-feedback-error);
+	}
+	.prctr-collapsed-sidebar .prctr-collapsed-sidebar__bell-dot {
+		background: var(--prctr-color-brand-accent);
+		block-size: 7px;
+		border-radius: 50%;
+		box-shadow: 0 0 0 2px var(--prctr-color-frame-background);
+		inline-size: 7px;
+		inset-block-start: 9px;
+		inset-inline-end: 9px;
+		pointer-events: none;
+		position: absolute;
+	}
+
+	@media (forced-colors: active) {
+		.prctr-collapsed-sidebar .prctr-collapsed-sidebar__item[data-current='true'],
+		.prctr-collapsed-sidebar .prctr-collapsed-sidebar__account[data-current='true'] {
+			outline: var(--prctr-shape-stroke-default) solid Highlight;
+		}
+		.prctr-collapsed-sidebar :is(button):hover {
+			outline: var(--prctr-shape-stroke-default) dashed Highlight;
+		}
+		.prctr-collapsed-sidebar .prctr-collapsed-sidebar__count,
+		.prctr-collapsed-sidebar .prctr-collapsed-sidebar__bell-dot {
+			background: Highlight;
+			color: HighlightText;
+			forced-color-adjust: none;
+		}
+	}
+
+	/* Last, so a part's own display never shows it while hidden. */
+	.prctr-collapsed-sidebar [hidden] {
+		display: none;
+	}
+}

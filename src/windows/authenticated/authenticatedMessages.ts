@@ -7,43 +7,60 @@
 
 import { defineMessage } from '../../shared/localization.js';
 
-/** Text of AuthenticatedWindow's frame: the area rail, contextual sidebar and content top bar. */
+/** Text of AuthenticatedWindow's frame: the sidebar, its account menu and the content top bar. */
 export const authenticatedMessages = Object.freeze({
-	areas: defineMessage({
-		id: 'authenticated.rail.label',
-		defaultMessage: 'Areas',
-		description: 'Accessible name of the rail that switches between product areas and Account.'
-	}),
-	activityArea: defineMessage({
-		id: 'authenticated.rail.activity',
-		defaultMessage: 'Activity',
-		description: 'Rail label of the student exam activity area.'
-	}),
-	managementArea: defineMessage({
-		id: 'authenticated.rail.management',
-		defaultMessage: 'Exams',
-		description: 'Rail label of the exam management area.'
-	}),
-	administrationArea: defineMessage({
-		id: 'authenticated.rail.administration',
-		defaultMessage: 'Admin',
-		description: 'Rail label of the institution administration area.'
+	sidebarLabel: defineMessage({
+		id: 'authenticated.sidebar.label',
+		defaultMessage: 'Sidebar',
+		description:
+			'Accessible name of the sidebar that holds every area the person can use, their name and the bell.'
 	}),
 	accountButton: defineMessage({
-		id: 'authenticated.rail.account',
-		defaultMessage: 'Account: {name}',
+		id: 'authenticated.sidebar.account.button',
+		defaultMessage: '{name}: account and settings',
 		description:
-			'Accessible name of the rail photo that opens Account; name is the signed-in user.'
+			'Accessible name of the sidebar button with the person’s picture and name, which opens the account menu; name is the signed-in user.'
+	}),
+	accountMenu: defineMessage({
+		id: 'authenticated.sidebar.account.menu',
+		defaultMessage: 'Account and settings',
+		description: 'Accessible name of the menu of Account pages, Settings and Sign out.'
+	}),
+	currentPage: defineMessage({
+		id: 'authenticated.sidebar.current.page',
+		defaultMessage: '{label}, current page',
+		description: 'Accessible name of the account menu entry for the page shown; label is its name.'
+	}),
+	signOutMenu: defineMessage({
+		id: 'authenticated.sidebar.sign.out',
+		defaultMessage: 'Sign out…',
+		description: 'Account menu entry that asks before signing out.'
+	}),
+	collapseSidebar: defineMessage({
+		id: 'authenticated.sidebar.collapse',
+		defaultMessage: 'Collapse sidebar',
+		description: 'Button that narrows the sidebar to a column of icons.'
+	}),
+	expandSidebar: defineMessage({
+		id: 'authenticated.sidebar.expand',
+		defaultMessage: 'Expand sidebar',
+		description: 'Button that opens the sidebar to its full width from its column of icons.'
+	}),
+	pageCount: defineMessage({
+		id: 'authenticated.sidebar.page.count',
+		defaultMessage: '{label}, {count}',
+		description:
+			'Accessible name of a page in the collapsed sidebar that carries a count; label is the page, count says what it counts.'
 	}),
 	notifications: defineMessage({
 		id: 'authenticated.notifications.title',
 		defaultMessage: 'Notifications',
-		description: 'Title of the notification panel, and the name of the rail bell that opens it.'
+		description: 'Title of the notification panel, and the name of the sidebar bell that opens it.'
 	}),
 	notificationsUnreadLabel: defineMessage({
 		id: 'authenticated.notifications.bell.unread',
 		defaultMessage: 'Notifications, {count} unread',
-		description: 'Accessible name of the rail bell while some notifications are unread.'
+		description: 'Accessible name of the sidebar bell while some notifications are unread.'
 	}),
 	notificationsShow: defineMessage({
 		id: 'authenticated.notifications.show',
@@ -415,6 +432,11 @@ export const authenticatedMessages = Object.freeze({
 		defaultMessage: 'Cancel',
 		description: 'Closes a confirmation without doing anything.'
 	}),
+	signOutFailedTitle: defineMessage({
+		id: 'authenticated.shell.sign.out.failed.title',
+		defaultMessage: 'Still signed in',
+		description: 'Title of the dialog shown when signing out failed.'
+	}),
 	signOutFailed: defineMessage({
 		id: 'authenticated.account.sign.out.failed',
 		defaultMessage: 'Sign-out could not be completed.',
@@ -423,37 +445,22 @@ export const authenticatedMessages = Object.freeze({
 	retry: defineMessage({
 		id: 'authenticated.shell.retry',
 		defaultMessage: 'Try again',
-		description: 'In the rail’s note about a problem reaching the server: reads access again.'
-	}),
-	hideSidebar: defineMessage({
-		id: 'authenticated.shell.hide.sidebar',
-		defaultMessage: 'Hide sidebar',
-		description: 'Hides the contextual sidebar.'
-	}),
-	showSidebar: defineMessage({
-		id: 'authenticated.shell.show.sidebar',
-		defaultMessage: 'Show sidebar',
-		description: 'Shows the contextual sidebar.'
+		description: 'In the sidebar’s note about a problem reaching the server: reads access again.'
 	}),
 	toggleSidebar: defineMessage({
 		id: 'authenticated.shell.toggle.sidebar',
-		defaultMessage: 'Toggle Sidebar Visibility',
-		description: 'Command that shows or hides the contextual sidebar.'
-	}),
-	resizeSidebar: defineMessage({
-		id: 'authenticated.shell.resize.sidebar',
-		defaultMessage: 'Resize sidebar',
-		description: 'Accessible name of the separator that changes the sidebar width.'
+		defaultMessage: 'Collapse or Expand Sidebar',
+		description: 'Command that collapses the sidebar to icons or expands it again.'
 	}),
 	sidebarShown: defineMessage({
 		id: 'authenticated.shell.sidebar.shown',
-		defaultMessage: 'Sidebar shown',
-		description: 'Announcement after the sidebar appears.'
+		defaultMessage: 'Sidebar expanded',
+		description: 'Announcement after the sidebar opens to its full width.'
 	}),
 	sidebarHidden: defineMessage({
 		id: 'authenticated.shell.sidebar.hidden',
-		defaultMessage: 'Sidebar hidden',
-		description: 'Announcement after the sidebar is hidden.'
+		defaultMessage: 'Sidebar collapsed to icons',
+		description: 'Announcement after the sidebar narrows to a column of icons.'
 	}),
 	back: defineMessage({
 		id: 'authenticated.shell.back',

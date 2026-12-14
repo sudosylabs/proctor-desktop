@@ -15,7 +15,7 @@ import { pageMessages } from './pages/pageMessages.js';
 
 /**
  * Creates the window's frame. The frame is the window's navigation service, so asking
- * for it builds the rail, sidebar and top bar before any destination is shown.
+ * for it builds the sidebar and top bar before any destination is shown.
  */
 class AuthenticatedFrameContribution extends Disposable {
 	constructor(@IAuthenticatedNavigationService _navigation: IAuthenticatedNavigationService) {

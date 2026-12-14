@@ -355,7 +355,7 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 	try {
 		await eventually(settled);
 		check(
-			root.querySelectorAll('.prctr-area-rail__area:not([hidden])').length === 3,
+			root.querySelectorAll('.prctr-expanded-sidebar__section:not([hidden])').length === 3,
 			'Mixed access must show three product areas'
 		);
 		const center = result.instantiationService.invokeFunction((accessor) =>
@@ -363,10 +363,10 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		);
 		await eventually(
 			() =>
-				root.querySelector('.prctr-area-rail__bell-count:not([hidden])')?.textContent ===
-				'1'
+				!!root.querySelector('.prctr-expanded-sidebar__bell-dot:not([hidden])') &&
+				root.querySelector('.prctr-expanded-sidebar__bell')?.getAttribute('aria-label')?.includes('1') === true
 		);
-		root.querySelector<HTMLButtonElement>('.prctr-area-rail__bell')!.click();
+		root.querySelector<HTMLButtonElement>('.prctr-expanded-sidebar__bell')!.click();
 		const news = [...root.querySelectorAll('.prctr-notification-center__row')].map(
 			(row) => row.textContent ?? ''
 		);
@@ -423,7 +423,7 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		);
 		check(
 			root
-				.querySelector('.prctr-area-sidebar__entry[data-entry="exams"]')
+				.querySelector('[data-destination="activity"] .prctr-expanded-sidebar__entry[data-entry="exams"]')
 				?.getAttribute('aria-current') === 'page',
 			'Sidebar selection follows the page'
 		);
@@ -455,7 +455,7 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		);
 		check(
 			root
-				.querySelector('.prctr-area-sidebar__entry[data-entry="exams"]')
+				.querySelector('[data-destination="activity"] .prctr-expanded-sidebar__entry[data-entry="exams"]')
 				?.getAttribute('aria-current') === 'page',
 			'An exam’s page marks All exams in the sidebar'
 		);
@@ -468,7 +468,7 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		);
 		check(
 			root.querySelector(
-				'.prctr-area-sidebar__entry[data-entry="live"] .prctr-area-sidebar__badge'
+				'[data-destination="management"] .prctr-expanded-sidebar__entry[data-entry="live"] .prctr-expanded-sidebar__count'
 			)?.textContent === '1',
 			'The Exams sidebar counts the sittings running now'
 		);
@@ -612,7 +612,7 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		);
 		check(
 			root
-				.querySelector('.prctr-area-sidebar__entry[aria-current="page"]')
+				.querySelector('.prctr-expanded-sidebar__entry[aria-current="page"]')
 				?.getAttribute('data-entry') === 'exams',
 			'A sitting opened from its exam keeps Exams marked in the sidebar'
 		);
@@ -706,7 +706,7 @@ export async function exerciseExamActivity(document: Document): Promise<void> {
 		areas = ['account', 'settings'];
 		document.defaultView!.dispatchEvent(new FocusEvent('focus'));
 		await eventually(
-			() => root.querySelectorAll('.prctr-area-rail__area:not([hidden])').length === 0
+			() => root.querySelectorAll('.prctr-expanded-sidebar__section:not([hidden])').length === 0
 		);
 		check(
 			root.textContent?.includes('No exam or management access'),

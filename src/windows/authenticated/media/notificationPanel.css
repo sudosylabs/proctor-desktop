@@ -6,7 +6,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 @layer contributions {
-	/* Beside the rail, its foot level with the bell; placed by the panel. */
+	/* Beside the sidebar, its foot level with the bell; placed by the panel. */
 	.prctr-notification-center {
 		background: var(--prctr-color-background-card);
 		border-radius: var(--prctr-shape-radius-dialog);
