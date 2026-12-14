@@ -163,10 +163,29 @@ export class ExpandedSidebar extends Disposable {
 		);
 		host.append(this.element);
 		this.roving = this._register(new RovingFocus(this.list));
-		const observer = new ResizeObserver(() => this.scroll.scanDomNode());
-		observer.observe(this.list);
-		this._register({ dispose: () => observer.disconnect() });
+		this.watchScrollRange(host.ownerDocument.defaultView);
 		this.registerListeners();
+	}
+
+	/** Window size, zoom, a section opening or closing and counts arriving all change what there
+	 * is to scroll, and focus moving down the list scrolls it without going through the scroller. */
+	private watchScrollRange(view: (Window & typeof globalThis) | null): void {
+		if (view !== null) {
+			const observer = new view.ResizeObserver(() => this.scroll.scanDomNode());
+			observer.observe(this.list);
+			for (const section of this.sections.values()) { observer.observe(section.element); }
+			this._register({ dispose: () => observer.disconnect() });
+		}
+
+		this._register(
+			addDisposableListener(this.list, 'scroll', () => {
+				// The scroller moves the list on every frame of a smooth scroll; rescanning then
+				// would cut it short, so only a move made elsewhere is taken up.
+				if (Math.abs(this.list.scrollTop - this.scroll.getScrollPosition().scrollTop) > 1) {
+					this.scroll.scanDomNode();
+				}
+			})
+		);
 	}
 
 	private text(key: AuthenticatedMessage): string {

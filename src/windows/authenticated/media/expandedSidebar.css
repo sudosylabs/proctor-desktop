@@ -63,7 +63,10 @@
 		flex: 1 1 auto;
 		min-block-size: 0;
 	}
+	/* The list fills the space between the top row and the notice exactly, so what doesn't fit
+	   scrolls inside it instead of being cut off. */
 	.prctr-expanded-sidebar .prctr-expanded-sidebar__sections {
+		block-size: 100%;
 		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;
