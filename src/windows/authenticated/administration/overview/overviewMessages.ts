@@ -66,7 +66,7 @@ export const overviewMessages = Object.freeze({
 	}),
 	overviewImportReady: defineMessage({
 		id: 'administration.overview.import.ready',
-		defaultMessage: '{name} is ready to review',
+		defaultMessage: '{name} is ready for review',
 		description: 'Attention item: an import was checked and waits for a decision.'
 	}),
 	overviewImportDetail: defineMessage({

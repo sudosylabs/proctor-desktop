@@ -98,7 +98,7 @@ export const sessionsMessages = Object.freeze({
 	}),
 	signInPassword: defineMessage({
 		id: 'account.sessions.sign.in.password',
-		defaultMessage: 'Password, no two-step',
+		defaultMessage: 'Password without two-step verification',
 		description: 'How a session signed in: a password alone.'
 	}),
 	signInPasswordTwoStep: defineMessage({
@@ -118,7 +118,7 @@ export const sessionsMessages = Object.freeze({
 	}),
 	signInOther: defineMessage({
 		id: 'account.sessions.sign.in.other',
-		defaultMessage: 'Another way, no two-step',
+		defaultMessage: 'Another way without two-step verification',
 		description: 'How a session signed in, when the method has no name here.'
 	}),
 	signInOtherTwoStep: defineMessage({
@@ -215,7 +215,7 @@ export const sessionsMessages = Object.freeze({
 	}),
 	confirmEndOtherSessionBody: defineMessage({
 		id: 'account.sessions.end.other.body',
-		defaultMessage: 'You stay signed in on this computer. {names} is signed out straight away.',
+		defaultMessage: '{names} is signed out. You stay signed in here.',
 		description: 'Body of the confirmation to end the one other session; names is its name.'
 	}),
 	endOtherSessionsConfirm: defineMessage({

@@ -720,7 +720,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 			row('Unknown device').querySelector('[data-tone="attention"]')?.textContent ===
 			'Unidentified' &&
 			row('Unknown device').textContent!.includes(
-				'Not identified · Password, no two-step'
+				'Not identified · Password without two-step verification'
 			),
 			'An unidentified session is amber and says how it signed in'
 		);
@@ -758,7 +758,7 @@ export async function runAccountTests(document: Document): Promise<void> {
 		await wait(() => dialog() !== null, 'session details');
 		check(
 			dialog()!.textContent!.includes('How it signed in') &&
-			dialog()!.textContent!.includes('Password, no two-step') &&
+			dialog()!.textContent!.includes('Password without two-step verification') &&
 			dialog()!.textContent!.includes('Proctor version'),
 			'Session details say how it signed in and what registered it'
 		);

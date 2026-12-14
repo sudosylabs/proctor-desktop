@@ -190,7 +190,7 @@ export const integrationsMessages = Object.freeze({
 	integrationChangedElsewhere: defineMessage({
 		id: 'administration.integration.changedelsewhere',
 		defaultMessage:
-			'Someone else saved a change while you were editing. Discard your changes to see theirs.',
+			'Someone else saved a change while you were editing. Yours are kept, not saved.',
 		description: 'When a save met a newer revision.'
 	}),
 	integrationYes: defineMessage({

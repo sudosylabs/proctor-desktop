@@ -329,7 +329,7 @@ export const structureMessages = Object.freeze({
 	structureArchiveBody: defineMessage({
 		id: 'administration.structure.archive.body',
 		defaultMessage:
-			'It’s hidden from new work and kept in history. Anything still inside it has to be archived first.',
+			'It can’t be used for anything new, and its history stays in Audits. Anything still inside it has to be archived first.',
 		description: 'Confirmation body before archiving.'
 	}),
 	structureArchiveConfirm: defineMessage({

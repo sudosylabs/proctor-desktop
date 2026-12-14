@@ -153,13 +153,13 @@ const sharedMessages = Object.freeze({
 	}),
 	listNoMatchText: defineMessage({
 		id: 'administration.list.nomatch.text',
-		defaultMessage: 'Nothing matches {filters}. Remove a filter, or clear them all.',
+		defaultMessage: 'Nothing matches {filters}. Try removing a filter.',
 		description:
 			'Under a filtered list that came back empty: what the filters looked for, as “okoro” and Status: Failed.'
 	}),
 	listNoMatchPlain: defineMessage({
 		id: 'administration.list.nomatch.plain',
-		defaultMessage: 'Nothing matches these filters. Remove a filter, or clear them all.',
+		defaultMessage: 'Nothing matches these filters. Try removing a filter.',
 		description: 'Under a filtered list that came back empty, when its filters can’t be named.'
 	}),
 	listClearFilters: defineMessage({
@@ -596,7 +596,7 @@ const sharedMessages = Object.freeze({
 	}),
 	desktopBlockReasonHint: defineMessage({
 		id: 'administration.desktop.block.reason.hint',
-		defaultMessage: 'Shown to people whose build is blocked, and in Audits.',
+		defaultMessage: 'Only administrators see it. Up to 500 characters.',
 		description: 'Under Why in the block dialog.'
 	}),
 	desktopBlockConfirm: defineMessage({
@@ -951,7 +951,7 @@ export const administrationMessages = Object.freeze({
 	}),
 	desktopMaintenanceBanner: defineMessage({
 		id: 'administration.desktop.maintenance.banner',
-		defaultMessage: 'Nobody can sign in to Proctor Desktop or start an attempt until you end it. Candidates already in an attempt keep working.',
+		defaultMessage: 'During maintenance nobody can sign in to Proctor Desktop or start an attempt. Candidates already in an attempt keep working.',
 		description: 'Banner while maintenance is chosen but not yet started.'
 	}),
 	desktopRevision: defineMessage({

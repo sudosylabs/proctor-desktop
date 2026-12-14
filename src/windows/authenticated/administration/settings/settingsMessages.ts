@@ -446,7 +446,7 @@ export const settingsMessages = Object.freeze({
 	}),
 	serverSettingsNotSavedOne: defineMessage({
 		id: 'administration.server.settings.not.saved.one',
-		defaultMessage: 'Fix the highlighted field to save.',
+		defaultMessage: 'Fix the highlighted setting to save.',
 		description: 'Banner when the server refused one setting.'
 	}),
 	serverSettingsChangedElsewhere: defineMessage({

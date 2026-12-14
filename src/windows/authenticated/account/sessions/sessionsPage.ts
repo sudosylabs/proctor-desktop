@@ -190,7 +190,7 @@ export class SessionsPage extends Disposable implements PageView {
 	/**
 	 * One pattern for every row: kind · system · registered · how it signed in, when the row is
 	 * one to judge · signed in · active. "Proctor Desktop · macOS · Registered for exams · Signed
-	 * in today, 08:41", "Not identified · Password, no two-step · Signed in 1 Nov · Active 3 Nov".
+	 * in today, 08:41", "Not identified · Password without two-step verification · Signed in 1 Nov · Active 3 Nov".
 	 */
 	private sessionDetail(entry: SignedInEntry): string {
 		const { session, desktop } = entry;

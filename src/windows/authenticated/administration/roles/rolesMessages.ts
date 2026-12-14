@@ -249,7 +249,7 @@ export const rolesMessages = Object.freeze({
 	}),
 	rolesDeleteBody: defineMessage({
 		id: 'administration.access.delete.body',
-		defaultMessage: 'People who hold it lose what it allows. Built-in roles are not affected.',
+		defaultMessage: 'People who hold it lose what it allows now. The role stays in Audits.',
 		description: 'Confirmation body before deleting a role.'
 	}),
 	rolesDeleteConfirm: defineMessage({
@@ -265,7 +265,7 @@ export const rolesMessages = Object.freeze({
 	rolesNewBody: defineMessage({
 		id: 'administration.access.new.body',
 		defaultMessage:
-			'A custom role is a set of permissions you grant to people in a place. Built-in roles stay as they are.',
+			'You grant it to people afterwards, at the institution, a unit or a class.',
 		description: 'Description of the dialog that creates or edits a role.'
 	}),
 	rolesCreate: defineMessage({

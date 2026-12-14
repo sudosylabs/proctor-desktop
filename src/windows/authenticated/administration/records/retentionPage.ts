@@ -763,7 +763,8 @@ export class RetentionPage extends Disposable implements PageView {
 
 	private confirmApprove(): void {
 		const preview = this.preview;
-		if (preview === undefined) { return; }
+		const policy = this.policy.data;
+		if (preview === undefined || policy === undefined) { return; }
 		const kinds = [...EXAM_RECORDS, ...OTHER_RECORDS];
 		const held = kinds.reduce((sum, { key }) => sum + preview[key].held, 0);
 		this.dialog.value = this.instantiationService.createInstance(
@@ -772,7 +773,9 @@ export class RetentionPage extends Disposable implements PageView {
 				title: this.format.text('retentionEnableTitle', {
 					revision: this.format.count(preview.policyRevision)
 				}),
-				message: this.format.text('retentionEnableBody'),
+				message: this.format.text('retentionEnableBody', {
+					grace: valueWords(this.pageFormat, 'days', policy.deletionGraceDays)
+				}),
 				// What goes, kind by kind, then what a hold keeps.
 				details: [
 					...kinds

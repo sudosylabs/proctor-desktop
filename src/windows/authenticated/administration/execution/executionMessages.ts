@@ -710,7 +710,7 @@ export const executionMessages = Object.freeze({
 	environmentNetworkHint: defineMessage({
 		id: 'administration.environments.field.network.hint',
 		defaultMessage:
-			'Allowlist reaches only the hosts the execution servers allow, such as a package mirror.',
+			'Allowlist allows only what the execution host’s allowlist lets through.',
 		description: 'Under the Network field.'
 	}),
 	environmentIdle: defineMessage({
