@@ -96,6 +96,7 @@ const icons = {
 	'action.signOut': 'sign-out',
 	'action.stop': 'x-circle',
 	'action.toggleSidebar': 'sidebar-simple',
+	'action.openAccountMenu': 'caret-up-down',
 	'action.unlock': 'lock-key-open',
 	'action.upload': 'upload-simple',
 

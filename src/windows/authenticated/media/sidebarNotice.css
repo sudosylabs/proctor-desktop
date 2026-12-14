@@ -1,0 +1,93 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+@layer contributions {
+	/* The note a notice opens: beside the sidebar, its foot level with the notice. */
+	.prctr-sidebar-note {
+		background: var(--prctr-color-background-raised);
+		border-radius: 8px;
+		box-shadow: var(--prctr-elevation-overlay);
+		box-sizing: border-box;
+		color: var(--prctr-color-text-primary);
+		cursor: default;
+		display: flex;
+		font-family: var(--prctr-typography-font-application);
+		gap: 10px;
+		inline-size: 320px;
+		outline: var(--prctr-outline-overlay);
+		outline-offset: 0;
+		padding: 12px 14px;
+		position: fixed;
+		z-index: 30;
+		-webkit-app-region: no-drag;
+	}
+	.prctr-sidebar-note[hidden],
+	.prctr-sidebar-note [hidden] {
+		display: none;
+	}
+	.prctr-sidebar-note:focus-visible {
+		outline: var(--prctr-shape-stroke-strong) solid var(--prctr-color-border-focus);
+		outline-offset: 2px;
+	}
+	.prctr-sidebar-note .prctr-sidebar-note__icon {
+		color: var(--prctr-color-text-secondary);
+		display: flex;
+		flex: none;
+		padding-block-start: 1px;
+	}
+	.prctr-sidebar-note[data-tone='problem'] .prctr-sidebar-note__icon {
+		color: var(--prctr-color-feedback-error);
+	}
+	.prctr-sidebar-note .prctr-sidebar-note__text {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 4px;
+		min-inline-size: 0;
+	}
+	.prctr-sidebar-note .prctr-sidebar-note__title {
+		font-size: 13.5px;
+		font-weight: var(--prctr-typography-weight-semibold);
+		line-height: 18px;
+	}
+	.prctr-sidebar-note .prctr-sidebar-note__detail {
+		color: var(--prctr-color-text-secondary);
+		font-size: 13px;
+		line-height: 18px;
+		margin: 0;
+	}
+	.prctr-sidebar-note .prctr-sidebar-note__retry {
+		align-items: center;
+		align-self: flex-start;
+		background: var(--prctr-color-background-card);
+		block-size: 28px;
+		border: 0;
+		border-radius: 6px;
+		box-shadow: inset 0 0 0 1px var(--prctr-color-border-control);
+		color: var(--prctr-color-text-primary);
+		cursor: pointer;
+		display: inline-flex;
+		font: inherit;
+		font-size: 12.5px;
+		font-weight: var(--prctr-typography-weight-medium);
+		gap: 6px;
+		margin-block-start: 6px;
+		padding: 0 10px;
+	}
+	.prctr-sidebar-note .prctr-sidebar-note__retry:hover {
+		background: var(--prctr-color-interaction-hover);
+	}
+	.prctr-sidebar-note .prctr-sidebar-note__retry:focus-visible {
+		outline: var(--prctr-shape-stroke-strong) solid var(--prctr-color-border-focus);
+		outline-offset: 1px;
+	}
+	@media (forced-colors: active) {
+		.prctr-sidebar-note .prctr-sidebar-note__retry {
+			border: 1px solid ButtonText;
+		}
+	}
+}

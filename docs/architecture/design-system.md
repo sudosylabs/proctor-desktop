@@ -26,21 +26,24 @@ accessibility, and lifecycle contracts.
 ## Authenticated product presentation
 
 AuthenticatedWindow serves students and institutional staff, including people
-who do not use an IDE. It uses a Proctor-owned rail-and-sidebar frame:
+who do not use an IDE. It uses one Proctor-owned **sidebar** on the window
+material:
 
-- A 76px **area rail** on the window material lists the product areas the
-  server makes available (Activity, Exams, Admin) as icon-and-label entries,
-  with the account photo or initials at the bottom. The photo opens Account and
-  carries the accent ring while Account is open. On macOS the traffic lights sit
-  at the top of the rail, centred across it and 6px above the title bar's middle.
-- A **contextual sidebar** (default 236px, resizable from 200 to 320px with a
-  keyboard-operable separator, hideable) shows the current area's title and
-  pages; in Account it ends with Sign out. Below a 1000px window width it stops
-  docking and opens over the content instead.
+- Expanded (256px), its 52px top row holds Collapse, Back and Forward. Below it
+  is a section for each product area the server makes available (Activity,
+  Exams, Administration) with its pages; a section's heading closes and opens
+  it, and a section alone is only titled. Any notice about access or the
+  connection sits above the foot, which holds the person's photo and name and
+  the bell. The name opens the account menu: Account pages, Settings and
+  Sign out. On macOS the traffic lights start the top row.
+- Collapsed, it is a 76px column of icons: Expand, an icon per page (one per
+  Administration group, which opens the group's pages as a menu beside it),
+  then the notice, the bell and the photo. Below a 1000px window width it
+  stays collapsed and expands over the content.
 - One opaque **content surface** reaches the window edges. Its 52px top bar holds
-  Show sidebar (only while the sidebar is hidden), back and forward, and one
-  search field. There is no status bar, Secondary Side Bar, layout picker or
-  titlebar Settings and account control.
+  one search field, and Back and Forward while the sidebar is collapsed. There
+  is no status bar, Secondary Side Bar, layout picker or titlebar Settings and
+  account control.
 - On Windows and Linux a 32px title bar strip with the product name and the
   native caption buttons sits above the frame.
 
@@ -51,7 +54,7 @@ and the **Plum** palette apply. Plum is generated, not hand-picked:
 12 OKLCH steps per theme (1 app background, 2 subtle background, 3–5 element
 rest, hover and selected, 6–8 borders, 9–10 solid, 11–12 text) and the red,
 amber and green status hues at equal weight, and writes the Proctor Light and
-Dark themes. Selection in the rail and sidebar is a plum-tinted step with ink
+Dark themes. Selection in the sidebar is a plum-tinted step with ink
 text; the accent (light `#690DAB`, dark `#7D33C2`) marks the main action, focus
 and work still in progress.
 
@@ -191,8 +194,8 @@ product or security divergence must be explicit and verified under the
 [VS Code source policy](../upstream/vscode.md).
 
 Floating panels are the accepted shell composition for IDE workbench regions,
-currently CandidateWindow. AuthenticatedWindow uses the rail-and-sidebar frame
-described above instead:
+currently CandidateWindow. AuthenticatedWindow uses the sidebar frame described
+above instead:
 
 - A continuous window background remains visible around inset workbench surfaces.
 - Sidebar, content/editor, and applicable panel surfaces have their own background,
@@ -331,7 +334,7 @@ the material and reports it through the window chrome channel. The page marks
 the document root with `data-window-material` and becomes transparent only
 while a material is active; fields and buttons stay opaque, and LaunchWindow's
 panels and unavailable action take a translucent veil so they sit on the material. In
-AuthenticatedWindow the rail, sidebar and title bar strip show the material and
+AuthenticatedWindow the sidebar and title bar strip show the material and
 the content surface stays opaque; without a material they use the opaque
 `color.frame.background`. AuthenticatedWindow stays resizable and maximizable.
 

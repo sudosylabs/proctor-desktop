@@ -233,7 +233,7 @@ for (const row of rows) {
 
 	// "!bell" opens the notification panel, whose bell's name changes with the unread count.
 	if (row === '!bell') {
-		document.querySelector<HTMLElement>('.prctr-area-rail__bell')?.click();
+		document.querySelector<HTMLElement>('.prctr-expanded-sidebar__bell')?.click();
 		await settle(1200);
 		continue;
 	}

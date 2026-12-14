@@ -66,11 +66,11 @@ void test('a damaged file, an unknown key or a refused value is left out when th
 		}
 
 		await writeFile(path, JSON.stringify({
-			device: { 'browser.presentation.zoom': '500', 'authenticated.sidebar.width': '240', unknown: 'x', 'notificationCenter.state': '[]' },
+			device: { 'browser.presentation.zoom': '500', 'authenticated.sidebar.closedSections': '["activity"]', unknown: 'x', 'notificationCenter.state': '[]' },
 			people: { 'not-a-hash': { 'notificationCenter.state': '[]' }, ['a'.repeat(64)]: { 'notificationCenter.state': '[["n",1,5]]' } }
 		}));
 		const storage = await FileStorageMainService.open(path);
-		assert.deepEqual(storage.snapshot('authenticated'), { device: { 'authenticated.sidebar.width': '240' }, person: {} });
+		assert.deepEqual(storage.snapshot('authenticated'), { device: { 'authenticated.sidebar.closedSections': '["activity"]' }, person: {} });
 	}));
 
 void test('only declared keys and the values they accept can be kept', () =>

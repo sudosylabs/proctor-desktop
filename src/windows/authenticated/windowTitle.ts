@@ -12,7 +12,7 @@ import './media/windowTitle.css';
 
 /**
  * The product name in the Windows and Linux title bar strip, before the native
- * caption buttons. On macOS the traffic lights sit in the area rail instead.
+ * caption buttons. On macOS the traffic lights sit at the top of the sidebar instead.
  */
 export class WindowTitle extends Disposable {
 	readonly element: HTMLElement;

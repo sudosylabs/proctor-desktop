@@ -6,40 +6,52 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { StorageScope, StorageTarget, type IStorageService } from '../../vs/platform/storage/common/storage.js';
+import {
+	productDestinations,
+	type ProductDestination
+} from '../../shared/authenticatedNavigation/authenticatedNavigationModel.js';
 
-export const SIDEBAR_DEFAULT_WIDTH = 236;
-export const SIDEBAR_MIN_WIDTH = 200;
-export const SIDEBAR_MAX_WIDTH = 320;
-
-const VISIBLE_KEY = 'authenticated.sidebar.visible';
-const WIDTH_KEY = 'authenticated.sidebar.width';
-
-export function clampSidebarWidth(width: number): number {
-	if (!Number.isFinite(width)) { return SIDEBAR_DEFAULT_WIDTH; }
-
-	return Math.round(Math.min(SIDEBAR_MAX_WIDTH, Math.max(SIDEBAR_MIN_WIDTH, width)));
-}
+const EXPANDED_KEY = 'authenticated.sidebar.visible';
+const CLOSED_KEY = 'authenticated.sidebar.closedSections';
 
 /**
- * The sidebar's visibility and width, kept on this computer: layout only, never an account
- * setting or an authorization input.
+ * Whether the sidebar is expanded or collapsed to icons, and which sections the person closed,
+ * kept on this computer: layout only, never an account setting or an authorization input.
  */
 export class AuthenticatedLayoutState {
 	constructor(private readonly storage: IStorageService) { }
 
-	get sidebarVisible(): boolean {
-		return this.storage.getBoolean(VISIBLE_KEY, StorageScope.APPLICATION, true);
+	get sidebarExpanded(): boolean {
+		return this.storage.getBoolean(EXPANDED_KEY, StorageScope.APPLICATION, true);
 	}
 
-	set sidebarVisible(visible: boolean) {
-		this.storage.store(VISIBLE_KEY, visible, StorageScope.APPLICATION, StorageTarget.MACHINE);
+	set sidebarExpanded(expanded: boolean) {
+		this.storage.store(EXPANDED_KEY, expanded, StorageScope.APPLICATION, StorageTarget.MACHINE);
 	}
 
-	get sidebarWidth(): number {
-		return clampSidebarWidth(this.storage.getNumber(WIDTH_KEY, StorageScope.APPLICATION, SIDEBAR_DEFAULT_WIDTH));
+	get closedSections(): ReadonlySet<ProductDestination> {
+		const value = this.storage.get(CLOSED_KEY, StorageScope.APPLICATION);
+		if (value === undefined) { return new Set(); }
+
+		try {
+			const list: unknown = JSON.parse(value);
+			if (!Array.isArray(list)) { return new Set(); }
+
+			return new Set(
+				productDestinations.filter((destination) => list.includes(destination))
+			);
+		} catch {
+			return new Set();
+		}
 	}
 
-	set sidebarWidth(width: number) {
-		this.storage.store(WIDTH_KEY, clampSidebarWidth(width), StorageScope.APPLICATION, StorageTarget.MACHINE);
+	set closedSections(closed: ReadonlySet<ProductDestination>) {
+		const list = productDestinations.filter((destination) => closed.has(destination));
+		this.storage.store(
+			CLOSED_KEY,
+			JSON.stringify(list),
+			StorageScope.APPLICATION,
+			StorageTarget.MACHINE
+		);
 	}
 }

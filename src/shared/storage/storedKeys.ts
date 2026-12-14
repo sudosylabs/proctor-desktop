@@ -97,7 +97,7 @@ export const storedKeys: readonly StoredKey[] = Object.freeze([
 	{ id: 'notifications.position', scope: 'device', windows: WORKBENCH_WINDOWS, maxLength: 16, accepts: oneOf('bottom-right', 'bottom-left', 'top-right') },
 	// AuthenticatedWindow.
 	{ id: 'authenticated.sidebar.visible', scope: 'device', windows: ['authenticated'], maxLength: 8, accepts: oneOf('true', 'false') },
-	{ id: 'authenticated.sidebar.width', scope: 'device', windows: ['authenticated'], maxLength: 4, accepts: wholeNumber(200, 320) },
+	{ id: 'authenticated.sidebar.closedSections', scope: 'device', windows: ['authenticated'], maxLength: 64, accepts: jsonListOf(3, (entry) => entry === 'activity' || entry === 'management' || entry === 'administration') },
 	{ id: 'browser.presentation.zoom', scope: 'device', windows: ['authenticated'], maxLength: 4, accepts: wholeNumber(80, 200) },
 	{ id: 'notificationCenter.state', scope: 'person', windows: ['authenticated'], maxLength: 131_072, accepts: jsonListOf(300, rememberedNotification) }
 ] satisfies readonly StoredKey[]);

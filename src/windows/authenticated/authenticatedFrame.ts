@@ -32,7 +32,6 @@ import type {
 } from '../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import {
 	activityParents,
-	activitySidebarViews,
 	activityViews,
 	administrationPages,
 	administrationParents,
@@ -40,130 +39,47 @@ import {
 	managementViews,
 	type ManagementView,
 	type AccountPage,
-	type ActivitySidebarView,
 	type ActivityView,
 	type AdministrationPage,
 	type AuthenticatedDestination,
 	type AuthenticatedLocation,
-	type AuthenticatedLocationChange
+	type AuthenticatedLocationChange,
+	type ProductDestination
 } from '../../shared/authenticatedNavigation/authenticatedNavigationModel.js';
 import { proctorIconFactory } from '../workbench/theme/proctorIcon.js';
-import type { ProctorIconId } from '../../shared/theme/proctorIcons.js';
 import { IInstantiationService } from '../../vs/platform/instantiation/common/instantiation.js';
 import type { NotificationTarget } from '../../shared/notificationCenter/notificationCenter.js';
 import { INotificationInboxService } from './notificationInbox.js';
 import { IRunningChangesService } from './administration/runningChanges.js';
-import { AreaRail } from './areaRail.js';
 import { NotificationPanel } from './notificationPanel.js';
-import { AreaSidebar, type SidebarArea, type SidebarSelection } from './areaSidebar.js';
+import { MenuControl } from '../workbench/controls/menuControl.js';
+import { AccountMenu } from './accountMenu.js';
+import { CollapsedSidebar, type CollapsedSidebarAction } from './collapsedSidebar.js';
+import { ExpandedSidebar, type ExpandedSidebarAction } from './expandedSidebar.js';
+import { SidebarNotice } from './sidebarNotice.js';
+import {
+	sidebarSections,
+	type SidebarCount,
+	type SidebarSelection,
+	type SidebarViewState
+} from './sidebarSections.js';
 import { authenticatedMessages as m, type AuthenticatedMessage } from './authenticatedMessages.js';
 import { IStorageService } from '../../vs/platform/storage/common/storage.js';
 import { AuthenticatedLayoutState } from './authenticatedLayoutState.js';
 import { IAuthenticatedHoverService } from './authenticatedHover.js';
 import type { IAuthenticatedNavigationService } from '../../shared/authenticatedNavigation/authenticatedNavigation.js';
 import { ContentTopBar, type TopBarAction } from './contentTopBar.js';
-import { SidebarSash } from './sidebarSash.js';
 import { UnavailablePage } from './unavailablePage.js';
 import { WindowTitle } from './windowTitle.js';
 import { onUnexpectedError } from '../../vs/base/common/errors.js';
 import './media/authenticatedWindow.css';
 
-/** Below this window width the sidebar stops docking and opens over the content instead. */
+/** Below this window width the sidebar stays collapsed and expands over the content instead. */
 const DOCKED_SIDEBAR_MIN_WINDOW_WIDTH = 1000;
 /** How long sign-out waits to learn whether a change is running before it asks anyway. */
 const SIGN_OUT_CHECK_MS = 1_500;
-
-const activityIcons: Readonly<Record<ActivitySidebarView, ProctorIconId>> = Object.freeze({
-	home: 'area.overview',
-	exams: 'activity.exams',
-	results: 'activity.results'
-});
-const activityLabels: Readonly<Record<ActivitySidebarView, AuthenticatedMessage>> = Object.freeze({
-	home: 'activityHome',
-	exams: 'activityExams',
-	results: 'activityResults'
-});
-
-const sidebarAreas: readonly SidebarArea[] = Object.freeze([
-	{
-		destination: 'activity',
-		title: 'activityTitle',
-		entries: activitySidebarViews.map((view) => ({
-			id: view,
-			label: activityLabels[view],
-			icon: activityIcons[view]
-		}))
-	},
-	{
-		destination: 'management',
-		title: 'managementTitle',
-		entries: [
-			{ id: 'exams', label: 'managementExams', icon: 'area.exams' },
-			{ id: 'live', label: 'managementLive', icon: 'exams.live' },
-			{ id: 'review', label: 'managementReview', icon: 'exams.review' },
-			{ id: 'schedule', label: 'managementSchedule', icon: 'area.activity' }
-		]
-	},
-	{
-		destination: 'administration',
-		title: 'administrationTitle',
-		entries: [
-			{ id: 'overview', label: 'overview', icon: 'area.overview' },
-			{ id: 'users', label: 'adminUsers', icon: 'admin.users', group: 'adminGroupPeople' },
-			{ id: 'invitations', label: 'adminInvitations', icon: 'admin.invitations' },
-			{ id: 'imports', label: 'adminImports', icon: 'admin.imports' },
-			{
-				id: 'institution',
-				label: 'adminInstitution',
-				icon: 'object.institution',
-				group: 'adminGroupOrganisation'
-			},
-			{ id: 'structure', label: 'adminStructure', icon: 'admin.structure' },
-			{ id: 'periods', label: 'adminPeriods', icon: 'admin.periods' },
-			{ id: 'progression', label: 'adminProgression', icon: 'admin.progression' },
-			{ id: 'roles', label: 'adminRoles', icon: 'admin.roles', group: 'adminGroupAccess' },
-			{ id: 'policy', label: 'adminPolicy', icon: 'admin.policy' },
-			{ id: 'desktop', label: 'adminDesktop', icon: 'device.desktop' },
-			{
-				id: 'assistants',
-				label: 'adminAssistant',
-				icon: 'admin.assistant',
-				group: 'adminGroupExams'
-			},
-			{ id: 'environments', label: 'adminEnvironments', icon: 'admin.environments' },
-			{
-				id: 'audits',
-				label: 'adminAudits',
-				icon: 'admin.audits',
-				group: 'adminGroupRecords'
-			},
-			{ id: 'retention', label: 'adminRetention', icon: 'admin.retention' },
-			{ id: 'jobs', label: 'adminJobs', icon: 'admin.jobs', group: 'adminGroupOperations' },
-			{ id: 'mail', label: 'adminMail', icon: 'admin.mail' },
-			{ id: 'keys', label: 'adminKeys', icon: 'object.key' },
-			{
-				id: 'serverStatus',
-				label: 'adminServerStatus',
-				icon: 'admin.status',
-				group: 'adminGroupServer'
-			},
-			{ id: 'serverSettings', label: 'adminServerSettings', icon: 'admin.settings' },
-			{ id: 'integrations', label: 'adminIntegrations', icon: 'admin.integrations' }
-		]
-	},
-	{
-		destination: 'account',
-		title: 'accountTitle',
-		entries: [
-			{ id: 'profile', label: 'profile', icon: 'account.profile' },
-			{ id: 'security', label: 'security', icon: 'account.security' },
-			{ id: 'sessions', label: 'sessions', icon: 'account.sessions' },
-			{ id: 'tokens', label: 'tokens', icon: 'account.tokens' },
-			{ id: 'history', label: 'history', icon: 'account.history' },
-			{ id: 'settings', label: 'settings', icon: 'account.settings' }
-		]
-	}
-] satisfies SidebarArea[]);
+/** The expanded sidebar's fixed width. */
+const SIDEBAR_WIDTH = 256;
 
 const destinationTitles: Readonly<Record<AuthenticatedDestination, AuthenticatedMessage>> =
 	Object.freeze({
@@ -174,8 +90,8 @@ const destinationTitles: Readonly<Record<AuthenticatedDestination, Authenticated
 	});
 
 /**
- * AuthenticatedWindow's frame: the area rail, the contextual sidebar and the
- * content top bar, and the navigation and sidebar state they present. Product
+ * AuthenticatedWindow's frame: the sidebar, expanded or collapsed to icons, its account menu
+ * and bell, and the content top bar, with the navigation state they present. Product
  * contributions fill the content area for their own destinations.
  */
 export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavigationService {
@@ -193,24 +109,21 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 	readonly onDidChangeAdministration: Event<AdministrationLocation> =
 		this.administrationEmitter.event;
 
-	private readonly sidebarVisibilityEmitter = this._register(new Emitter<boolean>());
-	readonly onDidChangeSidebarVisibility: Event<boolean> = this.sidebarVisibilityEmitter.event;
-
 	private readonly productPages: boolean;
 	private readonly model: AuthenticatedNavigationModel;
 	private readonly preferences: AuthenticatedLayoutState;
-	private readonly rail: AreaRail;
+	private readonly expanded: ExpandedSidebar;
+	private readonly collapsed: CollapsedSidebar;
+	private readonly notice: SidebarNotice;
+	private readonly accountMenu: AccountMenu;
 	private readonly notifications: NotificationPanel;
-	private readonly sidebar: AreaSidebar;
-	private readonly sash: SidebarSash;
 	private readonly topBar: ContentTopBar;
 	private readonly unavailable: UnavailablePage;
 
-	private sidebarPreferred: boolean;
-	private sidebarWidth: number;
+	private expandedPreferred: boolean;
+	private closedSections: Set<ProductDestination>;
 	private compact = false;
 	private overlayOpen = false;
-	private shownSidebar: boolean | undefined;
 	private signingOut = false;
 	private checkingSignOut = false;
 
@@ -240,8 +153,8 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 			hoverService.setupHover(target, label, command);
 		const document = this.shell.element.ownerDocument;
 		this.preferences = new AuthenticatedLayoutState(storage);
-		this.sidebarPreferred = this.preferences.sidebarVisible;
-		this.sidebarWidth = this.preferences.sidebarWidth;
+		this.expandedPreferred = this.preferences.sidebarExpanded;
+		this.closedSections = new Set(this.preferences.closedSections);
 		this.model = this._register(
 			new AuthenticatedNavigationModel(
 				binding.identity?.availableProductAreas ?? [],
@@ -249,32 +162,55 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 			)
 		);
 		const sidebarPart = this.shell.part('sidebar');
+		const column = this.shell.part('navigation');
 		const accountName = binding.identity?.displayName ?? this.text('account');
-		this.rail = this._register(
-			new AreaRail(this.shell.part('navigation'), this.localization, accountName, hover)
+		// On macOS the traffic lights sit at the start of the expanded sidebar's top row.
+		sidebarPart.dataset.trafficLights = String(chrome.configuration.mode === 'nativeTrafficLights');
+
+		for (const part of [sidebarPart, column]) {
+			part.removeAttribute('aria-labelledby');
+			part.setAttribute('aria-label', this.text('sidebarLabel'));
+		}
+
+		const overlays = this.shell.overlayHost;
+		const menu = this._register(
+			new MenuControl(this.shell.element, {
+				canInteract: () => !overlays.visible,
+				onDidChangeInteraction: Event.map(overlays.onDidChangeVisibility, () => undefined),
+				restoreFocus: () => this.shell.focusVisiblePart(['content']),
+				onActionError: () => undefined
+			})
 		);
-		this.shell.part('navigation').setAttribute('aria-label', this.text('areas'));
+		this.notice = this._register(new SidebarNotice(this.shell.element, hover));
+		this.expanded = this._register(
+			new ExpandedSidebar(sidebarPart, this.localization, sidebarSections, accountName, this.notice, hover)
+		);
+		this.collapsed = this._register(
+			new CollapsedSidebar(column, this.localization, sidebarSections, accountName, this.notice, menu, hover)
+		);
+		this.collapsed.expand.setAttribute('aria-controls', sidebarPart.id);
+		this.accountMenu = this._register(
+			instantiationService.createInstance(AccountMenu, document, this.localization, accountName, menu)
+		);
 		this.notifications = this._register(
 			instantiationService.createInstance(
 				NotificationPanel,
-				this.shell.part('navigation'),
-				this.rail.bell,
+				this.shell.element,
+				this.expanded.bell,
 				(target: NotificationTarget) => this.openNotification(target),
-				(open: boolean) => this.rail.setNotificationsOpen(open),
+				(open: boolean) => {
+					this.expanded.setNotificationsOpen(open);
+					this.collapsed.setNotificationsOpen(open);
+				},
 				() => this.selectAccountPage('settings')
 			)
 		);
-		this.rail.setUnreadNotifications(this.inbox.unreadCount);
-		this.sidebar = this._register(
-			new AreaSidebar(sidebarPart, this.localization, sidebarAreas, hover)
-		);
-		this.sash = this._register(new SidebarSash(sidebarPart, this.text('resizeSidebar')));
+		this.renderUnread();
 		const content = this.shell.part('content');
 		this.topBar = this._register(
 			new ContentTopBar(
 				content,
 				this.localization,
-				sidebarPart.id,
 				isMacintosh
 					? { label: '⌘K', keys: 'Meta+K' }
 					: { label: 'Ctrl K', keys: 'Control+K' },
@@ -295,6 +231,17 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		this.render();
 		this.layoutSidebar();
 		this.followPhoto();
+	}
+
+	/** The bell says how many notifications are unread; a dot shows there are some. */
+	private renderUnread(): void {
+		const count = this.inbox.unreadCount;
+		const label =
+			count > 0
+				? this.localization.format(m.notificationsUnreadLabel, { count })
+				: this.text('notifications');
+		this.expanded.setUnread(count, label);
+		this.collapsed.setUnread(count, label);
 	}
 
 	private text(
@@ -397,7 +344,7 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 
 	setProductStatus(status: ProductStatus | undefined): void {
 		const retry = status?.retry;
-		this.rail.setNotice(
+		this.notice.set(
 			status === undefined
 				? undefined
 				: {
@@ -418,7 +365,7 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 				: new Intl.NumberFormat(
 					this.localization.locale === 'pseudo' ? 'en' : this.localization.locale
 				).format(count);
-		this.sidebar.setBadge('account', page, text);
+		this.accountMenu.setCount(page, text);
 	}
 
 	setManagementCount(view: ManagementView, count: AdministrationCount | undefined): void {
@@ -440,25 +387,16 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 				: new Intl.NumberFormat(
 					this.localization.locale === 'pseudo' ? 'en' : this.localization.locale
 				).format(count.count) + (count.atLeast ? '+' : '');
-		this.sidebar.setBadge(destination, entry, text, count?.attention === true, count?.label);
-	}
-
-	// #endregion
-
-	// #region Sidebar visibility
-
-	get sidebarVisible(): boolean {
-		return this.presentation() !== 'hidden';
-	}
-
-	setSidebarVisible(visible: boolean): void {
-		if (this.compact) { this.overlayOpen = visible; }
-		else {
-			this.sidebarPreferred = visible;
-			this.preferences.sidebarVisible = visible;
-		}
-
-		this.layoutSidebar();
+		const shown: SidebarCount | undefined =
+			text === undefined
+				? undefined
+				: {
+					text,
+					attention: count?.attention === true,
+					...(count?.label === undefined ? {} : { label: count.label })
+				};
+		this.expanded.setCount(destination, entry, shown);
+		this.collapsed.setCount(destination, entry, shown);
 	}
 
 	// #endregion
@@ -562,30 +500,26 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		this._register(this.model.onDidChange((change) => this.onLocationChange(change)));
 		this._register(this.model.onDidChangeHistory(() => this.renderTopBar()));
 		this._register(this.model.onDidChangeAreas(() => this.render()));
-		this._register(this.rail.onDidSelect((destination) => this.select(destination)));
-		this._register(this.rail.onDidPressBell(() => this.notifications.toggle()));
+		this._register(this.inbox.onDidChange(() => this.renderUnread()));
+		this._register(this.expanded.onDidSelect((selection) => this.onSidebarSelect(selection)));
+		this._register(this.collapsed.onDidSelect((selection) => this.onSidebarSelect(selection)));
+		this._register(this.expanded.onDidToggleSection((destination) => this.toggleSection(destination)));
+		this._register(this.expanded.onDidRequest((action) => this.onExpandedAction(action)));
+		this._register(this.collapsed.onDidRequest((action) => this.onCollapsedAction(action)));
 		this._register(
-			this.inbox.onDidChange(() =>
-				this.rail.setUnreadNotifications(this.inbox.unreadCount)
-			)
+			this.accountMenu.onDidSelectPage((page) => {
+				this.closeOverlay(false);
+				this.selectAccountPage(page);
+			})
 		);
-		this._register(this.sidebar.onDidSelect((selection) => this.onSidebarSelect(selection)));
-		this._register(this.sidebar.onDidRequestHide(() => this.hideSidebar()));
-		this._register(this.sidebar.onDidRequestSignOut(() => this.signOut()));
+		this._register(this.accountMenu.onDidRequestSignOut(() => this.signOut()));
+		this._register(
+			this.accountMenu.onDidChangeVisibility((opener) => {
+				this.expanded.setAccountMenuOpen(opener === this.expanded.account);
+				this.collapsed.setAccountMenuOpen(opener === this.collapsed.account);
+			})
+		);
 		this._register(this.topBar.onDidRequest((action) => this.onTopBarAction(action)));
-		this._register(
-			this.sash.onDidResize((width) => {
-				this.sidebarWidth = width;
-				this.layoutSidebar();
-			})
-		);
-		this._register(
-			this.sash.onDidEnd((width) => {
-				this.sidebarWidth = width;
-				this.preferences.sidebarWidth = width;
-				this.layoutSidebar();
-			})
-		);
 		const window = document.defaultView;
 
 		if (window !== null) {
@@ -602,9 +536,9 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 
 		this._register(
 			addDisposableListener(this.shell.part('sidebar'), 'keydown', (event) => {
-				if (event.key !== 'Escape' || !this.overlayOpen) { return; }
+				if (event.key !== 'Escape' || !this.overlayOpen || event.defaultPrevented) { return; }
 				event.preventDefault();
-				this.hideSidebar();
+				this.toggleSidebar();
 			})
 		);
 		this._register(
@@ -660,22 +594,65 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 
 	private onSidebarSelect({ destination, entry }: SidebarSelection): void {
 		if (destination === 'activity') { this.selectActivityView(entry as ActivityView); }
-		else if (destination === 'account') { this.selectAccountPage(entry as AccountPage); }
 		else if (destination === 'management') { this.selectManagementView(entry as ManagementView); }
-		else if (destination === 'administration') { this.selectAdministrationPage(entry as AdministrationPage); }
-		else { this.select(destination); }
+		else { this.selectAdministrationPage(entry as AdministrationPage); }
 
-		if (this.overlayOpen) {
-			this.overlayOpen = false;
-			this.layoutSidebar();
-			this.shell.focusVisiblePart(['content']);
+		this.closeOverlay(true);
+	}
+
+	/** The sidebar expanded over a narrow window closes once the person picks a page. */
+	private closeOverlay(focusContent: boolean): void {
+		if (!this.overlayOpen) { return; }
+		this.overlayOpen = false;
+		this.layoutSidebar();
+		if (focusContent) { this.shell.focusVisiblePart(['content']); }
+	}
+
+	private toggleSection(destination: ProductDestination): void {
+		if (!this.closedSections.delete(destination)) { this.closedSections.add(destination); }
+		this.preferences.closedSections = this.closedSections;
+		this.render();
+	}
+
+	private onExpandedAction(action: ExpandedSidebarAction): void {
+		switch (action) {
+			case 'collapse':
+				return this.toggleSidebar();
+			case 'back':
+				this.model.back();
+
+				return;
+			case 'forward':
+				this.model.forward();
+
+				return;
+			case 'account':
+				return this.accountMenu.toggle(this.expanded.account, undefined, this.shownAccountPage());
+			case 'bell':
+				return this.notifications.toggle(this.expanded.bell);
 		}
+	}
+
+	private onCollapsedAction(action: CollapsedSidebarAction): void {
+		switch (action) {
+			case 'expand':
+				return this.toggleSidebar();
+			case 'account':
+				return this.accountMenu.toggle(this.collapsed.account, this.collapsed.element, this.shownAccountPage());
+			case 'bell':
+				return this.notifications.toggle(this.collapsed.bell);
+		}
+	}
+
+	private shownAccountPage(): AccountPage | undefined {
+		const location = this.model.location;
+
+		return location.destination === 'account' ? location.accountPage : undefined;
 	}
 
 	private onTopBarAction(action: TopBarAction): void {
 		if (action === 'back') { this.model.back(); }
-		else if (action === 'forward') { this.model.forward(); }
-		else { this.showSidebar(); }
+		else { this.model.forward(); }
 	}
 
 	private onWindowKeyDown(event: KeyboardEvent): void {
@@ -689,35 +666,44 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		this.topBar.focusSearch();
 	}
 
-	/** The overlaid sidebar closes when the person works anywhere else. */
+	/**
+	 * The sidebar expanded over a narrow window closes when the person works in the content or
+	 * the icon column; its menus and panels, which sit over the window, keep it open.
+	 */
 	private dismissOverlayFrom(target: EventTarget | null): void {
 		if (!this.overlayOpen || !(target instanceof Node)) { return; }
 
-		if (this.shell.part('sidebar').contains(target) || this.topBar.isShowSidebar(target)) { return; }
+		// The dimmed window behind the sidebar is the shell's own backdrop.
+		if (target === this.shell.element) {
+			this.closeOverlay(false);
 
-		this.overlayOpen = false;
-		this.layoutSidebar();
+			return;
+		}
+
+		const column = this.shell.part('navigation');
+		if (target === this.collapsed.expand || this.collapsed.expand.contains(target)) { return; }
+
+		if (this.shell.part('content').contains(target) || column.contains(target)) { this.closeOverlay(false); }
 	}
 
+	/** Expands the sidebar or collapses it to icons; a narrow window expands it over the content. */
 	private toggleSidebar(): void {
 		if (this.shell.overlayHost.visible) { return; }
-
-		if (this.sidebarVisible) { this.hideSidebar(); }
-		else { this.showSidebar(); }
-	}
-
-	private showSidebar(): void {
-		this.setSidebarVisible(true);
-		alert(this.text('sidebarShown'));
-		this.sidebar.focus();
-	}
-
-	private hideSidebar(): void {
 		const sidebarPart = this.shell.part('sidebar');
 		const hadFocus = sidebarPart.contains(sidebarPart.ownerDocument.activeElement);
-		this.setSidebarVisible(false);
-		alert(this.text('sidebarHidden'));
-		if (hadFocus && !this.topBar.focusShowSidebar()) { this.shell.focusVisiblePart(['content']); }
+		const expand = this.presentation() === 'hidden';
+
+		if (this.compact) { this.overlayOpen = expand; }
+		else {
+			this.expandedPreferred = expand;
+			this.preferences.sidebarExpanded = expand;
+		}
+
+		this.layoutSidebar();
+		alert(this.text(expand ? 'sidebarShown' : 'sidebarHidden'));
+
+		if (expand) { this.expanded.focus(); }
+		else if (hadFocus) { this.collapsed.expand.focus(); }
 	}
 
 	/**
@@ -727,7 +713,6 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 	signOut(): void {
 		this.confirmSignOut().catch((error: unknown) => {
 			this.checkingSignOut = false;
-			this.sidebar.setSignOutOpen(false);
 			onUnexpectedError(error);
 		});
 	}
@@ -735,7 +720,6 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 	private async confirmSignOut(): Promise<void> {
 		if (this.signingOut || this.checkingSignOut || this.shell.overlayHost.visible) { return; }
 		this.checkingSignOut = true;
-		this.sidebar.setSignOutOpen(true);
 		// The server is asked briefly; without an answer, the plain question is asked.
 		await Promise.race([
 			this.runningChanges.refresh(),
@@ -744,16 +728,8 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 		this.checkingSignOut = false;
 		if (this._store.isDisposed) { return; }
 
-		if (this.shell.overlayHost.visible) {
-			this.sidebar.setSignOutOpen(false);
+		if (this.shell.overlayHost.visible) { return; }
 
-			return;
-		}
-
-		const closed = Event.once(
-			Event.filter(this.shell.overlayHost.onDidChangeVisibility, (visible) => !visible)
-		)(() => this.sidebar.setSignOutOpen(false));
-		this._register(closed);
 		const running = this.runningChanges.running.get()[0];
 		const words = running === undefined ? undefined : this.runningChanges.describe(running);
 		const title = words?.signOutTitle ?? this.text('signOutConfirmTitle');
@@ -791,62 +767,96 @@ export class AuthenticatedFrame extends Disposable implements IAuthenticatedNavi
 	private signOutNow(): void {
 		if (this.signingOut) { return; }
 		this.signingOut = true;
-		this.sidebar.setSigningOut(true);
 		this.host.signOut().catch(() => {
 			if (this._store.isDisposed) { return; }
 			this.signingOut = false;
-			this.sidebar.setSigningOut(false, this.text('signOutFailed'));
+			this.showSignOutFailed();
 		});
 	}
 
-	/** The person's picture on the rail, kept current as it changes; initials until one arrives. */
+	/** Signing out failed, so the person is still signed in; they can try again. */
+	private showSignOutFailed(): void {
+		if (this.shell.overlayHost.visible) { return; }
+		const title = this.text('signOutFailedTitle');
+		this.shell.overlayHost.show({
+			kind: 'dialog',
+			title,
+			message: this.text('signOutFailed'),
+			accessibleLabel: title,
+			alert: true,
+			dismissOnEscape: true,
+			close: {
+				label: this.text('closeDialog'),
+				icon: proctorIconFactory('action.close', 16)
+			},
+			actions: [
+				{ id: 'cancel', label: this.text('cancel'), variant: 'secondary', onRequest: () => { } },
+				{
+					id: 'retry',
+					label: this.text('retry'),
+					variant: 'primary',
+					icon: proctorIconFactory('action.retry'),
+					onRequest: () => this.signOutNow()
+				}
+			]
+		});
+	}
+
+	/** The person's picture in the sidebar and menu, kept current; initials until one arrives. */
 	private followPhoto(): void {
 		const photo = this._register(this.serverData.observe('account', { kind: 'readPhoto' }));
 		this._register(
 			autorun((reader) => {
 				const answer = photo.data.read(reader);
-				if (answer?.kind === 'photo') { this.rail.setPhoto(answer.dataUrl); }
+				if (answer?.kind !== 'photo') { return; }
+				this.expanded.setPhoto(answer.dataUrl);
+				this.collapsed.setPhoto(answer.dataUrl);
+				this.accountMenu.setPhoto(answer.dataUrl);
 			})
 		);
 	}
 
+	/**
+	 * Docked: the expanded sidebar alone. Hidden: the icon column alone. Overlay: a narrow window
+	 * keeps the icon column and expands the sidebar over it and the content.
+	 */
 	private presentation(): 'docked' | 'overlay' | 'hidden' {
 		if (this.compact) { return this.overlayOpen ? 'overlay' : 'hidden'; }
 
-		return this.sidebarPreferred ? 'docked' : 'hidden';
+		return this.expandedPreferred ? 'docked' : 'hidden';
 	}
 
 	private layoutSidebar(): void {
 		if (this._store.isDisposed) { return; }
 		const presentation = this.presentation();
-		this.shell.setSidebarPresentation(presentation, this.sidebarWidth);
-		this.sash.element.hidden = presentation !== 'docked';
-		this.sash.setWidth(this.sidebarWidth);
-		this.sidebar.setExpanded(presentation !== 'hidden');
+		this.shell.setSidebarPresentation(presentation, SIDEBAR_WIDTH);
+		this.shell.part('navigation').hidden = presentation === 'docked';
+		this.collapsed.expand.setAttribute('aria-expanded', String(presentation === 'overlay'));
 		this.renderTopBar();
-		const shown = presentation !== 'hidden';
-
-		if (this.shownSidebar !== shown) {
-			const initial = this.shownSidebar === undefined;
-			this.shownSidebar = shown;
-			if (!initial) { this.sidebarVisibilityEmitter.fire(shown); }
-		}
 	}
 
 	private render(): void {
 		const location = this.model.location;
-		this.rail.render(this.model.destinations, location.destination);
-		this.sidebar.render(location.destination, entryOf(location));
-		this.shell.part('sidebar').dataset.destination = location.destination;
+		const state: SidebarViewState = {
+			destinations: this.model.destinations,
+			current: { destination: location.destination, entry: entryOf(location) },
+			closed: this.closedSections,
+			onAccount: location.destination === 'account'
+		};
+		this.expanded.render(state);
+		this.collapsed.render(state);
 		this.renderTopBar();
 		this.renderUnavailable(location.destination);
 	}
 
 	private renderTopBar(): void {
+		const canGoBack = this.model.canGoBack;
+		const canGoForward = this.model.canGoForward;
+		this.expanded.setNavigation(canGoBack, canGoForward);
 		this.topBar.render({
-			sidebarShown: this.presentation() !== 'hidden',
-			canGoBack: this.model.canGoBack,
-			canGoForward: this.model.canGoForward
+			navigationShown: this.presentation() !== 'docked',
+			canGoBack,
+			canGoForward
 		});
 	}
 

@@ -1,0 +1,40 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Sudosy Labs. All rights reserved.
+ *  Licensed under the GNU Affero General Public License, version 3 only.
+ *  See LICENSE in the project root for license information.
+ *  SPDX-License-Identifier: AGPL-3.0-only
+ *--------------------------------------------------------------------------------------------*/
+
+@layer contributions {
+	/* The person's picture, or their initials on a tint until it arrives. */
+	.prctr-account-photo {
+		align-items: center;
+		background: var(--prctr-color-avatar-background);
+		block-size: 28px;
+		border-radius: 50%;
+		color: var(--prctr-color-avatar-foreground);
+		display: inline-flex;
+		flex: none;
+		font-size: 11px;
+		font-weight: var(--prctr-typography-weight-semibold);
+		inline-size: 28px;
+		justify-content: center;
+		overflow: hidden;
+	}
+	.prctr-account-photo[data-size='36'] {
+		block-size: 36px;
+		font-size: 13px;
+		inline-size: 36px;
+	}
+	.prctr-account-photo img {
+		block-size: 100%;
+		display: block;
+		inline-size: 100%;
+		object-fit: cover;
+	}
+	@media (forced-colors: active) {
+		.prctr-account-photo {
+			border: 1px solid CanvasText;
+		}
+	}
+}

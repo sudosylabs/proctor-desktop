@@ -44,16 +44,18 @@ export interface ElectronWindowChromeOptions {
 	readonly macOsRelease?: string;
 }
 
-/** AuthenticatedWindow's area rail, as wide as on the Account boards at 100 %. */
-const AUTHENTICATED_RAIL_WIDTH = 92;
-/** How far above the title bar's middle AuthenticatedWindow's traffic lights sit, at 100 %. */
-const AUTHENTICATED_TRAFFIC_LIGHT_LIFT = 6;
+/** AuthenticatedWindow's sidebar collapsed to icons, at 100 %: the lights fit inside it. */
+const AUTHENTICATED_COLLAPSED_SIDEBAR_WIDTH = 76;
+/** Where the lights start, and the least room they leave before the column's edge, at 100 %. */
+const AUTHENTICATED_TRAFFIC_LIGHT_INSET = 17;
+const AUTHENTICATED_TRAFFIC_LIGHT_END_GAP = 6;
 
 /**
- * Where AuthenticatedWindow's traffic lights go: centred across the area rail and a little above
- * the title bar's middle, scaled with the title bar when the interface is zoomed. The group's
- * width and button height are the native frames: three 14-point buttons 23.5 points apart from
- * macOS 26 Tahoe, three 14 by 16-point buttons 20 points apart before it.
+ * Where AuthenticatedWindow's traffic lights go: at the start of the sidebar's top row and
+ * centred down it, ending where the collapsed sidebar's icons can still hold them, scaled with
+ * the title bar when the interface is zoomed. The group's width and button height are the native
+ * frames: three 14-point buttons 23.5 points apart from macOS 26 Tahoe, three 14 by 16-point
+ * buttons 20 points apart before it.
  */
 export function authenticatedTrafficLightPosition(
 	titlebarHeight: number,
@@ -63,11 +65,14 @@ export function authenticatedTrafficLightPosition(
 	const groupWidth = tahoe ? 61 : 54;
 	const buttonHeight = tahoe ? 14 : 16;
 	const scale = titlebarHeight / AUTHENTICATED_MACOS_TITLEBAR_HEIGHT;
-	const centre = titlebarHeight / 2 - AUTHENTICATED_TRAFFIC_LIGHT_LIFT * scale;
+	const inset = Math.min(
+		AUTHENTICATED_TRAFFIC_LIGHT_INSET,
+		AUTHENTICATED_COLLAPSED_SIDEBAR_WIDTH - AUTHENTICATED_TRAFFIC_LIGHT_END_GAP - groupWidth
+	);
 
 	return {
-		x: Math.max(0, Math.round((AUTHENTICATED_RAIL_WIDTH * scale - groupWidth) / 2)),
-		y: Math.max(0, Math.round(centre - buttonHeight / 2))
+		x: Math.max(0, Math.round(inset * scale)),
+		y: Math.max(0, Math.round(titlebarHeight / 2 - buttonHeight / 2))
 	};
 }
 
