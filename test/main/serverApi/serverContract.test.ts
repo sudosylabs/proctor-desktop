@@ -17,8 +17,8 @@ import { ServerApiError } from '../../../src/shared/serverApi/serverApi.js';
 
 void test('every packaged operation has executable request/response schemas, including conditional and non-JSON routes', () => {
 	const operations = [...operationContracts()];
-	assert.equal(operations.length, 406);
-	assert.equal(new Set(operations.map((operation) => operation.path)).size, 344);
+	assert.equal(operations.length, 415);
+	assert.equal(new Set(operations.map((operation) => operation.path)).size, 353);
 
 	const compiles = (operation: string, run: () => void) => {
 		try {

@@ -679,7 +679,7 @@ export interface paths {
         readonly put?: never;
         /**
          * Export the audit history to a file
-         * @description Queues a CSV or JSON Lines file of the audit Events the audit listing would show you for the same filters. Your audit visibility is frozen when you ask: with Institution-wide `audit.view` the file has every matching Event, and an Academic Unit auditor's file has the same redacted Events their listing shows. Events written after the request aren't included. The file has the listing's fields under the listing's names, except `summary`, `actor` and `repeat`. Both formats flatten `resource` into `resource_type` and `resource_id`. It never has raw request parameters, earlier state or results. At most 100,000 Events fit in one export, and a larger selection is refused, so narrow the filters. The policy's export lifetime must be set to 1 to 7 days, and the expiry counts from the request. The request is audited. Poll the export to see when it is ready. Job viewers can also observe `job.changed` for `job_id`.
+         * @description Queues a CSV or JSON Lines file of the audit Events the audit listing would show you for the same filters. Your audit visibility is frozen when you ask: with Institution-wide `audit.view` the file has every matching Event, and an Academic Unit auditor's file has the same redacted Events their listing shows. The request fixes Event identities in one database snapshot. Each selected Event shows its values when the builder reads it. An attempt completed after selection remains in the file with its updated status. Events committed later are excluded even when their timestamps precede the request. Retention can still remove a selected Event before the file is built. The file has the listing's fields under the listing's names, except `summary`, `actor` and `repeat`. Both formats flatten `resource` into `resource_type` and `resource_id`. It never has raw request parameters, earlier state or results. At most 100,000 Events fit in one export, and a larger selection is refused, so narrow the filters. The policy's export lifetime must be set to 1 to 7 days, and the expiry counts from the request. The request is audited. Poll the export to see when it is ready. Job viewers can also observe `job.changed` for `job_id`.
          */
         readonly post: operations["createAuditExport"];
         readonly delete?: never;
@@ -1404,7 +1404,7 @@ export interface paths {
         };
         /**
          * Complete external authentication
-         * @description Checks the provider's callback and uses up the one-time sign-in state. It then creates or updates only the account link that this sign-in was started for, and redirects to the checked return path. A single-factor provider sign-in for a User with active Proctor two-step verification instead sets a separate HttpOnly binding and redirects the browser to the verification page. The original return path is used after the code succeeds.
+         * @description Checks the provider's callback and uses up the one-time sign-in state. It then creates or updates only the account link that this sign-in was started for, and redirects to the checked return path. A single-factor provider sign-in for a User with active Proctor two-step verification instead sets a separate HttpOnly binding and redirects the browser to the verification page. The original return path is used after the code succeeds. If the provider rejects a web sign-in after the server verifies and consumes the browser-bound state, the browser returns to `/login#external_login=failed` without provider details or a new session.
          */
         readonly get: operations["completeExternalAuthentication"];
         readonly put?: never;
@@ -1577,7 +1577,7 @@ export interface paths {
         readonly put?: never;
         /**
          * Replace the current User's local password after strong recent authentication
-         * @description Replaces the current User's local password. This works only when the Access Policy allows local sign-in and the interactive Session has passed two-step verification and has signed in or reauthenticated recently. The new password must meet the password rules. It must fit the configured length limits and must not be a common password or a simple pattern. It must not contain the username, the part of the email address before the @, or the person's name, and it must not match one of the account's recent passwords. The calling Session stays signed in. Every other Session of the User is revoked, outstanding password-reset links stop working, and the account's email address receives a password-changed notice.
+         * @description Replaces the current User's local password. This works only when the Access Policy allows local sign-in and the interactive Session has passed two-step verification and has signed in or reauthenticated recently. The new password must meet the password rules. It must fit the configured length limits and must not be a common password or a simple pattern. It must not match the username, email address, the part before the @, or the person's name, and it must not match one of the account's recent passwords. The calling Session stays signed in. Every other Session of the User is revoked, outstanding password-reset links stop working, and the account's email address receives a password-changed notice.
          */
         readonly post: operations["changePassword"];
         readonly delete?: never;
@@ -1697,8 +1697,8 @@ export interface paths {
         readonly put?: never;
         readonly post?: never;
         /**
-         * Archive a Class with no active members or role bindings
-         * @description Archives one Class, but only when it has no active members or Role Bindings. Past enrollment and audit records are kept. Archiving never ends a membership or Role Binding for you.
+         * Archive a Class with no current or scheduled dependencies
+         * @description Archives one Class when it has no active or scheduled memberships or Role Bindings and every Sitting is Closed or Canceled. Past enrollment and audit records are kept. Archiving never ends a membership or Role Binding for you.
          */
         readonly delete: operations["archiveClass"];
         readonly options?: never;
@@ -2007,7 +2007,7 @@ export interface paths {
         readonly put?: never;
         /**
          * Stop an assistant session
-         * @description Stops the candidate’s assistant session and returns its recorded outcome, even if its environment is stopped or frozen. Repeating the request returns the same session.
+         * @description Records a stop request and returns the confirmed session outcome. If the machine is frozen or unavailable, the request remains pending and the environment owner retries when control resumes. The session keeps its reservation until exit is confirmed or submission seals the transcript. Repeating the request after confirmation returns the recorded outcome.
          */
         readonly post: operations["stopCandidateAssistantSession"];
         readonly delete?: never;
@@ -3369,6 +3369,29 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/v1/exams/{exam_id}/draft/resources/archive": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                /** @description The Exam identifier. */
+                readonly exam_id: components["parameters"]["ExamID"];
+            };
+            readonly cookie?: never;
+        };
+        /**
+         * Download every Draft resource as a ZIP
+         * @description Streams every resource as one ZIP, built while it is sent, so the response has no Content-Length. Each member is named by its position and display name, with an extension for its media type, and stored uncompressed. It needs the permission that reading each resource needs. If a resource can't be read partway through, the connection is cut rather than ending a ZIP that lacks it.
+         */
+        readonly get: operations["downloadExamDraftResourcesArchive"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/v1/exams/{exam_id}/draft/resources/order": {
         readonly parameters: {
             readonly query?: never;
@@ -3450,6 +3473,31 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/v1/exams/{exam_id}/draft/resources/{exam_resource_id}/restore": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                /** @description The Exam identifier. */
+                readonly exam_id: components["parameters"]["ExamID"];
+                /** @description The Exam Resource identifier. */
+                readonly exam_resource_id: components["parameters"]["ExamResourceID"];
+            };
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        /**
+         * Restore one Draft resource's file from a published revision
+         * @description Makes the Resource show the file that from_revision_id published for it, with nothing uploaded. The display name, description and position stay as they are. The change is made only if expected_revision still matches the Draft's current revision. A revision without this Resource fails with exam.resource.not_in_revision, and one that already matches with exam.resource.no_changes. A Resource removed from the Draft can't be restored.
+         */
+        readonly post: operations["restoreExamDraftResourceContent"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/v1/exams/{exam_id}/draft/starter-workspace": {
         readonly parameters: {
             readonly query?: never;
@@ -3465,6 +3513,29 @@ export interface paths {
          * @description Returns every file and directory in the Draft's Starter Workspace, sorted by path. When the Draft is published, these entries become the starting files of each candidate's Workspace. Files include their content version, size and digest. Read the content through the separate content operation.
          */
         readonly get: operations["listExamDraftStarterWorkspace"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/exams/{exam_id}/draft/starter-workspace/archive": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                /** @description The Exam identifier. */
+                readonly exam_id: components["parameters"]["ExamID"];
+            };
+            readonly cookie?: never;
+        };
+        /**
+         * Download the Draft Starter Workspace as a ZIP
+         * @description Streams the files and directories as one ZIP, built while it is sent, so the response has no Content-Length. Members keep their workspace paths and are stored uncompressed. It needs the permission that reading each file needs. If a file can't be read partway through, the connection is cut rather than ending a ZIP that lacks it. A path that isn't a directory is invalid.
+         */
+        readonly get: operations["downloadExamDraftStarterWorkspaceArchive"];
         readonly put?: never;
         readonly post?: never;
         readonly delete?: never;
@@ -3525,6 +3596,31 @@ export interface paths {
         readonly patch: operations["moveExamDraftStarterWorkspaceEntry"];
         readonly trace?: never;
     };
+    readonly "/api/v1/exams/{exam_id}/draft/starter-workspace/entries/{starter_workspace_entry_id}/restore": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                /** @description The Exam identifier. */
+                readonly exam_id: components["parameters"]["ExamID"];
+                /** @description The ID of a file or directory in the Draft's Starter Workspace. */
+                readonly starter_workspace_entry_id: components["parameters"]["StarterWorkspaceEntryID"];
+            };
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        /**
+         * Restore one Starter Workspace file from a published revision
+         * @description Gives the file the content from_revision_id published for it, at the file's current path, with nothing uploaded; its content_version is the revision's again. The change is made only if expected_revision still matches the Draft's current revision. A revision without this file fails with exam.starter_workspace.not_in_revision, a directory with exam.starter_workspace.entry_kind, and content that already matches with exam.starter_workspace.no_changes. A file removed from the Draft can't be restored.
+         */
+        readonly post: operations["restoreExamDraftStarterWorkspaceFile"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/v1/exams/{exam_id}/draft/starter-workspace/files": {
         readonly parameters: {
             readonly query?: never;
@@ -3571,6 +3667,29 @@ export interface paths {
          */
         readonly put: operations["replaceExamDraftStarterWorkspaceFileContent"];
         readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/exams/{exam_id}/draft/starter-workspace/moves": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                /** @description The Exam identifier. */
+                readonly exam_id: components["parameters"]["ExamID"];
+            };
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        /**
+         * Move several Starter Workspace entries at once
+         * @description Applies the moves in order, each under the rules of a single move and against the tree the earlier moves left, so two entries can swap paths through a third. A directory takes everything inside it along. Either every move happens or none does, and the Draft advances once. When a move is refused, the Problem Details `fields.item` names its zero-based index. The change is made only if expected_revision still matches the Draft's current revision. The response carries the new Draft revision; list the Starter Workspace to see the moved entries.
+         */
+        readonly post: operations["moveExamDraftStarterWorkspaceEntries"];
         readonly delete?: never;
         readonly options?: never;
         readonly head?: never;
@@ -3798,6 +3917,31 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/v1/exams/{exam_id}/revisions/{exam_revision_id}/resources/archive": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                /** @description The Exam identifier. */
+                readonly exam_id: components["parameters"]["ExamID"];
+                /** @description The ID of a published Revision of this Exam. */
+                readonly exam_revision_id: components["parameters"]["ExamRevisionID"];
+            };
+            readonly cookie?: never;
+        };
+        /**
+         * Download every resource a Revision froze as a ZIP
+         * @description Streams every resource the Revision froze as one ZIP, built while it is sent, so the response has no Content-Length. Each member is named by its position and display name, with an extension for its media type, and stored uncompressed. It needs the permission that reading each resource needs. If a resource can't be read partway through, the connection is cut rather than ending a ZIP that lacks it.
+         */
+        readonly get: operations["downloadExamRevisionResourcesArchive"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/v1/exams/{exam_id}/revisions/{exam_revision_id}/resources/{exam_resource_id}/content": {
         readonly parameters: {
             readonly query?: never;
@@ -3842,6 +3986,31 @@ export interface paths {
          * @description Returns every file and directory of the Starter Workspace the Revision froze, in path order, with each file's content version, media type, size and SHA-256 digest. It does not return file content.
          */
         readonly get: operations["listExamRevisionStarterWorkspace"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/exams/{exam_id}/revisions/{exam_revision_id}/starter-workspace/archive": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                /** @description The Exam identifier. */
+                readonly exam_id: components["parameters"]["ExamID"];
+                /** @description The ID of a published Revision of this Exam. */
+                readonly exam_revision_id: components["parameters"]["ExamRevisionID"];
+            };
+            readonly cookie?: never;
+        };
+        /**
+         * Download a Revision's Starter Workspace as a ZIP
+         * @description Streams the frozen files and directories as one ZIP, built while it is sent, so the response has no Content-Length. Members keep their workspace paths and are stored uncompressed. It needs the permission that reading each file needs. If a file can't be read partway through, the connection is cut rather than ending a ZIP that lacks it. A path that isn't a directory is invalid.
+         */
+        readonly get: operations["downloadExamRevisionStarterWorkspaceArchive"];
         readonly put?: never;
         readonly post?: never;
         readonly delete?: never;
@@ -4573,7 +4742,7 @@ export interface paths {
         readonly put?: never;
         /**
          * Create a Sitting export
-         * @description Needs an interactive Session and the separate `exam.records.export` permission, held through current Exam Manager status and membership of the exact Academic Unit, or through its scoped override. The caller also needs ordinary view access to every selected Submission, and a Sitting export also needs Sitting view access. An integrity export also needs current Exam Manager status on this exact Exam and the dedicated Browser Activity view permission. These are checked when the export is created, replayed, read and downloaded, and the general export override can't bypass them. Candidates can't export their own records. Personal Access Tokens are rejected. Choose work, integrity or both explicitly. The whole selected scope is captured at once, so a Sitting archive is never partial. The limits are 200 Submissions, 50,000 workspace entries, 50,000 structured records, 8 GiB of original files and 64 MiB of structured JSON. A request over any limit is rejected. The policy's export lifetime must be set to 1 to 7 days. While it is 0, exports can't be created until someone changes it. The expiry counts from when the request is made, and the archive must be built within 24 hours. The audit record, the build Job and the protection of the selected source records are saved together. A retry returns the same export and never extends its expiry. The archive holds the original workspace files, structured records, a manifest and SHA-256 hashes. Archives can't be imported back.
+         * @description Needs an interactive Session and the separate `exam.records.export` permission, held through current Exam Manager status and membership of the exact Academic Unit, or through its scoped override. The caller also needs ordinary view access to every selected Submission, and a Sitting export also needs Sitting view access. Integrity and Browser Activity exports also need current Exam Manager status on this exact Exam and the dedicated Browser Activity view permission. These are checked when the export is created, replayed, read and downloaded, and the general export override can't bypass them. Candidates can't export their own records. Personal Access Tokens are rejected. Choose work, integrity, both or Browser Activity alone. The whole selected scope is captured at once, so a Sitting archive is never partial. The limits are 200 Submissions, 50,000 workspace entries, 50,000 structured records, 8 GiB of original files and 64 MiB of structured JSON. A request over any limit is rejected. The policy's export lifetime must be set to 1 to 7 days. While it is 0, exports can't be created until someone changes it. The expiry counts from when the request is made, and the archive must be built within 24 hours. The audit record, the build Job and the protection of the selected source records are saved together. A retry returns the same export and never extends its expiry. The archive holds the original workspace files, structured records, a manifest and SHA-256 hashes. Archives can't be imported back.
          */
         readonly post: operations["createSittingExport"];
         readonly delete?: never;
@@ -4591,7 +4760,7 @@ export interface paths {
         };
         /**
          * Get a Sitting export
-         * @description Needs an interactive Session and the separate `exam.records.export` permission, held through current Exam Manager status and membership of the exact Academic Unit, or through its scoped override. The caller also needs ordinary view access to every selected Submission, and a Sitting export also needs Sitting view access. An integrity export also needs current Exam Manager status on this exact Exam and the dedicated Browser Activity view permission. These are checked when the export is created, replayed, read and downloaded, and the general export override can't bypass them. Candidates can't export their own records. Personal Access Tokens are rejected. Only the User who requested the export can read it. Credentials, ordinary read access and the exact scope are checked again on every read. The state is `queued`, `ready`, `failed` or `expired`. An expired export never returns its content hash or anything that could fetch the archive. The expiry shown is fixed, even if the policy changes later. No storage keys or public download URLs are returned.
+         * @description Needs an interactive Session and the separate `exam.records.export` permission, held through current Exam Manager status and membership of the exact Academic Unit, or through its scoped override. The caller also needs ordinary view access to every selected Submission, and a Sitting export also needs Sitting view access. Integrity and Browser Activity exports also need current Exam Manager status on this exact Exam and the dedicated Browser Activity view permission. These are checked when the export is created, replayed, read and downloaded, and the general export override can't bypass them. Candidates can't export their own records. Personal Access Tokens are rejected. Only the User who requested the export can read it. Credentials, ordinary read access and the exact scope are checked again on every read. The state is `queued`, `ready`, `failed` or `expired`. An expired export never returns its content hash or anything that could fetch the archive. The expiry shown is fixed, even if the policy changes later. No storage keys or public download URLs are returned.
          */
         readonly get: operations["getSittingExport"];
         readonly put?: never;
@@ -4611,7 +4780,7 @@ export interface paths {
         };
         /**
          * Download a Sitting export
-         * @description Needs an interactive Session and the separate `exam.records.export` permission, held through current Exam Manager status and membership of the exact Academic Unit, or through its scoped override. The caller also needs ordinary view access to every selected Submission, and a Sitting export also needs Sitting view access. An integrity export also needs current Exam Manager status on this exact Exam and the dedicated Browser Activity view permission. These are checked when the export is created, replayed, read and downloaded, and the general export override can't bypass them. Candidates can't export their own records. Personal Access Tokens are rejected. Only the User who requested the export can download it, while it is ready and unexpired, with current credentials and ordinary read access. The response is an `application/zip` attachment with private, no-store caching and a safe file name. No presigned or public URL is issued. The `ETag` header and the `archive_sha256` field give the SHA-256 of the whole ZIP, and `manifest.json` lists the size and SHA-256 of each data file. Hashes detect changes but aren't a signature. Expiry blocks new downloads but doesn't cut off a download already in progress. Cleanup later checks that the archive is gone from current storage. It can't certify secure erasure of the storage media, or removal from backups, earlier object versions or replicas that operators manage.
+         * @description Needs an interactive Session and the separate `exam.records.export` permission, held through current Exam Manager status and membership of the exact Academic Unit, or through its scoped override. The caller also needs ordinary view access to every selected Submission, and a Sitting export also needs Sitting view access. Integrity and Browser Activity exports also need current Exam Manager status on this exact Exam and the dedicated Browser Activity view permission. These are checked when the export is created, replayed, read and downloaded, and the general export override can't bypass them. Candidates can't export their own records. Personal Access Tokens are rejected. Only the User who requested the export can download it, while it is ready and unexpired, with current credentials and ordinary read access. The response is an `application/zip` attachment with private, no-store caching and a safe file name. No presigned or public URL is issued. The `ETag` header and the `archive_sha256` field give the SHA-256 of the whole ZIP, and `manifest.json` lists the size and SHA-256 of each data file. Hashes detect changes but aren't a signature. Expiry blocks new downloads but doesn't cut off a download already in progress. Cleanup later checks that the archive is gone from current storage. It can't certify secure erasure of the storage media, or removal from backups, earlier object versions or replicas that operators manage.
          */
         readonly get: operations["downloadSittingExport"];
         readonly put?: never;
@@ -4807,7 +4976,7 @@ export interface paths {
         readonly put?: never;
         /**
          * Create a Submission export
-         * @description Needs an interactive Session and the separate `exam.records.export` permission, held through current Exam Manager status and membership of the exact Academic Unit, or through its scoped override. The caller also needs ordinary view access to every selected Submission, and a Sitting export also needs Sitting view access. An integrity export also needs current Exam Manager status on this exact Exam and the dedicated Browser Activity view permission. These are checked when the export is created, replayed, read and downloaded, and the general export override can't bypass them. Candidates can't export their own records. Personal Access Tokens are rejected. Choose work, integrity or both explicitly. The whole selected scope is captured at once, so a Sitting archive is never partial. The limits are 200 Submissions, 50,000 workspace entries, 50,000 structured records, 8 GiB of original files and 64 MiB of structured JSON. A request over any limit is rejected. The policy's export lifetime must be set to 1 to 7 days. While it is 0, exports can't be created until someone changes it. The expiry counts from when the request is made, and the archive must be built within 24 hours. The audit record, the build Job and the protection of the selected source records are saved together. A retry returns the same export and never extends its expiry. The archive holds the original workspace files, structured records, a manifest and SHA-256 hashes. Archives can't be imported back.
+         * @description Needs an interactive Session and the separate `exam.records.export` permission, held through current Exam Manager status and membership of the exact Academic Unit, or through its scoped override. The caller also needs ordinary view access to every selected Submission, and a Sitting export also needs Sitting view access. Integrity and Browser Activity exports also need current Exam Manager status on this exact Exam and the dedicated Browser Activity view permission. These are checked when the export is created, replayed, read and downloaded, and the general export override can't bypass them. Candidates can't export their own records. Personal Access Tokens are rejected. Choose work, integrity, both or Browser Activity alone. The whole selected scope is captured at once, so a Sitting archive is never partial. The limits are 200 Submissions, 50,000 workspace entries, 50,000 structured records, 8 GiB of original files and 64 MiB of structured JSON. A request over any limit is rejected. The policy's export lifetime must be set to 1 to 7 days. While it is 0, exports can't be created until someone changes it. The expiry counts from when the request is made, and the archive must be built within 24 hours. The audit record, the build Job and the protection of the selected source records are saved together. A retry returns the same export and never extends its expiry. The archive holds the original workspace files, structured records, a manifest and SHA-256 hashes. Archives can't be imported back.
          */
         readonly post: operations["createSubmissionExport"];
         readonly delete?: never;
@@ -4825,7 +4994,7 @@ export interface paths {
         };
         /**
          * Get a Submission export
-         * @description Needs an interactive Session and the separate `exam.records.export` permission, held through current Exam Manager status and membership of the exact Academic Unit, or through its scoped override. The caller also needs ordinary view access to every selected Submission, and a Sitting export also needs Sitting view access. An integrity export also needs current Exam Manager status on this exact Exam and the dedicated Browser Activity view permission. These are checked when the export is created, replayed, read and downloaded, and the general export override can't bypass them. Candidates can't export their own records. Personal Access Tokens are rejected. Only the User who requested the export can read it. Credentials, ordinary read access and the exact scope are checked again on every read. The state is `queued`, `ready`, `failed` or `expired`. An expired export never returns its content hash or anything that could fetch the archive. The expiry shown is fixed, even if the policy changes later. No storage keys or public download URLs are returned.
+         * @description Needs an interactive Session and the separate `exam.records.export` permission, held through current Exam Manager status and membership of the exact Academic Unit, or through its scoped override. The caller also needs ordinary view access to every selected Submission, and a Sitting export also needs Sitting view access. Integrity and Browser Activity exports also need current Exam Manager status on this exact Exam and the dedicated Browser Activity view permission. These are checked when the export is created, replayed, read and downloaded, and the general export override can't bypass them. Candidates can't export their own records. Personal Access Tokens are rejected. Only the User who requested the export can read it. Credentials, ordinary read access and the exact scope are checked again on every read. The state is `queued`, `ready`, `failed` or `expired`. An expired export never returns its content hash or anything that could fetch the archive. The expiry shown is fixed, even if the policy changes later. No storage keys or public download URLs are returned.
          */
         readonly get: operations["getSubmissionExport"];
         readonly put?: never;
@@ -4845,7 +5014,7 @@ export interface paths {
         };
         /**
          * Download a Submission export
-         * @description Needs an interactive Session and the separate `exam.records.export` permission, held through current Exam Manager status and membership of the exact Academic Unit, or through its scoped override. The caller also needs ordinary view access to every selected Submission, and a Sitting export also needs Sitting view access. An integrity export also needs current Exam Manager status on this exact Exam and the dedicated Browser Activity view permission. These are checked when the export is created, replayed, read and downloaded, and the general export override can't bypass them. Candidates can't export their own records. Personal Access Tokens are rejected. Only the User who requested the export can download it, while it is ready and unexpired, with current credentials and ordinary read access. The response is an `application/zip` attachment with private, no-store caching and a safe file name. No presigned or public URL is issued. The `ETag` header and the `archive_sha256` field give the SHA-256 of the whole ZIP, and `manifest.json` lists the size and SHA-256 of each data file. Hashes detect changes but aren't a signature. Expiry blocks new downloads but doesn't cut off a download already in progress. Cleanup later checks that the archive is gone from current storage. It can't certify secure erasure of the storage media, or removal from backups, earlier object versions or replicas that operators manage.
+         * @description Needs an interactive Session and the separate `exam.records.export` permission, held through current Exam Manager status and membership of the exact Academic Unit, or through its scoped override. The caller also needs ordinary view access to every selected Submission, and a Sitting export also needs Sitting view access. Integrity and Browser Activity exports also need current Exam Manager status on this exact Exam and the dedicated Browser Activity view permission. These are checked when the export is created, replayed, read and downloaded, and the general export override can't bypass them. Candidates can't export their own records. Personal Access Tokens are rejected. Only the User who requested the export can download it, while it is ready and unexpired, with current credentials and ordinary read access. The response is an `application/zip` attachment with private, no-store caching and a safe file name. No presigned or public URL is issued. The `ETag` header and the `archive_sha256` field give the SHA-256 of the whole ZIP, and `manifest.json` lists the size and SHA-256 of each data file. Hashes detect changes but aren't a signature. Expiry blocks new downloads but doesn't cut off a download already in progress. Cleanup later checks that the archive is gone from current storage. It can't certify secure erasure of the storage media, or removal from backups, earlier object versions or replicas that operators manage.
          */
         readonly get: operations["downloadSubmissionExport"];
         readonly put?: never;
@@ -4874,6 +5043,29 @@ export interface paths {
          * @description Needs a Session and the separate `exam.records.complete` action, held through current Exam Manager status and membership of the exact Academic Unit, or through its scoped override. The Sitting must be Closed, and the waiver revision, Review revision and discrepancy count you send must match the current ones. Send waiver revision 0 to record the first decision. A candidate can't waive their own Review. A waiver is rejected while Flags are still undecided, and for a Review that is already finalized. Newly accepted discrepancies or later edits invalidate the waiver. The private reason is stored only in the waiver record and the protected retry result. The audit record holds only the reason code and IDs. Once the integrity records are retired, this action and its replay are rejected.
          */
         readonly post: operations["waiveSubmissionReview"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/exams/{exam_id}/unarchive": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                /** @description The Exam identifier. */
+                readonly exam_id: components["parameters"]["ExamID"];
+            };
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        /**
+         * Restore an archived Exam
+         * @description Returns an archived Exam to active use, so its Draft and Sittings can change again. Needs the same permission as archiving. The change is made only if expected_revision still matches the Exam's current revision. Archiving deleted nothing, so the Exam comes back exactly as it was archived. An Exam that is not archived fails with exam.active.
+         */
+        readonly post: operations["unarchiveExam"];
         readonly delete?: never;
         readonly options?: never;
         readonly head?: never;
@@ -6503,6 +6695,29 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/v1/submissions/{submission_id}/assistant-transcript/export": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                /** @description The Submission identifier. */
+                readonly submission_id: components["parameters"]["SubmissionID"];
+            };
+            readonly cookie?: never;
+        };
+        /**
+         * Download the assistant transcript sealed with a Submission
+         * @description Returns the whole sealed transcript as one JSON file to download, in the candidate export's shape. It needs the transcript's integrity-view authorization and also exam.records.export on the Submission, because the file leaves Proctor; the export is audited. A manager can't export their own Submission. Private, no-store.
+         */
+        readonly get: operations["exportSubmissionAssistantTranscript"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/v1/submissions/{submission_id}/assistant-usage": {
         readonly parameters: {
             readonly query?: never;
@@ -7900,7 +8115,7 @@ export interface paths {
         };
         /**
          * Upgrade to the WebSocket protocol
-         * @description Opens a Proctor WebSocket connection for a signed-in Session. The first `hello` message gives the connection's ID and its starting sequence number, which goes up with every message. To reconnect, send the old `connection_id` and the last `sequence_number` you processed. If the same server node still has the missed messages, it sends them again. Otherwise it sends `resync_required`, and the client should reload its state.
+         * @description Opens a Proctor WebSocket connection for a signed-in Session. A fresh connection starts with `hello` at sequence 1. To reconnect, send the old `connection_id` and the last `sequence_number` you processed. On successful resume the server replays missed events in order, then sends a new `hello` with `resumed: true` at the next sequence. If it cannot resume, it sends `hello` on a new connection followed by `resync_required`. Refetch the current state over HTTP before processing further events.
          */
         readonly get: operations["connectWebSocket"];
         readonly put?: never;
@@ -8914,7 +9129,7 @@ export interface components {
             readonly items: readonly components["schemas"]["AssistantModel"][];
             readonly next_cursor?: components["schemas"]["NextCursor"];
         };
-        /** @description Frozen assistant allowances. Instructions and avoided concepts are visible to managers only. Only Tutor is currently available. */
+        /** @description Frozen assistant allowances. Instructions and avoided concepts are visible to managers only. The level can't exceed the chosen profile's max_level, and agent also needs execution. */
         readonly AssistantPolicy: {
             /** @enum {string} */
             readonly approvals: "always_ask" | "auto_within_level";
@@ -10744,7 +10959,7 @@ export interface components {
             readonly workspace_id: components["schemas"]["ID"];
         };
         readonly ChangePasswordRequest: {
-            /** @description The new local password. It must meet the password rules and must not contain the username, the part of the email address before the @, or the person's name. When the server keeps a password history, it must not match a recent password. */
+            /** @description The new local password. It must meet the password rules and must not match the username, email address, the part before the @, or the person's name. When the server keeps a password history, it must not match a recent password. */
             readonly password: string;
         };
         /** @description The new email address. It is stored as unverified. */
@@ -11205,7 +11420,7 @@ export interface components {
         };
         /** @description Categories to include in a new export. */
         readonly CreateExamExportRequest: {
-            /** @description What to export: work, integrity, or both, or Browser Activity on its own. Browser Activity needs current Exam Manager status on this exact Exam and the dedicated history permission. Other exports never contain browsing URLs. */
+            /** @description What to export: work, integrity, or both, or Browser Activity on its own. Integrity and Browser Activity both need current Exam Manager status on this exact Exam and the dedicated history permission. Other exports never contain browsing URLs. */
             readonly categories: readonly ("work" | "integrity" | "browser_activity")[];
         };
         readonly CreateExamRequest: {
@@ -12283,7 +12498,7 @@ export interface components {
             readonly user_id: components["schemas"]["ID"];
         };
         readonly EnrollPasswordRequest: {
-            /** @description The local password to add. It must meet the password rules and must not contain the username, the part of the email address before the @, or the person's name. */
+            /** @description The local password to add. It must meet the password rules and must not match the username, email address, the part before the @, or the person's name. */
             readonly password: string;
         };
         /** @description One page of the collection in its stable order. */
@@ -12344,7 +12559,7 @@ export interface components {
          * @description Machine-readable error code. Later versions may add values. Show your own label for each value, and a general message for one you don't recognize.
          * @enum {string}
          */
-        readonly ErrorCode: "academic_administration_preview.authorization_lost" | "academic_administration_preview.conflict" | "academic_administration_preview.expired" | "academic_administration_preview.target_conflict" | "academic_administration_preview.too_many_users" | "academic_period.conflict" | "academic_period.invalid" | "academic_unit.conflict" | "academic_unit.invalid" | "academic_unit_member.conflict" | "academic_unit_member.invalid" | "access_policy.blocked" | "access_policy.invalid" | "access_policy.revision_conflict" | "access_policy.unavailable" | "administration.unavailable" | "administrator_recovery.invalid" | "administrator_recovery.unavailable" | "affiliation.conflict" | "affiliation.invalid" | "affiliation.student_has_active_enrollment" | "allowed_actions.invalid" | "assistant_profile.invalid" | "assistant_profile.limit_reached" | "assistant_profile.name_in_use" | "assistant_profile.not_found" | "assistant_profile.unavailable" | "assistant_provider.not_found" | "assistant_provider.unavailable" | "audit.export.expired" | "audit.export.limit" | "audit.export.not_found" | "audit.export.not_ready" | "audit.export.policy_unconfigured" | "audit.export.unavailable" | "audit.internal" | "audit.query.invalid" | "audit.unavailable" | "authentication.account_recovery.unavailable" | "authentication.account_token.invalid" | "authentication.client_type.invalid" | "authentication.credential_ambiguous" | "authentication.credentials_invalid" | "authentication.csrf.invalid" | "authentication.desktop_authorization.account_session_locked" | "authentication.desktop_authorization.disabled" | "authentication.desktop_authorization.incompatible" | "authentication.desktop_authorization.invalid" | "authentication.desktop_authorization.rejected" | "authentication.desktop_authorization.unavailable" | "authentication.desktop_reauthentication.denied" | "authentication.desktop_reauthentication.invalid" | "authentication.dpop.invalid" | "authentication.dpop.replayed" | "authentication.dpop.unavailable" | "authentication.dpop.use_nonce" | "authentication.email_change_undo.conflict" | "authentication.external.account_conflict" | "authentication.external.account_not_linked" | "authentication.external.invalid" | "authentication.external.provider_not_found" | "authentication.external.rejected" | "authentication.external.request.invalid" | "authentication.external.second_factor_expired" | "authentication.external.unavailable" | "authentication.internal" | "authentication.method.conflict" | "authentication.method.disabled" | "authentication.method.last_usable" | "authentication.method.not_found" | "authentication.method.provider_conflict" | "authentication.method.unavailable" | "authentication.mfa.code_invalid" | "authentication.mfa.conflict" | "authentication.mfa.disabled" | "authentication.mfa.enrollment_required" | "authentication.mfa.not_found" | "authentication.mfa.rekey.conflict" | "authentication.mfa.rekey.invalid" | "authentication.mfa.required" | "authentication.mfa.reset_invalid" | "authentication.mfa.unavailable" | "authentication.password.common_invalid" | "authentication.password.identity_invalid" | "authentication.password.invalid" | "authentication.password.pattern_invalid" | "authentication.password.reused" | "authentication.rate_limit_unavailable" | "authentication.rate_limited" | "authentication.reauthentication_method_required" | "authentication.reauthentication_required" | "authentication.registration.invalid" | "authentication.registration.invitation_required" | "authentication.registration.unavailable" | "authentication.required" | "authentication.session.invalid" | "authentication.session_required" | "authentication.sessions.maximum_reached" | "authentication.strong_required" | "authentication.token_invalid" | "authentication.user.conflict" | "authentication.user.invalid" | "authorization.denied" | "authorization.request.invalid" | "authorization.unavailable" | "class.conflict" | "class.enrollment_conflict" | "class.invalid" | "class_member.invalid" | "class_member.student_affiliation_required" | "desktop_compatibility_policy.invalid" | "desktop_compatibility_policy.revision_conflict" | "desktop_compatibility_policy.unavailable" | "desktop_registration.invalid" | "desktop_registration.revoked" | "desktop_registration.unavailable" | "environment_profile.invalid" | "environment_profile.limit_reached" | "environment_profile.name_in_use" | "environment_profile.not_found" | "environment_profile.unavailable" | "exam.archived" | "exam.assistant.disabled" | "exam.assistant.profile_unusable" | "exam.attempt.already_connected" | "exam.attempt.assistant_approval_conflict" | "exam.attempt.assistant_approval_not_found" | "exam.attempt.assistant_budget_exhausted" | "exam.attempt.assistant_busy" | "exam.attempt.assistant_disabled" | "exam.attempt.assistant_session_limit" | "exam.attempt.assistant_session_not_found" | "exam.attempt.assistant_turn_not_found" | "exam.attempt.assistant_unavailable" | "exam.attempt.browser_activity_conflict" | "exam.attempt.configuration_frozen" | "exam.attempt.configuration_required" | "exam.attempt.configuration_stale" | "exam.attempt.configuration_unsupported" | "exam.attempt.conflict" | "exam.attempt.connection_closed" | "exam.attempt.connection_lost" | "exam.attempt.continuity_invalid" | "exam.attempt.correction_conflict" | "exam.attempt.desktop_incompatible" | "exam.attempt.environment_changed" | "exam.attempt.environment_ended" | "exam.attempt.environment_not_found" | "exam.attempt.environment_not_running" | "exam.attempt.environment_unavailable" | "exam.attempt.focus_loss_conflict" | "exam.attempt.help_disabled" | "exam.attempt.help_limit_reached" | "exam.attempt.help_request_waiting" | "exam.attempt.invalid" | "exam.attempt.join_closed" | "exam.attempt.management_authority_conflict" | "exam.attempt.not_found" | "exam.attempt.preview_connection_ended" | "exam.attempt.preview_limit_reached" | "exam.attempt.preview_not_allowed" | "exam.attempt.preview_port_closed" | "exam.attempt.registered_desktop_required" | "exam.attempt.renewal_conflict" | "exam.attempt.revision_conflict" | "exam.attempt.screen_clip_incomplete" | "exam.attempt.screen_clip_limit_reached" | "exam.attempt.screen_clip_too_large" | "exam.attempt.screen_recording_off" | "exam.attempt.sitting_not_open" | "exam.attempt.state_conflict" | "exam.attempt.suspension_conflict" | "exam.attempt.terminal_exited" | "exam.attempt.terminal_limit_reached" | "exam.attempt.terminal_not_found" | "exam.attempt.unavailable" | "exam.attempt.workspace.content_conflict" | "exam.attempt.workspace.cursor_conflict" | "exam.attempt.workspace.directory_not_empty" | "exam.attempt.workspace.entry_conflict" | "exam.attempt.workspace.entry_limit" | "exam.attempt.workspace.object_conflict" | "exam.attempt.workspace.path_conflict" | "exam.attempt.workspace.rate_limited" | "exam.attempt.workspace.size_limit" | "exam.browser.source_budget_exhausted" | "exam.conflict" | "exam.delivery.append_rate_limited" | "exam.delivery.batch_conflict" | "exam.delivery.control_rate_limited" | "exam.delivery.declaration_conflict" | "exam.delivery.detail_budget_exhausted" | "exam.delivery.metadata_capacity" | "exam.delivery.pending_capacity" | "exam.delivery.replay_window_exceeded" | "exam.delivery.sequence_limit" | "exam.delivery.summary_rate_limited" | "exam.delivery.upload_expired" | "exam.draft.no_changes" | "exam.draft.revision_conflict" | "exam.execution.disabled" | "exam.execution.profile_unusable" | "exam.export.claim_lost" | "exam.export.conflict" | "exam.export.expired" | "exam.export.limit" | "exam.export.not_found" | "exam.export.not_ready" | "exam.export.policy_unconfigured" | "exam.export.scope_changed" | "exam.export.source_retired" | "exam.export.unavailable" | "exam.integrity_review.incomplete" | "exam.integrity_review.invalid" | "exam.integrity_review.not_found" | "exam.integrity_review.result_released" | "exam.integrity_review.revision_conflict" | "exam.integrity_review.state_conflict" | "exam.integrity_review.too_large" | "exam.integrity_review.unavailable" | "exam.integrity_review.upload_window_conflict" | "exam.invalid" | "exam.manager.candidate_conflict" | "exam.manager.exists" | "exam.manager.ineligible" | "exam.manager.not_found" | "exam.manager.owner_protected" | "exam.not_found" | "exam.owner.no_changes" | "exam.resource.conflict" | "exam.resource.content_invalid" | "exam.resource.invalid" | "exam.resource.limit" | "exam.resource.no_changes" | "exam.resource.not_found" | "exam.resource.order_invalid" | "exam.resource.revision_conflict" | "exam.resource.unavailable" | "exam.resource.upload_invalid" | "exam.revision.capacity_exceeded" | "exam.revision.no_changes" | "exam.revision_conflict" | "exam.security.attempt_not_ready" | "exam.security.catalog_missing" | "exam.security.configuration_unsupported" | "exam.security.control_conflict" | "exam.security.interaction_blocked" | "exam.security.policy_changed" | "exam.security.preflight_consumed" | "exam.security.preflight_expired" | "exam.security.preflight_rate_limited" | "exam.security.preflight_report_changed" | "exam.security.preflight_required" | "exam.security.preflight_superseded" | "exam.security.readiness_unmet" | "exam.security.resume_required" | "exam.security.session_changed" | "exam.security.unsupported_capability" | "exam.sitting.class_ineligible" | "exam.sitting.conflict" | "exam.sitting.correction.conflict" | "exam.sitting.correction.content_invalid" | "exam.sitting.correction.invalid" | "exam.sitting.correction.limit" | "exam.sitting.correction.manifest_conflict" | "exam.sitting.correction.no_changes" | "exam.sitting.correction.not_found" | "exam.sitting.correction.stage_conflict" | "exam.sitting.correction.unavailable" | "exam.sitting.deadline_reached" | "exam.sitting.extension_not_later" | "exam.sitting.invalid" | "exam.sitting.no_changes" | "exam.sitting.not_found" | "exam.sitting.revision_conflict" | "exam.sitting.schedule_not_future" | "exam.sitting.schedule_outside_period" | "exam.sitting.state_conflict" | "exam.sitting.unavailable" | "exam.starter_workspace.conflict" | "exam.starter_workspace.content_conflict" | "exam.starter_workspace.directory_not_empty" | "exam.starter_workspace.entry_kind" | "exam.starter_workspace.entry_limit" | "exam.starter_workspace.invalid" | "exam.starter_workspace.move_conflict" | "exam.starter_workspace.no_changes" | "exam.starter_workspace.not_found" | "exam.starter_workspace.object_conflict" | "exam.starter_workspace.parent_not_found" | "exam.starter_workspace.path_conflict" | "exam.starter_workspace.total_size_limit" | "exam.starter_workspace.unavailable" | "exam.starter_workspace.upload_expired" | "exam.unavailable" | "file.storage_moving" | "health.not_live" | "health.not_ready" | "idempotency.conflict" | "idempotency.in_progress" | "idempotency.key_invalid" | "idempotency.key_required" | "idempotency.not_supported" | "installation.already_initialized" | "installation.bootstrap_denied" | "installation.unavailable" | "institution.conflict" | "institution.invalid" | "invitation.address_mismatch" | "invitation.class_period_conflict" | "invitation.conflict" | "invitation.invalid" | "invitation.mail_unavailable" | "invitation.query.invalid" | "invitation.role_not_delegable" | "invitation.unavailable" | "invitation.user_invalid" | "job.cancel.unsupported" | "job.conflict" | "job.query.invalid" | "job.retry.unsupported" | "job.unavailable" | "mail.conflict" | "mail.query.invalid" | "mail.recipient_ineligible" | "mail.recipient_unverified" | "mail.rekey.conflict" | "mail.rekey.invalid" | "mail.test.rate_limited" | "mail.unavailable" | "mfa.required_by_policy" | "notification.unavailable" | "onboarding_batch.duplicate" | "onboarding_import.conflict" | "onboarding_import.file_invalid" | "onboarding_import.unavailable" | "personal_access_token.invalid" | "personal_access_token.maximum_reached" | "personal_access_token.unavailable" | "plugin.invalid" | "plugin.not_found" | "plugin.required" | "plugin.revision_conflict" | "plugin.unavailable" | "profile_picture.invalid" | "profile_picture.unavailable" | "programme.conflict" | "programme.invalid" | "programme_level.conflict" | "programme_level.invalid" | "recent_items.invalid" | "recent_items.unavailable" | "request.invalid" | "request.too_large" | "resource.not_found" | "retention.conflict" | "retention.invalid" | "retention.unavailable" | "retention_policy.invalid" | "retention_policy.revision_conflict" | "retention_policy.unavailable" | "role.built_in.protected" | "role.conflict" | "role.invalid" | "role.permission.invalid" | "role_binding.conflict" | "role_binding.invalid" | "role_binding.last_system_admin" | "role_binding.scope_member_required" | "role_binding.system_admin_scope_invalid" | "route.method_not_allowed" | "route.not_found" | "search.query.invalid" | "search.rate_limited" | "server.internal" | "service.busy" | "session.desktop_named_by_registration" | "session.id.invalid" | "session.invalid" | "session.not_found" | "settings.data_key_conflict" | "settings.editing_unavailable" | "settings.invalid" | "settings.node_online" | "settings.not_found" | "settings.revision_conflict" | "settings.storage_move_conflict" | "settings.test.failed" | "settings.test.rate_limited" | "settings.unavailable" | "student_progression.conflict" | "student_progression.effective_date_conflict" | "student_progression.lineage_conflict" | "student_progression.roster_too_large" | "student_progression.target_conflict" | "student_progression.unavailable" | "user.conflict" | "user.invalid" | "user.last_system_admin" | "user_settings.format_unsupported" | "user_settings.invalid" | "user_settings.revision_conflict" | "user_settings.unavailable" | "websocket.action.unknown" | "websocket.internal" | "websocket.origin.invalid" | "websocket.rate_limited" | "websocket.request.invalid" | "websocket.subscription.invalid" | "websocket.subscription.limit" | "websocket.unavailable";
+        readonly ErrorCode: "academic_administration_preview.authorization_lost" | "academic_administration_preview.conflict" | "academic_administration_preview.expired" | "academic_administration_preview.target_conflict" | "academic_administration_preview.too_many_users" | "academic_period.conflict" | "academic_period.invalid" | "academic_unit.conflict" | "academic_unit.invalid" | "academic_unit_member.conflict" | "academic_unit_member.invalid" | "access_policy.blocked" | "access_policy.invalid" | "access_policy.revision_conflict" | "access_policy.unavailable" | "administration.unavailable" | "administrator_recovery.invalid" | "administrator_recovery.unavailable" | "affiliation.conflict" | "affiliation.invalid" | "affiliation.student_has_active_enrollment" | "allowed_actions.invalid" | "assistant_profile.invalid" | "assistant_profile.limit_reached" | "assistant_profile.name_in_use" | "assistant_profile.not_found" | "assistant_profile.unavailable" | "assistant_provider.not_found" | "assistant_provider.unavailable" | "audit.export.expired" | "audit.export.limit" | "audit.export.not_found" | "audit.export.not_ready" | "audit.export.policy_unconfigured" | "audit.export.unavailable" | "audit.internal" | "audit.query.invalid" | "audit.unavailable" | "authentication.account_recovery.unavailable" | "authentication.account_token.invalid" | "authentication.client_type.invalid" | "authentication.credential_ambiguous" | "authentication.credentials_invalid" | "authentication.csrf.invalid" | "authentication.desktop_authorization.account_session_locked" | "authentication.desktop_authorization.disabled" | "authentication.desktop_authorization.incompatible" | "authentication.desktop_authorization.invalid" | "authentication.desktop_authorization.rejected" | "authentication.desktop_authorization.unavailable" | "authentication.desktop_reauthentication.denied" | "authentication.desktop_reauthentication.invalid" | "authentication.dpop.invalid" | "authentication.dpop.replayed" | "authentication.dpop.unavailable" | "authentication.dpop.use_nonce" | "authentication.email_change_undo.conflict" | "authentication.external.account_conflict" | "authentication.external.account_not_linked" | "authentication.external.invalid" | "authentication.external.provider_not_found" | "authentication.external.rejected" | "authentication.external.request.invalid" | "authentication.external.second_factor_expired" | "authentication.external.unavailable" | "authentication.internal" | "authentication.method.conflict" | "authentication.method.disabled" | "authentication.method.last_usable" | "authentication.method.not_found" | "authentication.method.provider_conflict" | "authentication.method.unavailable" | "authentication.mfa.code_invalid" | "authentication.mfa.conflict" | "authentication.mfa.disabled" | "authentication.mfa.enrollment_required" | "authentication.mfa.not_found" | "authentication.mfa.rekey.conflict" | "authentication.mfa.rekey.invalid" | "authentication.mfa.required" | "authentication.mfa.reset_invalid" | "authentication.mfa.unavailable" | "authentication.password.common_invalid" | "authentication.password.identity_invalid" | "authentication.password.invalid" | "authentication.password.pattern_invalid" | "authentication.password.reused" | "authentication.rate_limit_unavailable" | "authentication.rate_limited" | "authentication.reauthentication_method_required" | "authentication.reauthentication_required" | "authentication.registration.invalid" | "authentication.registration.invitation_required" | "authentication.registration.unavailable" | "authentication.required" | "authentication.session.invalid" | "authentication.session_required" | "authentication.sessions.maximum_reached" | "authentication.strong_required" | "authentication.token_invalid" | "authentication.user.conflict" | "authentication.user.invalid" | "authorization.denied" | "authorization.request.invalid" | "authorization.unavailable" | "class.conflict" | "class.enrollment_conflict" | "class.invalid" | "class_member.invalid" | "class_member.student_affiliation_required" | "desktop_compatibility_policy.invalid" | "desktop_compatibility_policy.revision_conflict" | "desktop_compatibility_policy.unavailable" | "desktop_registration.invalid" | "desktop_registration.revoked" | "desktop_registration.unavailable" | "environment_profile.invalid" | "environment_profile.limit_reached" | "environment_profile.name_in_use" | "environment_profile.not_found" | "environment_profile.unavailable" | "exam.active" | "exam.archived" | "exam.assistant.disabled" | "exam.assistant.profile_unusable" | "exam.attempt.already_connected" | "exam.attempt.assistant_approval_conflict" | "exam.attempt.assistant_approval_not_found" | "exam.attempt.assistant_budget_exhausted" | "exam.attempt.assistant_busy" | "exam.attempt.assistant_disabled" | "exam.attempt.assistant_session_limit" | "exam.attempt.assistant_session_not_found" | "exam.attempt.assistant_turn_not_found" | "exam.attempt.assistant_unavailable" | "exam.attempt.browser_activity_conflict" | "exam.attempt.configuration_frozen" | "exam.attempt.configuration_required" | "exam.attempt.configuration_stale" | "exam.attempt.configuration_unsupported" | "exam.attempt.conflict" | "exam.attempt.connection_closed" | "exam.attempt.connection_lost" | "exam.attempt.continuity_invalid" | "exam.attempt.correction_conflict" | "exam.attempt.desktop_incompatible" | "exam.attempt.environment_changed" | "exam.attempt.environment_ended" | "exam.attempt.environment_not_found" | "exam.attempt.environment_not_running" | "exam.attempt.environment_unavailable" | "exam.attempt.focus_loss_conflict" | "exam.attempt.help_disabled" | "exam.attempt.help_limit_reached" | "exam.attempt.help_request_waiting" | "exam.attempt.invalid" | "exam.attempt.join_closed" | "exam.attempt.management_authority_conflict" | "exam.attempt.not_found" | "exam.attempt.preview_connection_ended" | "exam.attempt.preview_limit_reached" | "exam.attempt.preview_not_allowed" | "exam.attempt.preview_port_closed" | "exam.attempt.registered_desktop_required" | "exam.attempt.renewal_conflict" | "exam.attempt.revision_conflict" | "exam.attempt.screen_clip_incomplete" | "exam.attempt.screen_clip_limit_reached" | "exam.attempt.screen_clip_too_large" | "exam.attempt.screen_recording_off" | "exam.attempt.sitting_not_open" | "exam.attempt.state_conflict" | "exam.attempt.suspension_conflict" | "exam.attempt.terminal_exited" | "exam.attempt.terminal_limit_reached" | "exam.attempt.terminal_not_found" | "exam.attempt.unavailable" | "exam.attempt.workspace.content_conflict" | "exam.attempt.workspace.cursor_conflict" | "exam.attempt.workspace.directory_not_empty" | "exam.attempt.workspace.entry_conflict" | "exam.attempt.workspace.entry_limit" | "exam.attempt.workspace.object_conflict" | "exam.attempt.workspace.path_conflict" | "exam.attempt.workspace.rate_limited" | "exam.attempt.workspace.size_limit" | "exam.browser.source_budget_exhausted" | "exam.conflict" | "exam.delivery.append_rate_limited" | "exam.delivery.batch_conflict" | "exam.delivery.control_rate_limited" | "exam.delivery.declaration_conflict" | "exam.delivery.detail_budget_exhausted" | "exam.delivery.metadata_capacity" | "exam.delivery.pending_capacity" | "exam.delivery.replay_window_exceeded" | "exam.delivery.sequence_limit" | "exam.delivery.summary_rate_limited" | "exam.delivery.upload_expired" | "exam.draft.no_changes" | "exam.draft.revision_conflict" | "exam.execution.disabled" | "exam.execution.profile_unusable" | "exam.export.claim_lost" | "exam.export.conflict" | "exam.export.expired" | "exam.export.limit" | "exam.export.not_found" | "exam.export.not_ready" | "exam.export.policy_unconfigured" | "exam.export.scope_changed" | "exam.export.source_retired" | "exam.export.unavailable" | "exam.integrity_review.incomplete" | "exam.integrity_review.invalid" | "exam.integrity_review.not_found" | "exam.integrity_review.result_released" | "exam.integrity_review.revision_conflict" | "exam.integrity_review.state_conflict" | "exam.integrity_review.too_large" | "exam.integrity_review.unavailable" | "exam.integrity_review.upload_window_conflict" | "exam.invalid" | "exam.manager.candidate_conflict" | "exam.manager.exists" | "exam.manager.ineligible" | "exam.manager.not_found" | "exam.manager.owner_protected" | "exam.not_found" | "exam.owner.no_changes" | "exam.resource.conflict" | "exam.resource.content_invalid" | "exam.resource.invalid" | "exam.resource.limit" | "exam.resource.no_changes" | "exam.resource.not_found" | "exam.resource.not_in_revision" | "exam.resource.order_invalid" | "exam.resource.revision_conflict" | "exam.resource.unavailable" | "exam.resource.upload_invalid" | "exam.revision.capacity_exceeded" | "exam.revision.no_changes" | "exam.revision_conflict" | "exam.security.attempt_not_ready" | "exam.security.catalog_missing" | "exam.security.configuration_unsupported" | "exam.security.control_conflict" | "exam.security.interaction_blocked" | "exam.security.policy_changed" | "exam.security.preflight_consumed" | "exam.security.preflight_expired" | "exam.security.preflight_rate_limited" | "exam.security.preflight_report_changed" | "exam.security.preflight_required" | "exam.security.preflight_superseded" | "exam.security.readiness_unmet" | "exam.security.resume_required" | "exam.security.session_changed" | "exam.security.unsupported_capability" | "exam.sitting.class_ineligible" | "exam.sitting.conflict" | "exam.sitting.correction.conflict" | "exam.sitting.correction.content_invalid" | "exam.sitting.correction.invalid" | "exam.sitting.correction.limit" | "exam.sitting.correction.manifest_conflict" | "exam.sitting.correction.no_changes" | "exam.sitting.correction.not_found" | "exam.sitting.correction.stage_conflict" | "exam.sitting.correction.unavailable" | "exam.sitting.deadline_reached" | "exam.sitting.extension_not_later" | "exam.sitting.invalid" | "exam.sitting.no_changes" | "exam.sitting.not_found" | "exam.sitting.revision_conflict" | "exam.sitting.schedule_not_future" | "exam.sitting.schedule_outside_period" | "exam.sitting.state_conflict" | "exam.sitting.unavailable" | "exam.starter_workspace.conflict" | "exam.starter_workspace.content_conflict" | "exam.starter_workspace.directory_not_empty" | "exam.starter_workspace.entry_kind" | "exam.starter_workspace.entry_limit" | "exam.starter_workspace.invalid" | "exam.starter_workspace.move_conflict" | "exam.starter_workspace.no_changes" | "exam.starter_workspace.not_found" | "exam.starter_workspace.not_in_revision" | "exam.starter_workspace.object_conflict" | "exam.starter_workspace.parent_not_found" | "exam.starter_workspace.path_conflict" | "exam.starter_workspace.total_size_limit" | "exam.starter_workspace.unavailable" | "exam.starter_workspace.upload_expired" | "exam.unavailable" | "file.storage_moving" | "health.not_live" | "health.not_ready" | "idempotency.conflict" | "idempotency.in_progress" | "idempotency.key_invalid" | "idempotency.key_required" | "idempotency.not_supported" | "installation.already_initialized" | "installation.bootstrap_denied" | "installation.unavailable" | "institution.conflict" | "institution.invalid" | "invitation.address_mismatch" | "invitation.class_period_conflict" | "invitation.conflict" | "invitation.invalid" | "invitation.mail_unavailable" | "invitation.query.invalid" | "invitation.role_not_delegable" | "invitation.unavailable" | "invitation.user_invalid" | "job.cancel.unsupported" | "job.conflict" | "job.query.invalid" | "job.retry.unsupported" | "job.unavailable" | "mail.conflict" | "mail.query.invalid" | "mail.recipient_ineligible" | "mail.recipient_unverified" | "mail.rekey.conflict" | "mail.rekey.invalid" | "mail.test.rate_limited" | "mail.unavailable" | "mfa.required_by_policy" | "notification.unavailable" | "onboarding_batch.duplicate" | "onboarding_import.conflict" | "onboarding_import.file_invalid" | "onboarding_import.unavailable" | "personal_access_token.invalid" | "personal_access_token.maximum_reached" | "personal_access_token.unavailable" | "plugin.invalid" | "plugin.not_found" | "plugin.required" | "plugin.revision_conflict" | "plugin.unavailable" | "profile_picture.invalid" | "profile_picture.unavailable" | "programme.conflict" | "programme.invalid" | "programme_level.conflict" | "programme_level.invalid" | "recent_items.invalid" | "recent_items.unavailable" | "request.invalid" | "request.too_large" | "resource.not_found" | "retention.conflict" | "retention.invalid" | "retention.unavailable" | "retention_policy.invalid" | "retention_policy.revision_conflict" | "retention_policy.unavailable" | "role.built_in.protected" | "role.conflict" | "role.invalid" | "role.permission.invalid" | "role_binding.conflict" | "role_binding.invalid" | "role_binding.last_system_admin" | "role_binding.scope_member_required" | "role_binding.system_admin_scope_invalid" | "route.method_not_allowed" | "route.not_found" | "search.query.invalid" | "search.rate_limited" | "server.internal" | "service.busy" | "session.desktop_named_by_registration" | "session.id.invalid" | "session.invalid" | "session.not_found" | "settings.data_key_conflict" | "settings.editing_unavailable" | "settings.invalid" | "settings.node_online" | "settings.not_found" | "settings.revision_conflict" | "settings.storage_move_conflict" | "settings.test.failed" | "settings.test.rate_limited" | "settings.unavailable" | "student_progression.conflict" | "student_progression.effective_date_conflict" | "student_progression.lineage_conflict" | "student_progression.roster_too_large" | "student_progression.target_conflict" | "student_progression.unavailable" | "user.conflict" | "user.invalid" | "user.last_system_admin" | "user_settings.format_unsupported" | "user_settings.invalid" | "user_settings.revision_conflict" | "user_settings.unavailable" | "websocket.action.unknown" | "websocket.internal" | "websocket.origin.invalid" | "websocket.rate_limited" | "websocket.request.invalid" | "websocket.subscription.invalid" | "websocket.subscription.limit" | "websocket.unavailable";
         /** @description An Attempt Connection. */
         readonly ExamAttemptConnectionResponse: {
             /** @description Why the Connection closed. Present only when state is closed. */
@@ -12366,6 +12581,8 @@ export interface components {
         };
         /** @description An Attempt's help requests, as a manager sees them. */
         readonly ExamAttemptHelpManagerSummary: {
+            /** @description The latest answer and the manager who gave it. Null until a request is answered. */
+            readonly last_answer: components["schemas"]["HelpRequestManagerAnswer"] | null;
             /** @description How many help requests the Exam allows in one Attempt. 0 when the Exam doesn't allow them. */
             readonly limit: number;
             /** @description How many help requests the Attempt has made. */
@@ -12373,13 +12590,17 @@ export interface components {
             /** @description The request that waits for an answer. Null when none is waiting. */
             readonly waiting: components["schemas"]["HelpRequestWaiting"] | null;
         };
-        /** @description A candidate's Help Request. It never names the manager who answered it. */
+        /** @description A candidate's Help Request. A manager's answer names the manager who gave it; the candidate never sees who answered. */
         readonly ExamAttemptHelpRequest: {
             /**
              * Format: date-time
              * @description When a manager answered. Present once the request is answered.
              */
             readonly answered_at?: string;
+            /** @description The manager who answered, named. Present only in a manager's answer. */
+            readonly answered_by?: components["schemas"]["PersonRef"];
+            /** @description The manager who answered. Present only in a manager's answer. */
+            readonly answered_by_user_id?: components["schemas"]["ID"];
             /** @description ID of the Exam Attempt. */
             readonly exam_attempt_id: components["schemas"]["ID"];
             /** @description ID of the Help Request. */
@@ -12720,7 +12941,7 @@ export interface components {
              * @description Size of the finished ZIP, in bytes. Present only while the export is ready.
              */
             readonly archive_size_bytes?: number;
-            /** @description What to export: work, integrity, or both, or Browser Activity on its own. Browser Activity needs current Exam Manager status on this exact Exam and the dedicated history permission. Other exports never contain browsing URLs. */
+            /** @description What to export: work, integrity, or both, or Browser Activity on its own. Integrity and Browser Activity both need current Exam Manager status on this exact Exam and the dedicated history permission. Other exports never contain browsing URLs. */
             readonly categories: readonly ("work" | "integrity" | "browser_activity")[];
             /**
              * Format: date-time
@@ -13260,6 +13481,10 @@ export interface components {
              * @description When the Resource last changed.
              */
             readonly updated_at: string;
+            /** @description The User who made the Resource's latest change, named. */
+            readonly updated_by?: components["schemas"]["PersonRef"];
+            /** @description The User who made the Resource's latest change. */
+            readonly updated_by_user_id: components["schemas"]["ID"];
         };
         /** @description The metadata part of a new Resource upload. */
         readonly ExamResourceUploadMetadata: {
@@ -13768,6 +13993,12 @@ export interface components {
          * @enum {string}
          */
         readonly ExamSittingState: "scheduled" | "open" | "paused" | "closing" | "closed" | "canceled";
+        readonly ExamStarterWorkspaceEntryMove: {
+            /** @description The file or directory to move. */
+            readonly entry_id: components["schemas"]["ID"];
+            /** @description The entry's new path. Its parent directory must exist once the earlier moves are applied. */
+            readonly path: components["schemas"]["StarterWorkspacePath"];
+        };
         /** @description One file or directory in the Draft's Starter Workspace, returned after a change. */
         readonly ExamStarterWorkspaceEntryResponse: {
             /** @description The file's current content version. Send it as expected_content_version when you replace the file. Files only. */
@@ -13805,6 +14036,10 @@ export interface components {
              * @description When the entry last changed.
              */
             readonly updated_at: string;
+            /** @description The User who made the entry's latest change, named. */
+            readonly updated_by?: components["schemas"]["PersonRef"];
+            /** @description The User who made the entry's latest change. */
+            readonly updated_by_user_id: components["schemas"]["ID"];
         } & ({
             /** @constant */
             readonly kind?: "file";
@@ -13902,6 +14137,10 @@ export interface components {
              * @description When the entry last changed.
              */
             readonly updated_at: string;
+            /** @description The User who made the entry's latest change, named. */
+            readonly updated_by?: components["schemas"]["PersonRef"];
+            /** @description The User who made the entry's latest change. */
+            readonly updated_by_user_id: components["schemas"]["ID"];
         } & ({
             /** @constant */
             readonly kind?: "file";
@@ -13914,6 +14153,13 @@ export interface components {
             readonly items: readonly components["schemas"]["ExamStarterWorkspaceListItemResponse"][];
             /** @description Send this back as cursor to get the next page. Omitted on the last page. */
             readonly next_cursor?: components["schemas"]["NextCursor"];
+        };
+        readonly ExamStarterWorkspaceMovesResponse: {
+            /**
+             * Format: int64
+             * @description The Draft revision after the moves.
+             */
+            readonly draft_revision: number;
         };
         /** @description A summary of one sealed Submission, without file contents or integrity evidence. When the Institution's retention policy has retired the integrity data, the summary gives the retirement time and leaves out the focus-loss and unresolved counts. The submitted work stays available. */
         readonly ExamSubmissionManagerResponse: {
@@ -14422,6 +14668,23 @@ export interface components {
              * @description When a manager answered.
              */
             readonly answered_at: string;
+            /**
+             * @description acknowledged when a manager is coming, disregarded when no one will come.
+             * @enum {string}
+             */
+            readonly state: "acknowledged" | "disregarded";
+        };
+        /** @description How a manager answered the latest Help Request, and who answered, as managers see it. */
+        readonly HelpRequestManagerAnswer: {
+            /**
+             * Format: date-time
+             * @description When the manager answered.
+             */
+            readonly answered_at: string;
+            /** @description The manager who answered, named. */
+            readonly answered_by?: components["schemas"]["PersonRef"];
+            /** @description The manager who answered. */
+            readonly answered_by_user_id: components["schemas"]["ID"];
             /**
              * @description acknowledged when a manager is coming, disregarded when no one will come.
              * @enum {string}
@@ -15285,6 +15548,8 @@ export interface components {
             readonly recovery_codes_total: number;
             /** @description Whether this server currently offers authenticator app setup and two-step verification. */
             readonly service_enabled: boolean;
+            /** @description The signed-in User whose status this is. Match this ID before displaying a separately loaded profile. */
+            readonly user_id: components["schemas"]["ID"];
         };
         /** @description One page of mail deliveries. */
         readonly MailDeliveryListResponse: {
@@ -15607,6 +15872,15 @@ export interface components {
              * @description When the clip state last changed.
              */
             readonly updated_at: string;
+        };
+        readonly MoveExamStarterWorkspaceEntriesRequest: {
+            /**
+             * Format: int64
+             * @description The Draft revision you last saw. If the Draft has changed since, the request fails with a conflict.
+             */
+            readonly expected_revision: number;
+            /** @description The moves, applied in order. An entry may appear more than once. */
+            readonly moves: readonly components["schemas"]["ExamStarterWorkspaceEntryMove"][];
         };
         readonly MoveExamStarterWorkspaceEntryRequest: {
             /**
@@ -16302,7 +16576,7 @@ export interface components {
             readonly password: string;
         };
         readonly PasswordResetCompletionRequest: {
-            /** @description The new local password. It must meet the password rules and must not contain the username, the part of the email address before the @, or the person's name. When the server keeps a password history, it must not match a recent password. */
+            /** @description The new local password. It must meet the password rules and must not match the username, email address, the part before the @, or the person's name. When the server keeps a password history, it must not match a recent password. */
             readonly password: string;
             /** @description The reset token from the link in the password-reset email, as 43 URL-safe base64 characters. */
             readonly token: string;
@@ -16765,7 +17039,7 @@ export interface components {
             readonly first_name: string;
             /** @description The person's last name, shown on the profile. Surrounding spaces are removed, and it can't be blank. */
             readonly last_name: string;
-            /** @description The new local password. It must meet the password rules and must not contain the username, the part of the email address before the @, or the person's name. */
+            /** @description The new local password. It must meet the password rules and must not match the username, email address, the part before the @, or the person's name. */
             readonly password: string;
             /** @description The sign-in name for the new account. No other account may already use it. */
             readonly username: string;
@@ -17000,6 +17274,15 @@ export interface components {
          * @enum {string}
          */
         readonly ResourceType: "academic_period" | "academic_unit" | "class" | "exam" | "exam_attempt" | "exam_sitting" | "institution" | "mail_delivery" | "programme" | "programme_level" | "submission" | "user";
+        readonly RestoreExamDraftFileRequest: {
+            /**
+             * Format: int64
+             * @description The Draft revision you last saw. If the Draft has changed since, the request fails with a conflict.
+             */
+            readonly expected_revision: number;
+            /** @description The published Exam Revision whose copy of the file comes back. */
+            readonly from_revision_id: components["schemas"]["ID"];
+        };
         readonly ResultReleaseBatchResponse: {
             readonly items: readonly components["schemas"]["ResultReleaseItemResponse"][];
             /** @description Present when more finalized, withheld Submissions followed this batch. */
@@ -18940,6 +19223,11 @@ export interface components {
             readonly total?: number;
             /** @description True when counting stopped at 10,000 and there may be more. Present with `total`. */
             readonly total_is_lower_bound?: boolean;
+        };
+        readonly SubmissionAssistantTranscriptExportResponse: {
+            readonly inventory: components["schemas"]["AssistantInventory"];
+            readonly records: readonly components["schemas"]["AssistantRecord"][];
+            readonly submission_id: components["schemas"]["ID"];
         };
         /** @description Exact counts within this Sitting, excluding your own Submission and independent of the filters. */
         readonly SubmissionListCounts: {
@@ -22462,6 +22750,11 @@ export interface components {
                 /**
                  * @example {
                  *       "answered_at": "2026-08-01T09:20:41Z",
+                 *       "answered_by": {
+                 *         "display_name": "Owen Hughes",
+                 *         "id": "c9me3tsk7oyhx1bwuadgz5nqrf"
+                 *       },
+                 *       "answered_by_user_id": "c9me3tsk7oyhx1bwuadgz5nqrf",
                  *       "exam_attempt_id": "6xoche483hwrx5rpu8jzjoe7qg",
                  *       "id": "tq4e8jzrd3kamhyxw1onbcs6gp",
                  *       "requested_at": "2026-08-01T09:20:14Z",
@@ -22517,6 +22810,7 @@ export interface components {
                  *           "exam_id": "39kqk53i4cswfzbi7hbai1r8qg",
                  *           "exam_sitting_id": "889766ufjgio6kbpzjbufozksq",
                  *           "help": {
+                 *             "last_answer": null,
                  *             "limit": 3,
                  *             "used": 0,
                  *             "waiting": null
@@ -22558,6 +22852,7 @@ export interface components {
                  *           "exam_id": "39kqk53i4cswfzbi7hbai1r8qg",
                  *           "exam_sitting_id": "889766ufjgio6kbpzjbufozksq",
                  *           "help": {
+                 *             "last_answer": null,
                  *             "limit": 3,
                  *             "used": 0,
                  *             "waiting": null
@@ -22616,6 +22911,7 @@ export interface components {
                  *       "exam_id": "39kqk53i4cswfzbi7hbai1r8qg",
                  *       "exam_sitting_id": "889766ufjgio6kbpzjbufozksq",
                  *       "help": {
+                 *         "last_answer": null,
                  *         "limit": 3,
                  *         "used": 0,
                  *         "waiting": null
@@ -22700,6 +22996,19 @@ export interface components {
                  *     }
                  */
                 readonly "application/json": components["schemas"]["ExamAttemptSuspendResponse"];
+            };
+        };
+        /** @description A ZIP of the content, streamed with no Content-Length. */
+        readonly ExamContentArchive: {
+            headers: {
+                /** @description The archive must not be stored by any cache. */
+                readonly "Cache-Control"?: "private, no-store";
+                /** @description Marks the response as a file to save. */
+                readonly "Content-Disposition"?: string;
+                readonly [name: string]: unknown;
+            };
+            content: {
+                readonly "application/zip": Uint8Array;
             };
         };
         /** @description The correction is acknowledged. Repeating the request with the same Idempotency-Key returns the same acknowledgement. */
@@ -23057,7 +23366,7 @@ export interface components {
                 readonly "application/json": components["schemas"]["ExamExportResponse"];
             };
         };
-        /** @description The archived Exam. */
+        /** @description The Exam after the change. */
         readonly ExamIdentityOK: {
             headers: {
                 readonly "Cache-Control": components["headers"]["NoStore"];
@@ -23673,7 +23982,12 @@ export interface components {
                  *       "position": 1,
                  *       "sha256": "9c5182f8be1b054637e64ab824df849735c721f43fb168720cb42688bd0e5b38",
                  *       "size": 2048,
-                 *       "updated_at": "2026-08-01T11:30:00Z"
+                 *       "updated_at": "2026-08-01T11:30:00Z",
+                 *       "updated_by": {
+                 *         "display_name": "Owen Hughes",
+                 *         "id": "c9me3tsk7oyhx1bwuadgz5nqrf"
+                 *       },
+                 *       "updated_by_user_id": "c9me3tsk7oyhx1bwuadgz5nqrf"
                  *     }
                  */
                 readonly "application/json": components["schemas"]["ExamResourceResponse"];
@@ -23699,7 +24013,12 @@ export interface components {
                  *           "position": 0,
                  *           "sha256": "711a6108ba2ce6ca93dd47d6817f2361db10d8ab6eec89460b2dfc2c325efabe",
                  *           "size": 5120,
-                 *           "updated_at": "2026-08-02T08:10:00Z"
+                 *           "updated_at": "2026-08-02T08:10:00Z",
+                 *           "updated_by": {
+                 *             "display_name": "Owen Hughes",
+                 *             "id": "c9me3tsk7oyhx1bwuadgz5nqrf"
+                 *           },
+                 *           "updated_by_user_id": "c9me3tsk7oyhx1bwuadgz5nqrf"
                  *         },
                  *         {
                  *           "content_revision_id": "d7nq1aowmt3gcz5hxkbr9ypes8",
@@ -23711,7 +24030,12 @@ export interface components {
                  *           "position": 1,
                  *           "sha256": "9c5182f8be1b054637e64ab824df849735c721f43fb168720cb42688bd0e5b38",
                  *           "size": 2048,
-                 *           "updated_at": "2026-08-01T11:30:00Z"
+                 *           "updated_at": "2026-08-01T11:30:00Z",
+                 *           "updated_by": {
+                 *             "display_name": "Owen Hughes",
+                 *             "id": "c9me3tsk7oyhx1bwuadgz5nqrf"
+                 *           },
+                 *           "updated_by_user_id": "c9me3tsk7oyhx1bwuadgz5nqrf"
                  *         }
                  *       ]
                  *     }
@@ -23737,7 +24061,12 @@ export interface components {
                  *       "position": 0,
                  *       "sha256": "882cee600c38b827dd74beae6df9fe27d6457650053774f67301f9f7c7b57c68",
                  *       "size": 3072,
-                 *       "updated_at": "2026-08-03T14:20:00Z"
+                 *       "updated_at": "2026-08-03T14:20:00Z",
+                 *       "updated_by": {
+                 *         "display_name": "Owen Hughes",
+                 *         "id": "c9me3tsk7oyhx1bwuadgz5nqrf"
+                 *       },
+                 *       "updated_by_user_id": "c9me3tsk7oyhx1bwuadgz5nqrf"
                  *     }
                  */
                 readonly "application/json": components["schemas"]["ExamResourceResponse"];
@@ -24118,8 +24447,17 @@ export interface components {
                  *           },
                  *           "current_class_membership": true,
                  *           "help": {
+                 *             "last_answer": {
+                 *               "answered_at": "2026-08-01T09:31:05Z",
+                 *               "answered_by": {
+                 *                 "display_name": "Owen Hughes",
+                 *                 "id": "c9me3tsk7oyhx1bwuadgz5nqrf"
+                 *               },
+                 *               "answered_by_user_id": "c9me3tsk7oyhx1bwuadgz5nqrf",
+                 *               "state": "acknowledged"
+                 *             },
                  *             "limit": 3,
-                 *             "used": 1,
+                 *             "used": 2,
                  *             "waiting": {
                  *               "id": "tq4e8jzrd3kamhyxw1onbcs6gp",
                  *               "requested_at": "2026-08-01T09:44:12Z"
@@ -24390,7 +24728,12 @@ export interface components {
                  *       "id": "5wbtnqe1kd3uagz7rmxyho9pc4",
                  *       "kind": "directory",
                  *       "path": "starter/tests",
-                 *       "updated_at": "2026-07-28T12:55:00Z"
+                 *       "updated_at": "2026-07-28T12:55:00Z",
+                 *       "updated_by": {
+                 *         "display_name": "Owen Hughes",
+                 *         "id": "c9me3tsk7oyhx1bwuadgz5nqrf"
+                 *       },
+                 *       "updated_by_user_id": "c9me3tsk7oyhx1bwuadgz5nqrf"
                  *     }
                  */
                 readonly "application/json": components["schemas"]["ExamStarterWorkspaceEntryResponse"];
@@ -24414,7 +24757,12 @@ export interface components {
                  *       "path": "starter/src/main.go",
                  *       "sha256": "2873f79a86c0d8b3335cd7731b0ecf7dd4301eb19a82ef7a1cba7589b5252261",
                  *       "size": 192,
-                 *       "updated_at": "2026-08-02T10:40:00Z"
+                 *       "updated_at": "2026-08-02T10:40:00Z",
+                 *       "updated_by": {
+                 *         "display_name": "Owen Hughes",
+                 *         "id": "c9me3tsk7oyhx1bwuadgz5nqrf"
+                 *       },
+                 *       "updated_by_user_id": "c9me3tsk7oyhx1bwuadgz5nqrf"
                  *     }
                  */
                 readonly "application/json": components["schemas"]["ExamStarterWorkspaceEntryResponse"];
@@ -24443,7 +24791,12 @@ export interface components {
                  *           "id": "9eqk4xtm1wzbn5dryo3agh7cpu",
                  *           "kind": "directory",
                  *           "path": "starter",
-                 *           "updated_at": "2026-07-28T12:50:00Z"
+                 *           "updated_at": "2026-07-28T12:50:00Z",
+                 *           "updated_by": {
+                 *             "display_name": "Owen Hughes",
+                 *             "id": "c9me3tsk7oyhx1bwuadgz5nqrf"
+                 *           },
+                 *           "updated_by_user_id": "c9me3tsk7oyhx1bwuadgz5nqrf"
                  *         },
                  *         {
                  *           "content_version": "Hk7pW2qZr9Ty4Lm3Xc8Vb1Nd6s",
@@ -24454,19 +24807,43 @@ export interface components {
                  *           "path": "starter/main.go",
                  *           "sha256": "2873f79a86c0d8b3335cd7731b0ecf7dd4301eb19a82ef7a1cba7589b5252261",
                  *           "size": 128,
-                 *           "updated_at": "2026-07-28T13:00:00Z"
+                 *           "updated_at": "2026-07-28T13:00:00Z",
+                 *           "updated_by": {
+                 *             "display_name": "Owen Hughes",
+                 *             "id": "c9me3tsk7oyhx1bwuadgz5nqrf"
+                 *           },
+                 *           "updated_by_user_id": "c9me3tsk7oyhx1bwuadgz5nqrf"
                  *         },
                  *         {
                  *           "created_at": "2026-07-28T12:55:00Z",
                  *           "id": "5wbtnqe1kd3uagz7rmxyho9pc4",
                  *           "kind": "directory",
                  *           "path": "starter/tests",
-                 *           "updated_at": "2026-07-28T12:55:00Z"
+                 *           "updated_at": "2026-07-28T12:55:00Z",
+                 *           "updated_by": {
+                 *             "display_name": "Owen Hughes",
+                 *             "id": "c9me3tsk7oyhx1bwuadgz5nqrf"
+                 *           },
+                 *           "updated_by_user_id": "c9me3tsk7oyhx1bwuadgz5nqrf"
                  *         }
                  *       ]
                  *     }
                  */
                 readonly "application/json": components["schemas"]["ExamStarterWorkspaceListResponse"];
+            };
+        };
+        /** @description Every move happened; the Draft's new revision. */
+        readonly ExamStarterWorkspaceMovesOK: {
+            headers: {
+                readonly [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "draft_revision": 6
+                 *     }
+                 */
+                readonly "application/json": components["schemas"]["ExamStarterWorkspaceMovesResponse"];
             };
         };
         /** @description The file content, for display inside the application. This is not a public link or an export. */
@@ -25429,7 +25806,8 @@ export interface components {
                  *       "recovery_codes_generated_at": "2026-03-14T10:22:00Z",
                  *       "recovery_codes_remaining": 8,
                  *       "recovery_codes_total": 10,
-                 *       "service_enabled": true
+                 *       "service_enabled": true,
+                 *       "user_id": "wj3drgzdpnf54rxf5d8qd3dqne"
                  *     }
                  */
                 readonly "application/json": components["schemas"]["MFAStatusResponse"];
@@ -26577,7 +26955,7 @@ export interface components {
                  *         "id": "wj3drgzdpnf54rxf5d8qd3dqne",
                  *         "name": "northbridge"
                  *       },
-                 *       "password_minimum_length": 12,
+                 *       "password_minimum_length": 15,
                  *       "policy_revision": 4,
                  *       "providers": [
                  *         {
@@ -28042,6 +28420,10 @@ export interface components {
         readonly Unauthorized: {
             headers: {
                 readonly "Cache-Control": components["headers"]["NoStore"];
+                /** @description The server nonce for a new DPoP proof when challenged with use_dpop_nonce. */
+                readonly "DPoP-Nonce"?: string;
+                /** @description The available credential schemes or a challenge to renew a DPoP proof. */
+                readonly "WWW-Authenticate": string;
                 readonly [name: string]: unknown;
             };
             content: {
@@ -29395,6 +29777,27 @@ export interface components {
                 readonly "application/json": components["schemas"]["MFACodeRequest"];
             };
         };
+        /** @description The Draft revision you last saw, and the moves to apply in order. */
+        readonly MoveExamStarterWorkspaceEntries: {
+            readonly content: {
+                /**
+                 * @example {
+                 *       "expected_revision": 5,
+                 *       "moves": [
+                 *         {
+                 *           "entry_id": "x1rc8ozumg5kbqd3pnhe7twya9",
+                 *           "path": "starter/src/main.go"
+                 *         },
+                 *         {
+                 *           "entry_id": "q7wd3nkb1ecz8mhrp5tyoug4ax",
+                 *           "path": "starter/src/util.go"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                readonly "application/json": components["schemas"]["MoveExamStarterWorkspaceEntriesRequest"];
+            };
+        };
         /** @description The Draft revision you last saw, and the new path for the entry. */
         readonly MoveExamStarterWorkspaceEntry: {
             readonly content: {
@@ -29780,6 +30183,18 @@ export interface components {
                  *     }
                  */
                 readonly "application/json": components["schemas"]["ResetUserMFARequest"];
+            };
+        };
+        /** @description The Draft revision you last saw, and the published revision to restore the file from. */
+        readonly RestoreExamDraftFile: {
+            readonly content: {
+                /**
+                 * @example {
+                 *       "expected_revision": 7,
+                 *       "from_revision_id": "t1oekp5dqa7nwrzhcx3by9mug4"
+                 *     }
+                 */
+                readonly "application/json": components["schemas"]["RestoreExamDraftFileRequest"];
             };
         };
         /** @description The Sitting's current revision and a private reason for resuming. */
@@ -31821,6 +32236,7 @@ export interface operations {
         readonly requestBody?: never;
         readonly responses: {
             readonly 200: components["responses"]["ExternalSecondFactorContextOK"];
+            readonly 400: components["responses"]["BadRequest"];
             readonly 401: components["responses"]["Unauthorized"];
             readonly 410: components["responses"]["Gone"];
             readonly 502: components["responses"]["BadGateway"];
@@ -32210,6 +32626,7 @@ export interface operations {
         readonly requestBody?: never;
         readonly responses: {
             readonly 200: components["responses"]["InstallationStatusOK"];
+            readonly 400: components["responses"]["BadRequest"];
             readonly 500: components["responses"]["InternalError"];
             readonly 503: components["responses"]["ServiceUnavailable"];
         };
@@ -32541,6 +32958,7 @@ export interface operations {
         readonly requestBody?: never;
         readonly responses: {
             readonly 200: components["responses"]["PublicAccessDiscoveryOK"];
+            readonly 400: components["responses"]["BadRequest"];
             readonly 409: components["responses"]["Conflict"];
             readonly 503: components["responses"]["ServiceUnavailable"];
         };
@@ -34803,6 +35221,27 @@ export interface operations {
             readonly 503: components["responses"]["ServiceUnavailable"];
         };
     };
+    readonly downloadExamDraftResourcesArchive: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                /** @description The Exam identifier. */
+                readonly exam_id: components["parameters"]["ExamID"];
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            readonly 200: components["responses"]["ExamContentArchive"];
+            readonly 400: components["responses"]["BadRequest"];
+            readonly 401: components["responses"]["Unauthorized"];
+            readonly 403: components["responses"]["Forbidden"];
+            readonly 404: components["responses"]["NotFound"];
+            readonly 500: components["responses"]["InternalError"];
+            readonly 503: components["responses"]["ServiceUnavailable"];
+        };
+    };
     readonly reorderExamDraftResources: {
         readonly parameters: {
             readonly query?: never;
@@ -34941,6 +35380,33 @@ export interface operations {
             readonly 503: components["responses"]["ServiceUnavailable"];
         };
     };
+    readonly restoreExamDraftResourceContent: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description A unique key you choose for this request, such as a random UUID. If you retry with the same key and the same input within 24 hours, you get the first result back and the change is not made twice. Reusing a key with different input fails with `idempotency.conflict`. */
+                readonly "Idempotency-Key": components["parameters"]["RequiredIdempotencyKey"];
+            };
+            readonly path: {
+                /** @description The Exam identifier. */
+                readonly exam_id: components["parameters"]["ExamID"];
+                /** @description The Exam Resource identifier. */
+                readonly exam_resource_id: components["parameters"]["ExamResourceID"];
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: components["requestBodies"]["RestoreExamDraftFile"];
+        readonly responses: {
+            readonly 200: components["responses"]["ExamResourceOK"];
+            readonly 400: components["responses"]["BadRequest"];
+            readonly 401: components["responses"]["Unauthorized"];
+            readonly 403: components["responses"]["Forbidden"];
+            readonly 404: components["responses"]["NotFound"];
+            readonly 409: components["responses"]["Conflict"];
+            readonly 500: components["responses"]["InternalError"];
+            readonly 503: components["responses"]["ServiceUnavailable"];
+        };
+    };
     readonly listExamDraftStarterWorkspace: {
         readonly parameters: {
             readonly query?: {
@@ -34959,6 +35425,30 @@ export interface operations {
         readonly requestBody?: never;
         readonly responses: {
             readonly 200: components["responses"]["ExamStarterWorkspaceListOK"];
+            readonly 400: components["responses"]["BadRequest"];
+            readonly 401: components["responses"]["Unauthorized"];
+            readonly 403: components["responses"]["Forbidden"];
+            readonly 404: components["responses"]["NotFound"];
+            readonly 500: components["responses"]["InternalError"];
+            readonly 503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    readonly downloadExamDraftStarterWorkspaceArchive: {
+        readonly parameters: {
+            readonly query?: {
+                /** @description A directory's path. The archive then holds that directory and everything inside it; without it, the whole tree. */
+                readonly path?: components["schemas"]["StarterWorkspacePath"];
+            };
+            readonly header?: never;
+            readonly path: {
+                /** @description The Exam identifier. */
+                readonly exam_id: components["parameters"]["ExamID"];
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            readonly 200: components["responses"]["ExamContentArchive"];
             readonly 400: components["responses"]["BadRequest"];
             readonly 401: components["responses"]["Unauthorized"];
             readonly 403: components["responses"]["Forbidden"];
@@ -35035,6 +35525,33 @@ export interface operations {
             readonly cookie?: never;
         };
         readonly requestBody: components["requestBodies"]["MoveExamStarterWorkspaceEntry"];
+        readonly responses: {
+            readonly 200: components["responses"]["ExamStarterWorkspaceEntryOK"];
+            readonly 400: components["responses"]["BadRequest"];
+            readonly 401: components["responses"]["Unauthorized"];
+            readonly 403: components["responses"]["Forbidden"];
+            readonly 404: components["responses"]["NotFound"];
+            readonly 409: components["responses"]["Conflict"];
+            readonly 500: components["responses"]["InternalError"];
+            readonly 503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    readonly restoreExamDraftStarterWorkspaceFile: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description A unique key you choose for this request, such as a random UUID. If you retry with the same key and the same input within 24 hours, you get the first result back and the change is not made twice. Reusing a key with different input fails with `idempotency.conflict`. */
+                readonly "Idempotency-Key": components["parameters"]["RequiredIdempotencyKey"];
+            };
+            readonly path: {
+                /** @description The Exam identifier. */
+                readonly exam_id: components["parameters"]["ExamID"];
+                /** @description The ID of a file or directory in the Draft's Starter Workspace. */
+                readonly starter_workspace_entry_id: components["parameters"]["StarterWorkspaceEntryID"];
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: components["requestBodies"]["RestoreExamDraftFile"];
         readonly responses: {
             readonly 200: components["responses"]["ExamStarterWorkspaceEntryOK"];
             readonly 400: components["responses"]["BadRequest"];
@@ -35133,6 +35650,31 @@ export interface operations {
             readonly 404: components["responses"]["NotFound"];
             readonly 409: components["responses"]["Conflict"];
             readonly 410: components["responses"]["Gone"];
+            readonly 500: components["responses"]["InternalError"];
+            readonly 503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    readonly moveExamDraftStarterWorkspaceEntries: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description A unique key you choose for this request, such as a random UUID. If you retry with the same key and the same input within 24 hours, you get the first result back and the change is not made twice. Reusing a key with different input fails with `idempotency.conflict`. */
+                readonly "Idempotency-Key": components["parameters"]["RequiredIdempotencyKey"];
+            };
+            readonly path: {
+                /** @description The Exam identifier. */
+                readonly exam_id: components["parameters"]["ExamID"];
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: components["requestBodies"]["MoveExamStarterWorkspaceEntries"];
+        readonly responses: {
+            readonly 200: components["responses"]["ExamStarterWorkspaceMovesOK"];
+            readonly 400: components["responses"]["BadRequest"];
+            readonly 401: components["responses"]["Unauthorized"];
+            readonly 403: components["responses"]["Forbidden"];
+            readonly 404: components["responses"]["NotFound"];
+            readonly 409: components["responses"]["Conflict"];
             readonly 500: components["responses"]["InternalError"];
             readonly 503: components["responses"]["ServiceUnavailable"];
         };
@@ -35449,6 +35991,29 @@ export interface operations {
             readonly 503: components["responses"]["ServiceUnavailable"];
         };
     };
+    readonly downloadExamRevisionResourcesArchive: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                /** @description The Exam identifier. */
+                readonly exam_id: components["parameters"]["ExamID"];
+                /** @description The ID of a published Revision of this Exam. */
+                readonly exam_revision_id: components["parameters"]["ExamRevisionID"];
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            readonly 200: components["responses"]["ExamContentArchive"];
+            readonly 400: components["responses"]["BadRequest"];
+            readonly 401: components["responses"]["Unauthorized"];
+            readonly 403: components["responses"]["Forbidden"];
+            readonly 404: components["responses"]["NotFound"];
+            readonly 500: components["responses"]["InternalError"];
+            readonly 503: components["responses"]["ServiceUnavailable"];
+        };
+    };
     readonly getExamRevisionResourceContent: {
         readonly parameters: {
             readonly query?: never;
@@ -35498,6 +36063,32 @@ export interface operations {
         readonly requestBody?: never;
         readonly responses: {
             readonly 200: components["responses"]["ExamRevisionStarterWorkspaceListOK"];
+            readonly 400: components["responses"]["BadRequest"];
+            readonly 401: components["responses"]["Unauthorized"];
+            readonly 403: components["responses"]["Forbidden"];
+            readonly 404: components["responses"]["NotFound"];
+            readonly 500: components["responses"]["InternalError"];
+            readonly 503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    readonly downloadExamRevisionStarterWorkspaceArchive: {
+        readonly parameters: {
+            readonly query?: {
+                /** @description A directory's path. The archive then holds that directory and everything inside it; without it, the whole tree. */
+                readonly path?: components["schemas"]["StarterWorkspacePath"];
+            };
+            readonly header?: never;
+            readonly path: {
+                /** @description The Exam identifier. */
+                readonly exam_id: components["parameters"]["ExamID"];
+                /** @description The ID of a published Revision of this Exam. */
+                readonly exam_revision_id: components["parameters"]["ExamRevisionID"];
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            readonly 200: components["responses"]["ExamContentArchive"];
             readonly 400: components["responses"]["BadRequest"];
             readonly 401: components["responses"]["Unauthorized"];
             readonly 403: components["responses"]["Forbidden"];
@@ -37066,6 +37657,31 @@ export interface operations {
         readonly requestBody: components["requestBodies"]["WaiveSubmissionReview"];
         readonly responses: {
             readonly 200: components["responses"]["SubmissionReviewWaiverOK"];
+            readonly 400: components["responses"]["BadRequest"];
+            readonly 401: components["responses"]["Unauthorized"];
+            readonly 403: components["responses"]["Forbidden"];
+            readonly 404: components["responses"]["NotFound"];
+            readonly 409: components["responses"]["Conflict"];
+            readonly 500: components["responses"]["InternalError"];
+            readonly 503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    readonly unarchiveExam: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description A unique key you choose for this request, such as a random UUID. If you retry with the same key and the same input within 24 hours, you get the first result back and the change is not made twice. Reusing a key with different input fails with `idempotency.conflict`. */
+                readonly "Idempotency-Key": components["parameters"]["RequiredIdempotencyKey"];
+            };
+            readonly path: {
+                /** @description The Exam identifier. */
+                readonly exam_id: components["parameters"]["ExamID"];
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: components["requestBodies"]["ArchiveExam"];
+        readonly responses: {
+            readonly 200: components["responses"]["ExamIdentityOK"];
             readonly 400: components["responses"]["BadRequest"];
             readonly 401: components["responses"]["Unauthorized"];
             readonly 403: components["responses"]["Forbidden"];
@@ -39756,6 +40372,38 @@ export interface operations {
             readonly 503: components["responses"]["ServiceUnavailable"];
         };
     };
+    readonly exportSubmissionAssistantTranscript: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                /** @description The Submission identifier. */
+                readonly submission_id: components["parameters"]["SubmissionID"];
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description The Submission's complete sealed transcript */
+            readonly 200: {
+                headers: {
+                    readonly "Cache-Control": components["headers"]["NoStore"];
+                    /** @description Instructs the client to download the JSON document. */
+                    readonly "Content-Disposition"?: string;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["SubmissionAssistantTranscriptExportResponse"];
+                };
+            };
+            readonly 400: components["responses"]["BadRequest"];
+            readonly 401: components["responses"]["Unauthorized"];
+            readonly 403: components["responses"]["Forbidden"];
+            readonly 404: components["responses"]["NotFound"];
+            readonly 500: components["responses"]["InternalError"];
+            readonly 503: components["responses"]["ServiceUnavailable"];
+        };
+    };
     readonly getSubmissionAssistantUsage: {
         readonly parameters: {
             readonly query?: never;
@@ -40254,6 +40902,7 @@ export interface operations {
         readonly requestBody?: never;
         readonly responses: {
             readonly 200: components["responses"]["BuildInfoOK"];
+            readonly 400: components["responses"]["BadRequest"];
         };
     };
     readonly searchUsers: {
@@ -41522,6 +42171,7 @@ export interface operations {
         readonly requestBody?: never;
         readonly responses: {
             readonly 200: components["responses"]["HealthOK"];
+            readonly 400: components["responses"]["BadRequest"];
             readonly 503: components["responses"]["ServiceUnavailable"];
         };
     };
@@ -41535,6 +42185,7 @@ export interface operations {
         readonly requestBody?: never;
         readonly responses: {
             readonly 200: components["responses"]["HealthOK"];
+            readonly 400: components["responses"]["BadRequest"];
             readonly 503: components["responses"]["ServiceUnavailable"];
         };
     };

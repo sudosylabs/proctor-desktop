@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "sha256": "159312a340f8caf917ab25a1525a62a1b855c74c6f18b55ec7bd7295d0bc35cb",
-  "paths": 344,
+  "sha256": "bce6e3cd66a8ade2c034664974ca9eb0fbcacaea0407951d5970b6f0f6de408e",
+  "paths": 353,
   "operations": [
     {
       "operationId": "runAcademicAdministrationBatch",
@@ -1030,6 +1030,12 @@
       "transport": "http"
     },
     {
+      "operationId": "downloadExamDraftResourcesArchive",
+      "method": "GET",
+      "path": "/api/v1/exams/{exam_id}/draft/resources/archive",
+      "transport": "http"
+    },
+    {
       "operationId": "reorderExamDraftResources",
       "method": "PUT",
       "path": "/api/v1/exams/{exam_id}/draft/resources/order",
@@ -1060,9 +1066,21 @@
       "transport": "http"
     },
     {
+      "operationId": "restoreExamDraftResourceContent",
+      "method": "POST",
+      "path": "/api/v1/exams/{exam_id}/draft/resources/{exam_resource_id}/restore",
+      "transport": "http"
+    },
+    {
       "operationId": "listExamDraftStarterWorkspace",
       "method": "GET",
       "path": "/api/v1/exams/{exam_id}/draft/starter-workspace",
+      "transport": "http"
+    },
+    {
+      "operationId": "downloadExamDraftStarterWorkspaceArchive",
+      "method": "GET",
+      "path": "/api/v1/exams/{exam_id}/draft/starter-workspace/archive",
       "transport": "http"
     },
     {
@@ -1084,6 +1102,12 @@
       "transport": "http"
     },
     {
+      "operationId": "restoreExamDraftStarterWorkspaceFile",
+      "method": "POST",
+      "path": "/api/v1/exams/{exam_id}/draft/starter-workspace/entries/{starter_workspace_entry_id}/restore",
+      "transport": "http"
+    },
+    {
       "operationId": "createExamDraftStarterWorkspaceFile",
       "method": "POST",
       "path": "/api/v1/exams/{exam_id}/draft/starter-workspace/files",
@@ -1099,6 +1123,12 @@
       "operationId": "replaceExamDraftStarterWorkspaceFileContent",
       "method": "PUT",
       "path": "/api/v1/exams/{exam_id}/draft/starter-workspace/files/{starter_workspace_entry_id}/content",
+      "transport": "http"
+    },
+    {
+      "operationId": "moveExamDraftStarterWorkspaceEntries",
+      "method": "POST",
+      "path": "/api/v1/exams/{exam_id}/draft/starter-workspace/moves",
       "transport": "http"
     },
     {
@@ -1174,6 +1204,12 @@
       "transport": "http"
     },
     {
+      "operationId": "downloadExamRevisionResourcesArchive",
+      "method": "GET",
+      "path": "/api/v1/exams/{exam_id}/revisions/{exam_revision_id}/resources/archive",
+      "transport": "http"
+    },
+    {
       "operationId": "getExamRevisionResourceContent",
       "method": "GET",
       "path": "/api/v1/exams/{exam_id}/revisions/{exam_revision_id}/resources/{exam_resource_id}/content",
@@ -1183,6 +1219,12 @@
       "operationId": "listExamRevisionStarterWorkspace",
       "method": "GET",
       "path": "/api/v1/exams/{exam_id}/revisions/{exam_revision_id}/starter-workspace",
+      "transport": "http"
+    },
+    {
+      "operationId": "downloadExamRevisionStarterWorkspaceArchive",
+      "method": "GET",
+      "path": "/api/v1/exams/{exam_id}/revisions/{exam_revision_id}/starter-workspace/archive",
       "transport": "http"
     },
     {
@@ -1453,6 +1495,12 @@
       "operationId": "waiveSubmissionReview",
       "method": "POST",
       "path": "/api/v1/exams/{exam_id}/sittings/{exam_sitting_id}/submissions/{submission_id}/review-waiver",
+      "transport": "http"
+    },
+    {
+      "operationId": "unarchiveExam",
+      "method": "POST",
+      "path": "/api/v1/exams/{exam_id}/unarchive",
       "transport": "http"
     },
     {
@@ -1987,6 +2035,12 @@
       "operationId": "listSubmissionAssistantTranscript",
       "method": "GET",
       "path": "/api/v1/submissions/{submission_id}/assistant-transcript",
+      "transport": "http"
+    },
+    {
+      "operationId": "exportSubmissionAssistantTranscript",
+      "method": "GET",
+      "path": "/api/v1/submissions/{submission_id}/assistant-transcript/export",
       "transport": "http"
     },
     {
